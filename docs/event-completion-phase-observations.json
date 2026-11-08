@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.4.1",
+  "parent": "kuluu-next-f6s0.18.4",
+  "scope": "Bounded original task retirement, global completion phases, deferred-record helpers and completion packet construction. No production implementation or live content trial.",
+  "identity": {
+    "game_version": "30261006_0",
+    "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_reference_changes": "none",
+    "original_text": "Independently decompress the installed DLL and compare all decompressed text bytes with the unpacked image.",
+    "adapter_overlap": "No selected instruction span or selected dispatch-table byte overlaps a declared generated patch, hook or wrapper.",
+    "settings": "Static original-instruction research. No rendering, font, addon, overlay, account, server or live update timing was exercised."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-completion-20261108/verify.py",
+    "verifier_sha256": "a9b4be99234cea835257d06864995c1bcd3828f549e18d2cf0021e47e30b1bf0",
+    "interpreter_sha256": "10ad33f50d3ab04d1da6feee9a8a3eb0cca4aa6e6ee70bba7527176096ed8e5c",
+    "report_sha256": "535dbb487c5df3423932a6fbce45fb0f93f2c31e7878f44179835621426e4dca",
+    "instruction_spans": {
+      "task_stop": "85163ad3e056fb22644031065961d441b9e1c59430cd2056bc74dca223c8504d",
+      "return": "a78aae15408bc274ba224ad35e3a8563bb226fd2a47e83c4bf5846bae05645f4",
+      "execution_end": "782822e8a62ce04545eca3f37a8272c62fe1631d98b39618a96632ebe4187e27",
+      "dispatch": "6941e17b9bc6d7478be35566fd159ec26ef2616611e82f025bc22d2b2ff1bc88",
+      "loop": "d672f3dcd10e59b91a6b8a287a83351b1666e17de26a091877adbd1026276aac",
+      "scheduler": "1590f87cd420ec8f1f10fdd7f50d84a09f7d3e405331baf056b6468c6ad3c769",
+      "outer_driver": "d71c504e0d8cca0e0a65efa5e16ad8f1b37d72d7152ccf7bdeabd1e38f2ae6a8",
+      "phase_one_reset_restore": "9118a205133d51b39a7c71e1c38d07eebc51e0a55ea49f3ee10cbb456c22fb95",
+      "phase_two_status": "4972c319740b009f25750f02ac36d7a89019054862ae203919a69da596a772b7",
+      "reset_tasks": "feffd0ec26791827fc936539ef02371df0045ec8a3de9c6a46fef479b684d2d2",
+      "completion_actions": "7e8b5e2a7a457411f5d939ecdd0f800d049c7930d178a9f39fe4bd4c36314d71",
+      "packet_builder": "1c3c8ad9abef4afc3c861d52a436139a23fd2e386c60c5c794e7379426e695be",
+      "completion_field": "a6e3be9de60a7038119078f16b506b3b883fdb19b9c21cfae7fecc18ed0c2782",
+      "continuation_field": "40fdb42756157d0ef757b8fd6e11d21affbe31cbcadcd147a443842f3cbeddc0",
+      "entity_update": "5f8fae65d99185cfd64470ed7e0246353689adad59d79d21a6e7b2548dbd9331",
+      "deferred_create": "0f0421e631736cd8e2da833886971c284ae6334fabcba975a1ea38a8ea9deb03",
+      "deferred_clear": "37f96ccddfe55ea4c588b334f959611355a8c31ff1ca1bfa1864b303d8040ee1",
+      "deferred_resolve": "06fbe047e31c3c2bbdbe4980fda44617988a48f9264c1a95ea1ec9d712460cee",
+      "opcode_7a": "bb768042044bcdcbf78ec525996490b1622ddcb17098168ab260a2841faafcd2"
+    },
+    "dispatch_data": {
+      "opcode_dispatch": "f9a824119671e2c7dcdba1d6b48583745ac3f7c63d1f3ee923ade131e44b94cc",
+      "opcode_7a_cases": "3faca551dd47583e7d3df15a8dd2b599dac7cca9bab263c8f75a1884bbd2b3d4"
+    },
+    "vectors": {
+      "restore_vectors": 8,
+      "status_vectors": 192,
+      "phase_vectors": 28,
+      "stop_vectors": 7,
+      "completion_gate_vectors": 16,
+      "packet_vectors": 32,
+      "deferred_vectors": 36,
+      "wrapper_vectors": 64,
+      "sequence_vectors": 6,
+      "completion_action_vectors": 8
+    },
+    "private_mutation_controls": 2,
+    "execution": "Interpret decoded original instructions with byte-addressed initialized synthetic memory, register aliases, call/return flow, carry-sensitive arithmetic and forward record copies.",
+    "memory": "Unexpected reads outside initialized synthetic memory and original text fail the verifier. Record copies assume the normal cleared-direction ABI state.",
+    "opaque_helpers": {
+      "actor_resolution": "Synthetic admitted or missing reference. Actor identity lookup internals remain unqualified.",
+      "completion_cleanup": "Record calls with no substituted state mutation. Nested cleanup and callback effects remain unqualified.",
+      "packet_allocation": "Synthetic success/failure outcome. Actual allocator and transport internals not executed.",
+      "packet_submission": "Record arguments only. This proves neither socket delivery nor server acknowledgement."
+    },
+    "negative_controls": [
+      "Invert the packet cancellation branch in a private instruction copy.",
+      "Invert the direct completion gate in a private instruction copy."
+    ],
+    "limits": "These are bounded synthetic instruction trials. They do not prove live timing, reached content, transport delivery, server acknowledgement or complete native equivalence."
+  },
+  "task_retirement": {
+    "aliases": [
+      "0x00",
+      "0xCA",
+      "0xCB",
+      "dispatcher default",
+      "empty-stack 0x1B"
+    ],
+    "effect": "Retire the selected task slot and yield the execution pass. Preserve sibling slots and global completion-request and phase state.",
+    "scheduler": "A subsequent admitted scheduler invocation can select a remaining sibling. Retirement alone does not set the examined global completion request.",
+    "writeback": "The scheduler copies current PC back after execution. The retired priority, rather than a permanently zero saved PC, prevents another selection.",
+    "scope": "The selected original task and driver paths establish this distinction. Other external completion initiators remain separate."
+  },
+  "global_completion": {
+    "semantic_names": "Request and phase name the two examined global bytes. They are descriptive labels, not an imported guest layout.",
+    "execend": "Opcode 0x21 sets request to one and yields. If phase was zero, set it to one; otherwise preserve its existing value.",
+    "phase_one": "For each actor admitted by the examined driver filter, call the initialized-object reset/restore helper.",
+    "reset": "When its initialized marker is nonzero, clear current PC, selected slot, return depth and eight return words. Reset all sixteen active task records.",
+    "deferred_restore": "If a deferred record has priority other than 255, copy its complete record into active slot zero and mark the deferred record unused.",
+    "restore_result": "The helper returns one only when a deferred record was restored. Otherwise it returns zero, including an uninitialized object.",
+    "phase_one_exit": "If any admitted actor restored a record, phase becomes two. Otherwise phase becomes zero.",
+    "phase_two": "For admitted actors with a VM and the required actor-state marker, query the selected-record status.",
+    "selected_status": "Return zero when selected priority is not 255 and its tag equals the deferred tag. Otherwise return minus one.",
+    "phase_two_exit": "Keep phase two while any examined status differs from minus one. Otherwise clear phase to zero.",
+    "scheduling": "The examined task scheduler can continue during a nonzero phase. With request set and phase zero, it skips program execution.",
+    "completion_gate": "After the selected actor-update pass, invoke completion actions when request is nonzero and phase is zero.",
+    "filter_limit": "Entity admission filters, other driver entry conditions, and the complete set of external request writers are not fully qualified here."
+  },
+  "deferred_record": {
+    "capacity": "One separately stored record per examined VM object. Priority 255 is the unused sentinel.",
+    "occupied": "Creation returns two and leaves object state unchanged when the deferred priority is not 255.",
+    "available": "Creation stores the low16 priority, tag-derived unsigned16 entry, low8 tag and unsigned32 peer argument; it returns one.",
+    "tag_lookup": "The helper indexes the existing entry-word table using the supplied tag argument. Bounds and actor-table provenance are not supplied by this helper.",
+    "clear": "The clear helper sets only deferred priority to 255 and returns zero.",
+    "resolved_wrapper": "The selected wrapper requires two resolved actor references, corresponding entity records and their examined active markers.",
+    "wrapper_failure": "A failed resolution or required marker returns minus one before deferred creation.",
+    "wrapper_success": "Pass the second reference argument, tag and priority into the first resolved actor VM deferred-record helper.",
+    "opcode_path": "Original opcode 0x7A subcase four reaches this wrapper. Its input decoder and admission helper still require qualification.",
+    "mapping_limit": "Do not rename this record as a native master VM or map its peer argument to an unscoped actor index without the remaining provenance."
+  },
+  "completion_packet": {
+    "outer_gate": "The selected completion-action entry constructs a packet only while its event-active byte is nonzero.",
+    "allocation": "Request packet kind 0x5B with two zero ancillary arguments. A null allocation returns zero without submission.",
+    "normal_result": "With the cancellation byte clear, copy the examined unsigned32 result cell into the completion result field.",
+    "cancel_result": "With any nonzero cancellation byte, write 0x40000000 instead of the result cell.",
+    "other_fields": "Copy one examined unsigned32 field and three unsigned16 fields, and set one unsigned16 field to zero.",
+    "submission": "Call the submission entry with the buffer, length twenty and zero. Then invalidate the examined continuation word and return one.",
+    "cleanup_branch": "The outer action entry calls its reset helper only when packet construction returned one. Other nested action callbacks follow separately.",
+    "limits": "Allocation and submission are controlled stubs in these trials. Return one proves the selected construction path, not successful delivery or acknowledgement.",
+    "mapping_limit": "The result cell, echoed-field identities, nested cleanup effects and complete retry policy remain prerequisites for native transport changes."
+  },
+  "distinguishing_sequences": [
+    "Retire one slot through each default alias or empty RETURN; a remaining sibling stays selectable.",
+    "Run EXECEND from the remaining sibling; it requests the global phase without directly retiring that slot.",
+    "With no deferred record, phase one resets the initialized actor tasks and reaches phase zero.",
+    "The scheduler then skips program execution, and the direct completion gate becomes eligible.",
+    "With a deferred record, restoration instead retains phase two until the selected-record status permits completion."
+  ],
+  "native_audit": {
+    "sha256": {
+      "ffxi-event/src/vm.rs": "94d915cb7a410e6341c34ad23d87719b7cea768e593620f2ac7a132c5840e5f9",
+      "ffxi-event/src/vm/scene.rs": "61b0a5e3405a7b4eae84d4f5febd047bf6ce62dc91fc4ecaf49c719e03c4eae2",
+      "ffxi-event/src/opcode_meta.rs": "a4fd9264a154e6e92b96b149c46e558ee8aac2458731a1868a382a71213f610a",
+      "ffxi-event/src/runner.rs": "1d4d4dff25e657fee69ef98a9eea3d90aef344f8bfacc30b0e121a0bb360d0c5",
+      "kuluu-session/src/event_dialog.rs": "89d79b73a52d556f148ea8dc17e798bfe2fe349a7a708d1cd7d3367b1a9d626c"
+    },
+    "source_authority": "Native and reconstructed-source descriptions identify audit candidates only. Original instructions supply the qualified behavior.",
+    "findings": [
+      {
+        "bead": "kuluu-next-f6s0.18.4.3",
+        "owner": "EventVm::step_inner / finish_result / DialogRunner::run",
+        "finding": "END and EXECEND share finished-state behavior. Completion waits for child stacks to drain, without the qualified global reset/restore phase."
+      },
+      {
+        "bead": "kuluu-next-f6s0.18.4.4",
+        "owner": "EventVm variable-width OP_REQRESET family",
+        "finding": "Opcode 0x7A subcase four advances eight bytes without creating the original deferred request."
+      },
+      {
+        "bead": "kuluu-next-f6s0.18.4",
+        "owner": "EventVm / opcode_meta",
+        "finding": "CA and CB still stop as Unimplemented rather than taking the qualified task-retirement path."
+      }
+    ]
+  },
+  "handoff": {
+    "mapping_prerequisite": "kuluu-next-f6s0.18.4.2",
+    "implementation": "Implement independently in a later session after completing the remaining actor, result and lifecycle mappings.",
+    "architecture": "Reuse the pure EventVm and request stacks. CutscenePlugin/DialogUiPlugin own client integration through 7m8.25.",
+    "contracts": "Separate task retirement, per-update yield, global end request, deferred restoration, packet submission and acknowledgement.",
+    "ownership": "Keep one lifecycle and completion sender. Order execution before cue projection and submission; preserve interruption and consecutive-event cleanup.",
+    "composition": "Optional visual consumers must not own lifecycle progress. Preserve the full-stack yield correction and unaffected plugin omission."
+  },
+  "remaining_acceptance": [
+    "Qualify opcode 0x7A subcase-four input decoding and original actor admission.",
+    "Map original deferred-record and result-cell identities to native semantic owners before implementation.",
+    "Qualify nested completion cleanup and allocation/submission retry ownership before claiming exactly-once behavior.",
+    "Pair reached reference/native scenarios with controlled sibling requests, deferred work, cancellation, interruption and acknowledgements.",
+    "Keep broad event/content fidelity open. No live cutscene or whole-client fidelity ratio was measured."
+  ]
+}
