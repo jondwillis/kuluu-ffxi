@@ -1,0 +1,184 @@
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+
+use bevy::camera::RenderTarget;
+use bevy::ecs::system::RunSystemOnce;
+use bevy::prelude::*;
+use bevy::render::gpu_readback::{Readback, ReadbackComplete};
+use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
+use bevy::render::render_resource::{TextureFormat, TextureUsages};
+use bevy::render::renderer::RenderDevice;
+use bevy::render::settings::{RenderCreation, WgpuSettings};
+use bevy::render::view::{DebandDither, Tonemapping};
+use bevy::window::ExitCondition;
+use bevy::winit::WinitPlugin;
+use kuluu_render::ffxi_actor_render::{
+    advance_actor_pose_standalone, inputs_for_pose, load_npc, spawn_loaded_actor, FfxiRenderActor,
+    PoseState,
+};
+use kuluu_render::skinned_ffxi_material::{
+    FfxiMaterialPlugin, FfxiSkinRegistry, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache,
+};
+use kuluu_render::zone_texture::TextureQuality;
+
+const SIZE: u32 = 512;
+
+fn stable_capture(app: &mut App, target: Handle<Image>) -> Vec<u8> {
+    let output = Arc::new(Mutex::new(None));
+    let capture = output.clone();
+    let reader = app
+        .world_mut()
+        .spawn(Readback::texture(target))
+        .observe(move |event: On<ReadbackComplete>| {
+            *capture.lock().unwrap() = Some(event.data.clone());
+        })
+        .id();
+    let mut previous = None;
+    let mut stable = 0;
+    for _ in 0..240 {
+        app.update();
+        app.world()
+            .resource::<RenderDevice>()
+            .wgpu_device()
+            .poll(wgpu::PollType::Wait {
+                submission_index: None,
+                timeout: Some(std::time::Duration::from_secs(10)),
+            })
+            .unwrap();
+        let pixels = output.lock().unwrap().take();
+        if let Some(pixels) = pixels {
+            let background = &pixels[..3];
+            let drawn = pixels
+                .chunks_exact(4)
+                .filter(|pixel| &pixel[..3] != background)
+                .count();
+            if drawn < 100 {
+                continue;
+            }
+            if previous.as_ref() == Some(&pixels) {
+                stable += 1;
+            } else {
+                stable = 0;
+            }
+            previous = Some(pixels.clone());
+            if stable >= 3 {
+                app.world_mut().despawn(reader);
+                return pixels;
+            }
+        }
+    }
+    panic!("production actor capture did not reach a stable, nonempty frame");
+}
+
+fn save_ppm(path: &Path, rgba: &[u8]) {
+    assert_eq!(rgba.len(), (SIZE * SIZE * 4) as usize);
+    let mut bytes = format!("P6\n{SIZE} {SIZE}\n255\n").into_bytes();
+    for pixel in rgba.chunks_exact(4) {
+        bytes.extend_from_slice(&pixel[..3]);
+    }
+    std::fs::write(path, bytes).unwrap();
+}
+
+#[test]
+#[ignore = "Requires an explicit root-owned Metal capture lease and FFXI_DAT_PATH"]
+fn production_bee_idle_and_battle_pose_capture() {
+    let output = std::env::var_os("KULUU_ACTOR_CAPTURE_DIR").expect("explicit capture directory");
+    let output = Path::new(&output);
+    std::fs::create_dir_all(output).unwrap();
+    let root = ffxi_dat::archive::open_test_install().expect("explicit installed DAT root");
+    let model: u32 = std::env::var("KULUU_ACTOR_CAPTURE_MODEL")
+        .unwrap_or_else(|_| "1572".into())
+        .parse()
+        .unwrap();
+    let loaded = load_npc(&root, model).expect("load installed actor model");
+    let mut app = App::new();
+    app.add_plugins(
+        DefaultPlugins
+            .set(WindowPlugin {
+                primary_window: None,
+                exit_condition: ExitCondition::DontExit,
+                ..default()
+            })
+            .set(bevy::render::RenderPlugin {
+                render_creation: RenderCreation::Automatic(Box::new(WgpuSettings {
+                    backends: Some(wgpu::Backends::METAL),
+                    ..default()
+                })),
+                synchronous_pipeline_compilation: true,
+                ..default()
+            })
+            .disable::<WinitPlugin>()
+            .disable::<PipelinedRenderingPlugin>()
+            .disable::<bevy::audio::AudioPlugin>(),
+    )
+    .add_plugins(FfxiMaterialPlugin);
+    app.finish();
+    app.cleanup();
+    let target = {
+        let mut image = Image::new_target_texture(SIZE, SIZE, TextureFormat::Rgba8UnormSrgb, None);
+        image.texture_descriptor.usage |= TextureUsages::COPY_SRC;
+        app.world_mut().resource_mut::<Assets<Image>>().add(image)
+    };
+    app.world_mut().spawn((
+        Camera3d::default(),
+        Camera {
+            clear_color: Color::srgb(0.08, 0.1, 0.14).into(),
+            ..default()
+        },
+        RenderTarget::Image(target.clone().into()),
+        Transform::from_xyz(1.7, 2.7, 2.7).looking_at(Vec3::new(0.0, 1.8, 0.0), Vec3::Y),
+        Msaa::Off,
+        Tonemapping::None,
+        DebandDither::Disabled,
+    ));
+    let actor = app
+        .world_mut()
+        .run_system_once(
+            move |mut commands: Commands,
+                  mut meshes: ResMut<Assets<Mesh>>,
+                  mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
+                  mut cache: ResMut<FfxiSkinnedMaterialCache>,
+                  mut registry: ResMut<FfxiSkinRegistry>,
+                  mut images: ResMut<Assets<Image>>| {
+                spawn_loaded_actor(
+                    &mut commands,
+                    &mut meshes,
+                    &mut materials,
+                    &mut cache,
+                    &mut registry,
+                    &mut images,
+                    &loaded,
+                    Vec3::ZERO,
+                    0.0,
+                    1.0,
+                    TextureQuality::default(),
+                )
+            },
+        )
+        .unwrap();
+    for (engaged, label) in [(false, "idle"), (true, "battle")] {
+        let mut frames = Vec::new();
+        for phase in 0..4 {
+            let (slot, pose) = {
+                let mut actor = app.world_mut().get_mut::<FfxiRenderActor>(actor).unwrap();
+                actor.inputs = inputs_for_pose(PoseState::Idle, engaged);
+                advance_actor_pose_standalone(
+                    &mut actor,
+                    if phase == 0 { 12.0 } else { 0.5 },
+                    None,
+                );
+                (actor.skin_slot(), actor.world_pose().to_vec())
+            };
+            app.world_mut()
+                .resource_mut::<FfxiSkinRegistry>()
+                .set_skin_joints(slot, &pose);
+            let pixels = stable_capture(&mut app, target.clone());
+            save_ppm(&output.join(format!("{label}-{phase}.ppm")), &pixels);
+            frames.push(pixels);
+        }
+        assert!(
+            frames.windows(2).any(|pair| pair[0] != pair[1]),
+            "{label} posed frames never change"
+        );
+    }
+}
