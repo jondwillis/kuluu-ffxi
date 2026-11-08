@@ -50,26 +50,22 @@ impl SkeletonAnimation {
     }
 }
 
-pub fn nlerp(a: [f32; 4], b: [f32; 4], t: f32) -> [f32; 4] {
+/// Interpolates raw quaternion records along the shortest side without normalizing their magnitude.
+///
+/// Full weight copies the incoming record, including its sign. Pose consumers normalize after layer composition.
+pub fn interpolate_rotation_raw(a: [f32; 4], b: [f32; 4], t: f32) -> [f32; 4] {
+    if t == 1.0 {
+        return b;
+    }
     let dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
-    let r = if dot < 0.0 {
-        [-b[0], -b[1], -b[2], -b[3]]
-    } else {
-        b
-    };
+    let r = if dot < 0.0 { b.map(|c| -c) } else { b };
     let inv = 1.0 - t;
-    let mut q = [
+    [
         a[0] * inv + r[0] * t,
         a[1] * inv + r[1] * t,
         a[2] * inv + r[2] * t,
         a[3] * inv + r[3] * t,
-    ];
-    let mag = (q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]).sqrt();
-    let inv_mag = 1.0 / mag;
-    for c in q.iter_mut() {
-        *c *= inv_mag;
-    }
-    q
+    ]
 }
 
 fn lerp3(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3] {
@@ -83,7 +79,7 @@ fn lerp3(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3] {
 
 fn interpolate(a: &KeyFrameTransform, b: &KeyFrameTransform, delta: f32) -> KeyFrameTransform {
     KeyFrameTransform {
-        rotation: nlerp(a.rotation, b.rotation, delta),
+        rotation: interpolate_rotation_raw(a.rotation, b.rotation, delta),
         translation: lerp3(a.translation, b.translation, delta),
         scale: lerp3(a.scale, b.scale, delta),
     }
@@ -475,11 +471,52 @@ mod tests {
     }
 
     #[test]
-    fn nlerp_shortest_path_and_normalized() {
-        let q = nlerp([0.0, 0.0, 0.0, 1.0], [0.0, 0.0, 0.0, -1.0], 0.5);
-        let mag = (q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]).sqrt();
-        assert!((mag - 1.0).abs() < 1e-5);
-        assert!((q[3].abs() - 1.0).abs() < 1e-5);
+    fn authored_quaternion_sampling_preserves_raw_records() {
+        let mut anim = SkeletonAnimation {
+            id: DatId::from_str("raw0"),
+            num_joints: 1,
+            num_frames: 2,
+            key_frame_duration: 1.0,
+            key_frame_sets: HashMap::from([(
+                0,
+                vec![
+                    KeyFrameTransform::default(),
+                    KeyFrameTransform {
+                        rotation: [1.0, 0.0, 0.0, 0.0],
+                        ..Default::default()
+                    },
+                ],
+            )]),
+        };
+        for t in [0.0, 0.25, 0.5, 0.75, 1.0] {
+            assert_eq!(
+                anim.get_joint_transform(0, t).unwrap().rotation,
+                [t, 0.0, 0.0, 1.0 - t]
+            );
+        }
+        anim.key_frame_sets.get_mut(&0).unwrap()[1].rotation = [0.0, 0.0, 0.0, -1.0];
+        for t in [0.0, 0.25, 0.5, 0.75] {
+            assert_eq!(
+                anim.get_joint_transform(0, t).unwrap().rotation,
+                [0.0, 0.0, 0.0, 1.0]
+            );
+        }
+        assert_eq!(
+            anim.get_joint_transform(0, 1.0).unwrap().rotation,
+            [0.0, 0.0, 0.0, -1.0]
+        );
+    }
+
+    #[test]
+    fn raw_rotation_does_not_invent_validity_for_invalid_records() {
+        assert_eq!(interpolate_rotation_raw([0.0; 4], [0.0; 4], 0.5), [0.0; 4]);
+        let invalid =
+            interpolate_rotation_raw([f32::NAN, 0.0, 0.0, 1.0], [0.0, 0.0, 0.0, 1.0], 0.5);
+        assert!(invalid[0].is_nan());
+        assert_eq!(
+            interpolate_rotation_raw([f32::NAN; 4], [1.0, 0.0, 0.0, 0.0], 1.0),
+            [1.0, 0.0, 0.0, 0.0]
+        );
     }
 
     #[test]

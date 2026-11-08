@@ -699,6 +699,78 @@ mod tests {
     }
 
     #[test]
+    fn authored_raw_rotation_survives_layer_merge_until_pose_consumption() {
+        use ffxi_dat::skel_anim::SkeletonAnimation;
+        let clip = SkeletonAnimation {
+            id: DatId::from_str("raw0"),
+            num_joints: 1,
+            num_frames: 2,
+            key_frame_duration: 1.0,
+            key_frame_sets: std::collections::HashMap::from([(
+                0,
+                vec![
+                    KeyFrameTransform::default(),
+                    KeyFrameTransform {
+                        rotation: [1.0, 0.0, 0.0, 0.0],
+                        ..Default::default()
+                    },
+                ],
+            )]),
+        };
+        let sampled = clip.get_joint_transform(0, 0.25).unwrap();
+        assert_eq!(sampled.rotation, [0.25, 0.0, 0.0, 0.75]);
+        let composed =
+            crate::animation::merge_layer_rotation(sampled.rotation, [0.0, 1.0, 0.0, 0.0], 0.5);
+        assert_eq!(composed, [0.125, 0.5, 0.0, 0.375]);
+        let skeleton = skel(vec![joint(None, [0.0; 3]), joint(Some(0), [1.0, 0.0, 0.0])]);
+        let world = pose_world(
+            &skeleton,
+            |i| {
+                (i == 0).then_some(KeyFrameTransform {
+                    rotation: composed,
+                    ..sampled
+                })
+            },
+            RootTransform::identity(),
+            &[],
+        );
+        for matrix in &world {
+            for axis in 0..3 {
+                assert!((matrix.col(axis).truncate().length() - 1.0).abs() < 1e-5);
+            }
+        }
+        assert!(approx(
+            world[1].transform_point3(Vec3::ZERO),
+            Vec3::new(-3.0 / 13.0, 4.0 / 13.0, -12.0 / 13.0),
+            1e-5
+        ));
+    }
+
+    #[test]
+    fn invalid_sampled_rotations_leave_bind_pose_finite() {
+        let skeleton = skel(vec![joint(None, [0.0; 3]), joint(Some(0), [1.0, 0.0, 0.0])]);
+        for rotation in [
+            [0.0; 4],
+            [f32::NAN, 0.0, 0.0, 1.0],
+            [f32::INFINITY, 0.0, 0.0, 1.0],
+        ] {
+            let world = pose_world(
+                &skeleton,
+                |i| {
+                    (i == 0).then_some(KeyFrameTransform {
+                        rotation,
+                        ..Default::default()
+                    })
+                },
+                RootTransform::identity(),
+                &[],
+            );
+            assert!(world.iter().all(|matrix| matrix.is_finite()));
+            assert!(approx(world[1].transform_point3(Vec3::ZERO), Vec3::X, 1e-5));
+        }
+    }
+
+    #[test]
     fn root_facing_rotates_child_about_y() {
         let s = skel(vec![
             joint(None, [0.0, 0.0, 0.0]),

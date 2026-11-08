@@ -2,20 +2,8 @@ use std::collections::HashMap;
 
 use ffxi_dat::skel_anim::{KeyFrameTransform, SkeletonAnimation};
 
-/// How retail merges one bone's pose between two live motion layers.
-///
-/// `FFXiMain.dll retail-2026-09` RVA 0x33220: at `t == 1` it copies the incoming
-/// quaternion verbatim; otherwise it flips the incoming sign when the dot product is
-/// negative (shortest arc) and stores `a*(1-t) + b*t` **raw** — the routine contains no
-/// square root or division, so the blended value keeps whatever magnitude that sum
-/// produced. Within-clip key interpolation (`ffxi_dat::skel_anim`) is a different routine
-/// with no law of this kind recorded, so it keeps normalising.
-pub fn merge_layer_rotation(a: [f32; 4], b: [f32; 4], t: f32) -> [f32; 4] {
-    if t == 1.0 {
-        return b;
-    }
-    weighted_sum(a, on_side_of(b, a), t)
-}
+/// Raw shortest-side interpolation shared by authored sampling and layer composition.
+pub use ffxi_dat::skel_anim::interpolate_rotation_raw as merge_layer_rotation;
 
 fn weighted_sum(a: [f32; 4], b: [f32; 4], t: f32) -> [f32; 4] {
     let inv = 1.0 - t;

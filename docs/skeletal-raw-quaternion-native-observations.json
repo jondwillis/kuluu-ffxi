@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-a2yu",
+  "scope": "Independent native correction for the covered raw authored-quaternion sampling contract. Full reference-fidelity acceptance remains open.",
+  "specification": {
+    "path": "docs/skeletal-overlay-policy-observations.json",
+    "commit": "929391b",
+    "sha256": "a5a96024d43b9abc9c0ac376a964117cd8a4c3f44867f39960df06ab87acc76d",
+    "numerical_absolute_tolerance": 1e-05,
+    "research_separation": "Implementation used the public observable contract in a later session. Binary adapters were not inspected."
+  },
+  "source": {
+    "main_before": "929391b33af14be04d9bf59952fee4229c8a7065",
+    "isolated_base": "7d1cf94",
+    "isolated_overlay": "Existing death and actor-pose corrections were retained. Tested source files are hashed in the private manifest. Shared unrelated edits were excluded.",
+    "changed_files_sha256": {
+      "ffxi-dat/src/skel_anim.rs": "262a6abce03bbc65ee9a383b67598d7483a3c3512ce9355656070cb98543bce3",
+      "ffxi-actor/src/animation.rs": "6d9da16ff7902cbfe163dc873426b2504b493d49ee5a6de9e973ed185a018195",
+      "ffxi-actor/src/skeleton_instance.rs": "b7365add3a31d9a0f2bf58b2744b5945c74f2ab72dab3d083ee11851b0d4bd99"
+    },
+    "cargo_lock_sha256": "3aba70f2a069346bb1fd9c8f3be02bfdf7283c6418adf4e2b3ee78b3fa530b4b",
+    "manifest": "after-source-manifest.json",
+    "manifest_sha256": "f369e6fc2f34d4e660ea70b06837601bc11efbfc8e4bcfc6ba8199018d8ca67b"
+  },
+  "implementation": {
+    "sampling": "Authored-frame interpolation preserves the shortest-side weighted quaternion sum without normalization. Full weight copies the incoming record.",
+    "reuse": "Layer composition reexports the same pure helper from ffxi-dat. Existing enhanced held-arc interpolation remains separate.",
+    "owner": "Existing ffxi-actor coordinator and ViewerCorePlugin integration remain the only pose owners. No systems, schedules, resources or lifecycle state were added.",
+    "consumption": "Existing final-transform normalization is unchanged. Invalid sampled rotation records retain the native bind fallback. This is a native contract, not newly qualified original behavior."
+  },
+  "checks": [
+    {
+      "command": "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py test -p ffxi-dat -p ffxi-actor -p kuluu-render --lib",
+      "result": "passed",
+      "passed": 3073,
+      "ignored": 54,
+      "log": "regressions.log",
+      "sha256": "338374bac4755ab902a20668dcc44b7d0b1a671f89aaaffb691d6cc03cb69188"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py clippy -p ffxi-dat -p ffxi-actor --lib --tests -- -D warnings",
+      "result": "passed",
+      "log": "clippy.log",
+      "sha256": "49af09ca91656506ce41d799bb73ef07078776d096bab019f2511841b5a1e744"
+    }
+  ],
+  "numerical_cases": {
+    "authored_frames": "Identity to a half-turn at five sample times, plus antipodal samples and endpoint sign copying.",
+    "composed_raw": [
+      0.125,
+      0.5,
+      0,
+      0.375
+    ],
+    "final_transform": "The composed sample preserves unit basis lengths and moves the synthetic child to [-3/13, 4/13, -12/13].",
+    "invalid_data": "Zero, NaN and infinite records verify native finite bind fallback. These cases do not establish original invalid-data policy.",
+    "enhancements": "Existing held-arc and transition regressions pass with the shared raw sampler."
+  },
+  "rendered_check": {
+    "harness": "kuluu-render/tests/actor_pose_capture.rs",
+    "harness_sha256": "b53235a846bef9808474853f4dc01c9f2152fcfaff74052378da5f0b92d1f25c",
+    "game_version": "30261006_0",
+    "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "model": 1572,
+    "settings": "Offscreen Metal, 512x512, fixed camera, production skin/material path, no zone, no MSAA, tonemapping or dithering. Explicit install, no DAT overlays.",
+    "scenario": "Four idle and four battle poses, advancing 12 frames initially and half a frame between captures.",
+    "before": "before.png",
+    "after": "after.png",
+    "frame_count_each": 8,
+    "before_log_sha256": "86b35abfde50cf5135346ab523f81efb2de70d4a4b611e90da9983e4e589855b",
+    "after_log_sha256": "6efcff107b6c4896fc5a76c448826969fd0c4c0f7f21d3b59807280743ad2440",
+    "pixel_differences": [
+      {
+        "frame": "battle-0",
+        "changed_pixels": 6,
+        "max_channel_difference": 2
+      },
+      {
+        "frame": "battle-1",
+        "changed_pixels": 11,
+        "max_channel_difference": 1
+      },
+      {
+        "frame": "battle-2",
+        "changed_pixels": 1,
+        "max_channel_difference": 1
+      },
+      {
+        "frame": "battle-3",
+        "changed_pixels": 0,
+        "max_channel_difference": 0
+      },
+      {
+        "frame": "idle-0",
+        "changed_pixels": 6,
+        "max_channel_difference": 1
+      },
+      {
+        "frame": "idle-1",
+        "changed_pixels": 0,
+        "max_channel_difference": 0
+      },
+      {
+        "frame": "idle-2",
+        "changed_pixels": 28,
+        "max_channel_difference": 1
+      },
+      {
+        "frame": "idle-3",
+        "changed_pixels": 0,
+        "max_channel_difference": 0
+      }
+    ],
+    "inspection": "Both montages show intact bee geometry and changing wing poses. No visible regression was found. Tiny pixel differences do not establish reference timing or fidelity."
+  },
+  "limits": [
+    "No live native or reference account was used. The user recording was not replayed.",
+    "Original final-transform normalization, arbitrary channel inputs and final rendered reference comparisons remain unqualified here.",
+    "Actual overlay role and influence producers remain separate work in kuluu-next-2z6w.4.",
+    "The production capture samples idle and battle poses; it does not establish attack, death or mount acceptance.",
+    "Shared unrelated working-tree changes were not built or modified."
+  ],
+  "evidence_directory": "artifacts/raw-quaternion-native-20261108",
+  "cleanup": {
+    "all_owned_processes_exited": true,
+    "metal_lease_released": true,
+    "account_used": null,
+    "source_comments_reviewed": true
+  }
+}
