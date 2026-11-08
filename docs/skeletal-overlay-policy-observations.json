@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.3",
+  "scope": "Original base/overlay admission, transition-chain policy and bounded numerical channel composition. Research only.",
+  "identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Original instructions run in a bounded interpreter with initialized synthetic contexts. No live client, account, server, asset pack or graphics baseline was exercised."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/skeletal-overlay-policy-20261108/verify.py",
+    "verifier_sha256": "2918f094575cb7856e5dfd47a504704e62e1b6449b6c6473ace01a4a33b9a50b",
+    "parent_verifier_sha256": "cb276a2f0e2961a49135ac0d349daa4ff1ee152f5399ca0e91f2f47b3e8d6856",
+    "interpreter_sha256": "32bde36a02d739950ec183b70256985eb3af730dee92238dcfcd4830e31da2f8",
+    "report_sha256": "d1a66367b8b9738b41ba2947f8ad768c120f5e33175c7904cea3d169a90210c3",
+    "executed_region_sha256": {
+      "prepare": "ddaa936fd6be4209cc59773a796cb48d10ad8cdf80f92c822fd517e0dc3eac01",
+      "pose_pass": "7c5965a16c6610eebfbce76e6fd2692daa2652f36927f3b1d2d4fc776432e2b8",
+      "layer": "4b596bb1d03d4e9a0fb37e45830a48b84f85f8aaf3c74d9a0ea8d51733f2df1b",
+      "layer_count": "bfb8469202c92f7325f58eeaa127db8f1af86f3e5e8e0fab5ccf1cfa934c66c4",
+      "clip": "f1ba7683bb437bdda7c932f890d9761028120219c6ae6118bb5b5a2754b8bb7a",
+      "policy": "cb062ad0287eface88ab66c16263731936ebc87636c9ab15351a00816ffad98d",
+      "initial_sampler": "23523d8d2d0d9cd747600de54ab7fc520bb1acc95fd14b036f51265e3cbb2203",
+      "merge_sampler": "66b0c97a995f6fc60e5a1b9ca115851ed08a80a0bb6334a545c957e14c6fc366",
+      "vector_merge": "9fdee59a81054c380d4e412fe2ac5f3f8ad1d32f885e9d726d38d532716813bd",
+      "quaternion_merge": "b0d9e05ef34994fb06134057bffc2235845de12e8f65ea8ecbd2f54106795feb",
+      "quaternion_constructor": "d1b0800bb779c0422ef79ba903e2f0a793d9e932095eb34c4715f6dad65866e3",
+      "quaternion_initialize": "d1203fc53b2629e3bf141c5f7003fb94bd96cf4d06a2901c33e8a6f9e0b6b004",
+      "quaternion_destructor": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e"
+    },
+    "clip_virtual_dispatch_sha256": "dc485518177949ee097cd6e0c7ec8ac3eb1682304b73c71222b5c1e405abfade",
+    "constants": {
+      "threshold": {
+        "sha256": "0f2f3591427956b004ca17393783192e0f81858c06bb5496aa2cea004f1ee863",
+        "value": 9.999999747378752e-05
+      },
+      "one": {
+        "sha256": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c",
+        "value": 1.0
+      },
+      "zero": {
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "value": 0.0
+      }
+    },
+    "adapter_exclusions": "Covered instruction spans, constants and virtual dispatch data avoid declared patches, hooks and wrappers.",
+    "numerical_tolerance": {
+      "absolute": 1e-05,
+      "scope": "Bounded finite synthetic numerical results. These checks do not establish bit-exact hardware arithmetic."
+    },
+    "providers": [
+      "Resource lookup and readiness",
+      "Default-vector copying",
+      "Standard integer conversion of tested nonnegative frame inputs"
+    ],
+    "numerical_execution": "Original initial and merge channel samplers, quaternion interpolation, vector interpolation and quaternion initialization execute."
+  },
+  "coverage": {
+    "direct_mask_probes": 1036,
+    "prepared_flag_states": 256,
+    "transition_boundaries": 16,
+    "rejection_cases": 4,
+    "base_presence_cases": 2,
+    "resource_readiness_cases": 2,
+    "isolated_second_overlay_case": true,
+    "scratch_reuse_and_disable": true,
+    "dynamic_quaternion_cases": 10,
+    "composed_quaternion_case": true,
+    "private_mutation_controls": 3,
+    "signed_base_zero_case": true,
+    "zero_scale_record_case": true
+  },
+  "prerequisites": {
+    "state": "Three initialized bones with controlled admission flags and selected live layer nodes.",
+    "channels": "Constant quaternion, translation and scale channels, plus explicit two-frame quaternion tracks.",
+    "weights": "Finite sample weights and overlay influence parameters supplied by the adapter. Registration and clock producers are separate work."
+  },
+  "observations": [
+    {
+      "name": "order",
+      "contract": "The covered pass selects base layers in descending order, then applies overlay roles five and six in ascending order.",
+      "coverage": "Overlapping and disjoint keys, both overlay roles together, and an isolated second overlay."
+    },
+    {
+      "name": "base_presence",
+      "contract": "No live base node causes this pass to return before processing overlays. A present base node can permit overlays without supplying keyed samples.",
+      "coverage": "Absent base, empty-key base and unavailable base resource cases."
+    },
+    {
+      "name": "overlay_preparation",
+      "contract": "Each active overlay clears transient category and claim state while retaining persistent admission.",
+      "coverage": "Every incoming flag byte, prepared masks and mixed-bone inputs. Removing this clear changes the result."
+    },
+    {
+      "name": "scratch_composition",
+      "contract": "An overlay samples into separate scratch records. Only admitted bones written during that overlay merge into the existing pose.",
+      "coverage": "Overlap, uncovered bones, rejected samples, unavailable resources and repeated scratch use. Mutating the scratch destination changes output."
+    },
+    {
+      "name": "no_stale_overlay",
+      "contract": "A bone not written by the current overlay receives no contribution from stale scratch data.",
+      "coverage": "Changed overlay keys across successive prepared frames, followed by disabling one bone."
+    },
+    {
+      "name": "node_weights",
+      "contract": "The first eligible overlay entry samples its channels at unit weight. Its stored weight still participates in accumulated overlay influence.",
+      "coverage": "A private mutation of first-entry handling changes a two-entry transition result."
+    },
+    {
+      "name": "accumulated_influence",
+      "contract": "Each visited node updates influence as previous influence times one minus node weight, plus its influence parameter times node weight.",
+      "coverage": "Single-node and two-node overlay cases with zero, fractional and full weights."
+    },
+    {
+      "name": "transition_selection",
+      "contract": "A predecessor is skipped when the next node has exactly full sample weight. Otherwise eligible entries are processed in chain order.",
+      "coverage": "Zero, minimum-weight neighbors, quarter, half, just-below-full and full weights."
+    },
+    {
+      "name": "minimum_weight",
+      "contract": "Channel policy accepts the tested minimum sample weight inclusively. The immediately smaller float is rejected.",
+      "coverage": "The original float constant and adjacent float values. First-overlay unit weighting remains a separate rule."
+    },
+    {
+      "name": "initial_and_merge_sampling",
+      "contract": "An eligible unwritten record uses the initial sampler. Subsequent eligible entries use the merge sampler; tested rejections preserve valid fallback contributions.",
+      "coverage": "Base and overlay transitions, overlapping/disjoint keys, and signed quaternion-channel rejection cases."
+    },
+    {
+      "name": "numerical_overlay",
+      "contract": "Covered translation and scale contributions interpolate over the existing pose using accumulated influence.",
+      "coverage": "Original vector interpolation executes on finite synthetic inputs. Quaternion contributions also use the original numerical helper."
+    },
+    {
+      "name": "raw_quaternion_sampling",
+      "contract": "The covered within-clip quaternion sampler preserves the raw interpolated magnitude before later layer composition.",
+      "coverage": "Two-frame identity-to-half-turn tracks at five sample times and antipodal tracks at five sample times."
+    },
+    {
+      "name": "quaternion_composition",
+      "contract": "A quarter-frame raw quaternion combined with a half-influence orthogonal overlay preserves the composed raw record.",
+      "coverage": "Expected and observed raw result is [0.125, 0.5, 0, 0.375] for the specified synthetic inputs."
+    },
+    {
+      "name": "role_dependent_signed_channel",
+      "contract": "The tested signed quaternion-channel flag permits sampling in base role zero. Tested nonzero roles reject that channel.",
+      "coverage": "Base-zero translation records remain [10, 11, 12] for all three synthetic bones; four nonzero-role rejection cases preserve fallback."
+    },
+    {
+      "name": "zero_scale_records",
+      "contract": "The tested constant zero scale produces identity scale for the root and zero scale for the two nonroot records.",
+      "coverage": "Raw sampled records only. Final matrix processing and actual installed Hume resources remain unqualified."
+    },
+    {
+      "name": "mutation_discrimination",
+      "contract": "Removing transient clearing, changing scratch destination, or removing first-overlay weight handling each changes the covered output.",
+      "coverage": "Three private instruction mutations. Original files remain unchanged."
+    }
+  ],
+  "native_reproductions": [
+    {
+      "bead": "kuluu-next-2z6w",
+      "scenario": "A controlled fully active base role and full-influence overlay share one bone.",
+      "expected_translation": 50,
+      "native_translation": 40,
+      "source": "native-overlay-regression.rs.txt",
+      "log": "native-overlay-before.log",
+      "qualification": "This models the selected policy context. It does not establish actual game clip-to-role or influence producers."
+    },
+    {
+      "bead": "kuluu-next-a2yu",
+      "scenario": "Native keyframe sampling of identity to a half-turn at quarter frame.",
+      "expected_raw_quaternion": [
+        0.25,
+        0,
+        0,
+        0.75
+      ],
+      "native_quaternion": [
+        0.31622776,
+        0,
+        0,
+        0.94868326
+      ],
+      "source": "native-raw-quaternion-regression.rs.txt",
+      "log": "native-quaternion-before.log",
+      "qualification": "Final matrix and rendered effects require separate verification. No normalization correction was implemented here."
+    }
+  ],
+  "native_implementation_direction": {
+    "owner": "Reuse the existing ffxi-actor coordinator and ViewerCorePlugin integration. Keep one pose-composition owner.",
+    "composition": "Compose successful base ownership with ordered weighted overlays. Do not reduce overlapping overlays to fallback-only sampling.",
+    "state": "Separate persistent resource admission, transient category/claim state and explicit native crossfade preferences.",
+    "consumers": "Keep live sampling, snapshots and handoff pose projections consistent with the same composition contract.",
+    "inputs": "Qualify layer registration, clock and influence producers before wiring a reference baseline.",
+    "separation": "Implement independently from these public contracts in a later session. No native implementation changed during this research."
+  },
+  "limits": [
+    "Input node weights, influence parameters and clocks are initialized by the adapter. Their producers and lifecycle remain unqualified.",
+    "Only selected constant and two-frame quaternion channels are covered.",
+    "Nonconstant translation/scale tracks, other channel flags, nonfinite inputs and arbitrary transition chains remain unqualified.",
+    "The bounded interpreter does not establish bit-exact floating-point hardware behavior.",
+    "Actual installed model composition, final matrix processing and matched rendered timing remain outside these experiments.",
+    "The native extra-slot behavior and clip-to-layer mapping remain unqualified."
+  ],
+  "related_specifications": [
+    "docs/skeletal-base-layer-ownership-observations.json",
+    "docs/skeletal-admission-producer-observations.json",
+    "docs/skeletal-resource-membership-observations.json"
+  ],
+  "followups": [
+    "kuluu-next-2z6w",
+    "kuluu-next-2z6w.4",
+    "kuluu-next-a2yu",
+    "kuluu-next-tgki",
+    "kuluu-next-djvk"
+  ],
+  "evidence": {
+    "directory": "artifacts/skeletal-overlay-policy-20261108",
+    "report": "report.json",
+    "log": "run.log"
+  },
+  "cleanup": {
+    "native_diagnostic_sources_restored": true,
+    "native_sources_match_main": true,
+    "all_owned_processes_exited": true,
+    "account_used": null
+  }
+}
