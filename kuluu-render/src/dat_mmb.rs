@@ -396,9 +396,42 @@ fn mmb_dist_sq_xz(req: &LoadMmbRequest, self_pos: Vec3) -> f32 {
     dx * dx + dz * dz
 }
 
-fn mmb_load_order_key(req: &LoadMmbRequest, self_pos: Vec3) -> f32 {
+/// The distances that keep a zone placement queued until the player nears it.
+#[derive(Debug, Clone, Copy)]
+struct MmbLoadRadii {
+    /// Squared load radius for placements culled on the zone draw distance.
+    draw_distance_sq: f32,
+    /// The draw-distance setting that scales a LOD-flagged placement's far distance.
+    draw_scale: f32,
+}
+
+impl MmbLoadRadii {
+    fn new(draw_world: f32, draw_scale: f32) -> Self {
+        let radius = draw_world * crate::dat_mzb::MMB_LOAD_DISTANCE_MARGIN;
+        Self {
+            draw_distance_sq: radius * radius,
+            draw_scale,
+        }
+    }
+
+    /// Squared load radius for one placement. A LOD-flagged placement is culled on its
+    /// own far distance rather than the zone draw distance, so it loads within that.
+    fn radius_sq(&self, req: &LoadMmbRequest) -> f32 {
+        match req.lod {
+            Some(lod) if lod.uses_lod_rendering => {
+                let margin = crate::dat_mzb::MMB_LOAD_DISTANCE_MARGIN;
+                self.draw_scale * lod.thresholds.far_sq * margin * margin
+            }
+            _ => self.draw_distance_sq,
+        }
+    }
+}
+
+/// Queue order: entity spawns first, then zone placements by distance over their own
+/// load radius. A key above 1 lies outside that radius, as does every later key.
+fn mmb_load_order_key(req: &LoadMmbRequest, self_pos: Vec3, radii: MmbLoadRadii) -> f32 {
     if is_zone_placement(req) {
-        mmb_dist_sq_xz(req, self_pos)
+        mmb_dist_sq_xz(req, self_pos) / radii.radius_sq(req).max(f32::MIN_POSITIVE)
     } else {
         -1.0
     }
@@ -467,13 +500,13 @@ pub fn process_load_mmb_requests(
     queue.last_eval_pos = self_pos;
     queue.budget_deferred = false;
 
+    let radii = MmbLoadRadii::new(draw.world, settings.draw_distance_scale);
     if let Some(self_pos) = self_pos {
         queue.pending.make_contiguous().sort_by(|a, b| {
-            mmb_load_order_key(a, self_pos).total_cmp(&mmb_load_order_key(b, self_pos))
+            mmb_load_order_key(a, self_pos, radii)
+                .total_cmp(&mmb_load_order_key(b, self_pos, radii))
         });
     }
-    let load_radius = draw.world * crate::dat_mzb::MMB_LOAD_DISTANCE_MARGIN;
-    let load_radius_sq = load_radius * load_radius;
 
     let mut mmb_logged: std::collections::HashSet<(u32, usize)> = std::collections::HashSet::new();
 
@@ -505,7 +538,7 @@ pub fn process_load_mmb_requests(
 
     while let Some(req) = queue.pending.pop_front() {
         if let Some(self_pos) = self_pos {
-            if is_zone_placement(&req) && mmb_dist_sq_xz(&req, self_pos) > load_radius_sq {
+            if mmb_load_order_key(&req, self_pos, radii) > 1.0 {
                 retained.push_back(req);
                 retained.append(&mut queue.pending);
                 break;
@@ -1007,8 +1040,8 @@ fn mesh_debug_bundle(
 mod tests {
     use super::{
         drop_pooled_textures, mmb_dist_sq_xz, mmb_load_order_key, mmb_repass_needed,
-        submesh_alpha_mode, submesh_texture, LoadMmbRequest, LoadedMmb, MmbParseCache,
-        NamedTexture, MMB_REEVAL_MOVE_YALMS,
+        submesh_alpha_mode, submesh_texture, LoadMmbRequest, LoadedMmb, MmbLoadRadii,
+        MmbParseCache, NamedTexture, MMB_REEVAL_MOVE_YALMS,
     };
     use crate::zone_texture::ffxi_alpha_remap;
     use bevy::prelude::{default, AlphaMode, Handle, Image, Mat4, Vec3};
@@ -1077,6 +1110,48 @@ mod tests {
         }
     }
 
+    // Selbina at the Minimum preset: farclip 302 scaled by 0.5.
+    const RADII: MmbLoadRadii = MmbLoadRadii {
+        draw_distance_sq: (151.0 * 1.25) * (151.0 * 1.25),
+        draw_scale: 0.5,
+    };
+
+    fn lod_flagged_placement_at(pos: Vec3) -> LoadMmbRequest {
+        LoadMmbRequest {
+            lod: Some(crate::dat_mzb::ZoneMeshLod {
+                thresholds: ffxi_dat::mzb::MmbLodThresholds {
+                    near_sq: 10.0 * 10.0,
+                    mid_sq: 100.0 * 100.0,
+                    far_sq: 1000.0 * 1000.0,
+                },
+                level_mask: 0b111,
+                uses_lod_rendering: true,
+            }),
+            ..zone_placement_at(pos)
+        }
+    }
+
+    #[test]
+    fn lod_flagged_placement_loads_within_its_far_distance() {
+        let self_pos = Vec3::ZERO;
+        // Past the draw-distance radius (188.75) but inside sqrt(0.5) * 1000 * 1.25.
+        let far_sea = Vec3::new(500.0, 0.0, 0.0);
+        assert!(mmb_load_order_key(&zone_placement_at(far_sea), self_pos, RADII) > 1.0);
+        assert!(mmb_load_order_key(&lod_flagged_placement_at(far_sea), self_pos, RADII) <= 1.0);
+        let beyond = Vec3::new(900.0, 0.0, 0.0);
+        assert!(mmb_load_order_key(&lod_flagged_placement_at(beyond), self_pos, RADII) > 1.0);
+    }
+
+    #[test]
+    fn unflagged_lod_placement_keeps_the_draw_distance_radius() {
+        let self_pos = Vec3::ZERO;
+        let mut req = lod_flagged_placement_at(Vec3::new(200.0, 0.0, 0.0));
+        if let Some(lod) = req.lod.as_mut() {
+            lod.uses_lod_rendering = false;
+        }
+        assert!(mmb_load_order_key(&req, self_pos, RADII) > 1.0);
+    }
+
     #[test]
     fn dist_key_ignores_vertical_axis() {
         let self_pos = Vec3::new(10.0, 999.0, 20.0);
@@ -1087,17 +1162,32 @@ mod tests {
     #[test]
     fn entity_spawns_sort_ahead_of_any_zone_placement() {
         let self_pos = Vec3::ZERO;
-        let entity = mmb_load_order_key(&entity_spawn_at(Vec3::new(500.0, 0.0, 500.0)), self_pos);
-        let nearest_prop =
-            mmb_load_order_key(&zone_placement_at(Vec3::new(0.1, 0.0, 0.0)), self_pos);
+        let entity = mmb_load_order_key(
+            &entity_spawn_at(Vec3::new(500.0, 0.0, 500.0)),
+            self_pos,
+            RADII,
+        );
+        let nearest_prop = mmb_load_order_key(
+            &zone_placement_at(Vec3::new(0.1, 0.0, 0.0)),
+            self_pos,
+            RADII,
+        );
         assert!(entity < nearest_prop);
     }
 
     #[test]
     fn nearer_zone_placement_sorts_first() {
         let self_pos = Vec3::ZERO;
-        let near = mmb_load_order_key(&zone_placement_at(Vec3::new(5.0, 0.0, 0.0)), self_pos);
-        let far = mmb_load_order_key(&zone_placement_at(Vec3::new(50.0, 0.0, 0.0)), self_pos);
+        let near = mmb_load_order_key(
+            &zone_placement_at(Vec3::new(5.0, 0.0, 0.0)),
+            self_pos,
+            RADII,
+        );
+        let far = mmb_load_order_key(
+            &zone_placement_at(Vec3::new(50.0, 0.0, 0.0)),
+            self_pos,
+            RADII,
+        );
         assert!(near < far);
     }
 
