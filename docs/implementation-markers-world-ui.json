@@ -1,0 +1,656 @@
+{
+  "schema_version": 1,
+  "scope": "Review of all 68 World/UI hits in the retained marker scan. Source classification is not executable fidelity evidence.",
+  "reference_boundary": "No client, binary research, account, database, settings or game asset was changed for this audit. Existing reference findings remain subject to their own identity and coverage gates.",
+  "source_commit": "a2729e847c97532228b1eb54661cb76a678322ef",
+  "scan": {
+    "path": "artifacts/implementation-marker-audit/hits.json",
+    "sha256": "7413abc79625c7b8efae55c544b0b66858e7b5baf738b64d44a4e7a5fda81030"
+  },
+  "source_sha256": {
+    "kuluu/src/launcher.rs": "91dd39f4ec83490d353f81522301b172090222f98c147db99063a3926ae9e12c",
+    "kuluu/src/view_native/camera_collision.rs": "f8ff9b94ed5a63e1a647f5b24f5fa0370f1930d2feb10bcf9f8264939377ecd2",
+    "kuluu/src/view_native/debug_heights.rs": "29100897e3e2d0131bc2b13857a0b381b9f7b5a0f22d4d36ceaa7d82da4ebd3b",
+    "kuluu/src/view_native/input.rs": "8cf5e96d62172e0811a1e9d3f7a268f14239cff8cf946ae0b7a96231cd3badee",
+    "kuluu/src/view_native/launcher_ui/account_create.rs": "80bc7c959860c510b0246360a505d4f3d6cec43519b9d6a58b75c20187ea4d36",
+    "kuluu/src/view_native/launcher_ui/change_password.rs": "54913eb674a6e000e21facb855bc43de23063472ef655240ff937dd1d0597d60",
+    "kuluu/src/view_native/launcher_ui/char_create.rs": "d663ec225ca206237f33063b9f46fa7d327dd3bad02249235d0fcdccfbe5b492",
+    "kuluu/src/view_native/launcher_ui/dat_setup.rs": "985e73824f9dfd8361957464201ef4f43a8f2d57018d76a79fb9b6a662c88794",
+    "kuluu/src/view_native/launcher_ui/login.rs": "63ba857347532a450004098c12ba49c6ac6110fa72e438fa43d27a003f98b4ae",
+    "kuluu/src/view_native/launcher_ui/server_edit.rs": "a9c820990c945cd330f3cadab5562bf9d3e10961a25366000e74c8e609f3a7c4",
+    "kuluu/src/view_native/launcher_ui/settings.rs": "317658a643206b2d92b63736331f2569f8f3e301d6a716fbaf6e8877f25ee24e",
+    "kuluu/src/view_native/model_viewer/panel.rs": "545d2beb6fe28182d43de1c99390119dd907a4498a0f7ebfcd8dcf49d53d8787",
+    "kuluu/src/view_native/perf_hud.rs": "d45fc22c917aae98c5e752dd03af24e25520166430f05da443d5faede29b3546",
+    "kuluu/src/view_native/text_input/auction.rs": "e7efe53dac7870b9990b58f99420df691070d2ac8cf3aa9d730eec13c745988a",
+    "kuluu/src/view_native/text_input/chat.rs": "5741f4265e538d849746c309d7c54d1a557eecc580121e06fc68519164cd3750",
+    "kuluu/src/view_native/text_input/death.rs": "3d3af90edb3c18785f7b666939f6af4f18ebe187106d7d86fe5be7776690662d",
+    "kuluu/src/view_native/text_input/delivery.rs": "3a3ddf091f8ecbc5e85b72a9cc1224ffffbdae907799b20f3ad372147141fdad",
+    "kuluu/src/view_native/text_input/dialog.rs": "0a8b93a4d4f8ab463189a434ce29f5db754fd9f345e04212fc5165fb4a45be8d",
+    "kuluu/src/view_native/text_input/engaged_action_menu.rs": "5fc472aac20c1630b6af3eae19c4378cdf5231edc07edd385a0ec05514bb2c94",
+    "kuluu/src/view_native/text_input/macros.rs": "960cf342398d87f5298a7b061776c6394a6565e4476e3f89d2291aaef2d9b727",
+    "kuluu/src/view_native/text_input/menu.rs": "7f6be1e6f6180df9b98860791588c346ddaf213f8b9e26177f95a9bc75740ca6",
+    "kuluu/src/view_native/text_input/mod.rs": "780560ba19fb74d476a710153eba73a011b84a12beace851359e7551a6689740",
+    "kuluu/src/view_native/text_input/provider_menu.rs": "9cc95538c42a821c4d8dfebd28f3d7c6945f909a6a80595d3fe419d330b183c8",
+    "kuluu/src/view_native/text_input/shop.rs": "0fffdd1a5e3c8ba411cbf77b444b6c25fb2115426a5b7308f3e416e42d48335b",
+    "kuluu/src/view_native/text_input/slash_apply.rs": "eb2c3e6604f7016447c4f5d79d7c027462d3271ddf124b5823f78a012cbfcffb",
+    "kuluu/src/view_native/text_input/target_action.rs": "264bb240cbfa20089751f0d9894f358b1e8b7a533f58a3710696dc6bd9e4c40c",
+    "kuluu/src/view_native/text_input/trade.rs": "27fdddd091885177f2f6040fda8aca420a9becc859956809ae59fb9cff2528c4",
+    "kuluu/src/view_native/text_input/view_house.rs": "12c12bd972bbfbf65f52e254507a44d055525d73b7d912fcc094b35717954d96",
+    "kuluu/src/view_native/text_input/world_commands.rs": "fa450411798a4798669aa4ba5891d5e18e92acc1146fdff5925c5da2fd20bdb2",
+    "kuluu/src/view_native/walker/live_tests.rs": "ad8c008975f06635926aede991f5bc2f2311cb7d37158ef312ae3eb960331d3a",
+    "kuluu/src/view_native/walker/step.rs": "4d49b32147bf8927ee28cd39d261f150706188b0aa73c92274dbe94cc24f1ff9",
+    "kuluu/src/view_native/widgets/mod.rs": "4b2787a1f1a20d11d10765f4c4a0642a29f2e7ef4c6df3598e296a22fdb2af6c",
+    "kuluu/src/view_native/widgets/text_field.rs": "2d0b1fc5e72e6e54242c0279f6dea3fbba713dfd3fd5cd82fb692fa5da33201f"
+  },
+  "supporting_sources": [
+    "kuluu/src/view_native/widgets/mod.rs::attach_display_owner",
+    "kuluu/src/view_native/widgets/text_field.rs::sync_display",
+    "kuluu/src/view_native/text_input/menu.rs::confirm_menu_at_cursor",
+    "kuluu/src/view_native/text_input/mod.rs::resolve_quick_action",
+    "kuluu-render/src/hud/quick_action.rs::entries_for",
+    "kuluu-session/src/lobby_client.rs::LobbyHandle::create_character",
+    "kuluu-session/src/lobby_client.rs::LobbyHandle::delete_character",
+    "kuluu/src/main.rs::Command::CreateChar"
+  ],
+  "counts": {
+    "corrected_native_guidance": 3,
+    "evidence_limited_omission": 1,
+    "diagnostic_fallback": 1,
+    "initialized_state": 1,
+    "test_fixture": 29,
+    "ui_placeholder": 24,
+    "unimplemented_runtime_route": 1,
+    "tracked_runtime_fallback": 1,
+    "optional_capability_fallback": 3,
+    "retained_runtime_fallback": 1,
+    "tracked_runtime_gap": 1,
+    "historical_wording": 2
+  },
+  "limitations": [
+    "The scan is lexical and does not enumerate every unfinished feature.",
+    "No runtime reachability or reference parity follows from a marker alone.",
+    "Source hashes scope the audit to the reviewed files, including concurrent local changes."
+  ],
+  "entries": [
+    {
+      "path": "kuluu/src/launcher.rs",
+      "snapshot_line": 151,
+      "marker": "\"no characters available (create flow not yet implemented \u2014 \\",
+      "disposition": "corrected_native_guidance",
+      "reason": "Terminal character-menu guidance was stale. Recovery now names existing GUI and create-char routes without direct database instructions.",
+      "related_beads": [
+        "kuluu-next-hcpa",
+        "kuluu-next-7m8.27"
+      ]
+    },
+    {
+      "path": "kuluu/src/launcher.rs",
+      "snapshot_line": 165,
+      "marker": "\"create: not yet implemented \u2014 `lobby_client::create_character` \\",
+      "disposition": "corrected_native_guidance",
+      "reason": "Terminal character-menu guidance was stale. Recovery now names existing GUI and create-char routes without direct database instructions.",
+      "related_beads": [
+        "kuluu-next-hcpa",
+        "kuluu-next-7m8.27"
+      ]
+    },
+    {
+      "path": "kuluu/src/launcher.rs",
+      "snapshot_line": 173,
+      "marker": "\"delete: not yet implemented \u2014 server supports view-port \\",
+      "disposition": "corrected_native_guidance",
+      "reason": "Terminal character-menu guidance was stale. Recovery now names existing GUI and create-char routes without direct database instructions.",
+      "related_beads": [
+        "kuluu-next-hcpa",
+        "kuluu-next-7m8.27"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/camera_collision.rs",
+      "snapshot_line": 707,
+      "marker": "// producer at FFXiMain.dll retail-2026-09 RVA 0xA692A..0xA6998 \u2014 is left unimplemented here, because",
+      "disposition": "evidence_limited_omission",
+      "reason": "The omitted actor-facing channel has no established direct-camera input contract. Legacy research remains unqualified; it cannot authorize implementation.",
+      "related_beads": [
+        "kuluu-next-dwfc.7",
+        "kuluu-next-7m8.17"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/debug_heights.rs",
+      "snapshot_line": 106,
+      "marker": "None => \"  baked actor: <not loaded yet \u2014 capsule placeholder>\".to_string(),",
+      "disposition": "diagnostic_fallback",
+      "reason": "The debug string reports missing baked actor data. This hit does not identify a gameplay placeholder implementation.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "snapshot_line": 2140,
+      "marker": "/// slots are still the placeholder ZERO (the frame before scene sync seeds",
+      "disposition": "initialized_state",
+      "reason": "The interpolation helper seeds an uninitialized position buffer from the current target. ZERO describes initial state, not missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "snapshot_line": 2757,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "snapshot_line": 2923,
+      "marker": ".expect(\"the self actor stub was just spawned\")",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "snapshot_line": 3021,
+      "marker": ".expect(\"the stub was just spawned\")",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "snapshot_line": 3082,
+      "marker": ".expect(\"the self actor stub was just spawned\")",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "snapshot_line": 3425,
+      "marker": "mmb_spawns: Err(String::from(\"test stub\")),",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/launcher_ui/account_create.rs",
+      "snapshot_line": 155,
+      "marker": "owner: Entity::PLACEHOLDER,",
+      "disposition": "ui_placeholder",
+      "reason": "TextFieldDisplay owner starts as Entity::PLACEHOLDER under its TextField. WidgetsPlugin binds the parent through attach_display_owner.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/launcher_ui/change_password.rs",
+      "snapshot_line": 161,
+      "marker": "owner: Entity::PLACEHOLDER,",
+      "disposition": "ui_placeholder",
+      "reason": "TextFieldDisplay owner starts as Entity::PLACEHOLDER under its TextField. WidgetsPlugin binds the parent through attach_display_owner.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/launcher_ui/char_create.rs",
+      "snapshot_line": 166,
+      "marker": "owner: Entity::PLACEHOLDER,",
+      "disposition": "ui_placeholder",
+      "reason": "TextFieldDisplay owner starts as Entity::PLACEHOLDER under its TextField. WidgetsPlugin binds the parent through attach_display_owner.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/launcher_ui/dat_setup.rs",
+      "snapshot_line": 285,
+      "marker": "owner: Entity::PLACEHOLDER,",
+      "disposition": "ui_placeholder",
+      "reason": "TextFieldDisplay owner starts as Entity::PLACEHOLDER under its TextField. WidgetsPlugin binds the parent through attach_display_owner.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/launcher_ui/dat_setup.rs",
+      "snapshot_line": 648,
+      "marker": "placeholder: \"/path/to/SquareEnix/FINAL FANTASY XI\".to_string(),",
+      "disposition": "ui_placeholder",
+      "reason": "The marker denotes an empty-field hint or its parameter. It does not stand for missing feature behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/launcher_ui/dat_setup.rs",
+      "snapshot_line": 708,
+      "marker": "placeholder: ffxi_client::DEFAULT_DOWNLOAD_NAME.to_string(),",
+      "disposition": "ui_placeholder",
+      "reason": "The marker denotes an empty-field hint or its parameter. It does not stand for missing feature behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/launcher_ui/login.rs",
+      "snapshot_line": 809,
+      "marker": "owner: Entity::PLACEHOLDER,",
+      "disposition": "ui_placeholder",
+      "reason": "TextFieldDisplay owner starts as Entity::PLACEHOLDER under its TextField. WidgetsPlugin binds the parent through attach_display_owner.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/launcher_ui/server_edit.rs",
+      "snapshot_line": 266,
+      "marker": "let placeholder = match form.flavor {",
+      "disposition": "ui_placeholder",
+      "reason": "The marker denotes an empty-field hint or its parameter. It does not stand for missing feature behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/launcher_ui/server_edit.rs",
+      "snapshot_line": 277,
+      "marker": "&placeholder,",
+      "disposition": "ui_placeholder",
+      "reason": "The marker denotes an empty-field hint or its parameter. It does not stand for missing feature behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/launcher_ui/server_edit.rs",
+      "snapshot_line": 409,
+      "marker": "placeholder: &str,",
+      "disposition": "ui_placeholder",
+      "reason": "The marker denotes an empty-field hint or its parameter. It does not stand for missing feature behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/launcher_ui/server_edit.rs",
+      "snapshot_line": 432,
+      "marker": "placeholder: placeholder.to_string(),",
+      "disposition": "ui_placeholder",
+      "reason": "The marker denotes an empty-field hint or its parameter. It does not stand for missing feature behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/launcher_ui/server_edit.rs",
+      "snapshot_line": 445,
+      "marker": "owner: Entity::PLACEHOLDER,",
+      "disposition": "ui_placeholder",
+      "reason": "TextFieldDisplay owner starts as Entity::PLACEHOLDER under its TextField. WidgetsPlugin binds the parent through attach_display_owner.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/launcher_ui/settings.rs",
+      "snapshot_line": 286,
+      "marker": "placeholder: var.to_string(),",
+      "disposition": "ui_placeholder",
+      "reason": "The marker denotes an empty-field hint or its parameter. It does not stand for missing feature behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/launcher_ui/settings.rs",
+      "snapshot_line": 299,
+      "marker": "owner: Entity::PLACEHOLDER,",
+      "disposition": "ui_placeholder",
+      "reason": "TextFieldDisplay owner starts as Entity::PLACEHOLDER under its TextField. WidgetsPlugin binds the parent through attach_display_owner.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/model_viewer/panel.rs",
+      "snapshot_line": 256,
+      "marker": "owner: Entity::PLACEHOLDER,",
+      "disposition": "ui_placeholder",
+      "reason": "TextFieldDisplay owner starts as Entity::PLACEHOLDER under its TextField. WidgetsPlugin binds the parent through attach_display_owner.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/model_viewer/panel.rs",
+      "snapshot_line": 300,
+      "marker": "owner: Entity::PLACEHOLDER,",
+      "disposition": "ui_placeholder",
+      "reason": "TextFieldDisplay owner starts as Entity::PLACEHOLDER under its TextField. WidgetsPlugin binds the parent through attach_display_owner.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/perf_hud.rs",
+      "snapshot_line": 932,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/auction.rs",
+      "snapshot_line": 623,
+      "marker": "\"[auction] Race sort is not implemented yet.\".to_string(),",
+      "disposition": "unimplemented_runtime_route",
+      "reason": "The equipment catalog exposes Race, but RaceFilter only prints an unavailable message. Canonical filtering behavior still needs observation.",
+      "related_beads": [
+        "kuluu-next-9se8",
+        "kuluu-next-7m8.9.9"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/auction.rs",
+      "snapshot_line": 1367,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/chat.rs",
+      "snapshot_line": 299,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/chat.rs",
+      "snapshot_line": 595,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/death.rs",
+      "snapshot_line": 208,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/delivery.rs",
+      "snapshot_line": 437,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/dialog.rs",
+      "snapshot_line": 217,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/engaged_action_menu.rs",
+      "snapshot_line": 523,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/engaged_action_menu.rs",
+      "snapshot_line": 1077,
+      "marker": "hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/macros.rs",
+      "snapshot_line": 628,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/macros.rs",
+      "snapshot_line": 675,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/menu.rs",
+      "snapshot_line": 572,
+      "marker": "push_system_chat_line(scene_state, format!(\"[menu] {label} \u2014 not implemented\"));",
+      "disposition": "tracked_runtime_fallback",
+      "reason": "Shared dispatch reports unsupported routes. Dynamic Items, Equipment and action rows are handled earlier; this fallback alone does not prove those features absent.",
+      "related_beads": [
+        "kuluu-next-zdd.6",
+        "kuluu-next-zdd.7",
+        "kuluu-next-zdd.20",
+        "kuluu-next-rmo",
+        "kuluu-next-7m8.30"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/menu.rs",
+      "snapshot_line": 2720,
+      "marker": "\"Trade should still be a stub\"",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/menu.rs",
+      "snapshot_line": 2789,
+      "marker": "// fallback so a lost wiring degrades to a visible \"not implemented\"",
+      "disposition": "test_fixture",
+      "reason": "The Current Time fallback test deliberately checks failure behavior when the earlier resource-aware route is bypassed.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/mod.rs",
+      "snapshot_line": 183,
+      "marker": "/// Both absent without TradeUiPlugin; root Trade then keeps its menu stub.",
+      "disposition": "optional_capability_fallback",
+      "reason": "Root Trade hands off to TradeUiPlugin when available. Omitted capability or invalid target deliberately retains a visible fallback.",
+      "related_beads": [
+        "kuluu-next-7m8.13.1"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/mod.rs",
+      "snapshot_line": 715,
+      "marker": "/// non-tradeable target, or a build without the plugin, keeps the stub.",
+      "disposition": "optional_capability_fallback",
+      "reason": "Root Trade hands off to TradeUiPlugin when available. Omitted capability or invalid target deliberately retains a visible fallback.",
+      "related_beads": [
+        "kuluu-next-7m8.13.1"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/mod.rs",
+      "snapshot_line": 1791,
+      "marker": "push_system_chat_line(scene_state, format!(\"[quick] {label} \u2014 not implemented\"));",
+      "disposition": "retained_runtime_fallback",
+      "reason": "Legacy QuickAction reports unsupported labels, including Macros. Repository search found consumers but no production construction of QuickAction state; live reachability remains unverified.",
+      "related_beads": [
+        "kuluu-next-zdd.20",
+        "kuluu-next-7m8.13.1"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/mod.rs",
+      "snapshot_line": 3173,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/mod.rs",
+      "snapshot_line": 3946,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/provider_menu.rs",
+      "snapshot_line": 1413,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/shop.rs",
+      "snapshot_line": 1005,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/slash_apply.rs",
+      "snapshot_line": 1390,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/target_action.rs",
+      "snapshot_line": 425,
+      "marker": "push_system_chat_line(scene_state, \"[menu] Trust \u2014 not implemented yet\".into());",
+      "disposition": "tracked_runtime_gap",
+      "reason": "TargetActionId::Trust still prints an unavailable message. Existing Trust work includes the empty and populated canonical observations.",
+      "related_beads": [
+        "kuluu-next-1fs"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/trade.rs",
+      "snapshot_line": 10,
+      "marker": "/// The Trade owner. Without it the root Trade row keeps its menu stub and the",
+      "disposition": "optional_capability_fallback",
+      "reason": "Documentation and omission tests describe TradeUiPlugin absence. The installed plugin has root and target-action request handlers.",
+      "related_beads": [
+        "kuluu-next-7m8.13.1"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/trade.rs",
+      "snapshot_line": 1092,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/trade.rs",
+      "snapshot_line": 1362,
+      "marker": "/// Without TradeUiPlugin the root Trade row keeps its menu stub: no pane,",
+      "disposition": "test_fixture",
+      "reason": "Documentation and omission tests describe TradeUiPlugin absence. The installed plugin has root and target-action request handlers.",
+      "related_beads": [
+        "kuluu-next-7m8.13.1"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/trade.rs",
+      "snapshot_line": 1394,
+      "marker": "\"expected the menu stub line, got {toasts:?}\"",
+      "disposition": "test_fixture",
+      "reason": "Documentation and omission tests describe TradeUiPlugin absence. The installed plugin has root and target-action request handlers.",
+      "related_beads": [
+        "kuluu-next-7m8.13.1"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/view_house.rs",
+      "snapshot_line": 1385,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/world_commands.rs",
+      "snapshot_line": 894,
+      "marker": "window: Entity::PLACEHOLDER,",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/world_commands.rs",
+      "snapshot_line": 2246,
+      "marker": "hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),",
+      "disposition": "test_fixture",
+      "reason": "The marker belongs to a test fixture or synthetic input event inside a cfg(test) module.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/walker/live_tests.rs",
+      "snapshot_line": 271,
+      "marker": "/// continues UNDER the treads \u2014 the geometry the free-move + column-snap stub",
+      "disposition": "historical_wording",
+      "reason": "The word stub describes the replaced walker. Current step logic and the measured stair regression fixture implement the relevant path.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/walker/step.rs",
+      "snapshot_line": 2,
+      "marker": "//! authority in one place, replacing the stub's free move + column snap.",
+      "disposition": "historical_wording",
+      "reason": "The word stub describes the replaced walker. Current step logic and the measured stair regression fixture implement the relevant path.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/widgets/mod.rs",
+      "snapshot_line": 50,
+      "marker": "owner: Entity::PLACEHOLDER,",
+      "disposition": "ui_placeholder",
+      "reason": "The hit is a text-field hint, its configuration, or initial owner binding. attach_display_owner resolves owned display entities before presentation.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/widgets/mod.rs",
+      "snapshot_line": 62,
+      "marker": "if display.owner == Entity::PLACEHOLDER && q_field.get(child_of.parent()).is_ok() {",
+      "disposition": "ui_placeholder",
+      "reason": "The hit is a text-field hint, its configuration, or initial owner binding. attach_display_owner resolves owned display entities before presentation.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/widgets/mod.rs",
+      "snapshot_line": 102,
+      "marker": "placeholder: \"enter name\".into(),",
+      "disposition": "ui_placeholder",
+      "reason": "The hit is a text-field hint, its configuration, or initial owner binding. attach_display_owner resolves owned display entities before presentation.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/widgets/mod.rs",
+      "snapshot_line": 110,
+      "marker": "placeholder: \"\u2022\u2022\u2022\u2022\u2022\".into(),",
+      "disposition": "ui_placeholder",
+      "reason": "The hit is a text-field hint, its configuration, or initial owner binding. attach_display_owner resolves owned display entities before presentation.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/widgets/text_field.rs",
+      "snapshot_line": 19,
+      "marker": "pub placeholder: String,",
+      "disposition": "ui_placeholder",
+      "reason": "The hit is a text-field hint, its configuration, or initial owner binding. attach_display_owner resolves owned display entities before presentation.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/widgets/text_field.rs",
+      "snapshot_line": 47,
+      "marker": "pub placeholder: String,",
+      "disposition": "ui_placeholder",
+      "reason": "The hit is a text-field hint, its configuration, or initial owner binding. attach_display_owner resolves owned display entities before presentation.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/widgets/text_field.rs",
+      "snapshot_line": 60,
+      "marker": "placeholder: props.placeholder,",
+      "disposition": "ui_placeholder",
+      "reason": "The hit is a text-field hint, its configuration, or initial owner binding. attach_display_owner resolves owned display entities before presentation.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu/src/view_native/widgets/text_field.rs",
+      "snapshot_line": 365,
+      "marker": "field.placeholder.clone()",
+      "disposition": "ui_placeholder",
+      "reason": "An unfocused empty field intentionally displays its configured hint. Populated and focused fields use their value or the Bevy text input owner.",
+      "related_beads": []
+    }
+  ]
+}
