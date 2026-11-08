@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.7.2",
+  "parent": "kuluu-next-f6s0.18.11.7",
+  "scope": "Native request-selector correction from prior-session observations. No new binary research or live fidelity claim.",
+  "native_base": "78f432fb0ddba8da418ad1960e1893e48c35d0a0",
+  "specification": {
+    "path": "docs/event-admission-provider-observations.json",
+    "sha256": "8f73265518c3e4a3b3ca5a591319dd6e460058ccb9cf905797e82a670bc5d69c",
+    "commit": "78f432fb0ddba8da418ad1960e1893e48c35d0a0"
+  },
+  "reference_identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "game_version": "30261006_0",
+    "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+    "local_reference_changes": "none",
+    "settings": "Static original-instruction research. No rendering, fonts, texture packs, addons, overlays, accounts, servers or measured frame timing.",
+    "text_check": "Installed text independently decompressed and compared with the unpacked image before execution."
+  },
+  "architecture": {
+    "owner": "Existing pure EventVm request resolution and canonical scheduler. CutscenePlugin/DialogUiPlugin retain integration through kuluu-next-7m8.25.",
+    "contract": "Fallible request identity resolution distinguishes unavailable member providers from valid owner, player and literal identities.",
+    "ordering": "Resolve before insertion or later request-phase polling. An unresolved checked request clears its phase and advances without inspecting owner tags.",
+    "cleanup": "Existing event-scope disposal remains authoritative. Missing resolution does not retire previously queued unrelated tasks.",
+    "composition": "No added plugin registration, dispatcher, output owner or feature requirement. Actual membership providers remain separate work."
+  },
+  "behavior": [
+    "Unconnected member selectors return unavailable instead of manufacturing an owner identity.",
+    "Unmapped selector gaps retain literal identity and use checked DAT lookup.",
+    "Ordinary, checked and enqueue-wait requests do not insert false owner tasks.",
+    "Later checked-request polls clear their phase on unavailable member resolution while preserving existing tasks.",
+    "The native priority poll no longer waits on an invented owner target.",
+    "Existing local-player, explicit event-entity, zero-high-byte owner and literal-target request paths remain available."
+  ],
+  "verification": {
+    "isolation": "Owned temporary checkout at the native base, using the existing shared Cargo target. Concurrent session and protocol changes were excluded.",
+    "commands": [
+      "python3 scripts/cargo.py test -p ffxi-event -p kuluu-session --lib",
+      "python3 scripts/cargo.py clippy -p ffxi-event -p kuluu-session --lib -- -D warnings -A clippy::disallowed_methods",
+      "rustfmt --check --edition 2021 ffxi-event/src/vm/scene.rs ffxi-event/src/vm/scene/selector_tests.rs",
+      "git diff --check"
+    ],
+    "event_tests": 250,
+    "session_tests": 783,
+    "existing_ignored_session_tests": 2,
+    "new_regression_tests": 6,
+    "new_scenario_cases": 377,
+    "before": "The original native code inserted an extra priority-eight, tag-one task on the owner for an unavailable member selector.",
+    "cases": {
+      "missing_member_insertion": 66,
+      "missing_member_later_phases": 88,
+      "literal_gap_destination": 96,
+      "literal_gap_missing_block": 96,
+      "valid_owner_player_literal_controls": 9,
+      "unresolved_member_native_priority_poll": 22
+    },
+    "socket_fixtures": "Initial sandboxed run denied loopback and Unix socket fixtures. The exact suite passed with local socket permission.",
+    "clippy": "Strict production libraries passed with the existing CI disallowed_methods exception.",
+    "logs": {
+      "before.log": "ec3ad69e40b019803b935d0c185e9eee33e0df37888773b181b62c7a495e637e",
+      "sandbox-tests.log": "536c1ef4acd07860884309f7b64fa3a1c0fbe929deb44a9389a17329108f4e35",
+      "tests.log": "356e0a2b85d3c188301693aa47a91fb5bb5528bf197be67791a7d362ab886cd1",
+      "clippy.log": "fac276c0b6bbb64aa832141341814cdbae821d446137ba92a51cfd9c6e5b7979",
+      "storage.json": "3457021415cc1cef0bb21c8fa4d5205f701e7664b0e7c6b680ba40289092bfa7"
+    },
+    "source_sha256": {
+      "ffxi-event/src/vm/scene.rs": "3aac9a3ab62c34bd6224fa42858b2c6d5c6d492893e018ff58e5cfe0da7014d7",
+      "ffxi-event/src/vm/scene/selector_tests.rs": "28c50b30d70cf6b7c84c3374fe2d7bc9d0707e02bde9746defddb27114fa4bb1"
+    },
+    "comment_review": "Reviewed only this session's resolver documentation and provider limitation comment against docs/comment-policy.md."
+  },
+  "limits": [
+    "No actual party/alliance provider or live member-disappearance sequence was exercised. Native later-phase unavailable outcomes are covered.",
+    "The priority-poll check proves the native false-owner correction. Complete original opcode 0x2A caller parity remains unqualified.",
+    "Broader entity identity, participation and suppression providers remain in the parent.",
+    "No account, server, rendered frame, transport delivery, measured timing or paired client comparison was used.",
+    "Bootstrap initialization, global completion, plugin extraction and whole-client fidelity remain open."
+  ]
+}

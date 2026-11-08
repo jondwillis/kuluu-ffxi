@@ -648,17 +648,16 @@ impl EventVm {
         self.with_task_vm(keys[index], f).unwrap()
     }
 
-    /// The target actor a REQSET-family opcode names: the local player maps to
-    /// the zone block, the event entity selector to this scene's own actor, and
-    /// everything else is its literal server id.
-    fn reqset_actor(&self, target: ActorLookup) -> u32 {
+    /// Resolve request operands without inventing identities for unavailable members.
+    /// Special-selector gaps retain their literal identity.
+    fn reqset_actor(&self, target: ActorLookup) -> Option<u32> {
         let scene = self.scene.as_ref().unwrap();
-        if target.is_local_player() {
-            ZONE_PLAYER_ACTOR
-        } else if target.is_event_entity() {
-            scene.actor
-        } else {
-            target.server_id().unwrap_or(scene.actor)
+        match target.0 {
+            // Member providers are not connected to this controller; admission must fail until they supply an identity.
+            0x7FFF_FFC1..=0x7FFF_FFD1 | 0x7FFF_FFF1..=0x7FFF_FFF5 => None,
+            _ if target.is_local_player() => Some(ZONE_PLAYER_ACTOR),
+            _ if target.is_event_entity() => Some(scene.actor),
+            _ => Some(target.0),
         }
     }
 
@@ -834,7 +833,15 @@ impl EventVm {
         match op {
             OP_REQSET | OP_REQSET_CHECKED | OP_REQUEST_WAIT => {
                 let priority = self.byte_at(REQSET_PRIORITY_OFS);
-                let actor = self.reqset_actor(ActorLookup(self.eventgetcode2(REQSET_ACTOR_OFS)));
+                let Some(actor) =
+                    self.reqset_actor(ActorLookup(self.eventgetcode2(REQSET_ACTOR_OFS)))
+                else {
+                    if op != OP_REQSET {
+                        self.set_request_phase(RequestPhase::New);
+                    }
+                    self.advance(op);
+                    return None;
+                };
                 let tag = self.byte_at(REQSET_TAG_OFS);
                 let phase = if op == OP_REQSET {
                     RequestPhase::New
@@ -882,7 +889,7 @@ impl EventVm {
             OP_REQWAIT => {
                 let priority = self.byte_at(REQWAIT_PRIORITY_OFS);
                 let actor = self.reqset_actor(ActorLookup(self.eventgetcode2(REQSET_ACTOR_OFS)));
-                if self.request_at_or_below(actor, priority) {
+                if actor.is_some_and(|actor| self.request_at_or_below(actor, priority)) {
                     self.parked_on_request = true;
                     self.scene.as_mut().unwrap().held = true;
                     return Some(StepResult::Waiting);
@@ -1468,3 +1475,6 @@ mod request_admission_tests {
 
 #[cfg(test)]
 mod canonical_tests;
+
+#[cfg(test)]
+mod selector_tests;
