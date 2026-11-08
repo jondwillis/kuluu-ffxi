@@ -1101,6 +1101,7 @@ impl EventVm {
         self.force_cancelled = true;
         self.finished = true;
         self.pending_ack = None;
+        self.scene_actions.clear();
         self.event_signals.lock().unwrap().send_tag_pending = false;
         self.wait = None;
         self.action_holds.clear();
@@ -1517,6 +1518,12 @@ impl EventVm {
             || self.pending_action_starts.iter().any(|(a, _)| *a == actor)
     }
 
+    fn arm_pending_tag(&mut self, tag: PendingTag) {
+        self.scene_actions
+            .push(scene::SceneAction::PendingTag(tag.clone()));
+        self.pending_ack = Some(tag);
+    }
+
     fn arm_wait(&mut self, initial: impl FnOnce(&Self) -> f32, advance: usize) -> StepResult {
         let mut remaining = self.task_wait_remaining();
         if remaining < 0.0 {
@@ -1908,7 +1915,7 @@ impl EventVm {
                 OP_SENDTAG => match self.byte_at(1) {
                     0 => {
                         self.event_signals.lock().unwrap().send_tag_pending = true;
-                        self.pending_ack = Some(PendingTag::SendTag {
+                        self.arm_pending_tag(PendingTag::SendTag {
                             end_para: self.work_zone(1) as u32,
                         });
                         self.exec_pointer += 2;
@@ -1941,7 +1948,7 @@ impl EventVm {
                         // authored literal, not a stand-in for TAU, so it stays exact.
                         #[allow(clippy::approx_constant)]
                         let radians = self.getworkofs(8, 0) as f32 * 6.283 * 0.00024414062;
-                        self.pending_ack = Some(PendingTag::SendXzy {
+                        self.arm_pending_tag(PendingTag::SendXzy {
                             x: self.getworkofs(2, 0) as f32 * XZY_COORD_SCALE,
                             y: self.getworkofs(4, 0) as f32 * XZY_COORD_SCALE,
                             z: self.getworkofs(6, 0) as f32 * XZY_COORD_SCALE,
@@ -1961,7 +1968,7 @@ impl EventVm {
                     0 => {
                         if self.pending_ack.is_none() {
                             self.a7_result = 0;
-                            self.pending_ack = Some(PendingTag::Registration {
+                            self.arm_pending_tag(PendingTag::Registration {
                                 end_para: self.work_zone(1) as u32,
                             });
                         }
@@ -1984,7 +1991,7 @@ impl EventVm {
                 OP_A6_SUBMAP => match self.byte_at(1) {
                     0 => {
                         if self.pending_ack.is_none() {
-                            self.pending_ack = Some(PendingTag::SubMapNum);
+                            self.arm_pending_tag(PendingTag::SubMapNum);
                         }
                         let tag = self.pending_ack.clone().expect("armed above");
                         return StepResult::AwaitServerAck(tag);
@@ -2010,7 +2017,7 @@ impl EventVm {
                     0 => return self.arm_host_wait(self.getworkofs(1, 0) as f32, 4),
                     1 => {
                         if self.pending_ack.is_none() {
-                            self.pending_ack = Some(PendingTag::DeliveryOpen);
+                            self.arm_pending_tag(PendingTag::DeliveryOpen);
                         }
                         let tag = self.pending_ack.clone().expect("armed above");
                         return StepResult::AwaitServerAck(tag);
@@ -3482,6 +3489,12 @@ mod tests {
             e.step(),
             StepResult::AwaitServerAck(PendingTag::SendTag { end_para: 0 }),
             "the owner parks on its 0x43 poll"
+        );
+        assert_eq!(
+            e.take_scene_actions(),
+            [scene::SceneAction::PendingTag(PendingTag::SendTag {
+                end_para: 0
+            })]
         );
         e.apply_pending_num(&[11, 22, 33, 44, 55, 66, 77, 88]);
         e.ack_server();

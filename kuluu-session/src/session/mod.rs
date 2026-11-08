@@ -5,7 +5,6 @@ use crate::chat_sources::ChatReceiptScope;
 pub(crate) mod event_transport;
 use crate::event_bus::EventSender;
 use anyhow::{anyhow, Context, Result};
-use ffxi_event::PendingTag;
 use ffxi_proto::{decode, framing};
 use tokio::sync::mpsc;
 
@@ -2590,89 +2589,6 @@ fn is_fresh_bundle(last_applied: Option<u16>, incoming: u16) -> bool {
     }
 }
 
-/// Send the c2s half of a pending tag round-trip: an EVENT_END subpacket with
-/// Mode=UpdatePending for a plain tag, or the position-tag packet (the only
-/// mode its validator accepts). Both process() functions push s2c EVENTUCOFF
-/// EventRecvPending back; the keepalive intercept on that ack calls
-/// [`crate::event_dialog::DialogSession::ack_server`] to release the VM's hold
-/// and run on (vendor/server/src/map/packets/c2s/0x05b_eventend.cpp,
-/// 0x05c_eventendxzy.cpp GP_CLI_COMMAND_EVENTEND*::process).
-async fn send_pending_tag(
-    map: &mut MapClient,
-    sub_seq: &mut u16,
-    server_last_seq: u16,
-    current_zone_id: u16,
-    unique_no: u32,
-    act_index: u16,
-    event_id: u16,
-    tag: &PendingTag,
-) {
-    let payload = match tag {
-        PendingTag::SendTag { end_para } | PendingTag::Registration { end_para } => {
-            build_subpacket_event_end(
-                *sub_seq,
-                unique_no,
-                act_index,
-                current_zone_id,
-                event_id,
-                *end_para,
-                ffxi_proto::map::c2s::event_end_mode::UPDATE_PENDING,
-            )
-        }
-        PendingTag::SendXzy {
-            x,
-            y,
-            z,
-            dir,
-            end_para,
-        } => build_subpacket_event_end_xzy(
-            *sub_seq,
-            unique_no,
-            *x,
-            *y,
-            *z,
-            *dir,
-            *end_para,
-            act_index,
-            current_zone_id,
-            event_id,
-        ),
-        // 0xB2 case 1: the delivery-mode request is the 0x04D PBX open, not an
-        // event-end subpacket (vendor/server/src/map/packets/c2s/0x04d_pbx.cpp).
-        PendingTag::DeliveryOpen => {
-            build_subpacket_pbx(*sub_seq, &crate::state::DeliveryBoxOp::DeliOpen)
-        }
-        // 0xA6 case 0: the header-only 0x0EB sub-map request; the 0x10E s2c is
-        // its answer (vendor/server/src/map/packets/c2s/0x0eb_reqsubmapnum.cpp).
-        PendingTag::SubMapNum => build_subpacket_reqsubmapnum(*sub_seq),
-    };
-    *sub_seq = sub_seq.wrapping_add(1);
-    let header = datagram_header_id(*sub_seq);
-    tracing::trace!(
-        target: "event_trace",
-        unique_no,
-        act_index,
-        event_id,
-        ?tag,
-        header,
-        server_last_seq,
-        "sending event pending tag"
-    );
-    if let Err(e) = map.send_encrypted(&payload, header, server_last_seq).await {
-        tracing::warn!(error = %e, "pending-tag c2s send failed");
-    } else {
-        tracing::trace!(
-            target: "event_trace",
-            unique_no,
-            act_index,
-            event_id,
-            ?tag,
-            header,
-            "event pending tag sent"
-        );
-    }
-}
-
 /// Route a server-initiated event into the event VM: display it when the VM
 /// can drive it (EVENT_END goes out when the script ends), auto-release it
 /// otherwise so the char never sticks server-side InEvent (which rejects
@@ -2683,6 +2599,7 @@ async fn begin_server_event(
     sub_seq: &mut u16,
     server_last_seq: u16,
     current_zone_id: u16,
+    position: &mut Position,
     dialog_session: &mut crate::event_dialog::DialogSession,
     trigger: EventTrigger,
     event_tx: &EventSender,
@@ -2707,6 +2624,29 @@ async fn begin_server_event(
         );
         return;
     };
+    let initial = event_transport::prepare_initial(
+        dialog_session,
+        (unique_no, act_index, event_id),
+        current_zone_id,
+        sub_seq,
+        position,
+        event_tx,
+    );
+    if let Err(error) = initial.send(map, server_last_seq).await {
+        tracing::warn!(%error, event_id, "initial event action submission failed");
+        dialog_session.clear();
+        cutscene.end(crate::event_dialog::EventSessionExit::Cancelled, event_tx);
+        auto_event_end.push((
+            unique_no,
+            act_index,
+            event_id,
+            ffxi_event::EVENT_CANCELLED_END_PARA,
+        ));
+        let _ = event_tx.send(AgentEvent::Error {
+            message: error.to_string(),
+        });
+        return;
+    }
     let cues = dialog_session.take_cues();
     if dialog_session.take_frame_closed() {
         let _ = event_tx.send(AgentEvent::DialogDismissed);
@@ -2743,27 +2683,6 @@ async fn begin_server_event(
             cutscene.start(id, event_tx);
             let _ = event_tx.send(AgentEvent::EventStart { event_id: id });
             pending_event_end.push((unique_no, act_index, event_id));
-        }
-        crate::event_dialog::Begin::AwaitServerAck(tag) => {
-            // The script opened on a pending tag (0x43/0x47 case 0): the event
-            // is live server-side and owes its first frame to the s2c ack, so
-            // it tracks like Waiting until then.
-            // research/XiEvents/OpCodes/0x0043.md
-            let id = crate::event_dialog::agent_event_id(unique_no, event_id);
-            cutscene.start(id, event_tx);
-            let _ = event_tx.send(AgentEvent::EventStart { event_id: id });
-            pending_event_end.push((unique_no, act_index, event_id));
-            send_pending_tag(
-                map,
-                sub_seq,
-                server_last_seq,
-                current_zone_id,
-                unique_no,
-                act_index,
-                event_id,
-                &tag,
-            )
-            .await;
         }
         crate::event_dialog::Begin::Undriveable { stopped_op, reason } => {
             tracing::warn!(
@@ -3156,21 +3075,6 @@ async fn keepalive_loop(
                                 // next message wait; if none follows, the scene
                                 // just plays out (kuluu-bxts: cancel latch).
                                 crate::event_dialog::Advance::Waiting => {}
-                                crate::event_dialog::Advance::AwaitServerAck(tag) => {
-                                    if let Some((u, a, n)) = dialog_session.active_end() {
-                                        send_pending_tag(
-                                            map,
-                                            &mut sub_seq,
-                                            server_last_seq,
-                                            current_zone_id,
-                                            u,
-                                            a,
-                                            n,
-                                            &tag,
-                                        )
-                                        .await;
-                                    }
-                                }
                             }
                         } else if !pending_event_end.is_empty() {
                             let mut payload = Vec::new();
@@ -3356,21 +3260,6 @@ async fn keepalive_loop(
                                     let _ = event_tx.send(AgentEvent::EventEnded);
                                 }
                                 crate::event_dialog::Advance::Waiting => {}
-                                crate::event_dialog::Advance::AwaitServerAck(tag) => {
-                                    if let Some((u, a, n)) = dialog_session.active_end() {
-                                        send_pending_tag(
-                                            map,
-                                            &mut sub_seq,
-                                            server_last_seq,
-                                            current_zone_id,
-                                            u,
-                                            a,
-                                            n,
-                                            &tag,
-                                        )
-                                        .await;
-                                    }
-                                }
                             }
                         } else {
                             let payload = build_subpacket_event_end(
@@ -4791,21 +4680,6 @@ async fn keepalive_loop(
                             let _ = event_tx.send(AgentEvent::EventEnded);
                         }
                         crate::event_dialog::Advance::Waiting => {}
-                        crate::event_dialog::Advance::AwaitServerAck(tag) => {
-                            if let Some((u, a, n)) = dialog_session.active_end() {
-                                send_pending_tag(
-                                    map,
-                                    &mut sub_seq,
-                                    server_last_seq,
-                                    current_zone_id,
-                                    u,
-                                    a,
-                                    n,
-                                    &tag,
-                                )
-                                .await;
-                            }
-                        }
                     }
                 }
 
@@ -4917,6 +4791,7 @@ async fn keepalive_loop(
                             &mut sub_seq,
                             server_last_seq,
                             current_zone_id,
+                            &mut self_pos,
                             &mut dialog_session,
                             EventTrigger {
                                 event_zone: ev.event_num,
@@ -5238,7 +5113,7 @@ async fn keepalive_loop(
 
                             if event_transport::server_ack_matches(&mut dialog_session, &sub)
                             {
-                                let Some((u, a, n)) = dialog_session.active_end() else {
+                                let Some(_) = dialog_session.active_end() else {
                                     continue;
                                 };
                                 let Some(step) = event_transport::prepare(
@@ -5267,9 +5142,6 @@ async fn keepalive_loop(
                                     }
                                     crate::event_dialog::Advance::Ended { error, .. } => {
                                         event_transport::finish_server_ack(error, &mut cutscene, &event_tx);
-                                    }
-                                    crate::event_dialog::Advance::AwaitServerAck(tag) => {
-                                        send_pending_tag(map, &mut sub_seq, server_last_seq, current_zone_id, u, a, n, &tag).await;
                                     }
                                     crate::event_dialog::Advance::Waiting => {}
                                 }
@@ -5438,6 +5310,7 @@ async fn keepalive_loop(
                                         &mut sub_seq,
                                         server_last_seq,
                                         current_zone_id,
+                            &mut self_pos,
                                         &mut dialog_session,
                                         trigger,
                                         &event_tx,

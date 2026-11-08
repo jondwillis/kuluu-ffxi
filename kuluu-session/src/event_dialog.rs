@@ -44,13 +44,9 @@ pub enum Advance {
         /// the cutscene scope with [`EventSessionExit::Cancelled`].
         error: Option<String>,
     },
-    /// The scene is holding on a timed wait: no frame to show, and the event
-    /// stays open. The caller must not send EVENT_END on this.
+    /// The event remains active without a new frame, including during acknowledgement waits.
+    /// Outgoing commands travel through the prepared action stream.
     Waiting,
-    /// The VM holds a pending tag awaiting its s2c ack: the caller sends the
-    /// c2s half now and holds until EVENTUCOFF EventRecvPending arrives; no
-    /// frame to show, and the event stays open (no EVENT_END on this either).
-    AwaitServerAck(PendingTag),
 }
 
 /// Outcome of starting a VM-driven event.
@@ -148,13 +144,8 @@ pub enum Begin {
         stopped_op: Option<u8>,
         reason: UndriveableReason,
     },
-    /// The scene opened on a timed wait — a fade before the first line. The
-    /// event stays open and [`DialogSession::tick`] carries it forward.
+    /// The event remains active while timed work or an acknowledgement is pending.
     Waiting,
-    /// The VM opened holding a pending tag: the caller sends the c2s half now;
-    /// the s2c ack drives [`DialogSession::ack_server`], which resumes with the
-    /// first frame or end.
-    AwaitServerAck(PendingTag),
 }
 
 /// One server-dispatched event trigger, normalised across 0x32/0x33/0x34.
@@ -508,15 +499,10 @@ impl DialogSession {
                     reason: UndriveableReason::StoppedOnOpcode,
                 }
             }
-            DialogStep::Waiting => {
+            DialogStep::Waiting | DialogStep::AwaitServerAck(_) => {
                 self.runner = Some(runner);
                 self.active = Some(active);
                 Begin::Waiting
-            }
-            DialogStep::AwaitServerAck(tag) => {
-                self.runner = Some(runner);
-                self.active = Some(active);
-                Begin::AwaitServerAck(tag)
             }
         }
     }
@@ -787,7 +773,6 @@ impl DialogSession {
             Advance::Frame(_) => "frame",
             Advance::Ended { .. } => "ended",
             Advance::Waiting => "waiting",
-            Advance::AwaitServerAck(_) => "server_ack",
         };
         tracing::trace!(
             target: "event_trace",
@@ -885,8 +870,7 @@ impl DialogSession {
                     )),
                 }
             }
-            DialogStep::Waiting => Advance::Waiting,
-            DialogStep::AwaitServerAck(tag) => Advance::AwaitServerAck(tag),
+            DialogStep::Waiting | DialogStep::AwaitServerAck(_) => Advance::Waiting,
         };
         match &advance {
             Advance::Frame(dialog) => self.arm_auto_advance(dialog.auto_advance),
@@ -986,6 +970,7 @@ impl DialogSession {
     }
 
     pub fn clear(&mut self) {
+        self.cues.clear();
         self.scene_actions.clear();
         self.finish();
     }
@@ -4121,7 +4106,7 @@ pub(crate) mod tests {
                 npc_name: None,
             };
             assert!(
-                matches!(session.begin(trigger).unwrap(), Begin::AwaitServerAck(_)),
+                matches!(session.begin(trigger).unwrap(), Begin::Waiting),
                 "the send-tag parks on its s2c ack"
             );
             // First tick: records the parked tuple, still within the grace.

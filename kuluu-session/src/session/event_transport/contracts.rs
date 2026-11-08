@@ -165,8 +165,7 @@ struct Host {
     map: MapClient,
 }
 impl Host {
-    /// Offline fixture socket: an ephemeral UDP bind with no server behind
-    /// it; a tag send from Begin::AwaitServerAck just drops.
+    /// Offline fixture socket with no server behind its ephemeral UDP bind.
     async fn new(dat: EventDat, gil: i32) -> Self {
         let (events, receiver) = crate::event_bus::EventSender::channel(64);
         let map = MapClient::connect_with_local_sync(
@@ -196,6 +195,7 @@ impl Host {
             &mut self.sequence,
             0,
             ZONE,
+            &mut self.position,
             &mut self.dialog,
             trigger(gil),
             &self.events,
@@ -274,9 +274,14 @@ impl Host {
     fn request(&mut self) {
         let step = self.step(Drive::Tick(TICK));
         assert!(matches!(step.advance, Advance::Waiting));
-        let packets = packets(&step);
-        assert_eq!(packets.len(), 1);
-        assert_eq!(packets[0].opcode, map::event_position_wire::OPCODE);
+        assert!(
+            self.map.traffic_totals().0 > 0,
+            "initial actions were submitted before begin output"
+        );
+        assert!(
+            packets(&step).is_empty(),
+            "a held request must not be submitted again"
+        );
         assert_eq!(
             self.position, INITIAL,
             "requested position is not accepted yet"
@@ -604,7 +609,7 @@ async fn server_reply_contract() {
             host.event_ack();
             assert!(matches!(
                 host.step(Drive::Tick(TICK)).advance,
-                Advance::AwaitServerAck(_)
+                Advance::Waiting
             ));
             host
         };
@@ -768,9 +773,10 @@ async fn registration_reply_contract() {
         assert!(!server_ack_matches(&mut host.dialog, packets[0]));
         assert!(server_ack_matches(&mut host.dialog, packets[1]));
         let step = host.step(Drive::ServerAck);
+        assert!(matches!(step.advance, Advance::Waiting));
         assert!(matches!(
-            step.advance,
-            Advance::AwaitServerAck(ffxi_event::PendingTag::SendTag { .. })
+            host.dialog.pending_tag(),
+            Some(ffxi_event::PendingTag::SendTag { .. })
         ));
         assert!(!server_ack_matches(&mut host.dialog, &result_packet));
         assert!(server_ack_matches(&mut host.dialog, &generic_packet));
@@ -829,10 +835,11 @@ async fn owner_child_server_acknowledgement_contract() {
     assert!(matches!(release.advance, Advance::Waiting));
     assert!(packets(&release).is_empty());
     let step = host.step(Drive::Tick(0.0));
-    assert!(matches!(
-        step.advance,
-        Advance::AwaitServerAck(ffxi_event::PendingTag::SendTag { end_para: 0 })
-    ));
+    assert!(matches!(step.advance, Advance::Waiting));
+    assert_eq!(
+        host.dialog.pending_tag(),
+        Some(ffxi_event::PendingTag::SendTag { end_para: 0 })
+    );
     pending_tag_wire_contract(&mut host).await;
     let generic_ack = map::event_position_wire::EVENT_RECV_PENDING.to_le_bytes();
     assert!(server_ack_matches(
@@ -885,17 +892,22 @@ async fn pending_tag_wire_contract(host: &mut Host) {
         .unwrap();
     let previous = crate::map_client::BOOTSTRAP_SUB_SYNC;
     let mut sequence = previous.wrapping_add(1);
-    super::super::send_pending_tag(
-        &mut host.map,
-        &mut sequence,
-        previous,
+    let payload = encode_pending_tag(
+        sequence,
+        (login.unique_no, login.act_index, event.event_para),
         login.zone_no,
-        login.unique_no,
-        login.act_index,
-        event.event_para,
         &ffxi_event::PendingTag::SendTag { end_para: 0 },
-    )
-    .await;
+    );
+    sequence = sequence.wrapping_add(1);
+    PreparedStep {
+        advance: Advance::Waiting,
+        cues: Vec::new(),
+        payload,
+        datagram_id: super::super::datagram_header_id(sequence),
+    }
+    .send(&mut host.map, previous)
+    .await
+    .unwrap();
     let mut bytes = vec![0; map::MAX_DATAGRAM];
     let (size, peer) = server.recv_from(&mut bytes).await.unwrap();
     bytes.truncate(size);
@@ -1260,6 +1272,7 @@ async fn overlapping_server_triggers_preserve_the_original_event() {
                 &mut host.sequence,
                 0,
                 ZONE,
+                &mut host.position,
                 &mut host.dialog,
                 trigger,
                 &host.events,
@@ -1332,7 +1345,7 @@ async fn rejected_trigger_does_not_drain_existing_cues_or_send_another_tag() {
         assert!(host.dialog.take_cues().is_empty());
         let advance = host.dialog.step(Drive::Tick(0.0), &DrivePermit(()));
         if tag {
-            assert!(matches!(advance, Advance::AwaitServerAck(_)));
+            assert!(matches!(advance, Advance::Waiting));
         } else {
             assert!(matches!(advance, Advance::Frame(_)));
         }
@@ -1345,6 +1358,7 @@ async fn rejected_trigger_does_not_drain_existing_cues_or_send_another_tag() {
             &mut host.sequence,
             0,
             ZONE,
+            &mut host.position,
             &mut host.dialog,
             trigger(FARE),
             &host.events,
@@ -1409,4 +1423,294 @@ async fn actor_placement_packets_supply_dispatch_order_before_the_next_pass() {
             hide: true
         })]
     ));
+}
+
+fn pending_outbox_host(dat: EventDat) -> (Host, std::net::UdpSocket) {
+    let listener = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+    listener
+        .set_read_timeout(Some(std::time::Duration::from_millis(50)))
+        .unwrap();
+    let (events, receiver) = crate::event_bus::EventSender::channel(64);
+    let map = MapClient::connect_with_local_sync(
+        listener.local_addr().unwrap(),
+        [0u8; 20],
+        "127.0.0.1:0",
+    )
+    .unwrap();
+    (
+        Host {
+            dialog: crate::event_dialog::tests::contract_session(dat, ZONE, TEXT_ZONE),
+            pending: vec![],
+            sequence: 0,
+            position: INITIAL,
+            events,
+            receiver,
+            map,
+        },
+        listener,
+    )
+}
+
+fn pending_outbox_no_datagram(listener: &std::net::UdpSocket) {
+    let mut bytes = [0; 4096];
+    let error = listener.recv(&mut bytes).unwrap_err();
+    assert!(
+        matches!(
+            error.kind(),
+            std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+        ),
+        "{error}"
+    );
+}
+
+#[tokio::test]
+async fn pending_outbox_submits_once_across_repeated_polls() {
+    let (mut host, listener) = pending_outbox_host(EventDat {
+        blocks: vec![block(vec![0x43, 0, 0x43, 1, OP_END], vec![])],
+    });
+    host.begin(FARE).await;
+    let mut bytes = [0; 4096];
+    assert!(listener.recv(&mut bytes).unwrap() > 0);
+    for _ in 0..3 {
+        let step = host.step(Drive::Tick(0.0));
+        assert!(step.payload.is_empty());
+        let (advance, _) = step.send(&mut host.map, 0).await.unwrap();
+        assert!(matches!(advance, Advance::Waiting));
+        pending_outbox_no_datagram(&listener);
+    }
+    assert!(host.dialog.has_pending_tag());
+    println!(
+        "candidate: one SENDTAG execution produced one UDP datagram; three polls produced none"
+    );
+}
+
+#[tokio::test]
+async fn pending_outbox_sends_before_a_nonpoll_yield() {
+    let mut program = vec![0x43, 0, 0x56];
+    program.extend(NPC.to_le_bytes());
+    program.extend([0x43, 1, OP_END]);
+    let (mut host, listener) = pending_outbox_host(EventDat {
+        blocks: vec![block(program, vec![])],
+    });
+    host.begin(FARE).await;
+    let mut bytes = [0; 4096];
+    assert!(listener.recv(&mut bytes).unwrap() > 0);
+    let step = host.step(Drive::Tick(0.0));
+    assert!(step.payload.is_empty());
+    step.send(&mut host.map, 0).await.unwrap();
+    pending_outbox_no_datagram(&listener);
+}
+
+#[tokio::test]
+async fn pending_outbox_keeps_frame_publication_and_request_submission_in_the_same_pass() {
+    let mut program = vec![0x43, 0];
+    message(&mut program, 0);
+    program.push(OP_END);
+    let (mut host, listener) = pending_outbox_host(EventDat {
+        blocks: vec![block(program, vec![0])],
+    });
+    host.begin(FARE).await;
+    let mut bytes = [0; 4096];
+    assert!(listener.recv(&mut bytes).unwrap() > 0);
+    let mut frame = false;
+    while let Ok(event) = host.receiver.try_recv() {
+        if matches!(event, AgentEvent::EventDialog { .. }) {
+            frame = true;
+        }
+    }
+    assert!(frame);
+    assert!(host.dialog.has_pending_tag());
+    assert!(host.step(Drive::Tick(0.0)).payload.is_empty());
+}
+
+#[tokio::test]
+async fn pending_outbox_preserves_identical_consecutive_commands() {
+    let (mut host, listener) = pending_outbox_host(EventDat {
+        blocks: vec![block(
+            vec![0x43, 0, 0x43, 1, 0x43, 0, 0x43, 1, OP_END],
+            vec![],
+        )],
+    });
+    host.begin(FARE).await;
+    let mut bytes = [0; 4096];
+    assert!(listener.recv(&mut bytes).unwrap() > 0);
+    let release = host.step(Drive::ServerAck);
+    assert!(release.payload.is_empty());
+    release.send(&mut host.map, 0).await.unwrap();
+    let next = host.step(Drive::Tick(0.0));
+    let encoded = packets(&next);
+    assert_eq!(encoded.len(), 1);
+    assert_eq!(encoded[0].opcode, map::c2s::EVENT_END);
+    assert_eq!(
+        u32::from_le_bytes(encoded[0].data[4..8].try_into().unwrap()),
+        0
+    );
+    next.send(&mut host.map, 0).await.unwrap();
+    assert!(listener.recv(&mut bytes).unwrap() > 0);
+    let poll = host.step(Drive::Tick(0.0));
+    assert!(poll.payload.is_empty());
+    poll.send(&mut host.map, 0).await.unwrap();
+    pending_outbox_no_datagram(&listener);
+}
+
+#[test]
+fn pending_outbox_keeps_commands_and_positions_in_execution_order() {
+    use ffxi_event::PendingTag;
+    let (events, _) = crate::event_bus::EventSender::channel(16);
+    let mut sequence = 10;
+    let mut position = INITIAL;
+    let payload = encode_scene_actions(
+        vec![
+            SceneAction::PendingTag(PendingTag::SendTag { end_para: 1 }),
+            SceneAction::PlayerPosition(event_position(ACCEPTED)),
+            SceneAction::PendingTag(PendingTag::SendTag { end_para: 2 }),
+        ],
+        (NPC, INDEX, EVENT),
+        ZONE,
+        &mut sequence,
+        &mut position,
+        &events,
+    );
+    let packets = framing::walk_sub_packets(&payload)
+        .map(Result::unwrap)
+        .collect::<Vec<_>>();
+    assert_eq!(
+        packets
+            .iter()
+            .map(|packet| packet.opcode)
+            .collect::<Vec<_>>(),
+        vec![map::c2s::EVENT_END, map::c2s::POS, map::c2s::EVENT_END]
+    );
+    assert_eq!(
+        packets
+            .iter()
+            .map(|packet| packet.sequence)
+            .collect::<Vec<_>>(),
+        vec![10, 11, 12]
+    );
+    assert_eq!(position, ACCEPTED);
+}
+
+#[tokio::test]
+async fn pending_outbox_preserves_requests_from_multiple_actors() {
+    let mut root = vec![OP_SET];
+    operand(&mut root, 0x1001);
+    operand(&mut root, REFERENCE);
+    root.extend([0x43, 0, 0x43, 1, OP_END]);
+    let mut other_program = vec![OP_SET];
+    operand(&mut other_program, 0x1001);
+    operand(&mut other_program, REFERENCE);
+    other_program.extend([0x43, 0, 0x43, 1, OP_END]);
+    let mut other = block(other_program, vec![99]);
+    other.actor = NPC + 1;
+    let dat = EventDat {
+        blocks: vec![block(root, vec![42]), other],
+    };
+    let (mut host, _listener) = pending_outbox_host(dat);
+    host.dialog.set_player_position(event_position(INITIAL));
+    assert!(matches!(
+        host.dialog.begin(trigger(FARE)).unwrap(),
+        crate::event_dialog::Begin::Waiting
+    ));
+    let prepared = prepare_initial(
+        &mut host.dialog,
+        (NPC, INDEX, EVENT),
+        ZONE,
+        &mut host.sequence,
+        &mut host.position,
+        &host.events,
+    );
+    let encoded = packets(&prepared);
+    assert_eq!(encoded.len(), 2);
+    assert_eq!(
+        encoded
+            .iter()
+            .map(|packet| u32::from_le_bytes(packet.data[4..8].try_into().unwrap()))
+            .collect::<Vec<_>>(),
+        vec![42, 99]
+    );
+    let again = prepare_initial(
+        &mut host.dialog,
+        (NPC, INDEX, EVENT),
+        ZONE,
+        &mut host.sequence,
+        &mut host.position,
+        &host.events,
+    );
+    assert!(again.payload.is_empty());
+}
+
+#[tokio::test]
+async fn pending_outbox_failed_initial_submission_cancels_before_showing_a_frame() {
+    let mut program = vec![0x43, 0, 0x67, 0, 0, 0, 0];
+    message(&mut program, 0);
+    program.push(OP_END);
+    let (mut host, _listener) = pending_outbox_host(EventDat {
+        blocks: vec![block(program, vec![0])],
+    });
+    host.map =
+        MapClient::connect_with_local_sync("[::1]:9".parse().unwrap(), [0u8; 20], "127.0.0.1:0")
+            .unwrap();
+    host.dialog.set_player_position(event_position(INITIAL));
+    let mut automatic = vec![];
+    super::super::begin_server_event(
+        &mut host.map,
+        &mut host.sequence,
+        0,
+        ZONE,
+        &mut host.position,
+        &mut host.dialog,
+        trigger(FARE),
+        &host.events,
+        &mut crate::event_dialog::CutsceneScope::default(),
+        &mut host.pending,
+        &mut automatic,
+        &std::collections::HashMap::new(),
+        &std::collections::HashMap::new(),
+    )
+    .await;
+    assert!(host.dialog.active_end().is_none());
+    assert!(host.dialog.take_cues().is_empty());
+    assert!(host.pending.is_empty());
+    assert_eq!(
+        automatic,
+        vec![(NPC, INDEX, EVENT, ffxi_event::EVENT_CANCELLED_END_PARA)]
+    );
+    let mut error = false;
+    while let Ok(event) = host.receiver.try_recv() {
+        assert!(!matches!(event, AgentEvent::EventDialog { .. }));
+        if matches!(event, AgentEvent::Error { .. }) {
+            error = true;
+        }
+    }
+    assert!(error);
+}
+
+#[test]
+fn pending_outbox_clear_discards_unsubmitted_commands() {
+    let mut session = crate::event_dialog::tests::contract_session(
+        EventDat {
+            blocks: vec![block(vec![0x43, 0, 0x43, 1, OP_END], vec![])],
+        },
+        ZONE,
+        TEXT_ZONE,
+    );
+    assert!(matches!(
+        session.begin(trigger(FARE)).unwrap(),
+        crate::event_dialog::Begin::Waiting
+    ));
+    session.clear();
+    let (events, _) = crate::event_bus::EventSender::channel(16);
+    let mut sequence = 0;
+    let mut position = INITIAL;
+    assert!(prepare_initial(
+        &mut session,
+        (NPC, INDEX, EVENT),
+        ZONE,
+        &mut sequence,
+        &mut position,
+        &events
+    )
+    .payload
+    .is_empty());
 }

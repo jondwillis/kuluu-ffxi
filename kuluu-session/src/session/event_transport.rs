@@ -96,6 +96,24 @@ pub(super) fn finish_server_ack(
     let _ = events.send(AgentEvent::EventEnded);
 }
 
+pub(super) fn prepare_initial(
+    dialog: &mut DialogSession,
+    identity: (u32, u16, u16),
+    zone: u16,
+    sequence: &mut u16,
+    position: &mut Position,
+    events: &EventSender,
+) -> PreparedStep {
+    let actions = dialog.drain_scene_actions(&DrivePermit(()));
+    let payload = encode_scene_actions(actions, identity, zone, sequence, position, events);
+    PreparedStep {
+        advance: Advance::Waiting,
+        cues: Vec::new(),
+        payload,
+        datagram_id: super::datagram_header_id(*sequence),
+    }
+}
+
 pub(super) fn prepare(
     dialog: &mut DialogSession,
     drive: Drive,
@@ -273,6 +291,9 @@ fn encode_scene_actions(
     let mut payload = Vec::new();
     for action in actions {
         let encoded = match action {
+            SceneAction::PendingTag(tag) => {
+                Some(encode_pending_tag(*sequence, identity, zone, &tag))
+            }
             SceneAction::PlayerPosition(next) => {
                 *position = session_position(next, *position);
                 let _ = events.send(AgentEvent::PositionChanged { pos: *position });
@@ -304,6 +325,48 @@ fn encode_scene_actions(
         }
     }
     payload
+}
+
+/// Encode native pending-request payloads for the prepared-action transport owner.
+/// Wire history: vendor/server/src/map/packets/c2s/0x05b_eventend.cpp and 0x05c_eventendxzy.cpp.
+fn encode_pending_tag(
+    sequence: u16,
+    identity: (u32, u16, u16),
+    zone: u16,
+    tag: &ffxi_event::PendingTag,
+) -> Vec<u8> {
+    use ffxi_event::PendingTag;
+    let (unique_no, act_index, event_id) = identity;
+    match tag {
+        PendingTag::SendTag { end_para } | PendingTag::Registration { end_para } => {
+            super::build_subpacket_event_end(
+                sequence,
+                unique_no,
+                act_index,
+                zone,
+                event_id,
+                *end_para,
+                ffxi_proto::map::c2s::event_end_mode::UPDATE_PENDING,
+            )
+        }
+        PendingTag::SendXzy {
+            x,
+            y,
+            z,
+            dir,
+            end_para,
+        } => super::build_subpacket_event_end_xzy(
+            sequence, unique_no, *x, *y, *z, *dir, *end_para, act_index, zone, event_id,
+        ),
+        // 0xB2 case 1: the delivery-mode request is the 0x04D PBX open, not an
+        // event-end subpacket (vendor/server/src/map/packets/c2s/0x04d_pbx.cpp).
+        PendingTag::DeliveryOpen => {
+            super::build_subpacket_pbx(sequence, &crate::state::DeliveryBoxOp::DeliOpen)
+        }
+        // 0xA6 case 0: the header-only 0x0EB sub-map request; the 0x10E s2c is
+        // its answer (vendor/server/src/map/packets/c2s/0x0eb_reqsubmapnum.cpp).
+        PendingTag::SubMapNum => super::build_subpacket_reqsubmapnum(sequence),
+    }
 }
 
 #[cfg(test)]

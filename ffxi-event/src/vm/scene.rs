@@ -72,8 +72,9 @@ pub struct EventPosition {
     pub heading: i32,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum SceneAction {
+    PendingTag(PendingTag),
     PlayerPosition(EventPosition),
     PositionUpdate {
         position: EventPosition,

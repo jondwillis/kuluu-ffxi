@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.18.1",
+  "parent": "kuluu-next-f6s0.18.18",
+  "scope": "Native pending-command transport ownership. No new original-binary behavior qualification.",
+  "base_commit": "4463bf1200d43aafcc12aeca1003499bf3175013",
+  "source_sha256": {
+    "ffxi-event/src/vm.rs": "c2f387738b2314fba7ac36aca93a04b46811f56ade91fd7d57e3f7111ab116f3",
+    "ffxi-event/src/vm/scene.rs": "4cafa1dfde5b5d06372d33c7a4fb7ef8734d423b4364d7510ec9c3d6fdfe1b83",
+    "kuluu-session/src/event_dialog.rs": "f74489bb84efa6c182cc176b3a98db544cf6d3807e80512111fb47b768f5f44a",
+    "kuluu-session/src/session/event_transport.rs": "6a34f421badc41a8e6fdabdd91d905a426713e78ac17876a3f7d780dc6a0e4b8",
+    "kuluu-session/src/session/event_transport/contracts.rs": "6de085c2d598fb372a0e3d75cf17435417a3ef25c1beadc5e18ff17c06039cc6",
+    "kuluu-session/src/session/mod.rs": "d1aa80d66e9983813dca0732150b4f2fd05b8f3b191f40617ff7ffc2d536f1b7"
+  },
+  "concurrent_source": {
+    "strategy": "Apply only owned module hunks to an isolated HEAD candidate and the shared working file. Commit the isolated candidate.",
+    "overlay": {
+      "before": "c9fd253965c987b4f3a9d84d68a206a43cd76ccc5fb5b974955e27b25f3dbf67",
+      "after": "4254b801dd08482915f3b38904aadd65ccdb12be7fe07080434caf5c911dcc1e",
+      "patch_sha256": "be6b617ed0a62079275c0c9b999869088ef8eb46cb8cdb7d6a49a3276fa4f50b"
+    }
+  },
+  "identities": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_local_changes": "none",
+    "game_version": "30261006_0",
+    "prior_observations": [
+      "docs/event-bootstrap-handoff-observations.json",
+      "docs/event-delay-consumer-observations.json"
+    ],
+    "current_check": "Hashes only. No original instructions executed during this implementation session."
+  },
+  "native_reproduction": {
+    "before": "One SENDTAG execution produced three actual loopback UDP datagrams across begin and two polls.",
+    "after": "One SENDTAG execution produced one initial UDP datagram; three subsequent polls produced none.",
+    "artifact_directory": "artifacts/event-pending-outbox-20261108",
+    "baseline_probe_sha256": "6fde355ab7caa6481ddb4f787e48210bfe0c728fae99abf9c50151a0debce104",
+    "baseline_log_sha256": "b986253627e276c445b4ed8f2278f9f78c5cca45e9b454201d8862d0d1f805b7"
+  },
+  "architecture": {
+    "domain_owner": "EventVm arms request metadata and appends each executed command to its existing typed SceneAction queue.",
+    "transport_owner": "PreparedStep serializes and submits the ordered request/position stream. Central wait-result dispatch no longer submits pending requests.",
+    "publication_order": "Initial command submission precedes begin outcome, cue and frame publication.",
+    "cleanup": "Failed initial submission clears the event and queued cues, ends the cutscene scope, and queues cancellation. Explicit clear and force cancellation discard unsubmitted actions.",
+    "plugin_boundary": "Preserve the pure event/session boundary. CutscenePlugin and DialogUiPlugin integration acceptance remains tracked through kuluu-next-7m8.25.",
+    "selection": "Existing native event transport in all current profiles. No optional replacement or second command owner introduced.",
+    "api_change": "SceneAction retains Clone and PartialEq, but loses Copy and Eq because PendingTag carries owned floating-point data. Private session Begin/Advance use Waiting for acknowledgement holds."
+  },
+  "serializer_provenance": {
+    "source_commit": "4463bf1200d43aafcc12aeca1003499bf3175013",
+    "previous_owner": "kuluu-session/src/session/mod.rs::send_pending_tag",
+    "current_owner": "kuluu-session/src/session/event_transport.rs::encode_pending_tag",
+    "reuse": "Preserve native SendTag, Registration, SendXzy, DeliveryOpen and SubMapNum serializers.",
+    "authority_limit": "Historical vendor/server source references describe existing native wire history. They do not establish canonical original behavior or independent provenance."
+  },
+  "verification": {
+    "library_tests": {
+      "ffxi-event": 282,
+      "kuluu-session": 794,
+      "existing_ignored_session_tests": 2
+    },
+    "new_pending_outbox_tests": 8,
+    "real_dat_integration": {
+      "passed": 4,
+      "install": "build/game-installs/30261006_0",
+      "profile": "retail-2026-10",
+      "overlays": [],
+      "skip_guard": "The explicit install log contains no SKIP."
+    },
+    "strict_clippy": "Event and session production libraries pass -D warnings with the existing disallowed_methods allowance.",
+    "format": "Owned standalone files pass rustfmt --check. Shared module changes use only owned formatting hunks; untouched baseline formatting remains.",
+    "comments": "Reviewed authored and changed comments for ownership, accuracy, useful contracts and provenance limits.",
+    "test_scenarios": [
+      "Initial submission and repeated polls",
+      "Submission before a nonpoll yield",
+      "Frame publication and request submission in one pass",
+      "Identical consecutive commands after acknowledgement",
+      "Ordered command and position packets",
+      "Multiple actor commands retain their captured arguments",
+      "Initial transport failure withholds a frame and clears cues",
+      "Explicit clear discards unsubmitted commands"
+    ],
+    "storage": "Shared storage remains below the configured cap and cleanup target, with free reserve satisfied. No eviction required.",
+    "logs_sha256": {
+      "tests.log": "935af67baa04b568a72b482235ec45279dbe0626d52a0b50ac396806fb3f72b2",
+      "transport.log": "147191b9eebff19bf79adfff314e799ebad0dbc476ceda7d42a41514846a3cba",
+      "clippy.log": "64063b3d18322042e7f22569ab3cbf6841625dfdc7bd3a0d7a20e5bc937be93f"
+    }
+  },
+  "remaining_acceptance": [
+    "Original null allocation, pool pressure, retry and overlapping-send contracts remain in the parent.",
+    "No real account, live server delivery, rendered comparison or measured reference cadence was exercised.",
+    "Paired fidelity, complete bootstrap sequencing and a numerical fidelity score remain unverified."
+  ]
+}
