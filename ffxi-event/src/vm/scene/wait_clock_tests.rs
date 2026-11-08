@@ -64,7 +64,14 @@ fn zero_boundary_and_initial_elapsed_match_in_scene_and_standalone() {
             assert_eq!(vm.step(), StepResult::Waiting);
             assert_eq!(vm.exec_pointer(), advance);
             assert_eq!(vm.task_wait_remaining(), -15.0);
-            assert_eq!(vm.step(), StepResult::Done);
+            assert_eq!(
+                vm.step(),
+                if scene {
+                    StepResult::Idle
+                } else {
+                    StepResult::Done
+                }
+            );
         }
     }
 }
@@ -82,7 +89,7 @@ fn active_wait_does_not_reload_a_changed_work_operand() {
     vm.tick(0.75);
     assert_eq!(vm.step(), StepResult::Waiting);
     assert_eq!(vm.exec_pointer(), 3);
-    assert_eq!(vm.step(), StepResult::Done);
+    assert_eq!(vm.step(), StepResult::Idle);
 }
 
 #[test]

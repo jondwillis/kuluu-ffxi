@@ -71,7 +71,7 @@ fn retail_lucia_checks_balance_and_crosses_dock_only_on_purchase() {
                 }
                 StepResult::AwaitMessageAck => vm.dismiss_message(),
                 StepResult::AwaitChoice(_) => vm.select_choice(Some(choice)),
-                StepResult::Waiting => vm.tick(TICK_SECONDS),
+                StepResult::Waiting | StepResult::Idle => vm.tick(TICK_SECONDS),
                 StepResult::Done => {
                     ended = true;
                     break;
@@ -117,7 +117,7 @@ fn cancel_during_dock_walk_discards_child_and_movement() {
         match step_with_message_input(&mut vm, &mut Vec::new()) {
             StepResult::AwaitMessage(_) | StepResult::AwaitMessageAck => vm.dismiss_message(),
             StepResult::AwaitChoice(_) => vm.select_choice(Some(0)),
-            StepResult::Waiting => vm.tick(TICK_SECONDS),
+            StepResult::Waiting | StepResult::Idle => vm.tick(TICK_SECONDS),
             other => panic!("walk never started: {other:?}"),
         }
         if vm
@@ -237,7 +237,7 @@ fn retail_mhaura_purchase_returns_the_servers_ticket_option() {
         match step_with_message_input(&mut vm, &mut Vec::new()) {
             StepResult::AwaitMessage(_) | StepResult::AwaitMessageAck => vm.dismiss_message(),
             StepResult::AwaitChoice(_) => vm.select_choice(Some(0)),
-            StepResult::Waiting => vm.tick(TICK_SECONDS),
+            StepResult::Waiting | StepResult::Idle => vm.tick(TICK_SECONDS),
             StepResult::Done => {
                 assert!(crossed);
                 assert_eq!(vm.work_zone(1), PURCHASE_OPTION);

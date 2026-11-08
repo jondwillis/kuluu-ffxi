@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.4.3",
+  "scope": "Qualified global completion policy and existing native submission integration. External provider and live deferred opcode binding remain separate.",
+  "base_commit": "ad08064aeee96bf61e3db3acd54b2bebcfbbe5f4",
+  "specifications": [
+    "docs/event-completion-order-observations.json",
+    "docs/event-completion-phase-observations.json",
+    "docs/event-lifecycle-mapping-observations.json",
+    "docs/event-scheduler-request-observations.json"
+  ],
+  "research_boundary": "Implementation uses previously committed observable specifications. This implementation session performed no original-binary research.",
+  "identities": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_local_changes": [],
+    "game": "30261006_0",
+    "game_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "dat_profile": "retail-2026-10",
+    "overlays": [],
+    "runtime_settings": "Offline pure-controller and DAT checks. No reference or native rendered client was launched."
+  },
+  "architecture": {
+    "owner": "EventSignals owns active/request/cancellation/phase state. The existing canonical Scheduler owns active and deferred task records.",
+    "order": "Advance completion phase, visit admitted actors, then project completion eligibility. Ready phase zero suppresses program instructions.",
+    "retirement": "END, CA/CB, default aliases and empty RETURN retire tasks without requesting global completion.",
+    "execend": "EXECEND yields after requesting reset. Later actors can execute during the same pass. Reset runs on the next pass.",
+    "deferred": "Reset clears admitted actor return stacks and active records. Deferred restoration preserves metadata and uses the canonical task owner.",
+    "status": "Deferred eligibility checks selected priority and retained tag before dispatch. Retirement becomes visible to this check on the next pass.",
+    "results": "Normal completion retains all 32 result bits. Cancellation uses its explicit marker, independently of numeric result equality.",
+    "submission": "The existing prepared transport owner acknowledges completion after successful local send. Failed sends retain scope and intent.",
+    "liveness": "An idle active event waits for a completion request without a fabricated timeout or END packet.",
+    "cleanup": "Successful commit consumes completion once and releases the scope. Explicit scope clear discards all state. New scopes start independently.",
+    "plugins": "Reuse the pure event/session boundary and existing CutscenePlugin/DialogUiPlugin integration. Extraction acceptance remains in kuluu-next-7m8.25.",
+    "profiles": "No additional scheduler, completion sender, optional plugin dependency or profile selection was introduced."
+  },
+  "verification": {
+    "event_library_passed": 309,
+    "session_library_passed": 806,
+    "existing_session_ignored": 2,
+    "october_transport_passed": 4,
+    "new_phase_policy_checks": 15,
+    "new_integration_checks": [
+      "Real October zone 2 actor 16785749 event 37 retires at PC 18 without global completion.",
+      "Session task retirement retains active scope through aged liveness checks and clears on explicit scope disposal."
+    ],
+    "existing_transactions": "Failed UDP sends, repeated retries, exclusive completion preparation, stale scope rejection and exact pending-identity removal pass.",
+    "fixture_changes": "Task END and EXECEND now have distinct fixture names. Complete-event fixtures require the following reset update.",
+    "survey": "Arbitrary actor-entry survey counts idle awaiting-request outcomes separately. Known talk and transport completion assertions remain strict.",
+    "queued_dialog_fixture": "One scalar frame is observed during the request update. An earlier queued publication remains available to the completion transaction.",
+    "clippy": "Production event/session libraries pass -D warnings with the existing disallowed_methods allowance.",
+    "format": "Owned files pass rustfmt; the shared working tree was not formatted.",
+    "comment_review": "Authored and modified comments were reviewed against docs/comment-policy.md. Contracts and unresolved provider limits remain explicit.",
+    "logs_sha256": {
+      "final-tests.log": "063e6b80c76113141a411dd835b8d8b011583ec16c0e7124ef54f4403a24cddf",
+      "transport-final.log": "349e8f1483f3efdf8eb6dfe3365c89a269b469f4e64b05ec2c6c62d8dd23b6b8",
+      "transport.log": "8bcd1633984f69594d8a271fe713ca8117b0dead73a8afa105b7a681c8a587c7",
+      "clippy-final.log": "a328c51d87926a5da2ebd30886398007f2ba5b11902c2452c5ef55a84202732b"
+    },
+    "tests_source_note": "After the full library suite, only one test-comment sentence changed. The transport and Clippy checks include that comment change."
+  },
+  "source_sha256": {
+    "ffxi-event/src/runner.rs": "b4ef91c4383de34f766f97b7d43456a290234795159e5d26729603d331474538",
+    "ffxi-event/src/vm.rs": "34159a367552bc80484717d30f5eea7f1e5a92fb17d464cc23b120633c9a9eb0",
+    "ffxi-event/src/vm/scene.rs": "ff004d4e69850109455d27a1502ec3d5ce386ef869b9bb1be0801254b47ca4c1",
+    "ffxi-event/src/vm/scene/actor_exit_tests.rs": "2ec4fba9e8fbe32db19a536eb7651d937f832ef966e0794491ac4f57462d5144",
+    "ffxi-event/src/vm/scene/canonical_tests.rs": "1b6625ee529791bf0de8d1465d54e25a10e0182381c91a6684bf477a07b53624",
+    "ffxi-event/src/vm/scene/instruction_gate_tests.rs": "4467e138cc186ebcff4226c1fb5c0ec93117c2f56f090915d8f58723b2afce2e",
+    "ffxi-event/src/vm/scene/scheduler.rs": "469b08f1b1105b6e5aa9e05e92057504130c68306e42793df459a25de81a090c",
+    "ffxi-event/src/vm/scene/wait_clock_tests.rs": "6901a621522aae2b143d9cd6622518be7d1292cf4ac6123d379671e696dbcf7f",
+    "ffxi-event/tests/transport.rs": "02cd298081e4e19a78d5e95b2f903b2416aed98c7f0f245655907040c7e5f9d4",
+    "kuluu-session/src/event_dialog.rs": "b63f41355b923b5151a261741c563ee4848ec45458056d45068928863b354a87",
+    "kuluu-session/src/session/event_transport/contracts.rs": "d4338cc6b3360faa90a6262e9a192740e5b9729aa2e2ebd651c24cc503929829",
+    "kuluu-session/src/wire_translate.rs": "2178ca6ae95701df8407f98514aa0abff2e2d21e708e5ffef47059c7729a916d",
+    "ffxi-event/src/vm/completion.rs": "ea12cf700c0fe5cb6730e79ade691d9a083d853335c126aa1eac0e1077e5498a",
+    "ffxi-event/src/vm/scene/completion_tests.rs": "bd3ea9fd9bb8183433cd8f4d388b150810ef3ef0422d4222fa50097b3a815de7"
+  },
+  "remaining_acceptance": [
+    "kuluu-next-f6s0.18.4.3.2: identify actual external completion/cancellation and exceptional actor-pass abort providers.",
+    "An idle active event has no MESWAIT to consume a cancellation marker. Qualify the reached external cancellation route; do not infer it from emptiness.",
+    "kuluu-next-f6s0.18.4.3.4 and .18.11.7: bind deferred opcode requests to verified full live identities and active context admission.",
+    "The semantic deferred-request API accepts already validated identities. No production opcode 0x7A binding was invented.",
+    "Full original resource/UI cleanup and broader bootstrap admission remain separately tracked.",
+    "Matched live/rendered reference/native verification remains open. Account ownership is unresolved. No numeric fidelity claim is made."
+  ],
+  "integration_base_commit": "4f7e3a14860dbbf4ddcd4ffc66e48da1242a1683",
+  "concurrent_committed_changes": [
+    "kuluu-render/src/static_look_model.rs",
+    "kuluu-render/src/transport.rs"
+  ]
+}

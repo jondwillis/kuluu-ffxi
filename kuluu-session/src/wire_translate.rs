@@ -1973,7 +1973,7 @@ mod tests {
     }
 
     /// Bytecode for one `LOADEVENTSCHEDULER2` (0x45) carrying the screen
-    /// fade-out tag, followed by END. The file operand has to be a reference
+    /// fade-out tag, followed by EXECEND. The file operand has to be a reference
     /// (bit 0x8000) because `getworkofs` reads a bare small literal out of the
     /// work array, not as an immediate.
     fn fade_out_block(event_id: u16) -> ffxi_dat::event_dat::EventBlock {
@@ -1990,8 +1990,7 @@ mod tests {
         code[3..7].copy_from_slice(&ffxi_event::ActorLookup::EVENT_ENTITY.0.to_le_bytes());
         code[7..11].copy_from_slice(&ffxi_event::ActorLookup::LOCAL_PLAYER.0.to_le_bytes());
         code[11..15].copy_from_slice(&ffxi_event::SCHEDULER_TAG_FADE_OUT);
-        // Trailing zeros are OP_END, so the script terminates right after.
-        code.push(0);
+        code.push(0x21);
 
         ffxi_dat::event_dat::EventBlock {
             actor: 0,
@@ -2032,10 +2031,14 @@ mod tests {
         let strings = empty_strings();
         let mut runner = ffxi_event::DialogRunner::start(&block, EVENT_ID, 0, Vec::new())
             .expect("block authors the event");
-        let step = runner.advance(None, &strings);
+        assert_eq!(
+            runner.advance(None, &strings),
+            ffxi_event::DialogStep::Waiting
+        );
+        let step = runner.tick(0.0, &strings);
         assert!(
             matches!(step, ffxi_event::DialogStep::Ended { .. }),
-            "choreography-only script runs to completion: {step:?}"
+            "choreography-only script completes after the reset pass: {step:?}"
         );
 
         let (tx, mut rx) = crate::event_bus::EventSender::channel(32);

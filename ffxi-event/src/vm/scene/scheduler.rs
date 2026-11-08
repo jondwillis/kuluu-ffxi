@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, Weak};
 
 use super::{ActorLookup, EventVm, SharedActorState, REQUEST_STACK_LIMIT};
-use crate::vm::EventSignals;
+use crate::vm::{CompletionPhase, EventSignals};
 
 /// Host-provided actor order and admission for one dispatch pass.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -37,6 +37,7 @@ pub(super) struct TaskRecord {
     pub phase: RequestPhase,
     pub wait_remaining: f32,
     pub generation: u64,
+    pub peer: Option<u32>,
     pub body: Option<TaskBody>,
 }
 
@@ -48,6 +49,7 @@ impl Default for TaskRecord {
             phase: RequestPhase::New,
             wait_remaining: -1.0,
             generation: 0,
+            peer: None,
             body: None,
         }
     }
@@ -58,6 +60,7 @@ pub(super) struct ActorQueue {
     pub dispatch: ActorDispatch,
     pub selected: usize,
     pub records: [TaskRecord; REQUEST_STACK_LIMIT],
+    pub deferred: TaskRecord,
 }
 
 impl ActorQueue {
@@ -71,6 +74,7 @@ impl ActorQueue {
             },
             selected: 0,
             records: std::array::from_fn(|_| TaskRecord::default()),
+            deferred: TaskRecord::default(),
         }
     }
 
@@ -138,6 +142,7 @@ impl Scheduler {
             phase: RequestPhase::New,
             wait_remaining: -1.0,
             generation: 1,
+            peer: None,
             body: Some(TaskBody::Root),
         };
         (
@@ -241,6 +246,7 @@ impl Scheduler {
             phase,
             wait_remaining,
             generation: key.generation,
+            peer: None,
             body: Some(TaskBody::Vm(vm)),
         };
         Enqueue::Inserted
@@ -290,6 +296,90 @@ impl Scheduler {
             slot: queue.selected,
             generation: record.generation,
         })
+    }
+
+    pub fn advance_completion(&mut self) {
+        let phase = self.event_signals.lock().unwrap().completion.phase;
+        match phase {
+            CompletionPhase::Running => {}
+            CompletionPhase::Reset => {
+                let mut restored = false;
+                for (&actor, queue) in &mut self.actors {
+                    if !queue.dispatch.ready {
+                        continue;
+                    }
+                    {
+                        let mut state = queue.state.lock().unwrap();
+                        state.jump_index = 0;
+                        state.jump_table.fill(0);
+                    }
+                    queue.selected = 0;
+                    queue.records = std::array::from_fn(|_| TaskRecord::default());
+                    if queue.deferred.priority != u8::MAX {
+                        let unused = TaskRecord {
+                            priority: u8::MAX,
+                            tag: queue.deferred.tag,
+                            phase: queue.deferred.phase,
+                            wait_remaining: queue.deferred.wait_remaining,
+                            generation: queue.deferred.generation,
+                            peer: queue.deferred.peer,
+                            body: None,
+                        };
+                        let mut record = std::mem::replace(&mut queue.deferred, unused);
+                        self.generation += 1;
+                        record.generation = self.generation;
+                        if let Some(TaskBody::Vm(vm)) = &mut record.body {
+                            vm.scene.as_mut().unwrap().task = TaskKey {
+                                actor,
+                                slot: 0,
+                                generation: record.generation,
+                            };
+                        }
+                        queue.records[0] = record;
+                        restored = true;
+                    }
+                }
+                self.event_signals.lock().unwrap().completion.phase = if restored {
+                    CompletionPhase::Deferred
+                } else {
+                    CompletionPhase::Running
+                };
+            }
+            CompletionPhase::Deferred => {
+                let held = self
+                    .actors
+                    .values()
+                    .filter(|queue| queue.dispatch.ready)
+                    .any(|queue| {
+                        let selected = &queue.records[queue.selected];
+                        selected.priority != u8::MAX && selected.tag == queue.deferred.tag
+                    });
+                if !held {
+                    self.event_signals.lock().unwrap().completion.phase = CompletionPhase::Running;
+                }
+            }
+        }
+    }
+
+    pub fn defer(
+        &mut self,
+        actor: u32,
+        peer: u32,
+        priority: u8,
+        tag: u8,
+        vm: Box<EventVm>,
+    ) -> Enqueue {
+        let Some(queue) = self.actors.get_mut(&actor) else {
+            return Enqueue::Missing;
+        };
+        if queue.deferred.priority != u8::MAX {
+            return Enqueue::Full;
+        }
+        queue.deferred.priority = priority;
+        queue.deferred.tag = tag;
+        queue.deferred.peer = Some(peer);
+        queue.deferred.body = Some(TaskBody::Vm(vm));
+        Enqueue::Inserted
     }
 
     pub fn child_keys(&self) -> Vec<TaskKey> {

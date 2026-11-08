@@ -333,6 +333,10 @@ impl DialogRunner {
     /// Force-cancel the event from the host side (the liveness stall): the
     /// next step reports Cancelled, which [`Self::run`] maps to
     /// [`DialogStep::Ended`] with [`EVENT_CANCELLED_END_PARA`].
+    pub fn acknowledge_completion(&mut self) -> bool {
+        self.vm.acknowledge_completion()
+    }
+
     pub fn force_cancel(&mut self) {
         self.vm.force_cancel();
         self.published_frames.clear();
@@ -430,10 +434,12 @@ impl DialogRunner {
                     });
                 }
                 StepResult::Done => {
-                    return DialogStep::Ended {
-                        end_para: self.vm.work_zone(1) as u32,
-                    }
+                    return match self.vm.completion_result() {
+                        Some(end_para) => DialogStep::Ended { end_para },
+                        None => DialogStep::Waiting,
+                    };
                 }
+                StepResult::Idle => return DialogStep::Waiting,
                 StepResult::Cancelled => {
                     return DialogStep::Ended {
                         end_para: EVENT_CANCELLED_END_PARA,
@@ -567,6 +573,14 @@ fn resolve_choice_brackets(s: &str, params: &[i32]) -> String {
 
 #[cfg(test)]
 mod tests {
+    fn finish_after_input(
+        runner: &mut super::DialogRunner,
+        strings: &ffxi_dat::dmsg::StringDat,
+    ) -> super::DialogStep {
+        assert_eq!(runner.advance(None, strings), super::DialogStep::Waiting);
+        runner.tick(0.0, strings)
+    }
+
     use super::*;
     use ffxi_dat::event_dat::{EventDat, ZONE_PLAYER_ACTOR};
     use ffxi_dat::DatRoot;
@@ -577,7 +591,7 @@ mod tests {
     #[test]
     fn ticking_a_displayed_frame_neither_advances_nor_re_emits() {
         let strings = empty_strings();
-        let data = vec![OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, OP_END];
+        let data = vec![OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, 0x21];
         let mut runner = DialogRunner::start(&one_event_block(data, vec![10]), 1, 0, vec![])
             .expect("synthetic block has event 1");
         assert!(matches!(
@@ -588,7 +602,7 @@ mod tests {
             assert_eq!(runner.tick(10.0, &strings), DialogStep::Waiting);
         }
         assert!(matches!(
-            runner.advance(None, &strings),
+            finish_after_input(&mut runner, &strings),
             DialogStep::Ended { .. }
         ));
     }
@@ -606,7 +620,7 @@ mod tests {
         ]);
         let data = vec![
             OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, OP_MESSAGE, 0x01, 0x80, OP_MESWAIT, OP_MESSAGE,
-            0x02, 0x80, OP_MESWAIT, OP_END,
+            0x02, 0x80, OP_MESWAIT, 0x21,
         ];
         let mut r =
             DialogRunner::start(&one_event_block(data, vec![0, 1, 2]), 1, 0, vec![]).unwrap();
@@ -623,7 +637,7 @@ mod tests {
         };
         assert_eq!(frame.prompt, DialogPrompt::Manual);
         assert!(matches!(
-            r.advance(None, &strings),
+            finish_after_input(&mut r, &strings),
             DialogStep::Ended { .. }
         ));
     }
@@ -661,7 +675,7 @@ mod tests {
         use crate::vm::OP_WAIT;
         let strings = empty_strings();
         let data = vec![
-            OP_WAIT, 0x01, 0x80, OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, OP_END,
+            OP_WAIT, 0x01, 0x80, OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, 0x21,
         ];
         let mut runner = DialogRunner::start(&one_event_block(data, vec![10, 30]), 1, 0, vec![])
             .expect("synthetic block has event 1");
@@ -674,7 +688,7 @@ mod tests {
         assert_eq!(runner.tick(1.0, &strings), DialogStep::Waiting);
         assert!(matches!(runner.tick(0.0, &strings), DialogStep::Frame(_)));
         assert!(matches!(
-            runner.advance(None, &strings),
+            finish_after_input(&mut runner, &strings),
             DialogStep::Ended { .. }
         ));
     }
@@ -693,6 +707,11 @@ mod tests {
         const MAX_PARK_STEPS: usize = 100;
         for _ in 0..MAX_PARK_STEPS {
             if !matches!(step, DialogStep::Waiting | DialogStep::AwaitServerAck(_)) {
+                return step;
+            }
+            if runner.vm.waiting_for_completion_request() {
+                assert_eq!(step, DialogStep::Waiting);
+                assert_eq!(runner.vm.completion_result(), None);
                 return step;
             }
             step = if matches!(step, DialogStep::Waiting) {
@@ -833,8 +852,9 @@ mod tests {
         let mut r =
             DialogRunner::start(&one_event_block(data, vec![10, 11]), 1, 0, vec![]).unwrap();
         assert!(matches!(r.advance(None, &strings), DialogStep::Frame(_)));
+        assert_eq!(r.cancel(&strings), DialogStep::Waiting);
         assert_eq!(
-            r.cancel(&strings),
+            r.tick(0.0, &strings),
             DialogStep::Ended {
                 end_para: EVENT_CANCELLED_END_PARA,
             }
@@ -843,7 +863,7 @@ mod tests {
 
     /// Regression: a bare QUERYWAIT used to yield AwaitMessageAck without moving
     /// EP, and this loop answered it with dismiss_message and stepped onto the
-    /// same opcode forever (8700's favorites branch). It now ends.
+    /// same opcode forever (8700's favorites branch). Task retirement leaves global completion to its separate request.
     #[test]
     fn bare_querywait_does_not_spin_the_runner() {
         let strings = empty_strings();
@@ -854,7 +874,8 @@ mod tests {
             vec![],
         )
         .unwrap();
-        assert_eq!(r.advance(None, &strings), DialogStep::Ended { end_para: 0 });
+        assert_eq!(r.advance(None, &strings), DialogStep::Waiting);
+        assert!(r.vm.waiting_for_completion_request());
     }
 
     #[test]
@@ -908,6 +929,7 @@ mod tests {
         // events (and the first NPC block's) and tally outcomes.
         let mut frames = 0usize;
         let mut ended = 0usize;
+        let mut awaiting_completion = 0usize;
         let mut stopped: std::collections::BTreeMap<u8, usize> = Default::default();
 
         for zone in 1u16..60 {
@@ -952,7 +974,13 @@ mod tests {
                                 *stopped.entry(op).or_default() += 1;
                                 break;
                             }
-                            DialogStep::Waiting | DialogStep::AwaitServerAck(_) => {
+                            DialogStep::Waiting => {
+                                assert!(runner.vm.waiting_for_completion_request());
+                                assert_eq!(runner.vm.completion_result(), None);
+                                awaiting_completion += 1;
+                                break;
+                            }
+                            DialogStep::AwaitServerAck(_) => {
                                 unreachable!("consumed by advance_past_waits")
                             }
                         }
@@ -962,10 +990,35 @@ mod tests {
         }
 
         eprintln!(
-            "real-event drive: {frames} frames, {ended} ended cleanly, stopped on opcodes {stopped:?}"
+            "real-event drive: {frames} frames, {ended} ended cleanly,              {awaiting_completion} awaiting completion request, stopped on opcodes {stopped:?}"
         );
         // The pipeline must at least produce real dialog frames from real bytecode.
         assert!(frames > 0, "no dialog frames produced from real event DATs");
+    }
+
+    #[test]
+    fn retired_real_actor_task_does_not_complete_the_event() {
+        let Some(root) = install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let location = root
+            .resolve(ffxi_dat::event_locate::event_dat_file_id(2))
+            .unwrap();
+        let bytes = std::fs::read(location.path_under(&root)).unwrap();
+        let dat = EventDat::parse(&bytes).unwrap();
+        let block = dat.block_for_actor(16_785_749).unwrap();
+        let mut runner = DialogRunner::start(block, 37, 0, vec![]).unwrap();
+        let strings = empty_strings();
+        assert_eq!(
+            advance_past_waits(&mut runner, Some(0), &strings),
+            DialogStep::Waiting
+        );
+        assert_eq!(runner.exec_pointer(), 18);
+        assert!(runner.vm.waiting_for_completion_request());
+        assert_eq!(runner.vm.completion_result(), None);
+        assert_eq!(runner.tick(3600.0, &strings), DialogStep::Waiting);
+        assert!(!runner.acknowledge_completion());
     }
 
     /// Regression for the trigger-field + opcode fixes: a known live talk NPC —
@@ -1407,8 +1460,9 @@ mod tests {
         assert!(runner.take_frames().is_empty());
         assert!(matches!(
             runner.advance(None, &strings),
-            DialogStep::Ended { .. }
+            DialogStep::Waiting
         ));
+        assert!(runner.vm.waiting_for_completion_request());
     }
 
     #[test]
@@ -1418,7 +1472,7 @@ mod tests {
         let mut runner = DialogRunner::start(&block, 1, 5, vec![]).unwrap();
         assert!(matches!(
             runner.advance(None, &strings),
-            DialogStep::Ended { .. }
+            DialogStep::Waiting
         ));
         assert_eq!(runner.take_frames()[0].text, "last words");
         assert!(runner.take_frames().is_empty());
@@ -1426,7 +1480,7 @@ mod tests {
     #[test]
     fn message_publication_querywait_keeps_the_frame_until_user_input() {
         let strings = strings_with(&[b"hold for input\x00"]);
-        let block = one_event_block(vec![OP_MESSAGE, 0, 0x80, 0x25, OP_END], vec![0]);
+        let block = one_event_block(vec![OP_MESSAGE, 0, 0x80, 0x25, 0x21], vec![0]);
         let mut runner = DialogRunner::start(&block, 1, 5, vec![]).unwrap();
         assert!(matches!(
             runner.advance(None, &strings),
@@ -1437,7 +1491,7 @@ mod tests {
             assert!(runner.frame_displayed());
         }
         assert!(matches!(
-            runner.advance(None, &strings),
+            finish_after_input(&mut runner, &strings),
             DialogStep::Ended { .. }
         ));
     }

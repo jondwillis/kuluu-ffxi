@@ -614,7 +614,8 @@ impl DialogSession {
             | ffxi_event::Park::Frame
             | ffxi_event::Park::Yield
             | ffxi_event::Park::CallStackFull
-            | ffxi_event::Park::RequestWait => return advance,
+            | ffxi_event::Park::RequestWait
+            | ffxi_event::Park::EventCompletion => return advance,
             ffxi_event::Park::TimedWait => {
                 if since.elapsed() > WAIT_TICK_GRACE {
                     Some(StallReason::WaitNotTicking)
@@ -1017,6 +1018,9 @@ impl DialogSession {
     pub(super) fn commit_completion(&mut self, scope: u64) -> bool {
         if self.active_submission_scope() != Some(scope) || !self.completion_prepared {
             return false;
+        }
+        if let Some(runner) = &mut self.runner {
+            runner.acknowledge_completion();
         }
         self.finish();
         true
@@ -3221,8 +3225,9 @@ pub(crate) mod tests {
             matches!(session.tick(100.0), Advance::Waiting),
             "a manual frame outlives any tick"
         );
+        assert!(matches!(session.advance(Some(0)), Advance::Waiting));
         assert!(
-            matches!(session.advance(Some(0)), Advance::Ended { .. }),
+            matches!(session.tick(0.0), Advance::Ended { .. }),
             "the player's key press ends the event"
         );
     }
@@ -3545,7 +3550,8 @@ pub(crate) mod tests {
         let entry = session.pending_motion_holds.values().next().unwrap();
         assert_eq!(entry.3, std::time::Duration::from_secs(1));
         session.motion_done(CutsceneActor::Entity { server_id: NPC }, KEY);
-        assert!(matches!(session.tick(0.6), Advance::Ended { .. }));
+        assert!(matches!(session.tick(0.6), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
     }
 
     #[test]
@@ -3608,7 +3614,27 @@ pub(crate) mod tests {
         let entry = session.pending_motion_holds.values().next().unwrap();
         assert_eq!(entry.3, std::time::Duration::from_secs(1));
         session.motion_done(CutsceneActor::Entity { server_id: NPC }, KEY);
-        assert!(matches!(session.tick(0.6), Advance::Ended { .. }));
+        assert!(matches!(session.tick(0.6), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
+    }
+
+    #[test]
+    fn retired_tasks_keep_the_session_active_without_a_liveness_timeout() {
+        let mut session = schedulor_session(vec![0]);
+        assert!(matches!(
+            session.begin(schedulor_trigger()).unwrap(),
+            Begin::Waiting
+        ));
+        for _ in 0..3 {
+            session.age_liveness_for_test(std::time::Duration::from_secs(3600));
+            assert!(matches!(session.tick(3600.0), Advance::Waiting));
+            assert!(session.active_end().is_some());
+            assert!(!session.completion_is_prepared());
+            assert!(session.take_scene_actions().is_empty());
+        }
+        session.clear();
+        assert!(session.active_end().is_none());
+        assert!(session.runner.is_none());
     }
 
     fn schedulor_session(program: Vec<u8>) -> DialogSession {
@@ -3682,8 +3708,9 @@ pub(crate) mod tests {
             "the pending hold has no length: no ticking releases it"
         );
         session.motion_done(CutsceneActor::Entity { server_id: NPC }, KEY);
+        assert!(matches!(session.tick(0.1), Advance::Waiting));
         assert!(
-            matches!(session.tick(0.1), Advance::Ended { .. }),
+            matches!(session.tick(0.0), Advance::Ended { .. }),
             "the renderer's finish report releases it; the 0x53 advances next tick"
         );
     }
@@ -3718,8 +3745,9 @@ pub(crate) mod tests {
             "the first report leaves the second issue still outstanding"
         );
         session.motion_done(actor, KEY);
+        assert!(matches!(session.tick(0.1), Advance::Waiting));
         assert!(
-            matches!(session.tick(0.1), Advance::Ended { .. }),
+            matches!(session.tick(0.0), Advance::Ended { .. }),
             "the second report releases the hold"
         );
     }
@@ -3757,8 +3785,9 @@ pub(crate) mod tests {
         let entry = session.pending_motion_holds.values_mut().next().unwrap();
         entry.2 = std::time::Instant::now()
             - (PENDING_MOTION_HOLD_MAX + std::time::Duration::from_secs(1));
+        assert!(matches!(session.tick(0.1), Advance::Waiting));
         assert!(
-            matches!(session.tick(0.1), Advance::Ended { .. }),
+            matches!(session.tick(0.0), Advance::Ended { .. }),
             "aged past its deadline with no report: the sweep releases the hold"
         );
         assert!(session.pending_motion_holds.is_empty());
@@ -3777,8 +3806,9 @@ pub(crate) mod tests {
         session.acknowledge_position(*position);
         assert!(matches!(session.tick(0.2), Advance::Waiting));
         session.acknowledge_event();
+        assert!(matches!(session.tick(0.2), Advance::Waiting));
         assert!(matches!(
-            session.tick(0.2),
+            session.tick(0.0),
             Advance::Ended {
                 end_para: 0,
                 final_position: Some(final_position),
@@ -3916,12 +3946,14 @@ pub(crate) mod tests {
                 assert!(session.active_end().is_none());
                 assert!(session.liveness.is_none());
                 session.event_dat = Some(Arc::new(EventDat {
-                    blocks: vec![block(NPC, vec![1, 3, 0, 0])],
+                    blocks: vec![block(NPC, vec![1, 3, 0, 0x21])],
                 }));
+                assert!(matches!(session.begin(trigger()).unwrap(), Begin::Waiting));
                 assert!(matches!(
-                    session.begin(trigger()).unwrap(),
-                    Begin::Ended { end_para: 0 }
+                    session.tick(0.0),
+                    Advance::Ended { end_para: 0, .. }
                 ));
+                accept_completion_for_test(&mut session);
                 assert!(session.active_end().is_none());
             }
         }
@@ -3998,8 +4030,9 @@ pub(crate) mod tests {
         assert!(!session.take_frame_closed());
         assert!(matches!(session.tick(0.0), Advance::Waiting));
         assert_eq!(session.runner.as_ref().unwrap().exec_pointer(), 8);
+        assert!(matches!(session.advance(None), Advance::Waiting));
         assert!(matches!(
-            session.advance(None),
+            session.tick(0.0),
             Advance::Ended { error: None, .. }
         ));
     }
@@ -4027,6 +4060,7 @@ pub(crate) mod tests {
             session.check_liveness(Advance::Waiting),
             Advance::Waiting
         ));
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
         assert!(matches!(
             session.tick(0.0),
             Advance::Ended { error: None, .. }

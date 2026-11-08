@@ -52,7 +52,7 @@ fn early_exit_advances_once_without_touching_timers_or_emitting_commands() {
             assert!(vm.take_scene_actions().is_empty());
             assert_eq!(vm.oob_reads(), 0);
             assert_eq!(vm.step(), StepResult::Done);
-            assert_eq!(vm.park(), Park::None);
+            assert_eq!(vm.park(), Park::EventCompletion);
         }
     }
 }
@@ -115,7 +115,7 @@ fn preemption_preserves_the_root_yield_until_selection_returns() {
     assert_eq!(vm.step(), StepResult::Waiting);
     assert_eq!(vm.exec_pointer(), 5);
     assert_eq!(vm.park(), Park::Yield);
-    assert_eq!(vm.step(), StepResult::Done);
+    assert_eq!(vm.step(), StepResult::Idle);
 }
 
 #[test]

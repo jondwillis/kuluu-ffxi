@@ -98,17 +98,17 @@ fn later_actors_observe_insertion_this_pass_but_earlier_and_self_actors_wait() {
         assert_eq!(
             vm.step(),
             if later {
-                StepResult::Done
+                StepResult::Idle
             } else {
                 StepResult::Waiting
             }
         );
         if !later {
             assert!(vm.take_cues().is_empty());
-            assert_eq!(vm.step(), StepResult::Done);
+            assert_eq!(vm.step(), StepResult::Idle);
         }
         assert_eq!(vm.take_cues(), [EventCue::HudHide { hide: true }]);
-        assert_eq!(vm.step(), StepResult::Done);
+        assert_eq!(vm.step(), StepResult::Idle);
         assert!(vm.take_cues().is_empty());
     }
 }
@@ -147,7 +147,7 @@ fn host_actor_order_and_readiness_control_the_same_dispatcher() {
             ready: true,
         },
     );
-    assert_eq!(vm.step(), StepResult::Done);
+    assert_eq!(vm.step(), StepResult::Idle);
     assert_eq!(vm.take_cues(), [EventCue::HudHide { hide: true }]);
 }
 
@@ -201,7 +201,7 @@ fn checked_request_releases_at_selection_and_enqueue_wait_releases_at_absence() 
             assert_eq!(vm.step(), StepResult::Waiting);
         }
         retire(&mut vm, SECOND, 1);
-        assert_eq!(vm.step(), StepResult::Done);
+        assert_eq!(vm.step(), StepResult::Idle);
         if opcode == OP_REQUEST_WAIT {
             assert_eq!(vm.take_cues(), [EventCue::HudHide { hide: true }]);
         }
@@ -221,7 +221,7 @@ fn disappearing_before_selection_still_requires_the_second_enqueue_wait_phase() 
     assert_eq!(vm.step(), StepResult::Waiting);
     assert_eq!(vm.request_phase(), RequestPhase::AwaitAbsence);
     assert!(vm.take_cues().is_empty());
-    assert_eq!(vm.step(), StepResult::Done);
+    assert_eq!(vm.step(), StepResult::Idle);
     assert_eq!(vm.take_cues(), [EventCue::HudHide { hide: true }]);
 }
 
@@ -332,7 +332,7 @@ fn missing_targets_and_invalid_request_phases_cleanup_without_advancing_another_
             program.extend(hud());
             let mut vm = controller(block(FIRST, program, vec![0]), vec![]);
             vm.set_request_phase(phase);
-            assert_eq!(vm.step(), StepResult::Done);
+            assert_eq!(vm.step(), StepResult::Idle);
             assert_eq!(vm.request_phase(), RequestPhase::New);
             assert_eq!(vm.take_cues(), [EventCue::HudHide { hide: true }]);
         }
@@ -453,7 +453,7 @@ fn inactive_request_publication_preserves_caller_phases_and_allows_later_active_
         assert!(vm.active_requests(FIRST).is_empty());
         assert!(vm.take_cues().is_empty());
         if opcode == OP_REQSET_CHECKED {
-            assert_eq!(vm.step(), StepResult::Done);
+            assert_eq!(vm.step(), StepResult::Idle);
             assert_eq!(vm.take_cues(), [EventCue::HudHide { hide: true }]);
         } else {
             assert_eq!(vm.step(), StepResult::Waiting);
@@ -465,7 +465,7 @@ fn inactive_request_publication_preserves_caller_phases_and_allows_later_active_
         }
         assert!(vm.push_request(FIRST, 8, 1));
         assert_eq!(vm.active_requests(FIRST).len(), 1);
-        assert_eq!(vm.step(), StepResult::Done);
+        assert_eq!(vm.step(), StepResult::Idle);
         assert_eq!(
             vm.take_cues().len(),
             if opcode == OP_REQSET_CHECKED { 1 } else { 2 }
@@ -499,7 +499,7 @@ fn checked_request_cleans_a_recycled_absence_phase_without_enqueuing() {
         },
     );
     vm.set_request_phase(RequestPhase::AwaitAbsence);
-    assert_eq!(vm.step(), StepResult::Done);
+    assert_eq!(vm.step(), StepResult::Idle);
     assert_eq!(vm.request_phase(), RequestPhase::New);
     assert!(vm.active_requests(SECOND).is_empty());
     assert_eq!(vm.take_cues(), [EventCue::HudHide { hide: true }]);
@@ -584,7 +584,7 @@ fn answered_frames_close_while_their_root_or_child_task_is_preempted() {
             assert_eq!(
                 vm.step(),
                 if root {
-                    StepResult::Done
+                    StepResult::Idle
                 } else {
                     StepResult::Waiting
                 }

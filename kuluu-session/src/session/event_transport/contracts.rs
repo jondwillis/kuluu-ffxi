@@ -42,7 +42,8 @@ const OP_IF: u8 = 0x02;
 const OP_SET: u8 = 0x03;
 const OP_MESSAGE: u8 = 0x1D;
 const OP_MESSAGE_WAIT: u8 = 0x23;
-const OP_END: u8 = 0x21;
+const OP_EXECEND: u8 = 0x21;
+const OP_TASK_END: u8 = 0;
 const OP_REQUEST_WAIT: u8 = 0x29;
 const OP_POSITION: u8 = 0x47;
 const COMPARE_LESS: u8 = 4;
@@ -85,11 +86,11 @@ fn affordability_dat() -> EventDat {
     operand(&mut program, WORK_FARE);
     operand(&mut program, REFERENCE + 3);
     message(&mut program, 1);
-    program.push(OP_END);
+    program.push(OP_EXECEND);
     let poor = program.len() as u16;
     program[jump..jump + 2].copy_from_slice(&poor.to_le_bytes());
     message(&mut program, 2);
-    program.push(OP_END);
+    program.push(OP_EXECEND);
     EventDat {
         blocks: vec![block(program, vec![0, 1, 2, SCRIPT_FARE as u32])],
     }
@@ -100,7 +101,7 @@ fn position_dat(child: bool) -> EventDat {
     for reference in 0..4 {
         operand(&mut program, REFERENCE + reference);
     }
-    program.extend([OP_POSITION, 1, OP_END]);
+    program.extend([OP_POSITION, 1, OP_EXECEND]);
     let movement = block(
         program,
         vec![
@@ -117,12 +118,13 @@ fn position_dat(child: bool) -> EventDat {
     }
     let mut root = vec![OP_REQUEST_WAIT, 0];
     root.extend(ffxi_event::ActorLookup::LOCAL_PLAYER.0.to_le_bytes());
-    root.extend([1, OP_END]);
+    root.extend([1, OP_EXECEND]);
     let mut child = movement;
     child.actor = ZONE_PLAYER_ACTOR;
     child.event_ids = vec![0, u16::MAX];
     child.event_offsets = vec![0, 1];
-    child.event_data.insert(0, OP_END);
+    child.event_data.insert(0, OP_TASK_END);
+    *child.event_data.last_mut().unwrap() = OP_TASK_END;
     EventDat {
         blocks: vec![block(root, vec![]), child],
     }
@@ -350,13 +352,13 @@ async fn nested_player_position_contract() {
         message(&mut master, 4);
         master.push(OP_FACE);
         operand(&mut master, REFERENCE + 8);
-        master.push(OP_END);
+        master.push(OP_EXECEND);
         let child_offset = master.len() as u16;
         master.push(OP_SNAP);
         for index in 5..9 {
             operand(&mut master, REFERENCE + index);
         }
-        master.push(OP_END);
+        master.push(OP_TASK_END);
         let mut references = vec![1_000, 2_000, 3_000, 0, 0];
         references.extend(FINAL_COORDS);
         let player = EventBlock {
@@ -368,7 +370,7 @@ async fn nested_player_position_contract() {
         };
         let mut sibling = vec![OP_SLEEP, OP_REQUEST, 0];
         sibling.extend(ZONE_PLAYER_ACTOR.to_le_bytes());
-        sibling.extend([1, OP_END]);
+        sibling.extend([1, OP_TASK_END]);
         let mut owner = block(sibling, vec![]);
         owner.actor = NPC + 1;
         let mut host = Host::new(
@@ -391,7 +393,11 @@ async fn nested_player_position_contract() {
             host.dialog.controls_player_position(),
             Some(super::super::EVENT_WALKAWAY_YALMS + 1.0),
         ));
-        let step = host.step(Drive::Choice(0));
+        assert!(matches!(
+            host.dialog.step(Drive::Choice(0), &DrivePermit(())),
+            Advance::Waiting
+        ));
+        let step = host.step(Drive::Tick(0.0));
         assert!(matches!(step.advance, Advance::Ended { .. }));
         let packets = packets(&step);
         let position = packets
@@ -419,7 +425,7 @@ async fn timed_prompt_nested_movement_contract() {
     let mut program = Vec::new();
     message(&mut program, 0);
     message(&mut program, 1);
-    program.push(OP_END);
+    program.push(OP_EXECEND);
     let child_offset = program.len() as u16;
     program.push(OP_SNAP);
     for _ in 0..4 {
@@ -431,7 +437,7 @@ async fn timed_prompt_nested_movement_contract() {
     for index in [3, 2, 2, 4] {
         operand(&mut program, REFERENCE + index);
     }
-    program.extend([OP_SMOVE, 1, OP_END]);
+    program.extend([OP_SMOVE, 1, OP_TASK_END]);
     let player = EventBlock {
         actor: ZONE_PLAYER_ACTOR,
         event_ids: vec![EVENT, 0],
@@ -441,7 +447,7 @@ async fn timed_prompt_nested_movement_contract() {
     };
     let mut request = vec![OP_SLEEP, OP_REQUEST, 0];
     request.extend(ZONE_PLAYER_ACTOR.to_le_bytes());
-    request.extend([1, OP_END]);
+    request.extend([1, OP_TASK_END]);
     let mut owner = block(request, vec![]);
     owner.actor = NPC + 1;
     let mut host = Host::new(
@@ -542,6 +548,8 @@ async fn acknowledgement_contract() {
                 } else {
                     step
                 };
+                assert!(matches!(step.advance, Advance::Waiting));
+                let step = host.step(Drive::Tick(0.0));
                 assert!(matches!(step.advance, Advance::Ended { .. }));
                 let packets = packets(&step);
                 assert_eq!(
@@ -594,7 +602,7 @@ async fn server_reply_contract() {
         let mut host = if show_message {
             let mut program = vec![OP_DELIVERY, 1];
             message(&mut program, 0);
-            program.push(OP_END);
+            program.push(OP_EXECEND);
             Host::new(
                 EventDat {
                     blocks: vec![block(program, vec![0])],
@@ -605,8 +613,8 @@ async fn server_reply_contract() {
         } else {
             let mut dat = position_dat(false);
             let program = &mut dat.blocks[0].event_data;
-            assert_eq!(program.pop(), Some(OP_END));
-            program.extend([OP_DELIVERY, 1, OP_END]);
+            assert_eq!(program.pop(), Some(OP_EXECEND));
+            program.extend([OP_DELIVERY, 1, OP_EXECEND]);
             let mut host = Host::new(dat, FARE).await;
             host.request();
             host.position_ack(PLAYER, PosMode::Event);
@@ -637,6 +645,10 @@ async fn server_reply_contract() {
             assert!(matches!(step.advance, Advance::Frame(_)));
             assert!(emitted.is_empty());
         } else {
+            assert!(matches!(step.advance, Advance::Waiting));
+            assert!(emitted.is_empty());
+            let step = host.step(Drive::Tick(0.0));
+            let emitted = packets(&step);
             assert!(matches!(step.advance, Advance::Ended { .. }));
             assert_eq!(
                 emitted.iter().map(|p| p.opcode).collect::<Vec<_>>(),
@@ -658,7 +670,7 @@ async fn submap_reply_contract() {
     let mut program = vec![OP_SUBMAP, 0, OP_SUBMAP, 2];
     operand(&mut program, WORK_GIL);
     message(&mut program, 0);
-    program.push(OP_END);
+    program.push(OP_EXECEND);
     let mut host = Host::new(
         EventDat {
             blocks: vec![block(program, vec![0])],
@@ -705,7 +717,7 @@ async fn submap_reply_cancellation_diagnostic_contract() {
     let mut host = Host::new(
         EventDat {
             blocks: vec![block(
-                vec![OP_SUBMAP, 0, OP_UNSUPPORTED_FRIENDPASS, 0, OP_END],
+                vec![OP_SUBMAP, 0, OP_UNSUPPORTED_FRIENDPASS, 0, OP_EXECEND],
                 vec![],
             )],
         },
@@ -740,7 +752,7 @@ async fn registration_reply_contract() {
         operand(&mut program, WORK_GIL);
         program.extend([OP_TAG, 0, OP_TAG, 1]);
         message(&mut program, 0);
-        program.push(OP_END);
+        program.push(OP_EXECEND);
         let mut host = Host::new(
             EventDat {
                 blocks: vec![block(program, vec![0])],
@@ -801,11 +813,11 @@ async fn registration_reply_contract() {
 async fn progressing_child_wait_does_not_timeout_contract() {
     const OP_WAIT: u8 = 0x1C;
     const WAIT_FRAMES: u32 = 1200;
-    let mut child = block(vec![OP_WAIT, 0, 0x80, OP_END], vec![WAIT_FRAMES]);
+    let mut child = block(vec![OP_WAIT, 0, 0x80, OP_TASK_END], vec![WAIT_FRAMES]);
     child.actor = ZONE_PLAYER_ACTOR;
     let mut host = Host::new(
         EventDat {
-            blocks: vec![block(vec![OP_END], vec![]), child],
+            blocks: vec![block(vec![OP_TASK_END], vec![]), child],
         },
         FARE,
     )
@@ -824,13 +836,13 @@ async fn owner_child_server_acknowledgement_contract() {
     operand(&mut program, REFERENCE);
     program.extend([OP_SEND_TAG, 0, OP_SEND_TAG, 1]);
     message(&mut program, 1);
-    program.push(OP_END);
+    program.push(OP_EXECEND);
     let mut child = block(program, vec![WAIT_FRAMES, 0]);
     child.actor = ZONE_PLAYER_ACTOR;
     let mut master = vec![OP_SET];
     operand(&mut master, WORK_FARE);
     operand(&mut master, REFERENCE);
-    master.push(OP_END);
+    master.push(OP_TASK_END);
     let mut host = Host::new(
         EventDat {
             blocks: vec![block(master, vec![0]), child],
@@ -862,7 +874,11 @@ async fn owner_child_server_acknowledgement_contract() {
     assert!(packets(&release).is_empty());
     let step = host.step(Drive::Tick(0.0));
     assert!(matches!(step.advance, Advance::Frame(_)));
-    let step = host.step(Drive::Choice(0));
+    assert!(matches!(
+        host.dialog.step(Drive::Choice(0), &DrivePermit(())),
+        Advance::Waiting
+    ));
+    let step = host.step(Drive::Tick(0.0));
     assert!(matches!(step.advance, Advance::Ended { .. }));
     step.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
         .await
@@ -1316,7 +1332,11 @@ async fn overlapping_server_triggers_preserve_the_original_event() {
             );
             let decision = host.step(Drive::Choice(0));
             assert!(matches!(decision.advance, Advance::Frame(_)));
-            let end = host.step(Drive::Choice(0));
+            assert!(matches!(
+                host.dialog.step(Drive::Choice(0), &DrivePermit(())),
+                Advance::Waiting
+            ));
+            let end = host.step(Drive::Tick(0.0));
             assert!(matches!(end.advance, Advance::Ended { end_para: 0, .. }));
             let encoded = packets(&end);
             assert_eq!(encoded.len(), 1);
@@ -1355,7 +1375,7 @@ async fn rejected_trigger_does_not_drain_existing_cues_or_send_another_tag() {
         } else {
             message(&mut program, 0);
         }
-        program.push(OP_END);
+        program.push(OP_EXECEND);
         let mut host = Host::new(
             EventDat {
                 blocks: vec![block(program, vec![0])],
@@ -1412,8 +1432,8 @@ async fn rejected_trigger_does_not_drain_existing_cues_or_send_another_tag() {
 async fn actor_placement_packets_supply_dispatch_order_before_the_next_pass() {
     let mut source = vec![0x6F, 0x27, 8];
     source.extend((NPC + 1).to_le_bytes());
-    source.extend([1, OP_END]);
-    let mut child = vec![OP_END, 0x67, 0, 0, 0, 0, OP_END];
+    source.extend([1, OP_TASK_END]);
+    let mut child = vec![OP_TASK_END, 0x67, 0, 0, 0, 0, OP_EXECEND];
     let mut target = block(std::mem::take(&mut child), vec![]);
     target.actor = NPC + 1;
     target.event_ids = vec![0xffff, 0xffff];
@@ -1440,12 +1460,16 @@ async fn actor_placement_packets_supply_dispatch_order_before_the_next_pass() {
     assert!(matches!(insertion.advance, Advance::Waiting));
     assert!(insertion.cues.is_empty());
     let second = host.step(Drive::Tick(TICK));
-    assert!(matches!(second.advance, Advance::Ended { .. }));
+    assert!(matches!(second.advance, Advance::Waiting));
     assert!(matches!(
         second.cues.as_slice(),
         [ResolvedCue::Scene(crate::state::CutsceneCue::HudHide {
             hide: true
         })]
+    ));
+    assert!(matches!(
+        host.step(Drive::Tick(0.0)).advance,
+        Advance::Ended { .. }
     ));
 }
 
@@ -1490,7 +1514,7 @@ fn pending_outbox_no_datagram(listener: &std::net::UdpSocket) {
 #[tokio::test]
 async fn pending_outbox_submits_once_across_repeated_polls() {
     let (mut host, listener) = pending_outbox_host(EventDat {
-        blocks: vec![block(vec![0x43, 0, 0x43, 1, OP_END], vec![])],
+        blocks: vec![block(vec![0x43, 0, 0x43, 1, OP_EXECEND], vec![])],
     });
     host.begin(FARE).await;
     let mut bytes = [0; 4096];
@@ -1515,7 +1539,7 @@ async fn pending_outbox_submits_once_across_repeated_polls() {
 async fn pending_outbox_sends_before_a_nonpoll_yield() {
     let mut program = vec![0x43, 0, 0x56];
     program.extend(NPC.to_le_bytes());
-    program.extend([0x43, 1, OP_END]);
+    program.extend([0x43, 1, OP_EXECEND]);
     let (mut host, listener) = pending_outbox_host(EventDat {
         blocks: vec![block(program, vec![])],
     });
@@ -1534,7 +1558,7 @@ async fn pending_outbox_sends_before_a_nonpoll_yield() {
 async fn pending_outbox_keeps_frame_publication_and_request_submission_in_the_same_pass() {
     let mut program = vec![0x43, 0];
     message(&mut program, 0);
-    program.push(OP_END);
+    program.push(OP_EXECEND);
     let (mut host, listener) = pending_outbox_host(EventDat {
         blocks: vec![block(program, vec![0])],
     });
@@ -1556,7 +1580,7 @@ async fn pending_outbox_keeps_frame_publication_and_request_submission_in_the_sa
 async fn pending_outbox_preserves_identical_consecutive_commands() {
     let (mut host, listener) = pending_outbox_host(EventDat {
         blocks: vec![block(
-            vec![0x43, 0, 0x43, 1, 0x43, 0, 0x43, 1, OP_END],
+            vec![0x43, 0, 0x43, 1, 0x43, 0, 0x43, 1, OP_EXECEND],
             vec![],
         )],
     });
@@ -1632,11 +1656,11 @@ async fn pending_outbox_preserves_requests_from_multiple_actors() {
     let mut root = vec![OP_SET];
     operand(&mut root, 0x1001);
     operand(&mut root, REFERENCE);
-    root.extend([0x43, 0, 0x43, 1, OP_END]);
+    root.extend([0x43, 0, 0x43, 1, OP_EXECEND]);
     let mut other_program = vec![OP_SET];
     operand(&mut other_program, 0x1001);
     operand(&mut other_program, REFERENCE);
-    other_program.extend([0x43, 0, 0x43, 1, OP_END]);
+    other_program.extend([0x43, 0, 0x43, 1, OP_EXECEND]);
     let mut other = block(other_program, vec![99]);
     other.actor = NPC + 1;
     let dat = EventDat {
@@ -1680,7 +1704,7 @@ async fn pending_outbox_preserves_requests_from_multiple_actors() {
 async fn pending_outbox_failed_initial_submission_cancels_before_showing_a_frame() {
     let mut program = vec![0x43, 0, 0x67, 0, 0, 0, 0];
     message(&mut program, 0);
-    program.push(OP_END);
+    program.push(OP_EXECEND);
     let (mut host, _listener) = pending_outbox_host(EventDat {
         blocks: vec![block(program, vec![0])],
     });
@@ -1726,7 +1750,7 @@ async fn pending_outbox_failed_initial_submission_cancels_before_showing_a_frame
 fn pending_outbox_clear_discards_unsubmitted_commands() {
     let mut session = crate::event_dialog::tests::contract_session(
         EventDat {
-            blocks: vec![block(vec![0x43, 0, 0x43, 1, OP_END], vec![])],
+            blocks: vec![block(vec![0x43, 0, 0x43, 1, OP_EXECEND], vec![])],
         },
         ZONE,
         TEXT_ZONE,
@@ -1783,7 +1807,7 @@ async fn message_publication_begin_emits_every_frame_after_one_start() {
     let mut program = vec![];
     publication_message(&mut program, 0);
     publication_message(&mut program, 1);
-    program.extend([0x23, OP_END]);
+    program.extend([0x23, OP_EXECEND]);
     let (mut host, _listener) = pending_outbox_host(EventDat {
         blocks: vec![block(program, vec![0, 1])],
     });
@@ -1803,10 +1827,10 @@ async fn message_publication_begin_emits_every_frame_after_one_start() {
 }
 
 #[tokio::test]
-async fn message_publication_survives_initial_event_retirement() {
+async fn message_publication_survives_initial_completion_request() {
     let mut program = vec![];
     publication_message(&mut program, 0);
-    program.push(OP_END);
+    program.push(OP_EXECEND);
     let (mut host, _listener) = pending_outbox_host(EventDat {
         blocks: vec![block(program, vec![0])],
     });
@@ -1820,7 +1844,10 @@ async fn message_publication_survives_initial_event_retirement() {
         }
     }
     assert_eq!(order, ["start", "dialog"]);
-    assert!(host.dialog.active_end().is_none());
+    assert!(host.dialog.active_end().is_some());
+    let step = host.step(Drive::Tick(0.0));
+    assert!(matches!(step.advance, Advance::Ended { .. }));
+    assert!(step.dialogs.is_empty());
     assert!(host.dialog.take_published_dialogs().is_empty());
 }
 
@@ -1829,7 +1856,7 @@ async fn message_publication_failure_withholds_the_complete_frame_batch() {
     let mut program = vec![];
     publication_message(&mut program, 0);
     publication_message(&mut program, 1);
-    program.extend([0x43, 0, 0x43, 1, OP_END]);
+    program.extend([0x43, 0, 0x43, 1, OP_EXECEND]);
     let (mut host, _listener) = pending_outbox_host(EventDat {
         blocks: vec![block(program, vec![0, 1])],
     });
@@ -1850,7 +1877,7 @@ async fn message_publication_prepared_step_keeps_earlier_frames_before_the_final
     operand(&mut program, REFERENCE + 2);
     publication_message(&mut program, 0);
     publication_message(&mut program, 1);
-    program.extend([OP_MESSAGE_WAIT, OP_END]);
+    program.extend([OP_MESSAGE_WAIT, OP_EXECEND]);
     let (mut host, _listener) = pending_outbox_host(EventDat {
         blocks: vec![block(program, vec![0, 1, 1])],
     });
@@ -1888,15 +1915,24 @@ fn completion_submission_dat() -> EventDat {
     let mut program = vec![];
     message(&mut program, 0);
     publication_message(&mut program, 1);
+    publication_message(&mut program, 1);
     program.extend([0x4e, 1]);
     program.extend(NPC.to_le_bytes());
     program.push(OP_SET);
     operand(&mut program, 0x1001);
     operand(&mut program, REFERENCE + 2);
-    program.extend([0x43, 0, OP_END]);
+    program.extend([0x43, 0, OP_EXECEND]);
     EventDat {
         blocks: vec![block(program, vec![0, 1, 42])],
     }
+}
+
+fn completion_submission_request(host: &mut Host) {
+    assert!(matches!(
+        host.dialog.step(Drive::Choice(0), &DrivePermit(())),
+        Advance::Frame(_)
+    ));
+    assert!(!host.dialog.completion_is_prepared());
 }
 
 fn completion_submission_prepare(host: &mut Host, drive: Drive) -> Option<PreparedStep> {
@@ -1926,7 +1962,8 @@ async fn completion_submission_failure_retains_scope_and_replays_the_complete_ou
     let (mut host, listener) = pending_outbox_host(completion_submission_dat());
     host.begin(FARE).await;
     host.map = completion_submission_broken_map();
-    let end = completion_submission_prepare(&mut host, Drive::Choice(0)).unwrap();
+    completion_submission_request(&mut host);
+    let end = completion_submission_prepare(&mut host, Drive::Tick(0.0)).unwrap();
     assert!(matches!(end.advance, Advance::Ended { end_para: 42, .. }));
     assert_eq!(end.dialogs.len(), 1);
     assert_eq!(end.cues.len(), 1);
@@ -1996,7 +2033,8 @@ async fn completion_submission_failure_retains_scope_and_replays_the_complete_ou
 async fn completion_submission_allows_only_one_prepared_completion_owner() {
     let (mut host, listener) = pending_outbox_host(completion_submission_dat());
     host.begin(FARE).await;
-    let end = completion_submission_prepare(&mut host, Drive::Choice(0)).unwrap();
+    completion_submission_request(&mut host);
+    let end = completion_submission_prepare(&mut host, Drive::Tick(0.0)).unwrap();
     assert!(completion_submission_prepare(&mut host, Drive::Tick(0.0)).is_none());
     assert_eq!(host.pending.len(), 1);
     assert!(host.dialog.begin(trigger(FARE)).is_err());
@@ -2013,7 +2051,8 @@ async fn completion_submission_allows_only_one_prepared_completion_owner() {
 async fn completion_submission_clear_rejects_a_stale_batch_before_transmission() {
     let (mut host, listener) = pending_outbox_host(completion_submission_dat());
     host.begin(FARE).await;
-    let end = completion_submission_prepare(&mut host, Drive::Choice(0)).unwrap();
+    completion_submission_request(&mut host);
+    let end = completion_submission_prepare(&mut host, Drive::Tick(0.0)).unwrap();
     host.dialog.clear();
     assert!(end
         .send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
@@ -2028,7 +2067,8 @@ async fn completion_submission_clear_rejects_a_stale_batch_before_transmission()
 async fn completion_submission_replacement_with_identical_identity_rejects_old_output() {
     let (mut host, listener) = pending_outbox_host(completion_submission_dat());
     host.begin(FARE).await;
-    let end = completion_submission_prepare(&mut host, Drive::Choice(0)).unwrap();
+    completion_submission_request(&mut host);
+    let end = completion_submission_prepare(&mut host, Drive::Tick(0.0)).unwrap();
     host.dialog.clear();
     host.pending.clear();
     host.begin(FARE).await;
@@ -2047,7 +2087,8 @@ async fn completion_submission_repeated_failures_keep_one_end_intent() {
     let (mut host, listener) = pending_outbox_host(completion_submission_dat());
     host.begin(FARE).await;
     host.map = completion_submission_broken_map();
-    for drive in [Drive::Choice(0), Drive::Tick(0.0), Drive::ServerAck] {
+    completion_submission_request(&mut host);
+    for drive in [Drive::Tick(0.0), Drive::Tick(0.0), Drive::ServerAck] {
         let end = completion_submission_prepare(&mut host, drive).unwrap();
         assert_eq!(end.dialogs.len(), 1);
         assert_eq!(end.cues.len(), 1);
@@ -2075,7 +2116,8 @@ async fn completion_submission_consumes_only_its_exact_pending_identity() {
     let other = [(NPC, INDEX + 1, EVENT), (NPC + 1, INDEX, EVENT)];
     let own = host.pending.pop().unwrap();
     host.pending.extend([other[0], own, other[1]]);
-    let end = completion_submission_prepare(&mut host, Drive::Choice(0)).unwrap();
+    completion_submission_request(&mut host);
+    let end = completion_submission_prepare(&mut host, Drive::Tick(0.0)).unwrap();
     end.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
         .await
         .unwrap();
@@ -2089,7 +2131,7 @@ async fn completion_submission_consumes_only_its_exact_pending_identity() {
 async fn completion_submission_failed_cancellation_retries_the_cancel_result() {
     let mut program = vec![];
     message(&mut program, 0);
-    program.push(OP_END);
+    program.push(OP_EXECEND);
     let (mut host, listener) = pending_outbox_host(EventDat {
         blocks: vec![block(program, vec![0])],
     });

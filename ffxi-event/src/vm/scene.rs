@@ -120,14 +120,142 @@ impl Scene {
     }
 }
 
+/// A request whose destination and peer identities were resolved by the admission adapter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DeferredTaskRequest {
+    pub actor: u32,
+    pub peer: u32,
+    pub priority: u8,
+    pub tag: u8,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DeferredTaskResult {
+    Stored,
+    Occupied,
+    Unavailable,
+}
+
 impl EventVm {
+    pub(super) fn event_tasks_idle(&self) -> bool {
+        if self.scene.is_none() {
+            return self.finished;
+        }
+        if !self.owns_scheduler() {
+            return false;
+        }
+        !self.scene_waiting()
+    }
+
+    pub(super) fn advance_completion_phase(&mut self) {
+        if let Some(scene) = &self.scene {
+            if !scene.scheduler.is_owner() {
+                return;
+            }
+            let scheduler = scene.scheduler.get().unwrap();
+            let reset = self.event_signals.lock().unwrap().completion.phase
+                == super::CompletionPhase::Reset;
+            let reset_root = reset
+                && scheduler
+                    .lock()
+                    .unwrap()
+                    .actors
+                    .get(&scene.actor)
+                    .is_some_and(|queue| queue.dispatch.ready);
+            scheduler.lock().unwrap().advance_completion();
+            if reset_root {
+                self.finished = true;
+                self.wait = None;
+            }
+        } else if self.event_signals.lock().unwrap().completion.phase
+            == super::CompletionPhase::Reset
+        {
+            self.finished = true;
+            self.wait = None;
+            let mut state = self.actor_state.lock().unwrap();
+            state.jump_index = 0;
+            state.jump_table.fill(0);
+            self.event_signals.lock().unwrap().completion.phase = super::CompletionPhase::Running;
+        }
+    }
+
+    /// Store policy input only after the host validates live identities and active context admission.
+    /// Opcode-provider binding remains separate from this request policy.
+    pub fn defer_task_request(&mut self, request: DeferredTaskRequest) -> DeferredTaskResult {
+        let Some(scene) = &self.scene else {
+            return DeferredTaskResult::Unavailable;
+        };
+        let Some(scheduler) = scene.scheduler.get() else {
+            return DeferredTaskResult::Unavailable;
+        };
+        {
+            let queue = scheduler.lock().unwrap();
+            if ![request.actor, request.peer].iter().all(|actor| {
+                queue
+                    .actors
+                    .get(actor)
+                    .is_some_and(|actor| actor.dispatch.ready)
+            }) {
+                return DeferredTaskResult::Unavailable;
+            }
+        }
+        let Some(block) = scene.dat.block_for_actor(request.actor) else {
+            return DeferredTaskResult::Unavailable;
+        };
+        let Some(&entry) = block.event_offsets.get(usize::from(request.tag)) else {
+            return DeferredTaskResult::Unavailable;
+        };
+        let mut vm = EventVm::start_at_shared(
+            block,
+            usize::from(entry),
+            self.speaker_index,
+            self.params(),
+            self.work_zone.clone(),
+        );
+        vm.actor_types = self.actor_types.clone();
+        vm.entity_positions = self.entity_positions.clone();
+        vm.weather_forecast = self.weather_forecast.clone();
+        vm.zone_rects = self.zone_rects.clone();
+        vm.current_zone = self.current_zone;
+        vm.dat_root = self.dat_root.clone();
+        vm.shared_player = self.shared_player.clone();
+        vm.attach_task_scene(
+            scene.dat.clone(),
+            request.actor,
+            EventPosition::default(),
+            SchedulerLink::Task(Arc::downgrade(&scheduler)),
+            TaskKey {
+                actor: request.actor,
+                slot: 0,
+                generation: 0,
+            },
+        );
+        let result = scheduler.lock().unwrap().defer(
+            request.actor,
+            request.peer,
+            request.priority,
+            request.tag,
+            Box::new(vm),
+        );
+        match result {
+            Enqueue::Inserted => DeferredTaskResult::Stored,
+            Enqueue::Full => DeferredTaskResult::Occupied,
+            _ => DeferredTaskResult::Unavailable,
+        }
+    }
+
     pub fn progress_stamp(&self) -> u64 {
         use std::hash::{Hash, Hasher};
         let mut state = std::collections::hash_map::DefaultHasher::new();
         self.exec_pointer.hash(&mut state);
         {
             let signals = self.event_signals.lock().unwrap();
-            (signals.message_open, signals.send_tag_pending).hash(&mut state);
+            (
+                signals.message_open,
+                signals.send_tag_pending,
+                signals.completion,
+            )
+                .hash(&mut state);
         }
         self.move_units_remaining().to_bits().hash(&mut state);
         {
@@ -163,6 +291,14 @@ impl EventVm {
                 for (&actor, queue) in &scheduler.actors {
                     actor.hash(&mut state);
                     queue.selected.hash(&mut state);
+                    (
+                        queue.deferred.priority,
+                        queue.deferred.tag,
+                        queue.deferred.phase,
+                        queue.deferred.peer,
+                    )
+                        .hash(&mut state);
+                    queue.deferred.wait_remaining.to_bits().hash(&mut state);
                     for record in &queue.records {
                         (record.priority, record.tag, record.phase, record.generation)
                             .hash(&mut state);
@@ -609,7 +745,7 @@ impl EventVm {
             {
                 StepResult::Waiting
             } else {
-                StepResult::Done
+                StepResult::Idle
             }
         })
     }
@@ -1551,7 +1687,7 @@ mod request_admission_tests {
         program.extend_from_slice(&[0, OP_END]);
         let mut vm = controller(program.clone(), actor_block(program));
         assert_eq!(vm.step(), StepResult::Waiting);
-        assert_eq!(vm.step(), StepResult::Done);
+        assert_eq!(vm.step(), StepResult::Idle);
         assert!(vm.active_requests(ACTOR).is_empty());
     }
 
@@ -1593,3 +1729,6 @@ mod initial_participant_tests;
 
 #[cfg(test)]
 mod instruction_gate_tests;
+
+#[cfg(test)]
+mod completion_tests;

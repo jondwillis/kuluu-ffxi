@@ -1,3 +1,6 @@
+mod completion;
+use completion::{CompletionPhase, EventCompletion};
+
 pub mod scene;
 
 use std::sync::{Arc, Mutex};
@@ -107,8 +110,11 @@ pub enum StepResult {
     /// A choice menu was presented (0x24) and the VM is blocked on QUERYWAIT
     /// (0x25). The host renders it, then calls [`EventVm::select_choice`] + step.
     AwaitChoice(EventChoice),
-    /// The event ended (end opcode / return past the top of the jump stack).
+    /// A standalone task retired, or a controller reached completion eligibility.
+    /// Hosts must check [`EventVm::completion_result`] before projecting event completion.
     Done,
+    /// No actor task remains, and global completion is not yet eligible.
+    Idle,
     /// The event was force-cancelled (MESWAIT saw an invalid open state).
     Cancelled,
     /// An opcode the VM does not implement and cannot safely skip (a jump, a
@@ -154,6 +160,8 @@ pub enum Park {
     CallStackFull,
     /// Request admission and status waits preserve their state across repeated updates.
     RequestWait,
+    /// An active event awaits an external completion request or completion-phase progress.
+    EventCompletion,
     /// Parked with nothing that can move it (a yield-forever, an unmodelled poll).
     Dead,
 }
@@ -756,6 +764,7 @@ pub struct EventVm {
 
 #[derive(Default)]
 struct EventSignals {
+    completion: EventCompletion,
     message_open: u8,
     send_tag_pending: bool,
 }
@@ -1063,6 +1072,9 @@ impl EventVm {
         if self.frame_displayed() {
             return Park::Frame;
         }
+        if self.completion_pending() {
+            return Park::EventCompletion;
+        }
         if self.wait.is_some() {
             return Park::TimedWait;
         }
@@ -1094,6 +1106,9 @@ impl EventVm {
         if full_stack_yield {
             return Park::CallStackFull;
         }
+        if self.completion_pending() || self.event_tasks_idle() {
+            return Park::EventCompletion;
+        }
         if self.last_waiting {
             return Park::Dead;
         }
@@ -1106,6 +1121,11 @@ impl EventVm {
     /// with it (research/XiPackets/world/client/0x005B).
     pub fn force_cancel(&mut self) {
         self.force_cancelled = true;
+        {
+            let mut signals = self.event_signals.lock().unwrap();
+            signals.completion.request(true);
+            signals.completion.phase = CompletionPhase::Running;
+        }
         self.finished = true;
         self.pending_ack = None;
         self.scene_actions.clear();
@@ -1601,7 +1621,12 @@ impl EventVm {
     }
 
     pub fn is_waiting(&self) -> bool {
-        self.wait.is_some()
+        if !self.event_signals.lock().unwrap().completion.active {
+            return false;
+        }
+        self.completion_pending()
+            || self.event_tasks_idle()
+            || self.wait.is_some()
             || self.message_open() == MESSAGE_OPEN_AWAITING
             || self.update_yielded
             || self.scene_waiting()
@@ -1623,6 +1648,9 @@ impl EventVm {
     /// message does. A child request holding the open frame counts too (retail's
     /// one global flag is shared by every entity's VM).
     pub fn frame_displayed(&self) -> bool {
+        if !self.event_signals.lock().unwrap().completion.active {
+            return false;
+        }
         self.open_frame_holder().is_some()
             || self.message_open() == MESSAGE_OPEN_AWAITING
             || (self.pending_choice.is_some() && !self.selection_made)
@@ -1698,8 +1726,7 @@ impl EventVm {
             .or_else(|| self.child_pending_tag())
     }
 
-    /// Report native completion when no scene work remains.
-    /// Original global completion phases and submission gating need separate integration.
+    /// A standalone interpreter reports task retirement; its host owns event completion.
     fn finish_result(&self) -> StepResult {
         if self.scene_waiting() {
             StepResult::Waiting
@@ -1708,15 +1735,72 @@ impl EventVm {
         }
     }
 
-    /// Run one admitted-actor dispatch pass or one standalone interpreter yield.
+    /// Request global completion independently of task retirement.
+    /// Live external-condition providers require their own admission contract.
+    pub fn request_completion(&mut self, cancelled: bool) {
+        self.event_signals
+            .lock()
+            .unwrap()
+            .completion
+            .request(cancelled);
+    }
+
+    /// Report an idle active scope that still needs a global completion request.
+    pub fn waiting_for_completion_request(&self) -> bool {
+        let completion = self.event_signals.lock().unwrap().completion;
+        completion.active && !completion.requested && self.event_tasks_idle()
+    }
+
+    /// Return the eligible result without consuming its submission intent.
+    pub fn completion_result(&self) -> Option<u32> {
+        let completion = self.event_signals.lock().unwrap().completion;
+        completion.ready().then(|| {
+            if completion.cancelled {
+                crate::EVENT_CANCELLED_END_PARA
+            } else {
+                self.work_zone(1) as u32
+            }
+        })
+    }
+
+    /// Consume completion only after its transport owner reports successful local submission.
+    pub fn acknowledge_completion(&mut self) -> bool {
+        self.event_signals.lock().unwrap().completion.acknowledge()
+    }
+
+    fn completion_pending(&self) -> bool {
+        let completion = self.event_signals.lock().unwrap().completion;
+        completion.active && completion.requested
+    }
+
+    /// Run one actor pass, applying completion control before task selection.
     /// Drain [`Self::take_message_publications`] after every pass, including terminal results.
     pub fn step(&mut self) -> StepResult {
         self.update_yielded = false;
-        let result = if self.owns_scheduler() {
+        let owner = self.scene.is_none() || self.owns_scheduler();
+        if owner {
+            if !self.event_signals.lock().unwrap().completion.active {
+                return StepResult::Idle;
+            }
+            self.advance_completion_phase();
+        }
+        let mut result = if self.owns_scheduler() {
             self.step_scene()
         } else {
             self.step_inner()
         };
+        if owner && matches!(result, StepResult::Cancelled) {
+            let mut signals = self.event_signals.lock().unwrap();
+            signals.completion.request(true);
+            signals.completion.phase = CompletionPhase::Running;
+        }
+        if owner && self.completion_result().is_some() {
+            result = if self.event_signals.lock().unwrap().completion.cancelled {
+                StepResult::Cancelled
+            } else {
+                StepResult::Done
+            };
+        }
         self.step_elapsed = None;
         self.last_waiting = matches!(result, StepResult::Waiting);
         result
@@ -1725,6 +1809,9 @@ impl EventVm {
     /// The yield loop [`step`](Self::step) runs.
     fn step_inner(&mut self) -> StepResult {
         self.update_yielded = false;
+        if self.event_signals.lock().unwrap().completion.ready() {
+            return StepResult::Waiting;
+        }
         if self.force_cancelled {
             return StepResult::Cancelled;
         }
@@ -1798,16 +1885,14 @@ impl EventVm {
                 continue;
             }
             match op {
-                OP_END => {
+                OP_END | 0xCA | 0xCB => {
                     self.finished = true;
                     return self.finish_result();
                 }
-                // 0x21 sets EventExecEnd, which stops XiEvent::EventIdle from
-                // running the program again — the event is over
-                // (research/XiEvents/OpCodes/0x0021.md).
                 OP_EXECEND => {
-                    self.finished = true;
-                    return self.finish_result();
+                    self.request_completion(false);
+                    self.update_yielded = true;
+                    return StepResult::Waiting;
                 }
                 // 0x22 sets/clears the event-hide render flag on the event's own entity
                 // (EntityTargetIndex[1], no target operand) — research/XiEvents/OpCodes/0x0022.md.
@@ -2115,8 +2200,9 @@ impl EventVm {
                 OP_MESWAIT => match self.message_open() {
                     MESSAGE_OPEN_NONE => self.exec_pointer += 1,
                     MESSAGE_OPEN_INVALID => {
-                        self.finished = true;
-                        return StepResult::Cancelled;
+                        self.request_completion(true);
+                        self.update_yielded = true;
+                        return StepResult::Waiting;
                     }
                     _ => {
                         // The shared frame stays open; only this poll holds its selected instruction.
@@ -2964,6 +3050,10 @@ impl EventVm {
                     self.cancel_armed = true;
                     self.advance(op);
                 }
+                op if op as usize >= OPCODE_META.len() => {
+                    self.finished = true;
+                    return self.finish_result();
+                }
                 _ => {
                     let meta = OPCODE_META.get(op as usize).copied();
                     match meta {
@@ -3400,8 +3490,8 @@ mod tests {
         assert_eq!(e.step(), StepResult::Waiting, "timer release yields");
         assert_eq!(
             e.step(),
-            StepResult::Done,
-            "the event ends only when every owner block has drained"
+            StepResult::Idle,
+            "every owner block has retired its task"
         );
         assert_eq!(
             e.take_cues(),
@@ -3455,8 +3545,8 @@ mod tests {
         );
         assert_eq!(
             e.step(),
-            StepResult::Done,
-            "the owner runs past the poll to END and the event ends"
+            StepResult::Idle,
+            "the owner runs past the poll and retires at END"
         );
     }
 
@@ -3542,8 +3632,8 @@ mod tests {
         e.acknowledge_event();
         assert_eq!(
             e.step(),
-            StepResult::Done,
-            "the position ack releases the 0x47 and the event ends"
+            StepResult::Idle,
+            "the position ack releases 0x47 and lets the task retire"
         );
     }
 
@@ -4220,7 +4310,11 @@ mod tests {
     fn park_classifies_each_yield_state() {
         let mut e = vm(vec![OP_END], vec![]);
         assert_eq!(e.step(), StepResult::Done);
-        assert_eq!(e.park(), Park::None, "an ended VM is not parked");
+        assert_eq!(
+            e.park(),
+            Park::EventCompletion,
+            "a retired task still awaits event completion"
+        );
 
         let mut e = vm(vec![OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, OP_END], vec![100]);
         assert_eq!(e.step(), StepResult::Waiting);
@@ -5065,7 +5159,7 @@ mod tests {
                 heading: 0,
             },
         );
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Idle);
         assert_eq!(e.exec_pointer(), 7, "a hit advances 7");
 
         let mut e = vm(data.clone(), vec![]);
@@ -5080,7 +5174,7 @@ mod tests {
                 heading: 0,
             },
         );
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Idle);
         assert_eq!(e.exec_pointer(), 10, "a miss jumps to the u16 at +5");
 
         let mut e = vm(data.clone(), vec![]);
@@ -5094,7 +5188,7 @@ mod tests {
                 heading: 0,
             },
         );
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Idle);
         assert_eq!(e.exec_pointer(), 10, "no rect table misses");
 
         let mut asymmetric = box_rect(source);
@@ -5122,7 +5216,7 @@ mod tests {
                     position
                 },
             );
-            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.step(), StepResult::Idle);
             assert_eq!(
                 e.exec_pointer(),
                 7,
@@ -5479,6 +5573,7 @@ mod tests {
         assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.take_message_publications().len(), 1);
         e.cancel_message();
+        assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.step(), StepResult::Cancelled);
     }
 
@@ -5531,6 +5626,7 @@ mod tests {
     #[test]
     fn op_21_execend_finishes() {
         let mut e = vm(vec![OP_EXECEND], vec![]);
+        assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.step(), StepResult::Done);
     }
@@ -7185,7 +7281,7 @@ mod tests {
             StepResult::Waiting,
             "the master ends but its request stack still holds work"
         );
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Idle);
         assert_eq!(
             e.take_cues(),
             [EventCue::ActorHide {
@@ -7226,7 +7322,7 @@ mod tests {
         assert_eq!(e.step(), StepResult::Waiting, "timer release yields");
         assert_eq!(
             e.step(),
-            StepResult::Done,
+            StepResult::Idle,
             "the drained stack releases the REQWAIT"
         );
 
@@ -7240,7 +7336,7 @@ mod tests {
         assert_eq!(e.step(), StepResult::Waiting, "the child arms its wait");
         e.tick(10.5);
         assert_eq!(e.step(), StepResult::Waiting, "timer release yields");
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Idle);
     }
 
     /// Master: `OP_REQSET_PRIORITY` the NPC's tag 1, then END; the NPC parks on
@@ -7264,7 +7360,7 @@ mod tests {
         assert_eq!(e.step(), StepResult::Waiting, "timer release yields");
         assert_eq!(
             e.step(),
-            StepResult::Done,
+            StepResult::Idle,
             "the tag leaves the stack when its request ends"
         );
     }
@@ -7330,8 +7426,8 @@ mod tests {
         assert_eq!(e.step(), StepResult::Waiting, "timer release yields");
         assert_eq!(
             e.step(),
-            StepResult::Done,
-            "the drained stack ends the event"
+            StepResult::Idle,
+            "the drained stack leaves the event idle"
         );
     }
 
@@ -7389,7 +7485,7 @@ mod tests {
             assert_eq!(e.step(), StepResult::Waiting);
             assert!(e.scene_waiting());
             assert!(e.take_cues().is_empty());
-            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.step(), StepResult::Idle);
             assert!(!e.scene_waiting());
             assert_eq!(
                 e.take_cues(),
@@ -7398,7 +7494,7 @@ mod tests {
                     hide: true,
                 }]
             );
-            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.step(), StepResult::Idle);
             assert!(e.take_cues().is_empty());
         }
     }
@@ -7435,7 +7531,7 @@ mod tests {
                     assert_eq!(e.step(), StepResult::Waiting);
                 }
             } else {
-                assert_eq!(e.step(), StepResult::Done);
+                assert_eq!(e.step(), StepResult::Idle);
                 assert_eq!(e.request_phase(), scene::RequestPhase::New);
                 assert!(!e.scene_waiting());
             }
@@ -7483,7 +7579,7 @@ mod tests {
             StepResult::Waiting,
             "the master ends; the child is queued"
         );
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Idle);
         assert_eq!(
             e.take_cues(),
             [EventCue::ActorHide {
@@ -7554,7 +7650,7 @@ mod tests {
             StepResult::Waiting,
             "the master ends; the child is queued"
         );
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Idle);
         let cues = e.take_cues();
         assert_eq!(
             cues,
@@ -7610,7 +7706,7 @@ mod tests {
         e.tick(1.5);
         assert_eq!(
             e.step(),
-            StepResult::Done,
+            StepResult::Idle,
             "an expired move hold falls through"
         );
     }
@@ -7650,7 +7746,7 @@ mod tests {
         e.dismiss_message();
         assert_eq!(
             e.step(),
-            StepResult::Done,
+            StepResult::Idle,
             "the dismissal reaches the child; its END drains the stack and releases the REQWAIT"
         );
     }
@@ -7695,7 +7791,7 @@ mod tests {
         e.dismiss_message();
         assert_eq!(
             e.step(),
-            StepResult::Done,
+            StepResult::Idle,
             "only the surfaced child remains; its END drains the last stack"
         );
     }
@@ -7725,7 +7821,7 @@ mod tests {
         );
         assert_eq!(
             e.step(),
-            StepResult::Done,
+            StepResult::Idle,
             "the unrunnable child is dropped; its REQWAIT releases"
         );
     }
@@ -7787,7 +7883,7 @@ mod tests {
             StepResult::Waiting,
             "the master ends; the child is queued"
         );
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Idle);
         let cues = e.take_cues();
         assert_eq!(
             cues,
@@ -7841,7 +7937,7 @@ mod tests {
         e.tick(1.5);
         assert_eq!(
             e.step(),
-            StepResult::Done,
+            StepResult::Idle,
             "an expired move hold falls through"
         );
     }
@@ -8063,7 +8159,7 @@ mod tests {
             vec![authored.x, authored.z, authored.y, authored.heading],
             crate::vm::scene::EventPosition::default(),
         );
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Idle);
         assert_eq!(
             e.take_scene_actions(),
             [crate::vm::scene::SceneAction::PlayerPosition(authored)]
@@ -8095,7 +8191,7 @@ mod tests {
             vec![authored.x, authored.z, authored.y, authored.heading],
             crate::vm::scene::EventPosition::default(),
         );
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Idle);
         assert_eq!(
             e.shared_player_position(),
             Some(authored),
@@ -8236,7 +8332,7 @@ mod tests {
             vec![start.x, start.z, start.y, EVENT_MOTION_BAND_4],
             start,
         );
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Idle);
         let expected = crate::vm::scene::EventPosition {
             x: -56_030,
             y: 8_000,
@@ -8392,6 +8488,6 @@ mod tests {
         assert_eq!(e.step(), StepResult::Waiting);
         assert!(e.take_message_publications().is_empty());
         e.dismiss_message();
-        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.step(), StepResult::Idle);
     }
 }

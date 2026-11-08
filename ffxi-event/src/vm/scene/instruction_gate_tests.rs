@@ -95,7 +95,7 @@ fn a_message_poll_in_another_actor_waits_on_the_shared_marker() {
     assert_eq!(vm.step(), StepResult::Waiting);
     assert_eq!(vm.with_child_vm(OTHER, 0, |child| child.exec_pointer()), 0);
     vm.dismiss_message();
-    assert_eq!(vm.step(), StepResult::Done);
+    assert_eq!(vm.step(), StepResult::Idle);
     assert!(!vm.frame_displayed());
 }
 
@@ -120,7 +120,7 @@ fn a_send_tag_poll_in_another_actor_does_not_construct_a_second_request() {
     assert_eq!(vm.step(), StepResult::Waiting);
     assert_eq!(vm.exec_pointer(), 4);
     assert_eq!(vm.with_child_vm(OTHER, 0, |child| child.exec_pointer()), 7);
-    assert_eq!(vm.step(), StepResult::Done);
+    assert_eq!(vm.step(), StepResult::Idle);
 }
 
 #[test]
@@ -183,5 +183,5 @@ fn replacement_bodies_bind_to_the_controller_signal_owner() {
     assert_eq!(vm.step(), StepResult::Waiting);
     assert_eq!(vm.with_child_vm(OTHER, 0, |child| child.exec_pointer()), 0);
     vm.dismiss_message();
-    assert_eq!(vm.step(), StepResult::Done);
+    assert_eq!(vm.step(), StepResult::Idle);
 }
