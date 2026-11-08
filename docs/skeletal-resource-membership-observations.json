@@ -1,0 +1,355 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.2",
+  "scope": "Original OS2 resource relocation, normal contributor attachment and skeletal admission lifecycle using installed asset bodies. Research only.",
+  "identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Original-instruction execution with installed asset bytes and controlled host providers. No live client, account, server or rendered baseline was exercised."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/skeletal-resource-membership-20261108/verify.py",
+    "verifier_sha256": "2a96ced30003c896215b02f019a7ab2a067b1769a18e0e772d037c2894c2a645",
+    "parent_verifier_sha256": "cb276a2f0e2961a49135ac0d349daa4ff1ee152f5399ca0e91f2f47b3e8d6856",
+    "interpreter_source": "artifacts/death-branch-original-20261108/interpreter.py",
+    "interpreter_sha256": "a44b839d185ea20c141b6e856c50ff6788faa72311b2ff57a6a941a236ba1183",
+    "report_sha256": "31a734250d1dd5660ea5091763dd54b4b71db07d3db09d3901245339237f622d",
+    "executed_region_sha256": {
+      "owner": "a5f2c6cbc3f4ad779eb831838d233f36afe1f74d9d312093e073bb6f84f6562c",
+      "clear": "cfb6b8a1991ff40bd7515f0a7fa58e3c1e69a3cc1b053cfcece9d80fe89ce3d5",
+      "finish": "784a09f0d8f565203707149f04dbefb0041893334689aa8485f37f02a879790b",
+      "ancestor": "7a1142d4c747ad160ae7ceced6ab8b0a762752fae337210f85895146fb9be31a",
+      "component_b": "c96d6f0718c157777f752a078523000c81fc5d37ff30eed133b963c1af7d8292",
+      "list_head": "dadecdeeff0b9454fd9dc08c558a9148187b2b1bec017fe8b92430570b86012a",
+      "reference_index": "77882af1ed51df9b961fc85e1a50c56c02f9127ee98eb4cd8defb2b67e7d18b9",
+      "reference_record": "36f4debcc8cf1227915cbd889959e6c51e9a4753ace5b56b76aa0d8436e5b95a",
+      "reference_table": "861c5083d44d25ee9dd0c4cc5d6d5087dbb9ff35c95e99bbc043d6e0d8eab34a",
+      "destructor": "4e6e52a92bdc39d9ebcffb3c67c228d4d3fd7af805cfafcd85446738f0ba1805",
+      "relocate_dispatch": "1d63f32ffe2539dc5a1e51411da88635dbeebddd5ce123cd387f9580670b8c19",
+      "relocate_normal": "4d854b4675a5ab99456d349ad1a8efbbb8ee8765cef33c2fe7d05c19df314afb",
+      "attach": "4e4529dd799507331d40ec4f9a2a28071c63d5ed6a771c7917a88994d18f2d2c",
+      "node_constructor": "a716fa030cbd75418f6accb53654304ff47e9a0a32db4f39ed2c2e6bef47fffc",
+      "append": "fb41aa4c4f8d261a4d2639711018830a54970c309cd6b20492f833ab6b0159f4",
+      "tail": "caabbb9ae5fe0be1741d22bf86bc314c4e2df64c63021c6be9d56b25370127f8",
+      "find": "2d34804cccd715bd1eaea685cd9d8a4f25cd1570e1c210c17f2c6730fb5025b9",
+      "remove": "8582e60dd5cdaae08ae7bb6f24712030e2f80ba26dbab8100db5ce78406f9936",
+      "node_scalar_destroy": "3684652a8e5edf0bf1378e6dc39ef18370b4394f9375fe262c408ea0fb740d96",
+      "node_destroy": "094a4539641ce1c504f849842b744da0eb17a31bf059a301c1205e0604e7000f",
+      "actor_destroy": "876c57106d413cd94ba162439f91915ab6014e08557b924b312f9c1731ba93f4"
+    },
+    "virtual_dispatch_sha256": {
+      "normal_contributor": "48aec6e17eec828f7d235ef7c383ff464fbba70bfa0c239fa90ce773a5f8498d",
+      "normal_scalar_destruction": "1feb4008b7e8ef746758f78e8952e739c47a9b8bfc81a900edd110da0bbdd8c7"
+    },
+    "adapter_exclusions": "Declared patches, hooks and wrappers do not overlap the covered instructions or dispatch pointers.",
+    "resource_attachment_cases": 17,
+    "lifecycle_sequences": 3,
+    "private_mutation_controls": 2
+  },
+  "assets": {
+    "1572": {
+      "path": "ROM/172/70.DAT",
+      "sha256": "8e47d1510957a0f9cbdbe2def8a5bffa086f51801f255f006b358a405f19d392"
+    },
+    "7072": {
+      "path": "ROM/27/82.DAT",
+      "sha256": "876ac423db19a85fa2bbf8ca41f53bad09fb6a3c064f864572998cd33f91674f"
+    },
+    "7080": {
+      "path": "ROM/27/87.DAT",
+      "sha256": "188fd6fe4a8d67f93b35fdde9c0608e0b71a342539435fe430e472d0d68f5381"
+    },
+    "7112": {
+      "path": "ROM/27/103.DAT",
+      "sha256": "afd7d5ed7b4389bd9005e454e74939b1fc0ee621413054cfb49cf06c762d4090"
+    },
+    "7368": {
+      "path": "ROM/28/7.DAT",
+      "sha256": "270f9c30585cee0bcec164c6320806c57fbac13f9291af24b7570473014e0e0c"
+    },
+    "7624": {
+      "path": "ROM/28/52.DAT",
+      "sha256": "9b079da45d97c728c75b9dbbfbe722c2324806d17631364eaae7e6b7acb308ff"
+    },
+    "7880": {
+      "path": "ROM/28/84.DAT",
+      "sha256": "4678e2a0f333d6b1c8142578ffca207d9c5eed8afebda0e34bda3e5c94802d7e"
+    },
+    "8136": {
+      "path": "ROM/28/116.DAT",
+      "sha256": "cf811b916e29fc4fc73d958f7bf0b349646ddd09fe2165f2ff755f4243e06f2f"
+    },
+    "8392": {
+      "path": "ROM/29/20.DAT",
+      "sha256": "2422e2963374aa272325418f275de987db799409de5f021ad67dc1e606bc106f"
+    },
+    "8393": {
+      "path": "ROM/29/21.DAT",
+      "sha256": "e16c94910f7a2d42042fcd1c31d39e1bc08caade3cbec393c37e1dcc7470771c"
+    }
+  },
+  "file_table_sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+  "volume_table_sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+  "scenarios": [
+    {
+      "name": "bee",
+      "skeleton_file": 1572,
+      "bone_count": 30,
+      "part_count": 3,
+      "admitted_count": 30
+    },
+    {
+      "name": "hume_equipped",
+      "skeleton_file": 7072,
+      "bone_count": 94,
+      "part_count": 7,
+      "admitted_count": 49
+    },
+    {
+      "name": "hume_equipped_weapon",
+      "skeleton_file": 7072,
+      "bone_count": 94,
+      "part_count": 7,
+      "admitted_count": 50
+    }
+  ],
+  "resource_inputs": [
+    {
+      "scenario": "bee",
+      "file_id": 1572,
+      "chunk": "hh_p",
+      "source_offset": 45248,
+      "body_sha256": "0f58ea361c1dd7ae228b6b827573d7029997051043305547c090a215b8fa2c70",
+      "membership_count": 21,
+      "admitted_after_attach_count": 28
+    },
+    {
+      "scenario": "bee",
+      "file_id": 1572,
+      "chunk": "hh_h",
+      "source_offset": 66160,
+      "body_sha256": "575ece0ae6ee1a68ada5d91503b0b10069a5523d18547e8edcb4fdb3ef4ff22e",
+      "membership_count": 2,
+      "admitted_after_attach_count": 30
+    },
+    {
+      "scenario": "bee",
+      "file_id": 1572,
+      "chunk": "hh_b",
+      "source_offset": 67520,
+      "body_sha256": "e40cbd7c66bad8677908b16ccfc47b469dd03bab279d71d32edb533ed55deb74",
+      "membership_count": 1,
+      "admitted_after_attach_count": 30
+    },
+    {
+      "scenario": "hume_equipped",
+      "file_id": 7080,
+      "chunk": "hh_h",
+      "source_offset": 17536,
+      "body_sha256": "065a0c05f29de8d2a6e03f379374e01c85875dbcfe2e8506eb28ef9705ec36f1",
+      "membership_count": 9,
+      "admitted_after_attach_count": 26
+    },
+    {
+      "scenario": "hume_equipped",
+      "file_id": 7112,
+      "chunk": "hf_d",
+      "source_offset": 32,
+      "body_sha256": "fb2f86ae89e38be534d87aee812d65100b1e8c121ab55df48e584aa4cb61dff6",
+      "membership_count": 1,
+      "admitted_after_attach_count": 26
+    },
+    {
+      "scenario": "hume_equipped",
+      "file_id": 7368,
+      "chunk": "hh_b",
+      "source_offset": 33040,
+      "body_sha256": "d47522c96962c5156fceffe857dbf29696067d49fde0d2f67040012d01d6afbe",
+      "membership_count": 13,
+      "admitted_after_attach_count": 31
+    },
+    {
+      "scenario": "hume_equipped",
+      "file_id": 7624,
+      "chunk": "hh_g",
+      "source_offset": 5440,
+      "body_sha256": "8a54a1ef6c2ffac871103dc86c168f74acb8060f59a1faa3776017ebce1ab9e4",
+      "membership_count": 10,
+      "admitted_after_attach_count": 37
+    },
+    {
+      "scenario": "hume_equipped",
+      "file_id": 7880,
+      "chunk": "hh_l",
+      "source_offset": 16512,
+      "body_sha256": "5973bec8a28b43ac38d725fe3f5c5d5a17e3d5bc0409e6e1e4709bb080e99541",
+      "membership_count": 7,
+      "admitted_after_attach_count": 45
+    },
+    {
+      "scenario": "hume_equipped",
+      "file_id": 8136,
+      "chunk": "hh_f",
+      "source_offset": 8320,
+      "body_sha256": "de54d97eb419ac3239ee175f8692697179ddc00a450f2971dd09c0c746e77cf8",
+      "membership_count": 8,
+      "admitted_after_attach_count": 49
+    },
+    {
+      "scenario": "hume_equipped",
+      "file_id": 8392,
+      "chunk": "wep0",
+      "source_offset": 736,
+      "body_sha256": "2076a08866a4a1899b87f19b5cd0511b29aa9d8690e5895c26afec6332fb33bc",
+      "membership_count": 1,
+      "admitted_after_attach_count": 49
+    },
+    {
+      "scenario": "hume_equipped_weapon",
+      "file_id": 7080,
+      "chunk": "hh_h",
+      "source_offset": 17536,
+      "body_sha256": "065a0c05f29de8d2a6e03f379374e01c85875dbcfe2e8506eb28ef9705ec36f1",
+      "membership_count": 9,
+      "admitted_after_attach_count": 26
+    },
+    {
+      "scenario": "hume_equipped_weapon",
+      "file_id": 7112,
+      "chunk": "hf_d",
+      "source_offset": 32,
+      "body_sha256": "fb2f86ae89e38be534d87aee812d65100b1e8c121ab55df48e584aa4cb61dff6",
+      "membership_count": 1,
+      "admitted_after_attach_count": 26
+    },
+    {
+      "scenario": "hume_equipped_weapon",
+      "file_id": 7368,
+      "chunk": "hh_b",
+      "source_offset": 33040,
+      "body_sha256": "d47522c96962c5156fceffe857dbf29696067d49fde0d2f67040012d01d6afbe",
+      "membership_count": 13,
+      "admitted_after_attach_count": 31
+    },
+    {
+      "scenario": "hume_equipped_weapon",
+      "file_id": 7624,
+      "chunk": "hh_g",
+      "source_offset": 5440,
+      "body_sha256": "8a54a1ef6c2ffac871103dc86c168f74acb8060f59a1faa3776017ebce1ab9e4",
+      "membership_count": 10,
+      "admitted_after_attach_count": 37
+    },
+    {
+      "scenario": "hume_equipped_weapon",
+      "file_id": 7880,
+      "chunk": "hh_l",
+      "source_offset": 16512,
+      "body_sha256": "5973bec8a28b43ac38d725fe3f5c5d5a17e3d5bc0409e6e1e4709bb080e99541",
+      "membership_count": 7,
+      "admitted_after_attach_count": 45
+    },
+    {
+      "scenario": "hume_equipped_weapon",
+      "file_id": 8136,
+      "chunk": "hh_f",
+      "source_offset": 8320,
+      "body_sha256": "de54d97eb419ac3239ee175f8692697179ddc00a450f2971dd09c0c746e77cf8",
+      "membership_count": 8,
+      "admitted_after_attach_count": 49
+    },
+    {
+      "scenario": "hume_equipped_weapon",
+      "file_id": 8393,
+      "chunk": "wep0",
+      "source_offset": 4928,
+      "body_sha256": "d730ebe0323d06016462811bd8324384ceb674e42f34c346bf16a32fbdbbb0ff",
+      "membership_count": 1,
+      "admitted_after_attach_count": 50
+    }
+  ],
+  "observations": [
+    {
+      "name": "relocation",
+      "contract": "Original resource preparation converts encoded asset offsets into pointers. The admission contributor reads the relocated membership list and its authored count.",
+      "coverage": "Seventeen resource preparation and attachment cases from installed bee and HumeM bundles."
+    },
+    {
+      "name": "prepare_once",
+      "contract": "Repeating preparation on an already prepared resource changes no tested memory.",
+      "coverage": "Every covered installed resource case."
+    },
+    {
+      "name": "whole_membership",
+      "contract": "Admission uses the resource membership list. It does not derive membership from the currently playing clip or sampled vertex output.",
+      "coverage": "Original resource relocation, normal contributor dispatch and admission rebuilding execute together."
+    },
+    {
+      "name": "attach_order",
+      "contract": "The attachment operation creates and appends a contributor before rebuilding admission from the resulting list.",
+      "coverage": "Three success sequences with original constructor, linked-list append and admission calls. Allocation and matrix initialization are controlled providers."
+    },
+    {
+      "name": "missing_resources",
+      "contract": "An attached contributor whose resource lookup becomes unavailable adds no admission during the next rebuild.",
+      "coverage": "One unavailable resource per scenario, followed by restored lookup and another rebuild."
+    },
+    {
+      "name": "removal",
+      "contract": "Low-level removal unlinks and releases the selected contributor without rebuilding admission. Existing flags remain until another rebuild.",
+      "coverage": "Original removal and destruction execute. A subsequent explicit rebuild removes obsolete membership."
+    },
+    {
+      "name": "replacement",
+      "contract": "Adding a different contributor after removal rebuilds admission from the new list. Reattaching the original contributor restores the previous membership.",
+      "coverage": "Three original call sequences. High-level replacement timing is not qualified."
+    },
+    {
+      "name": "missing_node",
+      "contract": "Removing a node absent from the list reports failure and leaves the tested lifecycle intact.",
+      "coverage": "One absent-node attempt per scenario."
+    },
+    {
+      "name": "destruction",
+      "contract": "Actor destruction clears its contributor-list root and requests release of every remaining node and skeletal storage.",
+      "coverage": "Original actor, component and state destruction execute. Resource release, memory release and unrelated animation cleanup are controlled providers."
+    },
+    {
+      "name": "mutation_discrimination",
+      "contract": "Omitting palette relocation breaks the subsequent consumer. Omitting the contributor write changes resulting admission.",
+      "coverage": "Two private instruction mutations. Original files and installed assets remain unchanged."
+    }
+  ],
+  "native_implementation_direction": {
+    "providers": "Expose authored resource membership through typed native model data. Include selected reference bones and ancestors using the qualified rebuild contract.",
+    "scope": "Use the existing actor coordinator and ViewerCorePlugin owner. Keep persistent admission separate from per-frame claim/category state.",
+    "lifecycle": "Do not add an implicit rebuild to low-level removal without an explicit baseline or enhancement decision.",
+    "crossfades": "Do not substitute crossfade preference for persistent bone admission.",
+    "separation": "Implement independently from the public specifications in a later session. No native implementation changed during this research."
+  },
+  "limits": [
+    "Resource-cache/file loading, lookup, readiness, allocations, releases and GPU services remain controlled provider boundaries.",
+    "Matrix initialization and unrelated animation cleanup are controlled outcomes.",
+    "Every installed contributor in these cases uses the normal contributor path. Cloth contributors remain unexecuted here.",
+    "Equipment selection and high-level asynchronous replacement timing remain unqualified.",
+    "The fixtures use explicitly selected resources. They do not establish a complete retail appearance or equipment-selection baseline.",
+    "Overlay numerical policy, interpolation, live timing and rendered fidelity remain separate work."
+  ],
+  "related_specification": "docs/skeletal-admission-producer-observations.json",
+  "followups": [
+    "kuluu-next-2z6w",
+    "kuluu-next-2z6w.3"
+  ],
+  "evidence": {
+    "directory": "artifacts/skeletal-resource-membership-20261108",
+    "report": "report.json",
+    "log": "run.log",
+    "resource_handler_leads": "callers.json",
+    "relocation_leads": "relocation-candidates.json"
+  }
+}
