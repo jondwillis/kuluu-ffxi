@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.1",
+  "scope": "Original persistent skeletal admission rebuilding, resource contributors and ancestor propagation. Research only.",
+  "identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Direct original-instruction execution with initialized synthetic contexts. No rendering, accounts, server, fonts, addons or overlays were exercised."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/skeletal-admission-producers-20261108/verify.py",
+    "verifier_sha256": "cb276a2f0e2961a49135ac0d349daa4ff1ee152f5399ca0e91f2f47b3e8d6856",
+    "interpreter_source": "artifacts/death-branch-original-20261108/interpreter.py",
+    "interpreter_sha256": "a44b839d185ea20c141b6e856c50ff6788faa72311b2ff57a6a941a236ba1183",
+    "report_sha256": "2c1c893da3dcba69d7fe510eec96464312d515832319536f7cb8b11c8488502e",
+    "instruction_span_sha256": {
+      "owner": "a5f2c6cbc3f4ad779eb831838d233f36afe1f74d9d312093e073bb6f84f6562c",
+      "clear": "cfb6b8a1991ff40bd7515f0a7fa58e3c1e69a3cc1b053cfcece9d80fe89ce3d5",
+      "finish": "784a09f0d8f565203707149f04dbefb0041893334689aa8485f37f02a879790b",
+      "ancestor": "7a1142d4c747ad160ae7ceced6ab8b0a762752fae337210f85895146fb9be31a",
+      "component_a": "b7ebf5e82a426fd44b4c331ac4d327f81e26cdf4ecd21393b5e9b33a81a4f909",
+      "component_b": "c96d6f0718c157777f752a078523000c81fc5d37ff30eed133b963c1af7d8292",
+      "list_head": "dadecdeeff0b9454fd9dc08c558a9148187b2b1bec017fe8b92430570b86012a",
+      "reference_index": "77882af1ed51df9b961fc85e1a50c56c02f9127ee98eb4cd8defb2b67e7d18b9",
+      "reference_record": "36f4debcc8cf1227915cbd889959e6c51e9a4753ace5b56b76aa0d8436e5b95a",
+      "reference_table": "861c5083d44d25ee9dd0c4cc5d6d5087dbb9ff35c95e99bbc043d6e0d8eab34a",
+      "constructor": "301e080db11dd6e20740a2620865570dc5da07c7163fcc0428e95434801515fa",
+      "destructor": "4e6e52a92bdc39d9ebcffb3c67c228d4d3fd7af805cfafcd85446738f0ba1805"
+    },
+    "virtual_dispatch_sha256": {
+      "contributor_a": "7bf6441cf4549160387ae5cdda8677f52e63b39ee21132f906208b6e1d2a50ca",
+      "contributor_b": "48aec6e17eec828f7d235ef7c383ff464fbba70bfa0c239fa90ce773a5f8498d"
+    },
+    "adapter_exclusions": "Covered instructions and virtual dispatch pointers avoid declared patches, hooks and wrappers.",
+    "rebuild_cases": 19456,
+    "lifecycle_provider_checks": 7,
+    "private_mutation_controls": 2
+  },
+  "prerequisites": {
+    "skeleton": "Four valid bones. The root refers to itself; descendants refer to earlier ancestors.",
+    "membership": "All sixteen subsets of these bones, empty contributors, two contributors and duplicate membership entries.",
+    "initial_state": "Every possible incoming flag byte. Both original contributor implementations and their linked-list orderings execute.",
+    "reference_queries": "Two selected reference queries return absent or valid non-root indices.",
+    "providers": "Resource lookup, readiness and release are explicit host outcomes. Contributor index loops and ancestor propagation execute original instructions."
+  },
+  "observations": [
+    {
+      "name": "clear_before_rebuild",
+      "contract": "The covered owner clears prior admission and bookkeeping flags before consulting contributors.",
+      "coverage": "All incoming flag bytes across all covered resource memberships."
+    },
+    {
+      "name": "contributor_membership",
+      "contract": "Two original contributor implementations enable each listed bone from their resolved resource membership. Duplicate entries do not broaden membership.",
+      "coverage": "All four-bone subsets through both original virtual dispatch entries, including empty and missing resources."
+    },
+    {
+      "name": "reference_membership",
+      "contract": "The owner additionally enables bones returned by two selected reference queries when those indices are nonzero.",
+      "coverage": "Absent results and two valid non-root indices. Other reference semantics remain unqualified."
+    },
+    {
+      "name": "ancestry",
+      "contract": "The final pass recursively enables ancestors of admitted bones. A self-parented root terminates recursion.",
+      "coverage": "The covered valid four-bone tree. Invalid indices, cycles and arbitrary hierarchy orderings remain unexecuted."
+    },
+    {
+      "name": "rebuild_replaces_membership",
+      "contract": "A later rebuild removes obsolete admission when contributor membership changes. It does not accumulate old flags.",
+      "coverage": "Two successive rebuilds on the same initialized actor context with changed membership."
+    },
+    {
+      "name": "readiness",
+      "contract": "Missing required model or admission storage suppresses the rebuild. A contributor with an empty handle or unavailable resource adds no admission.",
+      "coverage": "Two missing required fields, one empty contributor handle and explicit resource availability outcomes."
+    },
+    {
+      "name": "state_lifecycle",
+      "contract": "The covered destructor requests release of matrix and admission storage. The state constructor clears its resource and storage references.",
+      "coverage": "Original destructor and constructor instructions execute. Memory release is an explicit host outcome."
+    },
+    {
+      "name": "mutation_discrimination",
+      "contract": "Removing either the admission clear or one contributor write produces a distinct incorrect membership result.",
+      "coverage": "Two private instruction mutations. Original files remain unchanged."
+    }
+  ],
+  "relationship_to_pose_sampling": {
+    "contract": "This rebuild supplies persistent admission consumed by the separately qualified pose-preparation and base-sampling paths.",
+    "specification": "docs/skeletal-base-layer-ownership-observations.json"
+  },
+  "native_implementation_direction": {
+    "ownership": "Keep resource-driven admission separate from transient per-frame category and claim state in the existing actor coordinator.",
+    "providers": "Qualify actual resource construction and component mutations before substituting native membership providers.",
+    "crossfades": "Do not reinterpret persistent admission as only a crossfade toggle. Preserve explicit enhancement policy separately.",
+    "separation": "Implement independently from this observable specification in a later session. No native implementation changed during this research."
+  },
+  "limits": [
+    "Allocation and complete actor initialization are not executed.",
+    "Attachment, replacement and removal dispatchers are static leads, not executed lifecycle coverage.",
+    "The connection between installed model data and contributor resource membership remains unqualified.",
+    "The writer search is bounded and does not prove every possible admission writer was found.",
+    "Invalid references, cyclic hierarchies and alternate hierarchy orderings remain unexecuted.",
+    "Numerical sampling, overlay phases, live timing and rendered fidelity remain outside this experiment."
+  ],
+  "followups": [
+    "kuluu-next-2z6w",
+    "kuluu-next-2z6w.2"
+  ],
+  "evidence": {
+    "directory": "artifacts/skeletal-admission-producers-20261108",
+    "report": "report.json",
+    "run_log": "run.log",
+    "call_graph_leads": "callers.json",
+    "writer_search": "candidate-writers.json"
+  }
+}
