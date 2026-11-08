@@ -37,15 +37,20 @@ impl EventSender {
     /// result reports broadcast delivery only, matching
     /// [`broadcast::Sender::send`]; fold delivery has no failure mode except a
     /// dropped receiver, which is pruned.
+    ///
+    /// Concurrent sends share one order across folders and observers.
+    /// Observer lag can still omit earlier events.
     #[allow(clippy::result_large_err)] // the broadcast::Sender::send signature
     pub fn send(
         &self,
         event: AgentEvent,
     ) -> Result<usize, broadcast::error::SendError<AgentEvent>> {
-        self.folds
+        // Retain ownership through broadcast so concurrent senders cannot reverse observer order.
+        let mut folds = self
+            .folds
             .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .retain(|fold| fold.send(event.clone()).is_ok());
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        folds.retain(|fold| fold.send(event.clone()).is_ok());
         self.broadcast.send(event)
     }
 
@@ -100,6 +105,74 @@ mod tests {
         assert!(matches!(
             observer.try_recv(),
             Err(broadcast::error::TryRecvError::Lagged(7))
+        ));
+    }
+
+    #[test]
+    fn concurrent_senders_preserve_one_order_across_folders_and_observers() {
+        const PRODUCERS: usize = 4;
+        const PER_PRODUCER: usize = 1024;
+        const TOTAL: usize = PRODUCERS * PER_PRODUCER;
+        for round in 0..4 {
+            let tx = EventSender::new(TOTAL);
+            let mut observers = [tx.subscribe(), tx.subscribe()];
+            let mut folders = [tx.subscribe_fold(), tx.subscribe_fold()];
+            let start = std::sync::Barrier::new(PRODUCERS);
+            std::thread::scope(|scope| {
+                for producer in 0..PRODUCERS {
+                    let tx = tx.clone();
+                    let start = &start;
+                    scope.spawn(move || {
+                        start.wait();
+                        for ordinal in 0..PER_PRODUCER {
+                            let tag = (producer * PER_PRODUCER + ordinal) as u32;
+                            assert_eq!(tx.send(AgentEvent::SetFps { max: tag }).unwrap(), 2);
+                            if ordinal % 64 == 0 {
+                                std::thread::yield_now();
+                            }
+                        }
+                    });
+                }
+            });
+            let tag = |event| match event {
+                AgentEvent::SetFps { max } => max,
+                other => panic!("unexpected event: {other:?}"),
+            };
+            let expected: Vec<_> = (0..TOTAL)
+                .map(|_| tag(folders[0].try_recv().unwrap()))
+                .collect();
+            let mut unique = expected.clone();
+            unique.sort_unstable();
+            assert_eq!(unique, (0..TOTAL as u32).collect::<Vec<_>>());
+            let second: Vec<_> = (0..TOTAL)
+                .map(|_| tag(folders[1].try_recv().unwrap()))
+                .collect();
+            assert_eq!(expected, second, "folder order in round{round}");
+            for observer in &mut observers {
+                for (index, expected) in expected.iter().enumerate() {
+                    assert_eq!(
+                        *expected,
+                        tag(observer.try_recv().unwrap()),
+                        "observer order in round{round}, index{index}"
+                    );
+                }
+                assert!(matches!(
+                    observer.try_recv(),
+                    Err(broadcast::error::TryRecvError::Empty)
+                ));
+            }
+        }
+    }
+
+    #[test]
+    fn absent_observers_do_not_prevent_fold_delivery() {
+        let tx = EventSender::new(1);
+        let mut folder = tx.subscribe_fold();
+        let error = tx.send(AgentEvent::SetFps { max: 30 }).unwrap_err();
+        assert!(matches!(error.0, AgentEvent::SetFps { max: 30 }));
+        assert!(matches!(
+            folder.try_recv(),
+            Ok(AgentEvent::SetFps { max: 30 })
         ));
     }
 

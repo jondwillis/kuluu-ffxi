@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-3t3c",
+  "scope": "Native event transport ordering correction. No reference behavior or whole-client fidelity claim.",
+  "source": {
+    "canonical_base": "3bee1078f9b5c6f9cc581bfdca529e41353598b4",
+    "changed_source": "kuluu-session/src/event_bus.rs",
+    "source_sha256": "cdb45dd94d214f080c904b58da1f9a0a3208ebb72e5cbb9fe5971358a77f075b",
+    "cargo_lock_sha256": "3aba70f2a069346bb1fd9c8f3be02bfdf7283c6418adf4e2b3ee78b3fa530b4b",
+    "build": "Canonical temporary checkout plus only the changed event_bus.rs. Existing shared Cargo target, guarded by scripts/cargo.py."
+  },
+  "reproduction": {
+    "cause": "The folders mutex previously ended before synchronous broadcast. Concurrent senders could reverse observer order after authoritative folder enqueue.",
+    "actual_result": "Baseline regression failed in round0, index31: folder tag3073, observer tag2076.",
+    "no_loss_control": "Each observer has4096 slots for exactly4096 sends. Every folder tag is checked for uniqueness and complete membership."
+  },
+  "contract": {
+    "owner": "Existing EventSender remains the only fan-out owner. No Bevy plugin or wire contract changes.",
+    "order": "Retain the existing folders mutex through synchronous broadcast. Concurrent sends share one total order across lossless folders and non-lagged observers.",
+    "return": "The return value still describes observer broadcast delivery. Folder delivery succeeds even when no observers exist.",
+    "cleanup": "Prune dropped folders during send. Preserve observer lag errors and lossless folder delivery.",
+    "scope": "This lock serializes enqueue and broadcast, not asynchronous state application. Observers can still run before the state folder applies an event."
+  },
+  "verification": {
+    "fanout_tests": 4,
+    "folder_integration_tests": 4,
+    "stress": {
+      "producers": 4,
+      "sends_per_producer": 1024,
+      "rounds": 4,
+      "total_tagged_sends": 16384,
+      "folders": 2,
+      "observers": 2
+    },
+    "regressions": [
+      "Lossless folders survive observer overflow.",
+      "Dropped folders are pruned.",
+      "No-observer send returns its original error event while preserving folder delivery.",
+      "State-folder readiness and receipt-only self-removal paths remain intact."
+    ],
+    "no_visual_change": "The change only orders host event delivery; no draw, input mapping or game presentation was edited.",
+    "clippy": "Pass: scripts/cargo.py clippy -p kuluu-session --lib --tests -- -D warnings -A clippy::disallowed_methods. Exception matches CI.",
+    "test_executable": {
+      "path": "target/debug/deps/kuluu_session-bbbb1df836c54731",
+      "sha256": "9fee106ec2aba62df7b8f0780050bebb788a2c21980afdc7fe8ec0fa5d92b593"
+    }
+  },
+  "remaining": [
+    "Immutable same-boundary action/status receipts and exact renderer event association remain required by7m8.9.18.10.1.",
+    "Original actor/filter mapping, reference account ownership and live Casting Time comparisons remain open.",
+    "No ordering by caller start time or performance bound is claimed."
+  ],
+  "comment_review": "Reviewed the added concurrency contract and lock-lifetime comment against docs/comment-policy.md. They explain the non-obvious ownership boundary.",
+  "artifacts": {
+    "artifacts/session-fanout-order-20261108/pre-fix-contract.json": {
+      "sha256": "e9f431c37d9dc0ef19b40fe040da686b3e5cacbbd24bdd1f4f4ee923dd73d8e6"
+    },
+    "artifacts/session-fanout-order-20261108/event_bus-before.rs": {
+      "sha256": "c2240bf81e0f65702ec45c030d74553e48b41273ea3f2538622b89a7de4aa2ec"
+    },
+    "artifacts/session-fanout-order-20261108/red-test.log": {
+      "sha256": "b901816d70d5b147e17cab8ab30f80ee7ac0edeebf83e66e14060b24feed28c4"
+    },
+    "artifacts/session-fanout-order-20261108/green-tests.log": {
+      "sha256": "c94fe663e1009330ea7462d18f9e9d36a3bf5dff2e44c0543ee83ebb06797d5e"
+    },
+    "artifacts/session-fanout-order-20261108/folder-tests.log": {
+      "sha256": "92980d4c5edc53b03fdf77e2279a66a4d9e4d2881b0f709c2f002cb02e77a40f"
+    },
+    "artifacts/session-fanout-order-20261108/clippy.log": {
+      "sha256": "8933988900dcfa9212702ab825dc2c0ae169549758b72404daae01d59967c92a"
+    },
+    "artifacts/session-fanout-order-20261108/final-tests.log": {
+      "sha256": "e110255349d1d3d518a189b20205ffa7ed400f7de8fc9dcb60af5d3d022e8c75"
+    }
+  }
+}
