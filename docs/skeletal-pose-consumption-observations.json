@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-a2yu.1",
+  "scope": "Original pose-record rotation consumption followed by ordinary hierarchy matrix construction. Research only.",
+  "identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Original instructions execute in a bounded interpreter with initialized contexts. No live client, account, server or rendered baseline was exercised."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/raw-pose-consumption-20261108/verify.py",
+    "verifier_sha256": "85a394df303fff604d096e512b5f7c128414880e41fd85dea5fc4aa450f48978",
+    "parent_verifier_sha256": "cb276a2f0e2961a49135ac0d349daa4ff1ee152f5399ca0e91f2f47b3e8d6856",
+    "interpreter_sha256": "80942e9e9d857fd2a1c18e23967d291d9b872944ffe2b581576058a6234ae503",
+    "report_sha256": "0b85301e5b229578608764ad80a51d9b3f9db37d25a74af5fc5aa244614614d4",
+    "executed_region_sha256": {
+      "matrix_copy": "887a0b8b7b4e2ec2e79fdb29777c6b7e4a27d6ac8d730546fb0d4cbb469f3424",
+      "quaternion_initialize": "d1203fc53b2629e3bf141c5f7003fb94bd96cf4d06a2901c33e8a6f9e0b6b004",
+      "consume": "6cb40a767b2bc10053c7cfb002ea4ed7424e2d78c1637d650d3de7beb939402b",
+      "matrices": "a87cd8005b25dcd08afbc6a9dcc276431c6edd16e1565e966959e351b73a731a",
+      "normalize": "0948d20708fb0e7f8603c1088f1e58d3ed525513413f7b9c7f58b430991092bc",
+      "quaternion_multiply": "a3b14036cb33bd278b878c6041af3efe237694d671ba6d62141feda75f8fb263",
+      "quaternion_constructor": "d1b0800bb779c0422ef79ba903e2f0a793d9e932095eb34c4715f6dad65866e3",
+      "quaternion_destructor": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "quaternion_to_matrix": "2ce1702feed71b07ffaf6f26ae41e59ab5ba95d5dfca057fcc37121d72263366",
+      "matrix_rotate_quaternion": "cb4b8ec7d7cfcc203aadd6eb086c379e223e3b8c11cef18744e0b3e892b05a2f",
+      "matrix_constructor": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
+      "matrix_destructor": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "matrix_identity": "1dc89ba85abd00c4e67114d4c721469595cca073a8ad8816458e30a7051bef79",
+      "matrix_yaw": "5fb3fdcfac2f264e2e304cd9049d01205fc15daea64040c56c2632991ab876c3",
+      "matrix_scale": "1cfa01ff839f96063e8feee9178b9380f69734a2807f300311ae88eeba820794",
+      "matrix_translate": "77d334f4999b067188cbdee8e86540a93883c066d307eb57135446dbec7e9919",
+      "matrix_multiply": "ceac57f95448804f7673efb8110f63a868b5dfc8b88ce29e008fb125890d086c",
+      "vector_copy": "53e3711d652bb5ad817356ae118c27d97b6dfdb12f3a693be04dcab6e86e9d63",
+      "transform_vector_in_place": "79e383fa17111f4121a2d41864f3ed5682632ae2b7357f086b76bcfa3572ed75",
+      "transform_vector": "9cf8521d8a44db111f66d83a29b0197b9050ddaab878896a2b78aad5628b49c7"
+    },
+    "constants": {
+      "normalization_threshold": {
+        "value": 0.0,
+        "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+      },
+      "reciprocal_numerator": {
+        "value": 1.0,
+        "sha256": "6c3c396ed6b5c36dcae172271f462051b1266b851e92df3deea8ac65478fd712"
+      },
+      "one": {
+        "value": 1.0,
+        "sha256": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c"
+      }
+    },
+    "absolute_tolerance": 1e-05,
+    "numerical_limits": "Python floating-point and trigonometry approximate bounded finite x87 results. These checks do not establish bit-exact hardware arithmetic.",
+    "providers": [],
+    "original_execution": "Quaternion multiplication, normalization, matrix conversion, scale, translation, root translation rotation, and hierarchy matrix multiplication execute original instructions.",
+    "adapter_exclusions": "Executed spans and constants avoid declared reference patches, hooks and wrappers."
+  },
+  "coverage": {
+    "finite_three_bone_contexts": 176,
+    "topologies": [
+      "chain",
+      "siblings"
+    ],
+    "root_translation_cases": [
+      "zero",
+      "nonzero"
+    ],
+    "invalid_records": 3,
+    "scale_contexts": 3,
+    "installed_skeleton_contexts": 8,
+    "installed_matrices_checked": 496,
+    "private_mutation_controls": 2,
+    "rotated_nonuniform_scale_contexts": 2
+  },
+  "assets": {
+    "1572": {
+      "path": "ROM/172/70.DAT",
+      "sha256": "8e47d1510957a0f9cbdbe2def8a5bffa086f51801f255f006b358a405f19d392",
+      "body_sha256": "a808cfe3f6f634f7c631f8416e3adb3b4db02924d1bcbd24b01143f7ea69a673",
+      "bone_count": 30,
+      "max_bind_squared_norm_deviation": 1.5132031006004354e-07
+    },
+    "7072": {
+      "path": "ROM/27/82.DAT",
+      "sha256": "876ac423db19a85fa2bbf8ca41f53bad09fb6a3c064f864572998cd33f91674f",
+      "body_sha256": "b2bc298882877ca6bad4aedb21f5328883b4f66eafbf8871f52a610304a765cc",
+      "bone_count": 94,
+      "max_bind_squared_norm_deviation": 1.4253582691914346e-07
+    }
+  },
+  "file_table_sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+  "volume_table_sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+  "observations": [
+    {
+      "name": "normalization_order",
+      "contract": "The covered consumer multiplies sampled rotation by bind rotation, then normalizes that combined record before ordinary matrix construction.",
+      "coverage": "Unit and nonunit binds, raw short and composed rotations, three-bone hierarchies, and installed skeleton records."
+    },
+    {
+      "name": "small_finite_records",
+      "contract": "The covered normalizer uses a zero squared-norm threshold. Tested small positive finite records retain their rotation after normalization.",
+      "coverage": "Axis-aligned records down to component magnitude 1e-30. This does not qualify every subnormal or overflow boundary."
+    },
+    {
+      "name": "composed_record",
+      "contract": "The raw composed record [0.125, 0.5, 0, 0.375] becomes a unit rotation before it affects the matrix hierarchy.",
+      "coverage": "With identity bind, the transformed X child offset is [-3/13, 4/13, -12/13]."
+    },
+    {
+      "name": "ordinary_matrices",
+      "contract": "Covered local scale, rotation and translation matrices combine with the parent matrix. Short input rotations do not introduce basis shrinkage after normalization.",
+      "coverage": "Chain and sibling topologies, nonzero root translation conversion, and all matrices from eight installed-skeleton contexts."
+    },
+    {
+      "name": "zero_and_nonfinite",
+      "contract": "The tested zero combined record remains zero and converts to an identity rotation matrix. Tested nonfinite records propagate nonfinite matrix components.",
+      "coverage": "Controlled zero, NaN and infinity records with a nonidentity bind. Native robust fallback differs and requires explicit policy."
+    },
+    {
+      "name": "zero_scale",
+      "contract": "In the covered ordinary matrix path, zero nonroot scale collapses its basis and propagates through descendants.",
+      "coverage": "Controlled zero, uniform and nonuniform scales without local rotations. Actual Hume locomotion admission and scale-channel flags remain unqualified."
+    },
+    {
+      "name": "installed_skeletons",
+      "contract": "Controlled pose records on installed bee and Hume skeleton hierarchies match the specified finite matrix composition.",
+      "coverage": "Identity records plus composed, small and zero records at joint one. This does not execute installed motion clips or attachment admission."
+    },
+    {
+      "name": "nonuniform_scale_with_child_rotation",
+      "contract": "The covered ordinary hierarchy uses the full parent matrix when applying a rotated child under nonuniform scale.",
+      "coverage": "Two controlled rotated-child contexts. With parent scale [2,3,4] and a child quarter-turn about Z, its X basis becomes [0,3,0]."
+    },
+    {
+      "name": "mutation_discrimination",
+      "contract": "Skipping normalization or replacing its reciprocal numerator changes the covered output.",
+      "coverage": "Two private adapter mutations. Original files remain unchanged."
+    }
+  ],
+  "native_reproductions": [
+    {
+      "bead": "kuluu-next-a2yu.2",
+      "scenario": "Tiny finite Y half-turn with identity bind.",
+      "expected_child_position": [
+        -1,
+        0,
+        0
+      ],
+      "native_child_position": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "bead": "kuluu-next-a2yu.2",
+      "scenario": "Identity sample with bind rotation [0, 0, 0.5, 0.5].",
+      "expected_child_position": [
+        0,
+        1,
+        0
+      ],
+      "native_child_position": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "bead": "kuluu-next-r5i5",
+      "scenario": "Nonuniform parent scale [2,3,4] followed by a child quarter-turn about Z.",
+      "expected_child_x_basis": [
+        0,
+        3,
+        0
+      ],
+      "native_child_x_basis": [
+        -2.3841858e-07,
+        2.0000002,
+        0
+      ]
+    }
+  ],
+  "native_evidence": {
+    "source": "native-diagnostic.rs.txt",
+    "source_sha256": "47ca676531ad2c60b312265c15fdceebd96e80aba28e1a45a5148496ae6d3cc4",
+    "log": "native-before.log",
+    "log_sha256": "20811a912ceae6cb4d93248c607f8156c96a34a81b1568d1667b5ff6334095ab",
+    "result": "Three expected failing diagnostics. Temporary source restored and byte-compared with main.",
+    "main_commit": "e1ded405c9ff20ebc57c4563b93f83c3b11fa1ce",
+    "source_before_sha256": "b7365add3a31d9a0f2bf58b2744b5945c74f2ab72dab3d083ee11851b0d4bd99"
+  },
+  "implementation_direction": {
+    "owner": "Reuse ffxi-actor skeleton_instance consumption and existing ViewerCorePlugin integration.",
+    "normalization": "Keep one normalization owner after raw sample and bind composition. Preserve small finite directions.",
+    "invalid_policy": "Separate observed original behavior from deliberate native robustness for malformed records. Do not claim the current bind fallback as original behavior.",
+    "separation": "Implement independently from this public contract in a later session."
+  },
+  "limits": [
+    "Synthetic pose records on controlled and installed skeleton hierarchies; no model attachment or live actor path.",
+    "Python floating-point and trigonometry do not establish bit-exact x87 hardware behavior.",
+    "Only the selected ordinary final-matrix branch executes; attachment and override branches remain unqualified.",
+    "No live timing, packet, mesh skinning or paired rendered comparison was performed.",
+    "Installed skeletons receive controlled records; their actual motion sources and admission states are not established here.",
+    "Only the selected nonuniform-scale and rotated-child contexts are covered. Alternate matrix branches remain unqualified.",
+    "Nonfinite checks assume masked floating-point exceptions and classify finiteness only; exact NaN encodings and exception delivery remain unqualified."
+  ],
+  "related_specifications": [
+    "docs/skeletal-overlay-policy-observations.json",
+    "docs/skeletal-raw-quaternion-native-observations.json",
+    "docs/skeletal-resource-membership-observations.json"
+  ],
+  "followups": [
+    "kuluu-next-a2yu",
+    "kuluu-next-a2yu.2",
+    "kuluu-next-djvk",
+    "kuluu-next-r5i5"
+  ],
+  "evidence_directory": "artifacts/raw-pose-consumption-20261108",
+  "cleanup": {
+    "native_diagnostic_source_restored": true,
+    "all_owned_processes_exited": true,
+    "account_used": null
+  }
+}
