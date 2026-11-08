@@ -1,10 +1,9 @@
 // Screen-space lens flare at the sun, drawn over the processed frame.
 //
 // A full-screen pass over the processed frame (lens_flare.rs draw_lens_flare). The sun's screen
-// position comes from the render-world view, so the flare cannot lag the camera. Occlusion is a
-// CPU raycast against the zone collision BVH, fed in as sun.w (lens_flare.rs SunOcclusion), so
-// the flare fades behind terrain without needing a depth prepass. The pass adds screen-edge
-// clipping of the same sun box.
+// position comes from the render-world view, so the flare cannot lag the camera. The chain
+// scales by the visible fraction of a screen box around the sun, read from the view's scene
+// depth once per draw in the vertex stage.
 //
 // The chain is data-driven off the active weather's lf0x lens-flare sprite sheet: each
 // authored quad is additive and textured, anchored along the sun→screen-centre axis at
@@ -15,8 +14,12 @@
 const MAX_FLARE_ELEMENTS: u32 = 32u;
 
 struct LensFlareUniform {
-    // xy = sun position in screen UV (y down), z = viewport aspect, w = sun visibility [0,1].
+    // xy = sun position in screen UV (y down), zw = target size in pixels.
     sun: vec4<f32>,
+    // xy = scene-depth pixels per target pixel; z = near plane; w = sky distance.
+    depth: vec4<f32>,
+    // xy = view-space ray slope per NDC unit (1 / clip_from_view diagonal); zw unused.
+    ray_slope: vec4<f32>,
     // Stage-1 TEXTUREFACTOR F: the 0x39 generator's authored colour.
     texture_factor: vec4<f32>,
     // x = element count, yzw unused.
@@ -37,10 +40,12 @@ struct LensFlareUniform {
 // The quads blend SRC_ALPHA + ONE with depth test and fog off.
 const STAGE1_ALPHA_GAIN: f32 = 2.0;
 
-// Half-size of the sun visibility box in pixels at a 720-pixel-tall viewport
-// (lens_flare.rs SUN_BOX_HALF_PX).
+// The sun visibility box (lens_flare.rs SUN_BOX_HALF_PX and its neighbours): half-size in
+// pixels at a 720-pixel-tall viewport, sampled at the centre of each cell of a tap grid.
 const SUN_BOX_HALF_PX: vec2<f32> = vec2<f32>(40.0, 22.5);
 const SUN_BOX_REFERENCE_HEIGHT_PX: f32 = 720.0;
+const SUN_BOX_COLUMNS: u32 = 16u;
+const SUN_BOX_ROWS: u32 = 9u;
 
 @group(0) @binding(0) var<uniform> data: LensFlareUniform;
 // Unconverted texel bytes, as the reference's stages read them.
@@ -48,6 +53,12 @@ const SUN_BOX_REFERENCE_HEIGHT_PX: f32 = 720.0;
 @group(0) @binding(2) var flare_samp: sampler;
 // The processed frame, linear.
 @group(0) @binding(3) var scene: texture_2d<f32>;
+// The view's scene depth (reversed-Z), read with textureLoad. Under an upscaler the valid
+// depth fills only a top-left sub-rect, which data.depth.xy maps onto.
+@if(!MULTISAMPLED_DEPTH)
+@group(0) @binding(4) var scene_depth: texture_depth_2d;
+@if(MULTISAMPLED_DEPTH)
+@group(0) @binding(4) var scene_depth: texture_depth_multisampled_2d;
 
 fn encode(l: vec3<f32>) -> vec3<f32> {
     return select(1.055 * pow(l, vec3<f32>(1.0 / 2.4)) - 0.055, l * 12.92, l <= vec3<f32>(0.0031308));
@@ -59,6 +70,8 @@ fn decode(g: vec3<f32>) -> vec3<f32> {
 
 struct VsOut {
     @builtin(position) pos: vec4<f32>,
+    // Visible fraction of the sun box, the same at every vertex.
+    @location(0) @interpolate(flat) visible: f32,
 };
 
 const TRIANGLE: array<vec2<f32>, 3> = array<vec2<f32>, 3>(
@@ -71,13 +84,62 @@ const TRIANGLE: array<vec2<f32>, 3> = array<vec2<f32>, 3>(
 fn vs(@builtin(vertex_index) vi: u32) -> VsOut {
     var out: VsOut;
     out.pos = vec4<f32>(TRIANGLE[vi], 0.0, 1.0);
+    out.visible = sun_box_visible_fraction();
     return out;
 }
 
-// The chain's summed stage output at screen position `uv`, as the reference stores it.
-fn flare_gamma(uv: vec2<f32>) -> vec3<f32> {
+// Whether a scene-depth value lies at or past the sky layers. The opaque sky dome and sun disc
+// write depth, so a tap shows sky when its surface is at least data.depth.w from the eye. That
+// distance is the reversed-Z view depth (near / depth) times the ray's length per unit of view
+// depth. The comparison is cross-multiplied, so the cleared value 0 also counts as sky.
+fn is_sky(depth: f32, ray_length: f32) -> bool {
+    return depth * data.depth.w <= data.depth.z * ray_length;
+}
+
+// Share of the scene-depth samples at pixel `px` that show sky.
+@if(!MULTISAMPLED_DEPTH)
+fn sky_coverage(px: vec2<i32>, ray_length: f32) -> f32 {
+    return select(0.0, 1.0, is_sky(textureLoad(scene_depth, px, 0), ray_length));
+}
+
+@if(MULTISAMPLED_DEPTH)
+fn sky_coverage(px: vec2<i32>, ray_length: f32) -> f32 {
+    let samples = i32(textureNumSamples(scene_depth));
+    var sky = 0.0;
+    for (var i = 0; i < samples; i = i + 1) {
+        sky += select(0.0, 1.0, is_sky(textureLoad(scene_depth, px, i), ray_length));
+    }
+    return sky / f32(samples);
+}
+
+// The reference's flare scale: the share of an 80x45 box (at 720 rows, scaled with the
+// viewport height) centred on the sun that shows sky. Off-screen taps count as hidden, so
+// screen-edge clipping and occlusion form one fraction.
+fn sun_box_visible_fraction() -> f32 {
+    let size = data.sun.zw;
+    let depth_size = vec2<i32>(textureDimensions(scene_depth));
+    let sun_px = data.sun.xy * size;
+    let half = SUN_BOX_HALF_PX * (size.y / SUN_BOX_REFERENCE_HEIGHT_PX);
+    let cell = half * 2.0 / vec2<f32>(f32(SUN_BOX_COLUMNS), f32(SUN_BOX_ROWS));
+    var visible = 0.0;
+    for (var row = 0u; row < SUN_BOX_ROWS; row = row + 1u) {
+        for (var col = 0u; col < SUN_BOX_COLUMNS; col = col + 1u) {
+            let px = sun_px - half + cell * (vec2<f32>(f32(col), f32(row)) + 0.5);
+            if (all(px >= vec2<f32>(0.0)) && all(px < size)) {
+                let ndc = vec2<f32>(px.x / size.x * 2.0 - 1.0, 1.0 - px.y / size.y * 2.0);
+                let ray_length = length(vec3<f32>(ndc * data.ray_slope.xy, 1.0));
+                let depth_px = min(vec2<i32>(px * data.depth.xy), depth_size - 1);
+                visible += sky_coverage(depth_px, ray_length);
+            }
+        }
+    }
+    return visible / f32(SUN_BOX_COLUMNS * SUN_BOX_ROWS);
+}
+
+// The chain's summed stage output at screen position `uv`, as the reference stores it, scaled
+// by the sun box's `visible` fraction.
+fn flare_gamma(uv: vec2<f32>, visible: f32) -> vec3<f32> {
     let sun = data.sun.xy;
-    let aspect = data.sun.z;
     let centre = vec2<f32>(0.5, 0.5);
     let factor = data.texture_factor;
 
@@ -85,7 +147,7 @@ fn flare_gamma(uv: vec2<f32>) -> vec3<f32> {
 
     // Each authored quad is anchored at sun*(1-offset) + opposite*offset along the
     // sun->screen-centre axis (opposite = sun + 2*to_centre) and keeps its own centre and
-    // extent from the mesh. Intensity rides the raycast occlusion `visibility`.
+    // extent from the mesh.
     let count = u32(data.flare_params.x);
     let to_centre = centre - sun;
     let opposite = sun + to_centre * 2.0;
@@ -116,21 +178,14 @@ fn flare_gamma(uv: vec2<f32>) -> vec3<f32> {
         );
         col += stage1.rgb * stage1.a * inside;
     }
-
-    // The chain scales by the visible fraction of the sun box: its on-screen share here, times
-    // the unoccluded share of that part in sun.w.
-    let half = SUN_BOX_HALF_PX / SUN_BOX_REFERENCE_HEIGHT_PX * vec2<f32>(1.0 / aspect, 1.0);
-    let overlap = max(min(sun + half, vec2<f32>(1.0)) - max(sun - half, vec2<f32>(0.0)),
-        vec2<f32>(0.0));
-    let on_screen = overlap.x * overlap.y / (4.0 * half.x * half.y);
-    return col * data.sun.w * on_screen;
+    return col * visible;
 }
 
 @fragment
 fn fs(in: VsOut) -> @location(0) vec4<f32> {
     let frame = textureLoad(scene, vec2<i32>(in.pos.xy), 0i);
     let uv = in.pos.xy / vec2<f32>(textureDimensions(scene));
-    let added = flare_gamma(uv);
+    let added = flare_gamma(uv, in.visible);
     // The sum is formed on the stored (gamma) frame value and saturates as the 8-bit target
     // does. Only its linear difference is added back, so pixels the chain misses, including
     // any HDR excess above 1, pass through unchanged.

@@ -2504,9 +2504,8 @@ pub fn update_depth_of_field_focus_system(
 /// Owns the camera `DepthPrepass`, shared by every consumer that needs scene
 /// depth: Depth of Field, and TAA (which also requires it via
 /// `#[require(DepthPrepass, …)]`, so we never strip it while TAA is on). The
-/// Vanilla sun flare occludes via a CPU BVH raycast (`lens_flare::SunOcclusion`)
-/// and needs no prepass. NR needs the prepass depth too (when single-sampled),
-/// so it keeps the DepthPrepass alive even with SR off and no other depth
+/// sun flare reads the main pass depth (`lens_flare`) and needs no prepass.
+/// NR needs the prepass depth too (when single-sampled), so it keeps the DepthPrepass alive even with SR off and no other depth
 /// consumer. Runs every frame (not just on settings change) so the `match`
 /// self-heals across the AA camera respawn.
 #[cfg(not(target_arch = "wasm32"))]

@@ -125,21 +125,6 @@ impl ZoneWeather {
     pub fn indoor(&self) -> bool {
         self.selected.map(|(_, indoor)| indoor).unwrap_or(false)
     }
-
-    /// The far end of the linear fog ramp for the record the player's own area is
-    /// fogged through, i.e. the range past which DAT fog leaves no contrast.
-    pub fn fog_visibility_dist(&self, draw_scale: f32) -> Option<f32> {
-        let rec = self.area_current.or(self.current)?;
-        Some(fog_visibility_dist(&rec, draw_scale))
-    }
-}
-
-// sun_occlusion.rs scales its lens-flare occlusion reach by this distance, so a record
-// carrying 0 keeps a usable reach instead of collapsing it.
-const MIN_FOG_VISIBILITY_DIST: f32 = 80.0;
-
-pub fn fog_visibility_dist(rec: &WeatherRecord, draw_scale: f32) -> f32 {
-    (rec.max_fog_dist_landscape * draw_scale).max(MIN_FOG_VISIBILITY_DIST)
 }
 
 // XiArea.cpp XiArea::GetFog bumps an end at or below the start one unit past it.
@@ -742,33 +727,6 @@ mod tests {
         for (a, b) in [(g.red, w.red), (g.green, w.green), (g.blue, w.blue)] {
             assert!((a - b).abs() < 1e-5, "got {g:?}, want {w:?}");
         }
-    }
-
-    // The occlusion reach in kuluu sun_occlusion.rs reads this to decide how far a lens-flare
-    // ray may see; it must stay the area-fogged record apply_zone_weather hands FogFalloff.
-    #[test]
-    fn zone_weather_reports_the_area_records_fog_visibility() {
-        const RETAIL: f32 = ffxi_dat::mzb::RETAIL_DRAW_DISTANCE_SCALE;
-        let mut zone = ZoneWeather::default();
-        assert_eq!(zone.fog_visibility_dist(RETAIL), None);
-
-        let mut zone_rec = rec_with_fog([0.5; 4]);
-        zone_rec.max_fog_dist_landscape = 900.0;
-        zone.current = Some(zone_rec);
-        assert_eq!(zone.fog_visibility_dist(RETAIL), Some(900.0));
-
-        let mut area_rec = zone_rec;
-        area_rec.max_fog_dist_landscape = 300.0;
-        zone.area_current = Some(area_rec);
-        assert_eq!(zone.fog_visibility_dist(RETAIL), Some(300.0));
-        assert_eq!(zone.fog_visibility_dist(2.0), Some(600.0));
-
-        area_rec.max_fog_dist_landscape = 0.0;
-        zone.area_current = Some(area_rec);
-        assert_eq!(
-            zone.fog_visibility_dist(RETAIL),
-            Some(MIN_FOG_VISIBILITY_DIST)
-        );
     }
 
     #[test]

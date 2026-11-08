@@ -1,9 +1,12 @@
 use bevy::asset::{embedded_asset, AssetServer};
+use bevy::camera::MainPassResolutionOverride;
 use bevy::core_pipeline::{upscaling::upscaling, Core3d, Core3dSystems};
 use bevy::prelude::*;
 use bevy::render::render_asset::RenderAssets;
 use bevy::render::render_resource::{
-    binding_types::{sampler, texture_2d, uniform_buffer},
+    binding_types::{
+        sampler, texture_2d, texture_depth_2d, texture_depth_2d_multisampled, uniform_buffer,
+    },
     BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries, CachedRenderPipelineId,
     ColorTargetState, ColorWrites, FragmentState, MultisampleState, Operations, PipelineCache,
     PrimitiveState, RenderPassColorAttachment, RenderPassDescriptor, RenderPipelineDescriptor,
@@ -12,7 +15,7 @@ use bevy::render::render_resource::{
 };
 use bevy::render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery};
 use bevy::render::texture::GpuImage;
-use bevy::render::view::{ExtractedView, ViewTarget};
+use bevy::render::view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewTarget};
 use bevy::render::{Extract, RenderApp, RenderStartup};
 
 use crate::sun_moon::VanaSky;
@@ -30,8 +33,15 @@ const LENS_FLARE_SCREEN_UNITS: f32 = 16.0;
 #[derive(Clone, Debug, ShaderType)]
 pub struct LensFlareUniform {
     // xy = the sun's screen position in UV (y down), projected from the render-world view so
-    // the flare cannot lag the camera; z = viewport aspect; w = sun visibility [0,1].
+    // the flare cannot lag the camera; zw = target size in pixels.
     pub sun: Vec4,
+
+    // xy = scene-depth pixels per target pixel (below 1 where an upscaler renders depth into a
+    // top-left sub-rect); z = near plane; w = SKY_DEPTH_DISTANCE.
+    pub depth: Vec4,
+
+    // xy = view-space ray slope per NDC unit, the reciprocal clip_from_view diagonal; zw unused.
+    pub ray_slope: Vec4,
 
     /// The stage-1 TEXTUREFACTOR F: the 0x39 generator's sec2 0x16 colour, byte/255. Only its
     /// alpha enters the observed chain. The reference also fades the flare's vertex alpha
@@ -62,6 +72,8 @@ impl Default for LensFlareUniform {
     fn default() -> Self {
         Self {
             sun: Vec4::ZERO,
+            depth: Vec4::ZERO,
+            ray_slope: Vec4::ZERO,
             texture_factor: Vec4::ONE,
             flare_params: Vec4::ZERO,
             offsets: [Vec4::ZERO; MAX_FLARE_ELEMENTS],
@@ -74,25 +86,22 @@ impl Default for LensFlareUniform {
 
 // The reference scales the flare by the depth-tested fraction of an 80x45 pixel box centred on
 // the sun, sized for a 720-pixel-tall viewport and scaled with the viewport height. The pass
-// applies the box's on-screen share (lens_flare.wesl SUN_BOX_HALF_PX); the occlusion share comes
-// from SunOcclusion.
+// samples the scene depth at the centre of each cell of a 16x9 grid over that box
+// (lens_flare.wesl sun_box_visible_fraction). Taps off screen or in front of the sky count as
+// hidden, so clipping and occlusion share one fraction. The shader repeats these constants.
 pub const SUN_BOX_HALF_PX: Vec2 = Vec2::new(40.0, 22.5);
 pub const SUN_BOX_REFERENCE_HEIGHT_PX: f32 = 720.0;
+pub const SUN_BOX_COLUMNS: u32 = 16;
+pub const SUN_BOX_ROWS: u32 = 9;
 
-// Unoccluded share of the on-screen part of the sun box, written by a client-side raycast
-// against the zone collision BVH plus the drawn actors' pose-tracked Aabbs
-// (kuluu sun_occlusion.rs). Consumers without those (wasm viewer, headless
-// example) keep the default: fully visible.
-#[derive(Resource, Clone, Copy, Debug)]
-pub struct SunOcclusion {
-    pub visibility: f32,
-}
-
-impl Default for SunOcclusion {
-    fn default() -> Self {
-        Self { visibility: 1.0 }
-    }
-}
+// Eye distance from which scene depth counts as sky. The opaque sky dome
+// (skybox::SKYBOX_RADIUS) and the opaque sun disc write depth, but must not occlude the sun box.
+// The disc's near surface is the closest of them; clouds, stars and the moon blend without
+// writing depth. World geometry is drawn well inside this distance, since zone draw distances
+// are hundreds of yalms.
+const SKY_DEPTH_DISTANCE: f32 =
+    crate::sun_moon::SKY_RADIUS - crate::sun_moon::SUN_DISC_RADIUS - SKY_DEPTH_MARGIN;
+const SKY_DEPTH_MARGIN: f32 = 10.0;
 
 // The active weather's lf0x chain: its drawable quads, generator TEXTUREFACTOR and texture.
 // Empty where the zone ships no lens-flare sheet, which is where retail draws no flare at all.
@@ -113,25 +122,18 @@ struct FlareElement {
     color: Vec4,
 }
 
-// This frame's flare inputs: the world-space sun direction and its visibility, or None while
-// the flare is gated off (sun down, fully occluded, or no chain loaded).
+// This frame's world-space sun direction, or None while the flare is gated off (sun down or
+// no chain loaded). The pass applies occlusion and screen-edge clipping itself.
 #[derive(Resource, Default, Clone, Copy)]
-pub struct LensFlareFrame(Option<(Vec3, f32)>);
+pub struct LensFlareFrame(Option<Vec3>);
 
 pub fn lens_flare_system(
     sky: Res<VanaSky>,
     sheet: Res<LensFlareSheet>,
-    occlusion: Res<SunOcclusion>,
     mut frame: ResMut<LensFlareFrame>,
 ) {
-    let sun_up = sky.sun_altitude > 0.0;
-    let drawn = sun_up && occlusion.visibility > 0.0 && !sheet.elements.is_empty();
-    frame.0 = drawn.then(|| {
-        (
-            crate::sun_moon::sun_direction(sky.hour),
-            occlusion.visibility,
-        )
-    });
+    let drawn = sky.sun_altitude > 0.0 && !sheet.elements.is_empty();
+    frame.0 = drawn.then(|| crate::sun_moon::sun_direction(sky.hour));
 }
 
 /// Each weather ships its own flare chain under `weat/<weather>/lf0x`: Selbina has six, from
@@ -274,10 +276,9 @@ fn extract_lens_flare(
     operator_cameras: Extract<Query<Entity, With<crate::camera::OperatorCamera>>>,
 ) {
     data.operator_cam = operator_cameras.iter().next();
-    data.sun_dir = frame.0.map(|(dir, _)| dir);
+    data.sun_dir = frame.0;
     data.texture = sheet.texture.as_ref().map(Handle::id);
     let u = &mut data.uniform;
-    u.sun.w = frame.0.map_or(0.0, |(_, visibility)| visibility);
     u.texture_factor = sheet.texture_factor;
     u.flare_params.x = sheet.elements.len() as f32;
     for (i, e) in sheet.elements.iter().enumerate() {
@@ -301,28 +302,41 @@ fn sun_screen_uv(view: &ExtractedView, sun_dir: Vec3) -> Option<Vec2> {
     })
 }
 
+// The scene depth is read as a texture in every mode, as nameplate_final_pass.rs does for its
+// manual test: a single-sample binding without MSAA (including the upscaler sub-rect case), or
+// a multi-sample binding read per sample with MSAA on. Reading it needs the operator camera's
+// TEXTURE_BINDING depth usage (camera.rs build_operator_camera). naga cannot emit WebGL2 depth
+// texture loads; the wasm viewer loads no flare sheet, so it never builds this pipeline.
 #[derive(Resource)]
 struct LensFlarePassGpu {
     shader: Handle<Shader>,
     bgl: BindGroupLayoutDescriptor,
+    msaa_bgl: BindGroupLayoutDescriptor,
     uniform: UniformBuffer<LensFlareUniform>,
 }
 
 fn init_lens_flare_pass_gpu(mut commands: Commands, asset_server: Res<AssetServer>) {
-    commands.insert_resource(LensFlarePassGpu {
-        shader: asset_server.load("embedded://kuluu_render/lens_flare.wesl"),
-        bgl: BindGroupLayoutDescriptor::new(
-            "lens_flare_bgl",
+    // The vertex stage reads the uniform and the depth, so the box fraction is computed once
+    // per vertex instead of once per pixel.
+    let layout = |label, depth| {
+        BindGroupLayoutDescriptor::new(
+            label,
             &BindGroupLayoutEntries::sequential(
-                ShaderStages::FRAGMENT,
+                ShaderStages::VERTEX_FRAGMENT,
                 (
                     uniform_buffer::<LensFlareUniform>(false),
                     texture_2d(TextureSampleType::Float { filterable: true }),
                     sampler(SamplerBindingType::Filtering),
                     texture_2d(TextureSampleType::Float { filterable: false }),
+                    depth,
                 ),
             ),
-        ),
+        )
+    };
+    commands.insert_resource(LensFlarePassGpu {
+        shader: asset_server.load("embedded://kuluu_render/lens_flare.wesl"),
+        bgl: layout("lens_flare_bgl", texture_depth_2d()),
+        msaa_bgl: layout("lens_flare_msaa_bgl", texture_depth_2d_multisampled()),
         uniform: UniformBuffer::default(),
     });
 }
@@ -330,20 +344,27 @@ fn init_lens_flare_pass_gpu(mut commands: Commands, asset_server: Res<AssetServe
 fn lens_flare_pipeline_descriptor(
     gpu: &LensFlarePassGpu,
     format: TextureFormat,
+    multisampled_depth: bool,
 ) -> RenderPipelineDescriptor {
+    let (layout, shader_defs) = if multisampled_depth {
+        (gpu.msaa_bgl.clone(), vec!["MULTISAMPLED_DEPTH".into()])
+    } else {
+        (gpu.bgl.clone(), Vec::new())
+    };
     RenderPipelineDescriptor {
         label: Some("lens_flare".into()),
-        layout: vec![gpu.bgl.clone()],
+        layout: vec![layout],
         vertex: VertexState {
             shader: gpu.shader.clone(),
             entry_point: Some("vs".into()),
+            shader_defs: shader_defs.clone(),
             ..Default::default()
         },
         fragment: Some(FragmentState {
             constants: Default::default(),
             shader: gpu.shader.clone(),
             entry_point: Some("fs".into()),
-            shader_defs: Vec::new(),
+            shader_defs,
             // The shader writes every pixel itself: the frame where the chain adds nothing, and
             // the gamma-space sum elsewhere.
             targets: vec![Some(ColorTargetState {
@@ -365,9 +386,15 @@ fn lens_flare_pipeline_descriptor(
 /// each quad adds its stored stage output to the stored frame byte. A Bevy blend would add the
 /// linear values instead and leave the flare several times too faint over a lit sky, so the
 /// pass reads the frame and forms the sum itself. Gated to the operator camera's primary view.
-#[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
 fn draw_lens_flare(
-    view: ViewQuery<(&ExtractedView, &ViewTarget)>,
+    view: ViewQuery<(
+        &ExtractedView,
+        &ViewTarget,
+        &ViewDepthStencilTexture,
+        Option<&Msaa>,
+        Option<&MainPassResolutionOverride>,
+    )>,
     data: Res<LensFlarePassData>,
     mut gpu: ResMut<LensFlarePassGpu>,
     images: Res<RenderAssets<GpuImage>>,
@@ -375,12 +402,12 @@ fn draw_lens_flare(
     queue: Res<RenderQueue>,
     pipeline_cache: Res<PipelineCache>,
     mut ctx: RenderContext,
-    mut pipe_state: Local<Option<(TextureFormat, CachedRenderPipelineId)>>,
+    mut pipe_state: Local<Option<((TextureFormat, bool), CachedRenderPipelineId)>>,
 ) {
     let (Some(sun_dir), Some(texture)) = (data.sun_dir, data.texture) else {
         return;
     };
-    let (ev, target) = view.into_inner();
+    let (ev, target, depth, msaa, resolution_override) = view.into_inner();
     let Some(operator_cam) = data.operator_cam else {
         return;
     };
@@ -396,10 +423,16 @@ fn draw_lens_flare(
         return;
     };
 
-    let format = target.main_texture_format();
-    if pipe_state.is_none_or(|(f, _)| f != format) {
-        let id = pipeline_cache.queue_render_pipeline(lens_flare_pipeline_descriptor(&gpu, format));
-        *pipe_state = Some((format, id));
+    let Some(depth_view) = depth.attachment.depth_stencil_views().depth_only_view() else {
+        return;
+    };
+
+    let multisampled_depth = msaa.is_some_and(|m| m.samples() > 1);
+    let key = (target.main_texture_format(), multisampled_depth);
+    if pipe_state.is_none_or(|(k, _)| k != key) {
+        let id = pipeline_cache
+            .queue_render_pipeline(lens_flare_pipeline_descriptor(&gpu, key.0, key.1));
+        *pipe_state = Some((key, id));
     }
     let (_, pipeline_id) = pipe_state.expect("set above");
     let Some(pipeline) = pipeline_cache.get_render_pipeline(pipeline_id) else {
@@ -407,10 +440,29 @@ fn draw_lens_flare(
     };
 
     let size = target.main_texture().size();
+    let depth_px_per_target_px = match resolution_override {
+        Some(render) => {
+            let ext = depth.texture().size();
+            Vec2::new(
+                render.0.x as f32 / ext.width.max(1) as f32,
+                render.0.y as f32 / ext.height.max(1) as f32,
+            )
+        }
+        None => Vec2::ONE,
+    };
     let mut uniform = data.uniform.clone();
-    uniform.sun.x = sun.x;
-    uniform.sun.y = sun.y;
-    uniform.sun.z = size.width as f32 / size.height.max(1) as f32;
+    uniform.sun = Vec4::new(sun.x, sun.y, size.width as f32, size.height as f32);
+    // Bevy's perspective is infinite reversed-Z: view depth is near / stored depth.
+    let near = ev.clip_from_view.col(3).z;
+    uniform.depth = depth_px_per_target_px
+        .extend(near)
+        .extend(SKY_DEPTH_DISTANCE);
+    uniform.ray_slope = Vec4::new(
+        ev.clip_from_view.x_axis.x.recip(),
+        ev.clip_from_view.y_axis.y.recip(),
+        0.0,
+        0.0,
+    );
     gpu.uniform.set(uniform);
     gpu.uniform.write_buffer(&device, &queue);
     let Some(uniform_binding) = gpu.uniform.binding() else {
@@ -419,14 +471,20 @@ fn draw_lens_flare(
 
     // Flip only once every input is ready: after the flip the destination must be written.
     let post_process = target.post_process_write();
+    let bgl = if multisampled_depth {
+        &gpu.msaa_bgl
+    } else {
+        &gpu.bgl
+    };
     let bind_group = device.create_bind_group(
         "lens_flare",
-        &pipeline_cache.get_bind_group_layout(&gpu.bgl),
+        &pipeline_cache.get_bind_group_layout(bgl),
         &BindGroupEntries::sequential((
             uniform_binding,
             &flare_image.texture_view,
             &flare_image.sampler,
             post_process.source,
+            depth_view,
         )),
     );
     let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
@@ -454,7 +512,6 @@ impl Plugin for LensFlarePlugin {
         embedded_asset!(app, "lens_flare.wesl");
         app.init_resource::<LensFlareSheet>()
             .init_resource::<LensFlareFrame>()
-            .init_resource::<SunOcclusion>()
             .add_systems(Update, load_lens_flare_sheet)
             .add_systems(
                 Update,
@@ -481,7 +538,123 @@ impl Plugin for LensFlarePlugin {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     const SELBINA_ZONE_DAT: u32 = 348;
+    const SHADER: &str = include_str!("lens_flare.wesl");
+    const VIEWPORT_720P: Vec2 = Vec2::new(1280.0, 720.0);
+
+    // The shader's tap grid (lens_flare.wesl sun_box_visible_fraction): each cell centre, or
+    // None for a cell off screen.
+    fn sun_box_taps(sun_px: Vec2, size: Vec2) -> Vec<Option<Vec2>> {
+        let half = SUN_BOX_HALF_PX * (size.y / SUN_BOX_REFERENCE_HEIGHT_PX);
+        let cell = half * 2.0 / Vec2::new(SUN_BOX_COLUMNS as f32, SUN_BOX_ROWS as f32);
+        (0..SUN_BOX_ROWS)
+            .flat_map(|row| (0..SUN_BOX_COLUMNS).map(move |col| (col, row)))
+            .map(|(col, row)| {
+                let px = sun_px - half + cell * (Vec2::new(col as f32, row as f32) + 0.5);
+                (px.cmpge(Vec2::ZERO).all() && px.cmplt(size).all()).then_some(px)
+            })
+            .collect()
+    }
+
+    fn on_screen_fraction(sun_px: Vec2, size: Vec2) -> f32 {
+        let taps = sun_box_taps(sun_px, size);
+        taps.iter().flatten().count() as f32 / taps.len() as f32
+    }
+
+    // The shader's is_sky: reversed-Z depth against the eye distance threshold.
+    fn is_sky(depth: f32, near: f32, ray_length: f32) -> bool {
+        depth * SKY_DEPTH_DISTANCE <= near * ray_length
+    }
+
+    // The reversed-Z depth Bevy stores for a surface `distance` from the eye along a ray with
+    // `ray_length` units of length per unit of view depth.
+    fn stored_depth(near: f32, distance: f32, ray_length: f32) -> f32 {
+        near / (distance / ray_length)
+    }
+
+    fn wgsl_literal(name: &str) -> String {
+        let (_, rest) = SHADER
+            .split_once(&format!("const {name}: "))
+            .unwrap_or_else(|| panic!("lens_flare.wesl no longer declares `{name}`"));
+        let (_, value) = rest.split_once('=').unwrap();
+        value.split(';').next().unwrap().trim().to_owned()
+    }
+
+    #[test]
+    fn shader_tap_grid_matches_the_rust_constants() {
+        assert_eq!(
+            wgsl_literal("SUN_BOX_HALF_PX"),
+            format!(
+                "vec2<f32>({:?}, {:?})",
+                SUN_BOX_HALF_PX.x, SUN_BOX_HALF_PX.y
+            )
+        );
+        assert_eq!(
+            wgsl_literal("SUN_BOX_REFERENCE_HEIGHT_PX"),
+            format!("{SUN_BOX_REFERENCE_HEIGHT_PX:?}")
+        );
+        assert_eq!(
+            wgsl_literal("SUN_BOX_COLUMNS"),
+            format!("{SUN_BOX_COLUMNS}u")
+        );
+        assert_eq!(wgsl_literal("SUN_BOX_ROWS"), format!("{SUN_BOX_ROWS}u"));
+    }
+
+    #[test]
+    fn tap_grid_covers_the_box_at_cell_centres() {
+        let sun = VIEWPORT_720P / 2.0;
+        let taps: Vec<Vec2> = sun_box_taps(sun, VIEWPORT_720P)
+            .into_iter()
+            .map(|t| t.expect("a centred box is fully on screen"))
+            .collect();
+        assert_eq!(taps.len(), 16 * 9);
+        // 80x45 px at 720 rows: 5 px cells, first and last centres 2.5 px inside the edges.
+        assert_eq!(taps[0], sun - Vec2::new(37.5, 20.0));
+        assert_eq!(taps[taps.len() - 1], sun + Vec2::new(37.5, 20.0));
+        // The box scales with the viewport height only.
+        let tall = Vec2::new(1280.0, 1440.0);
+        let first = sun_box_taps(tall / 2.0, tall)[0].unwrap();
+        assert_eq!(first, tall / 2.0 - Vec2::new(75.0, 40.0));
+    }
+
+    #[test]
+    fn off_screen_taps_count_as_hidden() {
+        assert_eq!(on_screen_fraction(VIEWPORT_720P / 2.0, VIEWPORT_720P), 1.0);
+        // Sun 14.5 px below the top edge: the box spans y -8..37, so 7 of 9 rows are on screen.
+        let top = on_screen_fraction(Vec2::new(640.0, 14.5), VIEWPORT_720P);
+        assert_eq!(top, 7.0 / 9.0);
+        // Past the right edge by a quarter box: 12 of 16 columns.
+        let right = on_screen_fraction(Vec2::new(1280.0 - 20.0, 360.0), VIEWPORT_720P);
+        assert_eq!(right, 12.0 / 16.0);
+        // In a corner the row and column shares multiply.
+        let corner = on_screen_fraction(Vec2::new(1260.0, 14.5), VIEWPORT_720P);
+        assert_eq!(corner, 12.0 / 16.0 * 7.0 / 9.0);
+        assert_eq!(
+            on_screen_fraction(Vec2::new(-50.0, 360.0), VIEWPORT_720P),
+            0.0
+        );
+    }
+
+    #[test]
+    fn sky_layers_do_not_occlude_but_world_geometry_does() {
+        use crate::skybox::SKYBOX_RADIUS;
+        use crate::sun_moon::{SKY_RADIUS, SUN_DISC_RADIUS};
+        const NEAR: f32 = 0.1;
+        // Centre and box-corner rays at a 60 degree vertical field of view.
+        for ray_length in [1.0, 1.05] {
+            let depth = |distance| stored_depth(NEAR, distance, ray_length);
+            assert!(is_sky(0.0, NEAR, ray_length), "cleared depth");
+            assert!(is_sky(depth(SKYBOX_RADIUS), NEAR, ray_length), "dome");
+            assert!(
+                is_sky(depth(SKY_RADIUS - SUN_DISC_RADIUS), NEAR, ray_length),
+                "sun disc near surface"
+            );
+            assert!(!is_sky(depth(2000.0), NEAR, ray_length), "far terrain");
+            assert!(!is_sky(depth(5.0), NEAR, ray_length), "character");
+        }
+    }
 
     #[test]
     fn real_dat_selbina_flare_sheet_follows_the_weather() {

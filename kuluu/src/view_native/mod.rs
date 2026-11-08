@@ -35,7 +35,6 @@ pub mod qos;
 pub mod screenshot;
 pub mod slash_commands;
 pub mod sub_area_report;
-pub mod sun_occlusion;
 pub mod target_list_hud;
 pub mod text_input;
 pub mod walker;
@@ -763,12 +762,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         collision_bvh::build_zone_collision_bvh_system
             .before(camera_collision::resolve_camera)
             .run_if(in_state(AppPhase::InGame).or_else(in_state(AppPhase::Launcher))),
-    );
-    app.add_systems(
-        Update,
-        sun_occlusion::update_sun_occlusion_system
-            .after(collision_bvh::build_zone_collision_bvh_system)
-            .before(kuluu_render::lens_flare::lens_flare_system),
     );
     app.add_systems(
         Update,

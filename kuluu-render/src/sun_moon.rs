@@ -24,14 +24,6 @@ pub const SKY_RADIUS: f32 = 4000.0;
 
 pub const SUN_DISC_RADIUS: f32 = 120.0;
 
-/// Angular radius of the drawn sun disc as seen from the camera. The lens-flare occlusion
-/// query samples exactly this cone: retail tests visibility by drawing the sun particle's own
-/// quad with colour writes off and taking the fraction of pixels that pass
-/// (research/xim src/jsMain/kotlin/xim/poc/ParticleDrawer.kt renderHazeTexture).
-pub fn sun_angular_radius() -> f32 {
-    (SUN_DISC_RADIUS / SKY_RADIUS).atan()
-}
-
 /// Edge length of the moon billboard at [`SKY_RADIUS`], sized to subtend retail's angle: the
 /// `moon` generator's sprite quad measures 3.94 units and its init scale is 20 (dat-celestial-probe,
 /// file 201), so retail's moon is 78.8 units across at the 900-unit celestial distance — 5.0°,
