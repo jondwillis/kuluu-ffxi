@@ -412,11 +412,11 @@ pub mod timers {
 
     pub fn update_status_timers(
         state: Res<SceneState>,
-        clock: Res<crate::vana_time::VanaClock>,
         chips: Query<(&StatusChip, &Children)>,
         mut timer_q: Query<&mut Text, With<StatusChipTimer>>,
     ) {
-        let now = clock.earth_unix_secs_now() as u32;
+        // Status expiries use local Unix seconds, independent of world-time offsets and lighting holds.
+        let now = kuluu_snapshot::recast_now_unix();
         let expiries = &state.snapshot.status_icon_expiries;
         for (chip, children) in chips.iter() {
             let want = expiries
@@ -490,12 +490,10 @@ pub mod timers {
 
         #[test]
         fn enhanced_build_draws_a_countdown_under_each_chip() {
-            let clock = crate::vana_time::VanaClock::anchored_at_hour(12.0);
-            let now = clock.earth_unix_secs_now() as u32;
+            let now = kuluu_snapshot::recast_now_unix();
             let mut app = App::new();
             app.init_resource::<Assets<Image>>()
-                .init_resource::<SceneState>()
-                .insert_resource(clock);
+                .init_resource::<SceneState>();
             app.world_mut()
                 .run_system_once(spawn_status_ribbon)
                 .unwrap();
@@ -510,6 +508,110 @@ pub mod timers {
             assert_eq!(
                 chip_timer_texts(app.world_mut())[..2],
                 [MID_BUCKET_LABEL, ""]
+            );
+        }
+
+        #[test]
+        fn countdown_ignores_held_and_offset_world_time() {
+            for held in [false, true] {
+                let mut clock = crate::vana_time::VanaClock::anchored_at_hour(12.0);
+                if held {
+                    clock.freeze(crate::vana_time::ClockHoldOrigin::DebugRow);
+                }
+                let now = kuluu_snapshot::recast_now_unix();
+                let mut app = App::new();
+                app.init_resource::<Assets<Image>>()
+                    .init_resource::<SceneState>()
+                    .insert_resource(clock);
+                app.world_mut()
+                    .run_system_once(spawn_status_ribbon)
+                    .unwrap();
+                let mut state = app.world_mut().resource_mut::<SceneState>();
+                state.snapshot.status_icons = vec![33, 12, 10, 20];
+                state.snapshot.status_icon_expiries =
+                    vec![now + MID_BUCKET_REMAINING_SECS, 0, now - 1];
+
+                app.world_mut()
+                    .run_system_once(update_status_timers)
+                    .unwrap();
+                assert_eq!(
+                    &chip_timer_texts(app.world_mut())[..4],
+                    &[MID_BUCKET_LABEL, "", "", ""],
+                    "world clock held={held} must not change local Unix expiries"
+                );
+            }
+        }
+
+        #[test]
+        fn countdown_does_not_require_a_world_clock_provider() {
+            let now = kuluu_snapshot::recast_now_unix();
+            let mut app = App::new();
+            app.init_resource::<Assets<Image>>()
+                .init_resource::<SceneState>();
+            app.world_mut()
+                .run_system_once(spawn_status_ribbon)
+                .unwrap();
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.snapshot.status_icons = vec![33];
+            state.snapshot.status_icon_expiries = vec![now + MID_BUCKET_REMAINING_SECS];
+            app.world_mut()
+                .run_system_once(update_status_timers)
+                .unwrap();
+            assert_eq!(chip_timer_texts(app.world_mut())[0], MID_BUCKET_LABEL);
+        }
+
+        #[cfg(not(target_arch = "wasm32"))]
+        #[test]
+        #[ignore = "requires an installed client and GPU; writes a production status countdown capture"]
+        fn status_countdown_clock_production_capture() {
+            let output = std::env::var("KULUU_CAPTURE_DIR").expect("KULUU_CAPTURE_DIR");
+            std::fs::create_dir_all(&output).unwrap();
+            let dat = ffxi_dat::archive::open_test_install().expect("installed status icons");
+            let mut clock = crate::vana_time::VanaClock::anchored_at_hour(12.0);
+            clock.freeze(crate::vana_time::ClockHoldOrigin::DebugRow);
+            let mut app = App::new();
+            app.add_plugins(
+                DefaultPlugins
+                    .set(WindowPlugin {
+                        primary_window: None,
+                        exit_condition: bevy::window::ExitCondition::DontExit,
+                        ..default()
+                    })
+                    .disable::<bevy::winit::WinitPlugin>()
+                    .disable::<bevy::render::pipelined_rendering::PipelinedRenderingPlugin>(),
+            )
+            .insert_resource(ClearColor(Color::srgb(0.2, 0.2, 0.2)))
+            .insert_resource(StatusIconDatRoot(Some(Arc::new(dat))))
+            .init_resource::<StatusIconCache>()
+            .init_resource::<SceneState>()
+            .insert_resource(clock)
+            .add_systems(Startup, spawn_status_ribbon)
+            .add_systems(Update, (update_status_ribbon, update_status_timers).chain());
+            app.finish();
+            app.cleanup();
+            let mut image =
+                Image::new_target_texture(256, 128, TextureFormat::Rgba8UnormSrgb, None);
+            image.texture_descriptor.usage |=
+                bevy::render::render_resource::TextureUsages::COPY_SRC;
+            let target = app.world_mut().resource_mut::<Assets<Image>>().add(image);
+            app.world_mut().spawn((
+                Camera2d,
+                IsDefaultUiCamera,
+                bevy::camera::RenderTarget::Image(target.clone().into()),
+            ));
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.dirty = true;
+            state.snapshot.status_icons = vec![33];
+            state.snapshot.status_icon_expiries =
+                vec![kuluu_snapshot::recast_now_unix() + MID_BUCKET_REMAINING_SECS];
+            crate::hud::quantity_capture::capture(
+                &mut app,
+                &target,
+                &format!("{output}/status-countdown.png"),
+            );
+            println!(
+                "rendered countdown labels: {:?}",
+                chip_timer_texts(app.world_mut())
             );
         }
 

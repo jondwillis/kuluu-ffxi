@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-x8og",
+  "scope": "Native optional status countdown clock correction. This report does not establish original Timer Display behavior.",
+  "contract": [
+    "The session producer stamps status_icon_expiries in local Unix seconds. Zero denotes no timer.",
+    "The renderer reads the same local clock domain. World-time offsets and lighting holds must not alter the remaining duration.",
+    "Expired, permanent and missing expiries produce empty labels. Icon membership remains a separate authoritative input."
+  ],
+  "owner": {
+    "current": "HudPlugin registers hud::status_ribbon::timers::update_status_timers when enhanced-buff-timers is selected.",
+    "change": "Reuse kuluu_snapshot::recast_now_unix; remove the mandatory VanaClock system parameter.",
+    "preserved": "Icon projection, formatter, chip geometry, lifecycle and system registration remain unchanged.",
+    "architecture_followup": "kuluu-next-7m8.9.15"
+  },
+  "source": {
+    "base_commit": "d17e07f10294609a226017b57ec96a7653c3887a",
+    "before_manifest": "artifacts/status-countdown-clock-20261107/before/source-manifest.json",
+    "sha256": {
+      "Cargo.lock": "3aba70f2a069346bb1fd9c8f3be02bfdf7283c6418adf4e2b3ee78b3fa530b4b",
+      "kuluu-render/src/hud/status_ribbon.rs": "f5932fca27c8baebd30fa65dde2b144d831aed3d8e91e21d8f689987f5ede9c4",
+      "kuluu-render/src/hud/quantity_capture.rs": "a8cdba2636fa036e96c7d0fcd5179ab9b4f5a6561233afaff6089556e77a124a",
+      "kuluu-render/src/vana_time.rs": "06afb0131266e47fdb6ff3ac22be9a8014748f0652c222136efd566665892d87",
+      "kuluu-session/src/session/mod.rs": "dd9b08efcbf207c9a4fb1dfb1fc9b6dd81b7723aa2cd2ae0fc9ee64eade36756",
+      "kuluu-snapshot/src/lib.rs": "e7a1044d0dcf970784bc1e779affe5f486dfd668c21ed7de718d834448712e28"
+    }
+  },
+  "fixture": {
+    "game_root": "build/game-installs/30261006_0",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "overlays": [],
+    "status_icon_file_id": 87,
+    "status_icons": [
+      33
+    ],
+    "expiry": "local Unix now + 7230 seconds",
+    "world_clock": "Vana epoch day 0, hour 12; frozen with DebugRow for both captures.",
+    "renderer": "Offscreen production ribbon, 256x128 RGBA8 sRGB, Bevy default text font.",
+    "game_session_used": false,
+    "timing_claim": null
+  },
+  "before": {
+    "active_label": "217862h",
+    "expired_label": "217860h",
+    "image": "artifacts/status-countdown-clock-20261107/before/status-countdown.png",
+    "image_sha256": "c0f30dd1e6b28f85c16ccb7865f03b1a3e6abd7587c15b20ed5e796d21ac34b3"
+  },
+  "after": {
+    "active_label": "2h00",
+    "expired_permanent_missing_labels": [
+      "",
+      "",
+      ""
+    ],
+    "image": "artifacts/status-countdown-clock-20261107/after/status-countdown.png",
+    "image_sha256": "3c7c7c689c4e1cac79bc74bafcbab7d3b91842d284d113f8cc172531817d6d3c"
+  },
+  "render_comparison": {
+    "inspected_both_images": true,
+    "pixel_difference_bounds_exclusive": [
+      19,
+      66,
+      48,
+      74
+    ],
+    "result": "Only countdown glyph pixels differ. All other RGBA pixels are identical."
+  },
+  "checks": {
+    "enhanced_status_ribbon": "8 passed, 1 GPU capture ignored in the ordinary test run.",
+    "gpu_captures": "Before and after explicitly passed with GPU access.",
+    "default_status_ribbon": "3 passed, including tight layout without countdown labels.",
+    "clippy": "Strict enhanced renderer library Clippy passed.",
+    "source_comments": "Reviewed the new clock-domain rationale against the producer and snapshot contract.",
+    "logs": {
+      "before_regression": "artifacts/status-countdown-clock-20261107/before_regression.log",
+      "before_capture_sandbox": "artifacts/status-countdown-clock-20261107/before_capture_sandbox.log",
+      "before_capture_gpu": "artifacts/status-countdown-clock-20261107/before_capture_gpu.log",
+      "after_regressions": "artifacts/status-countdown-clock-20261107/after_regressions.log",
+      "after_capture": "artifacts/status-countdown-clock-20261107/after_capture.log",
+      "default_tests": "artifacts/status-countdown-clock-20261107/default_tests.log",
+      "clippy": "artifacts/status-countdown-clock-20261107/clippy.log"
+    }
+  },
+  "limits": [
+    "Sandboxed GPU discovery initially failed. The same compiled fixture passed with GPU access.",
+    "This is an isolated native widget fixture, not a full-client or paired-reference trial.",
+    "Baseline Timer Display, Config and slash integration remain under kuluu-next-7m8.9.15.1.",
+    "Broader status presentation extraction and composition acceptance remain under kuluu-next-7m8.9.15."
+  ]
+}

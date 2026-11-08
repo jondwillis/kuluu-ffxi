@@ -189,7 +189,7 @@ fn item_id(name: &str) -> u16 {
     clippy::disallowed_methods,
     reason = "The capture driver waits between manually advanced frames."
 )]
-fn capture(app: &mut App, target: &Handle<Image>, path: &str) {
+pub(super) fn capture(app: &mut App, target: &Handle<Image>, path: &str) {
     if std::path::Path::new(path).exists() {
         std::fs::remove_file(path).unwrap();
     }
