@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-gx5h.1",
+  "scope": "Original base skeletal layer preparation, per-bone admission and ownership. Research only.",
+  "identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Static original-instruction execution with synthetic initialized state. No rendering, accounts, server, fonts, addons or overlays were exercised."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/skeletal-layer-ownership-20261108/verify.py",
+    "verifier_sha256": "6538f160244e82e0011fd23cb0f3e90eca2c7beaee8a2ea2a62b36158b09aad4",
+    "interpreter_source": "artifacts/event-external-providers-20261108/interpreter.py",
+    "interpreter_sha256": "216f4f15ec49e5a5293c115080aab8794bb4b3bd6858f395508cdaa7c05c8014",
+    "report_sha256": "1288a27adc6ed178391c79b28301a58de6991503f79f162b5b443ae6da6bb282",
+    "instruction_span_sha256": {
+      "pose_pass": "7c5965a16c6610eebfbce76e6fd2692daa2652f36927f3b1d2d4fc776432e2b8",
+      "layer_sample": "4b596bb1d03d4e9a0fb37e45830a48b84f85f8aaf3c74d9a0ea8d51733f2df1b",
+      "layer_count": "bfb8469202c92f7325f58eeaa127db8f1af86f3e5e8e0fab5ccf1cfa934c66c4",
+      "clip_sample": "f1ba7683bb437bdda7c932f890d9761028120219c6ae6118bb5b5a2754b8bb7a",
+      "channel_policy": "cb062ad0287eface88ab66c16263731936ebc87636c9ab15351a00816ffad98d",
+      "prepare_pose": "ddaa936fd6be4209cc59773a796cb48d10ad8cdf80f92c822fd517e0dc3eac01",
+      "actor_pose_owner": "d9c230ffc1c3e126aaf89ffb482ef807732c1c26fef9082703c0030a8dc810ef"
+    },
+    "data_span_sha256": {
+      "clip_virtual_method": "dc485518177949ee097cd6e0c7ec8ac3eb1682304b73c71222b5c1e405abfade",
+      "minimum_weight": "0f2f3591427956b004ca17393783192e0f81858c06bb5496aa2cea004f1ee863",
+      "full_weight": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c"
+    },
+    "adapter_exclusions": "All covered original instruction spans and dispatch constants avoid declared patches, hooks and wrappers.",
+    "unprepared_cases": 774,
+    "prepared_cases": 256,
+    "private_mutation_controls": 2
+  },
+  "prerequisites": {
+    "state": "One actor has three synthetic bones and selected live base layers. Each layer resolves to an explicitly ready clip resource.",
+    "sampling": "Inner bone samplers return success markers or explicit rejection. Markers identify the selected writer, without claiming numerical interpolation.",
+    "pose_owner": "The bounded actor-owner sequence calls original pose preparation before original layer sampling. Earlier actor branches and later skinning remain outside the experiment."
+  },
+  "observations": [
+    {
+      "name": "prepare_before_sample",
+      "contract": "Pose preparation retains each bone's persistent admission flag and clears transient category and claimed state. It runs before the sampled base-layer pass.",
+      "coverage": "All 256 incoming mask combinations through the bounded original owner sequence."
+    },
+    {
+      "name": "base_layer_order",
+      "contract": "The base pass visits layers four through zero in descending order. A successful higher-layer write prevents lower base layers from overwriting that bone.",
+      "coverage": "Overlapping and disjoint keys across active layers zero, one, two and four."
+    },
+    {
+      "name": "per_bone_claim",
+      "contract": "An eligible unwritten bone selects the initial sampler. Successful sampling changes its category. The inter-layer pass then marks written bones as claimed.",
+      "coverage": "Original policy dispatch and claim publication execute. Numerical sampler internals are explicit outcomes."
+    },
+    {
+      "name": "uncovered_and_rejected_bones",
+      "contract": "A bone absent from the higher clip remains available to lower layers. A rejected initial sample also leaves that bone available.",
+      "coverage": "Disjoint keys, three rejection patterns and one mixed-mask case."
+    },
+    {
+      "name": "admission",
+      "contract": "A cleared persistent admission flag suppresses this policy sample. Claimed bones and unsupported transient categories also suppress sampling.",
+      "coverage": "All 256 mask combinations before preparation; prepared cases remove stale categories and claims."
+    },
+    {
+      "name": "prewritten_category",
+      "contract": "An eligible prewritten category selects a different numerical sampler. Inter-layer claim publication covers all prewritten bones, including bones absent from the current clip.",
+      "coverage": "Synthetic direct-entry states distinguish this branch from normal prepared category-zero state."
+    },
+    {
+      "name": "small_weight",
+      "contract": "The tested zero and small positive layer weights produce no higher-layer sample. Lower eligible layers can then supply those bones.",
+      "coverage": "Weights zero and 0.00001; transition chains and threshold boundaries remain unqualified."
+    },
+    {
+      "name": "mutation_discrimination",
+      "contract": "Removing either the claimed-bone guard or inter-layer claim publication lets the lower layer overwrite the higher marker.",
+      "coverage": "Two private instruction mutations; original files remain unchanged."
+    }
+  ],
+  "native_discrepancies": {
+    "base_owner": "AnimationCoordinator currently chooses the lowest keyed layer. This contradicts the covered original base-layer claim sequence.",
+    "mask_phases": "Native mask admission and category interpretation do not model the covered original preparation and sampling phases. Follow-up: kuluu-next-2z6w."
+  },
+  "implementation_contract": {
+    "base_layers": "For covered eligible base layers, retain the highest successful keyed writer per bone. Preserve lower-layer fallback for uncovered or rejected bones.",
+    "ownership": "Keep one coordinator responsible for per-bone selection and pose publication. Avoid a separate procedural wing animator.",
+    "separation": "Implement independently from this observable contract in a later session. Do not copy original layouts or instruction structure into native feature code."
+  },
+  "limits": [
+    "Numerical inner samplers, interpolation and rotation merging were not executed.",
+    "Overlay layers five and six, transition chains and threshold boundaries are not qualified here.",
+    "Persistent admission-flag producers and complete actor lifecycle remain unqualified.",
+    "This experiment does not establish the recording model identity or a rendered wing fix.",
+    "No live reference/native timing or full-model fidelity comparison was performed."
+  ],
+  "verification_required": [
+    "Reproduce the native overlap defect with synthetic layers and the candidate bee asset.",
+    "Verify idle and battle wing contribution without losing body or fallback bones.",
+    "Preserve transitions, rejected clips, cleanup and unrelated model behavior.",
+    "Inspect rendered before/after frames before closing the parent visual bug."
+  ]
+}
