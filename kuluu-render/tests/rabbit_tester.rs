@@ -1439,4 +1439,155 @@ fn bee_snapshot_death_and_revival_reach_stable_poses() {
         pose_clip(world, child).is_some_and(|clip| clip.starts_with("idl"))
     });
     assert!(idle_at.is_some(), "revival must release the corpse pose");
+    set_hp(&mut app, 0);
+    let (collapse_at, _) = watch(&mut app, 12, |_, world| {
+        pose_clip(world, child).is_some_and(|clip| clip.starts_with("ded"))
+    });
+    assert!(
+        collapse_at.is_some(),
+        "later death must start a fresh collapse"
+    );
+}
+
+#[derive(Resource, Default)]
+struct DeathMotions(Vec<[u8; 4]>);
+
+fn capture_death_motions(
+    mut events: MessageReader<kuluu_render::scheduler_runtime::SchedulerStageEvent>,
+    mut motions: ResMut<DeathMotions>,
+) {
+    for event in events.read() {
+        if event.scheduler == *b"dead"
+            && event.stage.stage.kind == ffxi_dat::scheduler::StageKind::Motion
+        {
+            motions.0.push(event.stage.stage.id);
+        }
+    }
+}
+
+fn death_motion_app() -> App {
+    let mut app = build_app();
+    app.init_resource::<DeathMotions>().add_systems(
+        Update,
+        capture_death_motions.after(kuluu_render::scheduler_runtime::tick_active_schedulers),
+    );
+    app
+}
+
+fn set_snapshot_hp(app: &mut App, world_id: u32, hp: u8) {
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .entities
+        .iter_mut()
+        .find(|entity| entity.id == world_id)
+        .unwrap()
+        .hp_pct = Some(hp);
+}
+
+fn collapse_count(app: &App) -> usize {
+    app.world()
+        .resource::<DeathMotions>()
+        .0
+        .iter()
+        .filter(|id| id.starts_with(b"ded"))
+        .count()
+}
+
+#[test]
+fn bee_snapshot_and_defeated_notifications_share_one_collapse_per_life() {
+    let Some(bee) = load_model(1572) else {
+        return;
+    };
+    for action_first in [false, true] {
+        let mut app = death_motion_app();
+        spawn_actor(&mut app, RARAB_W, EntityKind::Mob, &bee);
+        let (_, child) = spawn_actor(&mut app, RARAB2_W, EntityKind::Mob, &bee);
+        step_n(&mut app, 10);
+        if action_first {
+            push_battle2(&mut app, RARAB_W, 1, Some(RARAB2_W), Some((0, 0, 1, 0, 0)));
+        } else {
+            set_snapshot_hp(&mut app, RARAB2_W, 0);
+        }
+        step_n(&mut app, 4);
+        if action_first {
+            set_snapshot_hp(&mut app, RARAB2_W, 0);
+        } else {
+            push_battle2(&mut app, RARAB_W, 1, Some(RARAB2_W), Some((0, 0, 1, 0, 0)));
+        }
+        step_n(&mut app, 12);
+        assert_eq!(collapse_count(&app), 1);
+        step_n(&mut app, 240);
+        push_battle2(&mut app, RARAB_W, 1, Some(RARAB2_W), Some((0, 0, 1, 0, 0)));
+        step_n(&mut app, 12);
+        assert_eq!(
+            collapse_count(&app),
+            1,
+            "expired routines must not permit duplicate death admission"
+        );
+        assert!(pose_clip(app.world(), child).is_some_and(|clip| clip.starts_with("cor")));
+        set_snapshot_hp(&mut app, RARAB2_W, 100);
+        step_n(&mut app, 180);
+        set_snapshot_hp(&mut app, RARAB2_W, 0);
+        step_n(&mut app, 12);
+        assert_eq!(collapse_count(&app), 2);
+    }
+}
+
+#[test]
+fn bee_snapshot_death_waits_for_loading_and_revival_cancels_pending_admission() {
+    let Some(bee) = load_model(1572) else {
+        return;
+    };
+    for revive_before_load in [false, true] {
+        let mut app = death_motion_app();
+        let (parent, child) = spawn_actor(&mut app, RARAB_W, EntityKind::Mob, &bee);
+        app.world_mut().despawn(child);
+        app.world_mut()
+            .entity_mut(parent)
+            .remove::<FfxiRenderRoot>();
+        step_n(&mut app, 3);
+        set_snapshot_hp(&mut app, RARAB_W, 0);
+        step_n(&mut app, 3);
+        assert_eq!(collapse_count(&app), 0);
+        if revive_before_load {
+            set_snapshot_hp(&mut app, RARAB_W, 100);
+            step_n(&mut app, 3);
+        }
+        let child = app
+            .world_mut()
+            .spawn((
+                make_render_actor(&bee, 0, Vec::new(), RARAB_W, 0.0, 1.0),
+                Transform::default(),
+                GlobalTransform::default(),
+                Visibility::default(),
+                ChildOf(parent),
+            ))
+            .id();
+        app.world_mut()
+            .entity_mut(parent)
+            .insert(FfxiRenderRoot(child));
+        step_n(&mut app, 12);
+        assert_eq!(collapse_count(&app), usize::from(!revive_before_load));
+        let expected = if revive_before_load { "idl" } else { "ded" };
+        assert!(pose_clip(app.world(), child).is_some_and(|clip| clip.starts_with(expected)));
+    }
+}
+
+#[test]
+fn bee_initial_corpse_accepts_one_late_explicit_defeated_notification() {
+    let Some(bee) = load_model(1572) else {
+        return;
+    };
+    let mut app = death_motion_app();
+    spawn_actor(&mut app, RARAB_W, EntityKind::Mob, &bee);
+    spawn_actor(&mut app, RARAB2_W, EntityKind::Mob, &bee);
+    set_snapshot_hp(&mut app, RARAB2_W, 0);
+    step_n(&mut app, 12);
+    assert_eq!(collapse_count(&app), 0);
+    for _ in 0..2 {
+        push_battle2(&mut app, RARAB_W, 1, Some(RARAB2_W), Some((0, 0, 1, 0, 0)));
+        step_n(&mut app, 12);
+        assert_eq!(collapse_count(&app), 1);
+    }
 }

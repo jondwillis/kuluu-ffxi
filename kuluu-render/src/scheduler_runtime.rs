@@ -31,6 +31,8 @@ use ffxi_event::vm::scene::{EVENT_COORD_UNITS, EVENT_HEADING_UNITS, EVENT_SPEED_
 use kuluu_snapshot::{CutsceneCue, ExtSchedulerMotion};
 
 mod control_flow;
+#[cfg(not(target_arch = "wasm32"))]
+mod death;
 use control_flow::{Branches, Guard};
 
 /// Model state already published by the actor pose owner, rather than a pending wire request.
@@ -4638,42 +4640,13 @@ pub fn dispatch_melee_action_started(
                 fourcc(armed_by),
                 offhand_context);
         }
-        // Info bit 1 (Defeated): retail flips StatusServer on the same frame as the HP packet
-        // (.agents/skills/retail-observe/references/2026-09-09-wormwatch-runtime.md "First non-burrow routines"),
-        // so start the victim's death path now instead of waiting for the next 0x0E.
-        if outcome.defeated() {
-            if combat_log_enabled() {
-                tracing::debug!(target: "combat", "COMBAT_DEAD actor={} target={:?} info=0x{:X}",
-                        actor_id, victim, outcome.info);
-            }
-            latch_dead_from_action(victim, &q_children, &q_render, &mut commands);
-            // retail's onDisplayDeath enqueues the model's `dead` routine with
-            // displayDead=true on the Defeated frame (research/xim Actor.kt onDisplayDeath):
-            // ded? fall-over at its first Motion stage, cor0 hold after. Play mode so those
-            // Motion stages fire through dispatch_motion_stages; models without a `dead`
-            // routine keep the instant-corpse fallback (run_routine_on no-ops on an
-            // unresolvable name).
-            if let Some(victim) = victim {
-                run_routine_on(
-                    victim,
-                    b"dead",
-                    None,
-                    &q_children,
-                    &q_render,
-                    &mut q_scheds,
-                    &mut pending_inserts,
-                    global.as_deref(),
-                    &mut commands,
-                );
-            }
-        }
     }
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
 }
 
 /// Latch the victim's death path on its render-actor child (see DeadFromAction). No-op when
 /// the victim has no loaded model yet - the entity hp_pct will still take over later. Only
-/// caller is dispatch_melee_action_started, which is native-only; gate matches so wasm compiles.
+/// caller is the native death admission system.
 #[cfg(not(target_arch = "wasm32"))]
 fn latch_dead_from_action(
     victim: Option<Entity>,
@@ -5361,6 +5334,8 @@ impl Plugin for SchedulerRuntimePlugin {
                     dispatch_action_started,
                     dispatch_cast_routine_started,
                     dispatch_melee_action_started,
+                    death::dispatch_death_transitions
+                        .before(crate::ffxi_actor_render::tick_live_ffxi_actors),
                     dispatch_entity_emoted,
                     dispatch_level_up,
                     dispatch_cutscene_motion,
