@@ -1,5 +1,7 @@
 #![cfg(not(target_arch = "wasm32"))]
 
+use std::collections::HashMap;
+
 use bevy::prelude::*;
 use ffxi_dat::particle_gen::{AttachType, ParticleGeneratorDef};
 use ffxi_dat::weather::WeatherTypeId;
@@ -11,6 +13,7 @@ use crate::particle_sim::{
 use crate::scheduler_runtime::{parse_action_bytes, parse_action_tree, ActionAssets};
 use crate::snapshot::{effective_zone_file_id, SceneState};
 use crate::sun_moon::{moon_phase_frame, sun_direction, vana_day_index, DatCelestials, VanaSky};
+use crate::weather_transition::{WeatherTransition, WeatherTransitionSet};
 use crate::zone_clouds::find_weat_type;
 
 // The reference draws the sun-attached billboards 1000 and the moon-attached ones 900 from the
@@ -27,10 +30,36 @@ pub const MOON_DISTANCE: f32 = 900.0;
 // (file 104 `weat/fine/sun2`, init_scale 2.0); f_ro's disc comes from the screen-space lens-flare
 // chain instead.
 
+// The celestial sets of every weather the transition still draws. A weather change keeps the
+// outgoing set alive, faded by its weight, beside the incoming one; a zone change replaces
+// them all at once.
 #[derive(Resource, Default)]
 pub struct CelestialParticles {
-    loaded: Option<(Option<u32>, WeatherTypeId)>,
-    entities: Vec<Entity>,
+    // The zone DAT the sets came from; `None` until the first sync.
+    file_id: Option<Option<u32>>,
+    // Requested weather tag -> the weat/<type> container it resolved to, `None` when the
+    // DAT ships no sun/moon generators for it.
+    resolved: HashMap<WeatherTypeId, Option<WeatherTypeId>>,
+    // Resolved container -> its spawned generator entities.
+    sets: HashMap<WeatherTypeId, Vec<Entity>>,
+}
+
+impl CelestialParticles {
+    /// The share of the sky each spawned container holds: the summed weights of the
+    /// requested weathers that resolve to it.
+    fn set_weights(&self, transition: &WeatherTransition) -> HashMap<WeatherTypeId, f32> {
+        let mut weights = HashMap::new();
+        for (weather, weight) in transition.weights() {
+            if let Some(Some(set)) = self.resolved.get(&weather) {
+                *weights.entry(*set).or_insert(0.0) += weight;
+            }
+        }
+        weights
+    }
+
+    fn entities(&self) -> impl Iterator<Item = Entity> + '_ {
+        self.sets.values().flatten().copied()
+    }
 }
 
 // Collect every Sun/Moon-attached generator under weat/<weather>/, at any depth: retail nests
@@ -131,7 +160,7 @@ fn spawn_celestial_set(
 #[allow(clippy::too_many_arguments)]
 fn sync_celestial_particles(
     scene_state: Res<SceneState>,
-    zone_weather: Res<crate::weather::ZoneWeather>,
+    transition: Res<WeatherTransition>,
     mut store: ResMut<CelestialParticles>,
     mut dat_celestials: ResMut<DatCelestials>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -145,57 +174,107 @@ fn sync_celestial_particles(
         return;
     };
     let file_id = effective_zone_file_id(&scene_state.snapshot);
-    let weather = zone_weather
-        .active_weather_type()
-        .unwrap_or(ffxi_dat::weather::WEATHER_TYPE_FALLBACK);
-    if store.loaded == Some((file_id, weather)) {
-        return;
+    // OnExit(InGame) does not fire on a zone warp, so the previous zone's sets are
+    // despawned explicitly here.
+    if store.file_id != Some(file_id) {
+        let old: Vec<Entity> = store.entities().collect();
+        for e in old {
+            commands.entity(e).try_despawn();
+        }
+        store.sets.clear();
+        store.resolved.clear();
+        store.file_id = Some(file_id);
+        dat_celestials.active = false;
     }
-    store.loaded = Some((file_id, weather));
 
-    // OnExit(InGame) does not fire on a zone warp, and a weather change swaps the whole
-    // celestial set, so the previous set is despawned explicitly here.
-    for e in store.entities.drain(..) {
-        commands.entity(e).try_despawn();
+    let live: Vec<WeatherTypeId> = transition.weights().map(|(weather, _)| weather).collect();
+    let missing: Vec<WeatherTypeId> = live
+        .iter()
+        .copied()
+        .filter(|weather| !store.resolved.contains_key(weather))
+        .collect();
+
+    if !missing.is_empty() {
+        let bytes = file_id.and_then(|id| {
+            root.resolve(id)
+                .ok()
+                .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
+        });
+        let tree = bytes.as_deref().map(ffxi_dat::chunk::walk_tree);
+        for weather in missing {
+            let weather_dir = tree.as_ref().and_then(|t| find_weat_type(t, weather));
+            let defs = weather_dir.map(collect_celestial_defs).unwrap_or_default();
+            let (Some(weather_dir), Some(bytes)) =
+                (weather_dir.filter(|_| !defs.is_empty()), bytes.as_deref())
+            else {
+                info!(
+                    "celestial: DAT {file_id:?} weather {} ships no sun/moon generators",
+                    String::from_utf8_lossy(&weather)
+                );
+                store.resolved.insert(weather, None);
+                continue;
+            };
+            let set = weather_dir.chunk.name;
+            store.resolved.insert(weather, Some(set));
+            if store.sets.contains_key(&set) {
+                continue;
+            }
+            let assets = celestial_assets(weather_dir, bytes);
+            let entities = spawn_celestial_set(
+                &assets,
+                &defs,
+                &mut meshes,
+                &mut mats,
+                &mut images,
+                &mut sim,
+                &mut commands,
+            );
+            info!(
+                "celestial: DAT {file_id:?} weather {} → {}/{} generator(s)",
+                String::from_utf8_lossy(&weather),
+                entities.len(),
+                defs.len(),
+            );
+            store.sets.insert(set, entities);
+        }
     }
-    dat_celestials.active = false;
 
-    let Some(bytes) = file_id.and_then(|id| {
-        root.resolve(id)
-            .ok()
-            .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
-    }) else {
-        return;
-    };
+    // A weather leaves the transition once its weight reaches zero; its set goes with it.
+    if store.resolved.len() != live.len() {
+        store.resolved.retain(|weather, _| live.contains(weather));
+        let kept: Vec<WeatherTypeId> = store.resolved.values().flatten().copied().collect();
+        let dropped: Vec<WeatherTypeId> = store
+            .sets
+            .keys()
+            .copied()
+            .filter(|set| !kept.contains(set))
+            .collect();
+        for set in dropped {
+            for e in store.sets.remove(&set).unwrap_or_default() {
+                commands.entity(e).try_despawn();
+            }
+        }
+    }
 
-    let tree = ffxi_dat::chunk::walk_tree(&bytes);
-    let weather_dir = find_weat_type(&tree, weather);
-    let defs = weather_dir.map(collect_celestial_defs).unwrap_or_default();
-    let Some(weather_dir) = weather_dir.filter(|_| !defs.is_empty()) else {
-        info!(
-            "celestial: DAT {file_id:?} weather {} ships no sun/moon generators",
-            String::from_utf8_lossy(&weather)
-        );
-        return;
-    };
+    if store.is_changed() {
+        dat_celestials.active = store.entities().next().is_some();
+    }
+}
 
-    let assets = celestial_assets(weather_dir, &bytes);
-    store.entities = spawn_celestial_set(
-        &assets,
-        &defs,
-        &mut meshes,
-        &mut mats,
-        &mut images,
-        &mut sim,
-        &mut commands,
-    );
-    dat_celestials.active = !store.entities.is_empty();
-    info!(
-        "celestial: DAT {file_id:?} weather {} → {}/{} generator(s)",
-        String::from_utf8_lossy(&weather),
-        store.entities.len(),
-        defs.len(),
-    );
+// Each set's particle alpha follows its weather's share of the transition: the reference
+// multiplies the incoming set's alpha by w and the outgoing set's by 1 - w.
+fn weight_celestial_sets(
+    transition: Res<WeatherTransition>,
+    store: Res<CelestialParticles>,
+    mut sim: ResMut<ParticleSimulator>,
+) {
+    let weights = store.set_weights(&transition);
+    for (set, entities) in &store.sets {
+        let weight = weights.get(set).copied().unwrap_or(0.0).min(1.0);
+        for &entity in entities {
+            sim.set_generator_alpha_scale(entity, weight);
+        }
+    }
 }
 
 // research/xi-model-viewer/ui/js/particle/runtime.js updateAssociatedPosition (xim ParticleGeneratorAttachment):
@@ -243,7 +322,7 @@ fn mark_celestial_sky_layers(
     if !store.is_changed() && !backdrop.is_changed() {
         return;
     }
-    for &entity in &store.entities {
+    for entity in store.entities() {
         let Ok(handle) = handles.get(entity) else {
             continue;
         };
@@ -263,10 +342,12 @@ impl Plugin for CelestialParticlesPlugin {
                 Update,
                 (
                     sync_celestial_particles,
+                    weight_celestial_sets,
                     mark_celestial_sky_layers,
                     track_celestial_bodies,
                 )
                     .chain()
+                    .after(WeatherTransitionSet)
                     .after(crate::sun_moon::sun_moon_system)
                     // The simulator bakes each generator's colour into its mesh, so the
                     // celestial clock and camera-relative origins have to be in place before
@@ -489,5 +570,24 @@ mod tests {
                 && plain.contains(&ffxi_alpha_remap(DITHER_HI)),
             "every other generator set must keep the stipple"
         );
+    }
+
+    // The sun/moon sets fade like the canopy: the incoming set by w, the outgoing by
+    // 1 - w. A weather without celestial generators adds no weight to any set.
+    #[test]
+    fn celestial_set_weights_follow_the_transition() {
+        const HALF: f32 = crate::weather_transition::WEATHER_TRANSITION_SECS / 2.0;
+        let (fine, rain) = (*b"fine", *b"rain");
+        let mut transition = WeatherTransition::default();
+        transition.snap(fine);
+        transition.begin(rain, 0.0);
+        transition.advance(HALF);
+
+        let mut store = CelestialParticles::default();
+        store.resolved.insert(fine, Some(fine));
+        store.resolved.insert(rain, None);
+        let weights = store.set_weights(&transition);
+        assert_eq!(weights.len(), 1);
+        assert!((weights[&fine] - 0.5).abs() < 1e-6);
     }
 }

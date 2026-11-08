@@ -112,6 +112,7 @@ pub mod entity_typography;
 pub mod vana_time;
 pub mod weather;
 pub mod weather_fx;
+pub mod weather_transition;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod weather_particles;
 #[cfg(not(target_arch = "wasm32"))]

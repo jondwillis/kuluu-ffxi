@@ -8,8 +8,8 @@ use ffxi_dat::mzb::AreaResourceId;
 #[cfg(not(target_arch = "wasm32"))]
 use ffxi_dat::weather::collect_zone_weather_sets;
 use ffxi_dat::weather::{
-    sample_weather, weather_type_id_or_default, WeatherRecord, WeatherSetsByType, WeatherTypeId,
-    ZoneWeatherSets, WEATHER_TYPE_FALLBACK,
+    blend_weather_records, sample_weather, weather_type_id_or_default, WeatherRecord,
+    WeatherSetsByType, WeatherTypeId, ZoneWeatherSets, WEATHER_TYPE_FALLBACK,
 };
 use kuluu_snapshot::Weather;
 
@@ -17,6 +17,9 @@ use crate::camera::OperatorCamera;
 use crate::graphics_settings::GraphicsSettings;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::snapshot::SceneState;
+use crate::weather_transition::{
+    track_weather_transition, WeatherTransition, WeatherTransitionSet,
+};
 
 #[derive(Resource, Default)]
 pub struct ZoneWeather {
@@ -57,6 +60,19 @@ pub struct ZoneWeather {
     /// (XiArea.cpp XiArea::ApplyWeatherCondition `ApplyWeatherCondition` -> `SetFarColor`), not from
     /// the block underfoot.
     pub area_current: Option<WeatherRecord>,
+
+    /// Zone and area records of the weathers fading out of a
+    /// [`WeatherTransition`], blended into `current` and `area_current`.
+    outgoing: Vec<OutgoingRecords>,
+}
+
+/// A weather fading out of the sky: its zone-wide and area records, selected
+/// the same way as the target's.
+struct OutgoingRecords {
+    weather: WeatherTypeId,
+    area: AreaResourceId,
+    records: Vec<WeatherRecord>,
+    area_records: Vec<WeatherRecord>,
 }
 
 // Fallback shared by the 0x2F record selection and the celestial/particle consumers
@@ -154,7 +170,7 @@ pub fn zone_distance_fog(rec: &WeatherRecord, draw_scale: f32) -> DistanceFog {
 // wire::Weather shares the LSB weather.h discriminant ordering, so the variant
 // index is the LSB weather id consumed by ffxi_dat::weather::weather_type_id (the
 // authoritative weather-id -> weat/<type> subdir table).
-fn weather_type_fourcc(weather: Option<Weather>) -> WeatherTypeId {
+pub(crate) fn weather_type_fourcc(weather: Option<Weather>) -> WeatherTypeId {
     weather_type_id_or_default(weather.map(|w| w as u16))
 }
 
@@ -241,6 +257,15 @@ impl Plugin for WeatherPlugin {
         app.init_resource::<DefaultClearColor>()
             .add_systems(PreStartup, capture_default_clear_color);
 
+        // The transition advances before the sample blends with it; the cloud and
+        // celestial consumers order themselves after WeatherTransitionSet.
+        app.init_resource::<WeatherTransition>()
+            .configure_sets(Update, WeatherTransitionSet.before(WeatherSampleSet))
+            .add_systems(
+                Update,
+                track_weather_transition.in_set(WeatherTransitionSet),
+            );
+
         app.init_resource::<ZoneWeather>().add_systems(
             Update,
             (
@@ -258,12 +283,20 @@ impl Plugin for WeatherPlugin {
     }
 }
 
+/// Samples the zone and area records for the current Vana time into
+/// `ZoneWeather::current` and `area_current`.
+///
+/// During a [`WeatherTransition`] both records are the weight-blend of every live
+/// weather's evaluated record. Without the transition resource the target weather
+/// is sampled alone.
 pub fn sample_zone_weather(
     mut zone_weather: ResMut<ZoneWeather>,
     current_weather: Res<crate::weather_fx::CurrentWeather>,
     vana_clock: Res<crate::vana_time::VanaClock>,
+    transition: Option<Res<WeatherTransition>>,
 ) {
     if zone_weather.sets.is_empty() {
+        zone_weather.outgoing.clear();
         zone_weather.records.clear();
         zone_weather.selected = None;
         zone_weather.current = None;
@@ -298,6 +331,65 @@ pub fn sample_zone_weather(
     zone_weather.current = sample_weather(&zone_weather.records, time_minutes);
     zone_weather.area_current =
         sample_weather(&zone_weather.area_records, time_minutes).or(zone_weather.current);
+
+    match transition.as_deref().filter(|t| t.is_transitioning()) {
+        Some(transition) => {
+            blend_outgoing_weather(&mut zone_weather, transition, want, indoor, time_minutes)
+        }
+        None => zone_weather.outgoing.clear(),
+    }
+}
+
+/// Blends the outgoing weathers' records into `current` and `area_current` by
+/// their transition weights. The target's weight is `transition.weight_of(want)`.
+fn blend_outgoing_weather(
+    zone_weather: &mut ZoneWeather,
+    transition: &WeatherTransition,
+    want: WeatherTypeId,
+    indoor: bool,
+    time_minutes: u32,
+) {
+    let area = zone_weather.area;
+    zone_weather
+        .outgoing
+        .retain(|o| o.area == area && o.weather != want && transition.weight_of(o.weather) > 0.0);
+    for (weather, weight) in transition.weights() {
+        if weather == want
+            || weight <= 0.0
+            || zone_weather.outgoing.iter().any(|o| o.weather == weather)
+        {
+            continue;
+        }
+        let records = select_records(&zone_weather.sets, weather, indoor, ZONE_WIDE_AREA);
+        let area_records = select_records(&zone_weather.sets, weather, indoor, area);
+        zone_weather.outgoing.push(OutgoingRecords {
+            weather,
+            area,
+            records,
+            area_records,
+        });
+    }
+
+    let (Some(mut current), Some(mut area_current)) =
+        (zone_weather.current, zone_weather.area_current)
+    else {
+        return;
+    };
+    let mut total = transition.weight_of(want);
+    let mut area_total = total;
+    for o in &zone_weather.outgoing {
+        let weight = transition.weight_of(o.weather);
+        let Some(rec) = sample_weather(&o.records, time_minutes) else {
+            continue;
+        };
+        total += weight;
+        current = blend_weather_records(&current, &rec, weight / total);
+        let area_rec = sample_weather(&o.area_records, time_minutes).unwrap_or(rec);
+        area_total += weight;
+        area_current = blend_weather_records(&area_current, &area_rec, weight / area_total);
+    }
+    zone_weather.current = Some(current);
+    zone_weather.area_current = Some(area_current);
 }
 
 /// `AreaResourceId` 0 — retail's "no area", which routes every environment
@@ -369,6 +461,7 @@ pub fn load_zone_weather(
     zone_weather.area_records.clear();
     zone_weather.area_selected = None;
     zone_weather.area = ZONE_WIDE_AREA;
+    zone_weather.outgoing.clear();
 
     let Some(file_id) = current else { return };
 
@@ -973,5 +1066,61 @@ mod tests {
         );
         let got = select_records(&sets, *b"suny", false, ev02);
         assert_eq!(got[0].fog_landscape[0], 0.9);
+    }
+
+    // Dome and environment colours lerp from the outgoing weather's evaluated record to
+    // the incoming one's by w.
+    #[test]
+    fn dome_colours_lerp_between_the_weathers_by_the_transition_weight() {
+        use crate::weather_transition::{WeatherTransition, WEATHER_TRANSITION_SECS};
+        use kuluu_snapshot::Weather;
+        const NOON_VANA_HOUR: f32 = 12.0;
+        let from = weather_type_fourcc(Some(Weather::Sunshine));
+        let to = weather_type_fourcc(Some(Weather::Clouds));
+        let set = |colour: [f32; 4]| ffxi_dat::weather::WeatherSet {
+            outdoor: vec![WeatherRecord {
+                skybox_colors: [colour; 8],
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let mut sets = ZoneWeatherSets::default();
+        sets.by_type.insert(from, set([0.2, 0.4, 0.6, 1.0]));
+        sets.by_type.insert(to, set([0.6, 0.2, 0.2, 1.0]));
+
+        let mut app = App::new();
+        app.insert_resource(ZoneWeather {
+            sets,
+            ..Default::default()
+        })
+        .insert_resource(crate::vana_time::VanaClock::anchored_at_hour(
+            NOON_VANA_HOUR,
+        ))
+        .init_resource::<WeatherTransition>()
+        .add_systems(Update, sample_zone_weather);
+        let mut dome_colour = |weather: Weather, transition: WeatherTransition| {
+            app.insert_resource(crate::weather_fx::CurrentWeather(Some(weather)))
+                .insert_resource(transition);
+            app.update();
+            let zone_weather = app.world().resource::<ZoneWeather>();
+            Vec4::from_array(zone_weather.current.unwrap().skybox_colors[0])
+        };
+
+        let mut settled = WeatherTransition::default();
+        settled.snap(from);
+        let outgoing = dome_colour(Weather::Sunshine, settled.clone());
+        settled.snap(to);
+        let incoming = dome_colour(Weather::Clouds, settled);
+        assert!(outgoing.distance(incoming) > 0.1);
+
+        let mut midway = WeatherTransition::default();
+        midway.snap(from);
+        midway.begin(to, 0.0);
+        midway.advance(WEATHER_TRANSITION_SECS / 2.0);
+        let blended = dome_colour(Weather::Clouds, midway);
+        assert!(
+            blended.distance(outgoing.lerp(incoming, 0.5)) < 1e-4,
+            "{blended} is not midway between {outgoing} and {incoming}"
+        );
     }
 }

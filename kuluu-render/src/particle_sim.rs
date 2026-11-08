@@ -137,6 +137,29 @@ impl ParticleSimulator {
         self.generators.drain(..).map(|g| g.entity).collect()
     }
 
+    /// Sets the final-alpha multiplier of the generator spawned as `entity` and of its
+    /// child generators. The weather transition fades whole celestial sets this way. The
+    /// baked mesh rebuilds when the scaled alpha moves by one colour step.
+    pub fn set_generator_alpha_scale(&mut self, entity: Entity, scale: f32) {
+        let mut scaled: Vec<usize> = Vec::new();
+        loop {
+            let before = scaled.len();
+            for (i, g) in self.generators.iter().enumerate() {
+                let owned = g.entity == entity
+                    || g.parent.is_some_and(|(parent, _)| scaled.contains(&parent));
+                if owned && !scaled.contains(&i) {
+                    scaled.push(i);
+                }
+            }
+            if scaled.len() == before {
+                break;
+            }
+        }
+        for i in scaled {
+            self.generators[i].alpha_scale = scale;
+        }
+    }
+
     pub fn set_celestial_clock(&mut self, mut clock: CelestialClock) {
         clock.lamp_halos_lift = self.clock.lamp_halos_lift;
         clock.wash_alpha_lift = self.clock.wash_alpha_lift;
@@ -627,6 +650,9 @@ struct LiveGenerator {
     /// `template_bound_radius`, resolved once at spawn: the unscaled radius of the widest
     /// template/flipbook frame, which `generator_bounds` scales per particle.
     bound_radius: f32,
+    /// Owner-set multiplier on every particle's final alpha; 1.0 unless a caller
+    /// fades the generator (`ParticleSimulator::set_generator_alpha_scale`).
+    alpha_scale: f32,
 }
 
 impl LiveGenerator {
@@ -688,6 +714,7 @@ impl LiveGenerator {
             dead_child_gens: Vec::new(),
             pending_expiry_spawns: Vec::new(),
             built_key: MeshKey::Empty,
+            alpha_scale: 1.0,
         }
     }
 
@@ -3528,7 +3555,7 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     } else {
         1.0
     };
-    let factor_alpha = tfactor_alpha(&g.def, g.draw_path, alpha) * alpha_lift;
+    let factor_alpha = tfactor_alpha(&g.def, g.draw_path, alpha) * alpha_lift * g.alpha_scale;
 
     ParticleDraw {
         flipbook_frame,
@@ -4435,6 +4462,7 @@ mod tests {
             pending_expiry_spawns: Vec::new(),
             built_key: MeshKey::Empty,
             bound_radius: 0.0,
+            alpha_scale: 1.0,
         }
     }
 
@@ -10963,5 +10991,41 @@ mod tests {
         assert_eq!(cp.rotation, p.rotation);
         assert_eq!(cp.rgb, p.rgb);
         assert_eq!(cp.scale, Vec2::new(0.3, 0.4));
+    }
+
+    // The weather transition fades a whole celestial set through its root generator. The
+    // scale reaches child generators and changes the mesh key, so the baked alpha follows.
+    #[test]
+    fn generator_alpha_scale_reaches_children_and_rebuilds_the_mesh() {
+        let root = Entity::from_raw_u32(1).unwrap();
+        let other = Entity::from_raw_u32(2).unwrap();
+        let mut parent = live(def(60.0, 1.0, 1), 60.0);
+        parent.entity = root;
+        let mut child = live(def(60.0, 1.0, 1), 60.0);
+        child.parent = Some((0, 0));
+        let mut unrelated = live(def(60.0, 1.0, 1), 60.0);
+        unrelated.entity = other;
+        let mut sim = ParticleSimulator {
+            generators: vec![parent, child, unrelated],
+            clock: CelestialClock::default(),
+        };
+        advance(&mut sim.generators[0], 1.0);
+        let clock = CelestialClock::default();
+        let cam = CameraView {
+            rot: Quat::IDENTITY,
+            pos: Vec3::ZERO,
+        };
+        let g = &sim.generators[0];
+        let full = particle_draw(g, &g.particles[0], &clock).factor_alpha;
+        let before = mesh_key(g, cam, &clock);
+
+        sim.set_generator_alpha_scale(root, 0.5);
+        let scales: Vec<f32> = sim.generators.iter().map(|g| g.alpha_scale).collect();
+        assert_eq!(scales, [0.5, 0.5, 1.0]);
+
+        let g = &sim.generators[0];
+        let half = particle_draw(g, &g.particles[0], &clock).factor_alpha;
+        assert!((half - full * 0.5).abs() < 1e-6);
+        assert!(needs_rebuild(&before, &mesh_key(g, cam, &clock)));
     }
 }

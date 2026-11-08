@@ -18,6 +18,7 @@ use ffxi_dat::{ChunkKind, DatRoot};
 use crate::components::InGameEntity;
 use crate::ffxi_zone_material::{zone_fog_flag, FfxiZoneMaterial, SkyCanopyChain};
 use crate::graphics_settings::GraphicsSettings;
+use crate::weather_transition::{WeatherTransition, WeatherTransitionSet};
 // research/xim ParticleUpdaters.kt: TextureCoordinateUpdater velocities are per rendered frame.
 use crate::scheduler_runtime::RETAIL_FPS;
 use crate::zone_texture::{
@@ -42,10 +43,6 @@ use crate::zone_texture::{
 // authored scale, sitting on the camera with one texture tile filling the whole sky.
 const CLOUD_RIM_MARGIN: f32 = 100.0;
 pub const CLOUD_MIN_RIM: f32 = crate::skybox::SKYBOX_RADIUS - CLOUD_RIM_MARGIN;
-
-// research/xim EnvironmentManager.kt switchWeather default 3.33s cross-fade
-// between the old and new weat/<type>/ effect sets on a 0x0057 weather change.
-const WEATHER_FADE_SECS: f32 = 3.33;
 
 // The weat/<type>/ camera-follow canopy generators this module renders as the
 // primary cloud canopy. dat_mzb's generator-water path rejects ALL camera-follow
@@ -80,35 +77,11 @@ impl CloudColorTracks {
     }
 }
 
-// A cloud/sun layer's fade across a weather change: the old set fades 1->0 while the
-// incoming set fades 0->1 over WEATHER_FADE_SECS (xim switchWeather).
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum FadeDir {
-    In,
-    Out,
-}
-
-#[derive(Component)]
-struct CloudFade {
-    dir: FadeDir,
-    elapsed: f32,
-}
-
-impl CloudFade {
-    fn alpha(&self) -> f32 {
-        let t = (self.elapsed / WEATHER_FADE_SECS).clamp(0.0, 1.0);
-        match self.dir {
-            FadeDir::In => t,
-            FadeDir::Out => 1.0 - t,
-        }
-    }
-    fn finished_out(&self) -> bool {
-        self.dir == FadeDir::Out && self.elapsed >= WEATHER_FADE_SECS
-    }
-}
-
 #[derive(Component)]
 struct CloudLayer {
+    /// The weat/<type> container this layer came from. Its alpha follows that
+    /// container's share of the [`WeatherTransition`].
+    set: WeatherTypeId,
     // FFXI-space base offset added camera-relative (cld1 [0,0,0] / cld2 [0,30,0]).
     base_position: Vec3,
     /// The generator's initial colour alpha, which the reference keeps as the
@@ -133,11 +106,38 @@ struct CloudLayerBuild {
     tracks: CloudColorTracks,
 }
 
+// The canopy sets of every weather the transition still draws. A weather change keeps the
+// outgoing set alive beside the incoming one; a zone DAT change replaces them all at once.
 #[derive(Resource, Default)]
 struct ZoneCloudState {
-    // (resolved zone-DAT file id, weather fourcc) the spawned entities currently mirror.
-    key: Option<(u32, WeatherTypeId)>,
-    entities: Vec<Entity>,
+    // The zone DAT the spawned sets came from.
+    file_id: Option<u32>,
+    // Requested weather tag -> the weat/<type> container it resolved to, `None` when the
+    // DAT has no container for it or could not be read.
+    resolved: HashMap<WeatherTypeId, Option<WeatherTypeId>>,
+    // Resolved container -> its spawned layer entities (empty when it authors no canopy).
+    sets: HashMap<WeatherTypeId, Vec<Entity>>,
+}
+
+impl ZoneCloudState {
+    /// The share of the sky each spawned container holds: the summed weights of the
+    /// requested weathers that resolve to it.
+    fn set_weights(&self, transition: &WeatherTransition) -> HashMap<WeatherTypeId, f32> {
+        let mut weights = HashMap::new();
+        for (weather, weight) in transition.weights() {
+            if let Some(Some(set)) = self.resolved.get(&weather) {
+                *weights.entry(*set).or_insert(0.0) += weight;
+            }
+        }
+        weights
+    }
+
+    fn despawn_all(&mut self, commands: &mut Commands) {
+        for e in self.sets.drain().flat_map(|(_, entities)| entities) {
+            commands.entity(e).try_despawn();
+        }
+        self.resolved.clear();
+    }
 }
 
 fn ffxi_to_bevy_basis() -> Quat {
@@ -369,7 +369,7 @@ fn read_zone_dat(root: &DatRoot, file_id: u32) -> Option<Vec<u8>> {
 #[allow(clippy::too_many_arguments)]
 fn rebuild_zone_clouds(
     scene_state: Res<crate::snapshot::SceneState>,
-    current_weather: Res<crate::weather_fx::CurrentWeather>,
+    transition: Res<WeatherTransition>,
     mut state: ResMut<ZoneCloudState>,
     settings: Res<GraphicsSettings>,
     mut commands: Commands,
@@ -382,143 +382,168 @@ fn rebuild_zone_clouds(
         return;
     };
     let file_id = crate::snapshot::effective_zone_file_id(&scene_state.snapshot);
-    // No weather yet is not weather id 0 — id 0 is a real row (`fine`). Resolve the
-    // unknown case to the same container retail falls back to instead of indexing
-    // the table with a sentinel.
-    let want = weather_type_id_or_default(current_weather.0.map(|w| w as u16));
-    let key = file_id.map(|f| (f, want));
-    if key == state.key {
-        return;
+    // A zone DAT change replaces every set at once, with no fade. This is an assumption:
+    // the reference sky across a zone change is not observed.
+    if file_id != state.file_id {
+        state.despawn_all(&mut commands);
+        state.file_id = file_id;
     }
-
-    // Read the DAT BEFORE the teardown commits, so a failed read leaves the current
-    // canopy up instead of swapping the sky for nothing (kuluu-grbo). The key still
-    // latches: every failure here is deterministic for this file id, and re-probing
-    // reloads every VTABLE/FTABLE (DatRoot::open) on each frame that it stays broken.
-    let loaded = file_id.and_then(|f| read_zone_dat(root, f));
-    if file_id.is_some() && loaded.is_none() {
-        warn!(
-            ?file_id,
-            "zone clouds: zone DAT unreadable, canopy left as-is"
-        );
-        state.key = key;
-        return;
-    }
-
-    // Resolve and BUILD the replacement before the teardown commits (kuluu-grbo): every
-    // remaining abort — no weat container, no cld1/cld2 under it, an unresolvable mesh —
-    // would otherwise fade the canopy out with nothing to put back. An empty result is
-    // content-correct for the 206 shipped DATs whose tags author no canopy, so it still
-    // tears down; it is just no longer indistinguishable from a failed rebuild.
-    let tree = loaded.as_deref().map(walk_tree);
-    let weat_type = tree.as_ref().and_then(|t| find_weat_type(t, want));
-    let quality = TextureQuality {
-        mipmaps: settings.texture_filtering.mipmaps(),
-        anisotropy: settings.texture_filtering.anisotropy(),
-    };
-    let layers = weat_type
-        .map(|node| build_cloud_layers(node, quality, &mut meshes, &mut images, &mut materials))
-        .unwrap_or_default();
-
-    // A weather change within the same zone DAT cross-fades the old set out (xim
-    // switchWeather); a DAT change despawns immediately — the old weat/ set
-    // belongs to a different DAT and the camera teleports, so a fade would smear.
-    let same_dat = match (state.key, key) {
-        (Some((prev_file, _)), Some((next_file, _))) => prev_file == next_file,
-        _ => false,
-    };
-    for e in state.entities.drain(..) {
-        if same_dat {
-            commands.entity(e).insert(CloudFade {
-                dir: FadeDir::Out,
-                elapsed: 0.0,
-            });
-        } else {
-            commands.entity(e).try_despawn();
-        }
-    }
-    state.key = key;
-
     let Some(file_id) = file_id else {
         return;
     };
 
-    for layer in layers {
-        let e = commands
-            .spawn((
-                InGameEntity,
-                CloudMesh,
-                CloudLayer {
-                    base_position: layer.base_position,
-                    tfactor_alpha: layer.tfactor_alpha,
-                    uv_scroll: layer.uv_scroll,
-                    tracks: layer.tracks,
-                },
-                CloudFade {
-                    dir: FadeDir::In,
-                    elapsed: if same_dat { 0.0 } else { WEATHER_FADE_SECS },
-                },
-                Mesh3d(layer.mesh),
-                MeshMaterial3d(layer.material),
-                Transform::from_rotation(ffxi_to_bevy_basis()).with_scale(layer.scale),
-                Visibility::Inherited,
-                bevy::light::NotShadowCaster,
-                bevy::light::NotShadowReceiver,
-            ))
-            .id();
-        state.entities.push(e);
+    // The requested weathers the transition draws. With no weather yet the transition
+    // targets the container retail falls back to, not weather id 0 (`fine`).
+    let live: Vec<WeatherTypeId> = transition.weights().map(|(weather, _)| weather).collect();
+    let missing: Vec<WeatherTypeId> = live
+        .iter()
+        .copied()
+        .filter(|weather| !state.resolved.contains_key(weather))
+        .collect();
+
+    if !missing.is_empty() {
+        // A failed read latches: every failure is deterministic for this file id, and
+        // re-probing reloads every VTABLE/FTABLE (DatRoot::open) each frame. The
+        // outgoing canopy still fades on the transition schedule.
+        match read_zone_dat(root, file_id) {
+            None => {
+                warn!(
+                    file_id,
+                    "zone clouds: zone DAT unreadable, no canopy for the new weather"
+                );
+                for weather in missing {
+                    state.resolved.insert(weather, None);
+                }
+            }
+            Some(bytes) => {
+                let tree = walk_tree(&bytes);
+                let quality = TextureQuality {
+                    mipmaps: settings.texture_filtering.mipmaps(),
+                    anisotropy: settings.texture_filtering.anisotropy(),
+                };
+                for weather in missing {
+                    let weat_type = find_weat_type(&tree, weather);
+                    let set = weat_type.map(|node| node.chunk.name);
+                    state.resolved.insert(weather, set);
+                    let (Some(node), Some(set)) = (weat_type, set) else {
+                        info!(
+                            file_id,
+                            type_ = id_str(weather),
+                            "zone clouds: no weat container"
+                        );
+                        continue;
+                    };
+                    if state.sets.contains_key(&set) {
+                        continue;
+                    }
+                    // An empty result is content-correct for the shipped DATs whose tags
+                    // author no canopy.
+                    let layers =
+                        build_cloud_layers(node, quality, &mut meshes, &mut images, &mut materials);
+                    let entities = spawn_cloud_layers(&mut commands, set, layers);
+                    info!(
+                        file_id,
+                        type_ = id_str(weather),
+                        set = id_str(set),
+                        count = entities.len(),
+                        "zone clouds built"
+                    );
+                    state.sets.insert(set, entities);
+                }
+            }
+        }
     }
 
-    info!(
-        file_id,
-        type_ = id_str(want),
-        count = state.entities.len(),
-        weat_container = weat_type.is_some(),
-        "zone clouds rebuilt"
-    );
+    // A weather leaves the transition once its weight reaches zero; its canopy goes with it.
+    if state.resolved.len() != live.len() {
+        state.resolved.retain(|weather, _| live.contains(weather));
+        let kept: Vec<WeatherTypeId> = state.resolved.values().flatten().copied().collect();
+        let dropped: Vec<WeatherTypeId> = state
+            .sets
+            .keys()
+            .copied()
+            .filter(|set| !kept.contains(set))
+            .collect();
+        for set in dropped {
+            for e in state.sets.remove(&set).unwrap_or_default() {
+                commands.entity(e).try_despawn();
+            }
+        }
+    }
+}
+
+fn spawn_cloud_layers(
+    commands: &mut Commands,
+    set: WeatherTypeId,
+    layers: Vec<CloudLayerBuild>,
+) -> Vec<Entity> {
+    layers
+        .into_iter()
+        .map(|layer| {
+            commands
+                .spawn((
+                    InGameEntity,
+                    CloudMesh,
+                    CloudLayer {
+                        set,
+                        base_position: layer.base_position,
+                        tfactor_alpha: layer.tfactor_alpha,
+                        uv_scroll: layer.uv_scroll,
+                        tracks: layer.tracks,
+                    },
+                    Mesh3d(layer.mesh),
+                    MeshMaterial3d(layer.material),
+                    Transform::from_rotation(ffxi_to_bevy_basis()).with_scale(layer.scale),
+                    Visibility::Inherited,
+                    bevy::light::NotShadowCaster,
+                    bevy::light::NotShadowReceiver,
+                ))
+                .id()
+        })
+        .collect()
+}
+
+/// The TEXTUREFACTOR a canopy layer draws with: its own colour track, with the alpha
+/// scaled by the generator's initial alpha and its weather's transition weight. The
+/// reference keeps each set's RGB on its own track during a transition and moves only
+/// the alpha.
+fn cloud_tint(layer: &CloudLayer, day_fraction: f32, weight: f32) -> Vec4 {
+    let mut tint = layer.tracks.sample(day_fraction);
+    tint.w *= weight * layer.tfactor_alpha;
+    tint
 }
 
 #[allow(clippy::type_complexity)]
 fn drive_zone_clouds(
     time: Res<Time>,
     vana_clock: Res<crate::vana_time::VanaClock>,
+    transition: Res<WeatherTransition>,
+    state: Res<ZoneCloudState>,
     mut materials: ResMut<Assets<FfxiZoneMaterial>>,
     mut touched: ResMut<crate::ffxi_zone_material::ZoneMaterialTouched>,
-    mut commands: Commands,
-    mut state: ResMut<ZoneCloudState>,
     cam_q: Query<&Transform, (With<crate::camera::OperatorCamera>, Without<CloudLayer>)>,
     mut clouds: Query<(
-        Entity,
         &mut Transform,
         &CloudLayer,
-        &mut CloudFade,
         &MeshMaterial3d<FfxiZoneMaterial>,
     )>,
 ) {
     let cam_pos = cam_q.single().map(|t| t.translation).unwrap_or(Vec3::ZERO);
     let basis = ffxi_to_bevy_basis();
     let day_fraction = crate::vana_time::full_day_fraction(vana_clock.earth_unix_secs_now());
-    let dt = time.delta_secs();
     let frames = time.elapsed_secs() * RETAIL_FPS;
+    let weights = state.set_weights(&transition);
 
-    for (entity, mut xf, layer, mut fade, mat) in &mut clouds {
+    for (mut xf, layer, mat) in &mut clouds {
         xf.rotation = basis;
         xf.translation = cam_pos + basis * layer.base_position;
-
-        fade.elapsed += dt;
-        if fade.finished_out() {
-            state.entities.retain(|&e| e != entity);
-            commands.entity(entity).try_despawn();
-            continue;
-        }
 
         // get_mut_untracked: tint/uv flow to the GPU through the persistent
         // buffers in upload_zone_material_buffers; marking the asset Modified
         // here would needlessly rebuild its bind group every frame.
         if let Some(material) = materials.get_mut_untracked(&mat.0) {
-            let mut tint = layer.tracks.sample(day_fraction);
-            tint.w *= fade.alpha() * layer.tfactor_alpha;
-            material.tint = tint;
+            let weight = weights.get(&layer.set).copied().unwrap_or(0.0).min(1.0);
+            material.tint = cloud_tint(layer, day_fraction, weight);
             // TextureCoordinateUpdater integrates UV velocity over elapsed frames.
             let uv = layer.uv_scroll * frames;
             material.uv_offset = Vec4::new(uv.x, uv.y, 0.0, 0.0);
@@ -750,7 +775,12 @@ impl Plugin for ZoneCloudsPlugin {
         app.init_resource::<ZoneCloudState>()
             .init_resource::<ZoneStarState>()
             .init_resource::<crate::sun_moon::WeatherMoon>()
-            .add_systems(Update, (rebuild_zone_clouds, drive_zone_clouds).chain())
+            .add_systems(
+                Update,
+                (rebuild_zone_clouds, drive_zone_clouds)
+                    .chain()
+                    .after(WeatherTransitionSet),
+            )
             .add_systems(Update, (rebuild_zone_stars, drive_zone_stars).chain());
     }
 }
@@ -920,4 +950,58 @@ mod tests {
     }
 
     const NORTHERN_SANDORIA_ZONE_FILE: u32 = 331;
+
+    /// A transition from `from` to `to`, `elapsed` seconds after the change.
+    fn transition(from: WeatherTypeId, to: WeatherTypeId, elapsed: f32) -> WeatherTransition {
+        let mut transition = WeatherTransition::default();
+        transition.snap(from);
+        transition.begin(to, 0.0);
+        transition.advance(elapsed);
+        transition
+    }
+
+    // Each canopy set keeps its own colour track. Only its alpha follows the transition:
+    // the incoming set by w, the outgoing set by 1 - w.
+    #[test]
+    fn canopy_alpha_follows_its_weather_share_of_the_transition() {
+        const QUARTER: f32 = crate::weather_transition::WEATHER_TRANSITION_SECS / 4.0;
+        const TFACTOR_ALPHA: f32 = 0.5;
+        let (fine, clod) = (*b"fine", *b"clod");
+        let mut state = ZoneCloudState::default();
+        state.resolved.insert(fine, Some(fine));
+        state.resolved.insert(clod, Some(clod));
+
+        let weights = state.set_weights(&transition(fine, clod, QUARTER));
+        assert!((weights[&clod] - 0.25).abs() < 1e-6);
+        assert!((weights[&fine] - 0.75).abs() < 1e-6);
+
+        let layer = CloudLayer {
+            set: clod,
+            base_position: Vec3::ZERO,
+            tfactor_alpha: TFACTOR_ALPHA,
+            uv_scroll: Vec2::ZERO,
+            tracks: CloudColorTracks::default(),
+        };
+        let tint = cloud_tint(&layer, 0.5, weights[&clod]);
+        assert_eq!(
+            tint.truncate(),
+            Vec3::ONE,
+            "the weight leaves the colour alone"
+        );
+        assert!((tint.w - 0.25 * TFACTOR_ALPHA).abs() < 1e-6);
+    }
+
+    // Two requested weathers can fall back to one container. That set draws once, at
+    // their combined weight, so the canopy does not dim during the change.
+    #[test]
+    fn weathers_sharing_a_canopy_set_sum_their_weights() {
+        let (fine, suny, clod) = (*b"fine", *b"suny", *b"clod");
+        let mut state = ZoneCloudState::default();
+        state.resolved.insert(fine, Some(clod));
+        state.resolved.insert(suny, Some(clod));
+
+        let weights = state.set_weights(&transition(fine, suny, 10.0));
+        assert_eq!(weights.len(), 1);
+        assert!((weights[&clod] - 1.0).abs() < 1e-6);
+    }
 }

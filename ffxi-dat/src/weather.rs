@@ -684,6 +684,15 @@ fn with_tinted_diffuse(mut rec: WeatherRecord) -> WeatherRecord {
     rec
 }
 
+/// Blends two evaluated records field by field: `t` 0 is `a`, 1 is `b`.
+///
+/// Inputs are usually [`sample_weather`] results, which carry tinted diffuse
+/// lights, and the blend does not re-tint them. Static fields (`indoors`, the
+/// indoor light directions, `time_minutes`) come from `a`.
+pub fn blend_weather_records(a: &WeatherRecord, b: &WeatherRecord, t: f32) -> WeatherRecord {
+    lerp_records(a, b, t, a.time_minutes)
+}
+
 fn lerp_records(a: &WeatherRecord, b: &WeatherRecord, t: f32, time_minutes: u32) -> WeatherRecord {
     let lerp = |x: f32, y: f32| x + (y - x) * t;
     let lerp4 = |x: [f32; 4], y: [f32; 4]| {
