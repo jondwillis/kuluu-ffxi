@@ -450,6 +450,9 @@ struct GeneratorTracks {
     // The 0x60..0x63 time-of-day RGBA curves. Sampled at the Vana'diel day fraction, so unlike
     // `alpha` above they do not advance with the particle's own life.
     tod_color: [Option<KeyFrameTrack>; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
+    // The 0x64..0x66 time-of-day scale curves, resolved only for the axes section 3 arms.
+    // Sampled at the Vana'diel day fraction like `tod_color`.
+    tod_scale: [Option<KeyFrameTrack>; ffxi_dat::particle_gen::TOD_SCALE_AXES],
 }
 
 impl GeneratorTracks {
@@ -473,6 +476,11 @@ impl GeneratorTracks {
                 .flatten(),
             alpha: resolve(def.alpha_track),
             tod_color: def.tod_color_tracks.map(resolve),
+            tod_scale: std::array::from_fn(|axis| {
+                def.tod_scale_driven[axis]
+                    .then(|| resolve(def.tod_scale_tracks[axis]))
+                    .flatten()
+            }),
         }
     }
 }
@@ -3395,6 +3403,9 @@ pub fn sync_particle_meshes(
 struct ParticleDraw {
     flipbook_frame: usize,
     scale: Vec2,
+    // The armed time-of-day z-scale track's value. It replaces the init z-scale wherever the
+    // mesh keeps its depth axis (see `depth_scale`).
+    tod_scale_z: Option<f32>,
     // Stage 1's F argument (TEXTUREFACTOR): the generator colour after the time-of-day,
     // day-of-week and moon-phase modulations, in raw byte/255 space.
     factor_rgb: Vec3,
@@ -3438,6 +3449,15 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
         .as_ref()
         .map(|t| t.sample_from(progress, Some(p.scale_seed.y)))
         .unwrap_or(p.scale.y);
+    // sec2 0x64..0x66 time-of-day scale tracks, armed by sec3 0x40..0x42: the track sampled
+    // at the day fraction replaces the axis outright, after the life-progress tracks above.
+    let tod_scale = g
+        .tracks
+        .tod_scale
+        .each_ref()
+        .map(|t| t.as_ref().map(|t| t.sample(clock.day_fraction)));
+    let sx = tod_scale[0].unwrap_or(sx);
+    let sy = tod_scale[1].unwrap_or(sy);
     // research/XIClient CMoElem.cpp VirtOt1: the element's draw colour is field_F8 (the 0x16
     // ColorSetup RGBA, CYyGenerator.cpp ElemGenerate) with alpha scaled by field_138 * field_134.
     // field_138 is set to 1.0 in ElemIdle and field_134 is initialised to 1.0 (CMoElem ctor)
@@ -3513,9 +3533,22 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     ParticleDraw {
         flipbook_frame,
         scale: Vec2::new(sx, sy),
+        tod_scale_z: tod_scale[2],
         factor_rgb: rgb,
         factor_alpha,
         world,
+    }
+}
+
+// The depth-axis scale rebuild_mesh applies. Billboard sprites are flat (z unused) and keep
+// 1.0. A 3-D particle mesh keeps its DAT depth axis: a fixed-orientation one, or an axial
+// camera billboard, which stays a world-oriented solid. Its scale is the armed time-of-day
+// z track when present, else the untracked init z-scale.
+fn depth_scale(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
+    if g.orientation.is_some() || axial {
+        draw.tod_scale_z.unwrap_or(g.def.init_scale[2])
+    } else {
+        1.0
     }
 }
 
@@ -3620,6 +3653,7 @@ struct ParticleKey {
     world: [i32; 3],
     flipbook_frame: usize,
     scale: [i32; 2],
+    scale_z: Option<i32>,
     // The per-particle colour inputs rather than the drawn colour: the template's per-vertex
     // half is fixed once `flipbook_frame` is, so these are the only terms that can move it.
     factor_rgb: [i32; 3],
@@ -3666,6 +3700,7 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                     world: draw.world.to_array().map(spatial),
                     flipbook_frame: draw.flipbook_frame,
                     scale: [spatial(draw.scale.x), spatial(draw.scale.y)],
+                    scale_z: draw.tod_scale_z.map(spatial),
                     factor_rgb: draw.factor_rgb.to_array().map(color),
                     factor_alpha: color(draw.factor_alpha * m),
                     rotation: p.rotation.to_array().map(spatial),
@@ -3708,8 +3743,7 @@ fn template_bound_radius(template: &SpriteTemplate, sprite_frames: &[SpriteTempl
 ///
 /// This over-approximates on purpose: a partially visible generator has to stay in, and the
 /// per-particle radius folds in a scale the individual vertex may not use. The z-scale
-/// follows `rebuild_mesh`: a flat screen billboard leaves its unused depth axis at 1.0,
-/// everything else scales by the untracked init z.
+/// follows `rebuild_mesh` through `depth_scale`.
 fn generator_bounds(
     g: &LiveGenerator,
     clock: &CelestialClock,
@@ -3718,16 +3752,12 @@ fn generator_bounds(
         return None;
     }
     let axial = is_axial_camera_billboard(g);
-    let sz = if g.orientation.is_some() || axial {
-        g.def.init_scale[2]
-    } else {
-        1.0
-    };
     let mut lo = Vec3::splat(f32::INFINITY);
     let mut hi = Vec3::splat(f32::NEG_INFINITY);
     let model_fit = g.model_fit.abs().max_element();
     for p in &g.particles {
         let draw = particle_draw(g, p, clock);
+        let sz = depth_scale(g, axial, &draw);
         let r =
             g.bound_radius * draw.scale.x.abs().max(draw.scale.y.abs()).max(sz.abs()) * model_fit;
         lo = lo.min(draw.world - r);
@@ -3836,14 +3866,7 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
             // of a burst lies along the same line.
             cam.rot * particle_rotation(p)
         };
-        // Billboard sprites are flat (z unused); a 3-D particle mesh — a fixed-orientation
-        // one, or an axial camera billboard, which stays a world-oriented solid — keeps its
-        // DAT depth axis scaled by the untracked init z-scale.
-        let sz = if g.orientation.is_some() || axial {
-            g.def.init_scale[2]
-        } else {
-            1.0
-        };
+        let sz = depth_scale(g, axial, &draw);
         // Fixed-orientation zone sheets carry raw FFXI-frame geometry; apply the
         // generator's FFXI->Bevy basis (the same flip on origin/velocity, matching
         // dat_mzb.rs to_bevy) so a falling water sheet hangs down into the basin
@@ -4252,6 +4275,8 @@ mod tests {
             attach_type: ffxi_dat::particle_gen::AttachType::SourceActor,
             tod_color_tracks: [None; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
             tod_color_driven: [false; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
+            tod_scale_tracks: [None; ffxi_dat::particle_gen::TOD_SCALE_AXES],
+            tod_scale_driven: [false; ffxi_dat::particle_gen::TOD_SCALE_AXES],
             moon_phase_sprite: false,
             attach_mode: ffxi_dat::particle_gen::attach_mode::SOURCE,
             attach_eid: 0,
@@ -7747,6 +7772,111 @@ mod tests {
             dusk > dawn,
             "red channel must follow the day fraction: {dawn} -> {dusk}"
         );
+    }
+
+    // sec3 0x40..0x42 arm the sec2 0x64..0x66 time-of-day scale tracks: each armed axis is
+    // replaced by its track sampled at the day fraction, not the particle's life. An unarmed
+    // axis keeps its own scale even when a track id is present.
+    #[test]
+    fn time_of_day_scale_tracks_replace_the_armed_axes() {
+        let mut g = axial_celestial([40.0, 30.0, 100.0], Vec3::new(0.0, 0.0, 1.0));
+        g.def.tod_scale_driven = [false, true, true];
+        g.particles[0].scale = Vec2::new(40.0, 30.0);
+        g.tracks.tod_scale = [None, Some(ramp(10.0, 20.0)), Some(ramp(50.0, 90.0))];
+        assert!(is_axial_camera_billboard(&g));
+
+        let clock = CelestialClock {
+            day_fraction: 0.5,
+            ..Default::default()
+        };
+        let draw = particle_draw(&g, &g.particles[0], &clock);
+        assert_eq!(
+            draw.scale,
+            Vec2::new(40.0, 15.0),
+            "y follows its track, x keeps 40"
+        );
+        assert_eq!(draw.tod_scale_z, Some(70.0));
+        assert_eq!(
+            depth_scale(&g, true, &draw),
+            70.0,
+            "z replaces the init 100"
+        );
+
+        let later = CelestialClock {
+            day_fraction: 0.75,
+            ..Default::default()
+        };
+        let draw = particle_draw(&g, &g.particles[0], &later);
+        assert_eq!(draw.scale.y, 17.5);
+        assert_eq!(depth_scale(&g, true, &draw), 80.0);
+
+        // A clock change moves the mesh key, so the drawn mesh rebuilds.
+        let cam = view(Quat::IDENTITY);
+        assert!(needs_rebuild(
+            &mesh_key(&g, cam, &clock),
+            &mesh_key(&g, cam, &later)
+        ));
+
+        // With no updater armed, nothing is resolved and the init scale stands.
+        let mut plain = axial_celestial([40.0, 30.0, 100.0], Vec3::new(0.0, 0.0, 1.0));
+        plain.def.tod_scale_tracks = [None, Some(*b"k003"), Some(*b"k004")];
+        plain.particles[0].scale = Vec2::new(40.0, 30.0);
+        let draw = particle_draw(&plain, &plain.particles[0], &clock);
+        assert_eq!(draw.scale, Vec2::new(40.0, 30.0));
+        assert_eq!(depth_scale(&plain, true, &draw), 100.0);
+    }
+
+    // Bibiki Bay's weather DAT (file 104) authors weat/fine/sun3 with init scale (40, 30, 100)
+    // and y/z time-of-day tracks k003/k004. The reference client draws it at these scales in
+    // steady fine weather. Skips without an install that ships that generator.
+    #[test]
+    fn real_dat_bibiki_fine_sun3_scales_follow_the_day() {
+        const BIBIKI_WEATHER: u32 = 104;
+        let Some(bytes) = zone_bytes(BIBIKI_WEATHER) else {
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        let Some(fine) = crate::zone_clouds::find_weat_type(&tree, *b"fine")
+            .filter(|n| n.chunk.name == *b"fine")
+        else {
+            eprintln!("skipping: file {BIBIKI_WEATHER} has no weat/fine");
+            return;
+        };
+        let Some((_, def)) = crate::celestial_particles::collect_celestial_defs(fine)
+            .into_iter()
+            .find(|(name, _)| name == b"sun3")
+        else {
+            eprintln!("skipping: file {BIBIKI_WEATHER} weat/fine has no sun3");
+            return;
+        };
+        let assets = crate::celestial_particles::celestial_assets(fine, &bytes);
+        let mut g = celestial(def);
+        g.tracks = GeneratorTracks::resolve(&def, &assets, None);
+        g.particles[0].scale = Vec2::new(def.init_scale[0], def.init_scale[1]);
+        g.solid_mesh = true;
+        assert!(
+            is_axial_camera_billboard(&g),
+            "sun3 is an axial camera billboard"
+        );
+
+        for (hour, minute, expected) in [
+            (16, 50, Vec3::new(40.0, 27.43, 37.84)),
+            (17, 15, Vec3::new(40.0, 35.27, 61.78)),
+            (17, 45, Vec3::new(40.0, 28.53, 91.04)),
+            (18, 15, Vec3::new(40.0, 14.76, 87.20)),
+        ] {
+            let clock = CelestialClock {
+                day_fraction: (hour * 60 + minute) as f32 / (24.0 * 60.0),
+                ..Default::default()
+            };
+            let draw = particle_draw(&g, &g.particles[0], &clock);
+            let drawn = draw.scale.extend(depth_scale(&g, true, &draw));
+            let error = ((drawn - expected) / expected).abs().max_element();
+            assert!(
+                error < 0.02,
+                "{hour:02}:{minute:02} sun3 scale {drawn} vs reference {expected}"
+            );
+        }
     }
 
     // research/xim Particle.kt getColor — day-of-week first, then moon phase, each a 2x

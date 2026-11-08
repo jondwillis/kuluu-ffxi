@@ -430,6 +430,8 @@ pub const DAYS_OF_WEEK: usize = 8;
 pub const MOON_PHASES: usize = 12;
 // RGBA — one time-of-day keyframe track per channel (0x60 r .. 0x63 a).
 pub const TOD_COLOR_CHANNELS: usize = 4;
+// XYZ — one time-of-day keyframe track per scale axis (0x64 x .. 0x66 z).
+pub const TOD_SCALE_AXES: usize = 3;
 
 /// The blend weights a weighted mesh carries (research/xim ParticleGeneratorParser.kt
 /// sec2Handler — Weight Mesh[0..4]).
@@ -668,6 +670,15 @@ pub struct ParticleGeneratorDef {
     // research/xim ParticleGeneratorParser.kt sec2Handler
     pub tod_color_tracks: [Option<[u8; 4]>; TOD_COLOR_CHANNELS],
     pub tod_color_driven: [bool; TOD_COLOR_CHANNELS],
+
+    // The time-of-day scale curves: initializer 0x64..0x66 name a keyframe track per scale
+    // axis (the 0x60..0x63 payload shape), and section-3 0x40..0x42 arm it. Each frame the
+    // armed track, sampled at the Vana'diel day fraction, replaces that axis of the
+    // particle's scale. The reference client draws Bibiki Bay's fine `sun3` with y and z
+    // following its 0x65/0x66 tracks through sunset. The x axis (0x64/0x40) is inferred by
+    // analogy; no shipped generator has been observed using it.
+    pub tod_scale_tracks: [Option<[u8; 4]>; TOD_SCALE_AXES],
+    pub tod_scale_driven: [bool; TOD_SCALE_AXES],
 
     // sec2 0x68 KeyFrameValueSetup ("ToD Volume") + section-3 ClockValueUpdater 0x43: a
     // keyframe track sampled at the full-day interpolation that multiplies the element's
@@ -1129,6 +1140,11 @@ const SEC3_OPCODE_SPECULAR_ROT_Z_PROGRESS: u8 = 0x37;
 // ClockValueUpdater — the time-of-day volume track on sound generators.
 pub const SEC2_OPCODE_TOD_VOLUME_TRACK: u8 = 0x68;
 pub const SEC3_OPCODE_TOD_VOLUME_APPLIER: u8 = 0x43;
+// The time-of-day scale tracks (see `ParticleGeneratorDef::tod_scale_tracks`).
+const SEC2_OPCODE_TOD_SCALE_X_TRACK: u8 = 0x64;
+const SEC2_OPCODE_TOD_SCALE_Z_TRACK: u8 = 0x66;
+const SEC3_OPCODE_TOD_SCALE_X_APPLIER: u8 = 0x40;
+const SEC3_OPCODE_TOD_SCALE_Z_APPLIER: u8 = 0x42;
 const SEC3_OPCODE_SPECULAR_COLOR_A_PROGRESS: u8 = 0x3B;
 const SEC3_OPCODE_DAMPENING_FACTOR: u8 = 0x44;
 // research/xim ParticleUpdaters.kt ChildGeneratorUpdater — the sec3 child-emission updater with
@@ -1210,6 +1226,8 @@ pub(crate) struct GeneratorSections {
     pub(crate) moon_phase_color: Option<[[f32; 4]; MOON_PHASES]>,
     pub(crate) tod_color_tracks: [Option<[u8; 4]>; TOD_COLOR_CHANNELS],
     pub(crate) tod_color_driven: [bool; TOD_COLOR_CHANNELS],
+    pub(crate) tod_scale_tracks: [Option<[u8; 4]>; TOD_SCALE_AXES],
+    pub(crate) tod_scale_driven: [bool; TOD_SCALE_AXES],
     pub(crate) tod_volume_track: Option<[u8; 4]>,
     pub(crate) moon_phase_sprite: bool,
     pub(crate) uv_scroll: [f32; 2],
@@ -1385,6 +1403,8 @@ impl ParticleGeneratorDef {
             moon_phase_color: s.moon_phase_color,
             tod_color_tracks: s.tod_color_tracks,
             tod_color_driven: s.tod_color_driven,
+            tod_scale_tracks: s.tod_scale_tracks,
+            tod_scale_driven: s.tod_scale_driven,
             tod_volume_track: s.tod_volume_track,
             moon_phase_sprite: s.moon_phase_sprite,
             uv_scroll: s.uv_scroll,
@@ -1569,6 +1589,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut projection_bias = None;
     let mut depth_write = false;
     let mut tod_color_tracks: [Option<[u8; 4]>; TOD_COLOR_CHANNELS] = [None; TOD_COLOR_CHANNELS];
+    let mut tod_scale_tracks: [Option<[u8; 4]>; TOD_SCALE_AXES] = [None; TOD_SCALE_AXES];
     let mut rotation_velocity = None;
     let mut rotation_velocity_variance = None;
     let mut scale_velocity = None;
@@ -1942,6 +1963,14 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             0x60..=0x63 if payload + 8 <= body.len() => {
                 tod_color_tracks[(opcode - 0x60) as usize] = track_id(body, payload + 4);
             }
+            // The same KeyFrameValueSetup shape bound to the time-of-day scale axes, armed
+            // by section-3 0x40..0x42 (see `tod_scale_tracks`).
+            SEC2_OPCODE_TOD_SCALE_X_TRACK..=SEC2_OPCODE_TOD_SCALE_Z_TRACK
+                if payload + 8 <= body.len() =>
+            {
+                tod_scale_tracks[(opcode - SEC2_OPCODE_TOD_SCALE_X_TRACK) as usize] =
+                    track_id(body, payload + 4);
+            }
             // research/xim ParticleGeneratorParser.kt sec2Handler — "ToD Volume".
             SEC2_OPCODE_TOD_VOLUME_TRACK if payload + 8 <= body.len() => {
                 tod_volume_track = track_id(body, payload + 4)
@@ -2133,6 +2162,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut child_emit_billboard = false;
     let mut color_transform_modifier = None;
     let mut tod_color_driven = [false; TOD_COLOR_CHANNELS];
+    let mut tod_scale_driven = [false; TOD_SCALE_AXES];
     let sec3_raw = u32_le(body, 0x78) as usize;
     if sec3_raw >= CHUNK_HEADER_LEN && sec3_raw - CHUNK_HEADER_LEN < body.len() {
         let mut cursor = sec3_raw - CHUNK_HEADER_LEN;
@@ -2312,6 +2342,11 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 // research/xim ParticleGeneratorParser.kt sec3Handler ClockValueUpdater
                 // no payload; marks which 0x60..0x63 track drives its channel.
                 0x3C..=0x3F => tod_color_driven[(opcode - 0x3C) as usize] = true,
+                // No payload; arms the 0x64..0x66 time-of-day scale track for its axis. These
+                // section-3 opcodes are unrelated to the section-2 0x40/0x41 initializers.
+                SEC3_OPCODE_TOD_SCALE_X_APPLIER..=SEC3_OPCODE_TOD_SCALE_Z_APPLIER => {
+                    tod_scale_driven[(opcode - SEC3_OPCODE_TOD_SCALE_X_APPLIER) as usize] = true;
+                }
                 // research/xim ParticleGeneratorParser.kt sec3Handler MoonPhaseSpriteSheetUpdater.
                 0x45 => moon_phase_sprite = true,
                 // research/xim ParticleUpdaters.kt SpriteSheetFrameUpdater: no payload
@@ -2530,6 +2565,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             moon_phase_color,
             tod_color_tracks,
             tod_color_driven,
+            tod_scale_tracks,
+            tod_scale_driven,
             moon_phase_sprite,
             uv_scroll,
             accel,
@@ -3204,6 +3241,49 @@ mod tests {
             [Some(*b"ksr1"), Some(*b"ksg1"), Some(*b"ksb1"), None]
         );
         assert_eq!(def.tod_color_driven, [true, false, true, false]);
+    }
+
+    // Section-2 0x64..0x66 name a time-of-day scale track per axis and section-3 0x40..0x42
+    // arm it. Section-3 0x40/0x41 share their opcode values with the section-2 oscillation
+    // and relative-velocity initializers, so the sections must not cross-decode.
+    #[test]
+    fn tod_scale_tracks_pair_setup_with_updater() {
+        let mut sec2 = setup_with_link(LinkedDataKind::STATIC_MESH);
+        for (opcode, id) in [(0x65u8, b"k003"), (0x66, b"k004")] {
+            let mut p = vec![0u8; 4];
+            p.extend_from_slice(id);
+            sec2.extend(op(opcode, 4, &p));
+        }
+        let mut body = build(&sec2, 1, 1);
+        body.extend_from_slice(&SEC2_TERMINATOR);
+        let sec3_at = body.len();
+        body[0x78..0x7C].copy_from_slice(&((sec3_at + 0x10) as u32).to_le_bytes());
+        let mut sec3 = op(0x41, 1, &[]);
+        sec3.extend(op(0x42, 1, &[]));
+        body.extend_from_slice(&sec3);
+
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert_eq!(def.tod_scale_tracks, [None, Some(*b"k003"), Some(*b"k004")]);
+        assert_eq!(def.tod_scale_driven, [false, true, true]);
+        assert_eq!(def.oscillation_accel_z, None, "sec3 0x40 is not sec2 0x40");
+        assert_eq!(
+            def.relative_velocity_variance, None,
+            "sec3 0x41 is not sec2 0x41"
+        );
+
+        // The x axis decodes by the same rule.
+        let mut sec2 = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut p = vec![0u8; 4];
+        p.extend_from_slice(b"k002");
+        sec2.extend(op(0x64, 4, &p));
+        let mut body = build(&sec2, 1, 1);
+        body.extend_from_slice(&SEC2_TERMINATOR);
+        let sec3_at = body.len();
+        body[0x78..0x7C].copy_from_slice(&((sec3_at + 0x10) as u32).to_le_bytes());
+        body.extend_from_slice(&op(0x40, 1, &[]));
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert_eq!(def.tod_scale_tracks, [Some(*b"k002"), None, None]);
+        assert_eq!(def.tod_scale_driven, [true, false, false]);
     }
 
     // Real-DAT guard for both of the above: West Ronfaure's fine-weather celestial set is the

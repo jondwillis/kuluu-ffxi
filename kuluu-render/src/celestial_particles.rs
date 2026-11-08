@@ -36,7 +36,7 @@ pub struct CelestialParticles {
 // Collect every Sun/Moon-attached generator under weat/<weather>/, at any depth: retail nests
 // the moon's own set one level further (weat/<weather>/moon/{moon,kasa}) than the sun's
 // (weat/<weather>/sun1).
-fn collect_celestial_defs(
+pub(crate) fn collect_celestial_defs(
     weather_dir: &ffxi_dat::chunk::ChunkNode<'_>,
 ) -> Vec<([u8; 4], ParticleGeneratorDef)> {
     fn walk(node: &ffxi_dat::chunk::ChunkNode<'_>, out: &mut Vec<([u8; 4], ParticleGeneratorDef)>) {
@@ -70,7 +70,10 @@ fn collect_celestial_defs(
 // Keyframe, mesh and texture names repeat across weat/<weather> subtrees (Selbina's fine and
 // mist both author `ksr1`), so the set resolves its links in its own subtree first. Links the
 // subtree does not carry fall back to the whole file.
-fn celestial_assets(weather_dir: &ffxi_dat::chunk::ChunkNode<'_>, bytes: &[u8]) -> ActionAssets {
+pub(crate) fn celestial_assets(
+    weather_dir: &ffxi_dat::chunk::ChunkNode<'_>,
+    bytes: &[u8],
+) -> ActionAssets {
     let (_schedulers, mut assets, _cameras) = parse_action_tree(weather_dir);
     let (_schedulers, whole, _cameras) = parse_action_bytes(bytes);
     assets.extend_missing_from(&whole);
