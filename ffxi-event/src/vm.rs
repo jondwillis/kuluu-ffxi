@@ -142,7 +142,7 @@ pub enum Park {
     None,
     /// A frame is displayed and waits on the player; never stale.
     Frame,
-    /// A timed wait with units left; stale only if the host stops ticking it.
+    /// A timed wait or its final yield, driven by host updates.
     TimedWait,
     /// A scheduler/move hold the host must release when the action finishes.
     Hold,
@@ -672,10 +672,11 @@ pub struct EventVm {
     /// (fully or partly) past the end of the bytecode; each read yields 0.
     /// `Cell` because reads happen through `&self` accessors.
     oob_reads: std::cell::Cell<u32>,
-    /// Retail's `ReqStack[RunPos].WaitTime`: what is left of a timed wait, and
-    /// how far to step once it runs out. Armed by the opcode, drained by
-    /// [`Self::tick`].
+    /// Wait liveness and legacy host delays; canonical scene records own WAIT/SLEEP time.
     wait: Option<Wait>,
+    standalone_wait_remaining: f32,
+    step_elapsed: Option<f32>,
+    timer_yielded: bool,
     /// A tag sent to the server mid-event (retail's `RecPendingFlag` and its
     /// position-tag counterpart), held until [`Self::ack_server`]. While set,
     /// execution stays parked on the sending opcode's case-1 poll.
@@ -753,7 +754,7 @@ pub struct EventVm {
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Wait {
     remaining_units: f32,
-    advance: usize,
+    host_advance: Option<usize>,
 }
 
 /// A running action the host told the VM about, so the WAIT* family can hold
@@ -917,6 +918,9 @@ impl EventVm {
             force_cancelled: false,
             ran_past_end: false,
             wait: None,
+            standalone_wait_remaining: -1.0,
+            step_elapsed: None,
+            timer_yielded: false,
             pending_ack: None,
             a7_result: 0,
             a6_submap_num: 0,
@@ -1044,7 +1048,7 @@ impl EventVm {
         if self.frame_displayed() {
             return Park::Frame;
         }
-        if self.wait.is_some() {
+        if self.wait.is_some() || self.timer_yielded {
             return Park::TimedWait;
         }
         if self.parked_on_action_hold || self.parked_on_move_hold {
@@ -1501,17 +1505,39 @@ impl EventVm {
             || self.pending_action_starts.iter().any(|(a, _)| *a == actor)
     }
 
-    fn arm_wait(&mut self, units: f32, advance: usize) -> StepResult {
+    fn arm_wait(&mut self, initial: impl FnOnce(&Self) -> f32, advance: usize) -> StepResult {
+        let mut remaining = self.task_wait_remaining();
+        if remaining < 0.0 {
+            remaining = initial(self);
+        }
+        if let Some(elapsed) = self.step_elapsed.take() {
+            remaining -= elapsed * WAIT_UNITS_PER_SEC;
+        }
+        self.set_task_wait_remaining(remaining);
+        self.timer_yielded = true;
+        if remaining < 0.0 {
+            self.exec_pointer += advance;
+            self.wait = None;
+        } else {
+            self.wait = Some(Wait {
+                remaining_units: remaining,
+                host_advance: None,
+            });
+        }
+        StepResult::Waiting
+    }
+
+    /// Preserve legacy host-delay callers until their record-clock contracts are qualified.
+    fn arm_host_wait(&mut self, units: f32, advance: usize) -> StepResult {
         self.wait = Some(Wait {
             remaining_units: units,
-            advance,
+            host_advance: Some(advance),
         });
         StepResult::Waiting
     }
 
-    /// Advance host clocks and the selected task's wait and player walk.
-    /// A wait completes only after its remaining time becomes negative.
-    /// External action and move holds keep their independent host-clock lifetime.
+    /// Supply host elapsed time; WAIT/SLEEP consume it during interpreter dispatch.
+    /// Player movement and external action holds retain their separate host-clock policy.
     pub fn tick(&mut self, dt_secs: f32) {
         let selected = self.interpreter_clock_selected();
         if selected {
@@ -1527,21 +1553,29 @@ impl EventVm {
             hold.remaining_units -= hold_dt;
         }
         self.move_holds.retain(|h| h.remaining_units > 0.0);
-        if !selected {
-            return;
+        if selected {
+            if let Some(wait) = self
+                .wait
+                .as_mut()
+                .filter(|wait| wait.host_advance.is_some())
+            {
+                wait.remaining_units -= hold_dt;
+                if wait.remaining_units < 0.0 {
+                    self.exec_pointer += wait.host_advance.unwrap();
+                    self.wait = None;
+                }
+            }
         }
-        let Some(wait) = self.wait.as_mut() else {
-            return;
-        };
-        wait.remaining_units -= dt_secs * WAIT_UNITS_PER_SEC;
-        if wait.remaining_units < 0.0 {
-            self.exec_pointer += wait.advance;
-            self.wait = None;
+        if self.scene.is_none() {
+            self.step_elapsed = Some(self.step_elapsed.unwrap_or_default() + dt_secs);
+        } else {
+            self.supply_scene_elapsed(dt_secs);
         }
     }
 
     pub fn is_waiting(&self) -> bool {
         self.wait.is_some()
+            || self.timer_yielded
             || self.scene_waiting()
             || self.parked_on_action_hold
             || self.parked_on_move_hold
@@ -1649,12 +1683,14 @@ impl EventVm {
         } else {
             self.step_inner()
         };
+        self.step_elapsed = None;
         self.last_waiting = matches!(result, StepResult::Waiting);
         result
     }
 
     /// The yield loop [`step`](Self::step) runs.
     fn step_inner(&mut self) -> StepResult {
+        self.timer_yielded = false;
         if self.force_cancelled {
             return StepResult::Cancelled;
         }
@@ -1677,7 +1713,11 @@ impl EventVm {
         if self.message_open == MESSAGE_OPEN_AWAITING && self.pending_message.is_some() {
             return StepResult::Waiting;
         }
-        if self.wait.is_some() {
+        if self
+            .wait
+            .as_ref()
+            .is_some_and(|wait| wait.host_advance.is_some())
+        {
             return StepResult::Waiting;
         }
         if let Some(tag) = &self.pending_ack {
@@ -1840,11 +1880,8 @@ impl EventVm {
                 // which is render state we do not model, so only its other path
                 // is reachable (research/XiEvents/OpCodes/0x0070.md).
                 OP_TURNWAIT => self.exec_pointer += 1,
-                OP_SLEEP => return self.arm_wait(SLEEP_WAIT_UNITS, 1),
-                OP_WAIT => {
-                    let units = self.getworkofs(1, 0) as f32;
-                    return self.arm_wait(units, 3);
-                }
+                OP_SLEEP => return self.arm_wait(|_| SLEEP_WAIT_UNITS, 1),
+                OP_WAIT => return self.arm_wait(|vm| vm.getworkofs(1, 0) as f32, 3),
                 // Case 0 sends the pending EVENTEND tag (EndPara = Work_Zone[1])
                 // and sets RecPendingFlag; execution continues into the following
                 // case-1 poll, which yields until the server acks. Case 1 with no
@@ -1944,7 +1981,7 @@ impl EventVm {
                 // mode byte, so authored data cannot hold one
                 // (research/XiEvents/OpCodes/0x00B2.md).
                 OP_B2_DELIVERY => match self.byte_at(1) {
-                    0 => return self.arm_wait(self.getworkofs(1, 0) as f32, 4),
+                    0 => return self.arm_host_wait(self.getworkofs(1, 0) as f32, 4),
                     1 => {
                         if self.pending_ack.is_none() {
                             self.pending_ack = Some(PendingTag::DeliveryOpen);
@@ -2177,7 +2214,7 @@ impl EventVm {
                 // wait spends the frame retail's RetFlag spends.
                 OP_ACTOR_NOP => {
                     self.eventgetcode2(ACTOR_NOP_ACTOR_OFS);
-                    return self.arm_wait(0.0, OPCODE_META[op as usize].size as usize);
+                    return self.arm_host_wait(0.0, OPCODE_META[op as usize].size as usize);
                 }
                 // 0xC1 kills the named entity's last action and returns it to
                 // idle, then yields (research/XiEvents/OpCodes/0x00C1.md): the
@@ -2396,7 +2433,7 @@ impl EventVm {
                 OP_GETWEATHER => match self.byte_at(1) {
                     0x00 => {
                         self.exec_pointer += 4;
-                        return self.arm_wait(0.0, 0);
+                        return self.arm_host_wait(0.0, 0);
                     }
                     0x01 => {
                         if let Some(forecast) = &self.weather_forecast {
@@ -3310,6 +3347,7 @@ mod tests {
             "halfway through owner B's wait"
         );
         e.tick(0.6);
+        assert_eq!(e.step(), StepResult::Waiting, "timer release yields");
         assert_eq!(
             e.step(),
             StepResult::Done,
@@ -3664,6 +3702,7 @@ mod tests {
         e.tick(0.5);
         assert_eq!(e.step(), StepResult::Waiting, "half way is still waiting");
         e.tick(0.6);
+        assert_eq!(e.step(), StepResult::Waiting, "timer release yields");
         assert_eq!(e.step(), StepResult::Done);
     }
 
@@ -3681,6 +3720,7 @@ mod tests {
             assert_eq!(e.step(), StepResult::Waiting);
         }
         e.tick(0.2);
+        assert_eq!(e.step(), StepResult::Waiting, "timer release yields");
         assert_eq!(e.step(), StepResult::Done, "the clock accumulated");
     }
 
@@ -3695,6 +3735,7 @@ mod tests {
         e.tick(0.0);
         assert_eq!(e.step(), StepResult::Waiting, "no host clock has passed");
         e.tick(0.01);
+        assert_eq!(e.step(), StepResult::Waiting, "timer release yields");
         assert_eq!(e.step(), StepResult::Done);
     }
 
@@ -4835,6 +4876,8 @@ mod tests {
         assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.park(), Park::Hold);
         e.tick(2.0);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.park(), Park::Hold);
         for _ in 0..10 {
             assert_eq!(e.step(), StepResult::Waiting);
             assert_eq!(e.park(), Park::CallStackFull);
@@ -5434,8 +5477,11 @@ mod tests {
         let mut e = vm(data, vec![]);
         assert_eq!(e.step(), StepResult::Waiting, "0x6F arms its fixed 16");
         e.tick(1.0);
-        assert_eq!(e.step(), StepResult::Waiting, "0x1C arms (zero-length)");
+        assert_eq!(e.step(), StepResult::Waiting, "SLEEP release yields");
+        assert_eq!(e.exec_pointer(), 1);
+        assert_eq!(e.step(), StepResult::Waiting, "WAIT arms at zero");
         e.tick(1.0);
+        assert_eq!(e.step(), StepResult::Waiting, "WAIT release yields");
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.exec_pointer(), 5);
     }
@@ -7106,6 +7152,7 @@ mod tests {
             "halfway through the child's wait"
         );
         e.tick(5.1);
+        assert_eq!(e.step(), StepResult::Waiting, "timer release yields");
         assert_eq!(
             e.step(),
             StepResult::Done,
@@ -7121,6 +7168,7 @@ mod tests {
         assert_eq!(e.step(), StepResult::Waiting, "the stack still holds work");
         assert_eq!(e.step(), StepResult::Waiting, "the child arms its wait");
         e.tick(10.5);
+        assert_eq!(e.step(), StepResult::Waiting, "timer release yields");
         assert_eq!(e.step(), StepResult::Done);
     }
 
@@ -7142,6 +7190,7 @@ mod tests {
         );
         assert_eq!(e.step(), StepResult::Waiting);
         e.tick(1.5);
+        assert_eq!(e.step(), StepResult::Waiting, "timer release yields");
         assert_eq!(
             e.step(),
             StepResult::Done,
@@ -7207,6 +7256,7 @@ mod tests {
             "tag 0 starts and arms its one-second wait"
         );
         e.tick(1.5);
+        assert_eq!(e.step(), StepResult::Waiting, "timer release yields");
         assert_eq!(
             e.step(),
             StepResult::Done,
@@ -7305,6 +7355,7 @@ mod tests {
             assert_eq!(e.step(), StepResult::Waiting);
             assert!(e.take_cues().is_empty());
             e.tick(1.1);
+            assert_eq!(e.step(), StepResult::Waiting, "timer release yields");
             if enqueue_and_wait {
                 assert_eq!(e.step(), StepResult::Waiting);
                 assert_eq!(e.request_phase(), scene::RequestPhase::AwaitAbsence);

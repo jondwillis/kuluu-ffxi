@@ -638,7 +638,8 @@ mod tests {
             DialogStep::Waiting,
             "0.5s authored, 0.1s elapsed"
         );
-        assert!(matches!(runner.tick(1.0, &strings), DialogStep::Frame(_)));
+        assert_eq!(runner.tick(1.0, &strings), DialogStep::Waiting);
+        assert!(matches!(runner.tick(0.0, &strings), DialogStep::Frame(_)));
         assert!(matches!(
             runner.advance(None, &strings),
             DialogStep::Ended { .. }

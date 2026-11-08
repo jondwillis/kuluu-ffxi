@@ -822,7 +822,10 @@ async fn owner_child_server_acknowledgement_contract() {
         FARE,
     )
     .await;
-    let step = host.step(Drive::Tick(TICK));
+    let release = host.step(Drive::Tick(TICK));
+    assert!(matches!(release.advance, Advance::Waiting));
+    assert!(packets(&release).is_empty());
+    let step = host.step(Drive::Tick(0.0));
     assert!(matches!(
         step.advance,
         Advance::AwaitServerAck(ffxi_event::PendingTag::SendTag { end_para: 0 })
@@ -1318,7 +1321,10 @@ async fn rejected_trigger_does_not_drain_existing_cues_or_send_another_tag() {
         )
         .await;
         while host.receiver.try_recv().is_ok() {}
-        let advance = host.dialog.step(Drive::Tick(1.0), &DrivePermit(()));
+        let release = host.dialog.step(Drive::Tick(1.0), &DrivePermit(()));
+        assert!(matches!(release, Advance::Waiting));
+        assert!(host.dialog.take_cues().is_empty());
+        let advance = host.dialog.step(Drive::Tick(0.0), &DrivePermit(()));
         if tag {
             assert!(matches!(advance, Advance::AwaitServerAck(_)));
         } else {
@@ -1386,6 +1392,9 @@ async fn actor_placement_packets_supply_dispatch_order_before_the_next_pass() {
         first.cues.is_empty(),
         "the earlier target waits for another pass"
     );
+    let insertion = host.step(Drive::Tick(TICK));
+    assert!(matches!(insertion.advance, Advance::Waiting));
+    assert!(insertion.cues.is_empty());
     let second = host.step(Drive::Tick(TICK));
     assert!(matches!(second.advance, Advance::Ended { .. }));
     assert!(matches!(

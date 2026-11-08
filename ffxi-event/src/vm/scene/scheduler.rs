@@ -34,6 +34,7 @@ pub(super) struct TaskRecord {
     pub priority: u8,
     pub tag: u8,
     pub phase: RequestPhase,
+    pub wait_remaining: f32,
     pub generation: u64,
     pub body: Option<TaskBody>,
 }
@@ -44,6 +45,7 @@ impl Default for TaskRecord {
             priority: u8::MAX,
             tag: 0,
             phase: RequestPhase::New,
+            wait_remaining: -1.0,
             generation: 0,
             body: None,
         }
@@ -108,6 +110,7 @@ pub(super) enum Enqueue {
 pub(super) struct Scheduler {
     pub actors: BTreeMap<u32, ActorQueue>,
     generation: u64,
+    pub elapsed: Option<f32>,
 }
 
 impl Scheduler {
@@ -115,6 +118,7 @@ impl Scheduler {
         let mut scheduler = Self {
             actors: BTreeMap::new(),
             generation: 1,
+            elapsed: None,
         };
         let queue = scheduler
             .actors
@@ -124,6 +128,7 @@ impl Scheduler {
             priority: 16,
             tag: 0,
             phase: RequestPhase::New,
+            wait_remaining: -1.0,
             generation: 1,
             body: Some(TaskBody::Root),
         };
@@ -221,10 +226,12 @@ impl Scheduler {
         };
         vm.scene.as_mut().unwrap().task = key;
         let phase = queue.records[slot].phase;
+        let wait_remaining = queue.records[slot].wait_remaining;
         queue.records[slot] = TaskRecord {
             priority,
             tag,
             phase,
+            wait_remaining,
             generation: key.generation,
             body: Some(TaskBody::Vm(vm)),
         };
@@ -252,6 +259,7 @@ impl Scheduler {
         if let Some(record) = self.record_mut(key) {
             record.priority = u8::MAX;
             record.tag = 0;
+            record.wait_remaining = -1.0;
             record.body = None;
         }
     }

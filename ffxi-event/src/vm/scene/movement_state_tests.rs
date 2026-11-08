@@ -254,6 +254,7 @@ fn suspended_actor_wait_keeps_its_remaining_time_until_selection_returns() {
     vm.with_child_vm(ACTOR, 0, |child| child.finished = true);
     assert_eq!(vm.step(), StepResult::Waiting);
     vm.tick(0.5);
+    assert_eq!(vm.step(), StepResult::Waiting);
     assert_eq!(vm.wait.as_ref().unwrap().remaining_units, 30.0);
 }
 
@@ -284,6 +285,7 @@ fn actor_dispatch_readiness_gates_only_its_interpreter_clocks() {
         },
     );
     vm.tick(0.5);
+    assert_eq!(vm.step(), StepResult::Waiting);
     assert_eq!(vm.wait.as_ref().unwrap().remaining_units, 60.0);
     assert_eq!(
         vm.with_child_vm(OTHER, 0, |child| child

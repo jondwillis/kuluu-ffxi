@@ -161,6 +161,7 @@ impl EventVm {
                     for record in &queue.records {
                         (record.priority, record.tag, record.phase, record.generation)
                             .hash(&mut state);
+                        record.wait_remaining.to_bits().hash(&mut state);
                         if let Some(TaskBody::Vm(vm)) = &record.body {
                             vm.progress_stamp().hash(&mut state);
                         }
@@ -258,6 +259,44 @@ impl EventVm {
             && record.priority != u8::MAX
             && slot == scene.task.slot
             && record.generation == scene.task.generation
+    }
+
+    pub(super) fn task_wait_remaining(&self) -> f32 {
+        self.scene
+            .as_ref()
+            .and_then(|scene| {
+                scene.scheduler.get().and_then(|scheduler| {
+                    scheduler
+                        .lock()
+                        .unwrap()
+                        .record(scene.task)
+                        .map(|record| record.wait_remaining)
+                })
+            })
+            .unwrap_or(self.standalone_wait_remaining)
+    }
+
+    pub(super) fn set_task_wait_remaining(&mut self, remaining: f32) {
+        if let Some(scene) = &self.scene {
+            if let Some(scheduler) = scene.scheduler.get() {
+                if let Some(record) = scheduler.lock().unwrap().record_mut(scene.task) {
+                    record.wait_remaining = remaining;
+                }
+            }
+        } else {
+            self.standalone_wait_remaining = remaining;
+        }
+    }
+
+    /// Accumulate one event clock input; child task clocks never publish another copy.
+    pub(super) fn supply_scene_elapsed(&mut self, elapsed: f32) {
+        let Some(scene) = &self.scene else { return };
+        if !scene.scheduler.is_owner() {
+            return;
+        }
+        let scheduler = scene.scheduler.get().unwrap();
+        let mut scheduler = scheduler.lock().unwrap();
+        scheduler.elapsed = Some(scheduler.elapsed.unwrap_or_default() + elapsed);
     }
 
     pub(super) fn owns_scheduler(&self) -> bool {
@@ -460,6 +499,7 @@ impl EventVm {
             return StepResult::Cancelled;
         }
         let scheduler = self.scene.as_ref().unwrap().scheduler.get().unwrap();
+        let elapsed = scheduler.lock().unwrap().elapsed.take();
         let mut after = None;
         let mut surfaced = None;
         loop {
@@ -477,12 +517,15 @@ impl EventVm {
             let root = matches!(body, TaskBody::Root);
             let (result, finished) = match &mut body {
                 TaskBody::Root => {
+                    self.step_elapsed = elapsed;
                     let result = self.step_inner();
+                    self.step_elapsed = None;
                     (result, self.finished)
                 }
                 TaskBody::Vm(vm) => {
                     vm.action_holds = self.action_holds.clone();
                     vm.move_holds = self.move_holds.clone();
+                    vm.step_elapsed = elapsed;
                     let result = vm.step();
                     for cue in vm.take_cues() {
                         self.cues
@@ -1518,3 +1561,6 @@ mod selector_tests;
 
 #[cfg(test)]
 mod movement_state_tests;
+
+#[cfg(test)]
+mod wait_clock_tests;
