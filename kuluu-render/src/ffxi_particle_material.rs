@@ -29,10 +29,6 @@ const FOG_OFF: f32 = 0.0;
 const FOG_ZONE: f32 = 1.0;
 const FOG_BLACK: f32 = 2.0;
 
-// CMoElem.cpp CMoElem::PrepDX — blend byte 0x48 is the one additive case that swaps the area's
-// fog colour for black, so its far-off elements fade out instead of adding the horizon tint.
-const FOG_BLACK_BLEND_BYTE: u8 = 0x48;
-
 // `ffxi_particle.wesl`'s PATH_*: which fixed-function table the element rides. The tables
 // differ per mesh source (CMoD3m.cpp TSS blocks vs ZoneRenderer.cpp DoD3mDraw), not per
 // generator, so the selector is a property of the resolved draw path.
@@ -78,8 +74,12 @@ impl D3mDrawPath {
     }
 }
 
-// research/XIClient/src/XIClient/source/World/Generator/Effects/CMoElem.cpp CMoElem::PrepDX —
-// the per-element D3DRS_FOGENABLE / D3DRS_FOGCOLOR choice.
+/// Per-element distance fog: the fixed-function fog enable and fog colour.
+///
+/// Reference draw logs show fog colour 0 on every fogged SRCALPHA/ONE draw, whatever the
+/// element's blend byte. Additive elements therefore fog to black and fade out with distance.
+/// Zone fog would instead add the horizon tint over the whole quad, black texels included.
+/// Blend and Subtract elements keep the zone fog colour.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ParticleFog {
     Off,
@@ -91,10 +91,11 @@ impl ParticleFog {
     pub fn for_def(def: &ffxi_dat::particle_gen::ParticleGeneratorDef) -> Self {
         if !def.fog_enabled {
             Self::Off
-        } else if def.blend_byte == FOG_BLACK_BLEND_BYTE {
-            Self::Black
         } else {
-            Self::Zone
+            match def.blend {
+                ParticleBlend::Additive => Self::Black,
+                ParticleBlend::Blend | ParticleBlend::Subtract => Self::Zone,
+            }
         }
     }
 
@@ -437,17 +438,28 @@ mod tests {
     }
 
     #[test]
-    fn fog_selector_follows_the_render_state_and_blend_byte() {
-        let mut def = ParticleGeneratorDef {
-            fog_enabled: true,
-            blend_byte: 0x03,
-            ..Default::default()
+    fn fog_selector_follows_the_render_state_and_blend_mode() {
+        let fog = |blend, blend_byte, fog_enabled| {
+            ParticleFog::for_def(&ParticleGeneratorDef {
+                blend,
+                blend_byte,
+                fog_enabled,
+                ..Default::default()
+            })
         };
-        assert_eq!(ParticleFog::for_def(&def), ParticleFog::Zone);
-        def.blend_byte = FOG_BLACK_BLEND_BYTE;
-        assert_eq!(ParticleFog::for_def(&def), ParticleFog::Black);
-        def.fog_enabled = false;
-        assert_eq!(ParticleFog::for_def(&def), ParticleFog::Off);
+        assert_eq!(fog(ParticleBlend::Additive, 0x00, true), ParticleFog::Black);
+        assert_eq!(fog(ParticleBlend::Additive, 0x48, true), ParticleFog::Black);
+        assert_eq!(fog(ParticleBlend::Blend, 0x00, true), ParticleFog::Zone);
+        assert_eq!(fog(ParticleBlend::Blend, 0x48, true), ParticleFog::Zone);
+        assert_eq!(fog(ParticleBlend::Subtract, 0x00, true), ParticleFog::Zone);
+        for blend in [
+            ParticleBlend::Additive,
+            ParticleBlend::Blend,
+            ParticleBlend::Subtract,
+        ] {
+            assert_eq!(fog(blend, 0x00, false), ParticleFog::Off);
+            assert_eq!(fog(blend, 0x48, false), ParticleFog::Off);
+        }
         let sel = |f: ParticleFog| {
             FfxiParticleMaterial::new(
                 D3mBlendMode::Blended,
