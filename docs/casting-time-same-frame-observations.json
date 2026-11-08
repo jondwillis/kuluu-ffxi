@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.8.1",
+  "status": "Incomplete: target readback excludes the standalone backbuffer. No synchronized pixel comparison is accepted.",
+  "host_prerequisite": "kuluu-next-7m8.9.18.8.1.1",
+  "scope": "Observation only. No production implementation, reference patch, build or pin change.",
+  "reference": {
+    "commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "local_changes": "none",
+    "profile": "baseline",
+    "settings": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-v2/effective-settings.json",
+      "sha256": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642"
+    },
+    "theme_before": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-v2/theme-before.json",
+      "sha256": "89e508aeaf5c0b5e8596032513ebac627ae36b19acf387ba6f274695b63b963a"
+    },
+    "theme_during": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-v2/theme-during.json",
+      "sha256": "318c853e36a204be4f62c527f474dc7879747dc7df6141a96e5157dded8bdb79"
+    },
+    "settings_scope": "All36 effective graphics getters matched. Theme file14/index0 was stable. Original fonts, empty overrides and isolated settings were retained."
+  },
+  "scenario": {
+    "account_id": 1001,
+    "character_id": 3,
+    "initial_state": "Cleanup, WAR1, GM0, town231, HP34, MP0, no target. Main slot8 was empty.",
+    "fixture": "One temporary X-Potion4120 in slot8, restored after shutdown.",
+    "input": "One /item \"X-Potion\" <me> after settled-world inspection.",
+    "isolation": "Private USER, mutable game paths, HOME, settings, cache and PTY log. Foreign clients and account leases were preserved."
+  },
+  "attempts": [
+    {
+      "path": "artifacts/casting-time-same-frame-20261108/live",
+      "result": "FFXI-3101 lobby transmission error before zone entry. No item input.",
+      "diagnostic": "Server warned about a request without a valid session hash. Cause remains unqualified.",
+      "shutdown": "Owned6891 exited normally through its application Quit menu.",
+      "cleanup": {
+        "path": "artifacts/casting-time-same-frame-20261108/live/cleanup.json",
+        "sha256": "416c88a6ddc5c5647309b581893419fd8b7be12bbdcbbee745de538db9e199a3"
+      }
+    },
+    {
+      "path": "artifacts/casting-time-same-frame-20261108/live-v2",
+      "result": "Settled world and pane were inspected. The full28-draw plan was captured.",
+      "shutdown": "Owned10460 exited normally through /shutdown.",
+      "cleanup": {
+        "path": "artifacts/casting-time-same-frame-20261108/live-v2/cleanup.json",
+        "sha256": "416c88a6ddc5c5647309b581893419fd8b7be12bbdcbbee745de538db9e199a3"
+      }
+    }
+  ],
+  "draw_capture": {
+    "trace": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-v2/draws.txt",
+      "sha256": "d95061ff0c31184b8f88486b06a4891cb7b639b7f7a69c1266aeef7aeeeca9a9"
+    },
+    "report": {
+      "path": "artifacts/casting-time-same-frame-20261108/draw-report.json",
+      "sha256": "633284e1cdcdd6fade2c50b294d8e4fe9ace12bcde6a4864139caa165b1d4b42"
+    },
+    "frame_header": "frame 1470 screen 1280x720 backbuffer 1280x720 image 10000000-10c15000",
+    "draw_range": [
+      1356,
+      1383
+    ],
+    "count": 28,
+    "fill_width": 21.200000000000003,
+    "fraction_from_qualified_budget_grid_and_geometry": 0.33125001192092896,
+    "fraction_limit": "Unique candidate on the qualified320-unit budget grid. This is not a same-frame direct memory read.",
+    "derived_percent": 33,
+    "returned_png": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-v2/01-preparation.png",
+      "sha256": "1da5b2d42e9e42d617e7816e455f7984526dc960727790b1c6d0f47ab71f69f7"
+    },
+    "png_limit": "The later screenshot displays34%. It remains unsynchronized with the33% draw trace.",
+    "requested_target_draws": [
+      1351,
+      1382
+    ],
+    "target_dump_count": 0
+  },
+  "host_diagnosis": {
+    "source": {
+      "path": "build/reference-october/runtime/portable/d3d8.c",
+      "sha256": "ab8a98f13c0cf7db2aa1c2e117cee9d1935cd7d2c95c1e5e848ad3a0d017d6bf"
+    },
+    "finding": "cap_dump_target requires a texture-container surface and format21. Device_Create makes a standalone backbuffer with container0.",
+    "existing_contract": "new_surface owns a GPU texture for standalone targets. surface_gpu resolves both target forms. Present capture already reads standalone backbuffer pixels.",
+    "next_check": "Qualify a small diagnostic adapter patch for standalone targets, formats and exact selected-draw readback."
+  },
+  "cleanup_verification": "Both attempts exited0, were reaped, released account1001 and restored all31 sealed database scopes exactly. No cleanup errors.",
+  "limits": [
+    "No same-frame original framebuffer was obtained. Exact interior fill sampling remains open.",
+    "No game timing, successful item effect or terminal action mapping is claimed.",
+    "A later implementation session must consume published semantic evidence independently."
+  ]
+}
