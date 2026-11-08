@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-ao2p",
+  "scope": "Native packet-to-pose and rendered bee attack diagnostics. This is not executable-reference fidelity acceptance.",
+  "identity": {
+    "native_base": "2b37989",
+    "model_file_id": 1572,
+    "asset_sha256": "8e47d1510957a0f9cbdbe2def8a5bffa086f51801f255f006b358a405f19d392",
+    "install_version": "30261006_0",
+    "dat_overlays": [],
+    "probe_sha256": "d3d7378fc6578f53b8c9f0495f877949e968bae39f588491ed4c24abe032344b",
+    "after_animation_sha256": "bc757ba205c76a7094be9527a35fbe5908e13fcab68b6cc73f6457ddaf8fe05c",
+    "before_animation_source": "dcd3ec8:ffxi-actor/src/animation.rs",
+    "before_animation_sha256": "9619944bdee43edb3dc2e83f86dc0be42af69cfb09ddf001a7e988a40b79c8ad",
+    "render_executable_sha256": "d78c805e75419330508fa686331efc7b78339a3795e3046666d9a033e8f00af1"
+  },
+  "scenario": {
+    "actors": [
+      "Installed bee 1572",
+      "HumeM with main-hand weapon"
+    ],
+    "initial_state": "Both snapshot animation bytes indicate ATTACK. Each scenario uses a fresh application and 180 setup updates.",
+    "update_seconds": "1/60",
+    "inputs": [
+      "Bee basic attack miss against PC",
+      "Bee basic attack hit against PC",
+      "PC basic attack hit against bee"
+    ],
+    "checkpoints": [
+      0,
+      4,
+      8,
+      12,
+      18,
+      24,
+      36,
+      48,
+      60,
+      90,
+      120
+    ],
+    "pipeline": "Existing rabbit_tester wire packing, real BATTLE2 decoding, SchedulerRuntimePlugin and production actor pose advancement.",
+    "account": null,
+    "server": null
+  },
+  "render_settings": {
+    "backend": "Metal",
+    "viewport": [
+      512,
+      512
+    ],
+    "camera_position": [
+      2.5,
+      2.5,
+      3.5
+    ],
+    "camera_target": [
+      0,
+      0.8,
+      0
+    ],
+    "scale": 1,
+    "lighting": "Production skin registry defaults",
+    "tonemapping": false,
+    "dithering": false,
+    "msaa": false,
+    "zone_geometry": false,
+    "method": "The same existing GPU executable renders saved native joint matrices. Matrices remain frozen during readback."
+  },
+  "observations": [
+    "The candidate selects at0? for both hit and miss, with visible body dip and recovery.",
+    "Both attack cases return to btl? by sampled update 60.",
+    "Receiving a PC hit selects dfi? at sampled updates 48 and 60, with a smaller rendered reaction.",
+    "The native coordinator source overlay from dcd3ec8 preserves attack body movement while changing wing presentation.",
+    "Joint1 matrices match exactly in all 33 before/after checkpoints."
+  ],
+  "recording_review": {
+    "video_sha256": "06cbd45bca037bc98db371ca01328c566f67b1b1b040cbbd9ae54599dea61246",
+    "chat_window": "First displayed miss appears between sampled 6.0 and 6.5 seconds.",
+    "motion_window": "Samples from 5.5 to 8.5 seconds at 8 fps show a brief body dip near the miss.",
+    "inference": "The recorded dip resembles the candidate attack more than its smaller flinch. Exact packet and model identity remain unproven.",
+    "other_messages": "Later intimidation text is separate from confirmed attack outcomes."
+  },
+  "evidence": {
+    "directory": "artifacts/bee-attack-20261108",
+    "inspected": [
+      "recorded-miss-window.png",
+      "chat-first-nine-seconds.png",
+      "before-miss.png",
+      "after-miss.png",
+      "after-flinch.png",
+      "after-sheet.png"
+    ],
+    "pose_data": [
+      "before-poses.json",
+      "after-poses.json"
+    ],
+    "logs": [
+      "before-poses.log",
+      "after-poses.log",
+      "before-render.log",
+      "after-render.log"
+    ],
+    "fixture_source": "trajectory-probe.rs.txt",
+    "producer_source_manifest": "capture-source.json"
+  },
+  "limitations": [
+    "No separate missing-attack defect was reproduced in the candidate.",
+    "The exact recording build, asset selection, wire input and timing remain unknown.",
+    "The source overlay isolates one native coordinator change. It does not reconstruct the complete recording build.",
+    "Facing, overlapping actions, target-death variants and live HorizonXI acceptance remain open.",
+    "No original binary or pinned-reference execution occurred in these native diagnostics."
+  ],
+  "cleanup": {
+    "owned_gpu_tests_exited": true,
+    "lease_released": true,
+    "production_and_fixture_overlays_restored": true,
+    "restored_files_match_main": true
+  }
+}
