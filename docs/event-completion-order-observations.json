@@ -1,0 +1,1139 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.4.3.1",
+  "parent": "kuluu-next-f6s0.18.4.3",
+  "scope": "Integrated original completion-phase control, actor dispatch and local submission gating. Research only.",
+  "identity": {
+    "game_version": "30261006_0",
+    "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_reference_changes": "none",
+    "text_check": "Independently decompress the installed DLL and compare all text bytes with the unpacked image.",
+    "adapter_overlap": "No selected instruction span or dispatch-data byte overlaps a declared generated patch, hook or wrapper.",
+    "settings": "Static original-instruction research. No rendering, fonts, addons, overlays, account, server or measured update timing was exercised."
+  },
+  "reused_observations": [
+    "docs/event-completion-phase-observations.json",
+    "docs/event-lifecycle-mapping-observations.json",
+    "docs/event-bootstrap-handoff-observations.json"
+  ],
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-completion-order-20261108/verify.py",
+    "private_artifacts": "artifacts/event-completion-order-20261108",
+    "verifier_sha256": "23a43c45966e31f3d9e097dbf4402a4ebb35b91d24b2c3a61a4b2f1667c847cc",
+    "interpreter_sha256": "20caecda22c57f6ad1e8de66486ab3911cca827b0506ec8722211d92d8fc4229",
+    "report_sha256": "ea9c1e238eaf44f77a19b1660f35c20e0a4bdd340688af7c5a7796e5f3ad3331",
+    "log_sha256": "d1465d95eb20d30a491aea4cb4344b7f30bc643f8ba1a5fd8fff59b8e8f32b22",
+    "environment": {
+      "python": "3.14.5 (main, May 10 2026, 10:21:34) [Clang 21.0.0 (clang-2100.0.123.102)]",
+      "capstone": "5.0.7",
+      "pefile": "2024.8.26"
+    },
+    "positive_vectors": 29,
+    "mutation_controls": [
+      "phase control skipped",
+      "completion gate skipped"
+    ],
+    "reused_adapter_sources": {
+      "artifacts/event-completion-20261108/verify.py": "a9b4be99234cea835257d06864995c1bcd3828f549e18d2cf0021e47e30b1bf0",
+      "artifacts/event-lifecycle-mapping-20261108/verify.py": "735459549612d46fafa4713cd71a3c271f60125a7ae27c890204fdf2a89900a9",
+      "artifacts/event-scheduler-20261108/verify.py": "658057f0b36a7f10c7f26ec4e74399398e3a807083af00601536cda936c1d198",
+      "artifacts/event-global-init-20261108/verify.py": "87b592bdd8dafe6171e2f66f0c6b0dedbd52c3ee12fa93aad25a7ddd078e9f8a",
+      "artifacts/event-motion-ownership-20261108/verify.py": "cf1761b27d425a726773c353e8086b5cbe9204de251a30c94ef64f1710d047f2",
+      "artifacts/event-bootstrap-handoff-20261108/verify.py": "faef654de905ae636c6a3e3f0f9399118c4a7c3c21526c92691325294125b24b"
+    },
+    "instruction_spans": {
+      "outer_driver": "d71c504e0d8cca0e0a65efa5e16ad8f1b37d72d7152ccf7bdeabd1e38f2ae6a8",
+      "entity_update": "5f8fae65d99185cfd64470ed7e0246353689adad59d79d21a6e7b2548dbd9331",
+      "dispatch": "6941e17b9bc6d7478be35566fd159ec26ef2616611e82f025bc22d2b2ff1bc88",
+      "loop": "d672f3dcd10e59b91a6b8a287a83351b1666e17de26a091877adbd1026276aac",
+      "scheduler": "1590f87cd420ec8f1f10fdd7f50d84a09f7d3e405331baf056b6468c6ad3c769",
+      "execution_end": "782822e8a62ce04545eca3f37a8272c62fe1631d98b39618a96632ebe4187e27",
+      "task_stop": "85163ad3e056fb22644031065961d441b9e1c59430cd2056bc74dca223c8504d",
+      "return": "a78aae15408bc274ba224ad35e3a8563bb226fd2a47e83c4bf5846bae05645f4",
+      "phase_one_reset_restore": "9118a205133d51b39a7c71e1c38d07eebc51e0a55ea49f3ee10cbb456c22fb95",
+      "phase_two_status": "4972c319740b009f25750f02ac36d7a89019054862ae203919a69da596a772b7",
+      "completion_actions": "7e8b5e2a7a457411f5d939ecdd0f800d049c7930d178a9f39fe4bd4c36314d71",
+      "packet_builder": "1c3c8ad9abef4afc3c861d52a436139a23fd2e386c60c5c794e7379426e695be",
+      "completion_cleanup": "e7a95c0d75434634b92a9384ee8e06ae09695b15c00998b20b0a39bb24a223f9",
+      "completion_followup": "6d3f113bd17f80bbb1aa2366f6744275acb62a9c6bc327acc1352a44a9c74a45",
+      "actor_followup": "30e1a50267def83cdf6609a52f5bf4e37dad78f8611cc3b0b2a0c1b0390c8177",
+      "deferred_create": "0f0421e631736cd8e2da833886971c284ae6334fabcba975a1ea38a8ea9deb03",
+      "actor_early_exit": "96c6a82f8f17385dc1099245a87a27cf0e7cba931c13050abcc974c6cf6f1d2b"
+    },
+    "provenance": "Validate complete identified original function ranges, dispatch/data hashes, game text and declared adapter overlap before executing the selected ranges.",
+    "execution": "Run the original phase-control, actor-table traversal, post-actor condition and completion gate as one contiguous original range.",
+    "entry_limit": "The selected range starts after earlier driver entry and readiness gates. These trials do not qualify every outer-driver entry prerequisite.",
+    "actor_adapter": "An explicit callback executes the qualified original entity-update scheduler slice, preserving nonvolatile registers. Other entity-update work remains outside coverage.",
+    "completion_followup": "Execute the original completion-followup wrapper and actor helper. The nested model getter returns a controlled absent or initialized synthetic model.",
+    "cleanup_adapter": "The successful cleanup callback executes the original gate-clearing tail. Resource destruction and later presentation restoration remain outside coverage.",
+    "other_providers": "Packet allocation/submission, unrelated post-actor services, the external cancellation provider and later resource/UI callbacks use controlled outcomes.",
+    "arithmetic": "Reuse the bounded integer adapter and finite floating-point support from prior observations. These event programs exercise no movement timer arithmetic."
+  },
+  "observable_contract": {
+    "pass_order": [
+      "Apply a pending completion phase across admitted actors.",
+      "Visit admitted actors in increasing table order and invoke their ordinary update path.",
+      "Evaluate the reached post-actor cancellation condition.",
+      "Evaluate the request-and-phase completion gate."
+    ],
+    "task_retirement": "END, default aliases and empty RETURN retire the selected record. They leave global request and phase clear and do not submit completion.",
+    "empty_task_set": "Retiring all records still leaves the active event scope present, with no completion allocation or submission from this examined driver range.",
+    "execend_same_pass": "EXECEND sets request and starts phase one when phase was zero. A later actor still executes in that same pass; EXECEND does not directly retire its selected record.",
+    "next_pass_reset": "At the next reached pass, phase one resets initialized actors before their ordinary updates. Without deferred restoration, phase becomes zero.",
+    "deferred_restore": "Restoring a deferred record makes phase two active. The restored record can execute during that same pass.",
+    "status_before_dispatch": "Phase two queries selected-record status before ordinary task execution. It does not require every occupied record to retire.",
+    "retirement_latency": "If restored work retires during its actor update, phase two still blocks completion for that pass. The following pass observes retirement and can reach phase zero.",
+    "held_deferred_task": "A restored yielding record keeps phase two active across later updates. Clearing its task through END permits completion on the next status pass.",
+    "phase_zero_scheduling": "With request set and phase zero, entity updates are still visited but the examined scheduler does not execute program instructions.",
+    "allocation_failure": "A null allocation preserves the pending request, phase zero and active scope under the covered callback outcomes. No submission or successful cleanup occurs.",
+    "covered_retry": "After one, two or four controlled null allocations, later allocation success produces one submission and consumes the examined completion gate.",
+    "followup_after_failure": "The original followup wrapper and actor helper run after failed allocation. Covered modes and model-getter outcomes preserve completion intent. Other provider effects remain unqualified.",
+    "success_cleanup": "After local submission returns, the original cleanup tail clears request, phase and event-active state. Re-evaluating that gate produces no second allocation.",
+    "packet_limit": "This proves local construction and gate consumption. It does not prove UDP delivery, retry safety under every callback, or server acknowledgement.",
+    "post_actor_condition": "The covered matching condition invokes its controlled provider after both actors have updated, then sets request, phase one and cancellation.",
+    "post_actor_completion": "A later reset pass submits the cancellation result. The mismatched condition clears its input without requesting completion.",
+    "exceptional_abort": "The controlled abort input after the first actor exits before later actors, post-actor work and the completion gate. Clearing it permits the pending phase to progress later.",
+    "provider_identity_limit": "The real writers of the post-actor condition and exceptional abort input remain unidentified. Neither is assumed to represent ordinary message cancellation."
+  },
+  "scenario_summary": [
+    {
+      "name": "retirement_alias_0x0",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ],
+        [
+          "actor:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 1,
+        "cancel": 0,
+        "allocations": 0,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "retirement_alias_0xca",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ],
+        [
+          "actor:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 1,
+        "cancel": 0,
+        "allocations": 0,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "retirement_alias_0xcb",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ],
+        [
+          "actor:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 1,
+        "cancel": 0,
+        "allocations": 0,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "retirement_alias_0xdb",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ],
+        [
+          "actor:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 1,
+        "cancel": 0,
+        "allocations": 0,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "retirement_alias_0xff",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ],
+        [
+          "actor:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 1,
+        "cancel": 0,
+        "allocations": 0,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "retirement_alias_0x1b",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ],
+        [
+          "actor:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 1,
+        "cancel": 0,
+        "allocations": 0,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "all_tasks_retired_without_completion_request",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ],
+        [
+          "actor:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 1,
+        "cancel": 0,
+        "allocations": 0,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 0
+        }
+      }
+    },
+    {
+      "name": "execend_actor_1",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=1,phase=1",
+          "execute:2@request=1,phase=1",
+          "post_actor:0@request=1,phase=1"
+        ],
+        [
+          "reset:1@request=1,phase=1",
+          "reset:2@request=1,phase=1",
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:1@request=1,phase=0",
+          "submit:42@request=1,phase=0",
+          "cleanup:0@request=1,phase=0",
+          "followup:6@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 0,
+        "cancel": 0,
+        "allocations": 1,
+        "submissions": [
+          42
+        ],
+        "cleanup": 1,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 0
+        }
+      }
+    },
+    {
+      "name": "execend_actor_2",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=1,phase=1"
+        ],
+        [
+          "reset:1@request=1,phase=1",
+          "reset:2@request=1,phase=1",
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:1@request=1,phase=0",
+          "submit:42@request=1,phase=0",
+          "cleanup:0@request=1,phase=0",
+          "followup:6@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 0,
+        "cancel": 0,
+        "allocations": 1,
+        "submissions": [
+          42
+        ],
+        "cleanup": 1,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 0
+        }
+      }
+    },
+    {
+      "name": "deferred_hold_False_ending_1",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=1,phase=1",
+          "execute:2@request=1,phase=1",
+          "post_actor:0@request=1,phase=1"
+        ],
+        [
+          "reset:1@request=1,phase=1",
+          "reset:2@request=1,phase=1",
+          "actor:1@request=1,phase=2",
+          "execute:1@request=1,phase=2",
+          "actor:2@request=1,phase=2",
+          "post_actor:0@request=1,phase=2"
+        ],
+        [
+          "status:1@request=1,phase=2",
+          "status:2@request=1,phase=2",
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:1@request=1,phase=0",
+          "submit:42@request=1,phase=0",
+          "cleanup:0@request=1,phase=0",
+          "followup:6@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 0,
+        "cancel": 0,
+        "allocations": 1,
+        "submissions": [
+          42
+        ],
+        "cleanup": 1,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 0
+        }
+      }
+    },
+    {
+      "name": "deferred_hold_False_ending_2",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=1,phase=1"
+        ],
+        [
+          "reset:1@request=1,phase=1",
+          "reset:2@request=1,phase=1",
+          "actor:1@request=1,phase=2",
+          "execute:1@request=1,phase=2",
+          "actor:2@request=1,phase=2",
+          "post_actor:0@request=1,phase=2"
+        ],
+        [
+          "status:1@request=1,phase=2",
+          "status:2@request=1,phase=2",
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:1@request=1,phase=0",
+          "submit:42@request=1,phase=0",
+          "cleanup:0@request=1,phase=0",
+          "followup:6@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 0,
+        "cancel": 0,
+        "allocations": 1,
+        "submissions": [
+          42
+        ],
+        "cleanup": 1,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 0
+        }
+      }
+    },
+    {
+      "name": "deferred_hold_True_ending_1",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=1,phase=1",
+          "execute:2@request=1,phase=1",
+          "post_actor:0@request=1,phase=1"
+        ],
+        [
+          "reset:1@request=1,phase=1",
+          "reset:2@request=1,phase=1",
+          "actor:1@request=1,phase=2",
+          "execute:1@request=1,phase=2",
+          "actor:2@request=1,phase=2",
+          "post_actor:0@request=1,phase=2"
+        ],
+        [
+          "status:1@request=1,phase=2",
+          "status:2@request=1,phase=2",
+          "actor:1@request=1,phase=2",
+          "execute:1@request=1,phase=2",
+          "actor:2@request=1,phase=2",
+          "post_actor:0@request=1,phase=2"
+        ],
+        [
+          "status:1@request=1,phase=2",
+          "status:2@request=1,phase=2",
+          "actor:1@request=1,phase=2",
+          "execute:1@request=1,phase=2",
+          "actor:2@request=1,phase=2",
+          "post_actor:0@request=1,phase=2"
+        ],
+        [
+          "status:1@request=1,phase=2",
+          "status:2@request=1,phase=2",
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:1@request=1,phase=0",
+          "submit:42@request=1,phase=0",
+          "cleanup:0@request=1,phase=0",
+          "followup:6@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 0,
+        "cancel": 0,
+        "allocations": 1,
+        "submissions": [
+          42
+        ],
+        "cleanup": 1,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 0
+        }
+      }
+    },
+    {
+      "name": "deferred_hold_True_ending_2",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=1,phase=1"
+        ],
+        [
+          "reset:1@request=1,phase=1",
+          "reset:2@request=1,phase=1",
+          "actor:1@request=1,phase=2",
+          "execute:1@request=1,phase=2",
+          "actor:2@request=1,phase=2",
+          "post_actor:0@request=1,phase=2"
+        ],
+        [
+          "status:1@request=1,phase=2",
+          "status:2@request=1,phase=2",
+          "actor:1@request=1,phase=2",
+          "execute:1@request=1,phase=2",
+          "actor:2@request=1,phase=2",
+          "post_actor:0@request=1,phase=2"
+        ],
+        [
+          "status:1@request=1,phase=2",
+          "status:2@request=1,phase=2",
+          "actor:1@request=1,phase=2",
+          "execute:1@request=1,phase=2",
+          "actor:2@request=1,phase=2",
+          "post_actor:0@request=1,phase=2"
+        ],
+        [
+          "status:1@request=1,phase=2",
+          "status:2@request=1,phase=2",
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:1@request=1,phase=0",
+          "submit:42@request=1,phase=0",
+          "cleanup:0@request=1,phase=0",
+          "followup:6@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 0,
+        "cancel": 0,
+        "allocations": 1,
+        "submissions": [
+          42
+        ],
+        "cleanup": 1,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 0
+        }
+      }
+    },
+    {
+      "name": "direct_gate_active_0_allocated_False",
+      "passes": [
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 1,
+        "phase": 0,
+        "active": 0,
+        "cancel": 0,
+        "allocations": 0,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "direct_gate_active_0_allocated_True",
+      "passes": [
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 1,
+        "phase": 0,
+        "active": 0,
+        "cancel": 0,
+        "allocations": 0,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "direct_gate_active_1_allocated_False",
+      "passes": [
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:0@request=1,phase=0",
+          "followup:6@request=1,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 1,
+        "phase": 0,
+        "active": 1,
+        "cancel": 0,
+        "allocations": 1,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "direct_gate_active_1_allocated_True",
+      "passes": [
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:1@request=1,phase=0",
+          "submit:42@request=1,phase=0",
+          "cleanup:0@request=1,phase=0",
+          "followup:6@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 0,
+        "cancel": 0,
+        "allocations": 1,
+        "submissions": [
+          42
+        ],
+        "cleanup": 1,
+        "active_records_by_actor": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "retry_after_1_null_allocations",
+      "passes": [
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:0@request=1,phase=0",
+          "followup:6@request=1,phase=0"
+        ],
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:1@request=1,phase=0",
+          "submit:42@request=1,phase=0",
+          "cleanup:0@request=1,phase=0",
+          "followup:6@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 0,
+        "cancel": 0,
+        "allocations": 2,
+        "submissions": [
+          42
+        ],
+        "cleanup": 1,
+        "active_records_by_actor": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "retry_after_2_null_allocations",
+      "passes": [
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:0@request=1,phase=0",
+          "followup:6@request=1,phase=0"
+        ],
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:0@request=1,phase=0",
+          "followup:6@request=1,phase=0"
+        ],
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:1@request=1,phase=0",
+          "submit:42@request=1,phase=0",
+          "cleanup:0@request=1,phase=0",
+          "followup:6@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 0,
+        "cancel": 0,
+        "allocations": 3,
+        "submissions": [
+          42
+        ],
+        "cleanup": 1,
+        "active_records_by_actor": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "retry_after_4_null_allocations",
+      "passes": [
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:0@request=1,phase=0",
+          "followup:6@request=1,phase=0"
+        ],
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:0@request=1,phase=0",
+          "followup:6@request=1,phase=0"
+        ],
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:0@request=1,phase=0",
+          "followup:6@request=1,phase=0"
+        ],
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:0@request=1,phase=0",
+          "followup:6@request=1,phase=0"
+        ],
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:1@request=1,phase=0",
+          "submit:42@request=1,phase=0",
+          "cleanup:0@request=1,phase=0",
+          "followup:6@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 0,
+        "cancel": 0,
+        "allocations": 5,
+        "submissions": [
+          42
+        ],
+        "cleanup": 1,
+        "active_records_by_actor": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "real_followup_mode_0_model_False",
+      "passes": [
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:0@request=1,phase=0",
+          "followup:0@request=1,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 1,
+        "phase": 0,
+        "active": 1,
+        "cancel": 0,
+        "allocations": 1,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "real_followup_mode_0_model_True",
+      "passes": [
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:0@request=1,phase=0",
+          "followup:0@request=1,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 1,
+        "phase": 0,
+        "active": 1,
+        "cancel": 0,
+        "allocations": 1,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "real_followup_mode_6_model_False",
+      "passes": [
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:0@request=1,phase=0",
+          "followup:6@request=1,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 1,
+        "phase": 0,
+        "active": 1,
+        "cancel": 0,
+        "allocations": 1,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "real_followup_mode_6_model_True",
+      "passes": [
+        [
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:0@request=1,phase=0",
+          "followup:6@request=1,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 1,
+        "phase": 0,
+        "active": 1,
+        "cancel": 0,
+        "allocations": 1,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "selected_tag_1",
+      "passes": [
+        [
+          "status:1@request=1,phase=2",
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:1@request=1,phase=0",
+          "submit:42@request=1,phase=0",
+          "cleanup:0@request=1,phase=0",
+          "followup:6@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 0,
+        "cancel": 0,
+        "allocations": 1,
+        "submissions": [
+          42
+        ],
+        "cleanup": 1,
+        "active_records_by_actor": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "selected_tag_2",
+      "passes": [
+        [
+          "status:1@request=1,phase=2",
+          "actor:1@request=1,phase=2",
+          "execute:1@request=1,phase=2",
+          "actor:2@request=1,phase=2",
+          "post_actor:0@request=1,phase=2"
+        ]
+      ],
+      "final": {
+        "request": 1,
+        "phase": 2,
+        "active": 1,
+        "cancel": 0,
+        "allocations": 0,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "post_actor_cancel_match_False",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 1,
+        "cancel": 0,
+        "allocations": 0,
+        "submissions": [],
+        "cleanup": 0,
+        "active_records_by_actor": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    {
+      "name": "post_actor_cancel_match_True",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0",
+          "actor:2@request=0,phase=0",
+          "execute:2@request=0,phase=0",
+          "post_actor:0@request=0,phase=0",
+          "cancel_provider:0@request=0,phase=0"
+        ],
+        [
+          "reset:1@request=1,phase=1",
+          "reset:2@request=1,phase=1",
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:1@request=1,phase=0",
+          "submit:1073741824@request=1,phase=0",
+          "cleanup:0@request=1,phase=0",
+          "followup:6@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 0,
+        "cancel": 1,
+        "allocations": 1,
+        "submissions": [
+          1073741824
+        ],
+        "cleanup": 1,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 0
+        }
+      }
+    },
+    {
+      "name": "abort_after_first_actor",
+      "passes": [
+        [
+          "actor:1@request=0,phase=0",
+          "execute:1@request=0,phase=0"
+        ],
+        [
+          "reset:1@request=1,phase=1",
+          "reset:2@request=1,phase=1",
+          "actor:1@request=1,phase=0",
+          "actor:2@request=1,phase=0",
+          "post_actor:0@request=1,phase=0",
+          "allocate:1@request=1,phase=0",
+          "submit:42@request=1,phase=0",
+          "cleanup:0@request=1,phase=0",
+          "followup:6@request=0,phase=0"
+        ]
+      ],
+      "final": {
+        "request": 0,
+        "phase": 0,
+        "active": 0,
+        "cancel": 0,
+        "allocations": 1,
+        "submissions": [
+          42
+        ],
+        "cleanup": 1,
+        "active_records_by_actor": {
+          "1": 0,
+          "2": 0
+        }
+      }
+    }
+  ],
+  "trace_schema": "Each encoded event records operation, semantic actor index or result value, request state and phase state. No event contains a guest address.",
+  "native_diagnostics": {
+    "base": "fccb89250a7f486680323796fe5832a5fad5c3b1",
+    "source_sha256": "c6db7bf75a8088ea38265227804a6dfcabbbc2a06eb03f625b63bdd995140f1c",
+    "probe_sha256": "42dcffdcad81b5a0c44abe855d961cfc9471c6f2a494721bce357e77b8bbe8a8",
+    "candidate_sha256": "3494ccf3c35491ebb54fb7b513f352c2b59d4596a91c0a8029bb818fc5495ab0",
+    "command": "python3 scripts/cargo.py test -p ffxi-event --lib completion_order_diagnostics -- --nocapture",
+    "tests_passed": 2,
+    "log_sha256": "87749a2c2f171489e89686d8399e3b394553ec90ce3d79a203dbd89b1082fdad",
+    "findings": [
+      "Native EXECEND leaves an indefinite sibling active across four dispatch passes.",
+      "Native retirement of the only task reports Done without an explicit global completion request."
+    ],
+    "scope": "Diagnostic source was appended only to an isolated clean checkout. It does not exercise a real client, rendered scene, server or actual transport delivery."
+  },
+  "architecture": {
+    "owner": "One event controller owns request, phase, cancellation, active scope and completion result. Actor contexts retain their canonical task records.",
+    "ordering": "Apply phase control before the admitted actor pass, then evaluate the submission gate after post-actor conditions.",
+    "transport": "PreparedStep remains the sole local completion transport owner. Preserve intent after failed local submission and consume its scope only after success.",
+    "presentation": "CutscenePlugin/DialogUiPlugin retain presentation and resource integration through kuluu-next-7m8.25. Do not infer their complete cleanup from the examined gate-clearing tail.",
+    "external_inputs": "Expose semantic request/cancellation/abort inputs only after qualifying each provider. Keep exceptional abort separate from task retirement and ordinary cancellation.",
+    "implementation": "Implement independently in a later session from this address-free specification. Keep guest layouts inside research adapters."
+  },
+  "followups": {
+    "implementation": "kuluu-next-f6s0.18.4.3",
+    "external_providers": "kuluu-next-f6s0.18.4.3.2",
+    "bootstrap": "kuluu-next-f6s0.18.11.4",
+    "paired_content": "kuluu-next-f6s0.18"
+  },
+  "remaining_acceptance": [
+    "Implement the distinct task, phase and completion policy through the existing native controller and transport owners.",
+    "Qualify external request/abort providers and complete resource/presentation cleanup separately.",
+    "Keep earlier driver entry guards and other provider branches outside this evidence scope.",
+    "Run matched owned-account baseline/reference scenarios before closing live or rendered fidelity.",
+    "No client, real account, server or measured update timing was exercised. No numerical whole-client fidelity score is established."
+  ]
+}
