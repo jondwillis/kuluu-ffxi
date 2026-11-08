@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.3.1",
+  "fidelity_parent": "kuluu-next-f6s0.18.3",
+  "scope": "Native implementation and host verification of the qualified full-return-stack yield. Matched live fidelity remains open.",
+  "provenance": {
+    "specification_sha256": "b2cb32cb2c1d5ed613732f2fbd2ab1b8a2a1324fd72ba9e7eb2795ca9425f264",
+    "base_commit": "8a174f7a450575cec776e8df8132ddd0da3f3f3d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "reference_changes": "none",
+    "base_files_clean": true,
+    "specification": "docs/event-dispatch-control-observations.json",
+    "separation": "Original research completed in the previous session. This implementation uses the published semantic specification and native contracts.",
+    "source_reuse": "No original instruction code, guest layout, reconstructed implementation, or generated game code was imported.",
+    "settings": "No live rendering or account session was used. Binary identities were checked without new behavioral research."
+  },
+  "implementation": {
+    "state_owner": "EventVm retains the return stack, depth, current PC, and completion state.",
+    "overflow": "A full call stack returns Waiting without setting finished or changing the stack or PC.",
+    "host_reason": "Park::CallStackFull names this known non-completing yield. Session liveness preserves it across repeated unchanged observations.",
+    "retry": "EventVm::is_waiting includes the full-stack park, so DialogRunner::tick retries the task on later updates.",
+    "children": "A master waiting for requests reports this park only when every active request has the same full-stack reason.",
+    "queued_requests": "Park aggregation follows the existing active-request priority selection and ignores queued requests behind it.",
+    "other_waits": "Frames, clocks, tags, and unrelated stalled holds keep their existing classifications and timeout behavior.",
+    "lifecycle": "Force cancellation still reports Cancelled on the next step. Session completion or clear drops the runner and its child state.",
+    "architecture": "Reuse the pure event runner and existing session integration. CutscenePlugin/DialogUiPlugin integration remains under 7m8.25.",
+    "composition": "No new scheduler, cue producer, completion sender, plugin registration, profile switch, or renderer dependency was introduced."
+  },
+  "verification": {
+    "commands": [
+      "python3 scripts/cargo.py test -p ffxi-event -p kuluu-session --lib",
+      "python3 scripts/cargo.py clippy -p ffxi-event -p kuluu-session --lib -- -D warnings -A clippy::disallowed_methods",
+      "rustfmt --check --edition 2021 ffxi-event/src/vm.rs ffxi-event/src/vm/scene.rs kuluu-session/src/event_dialog.rs"
+    ],
+    "test_results": {
+      "ffxi-event": {
+        "passed": 210,
+        "failed": 0,
+        "ignored": 0
+      },
+      "kuluu-session": {
+        "passed": 787,
+        "failed": 0,
+        "ignored": 2
+      }
+    },
+    "test_environment": "The complete session suite required local socket access. Its successful rerun used the same source and shared Cargo target.",
+    "lint": "Strict production Clippy passed. The disallowed_methods allowance matches the existing CI exception.",
+    "scenarios": [
+      "Call depths zero through eight at PCs 3, 32767, and 65535; preserve full-stack words and wrap saved returns to unsigned16.",
+      "One through eight nested calls return normally. The ninth yields at its original PC and depth.",
+      "Repeated full-stack updates retain state and emit no cues or completion.",
+      "A full-stack child survives sibling completion and keeps its finished master waiting.",
+      "REQEW and REQWAIT keep the full-stack child active.",
+      "A full-stack child does not reclassify an unrelated dead master as a full-stack-only wait.",
+      "Root and child session variants survive repeated watchdog observations aged by one hour.",
+      "Explicit force cancellation and session clear release active state. A consecutive fresh event completes normally.",
+      "Existing dead-yield, unanswered-tag, timer, movement and frame watchdog controls pass in the complete session suite."
+    ],
+    "test_log_sha256": "086acb9753261869b915810d05964752b19611b3c9c9b4c54f4aee6a0e50ba69",
+    "clippy_log_sha256": "b69e9331d61c6f26347e8ec5723fd6c93a5e5b2262834322776788eb9116145d",
+    "native_source_sha256": {
+      "ffxi-event/src/vm.rs": "94d915cb7a410e6341c34ad23d87719b7cea768e593620f2ac7a132c5840e5f9",
+      "ffxi-event/src/vm/scene.rs": "61b0a5e3405a7b4eae84d4f5febd047bf6ce62dc91fc4ecaf49c719e03c4eae2",
+      "kuluu-session/src/event_dialog.rs": "89d79b73a52d556f148ea8dc17e798bfe2fe349a7a708d1cd7d3367b1a9d626c"
+    }
+  },
+  "remaining_acceptance": [
+    "Match reached full-stack behavior in the pinned reference and native client before closing the fidelity parent.",
+    "Live account ownership remains unresolved; no login was attempted.",
+    "Qualify mixed-child wait fidelity, original task allocation and complete global completion semantics separately.",
+    "No rendered cutscene, packet trace, broad event parity, or whole-client fidelity ratio was measured."
+  ],
+  "discovery": "kuluu-next-f6s0.18.7 tracks equal-priority selection and slot mapping. It requires qualification before any scheduler-order change."
+}

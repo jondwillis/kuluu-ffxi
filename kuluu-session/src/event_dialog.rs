@@ -588,7 +588,9 @@ impl DialogSession {
         }
         let since = self.liveness.as_ref().expect("set above").3;
         let reason = match park {
-            ffxi_event::Park::None | ffxi_event::Park::Frame => return advance,
+            ffxi_event::Park::None | ffxi_event::Park::Frame | ffxi_event::Park::CallStackFull => {
+                return advance
+            }
             ffxi_event::Park::TimedWait => {
                 if since.elapsed() > WAIT_TICK_GRACE {
                     Some(StallReason::WaitNotTicking)
@@ -3537,6 +3539,90 @@ pub(crate) mod tests {
             } if final_position == *position
         ));
         assert!(session.active_end().is_none());
+    }
+
+    #[test]
+    fn full_call_stacks_keep_the_session_open_until_explicit_cleanup() {
+        const NPC: u32 = 0x010E_6032;
+        const EVENT: u16 = 9002;
+        const ZONE: u16 = 248;
+        let trigger = || EventTrigger {
+            event_zone: ZONE,
+            text_zone: ZONE,
+            unique_no: NPC,
+            act_index: 0,
+            event_id: EVENT,
+            params: vec![],
+            npc_name: None,
+        };
+        let block = |actor, data| ffxi_dat::event_dat::EventBlock {
+            actor,
+            event_ids: vec![EVENT],
+            event_offsets: vec![0],
+            references: vec![],
+            event_data: data,
+        };
+        let mut recursive = Vec::new();
+        for i in 0..9u16 {
+            recursive.push(0x1A);
+            recursive.extend_from_slice(&((i + 1) * 4).to_le_bytes());
+            recursive.push(if i == 0 { 0 } else { 0x1B });
+        }
+        recursive.push(0x1B);
+        for child in [false, true] {
+            for clear in [false, true] {
+                let blocks = if child {
+                    vec![
+                        block(NPC, vec![1, 3, 0, 0]),
+                        block(NPC + 1, recursive.clone()),
+                    ]
+                } else {
+                    vec![block(NPC, recursive.clone())]
+                };
+                let mut session = DialogSession::new(None, "Test".into());
+                session.loaded_event_zone = Some(ZONE);
+                session.loaded_string_zone = Some(ZONE);
+                session.event_dat = Some(Arc::new(EventDat { blocks }));
+                session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
+                session.set_player_position(Default::default());
+                assert!(matches!(session.begin(trigger()), Begin::Waiting));
+                for _ in 0..10 {
+                    assert!(matches!(session.tick(1.0), Advance::Waiting));
+                    assert_eq!(
+                        session.runner.as_ref().unwrap().park(),
+                        ffxi_event::Park::CallStackFull
+                    );
+                    session.age_liveness_for_test(std::time::Duration::from_secs(3600));
+                    assert!(matches!(session.tick(1.0), Advance::Waiting));
+                    assert!(session.active_end().is_some());
+                    assert!(!session.has_pending_tag());
+                    assert!(session.take_cues().is_empty());
+                }
+                if clear {
+                    session.clear();
+                } else {
+                    session.runner.as_mut().unwrap().force_cancel();
+                    assert!(matches!(
+                        session.drive(|runner, strings| runner.advance(None, strings)),
+                        Advance::Ended {
+                            end_para: ffxi_event::EVENT_CANCELLED_END_PARA,
+                            ..
+                        }
+                    ));
+                }
+                assert!(session.runner.is_none());
+                assert!(session.active_end().is_none());
+                assert!(session.liveness.is_none());
+                session.event_dat = Some(Arc::new(EventDat {
+                    blocks: vec![block(NPC, vec![1, 3, 0, 0])],
+                }));
+                assert!(matches!(
+                    session.begin(trigger()),
+                    Begin::Ended { end_para: 0 }
+                ));
+                assert!(session.active_end().is_none());
+            }
+        }
     }
 
     /// A 0x26 yield-forever parks the VM with nothing that can move it: past

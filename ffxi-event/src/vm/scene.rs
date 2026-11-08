@@ -285,6 +285,31 @@ impl EventVm {
             .is_some_and(|s| s.held || !s.stacks.is_empty())
     }
 
+    /// Ignore queued requests behind the active priority, but preserve unrelated
+    /// hold classifications when any active request needs another kind of release.
+    pub(super) fn scene_requests_call_stack_full(&self, own_full_stack: bool) -> bool {
+        if !(own_full_stack
+            || self.finished
+            || self.req_wait.is_some()
+            || self.current_opcode() == OP_REQWAIT)
+        {
+            return false;
+        }
+        let Some(scene) = &self.scene else {
+            return false;
+        };
+        if scene.stacks.is_empty() || (scene.held && scene.motion.is_some()) {
+            return false;
+        }
+        scene.stacks.iter().all(|stack| {
+            stack
+                .requests
+                .iter()
+                .min_by_key(|request| request.priority)
+                .is_some_and(|request| request.vm.park() == super::Park::CallStackFull)
+        })
+    }
+
     pub(super) fn resume_scene(&mut self) {
         if let Some(scene) = &mut self.scene {
             scene.held = false;

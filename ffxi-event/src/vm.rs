@@ -123,7 +123,8 @@ pub enum StepResult {
     /// [`StepResult::Unimplemented`]; it is split off so the corpus sweep can
     /// rank real refusals without these drowning them (kuluu-cjct).
     Spun(u8),
-    /// Blocked on a timed wait; the host runs its clock into [`EventVm::tick`]
+    /// Yielded until another update; [`EventVm::park`] identifies the reason.
+    /// For timed waits, the host runs its clock into [`EventVm::tick`]
     /// and steps again. Pure timers yield here, as do the WAIT* scheduler holds
     /// while a host-armed, DAT-bounded action still has frames left; those holds
     /// are bounded by the routine's authored length, so they cannot hang.
@@ -147,6 +148,9 @@ pub enum Park {
     Hold,
     /// A pending tag awaiting the s2c ack.
     ServerAck,
+    /// A full return stack yields without ending the task or advancing its PC.
+    /// Repeated updates must not turn this baseline yield into a timeout.
+    CallStackFull,
     /// Parked with nothing that can move it (a yield-forever, an unmodelled poll).
     Dead,
 }
@@ -1020,7 +1024,8 @@ impl EventVm {
     /// Why the VM is not advancing right now, for the host's liveness check:
     /// a frame and a moving timed wait are never stale, a hold and a pending
     /// tag are stale when their release does not arrive, and a yield with
-    /// nothing armed behind it is stale immediately.
+    /// nothing armed behind it is stale immediately. A full call stack instead
+    /// preserves its task across updates.
     pub fn park(&self) -> Park {
         if self.force_cancelled {
             return Park::None;
@@ -1031,11 +1036,25 @@ impl EventVm {
         if self.wait.is_some() {
             return Park::TimedWait;
         }
-        if self.parked_on_action_hold || self.parked_on_move_hold || self.scene_waiting() {
+        if self.parked_on_action_hold || self.parked_on_move_hold {
             return Park::Hold;
+        }
+        let full_stack_yield = self.last_waiting
+            && !self.finished
+            && self.jump_index == JUMP_STACK_LEN
+            && self.current_opcode() == OP_JUMP;
+        if self.scene_waiting() {
+            return if self.scene_requests_call_stack_full(full_stack_yield) {
+                Park::CallStackFull
+            } else {
+                Park::Hold
+            };
         }
         if self.pending_tag().is_some() {
             return Park::ServerAck;
+        }
+        if full_stack_yield {
+            return Park::CallStackFull;
         }
         if self.last_waiting {
             return Park::Dead;
@@ -1505,6 +1524,7 @@ impl EventVm {
             || self.scene_waiting()
             || self.parked_on_action_hold
             || self.parked_on_move_hold
+            || self.park() == Park::CallStackFull
     }
 
     /// Whether ESC may cancel this event right now (retail's `CliEventCancelFlag`).
@@ -1923,8 +1943,7 @@ impl EventVm {
                 }
                 OP_JUMP => {
                     if self.jump_index == JUMP_STACK_LEN {
-                        self.finished = true;
-                        return StepResult::Done;
+                        return StepResult::Waiting;
                     }
                     self.jump_table[self.jump_index] = (self.exec_pointer + 3) as u16;
                     self.jump_index += 1;
@@ -4691,6 +4710,162 @@ mod tests {
         let mut e = vm(data, vec![1, 2]);
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.exec_pointer(), 8);
+    }
+
+    #[test]
+    fn call_stack_capacity_preserves_state_and_wraps_saved_returns() {
+        for pc in [3, 0x7fff, 0xffff] {
+            for depth in 0..=JUMP_STACK_LEN {
+                let mut data = vec![OP_YIELD_FOREVER; pc + 3];
+                data[pc..pc + 3].copy_from_slice(&[OP_JUMP, 0, 0]);
+                let mut e = vm(data, vec![]);
+                e.exec_pointer = pc;
+                e.jump_index = depth;
+                e.jump_table = std::array::from_fn(|i| 0x1230 + i as u16);
+                let saved = e.jump_table;
+                assert_eq!(e.step(), StepResult::Waiting);
+                assert!(!e.finished);
+                if depth == JUMP_STACK_LEN {
+                    assert_eq!(e.exec_pointer, pc);
+                    assert_eq!(e.jump_index, depth);
+                    assert_eq!(e.jump_table, saved);
+                    assert_eq!(e.park(), Park::CallStackFull);
+                    assert!(e.is_waiting());
+                    for _ in 0..10 {
+                        e.tick(1.0);
+                        assert_eq!(e.step(), StepResult::Waiting);
+                        assert_eq!(e.exec_pointer, pc);
+                        assert_eq!(e.jump_index, depth);
+                        assert_eq!(e.jump_table, saved);
+                        assert!(e.take_cues().is_empty());
+                        assert_eq!(e.park(), Park::CallStackFull);
+                    }
+                    e.force_cancel();
+                    assert_eq!(e.step(), StepResult::Cancelled);
+                    assert_eq!(e.park(), Park::None);
+                } else {
+                    assert_eq!(e.exec_pointer, 0);
+                    assert_eq!(e.jump_index, depth + 1);
+                    assert_eq!(e.jump_table[depth], (pc + 3) as u16);
+                    assert_eq!(&e.jump_table[..depth], &saved[..depth]);
+                    assert_eq!(e.park(), Park::Dead);
+                }
+            }
+        }
+    }
+
+    fn nested_calls(count: usize) -> Vec<u8> {
+        let mut data = Vec::new();
+        for i in 0..count {
+            data.push(OP_JUMP);
+            data.extend_from_slice(&((i + 1) as u16 * 4).to_le_bytes());
+            data.push(if i == 0 { OP_END } else { OP_RETURN });
+        }
+        data.push(OP_RETURN);
+        data
+    }
+
+    #[test]
+    fn eight_nested_calls_return_but_the_ninth_yields() {
+        for count in 1..=JUMP_STACK_LEN {
+            let mut e = vm(nested_calls(count), vec![]);
+            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.jump_index, 0);
+            assert_eq!(e.exec_pointer, 3);
+        }
+        let mut e = vm(nested_calls(JUMP_STACK_LEN + 1), vec![]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer, 32);
+        assert_eq!(e.jump_index, 8);
+        assert_eq!(e.park(), Park::CallStackFull);
+    }
+
+    #[test]
+    fn full_stack_child_survives_while_siblings_finish() {
+        use ffxi_dat::event_dat::EventDat;
+        use std::sync::Arc;
+        let mut full = block(nested_calls(9), vec![]);
+        full.actor = NPC_SERVER_ID;
+        let mut sibling = block(vec![OP_WAIT, REF0[0], REF0[1], OP_END], vec![60]);
+        sibling.actor = NPC_SERVER_ID + 1;
+        let dat = Arc::new(EventDat {
+            blocks: vec![block(vec![OP_END], vec![]), full, sibling],
+        });
+        let mut e = vm(vec![OP_END], vec![]);
+        e.attach_scene(
+            dat.clone(),
+            ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+            Default::default(),
+        );
+        for owner in &dat.blocks[1..] {
+            e.spawn_owner(owner, 0);
+        }
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.park(), Park::Hold);
+        e.tick(2.0);
+        for _ in 0..10 {
+            assert_eq!(e.step(), StepResult::Waiting);
+            assert_eq!(e.park(), Park::CallStackFull);
+            assert!(e.scene_waiting());
+        }
+        e.force_cancel();
+        assert_eq!(e.step(), StepResult::Cancelled);
+        assert_eq!(e.park(), Park::None);
+    }
+
+    #[test]
+    fn request_waits_preserve_a_full_stack_child() {
+        use ffxi_dat::event_dat::EventDat;
+        use std::sync::Arc;
+        for opcode in [0x29, 0x2A] {
+            let mut child = block(nested_calls(9), vec![]);
+            child.actor = NPC_SERVER_ID;
+            child.event_ids.push(7);
+            child.event_offsets.push(0);
+            let dat = Arc::new(EventDat {
+                blocks: vec![child],
+            });
+            let mut data = vec![opcode, 16];
+            data.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+            if opcode == 0x29 {
+                data.push(1);
+            }
+            data.push(OP_END);
+            let mut e = vm(data, vec![]);
+            e.attach_scene(
+                dat.clone(),
+                ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+                Default::default(),
+            );
+            if opcode == 0x2A {
+                e.spawn_owner(&dat.blocks[0], 0);
+            }
+            for _ in 0..10 {
+                assert_eq!(e.step(), StepResult::Waiting);
+            }
+            assert_eq!(e.park(), Park::CallStackFull);
+            assert!(!e.finished);
+        }
+    }
+
+    #[test]
+    fn full_stack_child_does_not_hide_an_unrelated_dead_master() {
+        use ffxi_dat::event_dat::EventDat;
+        use std::sync::Arc;
+        let mut child = block(nested_calls(9), vec![]);
+        child.actor = NPC_SERVER_ID;
+        let dat = Arc::new(EventDat {
+            blocks: vec![child.clone()],
+        });
+        let mut e = vm(vec![OP_YIELD_FOREVER], vec![]);
+        e.attach_scene(
+            dat,
+            ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+            Default::default(),
+        );
+        e.spawn_owner(&child, 0);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.park(), Park::Hold);
     }
 
     #[test]
