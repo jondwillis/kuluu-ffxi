@@ -587,6 +587,26 @@ pub const OPCODE_BUDGET_PER_STEP: u32 = 100_000;
 /// await in a spawned task, so the VM must stay Send.
 type SharedWorkZone = Arc<Mutex<[u32; WORK_ZONE_LEN]>>;
 
+/// State retained by an actor context when its selected task changes.
+#[derive(Debug)]
+struct ActorExecutionState {
+    work_local: [u32; WORK_LOCAL_LEN],
+    jump_table: [u16; JUMP_STACK_LEN],
+    jump_index: usize,
+}
+
+impl Default for ActorExecutionState {
+    fn default() -> Self {
+        Self {
+            work_local: [0; WORK_LOCAL_LEN],
+            jump_table: [0; JUMP_STACK_LEN],
+            jump_index: 0,
+        }
+    }
+}
+
+type SharedActorState = Arc<Mutex<ActorExecutionState>>;
+
 /// `XiEvent` runtime for a single event, simplified to the linear+jump+message
 /// flow plus the per-actor request stacks a scene fans out onto (research/
 /// XiEvents/Event VM Structures.md xievent_t::ReqStack). Mirrors the fields the
@@ -597,10 +617,9 @@ pub struct EventVm {
     scene_actions: Vec<scene::SceneAction>,
     event_data: Vec<u8>,
     references: Vec<u32>,
-    work_local: [u32; WORK_LOCAL_LEN],
-    /// The string view of the same WorkLocal table `work_local` reads as ints
-    /// (retail stores both in one 16-byte-per-slot array; only the opcodes
-    /// implemented here touch it, so the two views need not alias).
+    actor_state: SharedActorState,
+    /// String work retains its existing task scope. Its aliasing with integer
+    /// work and other contexts remains unqualified.
     work_local_str: [[u8; 16]; WORK_LOCAL_LEN],
     /// The s2c PENDINGSTR table (PTR_EventStrings): four 16-byte strings the
     /// server pushes before the event, read by [`OP_WINDOW`] case 1
@@ -616,8 +635,6 @@ pub struct EventVm {
     /// from the snapped position rather than a sibling's zeroed scene.
     shared_player: Option<std::sync::Arc<std::sync::Mutex<scene::EventPosition>>>,
     exec_pointer: usize,
-    jump_table: [u16; JUMP_STACK_LEN],
-    jump_index: usize,
     speaker_index: u16,
     param_len: usize,
     /// `CliEventMessOpenFlag`: 0 none, 1 awaiting dismissal, 2 invalid.
@@ -887,14 +904,12 @@ impl EventVm {
             scene_actions: Vec::new(),
             event_data: block.event_data.clone(),
             references: block.references.clone(),
-            work_local: [0; WORK_LOCAL_LEN],
+            actor_state: Arc::new(Mutex::new(ActorExecutionState::default())),
             work_local_str: [[0u8; 16]; WORK_LOCAL_LEN],
             pending_strings: [[0u8; 16]; 4],
             work_zone,
             shared_player: None,
             exec_pointer,
-            jump_table: [0; JUMP_STACK_LEN],
-            jump_index: 0,
             speaker_index,
             param_len: params.len().min(EVENT_PARAM_COUNT),
             message_open: MESSAGE_OPEN_NONE,
@@ -1041,7 +1056,7 @@ impl EventVm {
         }
         let full_stack_yield = self.last_waiting
             && !self.finished
-            && self.jump_index == JUMP_STACK_LEN
+            && self.actor_state.lock().unwrap().jump_index == JUMP_STACK_LEN
             && self.current_opcode() == OP_JUMP;
         if self.scene_waiting() {
             return if self.scene_requests_call_stack_full(full_stack_yield) {
@@ -1942,20 +1957,31 @@ impl EventVm {
                     return StepResult::Unimplemented(op);
                 }
                 OP_JUMP => {
-                    if self.jump_index == JUMP_STACK_LEN {
+                    let mut actor = self.actor_state.lock().unwrap();
+                    if actor.jump_index == JUMP_STACK_LEN {
                         return StepResult::Waiting;
                     }
-                    self.jump_table[self.jump_index] = (self.exec_pointer + 3) as u16;
-                    self.jump_index += 1;
+                    let index = actor.jump_index;
+                    actor.jump_table[index] = (self.exec_pointer + 3) as u16;
+                    actor.jump_index += 1;
+                    drop(actor);
                     self.exec_pointer = self.eventgetcode(1) as usize;
                 }
                 OP_RETURN => {
-                    if self.jump_index == 0 {
+                    let target = {
+                        let mut actor = self.actor_state.lock().unwrap();
+                        if actor.jump_index == 0 {
+                            None
+                        } else {
+                            actor.jump_index -= 1;
+                            Some(actor.jump_table[actor.jump_index])
+                        }
+                    };
+                    let Some(target) = target else {
                         self.finished = true;
                         return self.finish_result();
-                    }
-                    self.jump_index -= 1;
-                    self.exec_pointer = self.jump_table[self.jump_index] as usize;
+                    };
+                    self.exec_pointer = target as usize;
                 }
                 OP_MESSAGE => {
                     let message_id = self.getworkofs(MESSAGE_ID_OFS, 0) as u32;
@@ -3030,7 +3056,7 @@ impl EventVm {
             if val >= WORK_LOCAL_LEN as u32 {
                 return 0;
             }
-            return self.work_local[val as usize] as i32;
+            return self.actor_state.lock().unwrap().work_local[val as usize] as i32;
         }
         if (WORK_ZONE_BASE..WORK_ZONE_BASE + WORK_ZONE_LEN as u32).contains(&val) {
             return self.work_zone.lock().unwrap()[(val - WORK_ZONE_BASE) as usize] as i32;
@@ -3049,7 +3075,7 @@ impl EventVm {
         }
         if val < 2048 {
             if (val as usize) < WORK_LOCAL_LEN {
-                self.work_local[val as usize] = value as u32;
+                self.actor_state.lock().unwrap().work_local[val as usize] = value as u32;
             }
             return;
         }
@@ -3493,7 +3519,7 @@ mod tests {
             "owner B sees owner A's write"
         );
         assert_eq!(
-            e.child_mut(NPC2, 0).work_local[0],
+            e.child_mut(NPC2, 0).actor_state.lock().unwrap().work_local[0],
             0xDEAD,
             "owner B's read went through the shared cell"
         );
@@ -4720,23 +4746,24 @@ mod tests {
                 data[pc..pc + 3].copy_from_slice(&[OP_JUMP, 0, 0]);
                 let mut e = vm(data, vec![]);
                 e.exec_pointer = pc;
-                e.jump_index = depth;
-                e.jump_table = std::array::from_fn(|i| 0x1230 + i as u16);
-                let saved = e.jump_table;
+                e.actor_state.lock().unwrap().jump_index = depth;
+                e.actor_state.lock().unwrap().jump_table =
+                    std::array::from_fn(|i| 0x1230 + i as u16);
+                let saved = e.actor_state.lock().unwrap().jump_table;
                 assert_eq!(e.step(), StepResult::Waiting);
                 assert!(!e.finished);
                 if depth == JUMP_STACK_LEN {
                     assert_eq!(e.exec_pointer, pc);
-                    assert_eq!(e.jump_index, depth);
-                    assert_eq!(e.jump_table, saved);
+                    assert_eq!(e.actor_state.lock().unwrap().jump_index, depth);
+                    assert_eq!(e.actor_state.lock().unwrap().jump_table, saved);
                     assert_eq!(e.park(), Park::CallStackFull);
                     assert!(e.is_waiting());
                     for _ in 0..10 {
                         e.tick(1.0);
                         assert_eq!(e.step(), StepResult::Waiting);
                         assert_eq!(e.exec_pointer, pc);
-                        assert_eq!(e.jump_index, depth);
-                        assert_eq!(e.jump_table, saved);
+                        assert_eq!(e.actor_state.lock().unwrap().jump_index, depth);
+                        assert_eq!(e.actor_state.lock().unwrap().jump_table, saved);
                         assert!(e.take_cues().is_empty());
                         assert_eq!(e.park(), Park::CallStackFull);
                     }
@@ -4745,9 +4772,15 @@ mod tests {
                     assert_eq!(e.park(), Park::None);
                 } else {
                     assert_eq!(e.exec_pointer, 0);
-                    assert_eq!(e.jump_index, depth + 1);
-                    assert_eq!(e.jump_table[depth], (pc + 3) as u16);
-                    assert_eq!(&e.jump_table[..depth], &saved[..depth]);
+                    assert_eq!(e.actor_state.lock().unwrap().jump_index, depth + 1);
+                    assert_eq!(
+                        e.actor_state.lock().unwrap().jump_table[depth],
+                        (pc + 3) as u16
+                    );
+                    assert_eq!(
+                        &e.actor_state.lock().unwrap().jump_table[..depth],
+                        &saved[..depth]
+                    );
                     assert_eq!(e.park(), Park::Dead);
                 }
             }
@@ -4770,13 +4803,13 @@ mod tests {
         for count in 1..=JUMP_STACK_LEN {
             let mut e = vm(nested_calls(count), vec![]);
             assert_eq!(e.step(), StepResult::Done);
-            assert_eq!(e.jump_index, 0);
+            assert_eq!(e.actor_state.lock().unwrap().jump_index, 0);
             assert_eq!(e.exec_pointer, 3);
         }
         let mut e = vm(nested_calls(JUMP_STACK_LEN + 1), vec![]);
         assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.exec_pointer, 32);
-        assert_eq!(e.jump_index, 8);
+        assert_eq!(e.actor_state.lock().unwrap().jump_index, 8);
         assert_eq!(e.park(), Park::CallStackFull);
     }
 

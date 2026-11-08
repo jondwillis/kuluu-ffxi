@@ -1,10 +1,11 @@
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 
 use ffxi_dat::event_dat::{EventBlock, EventDat, ZONE_PLAYER_ACTOR};
 
 use crate::cue::EventCue;
 
-use super::{ActorLookup, EventVm, PendingTag, StepResult, WAIT_UNITS_PER_SEC};
+use super::{ActorLookup, EventVm, PendingTag, SharedActorState, StepResult, WAIT_UNITS_PER_SEC};
 
 // research/XiEvents/OpCodes/0x001F.md CodeMOVE; 0x005A.md CodeMOVE2;
 // 0x0032.md MainSpeed; 0x0047.md FUNC_XiEvent_OpCode_0x0047.
@@ -102,6 +103,9 @@ struct ActorStack {
     requests: Vec<ActorRequest>,
 }
 
+/// Keep actor state after its last task drains, until the event scope is dropped.
+type ActorContexts = Arc<Mutex<HashMap<u32, SharedActorState>>>;
+
 pub(super) struct Scene {
     dat: Arc<EventDat>,
     pub(super) actor: u32,
@@ -115,6 +119,7 @@ pub(super) struct Scene {
     controls_position: bool,
     held: bool,
     stacks: Vec<ActorStack>,
+    actor_contexts: ActorContexts,
     /// The (actor, request index) of the child holding the open dialog frame:
     /// retail's CliEventMessOpenFlag is one global flag shared by every
     /// entity's VM (research/XiEvents/OpCodes/0x001D.md, 0x0023.md), so a
@@ -151,7 +156,12 @@ impl EventVm {
         let mut state = std::collections::hash_map::DefaultHasher::new();
         self.exec_pointer.hash(&mut state);
         self.move_units_remaining().to_bits().hash(&mut state);
-        self.work_local.hash(&mut state);
+        {
+            let actor = self.actor_state.lock().unwrap();
+            actor.work_local.hash(&mut state);
+            actor.jump_table.hash(&mut state);
+            actor.jump_index.hash(&mut state);
+        }
         self.work_zone.lock().unwrap().hash(&mut state);
         self.wait
             .as_ref()
@@ -176,6 +186,23 @@ impl EventVm {
     }
 
     pub fn attach_scene(&mut self, dat: Arc<EventDat>, actor: u32, player: EventPosition) {
+        self.attach_scene_with_contexts(dat, actor, player, Arc::new(Mutex::new(HashMap::new())));
+    }
+
+    fn attach_scene_with_contexts(
+        &mut self,
+        dat: Arc<EventDat>,
+        actor: u32,
+        player: EventPosition,
+        contexts: ActorContexts,
+    ) {
+        let actor_state = contexts
+            .lock()
+            .unwrap()
+            .entry(actor)
+            .or_insert_with(|| Arc::clone(&self.actor_state))
+            .clone();
+        self.actor_state = actor_state;
         if self.shared_player.is_none() {
             self.shared_player = Some(Arc::new(std::sync::Mutex::new(player)));
         }
@@ -190,6 +217,7 @@ impl EventVm {
             controls_position: false,
             held: false,
             stacks: Vec::new(),
+            actor_contexts: contexts,
             dialog_child: None,
         });
     }
@@ -319,9 +347,9 @@ impl EventVm {
     /// Run one frame of every actor request stack: each stack steps its
     /// lowest-priority-number request once, cues and scene actions bubble up
     /// with the child's actor as the event entity for cue resolution. The
-    /// Work_Zone is one shared cell across every VM in the event, so a
-    /// child's write is visible to the master and to siblings without a copy
-    /// (work_local stays per child). A child that parks on a dialog frame
+    /// Work_Zone writes are visible to every VM in the event without copying.
+    /// Integer work and return stacks belong to the actor context.
+    /// A child that parks on a dialog frame
     /// surfaces it to the host via [`Scene::dialog_child`] instead of being
     /// dropped, because retail's single global CliEventMessOpenFlag
     /// (research/XiEvents/OpCodes/0x001D.md) keeps the whole event parked
@@ -659,7 +687,7 @@ impl EventVm {
         child.current_zone = self.current_zone;
         child.dat_root = self.dat_root.clone();
         child.shared_player = self.shared_player.clone();
-        child.attach_scene(dat, actor, player);
+        child.attach_scene_with_contexts(dat, actor, player, Arc::clone(&scene.actor_contexts));
         let stacks = &mut self.scene.as_mut().unwrap().stacks;
         match stacks.iter_mut().find(|s| s.actor == actor) {
             Some(stack) => stack.requests.push(ActorRequest {
@@ -679,25 +707,17 @@ impl EventVm {
         true
     }
 
-    /// Spawn a child VM for `block`'s program at `entry` (the owner block's
-    /// own exact event entry) onto the scene's request stacks, so a
-    /// multi-owner event runs every owner's program in parallel from event
-    /// start. Retail's InitEvent2 prepares each valid entity and XiEventInit
-    /// starts its own block on its own ReqStack (research/XiEvents/Event VM
-    /// Functions.md); this is that, at event start, where [`push_request`]
-    /// does it mid-program from a REQSET. The child's cues bubble up with the
-    /// block's actor as the event entity; the master stays alive (its
-    /// [`EventVm::finish_result`] waits on the scene's stacks) until every
-    /// owner drains. No-op without an attached scene. The child's `tag` is 0,
-    /// retail's reserved "no tag": the ReqStack slots start zeroed and
-    /// XiEventInit sets only the event index and priority 16, the 0x0000
-    /// reset writes `TagNum = 0` back on completion, and `XiEvent::ReqSet`
-    /// dedupes on `TagNum` across all 16 slots — so a REQSET of tag 0 at this
-    /// actor is skipped in retail too, while (and after) the owner child runs.
-    /// That skip is the tag-0 branch of [`Self::request_queued`] (an actor
-    /// whose stack is not full always has a zeroed slot to match), not a
-    /// property of this slot (research/XiEvents/Event VM Functions.md
-    /// XiEventInit, XiEvent::ReqSet; research/XiEvents/OpCodes/0x0000.md).
+    /// Enqueue an owner-block program at `entry`, using the existing owner priority.
+    /// Its cues use the block actor; event completion waits for outstanding requests.
+    /// The task reuses that actor's event-scoped integer work and return stack.
+    /// No-op without an attached scene.
+    ///
+    /// Owner requests use tag zero. The current membership helper suppresses
+    /// later zero-tag requests even after the owner drains. This differs from
+    /// the qualified active-record duplicate check and remains a tracked limitation.
+    /// Historical initialization and priority assumptions originate in
+    /// research/XiEvents/Event VM Functions.md and research/XiEvents/OpCodes/0x0000.md;
+    /// those initialization and priority assumptions remain unqualified.
     pub fn spawn_owner(&mut self, block: &EventBlock, entry: usize) {
         let Some(scene) = &self.scene else { return };
         let actor = block.actor;
@@ -723,7 +743,7 @@ impl EventVm {
         child.current_zone = self.current_zone;
         child.dat_root = self.dat_root.clone();
         child.shared_player = self.shared_player.clone();
-        child.attach_scene(dat, actor, player);
+        child.attach_scene_with_contexts(dat, actor, player, Arc::clone(&scene.actor_contexts));
         let stacks = &mut self.scene.as_mut().unwrap().stacks;
         match stacks.iter_mut().find(|s| s.actor == actor) {
             Some(stack) => stack.requests.push(ActorRequest {
@@ -1103,5 +1123,163 @@ impl EventVm {
                     | OP_LOOK_AND_TALK
                     | OP_POSITION_UPDATE
             )
+    }
+}
+
+#[cfg(test)]
+mod actor_state_tests {
+    use super::super::{OP_END, OP_GET_STORE, OP_JUMP, OP_RETURN, OP_YIELD_FOREVER};
+    use super::*;
+
+    const ACTOR: u32 = 0x0100_0001;
+
+    fn block(actor: u32, data: Vec<u8>, entries: Vec<u16>) -> EventBlock {
+        EventBlock {
+            actor,
+            event_ids: vec![7; entries.len()],
+            event_offsets: entries,
+            references: vec![7, 9],
+            event_data: data,
+        }
+    }
+
+    fn controller(owners: Vec<EventBlock>, actor: u32) -> EventVm {
+        let master = block(actor, vec![OP_YIELD_FOREVER], vec![0]);
+        let mut vm = EventVm::start(&master, 7, 5, vec![]).unwrap();
+        vm.attach_scene(
+            Arc::new(EventDat { blocks: owners }),
+            actor,
+            EventPosition::default(),
+        );
+        vm
+    }
+
+    #[test]
+    fn priority_preemption_reuses_actor_returns_and_integer_work() {
+        let mut data = vec![OP_END; 26];
+        data[..5].copy_from_slice(&[OP_GET_STORE, 0, 0, 0, 0x80]);
+        data[5..8].copy_from_slice(&[OP_JUMP, 16, 0]);
+        data[16] = OP_YIELD_FOREVER;
+        data[20..26].copy_from_slice(&[OP_GET_STORE, 0, 0, 1, 0x80, OP_RETURN]);
+        let owner = block(ACTOR, data, vec![0, 20]);
+        let mut vm = controller(vec![owner.clone()], ZONE_PLAYER_ACTOR);
+        vm.spawn_owner(&owner, 0);
+        assert_eq!(vm.step(), StepResult::Waiting);
+        let context = Arc::clone(&vm.child_mut(ACTOR, 0).actor_state);
+        assert_eq!(context.lock().unwrap().jump_index, 1);
+        assert_eq!(context.lock().unwrap().work_local[0], 7);
+        assert!(vm.push_request(ACTOR, 8, 1));
+        assert!(Arc::ptr_eq(&context, &vm.child_mut(ACTOR, 1).actor_state));
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(context.lock().unwrap().jump_index, 0);
+        assert_eq!(context.lock().unwrap().work_local[0], 9);
+        assert_eq!(vm.child_mut(ACTOR, 0).exec_pointer, 16);
+        assert_eq!(vm.scene.as_ref().unwrap().stacks[0].requests.len(), 1);
+    }
+
+    #[test]
+    fn drained_requests_retain_context_until_event_scope_disposal() {
+        let owner = block(ACTOR, vec![OP_GET_STORE, 0, 0, 0, 0x80, OP_END], vec![0, 0]);
+        let mut vm = controller(vec![owner.clone()], ZONE_PLAYER_ACTOR);
+        vm.spawn_owner(&owner, 0);
+        let state = Arc::downgrade(&vm.child_mut(ACTOR, 0).actor_state);
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert!(vm.scene.as_ref().unwrap().stacks.is_empty());
+        assert_eq!(state.upgrade().unwrap().lock().unwrap().work_local[0], 7);
+        assert!(vm.push_request(ACTOR, 8, 1));
+        let retained = state.upgrade().unwrap();
+        assert!(Arc::ptr_eq(&retained, &vm.child_mut(ACTOR, 0).actor_state));
+        drop(retained);
+        vm.force_cancel();
+        assert_eq!(vm.step(), StepResult::Cancelled);
+        drop(vm);
+        assert!(state.upgrade().is_none());
+        let mut next = controller(vec![owner.clone()], ZONE_PLAYER_ACTOR);
+        next.spawn_owner(&owner, 0);
+        assert_eq!(
+            next.child_mut(ACTOR, 0)
+                .actor_state
+                .lock()
+                .unwrap()
+                .work_local[0],
+            0
+        );
+        assert_eq!(
+            next.child_mut(ACTOR, 0)
+                .actor_state
+                .lock()
+                .unwrap()
+                .jump_index,
+            0
+        );
+    }
+
+    #[test]
+    fn distinct_actor_contexts_keep_local_state_but_share_zone_work() {
+        let first = block(ACTOR, vec![OP_YIELD_FOREVER], vec![0]);
+        let second = block(ACTOR + 1, vec![OP_YIELD_FOREVER], vec![0]);
+        let mut vm = controller(vec![first.clone(), second.clone()], ZONE_PLAYER_ACTOR);
+        vm.spawn_owner(&first, 0);
+        vm.spawn_owner(&second, 0);
+        let a = Arc::clone(&vm.child_mut(ACTOR, 0).actor_state);
+        let b = Arc::clone(&vm.child_mut(ACTOR + 1, 0).actor_state);
+        assert!(!Arc::ptr_eq(&a, &b));
+        a.lock().unwrap().work_local[0] = 123;
+        a.lock().unwrap().jump_index = 1;
+        assert_eq!(b.lock().unwrap().work_local[0], 0);
+        assert_eq!(b.lock().unwrap().jump_index, 0);
+        vm.work_zone.lock().unwrap()[1] = 456;
+        assert_eq!(vm.child_mut(ACTOR, 0).work_zone(1), 456);
+        assert_eq!(vm.child_mut(ACTOR + 1, 0).work_zone(1), 456);
+    }
+
+    #[test]
+    fn nested_requests_bind_to_the_root_actor_context() {
+        let root = block(ACTOR, vec![OP_YIELD_FOREVER], vec![0, 0]);
+        let child = block(ACTOR + 1, vec![OP_YIELD_FOREVER], vec![0]);
+        let mut vm = controller(vec![root, child.clone()], ACTOR);
+        vm.spawn_owner(&child, 0);
+        assert!(vm.child_mut(ACTOR + 1, 0).push_request(ACTOR, 8, 1));
+        let state = Arc::clone(&vm.actor_state);
+        let nested = vm.child_mut(ACTOR + 1, 0).child_mut(ACTOR, 0);
+        assert!(Arc::ptr_eq(&state, &nested.actor_state));
+        nested.actor_state.lock().unwrap().work_local[0] = 123;
+        assert_eq!(vm.actor_state.lock().unwrap().work_local[0], 123);
+    }
+
+    #[test]
+    fn preempting_return_releases_capacity_for_a_full_stack_retry() {
+        let mut data = vec![OP_END; 9];
+        data[..3].copy_from_slice(&[OP_JUMP, 6, 0]);
+        data[6] = OP_YIELD_FOREVER;
+        data[8] = OP_RETURN;
+        let owner = block(ACTOR, data, vec![0, 8]);
+        let mut vm = controller(vec![owner.clone()], ZONE_PLAYER_ACTOR);
+        vm.spawn_owner(&owner, 0);
+        let state = Arc::clone(&vm.child_mut(ACTOR, 0).actor_state);
+        state.lock().unwrap().jump_index = super::super::JUMP_STACK_LEN;
+        state.lock().unwrap().jump_table[super::super::JUMP_STACK_LEN - 1] = 3;
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(
+            vm.child_mut(ACTOR, 0).park(),
+            super::super::Park::CallStackFull
+        );
+        assert!(vm.push_request(ACTOR, 8, 1));
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(state.lock().unwrap().jump_index, 7);
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(vm.child_mut(ACTOR, 0).exec_pointer, 6);
+        assert_eq!(state.lock().unwrap().jump_index, 8);
+    }
+
+    #[test]
+    fn progress_stamp_tracks_actor_return_state_without_holding_recursive_locks() {
+        let child = block(ACTOR, vec![OP_YIELD_FOREVER], vec![0]);
+        let mut vm = controller(vec![child.clone()], ACTOR);
+        vm.spawn_owner(&child, 0);
+        let before = vm.progress_stamp();
+        vm.actor_state.lock().unwrap().jump_index = 1;
+        assert_ne!(before, vm.progress_stamp());
+        assert_eq!(vm.step(), StepResult::Waiting);
     }
 }

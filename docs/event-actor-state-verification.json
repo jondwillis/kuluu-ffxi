@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.9.1",
+  "fidelity_parent": "kuluu-next-f6s0.18.9",
+  "scope": "Native actor-context return-stack and integer-work ownership. Global completion/deferred integration and paired live fidelity remain open.",
+  "provenance": {
+    "base_commit": "a21bd414e445764b58b2fbf612c7f0680c95563f",
+    "specification_sha256": "855e4291785347c3c622d41e924b36ef3f7cb951903d14f126f81e861639d044",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_changes": "none",
+    "specification": "docs/event-lifecycle-mapping-observations.json",
+    "separation": "Original behavior research completed in the previous session. This implementation uses the published semantic specification and existing native boundaries.",
+    "reuse": "No original instruction code, guest layout, reconstructed implementation or generated game code was imported.",
+    "settings": "No live client, account, graphics, font, addon or overlay configuration was exercised."
+  },
+  "implementation": {
+    "actor_state": "ActorExecutionState owns the integer work bank, saved return words and return depth. Task VMs hold handles to that context.",
+    "registry": "One event-scoped registry retains each native actor context after its last request drains. Root, owner and descendant tasks bind through the same registry.",
+    "isolation": "Distinct actor contexts receive distinct state. A fresh event controller creates fresh state; global WorkZone remains shared across the event.",
+    "preemption": "A higher-priority request for the same actor observes prior integer writes and can consume an earlier saved return.",
+    "full_stack": "Full-stack yielding remains non-completing. A preempting return can release capacity so the old task retries its call.",
+    "progress": "The progress stamp includes shared integer work, saved returns and depth. The state guard is released before recursive child inspection.",
+    "locking": "No actor-state or registry lock remains held across task execution, recursive stepping, callbacks or awaits.",
+    "cleanup": "Context cache entries persist while the event scope exists. Disposing the controller and descendants releases them without a reference cycle.",
+    "scope_limit": "Native actor routing keys remain the existing keys. Explicit context aliases and unsupported extended-data fields require separate qualification.",
+    "string_work": "String-work scope and integer/string aliasing remain unchanged and unqualified.",
+    "architecture": "Reuse the pure EventVm/Scene/ActorStack boundary. CutscenePlugin/DialogUiPlugin retain integration through 7m8.25.",
+    "composition": "No new queue, cue producer, completion sender, plugin registration, profile selection or renderer dependency was introduced."
+  },
+  "verification": {
+    "commands": [
+      "python3 scripts/cargo.py test -p ffxi-event -p kuluu-session --lib",
+      "python3 scripts/cargo.py clippy -p ffxi-event -p kuluu-session --lib -- -D warnings -A clippy::disallowed_methods",
+      "rustfmt --check --edition 2021 ffxi-event/src/vm.rs ffxi-event/src/vm/scene.rs"
+    ],
+    "test_results": {
+      "ffxi-event": {
+        "passed": 216,
+        "failed": 0,
+        "ignored": 0
+      },
+      "kuluu-session": {
+        "passed": 787,
+        "failed": 0,
+        "ignored": 2
+      }
+    },
+    "environment": "The session suite used local socket access for existing transport checks and the shared Cargo target.",
+    "lint": "Strict production Clippy passed with the existing CI disallowed_methods exception.",
+    "new_tests": [
+      "priority_preemption_reuses_actor_returns_and_integer_work",
+      "drained_requests_retain_context_until_event_scope_disposal",
+      "distinct_actor_contexts_keep_local_state_but_share_zone_work",
+      "nested_requests_bind_to_the_root_actor_context",
+      "preempting_return_releases_capacity_for_a_full_stack_retry",
+      "progress_stamp_tracks_actor_return_state_without_holding_recursive_locks"
+    ],
+    "regressions": "Existing call-depth/wrapping, child requests, scene cues, installed-content runner, watchdog, cancellation and transport checks passed.",
+    "disposal": "A weak context handle expires after controller disposal. A consecutive event starts with zero local integers and return depth.",
+    "test_log_sha256": "307b99b6e8c37103e3d51536a77502f837c365783ad4e956d4e27ded63c5a4a4",
+    "clippy_log_sha256": "0f5aa594723c2374f591b760d9ba57fa02b776f1800c00943c7c932251b1bd4e",
+    "source_sha256": {
+      "ffxi-event/src/vm.rs": "bbc3d36200530fbbf252ab02e3128bb82c2651a88f0727c9e2014ecf7a49bbc0",
+      "ffxi-event/src/vm/scene.rs": "c24941ae60e74e6cdad8b029614a2e8effc94de3b5f6d3b1e36a4f2f1464b205"
+    }
+  },
+  "remaining_acceptance": [
+    "Integrate qualified completion/deferred return-stack resets through f6s0.18.4.3 and f6s0.18.4.4.",
+    "Consolidate nested actor request queues and qualify cross-actor update timing through f6s0.18.11.",
+    "Correct zero-tag insertion separately through f6s0.18.8; this change records its unsupported historical comment accurately.",
+    "Pair reached reference/native task switches, interruptions and consecutive events before closing parent fidelity.",
+    "No rendered cutscene, live packet trace, server acknowledgement or whole-client fidelity ratio was measured."
+  ]
+}
