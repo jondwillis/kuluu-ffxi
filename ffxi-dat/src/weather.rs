@@ -145,26 +145,45 @@ fn u32_to_rgba(c: u32) -> [f32; 4] {
 }
 
 // research/xim EnvironmentSection.kt EnvironmentLighting biasThreshold,184-204.
+// The ambient decode still applies this tint to each keyframe.
 const COLOR_BIAS: [f32; 3] = [1.4, 1.36, 1.45];
 const BIAS_THRESHOLD_BYTE: u32 = 0xCC;
-const BIAS_THRESHOLD_F: f32 = 0xCC as f32 / 0xFF as f32;
 
-// research/xim EnvironmentSection.kt diffuseToColor: byte/255*mul, then
-// channel-wise colorBias iff every multiplied channel < 0xCC/0xFF, clamped [0,1]
-// only when bias applied.
+/// Tint for a directional light whose channels are all below
+/// [`DIFFUSE_TINT_THRESHOLD`]. These values are live reads from the October
+/// reference build.
+pub const DIFFUSE_TINT: [f32; 3] = [1.3917, 1.3606, 1.4529];
+/// Strict upper bound that every diffuse channel must be under for the tint.
+pub const DIFFUSE_TINT_THRESHOLD: f32 = 0.8;
+
+/// Decodes a weather diffuse color as `byte / 255 * mul` per RGB channel.
+///
+/// The result is untinted and can exceed 1.0. [`sample_weather`] applies
+/// [`tint_diffuse_light`] after it interpolates the keyframes.
 pub fn diffuse_to_color(byte_rgba: u32, mul: f32) -> [f32; 4] {
-    let mut r = (byte_rgba & D3DCOLOR_CHANNEL_MASK) as f32 / 255.0 * mul;
-    let mut g = ((byte_rgba >> 8) & D3DCOLOR_CHANNEL_MASK) as f32 / 255.0 * mul;
-    let mut b = ((byte_rgba >> 16) & D3DCOLOR_CHANNEL_MASK) as f32 / 255.0 * mul;
+    let r = (byte_rgba & D3DCOLOR_CHANNEL_MASK) as f32 / 255.0 * mul;
+    let g = ((byte_rgba >> 8) & D3DCOLOR_CHANNEL_MASK) as f32 / 255.0 * mul;
+    let b = ((byte_rgba >> 16) & D3DCOLOR_CHANNEL_MASK) as f32 / 255.0 * mul;
     let a = ((byte_rgba >> 24) & D3DCOLOR_CHANNEL_MASK) as f32 / 128.0;
-
-    let apply_bias = r < BIAS_THRESHOLD_F && g < BIAS_THRESHOLD_F && b < BIAS_THRESHOLD_F;
-    if apply_bias {
-        r = (r * COLOR_BIAS[0]).clamp(0.0, 1.0);
-        g = (g * COLOR_BIAS[1]).clamp(0.0, 1.0);
-        b = (b * COLOR_BIAS[2]).clamp(0.0, 1.0);
-    }
     [r, g, b, a]
+}
+
+/// Forms the directional light color from an interpolated, multiplied diffuse.
+///
+/// When every RGB channel is strictly below [`DIFFUSE_TINT_THRESHOLD`], each
+/// channel is multiplied by [`DIFFUSE_TINT`]. Each RGB channel is then clamped
+/// to 1.0, whether or not the tint applied. Alpha passes through unchanged.
+///
+/// The reference applies this rule to each directional light as it is set, so
+/// the threshold tests the per-frame value and not the keyframes.
+pub fn tint_diffuse_light(diffuse: [f32; 4]) -> [f32; 4] {
+    let [mut r, mut g, mut b, a] = diffuse;
+    if r < DIFFUSE_TINT_THRESHOLD && g < DIFFUSE_TINT_THRESHOLD && b < DIFFUSE_TINT_THRESHOLD {
+        r *= DIFFUSE_TINT[0];
+        g *= DIFFUSE_TINT[1];
+        b *= DIFFUSE_TINT[2];
+    }
+    [r.min(1.0), g.min(1.0), b.min(1.0), a]
 }
 
 // research/xim EnvironmentSection.kt ambientToColor: bias iff every RAW
@@ -602,7 +621,7 @@ pub fn sample_weather(records: &[WeatherRecord], time_minutes: u32) -> Option<We
         return None;
     }
     if records.len() == 1 {
-        return Some(records[0]);
+        return Some(with_tinted_diffuse(records[0]));
     }
     let t = time_minutes % 1440;
     let cur_hour = (t / 60) % 24;
@@ -639,7 +658,23 @@ pub fn sample_weather(records: &[WeatherRecord], time_minutes: u32) -> Option<We
     let span = (upper_t - lower_t).max(1) as f32;
     let alpha = ((now_t - lower_t) as f32 / span).clamp(0.0, 1.0);
 
-    Some(lerp_records(lower, upper, alpha, time_minutes))
+    Some(with_tinted_diffuse(lerp_records(
+        lower,
+        upper,
+        alpha,
+        time_minutes,
+    )))
+}
+
+// Forms the per-frame sun and moon lights of both banks from the interpolated
+// diffuse. Interpolating first matters: an interpolated light can fall below
+// the tint threshold even when neither keyframe does.
+fn with_tinted_diffuse(mut rec: WeatherRecord) -> WeatherRecord {
+    rec.sunlight_diffuse_entity = tint_diffuse_light(rec.sunlight_diffuse_entity);
+    rec.moonlight_diffuse_entity = tint_diffuse_light(rec.moonlight_diffuse_entity);
+    rec.sunlight_diffuse_landscape = tint_diffuse_light(rec.sunlight_diffuse_landscape);
+    rec.moonlight_diffuse_landscape = tint_diffuse_light(rec.moonlight_diffuse_landscape);
+    rec
 }
 
 fn lerp_records(a: &WeatherRecord, b: &WeatherRecord, t: f32, time_minutes: u32) -> WeatherRecord {
@@ -975,8 +1010,7 @@ mod tests {
 
         let rec = parse_weather_record(b"1200", &body).unwrap();
         assert_eq!(rec.time_minutes, 720);
-        // sunlight bytes FF,C8,64 * mul 1.0: FF/255=1.0 (>=0.8 so no bias on r);
-        // since not all channels < 0.8, no bias applied to any channel.
+        // sunlight bytes FF,C8,64 * mul 1.0 decode untinted.
         assert_eq!(rec.sunlight_diffuse_entity[0], 255.0 / 255.0);
         assert_eq!(rec.sunlight_diffuse_entity[1], 200.0 / 255.0);
         assert_eq!(rec.sunlight_diffuse_entity[2], 100.0 / 255.0);
@@ -1040,21 +1074,102 @@ mod tests {
     }
 
     #[test]
-    fn diffuse_color_applies_bias_only_when_all_channels_below_threshold() {
-        // All channels well below 0xCC/0xFF=0.8 after mul => bias applied.
+    fn diffuse_color_decodes_without_tint() {
         let c = 0x00_40_40_40; // r=g=b=0x40 (64), a=0
-        let out = diffuse_to_color(c, 1.0);
-        let base = 64.0f32 / 255.0;
-        assert!((out[0] - (base * 1.4).min(1.0)).abs() < 1e-6);
-        assert!((out[1] - (base * 1.36).min(1.0)).abs() < 1e-6);
-        assert!((out[2] - (base * 1.45).min(1.0)).abs() < 1e-6);
+        let out = diffuse_to_color(c, 1.5);
+        let want = 64.0f32 / 255.0 * 1.5;
+        assert!(out[..3].iter().all(|ch| (ch - want).abs() < 1e-6));
 
-        // One channel >= 0.8 => no bias on any channel.
-        let bright = 0x00_20_20_E0; // b=0xE0 (224)/255 ~0.88 >= 0.8
-        let out2 = diffuse_to_color(bright, 1.0);
-        assert!((out2[0] - 0xE0 as f32 / 255.0).abs() < 1e-6);
-        assert!((out2[1] - 0x20 as f32 / 255.0).abs() < 1e-6);
-        assert!((out2[2] - 0x20 as f32 / 255.0).abs() < 1e-6);
+        // Overbright values are not clamped at decode.
+        let out2 = diffuse_to_color(0x00_FF_FF_FF, 1.5);
+        assert!(out2[..3].iter().all(|ch| (ch - 1.5).abs() < 1e-6));
+    }
+
+    fn assert_rgb(got: [f32; 4], want: [f32; 3]) {
+        for i in 0..3 {
+            assert!(
+                (got[i] - want[i]).abs() < 1e-5,
+                "channel {i}: got {got:?}, want {want:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn diffuse_tint_applies_only_when_every_channel_is_below_threshold() {
+        let low = tint_diffuse_light([0.5, 0.6, 0.7, 1.0]);
+        assert_rgb(
+            low,
+            [0.5 * 1.3917, 0.6 * 1.3606, (0.7f32 * 1.4529).min(1.0)],
+        );
+        assert_eq!(low[3], 1.0);
+
+        // Exactly 0.8 is not below the strict threshold.
+        assert_rgb(tint_diffuse_light([0.5, 0.5, 0.8, 1.0]), [0.5, 0.5, 0.8]);
+        // Untinted overbright channels still clamp to 1.0.
+        assert_rgb(tint_diffuse_light([1.5, 0.2, 0.9, 0.0]), [1.0, 0.2, 0.9]);
+    }
+
+    fn mk_diffuse_rec(time: u32, diffuse: [f32; 4]) -> WeatherRecord {
+        WeatherRecord {
+            sunlight_diffuse_entity: diffuse,
+            moonlight_diffuse_entity: diffuse,
+            sunlight_diffuse_landscape: diffuse,
+            moonlight_diffuse_landscape: diffuse,
+            ..mk_rec(time, 1.0)
+        }
+    }
+
+    fn assert_all_diffuse(rec: &WeatherRecord, want: [f32; 3]) {
+        assert_rgb(rec.sunlight_diffuse_entity, want);
+        assert_rgb(rec.moonlight_diffuse_entity, want);
+        assert_rgb(rec.sunlight_diffuse_landscape, want);
+        assert_rgb(rec.moonlight_diffuse_landscape, want);
+    }
+
+    #[test]
+    fn sample_tints_interpolated_light_not_keyframes() {
+        // Each key has one channel at or above 0.8, so neither key is tinted.
+        // Their midpoint has every channel below 0.8.
+        let records = vec![
+            mk_diffuse_rec(1080, [0.9, 0.6, 0.5, 1.0]),
+            mk_diffuse_rec(1200, [0.5, 0.6, 0.9, 1.0]),
+        ];
+        assert_all_diffuse(&sample_weather(&records, 1080).unwrap(), [0.9, 0.6, 0.5]);
+        assert_all_diffuse(&sample_weather(&records, 1200).unwrap(), [0.5, 0.6, 0.9]);
+
+        let mid = sample_weather(&records, 1140).unwrap();
+        assert_all_diffuse(
+            &mid,
+            [0.7 * 1.3917, 0.6 * 1.3606, (0.7f32 * 1.4529).min(1.0)],
+        );
+        assert!((mid.sunlight_diffuse_entity[2] - 1.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn sample_leaves_light_untinted_while_a_channel_is_above_threshold() {
+        // Keys straddle 0.8 in blue: one key would be tinted alone, the other not.
+        let records = vec![
+            mk_diffuse_rec(1080, [0.3, 0.4, 1.2, 1.0]),
+            mk_diffuse_rec(1200, [0.3, 0.4, 0.6, 1.0]),
+        ];
+        // Blue is 0.9 at 1140: untinted, every channel below 1.0.
+        assert_all_diffuse(&sample_weather(&records, 1140).unwrap(), [0.3, 0.4, 0.9]);
+        // Blue is 1.2 at the first key: untinted but clamped.
+        assert_all_diffuse(&sample_weather(&records, 1080).unwrap(), [0.3, 0.4, 1.0]);
+        // Blue is 0.75 at 1170: tinted, then clamped.
+        assert_all_diffuse(
+            &sample_weather(&records, 1170).unwrap(),
+            [0.3 * 1.3917, 0.4 * 1.3606, (0.75f32 * 1.4529).min(1.0)],
+        );
+    }
+
+    #[test]
+    fn sample_tints_a_single_record() {
+        let records = vec![mk_diffuse_rec(0, [0.5, 0.5, 0.5, 1.0])];
+        assert_all_diffuse(
+            &sample_weather(&records, 720).unwrap(),
+            [0.5 * 1.3917, 0.5 * 1.3606, 0.5 * 1.4529],
+        );
     }
 
     #[test]

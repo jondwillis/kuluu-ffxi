@@ -357,9 +357,10 @@ fn ffxi_dir_to_bevy(d: [f32; 3]) -> Vec3 {
     Vec3::new(d[0], -d[1], -d[2])
 }
 
-// Split an F1 diffuse color [r,g,b,a] (already mul/bias-applied in ffxi-dat) into
-// a hue (max-normalized so color * k == the original diffuse) and a brightness k
-// in [0,1], matching how the zone/actor consumers reconstruct color * k.
+// Split an F1 diffuse color [r,g,b,a] (multiplied, tinted and clamped by
+// ffxi_dat::weather::sample_weather) into a hue (max-normalized so color * k ==
+// the original diffuse) and a brightness k in [0,1], matching how the zone/actor
+// consumers reconstruct color * k.
 fn diffuse_to_light(rgb: [f32; 3]) -> (Vec3, f32) {
     let v = Vec3::new(rgb[0], rgb[1], rgb[2]).max(Vec3::ZERO);
     let k = v.max_element();
@@ -907,10 +908,9 @@ pub fn sun_moon_system(
         let sun_rgb = e_sun_hue * e_sun_k;
         let moon_rgb = e_moon_hue * e_moon_k;
         let model_rgb = moon_rgb.lerp(sun_rgb, mix);
-        // Keep the authored overbright magnitude (>1): diffuse_to_light clamps k to 1.0,
-        // which cropped the entity directional and flattened actor form. The actor caps
-        // the ceiling (MODEL_DIR_MAX). Scalar max for the cranelift dev backend, which
-        // can't lower glam's horizontal-max intrinsic.
+        // The sampled sun and moon are clamped to 1.0 per channel, so model_k stays in
+        // [0, 1]; the actor still caps it at MODEL_DIR_MAX. Scalar max for the cranelift
+        // dev backend, which can't lower glam's horizontal-max intrinsic.
         let model_k = model_rgb.x.max(model_rgb.y).max(model_rgb.z).max(0.0);
         let model_color = if model_k > 1e-4 {
             model_rgb / model_k
