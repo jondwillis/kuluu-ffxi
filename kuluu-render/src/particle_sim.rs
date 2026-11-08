@@ -97,7 +97,7 @@ impl ElementLight {
             if toward == Vec3::ZERO {
                 (Vec3::Y, Vec3::ZERO)
             } else {
-                (toward, color * k.clamp(0.0, 1.0))
+                (toward, color * k.max(0.0))
             }
         };
         Self {
@@ -4210,6 +4210,25 @@ mod tests {
     mod immediate_bindings;
     mod wall_wash_capture;
     use ffxi_dat::particle_gen::ParticleGeneratorDef;
+
+    #[test]
+    fn element_light_keeps_an_overbright_sun_and_saturates_the_lit_colour() {
+        let zone = crate::weather::ZoneDirectionalLighting {
+            valid: true,
+            sun_dir: Vec3::Y,
+            sun_color: Vec3::new(1.0, 0.625, 0.25),
+            sun_k: 1.2,
+            ambient_landscape: Vec3::splat(0.1),
+            ..Default::default()
+        };
+        let light = ElementLight::from_zone(&zone);
+        assert!(light.lights[0].1.distance(Vec3::new(1.2, 0.75, 0.3)) < 1e-6);
+
+        let lit = light.shade(Vec4::new(0.5, 0.5, 0.5, 0.25), Vec3::Y);
+        assert!(lit.distance(Vec4::new(0.65, 0.425, 0.2, 0.25)) < 1e-6);
+        let full = light.shade(Vec4::ONE, Vec3::Y);
+        assert_eq!(full.x, 1.0);
+    }
 
     fn def(life: f32, fpe: f32, ppe: u32) -> ParticleGeneratorDef {
         ParticleGeneratorDef {

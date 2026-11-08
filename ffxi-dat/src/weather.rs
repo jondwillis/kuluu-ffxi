@@ -171,19 +171,26 @@ pub fn diffuse_to_color(byte_rgba: u32, mul: f32) -> [f32; 4] {
 /// Forms the directional light color from an interpolated, multiplied diffuse.
 ///
 /// When every RGB channel is strictly below [`DIFFUSE_TINT_THRESHOLD`], each
-/// channel is multiplied by [`DIFFUSE_TINT`]. Each RGB channel is then clamped
-/// to 1.0, whether or not the tint applied. Alpha passes through unchanged.
+/// channel is multiplied by [`DIFFUSE_TINT`] and then clamped to 1.0.
+/// Otherwise the light is returned unchanged, including channels above 1.0.
+/// Alpha always passes through unchanged.
 ///
 /// The reference applies this rule to each directional light as it is set, so
-/// the threshold tests the per-frame value and not the keyframes.
+/// the threshold tests the per-frame value and not the keyframes. An untinted
+/// light can stay overbright; fixed-function lighting saturates the lit vertex
+/// colour, not the light.
 pub fn tint_diffuse_light(diffuse: [f32; 4]) -> [f32; 4] {
-    let [mut r, mut g, mut b, a] = diffuse;
+    let [r, g, b, a] = diffuse;
     if r < DIFFUSE_TINT_THRESHOLD && g < DIFFUSE_TINT_THRESHOLD && b < DIFFUSE_TINT_THRESHOLD {
-        r *= DIFFUSE_TINT[0];
-        g *= DIFFUSE_TINT[1];
-        b *= DIFFUSE_TINT[2];
+        [
+            (r * DIFFUSE_TINT[0]).min(1.0),
+            (g * DIFFUSE_TINT[1]).min(1.0),
+            (b * DIFFUSE_TINT[2]).min(1.0),
+            a,
+        ]
+    } else {
+        diffuse
     }
-    [r.min(1.0), g.min(1.0), b.min(1.0), a]
 }
 
 // research/xim EnvironmentSection.kt ambientToColor: bias iff every RAW
@@ -1105,8 +1112,12 @@ mod tests {
 
         // Exactly 0.8 is not below the strict threshold.
         assert_rgb(tint_diffuse_light([0.5, 0.5, 0.8, 1.0]), [0.5, 0.5, 0.8]);
-        // Untinted overbright channels still clamp to 1.0.
-        assert_rgb(tint_diffuse_light([1.5, 0.2, 0.9, 0.0]), [1.0, 0.2, 0.9]);
+        // An untinted light keeps channels above 1.0.
+        assert_rgb(tint_diffuse_light([1.5, 0.2, 0.9, 0.0]), [1.5, 0.2, 0.9]);
+        assert_rgb(
+            tint_diffuse_light([1.118, 0.7, 0.5, 1.0]),
+            [1.118, 0.7, 0.5],
+        );
     }
 
     fn mk_diffuse_rec(time: u32, diffuse: [f32; 4]) -> WeatherRecord {
@@ -1154,8 +1165,8 @@ mod tests {
         ];
         // Blue is 0.9 at 1140: untinted, every channel below 1.0.
         assert_all_diffuse(&sample_weather(&records, 1140).unwrap(), [0.3, 0.4, 0.9]);
-        // Blue is 1.2 at the first key: untinted but clamped.
-        assert_all_diffuse(&sample_weather(&records, 1080).unwrap(), [0.3, 0.4, 1.0]);
+        // Blue is 1.2 at the first key: untinted and left above 1.0.
+        assert_all_diffuse(&sample_weather(&records, 1080).unwrap(), [0.3, 0.4, 1.2]);
         // Blue is 0.75 at 1170: tinted, then clamped.
         assert_all_diffuse(
             &sample_weather(&records, 1170).unwrap(),

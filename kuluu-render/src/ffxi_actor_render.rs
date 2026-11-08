@@ -6831,9 +6831,6 @@ pub fn update_ffxi_render_actor_lighting(
     const COLOR_BIAS: Vec3 = Vec3::new(1.4, 1.36, 1.45);
     const AMBIENT_BIAS_BELOW: f32 = 0.5;
     const AMBIENT_FLOOR: f32 = 0.12;
-    // The 0x2F entity sun/moon diffuse is authored overbright (up to ~1.27 at noon);
-    // clamping the model directional to 1.0 cropped that punch and flattened the form.
-    const MODEL_DIR_MAX: f32 = 1.5;
 
     // research/xim EnvironmentSection.kt getModelLightingParams,168: actors are lit by the model block's
     // entity ambient. When the zone ships 0x2F records, use that authored ambient
@@ -6878,12 +6875,7 @@ pub fn update_ffxi_render_actor_lighting(
             let c = zone_lighting.model_color;
             (
                 Vec4::new(f.x, f.y, f.z, 0.0),
-                Vec4::new(
-                    c.x,
-                    c.y,
-                    c.z,
-                    zone_lighting.model_k.clamp(0.0, MODEL_DIR_MAX),
-                ),
+                Vec4::new(c.x, c.y, c.z, zone_lighting.model_k),
             )
         } else {
             (Vec4::ZERO, Vec4::ZERO)

@@ -740,7 +740,7 @@ fn update_zone_material_lighting(
                 let f = (-to_dir).normalize_or_zero();
                 (
                     Vec4::new(f.x, f.y, f.z, 0.0),
-                    Vec4::new(color.x, color.y, color.z, k.clamp(0.0, 1.0)),
+                    Vec4::new(color.x, color.y, color.z, k),
                 )
             };
             let (d0d, d0c) = pack(

@@ -81,9 +81,10 @@ pub fn shadow_cast_direction(to_light: Vec3) -> Vec3 {
     .unwrap_or(Vec3::Y)
 }
 
-// Maps an F1 diffuse brightness k in [0,1] onto a DirectionalLight illuminance so
-// the zone/actor consumers' `k = illuminance / DIR_REF_LUX` recovers it (both use
-// DIR_REF_LUX = 12000.0).
+// Maps an F1 diffuse brightness k onto a DirectionalLight illuminance so the
+// zone/actor fallback consumers' `k = illuminance / DIR_REF_LUX` recovers it (both
+// use DIR_REF_LUX = 12000.0). Those Bevy lights stay capped at k = 1.0, because
+// weather modifiers scale their illuminance and the fallbacks clamp at 1.0 anyway.
 const DAT_DIR_REF_LUX: f32 = 12000.0;
 
 #[derive(Resource, Default, Clone, Copy, Debug)]
@@ -357,17 +358,17 @@ fn ffxi_dir_to_bevy(d: [f32; 3]) -> Vec3 {
     Vec3::new(d[0], -d[1], -d[2])
 }
 
-// Split an F1 diffuse color [r,g,b,a] (multiplied, tinted and clamped by
-// ffxi_dat::weather::sample_weather) into a hue (max-normalized so color * k ==
-// the original diffuse) and a brightness k in [0,1], matching how the zone/actor
-// consumers reconstruct color * k.
+// Split an F1 diffuse color [r,g,b,a] (as formed by ffxi_dat::weather::sample_weather)
+// into a hue (max-normalized so color * k == the original diffuse) and a brightness k,
+// matching how the zone/actor consumers reconstruct color * k. An untinted light can
+// exceed 1.0, so k is not capped; the shaders saturate the lit colour instead.
 fn diffuse_to_light(rgb: [f32; 3]) -> (Vec3, f32) {
     let v = Vec3::new(rgb[0], rgb[1], rgb[2]).max(Vec3::ZERO);
     let k = v.max_element();
     if k <= 1e-4 {
         (Vec3::ZERO, 0.0)
     } else {
-        (v / k, k.min(1.0))
+        (v / k, k)
     }
 }
 
@@ -756,7 +757,7 @@ pub fn sun_moon_system(
             } else {
                 (
                     Color::linear_rgb(hue.x, hue.y, hue.z),
-                    k * DAT_DIR_REF_LUX,
+                    k.min(1.0) * DAT_DIR_REF_LUX,
                     dir,
                 )
             }
@@ -766,7 +767,7 @@ pub fn sun_moon_system(
             let (hue, k) = diffuse_to_light([d[0], d[1], d[2]]);
             (
                 Color::linear_rgb(hue.x, hue.y, hue.z),
-                k * DAT_DIR_REF_LUX,
+                k.min(1.0) * DAT_DIR_REF_LUX,
                 sun_dir,
             )
         }
@@ -816,7 +817,10 @@ pub fn sun_moon_system(
         Some(rec) if sky.moon_altitude > 0.0 => {
             let d = rec.moonlight_diffuse_landscape;
             let (hue, k) = diffuse_to_light([d[0], d[1], d[2]]);
-            (Color::linear_rgb(hue.x, hue.y, hue.z), k * DAT_DIR_REF_LUX)
+            (
+                Color::linear_rgb(hue.x, hue.y, hue.z),
+                k.min(1.0) * DAT_DIR_REF_LUX,
+            )
         }
         Some(_) => (Color::BLACK, 0.0),
         None => moon_color_for_phase(sky.moon_illumination, sky.moon_altitude),
@@ -908,8 +912,8 @@ pub fn sun_moon_system(
         let sun_rgb = e_sun_hue * e_sun_k;
         let moon_rgb = e_moon_hue * e_moon_k;
         let model_rgb = moon_rgb.lerp(sun_rgb, mix);
-        // The sampled sun and moon are clamped to 1.0 per channel, so model_k stays in
-        // [0, 1]; the actor still caps it at MODEL_DIR_MAX. Scalar max for the cranelift
+        // model_k can exceed 1.0 when the sampled sun or moon is untinted and overbright;
+        // the actor shader saturates the lit vertex colour. Scalar max for the cranelift
         // dev backend, which can't lower glam's horizontal-max intrinsic.
         let model_k = model_rgb.x.max(model_rgb.y).max(model_rgb.z).max(0.0);
         let model_color = if model_k > 1e-4 {
@@ -1497,6 +1501,13 @@ mod tests {
         let (hue0, k0) = diffuse_to_light([0.0, 0.0, 0.0]);
         assert_eq!(hue0, Vec3::ZERO);
         assert_eq!(k0, 0.0);
+    }
+
+    #[test]
+    fn diffuse_to_light_keeps_overbright_brightness() {
+        let (hue, k) = diffuse_to_light([1.118, 0.7, 0.5]);
+        assert!((k - 1.118).abs() < 1e-6);
+        assert!((hue * k).distance(Vec3::new(1.118, 0.7, 0.5)) < 1e-6);
     }
 
     // research/xim EnvironmentManager.kt getSunPosition — the arc is a unit circle in the FFXI XY
