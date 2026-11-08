@@ -216,7 +216,7 @@ impl Host {
             &mut self.dialog,
             drive,
             ZONE,
-            &mut self.pending,
+            &self.pending,
             &mut self.sequence,
             &mut self.position,
             &self.events,
@@ -577,6 +577,10 @@ async fn acknowledgement_contract() {
                     u16::from_le_bytes(packets[1].data[14..16].try_into().unwrap()),
                     EVENT
                 );
+                assert_eq!(host.pending.len(), 1);
+                step.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+                    .await
+                    .unwrap();
                 assert!(host.pending.is_empty());
                 assert!(host.dialog.active_end().is_none());
             }
@@ -639,6 +643,9 @@ async fn server_reply_contract() {
                 [map::c2s::POS, map::c2s::EVENT_END]
             );
             assert_eq!(step.datagram_id, emitted[1].sequence);
+            step.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+                .await
+                .unwrap();
             assert!(host.pending.is_empty());
         }
         assert!(!server_ack_matches(&mut host.dialog, &packet));
@@ -857,6 +864,9 @@ async fn owner_child_server_acknowledgement_contract() {
     assert!(matches!(step.advance, Advance::Frame(_)));
     let step = host.step(Drive::Choice(0));
     assert!(matches!(step.advance, Advance::Ended { .. }));
+    step.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
     assert!(host.dialog.active_end().is_none());
 }
 
@@ -905,8 +915,11 @@ async fn pending_tag_wire_contract(host: &mut Host) {
         dialogs: Vec::new(),
         payload,
         datagram_id: super::super::datagram_header_id(sequence),
+        scope: None,
+        completion: None,
+        replay_actions: Vec::new(),
     }
-    .send(&mut host.map, previous)
+    .send(&mut host.map, previous, &mut host.dialog, &mut host.pending)
     .await
     .unwrap();
     let mut bytes = vec![0; map::MAX_DATAGRAM];
@@ -1036,13 +1049,17 @@ fn action_kinds() -> Vec<(ActionKind, bool)> {
 /// Drive a fixture event to its end, asserting it emits 0x05B EVENT_END and
 /// releases the in-event state.
 /// vendor/server/src/map/packets/c2s/0x05b_eventend.cpp
-fn end_event(host: &mut Host) {
+async fn end_event(host: &mut Host) {
     let step = host.step(Drive::Cancel);
     assert!(matches!(step.advance, Advance::Ended { .. }));
     assert_eq!(
         packets(&step).iter().map(|p| p.opcode).collect::<Vec<_>>(),
         [map::c2s::EVENT_END]
     );
+    assert!(super::super::in_event(&host.dialog, &host.pending));
+    step.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
     assert!(
         !super::super::in_event(&host.dialog, &host.pending),
         "EVENT_END released the event"
@@ -1071,7 +1088,7 @@ async fn action_event_gate_contract() {
         }
     }
 
-    end_event(&mut host);
+    end_event(&mut host).await;
     let released = super::super::in_event(&host.dialog, &host.pending);
     for (kind, _) in action_kinds() {
         let packet = super::super::build_subpacket_action(0, NPC, INDEX, &kind, released)
@@ -1104,7 +1121,7 @@ async fn item_stack_gate_contract() {
         );
     }
 
-    end_event(&mut host);
+    end_event(&mut host).await;
     let released = super::super::in_event(&host.dialog, &host.pending);
     for container in 0..container::MAX_CONTAINER_ID {
         let packet = super::super::build_subpacket_item_stack(0, container, released)
@@ -1185,6 +1202,9 @@ async fn stall_contract() {
         ffxi_event::EVENT_CANCELLED_END_PARA,
         "the 0x05B carries the cancel EndPara"
     );
+    step.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
     assert!(host.pending.is_empty());
     assert!(host.dialog.active_end().is_none());
 
@@ -1305,12 +1325,15 @@ async fn overlapping_server_triggers_preserve_the_original_event() {
                 u32::from_le_bytes(encoded[0].data[..4].try_into().unwrap()),
                 NPC
             );
+            end.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+                .await
+                .unwrap();
             assert!(host.pending.is_empty());
             assert!(prepare(
                 &mut host.dialog,
                 Drive::Tick(TICK),
                 ZONE,
-                &mut host.pending,
+                &host.pending,
                 &mut host.sequence,
                 &mut host.position,
                 &host.events,
@@ -1475,7 +1498,10 @@ async fn pending_outbox_submits_once_across_repeated_polls() {
     for _ in 0..3 {
         let step = host.step(Drive::Tick(0.0));
         assert!(step.payload.is_empty());
-        let (advance, _, _) = step.send(&mut host.map, 0).await.unwrap();
+        let (advance, _, _) = step
+            .send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+            .await
+            .unwrap();
         assert!(matches!(advance, Advance::Waiting));
         pending_outbox_no_datagram(&listener);
     }
@@ -1498,7 +1524,9 @@ async fn pending_outbox_sends_before_a_nonpoll_yield() {
     assert!(listener.recv(&mut bytes).unwrap() > 0);
     let step = host.step(Drive::Tick(0.0));
     assert!(step.payload.is_empty());
-    step.send(&mut host.map, 0).await.unwrap();
+    step.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
     pending_outbox_no_datagram(&listener);
 }
 
@@ -1537,7 +1565,10 @@ async fn pending_outbox_preserves_identical_consecutive_commands() {
     assert!(listener.recv(&mut bytes).unwrap() > 0);
     let release = host.step(Drive::ServerAck);
     assert!(release.payload.is_empty());
-    release.send(&mut host.map, 0).await.unwrap();
+    release
+        .send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
     let next = host.step(Drive::Tick(0.0));
     let encoded = packets(&next);
     assert_eq!(encoded.len(), 1);
@@ -1546,11 +1577,15 @@ async fn pending_outbox_preserves_identical_consecutive_commands() {
         u32::from_le_bytes(encoded[0].data[4..8].try_into().unwrap()),
         0
     );
-    next.send(&mut host.map, 0).await.unwrap();
+    next.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
     assert!(listener.recv(&mut bytes).unwrap() > 0);
     let poll = host.step(Drive::Tick(0.0));
     assert!(poll.payload.is_empty());
-    poll.send(&mut host.map, 0).await.unwrap();
+    poll.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
     pending_outbox_no_datagram(&listener);
 }
 
@@ -1826,7 +1861,10 @@ async fn message_publication_prepared_step_keeps_earlier_frames_before_the_final
     let step = host.step(Drive::Tick(0.0));
     assert_eq!(step.dialogs.len(), 1);
     assert!(matches!(step.advance, Advance::Frame(_)));
-    let (advance, _cues, dialogs) = step.send(&mut host.map, 0).await.unwrap();
+    let (advance, _cues, dialogs) = step
+        .send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
     let Advance::Frame(last) = advance else {
         panic!("missing final frame");
     };
@@ -1844,4 +1882,259 @@ async fn message_publication_prepared_step_keeps_earlier_frames_before_the_final
     }
     assert_eq!(frames, 2);
     assert!(host.step(Drive::Tick(0.0)).dialogs.is_empty());
+}
+
+fn completion_submission_dat() -> EventDat {
+    let mut program = vec![];
+    message(&mut program, 0);
+    publication_message(&mut program, 1);
+    program.extend([0x4e, 1]);
+    program.extend(NPC.to_le_bytes());
+    program.push(OP_SET);
+    operand(&mut program, 0x1001);
+    operand(&mut program, REFERENCE + 2);
+    program.extend([0x43, 0, OP_END]);
+    EventDat {
+        blocks: vec![block(program, vec![0, 1, 42])],
+    }
+}
+
+fn completion_submission_prepare(host: &mut Host, drive: Drive) -> Option<PreparedStep> {
+    prepare(
+        &mut host.dialog,
+        drive,
+        ZONE,
+        &host.pending,
+        &mut host.sequence,
+        &mut host.position,
+        &host.events,
+    )
+}
+
+fn completion_submission_broken_map() -> MapClient {
+    MapClient::connect_with_local_sync("[::1]:9".parse().unwrap(), [0u8; 20], "127.0.0.1:0")
+        .unwrap()
+}
+
+fn completion_submission_good_map(listener: &std::net::UdpSocket) -> MapClient {
+    MapClient::connect_with_local_sync(listener.local_addr().unwrap(), [0u8; 20], "127.0.0.1:0")
+        .unwrap()
+}
+
+#[tokio::test]
+async fn completion_submission_failure_retains_scope_and_replays_the_complete_output() {
+    let (mut host, listener) = pending_outbox_host(completion_submission_dat());
+    host.begin(FARE).await;
+    host.map = completion_submission_broken_map();
+    let end = completion_submission_prepare(&mut host, Drive::Choice(0)).unwrap();
+    assert!(matches!(end.advance, Advance::Ended { end_para: 42, .. }));
+    assert_eq!(end.dialogs.len(), 1);
+    assert_eq!(end.cues.len(), 1);
+    assert_eq!(
+        packets(&end)
+            .iter()
+            .map(|packet| packet.opcode)
+            .collect::<Vec<_>>(),
+        [map::c2s::EVENT_END, map::c2s::EVENT_END]
+    );
+    let Err(error) = end
+        .send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+    else {
+        panic!("the UDP family mismatch must fail");
+    };
+    assert!(error.to_string().contains("UDP send_to"));
+    assert_eq!(host.map.traffic_totals().0, 0);
+    assert_eq!(host.dialog.active_end(), Some((NPC, INDEX, EVENT)));
+    assert_eq!(host.pending, [(NPC, INDEX, EVENT)]);
+    assert!(!host.dialog.completion_is_prepared());
+    let retry = completion_submission_prepare(&mut host, Drive::Tick(0.0)).unwrap();
+    assert_eq!(retry.dialogs.len(), 1);
+    assert_eq!(retry.cues.len(), 1);
+    assert_eq!(packets(&retry).len(), 2);
+    host.map = completion_submission_good_map(&listener);
+    let (advance, cues, dialogs) = retry
+        .send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
+    assert!(matches!(advance, Advance::Ended { end_para: 42, .. }));
+    assert_eq!(cues.len(), 1);
+    assert_eq!(dialogs.len(), 1);
+    let mut bytes = [0; 4096];
+    let size = listener.recv(&mut bytes).unwrap();
+    let decoded = host
+        .map
+        .decode_datagram(bytes[..size].to_vec(), listener.local_addr().unwrap())
+        .unwrap();
+    let packets = framing::walk_sub_packets(&decoded[framing::FFXI_HEADER_SIZE..])
+        .map(Result::unwrap)
+        .collect::<Vec<_>>();
+    assert_eq!(packets.len(), 2);
+    assert!(packets
+        .iter()
+        .all(|packet| packet.opcode == map::c2s::EVENT_END));
+    assert!(packets
+        .iter()
+        .all(|packet| u32::from_le_bytes(packet.data[4..8].try_into().unwrap()) == 42));
+    assert_eq!(
+        packets
+            .iter()
+            .map(|packet| u16::from_le_bytes(packet.data[10..12].try_into().unwrap()))
+            .collect::<Vec<_>>(),
+        [
+            map::c2s::event_end_mode::UPDATE_PENDING,
+            map::c2s::event_end_mode::END
+        ]
+    );
+    assert!(host.dialog.active_end().is_none());
+    assert!(host.pending.is_empty());
+    assert!(completion_submission_prepare(&mut host, Drive::Tick(0.0)).is_none());
+    pending_outbox_no_datagram(&listener);
+}
+
+#[tokio::test]
+async fn completion_submission_allows_only_one_prepared_completion_owner() {
+    let (mut host, listener) = pending_outbox_host(completion_submission_dat());
+    host.begin(FARE).await;
+    let end = completion_submission_prepare(&mut host, Drive::Choice(0)).unwrap();
+    assert!(completion_submission_prepare(&mut host, Drive::Tick(0.0)).is_none());
+    assert_eq!(host.pending.len(), 1);
+    assert!(host.dialog.begin(trigger(FARE)).is_err());
+    end.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
+    let mut bytes = [0; 4096];
+    assert!(listener.recv(&mut bytes).unwrap() > 0);
+    assert!(completion_submission_prepare(&mut host, Drive::Choice(0)).is_none());
+    pending_outbox_no_datagram(&listener);
+}
+
+#[tokio::test]
+async fn completion_submission_clear_rejects_a_stale_batch_before_transmission() {
+    let (mut host, listener) = pending_outbox_host(completion_submission_dat());
+    host.begin(FARE).await;
+    let end = completion_submission_prepare(&mut host, Drive::Choice(0)).unwrap();
+    host.dialog.clear();
+    assert!(end
+        .send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .is_err());
+    assert_eq!(host.pending, [(NPC, INDEX, EVENT)]);
+    assert!(host.dialog.active_end().is_none());
+    pending_outbox_no_datagram(&listener);
+}
+
+#[tokio::test]
+async fn completion_submission_replacement_with_identical_identity_rejects_old_output() {
+    let (mut host, listener) = pending_outbox_host(completion_submission_dat());
+    host.begin(FARE).await;
+    let end = completion_submission_prepare(&mut host, Drive::Choice(0)).unwrap();
+    host.dialog.clear();
+    host.pending.clear();
+    host.begin(FARE).await;
+    assert!(end
+        .send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .is_err());
+    assert_eq!(host.dialog.active_end(), Some((NPC, INDEX, EVENT)));
+    assert_eq!(host.pending, [(NPC, INDEX, EVENT)]);
+    assert!(!host.dialog.completion_is_prepared());
+    pending_outbox_no_datagram(&listener);
+}
+
+#[tokio::test]
+async fn completion_submission_repeated_failures_keep_one_end_intent() {
+    let (mut host, listener) = pending_outbox_host(completion_submission_dat());
+    host.begin(FARE).await;
+    host.map = completion_submission_broken_map();
+    for drive in [Drive::Choice(0), Drive::Tick(0.0), Drive::ServerAck] {
+        let end = completion_submission_prepare(&mut host, drive).unwrap();
+        assert_eq!(end.dialogs.len(), 1);
+        assert_eq!(end.cues.len(), 1);
+        assert_eq!(packets(&end).len(), 2);
+        assert!(end
+            .send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+            .await
+            .is_err());
+        assert_eq!(host.pending, [(NPC, INDEX, EVENT)]);
+    }
+    host.map = completion_submission_good_map(&listener);
+    let end = completion_submission_prepare(&mut host, Drive::Tick(0.0)).unwrap();
+    end.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
+    let mut bytes = [0; 4096];
+    assert!(listener.recv(&mut bytes).unwrap() > 0);
+    pending_outbox_no_datagram(&listener);
+}
+
+#[tokio::test]
+async fn completion_submission_consumes_only_its_exact_pending_identity() {
+    let (mut host, listener) = pending_outbox_host(completion_submission_dat());
+    host.begin(FARE).await;
+    let other = [(NPC, INDEX + 1, EVENT), (NPC + 1, INDEX, EVENT)];
+    let own = host.pending.pop().unwrap();
+    host.pending.extend([other[0], own, other[1]]);
+    let end = completion_submission_prepare(&mut host, Drive::Choice(0)).unwrap();
+    end.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
+    assert_eq!(host.pending, other);
+    let mut bytes = [0; 4096];
+    assert!(listener.recv(&mut bytes).unwrap() > 0);
+    pending_outbox_no_datagram(&listener);
+}
+
+#[tokio::test]
+async fn completion_submission_failed_cancellation_retries_the_cancel_result() {
+    let mut program = vec![];
+    message(&mut program, 0);
+    program.push(OP_END);
+    let (mut host, listener) = pending_outbox_host(EventDat {
+        blocks: vec![block(program, vec![0])],
+    });
+    host.begin(FARE).await;
+    host.map = completion_submission_broken_map();
+    let end = completion_submission_prepare(&mut host, Drive::Cancel).unwrap();
+    assert!(matches!(
+        end.advance,
+        Advance::Ended {
+            end_para: ffxi_event::EVENT_CANCELLED_END_PARA,
+            ..
+        }
+    ));
+    assert!(end
+        .send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .is_err());
+    assert!(host.dialog.active_end().is_some());
+    host.map = completion_submission_good_map(&listener);
+    let end = completion_submission_prepare(&mut host, Drive::Tick(0.0)).unwrap();
+    assert!(matches!(
+        end.advance,
+        Advance::Ended {
+            end_para: ffxi_event::EVENT_CANCELLED_END_PARA,
+            ..
+        }
+    ));
+    end.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
+    let mut bytes = [0; 4096];
+    let size = listener.recv(&mut bytes).unwrap();
+    let decoded = host
+        .map
+        .decode_datagram(bytes[..size].to_vec(), listener.local_addr().unwrap())
+        .unwrap();
+    let packet = framing::walk_sub_packets(&decoded[framing::FFXI_HEADER_SIZE..])
+        .next()
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        u32::from_le_bytes(packet.data[4..8].try_into().unwrap()),
+        ffxi_event::EVENT_CANCELLED_END_PARA
+    );
+    assert!(host.dialog.active_end().is_none());
+    assert!(host.pending.is_empty());
+    pending_outbox_no_datagram(&listener);
 }

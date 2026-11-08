@@ -31,11 +31,13 @@ struct ActiveEvent {
 }
 
 /// Outcome of advancing an in-progress event after a player response.
+#[derive(Clone)]
 pub enum Advance {
     /// Show the next frame.
     Frame(DialogState),
-    /// The event is over — the caller sends EVENT_END with `end_para` as the
-    /// 0x05B `EndPara` (the VM's `Work_Zone[1]`, or a cancel sentinel).
+    /// Stage EVENT_END with `end_para` as its result value.
+    /// The result is shared Work_Zone[1], or the cancellation sentinel.
+    /// The transport owner releases the event only after successful local submission.
     Ended {
         end_para: u32,
         final_position: Option<ffxi_event::vm::scene::EventPosition>,
@@ -166,6 +168,10 @@ pub struct EventTrigger {
 }
 
 pub struct DialogSession {
+    /// Clearing or replacing an event invalidates every prepared batch from its previous generation.
+    submission_scope: u64,
+    staged_end: Option<Advance>,
+    completion_prepared: bool,
     /// Frames ordered before the scalar outcome, including after normal event finish.
     published_dialogs: Vec<DialogState>,
     dat_root: Option<Arc<DatRoot>>,
@@ -248,6 +254,9 @@ pub struct DialogSession {
 impl DialogSession {
     pub fn new(dat_root: Option<Arc<DatRoot>>, player_name: String) -> Self {
         Self {
+            submission_scope: 0,
+            staged_end: None,
+            completion_prepared: false,
             published_dialogs: Vec::new(),
             dat_root,
             player_name,
@@ -810,6 +819,9 @@ impl DialogSession {
     }
 
     fn drive(&mut self, step: impl FnOnce(&mut DialogRunner, &StringDat) -> DialogStep) -> Advance {
+        if let Some(end) = &self.staged_end {
+            return end.clone();
+        }
         let types = self.entity_types.clone();
         let (Some(strings), Some(runner), Some(active)) = (
             self.strings.as_ref(),
@@ -890,7 +902,7 @@ impl DialogSession {
         }
         self.cues.extend(cues);
         if matches!(advance, Advance::Ended { .. }) {
-            self.finish();
+            self.staged_end = Some(advance.clone());
         }
         advance
     }
@@ -981,11 +993,64 @@ impl DialogSession {
         }
     }
 
+    pub(super) fn active_submission_scope(&self) -> Option<u64> {
+        self.active.as_ref().map(|_| self.submission_scope)
+    }
+
+    pub(super) fn completion_is_prepared(&self) -> bool {
+        self.completion_prepared
+    }
+
+    /// Give one prepared completion exclusive ownership of the staged outcome.
+    pub(super) fn prepare_completion(&mut self, scope: u64) -> bool {
+        if self.active_submission_scope() != Some(scope)
+            || self.staged_end.is_none()
+            || self.completion_prepared
+        {
+            return false;
+        }
+        self.completion_prepared = true;
+        true
+    }
+
+    /// Release the staged scope only after successful local completion submission.
+    pub(super) fn commit_completion(&mut self, scope: u64) -> bool {
+        if self.active_submission_scope() != Some(scope) || !self.completion_prepared {
+            return false;
+        }
+        self.finish();
+        true
+    }
+
+    /// A failed local submission returns its ordered output to the same active scope.
+    pub(super) fn restore_prepared_output(
+        &mut self,
+        scope: u64,
+        mut cues: Vec<ResolvedCue>,
+        mut dialogs: Vec<DialogState>,
+        mut actions: Vec<ffxi_event::vm::scene::SceneAction>,
+        completion: bool,
+    ) {
+        if self.active_submission_scope() != Some(scope) {
+            return;
+        }
+        if completion {
+            self.completion_prepared = false;
+        }
+        cues.append(&mut self.cues);
+        self.cues = cues;
+        dialogs.append(&mut self.published_dialogs);
+        self.published_dialogs = dialogs;
+        actions.append(&mut self.scene_actions);
+        self.scene_actions = actions;
+    }
+
     pub(super) fn take_published_dialogs(&mut self) -> Vec<DialogState> {
         std::mem::take(&mut self.published_dialogs)
     }
 
     pub fn clear(&mut self) {
+        self.submission_scope = self.submission_scope.wrapping_add(1);
         self.published_dialogs.clear();
         self.cues.clear();
         self.scene_actions.clear();
@@ -993,6 +1058,8 @@ impl DialogSession {
     }
 
     fn finish(&mut self) {
+        self.staged_end = None;
+        self.completion_prepared = false;
         self.runner = None;
         self.active = None;
         self.frame_was_up = false;
@@ -2584,6 +2651,14 @@ mod zone_text_skew_tests {
 
 #[cfg(test)]
 pub(crate) mod tests {
+    fn accept_completion_for_test(session: &mut super::DialogSession) {
+        let scope = session
+            .active_submission_scope()
+            .expect("staged active scope");
+        assert!(session.prepare_completion(scope));
+        assert!(session.commit_completion(scope));
+    }
+
     use super::*;
 
     #[test]
@@ -3710,6 +3785,8 @@ pub(crate) mod tests {
                 ..
             } if final_position == *position
         ));
+        assert!(session.active_end().is_some());
+        accept_completion_for_test(&mut session);
         assert!(session.active_end().is_none());
     }
 
@@ -3832,6 +3909,9 @@ pub(crate) mod tests {
                         }
                     ));
                 }
+                if !clear {
+                    accept_completion_for_test(&mut session);
+                }
                 assert!(session.runner.is_none());
                 assert!(session.active_end().is_none());
                 assert!(session.liveness.is_none());
@@ -3951,6 +4031,8 @@ pub(crate) mod tests {
             session.tick(0.0),
             Advance::Ended { error: None, .. }
         ));
+        assert!(session.active_end().is_some());
+        accept_completion_for_test(&mut session);
         assert!(session.runner.is_none());
     }
 
@@ -4015,6 +4097,8 @@ pub(crate) mod tests {
         );
         assert!(line.contains("no opcode can advance"), "{line}");
         assert!(line.ends_with("; cancelled."), "{line}");
+        assert!(session.active_end().is_some());
+        accept_completion_for_test(&mut session);
         assert!(session.active_end().is_none());
     }
 
@@ -4148,6 +4232,8 @@ pub(crate) mod tests {
             };
             assert!(line.contains("server did not answer"), "{line}");
             assert!(line.ends_with("; cancelled."), "{line}");
+            assert!(session.active_end().is_some());
+            accept_completion_for_test(&mut session);
             assert!(session.active_end().is_none());
         }
     }

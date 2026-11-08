@@ -2632,7 +2632,10 @@ async fn begin_server_event(
         position,
         event_tx,
     );
-    if let Err(error) = initial.send(map, server_last_seq).await {
+    if let Err(error) = initial
+        .send(map, server_last_seq, dialog_session, pending_event_end)
+        .await
+    {
         tracing::warn!(%error, event_id, "initial event action submission failed");
         dialog_session.clear();
         cutscene.end(crate::event_dialog::EventSessionExit::Cancelled, event_tx);
@@ -3059,9 +3062,11 @@ async fn keepalive_loop(
                         // c2s/0x05b_eventend.cpp GP_CLI_COMMAND_EVENTEND::process).
                         } else if let Some(step) = event_transport::prepare(
                                 &mut dialog_session, event_transport::Drive::Cancel, current_zone_id,
-                                &mut pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
+                                &pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
                             ) {
-                            let (advance, cues, dialogs) = step.send(map, server_last_seq).await?;
+                            let (advance, cues, dialogs) = step
+                                .send(map, server_last_seq, &mut dialog_session, &mut pending_event_end)
+                                .await?;
                             for cue in cues {
                                 cutscene.push(cue, &event_tx);
                             }
@@ -3240,9 +3245,11 @@ async fn keepalive_loop(
                         // advance; only send EVENT_END once it ends.
                         } else if let Some(step) = event_transport::prepare(
                                 &mut dialog_session, event_transport::Drive::Choice(choice), current_zone_id,
-                                &mut pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
+                                &pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
                             ) {
-                            let (advance, cues, dialogs) = step.send(map, server_last_seq).await?;
+                            let (advance, cues, dialogs) = step
+                                .send(map, server_last_seq, &mut dialog_session, &mut pending_event_end)
+                                .await?;
                             for cue in cues {
                                 cutscene.push(cue, &event_tx);
                             }
@@ -4659,9 +4666,11 @@ async fn keepalive_loop(
                 // answers, and every cue lands on one frame.
                 if let Some(step) = event_transport::prepare(
                         &mut dialog_session, event_transport::Drive::Tick(SESSION_TICK_PERIOD.as_secs_f32()), current_zone_id,
-                        &mut pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
+                        &pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
                     ) {
-                    let (advance, cues, dialogs) = step.send(map, server_last_seq).await?;
+                    let (advance, cues, dialogs) = step
+                        .send(map, server_last_seq, &mut dialog_session, &mut pending_event_end)
+                        .await?;
                     for cue in cues {
                         cutscene.push(cue, &event_tx);
                     }
@@ -5131,10 +5140,13 @@ async fn keepalive_loop(
                                 };
                                 let Some(step) = event_transport::prepare(
                                     &mut dialog_session, event_transport::Drive::ServerAck,
-                                    current_zone_id, &mut pending_event_end, &mut sub_seq,
+                                    current_zone_id, &pending_event_end, &mut sub_seq,
                                     &mut self_pos, &event_tx,
                                 ) else { continue; };
-                                let (advance, cues, dialogs) = match step.send(map, server_last_seq).await {
+                                let (advance, cues, dialogs) = match step
+                                    .send(map, server_last_seq, &mut dialog_session, &mut pending_event_end)
+                                    .await
+                                {
                                     Ok(outcome) => outcome,
                                     Err(error) => {
                                         tracing::warn!(%error, "event acknowledgement send failed");

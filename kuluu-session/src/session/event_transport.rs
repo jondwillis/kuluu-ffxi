@@ -22,6 +22,9 @@ pub(super) struct PreparedStep {
     dialogs: Vec<crate::state::DialogState>,
     payload: Vec<u8>,
     datagram_id: u16,
+    scope: Option<u64>,
+    completion: Option<(u32, u16, u16)>,
+    replay_actions: Vec<SceneAction>,
 }
 
 impl PreparedStep {
@@ -29,10 +32,40 @@ impl PreparedStep {
         self,
         map: &mut MapClient,
         server_last_seq: u16,
+        dialog: &mut DialogSession,
+        pending: &mut Vec<(u32, u16, u16)>,
     ) -> anyhow::Result<(Advance, Vec<ResolvedCue>, Vec<crate::state::DialogState>)> {
+        if self
+            .scope
+            .is_some_and(|scope| dialog.active_submission_scope() != Some(scope))
+        {
+            anyhow::bail!("prepared event scope is no longer active");
+        }
         if !self.payload.is_empty() {
-            map.send_encrypted(&self.payload, self.datagram_id, server_last_seq)
-                .await?;
+            if let Err(error) = map
+                .send_encrypted(&self.payload, self.datagram_id, server_last_seq)
+                .await
+            {
+                if let Some(scope) = self.scope {
+                    dialog.restore_prepared_output(
+                        scope,
+                        self.cues,
+                        self.dialogs,
+                        self.replay_actions,
+                        self.completion.is_some(),
+                    );
+                }
+                return Err(error);
+            }
+        }
+        if let Some(identity) = self.completion {
+            if let Some(scope) = self.scope {
+                if dialog.commit_completion(scope) {
+                    if let Some(index) = pending.iter().position(|&entry| entry == identity) {
+                        pending.remove(index);
+                    }
+                }
+            }
         }
         Ok((self.advance, self.cues, self.dialogs))
     }
@@ -106,6 +139,7 @@ pub(super) fn prepare_initial(
     events: &EventSender,
 ) -> PreparedStep {
     let actions = dialog.drain_scene_actions(&DrivePermit(()));
+    let replay_actions = actions.clone();
     let payload = encode_scene_actions(actions, identity, zone, sequence, position, events);
     PreparedStep {
         advance: Advance::Waiting,
@@ -113,6 +147,9 @@ pub(super) fn prepare_initial(
         dialogs: Vec::new(),
         payload,
         datagram_id: super::datagram_header_id(*sequence),
+        scope: dialog.active_submission_scope(),
+        completion: None,
+        replay_actions,
     }
 }
 
@@ -120,13 +157,20 @@ pub(super) fn prepare(
     dialog: &mut DialogSession,
     drive: Drive,
     zone: u16,
-    pending: &mut Vec<(u32, u16, u16)>,
+    pending: &[(u32, u16, u16)],
     sequence: &mut u16,
     position: &mut Position,
     events: &EventSender,
 ) -> Option<PreparedStep> {
     let (actor, index, event) = dialog.active_end()?;
+    let scope = dialog.active_submission_scope()?;
+    if dialog.completion_is_prepared() {
+        return None;
+    }
     let advance = dialog.step(drive, &DrivePermit(()));
+    if matches!(advance, Advance::Ended { .. }) && !dialog.prepare_completion(scope) {
+        return None;
+    }
     dialog.trace_step(&advance);
     let cues = dialog.take_cues();
     let mut actions = dialog.drain_scene_actions(&DrivePermit(()));
@@ -140,6 +184,7 @@ pub(super) fn prepare(
             actions.push(SceneAction::PlayerPosition(*final_position));
         }
     }
+    let replay_actions = actions.clone();
     let mut payload = encode_scene_actions(
         actions,
         (actor, index, event),
@@ -149,7 +194,7 @@ pub(super) fn prepare(
         events,
     );
     if let Advance::Ended { end_para, .. } = &advance {
-        if super::take_pending_event_end(pending, actor, event) {
+        if pending.contains(&(actor, index, event)) {
             // vendor/server/src/map/map_networking.cpp MapNetworking::parse dispatches in payload order.
             payload.extend(super::build_subpacket_event_end(
                 *sequence,
@@ -165,6 +210,9 @@ pub(super) fn prepare(
     }
     let dialogs = dialog.take_published_dialogs();
     Some(PreparedStep {
+        completion: matches!(advance, Advance::Ended { .. }).then_some((actor, index, event)),
+        scope: Some(scope),
+        replay_actions,
         advance,
         cues,
         dialogs,

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.4.3.3",
+  "parent": "kuluu-next-f6s0.18.4.3",
+  "scope": "Independently specified native prepared-submission ownership. Original completion-phase policy is unchanged.",
+  "base_commit": "e744c5d2acb78ceb7b07658618dd818bc6e52951",
+  "source_sha256": {
+    "kuluu-session/src/event_dialog.rs": "c077a003647bc352794221692914a24c83a247828c55ff4b08906c278c83fec1",
+    "kuluu-session/src/session/event_transport.rs": "9072512e0422b177524e49904f5f8eee67df5b9e34ac03b5bee2fbccdeeef50a",
+    "kuluu-session/src/session/event_transport/contracts.rs": "443c9b4855c0255ff22c760461a27b254a8542466a8769d7da78824f4a28ad03",
+    "kuluu-session/src/session/mod.rs": "0f1733de031b49b400c716213b512ce5841d63c5abf7a2e133a42ff7054410ca"
+  },
+  "concurrent_module_overlay": {
+    "before": "756432e59c9b47bfe5fd0e33b3f49cf3deac52548cf742ebba0cc91ea857f459",
+    "after": "3571ed7ffe1e77d4160f4841484a86811c6641a7b3d37f57aec4f91be1da54ff",
+    "patch_sha256": "7778b2c1b568bf047956875f9c89f18baf8643a5fc36b90d69f61a9f840ea925"
+  },
+  "native_reproduction": {
+    "base": "e744c5d2acb78ceb7b07658618dd818bc6e52951",
+    "probe_sha256": "79d07d8c57dabbd8c2074268a1b72f7ad9642e37f66ac1ec93c449dc30c9cca4",
+    "candidate_sha256": "94444a06c97dd0ba5f1137fc2e4dd792e8269fa977fb9468a408234605fa2615",
+    "log_sha256": "ccb94f9e82cbb09f79231a499de532fb044c27e93adbe4ff97a8bb631d876e99",
+    "before": "An actual UDP family-mismatch failure left no active event and no pending completion identity.",
+    "candidate": "The same failure retains the active scope, pending identity, staged result, command, cue and preceding dialog output. A later successful send commits cleanup.",
+    "boundary": "Loopback UDP with synthetic event data. No real account, client or server was used."
+  },
+  "architecture": {
+    "controller": "DialogSession retains the runner and cloned end outcome until successful local submission. Repeated drives return the staged outcome without re-executing bytecode.",
+    "exclusive_completion_owner": "One prepared completion claims the staged end outcome. Another prepare returns no batch while that owner remains outstanding.",
+    "scope": "Each clear/replacement advances a scope generation. Prepared batches validate their scope before transmission; identical actor/event identities cannot revive old output.",
+    "transport": "PreparedStep remains the sole packet submission owner. It commits the staged event and removes its exact actor/index/event tuple only after success.",
+    "prepare_contract": "Preparation reads pending identities through a slice. It cannot remove their Vec entries.",
+    "failure": "A failed local send returns captured actions, cues and dialogs to the same active scope in order. A failed completion also releases its preparation claim for retry.",
+    "admission_and_input": "A staged completion still owns the active event. Overlapping begin is rejected, and existing action/item gates stay blocked until commit.",
+    "cleanup": "Scope clear invalidates stale batches and discards queued event output. Successful commit releases the runner and staged outcome.",
+    "plugin_boundary": "Preserve the pure session/transport boundary and existing CutscenePlugin/DialogUiPlugin integration through kuluu-next-7m8.25. No additional completion sender or scheduler.",
+    "profiles": "The existing native session transport is shared by current compositions. No optional feature or replacement owner is introduced.",
+    "wire_history": "Existing native completion and pending-command serializers remain unchanged. Their historical server references are not original-behavior authorities."
+  },
+  "verification": {
+    "event_library_passed": 293,
+    "session_library_passed": 805,
+    "existing_session_ignored": 2,
+    "new_transport_tests": 7,
+    "baseline_probe_passed": 1,
+    "cases": [
+      "Failed normal completion preserves scope and restores its complete ordered output.",
+      "Only one completion can remain prepared; another begin is rejected while it owns the event.",
+      "Clear rejects stale prepared output before UDP transmission.",
+      "Replacement with identical actor/event identity cannot accept an old scope batch.",
+      "Three consecutive local failures retain one intent and one copy of each output.",
+      "Successful completion removes only its exact pending tuple, preserving unrelated identities.",
+      "Failed cancellation retries the cancellation result."
+    ],
+    "wire_readback": "An actual decrypted loopback datagram contains one UPDATE_PENDING followed by one END, both retaining result 42. No additional datagram is observed.",
+    "october_dat": {
+      "passed": 4,
+      "install": "build/game-installs/30261006_0",
+      "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "profile": "retail-2026-10",
+      "overlays": [],
+      "skip_guard": "Explicit install output contains no SKIP."
+    },
+    "strict_clippy": "Event/session production libraries pass -D warnings with the existing disallowed_methods allowance.",
+    "format": "Owned standalone files are formatted with rustfmt. Shared-module edits preserve unrelated baseline and concurrent formatting.",
+    "comment_review": "Reviewed only authored or changed comments against docs/comment-policy.md. Preserved result-field explanations and historical wire references.",
+    "logs_sha256": {
+      "tests.log": "7c0e9934d9478d54a6f09969da4cfacdc53658f6f02c6a8e67ae744f1c161e44",
+      "transport.log": "2fbfed9a0ce707675894e54b4547907fc8c18032f4d1a3001ba729caf741517b",
+      "clippy.log": "f5fcc437c732f68dc914f2cc5044b68067ce5e3835b14ecc5f45f258f679ad69"
+    },
+    "artifacts": "artifacts/event-completion-submission-20261108",
+    "storage": "Shared storage cap and free reserve are satisfied. No eviction was required."
+  },
+  "reference_scope": {
+    "commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_source_changes": "none",
+    "relationship": "This native transaction correction has no original allocator or UDP-delivery equivalence claim.",
+    "research": "No original instructions were executed during implementation."
+  },
+  "remaining_acceptance": [
+    "Implement the qualified original task retirement, global phases, deferred restoration and completion request policy in the parent.",
+    "Existing initial/undriveable auto-release handling remains outside the prepared completion transaction.",
+    "PreparedStep remains a must-use owner; scope clear invalidates dropped or interrupted event work.",
+    "Local send success does not prove exactly-once delivery or server acknowledgement.",
+    "Paired live and rendered acceptance remains open. No numerical fidelity score is established."
+  ]
+}
