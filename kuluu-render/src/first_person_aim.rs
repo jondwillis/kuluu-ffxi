@@ -220,6 +220,76 @@ mod tests {
         assert!(settled.z.abs() < 0.005);
     }
 
+    fn glance_angles(direction: Vec3, forward: Vec3) -> Vec2 {
+        let flat = direction.with_y(0.0).normalize();
+        Vec2::new(
+            forward.cross(flat).y.atan2(forward.dot(flat)),
+            direction.y.asin() - first_person_default_pitch(),
+        )
+    }
+
+    #[test]
+    fn held_keys_hold_the_glance_limit_and_release_recentres() {
+        let (eye, forward) = (Vec3::ZERO, Vec3::X);
+        for axes in [Vec2::X, Vec2::NEG_X, Vec2::Y, Vec2::NEG_Y] {
+            let mut model = AimModel::default();
+            model.step(eye, forward, Vec2::ZERO, None);
+            let mut direction = Vec3::ZERO;
+            for _ in 0..90 {
+                direction = model.step(eye, forward, axes, None);
+            }
+            let held = glance_angles(direction, forward);
+            assert!(
+                (held - axes * GLANCE_LIMIT).abs().max_element() < 0.005,
+                "{axes}: {held}"
+            );
+            for _ in 0..30 {
+                direction = model.step(eye, forward, axes, None);
+            }
+            assert!(
+                (glance_angles(direction, forward) - held)
+                    .abs()
+                    .max_element()
+                    < 1e-4
+            );
+            for _ in 0..90 {
+                direction = model.step(eye, forward, Vec2::ZERO, None);
+            }
+            let centred = glance_angles(direction, forward);
+            assert!(centred.abs().max_element() < 0.005, "{axes}: {centred}");
+        }
+    }
+
+    #[test]
+    fn glance_target_eases_a_quarter_of_the_remainder_per_reference_frame() {
+        let mut model = AimModel::default();
+        for frame in 1..=40 {
+            model.step(Vec3::ZERO, Vec3::X, Vec2::X, None);
+            let elapsed = frame as f32 * STEP;
+            let expected = GLANCE_LIMIT.x * (1.0 - 0.75_f32.powf(elapsed * 30.0));
+            assert!((model.glance.x - expected).abs() < 1e-4, "frame {frame}");
+        }
+        for frame in 1..=40 {
+            model.step(Vec3::ZERO, Vec3::X, Vec2::ZERO, None);
+            let start = GLANCE_LIMIT.x * (1.0 - 0.75_f32.powi(40));
+            let expected = start * 0.75_f32.powi(frame);
+            assert!(
+                (model.glance.x - expected).abs() < 1e-4,
+                "release frame {frame}"
+            );
+        }
+    }
+
+    #[test]
+    fn partial_stick_deflection_scales_the_glance_target() {
+        let mut model = AimModel::default();
+        for _ in 0..90 {
+            model.step(Vec3::ZERO, Vec3::X, Vec2::new(0.5, -0.25), None);
+        }
+        let expected = Vec2::new(0.5, -0.25) * GLANCE_LIMIT;
+        assert!((model.glance - expected).abs().max_element() < 1e-4);
+    }
+
     fn test_app() -> App {
         let mut app = App::new();
         app.init_resource::<Time>()
@@ -286,6 +356,65 @@ mod tests {
                 Vec2::ZERO
             );
         }
+    }
+
+    #[test]
+    fn held_glance_turns_the_view_but_not_the_body() {
+        let mut app = test_app();
+        let body = app
+            .world_mut()
+            .query_filtered::<&Transform, With<IsSelf>>()
+            .single(app.world())
+            .unwrap()
+            .rotation;
+        for _ in 0..90 {
+            app.world_mut()
+                .resource_mut::<FirstPersonAimInput>()
+                .keyboard_pad = Vec2::X;
+            tick(&mut app);
+        }
+        let rotation = app
+            .world_mut()
+            .query_filtered::<&Transform, With<IsSelf>>()
+            .single(app.world())
+            .unwrap()
+            .rotation;
+        assert_eq!(rotation, body);
+        // The identity body faces +X, which is chase yaw -PI/2.
+        let facing = -std::f32::consts::FRAC_PI_2;
+        let yaw = app.world().resource::<ChaseCamera>().yaw;
+        assert!((yaw - (facing + GLANCE_LIMIT.x)).abs() < 0.005, "{yaw}");
+        app.world_mut()
+            .resource_mut::<FirstPersonAimInput>()
+            .keyboard_pad = Vec2::ZERO;
+        for _ in 0..90 {
+            tick(&mut app);
+        }
+        let yaw = app.world().resource::<ChaseCamera>().yaw;
+        assert!((yaw - facing).abs() < 0.005, "{yaw}");
+    }
+
+    #[test]
+    fn third_person_ignores_glance_input() {
+        let mut app = test_app();
+        *app.world_mut().resource_mut::<CameraMode>() = CameraMode::Chase;
+        let before = (
+            app.world().resource::<ChaseCamera>().yaw,
+            app.world().resource::<ChaseCamera>().pitch,
+        );
+        for _ in 0..30 {
+            app.world_mut()
+                .resource_mut::<FirstPersonAimInput>()
+                .keyboard_pad = Vec2::ONE;
+            tick(&mut app);
+            let chase = app.world().resource::<ChaseCamera>();
+            assert_eq!((chase.yaw, chase.pitch), before);
+        }
+        assert!(app
+            .world()
+            .resource::<FirstPersonAimState>()
+            .owner
+            .is_none());
     }
 
     #[test]
