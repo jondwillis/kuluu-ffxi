@@ -62,7 +62,7 @@ use kuluu_render::{
 use kuluu_session::auth_client::AuthClient;
 use kuluu_session::lobby_client::LobbyClient;
 use kuluu_session::reactor::ReactorConfig;
-use kuluu_session::{spawn_session_with_reactor, SessionHandle};
+use kuluu_session::{spawn_session_with_reactor_and_action_receipts, SessionHandle};
 use tokio::runtime::Handle as RtHandle;
 
 use crate::launcher::Defaults;
@@ -609,6 +609,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     );
     app.add_plugins((
         ViewerCorePlugin::<NativeSource>::default(),
+        kuluu_render::source_receipts::SourceReceiptPlugin::<NativeSource>::default(),
         HudPlugin,
         MousePlugin,
         launcher_backdrop::LauncherBackdropPlugin,
@@ -936,7 +937,7 @@ fn despawn_ingame_entities(
     *speed_suppression_latch = kuluu_render::debug_chat::SpeedSuppressionLatch::default();
 
     *scene = SceneState::default();
-    events.recent.clear();
+    events.clear();
 
     entity_motion.by_id.clear();
     animation_blends.by_id.clear();
@@ -1383,15 +1384,17 @@ fn bridge_connecting(
     };
 
     let _guard = runtime.0.enter();
-    let SessionHandle {
-        state_rx,
-        cmd_tx,
-        event_tx,
-        entity_changes_rx,
-        session_task: _,
-        folder_task: _,
-    } = spawn_session_with_reactor(cfg, ReactorConfig::player());
-    let event_rx = event_tx.subscribe();
+    let (
+        SessionHandle {
+            state_rx,
+            cmd_tx,
+            event_tx,
+            entity_changes_rx,
+            session_task: _,
+            folder_task: _,
+        },
+        action_receipts,
+    ) = spawn_session_with_reactor_and_action_receipts(cfg, ReactorConfig::player());
 
     let debug_ctrl = kuluu_session::debug_control::DebugControl::new_shared();
     commands.insert_resource(DebugControlHandle(debug_ctrl.clone()));
@@ -1467,10 +1470,10 @@ fn bridge_connecting(
         }
     }
 
-    commands.insert_resource(NativeSource::new(
+    commands.insert_resource(NativeSource::with_action_receipts(
         &runtime.0,
         state_rx,
-        event_rx,
+        action_receipts,
         entity_changes_rx,
     ));
     commands.insert_resource(CommandTx(cmd_tx));

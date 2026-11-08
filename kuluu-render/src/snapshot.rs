@@ -6,7 +6,8 @@ use kuluu_snapshot::{
 };
 
 use crate::entity_table::EntityTable;
-use crate::source::SceneSource;
+use crate::source::{SceneSource, SourceEventUpdate};
+use crate::source_receipts::{ActionReceiptFacts, ReceiptScope};
 
 pub const CHAT_HISTORY_CAP: usize = 256;
 
@@ -97,11 +98,89 @@ pub struct EventLog {
     pub recent: std::collections::VecDeque<ViewerEvent>,
 
     pub pushed_total: u64,
+    action_receipts: std::collections::BTreeMap<u64, Box<ActionReceiptFacts>>,
+    receipt_context: Option<(u64, u64)>,
+    receipt_scope: Option<ReceiptScope>,
+    receipt_revision: u64,
 }
 
 pub const EVENT_LOG_CAP: usize = 64;
 
 impl EventLog {
+    /// Advances on source/context invalidation; ring eviction preserves it.
+    pub fn receipt_revision(&self) -> u64 {
+        self.receipt_revision
+    }
+
+    fn retire_receipt_facts(&mut self) {
+        self.action_receipts.clear();
+        self.receipt_revision = self
+            .receipt_revision
+            .checked_add(1)
+            .expect("receipt revision exhausted");
+    }
+
+    pub fn action_receipt(&self, index: u64) -> Option<&ActionReceiptFacts> {
+        self.action_receipts.get(&index).map(Box::as_ref)
+    }
+
+    pub(crate) fn receipt_context(&self) -> Option<(u64, u64)> {
+        self.receipt_context
+    }
+
+    pub(crate) fn set_receipt_context(&mut self, context: Option<(u64, u64)>) {
+        if self.receipt_context != context {
+            self.retire_receipt_facts();
+            if self.receipt_scope.map(|scope| scope.source_id) != context.map(|(source, _)| source)
+            {
+                self.receipt_scope = None;
+            }
+            self.receipt_context = context;
+        }
+    }
+
+    /// Clears retained events and facts without reusing global event indices.
+    pub fn clear(&mut self) {
+        self.recent.clear();
+        self.invalidate_receipts();
+        self.receipt_context = None;
+    }
+
+    pub fn invalidate_receipts(&mut self) {
+        self.retire_receipt_facts();
+        self.receipt_scope = None;
+    }
+
+    fn push_source_update(&mut self, update: SourceEventUpdate) {
+        match update {
+            SourceEventUpdate::Invalidate => self.invalidate_receipts(),
+            SourceEventUpdate::Scope(scope) => {
+                if !self
+                    .receipt_scope
+                    .is_some_and(|previous| previous.same_identity(&scope))
+                {
+                    self.retire_receipt_facts();
+                }
+                self.receipt_scope = Some(scope);
+            }
+            SourceEventUpdate::Event(envelope) => {
+                let index = self.pushed_total;
+                let is_action = matches!(&envelope.event, ViewerEvent::ActionStarted { .. });
+                self.push(envelope.event);
+                if let Some(facts) = envelope.action_receipt.filter(|facts| {
+                    is_action
+                        && self.receipt_context
+                            == Some((facts.scope.source_id, facts.catalog_generation))
+                        && self
+                            .receipt_scope
+                            .is_some_and(|scope| scope.same_identity(&facts.scope))
+                }) {
+                    self.action_receipts.insert(index, facts);
+                }
+            }
+        }
+    }
+
     /// The ring's entries paired with their `pushed_total`-based global index. Two consumers that each
     /// hold a private cursor and drain different numbers of entries still agree on which event an entry
     /// is, because the index comes from the log rather than from either reader — what lets one swing get
@@ -126,6 +205,8 @@ impl EventLog {
         }
         self.recent.push_back(ev);
         self.pushed_total += 1;
+        let first = self.pushed_total.saturating_sub(self.recent.len() as u64);
+        self.action_receipts.retain(|index, _| *index >= first);
     }
 }
 
@@ -187,8 +268,8 @@ pub fn ingest_system<
         table.apply_delta(&delta);
     }
 
-    for ev in source.drain_events() {
-        events.push(ev);
+    for update in source.drain_event_updates() {
+        events.push_source_update(update);
     }
 }
 

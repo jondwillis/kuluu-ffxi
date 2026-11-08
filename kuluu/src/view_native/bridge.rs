@@ -1,6 +1,8 @@
 use std::collections::HashSet;
 
 mod mailbox;
+mod receipts;
+use receipts::FoldedInput;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
@@ -159,11 +161,16 @@ async fn run_translator(
     }
 }
 
+enum NativeEvents {
+    Legacy(broadcast::Receiver<AgentEvent>),
+    Folded(FoldedInput),
+}
+
 #[derive(Resource)]
 pub struct NativeSource {
     mailbox: SnapshotMailbox,
     translator: JoinHandle<()>,
-    event_rx: broadcast::Receiver<AgentEvent>,
+    events: NativeEvents,
     warned_translator_gone: bool,
     /// Newest entity-delta frame not yet handed to the render thread (see
     /// `poll_snapshot`): stashed so ingest applies it after the snapshot slot.
@@ -181,6 +188,34 @@ impl NativeSource {
         event_rx: broadcast::Receiver<AgentEvent>,
         entity_changes_rx: mpsc::UnboundedReceiver<EntityChanges>,
     ) -> Self {
+        Self::from_events(
+            runtime,
+            state_rx,
+            NativeEvents::Legacy(event_rx),
+            entity_changes_rx,
+        )
+    }
+
+    pub fn with_action_receipts(
+        runtime: &RtHandle,
+        state_rx: watch::Receiver<SessionState>,
+        receipts: kuluu_session::action_receipts::ActionReceiptReceiver,
+        entity_changes_rx: mpsc::UnboundedReceiver<EntityChanges>,
+    ) -> Self {
+        Self::from_events(
+            runtime,
+            state_rx,
+            NativeEvents::Folded(FoldedInput::new(receipts)),
+            entity_changes_rx,
+        )
+    }
+
+    fn from_events(
+        runtime: &RtHandle,
+        state_rx: watch::Receiver<SessionState>,
+        events: NativeEvents,
+        entity_changes_rx: mpsc::UnboundedReceiver<EntityChanges>,
+    ) -> Self {
         let mailbox = SnapshotMailbox::default();
         let translator = runtime.spawn(run_translator(
             state_rx,
@@ -190,7 +225,7 @@ impl NativeSource {
         Self {
             mailbox,
             translator,
-            event_rx,
+            events,
             warned_translator_gone: false,
             pending_delta: None,
             last_rebuild_us: 0,
@@ -251,20 +286,62 @@ impl SceneSource for NativeSource {
     }
 
     fn drain_events(&mut self) -> Vec<wire::ViewerEvent> {
+        self.drain_event_updates()
+            .into_iter()
+            .filter_map(|update| match update {
+                kuluu_render::source::SourceEventUpdate::Event(envelope) => Some(envelope.event),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn receipt_source_id(&self) -> Option<u64> {
+        if self.translator.is_finished() {
+            None
+        } else {
+            match &self.events {
+                NativeEvents::Folded(folded) => folded.source_id(),
+                NativeEvents::Legacy(_) => None,
+            }
+        }
+    }
+
+    fn prepare_receipt_context(&mut self, catalog: Option<u64>) {
+        if let NativeEvents::Folded(folded) = &mut self.events {
+            folded.prepare_context(if self.translator.is_finished() {
+                None
+            } else {
+                catalog
+            });
+        }
+    }
+
+    fn drain_event_updates(&mut self) -> Vec<kuluu_render::source::SourceEventUpdate> {
+        use kuluu_render::source::{SourceEvent, SourceEventUpdate};
+        if let NativeEvents::Folded(folded) = &mut self.events {
+            if self.translator.is_finished() {
+                folded.lose_context();
+            }
+            return folded.drain();
+        }
         let mut out = Vec::new();
+        let NativeEvents::Legacy(receiver) = &mut self.events else {
+            unreachable!("folded events returned above");
+        };
         loop {
-            match self.event_rx.try_recv() {
+            match receiver.try_recv() {
                 Ok(ev) => {
-                    if let Some(translated) = event_to_viewer_event(ev) {
-                        out.push(translated);
+                    if let Some(event) = event_to_viewer_event(ev) {
+                        out.push(SourceEventUpdate::Event(SourceEvent {
+                            event,
+                            action_receipt: None,
+                        }));
                     }
                 }
                 Err(broadcast::error::TryRecvError::Empty) => break,
                 Err(broadcast::error::TryRecvError::Lagged(skipped)) => {
-                    // Critical UI transitions recover from snapshot generations;
-                    // the skipped events themselves are gone.
                     tracing::warn!(skipped, "native event stream lagged; events dropped");
-                    continue;
+                    out.push(SourceEventUpdate::Invalidate);
                 }
                 Err(broadcast::error::TryRecvError::Closed) => break,
             }

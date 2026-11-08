@@ -1,0 +1,401 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.10.1.3",
+  "scope": "Native host receipt acquisition and exact renderer-index association. No original admission, clock, pixels or live Casting Time acceptance.",
+  "source": {
+    "base": "cf888c1f656e8da206e3943e356d80ae43189f11",
+    "tracked": [
+      "kuluu-render/src/lib.rs",
+      "kuluu-render/src/snapshot.rs",
+      "kuluu-render/src/source.rs",
+      "kuluu-session/src/action_receipts.rs",
+      "kuluu-session/src/event_bus.rs",
+      "kuluu-session/src/lib.rs",
+      "kuluu-session/src/session/mod.rs",
+      "kuluu/src/view_native/bridge.rs",
+      "kuluu/src/view_native/mod.rs"
+    ],
+    "new": [
+      "kuluu-render/src/source_receipts.rs",
+      "kuluu-render/src/source_receipts/tests.rs",
+      "kuluu/src/view_native/bridge/receipts.rs"
+    ],
+    "sha256": {
+      "kuluu-render/src/lib.rs": "5150c9300ec6c8388163194513ef8d4df81bba36bc785d5f4c3685196e7a1879",
+      "kuluu-render/src/snapshot.rs": "c21674f058877b801122402418902b2fd7ec719b5217b0c7222ada3369857307",
+      "kuluu-render/src/source.rs": "10618ba3f43a0f91a2876758ffff5c53d68038d5fd20efd24adafa61fa9a84a5",
+      "kuluu-session/src/action_receipts.rs": "00f4ee3a6edac0c9cd04d78f0c9291dbc16085d9321bbffd15c37eb3e0035ccd",
+      "kuluu-session/src/event_bus.rs": "ae83db0a763a49d2d03942314c37ba5abee92a99d89af286b6bd15ef5ba1b14e",
+      "kuluu-session/src/lib.rs": "008a63f712d86a2869333fee47b05851206ecd8e4157909523edb859ddd05a80",
+      "kuluu-session/src/session/mod.rs": "4343e09012748dda39176c6d2c0540a030c49c5342fbd057f24df4b3c43bd282",
+      "kuluu/src/view_native/bridge.rs": "4057c1e5d337ec3d2ba1d3cbd9eccd01c34ac5f2deca4855e866651a3fec2721",
+      "kuluu/src/view_native/mod.rs": "b8b6048f308f0cf1cf0dededfdc6efed0058105d03cc9fbf7f4b5eaeb2174a64",
+      "kuluu-render/src/source_receipts.rs": "aa5b96e8a32762b5852902623a47c2eae9c8dd6d1fce8ce259cd41d08922ffcc",
+      "kuluu-render/src/source_receipts/tests.rs": "8e446ee9e07bedc64fa14789052ada4ea1424aee53fd0e4c43b2e62654f84bc9",
+      "kuluu/src/view_native/bridge/receipts.rs": "65637347cb92ed7b73d33a75389555c79906b9a1d3b1344fb9859d4cad0a514c"
+    }
+  },
+  "predecessor": {
+    "commit": "cf888c1f656e8da206e3943e356d80ae43189f11",
+    "document": "docs/fold-action-receipts-verification.json"
+  },
+  "architecture": {
+    "acquisition": "EventSender stamps the consumer context before each lossless folder enqueue. Later metadata cannot retag already queued actions.",
+    "fold": "The existing authoritative reducer attaches immutable self-effect facts, their origin ordinal and native source scope.",
+    "bridge": "NativeEvents selects exactly one folded or legacy input. Generic events use the existing translator once, in source order.",
+    "metadata": "SourceReceiptPlugin owns reconciliation after OriginalSpellCatalogSet and before PreparationLifecycleSet. Competing context owners fail during construction.",
+    "index": "ViewerCore ingestion assigns each envelope at EventLog::pushed_total. Identical payloads never require a similarity join.",
+    "retention": "Receipt storage is bounded by the existing64-event ring. Logout clears events and facts while preserving global indices.",
+    "invalidation": "Source/context resets advance an opaque receipt revision. Ordinary ring eviction preserves that revision.",
+    "omission": "Legacy constructors and other SceneSource implementations retain events without manufacturing receipt facts.",
+    "bootstrap": "Existing bootstrap only selects the constructor and plugin. Future SessionBridgePlugin extraction remains tracked by7m8.8.",
+    "selection": "The native composition selects receipt acquisition; original preparation admission and baseline gauge publication remain inactive."
+  },
+  "contracts": {
+    "facts": [
+      "Native source ID, generation, self/zone IDs and zone generation.",
+      "Native InZone stage fact, without original actor-validity inference.",
+      "Exact fold/output ordinals and enqueue-time consumer context epoch.",
+      "Complete optional self-effect array and its received origin ordinal.",
+      "Qualified catalog generation associated with the same consumer context."
+    ],
+    "resets": [
+      "Catalog unavailability or source replacement.",
+      "Observer lag before survivor processing.",
+      "Fold output closure and source replacement.",
+      "Native scope changes, including same-zone reconnect and self replacement/removal.",
+      "Translator failure observed during context preparation.",
+      "Logout and missing source capability."
+    ],
+    "same_generation": "Entering InZone preserves same-generation history. Stage readiness does not become original actor admission.",
+    "no_replay": "Lag renews the consumer token before survivors are processed. Survivors retain generic events but cannot regain stale receipt eligibility.",
+    "delivery": "Native generic delivery now follows authoritative folding. No latency bound or frame-timing parity is claimed.",
+    "api": "FoldReceiver is now an envelope wrapper. Repository recv/try_recv callers and native-window+relay compilation remain verified."
+  },
+  "verification": {
+    "earlier_checks": [
+      {
+        "name": "session-suite-final",
+        "command": [
+          "python3",
+          "scripts/cargo.py",
+          "test",
+          "-p",
+          "kuluu-session",
+          "--lib"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 38.557,
+        "log": "artifacts/receipt-association-20261108/session-suite-final.log",
+        "sha256": "7176ea16c7a10b3927261b888dd12f374959310b76cf31cdc8a98484adeb0c3f",
+        "assets": false
+      },
+      {
+        "name": "render-receipts-final",
+        "command": [
+          "python3",
+          "scripts/cargo.py",
+          "test",
+          "-p",
+          "kuluu-render",
+          "--lib",
+          "source_receipts::tests::"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 106.737,
+        "log": "artifacts/receipt-association-20261108/render-receipts-final.log",
+        "sha256": "2edc749a1c704833ee59768955bf2f9086b4cb47b15127d84d4e6672baa74aea",
+        "assets": false
+      },
+      {
+        "name": "snapshot-suite-final",
+        "command": [
+          "python3",
+          "scripts/cargo.py",
+          "test",
+          "-p",
+          "kuluu-render",
+          "--lib",
+          "snapshot::tests::"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 1.206,
+        "log": "artifacts/receipt-association-20261108/snapshot-suite-final.log",
+        "sha256": "406ef28fa2fcb3c342b2af86c504ae2608c7786685550289821125c3b77999f4",
+        "assets": false
+      },
+      {
+        "name": "native-bridge-final",
+        "command": [
+          "python3",
+          "scripts/cargo.py",
+          "test",
+          "-p",
+          "kuluu",
+          "--features",
+          "native-window",
+          "--lib",
+          "view_native::bridge::"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 73.526,
+        "log": "artifacts/receipt-association-20261108/native-bridge-final.log",
+        "sha256": "2aff47d49d098a670dac22b2a77474ab3edfbc64aecad9c49927d34719fdff41",
+        "assets": false
+      },
+      {
+        "name": "installed-catalog-final",
+        "command": [
+          "python3",
+          "scripts/cargo.py",
+          "test",
+          "-p",
+          "kuluu",
+          "--features",
+          "native-window",
+          "--lib",
+          "view_native::bridge::receipts::installed_tests::authoritative_folder_to_exact_renderer_index_survives_catalog_replacement",
+          "--",
+          "--ignored",
+          "--exact",
+          "--nocapture"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 1.271,
+        "log": "artifacts/receipt-association-20261108/installed-catalog-final.log",
+        "sha256": "65f24dd5111f5d9545aba701b08eac100d1aef219dcece0ea478775a8d36524f",
+        "assets": true
+      },
+      {
+        "name": "native-relay-check",
+        "command": [
+          "python3",
+          "scripts/cargo.py",
+          "check",
+          "-p",
+          "kuluu",
+          "--features",
+          "native-window,relay"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 47.631,
+        "log": "artifacts/receipt-association-20261108/native-relay-check.log",
+        "sha256": "ef2a8f4f1c1dbfec301d74ab875d86b3a56e14783d7f3177550db2ea22fb8fc4",
+        "assets": false
+      }
+    ],
+    "complete_render_receipts": {
+      "log": "artifacts/receipt-association-20261108/render-receipts-complete.log",
+      "passed": 13
+    },
+    "installed_data": {
+      "environment": "FFXI_DAT_PATH=/Users/jon/src/kuluu/build/game-installs/30261006_0",
+      "reported_profile": "retail-2026-10; patch30261006_0; overlays[]",
+      "fixture": "Synthetic in-process events; no game login, actor action, server or account.",
+      "assertions": [
+        "Actual authoritative folder, native bridge, catalog plugin and renderer ingestion share one test.",
+        "Identical actions retain effects48 and33 despite later status255.",
+        "Metadata Arc replacement increments generation and removes older indexed facts.",
+        "Fresh post-reload actions bind the new catalog generation.",
+        "Translator failure advances receipt invalidation revision without requiring a new action.",
+        "Source removal clears facts and preserves generic history."
+      ]
+    },
+    "comment_review": "Reviewed only authored or edited comments and rustdoc against docs/comment-policy.md.",
+    "storage": "Direct shared-storage inspection reports limits_unmet=false and cleanup_target_unmet=false.",
+    "excluded_attempt": "The initial executable-target command selected zero bridge tests. It is not verification; the library target was used afterward.",
+    "test_lints": {
+      "new_warnings": 0,
+      "existing_warnings": 15,
+      "tracking": [
+        "kuluu-next-jd3h",
+        "kuluu-next-10fy"
+      ],
+      "production": "Warnings denied across all three changed crates; only the established CI disallowed_methods exception is used."
+    },
+    "complete_checks": [
+      {
+        "name": "complete-production-clippy",
+        "command": [
+          "python3",
+          "scripts/cargo.py",
+          "clippy",
+          "-p",
+          "kuluu-session",
+          "-p",
+          "kuluu-render",
+          "-p",
+          "kuluu",
+          "--features",
+          "kuluu/native-window",
+          "--lib",
+          "--",
+          "-D",
+          "warnings",
+          "-A",
+          "clippy::disallowed_methods"
+        ],
+        "exit_code": 0,
+        "log": "artifacts/receipt-association-20261108/complete-production-clippy.log",
+        "sha256": "67827985ca149c62b67eaeb56edc56028c2c549d992f3e9ae2434b15e9a5aa80",
+        "assets": false
+      },
+      {
+        "name": "complete-native-bridge",
+        "command": [
+          "python3",
+          "scripts/cargo.py",
+          "test",
+          "-p",
+          "kuluu",
+          "--features",
+          "native-window",
+          "--lib",
+          "view_native::bridge::"
+        ],
+        "exit_code": 0,
+        "log": "artifacts/receipt-association-20261108/complete-native-bridge.log",
+        "sha256": "814215df6dd5b5f4dc2ba9fe560c214b9339da78a6b37efd74764f88be010147",
+        "assets": false
+      },
+      {
+        "name": "complete-installed-catalog",
+        "command": [
+          "python3",
+          "scripts/cargo.py",
+          "test",
+          "-p",
+          "kuluu",
+          "--features",
+          "native-window",
+          "--lib",
+          "view_native::bridge::receipts::installed_tests::authoritative_folder_to_exact_renderer_index_survives_catalog_replacement",
+          "--",
+          "--ignored",
+          "--exact",
+          "--nocapture"
+        ],
+        "exit_code": 0,
+        "log": "artifacts/receipt-association-20261108/complete-installed-catalog.log",
+        "sha256": "2d5be0d206b56d1f57bf274406d047dbdb9cb7ab8396494502c27e037e1e704e",
+        "assets": true
+      },
+      {
+        "name": "complete-native-relay-check",
+        "command": [
+          "python3",
+          "scripts/cargo.py",
+          "check",
+          "-p",
+          "kuluu",
+          "--features",
+          "native-window,relay"
+        ],
+        "exit_code": 0,
+        "log": "artifacts/receipt-association-20261108/complete-native-relay-check.log",
+        "sha256": "1363990cad0e7c0003f0e3f6f000216c2bce6639cd06c33dbfdcdf7433923644",
+        "assets": false
+      },
+      {
+        "name": "complete-test-clippy",
+        "command": [
+          "python3",
+          "scripts/cargo.py",
+          "clippy",
+          "-p",
+          "kuluu-session",
+          "-p",
+          "kuluu-render",
+          "-p",
+          "kuluu",
+          "--features",
+          "kuluu/native-window",
+          "--lib",
+          "--tests",
+          "--message-format=json",
+          "--",
+          "-A",
+          "clippy::disallowed_methods"
+        ],
+        "exit_code": 0,
+        "log": "artifacts/receipt-association-20261108/complete-test-clippy.jsonl",
+        "sha256": "9d611dc19e821d046ce281dc6ca9f9a77a1075a9e7ce4d563eb2487e4ab7c205",
+        "assets": false
+      }
+    ],
+    "selected_test_counts": {
+      "session": 777,
+      "receipt_projection": 13,
+      "snapshot": 20,
+      "native_bridge": 16,
+      "installed_catalog": 1,
+      "total_passed": 827
+    },
+    "snapshot_current_source": "artifacts/receipt-association-20261108/snapshot-complete.log",
+    "source_preservation": "Reversing the integrated patch reconstructs all nine concurrent source files byte-for-byte."
+  },
+  "remaining": [
+    "Original actor/target validity and controller/restriction witnesses remain unqualified under kuluu-next-zdd.29.35 and kuluu-next-7m8.9.18.10.1.",
+    "Native source generations and context epochs are not original controller generations or cast permission.",
+    "No PreparationAdmissionSource producer or baseline gauge publisher was activated.",
+    "Clock mapping and live receipt/frame comparisons remain open under kuluu-next-7m8.9.18.3 and kuluu-next-7m8.9.18.12.",
+    "No native/reference gameplay, visible timing or whole-client fidelity claim."
+  ],
+  "runtime": "No game process, account, USER settings, server fixture, reference binary or shared control port was acquired. Tests used existing local socket fixtures.",
+  "artifacts": {
+    "artifacts/receipt-association-20261108/production-clippy.log": {
+      "sha256": "c9b47a54a3ff43990ce4493a7eda9e8124153f8761e928657da77e577ac6a566"
+    },
+    "artifacts/receipt-association-20261108/render-receipts-complete.log": {
+      "sha256": "ffeee1aa6b6c7dbd6c9afbb7c2064ffca724264367dd47403f790bab84423760"
+    },
+    "artifacts/receipt-association-20261108/checks.json": {
+      "sha256": "870fd1196b4950527a9a22015b7b975947be88d95ea50b56eb63176700330e58"
+    },
+    "artifacts/receipt-association-20261108/review-checks.json": {
+      "sha256": "9d3d065c827a10770a79f091832df4ae5fd89b2fe6ad09a366eb0cccd6544017"
+    },
+    "artifacts/receipt-association-20261108/test-clippy-summary.json": {
+      "sha256": "d0b824d94a3c79591a74b9336eba6a66e1a48a6e8139695511da4a86e538ab2a"
+    },
+    "artifacts/receipt-association-20261108/storage-inspection.log": {
+      "sha256": "d16ca148fbe672e34666c97c8d41b506a0fd79cf765df71625930207c5d9721e"
+    },
+    "artifacts/receipt-association-20261108/integration.patch": {
+      "sha256": "d258a7df6acc9780a061882d90f2b9c26679206201e90c2057a8d2d39093b30b"
+    },
+    "artifacts/receipt-association-20261108/candidate-sources.json": {
+      "sha256": "e6e7259979b13f04cc697e5780f7a07fc80dec91119ee4e881cafab33fd858de"
+    },
+    "artifacts/receipt-association-20261108/pre-order-review-sources.json": {
+      "sha256": "156e39015d66659a6258ff7b5f7dbdac3bef51ea9d5eb1a42e373f7b53a4378e"
+    },
+    "artifacts/receipt-association-20261108/complete-checks.json": {
+      "sha256": "16930f3587195fc4286d9fd277b65ced74a38176795b54a426419ed271b8b797"
+    },
+    "artifacts/receipt-association-20261108/complete-clippy-summary.json": {
+      "sha256": "8c353b8354a6c08a3c60f3e89e199d06360c53f51c85825fb1945d5d750a81d7"
+    },
+    "artifacts/receipt-association-20261108/integration.json": {
+      "sha256": "9f8c527a4211810e1399645c1de29573268116d7cf692b412e4e519ca7521ce3"
+    },
+    "artifacts/receipt-association-20261108/snapshot-complete.log": {
+      "sha256": "6a1eefecbdc15db7264dde744e4abae5fab5c908defd7d008ea2ee2fdae998b1"
+    },
+    "artifacts/receipt-association-20261108/complete-production-clippy.log": {
+      "sha256": "67827985ca149c62b67eaeb56edc56028c2c549d992f3e9ae2434b15e9a5aa80"
+    },
+    "artifacts/receipt-association-20261108/complete-native-bridge.log": {
+      "sha256": "814215df6dd5b5f4dc2ba9fe560c214b9339da78a6b37efd74764f88be010147"
+    },
+    "artifacts/receipt-association-20261108/complete-installed-catalog.log": {
+      "sha256": "2d5be0d206b56d1f57bf274406d047dbdb9cb7ab8396494502c27e037e1e704e"
+    },
+    "artifacts/receipt-association-20261108/complete-native-relay-check.log": {
+      "sha256": "1363990cad0e7c0003f0e3f6f000216c2bce6639cd06c33dbfdcdf7433923644"
+    },
+    "artifacts/receipt-association-20261108/complete-test-clippy.jsonl": {
+      "sha256": "9d611dc19e821d046ce281dc6ca9f9a77a1075a9e7ce4d563eb2487e4ab7c205"
+    }
+  }
+}

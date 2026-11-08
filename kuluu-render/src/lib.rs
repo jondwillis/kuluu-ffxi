@@ -97,6 +97,7 @@ pub mod skinned_ffxi_material;
 pub mod skybox;
 pub mod snapshot;
 pub mod source;
+pub mod source_receipts;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod sub_area_activation;
 pub mod sub_target;

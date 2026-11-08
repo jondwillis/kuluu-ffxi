@@ -7,19 +7,50 @@
 //! feeds every folder through its own unbounded queue before it broadcasts, so
 //! authoritative mutations reach the fold in emission order without loss.
 
-use std::sync::{Arc, Mutex};
+use std::sync::{
+    atomic::{AtomicU64, Ordering},
+    Arc, Mutex,
+};
 
 use tokio::sync::{broadcast, mpsc};
 
 use crate::state::AgentEvent;
 
 /// Lossless, ordered event stream for one state folder.
-pub type FoldReceiver = mpsc::UnboundedReceiver<AgentEvent>;
+pub struct FoldReceiver {
+    rx: mpsc::UnboundedReceiver<FoldEntry>,
+    pub(crate) source_id: Option<u64>,
+}
+
+pub(crate) struct FoldEntry {
+    pub event: AgentEvent,
+    pub context_epoch: u64,
+}
+
+impl FoldReceiver {
+    pub async fn recv(&mut self) -> Option<AgentEvent> {
+        self.rx.recv().await.map(|entry| entry.event)
+    }
+
+    pub fn try_recv(&mut self) -> Result<AgentEvent, mpsc::error::TryRecvError> {
+        self.rx.try_recv().map(|entry| entry.event)
+    }
+
+    pub(crate) async fn recv_stamped(&mut self) -> Option<FoldEntry> {
+        self.rx.recv().await
+    }
+}
+
+#[derive(Debug)]
+struct FoldSubscriber {
+    tx: mpsc::UnboundedSender<FoldEntry>,
+    context: Arc<AtomicU64>,
+}
 
 #[derive(Debug, Clone)]
 pub struct EventSender {
     broadcast: broadcast::Sender<AgentEvent>,
-    folds: Arc<Mutex<Vec<mpsc::UnboundedSender<AgentEvent>>>>,
+    folds: Arc<Mutex<Vec<FoldSubscriber>>>,
 }
 
 impl EventSender {
@@ -50,7 +81,16 @@ impl EventSender {
             .folds
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
-        folds.retain(|fold| fold.send(event.clone()).is_ok());
+        folds.retain(|fold| {
+            // Capture consumer context before enqueue; later context changes cannot retag queued events.
+            let context_epoch = fold.context.load(Ordering::Acquire);
+            fold.tx
+                .send(FoldEntry {
+                    event: event.clone(),
+                    context_epoch,
+                })
+                .is_ok()
+        });
         self.broadcast.send(event)
     }
 
@@ -62,12 +102,20 @@ impl EventSender {
     /// Lossless subscription for a state folder. It receives every event sent
     /// after this call, in order.
     pub fn subscribe_fold(&self) -> FoldReceiver {
+        self.subscribe_fold_with_context(Arc::new(AtomicU64::new(0)), None)
+    }
+
+    pub(crate) fn subscribe_fold_with_context(
+        &self,
+        context: Arc<AtomicU64>,
+        source_id: Option<u64>,
+    ) -> FoldReceiver {
         let (tx, rx) = mpsc::unbounded_channel();
         self.folds
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .push(tx);
-        rx
+            .push(FoldSubscriber { tx, context });
+        FoldReceiver { rx, source_id }
     }
 
     pub fn receiver_count(&self) -> usize {

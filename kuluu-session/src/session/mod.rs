@@ -5713,15 +5713,25 @@ pub async fn run_event_folder(
     run_event_folder_with_action_receipts(event_rx, state_tx, changes_tx, None).await;
 }
 
-pub(crate) async fn run_event_folder_with_action_receipts(
+/// Folds paired input/output ownership from [`crate::action_receipts::subscribe`].
+/// Other inputs must use [`run_event_folder`] without receipt publication.
+pub async fn run_event_folder_with_action_receipts(
     mut event_rx: crate::event_bus::FoldReceiver,
     state_tx: tokio::sync::watch::Sender<crate::state::SessionState>,
     changes_tx: tokio::sync::mpsc::UnboundedSender<crate::state::EntityChanges>,
-    receipt_tx: Option<tokio::sync::broadcast::Sender<crate::action_receipts::ActionReceiptUpdate>>,
+    receipt_tx: Option<crate::action_receipts::ActionReceiptSender>,
 ) {
+    if let Some(sender) = receipt_tx.as_ref() {
+        assert_eq!(
+            event_rx.source_id,
+            Some(sender.source_id()),
+            "action receipt input/output ownership mismatch"
+        );
+    }
     let mut receipts = receipt_tx
         .map(|tx| crate::action_receipts::ActionReceiptPublisher::new(tx, &state_tx.borrow()));
-    while let Some(event) = event_rx.recv().await {
+    while let Some(entry) = event_rx.recv_stamped().await {
+        let event = entry.event;
         // send_if_modified: only signal watch receivers when the event
         // actually mutated the folded state, so per-frame no-op events
         // (e.g. identical PositionChanged / EntityUpserted resends) do not
@@ -5761,7 +5771,7 @@ pub(crate) async fn run_event_folder_with_action_receipts(
             );
             let changed = s.apply_event(&event);
             if let Some(receipts) = receipts.as_mut() {
-                receipts.observe(&event, s);
+                receipts.observe(&event, s, entry.context_epoch);
             }
             if changed {
                 // Self removal can clear scalar receipts and readiness, which an entity delta cannot represent.

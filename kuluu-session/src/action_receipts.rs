@@ -2,12 +2,84 @@
 //! These facts do not establish original actor validity or preparation admission.
 
 use crate::state::{AgentEvent, SessionState, Stage};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{
+    atomic::{AtomicU64, Ordering},
+    Arc,
+};
 use tokio::sync::broadcast;
 
 /// Bounded subscribers must invalidate pending actions on `Lagged` or `Closed`.
 /// A later snapshot cannot recover missing action edges.
-pub type ActionReceiptReceiver = broadcast::Receiver<ActionReceiptUpdate>;
+pub struct ActionReceiptReceiver {
+    rx: broadcast::Receiver<ActionReceiptUpdate>,
+    context: Arc<AtomicU64>,
+    source_id: u64,
+}
+
+impl ActionReceiptReceiver {
+    pub fn source_id(&self) -> u64 {
+        self.source_id
+    }
+
+    /// Starts a new consumer context. Already enqueued events retain their previous token.
+    pub fn renew_context(&mut self) -> u64 {
+        self.context
+            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+                value.checked_add(1)
+            })
+            .expect("action receipt context exhausted")
+            + 1
+    }
+
+    pub async fn recv(&mut self) -> Result<ActionReceiptUpdate, broadcast::error::RecvError> {
+        self.rx.recv().await
+    }
+    pub fn try_recv(&mut self) -> Result<ActionReceiptUpdate, broadcast::error::TryRecvError> {
+        self.rx.try_recv()
+    }
+}
+
+/// Bound output ownership for one authoritative folder; construct it with [`subscribe`].
+pub struct ActionReceiptSender {
+    tx: broadcast::Sender<ActionReceiptUpdate>,
+    source_id: u64,
+}
+
+impl ActionReceiptSender {
+    pub(crate) fn source_id(&self) -> u64 {
+        self.source_id
+    }
+}
+
+/// Binds one lossless folder and its bounded output to a shared consumer-context token.
+/// Pass the input and sender together to `run_event_folder_with_action_receipts`.
+pub fn subscribe(
+    events: &crate::event_bus::EventSender,
+    capacity: usize,
+) -> (
+    crate::event_bus::FoldReceiver,
+    ActionReceiptSender,
+    ActionReceiptReceiver,
+) {
+    static NEXT_SOURCE: AtomicU64 = AtomicU64::new(1);
+    let source_id = NEXT_SOURCE
+        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+            value.checked_add(1)
+        })
+        .expect("action receipt source identity exhausted");
+    let context = Arc::new(AtomicU64::new(0));
+    let input = events.subscribe_fold_with_context(context.clone(), Some(source_id));
+    let (tx, rx) = broadcast::channel(capacity);
+    (
+        input,
+        ActionReceiptSender { tx, source_id },
+        ActionReceiptReceiver {
+            rx,
+            context,
+            source_id,
+        },
+    )
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ActionReceiptScope {
@@ -32,6 +104,8 @@ pub struct FoldedActionReceipt {
     pub scope: ActionReceiptScope,
     pub fold_ordinal: u64,
     pub output_ordinal: u64,
+    /// Consumer context captured at emission, before the event entered the folder queue.
+    pub context_epoch: u64,
     /// `None` means unknown. A complete empty receipt remains `Some` with empty slots.
     pub self_effects: Option<ReceivedActionEffects>,
     action: AgentEvent,
@@ -72,13 +146,8 @@ pub(crate) struct ActionReceiptPublisher {
 }
 
 impl ActionReceiptPublisher {
-    pub(crate) fn new(tx: broadcast::Sender<ActionReceiptUpdate>, state: &SessionState) -> Self {
-        static NEXT_SOURCE: AtomicU64 = AtomicU64::new(1);
-        let source_id = NEXT_SOURCE
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
-                value.checked_add(1)
-            })
-            .expect("action receipt source identity exhausted");
+    pub(crate) fn new(sender: ActionReceiptSender, state: &SessionState) -> Self {
+        let ActionReceiptSender { tx, source_id } = sender;
         let mut publisher = Self {
             tx,
             scope: ActionReceiptScope {
@@ -115,7 +184,7 @@ impl ActionReceiptPublisher {
         });
     }
 
-    pub(crate) fn observe(&mut self, event: &AgentEvent, state: &SessionState) {
+    pub(crate) fn observe(&mut self, event: &AgentEvent, state: &SessionState, context_epoch: u64) {
         self.fold_ordinal = self
             .fold_ordinal
             .checked_add(1)
@@ -181,6 +250,7 @@ impl ActionReceiptPublisher {
                     scope: self.scope,
                     fold_ordinal: self.fold_ordinal,
                     output_ordinal,
+                    context_epoch,
                     self_effects: self.effects,
                     action: event.clone(),
                 })));
@@ -243,10 +313,9 @@ mod tests {
         capacity: usize,
     ) -> (SessionState, ActionReceiptReceiver) {
         let sender = EventSender::new(1);
-        let input = sender.subscribe_fold();
+        let (input, receipt_tx, receipt_rx) = subscribe(&sender, capacity);
         let (state_tx, state_rx) = watch::channel(SessionState::default());
         let (changes_tx, _changes_rx) = mpsc::unbounded_channel();
-        let (receipt_tx, receipt_rx) = broadcast::channel(capacity);
         for event in events {
             let _ = sender.send(event);
         }
@@ -338,10 +407,9 @@ mod tests {
         }
         initial.apply_event(&effects(7, Some(48)));
         let sender = EventSender::new(1);
-        let input = sender.subscribe_fold();
+        let (input, receipt_tx, mut receipt_rx) = subscribe(&sender, 32);
         let (state_tx, state_rx) = watch::channel(initial);
         let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
-        let (receipt_tx, mut receipt_rx) = broadcast::channel(32);
         let folder = tokio::spawn(crate::session::run_event_folder_with_action_receipts(
             input,
             state_tx,
@@ -561,7 +629,13 @@ mod tests {
         let (expected, _) = fold(events.clone(), 32).await;
         for dropped in [false, true] {
             let sender = EventSender::new(1);
-            let input = sender.subscribe_fold();
+            let (input, output) = if dropped {
+                let (input, tx, rx) = subscribe(&sender, 1);
+                drop(rx);
+                (input, Some(tx))
+            } else {
+                (sender.subscribe_fold(), None)
+            };
             let (state_tx, state_rx) = watch::channel(SessionState::default());
             let (changes_tx, _changes_rx) = mpsc::unbounded_channel();
             for event in &events {
@@ -569,13 +643,8 @@ mod tests {
             }
             drop(sender);
             if dropped {
-                let (tx, rx) = broadcast::channel(1);
-                drop(rx);
                 crate::session::run_event_folder_with_action_receipts(
-                    input,
-                    state_tx,
-                    changes_tx,
-                    Some(tx),
+                    input, state_tx, changes_tx, output,
                 )
                 .await;
             } else {
@@ -586,6 +655,50 @@ mod tests {
                 serde_json::to_value(&expected).unwrap()
             );
         }
+    }
+
+    #[tokio::test]
+    async fn consumer_context_is_captured_before_enqueue_not_during_later_folding() {
+        let sender = EventSender::new(1);
+        let (input, tx, mut rx) = subscribe(&sender, 32);
+        let first = rx.renew_context();
+        for event in ready().into_iter().chain([effects(7, Some(48)), action(1)]) {
+            let _ = sender.send(event);
+        }
+        let second = rx.renew_context();
+        let _ = sender.send(action(1));
+        drop(sender);
+        let (state_tx, _) = watch::channel(SessionState::default());
+        let (changes_tx, _) = mpsc::unbounded_channel();
+        crate::session::run_event_folder_with_action_receipts(
+            input,
+            state_tx,
+            changes_tx,
+            Some(tx),
+        )
+        .await;
+        let updates = drain(rx);
+        let receipts = actions(&updates);
+        assert_eq!(receipts[0].context_epoch, first);
+        assert_eq!(receipts[1].context_epoch, second);
+        assert_eq!(receipts[0].self_effects, receipts[1].self_effects);
+    }
+
+    #[tokio::test]
+    #[should_panic(expected = "action receipt input/output ownership mismatch")]
+    async fn mismatched_folder_and_output_ownership_is_rejected() {
+        let sender = EventSender::new(1);
+        let input = sender.subscribe_fold();
+        let (_, output, _) = subscribe(&sender, 32);
+        let (state_tx, _) = watch::channel(SessionState::default());
+        let (changes_tx, _) = mpsc::unbounded_channel();
+        crate::session::run_event_folder_with_action_receipts(
+            input,
+            state_tx,
+            changes_tx,
+            Some(output),
+        )
+        .await;
     }
 
     #[tokio::test]

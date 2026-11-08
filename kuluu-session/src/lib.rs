@@ -52,14 +52,14 @@ pub struct SessionHandle {
 }
 
 pub fn spawn_session(cfg: session::Config) -> SessionHandle {
-    spawn_session_inner(cfg, None, None)
+    spawn_session_inner(cfg, None, false).0
 }
 
 pub fn spawn_session_with_reactor(
     cfg: session::Config,
     reactor_cfg: reactor::ReactorConfig,
 ) -> SessionHandle {
-    spawn_session_inner(cfg, Some(reactor_cfg), None)
+    spawn_session_inner(cfg, Some(reactor_cfg), false).0
 }
 
 /// Starts a session with immutable action facts from its authoritative fold.
@@ -67,8 +67,8 @@ pub fn spawn_session_with_reactor(
 pub fn spawn_session_with_action_receipts(
     cfg: session::Config,
 ) -> (SessionHandle, action_receipts::ActionReceiptReceiver) {
-    let (tx, rx) = tokio::sync::broadcast::channel(1024);
-    (spawn_session_inner(cfg, None, Some(tx)), rx)
+    let (handle, receipts) = spawn_session_inner(cfg, None, true);
+    (handle, receipts.expect("requested action receipt source"))
 }
 
 /// The reactor variant of [`spawn_session_with_action_receipts`], with the same receipt and loss contracts.
@@ -76,20 +76,28 @@ pub fn spawn_session_with_reactor_and_action_receipts(
     cfg: session::Config,
     reactor_cfg: reactor::ReactorConfig,
 ) -> (SessionHandle, action_receipts::ActionReceiptReceiver) {
-    let (tx, rx) = tokio::sync::broadcast::channel(1024);
-    (spawn_session_inner(cfg, Some(reactor_cfg), Some(tx)), rx)
+    let (handle, receipts) = spawn_session_inner(cfg, Some(reactor_cfg), true);
+    (handle, receipts.expect("requested action receipt source"))
 }
 
 fn spawn_session_inner(
     cfg: session::Config,
     reactor_cfg: Option<reactor::ReactorConfig>,
-    receipt_tx: Option<tokio::sync::broadcast::Sender<action_receipts::ActionReceiptUpdate>>,
-) -> SessionHandle {
+    with_receipts: bool,
+) -> (
+    SessionHandle,
+    Option<action_receipts::ActionReceiptReceiver>,
+) {
     let (cmd_tx, cmd_rx) = mpsc::channel(64);
     let event_tx = event_bus::EventSender::new(1024);
     let (state_tx, state_rx) = watch::channel(state::SessionState::default());
     let (changes_tx, entity_changes_rx) = mpsc::unbounded_channel();
-    let event_rx_for_folder = event_tx.subscribe_fold();
+    let (event_rx_for_folder, receipt_tx, receipt_rx) = if with_receipts {
+        let (input, tx, rx) = action_receipts::subscribe(&event_tx, 1024);
+        (input, Some(tx), Some(rx))
+    } else {
+        (event_tx.subscribe_fold(), None, None)
+    };
     let session_task = match reactor_cfg {
         Some(reactor_cfg) => tokio::spawn(reactor::run(cfg, cmd_rx, event_tx.clone(), reactor_cfg)),
         None => tokio::spawn(session::run(cfg, cmd_rx, event_tx.clone())),
@@ -100,14 +108,17 @@ fn spawn_session_inner(
         changes_tx,
         receipt_tx,
     ));
-    SessionHandle {
-        state_rx,
-        cmd_tx,
-        event_tx,
-        entity_changes_rx,
-        session_task,
-        folder_task,
-    }
+    (
+        SessionHandle {
+            state_rx,
+            cmd_tx,
+            event_tx,
+            entity_changes_rx,
+            session_task,
+            folder_task,
+        },
+        receipt_rx,
+    )
 }
 
 pub mod pinned_tls;
