@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.9",
+  "scope": "Original received category8 spell-start and removal branch, plus bounded category4 dispatch mapping. No new production implementation.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_reference_changes": "none",
+    "original": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "unpacked": {
+      "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+      "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+    },
+    "original_text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "patch_manifest": {
+      "path": "build/reference-october/generated/patches.json",
+      "sha256": "6fa89863e914b362782696949349b25997119e96e20c9146661684b7a05a20bc"
+    },
+    "build_manifest": {
+      "path": "build/reference-october/meta/builds.json",
+      "sha256": "005d1cf0a0a9b3c283e94cd9f6d0bad79187754bf6d74df4f02f35367c48871b"
+    }
+  },
+  "reproduction": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/spell-preparation-lifecycle-20261108/verify.py",
+    "verifier": {
+      "path": "artifacts/spell-preparation-lifecycle-20261108/verify.py",
+      "sha256": "cf068cd57e4c39109cddcead53746c8e2744686ff6dd92a52627ccabd9885358"
+    },
+    "report": {
+      "path": "artifacts/spell-preparation-lifecycle-20261108/report.json",
+      "sha256": "3db7bd13a80bb6a0b52852d1e76534af02ee215695619935010fc9ea45924b1d"
+    },
+    "checks": "Independent original text decompression,12span identities, decoder/normalizer operations, category table, helper callers and reference adapter overlap."
+  },
+  "provenance": {
+    "source": "Identified original October executable. Native source was comparison context, without authority over original behavior.",
+    "adapter_scan": "No retained patch, hook or wrapper overlaps the selected receipt decoder, normalization, local start or end spans.",
+    "resolution_exception": "The broader resolution callback contains the declared cexi_fx_dispatch hook. Its complete retained runtime behavior is not qualified here.",
+    "addresses": "Raw guest locations, layouts, disassembly and source operands remain in ignored reference research artifacts."
+  },
+  "receipt_contract": [
+    "The original registers this received action path for opcode0x028. The decoder and normalizer preserve separate category, argument and result values.",
+    "The first decoded result value supplies the spell identity to the spell-start helper. Its low16bits select the original spell record.",
+    "The result animation and action argument are separate fields. Neither substitutes for the spell identity.",
+    "The examined path resolves caster and target identities before dispatch. Missing or invalid actor references prevent this dispatch.",
+    "Upstream actor and UI admission precedes the local spell branch. Their full meaning is not generalized by this research."
+  ],
+  "local_spell_contract": [
+    "Apply this contract only after the ordinary world context and actor admission are established.",
+    "Compare the resolved acting entity with the current local actor. Other actors do not call these local spell helpers.",
+    "For category8, compare only the low two argument bytes with ca. Upper bytes are not validated by the gauge branch.",
+    "A ca argument calls the spell helper with the first result value truncated to16bits. The helper applies the separately qualified resource and effect gates.",
+    "The admitted non-ca category8 path calls the spell-end helper. It does not require an sp prefix or a recognized suffix.",
+    "The end helper requests shared-pane removal by name. It ignores its passed spell identity and has no action-correlation check.",
+    "Interpret that admitted termination as ending the current selected gauge. Do not compare incoming spell identity with a newly invented action token.",
+    "The independent preparation consumer still owns callback-based expiry. An action-end event is a separate removal source."
+  ],
+  "budget_contract": {
+    "path": "docs/spell-preparation-budget-observations.json",
+    "sha256": "edfc397c75ddc6c8133b9737ddb935d14d2381e6415150b0667a6631882214c7"
+  },
+  "truth_cases": [
+    {
+      "admitted_local_context": true,
+      "category": 8,
+      "argument_prefix": "ca",
+      "first_result_spell": 1,
+      "current_effects": [],
+      "semantic_effect": "Begin current spell preparation with budget160."
+    },
+    {
+      "admitted_local_context": true,
+      "category": 8,
+      "argument_prefix": "ca",
+      "first_result_spell": 144,
+      "current_effects": [],
+      "semantic_effect": "Begin current spell preparation with budget40."
+    },
+    {
+      "admitted_local_context": true,
+      "category": 8,
+      "argument_prefix": "ca",
+      "first_result_spell": 1,
+      "current_effects": [
+        48
+      ],
+      "semantic_effect": "The spell helper returns without initializing a gauge."
+    },
+    {
+      "admitted_local_context": true,
+      "category": 8,
+      "argument_prefix": "sp",
+      "first_result_spell": 1,
+      "semantic_effect": "Request removal of the shared pane."
+    },
+    {
+      "admitted_local_context": true,
+      "category": 8,
+      "argument_prefix": "other",
+      "first_result_spell": 144,
+      "semantic_effect": "Request removal of the shared pane; no ca start occurs."
+    },
+    {
+      "admitted_local_context": false,
+      "category": 8,
+      "argument_prefix": "ca",
+      "first_result_spell": 1,
+      "semantic_effect": "No local spell gauge helper call from this branch."
+    },
+    {
+      "admitted_local_context": true,
+      "category": 4,
+      "argument_prefix": "any",
+      "semantic_effect": "Route through the resolution callback. No direct spell-start or spell-end helper call in this dispatcher."
+    },
+    {
+      "admitted_local_context": true,
+      "category": 10,
+      "argument_prefix": "ca",
+      "semantic_effect": "Route to the separate ability helper, rather than the spell helper."
+    }
+  ],
+  "resolution_boundary": [
+    "Category4 uses a distinct actor resolution callback in the examined dispatcher. It does not directly call the spell-start or spell-end helper there.",
+    "The original spell-start and spell-end helpers each have one identified direct caller and no identified absolute function references.",
+    "This bounds the examined caller graph; it does not prove that resolution cannot remove the pane through generic or scripted paths.",
+    "Do not translate the native MagicFinish label into immediate baseline removal without that additional qualification."
+  ],
+  "script_discovery": {
+    "follow_up": "kuluu-next-f6s0.18.1",
+    "finding": "Original script operations can initialize the shared gauge with kind4, request removal and query remaining units.",
+    "limit": "Opcode identities, reachable story scenarios and arbitration with spell/item use remain unqualified."
+  },
+  "native_diagnostic": {
+    "source": [
+      {
+        "path": "kuluu-session/src/session/mod.rs",
+        "sha256": "dd9b08efcbf207c9a4fb1dfb1fc9b6dd81b7723aa2cd2ae0fc9ee64eade36756"
+      },
+      {
+        "path": "ffxi-vocab/src/magic.rs",
+        "sha256": "5e45e93794f5a3dee4bc4022044ee868454e38beb9d174d1e7d059fec3dc6fcf"
+      }
+    ],
+    "finding": "The enhanced CastInFlight helper depends on a previously armed request and accepts unknown category8 routines as starts.",
+    "baseline_limit": "Its elapsed timing, selected name and pending request are not qualified baseline inputs.",
+    "first_result_limit": "The native header contract currently retains animation and outcome, without preserving this required first result value.",
+    "follow_up": "kuluu-next-7m8.9.18.11"
+  },
+  "implementation_handoff": {
+    "task": "kuluu-next-7m8.9.18.10",
+    "session_boundary": "Implement independently in a later session from these semantic contracts.",
+    "transport": "Preserve the received first result value and absence. Reuse transport-owned action publication; keep protocol internals independent of Bevy.",
+    "client_owner": "PreparationLifecyclePlugin is a proposed selectable integration owner, not an implemented type.",
+    "ordering": "Publish admitted semantic events after authoritative session facts and before PreparationGaugeSet::Apply.",
+    "providers": "Require current local actor/scope, admitted target context, spell scalar data and current status facts. Unknown providers do not establish admission.",
+    "ownership": "Use one selected baseline presenter. Keep the enhanced tracker and optional presentation separate.",
+    "cleanup": "Define replacement, source loss, logout and zone boundaries. The receipt adapter must not submit game commands.",
+    "clock": "Consume shared qualified clock ordinals. Never derive baseline progress from enhanced SelfCasting or request elapsed time."
+  },
+  "retained_executable_corroboration": {
+    "source": {
+      "path": "docs/casting-time-runtime-producer-observations.json",
+      "sha256": "5594eb28d8b33e695fd60e07386872d9da9c1573247494e4794725f8da18a772"
+    },
+    "budget_evidence": {
+      "identity": {
+        "path": "artifacts/feature-census-o7/identity.json",
+        "sha256": "06bcaa42a6b74b631567fc8c8003ea3a7dac54636759f1339f0b653980965f2f"
+      },
+      "settings": {
+        "path": "artifacts/feature-census-o7/effective-settings.json",
+        "sha256": "dc5458f13c2244b01c87a283b65211a86cea73316a41fbbd6c042829f8ee6535"
+      },
+      "observations": [
+        {
+          "path": "artifacts/feature-census-o7/spell-success1-observer.json",
+          "sha256": "969709cfc9aa79fcb465f101cee28d9beba44156b8e99bdc5040b0a153949e96",
+          "active_callbacks": 80,
+          "budget": 160,
+          "first_remaining": 158,
+          "last_remaining": 0
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-success2-observer.json",
+          "sha256": "07359e758bdd8eeed596d0c020ff5ac21b9022a4a51224a76168577ff5144d59",
+          "active_callbacks": 80,
+          "budget": 160,
+          "first_remaining": 158,
+          "last_remaining": 0
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-cure-observer.json",
+          "sha256": "799b01b1ab5a2d255e8601a4304e7f8859b52714a0ed8975377e84b199e8dd5f",
+          "active_callbacks": 80,
+          "budget": 160,
+          "first_remaining": 158,
+          "last_remaining": 0
+        }
+      ],
+      "sealed_cleanup_before": {
+        "path": "artifacts/gameplay-breadth-20261105/G8-native/o7-before/before.json",
+        "sha256": "842b0d1b6e247a09940a065f9bc113e6567258a4f7bfb2ee72108014c39d8179"
+      },
+      "sealed_cleanup_restored": {
+        "path": "artifacts/gameplay-breadth-20261105/G8-native/o7-verified/restored.json",
+        "sha256": "a64bd9c50a2397263c34f45125805516c425291f9de3b35117246ded93eb8094"
+      },
+      "equal_retained_scopes": 31,
+      "cleanup_note": "The launcher reports trial-time movement before separate guarded restoration. Sealed before/restored row sets match.",
+      "scenario": "Pinned reference, WHM1 Cure self-cast, original fonts, empty overlays, baseline 1280x720, divisor 2.",
+      "reference_binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+      "source_changes": "",
+      "result": "Three retained Cure runs each contain 80 active callbacks, total 160, and remaining values 158 through 0 in steps of 2.",
+      "limit": "Callback sequences do not establish arbitrary wall-clock duration or other spell/modifier behavior."
+    },
+    "coverage": "Retained baseline Cure success, refusal and movement interruption corroborate visible preparation and callback consumption.",
+    "wire_limit": "Those captures do not join individual received action bytes to the visible start or removal frame."
+  },
+  "open_acceptance": [
+    "Obtain a matched received-action, local gauge-state and visible-frame join for ordinary success and interruption.",
+    "Qualify category4 indirect or scripted removal and any action-to-visible latency before claiming terminal timing parity.",
+    "Preserve reserved zero-budget, invalid spell, missing result, stale actor and unavailable-provider cases as unqualified or explicit host safeguards.",
+    "Item initiation and shared native clock mapping remain separate research acceptance tasks.",
+    "Keep real native/reference action and profile composition acceptance open under the baseline Casting Time parent."
+  ],
+  "truth_case_basis": "Static original branch qualification. These cases are not newly executed live trials.",
+  "runtime_join_task": "kuluu-next-7m8.9.18.12",
+  "runtime_resources": "No client, account, game state, server service or shared reference setting was changed during this research."
+}
