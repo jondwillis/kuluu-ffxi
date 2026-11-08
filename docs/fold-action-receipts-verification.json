@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.10.1.2",
+  "scope": "Native host source acquisition from the authoritative fold. No original admission, clock or visible Casting Time acceptance.",
+  "source": {
+    "canonical_sources_sha256": {
+      "kuluu-session/src/action_receipts.rs": "48a4897527ddf205bee2907a979c51405dff107f6c9f6c37e836c2045e3920d4",
+      "kuluu-session/src/lib.rs": "cc9c61e48e3a2978b55826f752b14a59692891e790219018fc8e319305eae119",
+      "kuluu-session/src/session/mod.rs": "6916072577e19ba37395b83abcab2c0736fb9a682a46daa45f7d3230cf6f9507"
+    },
+    "shared_tree_policy": "Only canonical implementation hunks were integrated. Reverse application reconstructs concurrent lib.rs and session/mod.rs byte-for-byte.",
+    "integration": "artifacts/fold-action-receipts-20261108/integration.json",
+    "cargo_lock_sha256": "3aba70f2a069346bb1fd9c8f3be02bfdf7283c6418adf4e2b3ee78b3fa530b4b",
+    "canonical_original_base": "ce8f171d1cae7a4c83cdcb5cbf685ab5efbeec90",
+    "canonical_base": "7a209ef2c2192026d062738fc61acf936a9f2346",
+    "concurrent_commit": "7a209ef changes only particle generation/rendering. The isolated checkout advanced to this parent before final dependency revalidation."
+  },
+  "architecture": {
+    "owner": "The existing serial session folder remains the only authoritative state reducer.",
+    "capability": "New optional spawn APIs return one bounded ordered fold stream. Existing spawn APIs omit it and preserve SessionHandle.",
+    "output": "Emits every folded event once in source order. Bounded subscribers may lag. Action envelopes preserve receipt-time effects and origin ordinals.",
+    "source": "Each publisher has a process-local unique source identity. Scope generations distinguish same-scene reconnect and other invalidation boundaries.",
+    "policy": "No Bevy provider, command sender, admission rule, clock or rendering owner was added. No wire DTO or version changed.",
+    "reference_counterpart": "This native delivery API has no reference-client counterpart. Original actor/filter qualification and paired gameplay remain separate requirements."
+  },
+  "contract": {
+    "scope_boundaries": [
+      "Disconnect and reconnect, including identical character and zone.",
+      "Every ZoneChanged, including same-zone changes.",
+      "Self removal or replacement, account/zone identity changes.",
+      "Bootstrap, zoning and lost-stage boundaries."
+    ],
+    "preserved_scope": [
+      "Repeated same-character Connected snapshot with account zero.",
+      "Other-entity removal.",
+      "Repeated bootstrap/zoning stage and progression into InZone."
+    ],
+    "effects": "Only a complete accepted self-effect receipt within the current source generation supplies facts. Unknown remains None; received empty remains Some.",
+    "immutability": "Action payload and effect array are owned copies from one fold boundary. Later snapshots and statuses cannot rewrite them.",
+    "ordinals": "Fold ordinal advances for every input. Output ordinal also counts explicit scope invalidation records.",
+    "loss": "Subscribers must invalidate pending eligibility on Lagged or Closed. Missing action edges cannot be recovered from current snapshots.",
+    "source_end": "The folder owns the only output sender, so its completion closes the stream."
+  },
+  "verification": {
+    "session_suite": {
+      "passed": 774,
+      "ignored": 2,
+      "log": "artifacts/fold-action-receipts-20261108/session-suite-final.log",
+      "scope": "Full suite before the final extra test; production source remains byte-identical.",
+      "base": "ce8f171d1cae7a4c83cdcb5cbf685ab5efbeec90"
+    },
+    "receipt_tests": {
+      "passed": 12,
+      "log": "artifacts/fold-action-receipts-20261108/receipt-tests-final.log",
+      "coverage": [
+        "Immutable earlier and later status/action boundaries.",
+        "Unknown, complete empty and foreign-self effects.",
+        "Exact once-only publication for non-mutating actions.",
+        "Live watch version and entity-change lane remain unchanged during such actions.",
+        "Eight invalidation scenarios; repeated snapshots and bootstrap preservation.",
+        "Same-zone reconnect requires a newly received effect, even if reducer state retains old slots.",
+        "All generic events and ordinals retain one stream order.",
+        "Separate sources cannot share identity.",
+        "Bounded lag, channel closure and delayed draining.",
+        "Omitted or dropped output preserves complete serialized state."
+      ]
+    },
+    "native_check": {
+      "passed": true,
+      "command": "python3 scripts/cargo.py check -p kuluu --features native-window",
+      "log": "artifacts/fold-action-receipts-20261108/current-parent-native-check.log"
+    },
+    "ignored": [
+      "Qualified Cure fallback requires explicit October spell assets.",
+      "Ferry fishing chat requires installed retail dialog DATs."
+    ],
+    "current_parent": {
+      "base": "7a209ef2c2192026d062738fc61acf936a9f2346",
+      "receipt_tests": 12,
+      "clippy": "Pass with warnings denied and the established CI disallowed_methods exception.",
+      "native_check": "Pass: python3 scripts/cargo.py check -p kuluu --features native-window.",
+      "logs": [
+        "current-parent-tests.log",
+        "current-parent-clippy.log",
+        "current-parent-native-check.log"
+      ]
+    }
+  },
+  "comment_review": "Reviewed only new module/API comments and rustdoc against docs/comment-policy.md. Preserved unrelated provenance comments.",
+  "remaining": [
+    "18.10.1.3 must replace the raw native event lane atomically and associate facts with exact renderer indices.",
+    "Catalog readiness/generation must not retroactively qualify queued actions.",
+    "Original actor/filter admission mappings remain unknown; no baseline publisher was activated.",
+    "Live reference receipt/frame joins and broader Casting Time fidelity remain open."
+  ],
+  "runtime": "No game client, account, GPU, server fixture, USER/settings or original binary was used. Canonical tests use existing local socket fixtures.",
+  "artifacts": {
+    "artifacts/fold-action-receipts-20261108/tests.log": {
+      "sha256": "7f6b17db110d1e1d8d9f4c0b1e69d5226461cb99a37771be02f61a43f023521d"
+    },
+    "artifacts/fold-action-receipts-20261108/session-suite-final.log": {
+      "sha256": "bb903dea2163098099bada467616312862d012861f50e8a6f9e27f355b61e2db"
+    },
+    "artifacts/fold-action-receipts-20261108/receipt-tests-final.log": {
+      "sha256": "90207a25a156be0c030046766a91e803b33b3d0d2ac3ee7302592fe5b645aec9"
+    },
+    "artifacts/fold-action-receipts-20261108/clippy.log": {
+      "sha256": "e7c06e3383798301886b73612fd64f4dcec00e0914c4ec526900f665aab4c8f6"
+    },
+    "artifacts/fold-action-receipts-20261108/native-check.log": {
+      "sha256": "4539682a9babf9368542977a4b782f2cb8aa7de2f3e44662d7f23c3c042ebb6c"
+    },
+    "artifacts/fold-action-receipts-20261108/integration.patch": {
+      "sha256": "a8b90361b8a9fe673cc333e0bca2328dd2d76c71db19b0fcfdb3e27b36d99337"
+    },
+    "artifacts/fold-action-receipts-20261108/integration.json": {
+      "sha256": "4f8cf110ec088078309ce9415d50be630fdfe1a56de510acf3b9d3c25769cbae"
+    },
+    "artifacts/fold-action-receipts-20261108/production-identity.json": {
+      "sha256": "297235332c07d941edf691968635cb733e0bf6d0ea45374e8c99ab5e8445bdd5"
+    },
+    "artifacts/fold-action-receipts-20261108/clippy-final.log": {
+      "sha256": "1bbd403fb0ff5aa3fb00ddded2eaf34c90d76f3c06d3ef05a3eeead475c86137"
+    },
+    "artifacts/fold-action-receipts-20261108/current-parent-tests.log": {
+      "sha256": "4b708968dfa0cdaf16251232770ae0a79422ba76a9ab9c3ae779a8463cb500b2"
+    },
+    "artifacts/fold-action-receipts-20261108/current-parent-clippy.log": {
+      "sha256": "616619942b51f094e32509472f1c8e587479df0cc05b02c818c4482af9155aa6"
+    },
+    "artifacts/fold-action-receipts-20261108/current-parent-native-check.log": {
+      "sha256": "4cba9cdf8b9cc18a602a3603c5b4026f8b0bd106cd8d823c2445e82677c4ad41"
+    }
+  }
+}

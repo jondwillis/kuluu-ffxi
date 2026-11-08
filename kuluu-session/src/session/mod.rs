@@ -5706,10 +5706,21 @@ fn emit_stage(tx: &EventSender, stage: Stage) {
 /// a lossless [`EventSender::subscribe_fold`] stream: a dropped event would
 /// leave stale state labeled valid (kuluu-next-r6z).
 pub async fn run_event_folder(
-    mut event_rx: crate::event_bus::FoldReceiver,
+    event_rx: crate::event_bus::FoldReceiver,
     state_tx: tokio::sync::watch::Sender<crate::state::SessionState>,
     changes_tx: tokio::sync::mpsc::UnboundedSender<crate::state::EntityChanges>,
 ) {
+    run_event_folder_with_action_receipts(event_rx, state_tx, changes_tx, None).await;
+}
+
+pub(crate) async fn run_event_folder_with_action_receipts(
+    mut event_rx: crate::event_bus::FoldReceiver,
+    state_tx: tokio::sync::watch::Sender<crate::state::SessionState>,
+    changes_tx: tokio::sync::mpsc::UnboundedSender<crate::state::EntityChanges>,
+    receipt_tx: Option<tokio::sync::broadcast::Sender<crate::action_receipts::ActionReceiptUpdate>>,
+) {
+    let mut receipts = receipt_tx
+        .map(|tx| crate::action_receipts::ActionReceiptPublisher::new(tx, &state_tx.borrow()));
     while let Some(event) = event_rx.recv().await {
         // send_if_modified: only signal watch receivers when the event
         // actually mutated the folded state, so per-frame no-op events
@@ -5749,6 +5760,9 @@ pub async fn run_event_folder(
                 s.received_miscdata_job_operands,
             );
             let changed = s.apply_event(&event);
+            if let Some(receipts) = receipts.as_mut() {
+                receipts.observe(&event, s);
+            }
             if changed {
                 // Self removal can clear scalar receipts and readiness, which an entity delta cannot represent.
                 let other_changed = !entity_only
