@@ -2698,7 +2698,15 @@ async fn begin_server_event(
         trigger.act_index,
         trigger.event_id,
     );
-    let outcome = dialog_session.begin(trigger);
+    let Ok(outcome) = dialog_session.begin(trigger) else {
+        tracing::debug!(
+            unique_no,
+            act_index,
+            event_id,
+            "ignored overlapping event trigger"
+        );
+        return;
+    };
     let cues = dialog_session.take_cues();
     if dialog_session.take_frame_closed() {
         let _ = event_tx.send(AgentEvent::DialogDismissed);

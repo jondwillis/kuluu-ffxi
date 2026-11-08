@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.10.1",
+  "fidelity_parent": "kuluu-next-f6s0.18.10",
+  "scope": "Reject overlapping server triggers while a native DialogSession owns an active runner. Preserve the original event and its existing completion owner.",
+  "provenance": {
+    "base_commit": "417ff7d9dd1b441b90b8cad932756eb73b1da381",
+    "specification": "docs/event-lifecycle-mapping-observations.json",
+    "specification_sha256": "855e4291785347c3c622d41e924b36ef3f7cb951903d14f126f81e861639d044",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_changes": "none; image, metadata and pin identities revalidated against the prior specification",
+    "separation": "Original instruction research completed in an earlier session. This session implements independently from the address-free admission specification.",
+    "reuse": "Existing native session and transport fixtures were extended. No original instructions, guest layouts or reconstructed implementations were imported.",
+    "settings": "No live client, account, rendering, font, addon or overlay configuration was exercised."
+  },
+  "implementation": {
+    "authority": "DialogSession.active remains the single authority for occupied-session admission.",
+    "rejection": "begin returns EventAlreadyActive before clearing state, loading another DAT or executing another VM.",
+    "transport": "The common begin_server_event path returns on rejection before draining cues, publishing frames, sending tags or appending completion records.",
+    "coverage": "All three normalized trigger forms, 0x32/0x33/0x34, use this path. Repeated identities and different identities are both rejected.",
+    "continuation": "The existing event retains its runner, pending tag, identity, motion holds, scene actions, cues and liveness clocks.",
+    "cleanup": "A later trigger can be admitted after the original event finishes or the host explicitly clears the session.",
+    "architecture": "Reuse the pure DialogSession and existing transport submission owner. CutscenePlugin/DialogUiPlugin integration remains in 7m8.25.",
+    "composition": "No additional VM, scheduler, completion sender, plugin registration or renderer dependency was introduced.",
+    "presentation": "Rejection adds a diagnostic trace only. The original warning presentation remains unqualified."
+  },
+  "verification": {
+    "commands": [
+      "python3 scripts/cargo.py test -p kuluu-session overlapping_server_triggers_preserve_the_original_event --lib",
+      "python3 scripts/cargo.py test -p kuluu-session active_event_admission --lib",
+      "python3 scripts/cargo.py test -p ffxi-event -p kuluu-session --lib",
+      "python3 scripts/cargo.py clippy -p ffxi-event -p kuluu-session --lib -- -D warnings -A clippy::disallowed_methods",
+      "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py test -p ffxi-event -p kuluu-session --lib",
+      "rustfmt --check --edition 2021 kuluu-session/src/event_dialog.rs kuluu-session/src/session/event_transport/contracts.rs"
+    ],
+    "reproduction": "Before the production fix, a repeated trigger appended a second pending completion record. The regression failed with two records instead of one.",
+    "fixture_correction": "An intermediate undrained-cue fixture omitted four HUD opcode operand bytes. The fixture was corrected; production code did not change.",
+    "shared_worktree_results": {
+      "ffxi-event": {
+        "passed": 223,
+        "failed": 0,
+        "ignored": 0
+      },
+      "kuluu-session": {
+        "passed": 790,
+        "failed": 0,
+        "ignored": 2
+      }
+    },
+    "isolated_patch_results": {
+      "ffxi-event": {
+        "passed": 223,
+        "failed": 0,
+        "ignored": 0
+      },
+      "kuluu-session": {
+        "passed": 781,
+        "failed": 0,
+        "ignored": 2
+      }
+    },
+    "isolated_scope": "A temporary checkout of the base commit contained exactly the three intended source changes. Its logs confirm all three new test names executed.",
+    "initial_isolated_run": "A failed copy command left the first isolated run on the baseline. That run is excluded from patch acceptance.",
+    "lint": "Strict production Clippy passed in the shared worktree, with the existing CI disallowed_methods exception.",
+    "scenarios": [
+      "Message, menu, timed wait, renderer motion hold and server-ack parked states reject repeated and different triggers.",
+      "Rejected different-zone triggers preserve loaded DAT identity, active event identity, pending tag, VM PC and progress stamp.",
+      "Rejection preserves queued cues, actions, motion holds, registration state, frame flags, auto-advance clock and liveness observation.",
+      "Each decoded packet form rejects duplicate and different event identities without appending pending or automatic completion records.",
+      "The original event advances to its original decision and constructs one EVENT_END packet. Repeated prepare calls cannot construct another.",
+      "A rejected trigger neither drains an undrained HUD cue nor sends an extra pending-tag packet; traffic totals and sequence remain unchanged.",
+      "The existing cutscene scope stays open and no new presentation event is published.",
+      "Normal completion and explicit clear permit a subsequent event."
+    ],
+    "limits": "Completion assertions cover local packet construction and unchanged traffic on rejection. They do not prove exactly-once UDP delivery or live server acknowledgement.",
+    "committed_source_sha256": {
+      "kuluu-session/src/event_dialog.rs": "7a5156dc30fef866f2990b3ccab9dbb12091bb1f6667b449faf387e3123c7797",
+      "kuluu-session/src/session/event_transport/contracts.rs": "6685189ff9979afbed4d05f8d65ae19b7f9bfa003d340a734d2bb25ce2ea6032",
+      "kuluu-session/src/session/mod.rs": "171f504a50c4cddac688822edb67d5476b87e5efed9f45d771a821300aed6fad"
+    },
+    "shared_dispatcher_sha256": "c9fd253965c987b4f3a9d84d68a206a43cd76ccc5fb5b974955e27b25f3dbf67",
+    "foreign_edits": "The shared dispatcher contains unrelated edits. Only the admission hunk is committed; the full intended source was separately verified in isolation.",
+    "log_sha256": {
+      "before-sockets.log": "acaf9a6f992132357ed34a18860e5195dc87d172724a55f33ac9d05b47bb7b31",
+      "parked.log": "acd3e05c0820d0737f23e961f4add0c610e9485ed20aaba53058dc8b257e48d3",
+      "tests-final.log": "079acba97f6c6544f59fbdd42e967d969620d8c181e5bdd9e44b696ad6e95978",
+      "isolated-tests-final.log": "75631ae4b3be74c47b07d92a378c47d9e35a46fe059aff1450451fd0bdbc4ae7",
+      "clippy.log": "25204181d10a64de517388547550065aa9a00c061b09f0a43bbf073c8f6524ac"
+    },
+    "private_artifacts": "artifacts/event-admission-20261108",
+    "storage": "Used the existing shared Cargo target. Root storage inspection met cap, cleanup target and reserve; no new isolated target was created."
+  },
+  "remaining_acceptance": [
+    {
+      "bead": "kuluu-next-f6s0.18.10.2",
+      "scope": "Pair reached reference/native scenarios and observe the original warning presentation under qualified baseline settings and account ownership."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.4.3",
+      "scope": "Retain global event-active ownership through successful completion submission. The live-runner gate does not implement the separate global completion phases."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.11.2",
+      "scope": "Replace nested request dispatch with canonical actor task records and one ordered scheduler."
+    }
+  ]
+}

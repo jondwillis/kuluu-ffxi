@@ -1193,3 +1193,148 @@ async fn event_state_contract() {
     pos_finite_contract();
     stall_contract().await;
 }
+
+#[tokio::test]
+async fn overlapping_server_triggers_preserve_the_original_event() {
+    for opcode in [map::s2c::EVENT, map::s2c::EVENTSTR, map::s2c::EVENTNUM] {
+        for different in [false, true] {
+            let mut host = Host::new(affordability_dat(), FARE).await;
+            while host.receiver.try_recv().is_ok() {}
+            let original = host.dialog.active_end();
+            let pending = host.pending.clone();
+            let sequence = host.sequence;
+            let mut body = vec![0; 108];
+            let actor = NPC + u32::from(different);
+            let event = EVENT + u16::from(different);
+            body[..4].copy_from_slice(&actor.to_le_bytes());
+            let offset = if opcode == map::s2c::EVENTNUM { 36 } else { 4 };
+            body[offset..offset + 2].copy_from_slice(&INDEX.to_le_bytes());
+            body[offset + 2..offset + 4].copy_from_slice(&ZONE.to_le_bytes());
+            body[offset + 4..offset + 6].copy_from_slice(&event.to_le_bytes());
+            if opcode != map::s2c::EVENTSTR {
+                body[offset + 8..offset + 10].copy_from_slice(&TEXT_ZONE.to_le_bytes());
+            }
+            let trigger = super::super::event_trigger(&framing::SubPacket {
+                opcode,
+                sequence: 0,
+                data: &body,
+            })
+            .unwrap();
+            let mut scope = crate::event_dialog::CutsceneScope::default();
+            scope.start(
+                crate::event_dialog::agent_event_id(NPC, EVENT),
+                &host.events,
+            );
+            while host.receiver.try_recv().is_ok() {}
+            let mut automatic = vec![];
+            super::super::begin_server_event(
+                &mut host.map,
+                &mut host.sequence,
+                0,
+                ZONE,
+                &mut host.dialog,
+                trigger,
+                &host.events,
+                &mut scope,
+                &mut host.pending,
+                &mut automatic,
+                &std::collections::HashMap::new(),
+                &std::collections::HashMap::new(),
+            )
+            .await;
+            assert_eq!(host.dialog.active_end(), original, "opcode {opcode:#x}");
+            assert_eq!(host.pending, pending);
+            assert!(automatic.is_empty());
+            assert_eq!(host.sequence, sequence);
+            assert!(host.receiver.try_recv().is_err());
+            scope.start(0, &host.events);
+            assert!(
+                host.receiver.try_recv().is_err(),
+                "the existing scope stays open"
+            );
+            let decision = host.step(Drive::Choice(0));
+            assert!(matches!(decision.advance, Advance::Frame(_)));
+            let end = host.step(Drive::Choice(0));
+            assert!(matches!(end.advance, Advance::Ended { end_para: 0, .. }));
+            let encoded = packets(&end);
+            assert_eq!(encoded.len(), 1);
+            assert_eq!(encoded[0].opcode, map::c2s::EVENT_END);
+            assert_eq!(
+                u32::from_le_bytes(encoded[0].data[..4].try_into().unwrap()),
+                NPC
+            );
+            assert!(host.pending.is_empty());
+            assert!(prepare(
+                &mut host.dialog,
+                Drive::Tick(TICK),
+                ZONE,
+                &mut host.pending,
+                &mut host.sequence,
+                &mut host.position,
+                &host.events,
+            )
+            .is_none());
+            host.begin(FARE).await;
+            assert_eq!(host.dialog.active_end(), original);
+            assert_eq!(host.pending, pending);
+        }
+    }
+}
+
+#[tokio::test]
+async fn rejected_trigger_does_not_drain_existing_cues_or_send_another_tag() {
+    for tag in [false, true] {
+        let mut program = vec![0x6F, 0x67, 0, 0, 0, 0];
+        if tag {
+            program.extend([0x43, 0, 0x43, 1]);
+        } else {
+            message(&mut program, 0);
+        }
+        program.push(OP_END);
+        let mut host = Host::new(
+            EventDat {
+                blocks: vec![block(program, vec![0])],
+            },
+            FARE,
+        )
+        .await;
+        while host.receiver.try_recv().is_ok() {}
+        let advance = host.dialog.step(Drive::Tick(1.0), &DrivePermit(()));
+        if tag {
+            assert!(matches!(advance, Advance::AwaitServerAck(_)));
+        } else {
+            assert!(matches!(advance, Advance::Frame(_)));
+        }
+        let pending = host.pending.clone();
+        let sequence = host.sequence;
+        let traffic = host.map.traffic_totals();
+        let mut automatic = vec![];
+        super::super::begin_server_event(
+            &mut host.map,
+            &mut host.sequence,
+            0,
+            ZONE,
+            &mut host.dialog,
+            trigger(FARE),
+            &host.events,
+            &mut crate::event_dialog::CutsceneScope::default(),
+            &mut host.pending,
+            &mut automatic,
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+        )
+        .await;
+        assert_eq!(host.map.traffic_totals(), traffic);
+        assert_eq!(host.sequence, sequence);
+        assert_eq!(host.pending, pending);
+        assert!(automatic.is_empty());
+        assert!(host.receiver.try_recv().is_err());
+        assert!(matches!(
+            host.dialog.take_cues().as_slice(),
+            [ResolvedCue::Scene(crate::state::CutsceneCue::HudHide {
+                hide: true
+            })]
+        ));
+        assert!(host.dialog.take_cues().is_empty());
+    }
+}
