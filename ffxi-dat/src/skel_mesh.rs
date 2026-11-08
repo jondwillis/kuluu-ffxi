@@ -88,6 +88,10 @@ pub struct MeshBuffer {
     pub mesh_type: MeshType,
     pub texture_name: String,
     pub render_properties: RenderProperties,
+    /// True when the draw op supplies a colour per vertex (untextured `C`/`CS` ops).
+    /// Textured ops carry no colour. Their vertices hold [`MATERIAL_DIFFUSE_COLOR`] as a
+    /// stand-in, and the renderer takes their ambient term from the material instead.
+    pub has_vertex_color: bool,
     pub vertices: Vec<SkinVertex>,
 }
 
@@ -98,7 +102,11 @@ pub struct SkelMesh {
     pub occlude_type: u8,
 }
 
-const HALF_COLOR: [u8; 4] = [0x80, 0x80, 0x80, 0x80];
+/// Material diffuse of a skinned draw whose op carries no vertex colour, as a D3DCOLOR.
+/// The actor material diffuse is 0.5; 0x80 is its nearest byte. The matching material
+/// ambient is 1.0, which a per-vertex colour cannot express, so consumers check
+/// [`MeshBuffer::has_vertex_color`] before using this value for the ambient term.
+pub const MATERIAL_DIFFUSE_COLOR: [u8; 4] = [0x80, 0x80, 0x80, 0x80];
 
 struct Cursor<'a> {
     data: &'a [u8],
@@ -293,6 +301,7 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
     let build = |mesh_type: MeshType,
                  texture_name: &str,
                  render_properties: &RenderProperties,
+                 has_vertex_color: bool,
                  records: &[MeshVertex],
                  out: &mut Vec<MeshBuffer>| {
         let normal: Vec<SkinVertex> = records
@@ -303,6 +312,7 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
             mesh_type,
             texture_name: texture_name.to_string(),
             render_properties: render_properties.clone(),
+            has_vertex_color,
             vertices: normal,
         });
         if symmetric {
@@ -314,6 +324,7 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
                 mesh_type,
                 texture_name: texture_name.to_string(),
                 render_properties: render_properties.clone(),
+                has_vertex_color,
                 vertices: mirrored,
             });
         }
@@ -338,6 +349,7 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
                     MeshType::Strip,
                     &texture_name,
                     &render_properties,
+                    false,
                     &mv,
                     &mut meshes,
                 );
@@ -348,6 +360,7 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
                     MeshType::Mesh,
                     &texture_name,
                     &render_properties,
+                    false,
                     &mv,
                     &mut meshes,
                 );
@@ -358,6 +371,7 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
                     MeshType::Mesh,
                     &texture_name,
                     &render_properties,
+                    true,
                     &mv,
                     &mut meshes,
                 );
@@ -368,6 +382,7 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
                     MeshType::Strip,
                     &texture_name,
                     &render_properties,
+                    true,
                     &mv,
                     &mut meshes,
                 );
@@ -489,19 +504,19 @@ fn parse_tri_strip(c: &mut Cursor) -> Vec<MeshVertex> {
         src: i0,
         u: u0,
         v: v0,
-        color: HALF_COLOR,
+        color: MATERIAL_DIFFUSE_COLOR,
     });
     out.push(MeshVertex {
         src: i1,
         u: u1,
         v: v1,
-        color: HALF_COLOR,
+        color: MATERIAL_DIFFUSE_COLOR,
     });
     out.push(MeshVertex {
         src: i2,
         u: u2,
         v: v2,
-        color: HALF_COLOR,
+        color: MATERIAL_DIFFUSE_COLOR,
     });
 
     for _ in 1..num_tri {
@@ -512,7 +527,7 @@ fn parse_tri_strip(c: &mut Cursor) -> Vec<MeshVertex> {
             src: idx,
             u,
             v,
-            color: HALF_COLOR,
+            color: MATERIAL_DIFFUSE_COLOR,
         });
     }
     out
@@ -535,19 +550,19 @@ fn parse_tri_mesh(c: &mut Cursor) -> Vec<MeshVertex> {
             src: i0,
             u: u0,
             v: v0,
-            color: HALF_COLOR,
+            color: MATERIAL_DIFFUSE_COLOR,
         });
         out.push(MeshVertex {
             src: i1,
             u: u1,
             v: v1,
-            color: HALF_COLOR,
+            color: MATERIAL_DIFFUSE_COLOR,
         });
         out.push(MeshVertex {
             src: i2,
             u: u2,
             v: v2,
-            color: HALF_COLOR,
+            color: MATERIAL_DIFFUSE_COLOR,
         });
     }
     out
@@ -850,6 +865,25 @@ mod tests {
 
         assert_eq!(m.meshes[0].mesh_type, MeshType::Mesh);
         assert_eq!(m.meshes[0].vertices.len(), 3);
+    }
+
+    #[test]
+    fn textured_ops_fall_back_to_the_material_colour() {
+        for op in [0x5453, 0x0054] {
+            let m = parse(DatId::from_str("0000"), &build_basic_body(0, op));
+            assert!(!m.meshes[0].has_vertex_color, "op {op:#x}");
+            for v in &m.meshes[0].vertices {
+                assert_eq!(v.color, MATERIAL_DIFFUSE_COLOR, "op {op:#x}");
+            }
+        }
+    }
+
+    #[test]
+    fn untextured_ops_supply_vertex_colour() {
+        for op in [0x0043, 0x4353] {
+            let m = parse(DatId::from_str("0000"), &build_basic_body(0, op));
+            assert!(m.meshes[0].has_vertex_color, "op {op:#x}");
+        }
     }
 
     #[test]

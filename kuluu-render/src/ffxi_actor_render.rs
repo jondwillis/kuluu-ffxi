@@ -479,6 +479,7 @@ fn prepare_actor_parts(
                     buffer.render_properties.t_factor,
                 ),
                 texture_alpha_test: !default_reflection_covers_alpha(&buffer.render_properties),
+                ambient_from_material: !buffer.has_vertex_color,
                 joint_aabbs: skel_joint_bounds(buffer, joint_count),
             });
         }
@@ -494,6 +495,7 @@ fn prepare_actor_parts(
             texture_name: d3m.texture_name_str(),
             tint: Vec4::ONE,
             texture_alpha_test: true,
+            ambient_from_material: false,
             joint_aabbs: d3m_joint_bounds(d3m),
         });
     }
@@ -1438,6 +1440,9 @@ struct BuiltGroup {
     // D3M children carry no RenderProperties record and use neutral modulation.
     tint: Vec4,
     texture_alpha_test: bool,
+    // Skeletal ops without a vertex colour light their ambient term at the material's 1.0.
+    // See `FfxiInstance::ambient_from_material`.
+    ambient_from_material: bool,
 
     joint_aabbs: Arc<[JointLocalAabb]>,
 }
@@ -2641,6 +2646,11 @@ fn build_actor_children(
             reveal: if enhanced_arrival { 0.0 } else { 1.0 },
             opacity: 1.0,
             texture_alpha_test: if built.texture_alpha_test { 1.0 } else { 0.0 },
+            ambient_from_material: if built.ambient_from_material {
+                1.0
+            } else {
+                0.0
+            },
         });
         instance_slots.push(instance_slot);
 
@@ -7367,6 +7377,7 @@ mod actor_texture_tests {
                 texture_name: TEXTURE_NAME.to_string(),
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
+                ambient_from_material: true,
                 joint_aabbs: Vec::new().into(),
             }],
             d3m_built: Vec::new(),
@@ -7418,6 +7429,13 @@ mod actor_texture_tests {
             spawned_handles.push(image_handles);
         }
 
+        for slot in 0..2 {
+            assert_eq!(
+                registry.instance_mut(slot).ambient_from_material,
+                1.0,
+                "a colourless skeletal part lights its ambient at the material's 1.0"
+            );
+        }
         assert_eq!(
             images.len(),
             1,
@@ -7622,6 +7640,7 @@ mod mesh_dedup_tests {
                 texture_name: String::new(),
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
+                ambient_from_material: true,
                 joint_aabbs: Vec::new().into(),
             })
             .collect();
@@ -13867,6 +13886,7 @@ mod actor_bounds_tests {
             mesh_type: MeshType::Mesh,
             texture_name: String::new(),
             render_properties: RenderProperties::default(),
+            has_vertex_color: false,
             vertices: samples
                 .iter()
                 .map(|&(q0, q1, w, j0, j1)| synth_vertex(q0, q1, w, j0, j1))
@@ -13956,6 +13976,7 @@ mod actor_bounds_tests {
                 texture_name: String::new(),
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
+                ambient_from_material: true,
                 joint_aabbs: skel_joint_bounds(&buffer, 3),
             }],
             d3m_built: Vec::new(),

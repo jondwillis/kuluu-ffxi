@@ -165,6 +165,10 @@ pub struct FfxiInstance {
     pub opacity: f32,
     /// Zero when default reflection supplies coverage independently of base-texture alpha.
     pub texture_alpha_test: f32,
+    /// Selects the ambient material source of the faithful lit term. At 1.0 the vertex
+    /// colour stands in for the material diffuse only, and ambient uses the material
+    /// ambient of 1.0. At 0.0 the vertex colour scales both ambient and diffuse.
+    pub ambient_from_material: f32,
 }
 
 impl Default for FfxiInstance {
@@ -176,6 +180,7 @@ impl Default for FfxiInstance {
             reveal: 1.0,
             opacity: 1.0,
             texture_alpha_test: 1.0,
+            ambient_from_material: 0.0,
         }
     }
 }
@@ -1099,12 +1104,12 @@ mod tests {
             (MAX_JOINTS * 64) as u64
         );
         assert_eq!(FfxiSkin::min_size().get(), 9056);
-        assert_eq!(FfxiInstance::min_size().get(), 48);
+        assert_eq!(FfxiInstance::min_size().get(), 64);
 
         assert_eq!(SKIN_STRIDE, 9056);
         assert_eq!(SKIN_JOINTS_BYTES, (MAX_JOINTS * 64) as u64);
         assert_eq!(JOINT_MATRIX_STRIDE, 64);
-        assert_eq!(INSTANCE_STRIDE, 48);
+        assert_eq!(INSTANCE_STRIDE, 64);
     }
 
     fn reference_skin_bytes(reg: &FfxiSkinRegistry) -> Vec<u8> {
@@ -1432,6 +1437,66 @@ mod tests {
                 len: INSTANCE_STRIDE,
             }]
         );
+    }
+
+    // CPU mirror of skinned_ffxi.wesl `faithful_lit`; `faithful_lit_mirror_matches_shader` pins it.
+    fn faithful_lit(ambient: Vec3, light: Vec3, color: Vec3, ambient_from_material: bool) -> Vec3 {
+        let ambient_material = if ambient_from_material {
+            Vec3::ONE
+        } else {
+            color
+        };
+        (ambient * ambient_material + light * color).clamp(Vec3::ZERO, Vec3::ONE)
+    }
+
+    #[test]
+    fn faithful_lit_mirror_matches_shader() {
+        let src = include_str!("skinned_ffxi.wesl");
+        assert!(src.contains(
+            "let ambient_material = select(color, vec3<f32>(1.0), ambient_from_material > 0.5);"
+        ));
+        assert!(src.contains("return saturate(ambient * ambient_material + light * color);"));
+        // Both faithful paths (vertex and shadow receive) route through the helper.
+        assert_eq!(src.matches("faithful_lit(\n").count(), 2);
+        assert!(src.contains("instances[inst].ambient_from_material,"));
+        assert!(src.contains("rec.ambient_from_material,"));
+    }
+
+    // Reference actor draws without a vertex colour take material diffuse 0.5 and ambient
+    // 1.0. Inputs are the Selbina suny 16:56 ambient and model light.
+    #[test]
+    fn colourless_actor_ops_light_ambient_at_full_and_diffuse_at_half() {
+        let stand_in = Vec3::splat(128.0 / 255.0);
+        let ambient = Vec3::new(0.443, 0.404, 0.388);
+        let sun = Vec3::new(1.065, 0.935, 0.700);
+
+        let backlit = faithful_lit(ambient, Vec3::ZERO, stand_in, true);
+        assert!(backlit.abs_diff_eq(ambient, 1e-6), "{backlit}");
+
+        let n_dot_l = 0.217;
+        let lit = faithful_lit(ambient, sun * n_dot_l, stand_in, true);
+        let want = ambient + sun * n_dot_l * 0.5;
+        assert!(lit.abs_diff_eq(want, 2e-3), "{lit} vs {want}");
+
+        assert_eq!(
+            faithful_lit(Vec3::ONE, sun, stand_in, true),
+            Vec3::ONE,
+            "the lit colour saturates before the texture stage"
+        );
+    }
+
+    #[test]
+    fn vertex_coloured_ops_keep_colour_on_ambient_and_diffuse() {
+        let color = Vec3::new(0.8, 0.4, 0.2);
+        let ambient = Vec3::splat(0.5);
+        let light = Vec3::splat(0.25);
+        let lit = faithful_lit(ambient, light, color, false);
+        assert!(lit.abs_diff_eq((ambient + light) * color, 1e-6), "{lit}");
+    }
+
+    #[test]
+    fn instances_default_to_vertex_colour_ambient() {
+        assert_eq!(FfxiInstance::default().ambient_from_material, 0.0);
     }
 
     #[test]

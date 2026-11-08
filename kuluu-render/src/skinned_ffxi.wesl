@@ -32,7 +32,8 @@ import bevy_pbr::render::fog as fog_fns;
 //     normal IS weighted, the position is not — FFXI's asymmetry).
 //   * Shading: `out = 2 * frag_color * texel`, alpha-test discard at
 //     ~0.271 (69/255), no backface cull. `frag_color` = FFXI light model
-//     (ambient + 2 directional + 4 point) modulated by vertex color.
+//     (ambient + 2 directional + 4 point); see `faithful_lit` for the
+//     material terms.
 
 // Distance fog — see zone_ffxi.wesl for the rationale. Applied so a distant
 // actor fades into the same horizon backdrop as the terrain behind it; near
@@ -79,7 +80,8 @@ struct FfxiSkin {
 // `flags.y` = realistic lighting, `flags.z` = receive_shadows, `flags.w` =
 // target-highlight glow added on top of the lit color (0 = no highlight).
 // `tint` = per-mesh t_factor modulation (XIM GLDrawer.kt:329-331 uEffectColor),
-// neutral at 1.0. One record per submesh, indexed by MeshTag (get_tag).
+// neutral at 1.0. `ambient_from_material` selects the ambient material source
+// (see `faithful_lit`). One record per submesh, indexed by MeshTag (get_tag).
 struct FfxiInstance {
     flags: vec4<f32>,
     tint: vec4<f32>,
@@ -87,6 +89,7 @@ struct FfxiInstance {
     reveal: f32,
     opacity: f32,
     texture_alpha_test: f32,
+    ambient_from_material: f32,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> skins: array<FfxiSkin>;
@@ -147,14 +150,32 @@ fn vertex(v: Vertex) -> VertexOutput {
     out.inst_idx = inst;
     out.lit_color = vec3<f32>(0.0);
     if (instances[inst].flags.y <= 0.5 && instances[inst].flags.z <= 0.5) {
-        out.lit_color = saturate(vertex_irradiance(si, out.world_normal, out.world_position) * v.color.rgb);
+        out.lit_color = faithful_lit(
+            skins[si].lighting.ambient.rgb,
+            vertex_light(si, out.world_normal, out.world_position),
+            v.color.rgb,
+            instances[inst].ambient_from_material,
+        );
     }
     return out;
 }
 
+// Fixed-function lit vertex colour, saturated as a D3DCOLOR before the texture stage.
+// `color` is the material diffuse: the vertex colour, or the 0x80 stand-in when the op
+// has none. Observed reference actor draws without a vertex DIFFUSE element take material
+// diffuse 0.5 and ambient 1.0, so `ambient_from_material` lights their ambient at 1.0.
+// Ops with a vertex colour keep it as the ambient material too. The D3DMCS_COLOR1 sources
+// and D3DCOLOR saturation were first taken from research/XIClient
+// Rendering/Direct3D8Manager.cpp InitializeRenderStateBlocks (unverified legacy citation).
+fn faithful_lit(ambient: vec3<f32>, light: vec3<f32>, color: vec3<f32>, ambient_from_material: f32) -> vec3<f32> {
+    let ambient_material = select(color, vec3<f32>(1.0), ambient_from_material > 0.5);
+    return saturate(ambient * ambient_material + light * color);
+}
+
+// Directional and point light arriving at the vertex, without the ambient term.
 // research/XIClient/src/XIClient/source/Rendering/Direct3D8Manager.cpp InitializeRenderStateBlocks.
-fn vertex_irradiance(si: u32, n: vec3<f32>, p: vec3<f32>) -> vec3<f32> {
-    var rgb = skins[si].lighting.ambient.rgb;
+fn vertex_light(si: u32, n: vec3<f32>, p: vec3<f32>) -> vec3<f32> {
+    var rgb = vec3<f32>(0.0);
     rgb += max(dot(n, -skins[si].lighting.dir0_dir.xyz), 0.0) * skins[si].lighting.dir0_color.rgb * skins[si].lighting.dir0_color.w;
     rgb += max(dot(n, -skins[si].lighting.dir1_dir.xyz), 0.0) * skins[si].lighting.dir1_color.rgb * skins[si].lighting.dir1_color.w;
     for (var i = 0u; i < 16u; i += 1u) {
@@ -176,8 +197,9 @@ fn vertex_irradiance(si: u32, n: vec3<f32>, p: vec3<f32>) -> vec3<f32> {
     return rgb;
 }
 
-fn scene_irradiance(si: u32, n: vec3<f32>, p: vec3<f32>, wrap: f32, shadow_scale: vec2<f32>, point_shadows: bool, frag_coord: vec2<f32>) -> vec3<f32> {
-    var rgb = skins[si].lighting.ambient.rgb;
+// Shadowed directional and point light at the fragment, without the ambient term.
+fn scene_light(si: u32, n: vec3<f32>, p: vec3<f32>, wrap: f32, shadow_scale: vec2<f32>, point_shadows: bool, frag_coord: vec2<f32>) -> vec3<f32> {
+    var rgb = vec3<f32>(0.0);
     let nl0 = max((dot(n, -skins[si].lighting.dir0_dir.xyz) + wrap) / (1.0 + wrap), 0.0);
     rgb += shadow_scale.x * nl0 * skins[si].lighting.dir0_color.rgb * skins[si].lighting.dir0_color.w;
     let nl1 = max((dot(n, -skins[si].lighting.dir1_dir.xyz) + wrap) / (1.0 + wrap), 0.0);
@@ -296,20 +318,23 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         let EXPOSURE = 1.7;
         let AMBIENT_FLOOR = 0.10;
         let albedo = texel.rgb * in.color.rgb * rec.tint.rgb;
-        let irr = scene_irradiance(si, n, in.world_position, 0.3, shadow_scale, receive_shadows, in.clip_position.xy);
+        let irr = skins[si].lighting.ambient.rgb
+            + scene_light(si, n, in.world_position, 0.3, shadow_scale, receive_shadows, in.clip_position.xy);
         let rgb = albedo * (irr * EXPOSURE + vec3<f32>(AMBIENT_FLOOR));
         return apply_distance_fog(vec4<f32>(rgb + highlight + arrival_light, rec.opacity), in.world_position);
     }
 
-    // FFXI-faithful: flat per-vertex light * vertex color through the single
-    // MODULATE2X texture stage. research/XIClient Rendering/Direct3D8Manager.cpp:
-    // 373,390,393,395 — fixed-function T&L sources DIFFUSE/AMBIENT from D3DMCS_COLOR1
-    // and emits a D3DCOLOR, so the lit vertex term saturates before the stage.
-    //
+    // FFXI-faithful: the fixed-function lit colour (`faithful_lit`) through the single
+    // MODULATE2X texture stage.
     shadow_scale = mix(vec2<f32>(FFXI_SHADOW_FLOOR), vec2<f32>(1.0), shadow_scale);
     var lit = in.lit_color;
     if (receive_shadows) {
-        lit = saturate(scene_irradiance(si, n, in.world_position, 0.0, shadow_scale, true, in.clip_position.xy) * in.color.rgb);
+        lit = faithful_lit(
+            skins[si].lighting.ambient.rgb,
+            scene_light(si, n, in.world_position, 0.0, shadow_scale, true, in.clip_position.xy),
+            in.color.rgb,
+            rec.ambient_from_material,
+        );
     }
     // The stage runs on the gamma-encoded texel, as zone_ffxi.wesl's chain does.
     let rgb = decode_srgb(saturate(D3D_MODULATE_2X * lit * encode_srgb(texel.rgb) * rec.tint.rgb));
