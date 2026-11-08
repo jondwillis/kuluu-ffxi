@@ -1268,8 +1268,7 @@ pub fn load_pc_with_sub_model(
         let stance_block = blocks.map(|blocks| blocks.main);
         // The waist/cloth block's waist-slot clips join it: the battle stance's own `btl2` and the swings'
         // waist parts (files 9928/9929/9930 carry `btl2` next to at02/at12/at22 where race-wide 9672 carries
-        // btl0/btl1 only). Only waist-slot clips are taken, and the lowest slot keying a bone owns it, so they
-        // move only what the legs and upper body leave unkeyed: never the stance or the weapon hand.
+        // btl0/btl1 only). Only waist-slot clips are taken. Their keyed bones take precedence over lower base layers.
         if weapon_anim_type != CIB_MOTION_INDEX_NONE {
             if let Some(dir) = blocks
                 .and_then(|blocks| blocks.skirt_battle)
@@ -13846,6 +13845,85 @@ mod pose_resolution_tests {
                 );
                 r.frame = frame_now;
             }
+        }
+    }
+    #[test]
+    fn bee_secondary_idle_and_battle_tracks_reach_the_published_pose() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = load_npc(&root, 1572).expect("load bee candidate model");
+        for (engaged, secondary_id) in [(false, "idl1"), (true, "btl1")] {
+            let secondary = loaded
+                .animations
+                .iter()
+                .find(|clip| clip.id.as_str() == secondary_id)
+                .expect("secondary bee track");
+            let primary_id = if engaged { "btl0" } else { "idl0" };
+            let primary = loaded
+                .animations
+                .iter()
+                .find(|clip| clip.id.as_str() == primary_id)
+                .expect("primary bee track");
+            let overlap: Vec<_> = secondary
+                .key_frame_sets
+                .keys()
+                .filter(|joint| primary.key_frame_sets.contains_key(joint))
+                .copied()
+                .collect();
+            assert!(!overlap.is_empty());
+            let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+            actor.inputs = inputs_for_pose(PoseState::Idle, engaged);
+            advance_actor_pose_standalone(&mut actor, 0.0, None);
+            let first_pose = actor.world_pose().to_vec();
+            let mut changed = false;
+            for _ in 0..8 {
+                advance_actor_pose_standalone(&mut actor, 0.25, None);
+                for &joint in &overlap {
+                    let (owner, actual) = actor
+                        .coordinator
+                        .sample_joint_by_slot(joint as usize)
+                        .unwrap();
+                    assert_eq!(
+                        owner, 1,
+                        "{secondary_id} joint {joint} was masked by the body"
+                    );
+                    let expected = secondary
+                        .get_joint_transform(joint, slot_frame(&actor, 1))
+                        .unwrap();
+                    assert!(actual
+                        .rotation
+                        .iter()
+                        .zip(expected.rotation)
+                        .all(|(a, b)| (a - b).abs() < 1e-5));
+                    assert!(actual
+                        .translation
+                        .iter()
+                        .zip(expected.translation)
+                        .all(|(a, b)| (a - b).abs() < 1e-5));
+                    changed |= !actor.world_pose()[joint as usize]
+                        .abs_diff_eq(first_pose[joint as usize], 1e-5);
+                }
+                for &joint in primary
+                    .key_frame_sets
+                    .keys()
+                    .filter(|joint| !secondary.key_frame_sets.contains_key(joint))
+                {
+                    assert_eq!(
+                        actor
+                            .coordinator
+                            .sample_joint_by_slot(joint as usize)
+                            .unwrap()
+                            .0,
+                        0
+                    );
+                }
+                assert!(actor.world_pose().iter().all(|matrix| matrix.is_finite()));
+            }
+            assert!(
+                changed,
+                "{secondary_id} never changed the published wing pose"
+            );
         }
     }
 }

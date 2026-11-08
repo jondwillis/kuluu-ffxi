@@ -1058,12 +1058,12 @@ mod tests {
         let under_deg = -20.0_f32;
         let blend = 8.0_f32;
         let mut bench = Bench::new();
-        bench.play(clip(b"aaa0", &[(HEAD, over_deg.to_radians())]), 0.0);
-        bench.play(clip(b"uuu1", &[(HEAD, under_deg.to_radians())]), 0.0);
+        bench.play(clip(b"aaa1", &[(HEAD, over_deg.to_radians())]), 0.0);
+        bench.play(clip(b"uuu0", &[(HEAD, under_deg.to_radians())]), 0.0);
         for _ in 0..3 {
             bench.pass(None, Correction::Free);
         }
-        bench.play(clip(b"bbb0", &[(1, 0.0)]), blend);
+        bench.play(clip(b"bbb1", &[(1, 0.0)]), blend);
         for pass in 1..=blend as usize {
             let pose = bench.pass(None, Correction::Free);
             let expected = over_deg + (under_deg - over_deg) * pass as f32 / blend;
@@ -1074,7 +1074,7 @@ mod tests {
             );
         }
         assert!(!bench.motions.is_transitioning());
-        assert_eq!(bench.clips.writer(HEAD), Some(1));
+        assert_eq!(bench.clips.writer(HEAD), Some(0));
         assert!(!bench.authority.owes(HEAD));
     }
 

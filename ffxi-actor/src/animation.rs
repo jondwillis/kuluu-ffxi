@@ -419,17 +419,32 @@ impl SkeletonAnimationContext {
     }
 }
 
+// Base layers claim shared bones in descending order. Other slots retain the existing fallback order;
+// their overlay composition has not been qualified by the base-layer observations.
+fn sampling_priority(slot: usize) -> usize {
+    if slot < 5 {
+        4 - slot
+    } else {
+        slot
+    }
+}
+
+fn sampling_slots() -> impl Iterator<Item = usize> {
+    (0..5).rev().chain(5..8)
+}
+
 #[derive(Clone)]
 pub struct AnimationSnapshot {
     joint_snapshots: HashMap<usize, KeyFrameTransform>,
 }
 
 impl AnimationSnapshot {
-    /// The pose `layers` compose on their first frame, the lowest slot keying a bone owning it, the way the
-    /// coordinator composes its slots.
+    /// The first-frame pose composed with the coordinator's per-bone layer precedence.
     pub fn of_layers<'a>(layers: impl IntoIterator<Item = &'a SkeletonAnimation>) -> Self {
         let mut layers: Vec<&SkeletonAnimation> = layers.into_iter().collect();
-        layers.sort_by_key(|clip| clip.id.final_digit().unwrap_or(0));
+        layers.sort_by_key(|clip| {
+            sampling_priority((clip.id.final_digit().unwrap_or(0) as usize).min(7))
+        });
         let mut joint_snapshots = HashMap::new();
         for clip in layers {
             for &joint in clip.key_frame_sets.keys() {
@@ -980,16 +995,9 @@ impl SkeletonAnimationCoordinator {
         true
     }
 
-    /// This frame's transform for one bone. Ownership is per bone, never per slot: retail samples every
-    /// active layer into the shared pose scratch (`.data 0x1045F030`) with each sample overwriting only
-    /// the bones its clip keys, walking layer indices descending (`mov edi,4` … `dec edi` / `jge`,
-    /// `FFXiMain.dll retail-2026-09` RVA 0x1A4E8..0x1A530), so the owner is the lowest-indexed active
-    /// layer that keys the bone. A whole-slot blend has no counterpart there: taking a bone away from a
-    /// layer means clearing that bone's channel category, not fading a slot.
-    ///
-    /// The mask gates this pass on two counts — a bone with no channel category is written by nothing
-    /// (`and eax,0x3f`, RVA 0x19AA3), and a bone with bit 7 cleared samples without its crossfade merge
-    /// (`test al,al` / `jns`, RVA 0x1A5A3).
+    /// This frame's transform for one bone. Higher base layers retain bones they successfully sample;
+    /// lower layers fill uncovered bones. See `docs/skeletal-base-layer-ownership-observations.json`.
+    /// Native mask phases and non-base overlay composition remain separately unqualified.
     pub fn get_joint_transform(&self, joint: usize) -> Option<KeyFrameTransform> {
         self.sample_joint(joint)
     }
@@ -1005,8 +1013,8 @@ impl SkeletonAnimationCoordinator {
             return None;
         }
         let blend_allowed = mask.accepts_blend_layers();
-        for (slot, animator) in self.animations.iter().enumerate() {
-            let Some(animator) = animator else {
+        for slot in sampling_slots() {
+            let Some(animator) = self.animations[slot].as_ref() else {
                 continue;
             };
             if let Some(t) = animator.sample(joint, blend_allowed) {
@@ -1028,12 +1036,10 @@ impl SkeletonAnimationCoordinator {
             return None;
         }
         let blend_allowed = mask.accepts_blend_layers();
-        self.animations
-            .iter()
-            .enumerate()
-            .skip(slot + 1)
-            .find_map(|(under, animator)| {
-                animator
+        sampling_slots()
+            .filter(|&under| sampling_priority(under) > sampling_priority(slot))
+            .find_map(|under| {
+                self.animations[under]
                     .as_ref()?
                     .sample(joint, blend_allowed)
                     .map(|record| (under, record))
@@ -1284,11 +1290,8 @@ mod tests {
         );
     }
 
-    /// Retail walks base layer indices descending and lets each sample overwrite the last (`mov edi,4` …
-    /// `dec edi` / `jge`, `FFXiMain.dll retail-2026-09` RVA 0x1A4E8..0x1A530), so the owner of a bone is
-    /// the lowest-indexed active layer that keys it — there is no slot-into-slot fade to work around.
     #[test]
-    fn the_lowest_indexed_layer_that_keys_a_bone_owns_it() {
+    fn the_highest_base_layer_that_keys_a_bone_owns_it() {
         let mut coord = SkeletonAnimationCoordinator::new();
         coord.register_animation(
             authored("aaa0", 0, 10.0),
@@ -1305,8 +1308,8 @@ mod tests {
 
         let t = coord.get_joint_transform(0).unwrap();
         assert!(
-            (t.translation[0] - 10.0).abs() < 1e-4,
-            "slot 3 took a bone slot 0 owns: got {}",
+            (t.translation[0] - 100.0).abs() < 1e-4,
+            "slot 0 took a bone slot 3 owns: got {}",
             t.translation[0]
         );
     }
@@ -1490,17 +1493,17 @@ mod tests {
         coord.register_animation(authored("aaa0", 5, 1.0), loops, None, |_| true);
         coord.register_animation(authored("bbb2", 5, 2.0), loops, None, |_| true);
         coord.update(1.0);
-        assert_eq!(coord.sample_joint_by_slot(5).map(|(slot, _)| slot), Some(0));
-        let (slot, record) = coord.sample_joint_under(0, 5).expect("slot 2 keys bone 5");
-        assert_eq!(slot, 2);
-        assert!((record.translation[0] - 2.0).abs() < 1e-6);
+        assert_eq!(coord.sample_joint_by_slot(5).map(|(slot, _)| slot), Some(2));
+        let (slot, record) = coord.sample_joint_under(2, 5).expect("slot 0 keys bone 5");
+        assert_eq!(slot, 0);
+        assert!((record.translation[0] - 1.0).abs() < 1e-6);
         assert!(
-            coord.sample_joint_under(2, 5).is_none(),
-            "nothing under slot 2 keys bone 5"
+            coord.sample_joint_under(0, 5).is_none(),
+            "nothing under slot 0 keys bone 5"
         );
         coord.set_mask(5, BoneMotionMask::BLOCKED);
         assert!(
-            coord.sample_joint_under(0, 5).is_none(),
+            coord.sample_joint_under(2, 5).is_none(),
             "a bone nothing may write has no owner under any slot"
         );
     }
@@ -2070,5 +2073,55 @@ mod tests {
             merged[3].abs() < 0.2,
             "the mid-blend must sit on the far side, like retail: {merged:?}"
         );
+    }
+    #[test]
+    fn secondary_base_layer_owns_overlap_and_primary_fills_uncovered_bones() {
+        let mut coord = SkeletonAnimationCoordinator::new();
+        let mut primary = authored("idl0", 0, 10.0);
+        primary
+            .key_frame_sets
+            .extend(authored("idl0", 1, 20.0).key_frame_sets);
+        coord.register_idle_animation(primary, false);
+        coord.register_idle_animation(authored("idl1", 0, 100.0), false);
+        let mut pose = BonePoseScratch::default();
+        coord.sample_pose(2, &mut pose);
+        assert_eq!(pose.writer(0), Some(1));
+        assert_eq!(pose.writer(1), Some(0));
+        assert_eq!(pose.get(0).unwrap().translation[0], 100.0);
+        assert_eq!(pose.get(1).unwrap().translation[0], 20.0);
+    }
+    #[test]
+    fn base_layer_snapshots_and_release_follow_sampling_precedence() {
+        for slots in [[0, 1, 2, 3, 4], [4, 3, 2, 1, 0], [2, 0, 4, 1, 3]] {
+            let clips: Vec<_> = slots
+                .into_iter()
+                .map(|slot| authored(&format!("idl{slot}"), 0, slot as f32 + 1.0))
+                .collect();
+            let snapshot = AnimationSnapshot::of_layers(&clips);
+            assert_eq!(snapshot.get_joint_transform(0).unwrap().translation[0], 5.0);
+            let mut coord = SkeletonAnimationCoordinator::new();
+            for clip in clips {
+                coord.register_idle_animation(clip, false);
+            }
+            for owner in (0..5).rev() {
+                assert_eq!(coord.sample_joint_by_slot(0).unwrap().0, owner);
+                let under = coord.sample_joint_under(owner, 0).map(|(slot, _)| slot);
+                assert_eq!(under, owner.checked_sub(1));
+                coord.animations[owner] = None;
+            }
+            assert!(coord.sample_joint(0).is_none());
+        }
+    }
+
+    #[test]
+    fn non_base_slots_retain_their_existing_fallback_order() {
+        let mut coord = SkeletonAnimationCoordinator::new();
+        for slot in [7, 6, 5, 0] {
+            coord.register_idle_animation(authored(&format!("idl{slot}"), 0, slot as f32), false);
+        }
+        assert_eq!(coord.sample_joint_by_slot(0).unwrap().0, 0);
+        assert_eq!(coord.sample_joint_under(0, 0).unwrap().0, 5);
+        assert_eq!(coord.sample_joint_under(5, 0).unwrap().0, 6);
+        assert_eq!(coord.sample_joint_under(6, 0).unwrap().0, 7);
     }
 }
