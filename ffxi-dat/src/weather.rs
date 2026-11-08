@@ -284,6 +284,48 @@ const WEATHER_TYPE_IDS: [WeatherTypeId; 20] = [
 
 pub const WEATHER_TYPE_FALLBACK: WeatherTypeId = *b"suny";
 
+// Find the `weat/<type>` directory node for the requested weather type anywhere in
+// the zone dir tree (it lives under the zone root dir, e.g. f_ro/weat/clod).
+//
+// Most zones author only a handful of the 20 weather containers — `rain` ships in
+// 16 zones against `suny`'s 130 — so an exact-match-or-nothing lookup leaves the
+// sky bare for every weather the zone does not carry. Retail searches the
+// container for the requested tag and falls back to `suny` on a miss
+// (research/XIClient/src/XIClient/source/World/Weather/WeatherTransition.cpp WeatherTransition::WeatherTransition),
+// which is the same single hop the 0x2F record selection takes.
+pub fn find_weat_type<'a>(
+    node: &'a ChunkNode<'a>,
+    want: WeatherTypeId,
+) -> Option<&'a ChunkNode<'a>> {
+    find_weat_type_exact(node, want).or_else(|| {
+        (want != WEATHER_TYPE_FALLBACK)
+            .then(|| find_weat_type_exact(node, WEATHER_TYPE_FALLBACK))
+            .flatten()
+    })
+}
+
+fn find_weat_type_exact<'a>(
+    node: &'a ChunkNode<'a>,
+    want: WeatherTypeId,
+) -> Option<&'a ChunkNode<'a>> {
+    for child in &node.children {
+        if child.chunk.kind != ChunkKind::Rmp as u8 {
+            continue;
+        }
+        if child.chunk.name == *b"weat" {
+            for type_node in &child.children {
+                if type_node.chunk.kind == ChunkKind::Rmp as u8 && type_node.chunk.name == want {
+                    return Some(type_node);
+                }
+            }
+        }
+        if let Some(found) = find_weat_type_exact(child, want) {
+            return Some(found);
+        }
+    }
+    None
+}
+
 // Map an LSB weather id (vendor/server/data/enums/weather.yaml ordering) onto the
 // `weat/<type>` subdir DatId. wire::Weather shares this discriminant order, so the
 // viewer passes `weather as u16` straight through.

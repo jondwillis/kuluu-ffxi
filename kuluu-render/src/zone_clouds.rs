@@ -12,7 +12,7 @@ use ffxi_dat::generator::{CloudGeneratorDef, Generator};
 use ffxi_dat::mmb::{self, parse_models};
 use ffxi_dat::particle_gen::{KeyFrameTrack, ParticleBlend, ParticleGeneratorDef};
 use ffxi_dat::texture::{decode_texture, extract_texture_name};
-use ffxi_dat::weather::{weather_type_id_or_default, WeatherTypeId, WEATHER_TYPE_FALLBACK};
+use ffxi_dat::weather::{weather_type_id_or_default, WeatherTypeId};
 use ffxi_dat::{ChunkKind, DatRoot};
 
 use crate::components::InGameEntity;
@@ -144,47 +144,7 @@ fn ffxi_to_bevy_basis() -> Quat {
     Quat::from_rotation_x(std::f32::consts::PI)
 }
 
-// Find the `weat/<type>` directory node for the requested weather type anywhere in
-// the zone dir tree (it lives under the zone root dir, e.g. f_ro/weat/clod).
-//
-// Most zones author only a handful of the 20 weather containers — `rain` ships in
-// 16 zones against `suny`'s 130 — so an exact-match-or-nothing lookup leaves the
-// sky bare for every weather the zone does not carry. Retail searches the
-// container for the requested tag and falls back to `suny` on a miss
-// (research/XIClient/src/XIClient/source/World/Weather/WeatherTransition.cpp WeatherTransition::WeatherTransition),
-// which is the same single hop the 0x2F record selection takes.
-pub(crate) fn find_weat_type<'a>(
-    node: &'a ChunkNode<'a>,
-    want: WeatherTypeId,
-) -> Option<&'a ChunkNode<'a>> {
-    find_weat_type_exact(node, want).or_else(|| {
-        (want != WEATHER_TYPE_FALLBACK)
-            .then(|| find_weat_type_exact(node, WEATHER_TYPE_FALLBACK))
-            .flatten()
-    })
-}
-
-fn find_weat_type_exact<'a>(
-    node: &'a ChunkNode<'a>,
-    want: WeatherTypeId,
-) -> Option<&'a ChunkNode<'a>> {
-    for child in &node.children {
-        if child.chunk.kind != ChunkKind::Rmp as u8 {
-            continue;
-        }
-        if child.chunk.name == *b"weat" {
-            for type_node in &child.children {
-                if type_node.chunk.kind == ChunkKind::Rmp as u8 && type_node.chunk.name == want {
-                    return Some(type_node);
-                }
-            }
-        }
-        if let Some(found) = find_weat_type_exact(child, want) {
-            return Some(found);
-        }
-    }
-    None
-}
+pub(crate) use ffxi_dat::weather::find_weat_type;
 
 fn resolve_mesh_chunk<'a>(dir: &'a ChunkNode<'a>, id: [u8; 4]) -> Option<&'a ChunkNode<'a>> {
     dir.children

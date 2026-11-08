@@ -105,6 +105,18 @@ pub struct ChunkNode<'a> {
     pub children: Vec<ChunkNode<'a>>,
 }
 
+impl ChunkNode<'_> {
+    /// Byte range of this node and its descendants in the walked buffer, excluding the
+    /// directory's end marker. Walking the sub-slice visits only this subtree.
+    pub fn byte_span(&self) -> std::ops::Range<usize> {
+        fn end(node: &ChunkNode<'_>) -> usize {
+            let own = node.chunk.offset + 16 + node.chunk.data.len();
+            node.children.iter().map(end).fold(own, usize::max)
+        }
+        self.chunk.offset..end(self)
+    }
+}
+
 pub fn walk_tree<'a>(bytes: &'a [u8]) -> ChunkNode<'a> {
     let synthetic_root = Chunk {
         name: [0; 4],
@@ -260,5 +272,26 @@ mod tests {
         let results: Vec<Result<Chunk>> = walk(&buf).collect();
         assert_eq!(results.len(), 1, "should stop at the size_units=0 sentinel");
         assert_eq!(&results[0].as_ref().unwrap().name, b"selp");
+    }
+
+    #[test]
+    fn byte_span_covers_a_directory_and_its_descendants() {
+        let mut buf = synth_chunk(b"head", 3, &[0u8; 16]);
+        let dir_start = buf.len();
+        buf.extend(synth_chunk(b"weat", 1, &[]));
+        buf.extend(synth_chunk(b"fine", 1, &[]));
+        buf.extend(synth_chunk(b"leaf", 3, &[0u8; 20]));
+        let leaf_end = buf.len();
+        buf.extend(synth_chunk(b"end\0", 0, &[]));
+        buf.extend(synth_chunk(b"end\0", 0, &[]));
+        buf.extend(synth_chunk(b"tail", 3, &[0u8; 16]));
+
+        let tree = walk_tree(&buf);
+        let weat = &tree.children[1];
+        assert_eq!(weat.byte_span(), dir_start..leaf_end);
+        let names: Vec<[u8; 4]> = walk(&buf[weat.byte_span()])
+            .map(|r| r.unwrap().name)
+            .collect();
+        assert_eq!(names, [*b"weat", *b"fine", *b"leaf"]);
     }
 }

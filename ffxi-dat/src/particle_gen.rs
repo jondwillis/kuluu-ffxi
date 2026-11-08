@@ -2782,6 +2782,39 @@ impl DistortionGeneratorDef {
     }
 }
 
+/// A 0x05 Generator whose setup links a 0x39 `LensFlare` chain. [`ParticleGeneratorDef::parse`]
+/// declines the same chunks, so the two views never overlap (mirrors [`DistortionGeneratorDef`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LensFlareGeneratorDef {
+    /// The linked 0x21 sprite sheet (Selbina weat/fine: `lf02`). Each of its meshes anchors one
+    /// or more flare quads along the sun axis.
+    pub sheet_id: [u8; 4],
+
+    /// sec2 0x16 colour, byte/255. Selbina fine/lf02 authors `80808080`, the same value the
+    /// reference's flare draw carries as its stage-1 TEXTUREFACTOR.
+    pub texture_factor: [f32; 4],
+
+    /// `Sun` for the sun's chain. A weather can also ship a `Moon` chain: Selbina's moon halo
+    /// `molf` links a 0x39 sheet in the same weat/<weather> directory.
+    pub attach_type: AttachType,
+}
+
+impl LensFlareGeneratorDef {
+    pub fn parse(body: &[u8]) -> Result<Option<Self>> {
+        let Some((sections, _blocks)) = parse_sections(body)? else {
+            return Ok(None);
+        };
+        if sections.kind_byte != LinkedDataKind::LENS_FLARE {
+            return Ok(None);
+        }
+        Ok(Some(Self {
+            sheet_id: sections.mesh_id,
+            texture_factor: sections.init_color,
+            attach_type: sections.attach_type,
+        }))
+    }
+}
+
 /// PS2 colour convention for particle colour/alpha bytes: they are authored at half scale,
 /// 0x80 is full, not 0xFF. Raw bytes decode as `min(1, b / 128)`; keyframe chunks store the
 /// byte/255 float form of the same values (0.502 == full), so a stored value rescales as

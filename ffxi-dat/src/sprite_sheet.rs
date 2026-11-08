@@ -27,22 +27,31 @@ pub struct MoonSpriteSheet {
     pub texture: GraphicImage,
 }
 
-// A lens-flare sprite sheet (0x21 with the lens_flare flag set). Each frame carries
-// the per-mesh `offset` fraction (research/xim SpriteSheetSection.kt read distance, the first
-// of the four floats) that places the flare element along the sun->screen-centre
-// axis at lineStart*(1-offset)+lineEnd*offset (ZoneDrawer.kt drawLensFlare), plus that mesh's
-// own quad half-extent, which is what sizes the element on screen (ZoneDrawer.kt drawLensFlare scale).
+/// A lens-flare sprite sheet (0x21 with the lens_flare flag set), flattened to its quads in
+/// sheet order. The reference draws every authored quad, so a mesh with two quads (Selbina
+/// suny/lf01 mesh 15, a mirrored pair) yields two entries.
 #[derive(Debug, Clone)]
 pub struct LensFlareSheet {
-    pub frames: Vec<UvRect>,
-    pub offsets: Vec<f32>,
-    pub half_extents: Vec<[f32; 2]>,
-    /// Each mesh's authored vertex colour, the D argument of retail's texture-stage chain —
-    /// this is where the chain's core/halo/ghost intensities live (lf03 in file 201 ramps its
-    /// alpha byte 100, 50, 50, 30, 20 down the chain). RGBA bytes; the consumer applies
-    /// [`crate::d3m::VERTEX_COLOR_DIVISOR`] like every other stage-0 D.
-    pub colors: Vec<[u8; 4]>,
+    pub quads: Vec<LensFlareQuad>,
+    pub mesh_count: usize,
     pub texture: GraphicImage,
+}
+
+/// One axis-aligned flare quad. The reference places each vertex at
+/// `anchor + (x * width / 16, y * height / 16)` in screen pixels, +y down, where `anchor` lies
+/// `offset` of the way from the sun to its mirror through the screen centre.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LensFlareQuad {
+    /// The mesh's offset fraction, the first of the four floats after its header.
+    pub offset: f32,
+    pub centre: [f32; 2],
+    pub half_extent: [f32; 2],
+    /// `u0`/`v0` are the texture coordinates at the quad's minimum x and minimum y edges and
+    /// `u1`/`v1` those at its maximum edges, so a mirrored quad has `u0 > u1` or `v0 > v1`.
+    pub uv: UvRect,
+    /// The first vertex's colour as RGBA bytes, the stage-0 D argument. Shipped flare quads
+    /// are authored at one colour.
+    pub color: [u8; 4],
 }
 
 fn rd_u16(b: &[u8], o: usize) -> u16 {
@@ -61,14 +70,12 @@ fn rd_d3dcolor(b: &[u8], o: usize) -> [u8; 4] {
     [b[o + 2], b[o + 1], b[o], b[o + 3]]
 }
 
-// Per-mesh geometry summary: the UV sub-rect, the flare offset fraction, the quad's half
-// extent and its vertex colour. One entry per mesh in sheet order.
+// Per-mesh geometry summary: the UV sub-rect and the flare offset fraction. One entry per
+// mesh in sheet order.
 #[derive(Default)]
 struct SheetMeshes {
     frames: Vec<UvRect>,
     offsets: Vec<f32>,
-    half_extents: Vec<[f32; 2]>,
-    colors: Vec<[u8; 4]>,
 }
 
 // Parse the per-mesh frames and (for lens-flare sheets) per-mesh offset fractions.
@@ -105,22 +112,9 @@ fn parse_frames_offsets(b: &[u8]) -> Option<SheetMeshes> {
         }
         let num_verts = 6 * num_quads;
         let (mut u0, mut v0, mut u1, mut v1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
-        let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
-        // A flare element is a flat quad authored at one colour, so the first vertex's is the
-        // mesh's; the D3m path keeps the full per-vertex array because its meshes shade.
-        let mut color = [0u8; 4];
-        for i in 0..num_verts {
+        for _ in 0..num_verts {
             if p + 24 > b.len() {
                 return None;
-            }
-            let x = rd_f32(b, p);
-            let y = rd_f32(b, p + 4);
-            x0 = x0.min(x);
-            x1 = x1.max(x);
-            y0 = y0.min(y);
-            y1 = y1.max(y);
-            if i == 0 {
-                color = rd_d3dcolor(b, p + 12);
             }
             let u = rd_f32(b, p + 16) * uv_scale;
             let v = rd_f32(b, p + 20) * uv_scale;
@@ -131,10 +125,53 @@ fn parse_frames_offsets(b: &[u8]) -> Option<SheetMeshes> {
             p += 24;
         }
         out.frames.push(UvRect { u0, v0, u1, v1 });
-        out.half_extents.push([(x1 - x0) * 0.5, (y1 - y0) * 0.5]);
-        out.colors.push(color);
     }
     Some(out)
+}
+
+// Split each flare mesh into its quads. Every shipped flare quad is an axis-aligned rectangle
+// whose texture coordinates follow its edges, so the coordinates at the minimum and maximum
+// edges describe it completely, including a mirrored mapping.
+fn parse_flare_quads(b: &[u8]) -> Option<Vec<LensFlareQuad>> {
+    let offsets = parse_frames_offsets(b)?.offsets;
+    let frames = parse_particle_frames(b)?;
+    if offsets.len() != frames.len() {
+        return None;
+    }
+    let mut quads = Vec::new();
+    for (offset, frame) in offsets.into_iter().zip(&frames) {
+        for (i, corners) in frame.positions.chunks_exact(6).enumerate() {
+            let base = i * 6;
+            let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
+            for p in corners {
+                x0 = x0.min(p[0]);
+                x1 = x1.max(p[0]);
+                y0 = y0.min(p[1]);
+                y1 = y1.max(p[1]);
+            }
+            // The coordinate on `axis` of a vertex lying on the edge `pos[axis] == edge`.
+            let uv_on_edge = |axis: usize, edge: f32| {
+                corners
+                    .iter()
+                    .position(|p| p[axis] == edge)
+                    .map_or(0.0, |k| frame.uvs[base + k][axis])
+            };
+            let uv = UvRect {
+                u0: uv_on_edge(0, x0),
+                v0: uv_on_edge(1, y0),
+                u1: uv_on_edge(0, x1),
+                v1: uv_on_edge(1, y1),
+            };
+            quads.push(LensFlareQuad {
+                offset,
+                centre: [(x0 + x1) * 0.5, (y0 + y1) * 0.5],
+                half_extent: [(x1 - x0) * 0.5, (y1 - y0) * 0.5],
+                uv,
+                color: frame.colors[base],
+            });
+        }
+    }
+    Some(quads)
 }
 
 fn parse_frames(b: &[u8]) -> Option<Vec<UvRect>> {
@@ -258,11 +295,13 @@ pub fn extract_moon_sprite_sheet(dat_bytes: &[u8]) -> Option<MoonSpriteSheet> {
     None
 }
 
-// Locate a lens-flare sprite sheet (lf0x chain: lens_flare flag set) and pair it with
-// its decoded texture, capturing each mesh's offset fraction along the sun axis.
-pub fn extract_lens_flare_sheet(dat_bytes: &[u8]) -> Option<LensFlareSheet> {
+// Locate the lens-flare sprite sheet `sheet_id` (an lf0x chain with the screen-space flag set)
+// and pair it with its decoded texture, capturing each mesh's offset fraction along the sun
+// axis. The flag alone does not identify a flare: Selbina's moon halo sheet `molf` sets it too
+// and precedes weat/fine/lf02, so callers name the sheet their 0x39 generator links.
+pub fn extract_lens_flare_sheet(dat_bytes: &[u8], sheet_id: [u8; 4]) -> Option<LensFlareSheet> {
     for c in walk(dat_bytes).filter_map(Result::ok) {
-        if ChunkKind::from_u8(c.kind) != Some(ChunkKind::SpriteSheet) {
+        if ChunkKind::from_u8(c.kind) != Some(ChunkKind::SpriteSheet) || c.name != sheet_id {
             continue;
         }
         let b = c.data;
@@ -270,16 +309,13 @@ pub fn extract_lens_flare_sheet(dat_bytes: &[u8]) -> Option<LensFlareSheet> {
             continue;
         }
         let (category, id) = texture_tokens(b);
-        let m = parse_frames_offsets(b)?;
-        if m.frames.is_empty() || m.offsets.len() != m.frames.len() {
+        let Some(quads) = parse_flare_quads(b).filter(|q| !q.is_empty()) else {
             continue;
-        }
+        };
         let texture = scan_graphics(dat_bytes).find(|g| g.category == category && g.id == id)?;
         return Some(LensFlareSheet {
-            frames: m.frames,
-            offsets: m.offsets,
-            half_extents: m.half_extents,
-            colors: m.colors,
+            quads,
+            mesh_count: rd_u16(b, 2) as usize,
             texture,
         });
     }
@@ -438,12 +474,12 @@ mod tests {
         assert!(parse_frames_offsets(&b).unwrap().offsets.is_empty());
     }
 
-    // The per-mesh vertex colour is the D argument of retail's texture-stage chain and carries
-    // the flare chain's authored core/halo/ghost intensities (lf03 in file 201 ramps its alpha
-    // byte 100, 50, 50, 30, 20). Collapsing the sheet to UV rects alone drew every element at
-    // one brightness.
+    // The per-quad vertex colour is the D argument of the reference's texture-stage chain and
+    // carries the flare chain's authored core/halo/ghost intensities (lf03 in file 201 ramps its
+    // alpha byte 100, 50, 50, 30, 20). Collapsing the sheet to UV rects alone drew every
+    // element at one brightness.
     #[test]
-    fn lens_flare_captures_each_meshs_vertex_colour_and_half_extent() {
+    fn lens_flare_captures_each_quads_vertex_colour_and_half_extent() {
         let mut b = header(2, true, "lf0a", "flar");
         let mut core = vec![0u8; 4];
         core[0..2].copy_from_slice(&1u16.to_le_bytes());
@@ -460,9 +496,63 @@ mod tests {
         b.extend(core);
         b.extend(ghost);
 
-        let m = parse_frames_offsets(&b).unwrap();
-        assert_eq!(m.colors, vec![[128, 128, 128, 100], [128, 128, 128, 20]]);
-        assert_eq!(m.half_extents, vec![[4.0, 4.0], [1.0, 1.0]]);
+        let q = parse_flare_quads(&b).unwrap();
+        let colors: Vec<_> = q.iter().map(|q| q.color).collect();
+        let halves: Vec<_> = q.iter().map(|q| q.half_extent).collect();
+        assert_eq!(colors, vec![[128, 128, 128, 100], [128, 128, 128, 20]]);
+        assert_eq!(halves, vec![[4.0, 4.0], [1.0, 1.0]]);
+        assert_eq!(q[1].offset, 0.5);
+        assert_eq!(uv_tuple(q[1].uv), (0.5, 0.5, 1.0, 1.0));
+    }
+
+    fn uv_tuple(r: UvRect) -> (f32, f32, f32, f32) {
+        (r.u0, r.v0, r.u1, r.v1)
+    }
+
+    // Selbina suny/lf01 mesh 15 authors two quads stacked on y with mirrored texture
+    // coordinates; the reference draws both, so neither may collapse into one bounding box.
+    #[test]
+    fn lens_flare_keeps_each_quad_of_a_mirrored_pair() {
+        let mut b = header(1, true, "lf0a", "flar");
+        let mut m = vec![0u8; 4];
+        m[0..2].copy_from_slice(&1u16.to_le_bytes());
+        m[2] = 2;
+        m.extend_from_slice(&0.9f32.to_le_bytes());
+        m.extend_from_slice(&[0u8; 12]);
+        let mut vert = |x: f32, y: f32, u: f32, v: f32| {
+            for f in [x, y, 0.0] {
+                m.extend_from_slice(&f.to_le_bytes());
+            }
+            m.extend_from_slice(&[0x80; 4]);
+            m.extend_from_slice(&u.to_le_bytes());
+            m.extend_from_slice(&v.to_le_bytes());
+        };
+        // lf01 mesh 15 as authored.
+        for (x, y, u, v) in [
+            (4.0, 4.0, 0.0, 0.0),
+            (-4.0, 4.0, 1.0, 0.0),
+            (4.0, 0.0, 0.0, 0.25),
+            (4.0, 0.0, 0.0, 0.25),
+            (-4.0, 4.0, 1.0, 0.0),
+            (-4.0, 0.0, 1.0, 0.25),
+            (-4.0, -4.0, 0.0, 0.0),
+            (4.0, -4.0, 1.0, 0.0),
+            (-4.0, 0.0, 0.0, 0.25),
+            (-4.0, 0.0, 0.0, 0.25),
+            (4.0, -4.0, 1.0, 0.0),
+            (4.0, 0.0, 1.0, 0.25),
+        ] {
+            vert(x, y, u, v);
+        }
+        b.extend(m);
+
+        let q = parse_flare_quads(&b).unwrap();
+        assert_eq!(q.len(), 2);
+        assert_eq!(q[0].centre, [0.0, 2.0]);
+        assert_eq!(q[1].centre, [0.0, -2.0]);
+        assert_eq!(q[0].half_extent, [4.0, 2.0]);
+        assert_eq!(uv_tuple(q[0].uv), (1.0, 0.25, 0.0, 0.0));
+        assert_eq!(uv_tuple(q[1].uv), (0.0, 0.0, 1.0, 0.25));
     }
 
     // Both parse paths must hand consumers true RGBA: `lens_flare.rs` and `particle_sim.rs`
@@ -491,8 +581,8 @@ mod tests {
         b.extend(m);
 
         assert_eq!(
-            parse_frames_offsets(&b).unwrap().colors,
-            vec![EXPECTED_RGBA]
+            parse_particle_frames(&b).unwrap()[0].colors[0],
+            EXPECTED_RGBA
         );
         let particle = ParticleSpriteSheet::parse(&b).unwrap();
         assert_eq!(
