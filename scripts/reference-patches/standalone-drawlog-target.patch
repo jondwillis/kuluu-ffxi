@@ -1,0 +1,159 @@
+diff --git a/runtime/portable/d3d8.c b/runtime/portable/d3d8.c
+index d3af04d..7c82029 100644
+--- a/runtime/portable/d3d8.c
++++ b/runtime/portable/d3d8.c
+@@ -3140,20 +3140,27 @@ static void cap_present(void)
+             g_dev.pp[1], rt_image_lo, rt_image_hi);
+ }
+
+-/* the current target as it is after draw n, if <path>.at asks for it: <path>.<n>.bin, a header
+- * of width and height, then its pixels as the GPU holds them (BGRA) */
++/* Capture requested targets after draw n, including the standalone backbuffer.
++ * <path>.<n>.bin contains width, height and raw BGRA pixels. X8 alpha is unspecified. */
+ static void cap_dump_target(uint32_t n)
+ {
+     uint32_t k = 0;
+     while (k < g_cap_nat && g_cap_at[k] != n)
+         k++;
+     Obj* rt = obj(g_dev.rt);
+-    Obj* t = rt && rt->container ? obj(rt->container) : NULL;
+-    if (k == g_cap_nat || !t || !t->gpu || t->format != 21)
++    if (k == g_cap_nat || !rt || (rt->format != FMT_A8R8G8B8 && rt->format != FMT_X8R8G8B8))
++        return;
++    uint32_t face, level;
++    GfxTex* gpu = surface_gpu(rt, &face, &level);
++    Obj* t = rt->container ? obj(rt->container) : rt;
++    if (!gpu || !t)
+         return;
+-    uint32_t w = t->pw ? t->pw : t->width, h = t->pw ? t->ph : t->height;
++    uint32_t w = (t->pw ? t->pw : t->width) >> level, h = (t->pw ? t->ph : t->height) >> level;
++    w = w ? w : 1, h = h ? h : 1;
+     uint8_t* px = (uint8_t*)malloc((size_t)w * h * 4);
+-    gfx_tex_read(t->gpu, 0, 0, px, w * 4);
++    if (!px)
++        return;
++    gfx_tex_read(gpu, face, level, px, w * 4);
+     char path[1100];
+     snprintf(path, sizeof path, "%s.%u.bin", g_cap_path, n);
+     FILE* f = fopen(path, "wb");
+diff --git a/tests/d3d8_test.c b/tests/d3d8_test.c
+index 849741d..f8e0617 100644
+--- a/tests/d3d8_test.c
++++ b/tests/d3d8_test.c
+@@ -8,11 +8,17 @@
+  * No translated code is linked: the generated tables are empty stubs below.
+  *
+  * usage: d3d8_test      (exit status 0 when every check passes) */
++#define _POSIX_C_SOURCE 200809L
+ #include <stdarg.h>
+ #include <stdint.h>
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+
++#ifdef _WIN32
++#define setenv(name, value, overwrite) _putenv_s(name, value)
++#endif
++
+ #include "d3d8.h"
+ #include "gfx.h"
+ #include "gthread.h"
+@@ -391,6 +397,90 @@ static void test_state_blocks(void)
+     call(g_dev, D_DeleteStateBlock, 1, block);
+ }
+
++static void draw_capture_quad(void)
++{
++    call(g_dev, D_SetTexture, 2, 0, 0);
++    call(g_dev, D_SetRenderState, 2, 7, 0);
++    call(g_dev, D_SetRenderState, 2, 27, 0);
++    call(g_dev, D_SetTextureStageState, 3, 0, 1, 2);
++    call(g_dev, D_SetTextureStageState, 3, 0, 2, 0);
++    call(g_dev, D_SetVertexShader, 1, 0x144);
++    uint32_t v = galloc(4 * sizeof(UiVert));
++    UiVert q[4] = { { 0, 0, 0.5f, 1, 0xFFFF0000u, 0, 0 }, { 4, 0, 0.5f, 1, 0xFFFF0000u, 1, 0 },
++                    { 0, 4, 0.5f, 1, 0xFFFF0000u, 0, 1 }, { 4, 4, 0.5f, 1, 0xFFFF0000u, 1, 1 } };
++    memcpy(GUEST_PTR(v), q, sizeof q);
++    call(g_dev, D_DrawPrimitiveUP, 4, 5, 2, v, (uint32_t)sizeof(UiVert));
++}
++
++static void check_target_dump(const char* path, uint32_t width, uint32_t height, uint32_t background)
++{
++    FILE* f = fopen(path, "rb");
++    CHECK(f != NULL, "target dump exists: %s", path);
++    if (!f)
++        return;
++    uint32_t head[2] = { 0 }, pixels[W * H] = { 0 };
++    CHECK(fread(head, sizeof head, 1, f) == 1 && head[0] == width && head[1] == height, "target dump dimensions: %s", path);
++    CHECK(fread(pixels, 4, width * height, f) == width * height && fgetc(f) == EOF, "target dump byte count: %s", path);
++    CHECK((pixels[width + 1] & 0xFFFFFF) == 0xFF0000, "target dump includes selected draw: %s", path);
++    CHECK((pixels[width * (height - 1) + width - 1] & 0xFFFFFF) == background, "target dump preserves destination: %s", path);
++    fclose(f);
++}
++
++static void test_drawlog_targets(void)
++{
++    const char* path = "build/d3d8test/draws.txt";
++    const char* files[] = { "build/d3d8test/draws.txt.go", "build/d3d8test/draws.txt.at",
++                           "build/d3d8test/draws.txt.0.bin", "build/d3d8test/draws.txt.1.bin", "build/d3d8test/draws.txt.2.bin" };
++    for (unsigned i = 0; i < sizeof files / sizeof files[0]; ++i)
++        remove(files[i]);
++    setenv("FFXI_DRAWLOG", path, 1);
++    FILE* f = fopen(files[1], "w");
++    CHECK(f != NULL, "drawlog request file");
++    if (!f)
++        return;
++    fputs("0 1\n", f);
++    fclose(f);
++    f = fopen(files[0], "w");
++    CHECK(f != NULL, "drawlog trigger file");
++    if (!f)
++        return;
++    fclose(f);
++    for (int i = 0; i < 30; ++i)
++        call(g_dev, D_Present, 4, 0, 0, 0, 0);
++    clear(0xFF123456u);
++    draw_capture_quad();
++
++    call(g_dev, D_CreateTexture, 7, 32, 16, 2, 1 /* RENDERTARGET */, 21, 0, g_out);
++    uint32_t tex = rd32(g_out);
++    call(tex, T_GetSurfaceLevel, 2, 1, g_out);
++    uint32_t surf = rd32(g_out);
++    call(g_dev, D_SetRenderTarget, 2, surf, 0);
++    clear(0xFF654321u);
++    draw_capture_quad();
++    call(g_dev, D_SetRenderTarget, 2, g_bb, 0);
++    draw_capture_quad();
++    call(g_dev, D_Present, 4, 0, 0, 0, 0);
++
++    check_target_dump(files[2], W, H, 0x123456);
++    check_target_dump(files[3], 16, 8, 0x654321);
++    f = fopen(files[4], "rb");
++    CHECK(f == NULL, "unrequested draw has no dump");
++    if (f)
++        fclose(f);
++    remove(files[2]);
++    remove(files[3]);
++    for (int i = 0; i < 30; ++i)
++        call(g_dev, D_Present, 4, 0, 0, 0, 0);
++    draw_capture_quad();
++    f = fopen(files[2], "rb");
++    CHECK(f == NULL, "capture stops without another trigger");
++    if (f)
++        fclose(f);
++    call(surf, S_Release, 0);
++    call(tex, D_Release, 0);
++    remove(files[1]);
++}
++
+ int main(void)
+ {
+     if (!gwin_init())
+@@ -427,6 +517,7 @@ int main(void)
+     test_copyrects();
+     test_texture_pack();
+     test_state_blocks();
++    test_drawlog_targets();
+     call(g_dev, D_Present, 4, 0, 0, 0, 0);
+     printf(g_fails ? "d3d8_test: %d failed\n" : "d3d8_test: ok\n", g_fails);
+     return g_fails != 0;

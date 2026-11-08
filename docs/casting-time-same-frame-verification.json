@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.8.1",
+  "scope": "Settled Casting Time pixels at one synchronized progress sample. Runtime integration and whole-client fidelity remain open.",
+  "reference": {
+    "path": "docs/reference-drawlog-target-verification.json",
+    "sha256": "944bfb8d8f08ee313c06adac910b870c9e69cd3dd03999cabba715e42dfe30c4"
+  },
+  "observable_fixture": {
+    "source": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-patched/synchronized.json",
+      "sha256": "cb780d3680e3ac7a2749c16fefbf9b333a6110dc33328860f2a73c0aedc47ec5"
+    },
+    "frame": "frame 1290 screen 1280x720 backbuffer 1280x720 image 10000000-10c15000",
+    "draw_count": 28,
+    "draw_range": [
+      1353,
+      1380
+    ],
+    "before_draw": 1351,
+    "after_draw": 1380,
+    "preceding_draw_limit": "Draw1352 is an HP glyph outside the pane. Capture1351 therefore preserves the clean pane destination.",
+    "budget": 320,
+    "consumed": 68,
+    "fraction": 0.21250000596046448,
+    "percent": 21,
+    "fraction_method": "Reconstruct the unique stored binary32 fraction from the qualified integer-budget grid and original emitted fill width.",
+    "fraction_qualification": "The qualified producer starts at320 and subtracts integer steps. All321 possible consumed totals were checked against the recorded two-decimal fill width.",
+    "fraction_limit": "This is a uniquely reconstructed value, not a direct same-frame memory sample.",
+    "background": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-patched/before-pane.png",
+      "sha256": "70563d45bef9f35c630a268dec3fe0f68537371bdfdb952c2db4861fe7365ad0"
+    },
+    "reference_pixels": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-patched/after-pane.png",
+      "sha256": "e822b0ac5a93f386c50084cdd47be7fc69363f93932d899089a77bb1f1e29cbf"
+    }
+  },
+  "native": {
+    "source_base": "17a8cf4",
+    "checkout": "/private/tmp/kuluu-drawlog-native",
+    "source_boundary": "Clean committed source; no concurrent working-tree changes. Only the diagnostic test fixture selects68consumed units of320.",
+    "fixture_patch": {
+      "path": "artifacts/casting-time-same-frame-20261108/native-replay.patch",
+      "sha256": "cf66279996130d4257d16139bbfdbcb1efbf5b30490080bcead90ffa1b2a2568"
+    },
+    "command": "python3 scripts/cargo.py test -p kuluu-render --lib hud::casting_time::tests:: -- --ignored --nocapture",
+    "environment": {
+      "CARGO_TARGET_DIR": "/Users/jon/src/kuluu/target",
+      "FFXI_DAT_PATH": "/Users/jon/src/kuluu/build/game-installs/30261006_0",
+      "KULUU_CAPTURE_BACKGROUND": "/Users/jon/src/kuluu/artifacts/casting-time-same-frame-20261108/live-patched/before-pane.png"
+    },
+    "result": "Both canonical draw-plan and offscreen GPU checks passed. No production implementation changed.",
+    "log": {
+      "path": "artifacts/casting-time-same-frame-20261108/native-replay.log",
+      "sha256": "7443530d08bee18694e6d3c659178d6622a1639fb0ca7732b682ed325e504333"
+    },
+    "background_control": {
+      "path": "artifacts/casting-time-same-frame-20261108/native/before.png",
+      "sha256": "7cffa929072d141ecd275220f507104178ec96e3d334710c0d21dbe035a00671"
+    },
+    "pixels": {
+      "path": "artifacts/casting-time-same-frame-20261108/native/casting-same-frame.png",
+      "sha256": "cabce02cb5aa3851c5638f18a5b672fcc25ebff898762227724b03d52e0410af"
+    },
+    "scene_limit": "The scene background is a fixed original bitmap. Only the pane is rendered by the native presenter."
+  },
+  "predeclared_acceptance": {
+    "pane_geometry_px": 2,
+    "fill_geometry_px": 1,
+    "rgb_per_channel_bound": 6,
+    "glyphs": "Exact21% identity.",
+    "basis": "Reuse the prior observation task geometry and color bounds. No tolerance was fitted to this result."
+  },
+  "comparison": {
+    "pane_max_rgb_error": 2,
+    "pane_mean_rgb_error": 0.06664737654320987,
+    "pane_pixels_over_1": 48,
+    "pane_pixels_over_6": 0,
+    "native_background_max_rgb_error": 0,
+    "native_background_changed_pixels": 0,
+    "native_changed_bbox": [
+      16,
+      44,
+      144,
+      71
+    ],
+    "reference_pane_changed_bbox": [
+      16,
+      44,
+      144,
+      71
+    ],
+    "reference_fill_changed_bbox": [
+      28,
+      57,
+      42,
+      63
+    ],
+    "native_fill_logical_bounds": [
+      28,
+      57,
+      41.60000038146973,
+      63
+    ]
+  },
+  "comparison_artifact": {
+    "path": "artifacts/casting-time-same-frame-20261108/comparison.json",
+    "sha256": "36d6f1f4b52d1029b32812ba08d9b885c6632366204e6bada405169c06f4c209"
+  },
+  "inspected_contact": {
+    "path": "artifacts/casting-time-same-frame-20261108/comparison.png",
+    "sha256": "c23c264dbe6708ed1b6189dd335fce42cc9df689f4d4e433c998e4ddda3ef651"
+  },
+  "conclusion": "This settled sample passes. The previous five large fill differences do not recur under synchronized replay; no renderer correction is indicated.",
+  "limits": [
+    "Maximum error2 is within the recorded6-level bound. This is not byte-identical pane rendering.",
+    "The sample does not qualify every progress value, opening/closing animation, other scales or focus variants.",
+    "Action lifecycle, shared clock integration, exclusive profile ownership and real native gameplay comparisons remain open under .18.8."
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.8.1.1",
+  "scope": "Host diagnostic readback only. No game behavior, Bevy ownership or default launcher change.",
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "delivery": {
+    "path": "scripts/reference-patches/standalone-drawlog-target.patch",
+    "sha256": "723b7794a9d9ef74472b857f37abfa3902c4591231229c717fd4293eddfd3045"
+  },
+  "usage": "scripts/reference-patches/README.md",
+  "implementation": [
+    "Resolve standalone and texture-backed targets through surface_gpu. Preserve the selected face and mip level.",
+    "Use physical target dimensions when scaled. Accept existing A8R8G8B8 and standalone X8R8G8B8 targets.",
+    "Preserve the width/height header and raw BGRA bytes. X8 alpha remains unspecified.",
+    "Skip unsupported formats and failed allocation. Keep capture gated by the existing explicit request."
+  ],
+  "build": {
+    "checkout": "target/reference-drawlog",
+    "executable": {
+      "path": "target/reference-drawlog/build/host64",
+      "sha256": "6b97173c73cc5bd0e65052e3c2a0357b804795f58a4a94ab19b5b21dd8d3498e"
+    },
+    "log": {
+      "path": "artifacts/casting-time-same-frame-20261108/host-build.log",
+      "sha256": "dae01da884d2f114b1b2427921061a05405945b83e5c1a405c1d9ccd73c94c54"
+    },
+    "source_at_build": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-patched/source-at-build.patch",
+      "sha256": "808fae882bdbe004c695930b0de7b8003cd9bba6e4714184e33876981d2cbbcb"
+    },
+    "final_source_difference": "The final patch adds a POSIX declaration macro only in the regression test. Runtime source is unchanged from the live build.",
+    "stock_executable": {
+      "path": "build/reference-october/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI",
+      "sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55"
+    },
+    "stock_checkout_status": "Clean. Pin and stock executable remain unchanged."
+  },
+  "checks": {
+    "graphics_command": "python3 tools/build_posix.py gfxtest",
+    "graphics_result": "gfx_test and d3d8_test passed.",
+    "graphics_log": {
+      "path": "artifacts/casting-time-same-frame-20261108/gfxtest-final.log",
+      "sha256": "e2f845a3f7b2e64df57c9aa384cd427c8d94ba6522028503d2aa2e9672e9e13c"
+    },
+    "regression_scope": "Actual GPU pixels, standalone32x32 backbuffer,16x8 texture mip, byte counts, destination preservation, unrequested draws and subsequent trigger absence.",
+    "negative_control": "Stock source fails five new checks. The patched source passes.",
+    "control_log": {
+      "path": "artifacts/casting-time-same-frame-20261108/d3d8-regression-control.log",
+      "sha256": "ac163f03e447a36e791da1e0c4f196d1f3ed1b869e3384bf8d89ac4728ed9a82"
+    },
+    "patch_application": "The delivered patch passes git apply --check --reverse against the final isolated source.",
+    "comment_review": "Reviewed this turn comments and documentation against docs/comment-policy.md."
+  },
+  "live": {
+    "identity": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-patched/identity.json",
+      "sha256": "cb024072fdf1b05209a7fa74747d49eb0de5774bb77e79ab3d8979c1c0339efa"
+    },
+    "scenario": "Cleanup1001/3, original WAR1/GM0/town231, one temporary X-Potion4120 in previously empty main slot8.",
+    "settings": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-patched/effective-settings.json",
+      "sha256": "a419f54afd7ad2379736d9ba5d5155a91778b1b1c61269d69f2effe63201eab1"
+    },
+    "profile": "All36 effective baseline settings matched. Original fonts, empty overrides and stable theme0/file14 were retained.",
+    "isolation": "Private USER/game mutable paths, HOME, cache, settings, PTY log and control54391. Foreign clients and leases were preserved.",
+    "trace": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-patched/draws.txt",
+      "sha256": "30b2b3fad22c4ab8727b9c300d5fd85274cc311b63dddc5ccc7e604e542b9e7b"
+    },
+    "frame": "frame 1290 screen 1280x720 backbuffer 1280x720 image 10000000-10c15000",
+    "pane_draw_range": [
+      1353,
+      1380
+    ],
+    "target_count": 28,
+    "before_draw": 1351,
+    "after_draw": 1380,
+    "target_dimensions": [
+      1280,
+      720
+    ],
+    "before_target": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-patched/draws.txt.1351.bin",
+      "sha256": "8568ce99575b37fbabbc626fed1dec3d108dae84899dcb674a5f683318b4ba65"
+    },
+    "after_target": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-patched/draws.txt.1380.bin",
+      "sha256": "dcf1ae9d8c69072495efac856a77c4e98a163185dee180f03e3eddb32f4132b3"
+    },
+    "cleanup": {
+      "path": "artifacts/casting-time-same-frame-20261108/live-patched/cleanup.json",
+      "sha256": "416c88a6ddc5c5647309b581893419fd8b7be12bbdcbbee745de538db9e199a3"
+    },
+    "restoration": "Exact owned25174 normal exit0, reaped and absent. Account offline; all31 sealed scopes restored exactly after commit. No cleanup errors."
+  },
+  "limits": [
+    "Apply explicitly to the pinned source. The default stock reference remains unpatched.",
+    "Only32-bit BGRA diagnostic targets are supported. No claim covers other formats or every backend.",
+    "Selected-draw readback can stall rendering. These trials establish pixels and composition, without normal timing acceptance."
+  ]
+}

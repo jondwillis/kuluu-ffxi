@@ -197,8 +197,11 @@
     "Provide qualified authoritative spell/item lifecycle events and shared native clock ordinals, preserving separate source qualification tasks.",
     "Install the baseline HUD composition and select exactly one equivalent baseline/enhanced presentation owner.",
     "Compare real native/reference action, targeting, refusal, interruption and terminal behavior at matched settings.",
-    "Obtain synchronized reference framebuffer/fraction evidence before accepting exact interior fill sampling. Five unmatched pixels remain within the fill.",
     "Opening/closing animation, other scales, resized anchors and additional focus variants remain unverified."
   ],
-  "runtime_resources": "No game client, account, server state, reference settings or original binary was changed during implementation. Offscreen GPU tests completed locally."
+  "runtime_resources": "No game client, account, server state, reference settings or original binary was changed during implementation. Offscreen GPU tests completed locally.",
+  "synchronized_follow_up": {
+    "path": "docs/casting-time-same-frame-verification.json",
+    "sha256": "e25edef0e090a1ee09bdf8d0b75f18850db57ce3b3dfe4487654f2ea38902dea"
+  }
 }

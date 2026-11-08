@@ -97,5 +97,9 @@
     "No same-frame original framebuffer was obtained. Exact interior fill sampling remains open.",
     "No game timing, successful item effect or terminal action mapping is claimed.",
     "A later implementation session must consume published semantic evidence independently."
-  ]
+  ],
+  "resolution": {
+    "path": "docs/casting-time-same-frame-verification.json",
+    "sha256": "e25edef0e090a1ee09bdf8d0b75f18850db57ce3b3dfe4487654f2ea38902dea"
+  }
 }
