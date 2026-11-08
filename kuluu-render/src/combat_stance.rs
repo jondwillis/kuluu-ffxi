@@ -1435,6 +1435,15 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
     (s.rendered_pos, s.rendered_heading_rad)
 }
 
+/// Publishes each remote entity's final per-frame transform.
+///
+/// Contains [`predict_entities_system`] and, on native targets,
+/// `ground_remote_movers_system`. Systems that copy a remote pose, such as
+/// [`crate::scene::pin_mount_actors_system`], run after this set. Otherwise a
+/// mount can copy the rider before grounding replaces the rider's wire Y.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct RemoteTransformSet;
+
 /// Advances every remote entity's prediction one frame and writes the result to
 /// its transform. A running cutscene owns a touched entity's transform until
 /// CutsceneEnded releases it, so those are skipped. The probe's travel direction

@@ -214,6 +214,45 @@ fn tolerate_command_entity_despawn(
     bevy::ecs::error::panic(error, ctx);
 }
 
+/// Registers remote rider transform writers and the mount pin that copies them.
+///
+/// Prediction moves each remote entity along its tween. On native targets,
+/// grounding then replaces Y with the collision height. LSB's POS Y is a Detour
+/// waypoint height (pathfind.cpp `CPathFind::StepTo`), not the render surface.
+/// Both run in [`combat_stance::RemoteTransformSet`], after snapshot sync and
+/// before motion tracking reads the result.
+///
+/// The mount pin runs after every rider transform writer: that set for remote
+/// riders and the yaw smoother for self. The native floor snap runs after the
+/// pin, so it sees rider and mount already agreeing.
+fn add_rider_transform_systems(app: &mut App) {
+    #[cfg(not(target_arch = "wasm32"))]
+    app.add_systems(
+        Update,
+        (
+            combat_stance::predict_entities_system,
+            combat_stance::ground_remote_movers_system,
+        )
+            .chain()
+            .in_set(combat_stance::RemoteTransformSet)
+            .after(sync_entities_system)
+            .before(combat_stance::track_entity_motion_system),
+    );
+    #[cfg(target_arch = "wasm32")]
+    app.add_systems(
+        Update,
+        combat_stance::predict_entities_system
+            .in_set(combat_stance::RemoteTransformSet)
+            .after(sync_entities_system),
+    );
+    app.add_systems(
+        Update,
+        scene::pin_mount_actors_system
+            .after(combat_stance::RemoteTransformSet)
+            .after(scene::self_visual_yaw_system),
+    );
+}
+
 impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mutable>> Plugin
     for ViewerCorePlugin<S>
 {
@@ -471,41 +510,11 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                 .after(camera_transition_system),
         );
 
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            combat_stance::predict_entities_system
-                .after(sync_entities_system)
-                .before(combat_stance::track_entity_motion_system),
-        );
-        #[cfg(target_arch = "wasm32")]
-        app.add_systems(
-            Update,
-            combat_stance::predict_entities_system.after(sync_entities_system),
-        );
-        // Per-frame remote grounding on the MZB collision mesh, after the prediction tween has
-        // moved the rendered XZ and before motion tracking reads it: LSB's POS Y is a Detour
-        // waypoint height (pathfind.cpp CPathFind::StepTo), not the render surface.
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            combat_stance::ground_remote_movers_system
-                .after(combat_stance::predict_entities_system)
-                .before(combat_stance::track_entity_motion_system),
-        );
         app.add_systems(
             Update,
             scene::self_visual_yaw_system.after(sync_entities_system),
         );
-        // After every writer of a rider's transform (dead reckoning for others,
-        // the yaw smoother for self) and before the floor snap, which has to see
-        // rider and mount already agreeing.
-        app.add_systems(
-            Update,
-            scene::pin_mount_actors_system
-                .after(combat_stance::predict_entities_system)
-                .after(scene::self_visual_yaw_system),
-        );
+        add_rider_transform_systems(app);
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
             Update,
@@ -615,3 +624,95 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
 pub mod static_look_model;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod transport;
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod rider_transform_tests {
+    use super::*;
+    use crate::combat_stance::{EntityPrediction, MotionProbe};
+    use crate::dat_mzb::MzbCollisionGeometry;
+    use crate::scene::{mount_actor_id, TrackedEntities};
+    use bevy::ecs::schedule::{LogLevel, ScheduleBuildSettings};
+    use kuluu_snapshot::EntityKind;
+
+    const RIDER_ID: u32 = 0x0100_0042;
+    const COLLISION_HEIGHT: f32 = 2.0;
+    const WIRE_HEIGHT: f32 = 1.5;
+
+    fn world_entity(app: &mut App, id: u32) -> Entity {
+        let entity = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id,
+                    act_index: 1,
+                    kind: EntityKind::Pc,
+                },
+                Transform::default(),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<TrackedEntities>()
+            .by_id
+            .insert(id, entity);
+        entity
+    }
+
+    /// A remote rider whose wire height differs from the collision floor must
+    /// share one transform with its mount after every update. Ambiguity
+    /// detection rejects any remaining unordered rider transform writer.
+    #[test]
+    fn remote_mount_matches_grounded_rider_every_frame() {
+        let mut app = App::new();
+        app.edit_schedule(Update, |schedule| {
+            schedule.set_build_settings(ScheduleBuildSettings {
+                ambiguity_detection: LogLevel::Error,
+                ..default()
+            });
+        });
+        app.init_resource::<Time>()
+            .init_resource::<EntityPrediction>()
+            .init_resource::<crate::scheduler_runtime::CutsceneActorState>()
+            .init_resource::<TrackedEntities>()
+            .insert_resource(MotionProbe::init())
+            .insert_resource(MzbCollisionGeometry::from_block(
+                crate::dat_mzb::ground_tests::slab_block(&[(COLLISION_HEIGHT, Vec3::Y)]),
+            ));
+        add_rider_transform_systems(&mut app);
+
+        let rider = world_entity(&mut app, RIDER_ID);
+        let mount = world_entity(&mut app, mount_actor_id(RIDER_ID));
+        app.world_mut().resource_mut::<EntityPrediction>().observe(
+            RIDER_ID,
+            Vec3::new(0.0, WIRE_HEIGHT, 0.0),
+            0,
+            40,
+            40,
+        );
+
+        for frame in 0..40 {
+            if frame == 10 {
+                app.world_mut().resource_mut::<EntityPrediction>().observe(
+                    RIDER_ID,
+                    Vec3::new(1.5, WIRE_HEIGHT, 0.5),
+                    64,
+                    40,
+                    40,
+                );
+            }
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / 60.0));
+            app.update();
+            let rider_tf = *app.world().get::<Transform>(rider).unwrap();
+            let mount_tf = *app.world().get::<Transform>(mount).unwrap();
+            assert!(
+                (rider_tf.translation.y - COLLISION_HEIGHT).abs() < 1e-4,
+                "frame {frame}: rider stands on the collision floor, not the wire height"
+            );
+            assert_eq!(
+                rider_tf, mount_tf,
+                "frame {frame}: the mount copies the grounded rider transform"
+            );
+        }
+    }
+}
