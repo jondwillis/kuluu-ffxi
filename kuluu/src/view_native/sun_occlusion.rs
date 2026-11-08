@@ -6,54 +6,49 @@ use kuluu_render::camera::OperatorCamera;
 use kuluu_render::dat_mzb::{DrawDistance, MMB_LOAD_DISTANCE_MARGIN};
 use kuluu_render::ffxi_actor_render::FfxiActorMeshChild;
 use kuluu_render::lens_flare::SunOcclusion;
-use kuluu_render::sun_moon::{sun_angular_radius, sun_direction, VanaSky, SKY_RADIUS};
+use kuluu_render::sun_moon::{sun_direction, VanaSky, SKY_RADIUS};
 use kuluu_render::weather::ZoneWeather;
 
 use super::collision_bvh::{CollisionBvh, ZoneCollisionBvh};
 
-// research/xim src/jsMain/kotlin/xim/poc/ParticleDrawer.kt queryLensFlare - retail's flare occlusion
-// draws a screen-space quad the size of the sun particle with colour writes off and takes the
-// PERCENTAGE of pixels that pass, so the sampled set is the sun's own disc, not a jitter around
-// its centre. Equal-area rings make the unoccluded tap count an estimate of that area fraction;
-// a point sample is a 0/1 result that flips frame to frame when a grazing ray crosses a ridge.
-const SUN_OCCLUSION_RINGS: usize = 3;
-const SUN_OCCLUSION_RING_TAPS: usize = 8;
-const SUN_OCCLUSION_TAP_COUNT: usize = 1 + SUN_OCCLUSION_RINGS * SUN_OCCLUSION_RING_TAPS;
+// The reference flare scales every quad's alpha by the depth-tested fraction of an 80x45
+// pixel box centred on the sun, at a 720-pixel-tall viewport. The flare pass applies the
+// on-screen share of that box (lens_flare.wesl); this is the unoccluded share of the on-screen
+// part, estimated with one tap per box cell. Both use the same box size.
+use kuluu_render::lens_flare::{SUN_BOX_HALF_PX, SUN_BOX_REFERENCE_HEIGHT_PX};
+const SUN_BOX_COLUMNS: usize = 16;
+const SUN_BOX_ROWS: usize = 9;
+const SUN_BOX_TAP_COUNT: usize = SUN_BOX_COLUMNS * SUN_BOX_ROWS;
+// A distance along the sun ray inside every camera's near and far planes.
+const SUN_PROJECTION_DISTANCE: f32 = 10.0;
 
-// research/xim ParticleDrawer.kt renderHazeTexture - retail consumes the occlusion query one frame after
-// issuing it, so a short lag is retail-shaped; ours additionally smooths the 1/TAP_COUNT
-// quantization of the disc sample (~150ms time constant).
-const SUN_VISIBILITY_FADE_PER_SEC: f32 = 6.0;
-
-// Exponential smoothing never reaches its target; snapping within this
-// sub-perceptual band lets visibility hit exactly 0.0 (the Hidden draw skip in
-// lens_flare_system) and 1.0.
-const SUN_VISIBILITY_SNAP_EPS: f32 = 1e-3;
-
-fn occlusion_ray_dirs(sun_dir: Vec3) -> [Vec3; SUN_OCCLUSION_TAP_COUNT] {
-    let right = sun_dir.cross(Vec3::Y).try_normalize().unwrap_or(Vec3::X);
-    let up = right.cross(sun_dir);
-    let disc = sun_angular_radius();
-    let mut dirs = [sun_dir; SUN_OCCLUSION_TAP_COUNT];
-    let mut n = 1;
-    for ring in 0..SUN_OCCLUSION_RINGS {
-        // sqrt spacing puts equal disc area between successive rings, so every tap stands for
-        // the same share of the sun's screen coverage.
-        let r = disc * ((ring + 1) as f32 / SUN_OCCLUSION_RINGS as f32).sqrt();
-        // Half-step stagger per ring so taps do not line up radially and read one thin occluder
-        // as a whole spoke.
-        let phase = ring as f32 * std::f32::consts::TAU / (2.0 * SUN_OCCLUSION_RING_TAPS as f32);
-        for tap in 0..SUN_OCCLUSION_RING_TAPS {
-            let a = phase + tap as f32 * std::f32::consts::TAU / SUN_OCCLUSION_RING_TAPS as f32;
-            dirs[n] = (sun_dir + right * (r * a.cos()) + up * (r * a.sin())).normalize();
-            n += 1;
-        }
-    }
-    dirs
+// One ray per box cell centre, or None for a cell outside the viewport. `ray` maps a viewport
+// point to its world-space direction.
+fn sun_box_taps(
+    sun_px: Vec2,
+    viewport: Vec2,
+    mut ray: impl FnMut(Vec2) -> Option<Vec3>,
+) -> [Option<Vec3>; SUN_BOX_TAP_COUNT] {
+    let half = SUN_BOX_HALF_PX * (viewport.y / SUN_BOX_REFERENCE_HEIGHT_PX);
+    let cell = half * 2.0 / Vec2::new(SUN_BOX_COLUMNS as f32, SUN_BOX_ROWS as f32);
+    std::array::from_fn(|i| {
+        let (col, row) = (i % SUN_BOX_COLUMNS, i / SUN_BOX_COLUMNS);
+        let px = sun_px - half + cell * Vec2::new(col as f32 + 0.5, row as f32 + 0.5);
+        let on_screen = px.cmpge(Vec2::ZERO).all() && px.cmplt(viewport).all();
+        on_screen.then(|| ray(px)).flatten()
+    })
 }
 
-// research/xim ParticleDrawer.kt queryLensFlare - retail's occlusion query is against the
-// depth buffer, so every drawn actor blocks the flare the same as terrain. The zone BVH
+// The widest angle between the sun and any on-screen tap, for the actor corridor prefilter.
+fn sun_box_cone(sun_dir: Vec3, taps: &[Option<Vec3>]) -> f32 {
+    taps.iter()
+        .flatten()
+        .map(|dir| dir.angle_between(sun_dir))
+        .fold(0.0, f32::max)
+}
+
+// The reference's box is depth-tested, so a drawn character in front of the sun dims the flare
+// as terrain does. The zone BVH
 // holds no actors; their stand-in is the pose-tracked submesh Aabbs update_actor_mesh_aabbs
 // already maintains for frustum culling, ray-tested as OBBs in each mesh's local space.
 struct ActorOccluder {
@@ -67,6 +62,7 @@ fn actor_sun_occluder(
     aabb: &Aabb,
     origin: Vec3,
     sun_dir: Vec3,
+    cone: f32,
     reach: f32,
 ) -> Option<ActorOccluder> {
     let m = world_from_local.matrix3;
@@ -82,7 +78,7 @@ fn actor_sun_occluder(
         return None;
     }
     let perp = (to_center - sun_dir * along).length();
-    let corridor = along.max(0.0) * sun_angular_radius().tan() + radius;
+    let corridor = along.max(0.0) * cone.tan() + radius;
     (perp <= corridor).then(|| ActorOccluder {
         local_from_world: world_from_local.inverse(),
         min: aabb.min().into(),
@@ -107,12 +103,12 @@ fn sun_visibility_target(
     bvh: Option<&CollisionBvh>,
     actors: &[ActorOccluder],
     origin: Vec3,
-    sun_dir: Vec3,
+    taps: &[Option<Vec3>],
     reach: f32,
 ) -> f32 {
-    let dirs = occlusion_ray_dirs(sun_dir);
-    let unoccluded = dirs
+    let unoccluded = taps
         .iter()
+        .flatten()
         .filter(|dir| {
             bvh.is_none_or(|bvh| bvh.ray_cast(origin, **dir, reach).is_none())
                 && !actors
@@ -120,11 +116,13 @@ fn sun_visibility_target(
                     .any(|a| ray_hits_actor(a, origin, **dir, reach))
         })
         .count();
-    unoccluded as f32 / dirs.len() as f32
+    match taps.iter().flatten().count() {
+        0 => 1.0,
+        on_screen => unoccluded as f32 / on_screen as f32,
+    }
 }
 
-// research/xim ParticleDrawer.kt renderHazeTexture queryLensFlare: retail's flare visibility is a
-// depth-buffer occlusion query, so only geometry actually drawn that frame occludes, while our
+// The reference's box is depth-tested, so only geometry drawn that frame occludes, while our
 // collision BVH holds the whole zone block. Three bounds decide what the player can see: zone
 // placements are only spawned inside the zone draw distance * MMB_LOAD_DISTANCE_MARGIN
 // (dat_mmb.rs process_load_mmb_requests) and culled at the draw distance itself
@@ -137,25 +135,14 @@ fn occlusion_reach(draw_distance: f32, fog_visibility: Option<f32>) -> f32 {
         .min(SKY_RADIUS)
 }
 
-fn smoothed_visibility(current: f32, target: f32, dt_secs: f32) -> f32 {
-    let blend = 1.0 - (-SUN_VISIBILITY_FADE_PER_SEC * dt_secs).exp();
-    let next = current + (target - current) * blend;
-    if (next - target).abs() < SUN_VISIBILITY_SNAP_EPS {
-        target
-    } else {
-        next
-    }
-}
-
 pub fn update_sun_occlusion_system(
     sky: Res<VanaSky>,
     zone_bvh: Res<ZoneCollisionBvh>,
     settings: Res<kuluu_render::graphics_settings::GraphicsSettings>,
     draw: Res<DrawDistance>,
     zone_weather: Res<ZoneWeather>,
-    cam_q: Query<&GlobalTransform, With<OperatorCamera>>,
+    cam_q: Query<(&Camera, &GlobalTransform), With<OperatorCamera>>,
     actor_q: Query<(&GlobalTransform, &Aabb, &ViewVisibility), With<FfxiActorMeshChild>>,
-    time: Res<Time>,
     mut occlusion: ResMut<SunOcclusion>,
 ) {
     let reach = occlusion_reach(
@@ -163,26 +150,38 @@ pub fn update_sun_occlusion_system(
         zone_weather.fog_visibility_dist(settings.draw_distance_scale),
     );
     let sun_up = sky.sun_altitude > 0.0;
-    let target = match (sun_up, cam_q.single()) {
-        (true, Ok(cam)) => {
+    let visibility = match (sun_up, cam_q.single()) {
+        (true, Ok((camera, cam))) => {
             let origin = cam.translation();
             let sun_dir = sun_direction(sky.hour);
-            // ViewVisibility mirrors retail's depth query: only actors actually drawn
-            // last frame occlude (culled, hidden, and first-person-self meshes do not).
-            let actors: Vec<ActorOccluder> = actor_q
-                .iter()
-                .filter(|(_, _, vis)| vis.get())
-                .filter_map(|(gt, aabb, _)| {
-                    actor_sun_occluder(&gt.affine(), aabb, origin, sun_dir, reach)
-                })
-                .collect();
-            sun_visibility_target(zone_bvh.0.as_ref(), &actors, origin, sun_dir, reach)
+            // The sky sphere lies past the far plane, which world_to_viewport rejects; any point
+            // on the sun ray projects to the same pixel.
+            let sun_px = camera.world_to_viewport(cam, origin + sun_dir * SUN_PROJECTION_DISTANCE);
+            match (sun_px, camera.logical_viewport_size()) {
+                (Ok(sun_px), Some(viewport)) => {
+                    let taps = sun_box_taps(sun_px, viewport, |px| {
+                        camera.viewport_to_world(cam, px).ok().map(|r| *r.direction)
+                    });
+                    let cone = sun_box_cone(sun_dir, &taps);
+                    // ViewVisibility mirrors the depth test: only actors drawn last frame
+                    // occlude (culled, hidden, and first-person-self meshes do not).
+                    let actors: Vec<ActorOccluder> = actor_q
+                        .iter()
+                        .filter(|(_, _, vis)| vis.get())
+                        .filter_map(|(gt, aabb, _)| {
+                            actor_sun_occluder(&gt.affine(), aabb, origin, sun_dir, cone, reach)
+                        })
+                        .collect();
+                    sun_visibility_target(zone_bvh.0.as_ref(), &actors, origin, &taps, reach)
+                }
+                // The sun is behind the eye or the view has no size yet.
+                _ => 0.0,
+            }
         }
         _ => 1.0,
     };
-    let next = smoothed_visibility(occlusion.visibility, target, time.delta_secs());
-    if next != occlusion.visibility {
-        occlusion.visibility = next;
+    if visibility != occlusion.visibility {
+        occlusion.visibility = visibility;
     }
 }
 
@@ -193,40 +192,66 @@ mod tests {
     use std::f32::consts::TAU;
 
     const NOON_HOUR: f32 = 12.0;
-    const TEST_DT_SECS: f32 = 1.0 / 60.0;
 
-    // A mid-range DAT max_fog_dist_landscape, standing in for the outdoor zone the strobe was
-    // reported in.
+    // A mid-range DAT max_fog_dist_landscape, standing in for an outdoor zone.
     const TEST_FOG_VISIBILITY: f32 = 1200.0;
 
     /// A zone authored to draw past its own fog, as Lower Jeuno is at noon.
     const TEST_ZONE_DRAW_DISTANCE: f32 = 1000.0;
+
+    const TEST_VIEWPORT: Vec2 = Vec2::new(1280.0, 720.0);
+    const TEST_FOV_Y_RAD: f32 = TAU / 6.0;
 
     /// What update_sun_occlusion_system passes in that zone at the vanilla multiplier.
     fn default_reach() -> f32 {
         occlusion_reach(TEST_ZONE_DRAW_DISTANCE, Some(TEST_FOG_VISIBILITY))
     }
 
-    // The point-sample cone this fix replaced (~6px at a 1080p-tall 60-degree FoV viewport).
-    const LEGACY_TAP_ANGLE_RAD: f32 = 0.006;
+    fn sun_basis(sun_dir: Vec3) -> (Vec3, Vec3) {
+        let right = sun_dir.cross(Vec3::Y).try_normalize().unwrap_or(Vec3::X);
+        (right, right.cross(sun_dir))
+    }
 
-    // Cut-line orientation for the half-coverage case, chosen so no ring tap angle lands on the
-    // half-plane boundary (ring taps sit on multiples of TAU/16).
-    const HALF_PLANE_CUT_ANGLE_RAD: f32 = TAU / 32.0;
+    /// Box taps for a pinhole camera looking straight at the sun from a 1280x720 viewport.
+    fn centred_taps(sun_dir: Vec3) -> [Option<Vec3>; SUN_BOX_TAP_COUNT] {
+        taps_at(sun_dir, TEST_VIEWPORT / 2.0)
+    }
 
-    fn plane_half_cover(
-        origin: Vec3,
+    fn taps_at(sun_dir: Vec3, sun_px: Vec2) -> [Option<Vec3>; SUN_BOX_TAP_COUNT] {
+        let (right, up) = sun_basis(sun_dir);
+        let focal_px = TEST_VIEWPORT.y / 2.0 / (TEST_FOV_Y_RAD / 2.0).tan();
+        sun_box_taps(sun_px, TEST_VIEWPORT, |px| {
+            let d = (px - sun_px) / focal_px;
+            Some((sun_dir + right * d.x - up * d.y).normalize())
+        })
+    }
+
+    /// The box's half height as a world length at `dist` along the sun ray.
+    fn box_half_height_at(dist: f32) -> f32 {
+        let focal_px = TEST_VIEWPORT.y / 2.0 / (TEST_FOV_Y_RAD / 2.0).tan();
+        dist * SUN_BOX_HALF_PX.y / focal_px
+    }
+
+    fn visibility(bvh: Option<&CollisionBvh>, actors: &[ActorOccluder], sun_dir: Vec3) -> f32 {
+        sun_visibility_target(
+            bvh,
+            actors,
+            Vec3::ZERO,
+            &centred_taps(sun_dir),
+            default_reach(),
+        )
+    }
+
+    // A plane covering the half of the box on the camera's left, its edge `cut_offset` left of
+    // the sun.
+    fn plane_left_half_cover(
         sun_dir: Vec3,
         dist: f32,
-        cut_angle: f32,
         cut_offset: f32,
         size: f32,
     ) -> Vec<[Vec3; 3]> {
-        let right = sun_dir.cross(Vec3::Y).try_normalize().unwrap_or(Vec3::X);
-        let up = right.cross(sun_dir);
-        let n = up * cut_angle.cos() + right * cut_angle.sin();
-        let t = right * cut_angle.cos() - up * cut_angle.sin();
-        let centre = origin + sun_dir * dist - n * (size + cut_offset);
+        let (n, t) = sun_basis(sun_dir);
+        let centre = sun_dir * dist - n * (size + cut_offset);
         let a = centre + (-n - t) * size;
         let b = centre + (n - t) * size;
         let c = centre + (n + t) * size;
@@ -235,8 +260,7 @@ mod tests {
     }
 
     fn wall_quad(centre: Vec3, facing: Vec3, half_extent: f32) -> Vec<[Vec3; 3]> {
-        let right = facing.cross(Vec3::Y).try_normalize().unwrap_or(Vec3::X);
-        let up = right.cross(facing);
+        let (right, up) = sun_basis(facing);
         // Asymmetric nudge so no ray lands exactly on the shared diagonal edge
         // of the two triangles.
         let centre = centre + (right * 0.05 + up * 0.03) * half_extent;
@@ -249,57 +273,34 @@ mod tests {
 
     #[test]
     fn wall_between_camera_and_sun_fully_occludes() {
-        let origin = Vec3::new(0.0, 1.0, 0.0);
         let sun_dir = sun_direction(NOON_HOUR);
-        let bvh =
-            CollisionBvh::from_world_triangles(wall_quad(origin + sun_dir * 10.0, sun_dir, 50.0));
-        assert_eq!(
-            sun_visibility_target(Some(&bvh), &[], origin, sun_dir, default_reach()),
-            0.0
-        );
+        let bvh = CollisionBvh::from_world_triangles(wall_quad(sun_dir * 10.0, sun_dir, 50.0));
+        assert_eq!(visibility(Some(&bvh), &[], sun_dir), 0.0);
     }
 
     #[test]
     fn wall_away_from_the_sun_path_is_fully_visible() {
-        let origin = Vec3::new(0.0, 1.0, 0.0);
         let sun_dir = sun_direction(NOON_HOUR);
-        let bvh =
-            CollisionBvh::from_world_triangles(wall_quad(origin - sun_dir * 10.0, sun_dir, 50.0));
-        assert_eq!(
-            sun_visibility_target(Some(&bvh), &[], origin, sun_dir, default_reach()),
-            1.0
-        );
+        let bvh = CollisionBvh::from_world_triangles(wall_quad(-sun_dir * 10.0, sun_dir, 50.0));
+        assert_eq!(visibility(Some(&bvh), &[], sun_dir), 1.0);
     }
 
-    // research/xim ParticleDrawer.kt renderHazeTexture: retail's flare visibility is a depth-buffer query,
-    // so only what was drawn this frame occludes. Collision the player cannot see is invisible
-    // to the query. Both walls sit inside SKY_RADIUS so the sun's own sphere is not what
-    // rejects the far one.
+    // Collision the player cannot see is not drawn, so it does not occlude. Both walls sit
+    // inside SKY_RADIUS so the sun's own sphere is not what rejects the far one.
     #[test]
     fn geometry_beyond_the_rendered_draw_distance_does_not_occlude() {
-        let origin = Vec3::new(0.0, 1.0, 0.0);
         let sun_dir = sun_direction(NOON_HOUR);
         let far_dist = TEST_FOG_VISIBILITY * 2.0;
         assert!(far_dist < SKY_RADIUS);
-        let far = CollisionBvh::from_world_triangles(wall_quad(
-            origin + sun_dir * far_dist,
-            sun_dir,
-            200.0,
-        ));
-        assert_eq!(
-            sun_visibility_target(Some(&far), &[], origin, sun_dir, default_reach()),
-            1.0
-        );
+        let far = CollisionBvh::from_world_triangles(wall_quad(sun_dir * far_dist, sun_dir, 200.0));
+        assert_eq!(visibility(Some(&far), &[], sun_dir), 1.0);
 
         let near = CollisionBvh::from_world_triangles(wall_quad(
-            origin + sun_dir * (TEST_FOG_VISIBILITY * 0.5),
+            sun_dir * (TEST_FOG_VISIBILITY * 0.5),
             sun_dir,
             200.0,
         ));
-        assert_eq!(
-            sun_visibility_target(Some(&near), &[], origin, sun_dir, default_reach()),
-            0.0
-        );
+        assert_eq!(visibility(Some(&near), &[], sun_dir), 0.0);
     }
 
     #[test]
@@ -354,157 +355,137 @@ mod tests {
     }
 
     #[test]
-    fn the_sample_cone_is_the_sun_disc_angular_radius() {
-        let sun_dir = sun_direction(NOON_HOUR);
-        let dirs = occlusion_ray_dirs(sun_dir);
-        assert_eq!(dirs.len(), SUN_OCCLUSION_TAP_COUNT);
-        assert!(dirs[0].abs_diff_eq(sun_dir, 1e-6), "centre tap is the axis");
-        let mut widest = 0.0f32;
-        for dir in dirs {
-            assert!((dir.length() - 1.0).abs() < 1e-5, "tap is not unit length");
-            widest = widest.max(dir.angle_between(sun_dir));
+    fn the_box_is_80_by_45_pixels_at_720_and_scales_with_height() {
+        for scale in [1.0_f32, 1.5] {
+            let viewport = TEST_VIEWPORT * scale;
+            let sun_px = viewport / 2.0;
+            let mut points = Vec::new();
+            sun_box_taps(sun_px, viewport, |px| {
+                points.push(px);
+                Some(Vec3::Z)
+            });
+            assert_eq!(points.len(), SUN_BOX_TAP_COUNT);
+            let (min, max) = points
+                .iter()
+                .fold((sun_px, sun_px), |(lo, hi), p| (lo.min(*p), hi.max(*p)));
+            let cell = Vec2::new(80.0 / 16.0, 45.0 / 9.0) * scale;
+            let extent = max - min + cell;
+            assert!(
+                extent.abs_diff_eq(Vec2::new(80.0, 45.0) * scale, 1e-3),
+                "box extent {extent} at scale {scale}"
+            );
+            assert!(
+                ((min + max) / 2.0).abs_diff_eq(sun_px, 1e-3),
+                "box is not centred"
+            );
         }
-        assert!(
-            (widest - sun_angular_radius()).abs() < 1e-5,
-            "outer ring should sit on the sun's own rim, got {widest}"
+    }
+
+    // Clipping belongs to the flare pass, so only on-screen taps are ray-tested and an
+    // unoccluded half-clipped box reads fully visible here.
+    #[test]
+    fn only_on_screen_taps_are_ray_tested() {
+        let sun_dir = sun_direction(NOON_HOUR);
+        let half_off = taps_at(sun_dir, Vec2::new(0.0, TEST_VIEWPORT.y / 2.0));
+        assert_eq!(half_off.iter().flatten().count(), SUN_BOX_TAP_COUNT / 2);
+        let vis = sun_visibility_target(None, &[], Vec3::ZERO, &half_off, default_reach());
+        assert_eq!(vis, 1.0);
+
+        let gone = taps_at(sun_dir, Vec2::new(-50.0, TEST_VIEWPORT.y / 2.0));
+        assert!(gone.iter().all(Option::is_none));
+        assert_eq!(
+            sun_visibility_target(None, &[], Vec3::ZERO, &gone, default_reach()),
+            1.0
         );
     }
 
-    // research/xim ParticleDrawer.kt queryLensFlare: the flare's opacity is the percentage of the sun
-    // quad's pixels that pass the depth test, so half the disc covered is half visibility.
     #[test]
-    fn a_wall_covering_half_the_disc_gives_a_half_area_fraction() {
-        let origin = Vec3::ZERO;
+    fn a_wall_covering_half_the_box_gives_a_half_area_fraction() {
         let sun_dir = sun_direction(NOON_HOUR);
         let wall_dist = 100.0;
-        let disc_extent = wall_dist * sun_angular_radius();
-        let bvh = CollisionBvh::from_world_triangles(plane_half_cover(
-            origin,
+        let half_height = box_half_height_at(wall_dist);
+        let bvh = CollisionBvh::from_world_triangles(plane_left_half_cover(
             sun_dir,
             wall_dist,
-            HALF_PLANE_CUT_ANGLE_RAD,
-            disc_extent * 0.01,
-            disc_extent * 10.0,
+            half_height * 0.01,
+            half_height * 20.0,
         ));
-        let vis = sun_visibility_target(Some(&bvh), &[], origin, sun_dir, default_reach());
-        let tolerance = 1.5 / SUN_OCCLUSION_TAP_COUNT as f32;
-        assert!(
-            (vis - 0.5).abs() <= tolerance,
-            "half-covered disc should read ~0.5, got {vis}"
-        );
+        assert_eq!(visibility(Some(&bvh), &[], sun_dir), 0.5);
     }
 
-    // The direct anti-strobe guard: an occluder narrower than the sun disc dims the flare
-    // instead of hard-hiding it, so a grazing ray crossing a ridge slides rather than flips.
+    // An occluder smaller than the box dims the flare instead of hiding it, so a ridge crossing
+    // the sun slides the flare down rather than flipping it.
     #[test]
-    fn a_wall_smaller_than_the_sun_disc_only_dims_the_flare() {
-        let origin = Vec3::ZERO;
+    fn a_wall_smaller_than_the_box_only_dims_the_flare() {
         let sun_dir = sun_direction(NOON_HOUR);
         let wall_dist = 100.0;
         let bvh = CollisionBvh::from_world_triangles(wall_quad(
-            origin + sun_dir * wall_dist,
+            sun_dir * wall_dist,
             sun_dir,
-            wall_dist * LEGACY_TAP_ANGLE_RAD,
+            box_half_height_at(wall_dist) * 0.4,
         ));
-        let vis = sun_visibility_target(Some(&bvh), &[], origin, sun_dir, default_reach());
+        let vis = visibility(Some(&bvh), &[], sun_dir);
         assert!(
             vis > 0.5 && vis < 1.0,
-            "sub-disc occluder should dim, not hide, got {vis}"
+            "sub-box occluder should dim, got {vis}"
         );
     }
 
-    fn cube_occluder(
-        center: Vec3,
-        half: f32,
-        rot: Quat,
-        origin: Vec3,
-        sun_dir: Vec3,
-    ) -> Option<ActorOccluder> {
+    fn cube_occluder(center: Vec3, half: f32, rot: Quat, sun_dir: Vec3) -> Option<ActorOccluder> {
         actor_sun_occluder(
             &Affine3A::from_scale_rotation_translation(Vec3::ONE, rot, center),
             &Aabb::from_min_max(Vec3::splat(-half), Vec3::splat(half)),
-            origin,
+            Vec3::ZERO,
             sun_dir,
+            sun_box_cone(sun_dir, &centred_taps(sun_dir)),
             default_reach(),
         )
     }
 
-    // Occlusion must hold with no zone BVH (kuluu-6ef7); the rotation exercises the OBB
-    // local-space slab path.
+    // Occlusion must hold with no zone BVH; the rotation exercises the OBB local-space slab path.
     #[test]
-    fn an_actor_covering_the_sun_disc_fully_occludes() {
-        let origin = Vec3::new(0.0, 1.0, 0.0);
+    fn an_actor_covering_the_box_fully_occludes() {
         let sun_dir = sun_direction(NOON_HOUR);
         let rot = Quat::from_axis_angle(sun_dir, TAU / 10.0) * Quat::from_rotation_y(TAU / 12.0);
-        let occ = cube_occluder(origin + sun_dir * 5.0, 1.0, rot, origin, sun_dir)
+        let occ = cube_occluder(sun_dir * 5.0, 1.0, rot, sun_dir)
             .expect("a box on the sun ray must survive the corridor prefilter");
-        assert_eq!(
-            sun_visibility_target(None, &[occ], origin, sun_dir, default_reach()),
-            0.0
-        );
+        assert_eq!(visibility(None, &[occ], sun_dir), 0.0);
     }
 
     #[test]
     fn an_actor_behind_the_camera_is_prefiltered_out() {
-        let origin = Vec3::new(0.0, 1.0, 0.0);
         let sun_dir = sun_direction(NOON_HOUR);
-        assert!(
-            cube_occluder(origin - sun_dir * 5.0, 1.0, Quat::IDENTITY, origin, sun_dir).is_none()
-        );
+        assert!(cube_occluder(-sun_dir * 5.0, 1.0, Quat::IDENTITY, sun_dir).is_none());
     }
 
     #[test]
     fn an_actor_off_the_sun_corridor_is_prefiltered_out() {
-        let origin = Vec3::new(0.0, 1.0, 0.0);
         let sun_dir = sun_direction(NOON_HOUR);
-        let right = sun_dir.cross(Vec3::Y).normalize();
-        assert!(cube_occluder(
-            origin + sun_dir * 5.0 + right * 10.0,
-            1.0,
-            Quat::IDENTITY,
-            origin,
-            sun_dir
-        )
-        .is_none());
-    }
-
-    // A weapon-sized part narrower than the sun disc dims the flare instead of
-    // hard-hiding it, same anti-strobe contract as the sub-disc wall test above.
-    #[test]
-    fn an_actor_part_smaller_than_the_sun_disc_only_dims_the_flare() {
-        let origin = Vec3::ZERO;
-        let sun_dir = sun_direction(NOON_HOUR);
-        let dist = 100.0;
-        let sub_disc_half = dist * sun_angular_radius().tan() * 0.2;
-        let occ = cube_occluder(
-            origin + sun_dir * dist,
-            sub_disc_half,
-            Quat::IDENTITY,
-            origin,
-            sun_dir,
-        )
-        .expect("a sub-disc box on the sun ray must survive the corridor prefilter");
-        let vis = sun_visibility_target(None, &[occ], origin, sun_dir, default_reach());
+        let (right, _) = sun_basis(sun_dir);
         assert!(
-            vis > 0.5 && vis < 1.0,
-            "sub-disc actor part should dim, not hide, got {vis}"
+            cube_occluder(sun_dir * 5.0 + right * 10.0, 1.0, Quat::IDENTITY, sun_dir).is_none()
         );
     }
 
+    // A body part at the box edge still survives the corridor prefilter, so a character
+    // entering the box from the side dims the flare as it does in the reference.
     #[test]
-    fn smoothing_is_monotone_and_snaps_to_target() {
-        for (start, target) in [(1.0_f32, 0.0_f32), (0.0, 1.0)] {
-            let mut v = start;
-            let mut prev = v;
-            for _ in 0..600 {
-                v = smoothed_visibility(v, target, TEST_DT_SECS);
-                let toward = (v - prev) * (target - start) >= 0.0;
-                assert!(toward, "stepped away from target: {prev} -> {v}");
-                let overshot = (v - target) * (start - target) < 0.0;
-                assert!(!overshot, "overshot target: {v}");
-                prev = v;
-            }
-            assert_eq!(v, target, "did not snap to target");
-        }
+    fn an_actor_part_at_the_box_edge_only_dims_the_flare() {
+        let sun_dir = sun_direction(NOON_HOUR);
+        let (right, _) = sun_basis(sun_dir);
+        let dist = 100.0;
+        let half_height = box_half_height_at(dist);
+        let occ = cube_occluder(
+            sun_dir * dist + right * half_height * 1.6,
+            half_height * 0.3,
+            Quat::IDENTITY,
+            sun_dir,
+        )
+        .expect("an edge part must survive the corridor prefilter");
+        let vis = visibility(None, &[occ], sun_dir);
+        assert!(
+            vis > 0.5 && vis < 1.0,
+            "edge actor part should dim, got {vis}"
+        );
     }
 }

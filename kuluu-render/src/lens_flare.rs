@@ -72,7 +72,14 @@ impl Default for LensFlareUniform {
     }
 }
 
-// Fraction of the sun left unoccluded, written by a client-side disc-tap raycast
+// The reference scales the flare by the depth-tested fraction of an 80x45 pixel box centred on
+// the sun, sized for a 720-pixel-tall viewport and scaled with the viewport height. The pass
+// applies the box's on-screen share (lens_flare.wesl SUN_BOX_HALF_PX); the occlusion share comes
+// from SunOcclusion.
+pub const SUN_BOX_HALF_PX: Vec2 = Vec2::new(40.0, 22.5);
+pub const SUN_BOX_REFERENCE_HEIGHT_PX: f32 = 720.0;
+
+// Unoccluded share of the on-screen part of the sun box, written by a client-side raycast
 // against the zone collision BVH plus the drawn actors' pose-tracked Aabbs
 // (kuluu sun_occlusion.rs). Consumers without those (wasm viewer, headless
 // example) keep the default: fully visible.

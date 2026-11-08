@@ -3,7 +3,8 @@
 // A full-screen pass over the processed frame (lens_flare.rs draw_lens_flare). The sun's screen
 // position comes from the render-world view, so the flare cannot lag the camera. Occlusion is a
 // CPU raycast against the zone collision BVH, fed in as sun.w (lens_flare.rs SunOcclusion), so
-// the flare fades behind terrain without needing a depth prepass.
+// the flare fades behind terrain without needing a depth prepass. The pass adds screen-edge
+// clipping of the same sun box.
 //
 // The chain is data-driven off the active weather's lf0x lens-flare sprite sheet: each
 // authored quad is additive and textured, anchored along the sun→screen-centre axis at
@@ -36,10 +37,10 @@ struct LensFlareUniform {
 // The quads blend SRC_ALPHA + ONE with depth test and fog off.
 const STAGE1_ALPHA_GAIN: f32 = 2.0;
 
-// Screen-centre distance (aspect-corrected, so 0.5 is the top/bottom edge) at which the flare
-// starts and finishes fading out as the sun leaves the frame.
-const EDGE_FADE_START: f32 = 0.5;
-const EDGE_FADE_END: f32 = 0.75;
+// Half-size of the sun visibility box in pixels at a 720-pixel-tall viewport
+// (lens_flare.rs SUN_BOX_HALF_PX).
+const SUN_BOX_HALF_PX: vec2<f32> = vec2<f32>(40.0, 22.5);
+const SUN_BOX_REFERENCE_HEIGHT_PX: f32 = 720.0;
 
 @group(0) @binding(0) var<uniform> data: LensFlareUniform;
 // Unconverted texel bytes, as the reference's stages read them.
@@ -116,13 +117,13 @@ fn flare_gamma(uv: vec2<f32>) -> vec3<f32> {
         col += stage1.rgb * stage1.a * inside;
     }
 
-    // Retail gates the chain on an occlusion query against a fixed screen-space quad at the
-    // sun, so it dies as the sun leaves the frame; `visibility` is the terrain half of that
-    // (a BVH raycast), and this is the framing half — full strength while the sun is on
-    // screen, gone shortly after it exits.
-    let edge = 1.0 - smoothstep(EDGE_FADE_START, EDGE_FADE_END,
-        length((sun - centre) * vec2<f32>(aspect, 1.0)));
-    return col * data.sun.w * edge;
+    // The chain scales by the visible fraction of the sun box: its on-screen share here, times
+    // the unoccluded share of that part in sun.w.
+    let half = SUN_BOX_HALF_PX / SUN_BOX_REFERENCE_HEIGHT_PX * vec2<f32>(1.0 / aspect, 1.0);
+    let overlap = max(min(sun + half, vec2<f32>(1.0)) - max(sun - half, vec2<f32>(0.0)),
+        vec2<f32>(0.0));
+    let on_screen = overlap.x * overlap.y / (4.0 * half.x * half.y);
+    return col * data.sun.w * on_screen;
 }
 
 @fragment
