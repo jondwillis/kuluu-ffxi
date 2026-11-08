@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.18.11.1",
+    "kuluu-next-f6s0.18.8.2"
+  ],
+  "scope": "Original actor task initialization, ordered scheduling, request status and opcode 0x28/0x29 phases. Research only; no production changes.",
+  "identity": {
+    "game_version": "30261006_0",
+    "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_reference_changes": "none",
+    "text_check": "Independently decompress the installed DLL and compare all text bytes with the unpacked image.",
+    "adapter_overlap": "No selected instruction span or dispatch-data byte overlaps a declared generated patch, hook or wrapper.",
+    "settings": "Static original-instruction research. No rendering, fonts, addons, overlays, account, server or measured update timing was exercised."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-scheduler-20261108/verify.py",
+    "verifier_sha256": "658057f0b36a7f10c7f26ec4e74399398e3a807083af00601536cda936c1d198",
+    "interpreter_sha256": "2e9747e256c76df6341b9cb26be0d558e3a9a5e6cc516b8320dec6ab74c97f91",
+    "report_sha256": "e6e43dcc22a5eaf9ed970aa3ba5f0a551c14f7608f2575e981855d337cc988a5",
+    "instruction_spans": {
+      "task_stop": "85163ad3e056fb22644031065961d441b9e1c59430cd2056bc74dca223c8504d",
+      "return": "a78aae15408bc274ba224ad35e3a8563bb226fd2a47e83c4bf5846bae05645f4",
+      "execution_end": "782822e8a62ce04545eca3f37a8272c62fe1631d98b39618a96632ebe4187e27",
+      "dispatch": "6941e17b9bc6d7478be35566fd159ec26ef2616611e82f025bc22d2b2ff1bc88",
+      "loop": "d672f3dcd10e59b91a6b8a287a83351b1666e17de26a091877adbd1026276aac",
+      "scheduler": "1590f87cd420ec8f1f10fdd7f50d84a09f7d3e405331baf056b6468c6ad3c769",
+      "outer_driver": "d71c504e0d8cca0e0a65efa5e16ad8f1b37d72d7152ccf7bdeabd1e38f2ae6a8",
+      "phase_one_reset_restore": "9118a205133d51b39a7c71e1c38d07eebc51e0a55ea49f3ee10cbb456c22fb95",
+      "phase_two_status": "4972c319740b009f25750f02ac36d7a89019054862ae203919a69da596a772b7",
+      "reset_tasks": "feffd0ec26791827fc936539ef02371df0045ec8a3de9c6a46fef479b684d2d2",
+      "completion_actions": "7e8b5e2a7a457411f5d939ecdd0f800d049c7930d178a9f39fe4bd4c36314d71",
+      "packet_builder": "1c3c8ad9abef4afc3c861d52a436139a23fd2e386c60c5c794e7379426e695be",
+      "completion_field": "a6e3be9de60a7038119078f16b506b3b883fdb19b9c21cfae7fecc18ed0c2782",
+      "continuation_field": "40fdb42756157d0ef757b8fd6e11d21affbe31cbcadcd147a443842f3cbeddc0",
+      "entity_update": "5f8fae65d99185cfd64470ed7e0246353689adad59d79d21a6e7b2548dbd9331",
+      "deferred_create": "0f0421e631736cd8e2da833886971c284ae6334fabcba975a1ea38a8ea9deb03",
+      "deferred_clear": "37f96ccddfe55ea4c588b334f959611355a8c31ff1ca1bfa1864b303d8040ee1",
+      "deferred_resolve": "06fbe047e31c3c2bbdbe4980fda44617988a48f9264c1a95ea1ec9d712460cee",
+      "opcode_7a": "bb768042044bcdcbf78ec525996490b1622ddcb17098168ab260a2841faafcd2",
+      "call_opcode": "6737ce1b6b7c1ce277cfa3bee466ea7e386fd4164a0c3361c933eea52e654dda",
+      "call_push": "8869833e261be7b9446d71cf7780b4193dcf7cc6bdd85ed573aeac5a78a4e982",
+      "request_insert": "51807153336b976fb0323507ae9af5b59cb39ca0641bf8f2e5db79b469d65a77",
+      "yield_pass": "01b5f764910665a18c61944d2fe0552d5903ca85221279c6461b1d91c97657a1",
+      "completion_followup": "6d3f113bd17f80bbb1aa2366f6744275acb62a9c6bc327acc1352a44a9c74a45",
+      "actor_followup": "30e1a50267def83cdf6609a52f5bf4e37dad78f8611cc3b0b2a0c1b0390c8177",
+      "operand_word": "2ece0a659748de18e8fb4a7650af3d1061d17c58c1ea0cd17ada5ae51bff1439",
+      "operand_dword": "6f43a0af59d715a3fee1216ff9d23567691f58652d26c3be7df83d33e0cca6e5",
+      "actor_selector": "aefda05e2a5a8b9f04524aaa112c984d0c613ce2e34caa3bf68de360b5c68622",
+      "actor_identity": "effcc1a833990f3829876ebfe1c1615aa0f27cf71ba0e635f7cd6e600c0891bc",
+      "actor_search": "8982f4f2280f4518bac562af302039b2536f83d7e07e7c7badbe9a1414bdd512",
+      "work_setter": "eb49b0c582eca5b3d48ab5f97eea192a95017d55ebe29fba2c2168aec404dd6a",
+      "diagnostic": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "completion_cleanup": "e7a95c0d75434634b92a9384ee8e06ae09695b15c00998b20b0a39bb24a223f9",
+      "trigger_registration": "52f8e2e62b589ae9b88e8e75529753a040e5583e70c2b6bdd2997f2ff02077a8",
+      "trigger_32": "e39bb5569b702b8ffb87d730fbee9602b34c88740e0c4036fb1e6c1c629ee906",
+      "trigger_34": "69dd7ed06e53a28515686966dca19a086d9bce0c7c87d48662b7f338a3f52f8f",
+      "trigger_33": "4bd1d3cae754ee1e7f80607f175dc35c455d05405a412dfc8dd132db34085e2e",
+      "owner_initialize": "7f6735cd984a79c6e2ac7ff85238afd9f28f7a8c107fa080f8107301da67b792",
+      "enqueue_wait_start": "90db80200e5cb358d11dab7c340eddea698696cb06b992483c3b01c792dbe55e",
+      "enqueue_wait_absent": "206b67ed81019fba049cfa7552d092ba8ff1c9f62745807cb695f3725c3a82ca",
+      "priority_wait": "26c3a250e036c200a480c3bb78859efdb43641c3ad3099199ac25f64f4eceafe",
+      "tag_status": "d58ec6b9c1507245cc1126f040d5a09f8ad4e48f9c2bf1543bf3256d50f447f0",
+      "priority_status": "71fa4c56aa6829bafe832025594e09dc7f94ff50d95a1f51072250111901e17f",
+      "ordinary_enqueue": "00079fa56ad094fba51cf8f0f35799a3258a528c06e85db9a29e62efb344277c",
+      "ordinary_resolve": "81b60760e71be3f48d1e31357db6fbdd38cfea865172b1863e2f49bb97af3c2e",
+      "absolute_branch": "7e640a7689ff69d1660728d9479293b62cb8d9c278fb2da3a811c588290f12b0"
+    },
+    "dispatch_data": {
+      "opcode_dispatch": "f9a824119671e2c7dcdba1d6b48583745ac3f7c63d1f3ee923ade131e44b94cc",
+      "opcode_7a_cases": "3faca551dd47583e7d3df15a8dd2b599dac7cca9bab263c8f75a1884bbd2b3d4",
+      "selector_jump_table": "c13374973b08b22752bd888415498cbd7e1b501d1350975b909d5d60912d6251",
+      "selector_case_table": "2218abd9f5c0d480f59691969b02c86b4e208a9e26214f318d3f99983e5eb3c4"
+    },
+    "positive_vectors": 878,
+    "categories": {
+      "tag_vectors": 250,
+      "priority_vectors": 120,
+      "caller_vectors": 400,
+      "retry_vectors": 2,
+      "inactive_vectors": 2,
+      "initializer_vectors": 70,
+      "frame_vectors": 4,
+      "ordering_vectors": 1,
+      "retirement_vectors": 2,
+      "miss_vectors": 12,
+      "admission_vectors": 8,
+      "idle_vectors": 7
+    },
+    "mutation_controls": [
+      "Changing the scheduler comparison from strict greater to greater-or-equal changes the equal-priority winner from slot 15 to slot 14.",
+      "Inverting the full-result branch makes opcode 0x29 advance seven bytes instead of yielding."
+    ],
+    "private_artifacts": "artifacts/event-scheduler-20261108",
+    "execution_limits": [
+      "Bounded original instructions execute with synthetic actor records and event directories. No community implementation supplies the expected behavior.",
+      "Initialization starts at the task-setup tail after unexecuted entity-position and model setup. The original reset helper establishes selected slot zero.",
+      "The original outer actor loop calls a bounded update callback. That callback assumes earlier entity admission and executes the actual scheduling slice.",
+      "Other entity update paths, rendering, providers, server delivery and measured frame cadence remain unexecuted."
+    ]
+  },
+  "initialization": {
+    "preconditions": "Selected slot zero, valid synthetic event-directory storage, admitted actor context and invoking identity.",
+    "ordered_contract": [
+      "Clear return depth and the current pass yield flag. Mark the deferred record unused with priority 255.",
+      "Seed record zero with directory entry zero, tag zero, priority 128 and the invoking identity.",
+      "Run the original interpreter once until it yields. Save its resulting PC in the selected record.",
+      "Search directory IDs for the requested event. Prefer the first exact match; otherwise use the first ID 65534.",
+      "When found, seed record zero with priority 16, the invoking identity and the selected entry offset.",
+      "Store the selected directory ordinal modulo 256 as the task tag. Use the full ordinal for entry lookup.",
+      "Mark initialization finished. Do not execute the newly selected event body within this initializer invocation."
+    ],
+    "edge_cases": [
+      "The bootstrap entry can yield without retiring. Event selection still replaces its record.",
+      "Without an exact or fallback entry, a yielded bootstrap remains priority 128. A retired bootstrap remains unused.",
+      "Requested event zero can select the bootstrap directory entry again.",
+      "Directory ordinal 256 stores tag zero while retaining the entry offset from ordinal 256.",
+      "This initializer tail accepts exact directory ID 65535. Global trigger admission and practical reachability remain unqualified.",
+      "The directory count is read as signed 16-bit. Qualified fixtures use positive counts from one through 257."
+    ],
+    "unqualified": "Global actor-context allocation, reuse, readiness, initialization order, cross-event work reset and complete teardown require separate research."
+  },
+  "task_records": {
+    "count": 16,
+    "unused_priority": 255,
+    "insertion": [
+      "Skip unused records before duplicate comparison. Choose the highest numbered free slot.",
+      "Compare active stored tags as signed bytes against the unsigned requested byte. Tags 128 through 255 do not match identical stored bytes.",
+      "Insertion is synchronous. Full capacity returns a distinct result unless an active duplicate was found."
+    ],
+    "selection": [
+      "Scan slots in increasing order. Compare signed priority words against an initial minimum of 255.",
+      "Update the selected cursor when priority is less than or equal to the minimum. The last equal minimum wins.",
+      "An all-unused scan still selects slot 15, although no task body executes.",
+      "Preserve actor contexts and their selected cursors when all tasks are unused."
+    ],
+    "reuse_case": "Insert tags one and two into slots 15 and 14. Retire slot 15, then insert tag three there. Equal priorities select tag three.",
+    "field_lifecycle_limit": "Complete stop and insertion spans leave the per-record request phase unchanged; global reset clears it. Dedicated phase-reuse execution remains untested.",
+    "shared_context": "Existing qualified observations place integer work and the return stack on the actor context. Insertion and selection do not reset that context."
+  },
+  "tag_status": {
+    "results": {
+      "current": 0,
+      "other": 1,
+      "absent": -1
+    },
+    "contract": [
+      "First compare the selected record tag against the requested tag. Return current on equality.",
+      "Otherwise scan every record tag and return other on any equality. Return absent if no tag matches.",
+      "Sign-extend stored tag bytes. Do not exclude unused records or inspect their priorities."
+    ],
+    "consequences": [
+      "Unused and retired zero tags remain observable. Tag zero can report current or other after retirement.",
+      "An inactive record can report current after a scheduler scan selects it.",
+      "Unsigned requested tags 128 through 255 do not match identical signed stored bytes.",
+      "This helper differs from the completion selected-status helper, which checks the unused priority first."
+    ]
+  },
+  "priority_status": {
+    "contract": "Return zero if the selected signed priority or any scanned signed priority is at most the threshold. Otherwise return one.",
+    "unused_records": "Unused priority 255 participates. Threshold 255 can therefore hold even when every record is unused.",
+    "coverage": "The helper is executed directly. Complete opcode 0x2A admission and caller execution are not qualified by these trials.",
+    "negative_words": "Synthetic negative priority words test signed interpretation; they do not establish valid-content reachability."
+  },
+  "checked_request_0x28": {
+    "phase_zero": {
+      "inserted": "Set phase one and yield without advancing the seven-byte instruction.",
+      "full": "Keep phase zero and yield without advancing.",
+      "duplicate_or_admission_miss": "Clear phase and advance seven bytes."
+    },
+    "phase_one": {
+      "other": "Yield without advancing or changing phase.",
+      "current_or_absent": "Clear phase and advance seven bytes."
+    },
+    "invalid_phase_or_later_admission_miss": "Clear phase and advance seven bytes.",
+    "meaning": "Enqueue, then wait for selection or disappearance. This differs from nonblocking opcode 0x27."
+  },
+  "enqueue_wait_0x29": {
+    "phase_zero": {
+      "inserted": "Set phase one and yield without advancing the seven-byte instruction.",
+      "full": "Keep phase zero and yield without advancing.",
+      "duplicate_or_admission_miss": "Clear phase and advance seven bytes."
+    },
+    "phase_one": {
+      "other": "Keep phase one and yield.",
+      "current_or_absent": "Set phase two and yield without advancing."
+    },
+    "phase_two": {
+      "current_or_other": "Keep phase two and yield.",
+      "absent": "Clear phase and advance seven bytes."
+    },
+    "invalid_phase_or_later_admission_miss": "Clear phase and advance seven bytes.",
+    "retry_cases": [
+      "Repeated full-capacity attempts preserve caller PC, phase zero and target records. A later free slot permits insertion.",
+      "A tag-one task retired before the first poll still requires phase one to phase two, then an absent poll.",
+      "Tag zero can remain waiting in phase two after retirement because unused zero tags remain visible.",
+      "Priority 255 can insert an inactive tagged record. Before selection its status is other; an idle scan can make it current.",
+      "Opcode 0x28 then releases without task execution. Opcode 0x29 enters phase two and waits until the tag is absent."
+    ],
+    "host_policy": "Do not silently replace qualified baseline waits with a generic hold timeout. Any timeout enhancement needs explicit selection and separate acceptance."
+  },
+  "actor_update_order": {
+    "traversal": "The selected outer pass visits global entity table positions zero through 2303 in increasing order, reloading each entry.",
+    "admission": "Qualified scheduling requires an active script marker, readiness and no suppression marker. Earlier entity admission remains a fixture precondition.",
+    "cadence": "Each admitted actor selects and runs once until yield within this pass. No wall-clock duration is inferred.",
+    "insertion_visibility": [
+      "A source at index one can enqueue a target at index two, which runs the new task during the same pass.",
+      "A source at index two enqueuing index one waits until the next pass because that target was already visited.",
+      "Self insertion waits until the next pass. The actor is not rescanned.",
+      "The outer stop marker is checked after each update; a stop after index one prevents index two from running."
+    ],
+    "fixture": "Actual opcode 0x27, resolver, insertion, scheduler, absolute branch and yield instructions execute against synthetic admitted actors."
+  },
+  "implementation_findings": [
+    {
+      "bead": "kuluu-next-f6s0.18.11.2",
+      "finding": "Nested Scene queues cannot own one canonical actor pass. Replace them with persistent actor records and one ordered dispatcher."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.11.3",
+      "finding": "Qualify global actor-context lifecycle before implementing bootstrap integration or claiming cross-event reset fidelity."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.11.4",
+      "finding": "Native startup skips bootstrap execution and assigns tag zero instead of the selected directory ordinal."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.14",
+      "finding": "Native opcode 0x28 aliases nonblocking enqueue and omits its per-record selection wait."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.15",
+      "finding": "A single active-membership wait cannot represent opcode 0x29 phases or inactive tag status."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.12",
+      "finding": "Full-capacity opcode 0x29 must retry without advancing or modifying the target records."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.13",
+      "finding": "Priority 255 prevents scheduling but does not erase tag status. Inactive records must remain observable."
+    }
+  ],
+  "architecture": {
+    "owner": "One pure event controller owns canonical actor records, selection, request phases and ordered dispatch. Remove the superseded nested scheduler.",
+    "integration": "Reuse CutscenePlugin and DialogUiPlugin integration through kuluu-next-7m8.25. Keep guest layouts and addresses inside research adapters.",
+    "contracts": "Expose semantic actor identity, admission, task status, updates and cancellation. Qualify provider lifecycle separately from scheduling.",
+    "composition": "Require exclusive execution ownership, optional feature omission, preserved unrelated behavior and explicit cleanup.",
+    "profile": "These are build-scoped baseline observations. Any wait timeout or scheduling change is an explicit enhancement."
+  },
+  "remaining_acceptance": [
+    "Independently implement from this observable specification in a later session, separate from binary research.",
+    "Verify native task identity, reuse ordering, inactive status, full retries, per-record phases and cross-actor insertion timing.",
+    "Run matched reference/native scenarios before closing fidelity parents. Passing synthetic instruction trials does not establish paired acceptance.",
+    "Observe live content, presentation cleanup, server completion and measured update timing with qualified settings and account ownership.",
+    "Investigate build-specific signed-tag and inactive-status quirks separately before making broader retail claims.",
+    "The earlier native tag-zero release test documents native behavior, not reference parity for opcode 0x29."
+  ]
+}
