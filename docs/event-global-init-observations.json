@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.3",
+  "parent": "kuluu-next-f6s0.18.11",
+  "scope": "Original global event setup, participant admission, actor-context allocation and reuse, bootstrap ordering, readiness handoff and actor-work disposal. Research only.",
+  "identity": {
+    "game_version": "30261006_0",
+    "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_reference_changes": "none",
+    "text_check": "Independently decompress the installed DLL and compare all text bytes with the unpacked image.",
+    "adapter_overlap": "No selected instruction span or dispatch-data byte overlaps a declared generated patch, hook or wrapper.",
+    "settings": "Static original-instruction research. No rendering, fonts, addons, overlays, account, server or measured update timing was exercised."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-global-init-20261108/verify.py",
+    "verifier_sha256": "87b592bdd8dafe6171e2f66f0c6b0dedbd52c3ee12fa93aad25a7ddd078e9f8a",
+    "interpreter_sha256": "8d72be752323c0d68d5e2a882e20e6978b2f2c18024379adbae0b5b0aa061343",
+    "report_sha256": "ca113ffb8ce221bda9756a981ef9b2f6e33f1b38230597ca6bd37726ad9b5cd9",
+    "instruction_spans": {
+      "task_stop": "85163ad3e056fb22644031065961d441b9e1c59430cd2056bc74dca223c8504d",
+      "return": "a78aae15408bc274ba224ad35e3a8563bb226fd2a47e83c4bf5846bae05645f4",
+      "execution_end": "782822e8a62ce04545eca3f37a8272c62fe1631d98b39618a96632ebe4187e27",
+      "dispatch": "6941e17b9bc6d7478be35566fd159ec26ef2616611e82f025bc22d2b2ff1bc88",
+      "loop": "d672f3dcd10e59b91a6b8a287a83351b1666e17de26a091877adbd1026276aac",
+      "scheduler": "1590f87cd420ec8f1f10fdd7f50d84a09f7d3e405331baf056b6468c6ad3c769",
+      "outer_driver": "d71c504e0d8cca0e0a65efa5e16ad8f1b37d72d7152ccf7bdeabd1e38f2ae6a8",
+      "phase_one_reset_restore": "9118a205133d51b39a7c71e1c38d07eebc51e0a55ea49f3ee10cbb456c22fb95",
+      "phase_two_status": "4972c319740b009f25750f02ac36d7a89019054862ae203919a69da596a772b7",
+      "reset_tasks": "feffd0ec26791827fc936539ef02371df0045ec8a3de9c6a46fef479b684d2d2",
+      "completion_actions": "7e8b5e2a7a457411f5d939ecdd0f800d049c7930d178a9f39fe4bd4c36314d71",
+      "packet_builder": "1c3c8ad9abef4afc3c861d52a436139a23fd2e386c60c5c794e7379426e695be",
+      "completion_field": "a6e3be9de60a7038119078f16b506b3b883fdb19b9c21cfae7fecc18ed0c2782",
+      "continuation_field": "40fdb42756157d0ef757b8fd6e11d21affbe31cbcadcd147a443842f3cbeddc0",
+      "entity_update": "5f8fae65d99185cfd64470ed7e0246353689adad59d79d21a6e7b2548dbd9331",
+      "deferred_create": "0f0421e631736cd8e2da833886971c284ae6334fabcba975a1ea38a8ea9deb03",
+      "deferred_clear": "37f96ccddfe55ea4c588b334f959611355a8c31ff1ca1bfa1864b303d8040ee1",
+      "deferred_resolve": "06fbe047e31c3c2bbdbe4980fda44617988a48f9264c1a95ea1ec9d712460cee",
+      "opcode_7a": "bb768042044bcdcbf78ec525996490b1622ddcb17098168ab260a2841faafcd2",
+      "call_opcode": "6737ce1b6b7c1ce277cfa3bee466ea7e386fd4164a0c3361c933eea52e654dda",
+      "call_push": "8869833e261be7b9446d71cf7780b4193dcf7cc6bdd85ed573aeac5a78a4e982",
+      "request_insert": "51807153336b976fb0323507ae9af5b59cb39ca0641bf8f2e5db79b469d65a77",
+      "yield_pass": "01b5f764910665a18c61944d2fe0552d5903ca85221279c6461b1d91c97657a1",
+      "completion_followup": "6d3f113bd17f80bbb1aa2366f6744275acb62a9c6bc327acc1352a44a9c74a45",
+      "actor_followup": "30e1a50267def83cdf6609a52f5bf4e37dad78f8611cc3b0b2a0c1b0390c8177",
+      "operand_word": "2ece0a659748de18e8fb4a7650af3d1061d17c58c1ea0cd17ada5ae51bff1439",
+      "operand_dword": "6f43a0af59d715a3fee1216ff9d23567691f58652d26c3be7df83d33e0cca6e5",
+      "actor_selector": "aefda05e2a5a8b9f04524aaa112c984d0c613ce2e34caa3bf68de360b5c68622",
+      "actor_identity": "effcc1a833990f3829876ebfe1c1615aa0f27cf71ba0e635f7cd6e600c0891bc",
+      "actor_search": "8982f4f2280f4518bac562af302039b2536f83d7e07e7c7badbe9a1414bdd512",
+      "work_setter": "eb49b0c582eca5b3d48ab5f97eea192a95017d55ebe29fba2c2168aec404dd6a",
+      "diagnostic": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "completion_cleanup": "e7a95c0d75434634b92a9384ee8e06ae09695b15c00998b20b0a39bb24a223f9",
+      "trigger_registration": "52f8e2e62b589ae9b88e8e75529753a040e5583e70c2b6bdd2997f2ff02077a8",
+      "trigger_32": "e39bb5569b702b8ffb87d730fbee9602b34c88740e0c4036fb1e6c1c629ee906",
+      "trigger_34": "69dd7ed06e53a28515686966dca19a086d9bce0c7c87d48662b7f338a3f52f8f",
+      "trigger_33": "4bd1d3cae754ee1e7f80607f175dc35c455d05405a412dfc8dd132db34085e2e",
+      "owner_initialize": "7f6735cd984a79c6e2ac7ff85238afd9f28f7a8c107fa080f8107301da67b792",
+      "enqueue_wait_start": "90db80200e5cb358d11dab7c340eddea698696cb06b992483c3b01c792dbe55e",
+      "enqueue_wait_absent": "206b67ed81019fba049cfa7552d092ba8ff1c9f62745807cb695f3725c3a82ca",
+      "priority_wait": "26c3a250e036c200a480c3bb78859efdb43641c3ad3099199ac25f64f4eceafe",
+      "tag_status": "d58ec6b9c1507245cc1126f040d5a09f8ad4e48f9c2bf1543bf3256d50f447f0",
+      "priority_status": "71fa4c56aa6829bafe832025594e09dc7f94ff50d95a1f51072250111901e17f",
+      "ordinary_enqueue": "00079fa56ad094fba51cf8f0f35799a3258a528c06e85db9a29e62efb344277c",
+      "ordinary_resolve": "81b60760e71be3f48d1e31357db6fbdd38cfea865172b1863e2f49bb97af3c2e",
+      "absolute_branch": "7e640a7689ff69d1660728d9479293b62cb8d9c278fb2da3a811c588290f12b0",
+      "event_setup": "7d4d5b883d3bbbabaf629f168894323732b2322e70d6e5cafd544b3a9dddf229",
+      "reset_global_timers": "679518b6136c7724bc77d58d652abbd86c97a455906c8d4c09156ad96a9a6043",
+      "global_initialize": "150ef405c98a3b7da7b6b5209cdcf64fa062df1ad45bf32e92c58316fc94b1df",
+      "install_blocks": "7f151bdc72f376e667a893216ffcd5b572867150668061af62b7efe7fc685a07",
+      "block_admission": "50ac93f0e7e3f43fbd1959061044c63c3573533de8b20b80ae476f44f7070215",
+      "block_selector": "1125f58fd945e6cb14592b8765b2ebe8f2f5fe122570930e82adfbcece32d5a0",
+      "attach_context": "686d3fefea6b05e68f9391ebfde0c66ee140fb0ff64a107ff25f3133c9148037",
+      "construct_context": "c67dc6cba889ffb76e56c9824ddc8aaf68c6597126c2fa44f0cbb297e92744ae",
+      "work_constructor": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
+      "destroy_context": "b120de521ebc163e623659ae6fab1a415e83864d7d28daba345eadaa34156259",
+      "detach_context": "1ddd7fd3f32673fdad1dfc60756cd6090d826a52e1833d483f45125148f8b7b2"
+    },
+    "data_regions": {
+      "opcode_dispatch": "f9a824119671e2c7dcdba1d6b48583745ac3f7c63d1f3ee923ade131e44b94cc",
+      "opcode_7a_cases": "3faca551dd47583e7d3df15a8dd2b599dac7cca9bab263c8f75a1884bbd2b3d4",
+      "selector_jump_table": "c13374973b08b22752bd888415498cbd7e1b501d1350975b909d5d60912d6251",
+      "selector_case_table": "2218abd9f5c0d480f59691969b02c86b4e208a9e26214f318d3f99983e5eb3c4",
+      "block_selector_jump_table": "23b2fa694711df0d4a92ca36b488f282c4979ad480ab4293f86ee4ca599b9424",
+      "block_selector_case_table": "aa44248fd2e824ff6728bce44c4c261c9ce55833fc769b166f8c5bd6dbfdf734"
+    },
+    "positive_vectors": 301,
+    "categories": {
+      "setup_vectors": 16,
+      "block_admission_vectors": 30,
+      "constructor_vectors": 64,
+      "reuse_vectors": 4,
+      "allocation_failure_vectors": 1,
+      "detach_vectors": 32,
+      "install_vectors": 2,
+      "selector_vectors": 118,
+      "selector_install_vectors": 2,
+      "bootstrap_order_vectors": 6,
+      "placeholder_install_vectors": 2,
+      "driver_vectors": 16,
+      "cleanup_vectors": 2,
+      "readiness_vectors": 6
+    },
+    "mutation_controls": [
+      "Inverting the attachment reuse branch allocates a replacement context instead of preserving the existing context.",
+      "Replacing the integer-work clear store with an equal-length no-op preserves the nonzero allocation sentinel."
+    ],
+    "private_artifacts": "artifacts/event-global-init-20261108",
+    "coverage_limits": [
+      "Complete identified instruction spans and dispatch data are hashed and checked for declared adapter overlap. This does not mean every branch executed.",
+      "Synthetic actor tables, DAT blocks, output buffers and heap memory exercise original loader, constructor, attachment, bootstrap and detachment instructions.",
+      "File readiness, allocation, special identity getters, model/type checks, motion setup and finalization notifications are controlled provider callbacks.",
+      "The generic interpreter models the selected integer operations and bit-preserving x87 memory copies. It does not implement general floating-point execution.",
+      "The actual global cleanup actor loop executes to its exit. Later global UI/resource cleanup remains unexecuted.",
+      "No live account, server delivery, rendered presentation or measured frame cadence was exercised."
+    ]
+  },
+  "global_setup": {
+    "event_identity": "Store the unsigned low sixteen bits of the supplied event ID. The examined setup does not reject event ID 65535.",
+    "control_reset": "Clear ordinary dispatch readiness, global end request, completion phase and cancellation marker before asynchronous loading.",
+    "workspace_reset": "Clear shared integer work slots zero and one, and slots sixteen through ninety-five. This helper preserves slots two through fifteen.",
+    "workspace_limit": "Input handlers and later parameter writes can change the preserved slots. These trials do not establish their complete incoming-packet lifecycle.",
+    "ancillary_reset": "Clear two additional sixty-four-word tables and a seventy-two-word timer table. Their complete semantic roles remain unqualified.",
+    "entity_reset": "Clear the examined event timer fields on every populated actor-table entry.",
+    "resource_selection": [
+      "When the current-zone argument is between 1000 and 1299 inclusive, request resource bank current zone plus 1000.",
+      "Otherwise, differing event-zone and alternate-zone arguments request alternate zone plus 1000.",
+      "Equal event-zone and alternate-zone arguments request that zone directly."
+    ],
+    "resource_limit": "The asynchronous file callbacks and their resource contents are controlled prerequisites. Native DAT routing parity is not established here."
+  },
+  "participant_admission": {
+    "directory_rule": "Admit a block when its directory contains the requested event ID or wildcard 65534. A matching entry may begin with END.",
+    "ordering": "Install admitted block contexts in DAT order before traversing actor-table positions for bootstrap initialization.",
+    "selection_rule": "Participant admission does not choose the event entry. Initialization later prefers the first exact entry, then the first wildcard.",
+    "placeholder_case": "Exact event ID 65535 and wildcard fallback for that ID pass the original admission, context construction and initializer paths.",
+    "limits": "No reached live server event with ID 65535 is claimed. Directory bytes and actor providers must satisfy the tested prerequisites."
+  },
+  "block_identity": {
+    "literal": "The default block selector forwards the encoded identity and its low ten bits as the table position.",
+    "local_player": "Block selectors 0x7FFFFFC0 and 0x7FFFFFF0 use the local-player identity and table-position providers.",
+    "other_special_selectors": "Other mapped selectors query controlled member-identity providers. Missing provider records return failure without replacing output values.",
+    "selector_limit": "The block selector does not itself establish entity presence or readiness. The installer checks those separate prerequisites.",
+    "provider_limit": "Original selector control flow is exercised. The identity getter implementations and live membership tables are not qualified by these trials."
+  },
+  "fresh_actor_context": {
+    "attachment": "An actor without an attached script context allocates a context object and a separate integer-work allocation.",
+    "integer_work": "Clear all eighty actor-local integer work slots.",
+    "task_state": "Initialize sixteen persistent request records with unused priority 255, zero tag and zero request phase.",
+    "return_state": "Clear return depth and return entries. Initialize selected slot and current PC to zero.",
+    "data_binding": "Bind directory offsets, event IDs, references and bytecode to the admitted block. Preserve the invoking identity and table position.",
+    "bootstrap_state": "Mark the context not yet initialized. The bootstrap task is seeded by the later initializer.",
+    "unmatched_block": "Without exact or wildcard admission, the attachment path destroys both allocations and leaves no attached context.",
+    "allocation_failure": "A failed outer context allocation leaves the actor without a context. Failure of the separate work allocation remains untested.",
+    "provider_limit": "Presentation and model callbacks are controlled. Their complete field and resource effects are not part of this specification."
+  },
+  "attachment_reuse": {
+    "contract": "An actor already marked as having a context returns without allocation, destruction or resetting that context.",
+    "state": "Existing local work, task records, return state and data bindings remain unchanged by this attachment helper.",
+    "scope_limit": "This proves reuse during the examined setup paths. It does not authorize retaining actor work after normal global teardown."
+  },
+  "bootstrap_initialization": {
+    "traversal": "Scan actor-table positions zero through 2303 in increasing order. DAT block order does not change initialization order.",
+    "eligibility": "Initialize a populated entry only when it has an attached script context and its initialized marker is zero.",
+    "entry_execution": "Run directory entry zero once until yield at priority 128, then seed the selected event at priority 16.",
+    "selected_identity": "Store the selected directory ordinal modulo 256 as its task tag. Use the full ordinal for entry lookup.",
+    "request_visibility": [
+      "All participating contexts exist before the first bootstrap executes, so earlier bootstrap code can enqueue a request for a later actor.",
+      "Later actor initialization preserves that request record while seeding its own bootstrap and selected event record.",
+      "Requests to earlier, later and self actors are synchronously visible in persistent records during initialization."
+    ],
+    "shared_context": "Bootstrap integer work belongs to the same actor context as the selected event task. Attachment reuse does not clear it.",
+    "prior_specification": "docs/event-scheduler-request-observations.json retains exact/fallback/missing entry, ordinal truncation and per-record selection cases."
+  },
+  "readiness_handoff": {
+    "during_bootstrap": "An initialization invocation that initializes any actor returns not ready, even after finishing that traversal.",
+    "later_pass": "A later invocation that finds no new eligible initialization marks setup finished and returns ready.",
+    "outer_owner": "The original outer update stores that result in the ordinary task-dispatch readiness gate.",
+    "finalization": "On the transition to ready, it visits attached actors in increasing table order for a finalization notification.",
+    "ordinary_dispatch": "Actor scheduling does not run through the examined update slice while readiness is false. It starts after the readiness handoff.",
+    "repeat": "Once ready, the outer gate skips repeated initialization and finalization. Bootstrap code does not run again.",
+    "timing_limit": "These are ordered update invocations, not a measured duration or frame-rate guarantee."
+  },
+  "teardown": {
+    "ownership": "The original global cleanup actor loop visits populated actors in table order and detaches those marked as script participants.",
+    "allocation_release": "Detach destroys actor-local work, then releases the context object. It clears the attached context pointer and participant markers.",
+    "data_ownership": "Actor-context destruction does not free the shared DAT block bytes.",
+    "saved_position": "The exercised restoration branch copies the saved position and orientation back before releasing the context.",
+    "later_event": "A later attachment constructs fresh local work and clears it. The fixture uses distinct addresses; real allocator address reuse remains possible.",
+    "limits": "Model-type success callbacks, rendering restoration and later global UI/resource cleanup remain unverified. Do not infer complete visual cleanup."
+  },
+  "native_findings": [
+    {
+      "bead": "kuluu-next-f6s0.18.11.2",
+      "finding": "Canonical actor records must exist before bootstrap execution. One ordered controller must own initialization readiness and subsequent dispatch."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.11.4",
+      "finding": "Native startup skips bootstrap execution. Reuse the qualified setup and readiness contracts when integrating initial task records."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.11.5",
+      "finding": "EventVm::owner_blocks filters out wildcard participants and selected END entries, although both can require bootstrap and context ownership."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.11.6",
+      "finding": "EventBlock lookup rejects event ID 65535 before searching. The examined original setup, admission and selection paths accept it."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.9",
+      "finding": "Existing native actor-work retention until controller disposal matches the qualified ownership direction. Full global integration and paired acceptance remain open."
+    }
+  ],
+  "architecture": {
+    "controller": "One pure event controller owns participant planning, actor contexts, initial tasks, readiness and ordered task dispatch.",
+    "providers": "Resolve semantic actor identity, table order and readiness through explicit providers. Keep special block selectors separate from encoded task operands.",
+    "ordering": "Allocate and bind all admitted contexts before bootstrap; complete initialization before ordinary dispatch; dispose owned contexts during event cleanup.",
+    "integration": "Reuse CutscenePlugin/DialogUiPlugin through kuluu-next-7m8.25. Preserve existing output and transport owners.",
+    "composition": "Verify exclusive execution ownership, omitted optional visual consumers, unrelated feature preservation and cleanup on interruption or zoning.",
+    "boundary": "Keep raw guest addresses, layouts and binary calls inside research adapters. No retained execution integration is authorized by this specification."
+  },
+  "remaining_acceptance": [
+    "Implement independently in a later session, separate from binary research.",
+    "Verify actual native runner integration, bootstrap side effects, participant selection, readiness transitions and scoped integer-work disposal.",
+    "Replay matched reached reference/native scenarios before closing fidelity acceptance.",
+    "Qualify complete identity providers, asynchronous load failures, inner allocation failure and unexecuted presentation callbacks where a future change needs them.",
+    "Treat global setup workspace preservation and file-bank selection as scoped helper contracts until full incoming-handler and resource routing checks establish broader behavior."
+  ]
+}
