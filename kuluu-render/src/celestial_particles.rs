@@ -3,8 +3,9 @@
 use std::collections::HashMap;
 
 use bevy::prelude::*;
+use ffxi_dat::chunk::ChunkNode;
 use ffxi_dat::particle_gen::{AttachType, ParticleGeneratorDef};
-use ffxi_dat::weather::WeatherTypeId;
+use ffxi_dat::weather::{WeatSet, WeatherTypeId};
 use ffxi_dat::ChunkKind;
 
 use crate::particle_sim::{
@@ -14,7 +15,7 @@ use crate::scheduler_runtime::{parse_action_bytes, parse_action_tree, ActionAsse
 use crate::snapshot::{effective_zone_file_id, SceneState};
 use crate::sun_moon::{moon_phase_frame, sun_direction, vana_day_index, DatCelestials, VanaSky};
 use crate::weather_transition::{WeatherTransition, WeatherTransitionSet};
-use crate::zone_clouds::find_weat_type;
+use crate::zone_clouds::find_weat_set;
 
 // The reference draws the sun-attached billboards 1000 and the moon-attached ones 900 from the
 // camera (draw-log translations at Selbina, every hour). Riding those spheres keeps each
@@ -97,16 +98,35 @@ pub(crate) fn collect_celestial_defs(
 }
 
 // Keyframe, mesh and texture names repeat across weat/<weather> subtrees (Selbina's fine and
-// mist both author `ksr1`), so the set resolves its links in its own subtree first. Links the
-// subtree does not carry fall back to the whole file.
-pub(crate) fn celestial_assets(
-    weather_dir: &ffxi_dat::chunk::ChunkNode<'_>,
-    bytes: &[u8],
-) -> ActionAssets {
-    let (_schedulers, mut assets, _cameras) = parse_action_tree(weather_dir);
+// mist both author `ksr1`). Keyframes and generators resolve in the set's own subtree first.
+// Meshes, sprite sheets and textures resolve by name across the whole `weat` container, first
+// match in file order (WeatSet): Selbina's fine `sun1` draws `suny/suns`, not `fine/suns`.
+// Links the container does not carry fall back to the whole file.
+pub(crate) fn celestial_assets(set: WeatSet<'_>, bytes: &[u8]) -> ActionAssets {
+    let (_schedulers, mut assets, _cameras) = parse_action_tree(set.dir);
+    // parse_action_tree keeps the last chunk of each name. Feeding it the container's
+    // resources in reverse file order makes the first chunk in file order win.
+    let reversed = ChunkNode {
+        chunk: set.dir.chunk,
+        children: set.resources().into_iter().rev().cloned().collect(),
+    };
+    let (_schedulers, first_in_file, _cameras) = parse_action_tree(&reversed);
+    take_weat_resources(&mut assets, first_in_file);
     let (_schedulers, whole, _cameras) = parse_action_bytes(bytes);
     assets.extend_missing_from(&whole);
     assets
+}
+
+// Replace the name-keyed mesh, sprite-sheet and texture maps that resolve_zone_mesh reads.
+// The set's directory lies inside the container, so `first_in_file` holds every name the
+// set's own maps hold.
+fn take_weat_resources(assets: &mut ActionAssets, first_in_file: ActionAssets) {
+    assets.d3ms = first_in_file.d3ms;
+    assets.mmbs = first_in_file.mmbs;
+    assets.sprite_sheets = first_in_file.sprite_sheets;
+    assets.images = first_in_file.images;
+    assets.images_by_name = first_in_file.images_by_name;
+    assets.images_by_qualified_name = first_in_file.images_by_qualified_name;
 }
 
 // The celestial billboards hold a fixed on-screen size (they ride spheres of radius
@@ -202,10 +222,12 @@ fn sync_celestial_particles(
         });
         let tree = bytes.as_deref().map(ffxi_dat::chunk::walk_tree);
         for weather in missing {
-            let weather_dir = tree.as_ref().and_then(|t| find_weat_type(t, weather));
-            let defs = weather_dir.map(collect_celestial_defs).unwrap_or_default();
-            let (Some(weather_dir), Some(bytes)) =
-                (weather_dir.filter(|_| !defs.is_empty()), bytes.as_deref())
+            let weat_set = tree.as_ref().and_then(|t| find_weat_set(t, weather));
+            let defs = weat_set
+                .map(|found| collect_celestial_defs(found.dir))
+                .unwrap_or_default();
+            let (Some(weat_set), Some(bytes)) =
+                (weat_set.filter(|_| !defs.is_empty()), bytes.as_deref())
             else {
                 info!(
                     "celestial: DAT {file_id:?} weather {} ships no sun/moon generators",
@@ -214,12 +236,12 @@ fn sync_celestial_particles(
                 store.resolved.insert(weather, None);
                 continue;
             };
-            let set = weather_dir.chunk.name;
+            let set = weat_set.dir.chunk.name;
             store.resolved.insert(weather, Some(set));
             if store.sets.contains_key(&set) {
                 continue;
             }
-            let assets = celestial_assets(weather_dir, bytes);
+            let assets = celestial_assets(weat_set, bytes);
             let entities = spawn_celestial_set(
                 &assets,
                 &defs,
@@ -379,17 +401,18 @@ mod tests {
             return;
         };
         let tree = ffxi_dat::chunk::walk_tree(&bytes);
-        let Some(fine) = find_weat_type(&tree, *b"fine").filter(|n| n.chunk.name == *b"fine")
+        let Some(set) = find_weat_set(&tree, *b"fine").filter(|s| s.dir.chunk.name == *b"fine")
         else {
             return;
         };
+        let fine = set.dir;
         let authored = |name: [u8; 4]| {
             fine.children
                 .iter()
                 .find(|c| c.chunk.name == name && c.chunk.kind == ChunkKind::KeyFrame as u8)
                 .map(|c| ffxi_dat::particle_gen::KeyFrameTrack::parse(c.chunk.data))
         };
-        let scoped = celestial_assets(fine, &bytes);
+        let scoped = celestial_assets(set, &bytes);
         let (_s, whole, _c) = parse_action_bytes(&bytes);
         let mut shadowed = false;
         for name in [*b"ksr1", *b"ksg1", *b"ksb1"] {
@@ -404,6 +427,40 @@ mod tests {
             "the file-wide map no longer shadows fine's tracks; this guard proves nothing"
         );
         assert!(!collect_celestial_defs(fine).is_empty());
+    }
+
+    // Selbina ships `suns` under suny, dryw, dust and fine. The fine glow dome binds the first
+    // in file order, suny's, whose rings differ from fine's own.
+    #[test]
+    fn real_dat_selbina_fine_sun_mesh_resolves_first_in_the_weat_container() {
+        const SELBINA: u16 = 248;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(SELBINA), None)
+            .and_then(|id| root.resolve(id).ok())
+            .and_then(|loc| std::fs::read(loc.path_under(&root)).ok())
+        else {
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        let Some(set) = find_weat_set(&tree, *b"fine").filter(|s| s.dir.chunk.name == *b"fine")
+        else {
+            return;
+        };
+        let suny = set
+            .weat
+            .children
+            .iter()
+            .find(|c| c.chunk.name == *b"suny")
+            .expect("Selbina ships weat/suny");
+        let suns = |assets: &ActionAssets| assets.mmbs.get(b"suns").map(|m| m.positions.clone());
+        let (_s, suny_own, _c) = parse_action_tree(suny);
+        let (_s, fine_own, _c) = parse_action_tree(set.dir);
+        let bound = suns(&celestial_assets(set, &bytes));
+        assert!(bound.is_some());
+        assert_eq!(bound, suns(&suny_own));
+        assert_ne!(bound, suns(&fine_own), "fine/suns would prove nothing");
     }
 
     // research/xim EnvironmentManager.kt getMoonPosition — the moon rides the sun's circle offset by

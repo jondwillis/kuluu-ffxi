@@ -11,8 +11,8 @@ use ffxi_dat::chunk::{walk_tree, ChunkNode};
 use ffxi_dat::generator::{CloudGeneratorDef, Generator};
 use ffxi_dat::mmb::{self, parse_models};
 use ffxi_dat::particle_gen::{KeyFrameTrack, ParticleBlend, ParticleGeneratorDef};
-use ffxi_dat::texture::{decode_texture, extract_texture_name};
-use ffxi_dat::weather::{weather_type_id_or_default, WeatherTypeId};
+use ffxi_dat::texture::decode_texture;
+use ffxi_dat::weather::{weather_type_id_or_default, WeatSet, WeatherTypeId};
 use ffxi_dat::{ChunkKind, DatRoot};
 
 use crate::components::InGameEntity;
@@ -144,12 +144,14 @@ fn ffxi_to_bevy_basis() -> Quat {
     Quat::from_rotation_x(std::f32::consts::PI)
 }
 
-pub(crate) use ffxi_dat::weather::find_weat_type;
+pub(crate) use ffxi_dat::weather::{find_weat_set, find_weat_type};
 
-fn resolve_mesh_chunk<'a>(dir: &'a ChunkNode<'a>, id: [u8; 4]) -> Option<&'a ChunkNode<'a>> {
-    dir.children
-        .iter()
-        .find(|c| c.chunk.kind == ChunkKind::Mmb as u8 && c.chunk.name == id)
+// The first texture name a decrypted MMB's models reference.
+fn mmb_texture_name(decrypted: &[u8]) -> Option<String> {
+    parse_models(decrypted)
+        .into_iter()
+        .map(|m| m.texture_name)
+        .find(|name| !name.is_empty())
 }
 
 fn resolve_keyframe(dir: &ChunkNode, id: Option<[u8; 4]>) -> Option<KeyFrameTrack> {
@@ -217,33 +219,28 @@ fn build_mesh(decrypted: &[u8]) -> Option<(Mesh, f32)> {
     Some((mesh, half_xz))
 }
 
+// Generators and colour tracks come from the set's own directory. Meshes and textures
+// resolve by name across the whole `weat` container (WeatSet).
 fn build_cloud_layers(
-    weat_type: &ChunkNode,
+    set: WeatSet,
     quality: TextureQuality,
     meshes: &mut Assets<Mesh>,
     images: &mut Assets<Image>,
     materials: &mut Assets<FfxiZoneMaterial>,
 ) -> Vec<CloudLayerBuild> {
-    // Decode the 0x20 textures in this weat/<type> dir, keyed by name, with a
-    // first-texture fallback (mirrors the MMB texture-pool resolution).
-    let mut tex_by_name: HashMap<String, Handle<Image>> = HashMap::new();
-    let mut first_texture: Option<Handle<Image>> = None;
-    for c in &weat_type.children {
-        if c.chunk.kind != ChunkKind::Img as u8 {
-            continue;
-        }
-        if let Ok(tex) = decode_texture(c.chunk.data) {
-            let handle = images.add(decoded_canopy_texture_to_image(&tex, quality));
-            if first_texture.is_none() {
-                first_texture = Some(handle.clone());
-            }
-            if let Some(name) = extract_texture_name(c.chunk.data) {
-                if !name.is_empty() {
-                    tex_by_name.insert(name, handle.clone());
-                }
-            }
-        }
-    }
+    let weat_type = set.dir;
+    // Img chunks decode once per build, keyed by chunk offset: cld1 and cld2 share one texture.
+    let mut decoded: HashMap<usize, Option<Handle<Image>>> = HashMap::new();
+    let mut texture_of = |chunk: &ChunkNode| {
+        decoded
+            .entry(chunk.chunk.offset)
+            .or_insert_with(|| {
+                decode_texture(chunk.chunk.data)
+                    .ok()
+                    .map(|tex| images.add(decoded_canopy_texture_to_image(&tex, quality)))
+            })
+            .clone()
+    };
 
     let mut out = Vec::new();
     for c in &weat_type.children {
@@ -263,7 +260,7 @@ fn build_cloud_layers(
             continue;
         };
 
-        let Some(mesh_chunk) = resolve_mesh_chunk(weat_type, def.linked_id) else {
+        let Some(mesh_chunk) = set.first_named(ChunkKind::Mmb, def.linked_id) else {
             continue;
         };
         let Ok(decrypted) = mmb::decrypt(mesh_chunk.chunk.data) else {
@@ -273,10 +270,18 @@ fn build_cloud_layers(
             continue;
         };
 
-        let texture = tex_by_name
-            .get(&id_str(def.linked_id))
-            .or(first_texture.as_ref())
-            .cloned();
+        // The mesh's texture name resolves like the mesh itself, first match across `weat`.
+        // A name the container does not ship falls back to the set's first Img chunk. No
+        // reference observation covers that fallback.
+        let texture = mmb_texture_name(&decrypted)
+            .and_then(|name| set.first_texture(&name))
+            .or_else(|| {
+                weat_type
+                    .children
+                    .iter()
+                    .find(|c| c.chunk.kind == ChunkKind::Img as u8)
+            })
+            .and_then(&mut texture_of);
         let material = materials.add(cloud_material(texture, def.fog_enabled, stages.blend));
 
         let (scale, base_position) = layer_placement(&def, half_xz);
@@ -422,10 +427,10 @@ fn rebuild_zone_clouds(
                     anisotropy: settings.texture_filtering.anisotropy(),
                 };
                 for weather in missing {
-                    let weat_type = find_weat_type(&tree, weather);
-                    let set = weat_type.map(|node| node.chunk.name);
+                    let weat_set = find_weat_set(&tree, weather);
+                    let set = weat_set.map(|found| found.dir.chunk.name);
                     state.resolved.insert(weather, set);
-                    let (Some(node), Some(set)) = (weat_type, set) else {
+                    let (Some(weat_set), Some(set)) = (weat_set, set) else {
                         info!(
                             file_id,
                             type_ = id_str(weather),
@@ -438,8 +443,13 @@ fn rebuild_zone_clouds(
                     }
                     // An empty result is content-correct for the shipped DATs whose tags
                     // author no canopy.
-                    let layers =
-                        build_cloud_layers(node, quality, &mut meshes, &mut images, &mut materials);
+                    let layers = build_cloud_layers(
+                        weat_set,
+                        quality,
+                        &mut meshes,
+                        &mut images,
+                        &mut materials,
+                    );
                     let entities = spawn_cloud_layers(&mut commands, set, layers);
                     info!(
                         file_id,
@@ -947,6 +957,39 @@ mod tests {
         };
         assert_eq!(set(*b"fine"), Some(true));
         assert_eq!(set(*b"clod"), Some(false));
+    }
+
+    // Selbina's fine canopy mesh names `fine_a01`. The reference binds the 256x128 DXT3 copy
+    // under dryw, which precedes fine's own Bgra32 copy in file order.
+    #[test]
+    fn real_dat_selbina_fine_canopy_binds_the_first_texture_in_the_weat_container() {
+        const SELBINA: u16 = 248;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(SELBINA), None)
+            .and_then(|id| read_zone_dat(&root, id))
+        else {
+            return;
+        };
+        let tree = walk_tree(&bytes);
+        let Some(set) = find_weat_set(&tree, *b"fine").filter(|s| s.dir.chunk.name == *b"fine")
+        else {
+            return;
+        };
+        let mesh = set
+            .first_named(ChunkKind::Mmb, *b"cld_")
+            .and_then(|c| mmb::decrypt(c.chunk.data).ok())
+            .expect("cld_ mesh");
+        let name = mmb_texture_name(&mesh).expect("cld_ names a texture");
+        assert_eq!(name, "fine_a01");
+        let tex = set.first_texture(&name).expect("fine_a01 ships");
+        assert_eq!(
+            ffxi_dat::texture::extract_texture_tokens(tex.chunk.data).map(|(ns, _)| ns),
+            Some("dryw".to_string())
+        );
+        let decoded = decode_texture(tex.chunk.data).expect("decodes");
+        assert_eq!((decoded.width, decoded.height), (256, 128));
     }
 
     const NORTHERN_SANDORIA_ZONE_FILE: u32 = 331;

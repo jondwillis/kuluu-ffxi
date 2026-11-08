@@ -139,7 +139,12 @@ pub fn lens_flare_system(
 /// Each weather ships its own flare chain under `weat/<weather>/lf0x`: Selbina has six, from
 /// suny/lf01 (17 meshes) to clod/lf03 (26). The reference's sunny-weather frame draws exactly
 /// the 18 authored quads of suny/lf01, so the chain comes from the Sun-attached 0x39 generator
-/// in the active weather's directory, with the sheet and texture it links from that directory.
+/// in the active weather's directory.
+///
+/// The sheet and its texture resolve by name across the whole `weat` container, first match in
+/// file order, as the weather set's meshes and textures do (`ffxi_dat::weather::WeatSet`).
+/// Selbina's mist generator names `lf03`, which binds clod's 26-mesh sheet, not mist's own.
+/// Only meshes and textures were observed resolving this way; sprite sheets follow by analogy.
 fn weather_lens_flare_sheet(
     dat_bytes: &[u8],
     weather: ffxi_dat::weather::WeatherTypeId,
@@ -150,14 +155,16 @@ fn weather_lens_flare_sheet(
     use ffxi_dat::particle_gen::LensFlareGeneratorDef;
 
     let tree = ffxi_dat::chunk::walk_tree(dat_bytes);
-    let dir = ffxi_dat::weather::find_weat_type(&tree, weather)?;
-    let scope = &dat_bytes[dir.byte_span()];
-    let generator = ffxi_dat::chunk::walk(scope)
+    let set = ffxi_dat::weather::find_weat_set(&tree, weather)?;
+    let generator = ffxi_dat::chunk::walk(&dat_bytes[set.dir.byte_span()])
         .filter_map(Result::ok)
         .filter(|c| ffxi_dat::ChunkKind::from_u8(c.kind) == Some(ffxi_dat::ChunkKind::Generator))
         .filter_map(|c| LensFlareGeneratorDef::parse(c.data).ok().flatten())
         .find(|g| g.attach_type == ffxi_dat::particle_gen::AttachType::Sun)?;
-    let sheet = ffxi_dat::sprite_sheet::extract_lens_flare_sheet(scope, generator.sheet_id)?;
+    let sheet = ffxi_dat::sprite_sheet::extract_lens_flare_sheet(
+        &dat_bytes[set.weat.byte_span()],
+        generator.sheet_id,
+    )?;
     Some((sheet, generator))
 }
 
@@ -668,6 +675,8 @@ mod tests {
         };
         assert_eq!(sheet(b"fine").mesh_count, 18, "fine/lf02");
         assert_eq!(sheet(b"clod").mesh_count, 26, "clod/lf03");
+        // mist/lf03 authors its own 2800-byte lf03, but clod's precedes it in file order.
+        assert_eq!(sheet(b"mist").mesh_count, 26, "clod/lf03 for mist");
         // The reference's sunny frame drew 108 vertices: lf01's 17 meshes author 18 quads,
         // because mesh 15 stacks two quads with mirrored texture coordinates.
         let suny = sheet(b"suny");

@@ -7864,12 +7864,13 @@ mod tests {
             return;
         };
         let tree = ffxi_dat::chunk::walk_tree(&bytes);
-        let Some(fine) = crate::zone_clouds::find_weat_type(&tree, *b"fine")
-            .filter(|n| n.chunk.name == *b"fine")
+        let Some(set) = crate::zone_clouds::find_weat_set(&tree, *b"fine")
+            .filter(|s| s.dir.chunk.name == *b"fine")
         else {
             eprintln!("skipping: file {BIBIKI_WEATHER} has no weat/fine");
             return;
         };
+        let fine = set.dir;
         let Some((_, def)) = crate::celestial_particles::collect_celestial_defs(fine)
             .into_iter()
             .find(|(name, _)| name == b"sun3")
@@ -7877,7 +7878,7 @@ mod tests {
             eprintln!("skipping: file {BIBIKI_WEATHER} weat/fine has no sun3");
             return;
         };
-        let assets = crate::celestial_particles::celestial_assets(fine, &bytes);
+        let assets = crate::celestial_particles::celestial_assets(set, &bytes);
         let mut g = celestial(def);
         g.tracks = GeneratorTracks::resolve(&def, &assets, None);
         g.particles[0].scale = Vec2::new(def.init_scale[0], def.init_scale[1]);

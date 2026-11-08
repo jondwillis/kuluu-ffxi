@@ -323,17 +323,20 @@ pub fn find_weat_type<'a>(
     node: &'a ChunkNode<'a>,
     want: WeatherTypeId,
 ) -> Option<&'a ChunkNode<'a>> {
-    find_weat_type_exact(node, want).or_else(|| {
+    find_weat_set(node, want).map(|set| set.dir)
+}
+
+/// Finds the `weat/<type>` set for `want` with the same `suny` fallback as
+/// [`find_weat_type`], together with the `weat` container that holds it.
+pub fn find_weat_set<'a>(node: &'a ChunkNode<'a>, want: WeatherTypeId) -> Option<WeatSet<'a>> {
+    find_weat_set_exact(node, want).or_else(|| {
         (want != WEATHER_TYPE_FALLBACK)
-            .then(|| find_weat_type_exact(node, WEATHER_TYPE_FALLBACK))
+            .then(|| find_weat_set_exact(node, WEATHER_TYPE_FALLBACK))
             .flatten()
     })
 }
 
-fn find_weat_type_exact<'a>(
-    node: &'a ChunkNode<'a>,
-    want: WeatherTypeId,
-) -> Option<&'a ChunkNode<'a>> {
+fn find_weat_set_exact<'a>(node: &'a ChunkNode<'a>, want: WeatherTypeId) -> Option<WeatSet<'a>> {
     for child in &node.children {
         if child.chunk.kind != ChunkKind::Rmp as u8 {
             continue;
@@ -341,15 +344,75 @@ fn find_weat_type_exact<'a>(
         if child.chunk.name == *b"weat" {
             for type_node in &child.children {
                 if type_node.chunk.kind == ChunkKind::Rmp as u8 && type_node.chunk.name == want {
-                    return Some(type_node);
+                    return Some(WeatSet {
+                        weat: child,
+                        dir: type_node,
+                    });
                 }
             }
         }
-        if let Some(found) = find_weat_type_exact(child, want) {
+        if let Some(found) = find_weat_set_exact(child, want) {
             return Some(found);
         }
     }
     None
+}
+
+/// One `weat/<type>` weather set and the `weat` container it belongs to.
+///
+/// The reference binds a set's textures and meshes by name across the whole `weat`
+/// container. The first chunk in file order with that name wins, even when it lies in
+/// another weather's directory. At Selbina (file 348) the `fine` cloud mesh names
+/// `fine_a01`, and the reference binds the DXT3 `dryw/fine` texture rather than
+/// `fine/fine`. The `fine` sun generator draws the `suny/suns` mesh rather than `fine/suns`.
+///
+/// Generators and keyframe tracks still come from [`WeatSet::dir`]. No observation yet
+/// shows them resolving across weathers.
+#[derive(Debug, Clone, Copy)]
+pub struct WeatSet<'a> {
+    /// The `weat` container that holds every weather set of the zone.
+    pub weat: &'a ChunkNode<'a>,
+    /// The active weather's `weat/<type>` directory.
+    pub dir: &'a ChunkNode<'a>,
+}
+
+impl<'a> WeatSet<'a> {
+    /// Every non-directory chunk of the `weat` container in file order.
+    pub fn resources(&self) -> Vec<&'a ChunkNode<'a>> {
+        fn walk<'a>(node: &'a ChunkNode<'a>, out: &mut Vec<&'a ChunkNode<'a>>) {
+            for child in &node.children {
+                if child.chunk.kind == ChunkKind::Rmp as u8 {
+                    walk(child, out);
+                } else {
+                    out.push(child);
+                }
+            }
+        }
+        let mut out = Vec::new();
+        walk(self.weat, &mut out);
+        out
+    }
+
+    /// The first chunk of `kind` named `name` in the `weat` container.
+    pub fn first_named(&self, kind: ChunkKind, name: [u8; 4]) -> Option<&'a ChunkNode<'a>> {
+        self.resources()
+            .into_iter()
+            .find(|c| c.chunk.kind == kind as u8 && c.chunk.name == name)
+    }
+
+    /// The first `Img` chunk in the `weat` container whose internal texture name has the
+    /// local token `name`.
+    ///
+    /// The namespace token is ignored: Selbina's `fine` mesh binds `dryw`'s `fine_a01`.
+    pub fn first_texture(&self, name: &str) -> Option<&'a ChunkNode<'a>> {
+        if name.is_empty() {
+            return None;
+        }
+        self.resources().into_iter().find(|c| {
+            c.chunk.kind == ChunkKind::Img as u8
+                && crate::texture::extract_texture_name(c.chunk.data).as_deref() == Some(name)
+        })
+    }
 }
 
 // Map an LSB weather id (vendor/server/data/enums/weather.yaml ordering) onto the
@@ -908,6 +971,94 @@ mod tests {
         assert_eq!(
             sets.by_area[&ev01][b"suny"].outdoor[0].fog_landscape[0],
             0x20 as f32 / 255.0
+        );
+    }
+
+    // A 32-byte Img body: format flag, then the 8-byte namespace and 8-byte local tokens.
+    fn img(chunk_name: &[u8; 4], namespace: &[u8; 8], local: &[u8; 8]) -> Vec<u8> {
+        let mut body = [0u8; 32];
+        body[0] = 0xA1;
+        body[1..9].copy_from_slice(namespace);
+        body[9..17].copy_from_slice(local);
+        chunk(chunk_name, ChunkKind::Img as u8, &body)
+    }
+
+    fn mmb(name: &[u8; 4], marker: u8) -> Vec<u8> {
+        chunk(name, ChunkKind::Mmb as u8, &[marker; 16])
+    }
+
+    // Selbina's layout: `dryw` precedes `fine`, both ship `cld_` and a `fine_a01` texture, and
+    // `suns` first appears under `suny`, nested one level below the set's own copy.
+    fn weat_with_shared_names() -> Vec<u8> {
+        let suny = dir(b"suny", dir(b"lf01", mmb(b"suns", 1)));
+        let dryw = dir(
+            b"dryw",
+            [img(b"fine", b"dryw    ", b"fine_a01"), mmb(b"cld_", 2)].concat(),
+        );
+        let fine = dir(
+            b"fine",
+            [
+                img(b"fine", b"fine    ", b"fine_a01"),
+                mmb(b"cld_", 3),
+                mmb(b"suns", 4),
+                img(b"only", b"fine    ", b"own_tex "),
+            ]
+            .concat(),
+        );
+        dir(b"t_se", dir(b"weat", [suny, dryw, fine].concat()))
+    }
+
+    #[test]
+    fn weat_set_resources_resolve_first_in_file_across_the_container() {
+        let bytes = weat_with_shared_names();
+        let tree = chunk::walk_tree(&bytes);
+        let set = find_weat_set(&tree, *b"fine").expect("fine ships");
+        assert_eq!(set.dir.chunk.name, *b"fine");
+        assert_eq!(set.weat.chunk.name, *b"weat");
+
+        let tex = set.first_texture("fine_a01").expect("fine_a01");
+        assert_eq!(
+            crate::texture::extract_texture_tokens(tex.chunk.data).map(|(ns, _)| ns),
+            Some("dryw".to_string()),
+            "an earlier weather's texture wins regardless of namespace"
+        );
+        let mesh_marker = |name: [u8; 4]| {
+            set.first_named(ChunkKind::Mmb, name)
+                .map(|c| c.chunk.data[0])
+        };
+        assert_eq!(
+            mesh_marker(*b"cld_"),
+            Some(2),
+            "dryw/cld_ precedes fine/cld_"
+        );
+        assert_eq!(
+            mesh_marker(*b"suns"),
+            Some(1),
+            "nested suny/lf01/suns comes first"
+        );
+        assert!(
+            set.first_texture("own_tex").is_some(),
+            "a name only the set ships still resolves in the set"
+        );
+        assert!(set.first_texture("missing").is_none());
+        assert!(set.first_texture("").is_none());
+    }
+
+    #[test]
+    fn weat_set_falls_back_to_suny_inside_the_same_container() {
+        let bytes = weat_with_shared_names();
+        let tree = chunk::walk_tree(&bytes);
+        let set = find_weat_set(&tree, *b"rain").expect("suny fallback");
+        assert_eq!(set.dir.chunk.name, *b"suny");
+        assert_eq!(
+            find_weat_type(&tree, *b"rain").map(|d| d.chunk.name),
+            Some(*b"suny")
+        );
+        let names: Vec<[u8; 4]> = set.resources().iter().map(|c| c.chunk.name).collect();
+        assert_eq!(
+            names,
+            [*b"suns", *b"fine", *b"cld_", *b"fine", *b"cld_", *b"suns", *b"only"],
+            "file order, directories omitted"
         );
     }
 
