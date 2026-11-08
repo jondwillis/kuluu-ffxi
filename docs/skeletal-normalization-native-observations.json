@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-a2yu.2",
+  "scope": "Independent native correction for finite pose normalization and zero-record matrix consumption. Full client fidelity remains open.",
+  "specification": {
+    "path": "docs/skeletal-pose-consumption-observations.json",
+    "commit": "eeb19aa",
+    "sha256": "883b416f8176f6485c451d37e4e9d5ff1aab519753c80b1428abfde021648260",
+    "absolute_tolerance": 1e-05,
+    "separation": "Implementation used the committed public contract in a later session. Prior synthetic outputs were reused without inspecting binary instructions or layouts."
+  },
+  "source": {
+    "main_before": "eeb19aa5ab75ee2e1ad21d0021fe9fc6fa6145f5",
+    "isolated_base": "7d1cf94",
+    "overlay": "Existing actor and death corrections were preserved. Unrelated shared edits were excluded.",
+    "changed_files_sha256": {
+      "ffxi-actor/src/skeleton_instance.rs": "1d8ba45e96193c63829dd7d7f0e89f2c685ba48c2e42a24d9f2f8644abecf6b8",
+      "ffxi-actor/src/skeleton_instance/rotation_cases.rs": "60ba75a050922dedf715ad5b4174d2f059357b1c6e23474e28fce6cc9eaf8a90",
+      "kuluu-render/tests/actor_pose_capture.rs": "890d946c8d20eedbaaf8c92cc5f21a8a2a1acc51820ea9e6aacb7463be17baa9"
+    },
+    "manifest": "source-manifest.json",
+    "manifest_sha256": "97231cb70931c5047bae686e600c25032f1a6194c7d0796d5caf946954fffb65",
+    "cargo_lock_sha256": "3aba70f2a069346bb1fd9c8f3be02bfdf7283c6418adf4e2b3ee78b3fa530b4b"
+  },
+  "implementation": {
+    "owner": "Existing ffxi-actor skeleton_instance pose consumption, integrated by ViewerCorePlugin. No registration or schedule changes.",
+    "normalization": "Sample and bind rotations combine before one final normalization. Widened arithmetic preserves finite directions without the previous EPSILON cutoff.",
+    "unkeyed": "Bind-only poses use the same final normalization.",
+    "zero": "A zero combined record produces the observed identity rotation matrix.",
+    "nonfinite": "Native normalized-bind or identity fallback remains an intentional difference from original nonfinite propagation. Explicit composition selection is tracked in a2yu.3.",
+    "enhancements": "HeldArc interpolation is unchanged. Existing transition and pose regressions pass."
+  },
+  "numerical_verification": {
+    "recorded_original_cases": 44,
+    "fixture": "ffxi-actor/src/skeleton_instance/rotation_cases.rs",
+    "fixture_scope": "Synthetic root sample/bind inputs with identity world transform and zero translation. Expected consumed records and matrices come from prior original observations.",
+    "matched_failures": [
+      {
+        "sample": [
+          0,
+          1e-08,
+          0,
+          0
+        ],
+        "bind": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "expected_child": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "sample": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "bind": [
+          0,
+          0,
+          0.5,
+          0.5
+        ],
+        "expected_child": [
+          0,
+          1,
+          0
+        ]
+      }
+    ],
+    "additional_checks": [
+      "Bind-only normalization and unit basis lengths.",
+      "Composed raw quaternion produces child offset [-3/13, 4/13, -12/13].",
+      "Small finite records retain their half-turn.",
+      "Finite magnitude invariance includes subnormal and maximum finite f32 inputs.",
+      "Zero records and native nonfinite fallback have separate tests."
+    ],
+    "limits": "Extended magnitude invariants verify native robustness. They do not establish every original hardware boundary."
+  },
+  "checks": [
+    {
+      "command": "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py test -p ffxi-actor -p ffxi-dat -p kuluu-render --lib",
+      "log": "regressions.log",
+      "sha256": "115e84801d48e38126995a98093676495e27c6a6a757fad058ba2d0ca1e27407",
+      "result": {
+        "actor": 125,
+        "data": 749,
+        "renderer": 2203,
+        "ignored": 54
+      }
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py test -p ffxi-actor --lib",
+      "log": "actor-final.log",
+      "sha256": "0590852e0f131ec5286b6ca20968a7a89f75e59776851ec95e8c3b878b29b663",
+      "result": {
+        "actor": 126
+      }
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py clippy -p ffxi-actor --lib --tests -- -D warnings",
+      "log": "clippy-actor-final.log",
+      "sha256": "7349ee5cd45f33136dbbcc83ad99431e0dba85412138526f3af149b097c6e780",
+      "result": "passed"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py clippy -p kuluu-render --test actor_pose_capture -- -D warnings",
+      "log": "clippy-capture.log",
+      "sha256": "da68711480a78f2a4da6952ffe151ce8daf44b673d3fc913e241ea4b5062ddac",
+      "result": "passed"
+    }
+  ],
+  "effective_library_results": {
+    "actor": 126,
+    "data": 749,
+    "renderer": 2203,
+    "unique_passed": 3078,
+    "ignored": 54
+  },
+  "rendered_verification": {
+    "test": "production_actor_idle_and_battle_pose_capture",
+    "harness": "kuluu-render/tests/actor_pose_capture.rs",
+    "game_version": "30261006_0",
+    "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "settings": "Offscreen Metal, 512x512, production actor skin/material path. No zone, MSAA, tonemapping, dithering or DAT overlays.",
+    "subjects": {
+      "bee": {
+        "file_id": 1572,
+        "camera": [
+          1.7,
+          2.7,
+          2.7
+        ],
+        "target": [
+          0,
+          1.8,
+          0
+        ]
+      },
+      "humem": {
+        "race": 1,
+        "equipment": [
+          7080,
+          7112,
+          7368,
+          7624,
+          7880,
+          8136,
+          8392
+        ],
+        "body": 7368,
+        "main_weapon": 8392,
+        "camera": [
+          2.5,
+          2,
+          3.5
+        ],
+        "target": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "scenario": "Four idle and four battle poses per subject and version. Advance 12 frames initially, then half a frame between captures.",
+    "frames_total": 32,
+    "logs": {
+      "before-bee.log": "7ea8aa2f638de82ebe29a2a82e097406e6440ab2f79b705fa9e4e94c72631db9",
+      "before-humem.log": "f7b2bb7893ae1c5ee595d4c8bfc2fb2aadc9e6359a02bb799167d55e992e1675",
+      "after-bee.log": "e5a4d9848bd56e8ff360ff8b9aa7cdcd58d03feb48ae190169719a4793997a94",
+      "after-humem.log": "a8d9c56a2b4d6458cb602ecdd26e6186dd425e8003d10c58cba3eda7b564c1ae"
+    },
+    "pixel_differences": {
+      "bee": [
+        {
+          "frame": "battle-0",
+          "changed_pixels": 6,
+          "max_channel_difference": 2
+        },
+        {
+          "frame": "battle-1",
+          "changed_pixels": 14,
+          "max_channel_difference": 1
+        },
+        {
+          "frame": "battle-2",
+          "changed_pixels": 1,
+          "max_channel_difference": 1
+        },
+        {
+          "frame": "battle-3",
+          "changed_pixels": 11,
+          "max_channel_difference": 1
+        },
+        {
+          "frame": "idle-0",
+          "changed_pixels": 2,
+          "max_channel_difference": 1
+        },
+        {
+          "frame": "idle-1",
+          "changed_pixels": 12,
+          "max_channel_difference": 1
+        },
+        {
+          "frame": "idle-2",
+          "changed_pixels": 2,
+          "max_channel_difference": 1
+        },
+        {
+          "frame": "idle-3",
+          "changed_pixels": 0,
+          "max_channel_difference": 0
+        }
+      ],
+      "humem": [
+        {
+          "frame": "battle-0",
+          "changed_pixels": 0,
+          "max_channel_difference": 0
+        },
+        {
+          "frame": "battle-1",
+          "changed_pixels": 11,
+          "max_channel_difference": 1
+        },
+        {
+          "frame": "battle-2",
+          "changed_pixels": 2,
+          "max_channel_difference": 1
+        },
+        {
+          "frame": "battle-3",
+          "changed_pixels": 15,
+          "max_channel_difference": 1
+        },
+        {
+          "frame": "idle-0",
+          "changed_pixels": 8,
+          "max_channel_difference": 1
+        },
+        {
+          "frame": "idle-1",
+          "changed_pixels": 14,
+          "max_channel_difference": 1
+        },
+        {
+          "frame": "idle-2",
+          "changed_pixels": 18,
+          "max_channel_difference": 1
+        },
+        {
+          "frame": "idle-3",
+          "changed_pixels": 0,
+          "max_channel_difference": 0
+        }
+      ]
+    },
+    "inspection": "Before and after montages show intact geometry and changing poses. No visible deformation was found.",
+    "source_scope": "Offline fixture tests were added after captures. The captured production implementation is byte-identical to the final production prefix.",
+    "production_prefix_sha256": "674777ae5fc7c603b0762c93cec6d93bd0154f2f7c79c315ddde833bef16d475",
+    "captured_after_source_sha256": "5c153e0560e8da79c9fe4b7ca7d2f1cd4ec148c1a9b5b6398a2081b977c10bb1",
+    "before_executable_sha256": "f8fb93b7a4ed57725e64b053deab4a4ae1e6989e06330bbde722ed74548f223d",
+    "after_executable_sha256": "5a661fd42f50bda583119a7f401b8334873c6fc6fd06cc3588d39b82049dd757"
+  },
+  "limits": [
+    "No live native or reference account was used. Original rendered timing was not compared.",
+    "Actor admission, overlay influence producers and nonuniform scale hierarchy corrections remain separate work.",
+    "Nonfinite fallback profile selection remains open in a2yu.3.",
+    "The offscreen checks do not establish attack, death-grounding or mount acceptance."
+  ],
+  "followups": [
+    "kuluu-next-a2yu",
+    "kuluu-next-a2yu.3",
+    "kuluu-next-r5i5",
+    "kuluu-next-2z6w.4"
+  ],
+  "evidence_directory": "artifacts/pose-normalization-native-20261108",
+  "cleanup": {
+    "all_owned_processes_exited": true,
+    "metal_lease_released": true,
+    "account_used": null,
+    "source_comments_reviewed": true
+  }
+}

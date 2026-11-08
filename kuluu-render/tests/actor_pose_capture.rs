@@ -13,8 +13,8 @@ use bevy::render::view::{DebandDither, Tonemapping};
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
 use kuluu_render::ffxi_actor_render::{
-    advance_actor_pose_standalone, inputs_for_pose, load_npc, spawn_loaded_actor, FfxiRenderActor,
-    PoseState,
+    advance_actor_pose_standalone, inputs_for_pose, load_npc, load_pc, spawn_loaded_actor,
+    FfxiRenderActor, PoseState,
 };
 use kuluu_render::skinned_ffxi_material::{
     FfxiMaterialPlugin, FfxiSkinRegistry, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache,
@@ -81,7 +81,7 @@ fn save_ppm(path: &Path, rgba: &[u8]) {
 
 #[test]
 #[ignore = "Requires an explicit root-owned Metal capture lease and FFXI_DAT_PATH"]
-fn production_bee_idle_and_battle_pose_capture() {
+fn production_actor_idle_and_battle_pose_capture() {
     let output = std::env::var_os("KULUU_ACTOR_CAPTURE_DIR").expect("explicit capture directory");
     let output = Path::new(&output);
     std::fs::create_dir_all(output).unwrap();
@@ -90,7 +90,26 @@ fn production_bee_idle_and_battle_pose_capture() {
         .unwrap_or_else(|_| "1572".into())
         .parse()
         .unwrap();
-    let loaded = load_npc(&root, model).expect("load installed actor model");
+    let humem = std::env::var("KULUU_ACTOR_CAPTURE_HUMEM").is_ok_and(|value| value == "1");
+    let loaded = if humem {
+        load_pc(
+            &root,
+            1,
+            false,
+            &[7080, 7112, 7368, 7624, 7880, 8136, 8392],
+            Some(7368),
+            Some(8392),
+            None,
+        )
+        .expect("load installed HumeM fixture")
+    } else {
+        load_npc(&root, model).expect("load installed actor model")
+    };
+    let camera = if humem {
+        Transform::from_xyz(2.5, 2.0, 3.5).looking_at(Vec3::new(0.0, 1.0, 0.0), Vec3::Y)
+    } else {
+        Transform::from_xyz(1.7, 2.7, 2.7).looking_at(Vec3::new(0.0, 1.8, 0.0), Vec3::Y)
+    };
     let mut app = App::new();
     app.add_plugins(
         DefaultPlugins
@@ -126,7 +145,7 @@ fn production_bee_idle_and_battle_pose_capture() {
             ..default()
         },
         RenderTarget::Image(target.clone().into()),
-        Transform::from_xyz(1.7, 2.7, 2.7).looking_at(Vec3::new(0.0, 1.8, 0.0), Vec3::Y),
+        camera,
         Msaa::Off,
         Tonemapping::None,
         DebandDither::Disabled,

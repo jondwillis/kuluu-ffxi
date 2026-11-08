@@ -1,6 +1,6 @@
-use ffxi_dat::skel::{Joint, Skeleton};
+use ffxi_dat::skel::Skeleton;
 use ffxi_dat::skel_anim::KeyFrameTransform;
-use glam::{Mat4, Quat, Vec3};
+use glam::{DQuat, Mat4, Quat, Vec3};
 
 #[derive(Debug, Clone, Copy)]
 pub struct RootTransform {
@@ -55,13 +55,24 @@ fn rotate270(v: Vec3) -> Vec3 {
     Vec3::new(-v.z, v.y, v.x)
 }
 
-fn bind_rotation(joint: &Joint) -> Quat {
-    Quat::from_xyzw(
-        joint.rotation[0],
-        joint.rotation[1],
-        joint.rotation[2],
-        joint.rotation[3],
-    )
+fn consume_pose_rotation(sample: [f32; 4], bind: [f32; 4]) -> Quat {
+    // Widen before multiplication so finite f32 records retain their direction across the full magnitude range.
+    let bind = DQuat::from_array(bind.map(f64::from));
+    let combined = DQuat::from_array(sample.map(f64::from)) * bind;
+    let squared_length = combined.length_squared();
+    if squared_length.is_finite() && squared_length > 0.0 {
+        combined.normalize().as_quat()
+    } else if squared_length == 0.0 {
+        Quat::IDENTITY
+    } else {
+        // Nonfinite records retain the native bind fallback, unlike the original nonfinite matrix propagation.
+        let bind_length = bind.length_squared();
+        if bind_length.is_finite() && bind_length > 0.0 {
+            bind.normalize().as_quat()
+        } else {
+            Quat::IDENTITY
+        }
+    }
 }
 
 fn arr3(a: [f32; 3]) -> Vec3 {
@@ -224,32 +235,20 @@ fn update_joint(
     let mut jt_s = if is_root { root.scale } else { Vec3::ONE };
 
     let mut translation = arr3(joint.translation);
-    let mut rotation = bind_rotation(joint);
+    let animation = get_anim(index);
+    // Preserve raw magnitudes through sample/bind composition, then normalize once for matrix consumption.
+    let rotation = consume_pose_rotation(
+        animation.map_or(Quat::IDENTITY.to_array(), |anim| anim.rotation),
+        joint.rotation,
+    );
     let mut scale = Vec3::ONE;
 
-    if let Some(anim) = get_anim(index) {
+    if let Some(anim) = animation {
         let anim_t = arr3(anim.translation);
         translation += if is_root {
             Vec3::new(anim_t.x, 0.0, anim_t.z)
         } else {
             anim_t
-        };
-
-        // A blended record is retail's raw weighted sum (`merge_layer_rotation`, FFXiMain.dll retail-2026-09
-        // RVA 0x33220, no normalisation), so its length carries no rotation information during a crossfade — and an
-        // unnormalised quaternion multiplied down the hierarchy scales by |q|^2: measured on shipped Hume clips at
-        // 0.548 basis scale mid-fade on one spine-side bone, everything below it following, back to exactly 1.0 the
-        // frame the fade ended (a torso that visibly shrinks). Retail stores raw and normalises at consumption:
-        // RVA 0x34b80 reads the pose scratch `.data 0x1045F030` and calls quat-mul (0x32b50) and the normalise
-        // helper (0x32e10).
-        let [r0, r1, r2, r3] = anim.rotation;
-        let norm = (r0 * r0 + r1 * r1 + r2 * r2 + r3 * r3).sqrt();
-        rotation = if norm.is_finite() && norm > f32::EPSILON {
-            Quat::from_xyzw(r0 / norm, r1 / norm, r2 / norm, r3 / norm) * rotation
-        } else {
-            // A degenerate sum (exactly antipodal keys) carries no axis at all: leave the bone on its bind
-            // rotation for that frame rather than inventing one.
-            rotation
         };
 
         if !is_root {
@@ -476,6 +475,9 @@ pub fn apply_head_look(pose: &mut [Mat4], neck: usize, subtree: &[usize], rot: Q
         }
     }
 }
+
+#[cfg(test)]
+mod rotation_cases;
 
 #[cfg(test)]
 mod tests {
@@ -747,13 +749,10 @@ mod tests {
     }
 
     #[test]
-    fn invalid_sampled_rotations_leave_bind_pose_finite() {
-        let skeleton = skel(vec![joint(None, [0.0; 3]), joint(Some(0), [1.0, 0.0, 0.0])]);
-        for rotation in [
-            [0.0; 4],
-            [f32::NAN, 0.0, 0.0, 1.0],
-            [f32::INFINITY, 0.0, 0.0, 1.0],
-        ] {
+    fn nonfinite_sampled_rotations_use_normalized_native_bind_fallback() {
+        let mut skeleton = skel(vec![joint(None, [0.0; 3]), joint(Some(0), [1.0, 0.0, 0.0])]);
+        skeleton.joints[0].rotation = [0.0, 0.0, 0.5, 0.5];
+        for rotation in [[f32::NAN, 0.0, 0.0, 1.0], [f32::INFINITY, 0.0, 0.0, 1.0]] {
             let world = pose_world(
                 &skeleton,
                 |i| {
@@ -766,7 +765,110 @@ mod tests {
                 &[],
             );
             assert!(world.iter().all(|matrix| matrix.is_finite()));
-            assert!(approx(world[1].transform_point3(Vec3::ZERO), Vec3::X, 1e-5));
+            assert!(approx(world[1].transform_point3(Vec3::ZERO), Vec3::Y, 1e-5));
+        }
+    }
+
+    #[test]
+    fn zero_sampled_rotation_consumes_as_identity_with_nonidentity_bind() {
+        let mut skeleton = skel(vec![joint(None, [0.0; 3]), joint(Some(0), [1.0, 0.0, 0.0])]);
+        skeleton.joints[0].rotation = [0.0, 0.0, 0.5, 0.5];
+        let world = pose_world(
+            &skeleton,
+            |i| {
+                (i == 0).then_some(KeyFrameTransform {
+                    rotation: [0.0; 4],
+                    ..Default::default()
+                })
+            },
+            RootTransform::identity(),
+            &[],
+        );
+        assert!(approx(world[1].transform_point3(Vec3::ZERO), Vec3::X, 1e-5));
+    }
+
+    #[test]
+    fn final_pose_normalizes_after_sample_and_bind_composition() {
+        let mut skeleton = skel(vec![joint(None, [0.0; 3]), joint(Some(0), [1.0, 0.0, 0.0])]);
+        skeleton.joints[0].rotation = [0.0, 0.0, 0.5, 0.5];
+        for keyed in [false, true] {
+            let world = pose_world(
+                &skeleton,
+                |i| (keyed && i == 0).then_some(KeyFrameTransform::default()),
+                RootTransform::identity(),
+                &[],
+            );
+            assert!(approx(world[1].transform_point3(Vec3::ZERO), Vec3::Y, 1e-5));
+            for matrix in world {
+                for axis in 0..3 {
+                    assert!((matrix.col(axis).truncate().length() - 1.0).abs() < 1e-5);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn final_rotations_match_recorded_original_outputs() {
+        for case in super::rotation_cases::CASES {
+            let consumed = consume_pose_rotation(case.sample, case.bind).to_array();
+            for (actual, expected) in consumed.into_iter().zip(case.consumed) {
+                assert!((actual - expected).abs() <= 1e-5);
+            }
+            let mut skeleton = skel(vec![joint(None, [0.0; 3])]);
+            skeleton.joints[0].rotation = case.bind;
+            let world = pose_world(
+                &skeleton,
+                |_| {
+                    Some(KeyFrameTransform {
+                        rotation: case.sample,
+                        ..Default::default()
+                    })
+                },
+                RootTransform::identity(),
+                &[],
+            );
+            for (actual, expected) in world[0].to_cols_array().into_iter().zip(case.matrix) {
+                assert!((actual - expected).abs() <= 1e-5);
+            }
+        }
+    }
+
+    #[test]
+    fn final_pose_keeps_small_finite_half_turns() {
+        let skeleton = skel(vec![joint(None, [0.0; 3]), joint(Some(0), [1.0, 0.0, 0.0])]);
+        for magnitude in [1e-30, 1e-8, 0.5, 1.0, 1e30] {
+            let world = pose_world(
+                &skeleton,
+                |i| {
+                    (i == 0).then_some(KeyFrameTransform {
+                        rotation: [0.0, magnitude, 0.0, 0.0],
+                        ..Default::default()
+                    })
+                },
+                RootTransform::identity(),
+                &[],
+            );
+            assert!(approx(
+                world[1].transform_point3(Vec3::ZERO),
+                -Vec3::X,
+                1e-5
+            ));
+        }
+    }
+
+    #[test]
+    fn finite_record_magnitudes_do_not_change_composed_direction() {
+        let magnitudes = [f32::from_bits(1), 1e-30, 1e-8, 0.5, 1.0, 1e30, f32::MAX];
+        for sample_magnitude in magnitudes {
+            for bind_magnitude in magnitudes {
+                let rotation = consume_pose_rotation(
+                    [0.0, sample_magnitude, 0.0, 0.0],
+                    [0.0, 0.0, bind_magnitude, bind_magnitude],
+                );
+                assert!(rotation.is_finite());
+                assert!((rotation.length() - 1.0).abs() < 1e-5);
+                assert!(approx(rotation * Vec3::X, Vec3::Y, 1e-5));
+            }
         }
     }
 
