@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "scope": "Original October spell preparation budget inputs; no production implementation or new runtime trial.",
+  "evidence_task": "kuluu-next-7m8.9.18.5",
+  "identities": {
+    "original": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "unpacked": {
+      "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+      "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+    },
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "patch_manifest": {
+      "path": "build/reference-october/generated/patches.json",
+      "sha256": "6fa89863e914b362782696949349b25997119e96e20c9146661684b7a05a20bc"
+    },
+    "spell_asset": {
+      "path": "build/game-installs/30261006_0/ROM/118/114.DAT",
+      "sha256": "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16"
+    },
+    "status_names_asset": {
+      "path": "build/game-installs/30261006_0/ROM/180/102.DAT",
+      "sha256": "d09721730c9a2b7d0f7afa426c4bb9db7a69172123a2da6d703218c24cdbf984"
+    },
+    "file_tables": [
+      {
+        "path": "build/game-installs/30261006_0/VTABLE.DAT",
+        "sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+      },
+      {
+        "path": "build/game-installs/30261006_0/FTABLE.DAT",
+        "sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+      }
+    ]
+  },
+  "reproduction": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/spell-preparation-budget-20261107/verify.py",
+    "private_report": "artifacts/spell-preparation-budget-20261107/report.json",
+    "tools": {
+      "python": "3.14.5 (main, May 10 2026, 10:21:34) [Clang 21.0.0 (clang-2100.0.123.102)]",
+      "pefile": "2024.8.26",
+      "extractor": {
+        "path": "artifacts/spell-preparation-budget-20261107/verify.py",
+        "sha256": "e138ad7e5ef91d0f6ba719c032bea066e92c68be3de77e2ec0d715677853d72e"
+      },
+      "unpacker": {
+        "path": "build/reference-october/tools/unpack.py",
+        "sha256": "94f36111216c2d1afd9b0ef2c388a21ba907dbd6f2a1dc76e25ff72b02865993"
+      }
+    },
+    "original_spans_checked": 12
+  },
+  "provenance": [
+    "Original packed text was decompressed and compared byte-for-byte with the identified unpacked text.",
+    "The spell consumer, record decoder, gauge operations, status operations and examined dispatch spans have no port patch overlap.",
+    "The loader loop overlaps the reference port table expansion: its original 102400-byte bound becomes 409600 bytes.",
+    "The original resource contains 1024 records. This research decodes those records without applying the port expansion.",
+    "The expansion changes capacity, not the examined scalar acquisition or budget multiplication.",
+    "Existing native parser code supplied comparison context, not authority for original behavior."
+  ],
+  "spell_budget": {
+    "input": "The literal spell preparation scalar from the identified original spell resource.",
+    "formula": "preparation_budget_units = 20 * unsigned_literal_scalar",
+    "field_identity": "The scalar exposed by native OFF_CAST_TIME, before its cast_time_ms conversion.",
+    "decoder": "The original record decoder leaves this scalar unchanged.",
+    "units": "These are gauge budget units. Neither milliseconds nor quarter-seconds are established by this formula.",
+    "selected_original_records": [
+      {
+        "spell_id": 0,
+        "scalar": 0,
+        "budget_units": 0
+      },
+      {
+        "spell_id": 1,
+        "scalar": 8,
+        "budget_units": 160
+      },
+      {
+        "spell_id": 2,
+        "scalar": 9,
+        "budget_units": 180
+      },
+      {
+        "spell_id": 3,
+        "scalar": 10,
+        "budget_units": 200
+      },
+      {
+        "spell_id": 144,
+        "scalar": 2,
+        "budget_units": 40
+      },
+      {
+        "spell_id": 145,
+        "scalar": 6,
+        "budget_units": 120
+      },
+      {
+        "spell_id": 898,
+        "scalar": 8,
+        "budget_units": 160
+      },
+      {
+        "spell_id": 1023,
+        "scalar": 8,
+        "budget_units": 160
+      }
+    ],
+    "coverage": {
+      "decoded_records": 1024,
+      "embedded_ids_match_ordinals": true,
+      "zero_scalar_spell_ids": [
+        0
+      ]
+    },
+    "zero": "The spell helper forwards zero. The shared initializer stores zero; its updater requests removal when remaining budget is nonpositive.",
+    "zero_limit": "Only reserved slot zero has a zero scalar. No live zero-budget spell or first-frame presentation was observed."
+  },
+  "start_and_terminal": [
+    "The examined dispatch requires the local actor and ordinary spell-casting branch before calling the spell gauge helper.",
+    "This is a received action path, distinct from optimistic selection or item preparation initiation.",
+    "The helper returns when the spell table or gauge owner is unavailable.",
+    "It also returns when the local status membership contains effect 48.",
+    "The identified original English status resource names effect 48 Chainspell. This gate has static qualification only.",
+    "The examined local nonordinary casting branch requests removal through the spell end helper.",
+    "Exact native terminal-message mapping and wire-to-visible removal timing remain unqualified."
+  ],
+  "retained_executable_observation": {
+    "identity": {
+      "path": "artifacts/feature-census-o7/identity.json",
+      "sha256": "06bcaa42a6b74b631567fc8c8003ea3a7dac54636759f1339f0b653980965f2f"
+    },
+    "settings": {
+      "path": "artifacts/feature-census-o7/effective-settings.json",
+      "sha256": "dc5458f13c2244b01c87a283b65211a86cea73316a41fbbd6c042829f8ee6535"
+    },
+    "observations": [
+      {
+        "path": "artifacts/feature-census-o7/spell-success1-observer.json",
+        "sha256": "969709cfc9aa79fcb465f101cee28d9beba44156b8e99bdc5040b0a153949e96",
+        "active_callbacks": 80,
+        "budget": 160,
+        "first_remaining": 158,
+        "last_remaining": 0
+      },
+      {
+        "path": "artifacts/feature-census-o7/spell-success2-observer.json",
+        "sha256": "07359e758bdd8eeed596d0c020ff5ac21b9022a4a51224a76168577ff5144d59",
+        "active_callbacks": 80,
+        "budget": 160,
+        "first_remaining": 158,
+        "last_remaining": 0
+      },
+      {
+        "path": "artifacts/feature-census-o7/dense-cure-observer.json",
+        "sha256": "799b01b1ab5a2d255e8601a4304e7f8859b52714a0ed8975377e84b199e8dd5f",
+        "active_callbacks": 80,
+        "budget": 160,
+        "first_remaining": 158,
+        "last_remaining": 0
+      }
+    ],
+    "sealed_cleanup_before": {
+      "path": "artifacts/gameplay-breadth-20261105/G8-native/o7-before/before.json",
+      "sha256": "842b0d1b6e247a09940a065f9bc113e6567258a4f7bfb2ee72108014c39d8179"
+    },
+    "sealed_cleanup_restored": {
+      "path": "artifacts/gameplay-breadth-20261105/G8-native/o7-verified/restored.json",
+      "sha256": "a64bd9c50a2397263c34f45125805516c425291f9de3b35117246ded93eb8094"
+    },
+    "equal_retained_scopes": 31,
+    "cleanup_note": "The launcher reports trial-time movement before separate guarded restoration. Sealed before/restored row sets match.",
+    "scenario": "Pinned reference, WHM1 Cure self-cast, original fonts, empty overlays, baseline 1280x720, divisor 2.",
+    "reference_binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "source_changes": "",
+    "result": "Three retained Cure runs each contain 80 active callbacks, total 160, and remaining values 158 through 0 in steps of 2.",
+    "limit": "Callback sequences do not establish arbitrary wall-clock duration or other spell/modifier behavior."
+  },
+  "implementation_handoff": [
+    "Implement independently in a later session using this semantic specification.",
+    "Use a semantic spell identity and preparation budget; keep raw layouts and guest addresses inside adapters.",
+    "Let one CastingTimePlugin own the baseline gauge under the HUD plugin group.",
+    "Consume qualified action receipts after authoritative dispatch and before HUD presentation.",
+    "Keep item initiation and optional enhanced presentation separate from spell start authority.",
+    "Consume shared preparation-clock ordinals once. Do not substitute VanaClock, Unix time or optimistic elapsed_ms.",
+    "Define replacement, interruption, refusal, disconnect and zone cleanup before integration.",
+    "Verify exclusive presentation ownership and omission of optional enhanced-cast-bar.",
+    "Compare native Cure against the retained qualified scenario; obtain matched reference evidence for another literal duration."
+  ],
+  "open_limits": [
+    "No live Chainspell, zero-budget, alternate-duration or overlapping-action trial was collected.",
+    "Earlier metadata mutation and other cast-speed modifiers were not qualified.",
+    "Invalid spell identities, status freshness and unavailable-provider recovery remain unspecified.",
+    "Shared preparation-clock mapping and item preparation inputs retain their separate acceptance tasks.",
+    "The baseline Casting Time parent remains open for implementation and paired visual, lifecycle and timing acceptance."
+  ]
+}
