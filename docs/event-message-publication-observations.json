@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.4.4.1",
+  "parent": "kuluu-next-f6s0.18.11.4.4",
+  "scope": "Original MESSAGE publication order and task retention. Research only; production behavior remains unchanged.",
+  "identity": {
+    "game_version": "30261006_0",
+    "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_reference_changes": "none",
+    "text_check": "Independently decompress the installed DLL and compare all text bytes with the unpacked image.",
+    "adapter_overlap": "No selected instruction span or dispatch-data byte overlaps a declared generated patch, hook or wrapper.",
+    "settings": "Static original-instruction research. No rendering, fonts, addons, overlays, account, server or measured update timing was exercised."
+  },
+  "reused_contract": {
+    "path": "docs/event-bootstrap-handoff-observations.json",
+    "sha256": "23694a5b227ee384d442731dc8487462f160d5ab31857f48bb44ebea1fc0136a",
+    "commit": "615fe3c3350c213fdbefa74adfc9dcac9087af53",
+    "applicability": "Same October original image, clean reference source pin, and exact selected instruction spans. No settings-dependent rendering inference."
+  },
+  "method": {
+    "private_artifacts": "artifacts/event-message-publication-20261108",
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-message-publication-20261108/verify.py",
+    "verifier_sha256": "e68443c2dd6e5f104dcafba4310ebeada0218f42cbe00255c1389c6b8affe804",
+    "interpreter_sha256": "7f9fa745e895aee1f2f39c4d7360d3ca76116545d7d0a3485605797b27cff8c5",
+    "report_sha256": "153161466dc5dd98413ea827463d0aada03413a73be1a5d7e29e7a86856247ef",
+    "positive_vectors": 16,
+    "negative_controls": [
+      "A private MESSAGE mutation sets the interpreter yield flag; only the first of two display calls occurs."
+    ],
+    "selected_handlers": {
+      "message": "a3c010a54b04a133e7ef3fcfe82980d33140521cb458d4bc86a830508e068861",
+      "message_wait": "430a6f53c928393263d74e120a5ef430a23e980c0910f8dc46c03f1eb4e1d68c",
+      "send_tag": "2d6fb18f634a455ff0155eecc3e1d554f1856c07f14fce2c23eee7bc7c2fe2d1",
+      "actor_early_exit": "96c6a82f8f17385dc1099245a87a27cf0e7cba931c13050abcc974c6cf6f1d2b",
+      "send_tag_packet": "b3b4012ea470fc85e953b2c1700108e07c9c80438a58e39d5b1a675b60b9b90b"
+    },
+    "span_provenance": "Decode complete identified original function ranges and verify dispatch targets, hashes and absence of declared patch, hook or wrapper overlap. Reused dependencies retain their separate recorded adapter limitations.",
+    "providers": "Formatting, text lookup, display, actor services, packet allocation and submission are controlled callbacks. The original constructor, initialization, interpreter and reached selected handlers execute.",
+    "arithmetic": "Reuse the bounded integer and finite floating-point adapter. Timer comparisons use absolute and relative tolerance 0.000001.",
+    "settings": "Static original instruction execution against synthetic state. No account, server, rendering, fonts, overlays, addons or measured host update timing.",
+    "log_sha256": "fcfc09d8a3858f89ccc8da701e305664472559910064453eeebb96fdd1ea952e",
+    "shared_release_cases": 2,
+    "reused_adapter_sources": {
+      "artifacts/event-completion-20261108/verify.py": "a9b4be99234cea835257d06864995c1bcd3828f549e18d2cf0021e47e30b1bf0",
+      "artifacts/event-lifecycle-mapping-20261108/verify.py": "735459549612d46fafa4713cd71a3c271f60125a7ae27c890204fdf2a89900a9",
+      "artifacts/event-scheduler-20261108/verify.py": "658057f0b36a7f10c7f26ec4e74399398e3a807083af00601536cda936c1d198",
+      "artifacts/event-global-init-20261108/verify.py": "87b592bdd8dafe6171e2f66f0c6b0dedbd52c3ee12fa93aad25a7ddd078e9f8a",
+      "artifacts/event-motion-ownership-20261108/verify.py": "cf1761b27d425a726773c353e8086b5cbe9204de251a30c94ef64f1710d047f2",
+      "artifacts/event-bootstrap-handoff-20261108/verify.py": "faef654de905ae636c6a3e3f0f9399118c4a7c3c21526c92691325294125b24b"
+    }
+  },
+  "observable_contract": {
+    "single_message": "MESSAGE publishes a display request and advances three bytes without yielding. It continues until a reached opcode sets the interpreter yield or retirement outcome.",
+    "message_wait": "MESSAGE followed by MESWAIT publishes once and holds at MESWAIT. Repeated held updates do not call display again.",
+    "actor_early_exit": "The following actor early-exit executes in the same pass and advances before yielding. The message marker remains open.",
+    "timer": "The following WAIT initializes and consumes its timer in the same pass. A nonnegative remainder holds the WAIT PC; a negative remainder advances but still yields. Tested durations zero, one, two and sixty with delay one.",
+    "command": "The following SENDTAG submits during the same pass, after the controlled display call. Its pending poll yields while both shared markers remain armed. Actual transport delivery is untested.",
+    "consecutive_messages": "Two MESSAGE instructions call text lookup and display twice, in instruction order, before reaching MESWAIT. The controller must preserve both output requests. This does not establish how the actual UI renders or replaces them.",
+    "text_null": "A controlled null text result is still passed to display. The handler continues and preserves message-open state. Actual lookup or display failure handling remains unqualified.",
+    "display_return": "The controlled display callback returns zero in all cases. The reached handler does not use that return value to create an interpreter yield. This is not an actual UI failure test.",
+    "task_retirement": "MESSAGE followed by END publishes before its record retires. The message marker and actor work speaker remain set; END does not request global completion. Output cannot be discarded merely because its producing task retires.",
+    "cancellation": "If the controlled display callback changes message state to invalid, the following MESWAIT requests global completion and cancellation in that same pass. Actual UI input delivery is untested.",
+    "bootstrap_order": "Two actors publish in admitted actor order during bootstrap, including when the first reaches END. Selected-entry reseeding preserves shared message-open and final speaking-actor state.",
+    "ordinary_actor_order": "Two ordinary actors publish in dispatch order and both remain active at their own MESWAIT. The final shared speaker identifies the second actor. Presentation competition does not retire either record.",
+    "shared_release": "A later update with message state still open republishes neither display and retains both records. Clearing the shared marker releases both MESWAIT instructions; their following END instructions then retire both records."
+  },
+  "native_diagnostics": {
+    "base": "10f4e7183cb1ddbb60a8a9cfa982153454f066f7",
+    "source_sha256": "c2f387738b2314fba7ac36aca93a04b46811f56ade91fd7d57e3f7111ab116f3",
+    "probe_sha256": "fb527e70e9221a8517811224a5dc1dc74d5092eb43c75de9a10c19d625127787",
+    "candidate_sha256": "db5fc508663d1d8eb055cffb207a660d9828976628be8195677e65606b1f3608",
+    "command": "python3 scripts/cargo.py test -p ffxi-event --lib message_publication_diagnostics -- --nocapture",
+    "tests_passed": 3,
+    "log_sha256": "0bcb4d7be500f6c243f8184b8f2d85e3f0a291f036aec41e772b63d1159ee24a",
+    "findings": [
+      "Native MESSAGE returns a frame before the following WAIT, SENDTAG or END executes.",
+      "Consecutive MESSAGE instructions are split across two host advances.",
+      "Two ordinary child actors issuing MESSAGE cause the scene driver to drop the second task; one dismissal then drains both."
+    ],
+    "scope": "Isolated diagnostic-only source appended to an exact clean base. No production code changed; no real client or rendered frame exercised."
+  },
+  "architecture": {
+    "execution": "EventVm and its existing scheduler remain the sole dispatch, PC, record and completion owners.",
+    "publication": "Publish typed message requests independently from interpreter yield results. Aggregate each admitted actor output in execution order.",
+    "retirement": "Collect output before task retirement. Presentation competition must not retire or advance a task.",
+    "integration": "DialogRunner and DialogUiPlugin consume presentation requests without creating a second dispatcher. Existing integration acceptance remains in kuluu-next-7m8.25.",
+    "transport": "Reuse the verified ordered command outbox from 10f4e718. Command and frame publication must coexist without duplicate submission.",
+    "implementation": "Independent implementation in a later session from this address-free observable contract.",
+    "profile": "Preserve baseline composition and one exclusive presentation owner. Any frame replacement enhancement requires explicit selection and evidence."
+  },
+  "followups": {
+    "sequencing": "kuluu-next-f6s0.18.11.4.4",
+    "competing_task_retirement": "kuluu-next-f6s0.18.11.4.4.2",
+    "bootstrap": "kuluu-next-f6s0.18.11.4",
+    "completion": "kuluu-next-f6s0.18.4.3",
+    "ui_integration": "kuluu-next-7m8.25"
+  },
+  "remaining_acceptance": [
+    "Qualify actual display queue/replacement, text services, UI input release and failure paths before claiming their fidelity.",
+    "Other message families were not executed by these vectors. Do not generalize opcode 0x1D evidence to them.",
+    "Implement independent publication and preserve command, cue, lifecycle and task ownership contracts.",
+    "Run paired owned-account scenarios with effective matched settings before closing rendered cadence or live fidelity.",
+    "No whole-client fidelity ratio is established."
+  ]
+}
