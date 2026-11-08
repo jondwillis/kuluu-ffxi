@@ -460,7 +460,9 @@ pub fn sync_entities_system(
             )
         {
             let mover = if wire.kind == EntityKind::Pc {
-                crate::combat_stance::Mover::Client
+                crate::combat_stance::Mover::Client {
+                    mounted: wire.mount.is_some(),
+                }
             } else {
                 crate::combat_stance::Mover::Server
             };
@@ -1142,6 +1144,58 @@ mod tests {
                 Some(&Visibility::Hidden)
             );
         }
+    }
+
+    #[test]
+    fn entity_sync_forwards_remote_mount_changes_and_removes_prediction_on_despawn() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<EntityTable>()
+            .init_resource::<TrackedEntities>()
+            .init_resource::<crate::combat_stance::EntityPrediction>()
+            .init_resource::<crate::combat_stance::EntityMotion>()
+            .init_resource::<crate::combat_stance::AnimationBlends>()
+            .insert_resource(EntityMesh {
+                default: Handle::default(),
+                pc: Handle::default(),
+                mob: Handle::default(),
+                pet: Handle::default(),
+            })
+            .insert_resource(dummy_materials())
+            .add_systems(Update, sync_entities_system);
+        #[cfg(not(target_arch = "wasm32"))]
+        app.init_resource::<crate::dat_mzb::LastAutoLoadedZone>()
+            .init_resource::<crate::dat_mzb::LoadMzbInFlight>();
+        for mount in [
+            None,
+            Some(kuluu_snapshot::Mount::Other { mount_id: 1 }),
+            None,
+        ] {
+            let mut entity = pc_entity(17, false);
+            entity.mount = mount;
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.entities = vec![entity];
+            scene.dirty = true;
+            app.update();
+            assert_eq!(
+                app.world()
+                    .resource::<crate::combat_stance::EntityPrediction>()
+                    .by_id[&17]
+                    .mover,
+                crate::combat_stance::Mover::Client {
+                    mounted: mount.is_some()
+                }
+            );
+        }
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.entities.clear();
+        scene.dirty = true;
+        app.update();
+        assert!(!app
+            .world()
+            .resource::<crate::combat_stance::EntityPrediction>()
+            .by_id
+            .contains_key(&17));
     }
 
     #[test]

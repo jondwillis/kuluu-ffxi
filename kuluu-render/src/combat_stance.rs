@@ -890,9 +890,8 @@ pub enum Mover {
     /// Mobs, pets and NPCs: LSB walks them one StepTo step per AI tick.
     Server,
 
-    /// PCs: the server relays the owner's own position reports, so the distance covered follows
-    /// the wire speed byte as a rate, not StepTo.
-    Client,
+    /// Remote PCs relay their owner's positions. The received mount state selects the existing speed conversion.
+    Client { mounted: bool },
 }
 
 /// Which snap band a POS update fell into (see `EntityPrediction::SNAP_*_RATIO`).
@@ -997,7 +996,7 @@ pub struct PredictSample {
     /// gap, so the reports that resume a run after idle are measured against the gap.
     span_intervals: [f32; EntityPrediction::JITTER_HISTORY_SAMPLES],
 
-    mover: Mover,
+    pub(crate) mover: Mover,
 
     /// Seconds elapsed in the current arrival segment since its update was consumed. The tween
     /// reaches `server_pos` exactly when this hits `segment_duration`; the segment is also what
@@ -1247,6 +1246,7 @@ impl EntityPrediction {
                 if e.orientation_hold_frames <= 0.0 {
                     e.target_heading = heading;
                 }
+                e.mover = mover;
                 e.packet_speed = speed;
                 e.packet_speed_base = speed_base;
             }
@@ -1349,7 +1349,9 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
         // Max-of-ring absorbs arrival jitter; the STALE_INTERVAL cap keeps long teleports popping.
         let rate_yps = match s.mover {
             Mover::Server => step / EntityPrediction::TICK_SECS,
-            Mover::Client => kuluu_snapshot::speed::move_speed_yps(s.packet_speed, false),
+            Mover::Client { mounted } => {
+                kuluu_snapshot::speed::move_speed_yps(s.packet_speed, mounted)
+            }
         };
         let spanned_secs = s.span_intervals.iter().copied().fold(0.0, f32::max);
         let spanned_step = rate_yps * spanned_secs.max(EntityPrediction::TICK_SECS);
@@ -2817,7 +2819,14 @@ mod tests {
         const BASE_BYTE: u8 = 50;
         const REPORT_FRAMES: [usize; 8] = [45, 42, 51, 45, 78, 39, 45, 48];
         let mut prediction = EntityPrediction::default();
-        prediction.observe_moved_by(7, Vec3::ZERO, 0, BASE_BYTE, BASE_BYTE, Mover::Client);
+        prediction.observe_moved_by(
+            7,
+            Vec3::ZERO,
+            0,
+            BASE_BYTE,
+            BASE_BYTE,
+            Mover::Client { mounted: false },
+        );
         let mut confirmed = 0.0;
         let mut previous = 0.0;
         for frames in REPORT_FRAMES {
@@ -2830,7 +2839,7 @@ mod tests {
                         0,
                         BASE_BYTE,
                         BASE_BYTE,
-                        Mover::Client,
+                        Mover::Client { mounted: false },
                     );
                 }
                 let sample = prediction.by_id.get_mut(&7).unwrap();
@@ -2857,7 +2866,14 @@ mod tests {
         const FIRST_REPORT: f32 = 1.22;
         const FULL_REPORT: f32 = 3.6;
         let mut prediction = EntityPrediction::default();
-        prediction.observe_moved_by(7, Vec3::ZERO, 0, BASE_BYTE, BASE_BYTE, Mover::Client);
+        prediction.observe_moved_by(
+            7,
+            Vec3::ZERO,
+            0,
+            BASE_BYTE,
+            BASE_BYTE,
+            Mover::Client { mounted: false },
+        );
         let mut confirmed = 0.0;
         for (frames, report) in [(IDLE_FRAMES, FIRST_REPORT), (BURST_FRAMES, FULL_REPORT)] {
             let sample = prediction.by_id.get_mut(&7).unwrap();
@@ -2871,7 +2887,7 @@ mod tests {
                 0,
                 BASE_BYTE,
                 BASE_BYTE,
-                Mover::Client,
+                Mover::Client { mounted: false },
             );
             let sample = prediction.by_id.get_mut(&7).unwrap();
             advance_prediction(sample, FRAME_SECS, true);
@@ -2903,7 +2919,14 @@ mod tests {
         ];
         let rate = kuluu_snapshot::speed::move_speed_yps(SPEED_BYTE, false);
         let mut prediction = EntityPrediction::default();
-        prediction.observe_moved_by(7, Vec3::ZERO, 0, SPEED_BYTE, BASE_BYTE, Mover::Client);
+        prediction.observe_moved_by(
+            7,
+            Vec3::ZERO,
+            0,
+            SPEED_BYTE,
+            BASE_BYTE,
+            Mover::Client { mounted: false },
+        );
         let mut confirmed = 0.0;
         let mut previous = 0.0;
         for (frames, report) in CAPTURED {
@@ -2916,7 +2939,7 @@ mod tests {
                         0,
                         SPEED_BYTE,
                         BASE_BYTE,
-                        Mover::Client,
+                        Mover::Client { mounted: false },
                     );
                 }
                 let sample = prediction.by_id.get_mut(&7).unwrap();
@@ -3249,5 +3272,69 @@ mod tests {
             prediction.by_id[&id].target_heading, 128,
             "released: the next update is taken as usual"
         );
+    }
+    #[test]
+    fn mounted_remote_reports_tween_at_received_speed_and_cadence() {
+        const DT: f32 = 1.0 / 60.0;
+        for speed in [16, 32, 40, 50] {
+            let rate = kuluu_snapshot::speed::move_speed_yps(speed, true);
+            let mut prediction = EntityPrediction::default();
+            let mover = Mover::Client { mounted: true };
+            prediction.observe_moved_by(7, Vec3::ZERO, 0, speed, speed, mover);
+            let mut confirmed = 0.0;
+            let mut previous = 0.0;
+            for frames in [45, 42, 51, 45, 78, 39, 45, 48] {
+                confirmed += frames as f32 * DT * rate;
+                for frame in 0..frames {
+                    if frame == frames - 1 {
+                        prediction.observe_moved_by(7, Vec3::X * confirmed, 0, speed, speed, mover);
+                    }
+                    let sample = prediction.by_id.get_mut(&7).unwrap();
+                    let (position, _) = advance_prediction(sample, DT, true);
+                    if let Some(update) = sample.last_update {
+                        assert_ne!(
+                            update.band,
+                            SnapBand::Pop,
+                            "mounted speed={speed} frames={frames} jump={} span={:?}",
+                            update.jump_sq.sqrt(),
+                            sample.span_intervals
+                        );
+                    }
+                    assert!(position.x >= previous && position.x <= confirmed);
+                    assert!(
+                        position.x - previous <= rate * DT * 2.0,
+                        "mounted frame jumped {} at rate {rate}",
+                        position.x - previous
+                    );
+                    previous = position.x;
+                }
+            }
+            for _ in 0..180 {
+                let sample = prediction.by_id.get_mut(&7).unwrap();
+                let (position, _) = advance_prediction(sample, DT, true);
+                assert!(position.x >= previous && position.x <= confirmed);
+                previous = position.x;
+            }
+            assert_eq!(previous, confirmed);
+        }
+    }
+
+    #[test]
+    fn remote_mount_changes_refresh_stationary_samples_and_preserve_teleports() {
+        let mut prediction = EntityPrediction::default();
+        for mounted in [false, true, false] {
+            let mover = Mover::Client { mounted };
+            prediction.observe_moved_by(7, Vec3::ZERO, 0, 16, 16, mover);
+            assert_eq!(prediction.by_id[&7].mover, mover);
+        }
+        for mounted in [false, true] {
+            let mover = Mover::Client { mounted };
+            prediction.observe_moved_by(7, Vec3::ZERO, 0, 16, 16, mover);
+            prediction.observe_moved_by(7, Vec3::X * 100.0, 0, 16, 16, mover);
+            let sample = prediction.by_id.get_mut(&7).unwrap();
+            let (position, _) = advance_prediction(sample, 1.0 / 60.0, true);
+            assert_eq!(sample.last_update.unwrap().band, SnapBand::Pop);
+            assert_eq!(position.x, 100.0);
+        }
     }
 }
