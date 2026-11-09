@@ -1,0 +1,344 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.1",
+  "scope": "Shared source getter, structural slot validation, root readiness and ancestor ownership helpers. Original execution with controlled publication and resource objects; live publication writers remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions, independently decompressed and matched. No reconstructed implementation is a correctness authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled actor fields, manager slots, resource roots, model access, enumeration, allocation and notifications. No live client, server, graphics, fonts, packs, addons or overlays.",
+    "assets": {
+      "1572": {
+        "path": "ROM/172/70.DAT",
+        "sha256": "8e47d1510957a0f9cbdbe2def8a5bffa086f51801f255f006b358a405f19d392"
+      },
+      "7072": {
+        "path": "ROM/27/82.DAT",
+        "sha256": "876ac423db19a85fa2bbf8ca41f53bad09fb6a3c064f864572998cd33f91674f"
+      },
+      "7075": {
+        "path": "ROM/27/85.DAT",
+        "sha256": "3b2a34d19d06a2f3ee9890938052528ff679f8af3c7565365575e8c49ba1a8b2"
+      },
+      "9672": {
+        "path": "ROM/32/13.DAT",
+        "sha256": "1562f3017d04abd67d4350865b01b8e4163c9dc59698122022554f4e4a20b911"
+      }
+    },
+    "shared_getter_identity": "Seven original tables reference the same primary and fallback getter implementations. Original vptr-assignment instructions anchor each table identity.",
+    "identity_limit": "Table identification inspects original data and assignment instructions. Constructor, teardown and live class-selection behavior is not executed or qualified.",
+    "wrapper_overlap": "Selected helper spans have no declared patches, hooks or wrappers. The inherited logical-clock getter executes original bytes despite frame_dt overlap."
+  },
+  "method": {
+    "identify_command": "reference/xi-on-anything/build/venv/bin/python artifacts/named-source-providers-20261109/identify.py",
+    "verify_command": "reference/xi-on-anything/build/venv/bin/python artifacts/named-source-providers-20261109/verify.py",
+    "recipe_sha256": "3ec31ab63916b45c50f04c489c940d7c71fb908f2a6f2074a8b9982ed320bcd0",
+    "parent_recipe_sha256": "c7b7379c7f9a279a375b7eabf0b53a67f811123589dbd9f20666ef9ebb05cd9b",
+    "interpreter_sha256": "c2d45e3b2861a69802308ffe6aa6ccfcffb88cdf2bae6bd0f33bf6b6d78a1646",
+    "table_identification_recipe_sha256": "afcc031542c51d874990e93a4628a2580c67e6d43c6d0235075aa0e9ca8fd098",
+    "table_identification_sha256": "799aae01beb3a46790cfe902b37a2afa2f5590c13f6155abeac68506fc805bdf",
+    "report_sha256": "d9d169b324b89f3a491621cc3866af451ebfdb62f4f32f9cbcf85236b9b7d3c0",
+    "artifact_directory": "artifacts/named-source-providers-20261109",
+    "instruction_region_sha256": {
+      "owner": "a5f2c6cbc3f4ad779eb831838d233f36afe1f74d9d312093e073bb6f84f6562c",
+      "clear": "cfb6b8a1991ff40bd7515f0a7fa58e3c1e69a3cc1b053cfcece9d80fe89ce3d5",
+      "finish": "784a09f0d8f565203707149f04dbefb0041893334689aa8485f37f02a879790b",
+      "ancestor": "7a1142d4c747ad160ae7ceced6ab8b0a762752fae337210f85895146fb9be31a",
+      "component_a": "b7ebf5e82a426fd44b4c331ac4d327f81e26cdf4ecd21393b5e9b33a81a4f909",
+      "component_b": "c96d6f0718c157777f752a078523000c81fc5d37ff30eed133b963c1af7d8292",
+      "list_head": "dadecdeeff0b9454fd9dc08c558a9148187b2b1bec017fe8b92430570b86012a",
+      "reference_index": "77882af1ed51df9b961fc85e1a50c56c02f9127ee98eb4cd8defb2b67e7d18b9",
+      "reference_record": "36f4debcc8cf1227915cbd889959e6c51e9a4753ace5b56b76aa0d8436e5b95a",
+      "reference_table": "861c5083d44d25ee9dd0c4cc5d6d5087dbb9ff35c95e99bbc043d6e0d8eab34a",
+      "constructor": "301e080db11dd6e20740a2620865570dc5da07c7163fcc0428e95434801515fa",
+      "destructor": "4e6e52a92bdc39d9ebcffb3c67c228d4d3fd7af805cfafcd85446738f0ba1805",
+      "clear_role": "00818a0d046a8fc69ce75d9dec25e3b40ddd363c0121f39e1dc3c840c05c9e00",
+      "request": "9915f09033697b4fed85dfe62b7a4b84db386e36efabba1eb6978aa5fd66f363",
+      "simple_once": "15f312867db4dc04b8f7dd321fd2e77ab262cae07fe5dca904e055e586fd33f8",
+      "register_sync": "c3bba9b594fce6844533ff98602386e01037f7a6bcaba570a607546e45981b60",
+      "register_raw": "0bb669a8289e626759139f2ea5829a3f31a91cdb8ba72a8718238ab222ec3e21",
+      "append_sync": "b02e6f31022280ce0561365d2cd9fe60bc400cd4ffc0a052278528a500ce356a",
+      "append": "7a8de544dde8de3ea791c11889462b831a85b1b76da1872d1bc23c6456376858",
+      "tail": "c38b6b47c2eac66eacf951799fbeff1c2e2e1b4149736296aaa0781adea44dbc",
+      "node_constructor": "12effcd5a7ce45a6d021a8c364212b9e0b17967a41e092c2cc0c05c9205d385d",
+      "node_base_constructor": "f08b49db89b5a16a1fb12d30b374ca926095f84b6f81948db34ee758b76e02dc",
+      "set_speed": "b4f3c0e5997d991ad194c8fd1a9871303aefe560b0803af4a518d7cd41634389",
+      "set_resource": "6d731f768f8834c3595c479205dc6991ea8b4b940958f6be330f60aa9373eef1",
+      "get_resource": "4295f3006be6812b669f3dc6a78c1ad8b21e55fc0ee32528b95c80a27b22da20",
+      "get_time": "19e310ae533415c7c2ecaae5a9ae76ceb279a761c43623981f57a65d33a93da0",
+      "get_resource_id": "c8cc0b90c656bd6a43ec1c5684c1a494142d2fce4803153d9b1a0944cad7e281",
+      "schedule_retire": "199aff5d6afaa31e77294f1cf807aa63351e52f36aee0a4818cf301375f08f6e",
+      "end_once": "589ffb54efcb828f5302b2e5d9674ee247d7adc7505d531aef67f3feed0a308a",
+      "weight_update": "0a9488ac5e8db3a3713029bf4fbc34d38bf6b80bbf444e9cf6b601eaa9dd6733",
+      "delta": "5c2c793729be3838f6665fd292862cbb9a96f32b2fe95145bc872ba065c44383",
+      "role_weight_update": "2a8b825cd1b2f4624a457894cfc192215d2a9acd37d376dcd162626be23d56a2",
+      "role_clock_update": "d92827c17556acb5f1723eb6b90293dc7c55b7ae23600f5f64bb681d376ab692",
+      "clock_update": "6e1ccab0c2592f2f64fc51a674f9692e88a138058c0237cb75fcc7c360b813e1",
+      "tick": "a773299c2c0cf088cd919f5e457aba0c7cea26036947c813159da21afb1dfd92",
+      "noop": "36d47cc8d966d56973b08ec4cc447306dca1ce7bde92ec1aa6476057cf336315",
+      "count": "bfb8469202c92f7325f58eeaa127db8f1af86f3e5e8e0fab5ccf1cfa934c66c4",
+      "remove": "7df1f15867e7cafda5fe2154798b1c9eb3a5b75f4cab9e7ae58752fdcdb953ca",
+      "predecessor": "d15bd55ab8cce8e0b7b46ab9de7b5e422c18870e427dbc1f071bc6f1d697c967",
+      "destroy": "19916765c7036225cb0f0953d09f1ed2f69c8ca84b6bce50f0a64442b284e8ad",
+      "release": "12689b6e3ef289f6619cc0c445b8b79997032779e230786b88ce1d67b0e6c072",
+      "base_destroy": "d2ee415e28fbfb9ffbeaf3635b95ab3a791fad10a3b3c400c091e8c2553906a9",
+      "request_reset_prefix": "9abdd5d1caabd29e05290ca6282e6d001d36c2b5ead9f324b284513093818133",
+      "prepare_motion": "82ece8e01bc25c646393a0fdc4bed55b0eb91d9b462a7aa92d28ece2f0d10394",
+      "file_mapping": "22678588b06f4aeebd3bffbc21cc86522e542c711a5b1f03f3462c30137c1d0d",
+      "loading_file": "3ce189b8bdb3ba762a2c5a17c4beea980d95b1b8a9b880873a2695dce1430217",
+      "map_one": "ad93df78671988b8ae01cf9cd7c334278627a4a0cd912cc33419af0ba502ffa4",
+      "map_two": "2393734cdb9f87e401ecbb41876dba921a45261acf9123d6c324a478fbf9b30d",
+      "map_three": "899082a4d3671184898d561ebb95947adc03c4a3545e2006bde2fa161f3ca2fe",
+      "map_four": "1826d7756ef8ab8d392b0bcdd8e149b3ea4b86b7c4babccc3b7c2783e19906a4",
+      "named_request": "8dd73a1bba13cca6946202eccc404094fccfbd1f73e2b676b872edfd60b32ec1",
+      "role_has_finished": "c3f519213fba09bd82253a758efb34a04d15d1f36e644514f30d57eb1bc108f0",
+      "finished": "c0e76c9b4f40a2978b854adb82f6436ecfb21a608647dc3434144341bb1c90b4",
+      "kind": "ee40e8b32eeefbf5961e4d450791bcb91f031fc76fd62862454a143727838981",
+      "family": "681c505a84fb1a4ac21facbbea29e5abbf02fd064f2e9f368e418408c1f495e4",
+      "source_primary": "cef90dba21c01e1e007a85d80e6be4893c8527c55716b495a216a2787ee340cd",
+      "source_fallback": "6f03dc69f279644fd834dba918cbfd4956f8f3e9dccd64fdc878f921354d30ec",
+      "source_ready": "26ca432fc353f181d30e15b92d9faa2b054eb605bd6ac18bf785aea724c7a4c8",
+      "slot_live": "b8b34a2816144aa74d906658ba510392291136f6b9184e976ebae6f976100be9",
+      "root": "510acc652771e2cf34f936ee94f69876829d7579c5c58d824652b99584aff125",
+      "root_state": "d6ccbe4a9cb7d4d84ad07a36c28437558486d0ebb2561f161ebec27b76c6788a",
+      "retain": "af1882e1f3fcf815aa6d83cda5eda07fede0edd92a17282ef4f79de6b61bd824",
+      "release_ref": "ea94c5ef93f728ee983bcdc816372eb4df5031165b569db696a0bb7eec753b78",
+      "source_parent": "4d629a591980fa67f44dd75cfdf22487af3011f7d39f39f2ab6be4bae5af75df"
+    },
+    "shared_tables": [
+      {
+        "sha256": "0838e1672824a114dd9b888ffbe526b8343559a59a0ec561d6cc4fa7a195bfc6",
+        "vptr_assignment_sha256": [
+          "f8cab91e45889f3975e5995ab9bffa5f0b619a8f2cf5b98f9086111c37251ea4",
+          "be0c6eaf0244f25a514f0a938e6137f919123cb4c0cc94d1110b54256c191648"
+        ]
+      },
+      {
+        "sha256": "7067fdf84abf12b7789e5cb6ccda8f4bdb0c1898f7b15e8a54d86157b9dba057",
+        "vptr_assignment_sha256": [
+          "13202b4727697684ed9766ec005f24d114cd5fa9aa0b4a1bbfd3557e98f3ee7a",
+          "5925fb3a4616ed63067ec962ac7ba1eb7e55cf70d6268b75fd972f20c05e935c"
+        ]
+      },
+      {
+        "sha256": "9a7eb93bce6439c38fe8db3302a2a4e66c5dee4de413ba92d83c98349333eaad",
+        "vptr_assignment_sha256": [
+          "619ff75c3a9efc1bddda0b479ead16f5640e4730012d9851e8c444882e8c53aa",
+          "b6ded512120926f25523e1d8e21e6014c88a13948e30cecb041b4daa65f168a9"
+        ]
+      },
+      {
+        "sha256": "beb5515d1b96b1d7547c1dc0d57a2a31025b6f38beacc78c6d66372edf92d82a",
+        "vptr_assignment_sha256": [
+          "d85a82d27cd18b4947ae8e0760b350f711e701917bd99c4df32c18ac8c55f1c6",
+          "91c93ef18f35761bd368a6332a95b7dad232384d6083eb1f17230c0eb9426cb4"
+        ]
+      },
+      {
+        "sha256": "f7f837288aac855a811162bc00e4ad5a798ffedff5023202119181c30566c19a",
+        "vptr_assignment_sha256": [
+          "c792ae89b2fc033c7eb4914d3f81bd840152dbb84b57786596158c18569d2c7e",
+          "c792ae89b2fc033c7eb4914d3f81bd840152dbb84b57786596158c18569d2c7e",
+          "c792ae89b2fc033c7eb4914d3f81bd840152dbb84b57786596158c18569d2c7e"
+        ]
+      },
+      {
+        "sha256": "e6120722733792533c27c4de76866ecf47c0323052618772455f1ad04338bac2",
+        "vptr_assignment_sha256": [
+          "14fc2dbf9671fedb66ad095c2135aa15605c9dcc06ce622f0505c83894d073f0",
+          "14fc2dbf9671fedb66ad095c2135aa15605c9dcc06ce622f0505c83894d073f0",
+          "14fc2dbf9671fedb66ad095c2135aa15605c9dcc06ce622f0505c83894d073f0",
+          "14fc2dbf9671fedb66ad095c2135aa15605c9dcc06ce622f0505c83894d073f0",
+          "14fc2dbf9671fedb66ad095c2135aa15605c9dcc06ce622f0505c83894d073f0",
+          "14fc2dbf9671fedb66ad095c2135aa15605c9dcc06ce622f0505c83894d073f0"
+        ]
+      },
+      {
+        "sha256": "0c09d7faed4d5d4b411c9f8a718a17faf3c87874183ebcde2525a77d1d7e5c09",
+        "vptr_assignment_sha256": [
+          "288e6f8f0eb5e12845f65f52d60df67088cf0166f9075b6b48eaea6d59330790",
+          "288e6f8f0eb5e12845f65f52d60df67088cf0166f9075b6b48eaea6d59330790",
+          "288e6f8f0eb5e12845f65f52d60df67088cf0166f9075b6b48eaea6d59330790",
+          "288e6f8f0eb5e12845f65f52d60df67088cf0166f9075b6b48eaea6d59330790",
+          "288e6f8f0eb5e12845f65f52d60df67088cf0166f9075b6b48eaea6d59330790",
+          "b3460e3991e3e934d49bf7bdedf80f6df0504220bc507665eda4f3e1e353bfbe"
+        ]
+      }
+    ],
+    "positive_cases": 314,
+    "unique_executed_instructions": 1123,
+    "case_counts": {
+      "borrowed_getter": 4,
+      "slot_validation": 63,
+      "root_readiness": 90,
+      "ancestor_ownership": 84,
+      "named_request_real_providers": 6,
+      "mixed_original_sources": 54,
+      "publication_updates": 2,
+      "root_state_updates": 3,
+      "release_slot_guard": 8
+    },
+    "execution": "Shared getters, slot validation, readiness, root traversal, state access, retain and release execute completely. Integrated requests also execute original registration, clock and queue-clear helpers.",
+    "exact_checks": [
+      "borrowed publication values and output-reference identity",
+      "structural slot acceptance boundaries",
+      "root readiness and repeated state changes",
+      "ancestor ownership deltas and terminal marker behavior",
+      "ordered role/resource selection and request return flags",
+      "per-node retain calls and root counts",
+      "clock pause and resume after publication-owner release",
+      "queue cleanup counts and allocation-free requests"
+    ],
+    "arithmetic": "Counter and readiness checks are exact. Clock sequences are recorded outputs; this study adds no new floating-point tolerance or wall-clock fidelity claim.",
+    "mutation_controls": {
+      "readiness_state": "Inverting the zero-state readiness predicate rejects the configured ready root.",
+      "retain_mask": "Changing the count mask produces a different increment at a tested boundary.",
+      "release_root_flag": "Removing terminal marker clearing preserves an incorrect opaque marker.",
+      "slot_upper_bound": "Excluding the original inclusive endpoint rejects a tested occupied candidate.",
+      "primary_field": "Reading the fallback publication instead of the primary publication changes the getter result."
+    }
+  },
+  "initial_state": {
+    "resources": "Each source contains real installed clip bodies prepared by original instructions. Every resource has an initialized owner slot and ancestor link.",
+    "roots": "A root terminates its ancestry with a self-reference. Normal integrated cases start with one controlled owner reference per independent root.",
+    "clips": "Integrated queue clips start with no queue reference. Registration acquires the clip and increments its ancestor root.",
+    "publications": "Source fields contain borrowed manager-slot tokens. Updates and root-state changes are explicit controlled inputs, not executed loader or packet transitions.",
+    "providers_remaining": "Directory enumeration, model access, actor predicates, allocation/free and actor notification remain adapters. Source getters, validation, readiness and reference helpers are not stubbed."
+  },
+  "observations": [
+    {
+      "name": "borrowed_publication",
+      "contract": "Both shared getters copy the current publication into the caller output and return that output reference. They do not retain or release resources.",
+      "updates": "Replacing A with B, clearing the publication and restoring A changes the next getter result. The getter does not cache an earlier token.",
+      "coverage": "Four present/absent getter cases and two publication-update sequences."
+    },
+    {
+      "name": "structural_slot_filter",
+      "contract": "The slot validator checks pool membership and rejects entries whose current value has the free-chain form. It is a structural occupancy filter.",
+      "null_resource": "A structurally accepted slot can still contain no resource. Readiness separately rejects that empty resource.",
+      "generation_limit": "No generation comparison or lifetime proof is established by this filter. Allocation, reuse and reclamation remain unqualified.",
+      "coverage": "Sixty-three boundary combinations, including occupied candidates, empty resources and free-chain entries."
+    },
+    {
+      "name": "root_readiness",
+      "contract": "Readiness validates the publication, resolves its resource, follows the ancestor chain and accepts only a zero root-state result.",
+      "child_state": "The selected resource\u2019s local state does not replace the ancestor-root readiness state in these fixtures.",
+      "updates": "Changing the root state changes subsequent readiness results without republishing the token.",
+      "coverage": "Ninety cases across three ancestry depths, six root-state values and five publication forms; three state-update sequences."
+    },
+    {
+      "name": "ancestor_retention",
+      "contract": "Retaining a resource increments ownership along its ancestor chain through the self-referencing root. Releasing reverses those ownership effects for valid owned resources.",
+      "guard": "Release validates each resource\u2019s owner slot. A failed structural check is repeated; two failures leave the tested ownership counts unchanged.",
+      "terminal": "A root\u2019s final release clears an opaque marker. The helper does not directly free the root or invalidate its slot.",
+      "boundary_limit": "Private tests cover the bounded counter representation and unbalanced-release inputs. These storage details are not a native lifetime design.",
+      "coverage": "Eighty-four counter/marker boundary cases and eight release-slot guard cases."
+    },
+    {
+      "name": "queue_owned_ancestry",
+      "contract": "Successful registration retains each clip and its root independently of later publication visibility. Getter copies add no references.",
+      "example": "Two queued clips raise the controlled root count from one to three. Releasing the publication owner leaves two queue-held root references.",
+      "cleanup": "Original queue clear releases both clips, returns the root count to zero and frees both motion nodes. Resource-cache reclamation is not executed."
+    },
+    {
+      "name": "readiness_after_unpublication",
+      "contract": "With queue ownership retained, clocks still advance after the source fields are cleared and the controlled publication-owner reference is released.",
+      "updates": "A non-ready root state pauses those clocks. Restoring zero readiness resumes them without republishing the source.",
+      "scope": "This qualifies clock gating, not record-sampling availability or actual asynchronous loader transitions."
+    },
+    {
+      "name": "mixed_original_providers",
+      "contract": "The earlier source-priority and pending-local contracts persist when original getters, readiness and ownership helpers replace their stubs.",
+      "ownership": "Only admitted resources gain queue references. Clearing queues restores initial root ownership and removes all clip references in these fixtures.",
+      "coverage": "Fifty-four combinations of early preference, primary/fallback readiness and absent, ready or pending local sources."
+    }
+  ],
+  "integrated_example": {
+    "name": "named_request_real_providers",
+    "inputs": {
+      "preferred": true,
+      "root_state": 0
+    },
+    "output": {
+      "return_flag": 0,
+      "mask": 3,
+      "rows": [
+        [
+          0,
+          "base",
+          "idl0"
+        ],
+        [
+          1,
+          "base",
+          "idl1"
+        ]
+      ],
+      "counts": {
+        "directory:base": 3,
+        "clip:base:idl0": 1,
+        "clip:base:idl1": 1
+      },
+      "allocated": 2,
+      "retain_calls": 2,
+      "release_calls": 0,
+      "callbacks": [
+        0
+      ],
+      "clock_after_owner_release": [
+        0.15000000596046448,
+        1.0
+      ],
+      "root_readiness_clock_sequence": [
+        [
+          0.15000000596046448,
+          1.0
+        ],
+        [
+          0.15000000596046448,
+          1.0
+        ],
+        [
+          0.30000001192092896,
+          0.0
+        ]
+      ],
+      "after_owner_release_and_queue_clear": {
+        "counts": {
+          "directory:base": 0,
+          "clip:base:idl0": 0,
+          "clip:base:idl1": 0
+        },
+        "freed": 2
+      }
+    }
+  },
+  "architecture_requirements": {
+    "boundary": "Keep publications, roots, readiness and clip lifetime semantic. Manager pools, actor fields, table slots and packed counter storage stay inside reference adapters.",
+    "owner": "Native acquisition belongs before ActorMotionSystems::Requests through the existing ActorPosePlugins boundary. Preserve one prepared/native pose owner.",
+    "retention": "Publication visibility and clip lifetime are separate. Queue-held decoded clips must remain owned after a publication is replaced or removed.",
+    "readiness": "Refresh clock-readiness inputs from the retained resource\u2019s current root contract. Qualify sampling availability separately before coupling it to that predicate.",
+    "publication": "A frozen source snapshot requires a proven stability contract across the call. These helpers do not establish actual writer serialization.",
+    "cleanup": "Reuse7m8.11.1 for appearance/model replacement, disconnect and deactivation. Do not copy guest resource counters into native entities."
+  },
+  "remaining": {
+    "parent": "kuluu-next-2z6w.9.14 remains in progress.",
+    "publication_writers": "kuluu-next-2z6w.9.14.2 retains live class selection, actual publication writes, pending/replacement handoff, unload and disconnect ownership.",
+    "sampling": "Clock gating is qualified here. Pending-root record consumption still needs canonical evidence before readiness integration.",
+    "paired_fidelity": "No new native implementation or matched live comparison occurred in this research turn."
+  },
+  "limits": [
+    "Only the identified shared getter implementations are qualified. Other virtual implementations and actual actor-class selection remain unqualified.",
+    "Owner removal and state transitions are controlled fixture inputs. They do not qualify the real actor publication writer or loader state machine.",
+    "Directory ownership, slot allocation/reuse, cache reclamation, background loading and thread serialization remain outside this execution.",
+    "Malformed or cyclic ancestry is not qualified. Normal resources use the initialized self-root convention.",
+    "No production source or client executable was changed. No game account, settings or server state was used. Raw layouts remain ignored."
+  ]
+}
