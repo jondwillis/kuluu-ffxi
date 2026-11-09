@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.6",
+  "parent_acceptance": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Qualified original graphics-wrapper fallback and shared member reference ownership with controlled backend results. Animated model trees and actual GPU/backend behavior remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions. No community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Prepared scene state and controlled graphics interfaces, creation results and resource reference counters. Actor/model roots remain otherwise empty. No live client or graphics settings apply.",
+    "predecessors": [
+      "docs/base-actor-constructor-observations.json",
+      "docs/descriptor-constructor-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/shared_graphics_members.py",
+    "recipe_sha256": "f9d814c0e0c2f24370d91925b1a33c567b2cc74839eaae11de6246822d3273b0",
+    "parent_recipe_sha256": "3b4e75192323694bede4891c9842b0e127f38f7791dbaad3218f4b27ed3ce2ee",
+    "interpreter_sha256": "3504764ee6b42afeb3ea58c61e5433f27ea57acc288001d53ab7c41ef99f6fe2",
+    "report_sha256": "67144f42b37ceafd8fe2bf383bda9fc03a9dc5dec959f52fc6951764af8b71b9",
+    "instruction_regions": {
+      "graphics_create": {
+        "sha256": "cd6922630a55a505cb6d61cc1194d4e76fe729477a5c418d1b3b6d80ae9ea603",
+        "patches_hooks_wraps": []
+      },
+      "storage_release": {
+        "sha256": "b96829b4c690171ac4ff58bf3d9e1229e3e3569559a0f7c87b0d24d1ed0ab60f",
+        "patches_hooks_wraps": []
+      },
+      "optional_release": {
+        "sha256": "d5593bd99b8a3193801879458e8ae29e0950dd99bf420e54f42f6adc171dc234",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 36,
+    "unique_executed_instructions": 2547,
+    "instruction_count_scope": "Original actor, graphics-wrapper and member cleanup instructions are counted. Fixture preparation and backend providers are excluded.",
+    "mutation_controls": [
+      "first_accept",
+      "storage_retain",
+      "optional_retain",
+      "storage_release",
+      "optional_release",
+      "storage_member",
+      "optional_member"
+    ],
+    "suite_counts": {
+      "single_actor_success": 20,
+      "partial_resource_failure": 2,
+      "late_shared_resource_creation": 2,
+      "shared_cache_two_actors": 4,
+      "all_candidates_fail": 2,
+      "selected_actor_retirement": 6
+    },
+    "execution": "Original graphics-wrapper candidate selection, member construction, shared handle retention, per-actor release and actor retirement execute.",
+    "providers": {
+      "graphics_query": "Supplies a controlled candidate code and query-result storage. Actual backend query semantics are unqualified.",
+      "graphics_creation": "Accepts a scripted attempt or rejects every attempt. Successful creation returns a prepared resource with one reference.",
+      "resource_references": "Controlled retain/release endpoints validate resource identity and count transitions. Internal backend/device ownership is not modeled.",
+      "inherited_boundaries": "RNG, actor type filtering, absent shared actor handles, heaps and selected spatial setters retain their documented providers."
+    },
+    "provider_audit": "Every case records provider calls and rejects calls outside the declared boundary set. The original graphics creation wrapper is no longer a provider.",
+    "backend_results": "Success statuses 0 and 1; failure status has the signed high bit set. Scripted acceptance is not a real format-support observation.",
+    "queried_codes": [
+      777,
+      21
+    ],
+    "viewport": "Original getters supply the prepared 1280 by 720 request dimensions."
+  },
+  "observations": [
+    {
+      "name": "candidate_fallback",
+      "fixed_candidates": [
+        21,
+        25,
+        22,
+        24
+      ],
+      "contract": "The wrapper tries these four candidate codes in order, then the queried code. It stops on the first nonnegative backend status.",
+      "scope": "All five accepted-attempt positions are tested. The queried code is not deduplicated when it repeats an earlier fixed candidate."
+    },
+    {
+      "name": "all_failed",
+      "contract": "When all five attempts fail, the original wrapper returns no resource. Member construction and actor cleanup complete with absent graphics members.",
+      "scope": "This qualifies the controlled failure path, not actual backend availability or out-of-memory behavior."
+    },
+    {
+      "name": "shared_creation_and_retention",
+      "contract": "Under the controlled creation contract, each populated shared global receives the newly created resource. Each actor member retains it once.",
+      "count_contract": "The tested resource count is 1 plus the number of live actors using that shared member.",
+      "secondary_output": "The tested secondary outputs remain empty."
+    },
+    {
+      "name": "cache_reuse",
+      "contract": "A second actor uses the two populated shared globals without additional creation requests. Both deletion orders balance each actor's retains and releases.",
+      "scope": "Same prepared dimensions and state. Resize, format changes, cache replacement and final cache shutdown remain unqualified."
+    },
+    {
+      "name": "partial_failure",
+      "contract": "With only the first shared resource populated, the second member retries creation for the next actor. Failed member creation does not consume the successful member's reference.",
+      "cleanup": "Both actor deletion orders leave one reference on the populated shared resource."
+    },
+    {
+      "name": "late_shared_creation",
+      "contract": "After initial member failure, constructing another actor can populate that shared cache. The first actor's missing member remains empty in the tested sequence.",
+      "ownership": "The two actors retain different resource sets. Both deletion orders release exactly the references each actor acquired.",
+      "limit": "No subsequent callback or frame update runs. This does not establish a live recovery defect or exclude later repair."
+    },
+    {
+      "name": "selected_actor_retirement",
+      "contract": "Three selected actor classes retire with populated graphics members in six cases, including first-candidate and final-candidate success.",
+      "cleanup": "Original member destructors release actor references. Owned initialization tasks, allocated descriptors, entity registrations and assignment counters balance.",
+      "remaining_references": "After all tested actors retire, each created resource retains one reference alongside its shared global handle.",
+      "limit": "This is consistent with shared-cache ownership under the controlled backend contract. It does not prove final backend resource release."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Later integration reuses ActorPosePlugins and the appearance/lifecycle boundary. Guest graphics interfaces stay inside adapters.",
+    "ownership": "Keep shared graphics ownership, per-actor member ownership and animation source/clip ownership distinct.",
+    "cleanup": "Per-actor cleanup releases only acquired actor references. Shared-cache replacement and shutdown need separate lifecycle contracts.",
+    "providers": "Backend resource contracts require their own verification. CPU reference balance does not establish GPU correctness or rendered fidelity.",
+    "profiles": "No production or profile changes. Native and live reference acceptance remain in the parent.",
+    "availability": "Expose graphics-member availability separately from animation-source availability. Keep backend ownership in the appearance/lifecycle owner."
+  },
+  "remaining_parent_acceptance": [
+    "Qualify actual backend creation/query semantics and device/resource lifetime.",
+    "Qualify shared graphics-cache replacement, resize and final shutdown.",
+    "Qualify populated animated model trees, source directories and queued clips.",
+    "Map actual actor roles and active callback/resource admission.",
+    "Verify matched native/reference rendered animation and lifecycle scenarios."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session.",
+  "recovery_followup_bead": "kuluu-next-2z6w.9.14.2.7"
+}
