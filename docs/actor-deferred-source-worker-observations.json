@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Qualified deferred worker initialization and polling. Attachment cancellation, source lifetime and live delivery remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions. No reconstructed source or community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled resource roots, slot contents, worker storage and callback endpoints. No live client or server.",
+    "predecessors": [
+      "docs/named-source-provider-observations.json",
+      "docs/actor-cached-source-dispatch-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/deferred_worker.py",
+    "recipe_sha256": "e5c96f16868a3b641add12f0dc2b6366c4a4e903d60e1d0e97bae2654092d5a6",
+    "parent_recipe_sha256": "3ec31ab63916b45c50f04c489c940d7c71fb908f2a6f2074a8b9982ed320bcd0",
+    "report_sha256": "5aa7b70e38bae279d4bbace7984b0501bf0bf10af45aa5d974ed831ec3c14614",
+    "instruction_regions": {
+      "worker_initialize": {
+        "sha256": "1f443975a47c73a48be0c73c68397c4cd532876b5866a0e1fef448e50e625b1c",
+        "patches_hooks_wraps": []
+      },
+      "worker_poll": {
+        "sha256": "bb76c111fbcf1de46ecaab029ce825d184dedccd5e494017714bff51248cf645",
+        "patches_hooks_wraps": []
+      },
+      "worker_schedule": {
+        "sha256": "f44e6baa34330390c273d91d9456b8244d66d9f9467e8a29cf7823bd7e09dc13",
+        "patches_hooks_wraps": []
+      },
+      "slot_release": {
+        "sha256": "c67a342f71bfb34884e22cb591a3c420099f2a930c2302b441da3d5d4fa27e82",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 77,
+    "unique_executed_instructions": 217,
+    "mutation_controls": [
+      "pending_gate",
+      "invalid_gate",
+      "context_clear"
+    ],
+    "coverage": "75 initialization/polling contexts and two pending-to-completion sequences.",
+    "execution": "Original initialization, scheduling wrapper, polling, structural validation, root readiness and slot release execute.",
+    "providers": "Scheduler insertion, callback body and deleting destructor remain explicit providers. Worker storage is prepared without its constructor.",
+    "checks": "Exact argument forwarding, stack balance, pending result, callback-before-deletion ordering, context clearing and unchanged resource counters."
+  },
+  "observations": [
+    {
+      "name": "borrowed_source_initialization",
+      "contract": "Initialization copies the source token, callback, context and flag byte, then submits zero scheduling priority.",
+      "ownership": "No retain or release helper executes in these initialization and polling paths. This does not establish source lifetime safety."
+    },
+    {
+      "name": "pending_source_wait",
+      "contract": "A structurally accepted source with a non-ready root leaves the context intact and returns false without callback or deletion.",
+      "flag_scope": "Tested flag bytes zero, one and 255 do not change this polling decision."
+    },
+    {
+      "name": "ready_or_invalid_delivery",
+      "contract": "A ready source or rejected structural slot invokes the callback with the original token and context, clears the context, then requests deletion.",
+      "return": "These completed polls return true.",
+      "limits": "Callback effects and destruction remain providers. This study does not prove safe access after actual deletion."
+    },
+    {
+      "name": "slot_contents_distinction",
+      "contract": "An in-range slot containing zero passes structural validation but fails readiness, so polling waits. A free-list-linked slot is rejected and delivered.",
+      "transition": "Original slot release changes a pending live fixture into the rejected-slot delivery path.",
+      "limit": "The manager free-list head is prepared as an in-range sentinel. This is controlled execution, not proof of live release timing."
+    },
+    {
+      "name": "readiness_transition",
+      "contract": "Changing the controlled pending root to ready permits callback delivery on the next poll.",
+      "timing": "No frame cadence, scheduler fairness or automatic wakeup timing is established."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the existing appearance/lifecycle extraction. Keep guest slot layouts inside adapters.",
+    "contracts": "Represent pending, ready and failed completion separately. Give request contexts, callbacks and source leases explicit owners.",
+    "ordering": "Resolve completion before source publication and pose Requests. Cleanup must prevent callbacks from targeting retired actors.",
+    "profile": "No production profile changes. Invalid-lifetime effects are not a fidelity target."
+  },
+  "remaining_acceptance": [
+    "Actual worker construction, scheduler insertion and deleting destructor.",
+    "Actor attachment cancellation, callback-context cleanup during cancellation and source ownership while queued.",
+    "Cache marker lifetime, slot reuse and actual release ordering.",
+    "Integrated original completion and real model effects.",
+    "Matched native/reference live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only an ignored research adapter and public specifications changed. Production behavior is unchanged."
+}

@@ -143,7 +143,8 @@
       "weak_identity": "Inverting identity comparison changes completion admission.",
       "delivery_cleanup": "Omitting context release leaves the captured completion context unfreed.",
       "root_filter": "Accepting a matching child instead of its root changes selection and marker effects."
-    }
+    },
+    "worker_followup": "docs/actor-deferred-source-worker-observations.json"
   },
   "observations": [
     {
