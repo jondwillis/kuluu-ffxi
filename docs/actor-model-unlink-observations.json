@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.11",
+  "status_scope": "Qualified original single-item unlinking from constructed model and resource-node lists. Actual replacement callers and rendered acceptance remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions. No community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Uses the predecessor constructed actor and synthetic matching resource records. Normal actor updates remain paused; no live client or server is used.",
+    "predecessors": [
+      "docs/actor-source-model-nodes-observations.json",
+      "docs/actor-model-cleanup-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/model_unlink.py",
+    "recipe_sha256": "e2e1be63213a83ba7a5653b02da4254856690b3990be87933707682f8029bb70",
+    "parent_recipe_sha256": "0e6cac7c714caaa922a1872e8e2a10dba9ebde4a34166b5fbf6cb7ecb86b48cd",
+    "interpreter_sha256": "bab02b4c45c7a4b600c3cda3d4582c48aca61a6d299cf69abfa4d3a64e180a52",
+    "report_sha256": "a0821d502687ec7a42591527eabc4422ef8f81b5eb0dc622ff5a28be87ab42e6",
+    "additional_instruction_regions": {
+      "node_find_link": {
+        "sha256": "2d34804cccd715bd1eaea685cd9d8a4f25cd1570e1c210c17f2c6730fb5025b9",
+        "patches_hooks_wraps": []
+      },
+      "node_remove": {
+        "sha256": "8582e60dd5cdaae08ae7bb6f24712030e2f80ba26dbab8100db5ce78406f9936",
+        "patches_hooks_wraps": []
+      },
+      "model_find_link": {
+        "sha256": "eb1b5aca166c6586b4dd8270cfac600f1336d9c79c1e77164f8a5caa2452c515",
+        "patches_hooks_wraps": []
+      },
+      "model_remove": {
+        "sha256": "8582e60dd5cdaae08ae7bb6f24712030e2f80ba26dbab8100db5ce78406f9936",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 76,
+    "unique_executed_instructions": 4038,
+    "instruction_count_scope": "Combined constructed initialization, source traversal, registration, selected unlinking and final actor retirement. Fixture preparation is excluded.",
+    "mutation_controls": [
+      "model_link_clear",
+      "node_link_clear",
+      "model_predecessor",
+      "node_predecessor"
+    ],
+    "coverage": "Twenty-four model-removal cases and fifty-two node-removal cases cover both registration variants, absent targets, repeated removal and final teardown.",
+    "models": "One or three original model containers hold one or two resource nodes each. Head, middle and tail model removal are covered.",
+    "nodes": "One or two explicit source applications create lists of one, two or four nodes. Head, middle and tail node removal are covered.",
+    "pending_scope": "Node-removal cases include initially ready and pending roots. Extra model containers are created after ready initialization.",
+    "execution": "Original link lookup, predecessor update, next-link clearing and virtual recursive deletion execute. Construction, resource retention and final retirement remain original execution.",
+    "provider_audit": "The predecessor strict provider audit remains active, with the same explicit secondary-buffer heap endpoints.",
+    "providers": "Controlled graphics backend, type filter, RNG, heap endpoints and two selected spatial setters retain their predecessor boundaries. Node and buffer allocation succeeds.",
+    "lifetime_checks": "Logical retirement guards reject duplicate freeing and later retired-storage access. Actor freeing requires complete node and buffer cleanup.",
+    "repeat_scope": "Repeated application is explicitly invoked to form longer lists. No automatic source-replacement caller or normal update admission is established."
+  },
+  "observations": [
+    {
+      "name": "selected_model_removal",
+      "contract": "Removing a present model first redirects its predecessor to the next sibling. It clears the selected model next link before virtual deletion.",
+      "ownership": "The selected model and its registered nodes are destroyed. Surviving model order, node lists and source ownership remain intact."
+    },
+    {
+      "name": "selected_node_removal",
+      "contract": "Removing a present resource node first redirects its predecessor and clears its next link. Virtual deletion then releases only that selected node.",
+      "ownership": "The selected resource and its ancestor lose one owner. Surviving resource owners, node order and model-container ownership remain intact.",
+      "extended": "Extended-node deletion frees its secondary buffer before common resource/node cleanup."
+    },
+    {
+      "name": "membership_admission",
+      "contract": "Present targets return success. An absent target or repeated removal returns failure without additional freeing or ownership changes.",
+      "limit": "Admission uses current list membership. This does not establish generation safety after allocator address reuse."
+    },
+    {
+      "name": "recursive_boundary",
+      "contract": "Clearing the selected next link prevents its recursive destructor from consuming surviving siblings.",
+      "controls": "Suppressing either predecessor publication or either next-link clear breaks surviving-list or lifetime checks."
+    },
+    {
+      "name": "final_retirement",
+      "contract": "Final actor retirement frees all remaining models, nodes and buffers exactly once. Task, worker, context, entity-list, scheduler and counter checks also balance.",
+      "source_state": "Resource owners return to zero and the prepared root returns to its predecessor cache state.",
+      "limit": "The external root owner remains. Actual resource graph destruction and installed-resource cleanup are outside this experiment."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Later appearance/lifecycle integration owns model membership, resource-node membership and deletion. ActorPosePlugins consumes semantic availability after lifecycle updates.",
+    "contract": "Distinguish removing one item from recursively destroying an owned chain. Transfer membership before invoking deletion and releasing selected source ownership.",
+    "identity": "Define caller ownership and generation admission independently. Pointer membership alone cannot establish safe admission after reuse.",
+    "profiles": "No production or profile changes. Keep guest layouts inside adapters and preserve one publication/model owner."
+  },
+  "remaining_acceptance": [
+    "Identify and execute actual replacement, equipment-change, unload and disconnect callers.",
+    "Qualify normal actor updates, active consumers and queued-motion interactions during removal.",
+    "Qualify installed resource contents, actual graph reclamation and allocator reuse admission.",
+    "Verify matched native/reference lifecycle and rendered animation scenarios."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+}

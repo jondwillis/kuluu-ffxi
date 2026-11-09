@@ -162,5 +162,6 @@
     "Verify matched native/reference rendering, animation timing and lifecycle scenarios."
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
-  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session.",
+  "single_item_removal_extension": "docs/actor-model-unlink-observations.json"
 }
