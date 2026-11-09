@@ -96,8 +96,11 @@ pub(super) fn server_ack_matches(
             dialog.set_registration_result(result.result)
         }),
         map::s2c::REQSUBMAPNUM => decode::ReqSubMapNum::decode(sub.data).is_ok_and(|result| {
+            if dialog.pending_tag() != Some(PendingTag::SubMapNum) {
+                return false;
+            }
             dialog.set_submap_num(result.map_num);
-            dialog.pending_tag() == Some(PendingTag::SubMapNum)
+            true
         }),
         map::s2c::EVENTUCOFF => {
             if super::eventucoff_mode_of(sub.data)

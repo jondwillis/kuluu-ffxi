@@ -711,6 +711,103 @@ async fn submap_reply_contract() {
     assert!(!server_ack_matches(&mut host.dialog, &packet));
 }
 
+#[tokio::test]
+async fn submap_rejected_reply_preserves_result_during_dialogue() {
+    rejected_submap_reply_preserves_result(false).await;
+}
+
+#[tokio::test]
+async fn submap_rejected_reply_preserves_result_during_another_request() {
+    rejected_submap_reply_preserves_result(true).await;
+}
+
+async fn rejected_submap_reply_preserves_result(other_request: bool) {
+    const OP_SUBMAP: u8 = 0xA6;
+    const ACCEPTED_MAP: u32 = 77;
+    let mut program = vec![OP_SUBMAP, 0];
+    if other_request {
+        program.extend([0x43, 0, 0x43, 1]);
+    } else {
+        program.extend([OP_SUBMAP, 2]);
+        operand(&mut program, WORK_GIL);
+        message(&mut program, 0);
+    }
+    program.extend([OP_SUBMAP, 2]);
+    operand(&mut program, WORK_GIL);
+    message(&mut program, 0);
+    program.push(OP_EXECEND);
+    let mut host = Host::new(
+        EventDat {
+            blocks: vec![block(program, vec![0])],
+        },
+        FARE,
+    )
+    .await;
+    assert!(!server_ack_matches(
+        &mut host.dialog,
+        &framing::SubPacket {
+            opcode: map::s2c::REQSUBMAPNUM,
+            sequence: 0,
+            data: &[1, 2, 3],
+        }
+    ));
+    assert_eq!(
+        host.dialog.pending_tag(),
+        Some(ffxi_event::PendingTag::SubMapNum)
+    );
+    let body = ACCEPTED_MAP.to_le_bytes();
+    assert!(server_ack_matches(
+        &mut host.dialog,
+        &framing::SubPacket {
+            opcode: map::s2c::REQSUBMAPNUM,
+            sequence: 0,
+            data: &body,
+        }
+    ));
+    let step = host.step(Drive::ServerAck);
+    if other_request {
+        assert!(matches!(step.advance, Advance::Waiting));
+        assert!(matches!(
+            host.dialog.pending_tag(),
+            Some(ffxi_event::PendingTag::SendTag { .. })
+        ));
+    } else {
+        let Advance::Frame(frame) = step.advance else {
+            panic!("accepted submap reply did not publish dialogue");
+        };
+        assert_eq!(frame.nums[0], ACCEPTED_MAP as i32);
+        assert_eq!(host.dialog.pending_tag(), None);
+    }
+    for body in [&999u32.to_le_bytes()[..], &[1, 2, 3][..]] {
+        assert!(!server_ack_matches(
+            &mut host.dialog,
+            &framing::SubPacket {
+                opcode: map::s2c::REQSUBMAPNUM,
+                sequence: 0,
+                data: body,
+            }
+        ));
+    }
+    let step = if other_request {
+        assert!(matches!(
+            host.dialog.pending_tag(),
+            Some(ffxi_event::PendingTag::SendTag { .. })
+        ));
+        let release = host.step(Drive::ServerAck);
+        release
+            .send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+            .await
+            .unwrap();
+        host.step(Drive::Tick(0.0))
+    } else {
+        host.step(Drive::Choice(0))
+    };
+    let Advance::Frame(frame) = step.advance else {
+        panic!("event did not continue after rejected submap reply");
+    };
+    assert_eq!(frame.nums[0], ACCEPTED_MAP as i32);
+}
+
 async fn submap_reply_cancellation_diagnostic_contract() {
     const OP_SUBMAP: u8 = 0xA6;
     const OP_UNSUPPORTED_FRIENDPASS: u8 = 0x87;
