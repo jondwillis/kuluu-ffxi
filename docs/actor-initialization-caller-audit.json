@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.2",
+  "status_scope": "Static caller evidence only. Live repeated-start reachability, caller preconditions and disconnect ordering remain open.",
+  "scope": "Direct call inventory, exact address-literal inventory and export lookup for the identified original initialization-task start helper.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original image and metadata. No community implementation or reconstructed source is used as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Read-only PE section, instruction, metadata and export inspection. No client, server, rendering, assets, addons or overlays were used.",
+    "predecessors": [
+      "docs/actor-retirement-task-observations.json",
+      "docs/actor-creation-source-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/task_caller_audit.py",
+    "recipe_sha256": "6981be5557c148e947d7126583d67706c5753db1dcf614a43bd0111b4db39c40",
+    "provider_recipe_sha256": "3ec31ab63916b45c50f04c489c940d7c71fb908f2a6f2074a8b9982ed320bcd0",
+    "report_sha256": "25710b5ebf9906e6f58fab6b65355430d3a6cf4375bbce87f4821087dcb7d545",
+    "executable_sections": [
+      {
+        "sha256": "4743330d7327d18676326d0ba71b327987ab95ca01d30702aae95744573a2067",
+        "size": 3307520
+      },
+      {
+        "sha256": "b6c352ea9095bb8c6ecb5a7dc890e213fddd8401f22b9b3834fcfef356c138ca",
+        "size": 1989632
+      }
+    ],
+    "scan": "Every byte position in executable sections is checked for a direct near-call or near-jump encoding targeting the helper.",
+    "qualification": "Each candidate matches a metadata function and a decoded call instruction. Caller ranges decode completely and pass patch/hook/wrapper exclusion checks.",
+    "cross_check": "The byte-scan results match the earlier function-disassembly inventory exactly.",
+    "literal_scan": "The unpacked image is searched for the complete target address. Export entries are checked separately.",
+    "runtime_execution": false
+  },
+  "findings": {
+    "direct_call_count": 10,
+    "exact_address_literal_count": 0,
+    "matching_export_count": 0,
+    "caller_context": "All identified direct caller bodies contain initialization-like prefixes. No direct hot-update caller was established by this inventory.",
+    "call_count_scope": "Each identified caller body contains one direct start call. This does not establish one call per actor lifetime.",
+    "retirement_scope": "The prior repeated-start counterexample deliberately invokes the start helper twice. This audit does not establish that live callers produce that sequence."
+  },
+  "callers": [
+    {
+      "caller_label": "caller_01",
+      "function_range_sha256": [
+        "6e875ecf6eb808c84ed93b29b6a19e17cceabda3a9fc675b212fdf2459711a06"
+      ],
+      "call_instruction_sha256": "f5e23eaab45357b667998577fc41229a92be1177ef8c36847f5c1ed398af65e4",
+      "instruction_count": 292,
+      "direct_start_calls_in_body": 1,
+      "static_context": "Factory with allocation and actor initialization before the start call."
+    },
+    {
+      "caller_label": "caller_02",
+      "function_range_sha256": [
+        "37887a1c408196fca66a69e7d826a4cd44c5ff9d6a1f00653f9f93d1480da013"
+      ],
+      "call_instruction_sha256": "0932dc19122ac4a4d3855504b3d05579c3eb9f2597675257a92bb312b1aec9ec",
+      "instruction_count": 79,
+      "direct_start_calls_in_body": 1,
+      "static_context": "Nested actor initialization followed by virtual-table and member-field writes."
+    },
+    {
+      "caller_label": "caller_03",
+      "function_range_sha256": [
+        "81b5a54caa2273f3dfed98846f4b64b4a0ffeebe58954f62665afe5c53b85fce"
+      ],
+      "call_instruction_sha256": "db141dfd26bb92d37b28887cc5e780c6846fff7d770579dc82e39cc4d83954ad",
+      "instruction_count": 54,
+      "direct_start_calls_in_body": 1,
+      "static_context": "Base initialization, auxiliary allocation and member writes before task start."
+    },
+    {
+      "caller_label": "caller_04",
+      "function_range_sha256": [
+        "4ccfd2b9aebd806b0fb1a3726693f96b7e0ba52bf64d97acd3777f22ae0a18f9"
+      ],
+      "call_instruction_sha256": "a14a34de8a779d479b68000c32283eb79cf8fbfb0b277eae2cf0947a6f66d1e6",
+      "instruction_count": 53,
+      "direct_start_calls_in_body": 1,
+      "static_context": "Base initialization, auxiliary allocation and category writes before task start."
+    },
+    {
+      "caller_label": "caller_05",
+      "function_range_sha256": [
+        "128b43e7311ae5c1cfd48fcc25f462e675ba2ae07b7ace0a70db5ffad6cd0a7e"
+      ],
+      "call_instruction_sha256": "7302bcbdf663efb77ad7e33b47b64a706211a1cb4441ea63bdd4d473c43cb4ae",
+      "instruction_count": 64,
+      "direct_start_calls_in_body": 1,
+      "static_context": "Base initialization, auxiliary allocation and member writes before task start."
+    },
+    {
+      "caller_label": "caller_06",
+      "function_range_sha256": [
+        "1770b028caeddbf02224a55cb48f94d770de1682f0064c2e23e43fe2e597dde5"
+      ],
+      "call_instruction_sha256": "3fcf6d72b37b87b79f563cc8b9ff1683e6aca05f09dd1ee759e205d02e03bd45",
+      "instruction_count": 23,
+      "direct_start_calls_in_body": 1,
+      "static_context": "Base and embedded-member initialization before task start."
+    },
+    {
+      "caller_label": "caller_07",
+      "function_range_sha256": [
+        "47f7e3fdfa663d58892c8d53ef1a4ce6ec170502c9f636c6718615afe0d94821"
+      ],
+      "call_instruction_sha256": "8ec3f433a757adf9567763beab26aef0b0159b31b89a1240e9f995c576f69599",
+      "instruction_count": 97,
+      "direct_start_calls_in_body": 1,
+      "static_context": "Base and member initialization, followed by a guarded start call."
+    },
+    {
+      "caller_label": "caller_08",
+      "function_range_sha256": [
+        "bc191265ac0fde4a7340ac0961c1090d0a6c55ab94a284114808d0ccabc76805"
+      ],
+      "call_instruction_sha256": "115821b3f8d196e24f95840435d3d17d024dfd4c85ac94b3cf55503f6a42f466",
+      "instruction_count": 105,
+      "direct_start_calls_in_body": 1,
+      "static_context": "Base and member initialization, descriptor assignment and a task-start call."
+    },
+    {
+      "caller_label": "caller_09",
+      "function_range_sha256": [
+        "a803f1ae969ed2dfa1b01e496f506e5076d2b100b28f5a45d6b7094485f558ed"
+      ],
+      "call_instruction_sha256": "4dabb1b6b2c4bd1bf7d3ee897a43fb5004b039bed248e65f577dfe4a5cb148d6",
+      "instruction_count": 74,
+      "direct_start_calls_in_body": 1,
+      "static_context": "Base and member initialization, descriptor assignment and a task-start call."
+    },
+    {
+      "caller_label": "caller_10",
+      "function_range_sha256": [
+        "2b159724b2b33d4c189c84edc79d011fa1c008422cf4dd20cb2a05ba1a90b44d"
+      ],
+      "call_instruction_sha256": "11a1f31f8f5154213606a9432cd2b54b47b5b0496d6e47137cfc133a080ca1d0",
+      "instruction_count": 176,
+      "direct_start_calls_in_body": 1,
+      "static_context": "Base/member initialization and actor linking, followed by a guarded start call."
+    }
+  ],
+  "limitations": [
+    "Static initialization-like context does not establish constructor preconditions or fresh storage.",
+    "Computed addresses, external modules, generated code and indirect call paths are not excluded.",
+    "Reconstruction on existing storage and reentrancy through other services remain unqualified.",
+    "No original caller was executed during this audit. The inventory does not establish live frequency or timing."
+  ],
+  "architecture_direction": {
+    "baseline": "Retain the qualified zero/one-task lifecycle as covered behavior. Do not present the injected repeated-start sequence as a proven live update bug.",
+    "ownership": "Preserve actor lifetime safety when implementing the source owner. Qualify supported repeated-start policy from caller evidence before changing scheduling.",
+    "integration": "Reuse ActorPosePlugins and the appearance/lifecycle extraction. Keep source acquisition before Requests with one active publication owner.",
+    "selection": "No production plugin or profile selection changes."
+  },
+  "remaining_acceptance": [
+    "Executable caller scenarios and original constructor/source mapping.",
+    "Live replacement, disconnect and actual repeated-start reachability.",
+    "Cancellation and populated actor/controller cleanup behavior.",
+    "Matched native/reference live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored inspection recipes and public evidence documents changed. This audit establishes no new observable client behavior."
+}
