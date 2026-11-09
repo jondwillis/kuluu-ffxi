@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-2z6w.9.12",
+    "kuluu-next-2z6w.9.13"
+  ],
+  "scope": "Independent corrections to named jump traversal, explicit-role suppression and notification order. The existing prepared-actor integration remains explicitly selected.",
+  "identity": {
+    "base_commit": "0a9891949445833fd0993c57b7138163f63c4ae2",
+    "source_sha256": {
+      "ffxi-actor/src/named_motion.rs": "85bf6b269d9c493c454973d126d82aca916ee4391a5bdc345677926ac358a295",
+      "ffxi-actor/src/named_motion/tests.rs": "bb5b23620f675acbc920ea48fe91d3a76715f77c71c86d65e8aad5375707db89",
+      "ffxi-actor/src/named_motion/tests/sources.rs": "abb89d47472cf2c770475cdd242a9172f74ad7468301cadf304a4370272285da",
+      "ffxi-actor/src/named_motion/source_cases.json": "d62d0f3407a50e46e054b929677ba4ec6f3fa722e105c2d1e77c7f905b45542b",
+      "kuluu-render/tests/actor_pose_capture.rs": "ab111b7d11b55ca024cf8ab0e122a9387182db817e1affdbb4f9623921fe6db6"
+    },
+    "isolated_source_root": "/private/tmp/kuluu-flying-death-20261108",
+    "isolated_git_head_is_not_source_identity": true
+  },
+  "specifications": [
+    "docs/named-motion-source-observations.json",
+    "docs/named-motion-request-observations.json",
+    "docs/named-motion-routing-native-observations.json"
+  ],
+  "changes": {
+    "jump_walk": "Complete the main child-to-ancestor lookup before searching exact run1 in the terminal directory. Do not revisit child-only run1.",
+    "role_resolution": "Apply jmp* role-one suppression after resolving explicit roles. Explicit role five or six can therefore select child jmp1 before parent jmp0.",
+    "notification": "Notify body start after the registration attempt. Successful callbacks observe the newly registered node. Failed allocation still notifies; missing models remain suppressed.",
+    "ownership": "Reuse MotionQueue, FfxiRenderActor::request_prepared_motion and ActorPosePlugins. Requests still run before Pose with one active pose owner.",
+    "cleanup": "Source views remain call-scoped. Queue-owned clip references survive publication removal and release when their roles clear.",
+    "selection": "The application retains its existing native selection. Source acquisition and live activation remain open under parent2z6w.9 and9.14."
+  },
+  "regressions": {
+    "before": "Both new replay groups failed on callback-visible queue state. After only the notification fix, event cases passed and jump cases still failed on an incorrect role-one attempt.",
+    "logs": [
+      "artifacts/named-motion-corrections-native-20261109/before.log",
+      "artifacts/named-motion-corrections-native-20261109/notification-only.log"
+    ],
+    "after": "Both groups pass after the independent corrections.",
+    "fixture": "ffxi-actor/src/named_motion/source_cases.json",
+    "fixture_report_sha256": "6b75e088c6deb92b279b8d3635fad5ee7ef6adb4033b195db8df37104d7346e6",
+    "coverage": {
+      "stable_snapshot_contexts": 467,
+      "jump_contexts": 273,
+      "event_cleanup_contexts": 194,
+      "excluded_changing_provider_contexts": 112
+    },
+    "boundary": "The112 changing-provider cases require source-adapter qualification. They are explicitly excluded from this snapshot replay, not reported as native passes."
+  },
+  "verification": {
+    "installed_replay": "All492 previous and467 new installed-resource contexts match. DAT hashes are checked before parsing.",
+    "synthetic_replay": "The same959 contexts match discrete roles, resources, attempts and event contracts with controlled clips.",
+    "exact_checks": [
+      "source and role order",
+      "attempted masks and return flags",
+      "partial allocation plans",
+      "allocate/acquire/notify/release/free order",
+      "callback-visible queue node counts",
+      "registration and modeled resource-release counts",
+      "publication-independent clip retention and final Arc release"
+    ],
+    "tolerance": {
+      "speed": 1e-06,
+      "installed_clock_weight_influence": 1e-05
+    },
+    "core_suite": {
+      "passed": 193,
+      "ignored": 5
+    },
+    "explicit_named_tests": {
+      "passed": 6,
+      "ignored": 0
+    },
+    "renderer_suite": {
+      "passed": 2239,
+      "ignored": 45
+    },
+    "strict_clippy": [
+      "ffxi-actor --all-targets",
+      "kuluu-render --lib --test actor_pose_capture"
+    ],
+    "native_client_check": "kuluu --features native-window passed.",
+    "rendered": {
+      "unchanged_controls": 20,
+      "new_jump_frames": 8,
+      "dimensions": [
+        512,
+        512
+      ],
+      "prior_control_changed_pixels": 0,
+      "maximum_direct_matrix_error": 0.0,
+      "maximum_prior_control_matrix_error": 0.0,
+      "predefined_matrix_tolerance": 1e-05,
+      "jump_scenarios": "Hume child jmp1/run1 versus parent jmp0/jmp2. Derived selection admits parent roles0/2, without child run1. Explicit-five selects child jmp1.",
+      "inspection": "The derived Hume jump rises across four samples. Explicit overlay selection matches its direct control. All eight frames are textured and unclipped. Twenty unchanged control images match the previously inspected frames exactly.",
+      "contact_sheet": "artifacts/named-motion-corrections-native-20261109/hume-jump-contact.png"
+    },
+    "commands_logs_and_receipts": "artifacts/named-motion-corrections-native-20261109",
+    "capture_receipt_sha256": "34842d2544d03bbd356c8f741543d11fdf1693a8293b5c5b0caf56cc57f5c497",
+    "source_isolation": "Owning source hashes match the isolated verification copy. Concurrent shared-tree changes were preserved.",
+    "cleanup": "All three renderer/capture processes exited0 and were reaped. Final process inspection found no remaining owned capture or build. Metal reservation released in kie1. No account, input, settings, control port or server mutation."
+  },
+  "limits": [
+    "The real source-provider generation, readiness and ownership contract remains unqualified in2z6w.9.14.",
+    "Native snapshots require stable publications during each request. Changing getter or list-link behavior is not implemented by this API.",
+    "Private original callback bookkeeping is not exposed as a native callback parameter. Final attempted masks and callback-visible queue state are checked.",
+    "Reentrant callbacks, provider exceptions and invalid numeric original behavior remain unqualified. The host API retains its explicit validation errors.",
+    "Offline queue and rendering checks do not establish live attack, death, movement or effective frame-pacing fidelity. Parent2z6w.9 remains open."
+  ]
+}

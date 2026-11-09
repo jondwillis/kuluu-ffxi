@@ -581,6 +581,101 @@ fn production_actor_idle_and_battle_pose_capture() {
                 < 0
         );
         capture(&queue, "queue-held", &mut app);
+        if std::env::var("KULUU_ACTOR_CAPTURE_JUMP").is_ok_and(|value| value == "1") {
+            assert!(humem && named_probe);
+            let mut jump_clips = std::collections::HashMap::new();
+            for (file, expected_hash) in [
+                (
+                    7072,
+                    "876ac423db19a85fa2bbf8ca41f53bad09fb6a3c064f864572998cd33f91674f",
+                ),
+                (
+                    7075,
+                    "3b2a34d19d06a2f3ee9890938052528ff679f8af3c7565365575e8c49ba1a8b2",
+                ),
+                (
+                    9672,
+                    "1562f3017d04abd67d4350865b01b8e4163c9dc59698122022554f4e4a20b911",
+                ),
+            ] {
+                let bytes = std::fs::read(root.path_of(&root.resolve(file).unwrap())).unwrap();
+                assert_eq!(ffxi_dat::resource_sha256(&bytes), expected_hash);
+                for clip in
+                    ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes).collect_animations()
+                {
+                    jump_clips
+                        .entry((file, clip.id.as_str()))
+                        .or_insert_with(|| Arc::new(clip));
+                }
+            }
+            let jump_clip = |file, name: &str| jump_clips[&(file, name.to_owned())].clone();
+            let child = [
+                MotionResource {
+                    role: MotionRole::try_from(1).unwrap(),
+                    clip: jump_clip(7072, "jmp1"),
+                },
+                MotionResource {
+                    role: MotionRole::try_from(1).unwrap(),
+                    clip: jump_clip(9672, "run1"),
+                },
+            ];
+            let parent = [
+                MotionResource {
+                    role: MotionRole::try_from(0).unwrap(),
+                    clip: jump_clip(7072, "jmp0"),
+                },
+                MotionResource {
+                    role: MotionRole::try_from(2).unwrap(),
+                    clip: jump_clip(7075, "jmp2"),
+                },
+            ];
+            let directories = [
+                MotionDirectory { resources: &child },
+                MotionDirectory { resources: &parent },
+            ];
+            let sources = NamedMotionSources {
+                fallback: Some(MotionSource {
+                    ready: true,
+                    directories: &directories,
+                }),
+                ..Default::default()
+            };
+            for (label, requested_role, expected_mask) in
+                [("jump-derived", 0, 5), ("jump-overlay", 5, 32)]
+            {
+                queue.clear();
+                let mut named = NamedMotionRequest::new(DatId::from_str("jmp*"));
+                named.role = requested_role;
+                let outcome = {
+                    let mut rendered = app.world_mut().get_mut::<FfxiRenderActor>(actor).unwrap();
+                    rendered.prepared_motions_mut().unwrap().clear();
+                    rendered
+                        .request_prepared_motion(&named, &sources, NamedMotionPolicy::default())
+                        .unwrap()
+                };
+                assert_eq!(outcome.attempted_roles, expected_mask);
+                assert!(outcome.errors.is_empty());
+                if requested_role == 0 {
+                    for resource in &parent {
+                        queue
+                            .register(MotionRequest::new(resource.role, resource.clip.clone()))
+                            .unwrap();
+                    }
+                } else {
+                    queue
+                        .register(MotionRequest::new(
+                            MotionRole::try_from(5).unwrap(),
+                            child[0].clip.clone(),
+                        ))
+                        .unwrap();
+                }
+                app.update();
+                for phase in 0..4 {
+                    capture(&queue, &format!("{label}-{phase}"), &mut app);
+                    tick(&mut queue, &mut app);
+                }
+            }
+        }
         return;
     }
     if let Some((score, parent, child)) = affine_pair {

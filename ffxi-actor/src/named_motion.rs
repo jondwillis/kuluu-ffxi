@@ -92,7 +92,8 @@ impl NamedMotionRequest {
 }
 
 /// Registration can be unavailable without changing whether a resource role was attempted.
-/// Adapters notify body start before allocation and preserve queue ownership during callbacks.
+/// Body-start notification follows registration attempts, including failed allocation.
+/// Adapters preserve exclusive queue ownership during callbacks.
 pub trait NamedMotionTarget {
     fn completed_body_roles(&self) -> u8;
     fn model_available(&self) -> bool;
@@ -208,14 +209,15 @@ fn select_source(
     let jump = request.name.0 == *b"jmp*";
     for directory in source.directories {
         for resource in directory.resources {
-            if resource.clip.id.0[..3] != request.name.0[..3]
-                || (jump && resource.clip.id.0 == *b"jmp1")
-            {
+            if resource.clip.id.0[..3] != request.name.0[..3] {
                 continue;
             }
             admit(target, request, resource, policy, outcome, false);
         }
-        if jump {
+    }
+    // The second lookup starts where the completed ancestry walk left the source cursor.
+    if jump {
+        if let Some(directory) = source.directories.last() {
             for resource in directory.resources {
                 if resource.clip.id.0 == *b"run1" {
                     admit(target, request, resource, policy, outcome, true);
@@ -241,7 +243,10 @@ fn admit(
     } else {
         return;
     };
-    if (jump_run && role.index() != 1) || (role.index() == 2 && !policy.waist_allowed) {
+    if (jump_run && role.index() != 1)
+        || (!jump_run && request.name.0 == *b"jmp*" && role.index() == 1)
+        || (role.index() == 2 && !policy.waist_allowed)
+    {
         return;
     }
     let bit = 1 << role.index();
@@ -251,10 +256,6 @@ fn admit(
     outcome.attempted_roles |= bit;
     if !target.model_available() {
         return;
-    }
-    if role.index() == 0 {
-        outcome.body_started = true;
-        target.body_started();
     }
     let resolved = MotionRequest {
         role,
@@ -272,6 +273,10 @@ fn admit(
         Ok(Some(node)) => outcome.registered.push(node),
         Ok(None) => {}
         Err(error) => outcome.errors.push((role, error)),
+    }
+    if role.index() == 0 {
+        outcome.body_started = true;
+        target.body_started();
     }
 }
 

@@ -125,5 +125,6 @@
     "notification": "The native guard asserted notification before registration. Original traces now require notification after the allocation attempt; correction is2z6w.9.13.",
     "source_generation": "Frozen snapshots require a stability contract. Live acquisition remains unqualified under2z6w.9.14.",
     "evidence_scope": "The492-case replay remains valid for its recorded fields. Its native callback-order assertion did not compare original event ordering."
-  }
+  },
+  "subsequent_corrections": "docs/named-motion-corrections-native-observations.json corrects the historical jump and notification behavior recorded here. Source hashes preserve this earlier implementation identity."
 }

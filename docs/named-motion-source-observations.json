@@ -527,8 +527,8 @@
     "cleanup": "Reuse7m8.11.1 for model/equipment replacement, zone, disconnect and deactivation cleanup. Do not retain publication views solely to keep queued clips alive."
   },
   "native_discrepancies": {
-    "kuluu-next-2z6w.9.12": "The current router searches run1 in every directory and suppresses jmp1 before explicit-role resolution.",
-    "kuluu-next-2z6w.9.13": "The current target callback runs before registration. Its prior native ordering test does not establish original ordering.",
+    "kuluu-next-2z6w.9.12": "The47a66b5 router searches run1 in every directory and suppresses jmp1 before explicit-role resolution.",
+    "kuluu-next-2z6w.9.13": "The47a66b5 target callback runs before registration. Its native ordering test did not establish original ordering.",
     "kuluu-next-2z6w.9.14": "Actual source-provider generation, readiness and ownership internals remain unqualified before broader live activation."
   },
   "limits": [
@@ -537,5 +537,6 @@
     "Real asynchronous source publication and internal retain/release operations are unqualified. Snapshot stability is a required contract, not a proven live property.",
     "No native implementation, build or client behavior changed in this research turn. Corrections belong in a later independent implementation session.",
     "No live attack, death, movement or effective frame-mode fidelity acceptance is closed."
-  ]
+  ],
+  "native_corrections": "docs/named-motion-corrections-native-observations.json resolves9.12/9.13. Actual provider ownership9.14 remains open."
 }

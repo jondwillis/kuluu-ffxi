@@ -15,8 +15,12 @@ struct Target {
     queue: MotionQueue,
     missing_model: bool,
     fail_allocation: bool,
+    allocation_plan: Option<Vec<bool>>,
+    allocation_attempts: usize,
     callbacks: Vec<u8>,
     calls: Vec<&'static str>,
+    events: Vec<Value>,
+    callback_node_counts: Vec<Vec<usize>>,
     resources: HashMap<usize, String>,
     sources: HashMap<MotionNodeId, String>,
 }
@@ -74,21 +78,42 @@ impl NamedMotionTarget for Target {
     fn body_started(&mut self) {
         self.callbacks.push(0);
         self.calls.push("start");
+        self.events.push(json!(["callback", 0]));
+        self.callback_node_counts
+            .push((0..7).map(|i| self.queue.nodes(role(i)).len()).collect());
     }
     fn register(&mut self, request: MotionRequest) -> Result<Option<MotionNodeId>, QueueError> {
         self.calls.push("register");
-        if self.fail_allocation {
+        let allowed = !self.fail_allocation
+            && match &self.allocation_plan {
+                Some(plan) => plan[self.allocation_attempts],
+                None => true,
+            };
+        self.allocation_attempts += 1;
+        self.events.push(json!(["allocate", allowed]));
+        if !allowed {
             return Ok(None);
         }
         let source = self.resources[&(Arc::as_ptr(&request.clip) as usize)].clone();
+        let clip = request.clip.id.as_str();
         let id = NamedMotionTarget::register(&mut self.queue, request)?;
         if let Some(id) = id {
+            self.events.push(json!(["acquire", source, clip]));
             self.sources.insert(id, source);
         }
         Ok(id)
     }
     fn clear_role(&mut self, role: MotionRole) {
+        let removed: Vec<_> = self
+            .queue
+            .nodes(role)
+            .map(|node| (self.sources[&node.id].clone(), node.clip.as_str()))
+            .collect();
         self.queue.clear_role(role);
+        for (source, clip) in removed {
+            self.events.push(json!(["release", source, clip]));
+            self.events.push(json!(["free"]));
+        }
     }
 }
 
@@ -161,6 +186,10 @@ fn replay_492_published_named_request_cases() {
 #[test]
 #[ignore = "Requires FFXI_DAT_PATH with the identity-qualified installed clips"]
 fn installed_named_request_cases() {
+    replay(Some(installed_clips()));
+}
+
+fn installed_clips() -> Arc<InstalledClips> {
     let fixture: Value = serde_json::from_str(include_str!("cases.json")).unwrap();
     let root = ffxi_dat::archive::open_test_install().expect("explicit installed root");
     let mut clips = HashMap::new();
@@ -177,8 +206,10 @@ fn installed_named_request_cases() {
                 .or_insert_with(|| Arc::new(clip));
         }
     }
-    replay(Some(Arc::new(clips)));
+    Arc::new(clips)
 }
+
+mod sources;
 
 fn replay(installed: Option<Arc<InstalledClips>>) {
     let fixture: Value = serde_json::from_str(include_str!("cases.json")).unwrap();
@@ -530,7 +561,7 @@ fn failed_registration_reports_errors_without_erasing_admission() {
     assert_eq!(result.attempted_roles, 1);
     assert!(!result.return_flag());
     assert_eq!(target.callbacks, [0]);
-    assert_eq!(target.calls, ["start", "register"]);
+    assert_eq!(target.calls, ["register", "start"]);
     assert_eq!(
         result.errors,
         [(role(0), QueueError::InvalidInput("speed"))]
