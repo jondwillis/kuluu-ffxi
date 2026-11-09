@@ -63,8 +63,24 @@
     "kuluu-lamp-recovery-example-check.log": "d4300d25498a1c13caa829583ea05e8c6f7853c8046d18f7b47ce53ff8c4de92"
   },
   "remaining_acceptance": [
-    "Fresh native enhanced render after root runtime permission and executable coordination.",
     "Full authored/baseline/enhanced point-light extraction45l.2.",
-    "North/South lighting fidelity and matched original-executable comparisons."
-  ]
+    "North/South lighting fidelity and matched original-executable comparisons.",
+    "Visible synthetic modulation, numerical intensity and phase comparisons remain unverified."
+  ],
+  "native_verification": {
+    "evidence": "artifacts/enhanced-light-after-20261109/results.json",
+    "evidence_sha256": "e7ad8c15c180cc8378711bbda68383e18c6dad79fe69fda9e37e8fe6c8982c1c",
+    "source_commit": "996374c190249428c523b337700b2f390a4a5c1c",
+    "binary_sha256": "f481ce955407df1ef6706c2cf7cff96481949487572749835acc2f8128b36d89",
+    "build": "Native-window and relay build passed.",
+    "default_enhanced_render": "Inspected the initial normal-window frame. World geometry, actors, shadows, HUD and self/NPC labels render.",
+    "settings": "All 45 graphics fields matched the before-state. Runtime flicker preference switched off/on and was restored exactly.",
+    "authored_lights": "Zone 230 DAT 330 loaded 39 sources, with 3 lit and 2 shadowed at daytime. The earlier nighttime run had 39 lit and 2 shadowed.",
+    "comparison_limits": "Clock and weather differed. No pixel, intensity, waveform phase or original-client fidelity comparison is established.",
+    "capture_limits": "Later OS frames repeat the initial frame. They are nonblack but unqualified for freshness or visible modulation. Socket captures omit nameplates.",
+    "correction": "artifacts/enhanced-light-after-20261109/os-frame-decoding-correction.json preserves the decoded-file correction and original report.",
+    "cleanup": "Owned PID 12750 exited 0 and was reaped after normal window close. Account 1005 is offline; all 31 scopes match the original exactly.",
+    "restored_state_sha256": "181efa3cc3d4e39816b2985a6e3060f1d37df6e26394f497bdbbcb7484bca1b2",
+    "scope": "Fresh default-enhancement rendering health. Synthetic policy has no established reference counterpart."
+  }
 }
