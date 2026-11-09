@@ -1,0 +1,40 @@
+{
+  "bead": "kuluu-next-zdd.32.17",
+  "scope": "Original October request construction and return values compared with the current native bootstrap boundary.",
+  "evidence": "artifacts/blue-login-retention-32-17/request-boundary-checks.json",
+  "owner_and_eligibility": "The periodic tick publishes its argument as current owner. While that owner's stage is initial or LOGIN-admissible, it selects one of two construction branches from an owner flag. The initial-to-admissible stage write requires branch true and owner still initial.",
+  "both_branches": [
+    "Request a current-owner outgoing LOGIN record through the shared record facility.",
+    "Return false if no record is available.",
+    "Construct a fixed16-byte derived block from owner-associated input. Return false unless the helper reports16bytes.",
+    "Copy explicit identity and request fields into the outgoing record.",
+    "Compute an eight-bit checksum over record bytes8through91.",
+    "Finalize a92-byte record with zero extra length through the shared finalizer.",
+    "Set a distinct progress marker for the chosen branch, then return true."
+  ],
+  "payload_limit": "Both branches share wire opcode LOGIN and total92-byte record length. Their explicit field copies differ. Full native payload equivalence and semantic names for every original input remain unqualified.",
+  "success_meaning": "The true result follows record availability, successful fixed-size block construction and local record finalization. The branch performs no socket send and does not test a transport-send result. It establishes neither server receipt nor server acceptance.",
+  "native_boundary": "Current send_bootstrap builds its local record and datagram, writes the full datagram through UDP, and returns success only for a complete local write. Two calls occur before the Blue scope is created. A later complete UDP write cannot independently establish the original owner stage or create a second owner.",
+  "admission_direction": "A native first-connection construction/write witness may be compared with original local request completion only after qualifying the corresponding fresh owner initialization, request branch and payload boundary. Repeating the write does not rearm the reviewed original owner after accepted LOGIN.",
+  "missing_contracts": [
+    "Native fresh connection/crypto lifetime versus original owner creation and teardown.",
+    "Owner flag selection and complete field construction for the branch exercised by the trial.",
+    "Whether native repeated LOGIN notifications represent any original admitted callback after the first one.",
+    "Exact mapping for reconnect with a preserved UDP socket and replaced crypto."
+  ],
+  "implementation_limit": "Packet presence and successful UDP writes alone do not prove original admission. The declared native adapter is scoped in implementation_update.",
+  "observation_date": "2026-11-07",
+  "implementation_update": {
+    "date": "2026-11-09",
+    "implementation_commits": [
+      "a007418",
+      "27055d3"
+    ],
+    "policy": "The native adapter grants one LOGIN job-source admission after fresh connection bootstrap completion. Warm duplicate notifications do not rearm that admission. Retargeting requires complete JOB_INFO before job provenance becomes available.",
+    "policy_limit": "This declared host policy does not establish universal original reconnect or owner-lifetime correspondence.",
+    "additional_evidence": "artifacts/blue-login-retention-32-17/connection-boundary/checks.json",
+    "paired_verification": "artifacts/blue-paired-20261109/native/native-results.json",
+    "verified_scope": "Fresh-session main-job selection receipt and contextual selected-only membership match the reference. Ordinary browsing preserves learned, unselected spells.",
+    "remaining_acceptance": "kuluu-next-zdd.32.17.1"
+  }
+}

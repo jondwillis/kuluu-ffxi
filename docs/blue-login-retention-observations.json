@@ -1,0 +1,66 @@
+{
+  "bead": "kuluu-next-zdd.32.17",
+  "scope": "Original October duplicate LOGIN retention applicability. Offline original instruction review.",
+  "evidence": "artifacts/blue-login-retention-32-17/manifest.json",
+  "reused": "docs/blue-selected-spell-source-observations.json",
+  "observed_source": [
+    "Owner initialization clears both complete selected records.",
+    "The qualified extended-job producer replaces one complete record.",
+    "The complete retained LOGIN handler has no direct writes into either selected record.",
+    "Its adjacent state store begins immediately after the second record.",
+    "The direct call and tail-jump graph reaches 587 functions. No owner initialization, owner teardown or global owner-clear entrypoint is reachable through those direct edges."
+  ],
+  "bounded_contract": "An unchanged current connection owner with no record replacement, owner reset or teardown retains its selected records. Receipt of a LOGIN job pair alone supplies no observed direct record-clear operation.",
+  "identity_limit": "Same character identity and zone alone do not establish unchanged owner identity. Native ZoneChanged event names do not prove an original owner transition.",
+  "unresolved": "Indirect call and tail-dispatch targets remain unresolved. The actual native duplicate LOGIN flow has no paired original owner/table trace. The bounded contract therefore does not authorize unconditional retention across every same-character LOGIN.",
+  "acceptance_gap": "Observe original current owner identity, both record markers and selected20 before and after two same-character same-zone LOGIN receipts. Record whether owner initialization or teardown executes. Require unchanged bytes when the owner and records survive. Require fresh absence when the owner is reinitialized. Cover intervening extended-job receipts explicitly.",
+  "implementation_status": "The native implementation and fresh-session comparison are complete within implementation_update. Original repeated-LOGIN and retarget correspondence remain unverified.",
+  "runtime_prerequisite": {
+    "ownership": "Acknowledged reference account/process/settings/control lease and exact original build identity.",
+    "fixture": "One selected Blue record must already have arrived from a qualified complete extended-job receipt before the second LOGIN. Use a character fixture that naturally produces this order. An all-zero absent record cannot prove retention of received selection.",
+    "observer": "Passive adapter records current connection-owner identity, both complete record bytes, current job pair, packet opcode/order and owner initialization/teardown observations immediately around each original LOGIN callback. Verify observer ordering against original callback execution before relying on samples.",
+    "comparison": "Compare same character, same zone and unchanged connection owner across the two LOGIN receipts. Identify any intervening extended-job receipt or reset. Observe fresh owner creation separately as a reset control.",
+    "exit": "Qualify retention only for the witnessed owner-continuity sequence, or identify the exact reset transition. If no qualifying pre-second-LOGIN Blue receipt occurs, record the batch as uncovered.",
+    "cleanup": "Normal client shutdown, guarded character fixture restoration and explicit lease release."
+  },
+  "login_job_admission": {
+    "rule": "The original LOGIN job-cache update is reached only when its target connection owner is in the required login-processing stage. A decoded packet and matching self identity alone do not establish this admission.",
+    "ordering": [
+      "Read preliminary packet fields and derive preliminary control values.",
+      "Normalize extended zone encoding in the packet when applicable.",
+      "Update connection-progress control and publish a preliminary status notification.",
+      "Test the target owner login-processing stage.",
+      "On mismatch, update progress/error control, publish another notification and return false.",
+      "On match, enter the main update path, change owner stage, copy identity/zone fields, then later copy embedded job information into the owner cache."
+    ],
+    "early_return_limit": "The rejecting path precedes the embedded-job cache copy. Preliminary control, packet normalization and notification side effects occur before return. Complete side-effect freedom is unqualified.",
+    "native_gap": "Decoded and self-bound LOGIN alone does not establish the original stage gate. The implemented host adapter has an explicit fresh-start boundary.",
+    "controlled_rejection": "A bounded warm injected dispatch may measure rejection and unchanged job/selected data, provided stage and before/after records are observed and return is false. It cannot qualify second-accepted-LOGIN retention or natural startup ordering.",
+    "implementation": "Keep native gate correspondence and every-LOGIN epoch policy open until the recorded admission is mapped or explicitly scoped as host policy."
+  },
+  "owner_stage_rearm": {
+    "scope": "Reviewed original owner initialization, periodic connection tick, login request branches and accepted LOGIN path.",
+    "initialization": "Actual owner initialization sets the initial connection stage.",
+    "admission_transition": "The periodic connection tick selects the current owner and inspects its stage. In either of its first two stages it invokes one of two login-request branches. Only a successful branch result while still in the initial stage advances the owner to LOGIN-admissible.",
+    "no_automatic_rearm": "In the reviewed tick, an owner already in LOGIN-admissible remains there until another path changes it. An owner in post-LOGIN stage follows a separate request branch and is not set back to LOGIN-admissible by this tick.",
+    "accepted_login": "The original accepted LOGIN branch advances the owner out of LOGIN-admissible before copying the job cache.",
+    "native_comparison": "Native Zoning, self_login_received and enterzone_seen have no qualified correspondence to this successful-request transition. A duplicate ZoneChanged notification alone is not an observed original owner initialization or rearm.",
+    "bounded_contract": "For an owner whose original initialization and successful login-request stage transition are witnessed, accept a job-cache LOGIN projection only at the corresponding admissible stage. Retention and freshness on native event-only epochs remain separate unknowns.",
+    "missing_witness": "Qualify the native connection-creation and successful-request boundary against the original request branches, or observe original owner stage alongside both actual packets. No second accepted LOGIN has been witnessed.",
+    "limits": "This review does not exclude every aliased or indirect write to the stage byte. It qualifies the enumerated original tick branch, not universal reconnect behavior."
+  },
+  "observation_date": "2026-11-07",
+  "implementation_update": {
+    "date": "2026-11-09",
+    "implementation_commits": [
+      "a007418",
+      "27055d3"
+    ],
+    "policy": "The native adapter grants one LOGIN job-source admission after fresh connection bootstrap completion. Warm duplicate notifications do not rearm that admission. Retargeting requires complete JOB_INFO before job provenance becomes available.",
+    "policy_limit": "This declared host policy does not establish universal original reconnect or owner-lifetime correspondence.",
+    "additional_evidence": "artifacts/blue-login-retention-32-17/connection-boundary/checks.json",
+    "paired_verification": "artifacts/blue-paired-20261109/native/native-results.json",
+    "verified_scope": "Fresh-session main-job selection receipt and contextual selected-only membership match the reference. Ordinary browsing preserves learned, unselected spells.",
+    "remaining_acceptance": "kuluu-next-zdd.32.17.1"
+  }
+}
