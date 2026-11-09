@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "topic": "Bounded original logical event-cancel provider and enable lifecycle",
+  "authority": "Identified original October instructions and initialized tables, executed with explicit synthetic device and lifecycle state.",
+  "build": {
+    "game_version": "30261006_0",
+    "packed_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_local_changes": "none"
+  },
+  "scope": {
+    "execution": "Offline original-instruction interpreter; no client, endpoint, input, account, server, or world activity.",
+    "settings": "Original initialized binding tables; selected binding mutations use original setters. No effective runtime Config profile was observed.",
+    "rendering": "Not observed. Fonts, overlays, addons, and timing do not apply to this offline execution.",
+    "prior_contract": "docs/event-external-provider-observations.json"
+  },
+  "logical_query": {
+    "arguments": [
+      62,
+      15,
+      1,
+      -1
+    ],
+    "selection": "The second argument selects logical binding 15. The third argument selects state mode 1. The fourth selects the first callback slot.",
+    "first_argument_control": "Varying the first argument across 0, 1, 62, 255, and all-bits-set did not affect the examined paths.",
+    "gates": [
+      "The examined blocked-input state rejects mode 1.",
+      "The binding category must intersect the current enabled category mask."
+    ],
+    "keyboard_fallback": [
+      "A false callback result permits keyboard fallback. A true callback result bypasses the keyboard bindings.",
+      "The initialized first slot uses numeric code 49. It requires one of two modifier families and an additional toggle predicate.",
+      "The initialized second slot uses numeric code 1. It rejects either modifier family and tests keyboard-state bit 1 in mode 1.",
+      "The third initialized slot is empty."
+    ],
+    "configuration": "Two original setters replace only the first keyboard slot with distinct predicate tags. A zero code clears that slot; the second slot remains unchanged.",
+    "consumption_scope": "The executed mode-1 optional-device and keyboard paths leave their tested device-state bits unchanged. A successful query also invokes an opaque service with argument zero.",
+    "unqualified": [
+      "Physical names for numeric keyboard codes, including Escape.",
+      "Physical controller button mapping, host acquisition, remapping, and loaded configuration variants.",
+      "Opaque successful-query service effects and system-wide input consumption."
+    ],
+    "optional_device_provider": "The initialized first callback is present. With an optional device-state object, mode 1 tests state bit 8. A missing object returns false."
+  },
+  "enable_lifecycle": {
+    "setup_entry": "The executed setup prefix clears current enable and setup readiness, and initializes desired enable to one before its first opaque service.",
+    "bytecode_enable": "Opcode 46 sets desired enable to one. It also sets current enable when setup readiness is nonzero.",
+    "bytecode_disable": "Opcode 66 clears desired enable. It also clears current enable when setup readiness is nonzero.",
+    "bytecode_progress": "Both bytecodes advance the actor instruction cursor by one, including wraparound.",
+    "setup_completion": "The examined no-runnable-actor tail copies desired enable to current enable, sets setup readiness, and returns success.",
+    "global_reset": "The executed global-reset prefix clears current enable.",
+    "packet_enable": "The earlier qualified incoming control-packet case zero can enable cancellation under its combined flag guard.",
+    "limits": [
+      "These are qualified writer families, not an exhaustive proof of every indirect writer or reset path.",
+      "Setup prefixes and the completion tail were executed separately; opaque setup services remain controlled or unexecuted.",
+      "Active/message/choice/transition behavior outside the earlier late-branch guards remains unverified."
+    ]
+  },
+  "handoff": {
+    "semantic_boundary": "Keep physical input acquisition separate from logical cancellation and event enable/readiness state.",
+    "ordering": "Reuse the earlier qualified late-branch guards and completion ordering. These provider results do not replace that contract.",
+    "ownership": "Future independent implementation must preserve one logical input consumer and one event completion owner through the existing event controller and plugin boundaries.",
+    "implementation": "Deferred to a later independent session.",
+    "acceptance": "Physical binding, complete lifecycle, effective settings, matched live/rendered behavior, and broader event fidelity remain open."
+  },
+  "verification": {
+    "original_instruction_cases": 247,
+    "distinguishing_mutation_controls": 2,
+    "private_report": "artifacts/event-cancel-binding-20261109/report.json",
+    "private_report_sha256": "f6adb64767a9ea54e7fb48f60d4ee7108dd3aa81e8dc953dfffca0a9d0ed89a0",
+    "private_seal": "artifacts/event-cancel-binding-20261109/seal.json",
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-cancel-binding-20261109/verify_binding.py"
+  }
+}
