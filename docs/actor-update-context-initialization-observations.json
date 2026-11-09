@@ -33,21 +33,21 @@
   },
   "method": {
     "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/shared_context_initialization.py",
-    "recipe_sha256": "4b9438b81d38b51cddf272a37a338ee1d3ae8b6efdc93467892865c9043be2fc",
+    "recipe_sha256": "b090a919ebabb2c1dbe040db589c65fa558d16f798aad8f214e8c00f41680764",
     "interpreter_sha256": "bab02b4c45c7a4b600c3cda3d4582c48aca61a6d299cf69abfa4d3a64e180a52",
     "discovery_recipe_sha256": "e74c91be24c43b63236a52a432bf8f54b57668da76fd48f25b6a30d90b4cf3fe",
-    "private_report_sha256": "2ff8be9c09944528b37a8f7732353e5347d7b70fbfa1ff44426440c6fde34734",
+    "private_report_sha256": "ca8f12ed6a555487c4ef04cc34e20f94e2f4911e250fbd68fcf804f385b896c1",
     "private_actor_update_receipt_sha256": "bc376b86498e7660f1c10d522cd1d9e91877f4206c19d9022f93cf2bed984ce7",
     "private_actor_update_log_sha256": "50c13c321a1898ef1c8f520937b9de8706a7f483f7fead37218e2a0ed43f215c",
     "positive_cases": 16,
     "unique_executed_instructions": 576,
     "mutation_controls": {
-      "publish": "28b2b8cc48c47cf30218755afa25e44b93f1398780d963ed73d583b3cd2d9d0b",
-      "reuse_guard": "28b2b8cc48c47cf30218755afa25e44b93f1398780d963ed73d583b3cd2d9d0b",
-      "flag_mask": "04691d78e30161362f06468b72e26c4967c4d5c00480fe1439a47442896af1f7"
+      "publish": "fbd3dffd26dd3b93db34d7a33d1e6c5b4f22e8f19a9e18d3056c78b2aa5a5e39",
+      "reuse_guard": "fbd3dffd26dd3b93db34d7a33d1e6c5b4f22e8f19a9e18d3056c78b2aa5a5e39",
+      "flag_mask": "34771e180920d1624e1db89d128aeb3f6b4a3736bdd4d401243ff9db61861b40"
     },
     "provider_boundary": "Only allocation is substituted during initialization. Constructor helpers execute original instructions. Strict reads reject unprepared memory.",
-    "mutation_admission": "Each mutation fails an intended state assertion, not an inherited harness option or missing-memory assertion."
+    "mutation_admission": "Publication and reuse mutations fail state assertions. The flag-mask mutation fails at the flag write, before downstream dispatch. Missing instructions and memory reject controls."
   },
   "observed_contract": [
     "An existing nonzero context returns unchanged without allocation, construction or flag mutation.",
