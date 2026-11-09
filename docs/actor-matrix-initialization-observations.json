@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "scope": "Original global matrix initialization and an explicit recording-device boundary used to extend controlled actor execution.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions; no community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Zero, poisoned, all-one and sequential backing bytes; original constructor and bounded graphics-initialization prefix.",
+    "rendering": "Instruction fixtures only. No real client, account, graphics device, font, overlay or measured frame pacing.",
+    "predecessors": [
+      "docs/actor-transform-publication-observations.json",
+      "docs/base-actor-constructor-observations.json",
+      "docs/research-pe-byte-read-verification.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/matrix_initialization.py",
+    "recipe_sha256": "663e4fe2ba0f2fbc20bd8cfc7b270e1636f1129968364a8a0cf74253542fec0c",
+    "parent_recipe_sha256": "3b407cf246005462ef36d806c403e1f9d83d8cbe909ac8ba4512dcf9734a483f",
+    "reader_sha256": "63f6f9da335b99f5c885b141092bb0983f60503118f44d7bf003bbe0dda12f85",
+    "interpreter_sha256": "bab02b4c45c7a4b600c3cda3d4582c48aca61a6d299cf69abfa4d3a64e180a52",
+    "private_report_sha256": "71eb865cb6fe356bb85c88056c190ca5aa53d9a0608c83c25f12660effb7329b",
+    "instruction_regions": {
+      "matrix_global_construct": {
+        "sha256": "67f97b5761a5d8a7dd3606c5a3989df48954c9d685eebc8fd4cd51310e4ad39d"
+      },
+      "matrix_construct": {
+        "sha256": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f"
+      },
+      "matrix_identity": {
+        "sha256": "1dc89ba85abd00c4e67114d4c721469595cca073a8ad8816458e30a7051bef79"
+      }
+    },
+    "initialization_prefix_sha256": "e3e00ba524b3d00392edcf176c968af534db09705fc1964c124bf861cbbd9ddb",
+    "identity_matrix_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376",
+    "positive_backing_cases": 4,
+    "original_invocations": 16,
+    "unique_executed_instructions": 25,
+    "mutation_controls": {
+      "constructor_write": "45628dfab6af9c7ca15e88d1b04ee3c3efc8f9714940eecab4dcc92ce90a1165",
+      "initializer_call": "0aad4d8f547b9138acda68c33a50ffe0a25f1f2a12c810d705fac6628acc0c06",
+      "diagonal": "0aad4d8f547b9138acda68c33a50ffe0a25f1f2a12c810d705fac6628acc0c06",
+      "off_diagonal": "bf645fc9126f75440861e8bc30eade228fc05113476a59588b5e56898e4e3464"
+    },
+    "mutation_admission": "Constructor-write, missing-initializer and diagonal/off-diagonal faults fail named preservation, identity or reset assertions. Missing memory/instructions and harness errors reject controls.",
+    "providers": "No call providers execute in these matrix-initialization cases."
+  },
+  "observed_contract": [
+    "The global matrix constructor returns its storage address without changing the backing bytes.",
+    "A separate graphics-initialization prefix calls the explicit identity initializer before later graphics resource creation.",
+    "The initializer replaces every matrix word with exact identity values, independently of the prior backing bytes.",
+    "Repeated initialization preserves identity; initialization after mutation removes stale diagonal and off-diagonal values.",
+    "The tested initializer leaves neighboring guard words and caller stack unchanged.",
+    "Constructor execution alone does not establish an identity matrix."
+  ],
+  "graphics_provider_boundary": {
+    "state": "The actor fixture retains its existing partial graphics provider and unavailable graphics-buffer allocation policy.",
+    "inputs": "The original initializer supplies the matrix. A prepared virtual-device endpoint receives selector and matrix arguments from the original publisher.",
+    "processing": "The endpoint synchronously records the supplied matrix and verifies the original cache already matches it.",
+    "result": "The controlled endpoint returns success. Actual device construction, driver work and failure recovery remain unqualified.",
+    "ownership": "One endpoint records each reached call; it retains copied values rather than borrowed guest pointers.",
+    "cleanup": "The endpoint, its handles and recorded values belong to the isolated machine fixture and are discarded when that fixture ends.",
+    "timing": "Synchronous call ordering is observed. Host frame cadence and renderer timing are unqualified."
+  },
+  "actor_probe": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/actor_update_recording_device_probe.py",
+    "recipe_sha256": "3fc3acb15c93502f640f5cafc31a42ab1376876fb1bd84c6402377d6ad000d1f",
+    "receipt_sha256": "1f7d0b495d9e02f55212dd5c55a2915a2d1dcc3c6005060604272240f06b63aa",
+    "log_sha256": "e4c42ee9350e2c5112ca449754da08de95daf4c47c182cf092960bd54d6ee169",
+    "outcome": "Actor execution publishes the initialized identity matrix through the recording endpoint, then stops on an unprepared environment input.",
+    "recorded_transform_calls": 1,
+    "completed_scheduler_updates": 0,
+    "restriction": "This is CPU execution under declared graphics-provider inputs, not original device initialization or rendered actor acceptance."
+  },
+  "implementation_direction": {
+    "owner": "The existing render owner and ActorPosePlugins exchange typed semantic transforms with one submission owner.",
+    "boundary": "Keep guest matrices, device pointers and callback layouts inside adapters. Define provider lifetime and failure policy before retained execution.",
+    "ordering": "Execute required initialization before publication. Preserve cache-before-submit ordering established by the publisher observations."
+  },
+  "limitations": [
+    "Actual invocation of the graphics initializer, singleton construction and complete startup admission remain unqualified.",
+    "The recording endpoint supplies a controlled result and performs no GPU work. Driver ownership and pointer retention remain unknown.",
+    "The next environment input is unprepared; its meaning and ordinary writer must be established before choosing a value.",
+    "Complete actor/zone updates, model playback and paired native/reference rendering remain open."
+  ]
+}
