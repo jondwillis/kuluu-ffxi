@@ -1,6 +1,6 @@
 #![cfg(not(target_arch = "wasm32"))]
 
-use bevy::prelude::*;
+use bevy::{app::PluginGroupBuilder, prelude::*};
 use ffxi_dat::{chunk::walk, generator::Generator, kind::ChunkKind, mzb};
 use kuluu_snapshot::Vec3 as WireVec3;
 
@@ -13,10 +13,8 @@ const FAITHFUL_LIGHT_INTENSITY: f32 = 25_000.0;
 // FFXiMain.dll retail-2026-09 RVA 0x178610 InitLight zeroes Attenuation0/1.
 const SCENE_LIGHT_CONST_ATTEN: f32 = 0.0;
 
-// Retail lamps/braziers visibly waver (2026-07-19 MH capture); the DAT ships no
-// flicker keyframes to scrape, so the shape is hand-tuned to the footage: a slow
-// deep wave plus a faster shimmer, peaking at 1.0 so the mean sits just under
-// the steady level.
+// Synthetic enhancement: this hand-tuned waveform has no validated reference
+// counterpart. Keep it separate from authored light evaluation.
 const LAMP_FLICKER_BASE: f32 = 0.90;
 const LAMP_FLICKER_SLOW_AMP: f32 = 0.07;
 const LAMP_FLICKER_SLOW_RATE: f32 = 7.3;
@@ -30,6 +28,31 @@ pub fn lamp_flicker(t: f32, seed: f32) -> f32 {
         + LAMP_FLICKER_SLOW_AMP * (t * LAMP_FLICKER_SLOW_RATE + seed).sin()
         + LAMP_FLICKER_FAST_AMP
             * (t * LAMP_FLICKER_FAST_RATE + seed * LAMP_FLICKER_PHASE_STRIDE).sin()
+}
+
+#[derive(Resource)]
+struct SyntheticLampFlicker;
+
+/// Enables synthetic modulation when enhanced lights and flicker are selected.
+/// Omission preserves steady enhanced lights, shadows, and stored preferences.
+pub struct EnhancedLampFlickerPlugin;
+
+impl Plugin for EnhancedLampFlickerPlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(SyntheticLampFlicker);
+    }
+}
+
+/// Existing lighting plus the optional synthetic enhancement.
+/// Disable `EnhancedLampFlickerPlugin` on the builder to omit modulation.
+pub struct ZoneLightingPlugins;
+
+impl PluginGroup for ZoneLightingPlugins {
+    fn build(self) -> PluginGroupBuilder {
+        PluginGroupBuilder::start::<Self>()
+            .add(ZonePointLightsPlugin)
+            .add(EnhancedLampFlickerPlugin)
+    }
 }
 /// No Generator chunk defines this light, so no MZB chunk can bind it. Zone
 /// FourCCs are never 0 (`LightID == 0` is retail's empty pool slot,
@@ -381,6 +404,7 @@ fn animate_faithful_zone_lights(
     active: Res<ActiveSceneLights>,
     time: Res<bevy::time::Time>,
     settings: Res<crate::graphics_settings::GraphicsSettings>,
+    flicker_policy: Option<Res<SyntheticLampFlicker>>,
     mut q: Query<(&FaithfulZoneLight, &mut PointLight, &mut Visibility)>,
 ) {
     let enhanced = settings.dynamic_lights.point_shadows_enabled();
@@ -395,7 +419,7 @@ fn animate_faithful_zone_lights(
         } else {
             Vec3::ZERO
         };
-        let flicker = if enhanced && settings.light_flicker {
+        let flicker = if enhanced && settings.light_flicker && flicker_policy.is_some() {
             lamp_flicker(time.elapsed_secs_wrapped(), source.index as f32)
         } else {
             1.0
@@ -473,6 +497,8 @@ fn select_shadowed_zone_lights(
     }
 }
 
+/// Owns authored feeds, light entities, intensity application, and shadows.
+/// Synthetic modulation requires `EnhancedLampFlickerPlugin` separately.
 pub struct ZonePointLightsPlugin;
 
 impl Plugin for ZonePointLightsPlugin {
@@ -497,6 +523,138 @@ impl Plugin for ZonePointLightsPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[derive(Resource)]
+    struct EmptySource;
+
+    impl crate::SceneSource for EmptySource {
+        fn poll_snapshot(&mut self) -> Option<Box<kuluu_snapshot::SceneSnapshot>> {
+            None
+        }
+        fn drain_deltas(&mut self) -> Vec<kuluu_snapshot::SceneDelta> {
+            Vec::new()
+        }
+        fn drain_events(&mut self) -> Vec<kuluu_snapshot::ViewerEvent> {
+            Vec::new()
+        }
+    }
+
+    #[test]
+    fn viewer_composition_exposes_optional_flicker_without_disabling_lighting() {
+        let plugins = crate::ViewerPlugins::<EmptySource>::default().build();
+        assert!(plugins.enabled::<EnhancedLampFlickerPlugin>());
+        let plugins = plugins.disable::<EnhancedLampFlickerPlugin>();
+        assert!(!plugins.enabled::<EnhancedLampFlickerPlugin>());
+        assert!(plugins.enabled::<ZonePointLightsPlugin>());
+        assert!(plugins.enabled::<crate::ViewerCorePlugin<EmptySource>>());
+    }
+
+    #[test]
+    fn optional_flicker_preserves_light_feeds_shadows_and_cleanup() {
+        use crate::graphics_settings::{DynamicLights, GraphicsSettings};
+
+        for installed in [false, true] {
+            for mode in [
+                DynamicLights::Off,
+                DynamicLights::Vanilla,
+                DynamicLights::Enhanced,
+            ] {
+                for requested in [false, true] {
+                    let mut app = App::new();
+                    let mut time = Time::<()>::default();
+                    time.advance_by(std::time::Duration::from_secs_f32(1.25));
+                    app.insert_resource(time)
+                        .init_resource::<SceneState>()
+                        .init_resource::<crate::dat_root::SharedDatRoot>()
+                        .insert_resource(crate::vana_time::VanaClock::anchored_at_hour(22.0))
+                        .insert_resource(GraphicsSettings {
+                            dynamic_lights: mode,
+                            light_flicker: requested,
+                            shadowed_lights: 1,
+                            ..default()
+                        });
+                    let mut plugins = ZoneLightingPlugins.build();
+                    if !installed {
+                        plugins = plugins.disable::<EnhancedLampFlickerPlugin>();
+                    }
+                    app.add_plugins(plugins);
+                    app.world_mut()
+                        .spawn((crate::camera::OperatorCamera, GlobalTransform::default()));
+                    app.world_mut().resource_mut::<ZonePointLights>().lights =
+                        vec![light(Vec3::X, 10.0)];
+                    app.update();
+                    app.update();
+
+                    let active = app.world().resource::<ActiveSceneLights>();
+                    assert_eq!(active.lights.len(), usize::from(mode.faithful_enabled()));
+                    if mode.faithful_enabled() {
+                        assert_eq!(active.lights[0].color, Vec3::ONE);
+                        assert_eq!(active.lights[0].attenuation, 0.25);
+                        assert_eq!(
+                            point_light_arrays_for(&active.lights, &[0]),
+                            point_light_arrays_for(&[light(Vec3::X, 10.0)], &[0]),
+                        );
+                        assert_eq!(
+                            actor_directional_point_light(Vec3::ZERO, &active.lights, &[0]),
+                            actor_directional_point_light(
+                                Vec3::ZERO,
+                                &[light(Vec3::X, 10.0)],
+                                &[0]
+                            ),
+                        );
+                    }
+                    let lights: Vec<_> = app
+                        .world_mut()
+                        .query_filtered::<(&PointLight, &Visibility), With<FaithfulZoneLight>>()
+                        .iter(app.world())
+                        .map(|(light, visibility)| {
+                            (light.intensity, light.shadow_maps_enabled, *visibility)
+                        })
+                        .collect();
+                    assert_eq!(lights.len(), 1, "one entity owner per authored light");
+                    let (intensity, shadows, visibility) = lights[0];
+                    assert_eq!(shadows, mode.point_shadows_enabled());
+                    assert_eq!(
+                        visibility == Visibility::Inherited,
+                        mode.point_shadows_enabled()
+                    );
+                    if mode.faithful_enabled() {
+                        let factor = if installed && requested && mode.point_shadows_enabled() {
+                            lamp_flicker(1.25, 0.0)
+                        } else {
+                            1.0
+                        };
+                        assert_eq!(
+                            intensity.to_bits(),
+                            (FAITHFUL_LIGHT_INTENSITY * factor).to_bits()
+                        );
+                    }
+                    assert_eq!(
+                        app.world().resource::<GraphicsSettings>().light_flicker,
+                        requested
+                    );
+
+                    app.world_mut()
+                        .resource_mut::<ZonePointLights>()
+                        .lights
+                        .clear();
+                    app.update();
+                    assert!(app
+                        .world()
+                        .resource::<ActiveSceneLights>()
+                        .lights
+                        .is_empty());
+                    assert_eq!(
+                        app.world_mut()
+                            .query_filtered::<Entity, With<FaithfulZoneLight>>()
+                            .iter(app.world())
+                            .count(),
+                        0
+                    );
+                }
+            }
+        }
+    }
 
     #[test]
     fn actor_samples_the_strongest_point_once_at_its_origin() {

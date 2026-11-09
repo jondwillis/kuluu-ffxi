@@ -700,7 +700,7 @@ mod tests {
             .init_asset::<Mesh>()
             .init_asset::<StandardMaterial>()
             .add_plugins((
-                crate::ViewerCorePlugin::<EmptySource>::default(),
+                crate::ViewerPlugins::<EmptySource>::default(),
                 RemoteNpcMotionPlugins,
             ));
         app.world_mut().schedule_scope(Update, |world, schedule| {

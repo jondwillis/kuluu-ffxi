@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-45l.3.1",
+  "parent": "kuluu-next-45l.3",
+  "base_commit": "b9cd772",
+  "recovered_stash": "46955191f7616ff73fa3ec57730e8f4439919ac3",
+  "scope": "Optional host synthetic lamp modulation only. No lighting fidelity claim or broad45l.2 extraction.",
+  "before": {
+    "point_light_source_sha256": "ef7791c762aacbf2db15d22f35790451135a899af270b6a42e399e8cfc987992",
+    "intensity_contract": "25000*peak*factor. Enhanced plus stored light_flicker selects the existing sinusoid; other modes use factor1. Same f32 expression order, elapsed clock and index seed.",
+    "waveform_block_sha256": "f2795203629ca1f826dbb93dca4bd8fe154e1fd00c2cb087969103f819a78d0e",
+    "waveform_comparison": "Constants and lamp_flicker function are byte-identical to the base source.",
+    "visual_history": "artifacts/camera-return-20261029/lamp-plugin-verification.json identifies historical rendered health only. Its night/day captures do not establish current visual equivalence."
+  },
+  "architecture": {
+    "owner": "ZonePointLightsPlugin retains authored acquisition, active feeds, light entities, the sole intensity writer and shadow selection.",
+    "optional_policy": "EnhancedLampFlickerPlugin inserts private SyntheticLampFlicker. Omission changes only the existing intensity factor to1; stored preference is unchanged.",
+    "composition": "ViewerPlugins exposes ViewerCorePlugin and ZoneLightingPlugins. Native and offline capture entrypoints select this outer group. Previous unconditional core lighting registration is removed.",
+    "preservation": "Modern lighting/material/shadow/camera code and RemoteNpcMotionPlugins remain intact. Existing NPC full graph now checks the actual outer viewer composition.",
+    "limits": "No runtime plugin switching is promised. Required authored-light provider ownership is unchanged;45l.2 remains open."
+  },
+  "verification": {
+    "renderer_library": {
+      "passed": 2271,
+      "failed": 0,
+      "ignored": 45
+    },
+    "real_lighting_cases": 12,
+    "assertions": [
+      "Default enhanced intensity matches the original formula at the bit level",
+      "Off/Vanilla/Enhanced with preference enabled/disabled and policy installed/omitted",
+      "Zone and actor material light packing remains unchanged",
+      "Steady enhanced lights retain shadows without the waveform",
+      "One light entity per authored source",
+      "Stored preference survives policy omission",
+      "Removing sources clears active feeds and owned entities",
+      "Outer group exposes optional flicker without removing the required light owner",
+      "Full current viewer/weather/scheduler/NPC graph initializes acyclically"
+    ],
+    "rendered_scope": "No GPU, clients, accounts or server changes used. Fresh current enhanced rendering remains open in the parent.",
+    "comments": "Authored and recovered comments reviewed for useful ownership contracts and explicit synthetic provenance. No new guest addresses or binary layouts.",
+    "production_clippy": {
+      "command": "python3 scripts/cargo.py clippy -p kuluu-render -p kuluu --lib --features kuluu/native-window -- -D warnings",
+      "result": "Passed without CLI lint allowances or diagnostics."
+    },
+    "offline_entrypoint": {
+      "command": "python3 scripts/cargo.py check -p kuluu --example zone-render-capture --features native-window",
+      "result": "Passed. Check only; no executable was built or launched."
+    },
+    "target": "Existing /Users/jon/src/kuluu/target/idx-check through the Cargo wrapper, released explicitly by root.",
+    "unchanged_application_sha256": "8080cee1f61a3d92b1f81c6f69888d5a82e0b8b98bbcf756a7c432bf40d8a552"
+  },
+  "source_sha256": {
+    "kuluu-render/src/lib.rs": "ef3943082bc453d9658591cedd9762d57ec0718ef4b5ff604683d2f7f7c83f07",
+    "kuluu-render/src/npc_presentation_adapter.rs": "bebace632c35d7d9a8859f84ff9a77f8c2fcb6a953a9e1b2c68b32cbfbb9f022",
+    "kuluu-render/src/zone_point_lights.rs": "54b4f993b82d9d1ef07967da038ae8c16bf0b5b45df55a6323ac2bf9bafd1d0d",
+    "kuluu/examples/zone-render-capture.rs": "b063459508a7fc0788bff3b3b8fabc6fa606f644423127f0155b63bc18b91f62",
+    "kuluu/src/view_native/mod.rs": "57c52e84246d33aca65f6134fdcf9e05461ac735bb4b5b9adb756a19d91a6aaf"
+  },
+  "logs_sha256": {
+    "kuluu-lamp-recovery-render.log": "acec34dcb69ed04c87b267b06d4616a8d20f373a79fc1aa246bb9d65a7728c85",
+    "kuluu-lamp-recovery-clippy.log": "88589801da8b2aa37f8e3a48e0ed8ca9af473185ecccc248335ceece6c4baeb2",
+    "kuluu-lamp-recovery-example-check.log": "d4300d25498a1c13caa829583ea05e8c6f7853c8046d18f7b47ce53ff8c4de92"
+  },
+  "remaining_acceptance": [
+    "Fresh native enhanced render after root runtime permission and executable coordination.",
+    "Full authored/baseline/enhanced point-light extraction45l.2.",
+    "North/South lighting fidelity and matched original-executable comparisons."
+  ]
+}

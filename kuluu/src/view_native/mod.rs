@@ -56,7 +56,7 @@ use kuluu_render::{
     hud::zone_flash::ZoneNameResolver,
     scene::TrackedEntities,
     setup_world, setup_zone_line_assets, spawn_camera, system_cursor_icon, CursorStyle, EventLog,
-    HudPlugin, InGameEntity, MousePlugin, SceneState, ViewerCorePlugin, ZoneLineDescriptor,
+    HudPlugin, InGameEntity, MousePlugin, SceneState, ViewerPlugins, ZoneLineDescriptor,
     ZoneLineResolver,
 };
 use kuluu_session::auth_client::AuthClient;
@@ -607,8 +607,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             .after(input::handle_input_system)
             .before(text_input::text_input_system),
     );
+    app.add_plugins(ViewerPlugins::<NativeSource>::default());
     app.add_plugins((
-        ViewerCorePlugin::<NativeSource>::default(),
         kuluu_render::npc_presentation_adapter::RemoteNpcMotionPlugins,
         kuluu_render::source_receipts::SourceReceiptPlugin::<NativeSource>::default(),
         HudPlugin,

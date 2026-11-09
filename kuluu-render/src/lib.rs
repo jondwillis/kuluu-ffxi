@@ -198,6 +198,32 @@ pub enum ActorPresentationSet {
     Attachments,
 }
 
+/// Default viewer composition with independently selectable lighting constituents.
+pub struct ViewerPlugins<S> {
+    _marker: PhantomData<fn() -> S>,
+}
+
+impl<S> Default for ViewerPlugins<S> {
+    fn default() -> Self {
+        Self {
+            _marker: PhantomData,
+        }
+    }
+}
+
+impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mutable>> PluginGroup
+    for ViewerPlugins<S>
+{
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        let group =
+            bevy::app::PluginGroupBuilder::start::<Self>().add(ViewerCorePlugin::<S>::default());
+        #[cfg(not(target_arch = "wasm32"))]
+        let group = group.add_group(zone_point_lights::ZoneLightingPlugins);
+        group
+    }
+}
+
+/// Shared viewer services. Use `ViewerPlugins` for the default lighting composition.
 pub struct ViewerCorePlugin<S> {
     _marker: PhantomData<fn() -> S>,
     #[cfg(not(target_arch = "wasm32"))]
@@ -362,9 +388,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(rumble::RumblePlugin);
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(zone_point_lights::ZonePointLightsPlugin);
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(zone_particles::ZoneParticlesPlugin);

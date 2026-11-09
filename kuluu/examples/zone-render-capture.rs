@@ -11,7 +11,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
 use bevy::winit::WinitPlugin;
-use kuluu_render::{SceneSource, ViewerCorePlugin};
+use kuluu_render::{SceneSource, ViewerPlugins};
 use kuluu_snapshot::{SceneDelta, SceneSnapshot, ViewerEvent};
 use std::{path::PathBuf, time::Duration};
 
@@ -78,7 +78,7 @@ fn main() {
     )
     .add_plugins(ScheduleRunnerPlugin::run_loop(Duration::from_millis(16)))
     .insert_resource(scene)
-    .add_plugins(ViewerCorePlugin::<Offline>::default())
+    .add_plugins(ViewerPlugins::<Offline>::default())
     .insert_resource(kuluu_render::dat_root::SharedDatRoot(Some(root.clone())))
     .insert_resource(kuluu_render::ffxi_actor_render::ActorDatRoot(Some(root)))
     .insert_resource(clock)
