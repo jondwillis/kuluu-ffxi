@@ -283,5 +283,6 @@
     "Thread/publication serialization and matched reference/native live verification."
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
-  "implementation_separation": "Only ignored adapters and this public specification changed. Independent implementation remains a later session after its affected contracts are qualified."
+  "implementation_separation": "Only ignored adapters and this public specification changed. Independent implementation remains a later session after its affected contracts are qualified.",
+  "reclamation_extension": "docs/actor-source-reclamation-observations.json"
 }

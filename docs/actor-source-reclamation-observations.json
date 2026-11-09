@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Partial original-instruction evidence. Actor replacement, full teardown, linked-resource removal and slot reuse remain open.",
+  "scope": "Original reclamation gates, deletion staging and slot release with controlled resource graphs. No production implementation or live verification.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions; no community implementation or reconstructed source is used as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled resource headers, owner counts, graph links and virtual callbacks. No live client, server, graphics, fonts, packs, addons or overlays.",
+    "predecessors": [
+      "docs/named-source-provider-observations.json",
+      "docs/actor-source-publication-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/reclamation.py",
+    "recipe_sha256": "73c90cc640f66f884b47752da48ae4a5934991a75eb1ba2b95f8a5f4fc1ff82f",
+    "provider_recipe_sha256": "3ec31ab63916b45c50f04c489c940d7c71fb908f2a6f2074a8b9982ed320bcd0",
+    "report_sha256": "398210a78e7988d6e0b110c834d917123b3edc8800ee99e27d88aa1e5925c7e7",
+    "instruction_regions": {
+      "dispose": {
+        "sha256": "6683458d63c2c97974d3d397a5ad2661fada8141313b6d4cbf0fd6f4d8647d80",
+        "patches_hooks_wraps": []
+      },
+      "reclaim": {
+        "sha256": "253b24e5dc87ba6839fe7949d5d72c3b046a45c0bfaf975f01357a8271883031",
+        "patches_hooks_wraps": []
+      },
+      "delete": {
+        "sha256": "bf8a5383a12af71246727bd0fadf56e49cd9926e87aec8c1e7ad55712444f412",
+        "patches_hooks_wraps": []
+      },
+      "manager_detach": {
+        "sha256": "33985743fe0e6640185b328e896d472fe049567b9a3d18157d205be422217aef",
+        "patches_hooks_wraps": []
+      },
+      "unlink": {
+        "sha256": "9bc07c5c634d57c4a97935213444905e7518b8f2c7a83dc38dd474398e895ac7",
+        "patches_hooks_wraps": []
+      },
+      "slot_release": {
+        "sha256": "c67a342f71bfb34884e22cb591a3c420099f2a930c2302b441da3d5d4fa27e82",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 122,
+    "unique_executed_instructions": 826,
+    "execution": "Complete original disposal, reclamation, deletion-stage, manager-dispatch and slot-release functions execute. Original unlinking executes only its unlinked-resource branch.",
+    "providers": "Resource virtual detach and destruction callbacks record events. Destruction poisons the current resource next-link to check traversal independence.",
+    "checks": "Exact event order, owner counts, publication preservation, free-chain writes, occupancy counters and post-release structural validation.",
+    "coverage": "112 graph/flag contexts, nine slot-release contexts and one original named-request/queue-cleanup scenario.",
+    "input_limit": "Isolated target/root owner counts include deliberately inconsistent combinations to distinguish guards. These are not claimed live loader states.",
+    "mutation_controls": {
+      "target_guard": "Inverting the target owner guard changes reclamation events.",
+      "root_guard": "Inverting the root owner guard changes reclamation events.",
+      "slot_release": "Omitting slot release breaks the free-chain assertion before destruction.",
+      "delete_marker": "Inverting the entry-marker guard changes callback dispatch."
+    }
+  },
+  "observations": [
+    {
+      "name": "target_retention",
+      "contract": "The disposal wrapper delegates without clearing its publication token. Reclamation first returns when the selected resource has owners."
+    },
+    {
+      "name": "root_retention",
+      "contract": "Without the direct-selection flag, reclamation also returns when the resolved root has owners. Both guards precede virtual detach and destruction."
+    },
+    {
+      "name": "graph_order",
+      "contract": "When both owner guards permit reclamation, the gate visits the controlled root child chain in order, then the root.",
+      "cursor": "The next resource is acquired before deleting the current resource. Poisoning the current next-link during destruction does not truncate traversal.",
+      "limit": "Graph validity and complete linked-list removal are not established."
+    },
+    {
+      "name": "direct_selection",
+      "contract": "A controlled opaque flag selects only the target deletion stage after its owner guard. That path omits the root-owner check.",
+      "limit": "The flag is not mapped to live resource classes or lifecycle states."
+    },
+    {
+      "name": "delete_staging",
+      "contract": "An existing entry marker suppresses deletion staging. Otherwise, staging sets that marker and calls manager dispatch before testing the separate destruction flag.",
+      "destroy": "When the destruction flag remains set, staging clears it, releases the slot, then invokes the virtual destructor.",
+      "limit": "Virtual callbacks are controlled providers. Their real type-specific effects and possible flag changes remain unqualified."
+    },
+    {
+      "name": "slot_release",
+      "contract": "A live slot is prepended to the free chain. The occupancy counter decrements with a zero floor in the tested range.",
+      "guards": "Null slots and slots already pointing into the manager pool produce no free-chain or occupancy change.",
+      "validation": "Released tokens fail the original structural-live check in these fixtures. This does not establish generation safety after allocation reuses a slot."
+    },
+    {
+      "name": "queue_held_source",
+      "contract": "An original named request acquires one clip and its root. Releasing the controlled root owner leaves queue ownership and prevents reclamation callbacks.",
+      "release": "Original queue cleanup drops both counts to zero. Subsequent reclamation visits the clip before the root and releases both slots.",
+      "limit": "The owner release and graph are controlled. Actual actor teardown, request cancellation and live model ownership are outside this scenario."
+    }
+  ],
+  "queue_example": {
+    "scenario": "queued_source_reclamation",
+    "output": {
+      "queue_nodes": 1,
+      "held_reclamation_events": 0,
+      "events_after_clear": [
+        [
+          "detach",
+          "clip:root:idl0",
+          3
+        ],
+        [
+          "destroy",
+          "clip:root:idl0",
+          2
+        ],
+        [
+          "detach",
+          "directory:root",
+          3
+        ],
+        [
+          "destroy",
+          "directory:root",
+          2
+        ]
+      ]
+    }
+  },
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the existing appearance/lifecycle extraction. Keep source acquisition before Requests and preserve one active publication owner.",
+    "retention": "Keep queued clip and ancestor ownership independent of borrowed actor publication. Reclamation must respect outstanding ownership.",
+    "cleanup": "Define queue cleanup, publication-owner release and final resource disposal as distinct lifecycle effects. Qualify actual actor ordering before binding them.",
+    "profile": "No native profile selection changes. New slot-generation or atomic snapshot policies require separately specified baseline or enhancement treatment."
+  },
+  "remaining_acceptance": [
+    "Actual actor teardown ordering, model replacement and equipment ownership handoff.",
+    "Linked-resource unlinking and real virtual detach/destructor implementations.",
+    "Allocation, source-slot reuse, generation identity and asynchronous callback cancellation.",
+    "Live actor/class mapping, unload/disconnect and matched native/reference verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Research adapters remain ignored. Public specifications contain semantic contracts. Independent production implementation remains separate."
+}
