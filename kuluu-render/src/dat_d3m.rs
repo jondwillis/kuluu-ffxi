@@ -193,6 +193,7 @@ mod tests {
             width: SIDE,
             height: SIDE,
             format_tag: TexFormat::Dxt3,
+            alpha_scale: ffxi_dat::texture::AlphaScale::Stored,
             rgba,
         };
 

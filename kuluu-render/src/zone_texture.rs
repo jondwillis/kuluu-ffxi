@@ -62,9 +62,12 @@ pub fn decoded_sky_texture_to_image(t: &DecodedTexture, q: TextureQuality) -> Im
     convert(t, q, true, true)
 }
 
-/// [`decoded_sky_texture_to_image`] with the stored alpha kept as is. The cloud
-/// canopy's stage table doubles texel alpha itself, so the zone remap's doubling
+/// [`decoded_sky_texture_to_image`] with texel alpha at the stored DAT scale. The
+/// cloud canopy's stage table doubles texel alpha itself, so the zone remap's doubling
 /// and its cutout floor would apply twice.
+///
+/// DXT3 canopies already decode at the stored scale. Palettized canopies decode with
+/// doubled alpha, so this converter halves it back ([`DecodedTexture::stored_alpha`]).
 pub fn decoded_canopy_texture_to_image(t: &DecodedTexture, q: TextureQuality) -> Image {
     convert(t, q, true, false)
 }
@@ -78,6 +81,11 @@ fn convert(t: &DecodedTexture, q: TextureQuality, undither: bool, remap_alpha: b
     // A malformed/short buffer would break the box filter's indexing; fall back
     // to a tightly-sized buffer so downstream assumptions hold.
     rgba.resize(expected, 0);
+    if !remap_alpha {
+        for px in rgba.chunks_exact_mut(4) {
+            px[3] = t.stored_alpha(px[3]);
+        }
+    }
     // Before the remap, which doubles whatever it is handed — see the note on
     // `resolve_dxt3_alpha_dither`.
     if undither {
@@ -285,15 +293,60 @@ fn rescale_alpha_to_coverage(rgba: &mut [u8], target: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ffxi_dat::texture::TexFormat;
+    use ffxi_dat::texture::{AlphaScale, TexFormat};
 
     fn tex(width: u32, height: u32, rgba: Vec<u8>) -> DecodedTexture {
         DecodedTexture {
             width,
             height,
             format_tag: TexFormat::Bgra32,
+            alpha_scale: AlphaScale::Stored,
             rgba,
         }
+    }
+
+    fn image_alpha(img: &Image) -> Vec<u8> {
+        img.data
+            .as_ref()
+            .unwrap()
+            .chunks_exact(4)
+            .map(|p| p[3])
+            .collect()
+    }
+
+    // Stored alpha values that are not 4-bit nibble steps, so the DXT3 dither pass
+    // declines them and the converter's alpha handling is observed alone.
+    const STORED_ALPHA: [u8; 4] = [0x00, 0x23, 0x5A, 0x71];
+
+    fn rgba_with_alpha(alpha: &[u8]) -> Vec<u8> {
+        alpha.iter().flat_map(|&a| [90, 100, 110, a]).collect()
+    }
+
+    #[test]
+    fn canopy_receives_stored_alpha_from_a_palettized_texture() {
+        let doubled: Vec<u8> = STORED_ALPHA.iter().map(|&a| a * 2).collect();
+        let t = DecodedTexture {
+            width: 2,
+            height: 2,
+            format_tag: TexFormat::Bgra32,
+            alpha_scale: AlphaScale::Doubled,
+            rgba: rgba_with_alpha(&doubled),
+        };
+        let img = decoded_canopy_texture_to_image(&t, TextureQuality::default());
+        assert_eq!(image_alpha(&img), STORED_ALPHA);
+    }
+
+    #[test]
+    fn canopy_keeps_dxt3_alpha_unchanged() {
+        let t = DecodedTexture {
+            width: 2,
+            height: 2,
+            format_tag: TexFormat::Dxt3,
+            alpha_scale: AlphaScale::Stored,
+            rgba: rgba_with_alpha(&STORED_ALPHA),
+        };
+        let img = decoded_canopy_texture_to_image(&t, TextureQuality::default());
+        assert_eq!(image_alpha(&img), STORED_ALPHA);
     }
 
     #[test]

@@ -992,6 +992,41 @@ mod tests {
         assert_eq!((decoded.width, decoded.height), (256, 128));
     }
 
+    // Bibiki Bay's suny canopy texture is palettized and its clod canopy texture is DXT3.
+    // The canopy stage doubles texel alpha, so both must reach it at the stored scale:
+    // suny_a01's stored alpha peaks at 0x71.
+    #[test]
+    fn real_dat_bibiki_canopy_textures_keep_stored_alpha() {
+        const BIBIKI_BAY_ZONE_FILE: u32 = 104;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = read_zone_dat(&root, BIBIKI_BAY_ZONE_FILE) else {
+            return;
+        };
+        let tree = walk_tree(&bytes);
+        let canopy = |set_name: WeatherTypeId, texture: &str| {
+            let set = find_weat_set(&tree, set_name)
+                .filter(|s| s.dir.chunk.name == set_name)
+                .expect("canopy set ships");
+            let chunk = set.first_texture(texture).expect("canopy texture ships");
+            let decoded = decode_texture(chunk.chunk.data).expect("decodes");
+            let image = decoded_canopy_texture_to_image(&decoded, TextureQuality::default());
+            (decoded, image.data.expect("CPU texels"))
+        };
+
+        let (suny, suny_texels) = canopy(*b"suny", "suny_a01");
+        assert_eq!(suny.alpha_scale, ffxi_dat::texture::AlphaScale::Doubled);
+        let peak = suny_texels.chunks_exact(4).map(|p| p[3]).max();
+        assert_eq!(peak, Some(0x71));
+
+        let (clod, clod_texels) = canopy(*b"clod", "clod_a01");
+        assert_eq!(clod.alpha_scale, ffxi_dat::texture::AlphaScale::Stored);
+        let mut expected = clod.rgba.clone();
+        ffxi_dat::texture::resolve_dxt3_alpha_dither(&mut expected, clod.width, clod.height);
+        assert_eq!(clod_texels, expected);
+    }
+
     const NORTHERN_SANDORIA_ZONE_FILE: u32 = 331;
 
     /// A transition from `from` to `to`, `elapsed` seconds after the change.

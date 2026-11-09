@@ -23,12 +23,39 @@ impl TexFormat {
     }
 }
 
+/// Scale of [`DecodedTexture::rgba`] alpha relative to the alpha stored in the DAT.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AlphaScale {
+    /// Alpha is the stored value, so opaque texels usually read 0x80.
+    Stored,
+    /// Alpha is the stored value doubled and saturated at 0xFF. Stored values
+    /// above 0x7F therefore cannot be recovered exactly.
+    Doubled,
+}
+
 #[derive(Debug, Clone)]
 pub struct DecodedTexture {
     pub width: u32,
     pub height: u32,
     pub format_tag: TexFormat,
+    /// Palettized decodes double their alpha. DXT and raw 32-bit decodes keep the
+    /// stored alpha. Consumers that need the stored scale use [`Self::stored_alpha`].
+    pub alpha_scale: AlphaScale,
     pub rgba: Vec<u8>,
+}
+
+impl DecodedTexture {
+    /// Converts one decoded alpha value back to the stored scale.
+    ///
+    /// For [`AlphaScale::Doubled`], stored values above 0x7F saturated during
+    /// decode and return 0x7F.
+    #[inline]
+    pub fn stored_alpha(&self, decoded: u8) -> u8 {
+        match self.alpha_scale {
+            AlphaScale::Stored => decoded,
+            AlphaScale::Doubled => decoded / 2,
+        }
+    }
 }
 
 /// Raw decoded alpha below this remaps to fully transparent, so
@@ -299,6 +326,7 @@ fn decode_imginfo_a1(body: &[u8]) -> std::result::Result<DecodedTexture, Texture
         width,
         height,
         format_tag: fmt,
+        alpha_scale: AlphaScale::Stored,
         rgba,
     })
 }
@@ -369,6 +397,7 @@ fn decode_palettized(
         width,
         height,
         format_tag: TexFormat::Bgra32,
+        alpha_scale: AlphaScale::Doubled,
         rgba,
     })
 }
@@ -719,7 +748,24 @@ pub(crate) mod tests {
                 decoded.rgba,
                 [33, 23, 13, 0, 34, 24, 14, 0, 31, 21, 11, 0, 32, 22, 12, 0]
             );
+            assert_eq!(decoded.alpha_scale, AlphaScale::Doubled);
         }
+    }
+
+    #[test]
+    fn palettized_alpha_doubles_and_recovers_the_stored_value() {
+        let mut body = vec![0; imginfo::PIXELS_OFF + 2];
+        body[0] = imginfo::FLG_PALETTE;
+        body[imginfo::WIDTH_OFF..imginfo::HEIGHT_OFF].copy_from_slice(&2i32.to_le_bytes());
+        body[imginfo::HEIGHT_OFF..imginfo::DIMS_END].copy_from_slice(&1i32.to_le_bytes());
+        body[imginfo::PALETTE_OFF + 3] = 0x71;
+        body[imginfo::PALETTE_OFF + 4 + 3] = 0x90;
+        body[imginfo::PIXELS_OFF..].copy_from_slice(&[0, 1]);
+        let decoded = decode_texture(&body).expect("indexed texture");
+        assert_eq!((decoded.rgba[3], decoded.rgba[7]), (0xE2, 0xFF));
+        assert_eq!(decoded.stored_alpha(decoded.rgba[3]), 0x71);
+        // Stored values above 0x7F saturate during decode.
+        assert_eq!(decoded.stored_alpha(decoded.rgba[7]), 0x7F);
     }
 
     // Emitter/consumer coupling guard: zone_texture, moon_material and the particle texture
@@ -1076,6 +1122,7 @@ pub(crate) mod tests {
         assert_eq!(dec.width, 4);
         assert_eq!(dec.height, 4);
         assert_eq!(dec.format_tag, TexFormat::Dxt1);
+        assert_eq!(dec.alpha_scale, AlphaScale::Stored);
 
         assert_eq!(&dec.rgba[0..4], &[255, 0, 0, 255]);
     }

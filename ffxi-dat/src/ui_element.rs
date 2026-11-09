@@ -451,6 +451,7 @@ mod tests {
             width: 4,
             height: 4,
             format_tag: TexFormat::Bgra32,
+            alpha_scale: crate::texture::AlphaScale::Stored,
             rgba,
         };
         let s = crop_sprite(&tex, 1, 1, 2, 2, 0).unwrap();
@@ -472,6 +473,7 @@ mod tests {
             width: 2,
             height: 2,
             format_tag: TexFormat::Bgra32,
+            alpha_scale: crate::texture::AlphaScale::Stored,
             rgba,
         };
         let s = crop_sprite(&tex, 0, 0, 2, 2, FLIP_VERTICAL).unwrap();
@@ -486,6 +488,7 @@ mod tests {
             width: 2,
             height: 2,
             format_tag: TexFormat::Bgra32,
+            alpha_scale: crate::texture::AlphaScale::Stored,
             rgba: vec![0u8; 2 * 2 * 4],
         };
         assert!(crop_sprite(&tex, 1, 0, 2, 1, 0).is_none());

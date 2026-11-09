@@ -1284,6 +1284,7 @@ mod tests {
                         width: 1,
                         height: 1,
                         format_tag: TexFormat::Bgra32,
+                        alpha_scale: ffxi_dat::texture::AlphaScale::Stored,
                         rgba: vec![0xFF; 4],
                     },
                 }],

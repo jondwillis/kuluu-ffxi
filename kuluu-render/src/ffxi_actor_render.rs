@@ -7239,6 +7239,7 @@ mod actor_texture_tests {
             width,
             height,
             format_tag: TexFormat::Bgra32,
+            alpha_scale: ffxi_dat::texture::AlphaScale::Stored,
             rgba: vec![0xFF; (width as usize) * (height as usize) * 4],
         }
     }
