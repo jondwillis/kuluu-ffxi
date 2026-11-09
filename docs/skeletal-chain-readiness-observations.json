@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.7",
+  "scope": "Original prepared skeletal frame sampling with unavailable resources in two- and three-node chains. Research only.",
+  "identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Direct original-instruction execution with initialized semantic scenarios and controlled resource providers. No renderer, baseline profile, account, server, fonts, addons or overlays were exercised."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/skeletal-chain-readiness-20261108/verify.py",
+    "verifier_sha256": "d34eb41ed7c792141f314760dacdaccf8bb5256edff5f34b7e16e44eff456f79",
+    "parent_verifier_sha256": "2918f094575cb7856e5dfd47a504704e62e1b6449b6c6473ace01a4a33b9a50b",
+    "interpreter_sha256": "32bde36a02d739950ec183b70256985eb3af730dee92238dcfcd4830e31da2f8",
+    "report_sha256": "fbe397309286bb9f306b2af1f4fb504ca40cbbb576b2d77eec3b3b0f2b16d497",
+    "executed_region_sha256": {
+      "prepare": "ddaa936fd6be4209cc59773a796cb48d10ad8cdf80f92c822fd517e0dc3eac01",
+      "pose_pass": "7c5965a16c6610eebfbce76e6fd2692daa2652f36927f3b1d2d4fc776432e2b8",
+      "layer": "4b596bb1d03d4e9a0fb37e45830a48b84f85f8aaf3c74d9a0ea8d51733f2df1b",
+      "layer_count": "bfb8469202c92f7325f58eeaa127db8f1af86f3e5e8e0fab5ccf1cfa934c66c4",
+      "clip": "f1ba7683bb437bdda7c932f890d9761028120219c6ae6118bb5b5a2754b8bb7a",
+      "policy": "cb062ad0287eface88ab66c16263731936ebc87636c9ab15351a00816ffad98d",
+      "initial_sampler": "23523d8d2d0d9cd747600de54ab7fc520bb1acc95fd14b036f51265e3cbb2203",
+      "merge_sampler": "66b0c97a995f6fc60e5a1b9ca115851ed08a80a0bb6334a545c957e14c6fc366",
+      "vector_merge": "9fdee59a81054c380d4e412fe2ac5f3f8ad1d32f885e9d726d38d532716813bd",
+      "quaternion_merge": "b0d9e05ef34994fb06134057bffc2235845de12e8f65ea8ecbd2f54106795feb",
+      "quaternion_constructor": "d1b0800bb779c0422ef79ba903e2f0a793d9e932095eb34c4715f6dad65866e3",
+      "quaternion_initialize": "d1203fc53b2629e3bf141c5f7003fb94bd96cf4d06a2901c33e8a6f9e0b6b004",
+      "quaternion_destructor": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e"
+    },
+    "adapter_exclusions": "Covered instructions, constants and virtual dispatch slots avoid declared patches, hooks and wrappers.",
+    "numeric_tolerance": 1e-05,
+    "flag_and_call_expectations": "Exact.",
+    "cases": 10584,
+    "private_instruction_mutation_controls": 3
+  },
+  "inputs": {
+    "roles": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "node_counts": [
+      2,
+      3
+    ],
+    "resource_states": [
+      "ready",
+      "not_ready",
+      "empty_handle"
+    ],
+    "first_weights": [
+      0,
+      0.25,
+      1
+    ],
+    "middle_weights": [
+      0.25,
+      1
+    ],
+    "successor_weights": [
+      0,
+      "float32 immediately below 0.0001",
+      "float32(0.0001)",
+      "float32 immediately above 0.0001",
+      0.25,
+      0.5,
+      "float32 immediately below 1",
+      1
+    ],
+    "influences": [
+      0.25,
+      0.75,
+      0.5
+    ],
+    "keys_by_chain_position": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "translations_by_chain_position": [
+      50,
+      80,
+      110
+    ],
+    "rotation_by_chain_position": [
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0
+      ]
+    ],
+    "scale_by_chain_position": [
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        1.25,
+        2.25,
+        3.25
+      ],
+      [
+        1.5,
+        2.5,
+        3.5
+      ]
+    ],
+    "fallback": "Overlay roles have base role 4 at translation 40. Base roles 1 through 4 have lower role 0 at translation 10. Role 0 has no lower fallback. All three bones start persistently admitted and pass original preparation."
+  },
+  "observations": [
+    {
+      "name": "first_chain_node",
+      "contract": "Unit-weight overlay sampling is selected only when the node has no chain predecessor. An unavailable predecessor does not promote its successor."
+    },
+    {
+      "name": "unavailable_influence",
+      "contract": "Unavailable nodes still update accumulated influence in nonzero roles. The sample weight and influence parameter remain separate from resource readiness."
+    },
+    {
+      "name": "role_zero_influence",
+      "contract": "The covered role-zero layer does not accumulate influence. Other covered roles accumulate it; base-role results do not apply an outer overlay merge."
+    },
+    {
+      "name": "immediate_successor",
+      "contract": "An immediate successor at exactly full sample weight suppresses predecessor sampling, even when that successor is unavailable."
+    },
+    {
+      "name": "chain_position_survives_skips",
+      "contract": "Empty, unavailable and suppressed nodes retain their chain position for later first-entry decisions. Resources must not be filtered out before composing."
+    },
+    {
+      "name": "resource_guard",
+      "contract": "Empty handles bypass the readiness provider. A not-ready response prevents resource lookup and channel sampling; neither removes the node influence contribution."
+    },
+    {
+      "name": "fallback",
+      "contract": "Unavailable or sub-threshold samples do not claim bones. Covered lower base roles and existing base poses provide fallback contributions."
+    },
+    {
+      "name": "numeric_composition",
+      "contract": "Covered raw quaternion, translation and scale records follow initial/merge sampling and ordered weighted composition. Root scale remains unit in these cases."
+    },
+    {
+      "name": "mutation_discrimination",
+      "contract": "Forgetting the chain predecessor, ignoring full-successor suppression, or omitting influence publication each changes covered output."
+    }
+  ],
+  "counterexamples": [
+    {
+      "inputs": "Unavailable overlay predecessor at stored weight 1 and influence 0.25; ready successor at weight 0 and influence 0.75.",
+      "observed": "All bones retain base translation 40. Making every node behave as the first changes successor bones to translation 50."
+    },
+    {
+      "inputs": "Ready predecessor; unavailable successor at full sample weight and influence 0.75.",
+      "observed": "All bones retain base translation 40. Removing successor suppression changes predecessor bones to translation 47.5."
+    },
+    {
+      "inputs": "Unavailable predecessor at weight 1 and influence 0.25; ready successor at weight 0.5 and influence 0.75.",
+      "observed": "Accumulated influence 0.5 makes successor bones translation 60. Removing influence publication leaves translation 40."
+    }
+  ],
+  "implementation_direction": {
+    "owner": "ffxi-actor MotionFrame; reuse existing channel_sampling and MotionAdmission contracts.",
+    "required_changes": "Remove the temporary unavailable-chain rejection after applying chain-position first-entry handling. Keep unavailable nodes when producing semantic role lists.",
+    "state": "Readiness suppresses channel writes, not chain identity or stored influence. Preserve frame claims and raw record ownership separately.",
+    "separation": "Implement in a later session from this observable specification. No native source changed during this research."
+  },
+  "limits": [
+    "Controlled readiness and lookup providers; missing handles and explicit not-ready responses are covered.",
+    "No allocation, queue registration/update, asset loading, rendering, account or server.",
+    "Ready lookup returning null, nonfinite inputs, negative weights, more than three nodes and unclaimed partial final-matrix consumption remain unqualified.",
+    "Finite interpreted arithmetic does not establish bit-exact x87 hardware behavior.",
+    "No live timing, packets, complete actor lifecycle or rendered fidelity comparison was performed."
+  ],
+  "evidence_directory": "artifacts/skeletal-chain-readiness-20261108"
+}

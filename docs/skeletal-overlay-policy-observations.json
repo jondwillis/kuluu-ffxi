@@ -108,7 +108,7 @@
     },
     {
       "name": "node_weights",
-      "contract": "The first eligible overlay entry samples its channels at unit weight. Its stored weight still participates in accumulated overlay influence.",
+      "contract": "An overlay entry with no chain predecessor samples its channels at unit weight. Its stored weight still participates in accumulated overlay influence.",
       "coverage": "A private mutation of first-entry handling changes a two-entry transition result."
     },
     {
@@ -235,5 +235,10 @@
     "contract": "docs/skeletal-signed-channel-observations.json",
     "clarification": "The earlier nonzero-role rejection cases do not establish one rejection rule for both sampling paths. Initial admission, partial writes and merge fallback differ.",
     "implementation": "Use the expanded contract before changing signed-channel decoding or admission."
+  },
+  "additional_chain_readiness_qualification": {
+    "contract": "docs/skeletal-chain-readiness-observations.json",
+    "clarification": "First-entry handling follows chain position, including unavailable predecessors. The earlier ready-node cases did not qualify promotion after missing resources.",
+    "implementation": "Retain every node in semantic role lists and apply immediate-successor suppression independently of readiness."
   }
 }

@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-tgki.3",
+  "scope": "Original frame preparation, failed initial sampling, ordinary pose-record consumption and final matrix composition. Research only.",
+  "identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Direct original-instruction execution with initialized contexts. No renderer, baseline profile, account, server, fonts, addons or overlays were exercised."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/unclaimed-pose-consumption-20261108/verify.py",
+    "verifier_sha256": "13d270aee1359f88a4d06c5449d8c8f0f0f4821a043ef1f47ce89bf7ce2e21db",
+    "parent_verifier_sha256": {
+      "overlay": "2918f094575cb7856e5dfd47a504704e62e1b6449b6c6473ace01a4a33b9a50b",
+      "pose_consumption": "85a394df303fff604d096e512b5f7c128414880e41fd85dea5fc4aa450f48978"
+    },
+    "interpreter_sha256": "80942e9e9d857fd2a1c18e23967d291d9b872944ffe2b581576058a6234ae503",
+    "report_sha256": "af19ac3d4f42de583a45bc52c686df8fb9f3e05dc27467321eaac8c7b4dc4d88",
+    "executed_region_sha256": {
+      "matrix_copy": "887a0b8b7b4e2ec2e79fdb29777c6b7e4a27d6ac8d730546fb0d4cbb469f3424",
+      "quaternion_initialize": "d1203fc53b2629e3bf141c5f7003fb94bd96cf4d06a2901c33e8a6f9e0b6b004",
+      "consume": "6cb40a767b2bc10053c7cfb002ea4ed7424e2d78c1637d650d3de7beb939402b",
+      "matrices": "a87cd8005b25dcd08afbc6a9dcc276431c6edd16e1565e966959e351b73a731a",
+      "normalize": "0948d20708fb0e7f8603c1088f1e58d3ed525513413f7b9c7f58b430991092bc",
+      "quaternion_multiply": "a3b14036cb33bd278b878c6041af3efe237694d671ba6d62141feda75f8fb263",
+      "quaternion_constructor": "d1b0800bb779c0422ef79ba903e2f0a793d9e932095eb34c4715f6dad65866e3",
+      "quaternion_destructor": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "quaternion_to_matrix": "2ce1702feed71b07ffaf6f26ae41e59ab5ba95d5dfca057fcc37121d72263366",
+      "matrix_rotate_quaternion": "cb4b8ec7d7cfcc203aadd6eb086c379e223e3b8c11cef18744e0b3e892b05a2f",
+      "matrix_constructor": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
+      "matrix_destructor": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "matrix_identity": "1dc89ba85abd00c4e67114d4c721469595cca073a8ad8816458e30a7051bef79",
+      "matrix_yaw": "5fb3fdcfac2f264e2e304cd9049d01205fc15daea64040c56c2632991ab876c3",
+      "matrix_scale": "1cfa01ff839f96063e8feee9178b9380f69734a2807f300311ae88eeba820794",
+      "matrix_translate": "77d334f4999b067188cbdee8e86540a93883c066d307eb57135446dbec7e9919",
+      "matrix_multiply": "ceac57f95448804f7673efb8110f63a868b5dfc8b88ce29e008fb125890d086c",
+      "vector_copy": "53e3711d652bb5ad817356ae118c27d97b6dfdb12f3a693be04dcab6e86e9d63",
+      "transform_vector_in_place": "79e383fa17111f4121a2d41864f3ed5682632ae2b7357f086b76bcfa3572ed75",
+      "transform_vector": "9cf8521d8a44db111f66d83a29b0197b9050ddaab878896a2b78aad5628b49c7",
+      "actor_pose_owner": "d9c230ffc1c3e126aaf89ffb482ef807732c1c26fef9082703c0030a8dc810ef",
+      "prepare": "ddaa936fd6be4209cc59773a796cb48d10ad8cdf80f92c822fd517e0dc3eac01",
+      "pose_pass": "7c5965a16c6610eebfbce76e6fd2692daa2652f36927f3b1d2d4fc776432e2b8",
+      "layer": "4b596bb1d03d4e9a0fb37e45830a48b84f85f8aaf3c74d9a0ea8d51733f2df1b",
+      "layer_count": "bfb8469202c92f7325f58eeaa127db8f1af86f3e5e8e0fab5ccf1cfa934c66c4",
+      "clip": "f1ba7683bb437bdda7c932f890d9761028120219c6ae6118bb5b5a2754b8bb7a",
+      "policy": "cb062ad0287eface88ab66c16263731936ebc87636c9ab15351a00816ffad98d",
+      "initial_sampler": "23523d8d2d0d9cd747600de54ab7fc520bb1acc95fd14b036f51265e3cbb2203",
+      "quaternion_merge": "b0d9e05ef34994fb06134057bffc2235845de12e8f65ea8ecbd2f54106795feb"
+    },
+    "adapter_exclusions": "Covered spans and constants avoid declared patches, hooks and wrappers.",
+    "sample_record_tolerance": 1e-05,
+    "matrix_tolerance": 5e-05,
+    "claim_bit_controls": "Exact equality of consumed records and final matrices after forcing every bone claimed.",
+    "original_overlay_interpreter_crosschecks": 390,
+    "bridged_cases": 390,
+    "caller_sequence": "The original caller executes continuously from preparation through frame sampling and ordinary record consumption. Look-at is disabled; the ordinary matrix helper executes afterward."
+  },
+  "inputs": {
+    "roles": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "markers": [
+      "first translation component",
+      "each quaternion component individually"
+    ],
+    "admission": [
+      "all enabled",
+      "all disabled",
+      "first and third enabled"
+    ],
+    "topologies": [
+      "three-bone chain",
+      "root with two children"
+    ],
+    "lower_fallback": "Base roles 1 through 4 have absent or ready lower role 0. Overlay roles have an empty base node or a ready base pose.",
+    "sampled_rotation": [
+      0.125,
+      0.25,
+      0.375,
+      0.5
+    ],
+    "sampled_translation": [
+      40,
+      41,
+      42
+    ],
+    "sampled_scale": [
+      2,
+      3,
+      4
+    ],
+    "bind_rotations": [
+      [
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0.5,
+        0.5
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "bind_translations": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0
+      ]
+    ]
+  },
+  "observations": [
+    {
+      "name": "caller_sequence",
+      "contract": "With the covered ready model conditions and look-at disabled, the original caller passes raw records from sampling into consumption without claim filtering."
+    },
+    {
+      "name": "unclaimed_partial_consumption",
+      "contract": "A failed initial translation sample can leave an unclaimed rotation and scale record. The covered ordinary consumer still applies that raw record."
+    },
+    {
+      "name": "claims_do_not_gate_final_consumption",
+      "contract": "Forcing every bone claimed after sampling changes no covered consumed record or final matrix. Sampling claims are not a final-consumption predicate."
+    },
+    {
+      "name": "lower_fallback",
+      "contract": "A successful lower base sample replaces a rejected higher initial record. With no lower fallback, the surviving partial raw record remains visible to consumption."
+    },
+    {
+      "name": "overlay_claim_reset",
+      "contract": "Rejected overlays can clear transient claims while leaving a valid base pose in the main buffer. Final consumption preserves that base pose."
+    },
+    {
+      "name": "blocked_sampling",
+      "contract": "Blocked bones receive canonical prepared records. They still compose with their binds and parent matrices; an admitted parent can affect their final world transform."
+    },
+    {
+      "name": "rotation_markers",
+      "contract": "The covered rejected nonzero base-role quaternion samples leave canonical records. These controls differ from rejected translation samples with retained rotation and scale."
+    },
+    {
+      "name": "ordinary_composition",
+      "contract": "The consumer combines raw records with binds, normalizes combined rotations, converts root translation, and builds the covered ordinary matrix hierarchy."
+    },
+    {
+      "name": "projection_discrimination",
+      "contract": "Replacing unclaimed raw records with canonical fallback changes 56 covered final matrix results. Claim-gated output would discard observable pose data."
+    }
+  ],
+  "example": {
+    "role": 4,
+    "marker": "first translation component",
+    "bone": 1,
+    "persistent_admission": true,
+    "successful_claim": false,
+    "raw_record": {
+      "rotation": [
+        0.125,
+        0.25,
+        0.375,
+        0.5
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        2.0,
+        3.0,
+        4.0
+      ]
+    },
+    "consumed_record": {
+      "rotation": [
+        0.3872983455657959,
+        0.12909944355487823,
+        0.9036961197853088,
+        0.12909944355487823
+      ],
+      "translation": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        2.0,
+        3.0,
+        4.0
+      ]
+    },
+    "canonicalizing_unclaimed_changes_matrices": true
+  },
+  "controls": {
+    "forced_claims_identical": 390,
+    "canonical_projection_changes": 56,
+    "countercase": "Rejected translation with no lower fallback changes under canonical projection. Rejected quaternion with a canonical raw record does not."
+  },
+  "implementation_direction": {
+    "owner": "The baseline actor pose adapter must consume MotionFrame raw records independently of writer ownership. Keep claim diagnostics available separately.",
+    "required_change": "Use prepared raw records for final composition, including records whose initial sample did not claim the bone. Do not infer bind fallback from writer absence.",
+    "enhancements": "Keep native held-crossfade, fallback and authority enhancements explicit. This bounded ordinary consumer does not qualify those policies.",
+    "separation": "Implement independently from this observable specification in a later session. No native source changed during this research."
+  },
+  "limits": [
+    "Explicit readiness, resource lookup and integer conversion providers remain host outcomes during sampling.",
+    "Final bind combination, normalization, vector copy and matrix hierarchy helpers execute original instructions.",
+    "The original caller executes continuously from preparation through consumption on the same initialized actor state and frame buffer. The look-at argument is disabled.",
+    "Earlier and later actor-caller branches, attachment branches, queue clocks, installed motion assets, GPU rendering, accounts, servers and live timing remain unexecuted.",
+    "Record tolerance 1e-5 and matrix tolerance 5e-5 bound this interpreter study; bit-exact x87 hardware fidelity is not claimed.",
+    "The ordinary matrix helper is selected directly after consumption. Later caller dispatch and attachment corrections remain outside this study."
+  ],
+  "related": [
+    "docs/skeletal-signed-channel-observations.json",
+    "docs/skeletal-frame-policy-native-observations.json",
+    "docs/skeletal-pose-consumption-observations.json"
+  ],
+  "evidence_directory": "artifacts/unclaimed-pose-consumption-20261108"
+}

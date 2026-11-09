@@ -261,5 +261,10 @@
     "docs/skeletal-layer-input-producer-observations.json",
     "docs/skeletal-terminal-key-observations.json"
   ],
-  "private_evidence": "artifacts/signed-channel-admission-20261108"
+  "private_evidence": "artifacts/signed-channel-admission-20261108",
+  "additional_final_consumption_qualification": {
+    "contract": "docs/skeletal-unclaimed-consumption-observations.json",
+    "clarification": "An initial sample can fail ownership admission while leaving data that the ordinary final consumer applies. Preserve raw records separately from successful claims.",
+    "implementation": "Do not use writer absence as a bind-fallback decision in the baseline final pose adapter."
+  }
 }
