@@ -125,5 +125,6 @@
     "Verify disconnect and replacement in matched native/reference scenarios."
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
-  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session.",
+  "selected_constructor_followup": "docs/actor-selected-constructor-observations.json"
 }

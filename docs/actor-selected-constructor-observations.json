@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.2",
+  "followup_bead": "kuluu-next-2z6w.9.14.2.2.1",
+  "status_scope": "Qualified selected constructor slot selection, task registration, matching retirement and subsequent slot reuse. Full construction and game-visible roles remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions. No community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Prepared actors, empty descriptors and original scheduler fixtures. Base construction and heap endpoints remain providers. No live client or graphics settings apply.",
+    "predecessors": [
+      "docs/actor-selected-identity-observations.json",
+      "docs/actor-registry-retirement-observations.json",
+      "docs/actor-initialization-scheduler-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/selected_constructors.py",
+    "recipe_sha256": "ba886738fef31eb7819bae45eb6c635b645c8397380448ca78707a18aafe6807",
+    "parent_recipe_sha256": "aa54aed27d1bc370364f3bf1195b866e233e7eac60118587cff789fe6eddb06c",
+    "report_sha256": "f4f8a19aed13ba1770a99841fb365c07f9e70152539b9f1c2a2cfe047c73e6a8",
+    "instruction_regions": {
+      "construct_a": {
+        "sha256": "81b5a54caa2273f3dfed98846f4b64b4a0ffeebe58954f62665afe5c53b85fce",
+        "patches_hooks_wraps": []
+      },
+      "construct_b": {
+        "sha256": "4ccfd2b9aebd806b0fb1a3726693f96b7e0ba52bf64d97acd3777f22ae0a18f9",
+        "patches_hooks_wraps": []
+      },
+      "construct_c": {
+        "sha256": "128b43e7311ae5c1cfd48fcc25f462e675ba2ae07b7ace0a70db5ffad6cd0a7e",
+        "patches_hooks_wraps": []
+      },
+      "selected_base_construct": {
+        "sha256": "6277aa07fab6efbed01208be875a52f4c511d8ef52835b578fe9560637d390ca",
+        "patches_hooks_wraps": []
+      },
+      "delete_a": {
+        "sha256": "20f47e99230fdbb2a42dcce3042c90350cd51ddda2bde415ae2776e1a8fb302b",
+        "patches_hooks_wraps": []
+      },
+      "delete_b": {
+        "sha256": "d3329a541d533579f638c19f8332f42c5ed5ccad504faf1fc5bba5c35b0f7d0c",
+        "patches_hooks_wraps": []
+      },
+      "delete_c": {
+        "sha256": "58901bea7ca48c45347f9c1f656ec6500ca64b7c329f5e992ca1459af6f23937",
+        "patches_hooks_wraps": []
+      },
+      "destruct_a": {
+        "sha256": "0e5f71c38342a8e1df87237747786a42eadf228b1319117ee5bb616254e913d8",
+        "patches_hooks_wraps": []
+      },
+      "destruct_b": {
+        "sha256": "d19a369eb9938d9d9db823fc9e8b844e734494e1bf7aa09a3bedaec5e854deef",
+        "patches_hooks_wraps": []
+      },
+      "destruct_c": {
+        "sha256": "9bc52ce1a8c1241fd32d2ff5663e06b20c604a1f983e3a23cfce8347a9e0497b",
+        "patches_hooks_wraps": []
+      },
+      "selected_base_destruct": {
+        "sha256": "ec8cc83e5acea34a14e1d4871848fe8804889888b845d947cfe48db7305851c7",
+        "patches_hooks_wraps": []
+      }
+    },
+    "virtual_table_sha256": {
+      "a": "7067fdf84abf12b7789e5cb6ccda8f4bdb0c1898f7b15e8a54d86157b9dba057",
+      "b": "9a7eb93bce6439c38fe8db3302a2a4e66c5dee4de413ba92d83c98349333eaad",
+      "c": "beb5515d1b96b1d7547c1dc0d57a2a31025b6f38beacc78c6d66372edf92d82a"
+    },
+    "positive_cases": 24,
+    "expected_failure_cases": 3,
+    "unique_executed_instructions": 1047,
+    "instruction_count_scope": "Fixture preparation is excluded. Expected diagnostic prefixes contribute to the combined count.",
+    "mutation_controls": [
+      "slot_step",
+      "registry_publish",
+      "task_start",
+      "registry_clear",
+      "actor_delete",
+      "descriptor_free"
+    ],
+    "mutation_scope": "One slot-step mutation reaches the interpreter instruction bound. Other controls fail contract assertions or the explicit null-address guard.",
+    "coverage": "15 constructor/retirement cases, nine cross-class retirement/reuse sequences and three controlled allocation-failure diagnostics.",
+    "execution": "Original selected constructors, binding/common initialization, task creation/registration, retirement wrappers, descriptor cleanup, matching virtual deleting destructors and base actor teardown execute.",
+    "providers": "Base actor construction returns prepared storage. Descriptor construction zeroes prepared storage. Spatial setters and heap allocation/free endpoints remain controlled providers.",
+    "scheduler": "Original scheduler registration and detachment execute. Pending tasks are not polled before retirement.",
+    "occupancy": "Registry occupancy uses nonzero sentinels. It does not create 1024 populated live actors.",
+    "guards": "Actor and descriptor access fails after separate logical deallocation. Task reads retain the predecessor deallocation guard. Raw fixture storage remains mapped.",
+    "selection": "Original virtual-table bytes link each selected constructor to its matching deleting destructor. Game-visible roles remain unqualified."
+  },
+  "observations": [
+    {
+      "name": "descending_slot_selection",
+      "contract": "The three tested constructors select the highest empty slot from 1023 through 1. If none exists, they select slot 0.",
+      "cases": "Empty registry, occupied top slot, lower hole, only slot 0 empty, and all slots nonzero.",
+      "limit": "This is the selected constructors' search range. It does not establish registry limits for every actor class."
+    },
+    {
+      "name": "construction_and_owned_task",
+      "contract": "Each tested constructor publishes its descriptor, binds the selected identity and starts an original initialization task registered with the prepared scheduler.",
+      "category": "Class A sets category 2. Classes B and C use category 0 under the supplied inputs. Other category inputs remain untested.",
+      "limit": "Full base construction, spatial state, model readiness and task polling remain outside this experiment."
+    },
+    {
+      "name": "matching_retirement",
+      "contract": "Each original retirement wrapper invokes descriptor cleanup, reaches its matching actor deleting destructor, deletes the pending owned task, and clears the registry slot.",
+      "cleanup": "The actor and descriptor each reach their controlled deallocation endpoint once. No task remains linked after each tested retirement.",
+      "limit": "Optional, controller, morph and model state remain empty. The heap internals and populated teardown are not qualified."
+    },
+    {
+      "name": "constructor_retirement_reuse",
+      "contract": "After retirement, another selected constructor chooses the freed top slot and recreates the same tagged identity. The saved weak record resolves the replacement.",
+      "coverage": "All nine ordered pairs of the three selected classes execute. Both actors and owned tasks are subsequently retired.",
+      "scope": "The actual constructors and retirement paths select and clear the slot. Only the weak resolver is invoked; no delayed callback is scheduled.",
+      "limit": "This establishes a controlled constructor route, not live overlapping callbacks or a game-visible stale-update defect."
+    },
+    {
+      "name": "exhaustion",
+      "contract": "With all 1024 tested entries nonzero, each selected constructor overwrites slot 0 with its new descriptor.",
+      "limit": "Upstream admission may exclude this state. Live exhaustion and the meaning of slot 0 remain unqualified."
+    },
+    {
+      "name": "allocation_failure",
+      "contract": "When the descriptor allocation provider returns zero, each constructor reaches the explicit null-descriptor access guard before starting its initialization task.",
+      "scope": "The guard stops an original descriptor-index write. This is a controlled diagnostic, not an operating-system crash reproduction.",
+      "limit": "Whether the actual allocator returns zero and whether callers permit this failure remain unqualified."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the appearance/lifecycle extraction. Keep guest fields inside adapters.",
+    "identity": "The selected tagged identity can repeat after actual constructor-driven reuse. It is not a universal native actor generation.",
+    "lifetime": "Define native callback lifetime independently of weak lookup. Preserve one publication owner through retirement and replacement.",
+    "failure": "Define admission and failed-construction cleanup before native integration. Unsafe writes are not a fidelity target.",
+    "profile": "No production composition changes. Any stronger failure or replacement policy needs explicit baseline/enhanced acceptance."
+  },
+  "remaining_acceptance": [
+    "Qualify base actor and descriptor constructors beyond controlled empty providers.",
+    "Map selected constructor callers and registry slot 0 to game-visible roles.",
+    "Qualify populated model/controller cleanup and heap allocation/free internals.",
+    "Determine actual upstream capacity and allocation-failure contracts.",
+    "Qualify live callback admission, serialization, replacement and disconnect; verify matched native/reference behavior."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+}

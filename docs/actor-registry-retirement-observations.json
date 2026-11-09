@@ -156,5 +156,6 @@
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
   "implementation_separation": "Only ignored research adapters and public specifications changed. Production behavior is unchanged.",
-  "identity_construction_followup": "docs/actor-selected-identity-observations.json"
+  "identity_construction_followup": "docs/actor-selected-identity-observations.json",
+  "selected_constructor_followup": "docs/actor-selected-constructor-observations.json"
 }
