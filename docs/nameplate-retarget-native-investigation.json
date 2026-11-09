@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-1o7p",
+  "separate_fixture_bug": "kuluu-next-ll3m",
+  "base_commit": "4605732ccb55ab2ec067923055a13f69be53b998",
+  "branch": "codex/nameplate-capture-pipeline-20261109",
+  "worktree": "/private/tmp/kuluu-nameplate-capture-pipeline-20261109",
+  "scope": "Host-only renderer investigation. No client behavior or production implementation changed. No reference counterpart or fidelity claim.",
+  "source_sha256": {
+    "kuluu-render/tests/nameplate_capture.rs": "7fb5a9cb7202a4a97afb64bfce90ada097631b8657cad86d99a03cbbd39e95e8",
+    "kuluu-render/src/nameplate_final_pass.rs": "e325549202a0c0e3109fa37fc4a6b48ea668671536ed1c7a371835fe718f3870",
+    "kuluu-render/src/camera.rs": "5b7895fd679b4d65813027d7d4f199637f0f2b0a00c9bd912ecf89e3b16e45f8",
+    "kuluu/src/view_native/screenshot.rs": "fa655248f94cdc447596b27711902210672b891c4e2a289bddaab7da0cdb12ab",
+    "Cargo.lock": "fe0b58a132c0ec00d47eb460c03e8ae518e08bb7622f11c422035063251b0b3a"
+  },
+  "render_setup": {
+    "bevy": "0.20.0 from resolved Cargo.lock",
+    "backend": "Explicit Metal; GPU fixture succeeds only outside sandbox. Adapter name was not captured.",
+    "scene": "Generated white rectangle through actual NameplateFinalPassPlugin plus wall and small UI node; no game install or assets used.",
+    "resolution": "256x256",
+    "targets": "Rgba8UnormSrgb and Bgra8UnormSrgb image targets",
+    "timing": "Nonpipelined rendering; synchronous pipeline compilation; source-frame screenshot admission IDs close over each callback. Current counters sampled after each app.update.",
+    "warmup": "Frames0..19 first target,20..39 second target; alternate every frame40..99; acceptance frames40..59 precede wall/visibility changes."
+  },
+  "results": {
+    "nonhdr": "FAILED as expected diagnostic: all20 warmed alternating frames have zero white pixels, draws0, pipeline_ready=false; format alternates. Both steady phases reach ready/draws1. SeparateP3 fixture bugll3m.",
+    "hdr_msaa1": "PASSED: all20 warmed alternating receipts show >=3720 white pixels; constantRgba16Float, ready=true, draws1.",
+    "hdr_msaa4": "PASSED: all20 warmed alternating receipts show >=3720 white pixels; constantRgba16Float, ready=true, draws1.",
+    "sandbox_attempt": "GPU discovery failed before rendering; preserved separately. This is not a nameplate failure.",
+    "visual_inspection": "Losslessly converted PPMframe044 previews inspected. NonHDR lacks white rectangle; HDR has the white rectangle over the dark scene. Initial actual-window screenshot has self/NPC labels; initial native socket screenshot lacks them."
+  },
+  "conclusion": "Single-slot pipeline cache churn is real for nonHDR alternating formats, but HDR retargeting does not change the key in these fixtures. Current native operator always carriesHdr. These results reject format churn as a supported explanation for actualnative screenshot omission; no unrelated production fix was made.",
+  "open_native_case": "1o7p stays open. Need a fresh contemporaneous OSwindow/socket pair and existing Nameplate Debug cur/prev before/during/after retarget, including bound/hidden/reached_draw/ready/format/samples. Current fixture does not exercise real window occlusion, full native effects/UI or CaptureFacilitiesPlugin lifecycle.",
+  "run_identity": {
+    "command": "python3 scripts/cargo.py test -p kuluu-render --test nameplate_capture stable_nameplate_final_pass --target-dir /Users/jon/src/kuluu/target/idx-check -- --ignored --exact --nocapture",
+    "extra_features": "None; renderer crate defaults.",
+    "common_environment": {
+      "KULUU_NAMEPLATE_CAPTURE_RETARGET": "1",
+      "KULUU_NAMEPLATE_CAPTURE_PIPELINED": "0"
+    },
+    "cases": {
+      "nonhdr-before": {
+        "KULUU_NAMEPLATE_CAPTURE_HDR": "unset",
+        "KULUU_NAMEPLATE_CAPTURE_SAMPLES": "1"
+      },
+      "hdr-before": {
+        "KULUU_NAMEPLATE_CAPTURE_HDR": "1",
+        "KULUU_NAMEPLATE_CAPTURE_SAMPLES": "1"
+      },
+      "hdr-msaa4-before": {
+        "KULUU_NAMEPLATE_CAPTURE_HDR": "1",
+        "KULUU_NAMEPLATE_CAPTURE_SAMPLES": "4"
+      }
+    },
+    "current_hdr_test_executable_sha256": "d74cdf5576a5e74e5223496f8f0a0f2f2cde1f356d78b0eff0830b0be206d70f",
+    "nonhdr_identity_limit": "Original failing test executable was overwritten by the HDR fixture rebuild before its binary hash was captured. Exact known pre-HDR source variant is retained; production source was unchanged. Do not assign the current binary hash to that earlier run."
+  },
+  "checks": {
+    "test_compile": "Passed through wrapper; concrete integration-test executable only.",
+    "strict_clippy": "python3 scripts/cargo.py clippy -p kuluu-render --test nameplate_capture --target-dir /Users/jon/src/kuluu/target/idx-check -- -D warnings; passed without allowances.",
+    "format": "Standalone rustfmt and git diff --check passed.",
+    "comments": "Reviewed own fixture changes; no new or changed prose comments. Existing production comments remain untouched."
+  },
+  "preserved_apps": {
+    "target/debug/kuluu": "8fbcbafc7cc8cf7f91ef5a5c60941164439ef17b734780eb287667ca80c3af35",
+    "target/idx-check/debug/kuluu": "f481ce955407df1ef6706c2cf7cff96481949487572749835acc2f8128b36d89"
+  },
+  "cleanup": "All fixture handles terminal. GPU lease released directly to root and blue before native8fb launch. No client/account/DB/CUA/server actions, app executable builds or copies.",
+  "artifact_sha256": {
+    "artifacts/nameplate-retarget-20261109/kuluu-nameplate-retarget-build-before.log": "ed986490a88daefda7eab68f06a1f63faa268a426fafce17021688c01b8f2d89",
+    "artifacts/nameplate-retarget-20261109/kuluu-nameplate-retarget-nonhdr-before.log": "4f2d2fb57d36b18fbbad2f30e3b722a3b5d831d0227733d2411b8c0bf0061a85",
+    "artifacts/nameplate-retarget-20261109/fixture-final.rs": "7fb5a9cb7202a4a97afb64bfce90ada097631b8657cad86d99a03cbbd39e95e8",
+    "artifacts/nameplate-retarget-20261109/clippy.log": "4fd32bf6e2723545ab3888919ff5e73fd8ac723de7732f6f4ce3fbae05612fa5",
+    "artifacts/nameplate-retarget-20261109/kuluu-nameplate-retarget-hdr-msaa4-before-metal.log": "4940c14ada2624b8245d75fc419afa440b0f8f4007efc73e03574d84638db25c",
+    "artifacts/nameplate-retarget-20261109/kuluu-nameplate-retarget-nonhdr-before-metal.log": "495ae6fdaeb259d2c756387b84615704486f00d6865682bf133fde963d649c12",
+    "artifacts/nameplate-retarget-20261109/hdr-frame044-preview.png": "f645590ad17dfd4fbd7419cdf48b0c462f8bbc793774c2a4d4f4e4f33caf05fb",
+    "artifacts/nameplate-retarget-20261109/nonhdr-frame044-preview.png": "7fc96fe95e21a5c43baf38261f5c7814b9029f4abd1d40928dee24a76679a77b",
+    "artifacts/nameplate-retarget-20261109/kuluu-nameplate-retarget-hdr-before-metal.log": "5d12fc6fd69236c722ffe43f434d4d2234419408c1101f540d7d5143bf430ddc",
+    "artifacts/nameplate-retarget-20261109/fixture-nonhdr-source-variant.rs": "b0c6988965f35570e981f7f8707e60631ae5b0bdd5bc06802465a42dd607d7db",
+    "artifacts/nameplate-retarget-20261109/fixture.patch": "4b4225c37f7b6406db8e8295fb3a0f0d004f7119e2575c48955427e274ae0713",
+    "artifacts/nameplate-retarget-20261109/hdr-msaa4-before/receipts.csv": "bf14c0df41548b66fe74d49ff168edce4f72577b61edf7f5581a7191e3717676",
+    "artifacts/nameplate-retarget-20261109/hdr-msaa4-before/metrics.csv": "c1f6383265838adae454c04f3b9564dfa923c234b86186d8ab7da27b560a4308",
+    "artifacts/nameplate-retarget-20261109/hdr-msaa4-before/raw-frame-and-counter-manifest.json": "9509d7cbb929774ca770df230be561b595e922ba38b216defef409f70b1cf71f",
+    "artifacts/nameplate-retarget-20261109/nonhdr-before/receipts.csv": "055683531d49c8eb6a1e806386ce47a97377ee3570bbad25a2511c28c9c32abf",
+    "artifacts/nameplate-retarget-20261109/nonhdr-before/metrics.csv": "be3cda57322de3fc39443d134cd257d59a3c4a525a4177de0af0964bd23796e3",
+    "artifacts/nameplate-retarget-20261109/nonhdr-before/raw-frame-and-counter-manifest.json": "ff99d96529b5ba0d7db7f26fde88c9807988598b0d362b59f27ee8e8cc2a7523",
+    "artifacts/nameplate-retarget-20261109/hdr-before/receipts.csv": "bf14c0df41548b66fe74d49ff168edce4f72577b61edf7f5581a7191e3717676",
+    "artifacts/nameplate-retarget-20261109/hdr-before/metrics.csv": "432c2883c76dc1a294ec092afd02104d36e33d97fb49c263f7d49a88d20d1c6e",
+    "artifacts/nameplate-retarget-20261109/hdr-before/raw-frame-and-counter-manifest.json": "c091227dd8fb5d8ce221c73e5d63ae59169a111291c36e54462fab3a0b868e64"
+  },
+  "raw_frames": "Three per-case raw-frame-and-counter-manifest.json files seal all300 rawRGB PPM frames and match every white count to admission receipts. Alpha was discarded by the existing fixture export; no RGBA-byte preservation is claimed."
+}

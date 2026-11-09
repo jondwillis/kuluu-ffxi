@@ -9,6 +9,7 @@ use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 use bevy::render::renderer::RenderDevice;
 use bevy::render::settings::{RenderCreation, WgpuSettings};
+use bevy::render::view::screenshot::{Screenshot, ScreenshotCaptured};
 use bevy::render::view::{DebandDither, Tonemapping};
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
@@ -70,6 +71,7 @@ fn stable_nameplate_final_pass() {
         .unwrap_or_else(|_| "1".into())
         .parse()
         .unwrap();
+    let retarget = std::env::var("KULUU_NAMEPLATE_CAPTURE_RETARGET").is_ok_and(|v| v == "1");
     let pipelined = std::env::var("KULUU_NAMEPLATE_CAPTURE_PIPELINED").is_ok_and(|v| v == "1");
     let plugins = DefaultPlugins
         .set(WindowPlugin {
@@ -106,6 +108,12 @@ fn stable_nameplate_final_pass() {
         image.texture_descriptor.usage |= TextureUsages::COPY_SRC;
         app.world_mut().resource_mut::<Assets<Image>>().add(image)
     };
+    let alternate_target = {
+        let mut image = Image::new_target_texture(SIZE, SIZE, TextureFormat::Bgra8UnormSrgb, None);
+        image.texture_descriptor.usage |= TextureUsages::COPY_SRC;
+        app.world_mut().resource_mut::<Assets<Image>>().add(image)
+    };
+    let captures = Arc::new(Mutex::new(Vec::new()));
     let camera = app
         .world_mut()
         .spawn((
@@ -132,6 +140,9 @@ fn stable_nameplate_final_pass() {
             RenderLayers::layer(0),
         ))
         .id();
+    if std::env::var("KULUU_NAMEPLATE_CAPTURE_HDR").is_ok_and(|v| v == "1") {
+        app.world_mut().entity_mut(camera).insert(bevy::camera::Hdr);
+    }
     let image = app
         .world_mut()
         .resource_mut::<Assets<Image>>()
@@ -205,15 +216,34 @@ fn stable_nameplate_final_pass() {
         .id();
     let output_pixels = Arc::new(Mutex::new(None));
     let capture = output_pixels.clone();
-    app.world_mut()
-        .spawn(Readback::texture(target))
-        .observe(move |event: On<ReadbackComplete>| {
-            *capture.lock().unwrap() = Some(event.data.clone());
-        });
-    let mut metrics = String::from("frame,white,draws,hidden,pipeline\n");
+    if !retarget {
+        app.world_mut()
+            .spawn(Readback::texture(target.clone()))
+            .observe(move |event: On<ReadbackComplete>| {
+                *capture.lock().unwrap() = Some(event.data.clone());
+            });
+    }
+    let mut metrics = String::from("frame,white,draws,hidden,pipeline,format,samples\n");
     let mut started = false;
     let mut seen = 0;
     for frame in 0..100 {
+        if retarget {
+            let alternate = (20..40).contains(&frame) || (frame >= 40 && frame % 2 == 1);
+            let image = if alternate {
+                alternate_target.clone()
+            } else {
+                target.clone()
+            };
+            *app.world_mut().get_mut::<RenderTarget>(camera).unwrap() =
+                RenderTarget::Image(image.clone().into());
+            let captured = captures.clone();
+            app.world_mut().spawn(Screenshot::image(image)).observe(
+                move |event: On<ScreenshotCaptured>| {
+                    let rgba = event.image.clone().try_into_dynamic().unwrap().to_rgba8();
+                    captured.lock().unwrap().push((frame, rgba.into_raw()));
+                },
+            );
+        }
         *app.world_mut().get_mut::<Transform>(camera).unwrap() = Transform::from_xyz(
             if frame < 30 {
                 0.0
@@ -259,6 +289,14 @@ fn stable_nameplate_final_pass() {
                 timeout: Some(std::time::Duration::from_secs(10)),
             })
             .unwrap();
+        if retarget {
+            let dbg = NAMEPLATE_PASS_DEBUG.lock().unwrap().cur;
+            metrics.push_str(&format!(
+                "{frame},pending,{},{},{},{:?},{}\n",
+                dbg.draws, dbg.hidden, dbg.pipeline_ready, dbg.target_fmt, dbg.samples
+            ));
+            std::fs::write(output.join("metrics.csv"), &metrics).unwrap();
+        }
         if let Some(pixels) = output_pixels.lock().unwrap().take() {
             let white = pixels
                 .chunks_exact(4)
@@ -266,8 +304,8 @@ fn stable_nameplate_final_pass() {
                 .count();
             let dbg = NAMEPLATE_PASS_DEBUG.lock().unwrap().cur;
             metrics.push_str(&format!(
-                "{frame},{white},{},{},{}\n",
-                dbg.draws, dbg.hidden, dbg.pipeline_ready
+                "{frame},{white},{},{},{},{:?},{}\n",
+                dbg.draws, dbg.hidden, dbg.pipeline_ready, dbg.target_fmt, dbg.samples
             ));
             save_ppm(&output.join(format!("frame-{frame:03}.ppm")), &pixels);
             std::fs::write(output.join("metrics.csv"), &metrics).unwrap();
@@ -286,5 +324,43 @@ fn stable_nameplate_final_pass() {
             }
         }
     }
-    assert!(seen >= 30, "insufficient visible readbacks: {seen}");
+    if retarget {
+        for _ in 0..8 {
+            app.update();
+            app.world()
+                .resource::<RenderDevice>()
+                .wgpu_device()
+                .poll(wgpu::PollType::Wait {
+                    submission_index: None,
+                    timeout: Some(std::time::Duration::from_secs(10)),
+                })
+                .unwrap();
+        }
+        let mut captures = captures.lock().unwrap();
+        captures.sort_by_key(|(frame, _)| *frame);
+        let mut receipts = String::from("admission_frame,white\n");
+        let mut missing = Vec::new();
+        for (frame, pixels) in captures.iter() {
+            let white = pixels
+                .chunks_exact(4)
+                .filter(|p| p[0] > 240 && p[1] > 240 && p[2] > 240)
+                .count();
+            receipts.push_str(&format!("{frame},{white}\n"));
+            save_ppm(&output.join(format!("frame-{frame:03}.ppm")), pixels);
+            if (40..60).contains(frame) {
+                seen += 1;
+                if white <= 100 {
+                    missing.push(*frame);
+                }
+            }
+        }
+        std::fs::write(output.join("receipts.csv"), receipts).unwrap();
+        assert_eq!(seen, 20, "missing retarget completion receipts");
+        assert!(
+            missing.is_empty(),
+            "warmed retarget nameplates missing on frames {missing:?}"
+        );
+    } else {
+        assert!(seen >= 30, "insufficient visible readbacks: {seen}");
+    }
 }
