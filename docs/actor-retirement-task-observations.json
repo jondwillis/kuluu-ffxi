@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.2",
+  "parent": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Controlled original actor-deletion counterexample. Live repeated-start reachability, populated cleanup and disconnect ordering remain open.",
+  "scope": "Selected actor deleting destructor, reached member/base destructors, actor scheduler detachment and outstanding initialization-task behavior.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions; no community implementation or reconstructed source is used as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Directly initialized actor storage, empty member containers and source publications, controlled handle resolution, task allocation/freeing and callback endpoints.",
+    "construction_limit": "The original actor constructor does not execute. The fixture selects the verified deleting-destructor entry and initializes the covered empty-state branches.",
+    "runtime_limit": "No live client, server, rendering, font, texture pack, addon or overlay is used.",
+    "predecessors": [
+      "docs/actor-initialization-scheduler-observations.json",
+      "docs/actor-source-slot-lifetime-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/actor_retirement.py",
+    "recipe_sha256": "ee6f16f4ebcdbf0d92548c1f3fe28a9437ae92ea2637fef29f2daf3b69588c77",
+    "parent_recipe_sha256": "2f412a57a3d7b9db2d0250e4cdb67c25d9a5b627db67607c8f9e62311a50723c",
+    "report_sha256": "7be34f81d43a9b288e0d6de72f54efa82d34b54f7e977776993c4b3dccd1eed1",
+    "instruction_regions": {
+      "actor_delete": {
+        "sha256": "b5540e115945bc086b646fbdc24cd1d83baf8694449f8eeb22c1761b572e2767",
+        "patches_hooks_wraps": []
+      },
+      "actor_destructor": {
+        "sha256": "c33b34e0bb756a9cb5b765947245c6a172e6de53012f4a9c9cc6fef66d6a2cc5",
+        "patches_hooks_wraps": []
+      },
+      "actor_base_destructor": {
+        "sha256": "4d7423bfe343a1ea3501a526b519e9544e4dd320b56ba98d5e19698ebde1ed05",
+        "patches_hooks_wraps": []
+      },
+      "entity_destructor": {
+        "sha256": "6472aa903a277b63e43699d32f11d8c50c8bc8ecbba35857e46c2ad23207f0ad",
+        "patches_hooks_wraps": []
+      },
+      "handle_cleanup": {
+        "sha256": "6b9a69906d8d9a3b46fe54141e7385d3831dc2fd15eac31de01137d581dc0503",
+        "patches_hooks_wraps": []
+      },
+      "entity_unlink": {
+        "sha256": "b13b7628f14af538c2e661415a600012dfc3dd5c840939836c3273e9f603eee0",
+        "patches_hooks_wraps": []
+      },
+      "attached_cleanup": {
+        "sha256": "36e6d1b6f61b117c7aeb98fabe2f7c2c560d8be60fb4107255dad13d4bbaa7cc",
+        "patches_hooks_wraps": []
+      },
+      "local_cleanup": {
+        "sha256": "51b2e0a9b2b0d4136a8cd1e0a07c6038bf093ee85cbe7f2c92b8fbc3a0f45a5e",
+        "patches_hooks_wraps": []
+      },
+      "handle_destructor": {
+        "sha256": "52e960051d6d58ea8a3fafe561815d19833d7ec55634ac8e6effb7e55ef5fbb7",
+        "patches_hooks_wraps": []
+      },
+      "handle_clear": {
+        "sha256": "451c33515af2d911f7347d3411a6ccd6039c0b95e2114b1ccf27cf29f272c281",
+        "patches_hooks_wraps": []
+      },
+      "empty_destructor": {
+        "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+        "patches_hooks_wraps": []
+      },
+      "optional_destructor": {
+        "sha256": "e6576398dec86dfdd821c57a4b9eb2776a8f64bb9b310889e1ab3a01b80f3cce",
+        "patches_hooks_wraps": []
+      },
+      "link_destructor": {
+        "sha256": "81b7433e8213de9e9686d90ecee56a5236a46dd470102a2412f9f3e70c1be5eb",
+        "patches_hooks_wraps": []
+      },
+      "model_holder_destructor": {
+        "sha256": "fe9234c1cbcab865d719f7d495985562f0a60a0fe53f674eef1b15029c72b647",
+        "patches_hooks_wraps": []
+      },
+      "model_record_destructor": {
+        "sha256": "743837759dc9674f08563577e7e0ccc9cb358a01419104d4fa62cb0ebbdd7fc9",
+        "patches_hooks_wraps": []
+      },
+      "model_optional_destructor": {
+        "sha256": "d5593bd99b8a3193801879458e8ae29e0950dd99bf420e54f42f6adc171dc234",
+        "patches_hooks_wraps": []
+      },
+      "model_state_destructor": {
+        "sha256": "f53e4f41a1ea75414d603cc3820ee5fb9490c0f4e73c34295d70b7cb69be7cfa",
+        "patches_hooks_wraps": []
+      },
+      "model_buffers_destructor": {
+        "sha256": "ad922aaf9e2713e6744b2e188903f00befb31e991119257e88a6281169074bff",
+        "patches_hooks_wraps": []
+      },
+      "model_storage_destructor": {
+        "sha256": "b96829b4c690171ac4ff58bf3d9e1229e3e3569559a0f7c87b0d24d1ed0ab60f",
+        "patches_hooks_wraps": []
+      },
+      "controller_cleanup": {
+        "sha256": "7b1734075e28b7fe14c3e10b79a589a34e0f214486cd97b634a6ac030a6d12a9",
+        "patches_hooks_wraps": []
+      },
+      "controller_remove": {
+        "sha256": "1c17af971b12a8cf2f9a545ce7affcf376abfee263dbd73ce158d61c25c87ed3",
+        "patches_hooks_wraps": []
+      },
+      "controller_current": {
+        "sha256": "af1c2f49bd68b7faeee93d64c0472a8d6b1a2e0669719e6e0c6bb98cea4f3ffc",
+        "patches_hooks_wraps": []
+      }
+    },
+    "virtual_entry_sha256": {
+      "actor_delete": "cd7a4619c343b9fe0efa4c439bc17bed4f8c3f43fc75c4121880327e992ca791",
+      "actor_admission": "cfe527f9be5cd0c359c499cb8676ef62a4288bda34a03d0860f2270686b0c9aa"
+    },
+    "positive_control_cases": 16,
+    "expected_lifetime_diagnostic_cases": 48,
+    "unique_executed_instructions": 734,
+    "execution": "Original selected deleting destructor, actor destructor, reached member/base destructors, scheduler methods, task methods and admission predicate execute.",
+    "controller": "Cases include an absent controller and a present controller with both inspected member queues empty. Its reached original cleanup methods execute.",
+    "providers": "Handle resolution returns no actor. Task/actor allocation and deallocation, plus the resource-selection endpoint, remain controlled providers.",
+    "retirement_guard": "The actor deallocation provider marks its storage retired. Subsequent fixture reads, writes or resource-selection callbacks targeting that actor produce explicit diagnostics.",
+    "checks": "Exact queue membership, current task destruction, actor scheduler detachment, deallocation calls and the first invalid-lifetime operation.",
+    "limits": "Populated member containers, selected handle matches, full construction, resource-selection effects and complete live caller sequences are excluded.",
+    "mutation_controls": {
+      "owned_task_delete": "Skipping owned-task deletion leaves an unexpected task registered.",
+      "base_teardown": "Skipping base teardown leaves scheduler registration in the registered-actor cases.",
+      "actor_free": "Omitting the deallocation call prevents the expected retirement boundary."
+    }
+  },
+  "observations": [
+    {
+      "name": "bounded_task_control",
+      "contract": "With zero or one initialization task, selected actor deletion removes all tested task registrations. Later scheduler ticks do not target the retired actor.",
+      "scope": "Both tested categories, actor scheduler-registration states and absent/empty-controller states are covered."
+    },
+    {
+      "name": "outstanding_task_after_deletion",
+      "contract": "With two deferred starts, the actor field names the newer task. Selected actor deletion destroys that task but leaves the older task registered.",
+      "bases": "The reached base destructors complete. In registered-actor fixtures, the actor itself is detached from the scheduler before deallocation.",
+      "limit": "This is a controlled original-method counterexample. Actual live callers may impose additional admission, cancellation or shutdown ordering."
+    },
+    {
+      "name": "later_tick_diagnostic",
+      "contract": "After the actor deallocation boundary, an older admission/completion-phase task reaches a guarded actor read. An older callback-phase task targets the retired actor endpoint.",
+      "limit": "The guard is an interpreter diagnostic. No operating-system crash, live resource mutation or executable-client failure was reproduced."
+    },
+    {
+      "name": "old_task_deletion_diagnostic",
+      "contract": "Deleting the older task after actor retirement reaches its unconditional owner-field clearing and attempts a guarded write to the retired actor.",
+      "implication": "Removing stale tasks after actor deallocation is insufficient for this original teardown path. Their owner relation must be resolved before retirement."
+    },
+    {
+      "name": "empty_controller_cleanup",
+      "contract": "Original absent-controller and empty-controller cleanup paths do not cancel the older registration in the tested repeated-start sequence.",
+      "limit": "Populated controller queues and their additional cleanup callbacks remain unqualified."
+    }
+  ],
+  "coverage": {
+    "normal_controls": "16 cases vary category, actor registration, zero/one task and controller presence.",
+    "lifetime_diagnostics": "48 cases vary category, older task phase, actor registration, tick versus old-task deletion and controller presence."
+  },
+  "examples": {
+    "single_task": {
+      "scenario": "bounded_task_actor_deletion",
+      "inputs": {
+        "category": 6,
+        "actor_scheduler_registered": true,
+        "task_count": 1,
+        "empty_controller_present": true
+      },
+      "output": {
+        "actor_freed": true,
+        "all_tasks_destroyed": true,
+        "later_ticks_do_not_target_actor": true
+      }
+    },
+    "retired_callback": {
+      "scenario": "outstanding_task_after_actor_deletion",
+      "inputs": {
+        "category": 6,
+        "old_task_phase": 1,
+        "actor_scheduler_registered": true,
+        "next_operation": "tick",
+        "empty_controller_present": true
+      },
+      "output": {
+        "actor_delete_returned": true,
+        "new_task_destroyed": true,
+        "old_task_still_registered": true,
+        "actor_unlinked": true,
+        "diagnostic": "callback targets retired actor"
+      }
+    },
+    "retired_owner_write": {
+      "scenario": "outstanding_task_after_actor_deletion",
+      "inputs": {
+        "category": 0,
+        "old_task_phase": 0,
+        "actor_scheduler_registered": true,
+        "next_operation": "delete_old",
+        "empty_controller_present": true
+      },
+      "output": {
+        "actor_delete_returned": true,
+        "new_task_destroyed": true,
+        "old_task_still_registered": true,
+        "actor_unlinked": true,
+        "diagnostic": "retired actor write"
+      }
+    }
+  },
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the appearance/lifecycle extraction. Source acquisition stays before Requests with one active publication owner.",
+    "retirement": "Resolve every outstanding scheduler task before actor retirement. One actor field does not account for all registered tasks after repeated starts.",
+    "cleanup": "Define callback cancellation, owner detachment and task deletion before ending actor lifetime. Deleting tasks later can still access the retired owner.",
+    "baseline": "Preserve qualified valid lifecycle behavior. Invalid-lifetime effects are not a fidelity target.",
+    "policy": "Establish live caller preconditions before choosing repeated-start rejection, replacement or coexistence. Keep observable scheduling enhancements explicit.",
+    "selection": "No production plugin or profile selection changes."
+  },
+  "remaining_acceptance": [
+    "Live repeated-start reachability and complete caller admission/cancellation ordering.",
+    "Original actor construction and populated model, attachment, local-source and controller cleanup.",
+    "Replacement/disconnect ordering and the resource-selection callback effects.",
+    "Shared actor-handle resolution, category mapping and thread/frame scheduling.",
+    "Matched native/reference live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+}
