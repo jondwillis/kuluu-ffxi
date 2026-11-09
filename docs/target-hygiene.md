@@ -41,6 +41,15 @@ It also checks each source's `.claude/worktrees` for linked worktrees with the s
 Recognizable Cargo profiles below `target*` directories are enrolled, including nested and cross-target outputs.
 The current workspace's Cargo metadata supplies configured target and build directories.
 CLI target overrides are preserved and recognized by the wrapper.
+A linked worktree can share outputs below another explicitly discovered, eligible owner.
+Cargo metadata must still identify the invoking workspace.
+Shared roots use their registered owner; usage receipts identify the selected output profiles.
+
+Protected paths also exclude overlapping targets and profiles, including protected descendants inside intermediates.
+An overlapping target is omitted conservatively before traversal.
+The sweep repeats this check for stale or directly supplied profiles.
+Reports mark protected cache skips as unproven budget coverage, rather than observed excess bytes.
+Unrelated eligible profiles remain available for cleanup.
 
 The default sources are this repository and the legacy `/Users/jon/src/ffxi` worktree registry.
 The original `/Users/jon/src/ffxi` directory and its descendants remain protected.

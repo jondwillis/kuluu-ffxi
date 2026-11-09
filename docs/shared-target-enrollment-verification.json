@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-2dr8",
+    "kuluu-next-efgg"
+  ],
+  "base_commit": "3827f0e5c7cb5b432ba4641aa49ffdeb81f6be8d",
+  "branch": "codex/shared-target-enrollment-20261109",
+  "worktree": "/private/tmp/kuluu-shared-target-enrollment-20261109",
+  "scope": "Host storage policy correction only. No game behavior, reference counterpart, plugin owner or fidelity claim.",
+  "before": {
+    "shared_owner": "Real Git primary/linked worktrees and actual offline Cargo metadata reproduce env/CLI primary target refusal below invoking ROOT. Current metadata workspace identity remains strict.",
+    "protected_cache": "Direct temporary apply fixtures lose configured protected markers at target, profile and deep intermediate paths. Parent separately recorded28672bytes removed in its temp fixture; this report makes no real-cache deletion claim.",
+    "log": "artifacts/shared-target-enrollment-20261109/before-regressions.log",
+    "expected_failures": "Baseline suite21cases: positive shared enrollment raises containment; protected marker assertions fail; symlink rejection message is masked by prior outer-workspace rejection. No fixture cleanup errors in this retained baseline."
+  },
+  "changes": {
+    "metadata": "cargo_roots defaults to invoking ROOT. Shared storage supplies only discovered eligible registered source owners, while metadata must still identify the invoking workspace. Roots map to their most specific eligible owner.",
+    "usage": "Discovery and record_use share owner discovery and root validation. Profile path/timestamp receipt format and CLI/runtime separator handling are unchanged. Split build/target roots and empty registered build roots preserve selected usage.",
+    "protection": "Configured paths plus mandatory original legacy source are checked for overlap in either direction. Discovery skips entire overlapping target before traversal. Core sweep independently refuses stale/direct overlapping profiles, including protected descendants under deps. Usage cannot write protected receipts.",
+    "coverage": "Protected cache skips set budget_coverage_unproven and conservative limits_unmet. Diagnostics distinguish unproven coverage from observed excess. Normally excluded protected repository owners add no cache-skip warning.",
+    "preserved": "All three Cargo profile locks, runtime-library/final-output preservation, eviction ordering/budgets, source provenance and wrapped Cargo arguments/features/status remain unchanged."
+  },
+  "checks": {
+    "storage": "28passed; real Git/Cargo metadata and end-to-end temporary policy run, env/CLI shared target, exact receipts, split/empty build root, default unenrolled/external/foreign-workspace/symlink env+CLI rejection, protected apply/control/stale usage and mandatory legacy guard.",
+    "hygiene_wrapper": "25passed; profile locks, cache containment and preserved artifacts, argument/status forwarding, metadata errors, timeout and explicit unknown-coverage diagnostic.",
+    "provenance_wrapper": "17passed; actual tiny disposable Cargo builds/tests across source roots, old timestamps, features/filtering, changed sources, profile/provenance locks and exit status.",
+    "total": 70,
+    "commands": [
+      "python3 -m unittest discover -s scripts -p test_build_storage.py",
+      "python3 -m unittest discover -s scripts -p test_target_hygiene.py",
+      "python3 -m unittest discover -s scripts -p test_cargo_provenance.py"
+    ],
+    "diff": "git diff --check passed.",
+    "comments": "Reviewed authored cargo_roots and eligible_workspaces docstrings plus changed policy prose under docs/comment-policy.md. No unrelated comments changed."
+  },
+  "limits": "No claim that missing shared ownership caused all prior cold builds. No real maintenance/eviction or workspace Cargo/app build was run; apply/build operations stayed in generated fixtures. No clients, DB, server or GPU actions.",
+  "source_sha256": {
+    "scripts/target_hygiene.py": "19c7760ed649236dd4b90e23e6af4cbdd416d59fd671e9f03496981692314a5b",
+    "scripts/build_storage.py": "6303a528d68fa9e4c5be987592ce6a9c7d0ca1fd932a6014118b2930ce1cf346",
+    "scripts/test_build_storage.py": "f68eccb1828ec1c5f2033dc397055922a81a5c8654e11f27ec6df96d9e55926e",
+    "scripts/test_target_hygiene.py": "33a7a8626f90ea1679c213c3e46a21e56fad72a494c15e1280fec0982b4ea6de",
+    "docs/target-hygiene.md": "638eac99724625a21f871569425f9a39acff27258cca1a4b3d60414c15f1f599"
+  },
+  "logs_sha256": {
+    "artifacts/shared-target-enrollment-20261109/before-regressions.log": "d9cafcc1885e45e5300d71e289c3d5d4d39bfe02b020c413d698146794d2b67b",
+    "artifacts/shared-target-enrollment-20261109/storage.log": "06a1a918faec5a5fab69a1e97cb51fe067b0dc21ca08f9980eb67223691e11b6",
+    "artifacts/shared-target-enrollment-20261109/hygiene.log": "2854f8d85839919e2063f82fca68cd853920f2980762c673f523fc3716a5598b",
+    "artifacts/shared-target-enrollment-20261109/provenance.log": "778ea01f4919a4bc4c1198631ecd4db6c6f17a8153971379f785c12fb9957e5a"
+  },
+  "patch_sha256": "3f6522ff7a0dacdcc94bc79a7a149de17a41d25cd43f5da07b02d38cc635b28d",
+  "preserved_application_sha256": {
+    "target/debug/kuluu": "8fbcbafc7cc8cf7f91ef5a5c60941164439ef17b734780eb287667ca80c3af35",
+    "target/idx-check/debug/kuluu": "13c16c9f3c95dcf0ccd4f3ef21235230c28e458875c9406027332c57420f6811"
+  },
+  "handoff": "Scoped local branch only; parent reviews and integrates. Keep both Beads open until integration acceptance."
+}

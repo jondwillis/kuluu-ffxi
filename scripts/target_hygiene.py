@@ -39,7 +39,8 @@ def contained(path, workspace):
     return path
 
 
-def cargo_roots(arguments=()):
+def cargo_roots(arguments=(), *, owners=None):
+    """Keep metadata bound to ROOT; callers may supply enrolled owners for shared outputs."""
     options = []
     override = None
     args = iter(arguments)
@@ -71,7 +72,15 @@ def cargo_roots(arguments=()):
         if not target.is_absolute():
             target = ROOT / target
         paths = [target, target if paths[1] == paths[0] else paths[1]]
-    return sorted({contained(p, ROOT) for p in paths})
+    owners = [Path(owner).resolve() for owner in (owners if owners is not None else [ROOT])]
+    roots = set()
+    for path in paths:
+        path = Path(os.path.abspath(path))
+        eligible = [owner for owner in owners if path.is_relative_to(owner)]
+        if not eligible:
+            raise ValueError(f"Cache must be below an eligible workspace: {path}")
+        roots.add(contained(path, max(eligible, key=lambda owner: len(owner.parts))))
+    return sorted(roots)
 
 
 def profiles(root, workspace, depth=0):
@@ -238,7 +247,9 @@ def automatic(arguments=()):
         result = run(apply=True, arguments=arguments)
         if result["removed_bytes"]:
             print(f"target hygiene: reclaimed {result['removed_bytes'] / GIB:.1f} GiB of cache", file=sys.stderr)
-        if result["limits_unmet"]:
+        if result.get("budget_coverage_unproven"):
+            print("target hygiene: budget coverage unproven; protected caches were skipped; inspect the storage report", file=sys.stderr)
+        elif result["limits_unmet"]:
             print(f"target hygiene: limits unmet; {result['free_after'] / GIB:.1f} GiB free; inspect the storage report", file=sys.stderr)
     except subprocess.CalledProcessError as error:
         print(f"target hygiene: skipped (metadata or filesystem query exited {error.returncode})", file=sys.stderr)

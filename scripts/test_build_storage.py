@@ -124,10 +124,10 @@ class StoragePolicy(unittest.TestCase):
         aux = self.profile('target/aux/debug', 0)
         cross = self.profile('target/wasm32-unknown-unknown/release', 0)
         with patch.object(hygiene, 'cargo_roots', return_value=[self.root / 'target']):
-            storage.record_use(self.state, self.entries, ['test', '--', '--target=ignored'])
+            storage.record_use(self.state, self.entries, ['test', '--', '--target=ignored'], config=self.config | {'worktree_sources': []})
             self.assertTrue(storage.receipt_path(self.state, main).exists())
             self.assertFalse(storage.receipt_path(self.state, aux).exists())
-            storage.record_use(self.state, self.entries, ['bench', '--target=wasm32-unknown-unknown'])
+            storage.record_use(self.state, self.entries, ['bench', '--target=wasm32-unknown-unknown'], config=self.config | {'worktree_sources': []})
             self.assertTrue(storage.receipt_path(self.state, cross).exists())
 
     def test_hardlink_accounting_and_report_rotation(self):
@@ -196,6 +196,32 @@ class StoragePolicy(unittest.TestCase):
             entries, _, _ = storage.discover(config)
         self.assertEqual(len(entries), 1)
 
+    def test_protected_target_profile_and_deep_child_survive_direct_apply(self):
+        for index, suffix in enumerate(['', 'debug', 'debug/deps/libfixture.rlib']):
+            with self.subTest(protected=suffix):
+                self.entries.clear()
+                target = f'target-protected-{index}'
+                profile = self.profile(f'{target}/debug')
+                control = self.profile(f'target-control-{index}/debug', rank=0)
+                config = self.config | {'protected': [str(self.root / target / suffix)]}
+                result = storage.sweep(self.entries, config=config, state=self.state, apply=True)
+                self.assertTrue((profile / 'deps/libfixture.rlib').exists())
+                self.assertFalse((control / 'deps/libfixture.rlib').exists())
+                self.assertTrue(result['limits_unmet'])
+                self.assertTrue(any('protected' in e['reason'].lower() for e in result['skipped']))
+
+    def test_protected_skip_reports_unknown_coverage_without_observed_excess(self):
+        profile = self.profile()
+        config = self.config | {'protected': [str(profile)], 'cap_gib': 100, 'target_gib': 80}
+        result = storage.sweep(self.entries, config=config, state=self.state, apply=True)
+        self.assertTrue(result['budget_coverage_unproven'])
+        self.assertTrue(result['limits_unmet'])
+        self.assertLess(result['bytes_before'], result['cap_bytes'])
+        self.assertTrue((profile / 'deps/libfixture.rlib').exists())
+
+    def test_mandatory_legacy_protection_cannot_be_removed_by_configuration(self):
+        self.assertIn(Path('/Users/jon/src/ffxi'), storage.protected_paths({'protected': []}))
+
     def test_launchagent_install_and_remove(self):
         response = subprocess.CompletedProcess([], 0, stdout='registered')
         with patch.object(storage.sys, 'platform', 'darwin'), patch.object(Path, 'home', return_value=self.root):
@@ -209,6 +235,144 @@ class StoragePolicy(unittest.TestCase):
                 self.assertIn('bootstrap', run.call_args_list[-2].args[0])
                 storage.launchagent('remove', self.state)
                 self.assertFalse(Path(result['installed']).exists())
+
+
+@unittest.skipUnless(shutil.which('cargo') and shutil.which('git'), 'Git and Cargo required')
+class SharedTargetEnrollment(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.base = Path(self.temp.name).resolve()
+        self.primary = self.base / 'primary'
+        self.linked = self.base / 'linked'
+        (self.primary / 'src').mkdir(parents=True)
+        (self.primary / 'Cargo.toml').write_text('[package]\nname="shared-target-fixture"\nversion="0.0.0"\nedition="2021"\n[workspace]\n')
+        (self.primary / 'src/main.rs').write_text('fn main() {}\n')
+        subprocess.run(['git', 'init', '-q', str(self.primary)], check=True)
+        subprocess.run(['cargo', 'generate-lockfile', '--offline'], cwd=self.primary, check=True, capture_output=True)
+        subprocess.run(['git', '-C', str(self.primary), 'add', '.'], check=True)
+        subprocess.run(['git', '-C', str(self.primary), '-c', 'user.name=Fixture',
+                        '-c', 'user.email=fixture@example.invalid', '-c', 'core.hooksPath=/dev/null',
+                        'commit', '-qm', 'fixture'], check=True)
+        subprocess.run(['git', '-C', str(self.primary), 'worktree', 'add', '--detach', str(self.linked)], check=True, capture_output=True)
+        self.config = storage.DEFAULTS | {'worktree_sources': [str(self.primary)], 'protected': []}
+        self.state = self.base / 'state'
+        self.target = self.primary / 'target'
+        self.enterContext(patch.object(storage, 'ROOT', self.linked))
+        self.enterContext(patch.object(hygiene, 'ROOT', self.linked))
+        self.enterContext(patch.object(storage, 'PRIMARY', self.primary))
+        self.enterContext(patch.dict(os.environ, {'CARGO_TARGET_DIR': str(self.target)}))
+        os.environ.pop('CARGO_BUILD_BUILD_DIR', None)
+
+    def profile(self, target):
+        p = target / 'debug'
+        p.mkdir(parents=True)
+        (p / '.cargo-lock').touch()
+        return p
+
+    def test_real_shared_primary_environment_enrolls_owner_and_usage(self):
+        profile = self.profile(self.target)
+        entries, roots, skipped = storage.discover(self.config, ['check'])
+        self.assertIn(self.target, roots)
+        self.assertEqual(next(e['owner'] for e in entries if e['path'] == str(profile)), str(self.primary))
+        self.assertFalse(skipped)
+        storage.record_use(self.state, entries, ['check'], config=self.config)
+        self.assertEqual(storage.read_json(storage.receipt_path(self.state, profile), {})['path'], str(profile))
+
+    def test_shared_policy_run_applies_fixture_cleanup_and_records_owner_usage(self):
+        profile = self.profile(self.target)
+        marker = profile / 'deps/intermediate'
+        marker.parent.mkdir();marker.write_text('disposable fixture cache')
+        config = self.config | {'cap_gib': 0, 'target_gib': 0, 'min_free_gib': 0}
+        result = storage.run(apply=True, arguments=['check'], state=self.state, overrides=config)
+        self.assertFalse(marker.exists())
+        self.assertEqual(result['profiles'][0]['owner'], str(self.primary))
+        self.assertEqual(storage.read_json(storage.receipt_path(self.state, profile), {})['path'], str(profile))
+        self.assertTrue((self.state / 'latest.json').is_file())
+        self.assertFalse(result['limits_unmet'])
+
+    def test_real_shared_primary_cli_override_records_only_selected_profile(self):
+        unused = self.profile(self.target)
+        selected = self.profile(self.target / 'idx-shared')
+        args = ['check', '--target-dir', str(selected.parent), '--', '--target-dir', '/outside']
+        entries, roots, skipped = storage.discover(self.config, args)
+        self.assertIn(selected.parent, roots)
+        self.assertEqual(next(e['owner'] for e in entries if e['path'] == str(selected)), str(self.primary))
+        storage.record_use(self.state, entries, args, config=self.config)
+        self.assertTrue(storage.receipt_path(self.state, selected).is_file())
+        self.assertFalse(storage.receipt_path(self.state, unused).exists())
+        self.assertFalse(skipped)
+
+    def test_distinct_empty_registered_build_root_does_not_hide_target_usage(self):
+        selected = self.profile(self.target)
+        os.environ['CARGO_BUILD_BUILD_DIR'] = str(self.linked / 'target-build')
+        entries, _, skipped = storage.discover(self.config, ['check'])
+        storage.record_use(self.state, entries, ['check'], config=self.config)
+        self.assertTrue(storage.receipt_path(self.state, selected).exists())
+        self.assertFalse(skipped)
+
+    def test_distinct_registered_build_and_target_profiles_keep_exact_usage_receipts(self):
+        target_profile = self.profile(self.target)
+        build_profile = self.profile(self.linked / 'target-build')
+        os.environ['CARGO_BUILD_BUILD_DIR'] = str(build_profile.parent)
+        entries, _, skipped = storage.discover(self.config, ['check'])
+        owners = {entry['path']: entry['owner'] for entry in entries}
+        self.assertEqual(owners[str(target_profile)], str(self.primary))
+        self.assertEqual(owners[str(build_profile)], str(self.linked))
+        with patch.object(storage.time, 'time', return_value=42.0):
+            storage.record_use(self.state, entries, ['check'], config=self.config)
+        for profile in [target_profile, build_profile]:
+            self.assertEqual(storage.read_json(storage.receipt_path(self.state, profile), {}),
+                             {'path': str(profile), 'last_used': 42.0})
+        self.assertFalse(skipped)
+
+    def test_default_cargo_roots_does_not_accept_external_owner_without_enrollment(self):
+        with self.assertRaisesRegex(ValueError, 'eligible workspace'):
+            hygiene.cargo_roots(['check'])
+
+    def test_protected_descendant_discovery_preserves_cache_and_unrelated_cleanup(self):
+        profile = self.profile(self.target)
+        protected = profile / 'deps/keep'
+        protected.parent.mkdir();protected.write_text('protected fixture')
+        control = self.profile(self.primary / 'target-other')
+        removable = control / 'deps/remove'
+        removable.parent.mkdir();removable.write_text('eligible fixture')
+        config = self.config | {'protected': [str(protected)], 'cap_gib': 0, 'target_gib': 0, 'min_free_gib': 0}
+        entries, roots, skipped = storage.discover(config, ['check'])
+        self.assertNotIn(self.target, roots)
+        self.assertEqual([entry['path'] for entry in entries], [str(control)])
+        result = storage.sweep(entries, config=config, state=self.state, apply=True, skipped=skipped)
+        self.assertEqual(protected.read_text(), 'protected fixture')
+        self.assertFalse(removable.exists())
+        self.assertTrue(result['budget_coverage_unproven'])
+        stale = [{'path': str(profile), 'owner': str(self.primary), 'rank': 2}]
+        storage.record_use(self.state, stale, ['check'], config=config)
+        self.assertFalse(storage.receipt_path(self.state, profile).exists())
+
+    def test_unregistered_external_and_foreign_workspace_remain_refused(self):
+        for args, reason in [(['check', '--target-dir', str(self.base / 'outside')], 'below'),
+                             (['check', '--manifest-path', str(self.primary / 'Cargo.toml')], 'different workspace')]:
+            with self.subTest(args=args), self.assertRaisesRegex(ValueError, reason):
+                storage.discover(self.config, args)
+
+    def test_shared_target_symlink_is_refused(self):
+        self.profile(self.target)
+        alias = self.primary / 'target-alias'
+        alias.symlink_to(self.target, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, 'symlink'):
+            storage.discover(self.config, ['check', '--target-dir', str(alias)])
+        with patch.dict(os.environ, {'CARGO_TARGET_DIR': str(alias)}):
+            with self.assertRaisesRegex(ValueError, 'symlink'):
+                storage.discover(self.config, ['check'])
+
+    def test_protected_shared_target_never_enrolls_or_records_usage(self):
+        profile = self.profile(self.target)
+        entries, roots, skipped = storage.discover(self.config | {'protected': [str(self.target)]}, ['check'])
+        self.assertFalse(entries)
+        self.assertFalse(roots)
+        self.assertTrue(any('protected' in e['reason'].lower() for e in skipped))
+        storage.record_use(self.state, entries, ['check'], config=self.config)
+        self.assertFalse(storage.receipt_path(self.state, profile).exists())
 
 
 @unittest.skipUnless(shutil.which('cargo'), 'Cargo required')

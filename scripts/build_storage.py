@@ -99,11 +99,21 @@ def cargo_profiles(root, owner, depth=0):
                 yield from cargo_profiles(child, owner, depth + 1)
 
 
-def discover(config, arguments=None):
-    """Enroll Cargo profiles without following worktree target symlinks."""
+def protected_paths(config):
+    return {Path(p).resolve() for p in [*config['protected'], '/Users/jon/src/ffxi']}
+
+
+def protected_overlap(path, protected):
+    path = Path(os.path.abspath(path))
+    return next((p for p in sorted(protected)
+                 if path == p or path.is_relative_to(p) or p.is_relative_to(path)), None)
+
+
+def eligible_workspaces(config):
+    """Discover source owners before validating external shared output paths."""
     skipped = []
     owners = {ROOT}
-    protected = {Path(p).resolve() for p in [*config['protected'], '/Users/jon/src/ffxi']}
+    protected = protected_paths(config)
     for source in map(Path, config['worktree_sources']):
         if not source.is_dir():
             continue
@@ -117,20 +127,33 @@ def discover(config, arguments=None):
                         owners.add(child)
         except (OSError, subprocess.SubprocessError) as error:
             skipped.append({'path': str(source), 'reason': str(error)})
+    owners = {owner.resolve() for owner in owners}
+    owners = sorted(owner for owner in owners
+                    if not any(owner == p or owner.is_relative_to(p) for p in protected)
+                    and (owner / 'Cargo.toml').is_file())
+    return owners, skipped
+
+
+def discover(config, arguments=None):
+    """Enroll Cargo profiles without following worktree target symlinks."""
+    owners, skipped = eligible_workspaces(config)
+    protected = protected_paths(config)
+    targets_by_owner = {owner: set(owner.glob('target*')) for owner in owners}
+    for target in hygiene.cargo_roots(arguments or (), owners=owners):
+        owner = max((owner for owner in owners if target.is_relative_to(owner)),
+                    key=lambda owner: len(owner.parts))
+        targets_by_owner[owner].add(target)
     candidates = {}
     roots = set()
-    for owner in sorted(owners):
-        owner = owner.resolve()
-        if any(owner == p or owner.is_relative_to(p) for p in protected):
-            continue
-        if not (owner / 'Cargo.toml').is_file():
-            continue
-        targets = set(owner.glob('target*'))
-        if owner == ROOT:
-            targets.update(hygiene.cargo_roots(arguments or ()))
-        for target in sorted(targets):
+    for owner in owners:
+        for target in sorted(targets_by_owner[owner]):
             try:
                 hygiene.contained(target, owner)
+                protection = protected_overlap(target, protected)
+                if protection is not None:
+                    skipped.append({'path': str(target), 'reason': f'Protected cache overlap: {protection}',
+                                    'protected_cache': True})
+                    continue
                 for profile in cargo_profiles(target, owner):
                     rank = 2 if profile == PRIMARY / 'target/debug' else 0 if owner == PRIMARY else 1
                     candidates[profile] = {'path': str(profile), 'owner': str(owner), 'rank': rank}
@@ -144,8 +167,15 @@ def receipt_path(state, profile):
     return state / 'receipts' / (hashlib.sha256(str(profile).encode()).hexdigest() + '.json')
 
 
-def record_use(state, candidates, arguments):
-    roots = hygiene.cargo_roots(arguments)
+def record_use(state, candidates, arguments, *, config=None):
+    protected = protected_paths(config or DEFAULTS)
+    candidates = [entry for entry in candidates
+                  if protected_overlap(entry['path'], protected) is None]
+    if not candidates:
+        return
+    owners, _ = eligible_workspaces(config or DEFAULTS)
+    roots = [root for root in hygiene.cargo_roots(arguments, owners=owners)
+             if protected_overlap(root, protected) is None]
     args = list(arguments).copy()
     args = args[:args.index('--')] if '--' in args else args
     profile_name = 'release' if '--release' in args or '-r' in args or args[:1] == ['bench'] else 'debug'
@@ -166,6 +196,7 @@ def record_use(state, candidates, arguments):
     for candidate in candidates:
         profile = Path(candidate['path'])
         if profile in used:
+            hygiene.contained(profile, Path(candidate['owner']))
             write_json(receipt_path(state, profile), {'path': str(profile), 'last_used': time.time()})
 
 
@@ -241,6 +272,7 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
     target = hygiene.gib_bytes(config['target_gib'])
     min_free = hygiene.gib_bytes(config['min_free_gib'])
     inc_cap = hygiene.gib_bytes(config['incremental_cap_gib'])
+    protected = protected_paths(config)
     result = {'apply': apply, 'cap_bytes': cap, 'target_bytes': target, 'min_free_bytes': min_free,
               'profiles': [], 'skipped': list(skipped), 'removed_bytes': 0, 'planned_bytes': 0}
     with contextlib.ExitStack() as stack:
@@ -259,6 +291,11 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
             profile, owner = Path(entry['path']), Path(entry['owner'])
             try:
                 hygiene.contained(profile, owner)
+                protection = protected_overlap(profile, protected)
+                if protection is not None:
+                    result['skipped'].append({'path': str(profile), 'reason': f'Protected cache overlap: {protection}',
+                                              'protected_cache': True})
+                    continue
                 if profile.stat().st_dev != ROOT.stat().st_dev:
                     raise ValueError('Profile is on a different filesystem')
                 if apply and not hygiene.local_filesystem(profile):
@@ -320,9 +357,11 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
         final_free = shutil.disk_usage(ROOT).free
         if apply:
             free = final_free
-        result.update(bytes_after=final_total if apply else before,
+        coverage_unproven = any(entry.get('protected_cache') for entry in result['skipped'])
+        result.update(budget_coverage_unproven=coverage_unproven,
+                      bytes_after=final_total if apply else before,
                       remaining_estimate=final_total, free_after=final_free,
-                      projected_free=free, limits_unmet=final_total > cap or free < min_free,
+                      projected_free=free, limits_unmet=coverage_unproven or final_total > cap or free < min_free,
                       cleanup_target_unmet=pressured and final_total > target)
         return result
 
@@ -344,7 +383,7 @@ def run(*, apply=False, arguments=None, state=STATE, overrides=None):
     config = configuration(state, overrides)
     candidates, roots, skipped = discover(config, arguments)
     if apply and arguments is not None:
-        record_use(state, candidates, arguments)
+        record_use(state, candidates, arguments, config=config)
     result = sweep(candidates, config=config, state=state, apply=apply, skipped=skipped)
     result['roots'] = [str(root) for root in roots]
     result['time'] = time.time()

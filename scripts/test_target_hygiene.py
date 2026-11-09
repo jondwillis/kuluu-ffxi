@@ -229,6 +229,16 @@ class CargoWrapper(unittest.TestCase):
             hygiene.automatic(["check"])
         run.assert_called_once_with(apply=True, arguments=["check"])
 
+    def test_protected_skip_diagnostic_does_not_claim_observed_excess(self):
+        import build_storage
+        result = {"removed_bytes": 0, "free_after": 100 * hygiene.GIB,
+                  "limits_unmet": True, "budget_coverage_unproven": True}
+        output = io.StringIO()
+        with patch.object(build_storage, "run", return_value=result), contextlib.redirect_stderr(output):
+            hygiene.automatic(["check"])
+        self.assertIn("budget coverage unproven", output.getvalue())
+        self.assertNotIn("limits unmet", output.getvalue())
+
     def test_invalid_configuration_cannot_block_cargo(self):
         module = self.load()
         with patch.dict(os.environ, {"KULUU_INCREMENTAL_CAP_GIB": "inf"}):
