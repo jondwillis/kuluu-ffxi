@@ -1,0 +1,61 @@
+{
+  "scope": "Native prepared-span phase-alignment correction; live reference fidelity remains open.",
+  "parent_bead": "kuluu-next-qttz",
+  "corrective_bead": "kuluu-next-qttz.2",
+  "source_commit_before": "e4eab48",
+  "private_checkout": "/private/tmp/kuluu-flying-death-20261108",
+  "source_sha256": {
+    "ffxi-actor/src/animation.rs": "6b75be0b73c5ad990ecfa6768cca9a0832a806de0169863fc3fc20973947bb34",
+    "ffxi-actor/src/animation/tests/alignment_cases.rs": "11508955b50be66b74b8b7c48c540926030ab1214baa6bebf057e15c6479f662",
+    "kuluu-render/src/ffxi_actor_render.rs": "f5c1aa5ed8c9338eb45631fcec3fcde0b5335bcd5ecb3d067472a012573924a8",
+    "kuluu-render/tests/actor_pose_capture.rs": "a991ee4372f0b803c26230e2ec94f0710c619f5f6da1b3e61e669c7ed68f91f8"
+  },
+  "reference_specifications": [
+    "docs/skeletal-terminal-key-observations.json",
+    "docs/skeletal-layer-input-producer-observations.json"
+  ],
+  "implementation": "Alignment uses encoded sample count minus one for cycle spans. Wide intermediates prevent early rounding before wrapping. Sample storage and coordinator integration remain unchanged.",
+  "architecture": "SkeletonAnimator and ViewerCorePlugin retain existing pose ownership and system ordering. No new plugin or resource lifecycle.",
+  "fixtures": {
+    "count": 108,
+    "tolerance_absolute": 1e-05,
+    "origin": "Prepared original-resource observations from e4eab48. Blend units convert as original fade times one half times speed.",
+    "before": "First case fails: 0.28038463 versus observed 0.29250002.",
+    "after": "All 108 cases pass. Long fades require wider intermediate arithmetic to retain the recorded tolerance."
+  },
+  "rendering": {
+    "backend": "Metal",
+    "dimensions": [
+      512,
+      512
+    ],
+    "surface": "Offscreen",
+    "msaa": "Off",
+    "tone_mapping": "None",
+    "plugin": "FfxiMaterialPlugin with production actor skinning and pose advancement.",
+    "scenario": "Idle, walk, idle return; four fixed-delta poses per stage.",
+    "assets": "October 30261006_0 install, no loader overlays; bee 1572 and existing HumeM fixture.",
+    "before_executable_sha256": "e29f9e735619ae2c85285456e7ec3da10a85b6e9e6f713ddc71d96d1157b862c",
+    "after_executable_sha256": "025a26659050cad465493c0b40a687978e4f4952e4a68f038dea19292d5a7a0e",
+    "comparison_metrics": "artifacts/phase-alignment-native-20261108/capture-comparison.json",
+    "inspected": [
+      "artifacts/phase-alignment-native-20261108/bee-comparison.png",
+      "artifacts/phase-alignment-native-20261108/hume-comparison.png"
+    ],
+    "review": "Both fixtures remain complete and textured. Walk and idle-return poses change; initial idle frames are byte-identical.",
+    "cleanup": "Four successful owned GPU tests exited normally. Initial sandbox GPU discovery failed; rerunning with Metal access passed. Metal lease released.",
+    "capture_source_note": "Final edits after capture affect test expectations, test fixtures and comments only; production phase arithmetic and renderer behavior match the captured source."
+  },
+  "limitations": [
+    "No live scene replay, reference GPU comparison or account session.",
+    "Offline poses do not verify effective pinned-port pacing.",
+    "Held completion pose remains separate work in kuluu-next-3nho.",
+    "Private-checkout verification excludes concurrent shared-tree changes."
+  ],
+  "evidence_directory": "artifacts/phase-alignment-native-20261108",
+  "checks": {
+    "libraries": "127 actor, 749 DAT and 2204 renderer tests pass; 54 existing tests ignored.",
+    "integration": "Current context and transition input share the corrected phase. Explicit unaligned requests and ordinary loop/completion regressions pass. Renderer side-step expectation now uses prepared spans.",
+    "clippy": "Strict actor library/tests and renderer library/capture Clippy pass with -D warnings."
+  }
+}

@@ -290,28 +290,26 @@ impl Default for TransitionParams {
 /// `.rdata` RVA 0x32A22C, read at RVA 0x1AE87).
 const IN_STEP_MIN_SPAN: f32 = 0.001;
 
-/// Where a clip requested in step starts: the outgoing clip's key position plus the keys the incoming clip
-/// plays over the blend, scaled by the ratio of the two clips' spans (frame count over key rate) and
-/// wrapped into the incoming span, with the result read as a playhead. That is the arithmetic retail's
-/// motion queue runs when a request that asks for it joins a slot already holding a motion (`FFXiMain.dll
-/// retail-2026-09` RVA 0x1AE01..0x1AF18 in the queue add at RVA 0x1AD00, taken over the RVA 0xCD650
-/// branch), and every idle, walk, run and side step request asks, a jump aside (RVA 0xC861B..0xC8686). It
-/// mixes key positions with frame spans exactly as retail does, so clips whose key rate is not one land
-/// where retail puts them, not on the matching fraction of the cycle.
+/// Aligns a request using prepared cycle spans, while retaining all encoded samples for interpolation.
+/// The blend is measured in native playback units, like the outgoing playhead.
+/// See `docs/skeletal-layer-input-producer-observations.json` for the observed clock conversion and covered inputs.
 pub fn in_step_start(
     outgoing: &SkeletonAnimationContext,
     incoming: &SkeletonAnimation,
     blend_frames: f32,
 ) -> f32 {
-    let span = |clip: &SkeletonAnimation| clip.num_frames as f32 / clip.key_frame_duration;
+    // Keep the span ratio wide until wrapping; long blends magnify early rounding.
+    let span = |clip: &SkeletonAnimation| {
+        clip.num_frames.saturating_sub(1) as f64 / f64::from(clip.key_frame_duration)
+    };
     let (from, to) = (span(&outgoing.animation), span(incoming));
-    let spans_usable = from > IN_STEP_MIN_SPAN && to > 0.0 && to.is_finite();
+    let spans_usable = from > f64::from(IN_STEP_MIN_SPAN) && to > 0.0 && to.is_finite();
     if !spans_usable {
         return 0.0;
     }
-    let keys = outgoing.current_frame * outgoing.animation.key_frame_duration
-        + incoming.key_frame_duration * blend_frames;
-    (keys * to / from).rem_euclid(to)
+    let keys = f64::from(outgoing.current_frame) * f64::from(outgoing.animation.key_frame_duration)
+        + f64::from(incoming.key_frame_duration) * f64::from(blend_frames);
+    (keys * to / from).rem_euclid(to) as f32
 }
 
 #[derive(Clone)]
@@ -1728,33 +1726,29 @@ mod tests {
         animator.current_animation.as_ref().unwrap().current_frame
     }
 
-    /// A request in step starts where the outgoing clip hands it on: its key position plus the keys the incoming
-    /// clip plays over the blend, scaled from one clip's span (frame count over key rate) to the other's. The
-    /// slot's clip and the blend's incoming side both start there.
+    /// The current context and transition input share the same aligned playhead.
     #[test]
     fn a_request_in_step_starts_where_the_outgoing_clip_hands_it_on() {
-        // Outgoing: 20 keys at one per frame, six frames in. Incoming: 12 keys at half a key per frame, a span of
-        // 24. Six keys plus the four played over an 8-frame blend is 10, scaled by 24/20 to 12.
+        // Twenty and twelve encoded samples produce cycle extents nineteen and eleven.
+        // The ten-key lead therefore scales by twenty-two over nineteen.
         let mut animator = SkeletonAnimator::new(0);
         request(&mut animator, anim("aaa0", 20, 1.0), None);
         animator.update(6.0);
         request_in_step(&mut animator, anim("bbb0", 12, 0.5), 8.0);
-        assert!((playhead(&animator) - 12.0).abs() < 1e-5);
+        assert!((playhead(&animator) - 220.0 / 19.0).abs() < 1e-5);
         let incoming = &animator.transition.as_ref().unwrap().next;
-        assert!((incoming.current_frame - 12.0).abs() < 1e-5);
+        assert!((incoming.current_frame - 220.0 / 19.0).abs() < 1e-5);
     }
 
-    /// Retail reads the outgoing playhead in keys against frame spans, so a key rate off one does not land on
-    /// the matching fraction of the cycle; kuluu lands where retail does, wrapped into the incoming span.
+    /// Different key rates retain the observed key-clock and span arithmetic.
     #[test]
-    fn a_key_rate_off_one_lands_where_retail_does() {
-        // Outgoing: 20 keys at two per frame (span 10), three frames in, so six keys. Incoming: 10 keys at one
-        // per frame (span 10). Six keys plus eight over the blend is 14, which wraps to 4.
+    fn a_key_rate_off_one_uses_prepared_spans() {
+        // Fourteen keys scale from span 9.5 to span nine, then wrap within nine.
         let mut animator = SkeletonAnimator::new(0);
         request(&mut animator, anim("aaa0", 20, 2.0), None);
         animator.update(3.0);
         request_in_step(&mut animator, anim("bbb0", 10, 1.0), 8.0);
-        assert!((playhead(&animator) - 4.0).abs() < 1e-5);
+        assert!((playhead(&animator) - 81.0 / 19.0).abs() < 1e-5);
     }
 
     /// The idle a stop brings in carries no parameters of its own, so it takes the step from the clip it
@@ -1768,7 +1762,7 @@ mod tests {
         assert!((playhead(&animator) - 8.0).abs() < 1e-5);
         animator.update(10.0);
 
-        // The run on frame 18 hands on 18 keys plus 7.5 over its out time: 25.5, wrapped to 5.5.
+        // The nineteen-unit cycle wraps the 25.5-key lead to 6.5.
         animator.set_next_animation(
             SkeletonAnimationContext::new(
                 anim("idl0", 20, 1.0),
@@ -1777,7 +1771,7 @@ mod tests {
             ),
             None,
         );
-        assert!((playhead(&animator) - 5.5).abs() < 1e-4);
+        assert!((playhead(&animator) - 6.5).abs() < 1e-4);
 
         request(&mut animator, anim("act0", 20, 1.0), Some(8.0));
         assert_eq!(playhead(&animator), 0.0);
@@ -2112,4 +2106,5 @@ mod tests {
         assert_eq!(coord.sample_joint_under(5, 0).unwrap().0, 6);
         assert_eq!(coord.sample_joint_under(6, 0).unwrap().0, 7);
     }
+    mod alignment_cases;
 }

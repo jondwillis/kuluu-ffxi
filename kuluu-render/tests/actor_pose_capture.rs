@@ -175,15 +175,32 @@ fn production_actor_idle_and_battle_pose_capture() {
             },
         )
         .unwrap();
-    for (engaged, label) in [(false, "idle"), (true, "battle")] {
+    let aligned = std::env::var("KULUU_ACTOR_CAPTURE_ALIGNED").is_ok_and(|value| value == "1");
+    let cases = if aligned {
+        vec![
+            (PoseState::Idle, false, "idle"),
+            (PoseState::Walk, false, "walk"),
+            (PoseState::Idle, false, "idle-return"),
+        ]
+    } else {
+        vec![
+            (PoseState::Idle, false, "idle"),
+            (PoseState::Idle, true, "battle"),
+        ]
+    };
+    for (state, engaged, label) in cases {
         let mut frames = Vec::new();
         for phase in 0..4 {
             let (slot, pose) = {
                 let mut actor = app.world_mut().get_mut::<FfxiRenderActor>(actor).unwrap();
-                actor.inputs = inputs_for_pose(PoseState::Idle, engaged);
+                actor.inputs = inputs_for_pose(state, engaged);
                 advance_actor_pose_standalone(
                     &mut actor,
-                    if phase == 0 { 12.0 } else { 0.5 },
+                    if phase == 0 && (!aligned || label == "idle") {
+                        12.0
+                    } else {
+                        0.5
+                    },
                     None,
                 );
                 (actor.skin_slot(), actor.world_pose().to_vec())

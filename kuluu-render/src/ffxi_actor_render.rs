@@ -9449,7 +9449,7 @@ mod pose_resolution_tests {
 
     /// A side step taken from the run starts in step with it over the locomotion blend
     /// (ffxi_actor::animation::in_step_start), while the first clip a model plays starts on its first frame.
-    /// Stand-in clips at one key per frame, so a clip's span is its frame count.
+    /// The fixture uses one key per frame and an extra terminal sample.
     #[test]
     fn a_side_step_from_the_run_starts_in_step_with_it() {
         const RUN_LENGTH: usize = 8;
@@ -9480,9 +9480,8 @@ mod pose_resolution_tests {
         step(PoseState::Run);
         assert_eq!(step(PoseState::Run), ("run0".into(), 3.0));
 
-        let span = |length: usize| synth_anim(b"span", length).num_frames as f32;
-        let start = ((3.0 + LOCOMOTION_XFADE_IN) * span(SIDE_STEP_LENGTH) / span(RUN_LENGTH))
-            .rem_euclid(span(SIDE_STEP_LENGTH));
+        // Encoded counts nine and thirteen give cycle spans eight and twelve.
+        let start = 4.5;
         let (id, frame) = step(PoseState::StrafeLeft);
         assert_eq!(id, "mvl0");
         assert!(
