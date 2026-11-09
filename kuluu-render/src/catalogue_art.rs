@@ -1006,6 +1006,11 @@ impl CatalogueArt {
     pub fn context_ability_overlay(&self) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
         self.frame(PublicationKey::ContextAbilityOverlay)
     }
+
+    /// The ordinary category heading shares the complete authored contextual element.
+    pub fn ability_category_header(&self) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
+        self.frame(PublicationKey::ContextAbilityOverlay)
+    }
     /// Returns the authored offset and shape unchanged, with width-minus-one spacing.
     pub fn glyph(&self, character: char) -> Result<PreparedCatalogueGlyph<'_>, CatalogueArtError> {
         let glyph = CatalogueGlyph::from_char(character)?;
@@ -4751,6 +4756,10 @@ mod tests {
             }
         }
         let overlay = art.context_ability_overlay().unwrap();
+        assert!(std::ptr::eq(
+            overlay,
+            art.ability_category_header().unwrap()
+        ));
         assert_eq!(overlay.parts().len(), 12);
         let skin_bytes = std::fs::read(root.resolve(14).unwrap().path_under(&root)).unwrap();
         let border_texture = find_texture(&skin_bytes, "menu    hfr1").unwrap();

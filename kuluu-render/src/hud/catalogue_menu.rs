@@ -198,7 +198,11 @@ impl CatalogueArtAccess<'_> {
         model: &CataloguePage,
         rows: &[super::menu_navigation::MenuProviderRow],
     ) -> Option<ResolvedArt> {
-        if matches!(model.context, CataloguePageContext::WorldMagicCategories | CataloguePageContext::WorldAbilityCategories) {
+        if matches!(
+            model.context,
+            CataloguePageContext::WorldMagicCategories
+                | CataloguePageContext::WorldAbilityCategories
+        ) {
             return None;
         }
         let identity = self.identity()?;
@@ -218,6 +222,11 @@ impl CatalogueArtAccess<'_> {
             Some(OwnedArtSurface::from(
                 art.categories(kind, Some(style), profile).ok()?,
             ))
+        } else {
+            None
+        };
+        let category_header = if categories.is_some() && route == MenuRoute::Abilities {
+            Some(art.ability_category_header().ok()?.clone())
         } else {
             None
         };
@@ -296,7 +305,7 @@ impl CatalogueArtAccess<'_> {
             None
         };
         let images = self.images.as_deref()?;
-        for element in [&counter, &list].into_iter().flatten() {
+        for element in [&counter, &list, &category_header].into_iter().flatten() {
             if !element_present(element, images) {
                 return None;
             }
@@ -348,6 +357,7 @@ impl CatalogueArtAccess<'_> {
             .collect::<Option<Vec<_>>>()?;
         Some(ResolvedArt {
             categories,
+            category_header,
             options,
             icons,
             counter,
@@ -507,6 +517,7 @@ fn prepare_counter_line(
 
 struct ResolvedArt {
     categories: Option<OwnedArtSurface>,
+    category_header: Option<PreparedCatalogueElement>,
     options: Option<OwnedArtSurface>,
     icons: BTreeMap<super::menu_navigation::MenuRowId, PreparedCatalogueElement>,
     counter: Option<PreparedCatalogueElement>,
@@ -1519,6 +1530,9 @@ fn paint(
                             });
                         }
                     }
+                    if let Some(header) = &resolved.category_header {
+                        spawn_prepared(panel, header, Vec2::ZERO, 0x80808080, &mut required);
+                    }
                 });
         }
         if page != MenuPageId::ROOT {
@@ -2042,6 +2056,34 @@ pub(super) mod tests {
             .unwrap();
             entries.push((CatalogueArtKey::Caption(caption), Ok(caption_art)));
         }
+        let header_image = app
+            .world_mut()
+            .resource_mut::<Assets<Image>>()
+            .add(Image::default());
+        let header_parts = (0..12)
+            .map(|index| {
+                let mut quad = element.parts()[0].prepared.clone();
+                quad.image = header_image.clone();
+                quad.rect = Rect::new(22.0 + index as f32, -3.0, 30.0 + index as f32, 6.0);
+                quad.loaded_colors[0][0] = index as u8;
+                if index >= 3 {
+                    quad.material = Some(PreparedUiMaterial {
+                        alpha_blend_enabled: true,
+                        source_blend_factor: BlendFactor::from_raw(0).unwrap(),
+                        dest_blend_factor: BlendFactor::from_raw(1).unwrap(),
+                        blend_operation: BlendFactor::from_raw(1).unwrap(),
+                    });
+                }
+                quad
+            })
+            .collect();
+        entries.push((
+            CatalogueArtKey::ContextAbilityOverlay,
+            PreparedCatalogueElement::try_from_quads(
+                header_parts,
+                app.world().resource::<Assets<Image>>(),
+            ),
+        ));
         for frame in [1, 2] {
             entries.push((
                 CatalogueArtKey::Icon(ffxi_dat::catalogue_icons::CatalogueIcon {
@@ -2840,6 +2882,36 @@ pub(super) mod tests {
             }
         }
     }
+    #[test]
+    fn ability_heading_is_required_only_when_its_category_pane_is_present() {
+        use crate::catalogue_art::CatalogueArtKey;
+        for missing in [false, true] {
+            let mut app = App::new();
+            synthetic_art_without(
+                &mut app,
+                missing.then_some(CatalogueArtKey::ContextAbilityOverlay),
+            );
+            let mut params =
+                bevy::ecs::system::SystemState::<CatalogueArtAccess>::new(app.world_mut());
+            let art = params.get(app.world()).unwrap();
+            let categories = CataloguePage::new(CataloguePhase::Categories);
+            assert!(art.page_ready(MenuRoute::Magic, &categories, &[]));
+            assert_eq!(
+                art.page_ready(MenuRoute::Abilities, &categories, &[]),
+                !missing
+            );
+            let mut retained = CataloguePage::new(CataloguePhase::Browse);
+            retained.icons = Some(BTreeMap::new());
+            retained.retain_categories = true;
+            assert_eq!(
+                art.page_ready(MenuRoute::Abilities, &retained, &[]),
+                !missing
+            );
+            retained.retain_categories = false;
+            assert!(art.page_ready(MenuRoute::Abilities, &retained, &[]));
+        }
+    }
+
     #[test]
     fn secondary_chrome_requires_each_body_and_complete_confirmation_captions() {
         use crate::catalogue_art::CatalogueArtKey;
@@ -3794,6 +3866,149 @@ pub(super) mod tests {
         let mut surfaces = world.query::<&Surface>();
         assert_eq!(surfaces.iter(world).count(), 0);
     }
+    #[test]
+    fn ability_heading_preserves_twelve_layers_and_surface_lifetime_in_both_category_states() {
+        use super::super::menu_navigation::{
+            MenuNavigationPlugin, MenuProviderId, MenuProviders, MenuVerticalPolicy,
+        };
+        for (retained, source_loss) in [(false, false), (true, false), (false, true), (true, true)]
+        {
+            let mut app = App::new();
+            app.add_plugins(MenuNavigationPlugin)
+                .init_resource::<CatalogueModels>()
+                .init_resource::<CursorArt>()
+                .insert_resource(CatalogueCursorReady(true))
+                .insert_resource(super::super::menu_navigation::ProviderMenuInputAvailable)
+                .insert_resource(CatalogueChatAnchor {
+                    revision: 1,
+                    geometry: Some(super::super::catalogue_layout::CatalogueChatGeometry {
+                        viewport: Vec2::new(1280.0, 720.0),
+                        exposed_top: None,
+                        collapsed_bottom: 704.0,
+                    }),
+                })
+                .insert_resource(InputMode::Menu(crate::MenuStack::direct(
+                    MenuKind::Provided {
+                        route: MenuRoute::Abilities,
+                        page: MenuPageId::ROOT,
+                    },
+                )))
+                .add_systems(Update, paint.after(MenuNavigationSet::Presentation));
+            synthetic_art(&mut app);
+            synthetic_cursor(&mut app);
+            let model = CataloguePage::new(CataloguePhase::Categories);
+            app.world_mut()
+                .resource_mut::<CatalogueModels>()
+                .abilities
+                .insert(MenuPageId::ROOT, model);
+            let rows = AbilityCategory::ALL
+                .iter()
+                .enumerate()
+                .map(|(i, c)| super::super::menu_navigation::MenuProviderRow {
+                    id: super::super::menu_navigation::MenuRowId(i as u64),
+                    label: c.label().into(),
+                    help: String::new(),
+                    enabled: i != 0,
+                    action: super::super::menu_navigation::MenuRowAction::OpenPage(c.page()),
+                })
+                .collect();
+            let mut providers = app.world_mut().resource_mut::<MenuProviders>();
+            let owner = MenuProviderId("prepared-surface");
+            providers.register(MenuRoute::Abilities, owner).unwrap();
+            providers
+                .publish(
+                    MenuRoute::Abilities,
+                    owner,
+                    MenuPageId::ROOT,
+                    MenuVerticalPolicy::Clamp,
+                    "Abilities".into(),
+                    rows,
+                )
+                .unwrap();
+            drop(providers);
+            if retained {
+                let mut page = CataloguePage::new(CataloguePhase::Browse);
+                page.retain_categories = true;
+                page.icons = Some(BTreeMap::new());
+                app.world_mut()
+                    .resource_mut::<CatalogueModels>()
+                    .abilities
+                    .insert(AbilityCategory::Traits.page(), page);
+                app.world_mut()
+                    .resource_mut::<MenuProviders>()
+                    .publish(
+                        MenuRoute::Abilities,
+                        owner,
+                        AbilityCategory::Traits.page(),
+                        MenuVerticalPolicy::Clamp,
+                        "Abilities".into(),
+                        vec![],
+                    )
+                    .unwrap();
+                let mut mode = app.world_mut().resource_mut::<InputMode>();
+                let InputMode::Menu(stack) = &mut *mode else {
+                    panic!()
+                };
+                stack.push(MenuKind::Provided {
+                    route: MenuRoute::Abilities,
+                    page: AbilityCategory::Traits.page(),
+                });
+            }
+            app.update();
+            let header = app
+                .world()
+                .resource::<CatalogueArt>()
+                .ability_category_header()
+                .unwrap()
+                .clone();
+            let image = header.parts()[0].prepared.image.id();
+            let world = app.world_mut();
+            let request = world
+                .query::<&CataloguePanelRequest>()
+                .single(world)
+                .unwrap();
+            let emitted: Vec<_> = request
+                .required_quads
+                .iter()
+                .filter_map(|entity| {
+                    let quad = world.get::<ByteSpaceUiQuad>(*entity).unwrap();
+                    (quad.prepared.image.id() == image).then_some((*entity, quad.clone()))
+                })
+                .collect();
+            assert_eq!(emitted.len(), 12);
+            for (index, (entity, quad)) in emitted.iter().enumerate() {
+                let expected = &header.parts()[index];
+                assert_eq!(quad.prepared.loaded_colors, expected.prepared.loaded_colors);
+                assert_eq!(quad.prepared.uvs, expected.prepared.uvs);
+                assert_eq!(quad.prepared.rotation, expected.prepared.rotation);
+                assert_eq!(quad.blend, expected.blend);
+                assert_eq!(quad.tint_argb, 0x80808080);
+                assert_eq!(world.get::<Node>(*entity).unwrap().top, Val::Px(-3.0));
+                assert_eq!(
+                    world.get::<Node>(*entity).unwrap().left,
+                    Val::Px(22.0 + index as f32)
+                );
+                assert_eq!(
+                    world.get::<Visibility>(*entity),
+                    Some(&Visibility::Inherited)
+                );
+            }
+            if source_loss {
+                app.world_mut().resource_mut::<UiElementDatRoot>().0 = None;
+            } else {
+                app.world_mut()
+                    .resource_mut::<Assets<Image>>()
+                    .remove(image);
+            }
+            app.update();
+            let world = app.world_mut();
+            assert_eq!(world.query::<&Surface>().iter(world).count(), 0);
+            assert!(emitted
+                .iter()
+                .all(|(entity, _)| world.get_entity(*entity).is_err()));
+        }
+    }
+
     #[test]
     fn manual_pick_color_overrides_selected_and_dim_without_changing_ordinary_status_colors() {
         assert_eq!(MANUAL_MOVING_TEXT_ARGB, 0x80804020);
