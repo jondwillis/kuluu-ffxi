@@ -13,14 +13,14 @@
     "settings": "Direct original-instruction execution with installed resource bodies and synthetic actor contexts. No live client, server, graphics, fonts, texture pack, addons or overlays."
   },
   "method": {
-    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/layer-input-producers-20261108/verify.py",
-    "verifier_sha256": "033549b5835aa6ad9e5ceaa453f52aba8d9f523d6c41ebc515fc92c6bd119a75",
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/prepared-layer-input-producers-20261108/verify.py",
+    "verifier_sha256": "0ae24c4c1963499fe44bd5fadb9a41d2e16dc3113d83284e5321a900cba88ff7",
     "parent_verifier_sha256": "cb276a2f0e2961a49135ac0d349daa4ff1ee152f5399ca0e91f2f47b3e8d6856",
     "interpreter_sha256": "80942e9e9d857fd2a1c18e23967d291d9b872944ffe2b581576058a6234ae503",
     "asset_adapter_sha256": "4f75e576bb3422bbe0d78cd898f91a143944ee368abb771e0ae0c3569a9a2e4b",
     "reference_frame_adapter_sha256": "2a890ee5d0d1ec7eff7bb927edf50c4e42482f535fb14aebb70a4c0448094437",
     "tolerance_absolute": 1e-05,
-    "report_sha256": "0ceb10d24b47758addc304171ff7607ef6bdd8bc85300e25389d85cbc0641492",
+    "report_sha256": "6c464720296eea11561fc959487e99482a64b7c19bf65007699793714714e4cd",
     "instruction_span_sha256": {
       "owner": "a5f2c6cbc3f4ad779eb831838d233f36afe1f74d9d312093e073bb6f84f6562c",
       "clear": "cfb6b8a1991ff40bd7515f0a7fa58e3c1e69a3cc1b053cfcece9d80fe89ce3d5",
@@ -64,7 +64,14 @@
       "destroy": "19916765c7036225cb0f0953d09f1ed2f69c8ca84b6bce50f0a64442b284e8ad",
       "release": "12689b6e3ef289f6619cc0c445b8b79997032779e230786b88ce1d67b0e6c072",
       "base_destroy": "d2ee415e28fbfb9ffbeaf3635b95ab3a791fad10a3b3c400c091e8c2553906a9",
-      "request_reset_prefix": "9abdd5d1caabd29e05290ca6282e6d001d36c2b5ead9f324b284513093818133"
+      "request_reset_prefix": "9abdd5d1caabd29e05290ca6282e6d001d36c2b5ead9f324b284513093818133",
+      "prepare_motion": "82ece8e01bc25c646393a0fdc4bed55b0eb91d9b462a7aa92d28ece2f0d10394",
+      "file_mapping": "22678588b06f4aeebd3bffbc21cc86522e542c711a5b1f03f3462c30137c1d0d",
+      "loading_file": "3ce189b8bdb3ba762a2c5a17c4beea980d95b1b8a9b880873a2695dce1430217",
+      "map_one": "ad93df78671988b8ae01cf9cd7c334278627a4a0cd912cc33419af0ba502ffa4",
+      "map_two": "2393734cdb9f87e401ecbb41876dba921a45261acf9123d6c324a478fbf9b30d",
+      "map_three": "899082a4d3671184898d561ebb95947adc03c4a3545e2006bde2fa161f3ca2fe",
+      "map_four": "1826d7756ef8ab8d392b0bcdd8e149b3ea4b86b7c4babccc3b7c2783e19906a4"
     },
     "data_region_sha256": {
       "node_vtable": "41b183700b815bb8c713f6be2207d07975ba4ba038b00667ed98abbb123a2ecd",
@@ -84,7 +91,9 @@
       "allow_eighth_role",
       "halve_clock_multiplier",
       "omit_node_free"
-    ]
+    ],
+    "case_source_sha256": "033549b5835aa6ad9e5ceaa453f52aba8d9f523d6c41ebc515fc92c6bd119a75",
+    "preparation_adapter_sha256": "e51674fcd49487342e53fd2853db6fdb97e603e06f6441c6cbf47dfe2bc76c41"
   },
   "assets": {
     "1572": {
@@ -114,6 +123,11 @@
     "timing_scope": "Logical supplied delta units only. No wall-clock cadence or live pinned-port timing claim."
   },
   "observations": [
+    {
+      "name": "prepare_before_playback",
+      "contract": "Original motion preparation decrements a nonzero encoded sample count once, then marks the resource prepared.",
+      "coverage": "All installed producer resources pass preparation before registration; separate terminal sampling verifies idempotence and resource bounds."
+    },
     {
       "name": "role_selection",
       "contract": "The covered registrar accepts roles zero through six. Requests for seven or eight reject before node allocation.",
@@ -171,7 +185,7 @@
     },
     {
       "name": "ordinary_clock",
-      "contract": "Ordinary clock increment equals resource_rate times one half times speed times effective_delta.",
+      "contract": "Ordinary clock increment equals resource_rate times one half times speed times effective_delta. Unlimited loops wrap within the prepared cycle extent.",
       "coverage": "Sixty-four combinations using bee idl0, idl1, cor0 and Hume at00; supplied deltas zero, half, one and two."
     },
     {
@@ -180,13 +194,8 @@
       "coverage": "Original bytes execute even though the pinned port can replace this getter conditionally."
     },
     {
-      "name": "special_clock",
-      "contract": "The covered extent-two, rate-one resource advances by one per update, independently of supplied speed and delta.",
-      "coverage": "Installed bee cor0 within the clock matrix."
-    },
-    {
       "name": "completion",
-      "contract": "With ded0 extent 27, rate one half and unit speed, one finite cycle completes on update 108. The held clock remains 26.75.",
+      "contract": "Prepared ded0 has cycle extent 26 from 27 encoded samples. At rate one half and unit speed, completion occurs on update 104 and holds clock 25.75.",
       "coverage": "All seven roles; exact completion transition and four outgoing updates."
     },
     {
@@ -217,11 +226,11 @@
     {
       "name": "frame_limit",
       "contract": "A positive explicit clock limit substitutes for the resource extent. Nonpositive tested limits retain the authored extent.",
-      "coverage": "Limits two and five complete at updates eight and twenty; zero and minus one complete at 108."
+      "coverage": "Limits two and five complete at updates eight and twenty; zero and minus one complete at 104."
     },
     {
       "name": "reverse",
-      "contract": "A covered unlimited reverse request wraps to clock 26.75 after its first update. A finite one-cycle request completes and holds zero.",
+      "contract": "The covered unlimited reverse request wraps to clock 25.75 after its first update. A finite one-cycle request completes and holds zero.",
       "coverage": "Actual ded0 with speed minus one; no general reverse-playback fidelity claim."
     },
     {
@@ -238,8 +247,8 @@
   "phase_alignment": {
     "scope": "Covered finite positive spans and fades with nonnegative speeds.",
     "definitions": [
-      "old_span = old_extent / old_rate",
-      "incoming_span = new_extent / new_rate",
+      "old_span = prepared_old_extent / old_rate",
+      "incoming_span = prepared_incoming_extent / new_rate",
       "lead = 0.5 * incoming_rate * incoming_speed * incoming_fade",
       "aligned_span_clock = reduce_positive((old_clock + lead) * incoming_span / old_span, incoming_span)",
       "new_clock = aligned_span_clock * incoming_rate"
@@ -273,13 +282,11 @@
   },
   "native_diagnostics": {
     "source": "ffxi-actor/src/animation.rs",
-    "scope": "Temporary independent diagnostic tests; source restored and byte-compared after execution.",
-    "cycle": "Native completes after 52 native context units; the matched original cycle requires 54 with the same sample increments.",
-    "phase_alignment": "The covered native phase-alignment case passes.",
-    "acceptance": "One expected failure and one pass. These diagnostics do not establish live fidelity.",
+    "scope": "Initial raw-resource diagnostics are superseded by docs/skeletal-terminal-key-observations.json.",
+    "cycle": "The alleged native completion mismatch is withdrawn. Prepared original ded0 completes at 104 original unit updates, matching 52 native context units.",
+    "phase_alignment": "Prepared original aligned key clock is 1.625 for the covered idl0-to-ded0 case. The earlier raw-context value 1.5576923 is not a valid installed-runtime baseline.",
     "followups": [
       "kuluu-next-qttz",
-      "kuluu-next-qttz.1",
       "kuluu-next-48wt",
       "kuluu-next-tgki"
     ]
@@ -294,15 +301,23 @@
   "limitations": [
     "Provider internals and whole request-body control flow remain outside this adapter.",
     "No live bee attack, wing cadence or death-scene replay.",
-    "Terminal key sampling and encoded channel bounds remain unqualified in qttz.1.",
     "Negative or nonfinite fade and influence policies are unqualified.",
     "Finite precision near untested wrap boundaries is unqualified.",
-    "No baseline rendering or timing settings were observed."
+    "No baseline rendering or timing settings were observed.",
+    "Prepared terminal sampling is qualified separately; live rendered timing remains unverified."
   ],
   "related": [
     "docs/skeletal-overlay-policy-observations.json",
     "docs/skeletal-admission-producer-observations.json",
-    "docs/skeletal-pose-consumption-observations.json"
+    "docs/skeletal-pose-consumption-observations.json",
+    "docs/skeletal-terminal-key-observations.json"
   ],
-  "private_evidence": "artifacts/layer-input-producers-20261108"
+  "private_evidence": "artifacts/prepared-layer-input-producers-20261108",
+  "qualification_correction": {
+    "supersedes_commit": "b067ee6",
+    "cause": "The initial producer adapter registered raw installed bodies without original motion-resource preparation.",
+    "effect": "Raw header sample count is decremented before runtime use. Initial installed completion, alignment and special-clock examples were not valid prepared-resource evidence.",
+    "replacement": "The producer matrix now executes original preparation before registration. The original raw-context report remains archived.",
+    "withdrawn_native_claim": "The claimed 52-versus-54 native completion defect was caused by the incomplete adapter. Native 52-unit completion agrees with prepared ded0."
+  }
 }

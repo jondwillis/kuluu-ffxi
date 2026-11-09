@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-qttz.1",
+  "scope": "Installed motion preparation, encoded channel bounds, terminal interpolation and logical completion. Original binary research; no production change.",
+  "identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "settings": "Direct original-instruction execution with installed bee and Hume resources. No live client, server, GPU, fonts, texture packs, addons or overlays.",
+    "local_reference_changes": "none in the identified research checkout"
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/terminal-key-sampling-20261108/verify-prepared.py",
+    "verifier_sha256": "e51674fcd49487342e53fd2853db6fdb97e603e06f6441c6cbf47dfe2bc76c41",
+    "producer_adapter_sha256": "033549b5835aa6ad9e5ceaa453f52aba8d9f523d6c41ebc515fc92c6bd119a75",
+    "sampler_adapter_sha256": "2918f094575cb7856e5dfd47a504704e62e1b6449b6c6473ace01a4a33b9a50b",
+    "report_sha256": "07529055dc170309118300155f9bf39cf9872ac14d3059362c28aa2f5cc32b95",
+    "prepared_producer_command": "reference/xi-on-anything/build/venv/bin/python artifacts/prepared-layer-input-producers-20261108/verify.py",
+    "prepared_producer_verifier_sha256": "0ae24c4c1963499fe44bd5fadb9a41d2e16dc3113d83284e5321a900cba88ff7",
+    "prepared_producer_report_sha256": "6c464720296eea11561fc959487e99482a64b7c19bf65007699793714714e4cd",
+    "instruction_span_sha256": {
+      "owner": "a5f2c6cbc3f4ad779eb831838d233f36afe1f74d9d312093e073bb6f84f6562c",
+      "clear": "cfb6b8a1991ff40bd7515f0a7fa58e3c1e69a3cc1b053cfcece9d80fe89ce3d5",
+      "finish": "784a09f0d8f565203707149f04dbefb0041893334689aa8485f37f02a879790b",
+      "ancestor": "7a1142d4c747ad160ae7ceced6ab8b0a762752fae337210f85895146fb9be31a",
+      "component_a": "b7ebf5e82a426fd44b4c331ac4d327f81e26cdf4ecd21393b5e9b33a81a4f909",
+      "component_b": "c96d6f0718c157777f752a078523000c81fc5d37ff30eed133b963c1af7d8292",
+      "list_head": "dadecdeeff0b9454fd9dc08c558a9148187b2b1bec017fe8b92430570b86012a",
+      "reference_index": "77882af1ed51df9b961fc85e1a50c56c02f9127ee98eb4cd8defb2b67e7d18b9",
+      "reference_record": "36f4debcc8cf1227915cbd889959e6c51e9a4753ace5b56b76aa0d8436e5b95a",
+      "reference_table": "861c5083d44d25ee9dd0c4cc5d6d5087dbb9ff35c95e99bbc043d6e0d8eab34a",
+      "constructor": "301e080db11dd6e20740a2620865570dc5da07c7163fcc0428e95434801515fa",
+      "destructor": "4e6e52a92bdc39d9ebcffb3c67c228d4d3fd7af805cfafcd85446738f0ba1805",
+      "clear_role": "00818a0d046a8fc69ce75d9dec25e3b40ddd363c0121f39e1dc3c840c05c9e00",
+      "request": "9915f09033697b4fed85dfe62b7a4b84db386e36efabba1eb6978aa5fd66f363",
+      "simple_once": "15f312867db4dc04b8f7dd321fd2e77ab262cae07fe5dca904e055e586fd33f8",
+      "register_sync": "c3bba9b594fce6844533ff98602386e01037f7a6bcaba570a607546e45981b60",
+      "register_raw": "0bb669a8289e626759139f2ea5829a3f31a91cdb8ba72a8718238ab222ec3e21",
+      "append_sync": "b02e6f31022280ce0561365d2cd9fe60bc400cd4ffc0a052278528a500ce356a",
+      "append": "7a8de544dde8de3ea791c11889462b831a85b1b76da1872d1bc23c6456376858",
+      "tail": "c38b6b47c2eac66eacf951799fbeff1c2e2e1b4149736296aaa0781adea44dbc",
+      "node_constructor": "12effcd5a7ce45a6d021a8c364212b9e0b17967a41e092c2cc0c05c9205d385d",
+      "node_base_constructor": "f08b49db89b5a16a1fb12d30b374ca926095f84b6f81948db34ee758b76e02dc",
+      "set_speed": "b4f3c0e5997d991ad194c8fd1a9871303aefe560b0803af4a518d7cd41634389",
+      "set_resource": "6d731f768f8834c3595c479205dc6991ea8b4b940958f6be330f60aa9373eef1",
+      "get_resource": "4295f3006be6812b669f3dc6a78c1ad8b21e55fc0ee32528b95c80a27b22da20",
+      "get_time": "19e310ae533415c7c2ecaae5a9ae76ceb279a761c43623981f57a65d33a93da0",
+      "get_resource_id": "c8cc0b90c656bd6a43ec1c5684c1a494142d2fce4803153d9b1a0944cad7e281",
+      "schedule_retire": "199aff5d6afaa31e77294f1cf807aa63351e52f36aee0a4818cf301375f08f6e",
+      "end_once": "589ffb54efcb828f5302b2e5d9674ee247d7adc7505d531aef67f3feed0a308a",
+      "weight_update": "0a9488ac5e8db3a3713029bf4fbc34d38bf6b80bbf444e9cf6b601eaa9dd6733",
+      "delta": "5c2c793729be3838f6665fd292862cbb9a96f32b2fe95145bc872ba065c44383",
+      "role_weight_update": "2a8b825cd1b2f4624a457894cfc192215d2a9acd37d376dcd162626be23d56a2",
+      "role_clock_update": "d92827c17556acb5f1723eb6b90293dc7c55b7ae23600f5f64bb681d376ab692",
+      "clock_update": "6e1ccab0c2592f2f64fc51a674f9692e88a138058c0237cb75fcc7c360b813e1",
+      "tick": "a773299c2c0cf088cd919f5e457aba0c7cea26036947c813159da21afb1dfd92",
+      "noop": "36d47cc8d966d56973b08ec4cc447306dca1ce7bde92ec1aa6476057cf336315",
+      "count": "bfb8469202c92f7325f58eeaa127db8f1af86f3e5e8e0fab5ccf1cfa934c66c4",
+      "remove": "7df1f15867e7cafda5fe2154798b1c9eb3a5b75f4cab9e7ae58752fdcdb953ca",
+      "predecessor": "d15bd55ab8cce8e0b7b46ab9de7b5e422c18870e427dbc1f071bc6f1d697c967",
+      "destroy": "19916765c7036225cb0f0953d09f1ed2f69c8ca84b6bce50f0a64442b284e8ad",
+      "release": "12689b6e3ef289f6619cc0c445b8b79997032779e230786b88ce1d67b0e6c072",
+      "base_destroy": "d2ee415e28fbfb9ffbeaf3635b95ab3a791fad10a3b3c400c091e8c2553906a9",
+      "request_reset_prefix": "9abdd5d1caabd29e05290ca6282e6d001d36c2b5ead9f324b284513093818133",
+      "prepare_motion": "82ece8e01bc25c646393a0fdc4bed55b0eb91d9b462a7aa92d28ece2f0d10394",
+      "file_mapping": "22678588b06f4aeebd3bffbc21cc86522e542c711a5b1f03f3462c30137c1d0d",
+      "loading_file": "3ce189b8bdb3ba762a2c5a17c4beea980d95b1b8a9b880873a2695dce1430217",
+      "map_one": "ad93df78671988b8ae01cf9cd7c334278627a4a0cd912cc33419af0ba502ffa4",
+      "map_two": "2393734cdb9f87e401ecbb41876dba921a45261acf9123d6c324a478fbf9b30d",
+      "map_three": "899082a4d3671184898d561ebb95947adc03c4a3545e2006bde2fa161f3ca2fe",
+      "map_four": "1826d7756ef8ab8d392b0bcdd8e149b3ea4b86b7c4babccc3b7c2783e19906a4"
+    },
+    "numerical_tolerance_absolute": 1e-05,
+    "arithmetic": "Original bounded instruction execution uses Python floating-point operations. Scalar sample comparisons do not establish bit-exact x87 behavior.",
+    "providers": "Resource enumeration, handle readiness, allocation/reference requests and actor callbacks retain the producer adapter boundaries. Original motion preparation and file mapping execute.",
+    "reference_port_caveat": "The original delta getter executes despite the conditional frame_dt wrapper. No effective live wrapper mode was observed."
+  },
+  "assets": {
+    "1572": {
+      "path": "ROM/172/70.DAT",
+      "sha256": "8e47d1510957a0f9cbdbe2def8a5bffa086f51801f255f006b358a405f19d392"
+    },
+    "9672": {
+      "path": "ROM/32/13.DAT",
+      "sha256": "1562f3017d04abd67d4350865b01b8e4163c9dc59698122022554f4e4a20b911"
+    }
+  },
+  "file_table_sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+  "volume_table_sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+  "correction": {
+    "superseded_commit": "b067ee6",
+    "incorrect_assumption": "The initial producer adapter treated raw encoded sample count as runtime cycle extent.",
+    "original_preparation": "A nonzero encoded sample count is decremented during preparation. A prepared marker prevents repeating this decrement.",
+    "withdrawn_finding": "The alleged native 52-versus-54 completion defect was an adapter error.",
+    "diagnostic_value": "Uninitialized raw-context terminal reads exposed the omitted preparation step. They do not prove an actual runtime out-of-bounds defect.",
+    "preserved_history": "The original raw-context report and failed probe remain in ignored artifacts for traceability."
+  },
+  "resource_preparation": [
+    {
+      "file_id": 1572,
+      "clip": "idl0",
+      "raw_sample_count": 13,
+      "prepared_cycle_extent": 12,
+      "changed_body_bytes": [
+        1,
+        4
+      ],
+      "idempotent": true
+    },
+    {
+      "file_id": 1572,
+      "clip": "ded0",
+      "raw_sample_count": 27,
+      "prepared_cycle_extent": 26,
+      "changed_body_bytes": [
+        1,
+        4
+      ],
+      "idempotent": true
+    },
+    {
+      "file_id": 1572,
+      "clip": "wlk0",
+      "raw_sample_count": 7,
+      "prepared_cycle_extent": 6,
+      "changed_body_bytes": [
+        1,
+        4
+      ],
+      "idempotent": true
+    },
+    {
+      "file_id": 9672,
+      "clip": "at00",
+      "raw_sample_count": 50,
+      "prepared_cycle_extent": 49,
+      "changed_body_bytes": [
+        1,
+        4
+      ],
+      "idempotent": true
+    },
+    {
+      "file_id": 9672,
+      "clip": "at20",
+      "raw_sample_count": 48,
+      "prepared_cycle_extent": 47,
+      "changed_body_bytes": [
+        1,
+        4
+      ],
+      "idempotent": true
+    }
+  ],
+  "encoded_pool_bounds": [
+    {
+      "file_id": 1572,
+      "clip": "idl0",
+      "distinct_dynamic_pools": 104,
+      "inter_pool_span": 13,
+      "final_pool_available_floats": 16
+    },
+    {
+      "file_id": 1572,
+      "clip": "ded0",
+      "distinct_dynamic_pools": 95,
+      "inter_pool_span": 27,
+      "final_pool_available_floats": 27
+    },
+    {
+      "file_id": 1572,
+      "clip": "wlk0",
+      "distinct_dynamic_pools": 85,
+      "inter_pool_span": 7,
+      "final_pool_available_floats": 7
+    },
+    {
+      "file_id": 9672,
+      "clip": "at00",
+      "distinct_dynamic_pools": 37,
+      "inter_pool_span": 50,
+      "final_pool_available_floats": 53
+    },
+    {
+      "file_id": 9672,
+      "clip": "at20",
+      "distinct_dynamic_pools": 41,
+      "inter_pool_span": 48,
+      "final_pool_available_floats": 49
+    }
+  ],
+  "observations": [
+    {
+      "name": "sample_count_and_extent",
+      "contract": "The covered installed resources store N samples per dynamic channel. Prepared runtime cycle extent is N minus one.",
+      "evidence": "Distinct dynamic pool starts are separated by N floats. The final pool has at least N available floats."
+    },
+    {
+      "name": "terminal_interpolation",
+      "contract": "For valid clocks below N minus one, the sampler reads floor(clock) and the following encoded sample.",
+      "evidence": "Initial and merge paths agree with independent scalar interpolation across constant and dynamic quaternion, translation and scale channels."
+    },
+    {
+      "name": "raw_quaternion_interpolation",
+      "contract": "Quaternion interpolation chooses the shortest side and retains raw magnitude at this sampling stage.",
+      "evidence": "All covered installed records match the scalar shortest-side linear interpolation within tolerance."
+    },
+    {
+      "name": "storage_bounds",
+      "contract": "The final fractional interval uses the last two encoded samples. No additional sample or allocator padding is required.",
+      "evidence": "All covered original pose-pass reads remain within the supplied resource body; the next index remains below encoded sample count."
+    },
+    {
+      "name": "cycle_boundary",
+      "contract": "An unlimited request wraps its clock when crossing the prepared extent. A finite request completes while retaining its previous sampled clock.",
+      "evidence": "Ten original clock sequences cover five installed clips with unlimited and one-cycle requests."
+    },
+    {
+      "name": "bee_completion",
+      "contract": "Prepared ded0 has 27 encoded samples and cycle extent 26. At rate one half and unit speed it completes on update 104, retaining clock 25.75.",
+      "evidence": "Seven-role producer rerun and terminal clock probe agree. The matched native completion test passes at 52 context units."
+    },
+    {
+      "name": "hume_completed_sample",
+      "contract": "Prepared at00 has 50 encoded samples and cycle extent 49. At rate one and unit speed, one cycle completes on update 98 and retains clock 48.5.",
+      "evidence": "Native matching half-unit updates instead retain frame 49; the prepared-sample diagnostic fails."
+    },
+    {
+      "name": "prepared_alignment",
+      "contract": "Phase alignment uses prepared extents. The covered idl0-to-ded0 request enters at key clock 1.625.",
+      "evidence": "The prepared producer matrix passes 108 clip/rate/speed/fade combinations. The matching native diagnostic returns 1.5576924 and fails."
+    },
+    {
+      "name": "idempotence",
+      "contract": "Repeating preparation on the same covered installed resource makes no further memory changes.",
+      "evidence": "Complete synthetic-memory comparison after the second call."
+    }
+  ],
+  "coverage": {
+    "prepared_terminal_resources": 5,
+    "initial_and_merge_contexts": 88,
+    "scalar_record_comparisons": 2160,
+    "clock_sequences": 10,
+    "private_mutations": [
+      {
+        "name": "omit_preparation_decrement",
+        "changed_extent": 27,
+        "expected": 26
+      },
+      {
+        "name": "clamp_terminal_interval_early",
+        "file_id": 1572,
+        "clip": "idl0",
+        "max_pose_difference": 0.05462057329714298
+      },
+      {
+        "name": "clamp_terminal_interval_early",
+        "file_id": 1572,
+        "clip": "wlk0",
+        "max_pose_difference": 0.062321096658706665
+      },
+      {
+        "name": "clamp_terminal_interval_early",
+        "file_id": 9672,
+        "clip": "at00",
+        "max_pose_difference": 0.004063330590724945
+      },
+      {
+        "name": "clamp_terminal_interval_early",
+        "file_id": 9672,
+        "clip": "at20",
+        "max_pose_difference": 0.0056171417236328125
+      }
+    ],
+    "prepared_producer_cases": {
+      "registration": 60,
+      "parameters": 12,
+      "clocks": 64,
+      "completion": 7,
+      "alignment_sweep": 108,
+      "loop_counts": 8,
+      "provider_cases": 5
+    }
+  },
+  "native_diagnostics": {
+    "command": "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py test -p ffxi-actor --lib diagnostic_prepared_ -- --nocapture",
+    "checkout": "/private/tmp/kuluu-flying-death-20261108",
+    "source_sha256": "6d9da16ff7902cbfe163dc873426b2504b493d49ee5a6de9e973ed185a018195",
+    "diagnostic_source_sha256": "6710642de1a220c04b47f9c4463a59723dbefe424820c707ed3b1d0595a60490",
+    "probe_sha256": "af1c40ba54cdd05ba3e92ce88f20a1bd4f852f42b8e083d451b088a48f92a255",
+    "result": "One pass and two expected failures. Completion boundary passes; phase alignment and held sample fail.",
+    "cleanup": "Temporary test source restored and byte-compared to main. Owned diagnostic processes exited normally. No accounts or GPU used."
+  },
+  "implementation_direction": {
+    "owner": "ffxi-actor coordinator and motion contexts, integrated by ViewerCorePlugin; reuse kuluu-next-7m8.11.1 extraction.",
+    "semantic_contract": "Keep encoded sample storage, prepared cycle extent, current sample clock and completion state distinct.",
+    "followups": [
+      "kuluu-next-qttz",
+      "kuluu-next-3nho"
+    ],
+    "independence": "Implement separately from this research turn using the address-free contract."
+  },
+  "limitations": [
+    "Only the covered bee and Hume resource identities are qualified.",
+    "Preparation contains additional file-specific rewriting branches; no general rewriting policy is established here.",
+    "No live rendering, attack/death replay or wall-clock cadence comparison.",
+    "Short or zero-length resources, nonfinite clocks and negative request timing remain outside terminal sampling coverage.",
+    "Exact cycle-boundary behavior was observed through the original clock. Forcing the raw sampler to an invalid boundary is not a supported runtime scenario."
+  ],
+  "private_evidence": "artifacts/terminal-key-sampling-20261108",
+  "related": [
+    "docs/skeletal-layer-input-producer-observations.json",
+    "docs/skeletal-overlay-policy-observations.json"
+  ]
+}
