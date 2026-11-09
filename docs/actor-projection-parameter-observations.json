@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "scope": "Original projection-parameter stores, getters and setter notification boundary reached by the controlled actor fixture.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions; no community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Four backing profiles, actual default-store span, distinct setter arguments and a controlled rebuild observer.",
+    "rendering": "Instruction fixtures only. No real client, account, device, font, overlay, frame pacing or effective camera configuration.",
+    "predecessors": [
+      "docs/actor-matrix-initialization-observations.json",
+      "docs/actor-transform-publication-observations.json",
+      "docs/research-pe-byte-read-verification.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/projection_parameters.py",
+    "recipe_sha256": "67dabc6f740c927d026f689ae6aea95f237d7cc79fe704d3ea15af0ff9287028",
+    "parent_recipe_sha256": "663e4fe2ba0f2fbc20bd8cfc7b270e1636f1129968364a8a0cf74253542fec0c",
+    "reader_sha256": "63f6f9da335b99f5c885b141092bb0983f60503118f44d7bf003bbe0dda12f85",
+    "interpreter_sha256": "bab02b4c45c7a4b600c3cda3d4582c48aca61a6d299cf69abfa4d3a64e180a52",
+    "private_report_sha256": "84ab4de5ebed25cfee09489538875978dcf5536d3649a0fb7df996365dbd3467",
+    "instruction_regions": {
+      "projection_set": {
+        "sha256": "2f280b77edf0c8b4fa4c9b8fc146254351f91784653f5567a51becd01928a3a5"
+      },
+      "projection_first": {
+        "sha256": "c384ac7988bf24655e14cf4d44f1aac7626b8a317847d07cf13e0803539dfe3b"
+      },
+      "projection_second": {
+        "sha256": "be42244c5ab75b31abb58e66eca0513243b7342d703d7abbfe03f59864a72345"
+      }
+    },
+    "default_store_span_sha256": "a002b789b1d451923577fa5788df90e690695ef300bf70db0409dffd096c5e4e",
+    "positive_cases": 16,
+    "unique_executed_instructions": 30,
+    "mutation_controls": {
+      "default_first": "a180ab3544ddb282926f1dcac7f50f9677d0f058292f182a36ed40097d183055",
+      "setter_first": "1ee1e607316ab595e5a006048580a46cf219faa815a9855ee125bc4bfd8e0a97",
+      "getter_binding": "82c6715a945882d24c13e3b5f27928d491b2a6fd4a05173b99d81cad87a5a208",
+      "rebuild_call": "9fff45f33fb88d54165841d9a976b2c1dc8bb200b41cabe2c48b3c07ee7b54c4"
+    },
+    "mutation_admission": "Default-store, setter-store, getter-binding and missing-notification faults fail named state, value or callback assertions. Missing memory/instructions and harness errors reject controls.",
+    "default_boundary": "Execute only the identified store span. The adapter restores its temporary receiver register and stops before projection rebuilding.",
+    "setter_boundary": "Execute the complete setter with one controlled rebuild observer. Its matrix-building internals and effects remain unqualified."
+  },
+  "observed_contract": [
+    "The default span produces the two reached scalar values independently of prior backing bytes.",
+    "The first getter returns the produced single-precision value approximately 0.1; the second returns exactly 65535.",
+    "Repeated default stores are stable and reset their selected values after setter changes, preserving unrelated environment bytes.",
+    "The complete setter stores seven of its nine supplied arguments, then invokes the rebuild endpoint once with updated state already visible.",
+    "Changing only the two unused argument positions leaves the stored state unchanged but still requests rebuilding.",
+    "Getter calls return one floating-point value without consuming caller arguments. The setter consumes its nine arguments and leaves the floating-point stack balanced."
+  ],
+  "value_scope": {
+    "first_default": 0.10000000149011612,
+    "second_default": 65535.0,
+    "role": "These values feed the embedded projection builder. Their later effective settings and world/camera interpretation require separate qualification.",
+    "matrix_builder": "The reached builder includes instructions beyond current interpreter support. It is not executed or substituted with a fabricated projection matrix here."
+  },
+  "provider_ownership": {
+    "state": "Original stores own configuration changes. One observer owns rebuild observation and performs no matrix writes.",
+    "ordering": "All selected setter writes precede notification, including calls whose effective stored state remains unchanged.",
+    "cleanup": "Observers and copied records are fixture-local and discarded with the isolated machine. No real renderer or device is retained."
+  },
+  "actor_probe": {
+    "recipe_sha256": "37e039d6d2249aa22bdb0ae34750b5746c282c37d4166192038a66b948aa424d",
+    "receipt_sha256": "bdefc9017c7fff33491679113b7008029b3e0c5a2512a4464e889149b11ba116",
+    "log_sha256": "5c5c862e1d331ee3d52a94522faa8a5340f1fe4cba227b6d5b888e87b49fb9fd",
+    "prepared_state": "Original projection default stores extend the prior partial environment provider. The original identity producer and recording transform endpoint remain unchanged.",
+    "outcome": "Actor execution passes both environment reads and reaches another unprepared data input obtained through a model/provider path.",
+    "recorded_transforms": 1,
+    "completed_scheduler_updates": 0,
+    "restriction": "Default stores do not establish complete environment or projection-matrix initialization."
+  },
+  "implementation_direction": {
+    "owner": "The environment/render provider supplies semantic projection state before dependent ActorPosePlugins work. Preserve one configuration and publication owner.",
+    "boundary": "Keep guest fields, offsets and calling layouts in adapters. Qualify parameter meanings and full builder output before native projection-policy changes."
+  },
+  "limitations": [
+    "The default observation is a bounded store span, not the complete initialization method or ordinary startup admission.",
+    "The actual projection rebuild is not executed. Its additional inputs, numeric results and side effects remain unqualified.",
+    "The rebuild observer does not establish matrix visibility, atomicity or timing in the original renderer.",
+    "Complete actor/zone updates, actual camera settings, model playback and paired native/reference rendering remain open."
+  ]
+}
