@@ -1,0 +1,425 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.1",
+  "scope": "Original motion-node weight phases, overlapping retirement, clock selection and finite-loop consumption. Research only.",
+  "identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none in the identified research checkout",
+    "settings": "Direct original-instruction execution with installed resource bodies and synthetic actor contexts. No live client, server, graphics, fonts, texture pack, addons or overlays."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/motion-queue-lifecycle-20261108/verify.py",
+    "verifier_sha256": "826d1e0451f4a309815c9e39a9aedb5599662b50437fd795d65a0d31210a6e04",
+    "report_sha256": "4193cf41f6612778f2d183c5c21d67a944e2bf80aed227143e2a32a6dcbb4f94",
+    "parent_verifier_sha256": "0ae24c4c1963499fe44bd5fadb9a41d2e16dc3113d83284e5321a900cba88ff7",
+    "interpreter_sha256": "80942e9e9d857fd2a1c18e23967d291d9b872944ffe2b581576058a6234ae503",
+    "executed_region_sha256": {
+      "owner": "a5f2c6cbc3f4ad779eb831838d233f36afe1f74d9d312093e073bb6f84f6562c",
+      "clear": "cfb6b8a1991ff40bd7515f0a7fa58e3c1e69a3cc1b053cfcece9d80fe89ce3d5",
+      "finish": "784a09f0d8f565203707149f04dbefb0041893334689aa8485f37f02a879790b",
+      "ancestor": "7a1142d4c747ad160ae7ceced6ab8b0a762752fae337210f85895146fb9be31a",
+      "component_a": "b7ebf5e82a426fd44b4c331ac4d327f81e26cdf4ecd21393b5e9b33a81a4f909",
+      "component_b": "c96d6f0718c157777f752a078523000c81fc5d37ff30eed133b963c1af7d8292",
+      "list_head": "dadecdeeff0b9454fd9dc08c558a9148187b2b1bec017fe8b92430570b86012a",
+      "reference_index": "77882af1ed51df9b961fc85e1a50c56c02f9127ee98eb4cd8defb2b67e7d18b9",
+      "reference_record": "36f4debcc8cf1227915cbd889959e6c51e9a4753ace5b56b76aa0d8436e5b95a",
+      "reference_table": "861c5083d44d25ee9dd0c4cc5d6d5087dbb9ff35c95e99bbc043d6e0d8eab34a",
+      "constructor": "301e080db11dd6e20740a2620865570dc5da07c7163fcc0428e95434801515fa",
+      "destructor": "4e6e52a92bdc39d9ebcffb3c67c228d4d3fd7af805cfafcd85446738f0ba1805",
+      "clear_role": "00818a0d046a8fc69ce75d9dec25e3b40ddd363c0121f39e1dc3c840c05c9e00",
+      "request": "9915f09033697b4fed85dfe62b7a4b84db386e36efabba1eb6978aa5fd66f363",
+      "simple_once": "15f312867db4dc04b8f7dd321fd2e77ab262cae07fe5dca904e055e586fd33f8",
+      "register_sync": "c3bba9b594fce6844533ff98602386e01037f7a6bcaba570a607546e45981b60",
+      "register_raw": "0bb669a8289e626759139f2ea5829a3f31a91cdb8ba72a8718238ab222ec3e21",
+      "append_sync": "b02e6f31022280ce0561365d2cd9fe60bc400cd4ffc0a052278528a500ce356a",
+      "append": "7a8de544dde8de3ea791c11889462b831a85b1b76da1872d1bc23c6456376858",
+      "tail": "c38b6b47c2eac66eacf951799fbeff1c2e2e1b4149736296aaa0781adea44dbc",
+      "node_constructor": "12effcd5a7ce45a6d021a8c364212b9e0b17967a41e092c2cc0c05c9205d385d",
+      "node_base_constructor": "f08b49db89b5a16a1fb12d30b374ca926095f84b6f81948db34ee758b76e02dc",
+      "set_speed": "b4f3c0e5997d991ad194c8fd1a9871303aefe560b0803af4a518d7cd41634389",
+      "set_resource": "6d731f768f8834c3595c479205dc6991ea8b4b940958f6be330f60aa9373eef1",
+      "get_resource": "4295f3006be6812b669f3dc6a78c1ad8b21e55fc0ee32528b95c80a27b22da20",
+      "get_time": "19e310ae533415c7c2ecaae5a9ae76ceb279a761c43623981f57a65d33a93da0",
+      "get_resource_id": "c8cc0b90c656bd6a43ec1c5684c1a494142d2fce4803153d9b1a0944cad7e281",
+      "schedule_retire": "199aff5d6afaa31e77294f1cf807aa63351e52f36aee0a4818cf301375f08f6e",
+      "end_once": "589ffb54efcb828f5302b2e5d9674ee247d7adc7505d531aef67f3feed0a308a",
+      "weight_update": "0a9488ac5e8db3a3713029bf4fbc34d38bf6b80bbf444e9cf6b601eaa9dd6733",
+      "delta": "5c2c793729be3838f6665fd292862cbb9a96f32b2fe95145bc872ba065c44383",
+      "role_weight_update": "2a8b825cd1b2f4624a457894cfc192215d2a9acd37d376dcd162626be23d56a2",
+      "role_clock_update": "d92827c17556acb5f1723eb6b90293dc7c55b7ae23600f5f64bb681d376ab692",
+      "clock_update": "6e1ccab0c2592f2f64fc51a674f9692e88a138058c0237cb75fcc7c360b813e1",
+      "tick": "a773299c2c0cf088cd919f5e457aba0c7cea26036947c813159da21afb1dfd92",
+      "noop": "36d47cc8d966d56973b08ec4cc447306dca1ce7bde92ec1aa6476057cf336315",
+      "count": "bfb8469202c92f7325f58eeaa127db8f1af86f3e5e8e0fab5ccf1cfa934c66c4",
+      "remove": "7df1f15867e7cafda5fe2154798b1c9eb3a5b75f4cab9e7ae58752fdcdb953ca",
+      "predecessor": "d15bd55ab8cce8e0b7b46ab9de7b5e422c18870e427dbc1f071bc6f1d697c967",
+      "destroy": "19916765c7036225cb0f0953d09f1ed2f69c8ca84b6bce50f0a64442b284e8ad",
+      "release": "12689b6e3ef289f6619cc0c445b8b79997032779e230786b88ce1d67b0e6c072",
+      "base_destroy": "d2ee415e28fbfb9ffbeaf3635b95ab3a791fad10a3b3c400c091e8c2553906a9",
+      "request_reset_prefix": "9abdd5d1caabd29e05290ca6282e6d001d36c2b5ead9f324b284513093818133",
+      "prepare_motion": "82ece8e01bc25c646393a0fdc4bed55b0eb91d9b462a7aa92d28ece2f0d10394",
+      "file_mapping": "22678588b06f4aeebd3bffbc21cc86522e542c711a5b1f03f3462c30137c1d0d",
+      "loading_file": "3ce189b8bdb3ba762a2c5a17c4beea980d95b1b8a9b880873a2695dce1430217",
+      "map_one": "ad93df78671988b8ae01cf9cd7c334278627a4a0cd912cc33419af0ba502ffa4",
+      "map_two": "2393734cdb9f87e401ecbb41876dba921a45261acf9123d6c324a478fbf9b30d",
+      "map_three": "899082a4d3671184898d561ebb95947adc03c4a3545e2006bde2fa161f3ca2fe",
+      "map_four": "1826d7756ef8ab8d392b0bcdd8e149b3ea4b86b7c4babccc3b7c2783e19906a4"
+    },
+    "executed_instruction_counts": {
+      "owner": 0,
+      "clear": 0,
+      "finish": 0,
+      "ancestor": 0,
+      "component_a": 0,
+      "component_b": 0,
+      "list_head": 0,
+      "reference_index": 0,
+      "reference_record": 0,
+      "reference_table": 0,
+      "constructor": 0,
+      "destructor": 0,
+      "clear_role": 17,
+      "request": 113,
+      "simple_once": 0,
+      "register_sync": 45,
+      "register_raw": 0,
+      "append_sync": 28,
+      "append": 166,
+      "tail": 11,
+      "node_constructor": 15,
+      "node_base_constructor": 4,
+      "set_speed": 3,
+      "set_resource": 3,
+      "get_resource": 4,
+      "get_time": 2,
+      "get_resource_id": 0,
+      "schedule_retire": 23,
+      "end_once": 25,
+      "weight_update": 97,
+      "delta": 10,
+      "role_weight_update": 35,
+      "role_clock_update": 25,
+      "clock_update": 170,
+      "tick": 24,
+      "noop": 2,
+      "count": 9,
+      "remove": 25,
+      "predecessor": 8,
+      "destroy": 11,
+      "release": 11,
+      "base_destroy": 2,
+      "request_reset_prefix": 0,
+      "prepare_motion": 67,
+      "file_mapping": 20,
+      "loading_file": 2,
+      "map_one": 3,
+      "map_two": 0,
+      "map_three": 0,
+      "map_four": 0
+    },
+    "providers": [
+      "Resource enumeration and ordering",
+      "Handle resolution and readiness",
+      "Allocation and free requests",
+      "Reference acquisition and release requests",
+      "Actor predicate and allow callback",
+      "Actor status notification",
+      "Suffix integer parsing"
+    ],
+    "absolute_tolerance": 1e-05,
+    "exact_checks": [
+      "roles",
+      "phase transitions",
+      "loop counters",
+      "node ordering",
+      "callback values",
+      "release/free request counts"
+    ],
+    "arithmetic": "Python finite arithmetic approximates bounded x87 operations. Stored scalar fields round to f32; hardware bit-exactness is not established.",
+    "original_execution": "Original registration, weight updates, clock updates, completion, unlinking and destruction instructions execute in initialized contexts.",
+    "registrar_boundary": "Queue timelines use the resolved-role registrar. Prefix requests can enumerate multiple suffix roles; no additional resolver semantics are inferred.",
+    "port_overlap": "The original delta getter overlaps the declared frame_dt wrapper. These probes execute original bytes and their minimum-one clamp.",
+    "private_mutations": [
+      "force ordinary clock selection instead of the two-key path",
+      "omit retired-node removal while preserving caller stack cleanup"
+    ]
+  },
+  "coverage": {
+    "weight_phase_contexts": 1296,
+    "retirement_scheduling_contexts": 24,
+    "clock_selection_contexts": 1440,
+    "explicit_limit_contexts": 438,
+    "completion_retirement_contexts": 48,
+    "installed_multi_cycle_contexts": 12,
+    "overlapping_queue_timelines": 15,
+    "readiness_and_actor_gate_timelines": 2,
+    "completion_outgoing_timelines": 28,
+    "completion_during_retirement_timelines": 2,
+    "two_key_gate_sequences": 2,
+    "scalar_contexts_total": 3258,
+    "lifecycle_sequences_total": 49,
+    "paired_private_mutations": 2,
+    "phase_codes": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "weights": [
+      0,
+      0.25,
+      1
+    ],
+    "slopes": [
+      -0.25,
+      0,
+      0.25
+    ],
+    "countdowns": [
+      0,
+      1,
+      4
+    ],
+    "original_delta_inputs": [
+      0,
+      0.5,
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "controlled_extents": [
+      1,
+      2,
+      3
+    ],
+    "controlled_rates": [
+      0.5,
+      1,
+      2
+    ],
+    "starts": [
+      0,
+      0.25,
+      1.5
+    ],
+    "clock_speeds": [
+      -1,
+      0,
+      0.5,
+      1,
+      2
+    ],
+    "finite_counts": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "outgoing_durations": [
+      0,
+      0.5,
+      1,
+      4
+    ],
+    "timeline_roles": [
+      0,
+      2,
+      3,
+      5,
+      6
+    ],
+    "resource_assets": {
+      "1572": {
+        "path": "ROM/172/70.DAT",
+        "sha256": "8e47d1510957a0f9cbdbe2def8a5bffa086f51801f255f006b358a405f19d392"
+      },
+      "9672": {
+        "path": "ROM/32/13.DAT",
+        "sha256": "1562f3017d04abd67d4350865b01b8e4163c9dc59698122022554f4e4a20b911"
+      }
+    },
+    "file_table_sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+    "volume_table_sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+  },
+  "weight_phases": {
+    "labels": "Semantic labels below describe the controlled phase bytes; they are not recovered original source names.",
+    "0": "Hold the sample weight. Normal weight clamping still applies.",
+    "1": "Advance sample weight by slope times effective delta. Decrease the ramp countdown; its expiry selects held-weight phase.",
+    "2": "Decrease the retirement countdown. Expiry reports removal eligibility without changing the clock itself.",
+    "3": "Advance weight and both countdowns. Ramp expiry selects retirement-only phase; retirement expiry reports removal eligibility.",
+    "clamping": "Updates that report continued participation clamp weight to zero through one. Expiry can expose a negative intermediate before role-level handling.",
+    "reachability": "Direct scalar phase controls do not establish that every tested phase/field combination occurs through ordinary registration."
+  },
+  "observations": [
+    {
+      "name": "retirement_of_held_weight",
+      "contract": "Scheduling retirement from held-weight phase stores the requested countdown and selects retirement-only phase."
+    },
+    {
+      "name": "retirement_during_ramp",
+      "contract": "Scheduling retirement during a ramp resets both countdowns to the requested duration. The existing weight slope remains unchanged."
+    },
+    {
+      "name": "already_retiring",
+      "contract": "For an already retiring node, a requested duration above one preserves the existing schedule. Duration at most one makes it immediately eligible."
+    },
+    {
+      "name": "queue_depth",
+      "contract": "Five requests can remain linked before update. The covered next update removes excess predecessors and leaves three nodes.",
+      "qualification": "This one-update bound uses the original minimum-one delta. It does not qualify fractional uncapped-port timing."
+    },
+    {
+      "name": "first_retained_weight",
+      "contract": "Appending sets the first node retained by the three-node bound to unit sample weight. New successors still ramp independently."
+    },
+    {
+      "name": "readiness_and_clock_gate",
+      "contract": "Unavailable resources and the actor clock gate suppress clocks while sample weights and retirement continue. Restoring the gate resumes surviving clocks."
+    },
+    {
+      "name": "two_key_clock",
+      "contract": "Effective extent two and authored rate one select a one-key increment per allowed update. Ordinary speed and delta multiplication are bypassed."
+    },
+    {
+      "name": "explicit_limit_selection",
+      "contract": "A positive explicit clock limit substitutes for the authored extent before clock selection. Limit two can select fixed-key stepping for another unit-rate clip."
+    },
+    {
+      "name": "two_key_gates",
+      "contract": "The fixed-key branch still respects resource readiness and the actor clock gate."
+    },
+    {
+      "name": "finite_cycle_decrement",
+      "contract": "A crossing decrements a positive finite-loop counter once per update. Multiple wraps in that update do not consume additional finite counts."
+    },
+    {
+      "name": "final_crossing",
+      "contract": "The final finite crossing holds the previous sampled clock and stops further clock advancement. Role-specific notification or retirement follows."
+    },
+    {
+      "name": "completion_while_retiring",
+      "contract": "Completion of an already retiring predecessor does not restart its outgoing countdown. A completed body predecessor with a successor emits no completion notification."
+    },
+    {
+      "name": "outgoing_duration",
+      "contract": "Roles three through six retire completed nodes over the outgoing duration. Zero duration avoids division and removes the node on the next weight update."
+    },
+    {
+      "name": "body_retention",
+      "contract": "Completed tail nodes in roles zero through two remain linked. Their body completion notification is distinct from node removal."
+    },
+    {
+      "name": "cleanup",
+      "contract": "Repeated clear empties every role. Each allocated node receives one release request and one free request across the checked timelines."
+    }
+  ],
+  "examples": {
+    "two_key_unit_rate": {
+      "start": 0.25,
+      "speed": 0,
+      "original_delta": 1,
+      "key_clock_after_update": 1.25
+    },
+    "multi_cycle_cor0": {
+      "prepared_extent": 1,
+      "rate": 1,
+      "initial_loops": 2,
+      "speed": 2,
+      "original_delta": 2,
+      "remaining_loops": 1,
+      "key_clock": 0,
+      "completed": false
+    },
+    "completion_during_crossfade": {
+      "outgoing_duration": 8,
+      "incoming_fade": 4,
+      "outcome": "The predecessor remains on the four-update retirement schedule; completion does not extend it."
+    }
+  },
+  "native_diagnostics": {
+    "source_base_commit": "407219a",
+    "production_source_sha256": {
+      "ffxi-actor/src/animation.rs": "81801d7c970ce84fbc272fc844c5fa716e7473a1ab4fdbc6fa12c055a3bc2b0f",
+      "ffxi-dat/src/skel_anim.rs": "4f83a13203707e6114e63167fbf2a354375c1034ede75092dba44eecc03eb3ae"
+    },
+    "source": "native-diagnostic.rs.txt",
+    "source_sha256": "07e6c3f08c20743f29e2de7140745673c51cf9339ac891c68da024df9c0c27d6",
+    "log": "native-before.log",
+    "log_sha256": "ece35d25379d348cab4d37b549dee7d60f4fce18b2f806906a7c1405f4b10203",
+    "result": "Two expected failing native context diagnostics. The owned temporary test was removed after Cargo exited.",
+    "unit_scope": "Original key-clock deltas are compared with the ordinary equivalent native context step. This is not a wall-clock mapping observation.",
+    "two_key": "A native half-unit context step produces clock0.5; the original unit update produces key clock1.",
+    "multi_cycle": "The native two-loop context completes after a four-unit step. The original equivalent cor0 update retains one finite count.",
+    "production_source_unchanged": true,
+    "followups": [
+      "kuluu-next-2z6w.9.2",
+      "kuluu-next-2z6w.9.3"
+    ],
+    "two_key_inputs": {
+      "effective_extent": 2,
+      "rate": 1,
+      "original_delta": 1,
+      "speed": 1,
+      "native_context_step": 0.5,
+      "original_key_clock": 1,
+      "native_key_clock": 0.5
+    },
+    "multi_cycle_inputs": {
+      "prepared_cor0_extent": 1,
+      "rate": 1,
+      "original_delta": 8,
+      "speed": 1,
+      "initial_finite_count": 2,
+      "native_context_step": 4,
+      "original_remaining_count": 1,
+      "native_completed": true
+    }
+  },
+  "implementation_direction": {
+    "owner": "Implement an owned seven-role baseline producer in ffxi-actor, then integrate it through the existing ViewerCorePlugin pose owner.",
+    "separation": "Keep logical key clock, sample weight, overlay influence, readiness, finite count and retirement countdown distinct.",
+    "frame_contract": "Produce literal ordered MotionNode chains for MotionFrame. Do not represent frozen enhanced crossfades as original queue nodes.",
+    "ordering": "Retain descending role order and per-role weight cleanup before clock advancement. Sample the resulting raw records independently of writer claims.",
+    "clock_policy": "Preserve the exact fixed-key predicate and once-per-update finite decrement. Keep any different native enhancement policy explicit.",
+    "lifecycle": "Define release and notification ownership for replacement, clear, resource loss, model changes, zone transitions and disconnect.",
+    "plugins": "Reuse ActorPosePlugin matrix selection and actor extraction7m8.11.1. Baseline activation must suppress the previous pose composition owner.",
+    "research_boundary": "Implement independently in a later session from this address-free specification. No implementation source was changed during this research.",
+    "clock_units": "Original node clocks use key coordinates. Preserve those coordinates when adapting the native sampler API; verify any context-time conversion independently."
+  },
+  "remaining_acceptance": [
+    "Effective live port frame-delta mode and cadence remain unobserved. Shared timing work is kuluu-next-f6s0.18.11.8.6.",
+    "Actor predicate and callback bodies remain providers. This study does not map them to native actor-state flags.",
+    "Actual engine request producers and complete native profile/lifecycle integration remain kuluu-next-2z6w.9.",
+    "No live bee wing, melee or death scenario is explained or verified here."
+  ],
+  "limits": [
+    "Original instructions execute in initialized finite contexts with explicit resource/readiness and callback providers.",
+    "Clock extents and rates include controlled metadata copies; these do not prove other installed clips use those combinations.",
+    "No live client, account, renderer, wall-clock pacing or effective host frame mode was exercised.",
+    "Callback notifications are recorded without executing actor callback bodies.",
+    "Negative or nonfinite durations, nonfinite clocks, zero extents and extreme wrap counts remain outside the published contract.",
+    "Scalar phase controls include controlled states whose ordinary registration reachability is not established.",
+    "Resource allocation, reference-count internals and actor callback bodies are not executed; their requests are recorded.",
+    "No account, server, USER settings, control port, graphics or live reference session was used."
+  ],
+  "related": [
+    "docs/skeletal-layer-input-producer-observations.json",
+    "docs/skeletal-chain-readiness-observations.json",
+    "docs/skeletal-unclaimed-consumption-observations.json",
+    "docs/event-motion-projection-observations.json"
+  ],
+  "evidence_directory": "artifacts/motion-queue-lifecycle-20261108",
+  "cleanup": {
+    "all_owned_processes_exited": true,
+    "temporary_native_test_removed": true,
+    "original_files_modified": false,
+    "production_source_changed": false
+  }
+}

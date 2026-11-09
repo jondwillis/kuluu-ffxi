@@ -319,5 +319,14 @@
     "effect": "Raw header sample count is decremented before runtime use. Initial installed completion, alignment and special-clock examples were not valid prepared-resource evidence.",
     "replacement": "The producer matrix now executes original preparation before registration. The original raw-context report remains archived.",
     "withdrawn_native_claim": "The claimed 52-versus-54 native completion defect was caused by the incomplete adapter. Native 52-unit completion agrees with prepared ded0."
+  },
+  "queue_lifecycle_qualification": {
+    "specification": "docs/skeletal-queue-lifecycle-observations.json",
+    "scope": "Adds overlapping retirement, fixed-key stepping and multi-cycle finite-loop controls. The original frozen report remains unchanged.",
+    "clock_exception": "The ordinary increment formula excludes the exact effective-extent2/rate1 path. A positive explicit limit can select this path.",
+    "followups": [
+      "kuluu-next-2z6w.9.2",
+      "kuluu-next-2z6w.9.3"
+    ]
   }
 }
