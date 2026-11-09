@@ -53,7 +53,8 @@
     "execution": "Original initialization, scheduling wrapper, polling, structural validation, root readiness and slot release execute.",
     "providers": "Scheduler insertion, callback body and deleting destructor remain explicit providers. Worker storage is prepared without its constructor.",
     "checks": "Exact argument forwarding, stack balance, pending result, callback-before-deletion ordering, context clearing and unchanged resource counters.",
-    "attachment_followup": "docs/actor-source-attachment-observations.json"
+    "attachment_followup": "docs/actor-source-attachment-observations.json",
+    "integrated_completion_followup": "docs/actor-source-worker-completion-observations.json"
   },
   "observations": [
     {
