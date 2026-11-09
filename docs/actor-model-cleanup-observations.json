@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2",
+  "failure_recovery_bead": "kuluu-next-2z6w.9.14.2.1",
+  "status_scope": "Partial original model-lifecycle evidence. Active consumers, real allocation failure and complete actor replacement remain open.",
+  "scope": "Selected model construction/destruction, recursive registered-node destruction, empty or populated motion queues, controlled retry and allocation wrapper boundaries.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions; no community implementation or reconstructed source is used as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled model/resource headers, allocation outcomes, queue registration and deallocation providers. No live client, server, rendering, fonts, packs, addons or overlays.",
+    "predecessor": "docs/actor-model-registration-observations.json",
+    "resource_limit": "Synthetic model subtype and payload fixtures do not establish installed-model or live actor mappings."
+  },
+  "cleanup_method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/model_cleanup.py",
+    "recipe_sha256": "e66d8c877c6bb9c117251bf2ea56dbd14fb6b11bd3d8214ddbb1aa5de77fee83",
+    "parent_recipe_sha256": "5a4cfff122746f5e64436d713d3d82e3369514f3172eb0ab6b74a982c4b7aae0",
+    "report_sha256": "9f86acad3baef5aaf9e5d9247aa0289e47c66564f3608cc97a60ce00fe8ff727",
+    "instruction_regions": {
+      "model_constructor": {
+        "sha256": "621daa483b90f6d295cdf9abf5acede64c99268790a01209843d734a5136b5bd",
+        "patches_hooks_wraps": []
+      },
+      "model_destructor": {
+        "sha256": "876c57106d413cd94ba162439f91915ab6014e08557b924b312f9c1731ba93f4",
+        "patches_hooks_wraps": []
+      },
+      "model_record_constructor": {
+        "sha256": "301e080db11dd6e20740a2620865570dc5da07c7163fcc0428e95434801515fa",
+        "patches_hooks_wraps": []
+      },
+      "model_record_destructor": {
+        "sha256": "4e6e52a92bdc39d9ebcffb3c67c228d4d3fd7af805cfafcd85446738f0ba1805",
+        "patches_hooks_wraps": []
+      },
+      "role_constructor": {
+        "sha256": "3ff42ecde747560d8718dfd2b5f052716c721566c9a4eab9fc14ebe6c56dbc3e",
+        "patches_hooks_wraps": []
+      },
+      "role_destructor": {
+        "sha256": "741e7e27691a79be063ecab3bcdb3b9bc6ab1c025f395a45417c1ccdfdee1e0a",
+        "patches_hooks_wraps": []
+      },
+      "role_clear": {
+        "sha256": "00818a0d046a8fc69ce75d9dec25e3b40ddd363c0121f39e1dc3c840c05c9e00",
+        "patches_hooks_wraps": []
+      },
+      "node_delete": {
+        "sha256": "3684652a8e5edf0bf1378e6dc39ef18370b4394f9375fe262c408ea0fb740d96",
+        "patches_hooks_wraps": []
+      },
+      "extended_delete": {
+        "sha256": "df256cac26073510d5895e542b23b487b4d3bdd2526574216671ada4492884e1",
+        "patches_hooks_wraps": []
+      },
+      "node_destructor": {
+        "sha256": "094a4539641ce1c504f849842b744da0eb17a31bf059a301c1205e0604e7000f",
+        "patches_hooks_wraps": []
+      },
+      "extended_destructor": {
+        "sha256": "e0926446b2c26fb9499e237a584eda176128957e48c00b1f24fb13f9b42302b3",
+        "patches_hooks_wraps": []
+      },
+      "record_destructor": {
+        "sha256": "7f873ec5d65d6c882471d9fd8d1d26a3c376899abe8956d07518b3a5958665a8",
+        "patches_hooks_wraps": []
+      },
+      "dispose": {
+        "sha256": "6683458d63c2c97974d3d397a5ad2661fada8141313b6d4cbf0fd6f4d8647d80",
+        "patches_hooks_wraps": []
+      },
+      "reclaim": {
+        "sha256": "253b24e5dc87ba6839fe7949d5d72c3b046a45c0bfaf975f01357a8271883031",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 192,
+    "unique_executed_instructions": 835
+  },
+  "allocation_method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/allocation_boundaries.py",
+    "recipe_sha256": "390b73aed243b371bdd7124bb26fcb1b792c5a0721d31b221bb0fbdd355c99ac",
+    "parent_recipe_sha256": "5a4cfff122746f5e64436d713d3d82e3369514f3172eb0ab6b74a982c4b7aae0",
+    "report_sha256": "462e87ee907b40b16d7c2b2659c4895da212e9213907305b7c13fd86f3d91d7b",
+    "instruction_regions": {
+      "node_allocate": {
+        "range_sha256": [
+          "5dba06c7a207f9a086d80d6781a586f85fa98b4d065cbb04d85b269f593ea0e4"
+        ],
+        "patches_hooks_wraps": []
+      },
+      "buffer_allocate": {
+        "range_sha256": [
+          "2eaeb27e42182da87c3800aad555412d00364be362575dee7ff1cfd970d9eacc"
+        ],
+        "patches_hooks_wraps": []
+      },
+      "heap_allocate": {
+        "range_sha256": [
+          "7a5f6feff01faae465e12ca2e5f59e0c8d1280721a08be85f6693f9d7f569827"
+        ],
+        "patches_hooks_wraps": []
+      },
+      "buffer_free": {
+        "range_sha256": [
+          "da5313c973713b6f3f86634d6b7f2640cc42ef4b44858bc1ce7c6fc220b5d763"
+        ],
+        "patches_hooks_wraps": []
+      },
+      "allocation_free": {
+        "range_sha256": [
+          "5289b4d5d2ebaa3e64ac0fb49c7ce0a420744ce1760054ab6a17c2ab073c35a9",
+          "c2df5948c6cc552dfbf016ff255d43bfaf4817b6dedc78162a23347b2f096b36"
+        ],
+        "patches_hooks_wraps": []
+      },
+      "allocation_header": {
+        "range_sha256": [
+          "25c795932cd06738a4dd900ee5b977650a62f2ff8b951419a292e2c6dfa1f4fb"
+        ],
+        "patches_hooks_wraps": []
+      },
+      "error_report": {
+        "range_sha256": [
+          "e84a21058f37769a1f6e8e0121f683deee5f5c19204b7192e1b4eb2bc11a621b"
+        ],
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 8,
+    "unique_executed_instructions": 160
+  },
+  "virtual_destructor_entry_sha256": [
+    "1feb4008b7e8ef746758f78e8952e739c47a9b8bfc81a900edd110da0bbdd8c7",
+    "3876a3f9659a5a33b914dae4594a7b901858614324a5f90362b4eda50d3ec1ba"
+  ],
+  "execution_boundaries": {
+    "cleanup": "Original selected model constructor/destructor, node deleting destructors, extended-buffer cleanup, recursive node cleanup, record cleanup and motion-role cleanup execute.",
+    "queues": "Original registration creates a queued motion in the populated cases. The original model destructor clears that queue.",
+    "retry": "The original constructor reinitializes the model after destruction. A successful registration and destruction follow the first controlled outcome.",
+    "deallocation": "Node and buffer deallocation are accepting providers in the lifecycle matrix. The provider accepts null; this is not a claim about original null-free safety.",
+    "reclamation": "The controlled root retains an external owner. Resource disposal therefore returns through the original ownership gate without destroying the graph.",
+    "allocation": "Original node/buffer allocation wrappers and their heap dispatch execute with controlled heap outcomes. The error-reporting provider returns.",
+    "initialization": "The buffer allocator uses the already-initialized static branch. Static registration and real heap internals are excluded.",
+    "null_diagnostic": "Original buffer-free, allocation-header adjustment and heap-free entry execute until the first unmapped metadata read. This diagnostic does not run an operating-system client."
+  },
+  "observations": [
+    {
+      "name": "model_destruction_order",
+      "contract": "The selected model destructor releases its optional direct source owner, then destroys linked model nodes, then clears its motion roles.",
+      "scope": "The separate linked-model field is empty. Nonempty linked-model trees and active consumers remain unqualified."
+    },
+    {
+      "name": "node_resource_cleanup",
+      "contract": "Each registered node releases its resource owner and invokes disposal before recursively destroying its next node. Node memory is freed after recursive cleanup.",
+      "extended": "Extended nodes invoke secondary-buffer deallocation before the common resource and recursive cleanup."
+    },
+    {
+      "name": "balanced_success",
+      "contract": "Successful registration adds one owner per resource and ancestor. The tested model destruction removes those owners, including repeated registrations.",
+      "queue": "Queued motion references are also removed. An optional direct model-source owner is released independently.",
+      "residual": "The external root owner remains; otherwise the successful tested resource counts return to zero."
+    },
+    {
+      "name": "failed_node_residual",
+      "contract": "Node allocation failure adds resource/ancestor retains without model nodes. The selected model destructor does not remove those unmatched retains.",
+      "retry": "Reconstruction, successful registration and subsequent cleanup preserve the earlier residual counts.",
+      "limit": "This proves residual ownership only in the controlled sequence. Real allocation-failure reachability and wider cleanup remain unqualified."
+    },
+    {
+      "name": "failed_secondary_cleanup",
+      "contract": "With accepting deallocation providers, a node whose secondary allocation failed reaches secondary deallocation with null and then common node cleanup.",
+      "limit": "The lifecycle count result depends on that provider returning. Original null deallocation is examined separately."
+    },
+    {
+      "name": "allocator_failure_boundary",
+      "contract": "The original wrappers return null after controlled heap failure when their error-reporting provider returns. Successful outcomes include the expected header adjustments.",
+      "limit": "The real error reporter, heap exhaustion, exception handling and process recovery are not qualified."
+    },
+    {
+      "name": "null_deallocation_diagnostic",
+      "contract": "A null buffer passed to the original free wrapper reaches a heap-metadata read outside the mapped fixture. The bounded interpreter rejects that read.",
+      "limit": "There is no null guard before that read in the executed wrapper path. This is not a reproduced live crash or complete heap-free implementation."
+    }
+  ],
+  "coverage": {
+    "cleanup": "192 contexts vary resource count, registration variant, node/buffer failure, repeated application, optional direct source ownership and queued motion.",
+    "allocation": "Eight wrapper contexts vary node/buffer allocation, two sizes and heap success/failure. One separate null-free diagnostic records the rejected read.",
+    "mutations": {
+      "node_release": "Removing node release leaves unexpected resource owners.",
+      "recursive_next": "Skipping recursive destruction leaves nodes and resources unfreed.",
+      "secondary_free": "Omitting the buffer free call changes recorded deallocation.",
+      "container_head": "Omitting head clearing leaves a stale model-list field."
+    }
+  },
+  "examples": {
+    "failed_node": {
+      "inputs": {
+        "resource_count": 1,
+        "variant": 0,
+        "node_allocation_fails": true,
+        "secondary_allocation_fails": false,
+        "application_count": 1,
+        "additional_model_source_owner": false,
+        "queued_motion": true
+      },
+      "output": {
+        "first_nodes_destroyed": 0,
+        "queue_nodes_destroyed": 2,
+        "residual_resource_owners": 1,
+        "residual_root_owners": 2,
+        "successful_retry_nodes_destroyed": 1,
+        "retry_preserves_prior_residual": true,
+        "extended_null_free_calls": 0
+      }
+    },
+    "successful_extended": {
+      "inputs": {
+        "resource_count": 3,
+        "variant": 1,
+        "node_allocation_fails": false,
+        "secondary_allocation_fails": false,
+        "application_count": 2,
+        "additional_model_source_owner": true,
+        "queued_motion": true
+      },
+      "output": {
+        "first_nodes_destroyed": 6,
+        "queue_nodes_destroyed": 2,
+        "residual_resource_owners": 0,
+        "residual_root_owners": 1,
+        "successful_retry_nodes_destroyed": 3,
+        "retry_preserves_prior_residual": true,
+        "extended_null_free_calls": 0
+      }
+    },
+    "null_free": {
+      "scenario": "null_buffer_free",
+      "output": {
+        "first_allocation_metadata_read_outside_fixture": true,
+        "returned": false,
+        "diagnostic": "bounded interpreter rejects the unmapped allocation-header read"
+      }
+    }
+  },
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the existing appearance/lifecycle extraction. Preserve one active model/publication owner and acquisition before Requests.",
+    "cleanup": "Keep publication, model-node and motion-queue ownership distinct. Define their ordered release and resource disposal before binding live lifecycle transitions.",
+    "failure": "Specify failed-node retention and incomplete-node policy explicitly. Do not silently reproduce unexplained residual ownership or assume null-free safety.",
+    "profile": "No production profile changes. Improved failure recovery requires a separately specified baseline or enhancement contract."
+  },
+  "remaining_acceptance": [
+    "Active model consumers and incomplete-node guards.",
+    "Real allocator/error-report behavior and live failure reachability.",
+    "Actual installed-model mappings and source-specific post-application.",
+    "Complete actor replacement, linked-model cleanup, unload/disconnect and callback cancellation.",
+    "Matched native/reference live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+}
