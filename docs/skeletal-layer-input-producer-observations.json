@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.4",
+  "scope": "Original clip registration, sample-weight production, logical clocks and role lifecycle. Research only.",
+  "identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none in the identified research checkout",
+    "settings": "Direct original-instruction execution with installed resource bodies and synthetic actor contexts. No live client, server, graphics, fonts, texture pack, addons or overlays."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/layer-input-producers-20261108/verify.py",
+    "verifier_sha256": "033549b5835aa6ad9e5ceaa453f52aba8d9f523d6c41ebc515fc92c6bd119a75",
+    "parent_verifier_sha256": "cb276a2f0e2961a49135ac0d349daa4ff1ee152f5399ca0e91f2f47b3e8d6856",
+    "interpreter_sha256": "80942e9e9d857fd2a1c18e23967d291d9b872944ffe2b581576058a6234ae503",
+    "asset_adapter_sha256": "4f75e576bb3422bbe0d78cd898f91a143944ee368abb771e0ae0c3569a9a2e4b",
+    "reference_frame_adapter_sha256": "2a890ee5d0d1ec7eff7bb927edf50c4e42482f535fb14aebb70a4c0448094437",
+    "tolerance_absolute": 1e-05,
+    "report_sha256": "0ceb10d24b47758addc304171ff7607ef6bdd8bc85300e25389d85cbc0641492",
+    "instruction_span_sha256": {
+      "owner": "a5f2c6cbc3f4ad779eb831838d233f36afe1f74d9d312093e073bb6f84f6562c",
+      "clear": "cfb6b8a1991ff40bd7515f0a7fa58e3c1e69a3cc1b053cfcece9d80fe89ce3d5",
+      "finish": "784a09f0d8f565203707149f04dbefb0041893334689aa8485f37f02a879790b",
+      "ancestor": "7a1142d4c747ad160ae7ceced6ab8b0a762752fae337210f85895146fb9be31a",
+      "component_a": "b7ebf5e82a426fd44b4c331ac4d327f81e26cdf4ecd21393b5e9b33a81a4f909",
+      "component_b": "c96d6f0718c157777f752a078523000c81fc5d37ff30eed133b963c1af7d8292",
+      "list_head": "dadecdeeff0b9454fd9dc08c558a9148187b2b1bec017fe8b92430570b86012a",
+      "reference_index": "77882af1ed51df9b961fc85e1a50c56c02f9127ee98eb4cd8defb2b67e7d18b9",
+      "reference_record": "36f4debcc8cf1227915cbd889959e6c51e9a4753ace5b56b76aa0d8436e5b95a",
+      "reference_table": "861c5083d44d25ee9dd0c4cc5d6d5087dbb9ff35c95e99bbc043d6e0d8eab34a",
+      "constructor": "301e080db11dd6e20740a2620865570dc5da07c7163fcc0428e95434801515fa",
+      "destructor": "4e6e52a92bdc39d9ebcffb3c67c228d4d3fd7af805cfafcd85446738f0ba1805",
+      "clear_role": "00818a0d046a8fc69ce75d9dec25e3b40ddd363c0121f39e1dc3c840c05c9e00",
+      "request": "9915f09033697b4fed85dfe62b7a4b84db386e36efabba1eb6978aa5fd66f363",
+      "simple_once": "15f312867db4dc04b8f7dd321fd2e77ab262cae07fe5dca904e055e586fd33f8",
+      "register_sync": "c3bba9b594fce6844533ff98602386e01037f7a6bcaba570a607546e45981b60",
+      "register_raw": "0bb669a8289e626759139f2ea5829a3f31a91cdb8ba72a8718238ab222ec3e21",
+      "append_sync": "b02e6f31022280ce0561365d2cd9fe60bc400cd4ffc0a052278528a500ce356a",
+      "append": "7a8de544dde8de3ea791c11889462b831a85b1b76da1872d1bc23c6456376858",
+      "tail": "c38b6b47c2eac66eacf951799fbeff1c2e2e1b4149736296aaa0781adea44dbc",
+      "node_constructor": "12effcd5a7ce45a6d021a8c364212b9e0b17967a41e092c2cc0c05c9205d385d",
+      "node_base_constructor": "f08b49db89b5a16a1fb12d30b374ca926095f84b6f81948db34ee758b76e02dc",
+      "set_speed": "b4f3c0e5997d991ad194c8fd1a9871303aefe560b0803af4a518d7cd41634389",
+      "set_resource": "6d731f768f8834c3595c479205dc6991ea8b4b940958f6be330f60aa9373eef1",
+      "get_resource": "4295f3006be6812b669f3dc6a78c1ad8b21e55fc0ee32528b95c80a27b22da20",
+      "get_time": "19e310ae533415c7c2ecaae5a9ae76ceb279a761c43623981f57a65d33a93da0",
+      "get_resource_id": "c8cc0b90c656bd6a43ec1c5684c1a494142d2fce4803153d9b1a0944cad7e281",
+      "schedule_retire": "199aff5d6afaa31e77294f1cf807aa63351e52f36aee0a4818cf301375f08f6e",
+      "end_once": "589ffb54efcb828f5302b2e5d9674ee247d7adc7505d531aef67f3feed0a308a",
+      "weight_update": "0a9488ac5e8db3a3713029bf4fbc34d38bf6b80bbf444e9cf6b601eaa9dd6733",
+      "delta": "5c2c793729be3838f6665fd292862cbb9a96f32b2fe95145bc872ba065c44383",
+      "role_weight_update": "2a8b825cd1b2f4624a457894cfc192215d2a9acd37d376dcd162626be23d56a2",
+      "role_clock_update": "d92827c17556acb5f1723eb6b90293dc7c55b7ae23600f5f64bb681d376ab692",
+      "clock_update": "6e1ccab0c2592f2f64fc51a674f9692e88a138058c0237cb75fcc7c360b813e1",
+      "tick": "a773299c2c0cf088cd919f5e457aba0c7cea26036947c813159da21afb1dfd92",
+      "noop": "36d47cc8d966d56973b08ec4cc447306dca1ce7bde92ec1aa6476057cf336315",
+      "count": "bfb8469202c92f7325f58eeaa127db8f1af86f3e5e8e0fab5ccf1cfa934c66c4",
+      "remove": "7df1f15867e7cafda5fe2154798b1c9eb3a5b75f4cab9e7ae58752fdcdb953ca",
+      "predecessor": "d15bd55ab8cce8e0b7b46ab9de7b5e422c18870e427dbc1f071bc6f1d697c967",
+      "destroy": "19916765c7036225cb0f0953d09f1ed2f69c8ca84b6bce50f0a64442b284e8ad",
+      "release": "12689b6e3ef289f6619cc0c445b8b79997032779e230786b88ce1d67b0e6c072",
+      "base_destroy": "d2ee415e28fbfb9ffbeaf3635b95ab3a791fad10a3b3c400c091e8c2553906a9",
+      "request_reset_prefix": "9abdd5d1caabd29e05290ca6282e6d001d36c2b5ead9f324b284513093818133"
+    },
+    "data_region_sha256": {
+      "node_vtable": "41b183700b815bb8c713f6be2207d07975ba4ba038b00667ed98abbb123a2ecd",
+      "retire_switch": "a643a3d2ce890946ccd598840c4ba08f29b9448d9bdf9c1dff1375c487e2c933"
+    },
+    "arithmetic": "Bounded x86 interpreter with Python floating-point operations; absolute tolerance 0.00001, not bit-exact x87 proof. Integer roles and lifecycle events match exactly.",
+    "providers": [
+      "Resource enumeration and ordering",
+      "Handle resolution and readiness",
+      "Allocation and free requests",
+      "Reference acquisition and release requests",
+      "Actor predicate and allow callback",
+      "Actor status notification",
+      "Suffix integer parsing"
+    ],
+    "private_mutation_controls": [
+      "allow_eighth_role",
+      "halve_clock_multiplier",
+      "omit_node_free"
+    ]
+  },
+  "assets": {
+    "1572": {
+      "path": "ROM/172/70.DAT",
+      "sha256": "8e47d1510957a0f9cbdbe2def8a5bffa086f51801f255f006b358a405f19d392"
+    },
+    "7075": {
+      "path": "ROM/27/85.DAT",
+      "sha256": "3b2a34d19d06a2f3ee9890938052528ff679f8af3c7565365575e8c49ba1a8b2"
+    },
+    "7072": {
+      "path": "ROM/27/82.DAT",
+      "sha256": "876ac423db19a85fa2bbf8ca41f53bad09fb6a3c064f864572998cd33f91674f"
+    },
+    "9672": {
+      "path": "ROM/32/13.DAT",
+      "sha256": "1562f3017d04abd67d4350865b01b8e4163c9dc59698122022554f4e4a20b911"
+    }
+  },
+  "file_table_sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+  "volume_table_sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+  "reference_port_caveat": {
+    "overlap": "The original delta getter overlaps the declared frame_dt wrapper. This is the only permitted covered wrapper overlap.",
+    "executed": "The verifier executes original unpacked bytes, including the delta clamp.",
+    "pinned_adapter": "host/frame.c calls the original getter when disabled or in original mode. Other modes can supply fractional or accumulated deltas.",
+    "effective_runtime_settings": "Not observed. Source inspection does not establish the active mode.",
+    "timing_scope": "Logical supplied delta units only. No wall-clock cadence or live pinned-port timing claim."
+  },
+  "observations": [
+    {
+      "name": "role_selection",
+      "contract": "The covered registrar accepts roles zero through six. Requests for seven or eight reject before node allocation.",
+      "coverage": "Sixty requests across installed idl0, idl1, idl2, eye3, mou4 and dfi6 resources."
+    },
+    {
+      "name": "resolved_role",
+      "contract": "For requested roles below five, the resolver derives the role from the resolved resource suffix. Explicit roles five and six override that suffix.",
+      "coverage": "Requested roles minus one through eight; each installed suffix resolves through the resource provider."
+    },
+    {
+      "name": "provider_order",
+      "contract": "A three-character prefix can resolve multiple resources. Provider order determines the first selected clip for a given role.",
+      "coverage": "Reversing idl0 and idl1 provider order changes explicit role-five selection."
+    },
+    {
+      "name": "request_reset",
+      "contract": "The covered actor motion-request prologue clears prior duplicate-role bookkeeping.",
+      "coverage": "Five incoming masks; execution stops immediately after the reset prefix. The remaining request body is not qualified here."
+    },
+    {
+      "name": "initial_weight",
+      "contract": "The first node in an empty role starts at unit sample weight. Its influence parameter remains independent.",
+      "coverage": "Influence zero, quarter, half and one; fade inputs zero, one and four."
+    },
+    {
+      "name": "simple_once_defaults",
+      "contract": "The ordinary one-shot helper supplies unit influence, unit speed, one finite cycle and unit outgoing duration.",
+      "coverage": "Actual bee ded0 resource through the original helper."
+    },
+    {
+      "name": "incoming_weight",
+      "contract": "An appended node starts at zero weight. With fade four, successive unit deltas produce quarter, half, three-quarter and full weight.",
+      "coverage": "Actual bee idl0-to-ded0 transition; predecessor releases when the incoming node reaches full weight."
+    },
+    {
+      "name": "weight_clock_separation",
+      "contract": "Incoming sample-weight progression is independent of clip speed.",
+      "coverage": "Speeds zero, half, one and two retain quarter weight after one unit tick."
+    },
+    {
+      "name": "fade_default",
+      "contract": "A zero incoming fade is replaced by one.",
+      "coverage": "Zero, one and four; negative and nonfinite durations remain unqualified."
+    },
+    {
+      "name": "queue_bound",
+      "contract": "Registration can temporarily append more than three nodes. A subsequent covered update trims the role queue to at most three.",
+      "coverage": "Six consecutive requests before one tick; no duplicate node releases."
+    },
+    {
+      "name": "update_order",
+      "contract": "The coordinator visits roles six through zero. Each role updates sample weights before clip clocks.",
+      "coverage": "Original coordinator dispatch and role update instructions execute."
+    },
+    {
+      "name": "ordinary_clock",
+      "contract": "Ordinary clock increment equals resource_rate times one half times speed times effective_delta.",
+      "coverage": "Sixty-four combinations using bee idl0, idl1, cor0 and Hume at00; supplied deltas zero, half, one and two."
+    },
+    {
+      "name": "original_delta",
+      "contract": "The original getter clamps covered finite supplied deltas below one to one.",
+      "coverage": "Original bytes execute even though the pinned port can replace this getter conditionally."
+    },
+    {
+      "name": "special_clock",
+      "contract": "The covered extent-two, rate-one resource advances by one per update, independently of supplied speed and delta.",
+      "coverage": "Installed bee cor0 within the clock matrix."
+    },
+    {
+      "name": "completion",
+      "contract": "With ded0 extent 27, rate one half and unit speed, one finite cycle completes on update 108. The held clock remains 26.75.",
+      "coverage": "All seven roles; exact completion transition and four outgoing updates."
+    },
+    {
+      "name": "body_completion",
+      "contract": "Roles zero through two emit completion callback value one and retain their completed node.",
+      "coverage": "All three roles; role-zero registration also emits callback value zero."
+    },
+    {
+      "name": "overlay_completion",
+      "contract": "Roles three through six enter outgoing-duration handling, then unlink the node and request resource release and allocation free.",
+      "coverage": "All four roles with outgoing duration four."
+    },
+    {
+      "name": "loop_count",
+      "contract": "The loop argument is converted through its low signed byte. Zero is unlimited; positive values count cycles; negative values complete.",
+      "coverage": "Eight integer inputs, including low-byte wrap cases."
+    },
+    {
+      "name": "explicit_start",
+      "contract": "Explicit-time requests use the supplied start clock.",
+      "coverage": "Five start values from zero through twenty."
+    },
+    {
+      "name": "phase_alignment",
+      "contract": "Aligned requests derive their start from predecessor metadata and ignore the requested explicit start.",
+      "coverage": "Ten mode cases and 108 combinations of installed outgoing/incoming clips, positive fades and nonnegative speeds."
+    },
+    {
+      "name": "frame_limit",
+      "contract": "A positive explicit clock limit substitutes for the resource extent. Nonpositive tested limits retain the authored extent.",
+      "coverage": "Limits two and five complete at updates eight and twenty; zero and minus one complete at 108."
+    },
+    {
+      "name": "reverse",
+      "contract": "A covered unlimited reverse request wraps to clock 26.75 after its first update. A finite one-cycle request completes and holds zero.",
+      "coverage": "Actual ded0 with speed minus one; no general reverse-playback fidelity claim."
+    },
+    {
+      "name": "provider_guards",
+      "contract": "Actor admission, readiness and allocation outcomes affect whether registration and clock advancement occur.",
+      "coverage": "Actor predicate, allow/reject, unavailable resource and failed allocation controls."
+    },
+    {
+      "name": "cleanup",
+      "contract": "Clearing all roles empties every role list and requests one resource release and one allocation free per allocated node.",
+      "coverage": "Four nodes; four release requests and four free requests. Provider internals are not executed."
+    }
+  ],
+  "phase_alignment": {
+    "scope": "Covered finite positive spans and fades with nonnegative speeds.",
+    "definitions": [
+      "old_span = old_extent / old_rate",
+      "incoming_span = new_extent / new_rate",
+      "lead = 0.5 * incoming_rate * incoming_speed * incoming_fade",
+      "aligned_span_clock = reduce_positive((old_clock + lead) * incoming_span / old_span, incoming_span)",
+      "new_clock = aligned_span_clock * incoming_rate"
+    ],
+    "reduction": "Positive inputs reduce within the incoming span. Negative modulo semantics are not qualified.",
+    "checked_combinations": 108
+  },
+  "coverage": {
+    "registration": 60,
+    "parameters": 12,
+    "clocks": 64,
+    "transition": 5,
+    "depth": 6,
+    "completion": 7,
+    "alignment": 10,
+    "alignment_sweep": 108,
+    "loop_counts": 8,
+    "provider_cases": 5,
+    "request_reset": 5,
+    "provider_order": 2,
+    "independent_weight_clock": 4,
+    "frame_limit_cases": 4,
+    "reverse_cases": 2,
+    "mutations": 3
+  },
+  "cleanup": {
+    "allocated": 4,
+    "freed": 4,
+    "released": 4,
+    "all_roles_empty": true
+  },
+  "native_diagnostics": {
+    "source": "ffxi-actor/src/animation.rs",
+    "scope": "Temporary independent diagnostic tests; source restored and byte-compared after execution.",
+    "cycle": "Native completes after 52 native context units; the matched original cycle requires 54 with the same sample increments.",
+    "phase_alignment": "The covered native phase-alignment case passes.",
+    "acceptance": "One expected failure and one pass. These diagnostics do not establish live fidelity.",
+    "followups": [
+      "kuluu-next-qttz",
+      "kuluu-next-qttz.1",
+      "kuluu-next-48wt",
+      "kuluu-next-tgki"
+    ]
+  },
+  "implementation_direction": {
+    "owner": "Existing ffxi-actor coordinator and ViewerCorePlugin integration; reuse extraction task kuluu-next-7m8.11.1.",
+    "contracts": "Separate semantic role, sample weight, overlay influence, authored sample bounds, cycle extent and logical clock.",
+    "ordering": "Admission and resource readiness precede update; sample-weight updates precede clocks; completed role cleanup precedes reuse.",
+    "profiles": "Keep any eighth-slot or different timing policy explicit until observed. Preserve enhanced behavior separately.",
+    "independence": "No production animation changes in this research turn. Later implementation uses this address-free contract."
+  },
+  "limitations": [
+    "Provider internals and whole request-body control flow remain outside this adapter.",
+    "No live bee attack, wing cadence or death-scene replay.",
+    "Terminal key sampling and encoded channel bounds remain unqualified in qttz.1.",
+    "Negative or nonfinite fade and influence policies are unqualified.",
+    "Finite precision near untested wrap boundaries is unqualified.",
+    "No baseline rendering or timing settings were observed."
+  ],
+  "related": [
+    "docs/skeletal-overlay-policy-observations.json",
+    "docs/skeletal-admission-producer-observations.json",
+    "docs/skeletal-pose-consumption-observations.json"
+  ],
+  "private_evidence": "artifacts/layer-input-producers-20261108"
+}
