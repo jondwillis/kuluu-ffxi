@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-r5i5.1",
+    "kuluu-next-r5i5.2"
+  ],
+  "scope": "Native ordinary affine hierarchy correction and finite/unit look-frame guards. Original look direction under shear and matched live acceptance remain separate.",
+  "base_commit": "cd0d02b",
+  "source_sha256": {
+    "ffxi-actor/src/skeleton_instance.rs": "4db22833f5e98fd99a3669fab4816283a757a77f5c59f154bc4f3d1509bec222",
+    "ffxi-actor/src/skeleton_instance/affine_tests.rs": "6b472bc34db12e34861fc6c07284cd18a151272b047c544f435242d9c840c7c1",
+    "ffxi-actor/src/look_bend.rs": "d803f4ade7c64bb9b0811c00381bd65a2af6ddfcf7855173ad3499565a8c5696",
+    "kuluu-render/src/skeleton_authority.rs": "72d196a632b96ee6667656ae0b751f4ed59454ae85204bd675077c49e7bc65e2",
+    "kuluu-render/tests/actor_pose_capture.rs": "95ab964ceebf90b590c103d6c73901f2d22f2a692f1531f91178d9994c705eb5"
+  },
+  "reference_specification": "docs/skeletal-pose-consumption-observations.json",
+  "reference_identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Original instructions execute in a bounded interpreter with initialized contexts. No live client, account, server or rendered baseline was exercised."
+  },
+  "reference_report_sha256": "0b85301e5b229578608764ad80a51d9b3f9db37d25a74af5fc5aa244614614d4",
+  "architecture": {
+    "owner": "ffxi-actor skeleton_instance keeps authoritative full joint matrices. Separate scale-free quaternion metadata preserves the existing native rotation-only parent override policy.",
+    "composition": "Ordinary descendants use full parent matrix times local SRT. No authoritative world matrix is reconstructed from decomposed world TRS.",
+    "boundaries": "Existing root facing, slope, model scale, vertical suppression, mount and parent override policies remain unchanged. ViewerCorePlugin remains the integration owner.",
+    "look_frames": "look_bend and SkeletonAuthority share one finite/unit rotation guard. It normalizes the existing decomposition direction and rejects unavailable or numerically degenerate frames.",
+    "profiles": "No plugin/profile registration or duplicate matrix writer was added. Existing 7m8.11.1 extraction and baseline integration 2z6w.9 remain open."
+  },
+  "cpu_verification": {
+    "original_affine_cases": 2,
+    "matrix_absolute_tolerance": 1e-05,
+    "independent_hierarchy_cases": 144,
+    "native_boundary_checks": [
+      "Rotated ancestors and descendants, uniform/nonuniform/zero/negative scale, chains and forks.",
+      "Parent override preserves native rotation-only attachment, including a singular parent.",
+      "Mount hip replacement restarts hierarchy composition at the existing boundary.",
+      "Rigid look bending preserves full affine subtree relationships.",
+      "Look rotations remain finite and normalized while preserving decomposition direction.",
+      "Malformed authored look-frame values and singular/nonfinite matrices provide no frame."
+    ],
+    "before_failures": "before-tests.log reproduces ordinary, override and mount failures. look-frame-before.log reproduces quaternion squared length 0.98986304.",
+    "core_tests": 164,
+    "renderer_tests": 2208,
+    "ignored_existing_renderer_tests": 45
+  },
+  "rendering": {
+    "backend": "Metal",
+    "surface": "Offscreen",
+    "dimensions": [
+      512,
+      512
+    ],
+    "msaa": "Off",
+    "tone_mapping": "None",
+    "assets": "Installed October bee candidate 1572 and equipped HumeM. All ten canonical asset hashes match; loader reports no DAT overlays.",
+    "before_executable_sha256": "7659112e03e2f2d2bb3784f2b50f93626a7e5d305f8197f49b12452ab412364e",
+    "after_executable_sha256": "90564e01c68cfe6569dd452ce1f033539dcf773ba65379f030c670adb6eb05d1",
+    "shared_harness_sha256": "95ab964ceebf90b590c103d6c73901f2d22f2a692f1531f91178d9994c705eb5",
+    "ordinary_controls": {
+      "paired_frames": 16,
+      "predefined_mean_rgb_limit": 0.2,
+      "predefined_changed_pixel_fraction_limit": 0.02,
+      "observed": {
+        "bee": {
+          "maximum_mean_rgb_difference": 6.230672200520833e-05,
+          "maximum_changed_pixel_fraction": 0.000152587890625,
+          "maximum_different_pixels": 40
+        },
+        "hume": {
+          "maximum_mean_rgb_difference": 2.288818359375e-05,
+          "maximum_changed_pixel_fraction": 6.103515625e-05,
+          "maximum_different_pixels": 16
+        }
+      }
+    },
+    "controlled_affine_cases": {
+      "bee": {
+        "different_pixels": 10665,
+        "max_matrix_difference": 0.5812702178955078,
+        "parent": 1,
+        "child": 2
+      },
+      "hume": {
+        "different_pixels": 20124,
+        "max_matrix_difference": 0.5587103366851807,
+        "parent": 1,
+        "child": 2
+      }
+    },
+    "fixture": "A nonroot parent receives scale [1.4,0.8,1.1]; a visible child receives a 0.65-radian Z rotation. The same installed meshes, camera, textures and fixture metadata are used before and after.",
+    "inspected": "artifacts/affine-hierarchy-native-20261108/affine-comparison.png. Both complete models remain textured and unclipped; geometry responds to corrected affine composition.",
+    "cleanup": "All eight owned capture processes exited normally and were reaped. Root Metal reservation released. No account, window input or server used."
+  },
+  "checks": {
+    "core": "core-tests-final.log",
+    "renderer": "renderer-tests-final.log",
+    "core_strict_clippy": "core-clippy-final.log",
+    "renderer_production_strict_clippy": "renderer-clippy.log",
+    "capture_strict_clippy": "capture-clippy.log",
+    "native_window_client_check": "client-check.log",
+    "capture_build": "after-capture-build.log",
+    "gpu_comparison": "gpu-comparison.json",
+    "storage": "storage.json"
+  },
+  "limits": [
+    "This verifies selected original matrix cases and native affine contracts; it is not whole-client fidelity acceptance.",
+    "Synthetic scaled/rotated installed meshes do not establish actual installed-motion or user-recording impact.",
+    "No new binary research or live reference/native comparison occurred.",
+    "Original look-frame direction and offsets under shear remain unqualified in r5i5.3. The finite/unit guard is an independently specified native correction.",
+    "Existing vertical root suppression remains tracked by 2z6w.10.",
+    "Invalid parent graph termination remains a separate native finding uyu8.",
+    "Parent r5i5 retains matched scene/live acceptance."
+  ],
+  "evidence_directory": "artifacts/affine-hierarchy-native-20261108"
+}

@@ -105,15 +105,70 @@ fn production_actor_idle_and_battle_pose_capture() {
     } else {
         load_npc(&root, model).expect("load installed actor model")
     };
+    let affine_probe = std::env::var("KULUU_ACTOR_CAPTURE_AFFINE").is_ok_and(|value| value == "1");
     let marker_probe = std::env::var("KULUU_ACTOR_CAPTURE_MARKERS").is_ok_and(|value| value == "1");
     let camera = if humem {
         Transform::from_xyz(2.5, 2.0, 3.5).looking_at(Vec3::new(0.0, 1.0, 0.0), Vec3::Y)
     } else {
         Transform::from_xyz(1.7, 2.7, 2.7).looking_at(
-            Vec3::new(0.0, if marker_probe { 0.3 } else { 1.8 }, 0.0),
+            Vec3::new(
+                0.0,
+                if marker_probe || affine_probe {
+                    0.3
+                } else {
+                    1.8
+                },
+                0.0,
+            ),
             Vec3::Y,
         )
     };
+    let affine_pair = affine_probe.then(|| {
+        let bound: Vec<_> = loaded
+            .skel_meshes
+            .iter()
+            .flat_map(|part| &part.meshes)
+            .flat_map(|mesh| &mesh.vertices)
+            .flat_map(|vertex| {
+                [
+                    (vertex.joint_index0 as usize, vertex.joint0_weight),
+                    (vertex.joint_index1 as usize, vertex.joint1_weight),
+                ]
+            })
+            .filter_map(|(joint, weight)| (weight > 0.0).then_some(joint))
+            .collect();
+        loaded
+            .skeleton
+            .joints
+            .iter()
+            .enumerate()
+            .filter_map(|(child, joint)| {
+                let parent = joint.parent.filter(|&parent| parent > 0)?;
+                let score = bound
+                    .iter()
+                    .filter(|&&joint| {
+                        let mut current = Some(joint);
+                        for _ in 0..loaded.skeleton.joints.len() {
+                            let Some(index) = current else {
+                                return false;
+                            };
+                            if index == child {
+                                return true;
+                            }
+                            current = loaded
+                                .skeleton
+                                .joints
+                                .get(index)
+                                .and_then(|joint| joint.parent);
+                        }
+                        false
+                    })
+                    .count();
+                (score > 0).then_some((score, parent, child))
+            })
+            .max()
+            .expect("visible descendant under a nonroot scale parent")
+    });
     let mut app = App::new();
     app.add_plugins(
         DefaultPlugins
@@ -202,6 +257,46 @@ fn production_actor_idle_and_battle_pose_capture() {
             },
         )
         .unwrap();
+    if let Some((score, parent, child)) = affine_pair {
+        use ffxi_actor::skeleton_instance::{pose_world, RootTransform};
+        let scale = Vec3::new(1.4, 0.8, 1.1);
+        let rotation = Quat::from_rotation_z(0.65);
+        let pose = pose_world(
+            &pose_skeleton,
+            |joint| {
+                if joint == parent {
+                    Some(ffxi_dat::skel_anim::KeyFrameTransform {
+                        scale: scale.to_array(),
+                        ..default()
+                    })
+                } else if joint == child {
+                    Some(ffxi_dat::skel_anim::KeyFrameTransform {
+                        rotation: rotation.to_array(),
+                        ..default()
+                    })
+                } else {
+                    None
+                }
+            },
+            RootTransform::identity(),
+            &[],
+        );
+        std::fs::write(output.join("affine-fixture.json"),serde_json::to_vec(&serde_json::json!({
+            "parent":parent,"child":child,"bound_vertices":score,"scale":scale.to_array(),"rotation":rotation.to_array(),
+            "matrices":pose.iter().map(|m|m.to_cols_array()).collect::<Vec<_>>()
+        })).unwrap()).unwrap();
+        let slot = app
+            .world()
+            .get::<FfxiRenderActor>(actor)
+            .unwrap()
+            .skin_slot();
+        app.world_mut()
+            .resource_mut::<FfxiSkinRegistry>()
+            .set_skin_joints(slot, &pose);
+        let frame = stable_capture(&mut app, target);
+        save_ppm(&output.join("affine.ppm"), &frame);
+        return;
+    }
     if marker_probe {
         use ffxi_actor::animation::{LoopParams, SkeletonAnimationContext, SkeletonAnimator};
         use ffxi_actor::skeleton_instance::{pose_world, RootTransform};

@@ -259,7 +259,7 @@ impl SkeletonAuthority {
             .into_iter()
             .filter_map(|bone| {
                 let facing = chain_end(skeleton, bone.joint);
-                let (_, rotation, _) = bind.get(facing)?.to_scale_rotation_translation();
+                let rotation = look_bend::unit_rotation_from_matrix(*bind.get(facing)?)?;
                 Some(RecordBone {
                     joint: bone.joint,
                     facing,
@@ -691,10 +691,11 @@ fn aim_turns(
         else {
             continue;
         };
-        let Some(facing) = turned.get(record.facing).and_then(|matrix| {
-            let (_, rotation, _) = matrix.to_scale_rotation_translation();
-            ground(rotation * record.axis)
-        }) else {
+        let Some(facing) = turned
+            .get(record.facing)
+            .and_then(|matrix| look_bend::unit_rotation_from_matrix(*matrix))
+            .and_then(|rotation| ground(rotation * record.axis))
+        else {
             continue;
         };
         let Some(frame) = BendFrame::new(&turned, skeleton, look.point, facing, look.anchor_drop)
@@ -763,9 +764,8 @@ fn into_records(
                 .fold(Quat::IDENTITY, |landed, (_, earlier)| *earlier * landed);
             let parent = parent_of(joint)
                 .and_then(|parent| pose.get(parent))
-                .map_or(Quat::IDENTITY, |matrix| {
-                    matrix.to_scale_rotation_translation().1
-                });
+                .and_then(|matrix| look_bend::unit_rotation_from_matrix(*matrix))
+                .unwrap_or(Quat::IDENTITY);
             let frame = landed * parent;
             (joint, frame.inverse() * turn * frame)
         })

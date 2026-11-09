@@ -68,21 +68,63 @@ pub struct AttachFrame {
     pub rotation: Quat,
 }
 
+fn unit_rotation(rotation: Quat) -> Option<Quat> {
+    let squared_length = rotation.length_squared();
+    if !squared_length.is_finite() || squared_length <= 0.0 {
+        return None;
+    }
+    Some(if rotation.is_normalized() {
+        rotation
+    } else {
+        rotation.normalize()
+    })
+}
+
+/// A unit rotation for native rigid-frame consumers, preserving the existing decomposition direction.
+/// Numerically degenerate or nonfinite matrices provide no orientation.
+pub fn unit_rotation_from_matrix(matrix: Mat4) -> Option<Quat> {
+    if !matrix.is_finite() {
+        return None;
+    }
+    for axis in [matrix.x_axis, matrix.y_axis, matrix.z_axis] {
+        let squared_length = axis.truncate().length_squared();
+        if !squared_length.is_finite() || squared_length <= 0.0 {
+            return None;
+        }
+    }
+    let determinant = matrix.determinant();
+    if !determinant.is_finite() || determinant == 0.0 {
+        return None;
+    }
+    // Decomposition can produce a nonunit quaternion when the matrix contains shear.
+    unit_rotation(matrix.to_scale_rotation_translation().1)
+}
+
 /// The frame reference `slot` names, expressed in the same space as `pose`.
 pub fn attach_frame(pose: &[Mat4], skeleton: &Skeleton, slot: usize) -> Option<AttachFrame> {
     let reference = skeleton.reference_at(slot)?;
+    if !reference
+        .rotation
+        .iter()
+        .chain(reference.position_offset.iter())
+        .all(|value| value.is_finite())
+    {
+        return None;
+    }
     let joint = pose.get(reference.index).copied()?;
-    let (_, joint_rotation, joint_origin) = joint.to_scale_rotation_translation();
+    let joint_rotation = unit_rotation_from_matrix(joint)?;
+    let joint_origin = joint.w_axis.truncate();
     // The offset is stored as the local matrix's translation and the authored rotations are appended before it,
     // so the offset is placed by the joint rather than spun by them: `origin = joint · offset`, orientation =
     // `joint_rot · (Z·Y·X)` under glam's column-vector convention.
     let authored = Quat::from_rotation_z(reference.rotation[2])
         * Quat::from_rotation_y(reference.rotation[1])
         * Quat::from_rotation_x(reference.rotation[0]);
-    Some(AttachFrame {
-        origin: joint_origin + joint_rotation * Vec3::from(reference.position_offset),
-        rotation: joint_rotation * authored,
-    })
+    let origin = joint_origin + joint_rotation * Vec3::from(reference.position_offset);
+    let rotation = unit_rotation(joint_rotation * authored)?;
+    origin
+        .is_finite()
+        .then_some(AttachFrame { origin, rotation })
 }
 
 /// The basis `FFXiMain.dll retail-2026-09` RVA 0x2D8141 builds for one clamp call from origin `(0,0,0)`, an aim

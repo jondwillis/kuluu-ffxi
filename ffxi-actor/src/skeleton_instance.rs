@@ -40,14 +40,21 @@ pub struct MountAttach {
 
 #[derive(Clone, Copy)]
 struct JointTransform {
-    r: Quat,
-    t: Vec3,
-    s: Vec3,
+    matrix: Mat4,
+    // Parent overrides keep native rotation-only attachment without decomposing a sheared or singular matrix.
+    rotation: Quat,
 }
 
 impl JointTransform {
+    fn from_srt(scale: Vec3, rotation: Quat, translation: Vec3) -> Self {
+        Self {
+            matrix: Mat4::from_scale_rotation_translation(scale, rotation, translation),
+            rotation,
+        }
+    }
+
     fn to_mat4(self) -> Mat4 {
-        Mat4::from_scale_rotation_translation(self.s, self.r, self.t)
+        self.matrix
     }
 }
 
@@ -223,7 +230,7 @@ fn update_joint(
     let joint = &skeleton.joints[index];
     let is_root = index == 0;
 
-    let mut jt_r = if is_root {
+    let jt_r = if is_root {
         let mut r = Quat::from_rotation_y(root.facing_dir);
         if root.slope_oriented {
             r *= Quat::from_rotation_z(root.skew);
@@ -232,7 +239,7 @@ fn update_joint(
     } else {
         Quat::IDENTITY
     };
-    let mut jt_s = if is_root { root.scale } else { Vec3::ONE };
+    let jt_s = if is_root { root.scale } else { Vec3::ONE };
 
     let mut translation = arr3(joint.translation);
     let animation = get_anim(index);
@@ -262,30 +269,22 @@ fn update_joint(
 
     match parent {
         None => {
-            let t = jt_r * (jt_s * translation);
-            jt_s *= scale;
-            jt_r *= rotation;
-            JointTransform {
-                r: jt_r,
-                t,
-                s: jt_s,
-            }
+            JointTransform::from_srt(jt_s * scale, jt_r * rotation, jt_r * (jt_s * translation))
         }
-        Some(p) => {
-            let t = p.t + p.r * (p.s * translation);
-            let s = p.s * scale;
-            let r = p.r * rotation;
-            JointTransform { r, t, s }
-        }
+        Some(parent) => JointTransform {
+            matrix: parent.matrix
+                * Mat4::from_scale_rotation_translation(scale, rotation, translation),
+            rotation: parent.rotation * rotation,
+        },
     }
 }
 
 fn mount_attach_transform(m: MountAttach) -> JointTransform {
-    JointTransform {
-        r: Quat::from_rotation_y(m.facing_dir - std::f32::consts::FRAC_PI_2 + m.rider_rotation),
-        t: m.mount_joint_world,
-        s: Vec3::ONE,
-    }
+    JointTransform::from_srt(
+        Vec3::ONE,
+        Quat::from_rotation_y(m.facing_dir - std::f32::consts::FRAC_PI_2 + m.rider_rotation),
+        m.mount_joint_world,
+    )
 }
 
 fn update_with_parent_override(
@@ -296,11 +295,7 @@ fn update_with_parent_override(
         Some(a) => Vec3::ONE * arr3(a.scale),
         None => Vec3::ONE,
     };
-    JointTransform {
-        r: parent.r,
-        t: parent.t,
-        s: scale,
-    }
+    JointTransform::from_srt(scale, parent.rotation, parent.matrix.w_axis.truncate())
 }
 
 // FFXiMain.dll horizonxi-2023 RVA 0x2B9A0 / retail-2026-09 RVA 0x2C400: locator 2 bypasses
@@ -477,6 +472,8 @@ pub fn apply_head_look(pose: &mut [Mat4], neck: usize, subtree: &[usize], rot: Q
 }
 
 #[cfg(test)]
+mod affine_tests;
+#[cfg(test)]
 mod rotation_cases;
 
 #[cfg(test)]
@@ -628,7 +625,7 @@ mod tests {
         let r = Quat::from_rotation_y(0.7);
         let t = Vec3::new(1.0, 2.0, 3.0);
         let s = Vec3::new(2.0, 3.0, 4.0);
-        let jt = JointTransform { r, t, s };
+        let jt = JointTransform::from_srt(s, r, t);
         let m = jt.to_mat4();
 
         let expected = Mat4::from_scale_rotation_translation(s, r, t);
