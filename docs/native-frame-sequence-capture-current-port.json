@@ -40,5 +40,32 @@
     "artifacts/frame-sequence-current-port-20261109/kuluu-frame-sequence-port-composition.log": "65ca5a143044cdf41a3547bef510f5d9bb7419217a1be7917e3914c99024c2d9",
     "artifacts/frame-sequence-current-port-20261109/kuluu-frame-sequence-port-clippy.log": "562e0210c29b79bac586d199b9512eedc72fa13bdfe4e249ed1fda9b4694a6c6"
   },
-  "open_acceptance": "Root integration and meaningful live native receipt/render verification remain required. No client, account, DB, CUA or server used in this source-port session. Nameplate fidelity remains separately open."
+  "open_acceptance": "Host capture implementation is verified. Reported nameplate flicker, current screenshot retarget omission and reference fidelity remain separate open tasks.",
+  "integration_commit": "3827f0e5c7cb5b432ba4641aa49ffdeb81f6be8d",
+  "current_app_verification": {
+    "source": "3827f0e5c7cb5b432ba4641aa49ffdeb81f6be8d",
+    "binary_sha256": "13c16c9f3c95dcf0ccd4f3ef21235230c28e458875c9406027332c57420f6811",
+    "build": "Native-window and relay build passed with unchanged source.",
+    "capture": "180 completed ordinary-window RGBA readbacks; 180 unique hashes and contiguous admission frames 911 through 1090.",
+    "bytes": 2654208000,
+    "viewport": [
+      2560,
+      1440
+    ],
+    "profile": "Saved Minimum settings with configured MSAA4 and 30 FPS; normal unmounted character.",
+    "inspection": "Root inspected the contact sheet and full endpoint frame. World, character, self label and HUD render during the camera orbit.",
+    "independent_checks": "Root verified every raw hash, byte count and receipt identity. No partial files remain. Published self pose and heading remain unchanged.",
+    "scope": "Application-frame admissions and delayed readbacks, not independently measured compositor frames or exact input-application ordinals.",
+    "cleanup": "Owned PID 90998 exited 0 and was reaped. Account 1005 is offline; all 31 scopes match the original exactly.",
+    "restored_state_sha256": "181efa3cc3d4e39816b2985a6e3060f1d37df6e26394f497bdbbcb7484bca1b2",
+    "unrelated_failure": "The later NPC setup encountered a separate harness command-transport failure. No NPC or server file was created.",
+    "evidence_sha256": {
+      "artifacts/frame-sequence-current-app-20261109/build-receipt.json": "a4edb7f92581f6fe05f794ee4dc6ba4c87b51fdbd6fc2dff35a9f90261c18082",
+      "artifacts/current-sequence-npc-20261109/completed-sequence.json": "5504b89c149d40065a5b67ca0bed8c4159e3c7bb12a7c73be53d6af5ada2c812",
+      "artifacts/current-sequence-npc-20261109/inspection/pixel-checks.json": "e2775b8142131a7505e2ac98fd0532e2094384009be78a6450180ebdea4c99f6",
+      "artifacts/current-sequence-npc-20261109/inspection/contact-sheet.png": "410cef82728fa2527bd3886e5ed2da8d36341f63ef47a22d81edd251360ed67c",
+      "artifacts/current-sequence-npc-20261109/driver-cleanup.json": "5b08e49d4cd2658fc633a9a2fb2e92450c4eb8fb28e6be672b846bf4acc21216",
+      "artifacts/current-sequence-npc-20261109/preparation/all-character-restored.json": "181efa3cc3d4e39816b2985a6e3060f1d37df6e26394f497bdbbcb7484bca1b2"
+    }
+  }
 }
