@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "scope": "Original environment projection construction, reset, input sensitivity and publication under a controlled instruction fixture.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions, original resident constants and checked PE views. No community implementation supplies correctness authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Four environment backing patterns, original environment construction, original projection initialization and explicit scalar camera math.",
+    "rendering": "Instruction fixtures only. No client, account, real graphics device, live viewport, font, overlay or frame pacing.",
+    "predecessors": [
+      "docs/actor-camera-view-observations.json",
+      "docs/actor-projection-parameter-observations.json",
+      "docs/actor-transform-publication-observations.json",
+      "docs/research-pe-byte-read-verification.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/projection_build_qualification.py",
+    "recipe_sha256": "1eb0bb0db320b90a1158ce6fe141cbb53db8bbf3ff31ee16b2137f985a4230a8",
+    "discovery_recipe_sha256": "93a6281c97912fdf50f2b192d2809dec06f4086dc705b40a21cd1f6a3cded27e",
+    "discovery_receipt_sha256": "6ebb7c823de54113f326edd10d7c5f7235c8374cba7fa01e696363864fc2422a",
+    "discovery_log_sha256": "6e5debc279da7721ddb27228c4ce74ac6f46011bf0f013a7e498080a216a3d68",
+    "interpreter_sha256": "239ead0f192a5b5f9ee270b862c6998c828331d30bfb9394ecf14c7fd97c6a82",
+    "reader_sha256": "63f6f9da335b99f5c885b141092bb0983f60503118f44d7bf003bbe0dda12f85",
+    "private_report_sha256": "38567435463ff1f01a53aaccfbb7d0325662b54b5751b617c80852565007cff3",
+    "instruction_regions": [
+      {
+        "sha256": "7b0ae5a28174ff333474b4b238066bdd7955aad5a5885acf935d603f0be94f7d"
+      },
+      {
+        "sha256": "33b76625ad718e073ce3349bbe261e99e501031e0dd1fbdcec2ff31ec7007186"
+      },
+      {
+        "sha256": "8edb72e670b22765d276526f50760d28317fa4de73c4f7d6bc7016b303be5be9"
+      },
+      {
+        "sha256": "3f72d11f9a6907f1c9ffeed2a3e39f69e9f8ecf74f75ab220a4724cb755197b7"
+      },
+      {
+        "sha256": "f3f9faeb7500b2ef6c90dd98fdbe34e6e68b7cd7b3ab5d004716839d3c10b38a"
+      },
+      {
+        "sha256": "27e6b98899de41b0d7a122f5ef87c11e25df5b9a0950e01ec08d6e7a94c29588"
+      }
+    ],
+    "input_regions": [
+      {
+        "size": 256,
+        "sha256": "e7ac4dd1b17afce80ca66189df3dff934f477f9192c912ffd4f6507b02251725"
+      },
+      {
+        "size": 256,
+        "sha256": "6be0de70f33d32bfe383cae7faf7443ca65d4873cd98912519c36ec35d9bd3ff"
+      },
+      {
+        "size": 256,
+        "sha256": "a382a487ee740f136b4979699e699e532311dfcddd4ce11fbbfb3ccc9d00ae03"
+      },
+      {
+        "size": 4,
+        "sha256": "75e253f50979177eba47b2d0805ad36038789108924514d2a761a70de057d16f"
+      },
+      {
+        "size": 4,
+        "sha256": "ea2845900b5856c9bf354b1aa9761b5aa6888e5ed61738fe9579ca42bc0f6054"
+      },
+      {
+        "size": 256,
+        "sha256": "dd2b71b3f5b692eeede9c9ca8fb1618ab34eebc1e20ec26322deb84e3d8594b1"
+      },
+      {
+        "size": 256,
+        "sha256": "ae457740ec92577cda1d135e4197109271fd68117a09fb982cceddcbf3b72420"
+      },
+      {
+        "size": 256,
+        "sha256": "ebe95fe4439a73a23a583f5067f50026ecfe416a7cb6baf8673def647194ff8f"
+      },
+      {
+        "size": 256,
+        "sha256": "94716b6edf6f57a734359a414647f0d936f782ffbe30fd3396071f705b3a0757"
+      },
+      {
+        "size": 12,
+        "sha256": "e7f52dbb86111ec3b30d124c42b1eab03a4610e79e3843e96aa04f616b62a915"
+      },
+      {
+        "size": 228,
+        "sha256": "9a909eb4af66310c4ddbb1819a43e57cb24e3ec910de29784175a98d4b12fe18"
+      }
+    ],
+    "positive_cases": 36,
+    "unique_executed_instructions": 266,
+    "host_instruction_cases": 21,
+    "new_host_instruction_cases": 8,
+    "mutation_controls": {
+      "configuration": "c439d41fdb552fea429e68914ece9d06b8e662df2f3ac8dbddc1a92a8d6c3c25",
+      "matrix_copy": "a21e6b007fd56cc967fa00d0add95f0b80d74fcdf69538302e4fc4c898c895ae",
+      "field_of_view": "3621fab13e8505fdf38165aa44562dedbf1da20658285b1130467997c522848b",
+      "depth_default": "80044657bfab526c4928b37f30550cd35c8f16e36104e803b6d8c0834d15c195",
+      "getter_pointer": "9efff2070d5cb2718cff6144d3c54e7290f7e6e9d68b3a5c3606d4dab0d23cca"
+    },
+    "mutation_admission": "Each log identifies its applied instruction change. Configuration, matrix-copy, angular-combination, depth-default and getter-pointer faults fail named assertions. Missing state and harness errors reject controls."
+  },
+  "observed_contract": [
+    "The complete environment constructor produces the four selected scale inputs independently of prior backing bytes.",
+    "The bounded scale-store stage matches the complete constructor on those fields when its required receiver and unit-value register are supplied.",
+    "Complete projection initialization produces a finite primary matrix and two identical copies. Repeated initialization and poisoned-output reconstruction remain stable.",
+    "The projection getter returns the primary matrix owned by the environment.",
+    "The complete parameter setter rebuilds the primary matrix and rebuild copy. The initialization copy remains unchanged until projection initialization runs again.",
+    "Doubling the tested focal input approximately doubles both scale coefficients. Changing the two depth inputs changes the depth coefficients while preserving the tested scale coefficients.",
+    "Doubling the first ordered input while holding the second fixed approximately halves the first scale coefficient. The other coefficients remain unchanged.",
+    "Restoring constructor scale inputs and rerunning projection initialization restores the original default matrix.",
+    "Original projection publication reaches the recording device before the first attempted actor update."
+  ],
+  "coverage": {
+    "backing_patterns": 4,
+    "complete_environment_constructions": 4,
+    "complete_projection_initializations": 20,
+    "parameter_setter_calls": 8,
+    "ordered_input_rebuilds": 8,
+    "projection_builds": 36,
+    "inputs": "Focal values 350 and 700; depth pairs approximately 0.1/65535 and 1/2048; ordered pairs 1280/720 and 2560/720.",
+    "guards": "Bytes immediately outside the selected environment backing remain unchanged.",
+    "tolerances": "Repeat/reset and copies require exact bytes. Scale sensitivity uses relative tolerance 0.000002 and absolute tolerance 0.0000002.",
+    "parameter_meanings": "Input roles describe this builder and tested calls. Actual live viewport binding and camera configuration remain unqualified.",
+    "naming_inference": "Scale and depth are structural coefficient labels here. Later camera and clipping behavior require separate qualification."
+  },
+  "output": {
+    "matrix_sha256": "1fbc533da807d3d3975484944677377ae86dda3355cfe73d22a07f0fc2958f8c",
+    "matrix_values": [
+      1.4419270753860474,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.8229166269302368,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0000015497207642,
+      -1.0,
+      0.0,
+      0.0,
+      -0.10000015050172806,
+      0.0
+    ],
+    "meaning": "Original default projection output under the controlled environment inputs. It is not evidence of current live camera settings."
+  },
+  "interpreter_scope": {
+    "addition": "Adds a bounded finite sine/cosine instruction path with original stack-result ordering.",
+    "new_checks": "Eight cases check stack depth, retained values, zero signs, quadrants, even/odd symmetry and the unit-circle relation.",
+    "limits": "Finite Python floating-point math remains the model. Full x87 precision, exception flags, argument reduction and alternative CPU math backends remain unqualified."
+  },
+  "provider_ownership": {
+    "state": "Original instructions own scale defaults, projection parameters, matrix construction and publication. The adapter supplies controlled memory and register preconditions.",
+    "ordering": "The actor fixture uses only the qualified scale-store stage, avoiding unrelated environment-constructor global resets after actor creation.",
+    "cleanup": "The stage restores borrowed registers. Tested calls preserve stack balance and leave the floating-point stack empty. Recording state is machine-local."
+  },
+  "actor_probe": {
+    "recipe_sha256": "d8d5e6d3c3494981f259671ef698bae221c7d85d78d3705e08b36ffb26771a6c",
+    "parent_recipe_sha256": "1eb0bb0db320b90a1158ce6fe141cbb53db8bbf3ff31ee16b2137f985a4230a8",
+    "receipt_sha256": "b6b0079b0b0defe4f4231bf3839af916fc04813030e7bbf9c273a051ca40caa9",
+    "log_sha256": "ae339dc4ded69da1e1a10ab481d825caf4c584fd4282652e2059f9d368ce6c2e",
+    "prepared_state": "Adds original scale defaults, complete projection initialization and projection publication to the previous default-camera fixture.",
+    "outcome": "Execution passes projection matrix reads and reaches an unprepared graphics-object flag.",
+    "recorded_transforms": 3,
+    "completed_scheduler_updates": 0,
+    "timing": "View and projection publication occur during fixture preparation. World publication occurs in the first attempted actor update."
+  },
+  "implementation_direction": {
+    "owner": "Reuse the environment/render provider before dependent ActorPosePlugins work. Preserve one projection-state owner and one transform publisher.",
+    "boundary": "Keep guest fields, register preconditions and scalar dispatch in adapters. Expose semantic projection state to native consumers.",
+    "profiles": "Constructor defaults and scalar math are explicit fixture choices. They do not establish ordinary startup or a verified baseline rendering profile."
+  },
+  "limitations": [
+    "Full graphics-object construction, device startup and complete actor/zone scheduler updates remain open.",
+    "The bounded scale-store stage is not full environment startup. Its register preconditions are explicit.",
+    "The observed sensitivity covers selected finite inputs; other values, singular inputs and numeric exceptions remain unqualified.",
+    "Later model-fallback writes, live camera motion, actual resource playback and paired native/reference rendering remain open."
+  ]
+}
