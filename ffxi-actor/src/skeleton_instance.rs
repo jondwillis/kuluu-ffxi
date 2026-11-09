@@ -708,6 +708,7 @@ mod tests {
             num_joints: 1,
             num_frames: 2,
             key_frame_duration: 1.0,
+            channel_markers: Default::default(),
             key_frame_sets: std::collections::HashMap::from([(
                 0,
                 vec![
@@ -1341,6 +1342,7 @@ mod tests {
             num_joints: skel.joints.len(),
             num_frames: 3,
             key_frame_duration: 1.0,
+            channel_markers: Default::default(),
             key_frame_sets: joints.iter().map(|j| (*j, vec![keyed(4.0); 3])).collect(),
         };
         let once = || LoopParams {

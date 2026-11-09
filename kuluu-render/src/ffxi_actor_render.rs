@@ -4187,7 +4187,13 @@ fn advance_actor_pose(
 
     *last_clip = matches
         .iter()
-        .max_by_key(|a| a.key_frame_sets.len())
+        .max_by_key(|a| {
+            ffxi_actor::channel_sampling::admitted_joints(
+                a,
+                a.id.final_digit().unwrap_or(0) as usize,
+            )
+            .count()
+        })
         .map(|a| a.id);
 
     // Retail's AnimationSpeed (SpeedBase * 0.1, ffxi-actor/src/actor_state.rs playback_rate)
@@ -4385,11 +4391,10 @@ fn settling_locomotion(
         })
 }
 
-/// The one key frame every idle layer of a stop enters on: the frame whose keys sit closest to where the
-/// outgoing layers stand this tick - summed degrees of rotation over every joint each idle clip shares with
-/// the layer it replaces (`register_idle_animation_matched`). Each clip reads that frame on its own loop, as
-/// layers registered together at frame 0 do. None when no layer shares a joint to compare, which leaves the
-/// plain idle handover in place.
+/// Chooses a shared idle start by comparing only bones the idle layers can initially claim.
+/// Candidate frames minimize summed rotation differences from the frozen outgoing records.
+/// Layers enter on one shared frame so their motion stays synchronized.
+/// No comparable claims leaves the ordinary idle handoff unchanged.
 fn matched_idle_start(
     layers: &[(
         &ffxi_actor::animation::SkeletonAnimationContext,
@@ -4403,6 +4408,13 @@ fn matched_idle_start(
             let poses: Vec<(u32, KeyFrameTransform)> = idle
                 .key_frame_sets
                 .keys()
+                .filter(|&&joint| {
+                    ffxi_actor::channel_sampling::initially_admits(
+                        idle,
+                        joint,
+                        idle.id.final_digit().unwrap_or(0) as usize,
+                    )
+                })
                 .filter_map(|j| Some((*j, outgoing.get_joint_transform(*j as usize)?)))
                 .collect();
             (*idle, poses)
@@ -4527,7 +4539,7 @@ fn bone_trace_frame(
             let Some(ctx) = animator.current_animation.as_ref() else {
                 continue;
             };
-            if ctx.animation.key_frame_sets.contains_key(&(joint as u32)) {
+            if ctx.get_joint_transform(joint).is_some() {
                 let _ = std::fmt::Write::write_fmt(
                     &mut keyed_by,
                     format_args!("{} ", ctx.animation.id.as_str()),
@@ -8082,8 +8094,8 @@ mod pose_resolution_tests {
     }
 
     /// A weapon-draw or sheathe clip carries its own copy of the standing lower body, so switching to it
-    /// does not leave those bones on whatever locomotion layer was sampled last. Idle is the one clip of
-    /// the set that never writes two of them.
+    /// does not leave those bones on whatever locomotion layer was sampled last.
+    /// Role-zero idle records remain available even when their quaternion channels carry markers.
     #[test]
     fn draw_and_sheathe_author_their_own_lower_body() {
         let Some(loaded) = load_hume_m() else { return };
@@ -8095,17 +8107,20 @@ mod pose_resolution_tests {
         }
         let idle = keyed_joints(&loaded.animations[..], "idl0");
         assert!(idle.iter().all(|j| standing.contains(j)), "{idle:?}");
-        assert!(
-            idle.len() < standing.len(),
-            "idle writes as many bones as a battle stance: {idle:?} vs {standing:?}"
-        );
+        assert!(!idle.is_empty(), "idle retains its role-zero records");
     }
 
     fn keyed_joints(clips: &[SkeletonAnimation], id: &str) -> Vec<usize> {
         let mut keys: Vec<usize> = clips
             .iter()
             .filter(|c| c.id.as_str() == id)
-            .flat_map(|c| c.key_frame_sets.keys().map(|k| *k as usize))
+            .flat_map(|c| {
+                ffxi_actor::channel_sampling::admitted_joints(
+                    c,
+                    c.id.final_digit().unwrap_or(0) as usize,
+                )
+                .map(|joint| joint as usize)
+            })
             .collect();
         keys.sort();
         keys.dedup();
@@ -9256,6 +9271,7 @@ mod pose_resolution_tests {
                 num_joints: SPINE + 1,
                 num_frames: 2,
                 key_frame_duration: 1.0,
+                channel_markers: Default::default(),
                 key_frame_sets: [(SPINE as u32, vec![key; 2])].into_iter().collect(),
             }
         };
@@ -9762,14 +9778,9 @@ mod pose_resolution_tests {
         }
     }
 
-    /// Mithra's side steps are the only motions that key joint 36, the spine base her whole upper body hangs from
-    /// (`mvl1`/`mvr1` twist it 40 deg and no idle clip keys it), so every locked side step hands that joint over
-    /// twice: the side step taking it, and the stop's settle letting it go. Measured on her shipped clips at 30, 60
-    /// and 144 fps before the skeleton authority carried those handovers: the torso snapped into the twist on the
-    /// first strafe tick (26.6 deg past both neighbouring ticks, a finger bone 90), stood frozen in it for the whole
-    /// settle with the hip-hung sword passing through her, and the neck snapped 7.5 to 9.7 deg on the tick the
-    /// settle landed, the look-at turning from a clip pose the twist had already left. The joints are read off the
-    /// clips, not named, so another rig runs through the same law.
+    /// The upper-body side-step layer claims Mithra's spine base; its idle layer does not.
+    /// Entering and leaving that layer must transfer the bone without a visible discontinuity.
+    /// Lower-body marker records do not establish upper-body admission.
     #[test]
     fn a_locked_side_step_hands_over_the_bones_only_it_keys_with_its_blends() {
         // A tick past both of its neighbours by more than this is a jump, not a blend: measured at most 1.5 deg on
@@ -9787,8 +9798,13 @@ mod pose_resolution_tests {
             loaded
                 .all_animations()
                 .iter()
-                .filter(|clip| clip.id.as_str().starts_with(prefix))
-                .flat_map(|clip| clip.key_frame_sets.keys().map(|&joint| joint as usize))
+                .filter(|clip| {
+                    clip.id.as_str().starts_with(prefix) && clip.id.final_digit() == Some(1)
+                })
+                .flat_map(|clip| {
+                    ffxi_actor::channel_sampling::admitted_joints(clip, 1)
+                        .map(|joint| joint as usize)
+                })
                 .collect()
         };
         let side_only: Vec<usize> = keyed("mvl").difference(&keyed("idl")).copied().collect();
@@ -11004,7 +11020,13 @@ mod pose_resolution_tests {
                 .animations
                 .iter()
                 .chain(loaded.battle_clips.iter())
-                .filter(|c| c.key_frame_sets.contains_key(&(pinned.anchor as u32)))
+                .filter(|c| {
+                    ffxi_actor::channel_sampling::initially_admits(
+                        c,
+                        pinned.anchor as u32,
+                        c.id.final_digit().unwrap_or(0) as usize,
+                    )
+                })
                 .count();
             let mut stance: Vec<String> = loaded
                 .battle_clips
@@ -11056,9 +11078,13 @@ mod pose_resolution_tests {
         let clips = || loaded.animations.iter().chain(loaded.battle_clips.iter());
         let present = |id: &str| clips().any(|c| c.id.as_str() == id);
         let keys = |id: &str, joint: usize| {
-            clips()
-                .filter(|c| c.id.as_str() == id)
-                .any(|c| c.key_frame_sets.contains_key(&(joint as u32)))
+            clips().filter(|c| c.id.as_str() == id).any(|c| {
+                ffxi_actor::channel_sampling::initially_admits(
+                    c,
+                    joint as u32,
+                    c.id.final_digit().unwrap_or(0) as usize,
+                )
+            })
         };
 
         assert_eq!(loaded.skeleton.joints[10].parent, Some(9));
@@ -11141,7 +11167,8 @@ mod pose_resolution_tests {
         assert!(
             c.num_frames != b.num_frames
                 || c.key_frame_duration != b.key_frame_duration
-                || c.key_frame_sets.len() != b.key_frame_sets.len(),
+                || c.key_frame_sets.len() != b.key_frame_sets.len()
+                || c.channel_markers != b.channel_markers,
             "casual run1 must be a distinct clip from the battle run1"
         );
     }
@@ -11443,6 +11470,7 @@ mod pose_resolution_tests {
             num_joints: 0,
             num_frames: length + 1,
             key_frame_duration: 1.0,
+            channel_markers: Default::default(),
             key_frame_sets: Default::default(),
         }
     }
@@ -12937,6 +12965,7 @@ mod pose_resolution_tests {
             num_joints: joint as usize + 1,
             num_frames: length + 1,
             key_frame_duration: 1.0,
+            channel_markers: Default::default(),
             key_frame_sets: [(joint, vec![KeyFrameTransform::default(); length + 1])]
                 .into_iter()
                 .collect(),
@@ -13253,6 +13282,7 @@ mod pose_resolution_tests {
             num_joints: 5,
             num_frames: GRAB + 5,
             key_frame_duration: 1.0,
+            channel_markers: Default::default(),
             key_frame_sets: [
                 (2, reach(Vec3::new(-0.8, -0.2, 0.4))),
                 (4, reach(Vec3::new(0.8, -0.2, 0.4))),
@@ -13863,7 +13893,10 @@ mod pose_resolution_tests {
             let overlap: Vec<_> = secondary
                 .key_frame_sets
                 .keys()
-                .filter(|joint| primary.key_frame_sets.contains_key(joint))
+                .filter(|&&joint| {
+                    ffxi_actor::channel_sampling::initially_admits(secondary, joint, 1)
+                        && ffxi_actor::channel_sampling::initially_admits(primary, joint, 0)
+                })
                 .copied()
                 .collect();
             assert!(!overlap.is_empty());
@@ -13899,11 +13932,9 @@ mod pose_resolution_tests {
                     changed |= !actor.world_pose()[joint as usize]
                         .abs_diff_eq(first_pose[joint as usize], 1e-5);
                 }
-                for &joint in primary
-                    .key_frame_sets
-                    .keys()
-                    .filter(|joint| !secondary.key_frame_sets.contains_key(joint))
-                {
+                for &joint in primary.key_frame_sets.keys().filter(|&&joint| {
+                    !ffxi_actor::channel_sampling::initially_admits(secondary, joint, 1)
+                }) {
                     assert_eq!(
                         actor
                             .coordinator

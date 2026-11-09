@@ -1,0 +1,113 @@
+{
+  "scope": "Native signed-channel retention and role-aware initial/merge sampling. Live reference acceptance remains open.",
+  "parent_bead": "kuluu-next-tgki",
+  "corrective_bead": "kuluu-next-tgki.2",
+  "source_before": "18a06af",
+  "source_sha256": {
+    "ffxi-dat/src/skel_anim.rs": "4f83a13203707e6114e63167fbf2a354375c1034ede75092dba44eecc03eb3ae",
+    "ffxi-actor/src/animation.rs": "81801d7c970ce84fbc272fc844c5fa716e7473a1ab4fdbc6fa12c055a3bc2b0f",
+    "ffxi-actor/src/skeleton_instance.rs": "30be16fa5e75ee3058a02dc8d50fa7a5f9fd329bad466a59e352c418b989a9bb",
+    "ffxi-actor/src/lib.rs": "1dc3e347781ada74063605bc76b3c1096d24059447eab88f68eff063a902cb0c",
+    "kuluu-render/src/skeleton_authority.rs": "c5136e023208a5d877d46ab475de5690650bf1318a58e18b3e74d8f212e22ff0",
+    "kuluu-render/src/ffxi_actor_render.rs": "566fa841eed02337d79eb6981433f1deea657855c6a644d3c2701cc716b2dcd5",
+    "kuluu-render/tests/actor_pose_capture.rs": "518ef3e2d097d1ab8f7a8f27582f804d00dc0fcada8b3f9ce42d09c3d49043e7",
+    "ffxi-actor/src/channel_sampling.rs": "1cb558d6c2948bec9eab09820f495c41d066c21cfc80fcf6f64bd0a1fa38701f",
+    "ffxi-actor/src/channel_sampling/tests.rs": "8a063113a4a0ec9820611529a34bcd5eff1a416535515a226434b77db86721c4"
+  },
+  "reference_contract": "docs/skeletal-signed-channel-observations.json",
+  "reference_identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Original instructions run in a bounded interpreter with initialized synthetic contexts. No live client, account, server, asset pack or graphics baseline was exercised."
+  },
+  "architecture": {
+    "decoder": "ffxi-dat retains per-component JointChannelMarkers independently from authored samples.",
+    "sampler": "Pure ffxi-actor channel_sampling exposes initial outcomes, admission queries and merge sampling.",
+    "role": "SkeletonAnimationContext carries the active semantic role. SkeletonAnimator assigns explicit roles and preserves them through settled copies.",
+    "consumers": "Snapshots, lower-layer fallback, transitions, handoffs, idle matching and diagnostics distinguish admission from retained records.",
+    "owner": "ViewerCorePlugin retains client integration. No new runtime hook or duplicate pose owner. Reuse kuluu-next-7m8.11.1 extraction."
+  },
+  "behavior": {
+    "before": "A valid signed quaternion record is removed before its sampling role is known. The new decoder regression fails.",
+    "after": "Marked values survive decoding. Initial admission, partial destination writes and merge fallback follow the covered role contracts.",
+    "compatibility": "Unmarked transition records retain the existing HeldArc path. Duplicate joint metadata follows the retained decoded record.",
+    "native_guard": "Marked references beyond the supplied asset remain rejected. This preserves native malformed-input handling without claiming original invalid-memory behavior.",
+    "provenance": "This addition was implemented from the address-free 18a06af specification in a later turn. Existing decoder and math code retain their earlier source histories."
+  },
+  "verification": {
+    "golden_contexts": 1792,
+    "golden_distinct_outcomes": 53,
+    "golden_source_sha256": "d417914a7f93c91e0a7aa8acb6c8ceb51fd70eab22633beda756d98420689e63",
+    "golden_tolerance_absolute": 1e-05,
+    "actor_tests": 135,
+    "dat_tests": 750,
+    "renderer_tests": 2204,
+    "ignored": 54,
+    "install": "Explicit October 30261006_0 root.",
+    "integration": [
+      "Explicit role overrides",
+      "Settled-copy role preservation",
+      "Initial fallback and admission queries",
+      "Marked merge contributions",
+      "Snapshots and clear",
+      "Duplicate-record metadata coherence",
+      "Idle matching and handoff consumers"
+    ],
+    "clippy": "Core library/tests and renderer library/capture pass -D warnings.",
+    "client": "Native-window kuluu binary compile check passes."
+  },
+  "rendering": {
+    "backend": "Metal",
+    "surface": "Offscreen",
+    "dimensions": [
+      512,
+      512
+    ],
+    "msaa": "Off",
+    "tone_mapping": "None",
+    "assets": "October installed bee 1572 and existing HumeM fixture. Loader reports no DAT overlays.",
+    "ordinary_controls": "Sixteen paired idle/battle frames are byte-identical before/after and continue to animate.",
+    "before_executable_sha256": "7a5b69b4be51b843c720944e51501a8eec6d19c2e89c858cda78e7e2a5fff46a",
+    "baseline_reuse": "The prior held-completion capture executable was reused after its bytes matched the recorded hash. The intervening 18a06af commit changed documentation only.",
+    "after_executable_sha256": "b6d3313cad616c93861d9379e8b4ecfb37059cb1845de847c4f4710374927a44",
+    "marker_executable_sha256": "a779d45f0a52ff4df304dcfea6ea776e84bb0fb0bc232eb26e94640f305bca35",
+    "targeted_probe": "A synthetic encoded marked root record uses horizontal displacement. Explicit role zero admits it; role one declines it and renders bind fallback.",
+    "marker_results": {
+      "bee": {
+        "different_pixels": 9788,
+        "role_zero_admitted": true,
+        "role_one_admitted": false
+      },
+      "hume": {
+        "different_pixels": 17321,
+        "role_zero_admitted": true,
+        "role_one_admitted": false
+      }
+    },
+    "inspected": [
+      "artifacts/signed-channel-native-20261108/bee-comparison.png",
+      "artifacts/signed-channel-native-20261108/hume-comparison.png",
+      "artifacts/signed-channel-native-20261108/bee-marker-comparison.png",
+      "artifacts/signed-channel-native-20261108/hume-marker-comparison.png"
+    ],
+    "review": "Both complete meshes remain textured. Ordinary animation controls are unchanged; the targeted role-zero record reaches visible geometry.",
+    "fixture_correction": "The first marker probe used vertical root displacement, which the ordinary native pose path suppresses. Final evidence uses horizontal displacement and centered bind-pose framing.",
+    "cleanup": "All owned captures exited normally, including the failed provisional fixture. Metal leases released; no account/server used."
+  },
+  "verification_checkout": "/private/tmp/kuluu-flying-death-20261108",
+  "source_note": "Final prose revisions do not change compiled behavior. Existing source copies use exact before-byte ownership guards. Concurrent shared-tree changes are excluded.",
+  "limitations": [
+    "No live scene replay or reference GPU comparison.",
+    "Original cross-group marker combinations and additional clock/weight cases remain outside the qualified matrix.",
+    "File-specific preparation-generated markers remain kuluu-next-16kj.",
+    "The existing native constant-zero scale fallback remains kuluu-next-djvk.",
+    "Native slot seven and full mask/overlay composition remain separately tracked.",
+    "Existing unrelated host/fidelity differences are not closed by these numerical checks."
+  ],
+  "evidence_directory": "artifacts/signed-channel-native-20261108"
+}

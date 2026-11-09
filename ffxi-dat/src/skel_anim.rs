@@ -21,6 +21,14 @@ impl Default for KeyFrameTransform {
     }
 }
 
+/// Per-component sampling markers, independent of decoded channel values.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct JointChannelMarkers {
+    pub rotation: [bool; 4],
+    pub translation: [bool; 3],
+    pub scale: [bool; 3],
+}
+
 #[derive(Debug, Clone)]
 pub struct SkeletonAnimation {
     pub id: DatId,
@@ -28,9 +36,17 @@ pub struct SkeletonAnimation {
     pub num_frames: usize,
     pub key_frame_duration: f32,
     pub key_frame_sets: HashMap<u32, Vec<KeyFrameTransform>>,
+    pub channel_markers: HashMap<u32, JointChannelMarkers>,
 }
 
 impl SkeletonAnimation {
+    pub fn joint_markers(&self, joint: u32) -> JointChannelMarkers {
+        self.channel_markers
+            .get(&joint)
+            .copied()
+            .unwrap_or_default()
+    }
+
     pub fn get_joint_transform(&self, joint: u32, frame: f32) -> Option<KeyFrameTransform> {
         let set = self.key_frame_sets.get(&joint)?;
 
@@ -118,15 +134,22 @@ impl Sequence {
     }
 }
 
+#[derive(Clone, Copy)]
+enum MarkedZero {
+    Constant,
+    Pool,
+}
+
 fn read_sequences(
     data: &[u8],
     pos: &mut usize,
     amount: usize,
     num_frames: usize,
-) -> Option<Vec<Sequence>> {
+    marked_zero: MarkedZero,
+) -> Option<(Vec<Sequence>, Vec<bool>)> {
     let mut offsets = Vec::with_capacity(amount);
     for _ in 0..amount {
-        offsets.push(read_i32(data, *pos));
+        offsets.push(read_i32(data, *pos) as u32);
         *pos += 4;
     }
     let mut consts = Vec::with_capacity(amount);
@@ -135,16 +158,26 @@ fn read_sequences(
         *pos += 4;
     }
 
-    if offsets.iter().any(|&o| o < 0) {
-        return None;
-    }
-
+    let markers: Vec<_> = offsets
+        .iter()
+        .map(|offset| offset & 0x80000000 != 0)
+        .collect();
     let mut seqs = Vec::with_capacity(amount);
     for i in 0..amount {
-        if offsets[i] == 0 {
+        let index = (offsets[i] & 0x7fffffff) as usize;
+        let inline = offsets[i] == 0 || (index == 0 && matches!(marked_zero, MarkedZero::Constant));
+        if inline {
             seqs.push(Sequence::Const(consts[i]));
         } else {
-            let base = POOL_START + (offsets[i] as usize) * 4;
+            let base = index.checked_mul(4)?.checked_add(POOL_START)?;
+            // Preserve rejection of malformed marked references instead of manufacturing missing samples.
+            if markers[i]
+                && base
+                    .checked_add(num_frames * 4)
+                    .is_none_or(|end| end > data.len())
+            {
+                return None;
+            }
             let mut frames = Vec::with_capacity(num_frames);
             for f in 0..num_frames {
                 frames.push(read_f32(data, base + f * 4));
@@ -152,7 +185,7 @@ fn read_sequences(
             seqs.push(Sequence::Frames(frames));
         }
     }
-    Some(seqs)
+    Some((seqs, markers))
 }
 
 pub fn parse(id: DatId, data: &[u8]) -> SkeletonAnimation {
@@ -162,6 +195,7 @@ pub fn parse(id: DatId, data: &[u8]) -> SkeletonAnimation {
             num_joints: 0,
             num_frames: 0,
             key_frame_duration: 0.0,
+            channel_markers: Default::default(),
             key_frame_sets: HashMap::new(),
         };
     }
@@ -173,35 +207,47 @@ pub fn parse(id: DatId, data: &[u8]) -> SkeletonAnimation {
 
     let mut pos = POOL_START;
     let mut key_frame_sets: HashMap<u32, Vec<KeyFrameTransform>> = HashMap::new();
+    let mut channel_markers = HashMap::new();
 
     for _ in 0..num_joints {
         let joint_index = read_u32(data, pos);
         pos += 4;
 
-        let rotation = read_sequences(data, &mut pos, 4, num_frames);
-        let translation = read_sequences(data, &mut pos, 3, num_frames);
-        let scale = read_sequences(data, &mut pos, 3, num_frames).map(|mut channels| {
-            // A constant-only scale channel reading exactly zero is an *unwritten* channel, not a bone scaled
-            // to nothing. `hum_` joint 89 reads that way in the shipped locomotion clips (`idl1`/`wlk1`/
-            // `mvl1`/`mvr1`): its world basis measured exactly 0.0 the frame one of them owned the bone, taking
-            // joints 90-93 below it with it — the upper body vanishing mid-strafe. Authored identities read as
-            // (1,1,1) and animated channels keep their values verbatim (shipped motion reaches -0.033 to 1.31),
-            // so this is only about reading "unused": see `zero_scale_constants_read_as_identity`.
-            for channel in &mut channels {
-                if let Sequence::Const(value) = channel {
-                    if *value == 0.0 {
-                        *value = 1.0;
+        let rotation = read_sequences(data, &mut pos, 4, num_frames, MarkedZero::Constant);
+        let translation = read_sequences(data, &mut pos, 3, num_frames, MarkedZero::Constant);
+        let scale = read_sequences(data, &mut pos, 3, num_frames, MarkedZero::Pool).map(
+            |(mut channels, markers)| {
+                // Retain the native constant-zero scale fallback until installed admission and composition are qualified.
+                // Removing it previously collapsed Hume joint 89 and its descendants during locomotion.
+                // Original zero-scale sampling differs; see kuluu-next-djvk for the remaining runtime comparison.
+                // Animated scales retain their authored values.
+                for channel in &mut channels {
+                    if let Sequence::Const(value) = channel {
+                        if *value == 0.0 {
+                            *value = 1.0;
+                        }
                     }
                 }
-            }
-            channels
-        });
+                (channels, markers)
+            },
+        );
 
-        let (Some(rotation), Some(translation), Some(scale)) = (rotation, translation, scale)
+        let (Some((rotation, rmarkers)), Some((translation, tmarkers)), Some((scale, smarkers))) =
+            (rotation, translation, scale)
         else {
             continue;
         };
 
+        let markers = JointChannelMarkers {
+            rotation: rmarkers.try_into().unwrap(),
+            translation: tmarkers.try_into().unwrap(),
+            scale: smarkers.try_into().unwrap(),
+        };
+        if markers != JointChannelMarkers::default() {
+            channel_markers.insert(joint_index, markers);
+        } else {
+            channel_markers.remove(&joint_index);
+        }
         let mut frames = Vec::with_capacity(num_frames);
         for f in 0..num_frames {
             frames.push(KeyFrameTransform {
@@ -228,6 +274,7 @@ pub fn parse(id: DatId, data: &[u8]) -> SkeletonAnimation {
         num_frames,
         key_frame_duration,
         key_frame_sets,
+        channel_markers,
     }
 }
 
@@ -394,7 +441,7 @@ mod tests {
     }
 
     #[test]
-    fn negative_offset_skips_joint() {
+    fn out_of_range_marked_reference_skips_joint() {
         let mut b = Vec::new();
         pu16(&mut b, 0);
         pu16(&mut b, 1);
@@ -477,6 +524,7 @@ mod tests {
             num_joints: 1,
             num_frames: 2,
             key_frame_duration: 1.0,
+            channel_markers: Default::default(),
             key_frame_sets: HashMap::from([(
                 0,
                 vec![
@@ -542,5 +590,12 @@ mod tests {
         let anim = parse(DatId::from_str("idl0"), &b);
 
         assert!((anim.length_in_frames() - 2.0).abs() < 1e-5);
+    }
+    #[test]
+    fn signed_rotation_records_survive_until_role_selection() {
+        let mut bytes = build_anim(2, 1.0);
+        bytes[14..18].copy_from_slice(&0x80000000u32.to_le_bytes());
+        let clip = parse(DatId::from_str("idl0"), &bytes);
+        assert!(clip.key_frame_sets.contains_key(&0));
     }
 }

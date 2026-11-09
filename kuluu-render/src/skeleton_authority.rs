@@ -515,11 +515,10 @@ impl SkeletonAuthority {
     }
 }
 
-/// A bone the blend running in its slot is handing on: only the outgoing clip keys it, so once the blend lands the
-/// layers under that slot write it, or nothing does and it rests. It goes there with the blend, as far as the blend has
-/// run, instead of holding the outgoing key to the end and jumping. A bone whose mask refuses blend layers keeps the
-/// outgoing key, as the sampler does, and so does a slot blending away from a clip that played once and has played
-/// out: that clip ends where the next takes over. The record, and how far the handover has run.
+/// A bone handed to lower layers because the incoming context cannot initially claim it.
+/// The outgoing record moves toward the underlying pose over the blend, rather than jumping at completion.
+/// Masks refusing blends and completed one-shots keep the existing handoff rules.
+/// Returns the adjusted record and the handoff share.
 fn handed_on(
     motions: &SkeletonAnimationCoordinator,
     writer: Option<usize>,
@@ -537,11 +536,7 @@ fn handed_on(
     };
     if layer.holds_finished_one_shot()
         || !motions.mask_at(bone).accepts_blend_layers()
-        || blend
-            .next
-            .animation
-            .key_frame_sets
-            .contains_key(&(bone as u32))
+        || blend.next.get_joint_transform(bone).is_some()
     {
         return (record, None);
     }
@@ -885,6 +880,7 @@ mod tests {
             num_joints: 0,
             num_frames: frames,
             key_frame_duration: 1.0,
+            channel_markers: Default::default(),
             key_frame_sets: yaws
                 .iter()
                 .map(|&(joint, yaw)| {

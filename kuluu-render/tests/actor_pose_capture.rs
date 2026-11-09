@@ -105,10 +105,14 @@ fn production_actor_idle_and_battle_pose_capture() {
     } else {
         load_npc(&root, model).expect("load installed actor model")
     };
+    let marker_probe = std::env::var("KULUU_ACTOR_CAPTURE_MARKERS").is_ok_and(|value| value == "1");
     let camera = if humem {
         Transform::from_xyz(2.5, 2.0, 3.5).looking_at(Vec3::new(0.0, 1.0, 0.0), Vec3::Y)
     } else {
-        Transform::from_xyz(1.7, 2.7, 2.7).looking_at(Vec3::new(0.0, 1.8, 0.0), Vec3::Y)
+        Transform::from_xyz(1.7, 2.7, 2.7).looking_at(
+            Vec3::new(0.0, if marker_probe { 0.3 } else { 1.8 }, 0.0),
+            Vec3::Y,
+        )
     };
     let mut app = App::new();
     app.add_plugins(
@@ -172,7 +176,7 @@ fn production_actor_idle_and_battle_pose_capture() {
             "ambiguous completion fixture"
         );
     }
-    let completion_skeleton = loaded.skeleton.clone();
+    let pose_skeleton = loaded.skeleton.clone();
     let actor = app
         .world_mut()
         .run_system_once(
@@ -198,6 +202,64 @@ fn production_actor_idle_and_battle_pose_capture() {
             },
         )
         .unwrap();
+    if marker_probe {
+        use ffxi_actor::animation::{LoopParams, SkeletonAnimationContext, SkeletonAnimator};
+        use ffxi_actor::skeleton_instance::{pose_world, RootTransform};
+        let mut bytes = Vec::new();
+        for value in [0u16, 1, 2] {
+            bytes.extend_from_slice(&value.to_le_bytes());
+        }
+        bytes.extend_from_slice(&1.0f32.to_le_bytes());
+        bytes.extend_from_slice(&0u32.to_le_bytes());
+        for value in [0x80000000u32, 0, 0, 0] {
+            bytes.extend_from_slice(&value.to_le_bytes());
+        }
+        for value in [0.0f32, 0.0, 0.0, 1.0] {
+            bytes.extend_from_slice(&value.to_le_bytes());
+        }
+        for constants in [[0.0f32, 0.0, 0.25], [1.0, 1.0, 1.0]] {
+            for _ in 0..3 {
+                bytes.extend_from_slice(&0u32.to_le_bytes());
+            }
+            for value in constants {
+                bytes.extend_from_slice(&value.to_le_bytes());
+            }
+        }
+        let clip = ffxi_dat::skel_anim::parse(ffxi_dat::datid::DatId::from_str("mrk0"), &bytes);
+        let mut frames = Vec::new();
+        for role in [0, 1] {
+            let mut animator = SkeletonAnimator::new(role);
+            animator.set_next_animation(
+                SkeletonAnimationContext::new(clip.clone(), LoopParams::low_priority_loop(), None),
+                None,
+            );
+            assert_eq!(animator.get_joint_transform(0).is_some(), role == 0);
+            let pose = pose_world(
+                &pose_skeleton,
+                |joint| animator.get_joint_transform(joint),
+                RootTransform::identity(),
+                &[],
+            );
+            let slot = app
+                .world()
+                .get::<FfxiRenderActor>(actor)
+                .unwrap()
+                .skin_slot();
+            app.world_mut()
+                .resource_mut::<FfxiSkinRegistry>()
+                .set_skin_joints(slot, &pose);
+            frames.push(stable_capture(&mut app, target.clone()));
+            save_ppm(
+                &output.join(format!("role-{role}.ppm")),
+                frames.last().unwrap(),
+            );
+        }
+        assert!(
+            frames[0] != frames[1],
+            "marked role-zero sample did not reach rendering"
+        );
+        return;
+    }
     if let Some(clip) = completion_clip {
         use ffxi_actor::animation::{LoopParams, SkeletonAnimationContext};
         use ffxi_actor::skeleton_instance::{pose_world, RootTransform};
@@ -217,7 +279,7 @@ fn production_actor_idle_and_battle_pose_capture() {
                 context.advance(0.5);
             }
             let pose = pose_world(
-                &completion_skeleton,
+                &pose_skeleton,
                 |joint| context.get_joint_transform(joint),
                 RootTransform::identity(),
                 &[],

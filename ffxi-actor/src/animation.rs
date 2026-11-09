@@ -322,6 +322,7 @@ pub struct SkeletonAnimationContext {
     pub total_life_time: f32,
     completed: bool,
     loop_counter: u32,
+    sampling_role: usize,
 }
 
 impl SkeletonAnimationContext {
@@ -330,6 +331,7 @@ impl SkeletonAnimationContext {
         loop_params: LoopParams,
         transition_params: Option<TransitionParams>,
     ) -> Self {
+        let sampling_role = (animation.id.final_digit().unwrap_or(0) as usize).min(7);
         SkeletonAnimationContext {
             animation,
             loop_params,
@@ -339,6 +341,7 @@ impl SkeletonAnimationContext {
             total_life_time: 0.0,
             completed: false,
             loop_counter: 0,
+            sampling_role,
         }
     }
 
@@ -374,8 +377,39 @@ impl SkeletonAnimationContext {
     }
 
     pub fn get_joint_transform(&self, joint: usize) -> Option<KeyFrameTransform> {
-        self.animation
-            .get_joint_transform(joint as u32, self.current_frame)
+        self.sample_initial(joint, KeyFrameTransform::default())
+            .filter(|sample| sample.admitted)
+            .map(|sample| sample.record)
+    }
+
+    pub fn sample_initial(
+        &self,
+        joint: usize,
+        prior: KeyFrameTransform,
+    ) -> Option<crate::channel_sampling::InitialChannelSample> {
+        crate::channel_sampling::initial_sample(
+            &self.animation,
+            joint as u32,
+            self.current_frame,
+            self.sampling_role,
+            prior,
+        )
+    }
+
+    pub fn merge_sample(
+        &self,
+        joint: usize,
+        prior: KeyFrameTransform,
+        weight: f32,
+    ) -> Option<KeyFrameTransform> {
+        crate::channel_sampling::merge_sample(
+            &self.animation,
+            joint as u32,
+            self.current_frame,
+            self.sampling_role,
+            prior,
+            weight,
+        )
     }
 
     pub fn is_done_looping(&self) -> bool {
@@ -439,8 +473,19 @@ impl AnimationSnapshot {
         let mut joint_snapshots = HashMap::new();
         for clip in layers {
             for &joint in clip.key_frame_sets.keys() {
-                if let Some(t) = clip.get_joint_transform(joint, 0.0) {
-                    joint_snapshots.entry(joint as usize).or_insert(t);
+                let role = (clip.id.final_digit().unwrap_or(0) as usize).min(7);
+                if let Some(sample) = crate::channel_sampling::initial_sample(
+                    clip,
+                    joint,
+                    0.0,
+                    role,
+                    KeyFrameTransform::default(),
+                ) {
+                    if sample.admitted {
+                        joint_snapshots
+                            .entry(joint as usize)
+                            .or_insert(sample.record);
+                    }
                 }
             }
         }
@@ -450,7 +495,7 @@ impl AnimationSnapshot {
     pub fn from_context(ctx: &SkeletonAnimationContext) -> Self {
         let mut joint_snapshots = HashMap::new();
         for &joint in ctx.animation.key_frame_sets.keys() {
-            if let Some(t) = ctx.animation.get_joint_transform(joint, ctx.current_frame) {
+            if let Some(t) = ctx.get_joint_transform(joint as usize) {
                 joint_snapshots.insert(joint as usize, t);
             }
         }
@@ -629,6 +674,11 @@ impl AnimationTransition {
     /// weapon joint, so each turn faded the weapon out of the hand.
     pub fn get_joint_transform(&self, joint: usize) -> Option<KeyFrameTransform> {
         let t = self.progress / self.transition_duration;
+        if self.next.animation.joint_markers(joint as u32) != Default::default() {
+            if let Some(prior) = self.previous.get_joint_transform(joint) {
+                return self.next.merge_sample(joint, prior, t);
+            }
+        }
         match (
             self.previous.get_joint_transform(joint),
             self.next.get_joint_transform(joint),
@@ -709,9 +759,10 @@ impl SkeletonAnimator {
 
     pub fn set_next_animation(
         &mut self,
-        ctx: SkeletonAnimationContext,
+        mut ctx: SkeletonAnimationContext,
         transition_params: Option<&TransitionParams>,
     ) {
+        ctx.sampling_role = self.animation_slot;
         let transition_in_zero = transition_params
             .map(|t| t.transition_in_time == 0.0)
             .unwrap_or(false);
@@ -795,6 +846,7 @@ impl SkeletonAnimator {
         fade_frames: f32,
     ) {
         let mut ctx = SkeletonAnimationContext::new(animation, loop_params, None);
+        ctx.sampling_role = self.animation_slot;
         let length = ctx.animation.length_in_frames();
         if length > 0.0 {
             ctx.current_frame = start_frame.rem_euclid(length);
@@ -860,6 +912,7 @@ fn fresh_copy(ctx: &SkeletonAnimationContext) -> SkeletonAnimationContext {
         ctx.transition_params.clone(),
     );
     copy.current_frame = ctx.current_frame;
+    copy.sampling_role = ctx.sampling_role;
     copy
 }
 
@@ -1148,6 +1201,7 @@ mod tests {
             num_joints: 1,
             num_frames,
             key_frame_duration: duration,
+            channel_markers: Default::default(),
             key_frame_sets: sets,
         }
     }
@@ -2187,5 +2241,111 @@ mod tests {
                 assert_eq!(ctx.current_frame, 0.0);
             }
         }
+    }
+
+    fn marked_clip(id: &str) -> SkeletonAnimation {
+        let mut clip = anim(id, 3, 1.0);
+        clip.channel_markers.insert(
+            0,
+            ffxi_dat::skel_anim::JointChannelMarkers {
+                rotation: [true; 4],
+                ..Default::default()
+            },
+        );
+        clip
+    }
+
+    #[test]
+    fn marked_initial_records_fall_back_and_clear_without_stale_snapshots() {
+        let low = anim("low0", 3, 1.0);
+        let high = marked_clip("bad1");
+        let snapshot = AnimationSnapshot::of_layers([&high, &low]);
+        assert_eq!(snapshot.get_joint_transform(0).unwrap().translation[0], 0.0);
+        let mut coord = SkeletonAnimationCoordinator::new();
+        coord.register_animation(low, LoopParams::low_priority_loop(), None, |_| true);
+        coord.register_animation(high, LoopParams::low_priority_loop(), None, |_| true);
+        assert_eq!(coord.sample_joint_by_slot(0).unwrap().0, 0);
+        let rejected = coord.animations[1]
+            .as_ref()
+            .unwrap()
+            .current_animation
+            .as_ref()
+            .unwrap();
+        assert!(AnimationSnapshot::from_context(rejected)
+            .get_joint_transform(0)
+            .is_none());
+        coord.clear();
+        assert!(coord.get_joint_transform(0).is_none());
+    }
+
+    #[test]
+    fn explicit_sampling_roles_survive_registration_and_settled_copies() {
+        let mut overlay = SkeletonAnimator::new(6);
+        overlay.set_next_animation(
+            SkeletonAnimationContext::new(
+                marked_clip("old0"),
+                LoopParams::low_priority_loop(),
+                None,
+            ),
+            None,
+        );
+        assert!(overlay.get_joint_transform(0).is_none());
+        overlay.set_settled_animation(
+            marked_clip("new0"),
+            LoopParams::low_priority_loop(),
+            0.25,
+            2.0,
+        );
+        assert!(overlay
+            .current_animation
+            .as_ref()
+            .unwrap()
+            .get_joint_transform(0)
+            .is_none());
+        assert!(overlay
+            .transition
+            .as_ref()
+            .unwrap()
+            .next
+            .get_joint_transform(0)
+            .is_none());
+        let mut base = SkeletonAnimator::new(0);
+        base.set_next_animation(
+            SkeletonAnimationContext::new(
+                marked_clip("bad1"),
+                LoopParams::low_priority_loop(),
+                None,
+            ),
+            None,
+        );
+        assert!(base.get_joint_transform(0).is_some());
+    }
+
+    #[test]
+    fn marked_base_merges_retain_the_observed_fallback_contribution() {
+        let mut animator = SkeletonAnimator::new(1);
+        animator.set_next_animation(
+            SkeletonAnimationContext::new(
+                anim("old1", 3, 1.0),
+                LoopParams::low_priority_loop(),
+                None,
+            ),
+            None,
+        );
+        animator.update(1.0);
+        let params = locomotion_blend(2.0);
+        animator.set_next_animation(
+            SkeletonAnimationContext::new(
+                marked_clip("bad1"),
+                LoopParams::low_priority_loop(),
+                Some(params.clone()),
+            ),
+            Some(&params),
+        );
+        animator.transition.as_mut().unwrap().progress = 1.0;
+        let sample = animator.get_joint_transform(0).unwrap();
+        assert_eq!(sample.translation[0], 5.0);
+        let snapshot = AnimationSnapshot::from_transition(animator.transition.as_ref().unwrap());
+        assert_eq!(snapshot.get_joint_transform(0).unwrap().translation[0], 5.0);
     }
 }
