@@ -2,7 +2,7 @@
   "schema_version": 1,
   "bead": "kuluu-next-zdd.29.28.2.1",
   "parent": "kuluu-next-zdd.29.28.2",
-  "scope": "Small category-side Abilities heading in existing categories and retained Traits. Source qualification only; corrected native rendering remains unverified.",
+  "scope": "Authored category-side Abilities heading and bounded native placement verification. Full glyph raster and notice timing comparisons remain open.",
   "identity": {
     "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
     "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
@@ -215,9 +215,20 @@
     "current_gap": "artifacts/catalogue-traits-20261107/native-measurement-v1/header-gap.json"
   },
   "uncertainty": [
-    "No new runtime or corrected native frame was collected.",
+    "The original source-qualification pass collected no corrected native frames. Later captures are recorded in verification_update.",
     "Reused draw frames are not exactly synchronized to the current MNK1 reference-v4 captures. Resource/material correspondence is separate from animation phase.",
     "Other category headers, themes and enhancement profiles need their own applicability checks.",
     "Reference top-left header namespace13 entry68 does not establish the small sprite heading source; frame20 and retained emitted draws do."
-  ]
+  ],
+  "verification_update": {
+    "date": "2026-11-09",
+    "implementation_commit": "2d9521b24b148107420f4572a40c00652f513225",
+    "executable_sha256": "b011817fcfc2dbd0c18534a3fc1921ef246b99520f779bf1ba4ab18a1ce048e0",
+    "zero_database_fixture_result": "artifacts/ability-heading-20261109/zero-db-results.json",
+    "positive_MNK1_result": "artifacts/ability-heading-20261109/positive/results.json",
+    "observed": "The heading remains visible in categories, retained Martial Arts, confirmation and category return. Ordinary ability lists omit it; Magic categories remain unchanged.",
+    "placement": "Heading bright-core registration passes one logical pixel. Zero-database heading and category-pane bounds match the recorded reference exactly.",
+    "limits": "Full glyph raster, antialiasing and notice timing equivalence remain unclaimed. Backgrounds differ; thresholded stroke masks do not establish complete raster parity.",
+    "cleanup": "Both owned trials ended with account offline and exact restoration of all 31 database scopes. The failed first driver receipt remains preserved."
+  }
 }
