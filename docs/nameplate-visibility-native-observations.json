@@ -20,7 +20,7 @@
     "sampling_hz": 60,
     "source_build_and_settings": "Unknown; exact scene not replayed."
   },
-  "defect": "The legacy navmesh occluder wrote billboard Visibility alongside existing billboard presentation and GPU depth owners.",
+  "defect": "The legacy navmesh occluder query allowed billboard Visibility writes. Synthetic execution demonstrated the ownership conflict; live reachability was not established.",
   "correction": "A typed screen-space marker and query restrict the legacy writer to UI labels. Billboard visibility and GPU depth ownership remain unchanged.",
   "architecture": {
     "existing_owners": [
@@ -47,7 +47,7 @@
       "Wall moved in front",
       "Wall removed with billboard explicitly hidden"
     ],
-    "before": "Unfiltered legacy query caused zero label pixels on frame 3. Test failed.",
+    "before": "A synthetic unfiltered visibility writer caused zero label pixels on frame 3. The test failed.",
     "after": {
       "fixed-single": {
         "first_visible_frame": 2,
@@ -88,7 +88,9 @@
     "No live replay of the user scene.",
     "Synthetic rendering does not exercise glyph rasterization or server entity updates.",
     "Reference appearance and timing remain open in kuluu-next-s03a.",
-    "Source correction does not update an already running executable."
+    "Source correction does not update an already running executable.",
+    "The native occluder excludes WorldEntity from its self query. See docs/nameplate-occlusion-reachability-native-observations.json; recording causality remains unproven."
   ],
-  "evidence_directory": "artifacts/nameplate-flicker-20261108"
+  "evidence_directory": "artifacts/nameplate-flicker-20261108",
+  "reachability_followup": "docs/nameplate-occlusion-reachability-native-observations.json"
 }

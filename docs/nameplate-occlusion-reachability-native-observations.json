@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-s03a",
+  "followup": "kuluu-next-ufqm",
+  "source_commit": "5daaec33ee7f8fac9259ed8c5e9f8a69bd592c55",
+  "scope": "Static native source audit. No fresh client replay or reference comparison.",
+  "source_sha256": {
+    "kuluu/src/view_native/nameplate_occlude.rs": "876615f8ebedc6d9677cd18eebdca9782c29813647dae63fcf4856fbcccc39c6",
+    "kuluu-render/src/scene.rs": "1054c43d6a866ffda9c9be342f370a322fa14fc1fba87d5c446acd1e2018b96d",
+    "kuluu-render/src/nameplate.rs": "8f23f4975999b599863f3c6558b8d51fc1a18ee40356a35fd39ca0ab682370c8",
+    "kuluu-render/tests/nameplate_capture.rs": "365da9912b9234b7e9a83a8b320fbd139c558333ffc63f30f79a6093f375285e",
+    "kuluu/src/view_native/mod.rs": "b8b6048f308f0cf1cf0dededfdc6efed0058105d03cc9fbf7f4b5eaeb2174a64"
+  },
+  "findings": [
+    {
+      "name": "self_query_excludes_production_player",
+      "observation": "The legacy navmesh occluder requires IsSelf without WorldEntity. Production scene synchronization gives the self actor both components.",
+      "implication": "The normal synchronized player cannot satisfy this query. This path is not established as the recording cause."
+    },
+    {
+      "name": "screen_space_spawning_scope",
+      "observation": "Searching both production source trees finds only the spawn_nameplate definition and its unit-test caller.",
+      "implication": "No direct production call site was found. External consumers or generated invocation are not excluded."
+    },
+    {
+      "name": "synthetic_regression_scope",
+      "observation": "The GPU capture alternates a synthetic screen-space visibility writer. It does not run the native navmesh occlusion system.",
+      "implication": "It verifies billboard visibility isolation and GPU stability in that fixture, rather than the exact reported movement scene."
+    },
+    {
+      "name": "available_binary_is_stale",
+      "observation": "The main target/debug/kuluu executable has a November 4 modification time; the visibility correction was committed later.",
+      "implication": "Do not launch that executable to verify the later correction without matching build provenance. Timestamp alone does not identify its source."
+    }
+  ],
+  "architecture": {
+    "current_owners": [
+      "ViewerCorePlugin",
+      "NameplateFinalPassPlugin",
+      "native bootstrap legacy navmesh occlusion"
+    ],
+    "reuse": "kuluu-next-7m8.18",
+    "direction": "Select one presentation owner. Reconcile dormant screen-space spawning and its self-anchor contract before enabling or removing that integration."
+  },
+  "checks": {
+    "source_identity": "Each inspected file matches the recorded HEAD blob exactly.",
+    "direct_call_inventory": [
+      "kuluu-render/src/nameplate.rs:37:pub fn spawn_nameplate(",
+      "kuluu-render/src/nameplate.rs:274:                spawn_nameplate("
+    ],
+    "process_inventory": "Filtered elevated process inventory found no game client, nameplate capture process, Cargo or rustc. No client was launched."
+  },
+  "limitations": [
+    "The user recording build/settings remain unknown.",
+    "No new flicker reproduction or behavioral correction is claimed.",
+    "Existing synthetic GPU results remain valid within their recorded scope.",
+    "Exact movement-scene replay and matched reference acceptance remain open."
+  ]
+}
