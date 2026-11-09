@@ -118,5 +118,12 @@
     "Cross-stage duplicate-only sources, jump resources across ancestors, changing providers and partial allocation failure require2z6w.9.11.",
     "This does not establish live attack, death or frame-pacing fidelity. The application still uses its existing native selection by default.",
     "Parent2z6w.9 and behavior findings9.2/9.3 remain open for production activation and matched live acceptance."
-  ]
+  ],
+  "newly_qualified_gaps": {
+    "specification": "docs/named-motion-source-observations.json",
+    "jump": "Ancestor ordering and explicit-role jmp1 handling require correction in2z6w.9.12.",
+    "notification": "The native guard asserted notification before registration. Original traces now require notification after the allocation attempt; correction is2z6w.9.13.",
+    "source_generation": "Frozen snapshots require a stability contract. Live acquisition remains unqualified under2z6w.9.14.",
+    "evidence_scope": "The492-case replay remains valid for its recorded fields. Its native callback-order assertion did not compare original event ordering."
+  }
 }

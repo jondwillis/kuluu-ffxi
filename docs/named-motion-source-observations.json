@@ -1,0 +1,541 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.11",
+  "scope": "Original named-request source conflicts, jump ancestry, changing provider results, partial allocation and callback-visible queue state. Research only.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "file_table_sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+    "volume_table_sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions, independently decompressed and matched. The inherited adapter revalidates identities and covered exclusions.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled source, readiness, allocation, notification and resource-lifetime providers. No live client, server, graphics, fonts, packs, addons or overlays.",
+    "parent_specification": "docs/named-motion-request-observations.json",
+    "assets": {
+      "1572": {
+        "path": "ROM/172/70.DAT",
+        "sha256": "8e47d1510957a0f9cbdbe2def8a5bffa086f51801f255f006b358a405f19d392"
+      },
+      "7072": {
+        "path": "ROM/27/82.DAT",
+        "sha256": "876ac423db19a85fa2bbf8ca41f53bad09fb6a3c064f864572998cd33f91674f"
+      },
+      "7075": {
+        "path": "ROM/27/85.DAT",
+        "sha256": "3b2a34d19d06a2f3ee9890938052528ff679f8af3c7565365575e8c49ba1a8b2"
+      },
+      "9672": {
+        "path": "ROM/32/13.DAT",
+        "sha256": "1562f3017d04abd67d4350865b01b8e4163c9dc59698122022554f4e4a20b911"
+      }
+    },
+    "overlap": "Added request, descriptor and completion spans have no declared patch, hook or wrapper overlap. The inherited delta getter executes original bytes despite frame_dt overlap."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/named-motion-sources-20261109/verify.py",
+    "recipe_sha256": "e77916102b7672d148c919d96c44e1c0462a06e2e34bf84520a688f986af6016",
+    "parent_recipe_sha256": "c7b7379c7f9a279a375b7eabf0b53a67f811123589dbd9f20666ef9ebb05cd9b",
+    "interpreter_sha256": "c2d45e3b2861a69802308ffe6aa6ccfcffb88cdf2bae6bd0f33bf6b6d78a1646",
+    "preparation_adapter_sha256": "e51674fcd49487342e53fd2853db6fdb97e603e06f6441c6cbf47dfe2bc76c41",
+    "report_sha256": "6b75e088c6deb92b279b8d3635fad5ee7ef6adb4033b195db8df37104d7346e6",
+    "artifact_directory": "artifacts/named-motion-sources-20261109",
+    "instruction_region_sha256": {
+      "owner": "a5f2c6cbc3f4ad779eb831838d233f36afe1f74d9d312093e073bb6f84f6562c",
+      "clear": "cfb6b8a1991ff40bd7515f0a7fa58e3c1e69a3cc1b053cfcece9d80fe89ce3d5",
+      "finish": "784a09f0d8f565203707149f04dbefb0041893334689aa8485f37f02a879790b",
+      "ancestor": "7a1142d4c747ad160ae7ceced6ab8b0a762752fae337210f85895146fb9be31a",
+      "component_a": "b7ebf5e82a426fd44b4c331ac4d327f81e26cdf4ecd21393b5e9b33a81a4f909",
+      "component_b": "c96d6f0718c157777f752a078523000c81fc5d37ff30eed133b963c1af7d8292",
+      "list_head": "dadecdeeff0b9454fd9dc08c558a9148187b2b1bec017fe8b92430570b86012a",
+      "reference_index": "77882af1ed51df9b961fc85e1a50c56c02f9127ee98eb4cd8defb2b67e7d18b9",
+      "reference_record": "36f4debcc8cf1227915cbd889959e6c51e9a4753ace5b56b76aa0d8436e5b95a",
+      "reference_table": "861c5083d44d25ee9dd0c4cc5d6d5087dbb9ff35c95e99bbc043d6e0d8eab34a",
+      "constructor": "301e080db11dd6e20740a2620865570dc5da07c7163fcc0428e95434801515fa",
+      "destructor": "4e6e52a92bdc39d9ebcffb3c67c228d4d3fd7af805cfafcd85446738f0ba1805",
+      "clear_role": "00818a0d046a8fc69ce75d9dec25e3b40ddd363c0121f39e1dc3c840c05c9e00",
+      "request": "9915f09033697b4fed85dfe62b7a4b84db386e36efabba1eb6978aa5fd66f363",
+      "simple_once": "15f312867db4dc04b8f7dd321fd2e77ab262cae07fe5dca904e055e586fd33f8",
+      "register_sync": "c3bba9b594fce6844533ff98602386e01037f7a6bcaba570a607546e45981b60",
+      "register_raw": "0bb669a8289e626759139f2ea5829a3f31a91cdb8ba72a8718238ab222ec3e21",
+      "append_sync": "b02e6f31022280ce0561365d2cd9fe60bc400cd4ffc0a052278528a500ce356a",
+      "append": "7a8de544dde8de3ea791c11889462b831a85b1b76da1872d1bc23c6456376858",
+      "tail": "c38b6b47c2eac66eacf951799fbeff1c2e2e1b4149736296aaa0781adea44dbc",
+      "node_constructor": "12effcd5a7ce45a6d021a8c364212b9e0b17967a41e092c2cc0c05c9205d385d",
+      "node_base_constructor": "f08b49db89b5a16a1fb12d30b374ca926095f84b6f81948db34ee758b76e02dc",
+      "set_speed": "b4f3c0e5997d991ad194c8fd1a9871303aefe560b0803af4a518d7cd41634389",
+      "set_resource": "6d731f768f8834c3595c479205dc6991ea8b4b940958f6be330f60aa9373eef1",
+      "get_resource": "4295f3006be6812b669f3dc6a78c1ad8b21e55fc0ee32528b95c80a27b22da20",
+      "get_time": "19e310ae533415c7c2ecaae5a9ae76ceb279a761c43623981f57a65d33a93da0",
+      "get_resource_id": "c8cc0b90c656bd6a43ec1c5684c1a494142d2fce4803153d9b1a0944cad7e281",
+      "schedule_retire": "199aff5d6afaa31e77294f1cf807aa63351e52f36aee0a4818cf301375f08f6e",
+      "end_once": "589ffb54efcb828f5302b2e5d9674ee247d7adc7505d531aef67f3feed0a308a",
+      "weight_update": "0a9488ac5e8db3a3713029bf4fbc34d38bf6b80bbf444e9cf6b601eaa9dd6733",
+      "delta": "5c2c793729be3838f6665fd292862cbb9a96f32b2fe95145bc872ba065c44383",
+      "role_weight_update": "2a8b825cd1b2f4624a457894cfc192215d2a9acd37d376dcd162626be23d56a2",
+      "role_clock_update": "d92827c17556acb5f1723eb6b90293dc7c55b7ae23600f5f64bb681d376ab692",
+      "clock_update": "6e1ccab0c2592f2f64fc51a674f9692e88a138058c0237cb75fcc7c360b813e1",
+      "tick": "a773299c2c0cf088cd919f5e457aba0c7cea26036947c813159da21afb1dfd92",
+      "noop": "36d47cc8d966d56973b08ec4cc447306dca1ce7bde92ec1aa6476057cf336315",
+      "count": "bfb8469202c92f7325f58eeaa127db8f1af86f3e5e8e0fab5ccf1cfa934c66c4",
+      "remove": "7df1f15867e7cafda5fe2154798b1c9eb3a5b75f4cab9e7ae58752fdcdb953ca",
+      "predecessor": "d15bd55ab8cce8e0b7b46ab9de7b5e422c18870e427dbc1f071bc6f1d697c967",
+      "destroy": "19916765c7036225cb0f0953d09f1ed2f69c8ca84b6bce50f0a64442b284e8ad",
+      "release": "12689b6e3ef289f6619cc0c445b8b79997032779e230786b88ce1d67b0e6c072",
+      "base_destroy": "d2ee415e28fbfb9ffbeaf3635b95ab3a791fad10a3b3c400c091e8c2553906a9",
+      "request_reset_prefix": "9abdd5d1caabd29e05290ca6282e6d001d36c2b5ead9f324b284513093818133",
+      "prepare_motion": "82ece8e01bc25c646393a0fdc4bed55b0eb91d9b462a7aa92d28ece2f0d10394",
+      "file_mapping": "22678588b06f4aeebd3bffbc21cc86522e542c711a5b1f03f3462c30137c1d0d",
+      "loading_file": "3ce189b8bdb3ba762a2c5a17c4beea980d95b1b8a9b880873a2695dce1430217",
+      "map_one": "ad93df78671988b8ae01cf9cd7c334278627a4a0cd912cc33419af0ba502ffa4",
+      "map_two": "2393734cdb9f87e401ecbb41876dba921a45261acf9123d6c324a478fbf9b30d",
+      "map_three": "899082a4d3671184898d561ebb95947adc03c4a3545e2006bde2fa161f3ca2fe",
+      "map_four": "1826d7756ef8ab8d392b0bcdd8e149b3ea4b86b7c4babccc3b7c2783e19906a4",
+      "named_request": "8dd73a1bba13cca6946202eccc404094fccfbd1f73e2b676b872edfd60b32ec1",
+      "role_has_finished": "c3f519213fba09bd82253a758efb34a04d15d1f36e644514f30d57eb1bc108f0",
+      "finished": "c0e76c9b4f40a2978b854adb82f6436ecfb21a608647dc3434144341bb1c90b4",
+      "kind": "ee40e8b32eeefbf5961e4d450791bcb91f031fc76fd62862454a143727838981",
+      "family": "681c505a84fb1a4ac21facbbea29e5abbf02fd064f2e9f368e418408c1f495e4"
+    },
+    "loaded_data_sha256": {
+      "node_vtable": "41b183700b815bb8c713f6be2207d07975ba4ba038b00667ed98abbb123a2ecd",
+      "retire_switch": "a643a3d2ce890946ccd598840c4ba08f29b9448d9bdf9c1dff1375c487e2c933",
+      "kind_dispatch": "c07c8333aff9aba21bcbb729e320275849359e675a0e76e2e1172bbf383932f5",
+      "kind_targets": "2744b3d4315ed63bff014352365c914a93df7255fc9d27d350e3dfdd149f7047"
+    },
+    "execution": "Full outer and lower request functions, original registrars, queue preparation and clear helpers execute. Each installed clip body is originally prepared before use.",
+    "positive_cases": 579,
+    "unique_executed_instructions": 1066,
+    "case_counts": {
+      "cross_source_roles": 128,
+      "jump_ancestry": 270,
+      "jump_overlay_first": 3,
+      "partial_allocation": 32,
+      "partial_allocation_cleanup": 32,
+      "changing_getter": 108,
+      "changing_local_chain": 4,
+      "source_publication_revoked_after_call": 2
+    },
+    "exact_checks": [
+      "ordered node roles and resource origins",
+      "attempted masks and return flags",
+      "source getter values and readiness targets",
+      "directory enumeration order",
+      "ordered allocation, acquisition, notification, release and free events",
+      "callback-visible node counts and prior attempted mask",
+      "resource acquisition and removal counts"
+    ],
+    "speed_absolute_tolerance": 1e-06,
+    "floating_limit": "Stored clocks and weights are retained in the private report. This extension makes no new arithmetic or wall-clock fidelity claim.",
+    "mutations": {
+      "primary_stop": {
+        "kind": "original branch inversion",
+        "effect": "Inverting the later-primary stop branch loses required fallback nodes."
+      },
+      "jump_child_run": {
+        "kind": "controlled enumeration-provider corruption",
+        "effect": "Redirecting the second lookup to the child violates terminal-ancestor enumeration and can select a child-only run1."
+      },
+      "allocation_success": {
+        "kind": "controlled allocation-provider corruption",
+        "effect": "Forcing success admits nodes which the configured failure plan excludes."
+      },
+      "getter_snapshot": {
+        "kind": "controlled getter-provider corruption",
+        "effect": "Freezing all getter returns to the first result violates the original ordered acquisition trace."
+      }
+    }
+  },
+  "initial_state": {
+    "queues": "Empty seven-role queues, except cleanup cases containing one old node in each body role. Completion masks explicitly set negative loop counters.",
+    "sources": "Each directory contains real prepared bee/Hume clip bodies. Distinct source handles retain their own ordered resource lists.",
+    "requests": "Nominal influence and speed 1, incoming and outgoing durations 4, start and limit zero. Both qualified start modes appear in partial-allocation cases.",
+    "providers": "Getter results, readiness outcomes, allocation plans and local-list mutations are explicit scenario inputs. Provider internals remain stubs."
+  },
+  "observations": [
+    {
+      "name": "duplicate_only_primary",
+      "contract": "A later primary source stops fallback only when it attempts a previously unclaimed role. A directory containing only already-attempted roles does not stop fallback.",
+      "allocation": "Failed allocation still claims the role. Newly attempted primary roles therefore stop fallback even when no primary node was allocated.",
+      "coverage": "All64 local/primary body-role mask pairs, with every allocation succeeding or failing."
+    },
+    {
+      "name": "two_phase_jump_walk",
+      "contract": "The main jmp search walks the full child-to-ancestor sequence before the exact run1 search begins.",
+      "second_phase": "The run1 search starts at the terminal directory retained by the main walk. Child-only run1 is not revisited after ascending to a parent.",
+      "coverage": "270 cases across one, two and three directory levels; main-clip and run1 placement; derived, explicit-five and explicit-six roles."
+    },
+    {
+      "name": "resolved_jump_role",
+      "contract": "Main jmp* lookup suppresses resolved role 1. It does not unconditionally suppress a resource whose suffix is 1.",
+      "overrides": "With requested role 5/6, child jmp1 can win before parent jmp0. The later run1 substitution still requires resolved role 1.",
+      "coverage": "Three child-jmp1-before-parent-jmp0 cases. Default derived role selects parent jmp0, parent jmp2 and terminal-parent run1."
+    },
+    {
+      "name": "allocation_notification_order",
+      "contract": "Role-zero registration attempts allocation first. Successful allocation acquires its resource before the start notification.",
+      "failure": "A failed allocation still produces the start notification after that failed attempt. Missing-model suppression remains qualified by the earlier study.",
+      "visibility": "The notification sees the newly registered node after success and no new node after failure. The new role attempt is committed after notification.",
+      "coverage": "All eight three-role allocation plans, early-primary versus fallback routing, and both start modes."
+    },
+    {
+      "name": "partial_cleanup",
+      "contract": "Attempted roles remain claimed after individual allocation failures. Completed body roles absent from the attempted mask clear after registration and notification.",
+      "visibility": "Notification still sees the old body roles before this cleanup. Release precedes free for each removed old node.",
+      "coverage": "All eight prior completion masks and four two-role allocation plans."
+    },
+    {
+      "name": "repeated_getters",
+      "contract": "The caller obtains separate results for existence, readiness and consumption. It can consume a third source after checking readiness on the second source.",
+      "edge": "If A exists, B reports ready and C is returned for consumption, C supplies the clips despite its configured false readiness value.",
+      "short_circuit": "An absent first result skips readiness and consumption. An unready second result skips the third getter. Null second results used explicit false readiness.",
+      "coverage": "108 changing-result cases across early primary, later primary and fallback stages."
+    },
+    {
+      "name": "local_value_and_link_lifetime",
+      "contract": "The current local source value is copied before its readiness callback. Replacing that list-node value during readiness does not change the consumed source.",
+      "next_link": "The next local link is read after processing the current source. Clearing it during readiness skips the previously linked next source.",
+      "coverage": "Four combinations of current-value replacement and next-link removal."
+    },
+    {
+      "name": "publication_after_return",
+      "contract": "Successful queue nodes request resource acquisition independently of later directory publication.",
+      "cleanup": "After publication is revoked, original role-clear helpers release and free all three nodes without another source getter or readiness call.",
+      "boundary": "Resource bodies remain valid under controlled ownership providers. This does not prove real directory ownership or internal reference counting."
+    }
+  ],
+  "examples": {
+    "duplicate_primary": {
+      "inputs": {
+        "local_mask": 1,
+        "primary_mask": 1,
+        "allocation": true
+      },
+      "attempted_mask": 7,
+      "return_flag": 0,
+      "roles": [
+        [
+          0,
+          "local",
+          "idl0"
+        ],
+        [
+          1,
+          "fallback",
+          "idl1"
+        ],
+        [
+          2,
+          "fallback",
+          "idl2"
+        ]
+      ],
+      "events": [
+        [
+          "allocate",
+          true
+        ],
+        [
+          "acquire",
+          "local",
+          "idl0"
+        ],
+        [
+          "callback",
+          0
+        ],
+        [
+          "allocate",
+          true
+        ],
+        [
+          "acquire",
+          "fallback",
+          "idl1"
+        ],
+        [
+          "allocate",
+          true
+        ],
+        [
+          "acquire",
+          "fallback",
+          "idl2"
+        ]
+      ],
+      "getter_results": [],
+      "readiness_checks": [
+        [
+          "local",
+          true
+        ],
+        [
+          "primary",
+          true
+        ],
+        [
+          "fallback",
+          true
+        ]
+      ],
+      "callback_snapshots": [
+        {
+          "attempted_mask": 0,
+          "node_counts": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "child_run_not_revisited": {
+      "inputs": {
+        "depth": 2,
+        "eye_level": 0,
+        "waist_level": 1,
+        "run_mask": 1,
+        "role": 0
+      },
+      "attempted_mask": 5,
+      "return_flag": 0,
+      "roles": [
+        [
+          0,
+          "child",
+          "jmp0"
+        ],
+        [
+          2,
+          "parent",
+          "jmp2"
+        ]
+      ],
+      "events": [
+        [
+          "allocate",
+          true
+        ],
+        [
+          "acquire",
+          "child",
+          "jmp0"
+        ],
+        [
+          "callback",
+          0
+        ],
+        [
+          "allocate",
+          true
+        ],
+        [
+          "acquire",
+          "parent",
+          "jmp2"
+        ]
+      ],
+      "getter_results": [],
+      "readiness_checks": [
+        [
+          "child",
+          true
+        ]
+      ],
+      "callback_snapshots": [
+        {
+          "attempted_mask": 0,
+          "node_counts": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "explicit_overlay_jmp1": {
+      "inputs": {
+        "role": 5
+      },
+      "attempted_mask": 32,
+      "return_flag": 0,
+      "roles": [
+        [
+          5,
+          "child",
+          "jmp1"
+        ]
+      ],
+      "events": [
+        [
+          "allocate",
+          true
+        ],
+        [
+          "acquire",
+          "child",
+          "jmp1"
+        ]
+      ],
+      "getter_results": [],
+      "readiness_checks": [
+        [
+          "child",
+          true
+        ]
+      ],
+      "callback_snapshots": []
+    },
+    "failed_body_allocation": {
+      "inputs": {
+        "plan": [
+          false,
+          true,
+          true
+        ],
+        "preferred": false,
+        "align_mode": true
+      },
+      "attempted_mask": 7,
+      "return_flag": 0,
+      "roles": [
+        [
+          1,
+          "base",
+          "idl1"
+        ],
+        [
+          2,
+          "base",
+          "idl2"
+        ]
+      ],
+      "events": [
+        [
+          "allocate",
+          false
+        ],
+        [
+          "callback",
+          0
+        ],
+        [
+          "allocate",
+          true
+        ],
+        [
+          "acquire",
+          "base",
+          "idl1"
+        ],
+        [
+          "allocate",
+          true
+        ],
+        [
+          "acquire",
+          "base",
+          "idl2"
+        ]
+      ],
+      "getter_results": [],
+      "readiness_checks": [
+        [
+          "base",
+          true
+        ]
+      ],
+      "callback_snapshots": [
+        {
+          "attempted_mask": 0,
+          "node_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "changing_acquisition": {
+      "inputs": {
+        "stage": "early_primary",
+        "sequence": [
+          "A",
+          "B",
+          "C"
+        ],
+        "second_ready": true,
+        "third_ready_if_distinct": false
+      },
+      "attempted_mask": 4,
+      "return_flag": 0,
+      "roles": [
+        [
+          2,
+          "C",
+          "idl2"
+        ]
+      ],
+      "events": [
+        [
+          "allocate",
+          true
+        ],
+        [
+          "acquire",
+          "C",
+          "idl2"
+        ]
+      ],
+      "getter_results": [
+        "A",
+        "B",
+        "C"
+      ],
+      "readiness_checks": [
+        [
+          "B",
+          true
+        ]
+      ],
+      "callback_snapshots": []
+    }
+  },
+  "implementation_requirements": {
+    "ordering": "Reuse ActorPosePlugins and ActorMotionSystems::Requests before Pose. Preserve the exclusive prepared/native pose owner.",
+    "jump": "Separate the main ancestry scan from terminal-directory run1 lookup. Apply suppression after resolving the requested role.",
+    "notification": "Dispatch start notification after registration attempts. Preserve notification after allocation failure and suppression for unavailable models.",
+    "snapshot_lifetime": "Hold every source, directory and local link needed by routing until the call finishes. Queue resources require independent ownership until removal.",
+    "stability": "Use one frozen snapshot only after proving stable getter results and local links for that call. Otherwise preserve ordered acquisition or label freezing as an enhancement.",
+    "cleanup": "Reuse7m8.11.1 for model/equipment replacement, zone, disconnect and deactivation cleanup. Do not retain publication views solely to keep queued clips alive."
+  },
+  "native_discrepancies": {
+    "kuluu-next-2z6w.9.12": "The current router searches run1 in every directory and suppresses jmp1 before explicit-role resolution.",
+    "kuluu-next-2z6w.9.13": "The current target callback runs before registration. Its prior native ordering test does not establish original ordering.",
+    "kuluu-next-2z6w.9.14": "Actual source-provider generation, readiness and ownership internals remain unqualified before broader live activation."
+  },
+  "limits": [
+    "Directory enumeration, parent lookup, source getters, readiness, allocation, notifications and resource ownership remain explicit adapters.",
+    "Longer parent cycles, null consumption after a successful readiness check, provider exceptions and reentrant callbacks were not executed.",
+    "Real asynchronous source publication and internal retain/release operations are unqualified. Snapshot stability is a required contract, not a proven live property.",
+    "No native implementation, build or client behavior changed in this research turn. Corrections belong in a later independent implementation session.",
+    "No live attack, death, movement or effective frame-mode fidelity acceptance is closed."
+  ]
+}

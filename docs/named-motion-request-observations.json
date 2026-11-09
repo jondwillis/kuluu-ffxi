@@ -185,8 +185,8 @@
     },
     {
       "name": "jump_spelling",
-      "contract": "Literal jmp* skips jmp1 and searches exact run1 for role 1, multiplying speed by 0.4. jmp? and jmp0 retain jmp1 at unit speed.",
-      "explicit_role": "Roles 5/6 admit the first matching jump clip into that role and prevent role-one run1 substitution."
+      "contract": "Literal jmp* suppresses resolved role 1 during its main ancestry walk. Exact run1 lookup starts at the terminal ancestor, with speed multiplied by 0.4.",
+      "explicit_role": "Explicit roles 5/6 override suffix roles. They can admit jmp1 when it is first for that role; run1 substitution still requires resolved role 1."
     },
     {
       "name": "body_release",
@@ -222,5 +222,6 @@
     "evidence": "Repeated requests with false retain zero clocks. True produces Bee role-zero clocks 0.18, 0.234 and 0.2502, matching the qualified alignment formula.",
     "scope": "Native installed replay checks all492 stored clocks, weights and influences within1e-5 after translating true to aligned mode. No original bytes or report outputs changed.",
     "fixture": "ffxi-actor/src/named_motion/cases.json normalizes the input name to align_to_predecessor."
-  }
+  },
+  "source_extension": "docs/named-motion-source-observations.json qualifies ancestor placement, resolved-role jump suppression and callback ordering."
 }
