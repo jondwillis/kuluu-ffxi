@@ -100,6 +100,9 @@ pub struct SkelMesh {
     pub id: DatId,
     pub meshes: Vec<MeshBuffer>,
     pub occlude_type: u8,
+    /// Whole authored admission list, independent of vertex mapping and visibility.
+    /// `None` identifies a resource subtype whose admission contract is unqualified.
+    pub motion_membership: Option<Vec<u16>>,
 }
 
 /// Material diffuse of a skinned draw whose op carries no vertex colour, as a D3DCOLOR.
@@ -395,6 +398,7 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
         id,
         meshes,
         occlude_type,
+        motion_membership: (f3 & 0x7f == 0).then_some(palette),
     }
 }
 
@@ -771,6 +775,40 @@ mod tests {
         }
         p16(&mut body, 0xFFFF);
         body
+    }
+
+    #[test]
+    fn membership_survives_without_joint_mapping_or_visible_vertices() {
+        let mut body = build_basic_body(0, 0x0054);
+        let list_offset = body.len().next_multiple_of(2);
+        body.resize(list_offset, 0);
+        body[12..16].copy_from_slice(&((list_offset / 2) as u32).to_le_bytes());
+        body[16..18].copy_from_slice(&3u16.to_le_bytes());
+        for joint in [91u16, 0, 91] {
+            p16(&mut body, joint);
+        }
+        // The instruction stream ends before any vertex is emitted.
+        body[0xc0..0xc2].copy_from_slice(&0xffffu16.to_le_bytes());
+        let mesh = parse(DatId::from_str("test"), &body);
+        assert!(mesh.meshes.is_empty());
+        assert_eq!(mesh.motion_membership, Some(vec![91, 0, 91]));
+        body[2] = FLAG3_USE_JOINT_ARRAY;
+        // No vertices use the short palette when the counts are zero.
+        body[0x40..0x44].fill(0);
+        assert_eq!(
+            parse(DatId::from_str("test"), &body).motion_membership,
+            mesh.motion_membership
+        );
+    }
+
+    #[test]
+    fn unqualified_subtype_does_not_supply_empty_admission() {
+        let mut body = build_basic_body(0, 0x0054);
+        body[2] = 2;
+        assert_eq!(
+            parse(DatId::from_str("test"), &body).motion_membership,
+            None
+        );
     }
 
     #[test]

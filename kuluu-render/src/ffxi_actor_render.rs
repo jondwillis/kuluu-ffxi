@@ -17,6 +17,7 @@ use ffxi_actor::actor_state::{self, ActorAnimInputs, RestKind};
 use ffxi_actor::animation::{
     AnimationSnapshot, BonePoseScratch, LoopParams, SkeletonAnimationCoordinator, TransitionParams,
 };
+use ffxi_actor::motion_admission::{MotionAdmission, MotionAdmissionError};
 use ffxi_actor::skeleton_instance::{
     pose_world, pose_world_mounted_into, standard_joint_world_position, MountAttach, PoseScratch,
     RootTransform,
@@ -2423,6 +2424,11 @@ enum RestPlayback {
 }
 
 impl LoadedActor {
+    /// Rebuilds admission from every loaded part, before visibility or occlusion filtering.
+    pub fn motion_admission(&self) -> Result<MotionAdmission, MotionAdmissionError> {
+        MotionAdmission::from_resources(&self.skeleton, &self.skel_meshes)
+    }
+
     /// The model's Cib Info chunk when its primary DAT carries one (None for mounts and
     /// any DAT without an Info section).
     pub fn cib(&self) -> Option<&Cib> {
@@ -7853,6 +7859,25 @@ mod pose_resolution_tests {
         ids.sort();
         ids.dedup();
         ids
+    }
+
+    #[test]
+    fn loaded_admission_uses_all_parts_without_render_geometry() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut loaded = load_npc(&root, 1572).expect("load bee candidate model");
+        assert_eq!(loaded.motion_admission().unwrap().allowed(), vec![true; 30]);
+        for part in &mut loaded.skel_meshes {
+            part.meshes.clear();
+        }
+        loaded.animations = Arc::new(Vec::new());
+        assert_eq!(loaded.motion_admission().unwrap().allowed(), vec![true; 30]);
+        loaded.skel_meshes[0].motion_membership = None;
+        assert!(matches!(
+            loaded.motion_admission(),
+            Err(MotionAdmissionError::UnsupportedResource { resource: 0, .. })
+        ));
     }
 
     fn load_hume_m() -> Option<LoadedActor> {
