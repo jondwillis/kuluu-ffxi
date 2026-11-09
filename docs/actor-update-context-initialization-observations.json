@@ -61,7 +61,8 @@
     "reached": "Original construction removes the previous missing-context boundary. The resumed scheduled actor reaches a later context consumer.",
     "stopping_condition": "The consumer reads 28 bytes before the allocated object pointer. This memory lies outside the declared fixture allocation.",
     "interpretation": "Allocator-prefix ownership, receiver adjustment and caller admission remain unknown. This is not evidence of an original defect.",
-    "policy": "The fixture stops rather than manufacturing prefix bytes or substituting the consumer."
+    "policy": "The fixture stops rather than manufacturing prefix bytes or substituting the consumer.",
+    "follow_up": "docs/actor-update-allocation-ownership-observations.json qualifies ownership for the selected managed-pool branch. Complete updates remain unverified."
   },
   "implementation_direction": {
     "owner": "Future semantic readiness belongs before ActorMotionSystems::Requests within ActorPosePlugins.",
