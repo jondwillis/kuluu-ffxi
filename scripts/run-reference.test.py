@@ -1,5 +1,7 @@
 """Offline checks for reference profile isolation; no game or account access."""
 import os
+import hashlib
+import io
 from pathlib import Path
 import runpy
 import tempfile
@@ -11,25 +13,102 @@ REFERENCE = runpy.run_path(str(Path(__file__).with_name('run-reference.py')))
 
 
 class ReferenceProfileTests(unittest.TestCase):
+    def launcher_fixture(self, root, reference='compiled-reference'):
+        ref = root / reference
+        game = root / 'game'
+        game.mkdir(exist_ok=True)
+        hashes = {}
+        for name in ('FFXiMain.dll', 'FFXi.dll'):
+            payload = f'synthetic {name}'.encode()
+            (game / name).write_bytes(payload)
+            hashes[name] = {'sha256': hashlib.sha256(payload).hexdigest()}
+        resources = ref / 'build/Final Fantasy XI.app/Contents/Resources'
+        resources.mkdir(parents=True)
+        (resources / 'runtime.json').write_text(json.dumps({'build': 'fixture-build'}))
+        (ref / 'meta').mkdir()
+        (ref / 'meta/builds.json').write_text(json.dumps({'builds': {'fixture-build': hashes}}))
+        exe = resources.parent / 'MacOS/Final Fantasy XI'
+        exe.parent.mkdir()
+        exe.touch()
+        (root / 'reference').mkdir(exist_ok=True)
+        (root / 'reference/baseline.json').write_text(json.dumps({
+            'game': 'game', 'reference_root': reference,
+        }))
+        credentials = root / 'private.json'
+        credentials.write_text(json.dumps({'user': 'Test', 'password': 'synthetic-secret'}))
+        credentials.chmod(0o600)
+        return ref, game, credentials
+
     def test_default_launcher_forwards_baseline_without_exposing_password(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
-            data = Path(temp)
-            credentials = data / 'private.json'
-            credentials.write_text(json.dumps({'user': 'Test', 'password': 'synthetic-secret'}))
-            credentials.chmod(0o600)
+            root = Path(temp).resolve()
+            ref, game, credentials = self.launcher_fixture(root)
+            data = ref / 'build/milestone-evidence'
             main = REFERENCE['main']
-            with patch.dict(main.__globals__, {'DATA': data, 'REF': data / 'reference'}), \
-                    patch('sys.argv', ['run-reference.py', '--credentials', str(credentials),
-                                       '--game', str(data / 'game')]), \
-                    patch('os.chdir'), patch('os.execv') as execute:
+            with patch.dict(main.__globals__, {'ROOT': root}), \
+                    patch('sys.argv', ['run-reference.py', '--credentials', str(credentials)]), \
+                    patch('os.chdir') as change_directory, patch('os.execv') as execute:
                 main()
             arguments = execute.call_args.args[1]
             pairs = dict(zip(arguments[1::2], arguments[2::2]))
             self.assertEqual(pairs['--data-dir'], str(data / 'baseline-runtime'))
             self.assertEqual(pairs['--lod'], 'game')
+            self.assertEqual(pairs['--game'], str(game))
+            self.assertEqual(pairs['--reg-final'], str(data / 'windowed.reg'))
+            self.assertTrue((data / 'windowed.reg').is_file())
+            self.assertEqual(os.environ['FFXI_CACHE_DIR'], str(data / 'cache'))
+            self.assertEqual(os.environ['FFXI_ADDONS_LUA'], str(ref / 'host/addons/lua'))
+            change_directory.assert_called_once_with(ref)
             self.assertEqual(os.environ['FFXI_FX'], '0')
             self.assertNotIn('synthetic-secret', arguments)
             self.assertEqual(os.environ['FFXI_PASSWORD'], 'synthetic-secret')
+
+    def test_reference_override_owns_runtime_files(self):
+        for explicit in (False, True):
+            with self.subTest(explicit=explicit), tempfile.TemporaryDirectory() as temp, \
+                    patch.dict(os.environ, {}, clear=True):
+                root = Path(temp).resolve()
+                default, game, credentials = self.launcher_fixture(root)
+                override, _, _ = self.launcher_fixture(root, 'instrumented-reference')
+                (root / 'reference/baseline.json').write_text(json.dumps({
+                    'game': 'game', 'reference_root': 'compiled-reference',
+                }))
+                os.environ['XI_REFERENCE_ROOT'] = str(default if explicit else override)
+                argv = ['run-reference.py', '--credentials', str(credentials), '--game', str(game)]
+                if explicit:
+                    argv += ['--reference-root', str(override)]
+                main = REFERENCE['main']
+                with patch.dict(main.__globals__, {'ROOT': root}), patch('sys.argv', argv), \
+                        patch('os.chdir'), patch('os.execv') as execute:
+                    main()
+                data = override / 'build/milestone-evidence'
+                self.assertEqual(execute.call_args.args[0],
+                                 str(override / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'))
+                self.assertTrue((data / 'baseline-runtime/reference-profile.json').is_file())
+                self.assertTrue((data / 'windowed.reg').is_file())
+                self.assertEqual(os.environ['FFXI_CACHE_DIR'], str(data / 'cache'))
+                self.assertFalse((default / 'build/milestone-evidence').exists())
+
+    def test_mismatched_dll_rejected_before_credentials_or_runtime_changes(self):
+        for name in ('FFXiMain.dll', 'FFXi.dll'):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp, \
+                    patch.dict(os.environ, {}, clear=True):
+                root = Path(temp).resolve()
+                ref, game, credentials = self.launcher_fixture(root)
+                (game / name).write_bytes(b'wrong build')
+                credentials.unlink()
+                main = REFERENCE['main']
+                with patch.dict(main.__globals__, {'ROOT': root}), \
+                        patch('sys.argv', ['run-reference.py', '--credentials', str(credentials)]), \
+                        patch('sys.stderr', new_callable=io.StringIO) as errors, \
+                        patch('os.execv') as execute:
+                    with self.assertRaises(SystemExit) as rejected:
+                        main()
+                self.assertEqual(rejected.exception.code, 2)
+                self.assertIn(f'{name} does not match reference build fixture-build', errors.getvalue())
+                execute.assert_not_called()
+                self.assertNotIn('FFXI_PASSWORD', os.environ)
+                self.assertFalse((ref / 'build/milestone-evidence').exists())
 
     def test_baseline_ignores_inherited_effects_and_saved_enhancements(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {

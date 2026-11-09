@@ -1,0 +1,9 @@
+{
+  "source_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "game_version": "30261006_0",
+  "game_build": "2026-10-05",
+  "game": "build/game-installs/30261006_0",
+  "reference_root": "build/reference-october",
+  "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "FFXi.dll": "760f8245173c85976ddf2b0828f90a11db6a2987e96982efc58df812dff5b2a4"
+}
