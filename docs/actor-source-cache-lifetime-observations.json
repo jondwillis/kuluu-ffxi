@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Qualified cached-root marker effects on two reclamation entry paths and final owner release. Live worker/source lifetime remains open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions; no community implementation or reconstructed source serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled single-root cache, owner counters, cached file tag and unlinked resource headers. No live client or server.",
+    "predecessors": [
+      "docs/actor-source-reclamation-observations.json",
+      "docs/actor-cached-source-dispatch-observations.json",
+      "docs/actor-deferred-source-worker-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/cache_lifetime.py",
+    "recipe_sha256": "0d3c9f847ed3ca60ea006f5354fcc4837dc3eef8cd9d11625537d4ad40f97741",
+    "parent_recipe_sha256": "73c90cc640f66f884b47752da48ae4a5934991a75eb1ba2b95f8a5f4fc1ff82f",
+    "report_sha256": "0193e90711c39cea4c0989f7e0c3beb456c6abf3c03e36c75987ebc9fd5fc335",
+    "instruction_regions": {
+      "cached_lookup": {
+        "sha256": "772bb1611c40bf8488e5e4d0d7adeae964c852b73a5ecd5109a9c8b7991305de",
+        "patches_hooks_wraps": []
+      },
+      "reclaim_candidate": {
+        "sha256": "06d9b1c6f568a1a967b67b997c9e047d13b09e616093e60097fba38353844a59",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 19,
+    "unique_executed_instructions": 317,
+    "mutation_controls": [
+      "cache_marker",
+      "candidate_gate",
+      "release_marker"
+    ],
+    "coverage": "16 marker/owner/reclamation-path combinations and three retain/release sequences.",
+    "execution": "Original cached lookup, candidate selection, direct disposal, reclamation, slot release and owner retain/release execute.",
+    "providers": "Resource virtual detach/destruction remain controlled endpoints. The unlinked removal branch executes; real cache-list removal is not established.",
+    "checks": "Exact counter words, candidate results, destruction events, slot population and final-release reclamation."
+  },
+  "observations": [
+    {
+      "name": "lookup_marker",
+      "contract": "A matching cached root receives a high marker bit in its owner-counter word. The tested low owner count does not increase.",
+      "coverage": "Initial low counts zero, one, two and the maximum low-bit value are tested."
+    },
+    {
+      "name": "candidate_reclamation_filter",
+      "contract": "The candidate helper compares the entire root counter word against zero. A marker-only root is skipped despite having no low-bit owners.",
+      "scope": "This covers a single-root cache. Multi-entry traversal and real cache-list maintenance remain open."
+    },
+    {
+      "name": "direct_reclamation_filter",
+      "contract": "Direct disposal uses low-bit owner guards. A marker-only root can therefore reach detach, destruction and slot release.",
+      "limit": "Virtual resource cleanup remains provided. This does not establish which live caller invokes direct disposal while a worker waits."
+    },
+    {
+      "name": "final_owner_release",
+      "contract": "Retaining a marker-only root preserves the marker. Non-final release also preserves it; final root release clears it.",
+      "result": "Candidate reclamation can then destroy the now-zero root.",
+      "scope": "Actual producer ownership and release timing relative to pending workers remain unqualified."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the existing appearance/lifecycle extraction. Keep binary layouts inside adapters.",
+    "contracts": "Keep borrowed source identity, low owner count and cache admission state distinct.",
+    "lifetime": "The cache marker cannot substitute for a source lease. Define request and queued-clip ownership independently.",
+    "ordering": "Source retirement must account for callbacks, current publications and queued clips before reclaiming native resources.",
+    "profile": "No production composition changes. Additional retention needs a stated baseline or enhancement contract."
+  },
+  "remaining_acceptance": [
+    "Actual cache-list insertion/removal, multi-entry scans and marker writers beyond lookup/release.",
+    "Direct-disposal callers and source-owner release timing while workers wait.",
+    "Uncached loading, error transitions and registered worker cleanup.",
+    "Matched native/reference source replacement and retirement verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only an ignored research adapter and public specifications changed. Production behavior is unchanged."
+}
