@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Partial actor-creation evidence. Full construction, shared-category writers and installed/live actor mappings remain open.",
+  "scope": "Original actor category getter and two identified factory source-assignment stages. Controlled virtual binding, initialization and follow-up providers.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions; no community implementation or reconstructed source is used as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled actor descriptors, shared category, source readiness and callback outcomes. No live client, server, rendering, fonts, packs, addons or overlays.",
+    "predecessors": [
+      "docs/actor-source-publication-observations.json",
+      "docs/named-source-provider-observations.json"
+    ],
+    "mapping_limit": "Numeric categories are opaque observed inputs. No game taxonomy, model family, packet field or live actor mapping is inferred."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/actor_creation_sources.py",
+    "recipe_sha256": "5212f7be72c53345d692efb6fc92525736614e5fc0754ea6e2eb49980952fd29",
+    "provider_recipe_sha256": "3ec31ab63916b45c50f04c489c940d7c71fb908f2a6f2074a8b9982ed320bcd0",
+    "report_sha256": "a4d38b2a7aca89c38986aae9423efcfa30646b52dd90a43b72649f985c912aef",
+    "instruction_regions": {
+      "category": {
+        "sha256": "ee40e8b32eeefbf5961e4d450791bcb91f031fc76fd62862454a143727838981",
+        "patches_hooks_wraps": []
+      },
+      "clear_shared": {
+        "sha256": "1cc0acbfa979932ce83674b94c0703b15b60eca2b6bad9aa282331788598ee33",
+        "patches_hooks_wraps": []
+      },
+      "fallback_assign": {
+        "sha256": "b369870918e7ba11fdfc97fdf7c919ff60d90b68117727b59294cc5684f64433",
+        "patches_hooks_wraps": []
+      },
+      "normal": {
+        "sha256": "c223439701e71afbcb2acfd05c1f450ad48c43c07f2c11d6b3553489ffeea176",
+        "selection": "identified interior actor-factory source stage",
+        "patches_hooks_wraps": []
+      },
+      "alternate": {
+        "sha256": "766e854c46cdf1f8a491feca9954564934a0473a146800a9025f8dd67bac1ef3",
+        "selection": "identified interior actor-factory source stage",
+        "patches_hooks_wraps": []
+      }
+    },
+    "virtual_entry_sha256": {
+      "binding": "c18ac7c72717f9f00cee84f7cb94180d3098ce9d290022d9db2e1954b1e6a7dd",
+      "initialization": "a388074b25ca986c8fba01215d6ea5fb8c7569c5ed9a86f5b4242e49a88c520f"
+    },
+    "positive_cases": 188,
+    "unique_executed_instructions": 175,
+    "coverage": "20 category acquisitions, 160 stable factory-stage contexts and eight callback-change/requery contexts.",
+    "execution": "Original category getter, shared-entry clearing, fallback setter, primary source write and retention execute inside the selected factory stages.",
+    "providers": "Selected actor virtual source binding and initialization, plus the subsequent follow-up, are recording providers. Their return values are controlled.",
+    "boundaries": "The normal and alternate stage entries are supplied directly. Outer branch selection, allocation, constructors, geometry and later actor activation do not execute.",
+    "checks": "Exact primary/fallback tokens, resource/ancestor owner counts, callback order, shared-entry clearing and balanced stage stacks.",
+    "mutation_controls": {
+      "retain": "Removing primary retention changes the expected source owner count.",
+      "fallback_call": "Skipping fallback assignment changes publication observed by the binding callback.",
+      "second_category": "Inverting the second category branch changes fallback binding and repeated initialization.",
+      "shared_clear": "Omitting a shared-entry write leaves stale controlled state."
+    }
+  },
+  "observations": [
+    {
+      "name": "category_acquisition",
+      "contract": "With a descriptor, the getter returns its signed category byte. Without a descriptor, it returns the shared category word.",
+      "precedence": "Controlled shared category does not override a present descriptor.",
+      "limit": "The shared category writer, initialization and serialization are unqualified."
+    },
+    {
+      "name": "normal_primary_category",
+      "contract": "In the normal stage, categories 6 and 7 clear seven shared entries, store the primary source, retain it, and invoke initialization.",
+      "followup": "Both primary paths invoke the follow-up provider with the observed sentinel after the category-specific callbacks.",
+      "limit": "The cleared entries are not classified as category selection or generation counters."
+    },
+    {
+      "name": "normal_dual_category",
+      "contract": "After initial primary assignment and initialization, category 7 also assigns fallback, invokes source binding, and invokes initialization again.",
+      "ownership": "The covered fallback setter adds no explicit source owner. Additional ownership inside the binding provider remains unqualified."
+    },
+    {
+      "name": "normal_other_categories",
+      "contract": "Other tested categories assign fallback and invoke source binding. They do not perform this stage\u2019s primary retention, shared clearing or follow-up."
+    },
+    {
+      "name": "alternate_stage",
+      "contract": "The alternate stage assigns fallback and invokes source binding for every tested category. It performs no primary assignment or explicit retain."
+    },
+    {
+      "name": "return_values_and_readiness",
+      "contract": "Controlled zero callback results do not stop the tested stage sequence. Ready and pending roots produce the same publication-prefix effects.",
+      "limit": "Upstream readiness checks and real callback effects may constrain these inputs. No live pending-delivery claim is made."
+    },
+    {
+      "name": "category_requery",
+      "contract": "The normal primary path queries category again after initialization. A controlled callback change affects whether the fallback path and second initialization execute.",
+      "example": "Initial category 6 changed to 7 adds fallback handling. Initial category 7 changed to 6 omits it.",
+      "limit": "This establishes query order under changed provider inputs. Live reentrancy, thread scheduling and shared-category changes remain unqualified."
+    }
+  ],
+  "examples": {
+    "primary": {
+      "scenario": "factory_source_stage",
+      "inputs": {
+        "stage": "normal",
+        "actor_descriptor_present": false,
+        "category": 6,
+        "root_state": 0,
+        "callback_result": 0
+      },
+      "output": {
+        "primary": true,
+        "fallback": false,
+        "source_owners": 2,
+        "shared_entries_cleared": true,
+        "events": [
+          [
+            "initialize",
+            {
+              "primary": true,
+              "fallback": false,
+              "source_owners": 2
+            }
+          ],
+          [
+            "followup",
+            {
+              "primary": true,
+              "fallback": false,
+              "source_owners": 2
+            }
+          ]
+        ]
+      }
+    },
+    "dual": {
+      "scenario": "factory_source_stage",
+      "inputs": {
+        "stage": "normal",
+        "actor_descriptor_present": false,
+        "category": 7,
+        "root_state": 0,
+        "callback_result": 0
+      },
+      "output": {
+        "primary": true,
+        "fallback": true,
+        "source_owners": 2,
+        "shared_entries_cleared": true,
+        "events": [
+          [
+            "initialize",
+            {
+              "primary": true,
+              "fallback": false,
+              "source_owners": 2
+            }
+          ],
+          [
+            "bind",
+            {
+              "primary": true,
+              "fallback": true,
+              "source_owners": 2
+            }
+          ],
+          [
+            "initialize",
+            {
+              "primary": true,
+              "fallback": true,
+              "source_owners": 2
+            }
+          ],
+          [
+            "followup",
+            {
+              "primary": true,
+              "fallback": true,
+              "source_owners": 2
+            }
+          ]
+        ]
+      }
+    },
+    "requery": {
+      "scenario": "category_requery_after_callback",
+      "inputs": {
+        "actor_descriptor_present": false,
+        "initial_category": 6,
+        "callback_category": 7
+      },
+      "output": {
+        "primary": true,
+        "fallback": true,
+        "events": [
+          [
+            "initialize",
+            {
+              "primary": true,
+              "fallback": false,
+              "source_owners": 2
+            }
+          ],
+          [
+            "bind",
+            {
+              "primary": true,
+              "fallback": true,
+              "source_owners": 2
+            }
+          ],
+          [
+            "initialize",
+            {
+              "primary": true,
+              "fallback": true,
+              "source_owners": 2
+            }
+          ],
+          [
+            "followup",
+            {
+              "primary": true,
+              "fallback": true,
+              "source_owners": 2
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the existing appearance/lifecycle extraction. Keep source acquisition before Requests and one active publication owner.",
+    "acquisition": "Keep actor-specific category acquisition separate from shared construction context. Do not infer descriptor availability during construction.",
+    "ordering": "Preserve qualified post-initialization acquisition order unless a stable-snapshot contract is independently established.",
+    "ownership": "Keep primary publication retention separate from fallback binding and model-resource retention.",
+    "profile": "No production profile changes. Snapshot freezing or changed callback-failure policy requires separately specified baseline or enhancement treatment."
+  },
+  "remaining_acceptance": [
+    "Full actor construction and the shared-category writer, default state and lifetime.",
+    "Actual outer factory selection and installed/live actor category mapping.",
+    "Source binding, initialization dispatch and subsequent resource handoff effects.",
+    "Replacement, callback cancellation, unload/disconnect and thread serialization.",
+    "Matched native/reference live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+}
