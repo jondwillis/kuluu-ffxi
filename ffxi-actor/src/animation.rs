@@ -354,6 +354,10 @@ impl SkeletonAnimationContext {
             self.frames_since_complete += elapsed_frames;
         }
 
+        if self.completed {
+            return;
+        }
+
         if self.loop_params.loop_duration == Some(0.0) {
             self.current_frame = 0.0;
             self.completed = true;
@@ -364,8 +368,9 @@ impl SkeletonAnimationContext {
         let loop_duration = self.loop_params.loop_duration.unwrap_or(length);
         let scaling_factor = length / loop_duration;
 
+        let previous_sample = self.current_frame;
         self.current_frame += elapsed_frames * scaling_factor;
-        self.current_frame = self.apply_loop_bounds();
+        self.current_frame = self.apply_loop_bounds(previous_sample);
     }
 
     pub fn get_joint_transform(&self, joint: usize) -> Option<KeyFrameTransform> {
@@ -383,24 +388,24 @@ impl SkeletonAnimationContext {
         self.loop_params.num_loops.is_some() && self.completed
     }
 
-    fn apply_loop_bounds(&mut self) -> f32 {
+    fn apply_loop_bounds(&mut self, previous_sample: f32) -> f32 {
         let max_loops = self.loop_params.num_loops.unwrap_or(0);
         let length = self.animation.length_in_frames();
 
-        // A playhead landing exactly on the end frame has consumed its pass. Counting that as
-        // `>` only left a one-shot sitting at `current_frame == length` with `completed` false,
-        // and since a selection change asks for its registration once, the clip that was waiting
-        // behind it never arrived: the finished pose stayed in the slot forever.
-        while length > 0.0 && self.current_frame >= length {
+        // A finite crossing completes the cycle while retaining its previous sample position.
+        // The exact forward boundary counts as a crossing, so queued requests can take ownership.
+        while length > 0.0 && (self.current_frame >= length || self.current_frame < 0.0) {
             self.loop_counter += 1;
-            self.current_frame -= length;
+            if max_loops != 0 && self.loop_counter >= max_loops {
+                self.completed = true;
+                return previous_sample;
+            }
+            if self.current_frame < 0.0 {
+                self.current_frame += length;
+            } else {
+                self.current_frame -= length;
+            }
         }
-
-        if max_loops != 0 && self.loop_counter >= max_loops {
-            self.completed = true;
-            return length;
-        }
-
         self.current_frame
     }
 }
@@ -1198,12 +1203,10 @@ mod tests {
         assert!(!ctx.is_done_looping());
         ctx.advance(5.0);
         assert!(ctx.is_done_looping());
-        assert_eq!(ctx.current_frame, 4.0);
+        assert_eq!(ctx.current_frame, 0.0);
     }
 
-    /// A one-shot whose playhead lands exactly on its end frame has finished. `is_done_looping` gates
-    /// whether the next clip may take the slot, and a selection change asks for that handoff once —
-    /// an incomplete boundary therefore strands the finished pose in the slot permanently.
+    /// A step reaching the cycle boundary completes a one-shot and permits the pending registration to take ownership.
     #[test]
     fn landing_exactly_on_the_end_frame_completes_a_one_shot() {
         let animation = anim("otd0", 5, 1.0);
@@ -1227,7 +1230,7 @@ mod tests {
             "frame {} of {length}",
             ctx.current_frame
         );
-        assert_eq!(ctx.current_frame, length);
+        assert_eq!(ctx.current_frame, length / 2.0);
     }
 
     /// Looping clips are unchanged by that rule: on a loop the end frame and the first are one pose.
@@ -2107,4 +2110,82 @@ mod tests {
         assert_eq!(coord.sample_joint_under(6, 0).unwrap().0, 7);
     }
     mod alignment_cases;
+    #[test]
+    fn completed_motion_retains_the_last_sample_and_advances_only_cleanup_time() {
+        let mut ctx = SkeletonAnimationContext::new(
+            anim("at00", 50, 1.0),
+            LoopParams {
+                num_loops: Some(1),
+                ..LoopParams::low_priority_loop()
+            },
+            None,
+        );
+        for _ in 0..97 {
+            ctx.advance(0.5);
+        }
+        assert!(!ctx.is_finished_one_shot());
+        assert_eq!(ctx.current_frame, 48.5);
+        ctx.advance(0.5);
+        assert!(ctx.is_finished_one_shot());
+        assert_eq!(ctx.current_frame, 48.5);
+        assert_eq!(ctx.get_joint_transform(0).unwrap().translation[0], 485.0);
+        let snapshot = AnimationSnapshot::from_context(&ctx);
+        for _ in 0..4 {
+            ctx.advance(0.5);
+        }
+        assert_eq!(ctx.current_frame, 48.5);
+        assert_eq!(ctx.loop_counter, 1);
+        assert_eq!(ctx.frames_since_complete, 2.0);
+        assert_eq!(ctx.total_life_time, 51.0);
+        assert_eq!(
+            snapshot.get_joint_transform(0).unwrap().translation[0],
+            485.0
+        );
+    }
+
+    #[test]
+    fn finite_completion_retains_the_sample_across_overshot_and_multiple_cycles() {
+        let mut ctx = SkeletonAnimationContext::new(
+            anim("act0", 5, 1.0),
+            LoopParams {
+                num_loops: Some(2),
+                ..LoopParams::low_priority_loop()
+            },
+            None,
+        );
+        ctx.advance(3.0);
+        ctx.advance(2.0);
+        assert_eq!(ctx.current_frame, 1.0);
+        assert_eq!(ctx.loop_counter, 1);
+        assert!(!ctx.is_finished_one_shot());
+        ctx.advance(9.0);
+        assert!(ctx.is_finished_one_shot());
+        assert_eq!(ctx.current_frame, 1.0);
+        assert_eq!(ctx.loop_counter, 2);
+        ctx.advance(100.0);
+        assert_eq!(ctx.current_frame, 1.0);
+        assert_eq!(ctx.loop_counter, 2);
+    }
+
+    #[test]
+    fn reverse_requests_hold_finite_samples_and_wrap_unlimited_samples() {
+        for finite in [false, true] {
+            let mut ctx = SkeletonAnimationContext::new(
+                anim("ded0", 27, 0.5),
+                LoopParams {
+                    loop_duration: Some(-52.0),
+                    num_loops: finite.then_some(1),
+                    low_priority: false,
+                },
+                None,
+            );
+            ctx.advance(0.5);
+            assert_eq!(ctx.is_finished_one_shot(), finite);
+            assert_eq!(ctx.current_frame, if finite { 0.0 } else { 51.5 });
+            if finite {
+                ctx.advance(0.5);
+                assert_eq!(ctx.current_frame, 0.0);
+            }
+        }
+    }
 }

@@ -150,6 +150,29 @@ fn production_actor_idle_and_battle_pose_capture() {
         Tonemapping::None,
         DebandDither::Disabled,
     ));
+    let completion =
+        std::env::var("KULUU_ACTOR_CAPTURE_COMPLETION").is_ok_and(|value| value == "1");
+    let completion_clip = completion.then(|| {
+        loaded
+            .animations
+            .iter()
+            .filter(|clip| clip.id.as_str().starts_with("wlk") && clip.num_frames > 2)
+            .min_by_key(|clip| clip.id.as_str())
+            .expect("installed walking clip")
+            .clone()
+    });
+    if let Some(clip) = &completion_clip {
+        assert_eq!(
+            loaded
+                .animations
+                .iter()
+                .filter(|other| other.id == clip.id)
+                .count(),
+            1,
+            "ambiguous completion fixture"
+        );
+    }
+    let completion_skeleton = loaded.skeleton.clone();
     let actor = app
         .world_mut()
         .run_system_once(
@@ -175,6 +198,65 @@ fn production_actor_idle_and_battle_pose_capture() {
             },
         )
         .unwrap();
+    if let Some(clip) = completion_clip {
+        use ffxi_actor::animation::{LoopParams, SkeletonAnimationContext};
+        use ffxi_actor::skeleton_instance::{pose_world, RootTransform};
+        let mut context = SkeletonAnimationContext::new(
+            clip,
+            LoopParams {
+                num_loops: Some(1),
+                ..LoopParams::low_priority_loop()
+            },
+            None,
+        );
+        context.current_frame = context.animation.length_in_frames() - 0.5;
+        let mut frames = Vec::new();
+        let mut clocks = String::from("clip,stage,frame,complete\n");
+        for stage in ["last-sample", "complete", "held"] {
+            if stage != "last-sample" {
+                context.advance(0.5);
+            }
+            let pose = pose_world(
+                &completion_skeleton,
+                |joint| context.get_joint_transform(joint),
+                RootTransform::identity(),
+                &[],
+            );
+            let matrices: Vec<_> = pose.iter().map(|matrix| matrix.to_cols_array()).collect();
+            std::fs::write(
+                output.join(format!("{stage}-pose.json")),
+                serde_json::to_vec(&matrices).unwrap(),
+            )
+            .unwrap();
+            let slot = app
+                .world()
+                .get::<FfxiRenderActor>(actor)
+                .unwrap()
+                .skin_slot();
+            app.world_mut()
+                .resource_mut::<FfxiSkinRegistry>()
+                .set_skin_joints(slot, &pose);
+            frames.push(stable_capture(&mut app, target.clone()));
+            save_ppm(&output.join(format!("{stage}.ppm")), frames.last().unwrap());
+            clocks.push_str(&format!(
+                "{},{stage},{},{}\n",
+                context.animation.id.as_str(),
+                context.current_frame,
+                context.is_finished_one_shot()
+            ));
+        }
+        std::fs::write(output.join("clocks.csv"), clocks).unwrap();
+        assert!(context.is_finished_one_shot());
+        assert!(
+            frames[0] == frames[1],
+            "completion changed the last sampled pose"
+        );
+        assert!(
+            frames[1] == frames[2],
+            "completed motion did not remain held"
+        );
+        return;
+    }
     let aligned = std::env::var("KULUU_ACTOR_CAPTURE_ALIGNED").is_ok_and(|value| value == "1");
     let cases = if aligned {
         vec![

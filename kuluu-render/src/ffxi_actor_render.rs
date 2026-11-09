@@ -8505,14 +8505,9 @@ mod pose_resolution_tests {
         }
     }
 
-    /// The weapon draw and sheathe play their routine's motion clip exactly once. Driven the way the
-    /// live tick drives it — engage machine, then pose step — on the real Hume battle set at the
-    /// frame step a 60 fps render takes (half an authored frame per step). Both edges are covered:
-    /// while a transition window owns its slots the playhead only ever moves forward, and once the
-    /// clip has run out it sits on its last authored frame; the finished layer then hands its slot
-    /// back, which is also what gates the next registration.
+    /// Half-frame native steps verify draw/sheathe clips complete once, retain their last sampled positions, then release the occupied slots.
     #[test]
-    fn engage_transition_clips_play_once_and_hold_their_last_frame() {
+    fn engage_transition_clips_play_once_and_hold_their_last_sample() {
         let Some(loaded) = load_hume_m() else { return };
         let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
         let step = 0.5_f32;
@@ -8568,7 +8563,8 @@ mod pose_resolution_tests {
                         );
                     }
                 }
-                if (frame - length).abs() < 0.001 && overlay {
+                if ctx.is_finished_one_shot() && overlay {
+                    assert!(frame < length, "completion must retain a sampled position");
                     if id.as_str().starts_with("in") {
                         saw_draw_hold = true;
                     } else {
@@ -8591,15 +8587,15 @@ mod pose_resolution_tests {
             saw_drawing && saw_sheathing,
             "the script never drew or sheathed"
         );
-        assert!(saw_draw_hold, "the draw clip never held its last frame");
+        assert!(saw_draw_hold, "the draw clip never held its last sample");
         assert!(
             saw_sheathe_hold,
-            "the sheathe clip never held its last frame"
+            "the sheathe clip never held its last sample"
         );
     }
 
-    /// A weapon draw and sheathe play once and hold their end frame
-    /// (`engage_transition_clips_play_once_and_hold_their_last_frame`), and each is authored to end where the next
+    /// A weapon draw and sheathe play once and hold their last sampled position
+    /// (`engage_transition_clips_play_once_and_hold_their_last_sample`), and each is authored to end where the next
     /// motion takes over, so the bones it hands on change hands as the clips write them: while a slot blends away
     /// from a played-out transition clip, every bone that slot writes stands on its own record. The skeleton
     /// authority carried those handovers on top, which kept the weapon moving after the draw or sheathe had
@@ -8924,8 +8920,8 @@ mod pose_resolution_tests {
                     previous[slot] = None;
                     continue;
                 }
-                let (frame, length) = (ctx.current_frame, ctx.animation.length_in_frames());
-                crossed_end |= frame + 0.001 >= length;
+                let frame = ctx.current_frame;
+                crossed_end |= ctx.is_finished_one_shot();
 
                 if let Some((before_id, before)) = &previous[slot] {
                     if before_id == &id && frame < before - 0.001 {
@@ -8936,7 +8932,7 @@ mod pose_resolution_tests {
             }
         }
 
-        assert!(crossed_end, "the playhead never reached the clip end");
+        assert!(crossed_end, "the clip never completed");
     }
 
     /// A slot hands over only once its current layer is finished, so the disengage selection can ask for

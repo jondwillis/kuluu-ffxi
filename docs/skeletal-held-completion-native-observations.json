@@ -1,0 +1,119 @@
+{
+  "scope": "Finite motion sample retention; native correction from prepared original-resource observations.",
+  "parent_bead": "kuluu-next-3nho",
+  "corrective_bead": "kuluu-next-3nho.1",
+  "source_before": "13c7710",
+  "source_sha256": {
+    "ffxi-actor/src/animation.rs": "57b19aa6b9238e0cb33f02475045c7490346268dfb6d45144c914d3c0a0a654c",
+    "kuluu-render/src/ffxi_actor_render.rs": "2cfa55c3e3bb2dcc88b7f1609e157b5c13d8163bcd2fa7ddcacedb715eb27147",
+    "kuluu-render/tests/actor_pose_capture.rs": "65967ed2b60044aac12a458903fb1ebc9ef7bd7365f89829ef7d976fef1526ee"
+  },
+  "reference_contract": "docs/skeletal-terminal-key-observations.json",
+  "reference_identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "settings": "Direct original-instruction execution with installed bee and Hume resources. No live client, server, GPU, fonts, texture packs, addons or overlays.",
+    "local_reference_changes": "none in the identified research checkout"
+  },
+  "implementation": "Retain the previous sample position when finite cycles complete. Completed playheads stop advancing while lifetime and cleanup clocks continue. Unlimited requests retain wrapping, including the documented reverse case.",
+  "architecture": "SkeletonAnimationContext owns clock and completion state. SkeletonAnimator and ViewerCorePlugin retain integration and exclusive pose ownership. No new runtime hooks or resource lifecycle.",
+  "recorded_case": {
+    "input": "at00, 50 encoded samples, unit key rate, one cycle, 98 half-unit advances.",
+    "before": "Native holds frame 49; the prepared original holds clock 48.5.",
+    "after": "Native holds 48.5. Subsequent advances preserve the sample and loop count while cleanup time increases."
+  },
+  "tests": {
+    "actor": 130,
+    "dat": 749,
+    "renderer": 2204,
+    "ignored": 54,
+    "install": "Final suites use explicit October 30261006_0 DAT root.",
+    "coverage": [
+      "Exact forward completion",
+      "Overshot and multiple finite cycles",
+      "Unlimited wrapping",
+      "Zero-duration freeze",
+      "Documented reverse finite and unlimited cases",
+      "Repeated completed updates and cleanup time",
+      "Held transform and snapshot",
+      "Draw/sheathe no-replay and slot release"
+    ],
+    "lint": "Strict actor library/tests and renderer library/capture Clippy pass with -D warnings."
+  },
+  "rendering": {
+    "backend": "Metal",
+    "dimensions": [
+      512,
+      512
+    ],
+    "surface": "Offscreen",
+    "msaa": "Off",
+    "tone_mapping": "None",
+    "path": "SkeletonAnimationContext -> pose_world -> FfxiSkinRegistry and FfxiMaterialPlugin.",
+    "scenario": "Installed wlk0 clips requested as controlled finite motions on bee and HumeM fixtures. This does not change ordinary walking into a finite motion.",
+    "install": "October 30261006_0, no loader DAT overlays.",
+    "stages": [
+      "last-sample",
+      "complete",
+      "held"
+    ],
+    "matched_inputs": "Clip identity, pre-completion matrices and pixels match before/after.",
+    "results": {
+      "bee": {
+        "before": {
+          "pixel_changes_from_last_sample": {
+            "complete": 7955,
+            "held": 7955
+          },
+          "clocks": "clip,stage,frame,complete\nwlk0,last-sample,19.5,false\nwlk0,complete,20,true\nwlk0,held,20,true\n"
+        },
+        "after": {
+          "pixel_changes_from_last_sample": {
+            "complete": 0,
+            "held": 0
+          },
+          "clocks": "clip,stage,frame,complete\nwlk0,last-sample,19.5,false\nwlk0,complete,19.5,true\nwlk0,held,19.5,true\n"
+        },
+        "matched_input": true
+      },
+      "hume": {
+        "before": {
+          "pixel_changes_from_last_sample": {
+            "complete": 10631,
+            "held": 10631
+          },
+          "clocks": "clip,stage,frame,complete\nwlk0,last-sample,35.5,false\nwlk0,complete,36,true\nwlk0,held,36,true\n"
+        },
+        "after": {
+          "pixel_changes_from_last_sample": {
+            "complete": 0,
+            "held": 0
+          },
+          "clocks": "clip,stage,frame,complete\nwlk0,last-sample,35.5,false\nwlk0,complete,35.5,true\nwlk0,held,35.5,true\n"
+        },
+        "matched_input": true
+      }
+    },
+    "before_executable_sha256": "b699f9c2a4f04b9447117013532b9520edfb5ec01df495eb267e7d5148023a9f",
+    "after_executable_sha256": "7a5b69b4be51b843c720944e51501a8eec6d19c2e89c858cda78e7e2a5fff46a",
+    "inspected": [
+      "artifacts/held-completion-native-20261108/bee-comparison.png",
+      "artifacts/held-completion-native-20261108/hume-comparison.png"
+    ],
+    "review": "The before-state changes geometry at completion. Fixed completion and held frames are byte-identical to the last sample. Both models remain complete and textured.",
+    "cleanup": "Expected before-state test failures and successful corrected tests exited normally. No account or server used; Metal lease released."
+  },
+  "verification_checkout": "/private/tmp/kuluu-flying-death-20261108",
+  "final_source_note": "Final comment revisions do not alter the compiled behavior. Source copies use exact ownership guards; concurrent shared-tree changes are excluded.",
+  "limitations": [
+    "No live user-scene replay or reference GPU comparison.",
+    "Effective pinned-port frame pacing remains unobserved.",
+    "This capture drives a finite context directly; it does not cover full action selection or network dispatch.",
+    "Short, zero-rate and nonfinite resource policies remain outside this original terminal-sampling specification."
+  ],
+  "evidence_directory": "artifacts/held-completion-native-20261108"
+}
