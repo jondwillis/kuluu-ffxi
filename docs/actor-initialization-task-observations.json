@@ -248,5 +248,6 @@
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
   "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session.",
-  "scheduler_extension": "docs/actor-initialization-scheduler-observations.json"
+  "scheduler_extension": "docs/actor-initialization-scheduler-observations.json",
+  "constructed_actor_integration_followup": "docs/actor-constructed-initialization-observations.json"
 }

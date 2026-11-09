@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.2",
+  "status_scope": "Qualified controlled construction-to-initialization integration and delayed source-worker delivery after constructor-driven replacement. Live caller admission and rendered acceptance remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions. No community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Prepared selected actor, category 6, family 0, subtype 0 and component 9 input 272. Cached source file identity is 1572. Actor update nodes are paused.",
+    "predecessors": [
+      "docs/actor-shared-graphics-members-observations.json",
+      "docs/actor-source-worker-scheduler-observations.json",
+      "docs/actor-cached-source-dispatch-observations.json",
+      "docs/actor-component-write-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/constructed_initialization.py",
+    "recipe_sha256": "eab2d10078f1c9256168416f782e1e4a878ed67a76152bee0a137cd8c3c9611a",
+    "parent_recipe_sha256": "f9d814c0e0c2f24370d91925b1a33c567b2cc74839eaae11de6246822d3273b0",
+    "worker_recipe_sha256": "82c8de8347d78ce1847e7561d7ef382975206ecced55a344690642955d7547ab",
+    "interpreter_sha256": "3504764ee6b42afeb3ea58c61e5433f27ea57acc288001d53ab7c41ef99f6fe2",
+    "report_sha256": "b05df4016f0427a01069a83f751df17706ff33e6465a4f571bf095dc23dfe29a",
+    "additional_instruction_regions": {
+      "component_setter": {
+        "sha256": "f883b100f7cbcd64ade1a99a1de791364859e80f38413ae52e7ec399d04b8612",
+        "patches_hooks_wraps": []
+      },
+      "actor_ready": {
+        "sha256": "c529ef299868123b4da54ea9f3acdfc38f1fb51c7d6b20c452bdb92542e6d1de",
+        "patches_hooks_wraps": []
+      },
+      "weak_repair": {
+        "sha256": "f3433d760ad612bb8f016557029a70f4f84ced51162834a6d337faa742b6765d",
+        "patches_hooks_wraps": []
+      },
+      "weak_world_resolve": {
+        "sha256": "22f3d816ab7a8723811708a306b22f545c2dc8a19e358aea27944b93685f1cd6",
+        "patches_hooks_wraps": []
+      },
+      "local_collection_first": {
+        "sha256": "55730bf12eeac21dc9e8826096ff88e431435bbf8b9acb3d68cbf9e52d89f6fb",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 8,
+    "unique_executed_instructions": 3274,
+    "instruction_count_scope": "Combined constructor, setter, scheduler, dispatch, readiness, completion and teardown coverage. Fixture preparation is excluded.",
+    "mutation_controls": [
+      "perform_callback",
+      "component_store",
+      "instance_guard",
+      "context_free",
+      "worker_delete",
+      "registry_clear"
+    ],
+    "coverage": "Six initially ready/pending cases with zero, one or three pending ticks, plus ready and invalid delayed delivery after retirement/replacement.",
+    "execution": "Original base/descriptor/selected construction, component setter, initialization callback, cache lookup, worker construction, scheduling, readiness, weak resolution, completion and teardown execute.",
+    "provider_audit": "Each case records provider calls and rejects undeclared boundaries. Both shared actor-handle resolvers and the local collection traversal execute original instructions.",
+    "providers": {
+      "graphics": "Controlled backend query/creation/reference operations from the predecessor.",
+      "model_creation": "Animated model creation returns unavailable. Original model-root lookup still executes.",
+      "type_and_rng": "The predecessor opaque type-filter and RNG inputs remain controlled.",
+      "heaps": "Actor, descriptor, initialization task, resource worker and context endpoints retain logical lifetime guards.",
+      "selected_spatial_setters": "Two predecessor constructor spatial setters remain providers."
+    },
+    "shared_handles": "Three shared actor-handle records are prepared empty. This does not qualify populated global-handle search/repair behavior.",
+    "scheduler_isolation": "Actor update nodes are paused to exclude their unqualified frame-update bodies. Initialization tasks and resource workers execute original scheduler ticks.",
+    "replacement_isolation": "The replacement initialization task is held paused during delayed delivery. Its own callback cannot produce the observed completion mark.",
+    "invalid_source": "The fixture makes the source slot structurally invalid. Actual source disposal and reclamation are not executed.",
+    "source_ownership": "The prepared root retains one low owner count and its cache marker. Invalid-slot injection does not establish reachable reclamation under those counts."
+  },
+  "observations": [
+    {
+      "name": "constructed_source_dispatch",
+      "contract": "Actual selected construction creates the owned initialization task. The original setter supplies component 9, and the task invokes original source dispatch.",
+      "selection": "The tested ordinary branch resolves model input 272 to cached source file identity 1572.",
+      "limit": "The selected class and inputs remain controlled. This does not identify a live bee or other visible actor."
+    },
+    {
+      "name": "ready_source",
+      "contract": "An initially ready source publishes the tested fallback. Original readiness then permits owned initialization-task completion and deletion.",
+      "scope": "Primary publication remains empty. Animated model creation is unavailable, so task completion is not a rendered-actor readiness claim."
+    },
+    {
+      "name": "pending_source",
+      "contract": "A pending source creates a resource worker and context. The owned initialization task stays pending until original worker completion publishes the ready fallback.",
+      "cleanup": "The tested worker and context free once. Initialization-task and actor retirement also complete without guarded retired-storage access."
+    },
+    {
+      "name": "retirement_and_replacement",
+      "contract": "Retirement deletes the owned initialization task but detaches the source worker without cancelling its scheduler registration.",
+      "replacement": "Another real constructor reuses the registry index and tagged identity while assigning the next actor instance stamp.",
+      "scope": "This joins previously separate controlled construction, weak identity and source-worker observations. It does not establish live overlapping caller admission."
+    },
+    {
+      "name": "delayed_ready_delivery",
+      "contract": "After replacement, ready delivery resolves the reused weak identity but original publishing-phase admission rejects the earlier actor instance stamp.",
+      "output": "Replacement fallback, primary publication and completion mask remain unchanged."
+    },
+    {
+      "name": "delayed_invalid_delivery",
+      "contract": "After structural source-slot invalidation, original worker completion sets component 9 in the replacement actor completion mask. Its publications remain empty.",
+      "scope": "The mark-only branch differs from publishing-phase instance admission. The replacement initialization task is paused throughout this delivery.",
+      "limit": "This is a controlled state-transition result. The experiment does not prove a reachable live invalidation route or a game-visible stale update."
+    },
+    {
+      "name": "balanced_cleanup",
+      "contract": "All tested owned tasks, resource workers and contexts free once. Entity/scheduler registrations and both assignment-counter groups balance after final retirement.",
+      "ownership": "Shared graphics references return to the predecessor cache state. The prepared animation root owner count and cache marker remain unchanged."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Later integration reuses ActorPosePlugins and the appearance/lifecycle boundary. Guest state stays inside adapters.",
+    "identity": "Keep weak registry identity, actor instance admission, source validity and task ownership distinct.",
+    "completion": "Specify publication and completion-mark admission separately. A weak record that resolves after replacement does not prove matching instance ownership.",
+    "lifetime": "Native callback lifetime needs explicit admission and cleanup. Stronger stale-result rejection requires an explicit safety or enhancement contract.",
+    "profiles": "No production or profile changes. Preserve unverified baseline and live comparisons in the parent."
+  },
+  "remaining_acceptance": [
+    "Qualify real source invalidation/disposal routes and caller admission across replacement or disconnect.",
+    "Qualify populated actor handles, animated model creation and source/clip lifetime.",
+    "Execute normal actor updates and active replacement initialization around delayed completion.",
+    "Map class/category/component inputs to game-visible actors.",
+    "Verify matched native/reference scheduling, animation and cleanup scenarios."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+}
