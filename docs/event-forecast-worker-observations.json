@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.6.3",
+  "status_scope": "Partial original read-worker and callback evidence. Request descriptors, queue ordering, retries and valid-content admission remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions. No community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Prepared read-request records, synthetic forecast bytes and controlled filesystem/heap outcomes. No live client, account, server or rendering settings apply.",
+    "predecessor": "docs/event-delay-consumer-observations.json"
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-forecast-lifecycle-20261109/verify.py",
+    "recipe_sha256": "a285bc8acc0671c8cf989bd2a65539ecb43c9a7dd4eec43524a5cbdba0a83c6f",
+    "parent_recipe_sha256": "91de2f1441ce9b6b36359385a3ae7002871b9c18b4c24d9bb7452b420b4310cd",
+    "interpreter_sha256": "a9d3c794be84cdef3e90140ec575ed9f1635870e6f7a74038f971c4735767bac",
+    "report_sha256": "8bc30fd6a381abc87de5772227a91452aca9cdf80f580bc6ed31016945ef105d",
+    "additional_instruction_regions": {
+      "read_worker": {
+        "sha256": "06f629117e23209f440003cf2dd9bad06109683be92829e2e5bb276bb2d1147a",
+        "patch_overlap": [],
+        "hooks": [],
+        "wraps": []
+      },
+      "default_allocator": {
+        "sha256": "53bbe69914fb39f8c5ebdceac94a076c335c81281bfc8122903c36ba73f10073",
+        "patch_overlap": [],
+        "hooks": [],
+        "wraps": []
+      }
+    },
+    "controlled_scenarios": 13,
+    "unique_executed_instructions": 225,
+    "mutation_controls": [
+      "completion_pointer",
+      "completion_marker",
+      "worker_callback",
+      "worker_release"
+    ],
+    "execution": "Original read-worker control, default allocation callback, forecast completion callback and mode-one forecast consumption execute.",
+    "coverage": "Seven worker outcomes and six consecutive/repeated-delivery scenarios. Expected retired-storage reads are guarded diagnostics, not live crashes.",
+    "providers": "Filesystem size, open, read and close endpoints are controlled. Heap allocation/free endpoints maintain logical lifetimes; null freeing is accepted by the provider.",
+    "provider_audit": "Reached providers must belong to the six declared filesystem/heap endpoints. No provider substitutes the worker, default allocator or forecast completion callback.",
+    "interpreter_checks": 20,
+    "interpreter_scope": "Thirteen NEG/SBB boundary checks, five signed-condition checks and two repeated-store checks pass. No NEG or SBB executes in these worker scenarios.",
+    "lifetime_guards": "Logical freeing rejects duplicate release and later storage reads/writes. These guards do not execute operating-system heap internals.",
+    "sequence_limit": "Completion markers between workers are explicitly prepared. The original submission, queue and retry driver do not execute."
+  },
+  "observations": [
+    {
+      "name": "successful_worker",
+      "contract": "After size/open success, the default allocator reserves the requested size plus padding. Successful reading and closing precede the completion callback.",
+      "publication": "Completion stores the allocated buffer and success marker. Mode-one consumption copies the tested forecast bytes, frees the buffer, advances and yields.",
+      "limit": "The shared pointer and marker remain unchanged after consumption. Actual authored repeated-read admission is unqualified."
+    },
+    {
+      "name": "failure_before_completion",
+      "contract": "Size and open failures return worker failure without the forecast completion callback. Allocation failure also returns without that callback.",
+      "output": "The initially pending marker and empty shared pointer remain unchanged.",
+      "limit": "The enclosing request dispatcher may retry or report these results. Its behavior remains unexecuted."
+    },
+    {
+      "name": "read_or_close_failure",
+      "contract": "Read or close failure releases the allocated buffer through the default allocation callback. Forecast completion then receives a null buffer and negative result.",
+      "output": "Forecast completion frees null through the accepting heap provider, sets the failure marker, and preserves the prior shared pointer.",
+      "limit": "This qualifies the worker-supplied null argument. Original null-free internals and enclosing retries remain outside the fixture."
+    },
+    {
+      "name": "failed_allocation_cleanup",
+      "contract": "After the first allocation fails, the worker calls the default allocator with zero size and a null buffer.",
+      "output": "That callback attempts a padding-only allocation. If it succeeds in the controlled heap, its returned buffer is not freed by this worker path.",
+      "limit": "This is conditional residual allocation, not a reproduced live leak. Actual allocator behavior and enclosing retry admission remain unqualified.",
+      "follow_up": "kuluu-next-f6s0.18.11.8.6.3.1"
+    },
+    {
+      "name": "prior_pointer_after_error",
+      "contract": "A deferred worker error can leave the previous successful buffer published while setting a nonzero failure marker.",
+      "not_consumed": "If the earlier buffer remains allocated, mode-one consumption reads its earlier forecast bytes and releases it.",
+      "consumed": "If earlier consumption already freed that buffer, the next mode-one read reaches the logical retired-storage guard.",
+      "limit": "The sequence directly invokes workers with prepared markers. It does not prove live callback timing or a reachable game-visible failure."
+    },
+    {
+      "name": "repeated_consumption",
+      "contract": "A second mode-one consumption after a successful read reaches the retired-storage guard before another free.",
+      "limit": "Original mode-one code permits this controlled transition. Actual content and task admission may prevent it."
+    },
+    {
+      "name": "multiple_successes",
+      "contract": "Two successful workers before consumption publish the later buffer. The earlier allocated buffer remains unreleased in the tested sequence.",
+      "limit": "Actual queue serialization, overlapping task admission and later cleanup remain unqualified."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "The pure event controller and forecast provider need one explicit resource owner. Client integration remains through CutscenePlugin/DialogUiPlugin and the existing extraction.",
+    "contract": "Represent Pending, Ready and Failed separately. A nonzero completion marker alone cannot establish valid storage or current request identity.",
+    "cleanup": "Specify request identity, callback cancellation, consumption and disposal before implementing asynchronous native behavior.",
+    "policy": "Do not adopt conditional stale reads or residual allocation as baseline targets. Any stronger safety policy needs an explicit independent contract.",
+    "profiles": "No production or profile changes. Guest pointers and layouts remain inside ignored adapters."
+  },
+  "remaining_acceptance": [
+    "Execute original request construction, queue submission, FIFO/worker dispatch and retry/error handling.",
+    "Establish callback lifetime and event cancellation/disposal ownership.",
+    "Qualify valid-content overlapping requests and repeated-read admission.",
+    "Resolve conditional allocation cleanup and real null-free behavior where implementation requires them.",
+    "Implement independently in a later session, then verify reached native/reference scenarios."
+  ],
+  "artifacts": "artifacts/event-forecast-lifecycle-20261109"
+}

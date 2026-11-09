@@ -194,5 +194,6 @@
     "Qualify actual delivery readiness and integer clock production where integration requires them.",
     "Replay reached native/reference scenarios with owned accounts and effective baseline settings before closing paired fidelity.",
     "Keep live frame timing, visible presentation, packet delivery and whole-client numerical fidelity open."
-  ]
+  ],
+  "forecast_worker_extension": "docs/event-forecast-worker-observations.json"
 }
