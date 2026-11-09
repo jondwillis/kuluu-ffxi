@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "topic": "Original cancellation marker ownership across actor instruction contexts",
+  "original_build": {
+    "packed_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e"
+  },
+  "prior_observations": "docs/event-cancel-binding-observations.json",
+  "owner_contract": [
+    "Opcodes 46 and 66 write shared event-control desired/current cancellation markers. Their marker destinations do not depend on the actor instruction context.",
+    "Each opcode uses the supplied actor context only to advance that context\u2019s instruction cursor.",
+    "An enable from one actor context and a disable from another update the same shared markers. The peer actor context remains unchanged.",
+    "Desired/current cancellation state therefore belongs to the shared event-control owner, rather than independent copies in each actor VM."
+  ],
+  "readiness_scope": "Explicit readiness fixtures distinguish desired-only writes from desired-and-current writes. They establish neither a default value nor equivalence to native bootstrap readiness.",
+  "verification": {
+    "two_context_sequences": 6,
+    "original_opcode_executions": 12,
+    "context_orders": "Both A/B and B/A",
+    "ready_fixture_values": [
+      0,
+      1,
+      255
+    ],
+    "checks": [
+      "Exact non-stack write destinations and order",
+      "Executing actor cursor advancement",
+      "Peer actor bytes unchanged",
+      "Actor bytes outside the instruction cursor unchanged"
+    ],
+    "private_report": "artifacts/event-cancel-marker-ownership-20261109/report.json",
+    "private_report_sha256": "e5d7d0da496b9f61a9e8aa94dbd17fea71009a4241d67205c8bd0eb927df655d",
+    "private_seal": "artifacts/event-cancel-marker-ownership-20261109/seal.json"
+  },
+  "limits": [
+    "This qualifies destination ownership, not parent/child scheduling, complete lifecycle, or live behavior.",
+    "No native implementation was read or changed. Independent implementation remains separate."
+  ],
+  "activity": "Offline original-instruction execution only. No client, endpoint, input, DB, server, world, or new hook activity occurred."
+}
