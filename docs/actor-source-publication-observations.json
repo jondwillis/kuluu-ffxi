@@ -287,5 +287,6 @@
   "reclamation_extension": "docs/actor-source-reclamation-observations.json",
   "model_registration_extension": "docs/actor-model-registration-observations.json",
   "creation_extension": "docs/actor-creation-source-observations.json",
-  "appearance_source_extension": "docs/actor-appearance-source-observations.json"
+  "appearance_source_extension": "docs/actor-appearance-source-observations.json",
+  "complete_reset_followup": "docs/actor-reset-observations.json"
 }

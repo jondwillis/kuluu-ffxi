@@ -151,5 +151,6 @@
     "Qualify live callback admission, serialization, replacement and disconnect; verify matched native/reference behavior."
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
-  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session.",
+  "complete_reset_followup": "docs/actor-reset-observations.json"
 }

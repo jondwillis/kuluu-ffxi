@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.2",
+  "status_scope": "Qualified complete original base actor reset with empty model storage. Extends earlier interior instance-stamp observations; full constructor hierarchy and live re-entry remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions. No community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Prepared actor storage with zero/nonzero poison, empty model root, original virtual table and controlled global counters. No live client or graphics settings apply.",
+    "predecessors": [
+      "docs/actor-source-publication-observations.json",
+      "docs/actor-selected-constructor-observations.json",
+      "docs/actor-initialization-scheduler-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/actor_reset.py",
+    "recipe_sha256": "1cde2b7f33b116320e7f04bb8a31a30c73e36e1a8e1eb8617dea6b3d25ca1f57",
+    "parent_recipe_sha256": "ba886738fef31eb7819bae45eb6c635b645c8397380448ca78707a18aafe6807",
+    "interpreter_sha256": "687768d1a9511903dbca630d7c0cc063bf8ce2f2bd1a65286b19df9137673580",
+    "report_sha256": "933461bb52d50f1cf55a8e865a55cd8abdd19deeee76c924b07a5e9c216ed57e",
+    "instruction_regions": {
+      "actor_reset": {
+        "sha256": "a94e8bd5c287fd4e762ee4b4457a18b1c230f66745cf2be508e90a8263b8828c",
+        "patches_hooks_wraps": []
+      },
+      "reset_flag": {
+        "sha256": "9b5bfed3b1265e6fafe0fe7418fe26b59368ab7bbb3789e599acd37a37135f61",
+        "patches_hooks_wraps": []
+      },
+      "empty_model_select": {
+        "sha256": "e824ba8b307965ca680d6e09fca7346d4c0934fe5fdf5b37ce45a408343fbb91",
+        "patches_hooks_wraps": []
+      },
+      "model_root": {
+        "sha256": "b185eed3e098fd3dc404ff66db8be1121a2a2610cf0814ec915e002304c9bccf",
+        "patches_hooks_wraps": []
+      },
+      "copy_four": {
+        "sha256": "c8494e2ea8f463ff02cffae02565e0ff384cd2932fa8caa758a7dac6b66ffd39",
+        "patches_hooks_wraps": []
+      },
+      "copy_three": {
+        "sha256": "53e3711d652bb5ad817356ae118c27d97b6dfdb12f3a693be04dcab6e86e9d63",
+        "patches_hooks_wraps": []
+      },
+      "component_publication": {
+        "sha256": "83730eb8d0306981abb92b179f3dac26586660f3f7961637d90fd47186020fd1",
+        "patches_hooks_wraps": []
+      },
+      "virtual_0x1fc": {
+        "sha256": "da224660531c0a8904e75916df28e443d7b68268f836995ef9727d840efaba7c",
+        "patches_hooks_wraps": []
+      },
+      "virtual_0x31c": {
+        "sha256": "64ff6d4167205b3b4b9f673bd12d6286fc2f442fd63512ef747d67e251516b36",
+        "patches_hooks_wraps": []
+      },
+      "virtual_0x324": {
+        "sha256": "1dd9f8e051c91387ce90d7813f3a28838fc462c9f22fa76d87972071d1421c54",
+        "patches_hooks_wraps": []
+      },
+      "virtual_0xa8": {
+        "sha256": "2213864859aa996a2475b1d8e773a76918b00ee65e85d5b5503514a7aa698da1",
+        "patches_hooks_wraps": []
+      },
+      "virtual_0xb0": {
+        "sha256": "da726ba9855c01fb244cf14374d7efa6318f3e146d8ce7813c436285ff7cf6e1",
+        "patches_hooks_wraps": []
+      },
+      "virtual_0xb8": {
+        "sha256": "655786370a4883a3cf33499d082c79239f90fcfadf98eb7395251ae6c0fb9fc5",
+        "patches_hooks_wraps": []
+      },
+      "virtual_0xc0": {
+        "sha256": "5eb99d123883b90ab92fc8d37b773571825ac1a5176eb1c01a7f3f10fcb9fe58",
+        "patches_hooks_wraps": []
+      },
+      "virtual_0xc8": {
+        "sha256": "c0a5e6b55fe01deb7e84a6ed6d6562ac1f9a582dc7871dd6fc49ffdf3026c683",
+        "patches_hooks_wraps": []
+      },
+      "virtual_0x54": {
+        "sha256": "ea78363aa9656763c7e0f0daf54800c3b7da19b8a4fb197cb5b45c406e4ea932",
+        "patches_hooks_wraps": []
+      }
+    },
+    "virtual_table_sha256": "e6120722733792533c27c4de76866ecf47c0323052618772455f1ad04338bac2",
+    "positive_cases": 29,
+    "unique_executed_instructions": 455,
+    "instruction_count_scope": "Fixture preparation is excluded. Combined count includes stale-publication rejection prefixes.",
+    "mutation_controls": [
+      "stamp_store",
+      "stamp_increment",
+      "primary_clear",
+      "pending_clear",
+      "task_field_clear",
+      "default_motion",
+      "first_group_increment"
+    ],
+    "coverage": "24 reset cases, two injected pending-task cases and three reset-to-stale-publication sequences.",
+    "execution": "Complete original reset, actual virtual setters, vector copies, empty model traversal, weak-record reset and stale publication guard execute.",
+    "providers": "Fixture preparation retains predecessor providers. No provider substitutes an invoked reset callee or the stale-publication path.",
+    "constants": "Original binary bytes seed vector and floating-point comparison constants.",
+    "storage": "Reset uses prepared storage. This does not execute the full ancestor constructor hierarchy or allocate model resources.",
+    "counter_inputs": "Three pairs of four-entry counter groups cover ties, differing minima and a signed negative input. Semantic group roles remain unqualified.",
+    "static_direct_callers": [
+      {
+        "range_sha256": "96a37cd90fbd9c67dbc015dd4c26d72141579a34e37971e8e92300eba39d8bc5",
+        "scope": "static direct call; indirect reachability is not excluded"
+      },
+      {
+        "range_sha256": "47f7e3fdfa663d58892c8d53ef1a4ce6ec170502c9f636c6718615afe0d94821",
+        "scope": "static direct call; indirect reachability is not excluded"
+      },
+      {
+        "range_sha256": "bc191265ac0fde4a7340ac0961c1090d0a6c55ab94a284114808d0ccabc76805",
+        "scope": "static direct call; indirect reachability is not excluded"
+      },
+      {
+        "range_sha256": "a803f1ae969ed2dfa1b01e496f506e5076d2b100b28f5a45d6b7094485f558ed",
+        "scope": "static direct call; indirect reachability is not excluded"
+      },
+      {
+        "range_sha256": "2b159724b2b33d4c189c84edc79d011fa1c008422cf4dd20cb2a05ba1a90b44d",
+        "scope": "static direct call; indirect reachability is not excluded"
+      },
+      {
+        "range_sha256": "d99304cc0acef70378b9d831def7a791ac79dd6ab4c842c78384a8b00e6f8801",
+        "scope": "static direct call; indirect reachability is not excluded"
+      }
+    ]
+  },
+  "observations": [
+    {
+      "name": "instance_stamp_producer",
+      "contract": "Reset copies the current shared 32-bit counter into the actor instance stamp, then increments the shared counter with rollover.",
+      "scope": "This executes the complete reset around the previously qualified interior stamp stage. It does not establish global uniqueness after counter wrap."
+    },
+    {
+      "name": "reset_to_stale_publication",
+      "contract": "Two injected reset calls assign consecutive stamps. Original publishing-phase component publication carrying the earlier stamp leaves primary publication and resource counts unchanged.",
+      "coverage": "Includes counter transitions through the 32-bit maximum and zero.",
+      "limit": "Only the stale publishing branch executes. Mark-only behavior remains the separate predecessor contract. This is not a scheduled live replacement scenario."
+    },
+    {
+      "name": "default_motion_names",
+      "contract": "Reset assigns the four default motion names idl?, wlk?, run? and btl?.",
+      "limit": "This does not establish which motion drives a live bee, mount or other visible actor."
+    },
+    {
+      "name": "source_and_readiness_fields",
+      "contract": "Reset clears the primary source publication and pending readiness marker. The tested fallback publication field remains unchanged.",
+      "scope": "No resource-release or heap-free call occurs in the measured reset path. Resource ownership and full teardown remain separately qualified."
+    },
+    {
+      "name": "pending_owned_task",
+      "contract": "Reset clears the actor task field. With an injected pending task, the original scheduler still contains that task afterward and no task is freed.",
+      "limit": "Actual callers may exclude this state. Field clearing does not prove cancellation, nor does this test establish a reachable live task leak."
+    },
+    {
+      "name": "counter_group_assignment",
+      "contract": "For each tested four-entry group, reset selects the first signed minimum, stores its index, increments that counter and sets the actor assignment marker.",
+      "limit": "Group meaning and full balancing/re-entry cleanup remain unqualified."
+    },
+    {
+      "name": "direct_caller_inventory",
+      "contract": "Six identified original function ranges contain direct calls to reset. Their byte identities and exclusion checks are recorded.",
+      "limit": "Static direct-call coverage does not exclude indirect or external callers. It does not establish live re-entry admission."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the appearance/lifecycle extraction. Guest state remains inside adapters.",
+    "identity": "Keep actor-instance stamps distinct from registry tags, resource slots and task identity.",
+    "reset": "Specify publication reset, readiness reset and task cancellation independently. A cleared task field does not establish that work stopped.",
+    "ordering": "Retirement must preserve callback lifetime separately from stale-publication rejection.",
+    "profile": "No production composition changes. Define baseline and intended safety differences before independent implementation."
+  },
+  "remaining_acceptance": [
+    "Execute the full ancestor actor and descriptor constructor hierarchy.",
+    "Qualify populated model state, source ownership and full cleanup around reset.",
+    "Determine actual re-entry, replacement, disconnect and pending-task caller admission.",
+    "Map default motion selection to live bee, mount and other affected actor scenarios.",
+    "Verify matched native/reference lifecycle and visible animation behavior."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+}
