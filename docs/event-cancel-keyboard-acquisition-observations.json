@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "topic": "One original keyboard acquisition path and pinned SDL Escape provenance",
+  "original_build": {
+    "packed_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e"
+  },
+  "prior_observations": "docs/event-cancel-binding-observations.json",
+  "authority": {
+    "original": "Identified October instructions and initialized device-format/remap data. Function maps and translations selected spans only.",
+    "port": "Pinned feca host acquisition source, separately identified below. Port mappings do not establish original Windows physical behavior."
+  },
+  "original_contract": {
+    "device_identity": "The original creation call passes the system-keyboard GUID recognized by the pinned DirectInput adapter.",
+    "data_format": "The original keyboard format contains 256 bytes and 256 objects, with identity offsets from zero through 255.",
+    "acquisition": "The examined update reads sampled keyboard bytes and buffered offset/data events from that same device.",
+    "mapping": "Reached layout selectors zero, two, and three preserve device offset one. Both examined original remap tables leave that offset unchanged.",
+    "fresh_press": "A sampled down byte or buffered down event at offset one produces logical state mask 0x02 when the previous held marker is clear.",
+    "hold_release": "With zero elapsed time, an already held key does not produce that fresh-press mask. Release clears it.",
+    "consumer": "The original mode-one keyboard getter reads mask 0x02 at the selected numeric code. This getter ran after each acquisition case.",
+    "nomenclature": "Masks identify bit values, not bit positions. The earlier optional-device provider tests mask 0x08."
+  },
+  "pinned_port_contract": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "source_hashes": {
+      "reference/xi-on-anything/runtime/portable/input.c": "ae2f4652d275fff65f10c8527155424a813194ddea1d02edebf50850b0ddee30",
+      "reference/xi-on-anything/runtime/portable/dinput.c": "43e4a34d06ac0dd3aada918197cf414b34ca1d6d03787abf550fe6f573629bfc",
+      "reference/xi-on-anything/runtime/portable/input.h": "da5f7cc37759c5f86ecdef00f3e52ef8bf33336e961bcbf63cb2884d8caca2ed",
+      "reference/xi-on-anything/runtime/portable/user32.c": "69dc29f8589596bcc124063ef0e5bb785554c0601579849dec133b26dc18853d",
+      "reference/xi-on-anything/third_party/sdl3/include/SDL3/SDL_scancode.h": "d5e3bb25b523b61ed354189919f2bcb058f0f2fa08e0529ce8e21480937c8ca5"
+    },
+    "physical_mapping": "The unchanged pinned host conversion maps SDL_SCANCODE_ESCAPE to device code one. SDL Return maps elsewhere; unknown scancodes map to zero.",
+    "host_event": "The host input handler converts SDL keyboard events to the device-indexed state and buffered keyboard events. Down uses mask 0x80; up uses zero.",
+    "adapter": "The DirectInput adapter identifies the original GUID as a keyboard. Its state and buffered-event methods publish the same indexed host data.",
+    "scope": "Escape therefore supplies default logical binding 15 through this pinned SDL host path, subject to the previously qualified input/category/modifier/event gates."
+  },
+  "verification": {
+    "original_acquisition_cases": 36,
+    "original_device_creation_call_site": true,
+    "original_distinguishing_mutation_controls": 1,
+    "unchanged_host_conversion_controls": 3,
+    "time_scope": "Device API replies are explicit fixtures. Initial time acquisition is bypassed with zero elapsed time; conversion is controlled and repeat firing is unexercised.",
+    "private_report": "artifacts/event-cancel-keyboard-acquisition-20261109/report.json",
+    "private_report_sha256": "141fd9666a480a7cf0ecb9a805bdb490ed28fe0538fa01700a3eb1ad50e09de8",
+    "private_host_report": "artifacts/event-cancel-keyboard-acquisition-20261109/host-report.json",
+    "private_host_report_sha256": "2a7b21c83d090596edcb17acd9e06dadf1b7e02d4eba23472100a67bcfa82db1",
+    "private_seal": "artifacts/event-cancel-keyboard-acquisition-20261109/seal.json"
+  },
+  "remaining_gates": [
+    "Live hardware delivery, focus, frame timing, and event-cancel behavior remain unverified.",
+    "Original Windows physical key labels and keyboard-layout acquisition outside this pinned SDL path remain unqualified.",
+    "Gamepad button provenance and full configuration loading are outside this bounded path.",
+    "Complete enable/reset lifecycle and opaque successful-query service effects remain open."
+  ],
+  "handoff": "Keep physical acquisition, logical cancellation, and event lifecycle separate. Native implementation belongs to a later independent session.",
+  "activity": "Offline only. No client, endpoint, input, DB, server, world, or new hook activity occurred."
+}
