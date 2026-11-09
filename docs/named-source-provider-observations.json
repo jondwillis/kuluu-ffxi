@@ -331,7 +331,7 @@
   "remaining": {
     "parent": "kuluu-next-2z6w.9.14 remains in progress.",
     "publication_writers": "kuluu-next-2z6w.9.14.2 retains live class selection, actual publication writes, pending/replacement handoff, unload and disconnect ownership.",
-    "sampling": "Clock gating is qualified here. Pending-root record consumption still needs canonical evidence before readiness integration.",
+    "sampling": "docs/actor-source-publication-observations.json qualifies126 pending-root pose cases with actual readiness helpers. Actual loader transitions remain unqualified.",
     "paired_fidelity": "No new native implementation or matched live comparison occurred in this research turn."
   },
   "limits": [
@@ -340,5 +340,6 @@
     "Directory ownership, slot allocation/reuse, cache reclamation, background loading and thread serialization remain outside this execution.",
     "Malformed or cyclic ancestry is not qualified. Normal resources use the initialized self-root convention.",
     "No production source or client executable was changed. No game account, settings or server state was used. Raw layouts remain ignored."
-  ]
+  ],
+  "publication_extension": "docs/actor-source-publication-observations.json adds callback publication, instance-token stamp and root sampling evidence. The parent live acquisition acceptance remains open."
 }

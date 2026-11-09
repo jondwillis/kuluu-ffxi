@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Partial research evidence. This Bead remains open for actual model application, request dispatch, class selection and full replacement/unload ownership.",
+  "scope": "Original component-publication callback, instance-token stamp stage and pending-root record sampling. No production implementation or live verification.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions. Inherited adapters independently match the original DLL, unpacked image, text and metadata.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled actor/category inputs, source publications, resource roots, model providers and initialized pose records. No live client, server, graphics, fonts, packs, addons or overlays.",
+    "source_helper_specification": "docs/named-source-provider-observations.json",
+    "sampling_predecessors": [
+      "docs/skeletal-overlay-policy-observations.json",
+      "docs/skeletal-chain-readiness-observations.json"
+    ],
+    "class_limit": "Controlled category, selector and component cases are not mappings from live actors, equipment or packet fields."
+  },
+  "publication_method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/verify.py",
+    "recipe_sha256": "f2735d956029715ac3c05de0d7fed2090a2a12e2bfdd4cf17522bd7673cfad10",
+    "provider_recipe_sha256": "3ec31ab63916b45c50f04c489c940d7c71fb908f2a6f2074a8b9982ed320bcd0",
+    "interpreter_sha256": "687768d1a9511903dbca630d7c0cc063bf8ce2f2bd1a65286b19df9137673580",
+    "report_sha256": "9e05f58f3c4bc9c4373e07320bada2694464143f1d1f81a3e0200e43c0a4b988",
+    "instruction_region_sha256": {
+      "owner": "a5f2c6cbc3f4ad779eb831838d233f36afe1f74d9d312093e073bb6f84f6562c",
+      "clear": "cfb6b8a1991ff40bd7515f0a7fa58e3c1e69a3cc1b053cfcece9d80fe89ce3d5",
+      "finish": "784a09f0d8f565203707149f04dbefb0041893334689aa8485f37f02a879790b",
+      "ancestor": "7a1142d4c747ad160ae7ceced6ab8b0a762752fae337210f85895146fb9be31a",
+      "component_a": "b7ebf5e82a426fd44b4c331ac4d327f81e26cdf4ecd21393b5e9b33a81a4f909",
+      "component_b": "c96d6f0718c157777f752a078523000c81fc5d37ff30eed133b963c1af7d8292",
+      "list_head": "dadecdeeff0b9454fd9dc08c558a9148187b2b1bec017fe8b92430570b86012a",
+      "reference_index": "77882af1ed51df9b961fc85e1a50c56c02f9127ee98eb4cd8defb2b67e7d18b9",
+      "reference_record": "36f4debcc8cf1227915cbd889959e6c51e9a4753ace5b56b76aa0d8436e5b95a",
+      "reference_table": "861c5083d44d25ee9dd0c4cc5d6d5087dbb9ff35c95e99bbc043d6e0d8eab34a",
+      "constructor": "301e080db11dd6e20740a2620865570dc5da07c7163fcc0428e95434801515fa",
+      "destructor": "4e6e52a92bdc39d9ebcffb3c67c228d4d3fd7af805cfafcd85446738f0ba1805",
+      "clear_role": "00818a0d046a8fc69ce75d9dec25e3b40ddd363c0121f39e1dc3c840c05c9e00",
+      "request": "9915f09033697b4fed85dfe62b7a4b84db386e36efabba1eb6978aa5fd66f363",
+      "simple_once": "15f312867db4dc04b8f7dd321fd2e77ab262cae07fe5dca904e055e586fd33f8",
+      "register_sync": "c3bba9b594fce6844533ff98602386e01037f7a6bcaba570a607546e45981b60",
+      "register_raw": "0bb669a8289e626759139f2ea5829a3f31a91cdb8ba72a8718238ab222ec3e21",
+      "append_sync": "b02e6f31022280ce0561365d2cd9fe60bc400cd4ffc0a052278528a500ce356a",
+      "append": "7a8de544dde8de3ea791c11889462b831a85b1b76da1872d1bc23c6456376858",
+      "tail": "c38b6b47c2eac66eacf951799fbeff1c2e2e1b4149736296aaa0781adea44dbc",
+      "node_constructor": "12effcd5a7ce45a6d021a8c364212b9e0b17967a41e092c2cc0c05c9205d385d",
+      "node_base_constructor": "f08b49db89b5a16a1fb12d30b374ca926095f84b6f81948db34ee758b76e02dc",
+      "set_speed": "b4f3c0e5997d991ad194c8fd1a9871303aefe560b0803af4a518d7cd41634389",
+      "set_resource": "6d731f768f8834c3595c479205dc6991ea8b4b940958f6be330f60aa9373eef1",
+      "get_resource": "4295f3006be6812b669f3dc6a78c1ad8b21e55fc0ee32528b95c80a27b22da20",
+      "get_time": "19e310ae533415c7c2ecaae5a9ae76ceb279a761c43623981f57a65d33a93da0",
+      "get_resource_id": "c8cc0b90c656bd6a43ec1c5684c1a494142d2fce4803153d9b1a0944cad7e281",
+      "schedule_retire": "199aff5d6afaa31e77294f1cf807aa63351e52f36aee0a4818cf301375f08f6e",
+      "end_once": "589ffb54efcb828f5302b2e5d9674ee247d7adc7505d531aef67f3feed0a308a",
+      "weight_update": "0a9488ac5e8db3a3713029bf4fbc34d38bf6b80bbf444e9cf6b601eaa9dd6733",
+      "delta": "5c2c793729be3838f6665fd292862cbb9a96f32b2fe95145bc872ba065c44383",
+      "role_weight_update": "2a8b825cd1b2f4624a457894cfc192215d2a9acd37d376dcd162626be23d56a2",
+      "role_clock_update": "d92827c17556acb5f1723eb6b90293dc7c55b7ae23600f5f64bb681d376ab692",
+      "clock_update": "6e1ccab0c2592f2f64fc51a674f9692e88a138058c0237cb75fcc7c360b813e1",
+      "tick": "a773299c2c0cf088cd919f5e457aba0c7cea26036947c813159da21afb1dfd92",
+      "noop": "36d47cc8d966d56973b08ec4cc447306dca1ce7bde92ec1aa6476057cf336315",
+      "count": "bfb8469202c92f7325f58eeaa127db8f1af86f3e5e8e0fab5ccf1cfa934c66c4",
+      "remove": "7df1f15867e7cafda5fe2154798b1c9eb3a5b75f4cab9e7ae58752fdcdb953ca",
+      "predecessor": "d15bd55ab8cce8e0b7b46ab9de7b5e422c18870e427dbc1f071bc6f1d697c967",
+      "destroy": "19916765c7036225cb0f0953d09f1ed2f69c8ca84b6bce50f0a64442b284e8ad",
+      "release": "12689b6e3ef289f6619cc0c445b8b79997032779e230786b88ce1d67b0e6c072",
+      "base_destroy": "d2ee415e28fbfb9ffbeaf3635b95ab3a791fad10a3b3c400c091e8c2553906a9",
+      "request_reset_prefix": "9abdd5d1caabd29e05290ca6282e6d001d36c2b5ead9f324b284513093818133",
+      "prepare_motion": "82ece8e01bc25c646393a0fdc4bed55b0eb91d9b462a7aa92d28ece2f0d10394",
+      "file_mapping": "22678588b06f4aeebd3bffbc21cc86522e542c711a5b1f03f3462c30137c1d0d",
+      "loading_file": "3ce189b8bdb3ba762a2c5a17c4beea980d95b1b8a9b880873a2695dce1430217",
+      "map_one": "ad93df78671988b8ae01cf9cd7c334278627a4a0cd912cc33419af0ba502ffa4",
+      "map_two": "2393734cdb9f87e401ecbb41876dba921a45261acf9123d6c324a478fbf9b30d",
+      "map_three": "899082a4d3671184898d561ebb95947adc03c4a3545e2006bde2fa161f3ca2fe",
+      "map_four": "1826d7756ef8ab8d392b0bcdd8e149b3ea4b86b7c4babccc3b7c2783e19906a4",
+      "named_request": "8dd73a1bba13cca6946202eccc404094fccfbd1f73e2b676b872edfd60b32ec1",
+      "role_has_finished": "c3f519213fba09bd82253a758efb34a04d15d1f36e644514f30d57eb1bc108f0",
+      "finished": "c0e76c9b4f40a2978b854adb82f6436ecfb21a608647dc3434144341bb1c90b4",
+      "kind": "ee40e8b32eeefbf5961e4d450791bcb91f031fc76fd62862454a143727838981",
+      "family": "681c505a84fb1a4ac21facbbea29e5abbf02fd064f2e9f368e418408c1f495e4",
+      "source_primary": "cef90dba21c01e1e007a85d80e6be4893c8527c55716b495a216a2787ee340cd",
+      "source_fallback": "6f03dc69f279644fd834dba918cbfd4956f8f3e9dccd64fdc878f921354d30ec",
+      "source_ready": "26ca432fc353f181d30e15b92d9faa2b054eb605bd6ac18bf785aea724c7a4c8",
+      "slot_live": "b8b34a2816144aa74d906658ba510392291136f6b9184e976ebae6f976100be9",
+      "root": "510acc652771e2cf34f936ee94f69876829d7579c5c58d824652b99584aff125",
+      "root_state": "d6ccbe4a9cb7d4d84ad07a36c28437558486d0ebb2561f161ebec27b76c6788a",
+      "retain": "af1882e1f3fcf815aa6d83cda5eda07fede0edd92a17282ef4f79de6b61bd824",
+      "release_ref": "ea94c5ef93f728ee983bcdc816372eb4df5031165b569db696a0bb7eec753b78",
+      "source_parent": "4d629a591980fa67f44dd75cfdf22487af3011f7d39f39f2ab6be4bae5af75df",
+      "component_publication": "83730eb8d0306981abb92b179f3dac26586660f3f7961637d90fd47186020fd1",
+      "publication_assign": "ef31f3b51e41bba681ee4a49ed024de74a54a17b4101fed2565a0589a86bdd7f",
+      "fallback_assign": "b369870918e7ba11fdfc97fdf7c919ff60d90b68117727b59294cc5684f64433",
+      "instance_stamp_stage": "0bca9e29b01ea0a1d65376838e87a798a3f00d0e1f68cd3d8851d6959ab3caaa"
+    },
+    "positive_cases": 2308,
+    "unique_executed_instructions": 231,
+    "case_groups": {
+      "publication_matrix": 2304,
+      "instance_stamp_and_stale_guard": 3,
+      "same_instance_ordered_candidates": 1
+    },
+    "execution": "The complete callback, direct publication assignments and original retain/root helpers execute. The instance-token producer executes an identified interior initialization stage.",
+    "providers": "The special category predicate, model access, model application and absent component metadata are explicit adapters. Publication writes and retain effects are original instructions.",
+    "interpreter_limit": "The adapter adds arithmetic right-shift results for the selected callback. Its following AND overwrites flags before any use. This is not a general CPU-emulation claim.",
+    "exact_checks": [
+      "primary/fallback publication target",
+      "original explicit retain count and resource ownership deltas",
+      "actor-instance token comparison and stamp advancement",
+      "publication-visible state at model-application entry",
+      "component marker behavior",
+      "provider query and application order"
+    ],
+    "mutations": {
+      "instance_guard": "Inverting the actor-instance guard invokes model providers for a stale publishing callback.",
+      "primary_retain": "Removing explicit retention leaves the new root without its expected extra owner.",
+      "primary_destination": "Writing the fallback field instead of the primary field changes the observed publication.",
+      "instance_stamp": "Removing stamp advancement leaves the next instance token unchanged."
+    }
+  },
+  "sampling_method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/sample_readiness.py",
+    "recipe_sha256": "40a2648507353c2b3337ba148cf8634c0804c0d3ed988f66b589d523c584cc4c",
+    "parent_recipe_sha256": "2918f094575cb7856e5dfd47a504704e62e1b6449b6c6473ace01a4a33b9a50b",
+    "interpreter_sha256": "32bde36a02d739950ec183b70256985eb3af730dee92238dcfcd4830e31da2f8",
+    "report_sha256": "0d550079572cb05fbb3d6eaaebf3ea8128652af4d6026cdd0b1f365fe29d2f3a",
+    "instruction_region_sha256": {
+      "owner": "a5f2c6cbc3f4ad779eb831838d233f36afe1f74d9d312093e073bb6f84f6562c",
+      "clear": "cfb6b8a1991ff40bd7515f0a7fa58e3c1e69a3cc1b053cfcece9d80fe89ce3d5",
+      "finish": "784a09f0d8f565203707149f04dbefb0041893334689aa8485f37f02a879790b",
+      "ancestor": "7a1142d4c747ad160ae7ceced6ab8b0a762752fae337210f85895146fb9be31a",
+      "component_a": "b7ebf5e82a426fd44b4c331ac4d327f81e26cdf4ecd21393b5e9b33a81a4f909",
+      "component_b": "c96d6f0718c157777f752a078523000c81fc5d37ff30eed133b963c1af7d8292",
+      "list_head": "dadecdeeff0b9454fd9dc08c558a9148187b2b1bec017fe8b92430570b86012a",
+      "reference_index": "77882af1ed51df9b961fc85e1a50c56c02f9127ee98eb4cd8defb2b67e7d18b9",
+      "reference_record": "36f4debcc8cf1227915cbd889959e6c51e9a4753ace5b56b76aa0d8436e5b95a",
+      "reference_table": "861c5083d44d25ee9dd0c4cc5d6d5087dbb9ff35c95e99bbc043d6e0d8eab34a",
+      "constructor": "301e080db11dd6e20740a2620865570dc5da07c7163fcc0428e95434801515fa",
+      "destructor": "4e6e52a92bdc39d9ebcffb3c67c228d4d3fd7af805cfafcd85446738f0ba1805",
+      "prepare": "ddaa936fd6be4209cc59773a796cb48d10ad8cdf80f92c822fd517e0dc3eac01",
+      "pose_pass": "7c5965a16c6610eebfbce76e6fd2692daa2652f36927f3b1d2d4fc776432e2b8",
+      "layer": "4b596bb1d03d4e9a0fb37e45830a48b84f85f8aaf3c74d9a0ea8d51733f2df1b",
+      "layer_count": "bfb8469202c92f7325f58eeaa127db8f1af86f3e5e8e0fab5ccf1cfa934c66c4",
+      "clip": "f1ba7683bb437bdda7c932f890d9761028120219c6ae6118bb5b5a2754b8bb7a",
+      "policy": "cb062ad0287eface88ab66c16263731936ebc87636c9ab15351a00816ffad98d",
+      "publish_claim": "410f3744762d5aa4c9ae9b8f63eb0852a5b1db78f5eac8294fc9dd6a36a9569b",
+      "initial_sampler": "23523d8d2d0d9cd747600de54ab7fc520bb1acc95fd14b036f51265e3cbb2203",
+      "merge_sampler": "66b0c97a995f6fc60e5a1b9ca115851ed08a80a0bb6334a545c957e14c6fc366",
+      "vector_merge": "9fdee59a81054c380d4e412fe2ac5f3f8ad1d32f885e9d726d38d532716813bd",
+      "quaternion_merge": "b0d9e05ef34994fb06134057bffc2235845de12e8f65ea8ecbd2f54106795feb",
+      "quaternion_constructor": "d1b0800bb779c0422ef79ba903e2f0a793d9e932095eb34c4715f6dad65866e3",
+      "quaternion_initialize": "d1203fc53b2629e3bf141c5f7003fb94bd96cf4d06a2901c33e8a6f9e0b6b004",
+      "quaternion_destructor": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "slot_live": "b8b34a2816144aa74d906658ba510392291136f6b9184e976ebae6f976100be9",
+      "source_ready": "26ca432fc353f181d30e15b92d9faa2b054eb605bd6ac18bf785aea724c7a4c8",
+      "root": "510acc652771e2cf34f936ee94f69876829d7579c5c58d824652b99584aff125",
+      "root_state": "d6ccbe4a9cb7d4d84ad07a36c28437558486d0ebb2561f161ebec27b76c6788a"
+    },
+    "positive_cases": 126,
+    "unique_executed_instructions": 666,
+    "cases": "Seven roles, ready/non-ready root states, three ancestry depths and two positive sample weights.",
+    "execution": "Original preparation, pose pass, layer dispatch, clip dispatch, readiness, slot validation, root-state access and authored-channel samplers execute.",
+    "providers": "Resource lookup and vector-copy providers preserve the earlier initialized constant-channel fixture. Original readiness replaces its old stub.",
+    "checks": "Exact sampler dispatch counts and constant translation records within absolute1e-5.",
+    "mutation": "Inverting root readiness suppresses a ready clip and changes its records to initialized defaults."
+  },
+  "observations": [
+    {
+      "name": "instance_guard",
+      "contract": "The publishing phase compares the supplied instance token with the current actor token before source writes or model queries. Mismatches return without those effects.",
+      "scope": "This guard identifies an actor instance. Request cancellation and ordering within the same actor instance remain outside the observed callback."
+    },
+    {
+      "name": "instance_stamp",
+      "contract": "The selected initialization stage stamps the current shared counter into the actor and advances that counter.",
+      "replay": "Two serial stamps at the same controlled address produce distinct tokens. A publishing callback carrying the prior token is ignored; the current token is accepted.",
+      "limit": "Only the identified stamp stage executes. Full construction/destruction, live defaults, threading and complete wraparound lifetime safety remain unqualified."
+    },
+    {
+      "name": "phase_distinction",
+      "contract": "The mark-only phase sets the selected component marker without the publishing phase\u2019s instance-token check. It performs no source write or model query.",
+      "limit": "The caller-level meaning and allowed sequencing of these phases are unqualified. They are not labeled success and failure."
+    },
+    {
+      "name": "publication_selection",
+      "contract": "The designated component selects primary or fallback publication through the controlled category and zero/nonzero selector branches. Other tested components leave these publications unchanged.",
+      "ownership": "The primary branch stores the candidate and explicitly retains it. The fallback assignment helper copies the candidate without that explicit retain.",
+      "limit": "Model application is an adapter and may own additional references in the real client. This does not establish complete source ownership or replacement cleanup."
+    },
+    {
+      "name": "publication_before_model_application",
+      "contract": "The qualified source write and explicit retain occur before model lookup and model application.",
+      "pending": "These prefix effects persist in fixtures where model providers return no model or the supplied root has non-ready state.",
+      "limit": "The upstream dispatcher may impose readiness preconditions. This does not prove those pending inputs occur during normal live delivery."
+    },
+    {
+      "name": "component_marker",
+      "contract": "In the publishing phase, a matching token and non-null candidate reach model lookup. A model-application path reaches the component marker afterward.",
+      "missing_model": "When both controlled model providers return no model, that path exits without setting the marker, even after a source publication changed.",
+      "missing_candidate": "A null publishing candidate returns before publication or model queries."
+    },
+    {
+      "name": "same_instance_order",
+      "contract": "Both controlled publishing candidates are accepted when they carry the same current instance token. Delivery in new-then-old order restores the old publication.",
+      "limit": "The accepting model adapter does not represent real cancellation or replacement handling. This is a caller-ordering requirement, not a demonstrated live stale-model bug."
+    },
+    {
+      "name": "pending_root_sampling",
+      "contract": "The pose path calls the original root-readiness helper before sampling a clip. Non-ready roots suppress both initial and merge sampling in these fixtures.",
+      "fallback": "A base role leaves initialized records when unavailable. Higher roles allow lower base records; unavailable overlays leave the lower base contribution.",
+      "binding": "Together with the preceding clock study, the covered root predicate can gate both clock advancement and record availability.",
+      "scope": "This does not establish live loader transitions, changed root state during one pass, or new channel-arithmetic behavior."
+    }
+  ],
+  "publication_examples": [
+    {
+      "inputs": {
+        "designated_component": true,
+        "primary_selector_enabled": true,
+        "instance_matches": false,
+        "publishing_phase": true,
+        "resource_present": true,
+        "model_provider_available": false,
+        "root_ready": false
+      },
+      "output": {
+        "primary": "old",
+        "fallback": "old",
+        "new_root_count": 1,
+        "old_root_count": 1,
+        "retain_calls": 0,
+        "component_marked": false,
+        "events": []
+      }
+    },
+    {
+      "inputs": {
+        "designated_component": true,
+        "primary_selector_enabled": true,
+        "instance_matches": true,
+        "publishing_phase": true,
+        "resource_present": true,
+        "model_provider_available": false,
+        "root_ready": false
+      },
+      "output": {
+        "primary": "new",
+        "fallback": "old",
+        "new_root_count": 2,
+        "old_root_count": 1,
+        "retain_calls": 1,
+        "component_marked": false,
+        "events": [
+          [
+            "model_get",
+            false
+          ],
+          [
+            "model_optional",
+            false
+          ]
+        ]
+      }
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins before Requests and the7m8.11.1 appearance/lifecycle boundary. Give source publication one active owner.",
+    "events": "Keep actor-instance identity, request/component identity and callback phase distinct. Do not infer per-request cancellation from the actor-instance guard.",
+    "retention": "Preserve candidate ownership independently of model availability. Establish actual handoff and release ordering through the real model application before integration.",
+    "readiness": "Current root readiness can supply clock and sampling availability in the qualified paths. Preserve queued ownership through publication changes.",
+    "profile": "Retain the existing native application selection. Snapshot stability, cancellation changes and replacement policy require explicit qualified baseline or enhancement selection."
+  },
+  "remaining_acceptance": [
+    "Actual actor/class and component mapping from controlled installed-model fixtures.",
+    "Model application and component metadata effects, including old-source release and ownership handoff.",
+    "Request registration, cancellation, callback phase meaning and ordering for multiple requests in one actor instance.",
+    "Complete initialization, equipment/model replacement, unload/disconnect and source-slot reuse.",
+    "Thread/publication serialization and matched reference/native live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored adapters and this public specification changed. Independent implementation remains a later session after its affected contracts are qualified."
+}
