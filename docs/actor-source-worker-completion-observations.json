@@ -91,7 +91,8 @@
     "destruction": "Attachment destruction/reset, worker base destruction and base resource unlink execute with absent attachments and zero registration fields.",
     "providers": "Initial queue submission, scheduler insertion, model lookup/application, absent metadata and heap allocation/free remain providers.",
     "guard": "After setup, guarded actor reads and writes fail when the registry entry is absent. This models inaccessible actor storage without executing actor deallocation.",
-    "checks": "Stack balance, publication, component marker, context-before-worker free ordering, pending preservation and absence of guarded actor access."
+    "checks": "Stack balance, publication, component marker, context-before-worker free ordering, pending preservation and absence of guarded actor access.",
+    "constructed_scheduler_followup": "docs/actor-source-worker-scheduler-observations.json"
   },
   "observations": [
     {

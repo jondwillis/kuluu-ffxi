@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Qualified cached dispatcher submission through original worker construction, attachment and scheduler-driven completion/deletion. Loading and live retirement ownership remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions; no reconstructed source or community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Category-six cached pending root, matching actor registry, original scheduler construction and controlled heap/model endpoints. No live client or server.",
+    "predecessors": [
+      "docs/actor-source-worker-completion-observations.json",
+      "docs/actor-source-attachment-observations.json",
+      "docs/actor-initialization-scheduler-observations.json",
+      "docs/actor-cached-source-dispatch-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/worker_scheduler.py",
+    "recipe_sha256": "82c8de8347d78ce1847e7561d7ef382975206ecced55a344690642955d7547ab",
+    "parent_recipe_sha256": "0adce1f726b90d08aaecef214b5d19a90ce840afe0de81c0f601bb75bed49fc8",
+    "report_sha256": "3a428d61b1fd10828dec8f5de51c18d81d3e91d13eefbe6b699620e4073496ae",
+    "instruction_regions": {
+      "worker_submit": {
+        "sha256": "32ffc64fbb27e8afe7b2b0f5d1b904547387b8f5bf768f5c9579d6a8ab57d378",
+        "patches_hooks_wraps": []
+      },
+      "worker_construct": {
+        "sha256": "d7b089486e98e67cb3a8bb99166e9b16f684fe40cd3732afb9f3e8aff5e462ba",
+        "patches_hooks_wraps": []
+      },
+      "base_construct": {
+        "sha256": "d86842b8f1d260fd25a0b739d2338175becf66c8ea9bfb09d5fb21af6ae3cd0c",
+        "patches_hooks_wraps": []
+      },
+      "header_construct": {
+        "sha256": "3fdbdde07fae0e71ed4498c01c0d3c5cd42c698c8bc4f75b882fa2fdb8d7f1fd",
+        "patches_hooks_wraps": []
+      },
+      "base_register": {
+        "sha256": "b952e46fd7e03c8936256e139f1c363310f0d7ce50995596566ca398a3039b06",
+        "patches_hooks_wraps": []
+      },
+      "attachment_construct": {
+        "sha256": "e4081933546f68fbcd2e3212bf1bfcf250b8c851f324aac4fbcf9bc570409f59",
+        "patches_hooks_wraps": []
+      },
+      "attachment_first": {
+        "sha256": "0c7f93843f5cdf1b0b13ad33c1932b9f14920be829157d369c08167874e78d55",
+        "patches_hooks_wraps": []
+      },
+      "attachment_second": {
+        "sha256": "221c6414c56aa3544e99c6fd5c836c7ec47328bdf6bf82f704b98163ebd79e99",
+        "patches_hooks_wraps": []
+      },
+      "actor_special": {
+        "sha256": "02676c6089769af1b96cc5a3087be1923dbd3a77ac25a701b1daf5b0c12806c6",
+        "patches_hooks_wraps": []
+      },
+      "actor_attach_first": {
+        "sha256": "6386c2f52acb5b68f79787521737512e121aa5fb838f215bed05149ceee6220a",
+        "patches_hooks_wraps": []
+      },
+      "actor_attach_second": {
+        "sha256": "0da543cd8c66a47e538db3c29cfe35177d445bf311d359654753ef798f098434",
+        "patches_hooks_wraps": []
+      },
+      "detach_first": {
+        "sha256": "c3e6b7f03fe6b289db6e80eb79beda60412354cbce89fad1a91e7dba18757bb9",
+        "patches_hooks_wraps": []
+      },
+      "detach_second": {
+        "sha256": "08c980bd84df16b2e3b2c6edc7b9dc4553968ee268ae399cc62355de2b676620",
+        "patches_hooks_wraps": []
+      },
+      "actor_remove_first": {
+        "sha256": "5e74cfe0382443fea4f1c89fef573cbf189b98777ecfc3cb86d1e59f37fed369",
+        "patches_hooks_wraps": []
+      },
+      "actor_remove_second": {
+        "sha256": "a5593f9904f5714bea12cc3949c737f4ac2578d3dee2b8f1ce73ccab9232ac39",
+        "patches_hooks_wraps": []
+      },
+      "notify_first": {
+        "sha256": "d858ed570649605aaae0bb6ec7262b3414cc55263deae4f7b55d30ba8942380b",
+        "patches_hooks_wraps": []
+      },
+      "notify_second": {
+        "sha256": "915be670e409a061d53acab488466aa2fa7cf713c46b1cea510aec13b7d72588",
+        "patches_hooks_wraps": []
+      },
+      "weak_owner_resolve": {
+        "sha256": "fa96712f3763315fface870f11cf07db9f3a5805578710076d5c4acba6ab09a5",
+        "patches_hooks_wraps": []
+      },
+      "scheduler_construct": {
+        "sha256": "b49f836e83d5c34555d626b452d26aa32cca0543e664a068219b3db4aa1b591c",
+        "patches_hooks_wraps": []
+      },
+      "scheduler_tick": {
+        "sha256": "0d986d0ec68d800f52abee12d7531f05d2d25775243a8fd972a02ae6a62391fe",
+        "patches_hooks_wraps": []
+      },
+      "scheduler_append": {
+        "sha256": "208f90b68c0270053303bf65286e06086bd9086b762452deebfebc45ebaffa83",
+        "patches_hooks_wraps": []
+      },
+      "scheduler_register": {
+        "sha256": "65caf0807b1b14ebad0a2fd635f1d9f68f56b71081f09ab7c5f6d3d511e16420",
+        "patches_hooks_wraps": []
+      },
+      "scheduler_insert": {
+        "sha256": "142dee42aa644ecfe719f466c81c1a418fc7b8ae61bd2db72df86ec92d3ec4ad",
+        "patches_hooks_wraps": []
+      },
+      "scheduler_unlink": {
+        "sha256": "e26aeaed45a61581e340de4467f2677743c266109b0f5b4082a60e06243a7000",
+        "patches_hooks_wraps": []
+      },
+      "resource_detach": {
+        "sha256": "99858480c1276e107b809e831caf3ba4511d8354fb78a0378012c2b3864c5923",
+        "patches_hooks_wraps": []
+      },
+      "scheduler_dispatch": {
+        "sha256": "285418aa6b62cc68e2ec0da09ff8d132c348af3e53adc4d5c2998400ecb26bcd",
+        "patches_hooks_wraps": []
+      },
+      "post_poll": {
+        "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+        "patches_hooks_wraps": []
+      },
+      "actor_attachment_cleanup": {
+        "sha256": "36e6d1b6f61b117c7aeb98fabe2f7c2c560d8be60fb4107255dad13d4bbaa7cc",
+        "patches_hooks_wraps": []
+      },
+      "attachment_cleanup_first": {
+        "sha256": "4039ffd87a8078245299e9241e94e8bb3dc18543ee8828ec4a40b44ee472cb1b",
+        "patches_hooks_wraps": []
+      },
+      "attachment_cleanup_second": {
+        "sha256": "fc9b171f9e9d99483f34f46cae8642edc40a63737eabe7af80159e3e46008449",
+        "patches_hooks_wraps": []
+      },
+      "attachment_keep_first": {
+        "sha256": "01cb47d078b4841b8408ec4fe278efa83115c6f6e101972987507d2b2b57dcf0",
+        "patches_hooks_wraps": []
+      },
+      "attachment_keep_second": {
+        "sha256": "01cb47d078b4841b8408ec4fe278efa83115c6f6e101972987507d2b2b57dcf0",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 24,
+    "unique_executed_instructions": 1161,
+    "mutation_controls": [
+      "unlink_cursor",
+      "attachment_unlink",
+      "register_dispatch"
+    ],
+    "coverage": "Two model availability states, matching/changed actor instances, zero/one/three pending ticks and optional detachment with injected registry removal.",
+    "execution": "Original dispatcher, queue submission wrapper, resource/worker/attachment constructors, actor attachment methods, scheduler registration/ticks and completion/deletion execute.",
+    "providers": "Heap allocation/free, model lookup/application and absent metadata remain explicit providers. Root readiness and registry removal are injected state changes.",
+    "guard": "During scheduler ticks, worker reads fail after its free endpoint. Inspections outside execution can still read mapped fixture storage.",
+    "checks": "Actual queue links, registration, pending preservation, source counters, attachment removal, context-before-worker freeing, instance rejection and stable following ticks."
+  },
+  "observations": [
+    {
+      "name": "constructed_registered_worker",
+      "contract": "A non-ready cached dispatch allocates a worker, initializes its base and embedded attachment, registers it, and attaches it to the actor first list.",
+      "source": "The worker stores the source token and context without increasing the tested source counter.",
+      "second_owner": "The original dispatcher submits no second attachment target in this covered path."
+    },
+    {
+      "name": "scheduler_count_scope",
+      "contract": "Construction marks this worker with a scheduler flag. Its linked queue entry does not increase the scheduler reported count.",
+      "fixture": "The prepared scheduler has sixteen anchor entries. Adding the worker creates seventeen linked entries while the reported count remains sixteen.",
+      "limit": "Do not interpret that field as the total linked-resource count."
+    },
+    {
+      "name": "pending_ticks",
+      "contract": "Zero, one or three controlled pending ticks leave the worker registered, context allocated and actor attachment present. Source counters remain unchanged.",
+      "timing": "These are explicit scheduler invocations. Real frame cadence and asynchronous loading timing are outside this study."
+    },
+    {
+      "name": "scheduler_completion_cleanup",
+      "contract": "After readiness changes, scheduler polling executes original completion. Worker destruction removes its actor attachment and scheduler entry before freeing worker storage.",
+      "cleanup": "The completion context and worker are each freed once. The following tick preserves the sixteen remaining anchor entries.",
+      "guard": "No worker read occurs after its free endpoint during the tested ticks."
+    },
+    {
+      "name": "changed_actor_instance",
+      "contract": "A changed actor-instance token suppresses source publication while preserving context, attachment and scheduler cleanup."
+    },
+    {
+      "name": "detachment_and_registry_removal",
+      "contract": "Original actor attachment cleanup detaches the pending worker without cancelling its registration or releasing its completion context.",
+      "sequence": "After injected registry removal and source readiness, scheduler completion skips publication and frees context and worker.",
+      "limit": "The actor remains mapped. Actual registry invalidation and deallocation ordering remain unqualified."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the existing appearance/lifecycle extraction. Keep binary layouts inside adapters.",
+    "lifetime": "Keep worker registration, attachment ownership, context lifetime and source leases distinct. Queue presence does not establish source retention.",
+    "ordering": "Process admitted completion before source publication and pose Requests. Remove scheduler ownership and actor attachments before worker storage release.",
+    "cleanup": "Preserve identity rejection and exactly-once cleanup across pending actor detachment. Verify real retirement invalidation separately.",
+    "profile": "No production composition changes. Unsafe lifetime effects are not a fidelity target."
+  },
+  "remaining_acceptance": [
+    "Uncached resource loading, error transitions and source-owner release while workers wait.",
+    "Actual registry invalidation/deallocation ordering and complete populated actor teardown.",
+    "Direct cancellation and completion-context ownership outside normal completion.",
+    "Source retirement, cache-list maintenance and slot reuse during queued requests.",
+    "Real model effects and matched native/reference live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only an ignored research adapter and public specifications changed. Production behavior is unchanged."
+}
