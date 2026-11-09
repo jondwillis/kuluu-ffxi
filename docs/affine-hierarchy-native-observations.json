@@ -117,5 +117,10 @@
     "Invalid parent graph termination remains a separate native finding uyu8.",
     "Parent r5i5 retains matched scene/live acceptance."
   ],
-  "evidence_directory": "artifacts/affine-hierarchy-native-20261108"
+  "evidence_directory": "artifacts/affine-hierarchy-native-20261108",
+  "actor_dispatch_qualification": {
+    "specification": "docs/skeletal-actor-matrix-dispatch-observations.json",
+    "finding": "The covered actor caller selects separate cumulative-scale dispatch. Direct-affine numerical acceptance does not establish actor-dispatch baseline fidelity.",
+    "followup": "kuluu-next-r5i5.4"
+  }
 }

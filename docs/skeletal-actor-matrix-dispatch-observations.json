@@ -1,0 +1,304 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.10.1",
+  "scope": "Original ordinary actor caller from preparation through sampling, record consumption, matrix construction and final scale dispatch. Research only.",
+  "identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Direct original-instruction execution with initialized contexts. No renderer, baseline profile, account, server, fonts, addons or overlays were exercised."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/root-motion-dispatch-20261108/verify.py",
+    "verifier_sha256": "f8aaa4ac93ff9d3fb68b7a0163cf5343bdd253d94966a8d1e9ae84e68d84e8fc",
+    "report_sha256": "944a649559bd911299e1b83b9898eb8522696fb672279247c9fb9b64ca4b3171",
+    "parent_verifier_sha256": "13d270aee1359f88a4d06c5449d8c8f0f0f4821a043ef1f47ce89bf7ce2e21db",
+    "interpreter_sha256": "80942e9e9d857fd2a1c18e23967d291d9b872944ffe2b581576058a6234ae503",
+    "executed_region_sha256": {
+      "owner": "a5f2c6cbc3f4ad779eb831838d233f36afe1f74d9d312093e073bb6f84f6562c",
+      "clear": "cfb6b8a1991ff40bd7515f0a7fa58e3c1e69a3cc1b053cfcece9d80fe89ce3d5",
+      "finish": "784a09f0d8f565203707149f04dbefb0041893334689aa8485f37f02a879790b",
+      "ancestor": "7a1142d4c747ad160ae7ceced6ab8b0a762752fae337210f85895146fb9be31a",
+      "component_a": "b7ebf5e82a426fd44b4c331ac4d327f81e26cdf4ecd21393b5e9b33a81a4f909",
+      "component_b": "c96d6f0718c157777f752a078523000c81fc5d37ff30eed133b963c1af7d8292",
+      "list_head": "dadecdeeff0b9454fd9dc08c558a9148187b2b1bec017fe8b92430570b86012a",
+      "reference_index": "77882af1ed51df9b961fc85e1a50c56c02f9127ee98eb4cd8defb2b67e7d18b9",
+      "reference_record": "36f4debcc8cf1227915cbd889959e6c51e9a4753ace5b56b76aa0d8436e5b95a",
+      "reference_table": "861c5083d44d25ee9dd0c4cc5d6d5087dbb9ff35c95e99bbc043d6e0d8eab34a",
+      "constructor": "301e080db11dd6e20740a2620865570dc5da07c7163fcc0428e95434801515fa",
+      "destructor": "4e6e52a92bdc39d9ebcffb3c67c228d4d3fd7af805cfafcd85446738f0ba1805",
+      "matrix_copy": "887a0b8b7b4e2ec2e79fdb29777c6b7e4a27d6ac8d730546fb0d4cbb469f3424",
+      "quaternion_initialize": "d1203fc53b2629e3bf141c5f7003fb94bd96cf4d06a2901c33e8a6f9e0b6b004",
+      "consume": "6cb40a767b2bc10053c7cfb002ea4ed7424e2d78c1637d650d3de7beb939402b",
+      "matrices": "a87cd8005b25dcd08afbc6a9dcc276431c6edd16e1565e966959e351b73a731a",
+      "normalize": "0948d20708fb0e7f8603c1088f1e58d3ed525513413f7b9c7f58b430991092bc",
+      "quaternion_multiply": "a3b14036cb33bd278b878c6041af3efe237694d671ba6d62141feda75f8fb263",
+      "quaternion_constructor": "d1b0800bb779c0422ef79ba903e2f0a793d9e932095eb34c4715f6dad65866e3",
+      "quaternion_destructor": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "quaternion_to_matrix": "2ce1702feed71b07ffaf6f26ae41e59ab5ba95d5dfca057fcc37121d72263366",
+      "matrix_rotate_quaternion": "cb4b8ec7d7cfcc203aadd6eb086c379e223e3b8c11cef18744e0b3e892b05a2f",
+      "matrix_constructor": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
+      "matrix_destructor": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "matrix_identity": "1dc89ba85abd00c4e67114d4c721469595cca073a8ad8816458e30a7051bef79",
+      "matrix_yaw": "5fb3fdcfac2f264e2e304cd9049d01205fc15daea64040c56c2632991ab876c3",
+      "matrix_scale": "1cfa01ff839f96063e8feee9178b9380f69734a2807f300311ae88eeba820794",
+      "matrix_translate": "77d334f4999b067188cbdee8e86540a93883c066d307eb57135446dbec7e9919",
+      "matrix_multiply": "ceac57f95448804f7673efb8110f63a868b5dfc8b88ce29e008fb125890d086c",
+      "vector_multiply": "0bce0c3f023eb4a60d81bcfae278cc0c16c2a1c7650fd369d93bb7f51e1a4775",
+      "vector_copy": "53e3711d652bb5ad817356ae118c27d97b6dfdb12f3a693be04dcab6e86e9d63",
+      "transform_vector_in_place": "79e383fa17111f4121a2d41864f3ed5682632ae2b7357f086b76bcfa3572ed75",
+      "transform_vector": "9cf8521d8a44db111f66d83a29b0197b9050ddaab878896a2b78aad5628b49c7",
+      "actor_pose_owner": "d9c230ffc1c3e126aaf89ffb482ef807732c1c26fef9082703c0030a8dc810ef",
+      "matrix_dispatch": "9840eb204fc9293080ee0488ec37f92cee29c0bebf284a4e1f4589c5dee16679",
+      "matrix_right_scale": "a0823d2893e18f19f65d2f367cd85157ec54ff18a786ada16beda8cc8c500392",
+      "prepare": "ddaa936fd6be4209cc59773a796cb48d10ad8cdf80f92c822fd517e0dc3eac01",
+      "pose_pass": "7c5965a16c6610eebfbce76e6fd2692daa2652f36927f3b1d2d4fc776432e2b8",
+      "layer": "4b596bb1d03d4e9a0fb37e45830a48b84f85f8aaf3c74d9a0ea8d51733f2df1b",
+      "layer_count": "bfb8469202c92f7325f58eeaa127db8f1af86f3e5e8e0fab5ccf1cfa934c66c4",
+      "clip": "f1ba7683bb437bdda7c932f890d9761028120219c6ae6118bb5b5a2754b8bb7a",
+      "policy": "cb062ad0287eface88ab66c16263731936ebc87636c9ab15351a00816ffad98d",
+      "publish_claim": "410f3744762d5aa4c9ae9b8f63eb0852a5b1db78f5eac8294fc9dd6a36a9569b",
+      "initial_sampler": "23523d8d2d0d9cd747600de54ab7fc520bb1acc95fd14b036f51265e3cbb2203",
+      "merge_sampler": "66b0c97a995f6fc60e5a1b9ca115851ed08a80a0bb6334a545c957e14c6fc366",
+      "vector_merge": "9fdee59a81054c380d4e412fe2ac5f3f8ad1d32f885e9d726d38d532716813bd",
+      "quaternion_merge": "b0d9e05ef34994fb06134057bffc2235845de12e8f65ea8ecbd2f54106795feb"
+    },
+    "providers": [
+      "sampling readiness returns available for initialized resources",
+      "resource lookup returns the supplied fixture resource",
+      "sampling frame conversion uses host math.trunc; all frame inputs are zero"
+    ],
+    "execution": "Original instructions execute continuously from initialized preparation through consumption and both ordinary matrix-dispatch calls. The earlier attachment-routing locals and external root matrix are controlled fixture inputs.",
+    "patches": "Covered spans and constants exclude declared reference patches, hooks and wrappers.",
+    "record_absolute_tolerance": 1e-05,
+    "matrix_absolute_tolerance": 5e-05,
+    "arithmetic": "Python finite arithmetic approximates bounded x87 instructions. Hardware bit-exactness and exception delivery remain unqualified."
+  },
+  "coverage": {
+    "caller_matrix_contexts": 1170,
+    "root_bind_contexts": 18,
+    "scale_rotation_contexts": 24,
+    "roles": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "topologies": [
+      "chain",
+      "siblings"
+    ],
+    "admission": [
+      "all enabled",
+      "all disabled",
+      "first and third enabled"
+    ],
+    "external_root_matrices": [
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        2.220446049250313e-16,
+        0.0,
+        -1.0,
+        0,
+        0.0,
+        1,
+        0.0,
+        0,
+        1.0,
+        0.0,
+        2.220446049250313e-16,
+        0,
+        3,
+        7,
+        -2,
+        1
+      ],
+      [
+        1.8421219880057702,
+        0.0,
+        -0.7788366846173009,
+        0,
+        0.0,
+        3,
+        0.0,
+        0,
+        1.5576733692346019,
+        0.0,
+        3.6842439760115404,
+        0,
+        -1,
+        5,
+        2,
+        1
+      ]
+    ],
+    "sampled_root_y_nonzero_contexts": 420,
+    "root_bind_sample_y": [
+      -3,
+      0,
+      2.5
+    ],
+    "root_bind_offsets": [
+      [
+        0.5,
+        1,
+        2
+      ],
+      [
+        0,
+        -2,
+        0
+      ]
+    ],
+    "nonroot_scales": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        -1,
+        2,
+        3
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        3,
+        4
+      ]
+    ],
+    "direct_affine_differences": 27,
+    "vertical_suppression_controls": 4,
+    "private_scale_call_bypass_controls": 1,
+    "dispatcher_guard_controls": [
+      {
+        "kind": "missing_model",
+        "matrices_unchanged": true,
+        "helper_calls": 0
+      },
+      {
+        "kind": "unsupported_mode",
+        "matrices_unchanged": true,
+        "helper_calls": 0
+      }
+    ]
+  },
+  "observations": [
+    {
+      "name": "root_translation",
+      "contract": "The covered caller retains all sampled root translation components, adds the root bind offset, and converts the combined vector to [-z,y,x]."
+    },
+    {
+      "name": "external_root_transform",
+      "contract": "The controlled external root matrix transforms the ordinary root pose and its descendants. No extra vertical suppression occurs in either covered dispatch pass."
+    },
+    {
+      "name": "root_bind_offsets",
+      "contract": "Positive, zero and negative sampled Y combine with nonzero root bind offsets. Their translation effects propagate through both covered topologies."
+    },
+    {
+      "name": "blocked_records",
+      "contract": "Canonical prepared records on blocked bones still consume their bind offsets and ancestor transforms. Persistent admission does not remove these matrix records."
+    },
+    {
+      "name": "separate_scale_dispatch",
+      "contract": "The covered actor route first composes orientation and translation, scaling each child offset by cumulative parent scale. A final pass applies cumulative scale to each completed world basis."
+    },
+    {
+      "name": "scale_policy_distinction",
+      "contract": "This actor dispatcher differs from the previously selected direct affine helper. Their results are not interchangeable under rotated nonuniform ancestor scale."
+    },
+    {
+      "name": "guards",
+      "contract": "A missing model or unsupported dispatcher mode leaves the controlled matrices unchanged and calls no matrix helper."
+    },
+    {
+      "name": "discrimination",
+      "contract": "Suppressing sampled root Y changes the controlled output. Privately bypassing the final scale call changes the scaled control output."
+    }
+  ],
+  "scale_counterexample": {
+    "parent_scale": [
+      2,
+      3,
+      4
+    ],
+    "child_rotation": "quarter-turn about Z",
+    "actor_dispatch_child_x_basis": [
+      6.845708355740499e-08,
+      1.9999998807907104,
+      0.0
+    ],
+    "direct_affine_child_x_basis": [
+      0,
+      3,
+      0
+    ],
+    "conclusion": "Both are observed original contracts in different routines. Actor baseline selection must follow the qualified caller path."
+  },
+  "implementation_direction": {
+    "owner": "Reuse ffxi-actor skeleton_instance, ViewerCorePlugin and the actor feature extraction tracked by kuluu-next-7m8.11.1.",
+    "vertical_root": "Preserve sampled root Y in baseline pose composition. Keep optional vertical locking explicit. Do not move entity translation or grounding ownership into skeletal composition.",
+    "matrix_policy": "Select actor-dispatch scale composition separately from direct affine composition. Use one policy consistently for initial pose and authority recomposition.",
+    "baseline_integration": "kuluu-next-2z6w.9 requires kuluu-next-2z6w.10 and kuluu-next-r5i5.4. Existing direct-affine native checks do not satisfy actor-path baseline acceptance.",
+    "separation": "Implement independently in a later session from this semantic specification. No native client source changed during this research."
+  },
+  "limits": [
+    "Initialized original caller begins at preparation; look-at and attachment routing disabled.",
+    "Readiness, resource lookup and integer conversion sampling providers are inherited from the parent adapter.",
+    "No live actor input, mount or attachment matrices, installed clips, accounts, server or renderer exercised.",
+    "External root matrices are controlled inputs, not qualified actor world-transform production.",
+    "Python floating-point approximates finite x87 arithmetic; matrix absolute tolerance 5e-5.",
+    "The full caller entry and prior attachment-index production are not executed. Attachment-routing locals are initialized to the ordinary route.",
+    "Only finite controlled external root transforms are covered. Their live actor provider and grounding policies remain unqualified.",
+    "Earlier direct-affine studies remain valid for their selected routine. This study narrows their applicability to actor dispatch.",
+    "No relationship to the reported bee wing, melee or death defect is established by these controlled matrices."
+  ],
+  "related": [
+    "docs/skeletal-unclaimed-consumption-observations.json",
+    "docs/skeletal-pose-consumption-observations.json",
+    "docs/affine-hierarchy-native-observations.json"
+  ],
+  "followups": [
+    "kuluu-next-2z6w.10",
+    "kuluu-next-r5i5.4",
+    "kuluu-next-2z6w.9"
+  ],
+  "evidence_directory": "artifacts/root-motion-dispatch-20261108",
+  "cleanup": {
+    "all_owned_processes_exited": true,
+    "live_client_used": false,
+    "account_used": null,
+    "native_source_changes": false,
+    "original_files_modified": false
+  }
+}

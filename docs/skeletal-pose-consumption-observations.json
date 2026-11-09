@@ -226,5 +226,10 @@
     "native_diagnostic_source_restored": true,
     "all_owned_processes_exited": true,
     "account_used": null
+  },
+  "actor_dispatch_qualification": {
+    "specification": "docs/skeletal-actor-matrix-dispatch-observations.json",
+    "finding": "The covered actor caller selects separate cumulative-scale dispatch. Direct-affine numerical acceptance does not establish actor-dispatch baseline fidelity.",
+    "followup": "kuluu-next-r5i5.4"
   }
 }
