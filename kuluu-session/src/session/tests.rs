@@ -64,6 +64,109 @@ fn sub_packet_events(opcode: u16, body: &[u8]) -> Vec<AgentEvent> {
 }
 
 #[test]
+fn equipped_npc_partial_packets_preserve_folded_and_published_appearance() {
+    use crate::state::SessionState;
+    use crate::wire_translate::{look_to_wire, state_to_snapshot};
+    use ffxi_proto::decode::LookData;
+
+    const ID: u32 = 0x0100_0701;
+    const INDEX: u16 = 0x0701;
+    let packet = |kind: u16, flags: u8, face: u8| {
+        let mut body = [0u8; 80];
+        body[..4].copy_from_slice(&ID.to_le_bytes());
+        body[4..6].copy_from_slice(&INDEX.to_le_bytes());
+        body[6] = flags;
+        body[44..46].copy_from_slice(&kind.to_le_bytes());
+        body[46] = face;
+        body[47] = 3;
+        for (slot, gear) in [101u16, 202, 303, 404, 505, 606, 707, 808]
+            .into_iter()
+            .enumerate()
+        {
+            body[48 + slot * 2..50 + slot * 2].copy_from_slice(&gear.to_le_bytes());
+        }
+        body
+    };
+    let apply = |state: &mut SessionState, body: &[u8]| {
+        for event in sub_packet_events(ffxi_proto::map::s2c::CHAR_NPC, body) {
+            state.apply_event(&event);
+        }
+    };
+    let appearance = |face| LookData::Equipped {
+        face,
+        race: 3,
+        head: 101,
+        body: 202,
+        hands: 303,
+        legs: 404,
+        feet: 505,
+        main: 606,
+        sub: 707,
+        ranged: 808,
+    };
+
+    for kind in [1, 7] {
+        let mut state = SessionState::default();
+        let mut initial = packet(kind, 0x57, 7);
+        initial[20] = 1;
+        initial[64..71].copy_from_slice(b"Initial");
+        initial[26] = 83;
+        apply(&mut state, &initial);
+        assert_eq!(state.entities[0].look, Some(appearance(7)));
+        assert_eq!(state.entities[0].hp_pct, Some(83));
+
+        let mut ordinary = packet(kind, 0x09, 99);
+        ordinary[47] = 99;
+        ordinary[48..64].copy_from_slice(b"RenamedOverGear\0");
+        ordinary[8..12].copy_from_slice(&12.5f32.to_le_bytes());
+        ordinary[28] = 3;
+        apply(&mut state, &ordinary);
+        assert_eq!(state.entities[0].name.as_deref(), Some("RenamedOverGear"));
+        assert_eq!(state.entities[0].pos.x, 12.5);
+        assert_eq!(state.entities[0].status, 3);
+        assert_eq!(state.entities[0].hp_pct, Some(83));
+        assert_eq!(state.entities[0].look, Some(appearance(7)));
+
+        let mut position = packet(kind, 0x01, 98);
+        position[47] = 98;
+        position[48..64].fill(0xFF);
+        position[8..12].copy_from_slice(&25.0f32.to_le_bytes());
+        apply(&mut state, &position);
+        let snapshot = state_to_snapshot(&state);
+        let entity = snapshot
+            .entities
+            .iter()
+            .find(|entity| entity.id == ID)
+            .unwrap();
+        assert_eq!(entity.look, Some(look_to_wire(appearance(7))));
+        assert_eq!(entity.name.as_deref(), Some("RenamedOverGear"));
+        assert_eq!(entity.pos.x, 25.0);
+        assert_eq!(entity.status, 0);
+
+        let replacement = packet(kind, 0x10, 8);
+        apply(&mut state, &replacement);
+        assert_eq!(state.entities[0].look, Some(appearance(8)));
+        assert_eq!(state.entities[0].pos.x, 25.0);
+        apply(&mut state, &packet(kind, 0x10, 9)[..63]);
+        assert_eq!(state.entities[0].look, Some(appearance(8)));
+
+        for flags in [0x09, 0x01] {
+            let mut fresh = SessionState::default();
+            apply(&mut fresh, &packet(kind, flags, 7));
+            assert_eq!(fresh.entities[0].look, None);
+        }
+        let mut fresh = SessionState::default();
+        apply(&mut fresh, &replacement[..63]);
+        assert_eq!(fresh.entities[0].look, None);
+
+        let mut despawn = packet(kind, 0x20, 7);
+        despawn[28] = 2;
+        apply(&mut state, &despawn);
+        assert!(state.entities.is_empty());
+    }
+}
+
+#[test]
 fn level_up_battle_packets_preserve_the_leveling_caster_through_viewer_dispatch() {
     // vendor/server/src/map/packets/s2c/0x029_battle_message.h PacketData;
     // vendor/server/src/map/packets/s2c/0x02d_battle_message2.h PacketData;

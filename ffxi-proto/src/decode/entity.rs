@@ -582,7 +582,10 @@ impl LookData {
                 Some(LookData::Standard { modelid })
             }
             1 | 7 => {
-                if body.len() < off + 20 {
+                // Ordinary names overlap gear bytes; only model updates authorize equipped appearance.
+                // See docs/npc-equipped-update-observations.md for the bounded admission contract.
+                const UPDATE_MODEL: u8 = 0x10;
+                if body[6] & UPDATE_MODEL == 0 || body.len() < off + 20 {
                     return None;
                 }
                 Some(LookData::Equipped {
@@ -1240,6 +1243,7 @@ mod look_data_tests {
     #[test]
     fn look_data_decodes_equipped_look_t() {
         let mut buf = vec![0u8; 0x50];
+        buf[6] = 0x10;
         buf[0x2C..0x2E].copy_from_slice(&1u16.to_le_bytes());
         buf[0x2E] = 0x07;
         buf[0x2F] = 0x03;
@@ -1266,6 +1270,25 @@ mod look_data_tests {
                 ranged: 0xA008,
             })
         );
+    }
+
+    #[test]
+    fn equipped_npc_look_requires_model_authority_and_complete_payload() {
+        for kind in [1u16, 7] {
+            for flags in [0, 0x01, 0x09, 0x10, 0x57] {
+                let mut body = [0u8; 64];
+                body[6] = flags;
+                body[44..46].copy_from_slice(&kind.to_le_bytes());
+                for len in 0..=body.len() {
+                    let look = LookData::decode_char_npc(&body[..len]);
+                    assert_eq!(
+                        matches!(look, Some(LookData::Equipped { .. })),
+                        flags & 0x10 != 0 && len == body.len(),
+                        "kind {kind} flags {flags:#04x} length {len}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]
