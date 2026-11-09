@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "scope": "Original event-active and masked status-query contract reached during actor-update investigation. Full actor updates remain unverified.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions; no community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled active-event values, player-index availability, player lookup, two independent status contributions, callback outcomes and masks.",
+    "rendering": "Instruction fixtures only. No game client, account, font, overlay or frame-pacing observation.",
+    "predecessors": [
+      "docs/event-lifecycle-mapping-observations.json",
+      "docs/event-global-init-observations.json",
+      "docs/actor-empty-zone-query-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/actor_event_status.py",
+    "recipe_sha256": "15fa67378c855e610307c260fe1db48fce7ea24e105ffc79eb1d6e564f927945",
+    "reader_sha256": "63f6f9da335b99f5c885b141092bb0983f60503118f44d7bf003bbe0dda12f85",
+    "interpreter_sha256": "bab02b4c45c7a4b600c3cda3d4582c48aca61a6d299cf69abfa4d3a64e180a52",
+    "private_report_sha256": "c69715c7dbd14915c8d2d43857839606a8640180ba9ee32ea6e4cfe97d3b147a",
+    "positive_states": 1056,
+    "positive_invocations": 2112,
+    "unique_executed_instructions": 44,
+    "instruction_regions": {
+      "status_query": {
+        "sha256": "f957ac3c698722faa1186bfb3ded92bf6cb133cc87a7a36c18b5033a3680baa2"
+      },
+      "event_query": {
+        "sha256": "33d94f5ad0369847ff7eb20541ece18e75615bee9937e242b44e57469a73e7c6"
+      }
+    },
+    "mutation_controls": {
+      "event_gate": "e2a9fde381ec2237f3fd87d5f9984448c25972b32d2bb400779893f09f1b1266",
+      "mask_first": "40062024204a67d1a79f4deb5d4f3c0503ad6383c4b7b390d1ad8fd178f97c41",
+      "lookup_call": "114811f48c0e866ea9923705c4d88265d72b3afd339a1498102ab459d16390ec",
+      "wrapper_mask": "7b1cb834d53caff375781fba621994f68b3f249450d6c70d8c1402fe9d93ce5d"
+    },
+    "mutation_admission": "Each mutation fails a named result or provider-order assertion. Missing instructions, unprepared memory and harness-option errors reject controls.",
+    "provider_boundary": "Local-player acquisition and the final status predicate are explicit controlled leaf providers. Their actual internals remain unqualified.",
+    "coverage": "All eight low-mask combinations, the wrapper mask and two higher-bit controls execute across the declared state matrix."
+  },
+  "observed_contract": [
+    "Any nonzero event-active value returns normalized true before local-player lookup, regardless of mask.",
+    "With no active event, an absent player index or unavailable lookup result returns false.",
+    "The query considers two independent status contributions, then an optional predicate. Each mask bit excludes its corresponding contribution.",
+    "The predicate runs only when earlier admitted contributions do not return true. Its argument is always 255, independently of the query mask.",
+    "The actor wrapper supplies the mask that excludes all local-player contributions. Its boolean result therefore reflects only event-active state.",
+    "The inactive actor wrapper still performs player lookup when an index exists, even though it excludes all player-status contributions.",
+    "Input event state, player identity and examined status fields remain unchanged. The direct caller retains its mask argument; the wrapper balances its internal argument."
+  ],
+  "actor_probe": {
+    "recipe_sha256": "e94ec55c2952de9992cbb93b52fae808a9f529d598743ed03990e8e602906da5",
+    "receipt_sha256": "871c87d70a55e76acc14bec8e3848e2a37eafe24c3d148760f948a8e4bfa26bb",
+    "log_sha256": "b614113defba19b7bd4b703da881db305b66c5011564e15285c786cf6fabe594",
+    "prepared_state": "Inactive event, no local-player index, constructed actor and original constructed empty-zone service. These are explicit fixture inputs.",
+    "evidence_reuse": "Matching original lifecycle observations establish the event-active marker and its clear state. The reset path also identifies the absent-index state.",
+    "outcome": "The actor passes this gate and continues to a shared graphics-state read that remains unprepared.",
+    "completed_scheduler_updates": 0
+  },
+  "implementation_direction": {
+    "owner": "ActorPosePlugins and event integration exchange semantic event-active state while preserving one lifecycle owner and one pose writer.",
+    "ordering": "Event-state freshness must precede dependent actor updates. Query-result equivalence does not establish provider side-effect equivalence.",
+    "restriction": "Keep guest fields inside adapters. Do not assign game meanings to the two status contributions or substitute these leaves for an entire player provider."
+  },
+  "limitations": [
+    "Player-provider internals and the meanings of the two examined status contributions remain unqualified.",
+    "The callback is tested with boolean outcomes. Its own mask processing and other side effects remain unqualified.",
+    "Prepared inactive-event and absent-player state does not establish ordinary logged-in actor admission.",
+    "Complete actor and zone scheduler updates, loaded terrain, installed-model playback and paired native/reference rendering remain open."
+  ],
+  "query_mask": {
+    "exclude_first_status": 4,
+    "exclude_second_status": 1,
+    "exclude_predicate": 2,
+    "actor_wrapper": 255,
+    "scope": "Only the examined low mask bits affect contribution selection."
+  }
+}
