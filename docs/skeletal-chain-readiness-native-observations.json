@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.8",
+  "scope": "Native frame composition with unavailable resources retained in semantic motion chains. No runtime profile or pose-writer activation.",
+  "base_commit": "8004009",
+  "source_sha256": {
+    "ffxi-actor/src/motion_frame.rs": "abbb12001ff368c4d5d62349a2add522b950af604c37792dad9588fadc82dc1e",
+    "ffxi-actor/src/motion_frame/tests.rs": "3e6ea082a97d59d5f96352160ce3c87285c9de0684a1f6bceb46805d1aa3f889",
+    "ffxi-actor/src/motion_frame/tests/chain_cases.rs": "684289fb3330f3c52eeff52a9319841e02a204efa61631068860468d8b431be5"
+  },
+  "specification": "docs/skeletal-chain-readiness-observations.json",
+  "reference_identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Direct original-instruction execution with initialized semantic scenarios and controlled resource providers. No renderer, baseline profile, account, server, fonts, addons or overlays were exercised."
+  },
+  "recorded_report_sha256": "fbe397309286bb9f306b2af1f4fb504ca40cbbb576b2d77eec3b3b0f2b16d497",
+  "fixture": {
+    "path": "ffxi-actor/src/motion_frame/tests/chain_cases.rs",
+    "recorded_cases": 10584,
+    "unique_outcomes": 322,
+    "unique_float_values": 613,
+    "normalization": "Recorded float32 bits are interned. Repeated record/influence/claim outcomes use stable indices. Both unavailable resource states map to a retained node without a clip.",
+    "input_order": "Role, node count, first weight, middle weight, successor weight, resource-state tuple. Every input was checked against the recorded report.",
+    "records": "Three quaternion/translation/scale records followed by accumulated influence. Claims use a host verification bit per bone."
+  },
+  "observations": [
+    {
+      "name": "unavailable_nodes",
+      "contract": "An unavailable resource prevents channel writes but retains node identity, stored weight and influence."
+    },
+    {
+      "name": "first_entry",
+      "contract": "Only chain position zero receives unit overlay sample weight. A missing predecessor never promotes a later ready node."
+    },
+    {
+      "name": "full_successor",
+      "contract": "A full-weight immediate successor suppresses predecessor sampling independently of successor readiness."
+    },
+    {
+      "name": "influence",
+      "contract": "Every visited node contributes to nonzero-role influence, including unavailable and suppressed nodes. Role zero retains zero influence."
+    },
+    {
+      "name": "root_scale",
+      "contract": "Prepared root scale remains unit while descendant scale channels retain their authored values. The fixture reproduced the previous raw root-scale mismatch."
+    },
+    {
+      "name": "ownership",
+      "contract": "Transient claims and writer provenance remain distinct. Unavailable overlays can preserve a base writer without claiming scratch records."
+    }
+  ],
+  "architecture": {
+    "owner": "ffxi-actor MotionFrame and sample_chain. MotionAdmission and channel_sampling retain their current boundaries.",
+    "integration": "No plugin registration, profile selection, queue producer, ECS scheduling, final matrix or runtime publication change. Existing ViewerCorePlugin ownership remains unchanged.",
+    "lifecycle": "Frame preparation still clears prior records and writers. Available and unavailable nodes can change between samples without removing chain positions.",
+    "enhancements": "The legacy held-crossfade coordinator remains separate. Runtime integration is tracked by 2z6w.9 and architecture extraction by 7m8.11.1."
+  },
+  "checks": {
+    "record_comparison": "All 10,584 cases at absolute tolerance 1e-5.",
+    "influence_comparison": "Absolute tolerance 1e-6.",
+    "claim_and_writer_comparison": "Exact.",
+    "core_tests": {
+      "ffxi_actor": 156,
+      "ffxi_dat": 752,
+      "ignored_existing": 9,
+      "log": "core-tests-final.log"
+    },
+    "strict_library_and_test_clippy": "clippy-final.log",
+    "native_window_client_check": "client-check.log",
+    "before_regression": "before-tests.log reproduces rejection and raw root-scale failures."
+  },
+  "limits": [
+    "The semantic compositor remains unselected by the native runtime. No visible animation fix is claimed here.",
+    "No new binary research, GPU rendering, live client, account, server, packets or timing comparison occurred.",
+    "Both unavailable provider outcomes map to None; original readiness-query differences remain producer responsibilities.",
+    "The current final native pose consumer already ignores root scale. This study does not establish visible root-scale impact.",
+    "Runtime producer and baseline plugin integration remain open in 2z6w.9.",
+    "The separate vertical-root suppression finding is tracked in 2z6w.10; its relationship to the bee recording is unproven."
+  ],
+  "evidence_directory": "artifacts/skeletal-chain-readiness-native-20261108"
+}

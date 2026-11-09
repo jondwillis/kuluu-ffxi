@@ -52,7 +52,6 @@ impl MotionFrame {
     /// Rebuilds the pose from current inputs, with no contribution from prior frame scratch.
     /// Unsupported clocks or nonfinite inputs clear the output and return a native validation error.
     /// This guard does not specify original behavior for negative clocks or nonfinite values.
-    /// Unavailable resources in multi-node chains are rejected until their influence and first-entry contracts are qualified.
     pub fn sample(
         &mut self,
         admission: &MotionAdmission,
@@ -73,8 +72,7 @@ impl MotionFrame {
         self.overlay_written.resize(count, false);
         for (role, nodes) in layers.iter().enumerate() {
             for (node, input) in nodes.iter().enumerate() {
-                if (nodes.len() > 1 && input.clip.is_none())
-                    || !input.frame.is_finite()
+                if !input.frame.is_finite()
                     || input.frame < 0.0
                     || !input.sample_weight.is_finite()
                     || !input.influence.is_finite()
@@ -157,24 +155,25 @@ fn sample_chain(
     written: &mut [bool],
 ) -> f32 {
     let mut influence = 0.0;
-    let mut first = true;
     for (index, node) in nodes.iter().enumerate() {
+        if role != 0 {
+            influence =
+                influence * (1.0 - node.sample_weight) + node.influence * node.sample_weight;
+        }
         if nodes
             .get(index + 1)
             .is_some_and(|next| next.sample_weight == 1.0)
         {
             continue;
         }
-        influence = influence * (1.0 - node.sample_weight) + node.influence * node.sample_weight;
         let Some(clip) = node.clip else {
             continue;
         };
-        let weight = if role >= 5 && first {
+        let weight = if role >= 5 && index == 0 {
             1.0
         } else {
             node.sample_weight
         };
-        first = false;
         if weight < MIN_SAMPLE_WEIGHT {
             continue;
         }
@@ -193,6 +192,10 @@ fn sample_chain(
             {
                 records[bone] = sample.record;
                 written[bone] = sample.admitted;
+            }
+            // Root scale stays unit; authored scale channels apply only to descendant bones.
+            if bone == 0 {
+                records[bone].scale = [1.0; 3];
             }
         }
     }

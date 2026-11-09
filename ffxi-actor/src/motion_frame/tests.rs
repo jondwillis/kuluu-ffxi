@@ -1,3 +1,5 @@
+mod chain_cases;
+
 use super::*;
 use ffxi_dat::datid::DatId;
 use ffxi_dat::skel::{Joint, Skeleton};
@@ -443,7 +445,7 @@ fn dynamic_records_match_recorded_original_curves() {
 }
 
 #[test]
-fn unavailable_chain_is_rejected_without_guessing_its_influence() {
+fn unavailable_chain_keeps_its_ready_successor() {
     let clip = clip(4, &[0], 10.0, identity());
     let valid = node(&clip, 1.0, 1.0);
     let missing = MotionNode {
@@ -451,14 +453,79 @@ fn unavailable_chain_is_rejected_without_guessing_its_influence() {
         ..valid
     };
     let mut frame = MotionFrame::default();
-    assert_eq!(
-        frame.sample(
+    frame
+        .sample(
             &admission(&[true]),
-            [&[], &[], &[], &[], &[missing, valid], &[], &[]]
-        ),
-        Err(InvalidMotionNode { role: 4, node: 0 })
-    );
-    assert!(frame.get(0).is_none());
+            [&[], &[], &[], &[], &[missing, valid], &[], &[]],
+        )
+        .unwrap();
+    assert_eq!(frame.get(0).unwrap().translation, [10.0, 11.0, 12.0]);
+    assert_eq!(frame.writer(0), Some(4));
+}
+
+#[test]
+fn unavailable_predecessor_does_not_promote_zero_weight_successor() {
+    let base = clip(4, &[0, 1, 2], 40.0, identity());
+    let overlay = clip(5, &[1, 2], 80.0, identity());
+    let base = [node(&base, 1.0, 1.0)];
+    let chain = [
+        MotionNode {
+            clip: None,
+            ..node(&overlay, 1.0, 0.25)
+        },
+        node(&overlay, 0.0, 0.75),
+    ];
+    let mut frame = MotionFrame::default();
+    frame
+        .sample(
+            &admission(&[true; 3]),
+            [&[], &[], &[], &[], &base, &chain, &[]],
+        )
+        .unwrap();
+    assert_translation(&frame, [[40.0, 41.0, 42.0]; 3]);
+    assert_eq!(frame.writer(1), Some(4));
+}
+
+#[test]
+fn unavailable_full_successor_still_suppresses_its_predecessor() {
+    let base = clip(4, &[0, 1, 2], 40.0, identity());
+    let overlay = clip(5, &[0, 1], 50.0, identity());
+    let base = [node(&base, 1.0, 1.0)];
+    let chain = [
+        node(&overlay, 1.0, 0.25),
+        MotionNode {
+            clip: None,
+            ..node(&overlay, 1.0, 0.75)
+        },
+    ];
+    let mut frame = MotionFrame::default();
+    frame
+        .sample(
+            &admission(&[true; 3]),
+            [&[], &[], &[], &[], &base, &chain, &[]],
+        )
+        .unwrap();
+    assert_translation(&frame, [[40.0, 41.0, 42.0]; 3]);
+}
+
+#[test]
+fn frame_root_scale_is_unit_despite_authored_scale_channels() {
+    let mut clip = clip(0, &[0, 1, 2], 10.0, identity());
+    for keys in clip.key_frame_sets.values_mut() {
+        for record in keys {
+            record.scale = [2.0, 3.0, 4.0];
+        }
+    }
+    let nodes = [node(&clip, 1.0, 1.0)];
+    let mut frame = MotionFrame::default();
+    frame
+        .sample(
+            &admission(&[true; 3]),
+            [&nodes, &[], &[], &[], &[], &[], &[]],
+        )
+        .unwrap();
+    assert_eq!(frame.record(0).unwrap().scale, [1.0; 3]);
+    assert_eq!(frame.record(1).unwrap().scale, [2.0, 3.0, 4.0]);
 }
 
 #[test]
@@ -898,3 +965,148 @@ const DYNAMIC: &[(bool, f32, [f32; 4])] = &[
     (true, f32::from_bits(0x3f400000), [0.0, 0.0, 0.0, 1.0]),
     (true, 1.0, [0.0, 0.0, 0.0, -1.0]),
 ];
+
+#[test]
+fn recorded_unavailable_chains_match_original_frames() {
+    let admitted = admission(&[true; 3]);
+    let mut frame = MotionFrame::default();
+    let threshold = 0.0001f32;
+    let successor_weights = [
+        0.0,
+        f32::from_bits(threshold.to_bits() - 1),
+        threshold,
+        f32::from_bits(threshold.to_bits() + 1),
+        0.25,
+        0.5,
+        f32::from_bits(1.0f32.to_bits() - 1),
+        1.0,
+    ];
+    let base_clip = clip(4, &[0, 1, 2], 40.0, identity());
+    let lower_clip = clip(0, &[0, 1, 2], 10.0, identity());
+    let base = [node(&base_clip, 1.0, 1.0)];
+    let lower = [node(&lower_clip, 1.0, 1.0)];
+    let mut case = 0;
+    for role in 0..7 {
+        let clips: Vec<_> = [[0, 1], [1, 2], [0, 2]]
+            .iter()
+            .enumerate()
+            .map(|(position, keys)| {
+                let mut rotation = [0.0; 4];
+                rotation[position] = 1.0;
+                let mut clip = clip(role, keys, 50.0 + 30.0 * position as f32, rotation);
+                for keys in clip.key_frame_sets.values_mut() {
+                    for record in keys {
+                        record.scale = [
+                            1.0 + position as f32 * 0.25,
+                            2.0 + position as f32 * 0.25,
+                            3.0 + position as f32 * 0.25,
+                        ];
+                    }
+                }
+                clip
+            })
+            .collect();
+        for count in [2usize, 3] {
+            let middle_weights: &[f32] = if count == 2 { &[0.0] } else { &[0.25, 1.0] };
+            for first in [0.0, 0.25, 1.0] {
+                for &middle in middle_weights {
+                    for last in successor_weights {
+                        for availability in 0..3usize.pow(count as u32) {
+                            let weights = if count == 2 {
+                                vec![first, last]
+                            } else {
+                                vec![first, middle, last]
+                            };
+                            let nodes: Vec<_> = weights
+                                .into_iter()
+                                .enumerate()
+                                .map(|(position, weight)| {
+                                    // Both unavailable states keep a node position while exposing no clip to the compositor.
+                                    let state = availability
+                                        / 3usize.pow((count - 1 - position) as u32)
+                                        % 3;
+                                    MotionNode {
+                                        clip: (state == 0).then_some(&clips[position]),
+                                        frame: 0.0,
+                                        sample_weight: weight,
+                                        influence: [0.25, 0.75, 0.5][position],
+                                    }
+                                })
+                                .collect();
+                            let mut layers: MotionLayers<'_> = [&[]; 7];
+                            layers[role] = &nodes;
+                            if role >= 5 {
+                                layers[4] = &base;
+                            } else if role > 0 {
+                                layers[0] = &lower;
+                            }
+                            frame.sample(&admitted, layers).unwrap();
+                            let (indices, expected_claims) =
+                                chain_cases::OUTCOMES[chain_cases::CASE_OUTCOMES[case] as usize];
+                            for bone in 0..3 {
+                                let actual = frame.record(bone).unwrap();
+                                for (component, actual) in actual
+                                    .rotation
+                                    .into_iter()
+                                    .chain(actual.translation)
+                                    .chain(actual.scale)
+                                    .enumerate()
+                                {
+                                    let expected = chain_cases::VALUES
+                                        [indices[bone * 10 + component] as usize];
+                                    assert!((actual-expected).abs() <= 1e-5, "case {case}, bone {bone}, component {component}: {actual} != {expected}");
+                                }
+                                let expected_claim = expected_claims & (1 << bone) != 0;
+                                // Overlay preparation clears transient claims without discarding the base writer.
+                                let actual_claim = if role >= 5 {
+                                    frame.overlay_written[bone]
+                                } else {
+                                    frame.written[bone]
+                                };
+                                assert_eq!(
+                                    actual_claim, expected_claim,
+                                    "case {case}, bone {bone}"
+                                );
+                                let expected_writer = if role >= 5 {
+                                    Some(if expected_claim { role } else { 4 })
+                                } else if !expected_claim {
+                                    None
+                                } else {
+                                    let translation =
+                                        chain_cases::VALUES[indices[bone * 10 + 4] as usize];
+                                    Some(if role > 0 && translation == 10.0 {
+                                        0
+                                    } else {
+                                        role
+                                    })
+                                };
+                                assert_eq!(
+                                    frame.writer(bone),
+                                    expected_writer,
+                                    "case {case}, bone {bone}"
+                                );
+                            }
+                            let mut records = [KeyFrameTransform::default(); 3];
+                            let mut written = [false; 3];
+                            let influence = sample_chain(
+                                role,
+                                &nodes,
+                                &[true; 3],
+                                &[false; 3],
+                                &mut records,
+                                &mut written,
+                            );
+                            let expected_influence = chain_cases::VALUES[indices[30] as usize];
+                            assert!(
+                                (influence - expected_influence).abs() <= 1e-6,
+                                "case {case}: {influence} != {expected_influence}"
+                            );
+                            case += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(case, chain_cases::CASE_OUTCOMES.len());
+}
