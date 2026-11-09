@@ -101,6 +101,7 @@ pub struct ActorMotionClockPlugin {
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ActorMotionSystems {
     PrepareClock,
+    Requests,
     Pose,
 }
 
@@ -109,7 +110,12 @@ impl Plugin for ActorMotionClockPlugin {
         app.insert_resource(SharedMotionClock::new(self.capped.is_none()))
             .configure_sets(
                 Update,
-                (ActorMotionSystems::PrepareClock, ActorMotionSystems::Pose).chain(),
+                (
+                    ActorMotionSystems::PrepareClock,
+                    ActorMotionSystems::Requests,
+                    ActorMotionSystems::Pose,
+                )
+                    .chain(),
             );
         if let Some(settings) = self.capped {
             app.insert_resource(CappedClockDriver {

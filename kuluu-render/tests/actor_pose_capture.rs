@@ -127,6 +127,8 @@ fn production_actor_idle_and_battle_pose_capture() {
     let queue_probe = std::env::var("KULUU_ACTOR_CAPTURE_QUEUE").is_ok_and(|value| value == "1");
     let runtime_probe =
         std::env::var("KULUU_ACTOR_CAPTURE_RUNTIME").is_ok_and(|value| value == "1");
+    let named_probe = std::env::var("KULUU_ACTOR_CAPTURE_NAMED").is_ok_and(|value| value == "1");
+    assert!(!named_probe || runtime_probe);
     assert!(!runtime_probe || (queue_probe && policy == PosePolicy::ACTOR_BASELINE));
     let queue_input = queue_probe.then(|| {
         (
@@ -309,7 +311,12 @@ fn production_actor_idle_and_battle_pose_capture() {
         use ffxi_actor::motion_queue::{
             MotionQueue, MotionRequest, MotionRole, OriginalMotionDelta,
         };
+        use ffxi_actor::named_motion::{
+            MotionDirectory, MotionResource, MotionSource, NamedMotionPolicy, NamedMotionRequest,
+            NamedMotionSources,
+        };
         use ffxi_actor::skeleton_instance::RootTransform;
+        use ffxi_dat::datid::DatId;
         if runtime_probe {
             app.world_mut()
                 .get_mut::<FfxiRenderActor>(actor)
@@ -351,6 +358,7 @@ fn production_actor_idle_and_battle_pose_capture() {
             }
         };
         let mut selected = [false; 7];
+        let mut named_resources = Vec::new();
         for clip in clips
             .iter()
             .filter(|clip| clip.id.as_str().starts_with("idl"))
@@ -373,7 +381,12 @@ fn production_actor_idle_and_battle_pose_capture() {
                     Arc::new(clip.clone()),
                 ))
                 .unwrap();
-            if runtime_probe {
+            if named_probe {
+                named_resources.push(MotionResource {
+                    role: MotionRole::try_from(index).unwrap(),
+                    clip: Arc::new(clip.clone()),
+                });
+            } else if runtime_probe {
                 app.world_mut()
                     .get_mut::<FfxiRenderActor>(actor)
                     .unwrap()
@@ -385,6 +398,33 @@ fn production_actor_idle_and_battle_pose_capture() {
                     ))
                     .unwrap();
             }
+        }
+        if named_probe {
+            let directories = [MotionDirectory {
+                resources: &named_resources,
+            }];
+            let sources = NamedMotionSources {
+                fallback: Some(MotionSource {
+                    ready: true,
+                    directories: &directories,
+                }),
+                ..Default::default()
+            };
+            let outcome = app
+                .world_mut()
+                .get_mut::<FfxiRenderActor>(actor)
+                .unwrap()
+                .request_prepared_motion(
+                    &NamedMotionRequest::new(DatId::from_str("idl?")),
+                    &sources,
+                    NamedMotionPolicy::default(),
+                )
+                .unwrap();
+            assert_eq!(
+                outcome.registered.len(),
+                selected.iter().filter(|&&value| value).count()
+            );
+            assert!(outcome.errors.is_empty());
         }
         assert!(selected[0], "installed base idle clip");
         let incoming = clips
@@ -474,7 +514,34 @@ fn production_actor_idle_and_battle_pose_capture() {
         request.loops = 1;
         request.incoming_duration = 4.0;
         request.outgoing_duration = 4.0;
-        if runtime_probe {
+        if named_probe {
+            let resources = [MotionResource {
+                role: MotionRole::try_from(0).unwrap(),
+                clip: request.clip.clone(),
+            }];
+            let directories = [MotionDirectory {
+                resources: &resources,
+            }];
+            let sources = NamedMotionSources {
+                fallback: Some(MotionSource {
+                    ready: true,
+                    directories: &directories,
+                }),
+                ..Default::default()
+            };
+            let mut named = NamedMotionRequest::new(DatId::from_str("ded?"));
+            named.loops = 1;
+            named.incoming_duration = 4.0;
+            named.outgoing_duration = 4.0;
+            let outcome = app
+                .world_mut()
+                .get_mut::<FfxiRenderActor>(actor)
+                .unwrap()
+                .request_prepared_motion(&named, &sources, NamedMotionPolicy::default())
+                .unwrap();
+            assert_eq!(outcome.registered.len(), 1);
+            assert!(outcome.errors.is_empty());
+        } else if runtime_probe {
             let mut incoming =
                 MotionRequest::new(MotionRole::try_from(0).unwrap(), request.clip.clone());
             incoming.loops = 1;

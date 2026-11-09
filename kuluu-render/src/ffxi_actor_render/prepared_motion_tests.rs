@@ -67,7 +67,10 @@ fn app(clock: bool) -> App {
     if clock {
         app.add_plugins(ActorPosePlugins);
     }
-    app.add_systems(Update, tick_ffxi_render_actors);
+    app.add_systems(
+        Update,
+        tick_ffxi_render_actors.in_set(crate::actor_motion::ActorMotionSystems::Pose),
+    );
     app
 }
 fn publish(app: &mut App, clock: &mut CappedMotionClock, millis: u32) {
@@ -95,6 +98,112 @@ fn key(actor: &FfxiRenderActor) -> f32 {
         .next()
         .unwrap()
         .key_clock
+}
+
+#[test]
+fn named_requests_require_prepared_ownership_and_run_before_pose() {
+    use crate::actor_motion::ActorMotionSystems;
+    use ffxi_actor::named_motion::{
+        MotionDirectory, MotionResource, MotionSource, NamedMotionPolicy, NamedMotionRequest,
+        NamedMotionSources,
+    };
+    let animation = clip("idl0");
+    let mut actor = actor_with_membership(Some(vec![0]));
+    let resources = [MotionResource {
+        clip: animation.clone(),
+        role: role(0),
+    }];
+    let directories = [MotionDirectory {
+        resources: &resources,
+    }];
+    let sources = NamedMotionSources {
+        fallback: Some(MotionSource {
+            ready: true,
+            directories: &directories,
+        }),
+        ..Default::default()
+    };
+    let request = NamedMotionRequest::new(DatId::from_str("idl?"));
+    assert!(actor
+        .request_prepared_motion(&request, &sources, NamedMotionPolicy::default())
+        .is_none());
+    assert!(actor.prepared_motions().is_none());
+    actor.enable_prepared_motion().unwrap();
+    let mut control = actor_with_membership(Some(vec![0]));
+    control.enable_prepared_motion().unwrap();
+    let mut app = app(true);
+    let named = app.world_mut().spawn(actor).id();
+    let direct = app.world_mut().spawn(control).id();
+    let mut submissions = 0;
+    app.add_systems(
+        Update,
+        (move |mut actors: Query<&mut FfxiRenderActor>| {
+            if submissions == 2 {
+                return;
+            }
+            submissions += 1;
+            let resources = [MotionResource {
+                clip: animation.clone(),
+                role: role(0),
+            }];
+            let directories = [MotionDirectory {
+                resources: &resources,
+            }];
+            let sources = NamedMotionSources {
+                fallback: Some(MotionSource {
+                    ready: true,
+                    directories: &directories,
+                }),
+                ..Default::default()
+            };
+            let mut request = NamedMotionRequest::new(DatId::from_str("idl?"));
+            request.incoming_duration = 4.0;
+            let result = actors
+                .get_mut(named)
+                .unwrap()
+                .request_prepared_motion(&request, &sources, NamedMotionPolicy::default())
+                .unwrap();
+            assert_eq!(result.attempted_roles, 1);
+            assert_eq!(result.registered.len(), 1);
+            assert!(result.errors.is_empty());
+            let mut request = MotionRequest::new(role(0), animation.clone());
+            request.incoming_duration = 4.0;
+            actors
+                .get_mut(direct)
+                .unwrap()
+                .prepared_motions_mut()
+                .unwrap()
+                .register(request)
+                .unwrap();
+        })
+        .in_set(ActorMotionSystems::Requests),
+    );
+    let mut clock = CappedMotionClock::new(MotionTimestamp(0));
+    publish(&mut app, &mut clock, 34);
+    app.update();
+    assert_eq!(key(app.world().get::<FfxiRenderActor>(named).unwrap()), 1.0);
+    app.update();
+    assert_eq!(
+        app.world()
+            .get::<FfxiRenderActor>(named)
+            .unwrap()
+            .prepared_motions()
+            .unwrap()
+            .nodes(role(0))
+            .len(),
+        2
+    );
+    publish(&mut app, &mut clock, 68);
+    app.update();
+    let named = app.world().get::<FfxiRenderActor>(named).unwrap();
+    let direct = app.world().get::<FfxiRenderActor>(direct).unwrap();
+    assert_eq!(named.world_pose, direct.world_pose);
+    assert_eq!(
+        named.prepared_frame().unwrap().record(0).unwrap().rotation,
+        direct.prepared_frame().unwrap().record(0).unwrap().rotation
+    );
+    assert!(named.coordinator.animations.iter().all(Option::is_none));
+    assert!(named.prepared_motion_error().is_none());
 }
 
 #[test]

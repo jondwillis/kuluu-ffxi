@@ -143,7 +143,7 @@
   "initial_state": {
     "sources": "Fresh controlled actor and seven empty role queues unless a case explicitly seeds prior nodes. Sources retain supplied enumeration order.",
     "resources": "Original preparation runs for each installed clip handle before every actor fixture.",
-    "request": "Weight and speed 1, incoming and outgoing durations 4, start and limit 0. Explicit-start flag true unless stated. Default name idl?, requested role 0 and loop counter 0.",
+    "request": "Weight and speed 1, incoming and outgoing durations 4, start and limit 0. Raw mode bit true unless stated; covered outputs identify this as alignment. Default name idl?, requested role 0 and loop counter 0.",
     "source_selection_grid": "Two preference states, four primary states, five local-chain states and three fallback states. Attempt mask is prefilled before each call to verify reset.",
     "descriptor_grid": "Controlled descriptor kinds 0 through 9, families 0/28/29, collective feature false/true, local-list presence and preference. No packet-to-descriptor mapping is inferred."
   },
@@ -151,7 +151,7 @@
     {
       "name": "request_scope",
       "contract": "Each outer call resets the attempted-role mask. Duplicate roles are suppressed within that call, not across calls.",
-      "example": "Four identical calls append four nodes in each available role, with either explicit-start flag. Each call acquires two references and emits one role-zero callback."
+      "example": "Four identical calls append four nodes in each available role, with either start mode. Each call acquires two references and emits one role-zero callback."
     },
     {
       "name": "name_and_role",
@@ -216,5 +216,11 @@
     "Allocation always fails or always succeeds within a fixture. Partial allocation failures and provider exceptions are untested.",
     "This study does not establish wall-clock alignment, dynamic source lifetimes, effective port wrapper selection or live request-production timing.",
     "No application activation, matched live replay or whole-client fidelity acceptance is closed."
-  ]
+  ],
+  "qualification_correction": {
+    "cause": "The ignored report called its raw mode bit explicit_start. That label incorrectly implied true selected explicit start.",
+    "evidence": "Repeated requests with false retain zero clocks. True produces Bee role-zero clocks 0.18, 0.234 and 0.2502, matching the qualified alignment formula.",
+    "scope": "Native installed replay checks all492 stored clocks, weights and influences within1e-5 after translating true to aligned mode. No original bytes or report outputs changed.",
+    "fixture": "ffxi-actor/src/named_motion/cases.json normalizes the input name to align_to_predecessor."
+  }
 }

@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.10",
+  "scope": "Independent named-request routing over qualified semantic source snapshots, integrated with explicitly prepared actors. Production source acquisition and live activation remain open.",
+  "specifications": [
+    "docs/named-motion-request-observations.json",
+    "docs/skeletal-layer-input-producer-observations.json",
+    "docs/motion-queue-native-observations.json",
+    "docs/resolved-motion-runtime-native-observations.json"
+  ],
+  "identity": {
+    "base_commit": "18210e19f1676f9c9b79d6eef82df2a127d3bc35",
+    "source_sha256": {
+      "ffxi-actor/src/named_motion.rs": "3f481491abf53ceaeeaca3b715409203342b1c4b31df56d9be5be3b7b96603a3",
+      "ffxi-actor/src/lib.rs": "1a332fb95e2313d6c9f0b5b73b0cea178a5380dafa2070e1f62fd1ec84d83dd9",
+      "ffxi-actor/src/named_motion/tests.rs": "5faa4fcb4501b684b92d52b571bfdc5ee0966efa9a40b35240958e9eef34ea56",
+      "ffxi-actor/src/named_motion/cases.json": "8cc95de156a3fe84ade40981ba1502f747941367af9aa0f02c5e60ebd3a070ed",
+      "kuluu-render/src/actor_motion.rs": "6dbef20863674a4176233a272fb7f92fb17232b3674970f24b889165290c5860",
+      "kuluu-render/src/ffxi_actor_render.rs": "4e649c21724f9fb52ef3aa5b400f42468d3dfef2c5f9946f636d5c5a8b374577",
+      "kuluu-render/src/ffxi_actor_render/prepared_motion_tests.rs": "454a9b16ee9a61ee4dcc225b7b7672ab9708ed0a22b77b7f86f28e42a3fc12ef",
+      "kuluu-render/tests/actor_pose_capture.rs": "3693b7e61df889058cc13c43afbfcf322bfa3c65831c75734e2da31a6b764892"
+    },
+    "original_report_sha256": "65c12071e071084d818d285b7c28a36722c5119827dcb04d2036eb2874208c97",
+    "fixture_sha256": "8cc95de156a3fe84ade40981ba1502f747941367af9aa0f02c5e60ebd3a070ed",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_build": "30261006_0",
+    "game_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+  },
+  "implementation": {
+    "core": "ffxi-actor/src/named_motion.rs",
+    "boundary": "The provider supplies finite ordered directories, resolved resource roles, readiness and semantic policy gates. Native routing owns per-call attempts, registration and completed-body cleanup.",
+    "outputs": "Attempted-role mask, pending-local flag, admission callback flag, registered node IDs and registration errors remain distinct.",
+    "events": "Custom targets receive body start before registration. Queue-only targets report this admission in the outcome; existing queue BodyStarted events acknowledge allocated nodes.",
+    "start_modes": "Requests use typed explicit or aligned starts. Empty aligned roles start at zero. Unsupported reverse or limited alignment remains rejected.",
+    "render": "FfxiRenderActor::request_prepared_motion rejects inactive ownership without queue writes. Active calls reuse the prepared queue and its cleanup.",
+    "ordering": "ActorPosePlugins exposes PrepareClock -> Requests -> Pose. No new pose publisher, clock provider or central bootstrap behavior.",
+    "selection": "Existing native selection remains the application default. Prepared actors explicitly select this request API. Resource acquisition and actor-field mapping are not activated automatically.",
+    "lifecycle": "No source snapshot or duplicate mask survives the call. Queue-owned Arc resources follow existing actor reset, replacement and deactivation cleanup."
+  },
+  "verification": {
+    "source_isolation": "Owning source hashes match the isolated verification copy. Foreign shared-tree changes were preserved. The isolated Git HEAD is not its source identity.",
+    "core_suite": {
+      "passed": 191,
+      "ignored": 4,
+      "log": "artifacts/named-motion-routing-native-20261109/final-actor-tests.log"
+    },
+    "named_replay": {
+      "synthetic_cases": 492,
+      "installed_cases": 492,
+      "additional_error_order_case": 1,
+      "checks": [
+        "ordered roles and resource origins",
+        "per-call attempt mask and return flag",
+        "pending partial mutations",
+        "model and allocation failures",
+        "callbacks before registration",
+        "registration and modeled resource-release counts",
+        "signed loop counters",
+        "jump speed",
+        "installed key clocks, sample weights and influence"
+      ],
+      "tolerance": {
+        "speed": 1e-06,
+        "installed_clock_weight_influence": 1e-05
+      },
+      "log": "artifacts/named-motion-routing-native-20261109/final-replay-normalized.log",
+      "assets": "Installed bee/Hume clip DAT hashes are asserted before loading. No assets or binary dumps are tracked."
+    },
+    "renderer_suite": {
+      "passed": 2239,
+      "ignored": 45,
+      "log": "artifacts/named-motion-routing-native-20261109/renderer-unit.log"
+    },
+    "composition": "Headless integration verifies inactive rejection, request-before-pose ordering, repeated calls, shared-clock advancement, direct/named matrix equality and absent legacy queue ownership. Existing omission, reset and replacement checks passed.",
+    "strict_clippy": [
+      "ffxi-actor --all-targets",
+      "kuluu-render --lib --test actor_pose_capture"
+    ],
+    "native_client_check": "kuluu --features native-window passed.",
+    "rendered": {
+      "frames": 20,
+      "models": [
+        "bee",
+        "Hume"
+      ],
+      "dimensions": [
+        512,
+        512
+      ],
+      "scenario": "Four idle samples, five ded0 handover samples and one terminal held sample per model. Named requests versus the direct queue controls.",
+      "predefined_tolerance": {
+        "matrix_absolute": 1e-05,
+        "mean_rgb_below": 0.2,
+        "changed_fraction_below": 0.02
+      },
+      "result": {
+        "changed_pixels": 0,
+        "maximum_matrix_error": 0.0
+      },
+      "inspection": "Both contact sheets are textured and unclipped. Bee wings alternate. Hume handover and terminal poses are visible.",
+      "contact_sheets": [
+        "artifacts/named-motion-routing-native-20261109/bee-contact.png",
+        "artifacts/named-motion-routing-native-20261109/hume-contact.png"
+      ]
+    },
+    "commands_and_receipts": "artifacts/named-motion-routing-native-20261109",
+    "cleanup": "All owned renderer and capture processes exited normally and were reaped. Final process inspection confirmed exit. Metal reservation released. No game accounts, input, settings or server mutations used."
+  },
+  "qualification_correction": {
+    "problem": "The original report input label explicit_start inverted the interpretation of its raw mode bit. The first stronger native replay therefore compared explicit zero with an aligned original clock.",
+    "resolution": "Normalize true to aligned mode and false to explicit zero. Stored repeated-request clocks and the independently qualified alignment formula agree. All492 installed cases now match.",
+    "preservation": "The immutable report and original outputs remain unchanged. The public research document records the corrected interpretation.",
+    "initial_failed_log": "artifacts/named-motion-routing-native-20261109/final-replay.log"
+  },
+  "limits": [
+    "Semantic policy gates are caller inputs. Live actor category, feature and source-provider mappings remain unqualified.",
+    "Provider getter invocation counts are not native contracts; this API consumes stable snapshots.",
+    "Cross-stage duplicate-only sources, jump resources across ancestors, changing providers and partial allocation failure require2z6w.9.11.",
+    "This does not establish live attack, death or frame-pacing fidelity. The application still uses its existing native selection by default.",
+    "Parent2z6w.9 and behavior findings9.2/9.3 remain open for production activation and matched live acceptance."
+  ]
+}

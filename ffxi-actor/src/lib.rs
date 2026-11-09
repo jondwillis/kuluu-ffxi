@@ -6,6 +6,7 @@ pub mod motion_admission;
 pub mod motion_clock;
 pub mod motion_frame;
 pub mod motion_queue;
+pub mod named_motion;
 pub mod skeleton_instance;
 
 pub use glam::{Mat4, Quat, Vec3};

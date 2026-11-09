@@ -1845,6 +1845,23 @@ impl FfxiRenderActor {
         self.prepared_motion.as_mut().map(|state| &mut state.queue)
     }
 
+    /// Routes only while prepared motion owns this actor; inactive actors receive no queue writes.
+    /// Submit before pose preparation. Resource acquisition and policy selection remain caller-owned.
+    pub fn request_prepared_motion(
+        &mut self,
+        request: &ffxi_actor::named_motion::NamedMotionRequest,
+        sources: &ffxi_actor::named_motion::NamedMotionSources<'_>,
+        policy: ffxi_actor::named_motion::NamedMotionPolicy,
+    ) -> Option<ffxi_actor::named_motion::NamedMotionOutcome> {
+        let state = self.prepared_motion.as_mut()?;
+        Some(ffxi_actor::named_motion::route_named_motion(
+            &mut state.queue,
+            request,
+            sources,
+            policy,
+        ))
+    }
+
     pub fn set_prepared_motion_clock_allowed(&mut self, allowed: bool) {
         if let Some(state) = self.prepared_motion.as_mut() {
             state.clocks_allowed = allowed;
