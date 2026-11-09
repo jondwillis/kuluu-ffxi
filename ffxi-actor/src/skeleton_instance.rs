@@ -1,6 +1,6 @@
 use ffxi_dat::skel::Skeleton;
 use ffxi_dat::skel_anim::KeyFrameTransform;
-use glam::{DQuat, Mat4, Quat, Vec3};
+use glam::{DMat4, DQuat, Mat4, Quat, Vec3};
 
 #[derive(Debug, Clone, Copy)]
 pub struct RootTransform {
@@ -24,6 +24,67 @@ impl RootTransform {
     }
 }
 
+/// Where authored joint scale enters hierarchy composition.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HierarchyComposition {
+    /// Compose orientation and translation before applying cumulative scale to each completed world basis.
+    ActorDispatch,
+    /// Multiply each full local affine matrix by its parent matrix.
+    DirectAffine,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VerticalRootMotion {
+    Preserve,
+    /// Suppress the sampled vertical offset while retaining the authored bind offset.
+    Lock,
+}
+
+/// Skeletal composition policy; entity movement and grounding remain outside this contract.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PosePolicy {
+    pub hierarchy: HierarchyComposition,
+    pub vertical_root: VerticalRootMotion,
+}
+
+impl PosePolicy {
+    pub const ACTOR_BASELINE: Self = Self {
+        hierarchy: HierarchyComposition::ActorDispatch,
+        vertical_root: VerticalRootMotion::Preserve,
+    };
+    pub const DIRECT_AFFINE: Self = Self {
+        hierarchy: HierarchyComposition::DirectAffine,
+        vertical_root: VerticalRootMotion::Preserve,
+    };
+}
+
+impl Default for PosePolicy {
+    fn default() -> Self {
+        Self::ACTOR_BASELINE
+    }
+}
+
+/// One policy shared by initial composition and any later recomposition of the same actor pose.
+#[derive(Debug, Clone, Copy)]
+pub struct PoseComposition<'a> {
+    pub root: RootTransform,
+    pub parent_overrides: &'a [(usize, usize)],
+    pub mount: Option<MountAttach>,
+    pub policy: PosePolicy,
+}
+
+impl PoseComposition<'_> {
+    pub fn pose_into(
+        self,
+        out: &mut Vec<Mat4>,
+        scratch: &mut PoseScratch,
+        skeleton: &Skeleton,
+        get_anim: impl Fn(usize) -> Option<KeyFrameTransform>,
+    ) {
+        compose_pose_into(out, scratch, skeleton, get_anim, self);
+    }
+}
+
 /// The joint a rider is pinned to when [`MountAttach`] applies — the hip, which
 /// every FFXI skeleton files third and which the rest of the body composes from
 /// (research/xim resource/SkeletonInstance.kt, updateCurrentJointTransform).
@@ -41,21 +102,51 @@ pub struct MountAttach {
 #[derive(Clone, Copy)]
 struct JointTransform {
     matrix: Mat4,
+    // Actor dispatch retains cumulative scale separately until the completed world basis is published.
+    scale: Vec3,
     // Parent overrides keep native rotation-only attachment without decomposing a sheared or singular matrix.
     rotation: Quat,
 }
 
 impl JointTransform {
-    fn from_srt(scale: Vec3, rotation: Quat, translation: Vec3) -> Self {
+    fn from_srt(scale: Vec3, rotation: Quat, translation: Vec3, policy: PosePolicy) -> Self {
+        let (matrix, scale) = match policy.hierarchy {
+            HierarchyComposition::ActorDispatch => {
+                (actor_local_matrix(rotation, translation), scale)
+            }
+            HierarchyComposition::DirectAffine => (
+                Mat4::from_scale_rotation_translation(scale, rotation, translation),
+                Vec3::ONE,
+            ),
+        };
         Self {
-            matrix: Mat4::from_scale_rotation_translation(scale, rotation, translation),
+            matrix,
+            scale,
             rotation,
         }
     }
 
     fn to_mat4(self) -> Mat4 {
-        self.matrix
+        Mat4::from_cols(
+            self.matrix.x_axis * self.scale.x,
+            self.matrix.y_axis * self.scale.y,
+            self.matrix.z_axis * self.scale.z,
+            self.matrix.w_axis,
+        )
     }
+}
+
+fn actor_local_matrix(rotation: Quat, translation: Vec3) -> Mat4 {
+    DMat4::from_rotation_translation(
+        DQuat::from_array(rotation.to_array().map(f64::from)),
+        translation.as_dvec3(),
+    )
+    .as_mat4()
+}
+
+fn actor_matrix_product(parent: Mat4, child: Mat4) -> Mat4 {
+    // Accumulate in f64 before publishing f32 matrices to limit hierarchy rounding drift.
+    (parent.as_dmat4() * child.as_dmat4()).as_mat4()
 }
 
 fn rotate270(v: Vec3) -> Vec3 {
@@ -152,6 +243,28 @@ pub fn pose_world_mounted_into(
     parent_overrides: &[(usize, usize)],
     mount: Option<MountAttach>,
 ) {
+    PoseComposition {
+        root,
+        parent_overrides,
+        mount,
+        policy: PosePolicy::DIRECT_AFFINE,
+    }
+    .pose_into(out, scratch, skeleton, get_anim);
+}
+
+fn compose_pose_into(
+    out: &mut Vec<Mat4>,
+    scratch: &mut PoseScratch,
+    skeleton: &Skeleton,
+    get_anim: impl Fn(usize) -> Option<KeyFrameTransform>,
+    composition: PoseComposition<'_>,
+) {
+    let PoseComposition {
+        root,
+        parent_overrides,
+        mount,
+        policy,
+    } = composition;
     let n = skeleton.joints.len();
     out.clear();
     out.resize(n, Mat4::IDENTITY);
@@ -187,10 +300,10 @@ pub fn pose_world_mounted_into(
 
             let transform = if override_parent[i].is_some() {
                 let parent = jt[override_parent[i].unwrap()].unwrap();
-                update_with_parent_override(parent, get_anim(i))
+                update_with_parent_override(parent, get_anim(i), policy)
             } else if i == HIP_JOINT {
                 if let Some(m) = mount {
-                    mount_attach_transform(m)
+                    mount_attach_transform(m, policy)
                 } else {
                     update_joint(
                         skeleton,
@@ -198,6 +311,7 @@ pub fn pose_world_mounted_into(
                         effective_parent.and_then(|p| jt[p]),
                         &get_anim,
                         root,
+                        policy,
                     )
                 }
             } else {
@@ -207,6 +321,7 @@ pub fn pose_world_mounted_into(
                     effective_parent.and_then(|p| jt[p]),
                     &get_anim,
                     root,
+                    policy,
                 )
             };
 
@@ -226,6 +341,7 @@ fn update_joint(
     parent: Option<JointTransform>,
     get_anim: &impl Fn(usize) -> Option<KeyFrameTransform>,
     root: RootTransform,
+    policy: PosePolicy,
 ) -> JointTransform {
     let joint = &skeleton.joints[index];
     let is_root = index == 0;
@@ -252,7 +368,7 @@ fn update_joint(
 
     if let Some(anim) = animation {
         let anim_t = arr3(anim.translation);
-        translation += if is_root {
+        translation += if is_root && policy.vertical_root == VerticalRootMotion::Lock {
             Vec3::new(anim_t.x, 0.0, anim_t.z)
         } else {
             anim_t
@@ -269,33 +385,61 @@ fn update_joint(
 
     match parent {
         None => {
-            JointTransform::from_srt(jt_s * scale, jt_r * rotation, jt_r * (jt_s * translation))
+            let mut transform = JointTransform::from_srt(scale, rotation, translation, policy);
+            // External root scale precedes the sampled root rotation in both qualified composition paths.
+            let external = Mat4::from_scale_rotation_translation(jt_s, jt_r, Vec3::ZERO);
+            transform.matrix = match policy.hierarchy {
+                HierarchyComposition::ActorDispatch => {
+                    actor_matrix_product(external, transform.matrix)
+                }
+                HierarchyComposition::DirectAffine => external * transform.matrix,
+            };
+            transform.rotation = jt_r * rotation;
+            transform
         }
-        Some(parent) => JointTransform {
-            matrix: parent.matrix
-                * Mat4::from_scale_rotation_translation(scale, rotation, translation),
-            rotation: parent.rotation * rotation,
+        Some(parent) => match policy.hierarchy {
+            HierarchyComposition::ActorDispatch => JointTransform {
+                matrix: actor_matrix_product(
+                    parent.matrix,
+                    actor_local_matrix(rotation, parent.scale * translation),
+                ),
+                scale: parent.scale * scale,
+                rotation: parent.rotation * rotation,
+            },
+            HierarchyComposition::DirectAffine => JointTransform {
+                matrix: parent.matrix
+                    * Mat4::from_scale_rotation_translation(scale, rotation, translation),
+                scale: Vec3::ONE,
+                rotation: parent.rotation * rotation,
+            },
         },
     }
 }
 
-fn mount_attach_transform(m: MountAttach) -> JointTransform {
+fn mount_attach_transform(m: MountAttach, policy: PosePolicy) -> JointTransform {
     JointTransform::from_srt(
         Vec3::ONE,
         Quat::from_rotation_y(m.facing_dir - std::f32::consts::FRAC_PI_2 + m.rider_rotation),
         m.mount_joint_world,
+        policy,
     )
 }
 
 fn update_with_parent_override(
     parent: JointTransform,
     anim: Option<KeyFrameTransform>,
+    policy: PosePolicy,
 ) -> JointTransform {
     let scale = match anim {
         Some(a) => Vec3::ONE * arr3(a.scale),
         None => Vec3::ONE,
     };
-    JointTransform::from_srt(scale, parent.rotation, parent.matrix.w_axis.truncate())
+    JointTransform::from_srt(
+        scale,
+        parent.rotation,
+        parent.matrix.w_axis.truncate(),
+        policy,
+    )
 }
 
 // FFXiMain.dll horizonxi-2023 RVA 0x2B9A0 / retail-2026-09 RVA 0x2C400: locator 2 bypasses
@@ -625,7 +769,7 @@ mod tests {
         let r = Quat::from_rotation_y(0.7);
         let t = Vec3::new(1.0, 2.0, 3.0);
         let s = Vec3::new(2.0, 3.0, 4.0);
-        let jt = JointTransform::from_srt(s, r, t);
+        let jt = JointTransform::from_srt(s, r, t, PosePolicy::DIRECT_AFFINE);
         let m = jt.to_mat4();
 
         let expected = Mat4::from_scale_rotation_translation(s, r, t);
@@ -1010,7 +1154,7 @@ mod tests {
     }
 
     #[test]
-    fn root_anim_vertical_translation_is_clamped() {
+    fn root_anim_vertical_translation_is_preserved() {
         let s = skel(vec![joint(None, [0.0, 0.0, 0.0])]);
         let anim = |i: usize| {
             (i == 0).then_some(KeyFrameTransform {
@@ -1022,8 +1166,8 @@ mod tests {
         let world = pose_world(&s, anim, RootTransform::identity(), &[]);
         let root_t = world[0].transform_point3(Vec3::ZERO);
         assert!(
-            approx(root_t, Vec3::new(-2.0, 0.0, 1.0), 1e-4),
-            "root should keep horizontal lunge but not rise: {root_t}",
+            approx(root_t, Vec3::new(-2.0, 5.0, 1.0), 1e-4),
+            "root should retain every sampled translation component: {root_t}",
         );
     }
 
@@ -1396,3 +1540,6 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+mod policy_tests;

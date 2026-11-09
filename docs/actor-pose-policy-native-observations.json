@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-r5i5.4.1",
+    "kuluu-next-2z6w.10.2"
+  ],
+  "scope": "Independent native skeletal composition policies and their existing actor integration. Live actor fidelity remains open.",
+  "base_commit": "2423462",
+  "initial_verification_base": "316182b",
+  "source_sha256": {
+    "Cargo.lock": "fe0b58a132c0ec00d47eb460c03e8ae518e08bb7622f11c422035063251b0b3a",
+    "ffxi-actor/Cargo.toml": "e4bd2fc1a0c2019f9f59c4280b3d9e35976801f398074c25fb46b6a03d24d197",
+    "ffxi-actor/src/skeleton_instance.rs": "3c65aa290dbed489c301df88ccc3d85aa2c6f9163a0984046f7d34da44afa707",
+    "ffxi-actor/src/skeleton_instance/policy_tests.rs": "81ddce9b78c4eb04edd1fd0579953414de758c76bb7ed543c4136c7a26bd251d",
+    "ffxi-actor/tests/actor_matrix_dispatch.rs": "950195ad8df3e7d650c23459419b719710a849c92e031a6ba4e2d3d269c5a1bc",
+    "kuluu-render/src/lib.rs": "c7f6905fad1f6acb7701a1396dd3a82668b490421c096655264faab0b119f51d",
+    "kuluu-render/src/actor_pose.rs": "4428e05f154536289b8f8e9c3699f33c9d286da6e2a6fd920e73a7f699e68105",
+    "kuluu-render/src/ffxi_actor_render.rs": "5f15ab6d0078087301a6590fb9b2bb750026c74508189e40eed74f65c1a68bd0",
+    "kuluu-render/src/skeleton_authority.rs": "6dc0831958ab8d8a61d48065ba9e6098e0b5ec7fd43f0277c877c3d49800b0ff",
+    "kuluu-render/tests/actor_pose_capture.rs": "f61c18abadf10824721fd5ffd96f125b6a6cc2519c198f90ffc7328e740bf9c3"
+  },
+  "reference_specification": "docs/skeletal-actor-matrix-dispatch-observations.json",
+  "reference_identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Direct original-instruction execution with initialized contexts. No renderer, baseline profile, account, server, fonts, addons or overlays were exercised."
+  },
+  "reference_report_sha256": "944a649559bd911299e1b83b9898eb8522696fb672279247c9fb9b64ca4b3171",
+  "architecture": {
+    "core": "PoseComposition carries one PosePolicy through initial composition and SkeletonAuthority recomposition.",
+    "actor_dispatch": "Retain unscaled world matrices and cumulative authored scale until world-basis publication.",
+    "direct_affine": "Retain explicit full local affine composition for the qualified direct-helper contract.",
+    "root_motion": "Preserve sampled vertical root translation by default. Explicit vertical locking retains the bind offset.",
+    "external_root": "Apply external root scale before sampled root orientation.",
+    "precision": "Actor local matrices and hierarchy products use f64 intermediates with f32 publication. This does not establish hardware bit-exactness.",
+    "plugin": "ActorPosePlugin configures existing actor pose systems. ViewerCorePlugin exposes with_pose_policy; omission selects actor baseline matrix policy.",
+    "lifecycle": "Policy changes discard stale authority carries and pose scratch without restarting clip clocks. Actor despawn removes actor-owned pose state.",
+    "exclusive_ownership": "No additional pose publisher, clip clock, entity-transform writer or grounding system was registered.",
+    "profiles": "This selection controls skeletal matrices and root samples. Complete baseline motion-producer selection remains in kuluu-next-2z6w.9.",
+    "extraction": "Reuse kuluu-next-7m8.11.1; no duplicate actor-lifecycle extraction."
+  },
+  "cpu_verification": {
+    "before": "Two failing diagnostics reproduce vertical-root loss and the actor/direct-helper scale distinction.",
+    "core_tests": 170,
+    "renderer_tests": 2227,
+    "preexisting_renderer_ignores": 45,
+    "original_replay_test": {
+      "contexts": 1212,
+      "max_component_error": 3.0517578125e-05,
+      "absolute_tolerance": 5e-05,
+      "immutable_report_hashes_checked_by_test": true
+    },
+    "regression_controls": [
+      "explicit vertical lock with bind offset",
+      "nonuniform external scale before root rotation",
+      "scratch reuse across policy changes",
+      "native mount and override scale boundaries",
+      "plugin omission and explicit selection",
+      "actor despawn and replacement"
+    ],
+    "checks": [
+      "core-clippy-final.log",
+      "core-and-replay-final.log",
+      "renderer-tests-final.log",
+      "renderer-clippy-final.log",
+      "client-check.log",
+      "capture-clippy-final.log"
+    ],
+    "source_provenance": "Final Cargo checks report no source changes. The expected initial dev-dependency lockfile update was followed by stable-source checks."
+  },
+  "rendering": {
+    "backend": "Metal",
+    "dimensions": [
+      512,
+      512
+    ],
+    "msaa": "off",
+    "tonemapping": "none",
+    "window": null,
+    "timing_benchmark": false,
+    "settings": "Offscreen readback with explicit standalone pose advances. Same assets, cameras, steps and rendering settings within each policy pair.",
+    "asset_provenance": "Ten installed asset hashes and both resource-table hashes match docs/skeletal-resource-membership-observations.json. No DAT overlays or replacement packs.",
+    "policies": [
+      "legacy direct affine with vertical lock",
+      "actor dispatch with preserved root Y"
+    ],
+    "ordinary_pairs": 16,
+    "ordinary_root_y_delta": 0.0,
+    "ordinary_max_matrix_difference": 1.0728836059570312e-06,
+    "ordinary_max_mean_rgb_difference": 1.0172526041666666e-05,
+    "ordinary_max_changed_pixels": 6,
+    "ordinary_tolerance": {
+      "equal_pose_matrix_tolerance": 1e-05,
+      "mean_rgb_difference_below": 0.2,
+      "changed_fraction_below": 0.02
+    },
+    "ordinary_tolerance_passed": true,
+    "controlled_inputs": {
+      "root_y": 0.35,
+      "parent_scale": [
+        1.4,
+        0.8,
+        1.1
+      ],
+      "child_z_rotation": 0.65
+    },
+    "controlled_results": [
+      {
+        "model": "bee",
+        "root_y_delta": 0.3499999940395355,
+        "matrix_max_difference": 0.5812702178955078,
+        "changed_pixels": 13456,
+        "changed_fraction": 0.05133056640625,
+        "mean_rgb_difference": 2.826239267985026
+      },
+      {
+        "model": "hume",
+        "root_y_delta": 0.3499999940395355,
+        "matrix_max_difference": 0.8510951399803162,
+        "changed_pixels": 11752,
+        "changed_fraction": 0.044830322265625,
+        "mean_rgb_difference": 1.616162618001302
+      }
+    ],
+    "framing_correction": "The first controlled Hume actor frame clipped the feet. Both policies were recaptured with a wider matched camera; pose inputs stayed unchanged.",
+    "inspected": [
+      "controlled-comparison.png",
+      "idle-comparison.png",
+      "battle-comparison.png"
+    ],
+    "visual_result": "Both models remain complete, textured and unclipped. Controlled geometry and root offsets differ; ordinary idle/battle controls remain visually stable.",
+    "process_receipts": [
+      "capture-receipt.json",
+      "hume-recapture-receipt.json"
+    ],
+    "all_ten_owned_capture_processes_exited_and_reaped": true,
+    "resource_reservation": "Both offscreen Metal reservations released through kuluu-next-kie1."
+  },
+  "storage": {
+    "limits_unmet": false,
+    "shared_target": "/Users/jon/src/kuluu/target",
+    "manual_cleanup": false
+  },
+  "limits": [
+    "Original research and native implementation occurred in separate turns. This turn reused immutable reports and performed no binary instruction research.",
+    "Ordinary installed clips in these native controls show no sampled root-Y difference. Controlled offsets do not establish actual installed-motion impact.",
+    "These are native policy comparisons, not matched reference/native rendered scenarios.",
+    "Original mount, attachment and look-frame orientation under nonuniform scale remain separately unqualified.",
+    "No account, live client, input, USER settings, control port or server mutation was used.",
+    "No relationship to the reported bee melee, wing or death defect is established by these controls.",
+    "Parents r5i5.4 and 2z6w.10 retain installed-motion impact and matched live/reference acceptance."
+  ],
+  "evidence_directory": "artifacts/actor-dispatch-native-20261108"
+}

@@ -9,3 +9,6 @@ description = "Pure-Rust (no Bevy) port of XIM's runtime actor pose + animation 
 ffxi-dat = { path = "../ffxi-dat" }
 # Shared with Bevy so actor and renderer matrices use the same type.
 glam = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

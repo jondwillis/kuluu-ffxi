@@ -19,10 +19,11 @@ use ffxi_actor::animation::{
 };
 use ffxi_actor::motion_admission::{MotionAdmission, MotionAdmissionError};
 use ffxi_actor::skeleton_instance::{
-    pose_world, pose_world_mounted_into, standard_joint_world_position, MountAttach, PoseScratch,
-    RootTransform,
+    pose_world, standard_joint_world_position, MountAttach, PosePolicy, PoseScratch, RootTransform,
 };
 
+#[cfg(test)]
+use ffxi_actor::skeleton_instance::pose_world_mounted_into;
 use ffxi_dat::cib::{Cib, MovementType};
 use ffxi_dat::d3m::D3m;
 use ffxi_dat::datid::DatId;
@@ -1799,6 +1800,7 @@ pub struct FfxiRenderActor {
 
     world_pose: Vec<Mat4>,
     pose_work: PoseScratch,
+    pose_policy: PosePolicy,
 
     /// This frame's record per joint, rebuilt from the live layers each tick: a joint no active clip
     /// keys holds nothing and composes from its own bind data (research/xim
@@ -1820,6 +1822,20 @@ pub struct FfxiRenderActor {
 }
 
 impl FfxiRenderActor {
+    /// Changes skeletal composition without restarting clip clocks or changing entity transforms.
+    /// Carried look and handover records are discarded because they belong to the previous policy.
+    pub fn set_pose_policy(&mut self, policy: PosePolicy) {
+        if self.pose_policy != policy {
+            self.pose_policy = policy;
+            self.skeleton_authority.reset();
+            self.pose_scratch.clear();
+        }
+    }
+
+    pub fn pose_policy(&self) -> PosePolicy {
+        self.pose_policy
+    }
+
     pub fn skin_slot(&self) -> u32 {
         self.skin_slot
     }
@@ -2814,6 +2830,7 @@ pub fn make_render_actor(
         last_frame: 0.0,
         world_pose: Vec::new(),
         pose_work: PoseScratch::default(),
+        pose_policy: PosePolicy::ACTOR_BASELINE,
         pose_scratch: BonePoseScratch::new(),
         weapon_handles: loaded.weapon_handles.clone(),
         weapon_holds: WeaponHolds::default(),
@@ -3039,12 +3056,14 @@ pub(crate) fn advance_actor_pose_standalone_locked(
     );
 }
 pub fn tick_ffxi_render_actors(
-    time: Res<Time>,
+    context: crate::actor_pose::ActorPoseContext,
     mut registry: ResMut<FfxiSkinRegistry>,
     mut q_actors: Query<&mut FfxiRenderActor>,
 ) {
-    let elapsed_frames = time.delta_secs() * FRAME_RATE;
+    let elapsed_frames = context.time.delta_secs() * FRAME_RATE;
+    let policy = context.policy();
     q_actors.par_iter_mut().for_each(|mut actor| {
+        actor.set_pose_policy(policy);
         advance_actor_pose(
             &mut actor,
             elapsed_frames,
@@ -3639,6 +3658,7 @@ fn advance_actor_pose(
         last_frame,
         world_pose,
         pose_work,
+        pose_policy,
         pose_scratch,
         weapon_handles,
         weapon_holds,
@@ -4303,6 +4323,7 @@ fn advance_actor_pose(
 
     // The clips' pose, as the coordinator wrote it this frame.
     let composition = Composition {
+        policy: *pose_policy,
         root: RootTransform {
             facing_dir: *facing_dir,
             skew: 0.0,
@@ -4312,15 +4333,9 @@ fn advance_actor_pose(
         parent_overrides: &handle_overrides,
         mount,
     };
-    pose_world_mounted_into(
-        world_pose,
-        pose_work,
-        skeleton,
-        |joint| pose_scratch.get(joint),
-        composition.root,
-        composition.parent_overrides,
-        composition.mount,
-    );
+    composition.pose_into(world_pose, pose_work, skeleton, |joint| {
+        pose_scratch.get(joint)
+    });
 
     // Retail removes the actor's yaw from a posed point and nothing else (`FFXiMain.dll retail-2026-09` RVA
     // 0xD5CDA..0xD5D25 — [`look_point_actor_local`]). kuluu composes `world_pose` with the entity transform, so that
@@ -5949,7 +5964,7 @@ fn weapon_drawn(self_server_status: u8, has_active_target: bool, animation_locke
 /// win that write for entities the server has hidden via status INVISIBLE
 /// (buried mobs).
 pub fn tick_live_ffxi_actors(
-    time: Res<Time>,
+    context: crate::actor_pose::ActorPoseContext,
     state: Res<crate::snapshot::SceneState>,
     motion: Res<combat_stance::EntityMotion>,
     mut rest: ResMut<combat_stance::RestStance>,
@@ -5986,6 +6001,8 @@ pub fn tick_live_ffxi_actors(
     mut q_scheds: Query<&mut crate::scheduler_runtime::ActiveSchedulers>,
 ) {
     use ffxi_actor::actor_state::RestKind;
+    let time = &context.time;
+    let policy = context.policy();
 
     frame_scratch.pending_routine_inserts.clear();
     let elapsed_frames = time.delta_secs() * FRAME_RATE;
@@ -6387,6 +6404,7 @@ pub fn tick_live_ffxi_actors(
                 return;
             }
 
+            actor.set_pose_policy(policy);
             let is_self = Some(world_id) == self_id;
             if is_self && anim_trace_enabled() {
                 ANIM_TRACE_ID.store(world_id, std::sync::atomic::Ordering::Relaxed);

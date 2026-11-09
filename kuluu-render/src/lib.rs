@@ -6,6 +6,8 @@
 pub mod actor_arrival;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_diag;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod actor_pose;
 pub mod atmosphere;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod audio;
@@ -184,13 +186,25 @@ use bevy::prelude::*;
 
 pub struct ViewerCorePlugin<S> {
     _marker: PhantomData<fn() -> S>,
+    #[cfg(not(target_arch = "wasm32"))]
+    pose_policy: ffxi_actor::skeleton_instance::PosePolicy,
 }
 
 impl<S> Default for ViewerCorePlugin<S> {
     fn default() -> Self {
         Self {
             _marker: PhantomData,
+            #[cfg(not(target_arch = "wasm32"))]
+            pose_policy: ffxi_actor::skeleton_instance::PosePolicy::ACTOR_BASELINE,
         }
+    }
+}
+
+impl<S> ViewerCorePlugin<S> {
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn with_pose_policy(mut self, policy: ffxi_actor::skeleton_instance::PosePolicy) -> Self {
+        self.pose_policy = policy;
+        self
     }
 }
 
@@ -260,6 +274,9 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
 {
     fn build(&self, app: &mut App) {
         app.set_error_handler(tolerate_command_entity_despawn);
+
+        #[cfg(not(target_arch = "wasm32"))]
+        app.add_plugins(actor_pose::ActorPosePlugin { policy: self.pose_policy });
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins((

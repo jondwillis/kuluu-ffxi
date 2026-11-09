@@ -31,9 +31,7 @@ use ffxi_actor::animation::{
     BonePoseScratch, SkeletonAnimationCoordinator, SkeletonAnimator, TransitionParams,
 };
 use ffxi_actor::look_bend::{self, BendFrame, POSE_FORWARD};
-use ffxi_actor::skeleton_instance::{
-    pose_world, pose_world_mounted_into, MountAttach, PoseScratch, RootTransform,
-};
+use ffxi_actor::skeleton_instance::{pose_world, PoseScratch, RootTransform};
 use ffxi_dat::datid::DatId;
 use ffxi_dat::skel::Skeleton;
 use ffxi_dat::skel_anim::KeyFrameTransform;
@@ -59,13 +57,10 @@ pub struct Look {
     pub anchor_drop: f32,
 }
 
-/// How a pose composes, the same for the clips' pose and the shown one.
-#[derive(Debug, Clone, Copy)]
-pub struct Composition<'a> {
-    pub root: RootTransform,
-    pub parent_overrides: &'a [(usize, usize)],
-    pub mount: Option<MountAttach>,
-}
+pub use ffxi_actor::skeleton_instance::PoseComposition as Composition;
+
+#[cfg(test)]
+use ffxi_actor::skeleton_instance::{pose_world_mounted_into, PosePolicy};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Law {
@@ -384,15 +379,9 @@ impl SkeletonAuthority {
         // handover has not reached yet.
         if carrying {
             let carried = &self.carried;
-            pose_world_mounted_into(
-                &mut self.carried_pose,
-                work,
-                skeleton,
-                |bone| carried.get(bone).copied().flatten(),
-                composition.root,
-                composition.parent_overrides,
-                composition.mount,
-            );
+            composition.pose_into(&mut self.carried_pose, work, skeleton, |bone| {
+                carried.get(bone).copied().flatten()
+            });
         }
         let standing: &[Mat4] = if carrying { &self.carried_pose } else { pose };
         let law = look.map(|look| Law {
@@ -468,15 +457,9 @@ impl SkeletonAuthority {
 
         if recompose {
             let shown = &self.shown;
-            pose_world_mounted_into(
-                pose,
-                work,
-                skeleton,
-                |bone| shown.get(bone).copied().flatten(),
-                composition.root,
-                composition.parent_overrides,
-                composition.mount,
-            );
+            composition.pose_into(pose, work, skeleton, |bone| {
+                shown.get(bone).copied().flatten()
+            });
         }
     }
 
@@ -974,6 +957,7 @@ mod tests {
                 &self.motions,
                 Composition {
                     root: RootTransform::identity(),
+                    policy: PosePolicy::DIRECT_AFFINE,
                     parent_overrides: &[],
                     mount: None,
                 },

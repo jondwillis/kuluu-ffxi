@@ -105,9 +105,30 @@ fn production_actor_idle_and_battle_pose_capture() {
     } else {
         load_npc(&root, model).expect("load installed actor model")
     };
+    use ffxi_actor::skeleton_instance::{
+        PoseComposition, PosePolicy, PoseScratch, VerticalRootMotion,
+    };
+    let policy_name =
+        std::env::var("KULUU_ACTOR_CAPTURE_POLICY").unwrap_or_else(|_| "actor".into());
+    let policy = match policy_name.as_str() {
+        "actor" => PosePolicy::ACTOR_BASELINE,
+        "affine" => PosePolicy::DIRECT_AFFINE,
+        "legacy" => PosePolicy {
+            vertical_root: VerticalRootMotion::Lock,
+            ..PosePolicy::DIRECT_AFFINE
+        },
+        _ => panic!("capture policy must be actor, affine or legacy"),
+    };
+    let probe_root_y: f32 = std::env::var("KULUU_ACTOR_CAPTURE_ROOT_Y")
+        .unwrap_or_else(|_| "0".into())
+        .parse()
+        .unwrap();
+    assert!(probe_root_y.is_finite());
     let affine_probe = std::env::var("KULUU_ACTOR_CAPTURE_AFFINE").is_ok_and(|value| value == "1");
     let marker_probe = std::env::var("KULUU_ACTOR_CAPTURE_MARKERS").is_ok_and(|value| value == "1");
-    let camera = if humem {
+    let camera = if humem && affine_probe {
+        Transform::from_xyz(3.25, 2.6, 4.55).looking_at(Vec3::new(0.0, 0.65, 0.0), Vec3::Y)
+    } else if humem {
         Transform::from_xyz(2.5, 2.0, 3.5).looking_at(Vec3::new(0.0, 1.0, 0.0), Vec3::Y)
     } else {
         Transform::from_xyz(1.7, 2.7, 2.7).looking_at(
@@ -257,14 +278,32 @@ fn production_actor_idle_and_battle_pose_capture() {
             },
         )
         .unwrap();
+    app.world_mut()
+        .get_mut::<FfxiRenderActor>(actor)
+        .unwrap()
+        .set_pose_policy(policy);
     if let Some((score, parent, child)) = affine_pair {
-        use ffxi_actor::skeleton_instance::{pose_world, RootTransform};
+        use ffxi_actor::skeleton_instance::RootTransform;
         let scale = Vec3::new(1.4, 0.8, 1.1);
         let rotation = Quat::from_rotation_z(0.65);
-        let pose = pose_world(
+        let mut pose = Vec::new();
+        PoseComposition {
+            root: RootTransform::identity(),
+            parent_overrides: &[],
+            mount: None,
+            policy,
+        }
+        .pose_into(
+            &mut pose,
+            &mut PoseScratch::default(),
             &pose_skeleton,
             |joint| {
-                if joint == parent {
+                if joint == 0 {
+                    Some(ffxi_dat::skel_anim::KeyFrameTransform {
+                        translation: [0.0, probe_root_y, 0.0],
+                        ..default()
+                    })
+                } else if joint == parent {
                     Some(ffxi_dat::skel_anim::KeyFrameTransform {
                         scale: scale.to_array(),
                         ..default()
@@ -278,11 +317,9 @@ fn production_actor_idle_and_battle_pose_capture() {
                     None
                 }
             },
-            RootTransform::identity(),
-            &[],
         );
         std::fs::write(output.join("affine-fixture.json"),serde_json::to_vec(&serde_json::json!({
-            "parent":parent,"child":child,"bound_vertices":score,"scale":scale.to_array(),"rotation":rotation.to_array(),
+            "parent":parent,"child":child,"bound_vertices":score,"scale":scale.to_array(),"rotation":rotation.to_array(),"policy":policy_name,"sampled_root_y":probe_root_y,"camera_translation":camera.translation.to_array(),"camera_rotation":camera.rotation.to_array(),
             "matrices":pose.iter().map(|m|m.to_cols_array()).collect::<Vec<_>>()
         })).unwrap()).unwrap();
         let slot = app
@@ -447,6 +484,7 @@ fn production_actor_idle_and_battle_pose_capture() {
             app.world_mut()
                 .resource_mut::<FfxiSkinRegistry>()
                 .set_skin_joints(slot, &pose);
+            std::fs::write(output.join(format!("{label}-{phase}-pose.json")), serde_json::to_vec(&serde_json::json!({"policy":policy_name,"matrices":pose.iter().map(|matrix| matrix.to_cols_array()).collect::<Vec<_>>()})).unwrap()).unwrap();
             let pixels = stable_capture(&mut app, target.clone());
             save_ppm(&output.join(format!("{label}-{phase}.ppm")), &pixels);
             frames.push(pixels);
