@@ -3,6 +3,7 @@ pub mod animation;
 pub mod channel_sampling;
 pub mod look_bend;
 pub mod motion_admission;
+pub mod motion_clock;
 pub mod motion_frame;
 pub mod motion_queue;
 pub mod skeleton_instance;

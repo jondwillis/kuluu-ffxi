@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.7",
+  "scope": "Pure shared capped-clock producer for later ActorPosePlugin runtime integration. No live clock or pose owner changed.",
+  "base_commit": "cb83604615ccb1d754f9f6d71af00d13213b43fd",
+  "source_sha256": {
+    "ffxi-actor/src/lib.rs": "3d1b6fda4d9f9cbd0e3cb1de835c21d6a18baab860646a2beb20fae8f615df8a",
+    "ffxi-actor/src/motion_clock.rs": "40ed0b3a4b9962841206b975de6e594b093adcbad3fa850e9fed5d79f2d5f73a",
+    "ffxi-actor/src/motion_clock/tests.rs": "f630eda1ca7a04e2567b337829fbf6aeca73d667ec7e5bdd9eca75923554b84e"
+  },
+  "reference_specification": "docs/original-capped-clock-observations.json",
+  "reference_identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "reference_report_sha256": "83e1fa537a0c1897c9d0fb2a4985d14ea8a9a574df5d0f142c7c27b7ad8f6ceb",
+  "implementation_method": "Independent implementation from the published observable specification and frozen normalized replay. No binary research during this implementation turn.",
+  "architecture": {
+    "owner": "ffxi-actor CappedMotionClock owns four-sample history, one clock-object reset timestamp, fractional budget carry and frame counter.",
+    "inputs": "Typed unsigned millisecond sample, budget and reset readings. Divisor and timer-rate multiplier are independent settings.",
+    "outputs": "A stable MotionClockFrame carries the original getter delta, stored simulation delta, raw sample diagnostic, average, whole budget, remainder and counter.",
+    "pacing": "pacing_at requests one-millisecond waiting without mutation. publish rejects an undershot sample and leaves state unchanged. The core performs no sleeping.",
+    "lifecycle": "reset_object clears object-local time, carry and counter while retaining shared history. A new clock clears all history. Actor queues own neither lifecycle.",
+    "integration": "One publication may advance multiple MotionQueues. Reuse ActorPosePlugin and7m8.11.1 for runtime ordering and ownership; parent9 remains open.",
+    "profiles": "The new source is not selected in the live client. Native enhancement behavior remains unchanged."
+  },
+  "verification": {
+    "actor_tests": 192,
+    "original_clock_replay": {
+      "frames": 2182,
+      "sequences": 415,
+      "finite_absolute_tolerance": 1e-05,
+      "exact_checks": [
+        "ring values and order",
+        "integer budgets",
+        "frame counters",
+        "wait counts",
+        "timestamp rollover"
+      ]
+    },
+    "existing_replay_controls": {
+      "queue_scalar_contexts": 3258,
+      "queue_lifecycle_sequences": 49,
+      "prepared_producer_vectors": 268,
+      "frame_chains": 10584
+    },
+    "native_controls": [
+      "premature publication preserves all state",
+      "object reset retains shared history",
+      "invalid settings retain state",
+      "arithmetic overflow cannot publish a partial frame",
+      "simulation delta, budget and counter remain distinct",
+      "stored zero still supplies minimum-one original getter delta",
+      "one shared publication advances multiple queues",
+      "resetting one queue preserves shared clock and other queue"
+    ],
+    "strict_clippy": "ffxi-actor --lib --tests -D warnings passed",
+    "native_compile": "kuluu native-window binary check passed.",
+    "source_comments": "Own comments reviewed against docs/comment-policy.md.",
+    "storage": "Read-only shared-storage inspection reports limits_unmet=false.",
+    "artifacts": "artifacts/capped-motion-clock-native-20261108"
+  },
+  "native_input_guards": {
+    "divisors": "Zero through20. Larger divisors are explicitly unsupported.",
+    "rate_multiplier": "Finite positive values with representable sample arithmetic.",
+    "arithmetic": "Nonfinite sample or history accumulation returns an error before mutation.",
+    "providers": "The caller owns chronological millisecond readings and platform pacing. Excluded-time pause providers are outside this contract."
+  },
+  "remaining_acceptance": [
+    "Select and order one runtime shared clock in ActorPosePlugin.",
+    "Activate owned MotionQueue registration, readiness, sampling and cleanup without a second clock or pose publisher.",
+    "Preserve explicit native enhancement composition and verify omission/replacement.",
+    "Paired live baseline timing and attack/death behavior remain unverified."
+  ],
+  "cleanup": "All owned Cargo/test processes exited and were reaped. No game client, account, GPU, input, USER/settings, control port or server resource was acquired."
+}
