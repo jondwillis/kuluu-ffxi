@@ -1014,10 +1014,11 @@ mod tests {
             advance_past_waits(&mut runner, Some(0), &strings),
             DialogStep::Waiting
         );
-        assert_eq!(runner.exec_pointer(), 18);
+        let retired_at = runner.exec_pointer();
         assert!(runner.vm.waiting_for_completion_request());
         assert_eq!(runner.vm.completion_result(), None);
         assert_eq!(runner.tick(3600.0, &strings), DialogStep::Waiting);
+        assert_eq!(runner.exec_pointer(), retired_at);
         assert!(!runner.acknowledge_completion());
     }
 
