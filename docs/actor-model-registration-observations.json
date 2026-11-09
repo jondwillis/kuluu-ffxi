@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Partial model-application and registration evidence. Complete model ownership, replacement and teardown remain open.",
+  "scope": "Original application, two inspected registration variants, construction, append and inactive refresh. Includes the original actor publication callback with absent component metadata.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions; no community implementation or reconstructed source is used as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled resource enumeration, subtype headers, payload sizes, allocation outcomes and inactive model state. No live client, server, rendering, fonts, packs, addons or overlays.",
+    "resource_limit": "Resource ownership fixtures use synthetic model subtype and payload headers. They are not installed-model or live actor mapping evidence.",
+    "predecessors": [
+      "docs/actor-source-publication-observations.json",
+      "docs/named-source-provider-observations.json",
+      "docs/actor-source-slot-lifetime-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/model_application.py",
+    "recipe_sha256": "5a4cfff122746f5e64436d713d3d82e3369514f3172eb0ab6b74a982c4b7aae0",
+    "provider_recipe_sha256": "3ec31ab63916b45c50f04c489c940d7c71fb908f2a6f2074a8b9982ed320bcd0",
+    "interpreter_sha256": "687768d1a9511903dbca630d7c0cc063bf8ce2f2bd1a65286b19df9137673580",
+    "report_sha256": "5d8487026072fdf1d458cf9b70601a3cf93a7a72e7fb81f885bac82b0027897c",
+    "instruction_regions": {
+      "model_apply": {
+        "sha256": "0a3056d2f3a05d0d7c05a6446232cfa8658627a58f48ee5939c0876c4d5329bc",
+        "patches_hooks_wraps": []
+      },
+      "model_register": {
+        "sha256": "4e4529dd799507331d40ec4f9a2a28071c63d5ed6a771c7917a88994d18f2d2c",
+        "patches_hooks_wraps": []
+      },
+      "resource_get": {
+        "sha256": "df61e89a1f823772960e470a49086ff6ece54771b657f076433d5f3571147f37",
+        "patches_hooks_wraps": []
+      },
+      "node_constructor": {
+        "sha256": "a716fa030cbd75418f6accb53654304ff47e9a0a32db4f39ed2c2e6bef47fffc",
+        "patches_hooks_wraps": []
+      },
+      "record_constructor": {
+        "sha256": "35869042caeeee5856c42ffda94e175527e0bd46dcd6704b36aabede7003621d",
+        "patches_hooks_wraps": []
+      },
+      "extended_constructor": {
+        "sha256": "1a9a523d9fd7fdd72863b27e887ff6c5f8f1be85846f5a103d66da98952ac2cf",
+        "patches_hooks_wraps": []
+      },
+      "extended_initialize": {
+        "sha256": "4c5af7c0a30105bf5261ba27e4bb81aa5a4fdb13f88d2718af3046d08256c74c",
+        "patches_hooks_wraps": []
+      },
+      "model_append": {
+        "sha256": "fb41aa4c4f8d261a4d2639711018830a54970c309cd6b20492f833ab6b0159f4",
+        "patches_hooks_wraps": []
+      },
+      "model_tail": {
+        "sha256": "caabbb9ae5fe0be1741d22bf86bc314c4e2df64c63021c6be9d56b25370127f8",
+        "patches_hooks_wraps": []
+      },
+      "model_refresh": {
+        "sha256": "a5f2c6cbc3f4ad779eb831838d233f36afe1f74d9d312093e073bb6f84f6562c",
+        "patches_hooks_wraps": []
+      },
+      "refresh_ready": {
+        "sha256": "cfb6b8a1991ff40bd7515f0a7fa58e3c1e69a3cc1b053cfcece9d80fe89ce3d5",
+        "patches_hooks_wraps": []
+      },
+      "component_publication": {
+        "sha256": "83730eb8d0306981abb92b179f3dac26586660f3f7961637d90fd47186020fd1",
+        "patches_hooks_wraps": []
+      },
+      "publication_assign": {
+        "sha256": "ef31f3b51e41bba681ee4a49ed024de74a54a17b4101fed2565a0589a86bdd7f",
+        "patches_hooks_wraps": []
+      },
+      "fallback_assign": {
+        "sha256": "b369870918e7ba11fdfc97fdf7c919ff60d90b68117727b59294cc5684f64433",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 600,
+    "unique_executed_instructions": 408,
+    "cases": "576 direct application contexts and 24 publication-through-registration contexts.",
+    "execution": "Original model application, registration, resource dereference, both constructors, extended initialization, list append and inactive refresh execute.",
+    "publication": "Original source assignment, explicit primary retain, model application, resource registration and final component marker execute together.",
+    "providers": "Resource enumeration, node/buffer allocation, model lookup, absent component metadata and source-specific post-application remain explicit providers.",
+    "refresh_limit": "The actual refresh predicate receives an inactive model. Active refresh, existing model consumers and their cleanup are unqualified.",
+    "checks": "Exact owner counts, linked node order, node source references, allocation sizes, optional buffer state, publication and component markers.",
+    "mutation_controls": {
+      "retain": "Omitting caller retention changes resource/root counts.",
+      "node_reference": "Omitting the node source reference breaks node ownership linkage.",
+      "enumeration_gate": "Inverting the nonempty-enumeration branch suppresses required registration.",
+      "constructor_failure": "Inverting the first-variant allocation branch suppresses successful node construction."
+    },
+    "interpreter_limit": "The inherited bounded interpreter executes original bytes. Arithmetic-shift numeric results are supported; later instructions overwrite relevant flags before use."
+  },
+  "observations": [
+    {
+      "name": "application_iteration",
+      "contract": "Application iterates the supplied model resources. For each resource, it calls registration and then explicitly retains that resource and its ancestors.",
+      "limit": "The real enumeration implementation is not executed. Its readiness filtering, ordering and installed-model content remain unknown."
+    },
+    {
+      "name": "registration_append",
+      "contract": "Successful first-variant registration constructs a node, records the resource reference, appends the node to the model list, and calls model refresh.",
+      "second_variant": "The second variant also attempts secondary-buffer initialization before the common append and refresh sequence.",
+      "scope": "Only the two inspected low-bit variant values and their high-bit equivalents are covered."
+    },
+    {
+      "name": "node_allocation_failure",
+      "contract": "Failed node allocation returns no node. The application caller still retains the enumerated resource and its ancestors.",
+      "limit": "This does not establish a live leak. Actual allocator behavior, later cleanup and failure reachability require further evidence.",
+      "follow_up": "kuluu-next-2z6w.9.14.2.1"
+    },
+    {
+      "name": "secondary_allocation_failure",
+      "contract": "When secondary-buffer allocation fails, initialization reports failure. The observed registration path still appends the constructed node and refreshes the model.",
+      "limit": "The inactive refresh fixture does not consume the incomplete node. Real consumer guards and cleanup are unqualified.",
+      "follow_up": "kuluu-next-2z6w.9.14.2.1"
+    },
+    {
+      "name": "repeated_application",
+      "contract": "Two applications append duplicate resource nodes when allocation succeeds. Each application adds one owner per enumerated resource and ancestor.",
+      "limit": "The fixture deliberately performs no intervening replacement or cleanup. This is not evidence of live duplicate registration."
+    },
+    {
+      "name": "readiness_boundary",
+      "contract": "The covered application and registration functions do not stop on the controlled pending-root state.",
+      "limit": "The enumeration adapter returns resources regardless of readiness. Upstream dispatch and real enumeration may reject such inputs."
+    },
+    {
+      "name": "source_post_application",
+      "contract": "A source-kind predicate dispatches the post-application provider after resource registration and retention.",
+      "limit": "Only dispatch and its ordering are qualified. The post-application effects remain an adapter."
+    },
+    {
+      "name": "publication_integration",
+      "contract": "The primary-publication branch retains the source before model application. Application adds one resource/ancestor owner per enumerated model resource.",
+      "marker": "With controlled model lookup and absent metadata, the component marker is set even when model-node allocation fails.",
+      "ownership": "The observed source publication owner and model-resource owners are distinct contributions. Replacement and complete release ordering remain unqualified."
+    }
+  ],
+  "examples": {
+    "node_failure": {
+      "inputs": {
+        "resource_count": 1,
+        "variant": 0,
+        "source_kind": 0,
+        "root_state": 0,
+        "node_allocation_fails": true,
+        "buffer_allocation_fails": false,
+        "application_count": 1
+      },
+      "output": {
+        "model_nodes": 0,
+        "root_owners": 2,
+        "resource_owners": [
+          1
+        ],
+        "buffer_sizes": [],
+        "events": [
+          [
+            "node_allocate",
+            60,
+            false
+          ]
+        ]
+      }
+    },
+    "secondary_failure": {
+      "inputs": {
+        "resource_count": 1,
+        "variant": 1,
+        "source_kind": 0,
+        "root_state": 0,
+        "node_allocation_fails": false,
+        "buffer_allocation_fails": true,
+        "application_count": 1
+      },
+      "output": {
+        "model_nodes": 1,
+        "root_owners": 2,
+        "resource_owners": [
+          1
+        ],
+        "buffer_sizes": [
+          180
+        ],
+        "events": [
+          [
+            "node_allocate",
+            456,
+            true
+          ],
+          [
+            "buffer_allocate",
+            180,
+            false
+          ]
+        ]
+      }
+    },
+    "publication": {
+      "scenario": "publication_through_model_registration",
+      "inputs": {
+        "resource_count": 1,
+        "variant": 0,
+        "node_allocation_fails": false,
+        "buffer_allocation_fails": false
+      },
+      "output": {
+        "primary_published": true,
+        "component_marked": true,
+        "root_owners": 3,
+        "model_nodes": 1
+      }
+    }
+  },
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the existing appearance/lifecycle extraction. Acquisition remains before Requests with one active model/publication owner.",
+    "retention": "Represent publication ownership separately from per-model-resource ownership. Establish both release paths before live acquisition integration.",
+    "failure": "Keep registration outcome and resource retention distinct. Qualify cleanup/retry before selecting failure policy.",
+    "composition": "No native profile changes. Improved failure recovery requires a separately specified baseline or explicit enhancement contract."
+  },
+  "remaining_acceptance": [
+    "Actual model enumeration, installed-model subtype mapping and live actor/component mapping.",
+    "Active refresh, model consumers and source-specific post-application effects.",
+    "Model-node destruction, old-source release, complete replacement and teardown.",
+    "Allocation-failure cleanup/retry and live reachability, tracked in kuluu-next-2z6w.9.14.2.1.",
+    "Upstream readiness, callback cancellation, thread serialization and matched native/reference live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+}
