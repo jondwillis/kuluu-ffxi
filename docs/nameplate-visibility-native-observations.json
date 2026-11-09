@@ -1,0 +1,94 @@
+{
+  "scope": "Native visibility ownership correction; no reference-fidelity acceptance.",
+  "base_commit": "eed056d",
+  "verification_checkout": "/private/tmp/kuluu-flying-death-20261108",
+  "verification_checkout_base": "7d1cf94",
+  "source_sha256": {
+    "kuluu-render/src/nameplate.rs": "8f23f4975999b599863f3c6558b8d51fc1a18ee40356a35fd39ca0ab682370c8",
+    "kuluu/src/view_native/nameplate_occlude.rs": "876615f8ebedc6d9677cd18eebdca9782c29813647dae63fcf4856fbcccc39c6",
+    "kuluu-render/tests/nameplate_capture.rs": "365da9912b9234b7e9a83a8b320fbd139c558333ffc63f30f79a6093f375285e"
+  },
+  "user_recording": {
+    "sha256": "1d3681873b0a5f8733800481a4849d9c67d959d523c96645a9091cd6fb7a939e",
+    "dimensions": [
+      2784,
+      1728
+    ],
+    "duration_seconds": 3.748333,
+    "near_empty_label_crops": 50,
+    "sampled_crops": 226,
+    "sampling_hz": 60,
+    "source_build_and_settings": "Unknown; exact scene not replayed."
+  },
+  "defect": "The legacy navmesh occluder wrote billboard Visibility alongside existing billboard presentation and GPU depth owners.",
+  "correction": "A typed screen-space marker and query restrict the legacy writer to UI labels. Billboard visibility and GPU depth ownership remain unchanged.",
+  "architecture": {
+    "existing_owners": [
+      "ViewerCorePlugin",
+      "NameplateFinalPassPlugin"
+    ],
+    "extraction_followup": "kuluu-next-7m8.18",
+    "lifecycle": "UI spawn attaches the marker; despawn removes the query target. No new resource or background process."
+  },
+  "rendered_regression": {
+    "backend": "Metal",
+    "dimensions": [
+      256,
+      256
+    ],
+    "assets": "Synthetic white label texture and opaque wall; no game assets or account.",
+    "production_plugin": "NameplateFinalPassPlugin",
+    "ticks_per_case": 100,
+    "scenarios": [
+      "Static view",
+      "Moving camera",
+      "Texture handle replacement every eleven ticks",
+      "Alternating legacy UI visibility",
+      "Wall moved in front",
+      "Wall removed with billboard explicitly hidden"
+    ],
+    "before": "Unfiltered legacy query caused zero label pixels on frame 3. Test failed.",
+    "after": {
+      "fixed-single": {
+        "first_visible_frame": 2,
+        "visible_readbacks": 58,
+        "dropouts": 0,
+        "hidden_readbacks": 19
+      },
+      "fixed-msaa": {
+        "first_visible_frame": 2,
+        "visible_readbacks": 58,
+        "dropouts": 0,
+        "hidden_readbacks": 19
+      },
+      "fixed-pipelined": {
+        "first_visible_frame": 3,
+        "visible_readbacks": 57,
+        "dropouts": 0,
+        "hidden_readbacks": 19
+      },
+      "fixed-msaa-pipelined": {
+        "first_visible_frame": 3,
+        "visible_readbacks": 57,
+        "dropouts": 0,
+        "hidden_readbacks": 19
+      }
+    },
+    "captured_executable_sha256": "adb4bb36898402837cd5cfe9cdba1dcb862fb62006f2889f44890b6f6ba7291e",
+    "captured_source": "artifacts/nameplate-flicker-20261108/captured-nameplate-render.rs.txt",
+    "capture_source_difference": "Final source adds only a headless ownership test after the captured implementation.",
+    "cleanup": "All owned GPU test processes exited normally; Metal lease released."
+  },
+  "checks": {
+    "client": "cargo wrapper check -p kuluu --features native-window --bin kuluu passed.",
+    "renderer": "2204 passed, 45 ignored; includes UI visibility isolation and despawn regression.",
+    "clippy": "cargo wrapper clippy -p kuluu-render --lib --test nameplate_capture -- -D warnings passed."
+  },
+  "limitations": [
+    "No live replay of the user scene.",
+    "Synthetic rendering does not exercise glyph rasterization or server entity updates.",
+    "Reference appearance and timing remain open in kuluu-next-s03a.",
+    "Source correction does not update an already running executable."
+  ],
+  "evidence_directory": "artifacts/nameplate-flicker-20261108"
+}

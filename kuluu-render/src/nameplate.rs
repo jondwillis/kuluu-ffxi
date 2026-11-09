@@ -16,6 +16,14 @@ pub(crate) fn model_suppresses_name(look: Option<&kuluu_snapshot::EntityLook>) -
         0x3c0..=0x3c9 | 0x32e..=0x331 | 0x979..=0x97d | 0x9bf..=0x9c3))
 }
 
+/// Identifies labels whose visibility belongs to the screen-space UI path.
+#[derive(Component)]
+pub struct ScreenSpaceNameplate;
+
+/// Visibility targets for UI labels, excluding world-space billboard presentation.
+pub type ScreenSpaceNameplateVisibility<'w, 's> =
+    Query<'w, 's, (&'static Nameplate, &'static mut Visibility), With<ScreenSpaceNameplate>>;
+
 #[derive(Component)]
 pub struct NameplateLabel {
     pub entity_id: u32,
@@ -39,6 +47,7 @@ pub fn spawn_nameplate(
             crate::components::InGameEntity,
             crate::hud_hide::HudHideExempt,
             Nameplate { entity_id, kind },
+            ScreenSpaceNameplate,
             Node {
                 position_type: PositionType::Absolute,
                 top: Val::Px(-1000.0),
@@ -248,5 +257,82 @@ mod visibility_tests {
             animation_start: None,
             travel_secs: None
         })));
+    }
+}
+
+#[cfg(test)]
+mod ownership_tests {
+    use super::*;
+    use crate::nameplate_billboard::NameplateBillboard;
+    use bevy::ecs::system::RunSystemOnce;
+
+    #[test]
+    fn screen_space_visibility_does_not_hide_or_reveal_billboards() {
+        let mut world = World::new();
+        let ui = world
+            .run_system_once(|mut commands: Commands| {
+                spawn_nameplate(
+                    &mut commands,
+                    1,
+                    kuluu_snapshot::EntityKind::Pc,
+                    "UI",
+                    Color::WHITE,
+                )
+            })
+            .unwrap();
+        let mut boards = Vec::new();
+        for (id, visibility) in [(1, Visibility::Visible), (2, Visibility::Hidden)] {
+            boards.push(
+                world
+                    .spawn((
+                        Nameplate {
+                            entity_id: id,
+                            kind: kuluu_snapshot::EntityKind::Pc,
+                        },
+                        NameplateBillboard {
+                            entity_id: id,
+                            kind: kuluu_snapshot::EntityKind::Pc,
+                            base_name: "World".into(),
+                            rastered: None,
+                            last_alpha: 1.0,
+                            next_key_check_frame: 0,
+                        },
+                        visibility,
+                    ))
+                    .id(),
+            );
+        }
+        for desired in [Visibility::Hidden, Visibility::Inherited] {
+            world
+                .run_system_once(move |mut targets: ScreenSpaceNameplateVisibility| {
+                    for (_, mut visibility) in &mut targets {
+                        *visibility = desired;
+                    }
+                })
+                .unwrap();
+            assert_eq!(*world.get::<Visibility>(ui).unwrap(), desired);
+            assert_eq!(
+                *world.get::<Visibility>(boards[0]).unwrap(),
+                Visibility::Visible
+            );
+            assert_eq!(
+                *world.get::<Visibility>(boards[1]).unwrap(),
+                Visibility::Hidden
+            );
+        }
+        world.despawn(ui);
+        world
+            .run_system_once(|mut targets: ScreenSpaceNameplateVisibility| {
+                assert!(targets.iter_mut().next().is_none());
+            })
+            .unwrap();
+        assert_eq!(
+            *world.get::<Visibility>(boards[0]).unwrap(),
+            Visibility::Visible
+        );
+        assert_eq!(
+            *world.get::<Visibility>(boards[1]).unwrap(),
+            Visibility::Hidden
+        );
     }
 }

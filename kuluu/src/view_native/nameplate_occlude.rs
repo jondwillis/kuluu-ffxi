@@ -2,6 +2,7 @@ use bevy::prelude::*;
 use kuluu_nav::glam;
 
 use kuluu_render::components::{IsSelf, Nameplate, WorldEntity};
+use kuluu_render::nameplate::ScreenSpaceNameplateVisibility;
 
 use super::navmesh::NavmeshState;
 
@@ -11,7 +12,7 @@ pub fn occlude_nameplates_system(
     nav: Res<NavmeshState>,
     self_q: Query<&Transform, (With<IsSelf>, Without<WorldEntity>)>,
     world_q: Query<(&Transform, &WorldEntity), Without<Nameplate>>,
-    mut nameplate_q: Query<(&Nameplate, &mut Visibility)>,
+    mut nameplate_q: ScreenSpaceNameplateVisibility,
 ) {
     let Some(nav_lock) = nav.nav.as_ref() else {
         return;
