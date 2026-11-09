@@ -48,9 +48,13 @@ impl SkeletonAnimation {
     }
 
     pub fn get_joint_transform(&self, joint: u32, frame: f32) -> Option<KeyFrameTransform> {
-        let set = self.key_frame_sets.get(&joint)?;
+        self.get_joint_transform_at_key(joint, frame * self.key_frame_duration)
+    }
 
-        let scaled = frame * self.key_frame_duration;
+    /// Samples an existing key clock without converting through context time.
+    /// Terminal clamping remains the same as context-time sampling.
+    pub fn get_joint_transform_at_key(&self, joint: u32, scaled: f32) -> Option<KeyFrameTransform> {
+        let set = self.key_frame_sets.get(&joint)?;
         if scaled >= (self.num_frames as f32) - 1.0 {
             return Some(set[self.num_frames - 1]);
         }

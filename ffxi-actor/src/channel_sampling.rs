@@ -1,5 +1,25 @@
 use ffxi_dat::skel_anim::{interpolate_rotation_raw, KeyFrameTransform, SkeletonAnimation};
 
+#[derive(Clone, Copy)]
+pub(crate) enum SamplingClock {
+    Context(f32),
+    Key(f32),
+}
+
+impl SamplingClock {
+    pub(crate) fn value(self) -> f32 {
+        match self {
+            Self::Context(value) | Self::Key(value) => value,
+        }
+    }
+    pub(crate) fn key(self, animation: &SkeletonAnimation) -> f32 {
+        match self {
+            Self::Context(frame) => frame * animation.key_frame_duration,
+            Self::Key(key) => key,
+        }
+    }
+}
+
 /// Initial sampling can write a destination without claiming it for the layer.
 #[derive(Debug, Clone, Copy)]
 pub struct InitialChannelSample {
@@ -27,9 +47,13 @@ pub fn admitted_joints(
         .filter(move |&joint| initially_admits(animation, joint, role))
 }
 
-fn lower_key(animation: &SkeletonAnimation, joint: u32, frame: f32) -> Option<KeyFrameTransform> {
+fn lower_key(
+    animation: &SkeletonAnimation,
+    joint: u32,
+    key_clock: f32,
+) -> Option<KeyFrameTransform> {
     let frames = animation.key_frame_sets.get(&joint)?;
-    let index = (frame * animation.key_frame_duration).floor() as usize;
+    let index = key_clock.floor() as usize;
     frames.get(index.min(frames.len().checked_sub(1)?)).copied()
 }
 
@@ -42,14 +66,30 @@ pub fn initial_sample(
     role: usize,
     prior: KeyFrameTransform,
 ) -> Option<InitialChannelSample> {
+    initial_sample_key(
+        animation,
+        joint,
+        frame * animation.key_frame_duration,
+        role,
+        prior,
+    )
+}
+
+pub(crate) fn initial_sample_key(
+    animation: &SkeletonAnimation,
+    joint: u32,
+    key_clock: f32,
+    role: usize,
+    prior: KeyFrameTransform,
+) -> Option<InitialChannelSample> {
     let markers = animation.joint_markers(joint);
-    let mut record = animation.get_joint_transform(joint, frame)?;
+    let mut record = animation.get_joint_transform_at_key(joint, key_clock)?;
     if role != 0 {
         if let Some(first) = markers.rotation.iter().position(|&marked| marked) {
             record = if role < 5 {
                 KeyFrameTransform::default()
             } else {
-                let lower = lower_key(animation, joint, frame)?;
+                let lower = lower_key(animation, joint, key_clock)?;
                 let mut partial = prior;
                 partial.rotation[..first].copy_from_slice(&lower.rotation[..first]);
                 partial
@@ -98,14 +138,32 @@ pub fn merge_sample(
     prior: KeyFrameTransform,
     weight: f32,
 ) -> Option<KeyFrameTransform> {
+    merge_sample_key(
+        animation,
+        joint,
+        frame * animation.key_frame_duration,
+        role,
+        prior,
+        weight,
+    )
+}
+
+pub(crate) fn merge_sample_key(
+    animation: &SkeletonAnimation,
+    joint: u32,
+    key_clock: f32,
+    role: usize,
+    prior: KeyFrameTransform,
+    weight: f32,
+) -> Option<KeyFrameTransform> {
     let markers = animation.joint_markers(joint);
-    let mut incoming = animation.get_joint_transform(joint, frame)?;
+    let mut incoming = animation.get_joint_transform_at_key(joint, key_clock)?;
     if role != 0 {
         if let Some(first) = markers.rotation.iter().position(|&marked| marked) {
             if role >= 5 {
                 return Some(prior);
             }
-            let lower = lower_key(animation, joint, frame)?;
+            let lower = lower_key(animation, joint, key_clock)?;
             incoming = KeyFrameTransform::default();
             incoming.rotation[..first].copy_from_slice(&lower.rotation[..first]);
         }

@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.4",
+  "scope": "Owned logical motion queue and direct-key frame input. Runtime selection and live animation fidelity remain open.",
+  "base_commit": "2e1324f0d63251c3edc190026a6a4f377848e2f0",
+  "source_sha256": {
+    "ffxi-actor/src/lib.rs": "7a6b2de699dc26f0b08b74d6e055b30c77b65f4989cf9d0ae577816b75cb03d8",
+    "ffxi-actor/src/channel_sampling.rs": "e560133ba030b495018cbe838f0b96790e9cd18d56b1864a4205ca5ac9db0e68",
+    "ffxi-actor/src/motion_frame.rs": "91028db6a843f5bcfe72d258ef4feb5e6143c2973aac83ac7179dc49a512f840",
+    "ffxi-dat/src/skel_anim.rs": "38500f304b9b7c29ef9c12604f0751bcd42168ae7e879c01a418209be468c3f6",
+    "kuluu-render/tests/actor_pose_capture.rs": "454c5989466128671b45a0535d618b4a1c18f76fe59a03717c3bccbdc8432608",
+    "ffxi-actor/src/motion_queue.rs": "9d9bf5fed30bab8d4010e5ad89ba8582075f6f09d9d5d292d851fcf71da5cb50",
+    "ffxi-actor/src/motion_queue/tests.rs": "aec4f6a496d7b76273f05d04a485d0e991c16aa280ff9066c23b0c9752db12f5",
+    "ffxi-actor/src/motion_queue/tests/replay.rs": "c01ad616f1d6340d617f0008830b105747510214770b95303de8b30f22e6a797"
+  },
+  "reference_specifications": [
+    "docs/skeletal-layer-input-producer-observations.json",
+    "docs/skeletal-queue-lifecycle-observations.json",
+    "docs/skeletal-chain-readiness-observations.json",
+    "docs/skeletal-unclaimed-consumption-observations.json"
+  ],
+  "reference_identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none in the identified research checkout",
+    "settings": "Direct original-instruction execution with installed resource bodies and synthetic actor contexts. No live client, server, graphics, fonts, texture pack, addons or overlays."
+  },
+  "implementation_method": "Independent implementation from published observable specifications and frozen normalized reports. No original binary research occurred during implementation.",
+  "architecture": {
+    "owner": "Pure ffxi-actor MotionQueue owns seven node lists, Arc clip lifetimes, logical key clocks and notifications.",
+    "sampling": "Borrowed generic MotionFrame inputs preserve unavailable positions and avoid context-time roundtrip conversion.",
+    "integration": "No new ECS clock, pose writer or entity-transform owner. ActorPosePlugin runtime integration remains in2z6w.9 and7m8.11.1.",
+    "lifecycle": "Descending-role cleanup precedes clocks. Reset drops stale notifications and releases clips while preserving monotonic IDs.",
+    "profiles": "New producer is not selected in the live client. Existing context-time API remains available."
+  },
+  "verification": {
+    "actor_tests": 184,
+    "parser_tests": 753,
+    "parser_preexisting_ignores": 9,
+    "renderer_tests": 2227,
+    "renderer_preexisting_ignores": 45,
+    "capture_tests": 2,
+    "strict_clippy": [
+      "ffxi-actor lib/tests",
+      "kuluu-render lib/actor_pose_capture"
+    ],
+    "native_client_check": "kuluu native-window bin passed",
+    "replay": {
+      "scalar_contexts": 3258,
+      "lifecycle_sequences": 49,
+      "prepared_producer_vectors": 268,
+      "existing_frame_chains": 10584,
+      "absolute_tolerance": 1e-05,
+      "exact_checks": [
+        "phases",
+        "loop counters",
+        "role/node order",
+        "cleanup notifications"
+      ],
+      "frozen_report_sha256": [
+        "4193cf41f6612778f2d183c5c21d67a944e2bf80aed227143e2a32a6dcbb4f94",
+        "6c464720296eea11561fc959487e99482a64b7c19bf65007699793714714e4cd"
+      ]
+    },
+    "controls": [
+      "direct-key15 versus context roundtrip14.999999 at rate0.3",
+      "unavailable full-weight successor position",
+      "unclaimed partial raw records",
+      "reset resource release and stale IDs",
+      "invalid registration and nonfinite arithmetic"
+    ],
+    "rendering": {
+      "backend": "Metal",
+      "frames": 20,
+      "dimensions": [
+        512,
+        512
+      ],
+      "models": [
+        "installed bee1572",
+        "installed Hume male"
+      ],
+      "settings": "Offscreen, MSAA off, tonemapping none, explicit logical unit updates, no addons or overlays.",
+      "fixture": "First installed idl role0..4 providers, then one-cycle ded0 role0 handover with four-unit fades. Higher idle roles remain.",
+      "visual_result": "Both textured models are nonempty and unclipped. Bee wings alternate across idle frames. Hume idle frames vary. Both handover and held samples render.",
+      "idle_changed_pixels": {
+        "bee": [
+          6837,
+          6811,
+          6804
+        ],
+        "hume": [
+          1735,
+          1812,
+          1748
+        ]
+      },
+      "asset_provenance": "Ten DAT hashes and resource-table hashes revalidated against skeletal-resource-membership observations."
+    },
+    "storage": "Read-only inspection reports limits_unmet=false.",
+    "source_comments": "Own comments reviewed against docs/comment-policy.md.",
+    "source_provenance": "Stable candidate source receipts; main owning-source before hashes checked before integration.",
+    "artifacts": "artifacts/motion-queue-native-20261108"
+  },
+  "remaining_acceptance": [
+    "Runtime queue admission, provider readiness and lifecycle integration in2z6w.9.",
+    "Active finite-count and two-key corrections in2z6w.9.2 and2z6w.9.3.",
+    "Effective host frame mode and actual caller callbacks remain unqualified.",
+    "Matched live attack/death, grounding and animation timing verification."
+  ],
+  "discovered_followup": "kuluu-next-02g3: existing malformed key-storage sampler panic.",
+  "cleanup": "Both Metal capture processes and renderer unit process exited code0 and were reaped. Process inspection found no remaining owned test or build process."
+}

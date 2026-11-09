@@ -4,6 +4,7 @@ pub mod channel_sampling;
 pub mod look_bend;
 pub mod motion_admission;
 pub mod motion_frame;
+pub mod motion_queue;
 pub mod skeleton_instance;
 
 pub use glam::{Mat4, Quat, Vec3};

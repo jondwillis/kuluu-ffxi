@@ -124,9 +124,20 @@ fn production_actor_idle_and_battle_pose_capture() {
         .parse()
         .unwrap();
     assert!(probe_root_y.is_finite());
+    let queue_probe = std::env::var("KULUU_ACTOR_CAPTURE_QUEUE").is_ok_and(|value| value == "1");
+    let queue_input = queue_probe.then(|| {
+        (
+            loaded.animations.clone(),
+            loaded
+                .motion_admission()
+                .expect("qualified loaded membership"),
+        )
+    });
     let affine_probe = std::env::var("KULUU_ACTOR_CAPTURE_AFFINE").is_ok_and(|value| value == "1");
     let marker_probe = std::env::var("KULUU_ACTOR_CAPTURE_MARKERS").is_ok_and(|value| value == "1");
-    let camera = if humem && affine_probe {
+    let camera = if queue_probe && !humem {
+        Transform::from_xyz(2.4, 3.4, 3.4).looking_at(Vec3::new(0.0, 1.0, 0.0), Vec3::Y)
+    } else if humem && (affine_probe || queue_probe) {
         Transform::from_xyz(3.25, 2.6, 4.55).looking_at(Vec3::new(0.0, 0.65, 0.0), Vec3::Y)
     } else if humem {
         Transform::from_xyz(2.5, 2.0, 3.5).looking_at(Vec3::new(0.0, 1.0, 0.0), Vec3::Y)
@@ -282,6 +293,125 @@ fn production_actor_idle_and_battle_pose_capture() {
         .get_mut::<FfxiRenderActor>(actor)
         .unwrap()
         .set_pose_policy(policy);
+    if let Some((clips, admission)) = queue_input {
+        use ffxi_actor::motion_frame::MotionFrame;
+        use ffxi_actor::motion_queue::{
+            MotionQueue, MotionRequest, MotionRole, OriginalMotionDelta,
+        };
+        use ffxi_actor::skeleton_instance::RootTransform;
+        let mut queue = MotionQueue::default();
+        let mut selected = [false; 7];
+        for clip in clips
+            .iter()
+            .filter(|clip| clip.id.as_str().starts_with("idl"))
+        {
+            let Some(index) = clip
+                .id
+                .final_digit()
+                .map(|digit| digit as usize)
+                .filter(|&index| index < 5)
+            else {
+                continue;
+            };
+            if selected[index] {
+                continue;
+            }
+            selected[index] = true;
+            queue
+                .register(MotionRequest::new(
+                    MotionRole::try_from(index).unwrap(),
+                    Arc::new(clip.clone()),
+                ))
+                .unwrap();
+        }
+        assert!(selected[0], "installed base idle clip");
+        let incoming = clips
+            .iter()
+            .find(|clip| clip.id.as_str() == "ded0")
+            .expect("installed ded0 pipeline fixture")
+            .clone();
+        let mut frame = MotionFrame::default();
+        let mut scratch = PoseScratch::default();
+        let mut pose = Vec::new();
+        let slot = app
+            .world()
+            .get::<FfxiRenderActor>(actor)
+            .unwrap()
+            .skin_slot();
+        let mut capture = |queue: &MotionQueue, label: &str, app: &mut App| {
+            queue.sample(&admission, &mut frame).unwrap();
+            PoseComposition {
+                root: RootTransform::identity(),
+                parent_overrides: &[],
+                mount: None,
+                policy: PosePolicy::ACTOR_BASELINE,
+            }
+            .pose_into(&mut pose, &mut scratch, &pose_skeleton, |bone| {
+                frame.record(bone)
+            });
+            app.world_mut()
+                .resource_mut::<FfxiSkinRegistry>()
+                .set_skin_joints(slot, &pose);
+            let nodes: Vec<_> = (0..7).flat_map(|index| queue.nodes(MotionRole::try_from(index).unwrap()).map(move |node| {
+                serde_json::json!({"role":index,"clip":node.clip.as_str(),"clock":node.key_clock,"weight":node.sample_weight,"loops":node.remaining_loops})
+            })).collect();
+            std::fs::write(output.join(format!("{label}-pose.json")),serde_json::to_vec(&serde_json::json!({"nodes":nodes,"matrices":pose.iter().map(|matrix|matrix.to_cols_array()).collect::<Vec<_>>(),"writers":(0..frame.bone_count()).map(|bone|frame.writer(bone)).collect::<Vec<_>>(),"camera_translation":camera.translation.to_array(),"camera_rotation":camera.rotation.to_array()})).unwrap()).unwrap();
+            let pixels = stable_capture(app, target.clone());
+            save_ppm(&output.join(format!("{label}.ppm")), &pixels);
+            pixels
+        };
+        for _ in 0..12 {
+            queue
+                .update(OriginalMotionDelta::new(1.0).unwrap(), true)
+                .unwrap();
+        }
+        let mut idle_frames = Vec::new();
+        for phase in 0..4 {
+            idle_frames.push(capture(&queue, &format!("queue-idle-{phase}"), &mut app));
+            queue
+                .update(OriginalMotionDelta::new(1.0).unwrap(), true)
+                .unwrap();
+        }
+        assert!(
+            idle_frames.windows(2).any(|pair| pair[0] != pair[1]),
+            "queue idle sampling reaches rendered geometry"
+        );
+        let mut request = MotionRequest::new(MotionRole::try_from(0).unwrap(), Arc::new(incoming));
+        request.loops = 1;
+        request.incoming_duration = 4.0;
+        request.outgoing_duration = 4.0;
+        queue.register(request).unwrap();
+        for phase in 0..5 {
+            capture(&queue, &format!("queue-handover-{phase}"), &mut app);
+            queue
+                .update(OriginalMotionDelta::new(1.0).unwrap(), true)
+                .unwrap();
+        }
+        for _ in 0..2048 {
+            if queue
+                .nodes(MotionRole::try_from(0).unwrap())
+                .last()
+                .unwrap()
+                .remaining_loops
+                < 0
+            {
+                break;
+            }
+            queue
+                .update(OriginalMotionDelta::new(1.0).unwrap(), true)
+                .unwrap();
+        }
+        assert!(
+            queue
+                .nodes(MotionRole::try_from(0).unwrap())
+                .last()
+                .unwrap()
+                .remaining_loops
+                < 0
+        );
+        capture(&queue, "queue-held", &mut app);
+        return;
+    }
     if let Some((score, parent, child)) = affine_pair {
         use ffxi_actor::skeleton_instance::RootTransform;
         let scale = Vec3::new(1.4, 0.8, 1.1);

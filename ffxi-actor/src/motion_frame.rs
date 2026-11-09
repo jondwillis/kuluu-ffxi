@@ -1,6 +1,6 @@
 //! Prepared pose composition from resource admission and seven ordered motion roles.
 
-use crate::channel_sampling::{blend, initial_sample, merge_sample};
+use crate::channel_sampling::{blend, initial_sample_key, merge_sample_key, SamplingClock};
 use crate::motion_admission::MotionAdmission;
 use ffxi_dat::skel_anim::{KeyFrameTransform, SkeletonAnimation};
 
@@ -10,9 +10,32 @@ const MIN_SAMPLE_WEIGHT: f32 = 0.0001;
 #[derive(Clone, Copy)]
 pub struct MotionNode<'a> {
     pub clip: Option<&'a SkeletonAnimation>,
+    /// Context time, multiplied by the clip's authored key rate during sampling.
     pub frame: f32,
     pub sample_weight: f32,
     pub influence: f32,
+}
+
+pub(crate) struct FrameInput<'a> {
+    pub clip: Option<&'a SkeletonAnimation>,
+    pub clock: SamplingClock,
+    pub sample_weight: f32,
+    pub influence: f32,
+}
+
+pub(crate) trait FrameNode {
+    fn input(&self) -> FrameInput<'_>;
+}
+
+impl FrameNode for MotionNode<'_> {
+    fn input(&self) -> FrameInput<'_> {
+        FrameInput {
+            clip: self.clip,
+            clock: SamplingClock::Context(self.frame),
+            sample_weight: self.sample_weight,
+            influence: self.influence,
+        }
+    }
 }
 
 /// Base roles zero through four, followed by overlay roles five and six.
@@ -57,6 +80,14 @@ impl MotionFrame {
         admission: &MotionAdmission,
         layers: MotionLayers<'_>,
     ) -> Result<(), InvalidMotionNode> {
+        self.sample_inputs(admission, layers)
+    }
+
+    pub(crate) fn sample_inputs<N: FrameNode>(
+        &mut self,
+        admission: &MotionAdmission,
+        layers: [&[N]; 7],
+    ) -> Result<(), InvalidMotionNode> {
         let allowed = admission.allowed();
         let count = allowed.len();
         self.records.resize(count, KeyFrameTransform::default());
@@ -71,9 +102,10 @@ impl MotionFrame {
             .resize(count, KeyFrameTransform::default());
         self.overlay_written.resize(count, false);
         for (role, nodes) in layers.iter().enumerate() {
-            for (node, input) in nodes.iter().enumerate() {
-                if !input.frame.is_finite()
-                    || input.frame < 0.0
+            for (node, source) in nodes.iter().enumerate() {
+                let input = source.input();
+                if !input.clock.value().is_finite()
+                    || input.clock.value() < 0.0
                     || !input.sample_weight.is_finite()
                     || !input.influence.is_finite()
                 {
@@ -146,23 +178,24 @@ impl MotionFrame {
     }
 }
 
-fn sample_chain(
+fn sample_chain<N: FrameNode>(
     role: usize,
-    nodes: &[MotionNode<'_>],
+    nodes: &[N],
     allowed: &[bool],
     claimed: &[bool],
     records: &mut [KeyFrameTransform],
     written: &mut [bool],
 ) -> f32 {
     let mut influence = 0.0;
-    for (index, node) in nodes.iter().enumerate() {
+    for (index, source) in nodes.iter().enumerate() {
+        let node = source.input();
         if role != 0 {
             influence =
                 influence * (1.0 - node.sample_weight) + node.influence * node.sample_weight;
         }
         if nodes
             .get(index + 1)
-            .is_some_and(|next| next.sample_weight == 1.0)
+            .is_some_and(|next| next.input().sample_weight == 1.0)
         {
             continue;
         }
@@ -177,18 +210,19 @@ fn sample_chain(
         if weight < MIN_SAMPLE_WEIGHT {
             continue;
         }
+        let key_clock = node.clock.key(clip);
         for (bone, &admitted) in allowed.iter().enumerate() {
             if !admitted || claimed[bone] {
                 continue;
             }
             if written[bone] {
                 if let Some(record) =
-                    merge_sample(clip, bone as u32, node.frame, role, records[bone], weight)
+                    merge_sample_key(clip, bone as u32, key_clock, role, records[bone], weight)
                 {
                     records[bone] = record;
                 }
             } else if let Some(sample) =
-                initial_sample(clip, bone as u32, node.frame, role, records[bone])
+                initial_sample_key(clip, bone as u32, key_clock, role, records[bone])
             {
                 records[bone] = sample.record;
                 written[bone] = sample.admitted;
