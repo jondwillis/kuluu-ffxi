@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "scope": "Original bounded zone construction/publication and empty-world ground queries during controlled actor-update investigation.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions; no community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Exact-size poisoned zone backing, automatic task registration enabled, no loaded geometry, and image-initial query tuning inputs.",
+    "rendering": "Instruction fixtures only. No game client, account, font, overlay or frame-pacing observation.",
+    "predecessors": [
+      "docs/actor-update-allocation-ownership-observations.json",
+      "docs/research-pe-byte-read-verification.json",
+      "docs/actor-initialization-scheduler-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/empty_zone_queries.py",
+    "recipe_sha256": "440e9b92008a231730f5c86e3c69b490e26bad527e986457394d0d8d5989c078",
+    "discovery_recipe_sha256": "abd2381a56d9100a859233a9f36646f927bb4dbd04a0ebc569a58809270e2e2f",
+    "extra_branch_discovery_sha256": "be281bff17e2defb7f46149b92b9aad75f96dd7670d5a1ed93cf60269ffdce15",
+    "reader_sha256": "63f6f9da335b99f5c885b141092bb0983f60503118f44d7bf003bbe0dda12f85",
+    "interpreter_sha256": "bab02b4c45c7a4b600c3cda3d4582c48aca61a6d299cf69abfa4d3a64e180a52",
+    "private_report_sha256": "ef692e798b2a7c4adbb53f9735d316a41047bf1fe39953ebbb691e06373d4622",
+    "construction_prefix_sha256": "4d0ad27ec46d1fd8063875a9a7b5b9b310b904f270ec0e90c332ba72eb698f94",
+    "tuning_input_sha256": "b9179f08854715f272d54db20cc535db4bb0626c191628ad50ae836a993648fa",
+    "positive_cases": 16,
+    "unique_executed_instructions": 518,
+    "mutation_controls": {
+      "publication": "7a7dd43ea3964c44dd1b7cf700a67221eff6d1f569e3eb680536f8842f25aaa4",
+      "collision_initialization": "4f15f7656cda909405999a66bfbb53623844699a6efd006b9b3e37a628092a0f",
+      "query_copy": "5adc561393f0129778ec2baf92c1404677c3d95a9cd13a9516a7d281bbe59fd3",
+      "query_result": "3cf7ba2cd38b3a72f4bec76b71c46d8e4607b4e851c93c5b06b1612a68e0375d"
+    },
+    "mutation_admission": "Each mutation fails its named publication, initialization, output-copy or result assertion. Missing instructions, unprepared memory and harness-option errors reject controls.",
+    "call_providers": [],
+    "span_validation": "Admitted original function regions and the bounded startup prefix pass byte-identity and registered-interception checks."
+  },
+  "observed_contract": [
+    "The bounded startup prefix prepares task state, constructs the zone and publishes its returned object.",
+    "With the tested task-construction flag, construction registers exactly one additional zone task.",
+    "The original collision-context constructor establishes the empty-query state despite poisoned backing bytes.",
+    "Both tested ground-query modes return false for the constructed empty world at all four tested positions.",
+    "Failure preserves the input position and copies its three coordinates to the output. The next output word remains unchanged.",
+    "Successful construction and all direct query cases execute without substituted call providers."
+  ],
+  "scheduler_boundary": {
+    "direct_cases": "Direct query cases verify task registration but do not tick the registered zone task.",
+    "startup_limit": "The bounded prefix starts after allocation and stops before later startup admission and explicit priority handling.",
+    "actor_probe": "Actor scheduling resumes with the actual constructed service. It reaches a later status-query input before completing a scheduler update.",
+    "completed_updates": 0,
+    "probe_recipe_sha256": "abd2381a56d9100a859233a9f36646f927bb4dbd04a0ebc569a58809270e2e2f",
+    "probe_receipt_sha256": "6f28b789408cd018b09a51878c0a57cc25715f0571cd1d385b883c0001d810aa",
+    "probe_log_sha256": "fc572c86b71feb354b869424b373ec94cea61f9c1d9c4a63017d12c33259f35d"
+  },
+  "implementation_direction": {
+    "owner": "WorldPlugins terrain integration supplies semantic world queries. ActorPosePlugins retain exclusive actor-pose ownership.",
+    "ordering": "World-query readiness and results precede dependent actor updates; task registration and lifecycle ownership remain explicit.",
+    "restriction": "Do not import guest layouts, replace loaded-world behavior with this empty-world policy, or treat partial scheduler entry as completion."
+  },
+  "limitations": [
+    "Actual zone allocation, full startup admission, explicit priority changes and background zone updates remain unqualified.",
+    "Query tuning bytes are declared image-initial inputs; later runtime writers and settings remain unknown.",
+    "Loaded terrain, successful hits, contacts, collision correction and moving platforms require separate evidence.",
+    "Zone teardown, complete normal actor updates, installed-model playback and paired native/reference renders remain open."
+  ]
+}
