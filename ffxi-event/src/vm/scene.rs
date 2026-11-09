@@ -1732,3 +1732,6 @@ mod instruction_gate_tests;
 
 #[cfg(test)]
 mod completion_tests;
+
+#[cfg(test)]
+mod forecast_tests;

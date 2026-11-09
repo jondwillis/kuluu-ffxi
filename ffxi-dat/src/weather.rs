@@ -821,6 +821,23 @@ pub const FORECAST_DATA_LOW_FILE: u32 = 7033;
 pub const FORECAST_HEAD_HIGH_FILE: u32 = 7036;
 pub const FORECAST_DATA_HIGH_FILE: u32 = 7037;
 
+/// The resident data bank selected when a forecast request begins.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ForecastBank {
+    Standard,
+    Extended,
+}
+
+impl ForecastBank {
+    pub fn for_region(region: u32) -> Self {
+        if region < FORECAST_HEADS_LOW as u32 {
+            Self::Standard
+        } else {
+            Self::Extended
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct WeatherForecast {
     head_low: [u8; FORECAST_HEADS_LOW],
@@ -846,16 +863,33 @@ impl WeatherForecast {
         }
     }
 
-    /// The three forecast values 0x72 writes into `Work_Zone[2..5)` for
-    /// `region` on `day` of the 2160-day cycle
-    /// (research/XiEvents/OpCodes/0x0072.md). `None` if the region or the
-    /// derived index falls outside the shipped table.
+    /// Read three byte values using the region's own data bank.
+    /// Invalid regions or truncated data return `None`.
     pub fn values(&self, region: u32, day: u32) -> Option<[u32; 3]> {
+        self.values_from_bank(ForecastBank::for_region(region), region, day)
+    }
+
+    /// Report whether the host supplied any bytes for this bank.
+    pub fn has_bank(&self, bank: ForecastBank) -> bool {
+        !self.bank_data(bank).is_empty()
+    }
+
+    fn bank_data(&self, bank: ForecastBank) -> &[u8] {
+        match bank {
+            ForecastBank::Standard => &self.data_low,
+            ForecastBank::Extended => &self.data_high,
+        }
+    }
+
+    /// Resolve the consumer's region head against the previously requested data bank.
+    /// The day wraps through the 2160-day cycle; invalid offsets return `None`.
+    pub fn values_from_bank(&self, bank: ForecastBank, region: u32, day: u32) -> Option<[u32; 3]> {
         let day = (day % FORECAST_DAYS) as usize;
-        let (head_table, data) = if region < FORECAST_HEADS_LOW as u32 {
-            (&self.head_low[..], &self.data_low)
+        let data = self.bank_data(bank);
+        let head_table = if region < FORECAST_HEADS_LOW as u32 {
+            &self.head_low[..]
         } else {
-            (&self.head_high[..], &self.data_high)
+            &self.head_high[..]
         };
         let head_idx = (if region < FORECAST_HEADS_LOW as u32 {
             region
@@ -1752,6 +1786,31 @@ mod tests {
         assert_eq!(fc.values(105, 0), Some([0, 1, 2]));
         assert_eq!(fc.values(5, FORECAST_DAYS), fc.values(5, 0));
         assert_eq!(fc.values(0, FORECAST_DAYS - 1), Some([77, 78, 79]));
+    }
+
+    #[test]
+    fn forecast_bank_selection_preserves_consumer_head_mapping() {
+        let mut low = [0; FORECAST_HEADS_LOW];
+        low[17] = 1;
+        let mut high = [0; FORECAST_HEADS_HIGH];
+        high[5] = 2;
+        let mut low_data = vec![0; 3 * FORECAST_BYTES_PER_HEAD];
+        let mut high_data = low_data.clone();
+        low_data[2 * FORECAST_BYTES_PER_HEAD..2 * FORECAST_BYTES_PER_HEAD + 3]
+            .copy_from_slice(&[1, 2, 3]);
+        let last = FORECAST_BYTES_PER_HEAD + (FORECAST_DAYS as usize - 1) * 3;
+        high_data[last..last + 3].copy_from_slice(&[4, 5, 6]);
+        let fc = WeatherForecast::from_parts(low, low_data, high, high_data);
+        assert_eq!(
+            fc.values_from_bank(ForecastBank::Standard, 105, 2160),
+            Some([1, 2, 3])
+        );
+        assert_eq!(
+            fc.values_from_bank(ForecastBank::Extended, 17, 4319),
+            Some([4, 5, 6])
+        );
+        assert_eq!(ForecastBank::for_region(99), ForecastBank::Standard);
+        assert_eq!(ForecastBank::for_region(100), ForecastBank::Extended);
     }
 
     #[test]
