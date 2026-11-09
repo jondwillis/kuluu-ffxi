@@ -1,0 +1,363 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.9",
+  "status_scope": "Audited the recorded source-lifecycle corpus and its direct request/provider predecessors. No observable contract changes were found within this corpus.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instruction experiments and their existing public specifications. No community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled predecessor scenarios and provider boundaries remain unchanged. No live client, server, rendering or account session was used.",
+    "scope": "Thirty-two replayed recipes include source mapping, named requests, ownership, initialization, construction and retirement. This is not an audit of every repository experiment."
+  },
+  "method": {
+    "commands": [
+      "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/audit_arithmetic_flags.py",
+      "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/audit_flag_predecessors.py",
+      "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/check_flag_audit_patch.py"
+    ],
+    "audit_recipe_sha256": "ea3b25fbe659e0f922f2ba72e82a4a50b086f1d6fd3052f5390a5a6b343be79b",
+    "audit_report_sha256": "0d30668b27b1ebb629864320189f92dff065d9e3930bb3cd98dfc6f09893b083",
+    "predecessor_recipe_sha256": "338e49e0989811690e1657af758ee448ceb76260acfbed715662dc461524114d",
+    "predecessor_report_sha256": "801714413c6211f69b0c4123eb9ff8fbb56d9417cb59f4c4e1913d1a021b95bd",
+    "check_recipe_sha256": "dc68ced34a72bc745b0de44d235dd80ffea5d6a29c6c6765397a6e9cf85da670",
+    "check_report_sha256": "26ee813edbbc9fe74ff6d9463574523a82b1ee07f471e50b417f3335d1da633a",
+    "identity_receipt_sha256": "5dad2a6c76034fac226b31b2171077818356a4a73590b8d2ae022f5f201b4a51",
+    "recipes": 32,
+    "recorded_cases": 41476,
+    "additional_boundary_checks": 13,
+    "intervention": "The audit subclasses each reached interpreter namespace. It changes only NEG parity and SBB parity/overflow handling, preserving existing numeric execution and scenario inputs.",
+    "comparison": "Serialized case records, recorded provider counts and unique instruction coverage must match their prior reports exactly. Source-mapping digests and samples also match.",
+    "report_admission": "Every prior report hash appears in an existing public observation specification. Every replayed recipe hash matches that report.",
+    "sensitivity": "Separate witnesses reproduce both prior flag errors. The exact audit patch then passes both witnesses and thirteen arithmetic boundary checks.",
+    "controls_scope": "Existing mutation suites are not rerun by this audit. Their prior results retain their original evidence identities and limitations."
+  },
+  "observations": [
+    {
+      "name": "prior_flag_defects",
+      "contract": "The inherited interpreter leaves NEG parity stale and can miscompute SBB signed overflow at borrow/sign boundaries.",
+      "correction": "The source-model verifier already uses corrected handling. This audit applies equivalent flag corrections to predecessor interpreters without modifying their recorded recipes."
+    },
+    {
+      "name": "recorded_corpus",
+      "contract": "All 41476 recorded case contracts remain identical across the thirty-two recipes. Recorded provider counts, source-mapping digests and instruction coverage also remain identical.",
+      "execution": "No NEG or SBB instruction executes in these recorded corpus scenarios. The discovered flag defects therefore do not affect these observations."
+    },
+    {
+      "name": "new_model_traversal",
+      "contract": "The newer source-created model-container and model-node observations already use the corrected interpreter. Their original reports are excluded from this predecessor replay.",
+      "observations": [
+        "docs/actor-source-model-container-observations.json",
+        "docs/actor-source-model-nodes-observations.json"
+      ]
+    },
+    {
+      "name": "evidence_limits",
+      "contract": "An unchanged bounded corpus does not prove complete processor emulation, all instruction flags, unexecuted branches or live client behavior.",
+      "policy": "Revalidate other experiments when they execute affected instructions or use an unqualified interpreter dependency."
+    }
+  ],
+  "corpus": [
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/actor_creation_sources.py",
+      "recipe_sha256": "5212f7be72c53345d692efb6fc92525736614e5fc0754ea6e2eb49980952fd29",
+      "prior_report_sha256": "a4d38b2a7aca89c38986aae9423efcfa30646b52dd90a43b72649f985c912aef",
+      "observations": [
+        "docs/actor-creation-source-observations.json"
+      ],
+      "cases": 188
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/actor_reset.py",
+      "recipe_sha256": "1cde2b7f33b116320e7f04bb8a31a30c73e36e1a8e1eb8617dea6b3d25ca1f57",
+      "prior_report_sha256": "933461bb52d50f1cf55a8e865a55cd8abdd19deeee76c924b07a5e9c216ed57e",
+      "observations": [
+        "docs/actor-reset-observations.json"
+      ],
+      "cases": 29
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/actor_retirement.py",
+      "recipe_sha256": "ee6f16f4ebcdbf0d92548c1f3fe28a9437ae92ea2637fef29f2daf3b69588c77",
+      "prior_report_sha256": "7be34f81d43a9b288e0d6de72f54efa82d34b54f7e977776993c4b3dccd1eed1",
+      "observations": [
+        "docs/actor-retirement-task-observations.json"
+      ],
+      "cases": 64
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/allocation_boundaries.py",
+      "recipe_sha256": "390b73aed243b371bdd7124bb26fcb1b792c5a0721d31b221bb0fbdd355c99ac",
+      "prior_report_sha256": "462e87ee907b40b16d7c2b2659c4895da212e9213907305b7c13fd86f3d91d7b",
+      "observations": [
+        "docs/actor-model-cleanup-observations.json"
+      ],
+      "cases": 9
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/base_actor_constructor.py",
+      "recipe_sha256": "3b4e75192323694bede4891c9842b0e127f38f7791dbaad3218f4b27ed3ce2ee",
+      "prior_report_sha256": "80fb87f583b758f9bcb249b93dc967269199eaee288a7e9000d225da8d914df6",
+      "observations": [
+        "docs/base-actor-constructor-observations.json"
+      ],
+      "cases": 43
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/cache_lifetime.py",
+      "recipe_sha256": "0d3c9f847ed3ca60ea006f5354fcc4837dc3eef8cd9d11625537d4ad40f97741",
+      "prior_report_sha256": "0193e90711c39cea4c0989f7e0c3beb456c6abf3c03e36c75987ebc9fd5fc335",
+      "observations": [
+        "docs/actor-source-cache-lifetime-observations.json"
+      ],
+      "cases": 19
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/cached_source_dispatch.py",
+      "recipe_sha256": "44c0426bb0bb6605e29a27ff46257819f6475d273b3b9a911f55077a656363aa",
+      "prior_report_sha256": "7232f2c31019c586f6d2f1168f0c11e81b82b00bf99ddbbeae68f95704ffb996",
+      "observations": [
+        "docs/actor-cached-source-dispatch-observations.json"
+      ],
+      "cases": 260
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/component_setter.py",
+      "recipe_sha256": "69b12c4c9ac27fd77d7a0ad52a11ba8dcf9072f3a914d029cd67c029708dab29",
+      "prior_report_sha256": "c6f79af395632e37efa0b0b0befcfff98d08059501648b3695617b5be1fc84b4",
+      "observations": [
+        "docs/actor-component-write-observations.json"
+      ],
+      "cases": 1268
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/constructed_initialization.py",
+      "recipe_sha256": "eab2d10078f1c9256168416f782e1e4a878ed67a76152bee0a137cd8c3c9611a",
+      "prior_report_sha256": "b05df4016f0427a01069a83f751df17706ff33e6465a4f571bf095dc23dfe29a",
+      "observations": [
+        "docs/actor-constructed-initialization-observations.json"
+      ],
+      "cases": 8
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/default_names.py",
+      "recipe_sha256": "83063846837ca64f8ecc063141d43038c058e4498358ca2e011cf9659b3cfe52",
+      "prior_report_sha256": "9270e049aaa51a1c6a5a37e9a7854a52022e95f15972241a2df1f3d3ea9b06c4",
+      "observations": [
+        "docs/descriptor-default-motion-observations.json"
+      ],
+      "cases": 3604
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/deferred_worker.py",
+      "recipe_sha256": "e5c96f16868a3b641add12f0dc2b6366c4a4e903d60e1d0e97bae2654092d5a6",
+      "prior_report_sha256": "5aa7b70e38bae279d4bbace7984b0501bf0bf10af45aa5d974ed831ec3c14614",
+      "observations": [
+        "docs/actor-deferred-source-worker-observations.json"
+      ],
+      "cases": 77
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/descriptor_constructor.py",
+      "recipe_sha256": "324531a8aeaccd0aceadb00db96b26d6ec538858704a2489ae2d69c55531827d",
+      "prior_report_sha256": "6ddac62dc1629c9bc1e2745c07922c5359645f310f45c36e5d87d566d8f8a327",
+      "observations": [
+        "docs/descriptor-constructor-observations.json"
+      ],
+      "cases": 47
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/identity_binding.py",
+      "recipe_sha256": "aa54aed27d1bc370364f3bf1195b866e233e7eac60118587cff789fe6eddb06c",
+      "prior_report_sha256": "36f21b89a06e9ade4057772ce35c7ac40ff798d1760eb91bbd4dcf7356391e5c",
+      "observations": [
+        "docs/actor-selected-identity-observations.json"
+      ],
+      "cases": 84
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/initialization_readiness.py",
+      "recipe_sha256": "0dbe7fc9bf2a31860e2d368965398358270f86e4b7fd16251e6b0de91d18dba4",
+      "prior_report_sha256": "8908caa38ddce90c82a727356314b517d6d2f5961fc9ea6c079f3581d2ff8516",
+      "observations": [
+        "docs/actor-initialization-scheduler-observations.json"
+      ],
+      "cases": 445
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/initialization_scheduler.py",
+      "recipe_sha256": "2f412a57a3d7b9db2d0250e4cdb67c25d9a5b627db67607c8f9e62311a50723c",
+      "prior_report_sha256": "ebba731f77f4dd6f8aa93f71d51c8186d7b8e58d7b744599146ca50d36b2e242",
+      "observations": [
+        "docs/actor-initialization-scheduler-observations.json"
+      ],
+      "cases": 34
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/initialization_task.py",
+      "recipe_sha256": "a193e11aa6f806fe0dc16d8872102eea9f01305ffbdbd8773b562f413847ab34",
+      "prior_report_sha256": "6c09040831add90d53df75a90ff48baf339a22e7c60982bc345765f950899c39",
+      "observations": [
+        "docs/actor-initialization-task-observations.json"
+      ],
+      "cases": 594
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/model_application.py",
+      "recipe_sha256": "5a4cfff122746f5e64436d713d3d82e3369514f3172eb0ab6b74a982c4b7aae0",
+      "prior_report_sha256": "5d8487026072fdf1d458cf9b70601a3cf93a7a72e7fb81f885bac82b0027897c",
+      "observations": [
+        "docs/actor-model-registration-observations.json"
+      ],
+      "cases": 600
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/model_cleanup.py",
+      "recipe_sha256": "e66d8c877c6bb9c117251bf2ea56dbd14fb6b11bd3d8214ddbb1aa5de77fee83",
+      "prior_report_sha256": "9f86acad3baef5aaf9e5d9247aa0289e47c66564f3608cc97a60ce00fe8ff727",
+      "observations": [
+        "docs/actor-model-cleanup-observations.json"
+      ],
+      "cases": 192
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/reclamation.py",
+      "recipe_sha256": "73c90cc640f66f884b47752da48ae4a5934991a75eb1ba2b95f8a5f4fc1ff82f",
+      "prior_report_sha256": "398210a78e7988d6e0b110c834d917123b3edc8800ee99e27d88aa1e5925c7e7",
+      "observations": [
+        "docs/actor-source-reclamation-observations.json"
+      ],
+      "cases": 122
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/registry_retirement.py",
+      "recipe_sha256": "e87ea7f7a7389e88116636932f9ac1e7b0434c4a2de2f74d6c1e25f01714d1ea",
+      "prior_report_sha256": "2b5269724d3a85b368605032e37ddd8c2d7c652ac17c5ce9ba0513d4286b9f92",
+      "observations": [
+        "docs/actor-registry-retirement-observations.json"
+      ],
+      "cases": 99
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/verify.py",
+      "recipe_sha256": "f2735d956029715ac3c05de0d7fed2090a2a12e2bfdd4cf17522bd7673cfad10",
+      "prior_report_sha256": "9e05f58f3c4bc9c4373e07320bada2694464143f1d1f81a3e0200e43c0a4b988",
+      "observations": [
+        "docs/actor-source-publication-observations.json"
+      ],
+      "cases": 2308
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/sample_readiness.py",
+      "recipe_sha256": "40a2648507353c2b3337ba148cf8634c0804c0d3ed988f66b589d523c584cc4c",
+      "prior_report_sha256": "0d550079572cb05fbb3d6eaaebf3ea8128652af4d6026cdd0b1f365fe29d2f3a",
+      "observations": [
+        "docs/actor-source-publication-observations.json"
+      ],
+      "cases": 126
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/selected_constructors.py",
+      "recipe_sha256": "ba886738fef31eb7819bae45eb6c635b645c8397380448ca78707a18aafe6807",
+      "prior_report_sha256": "f4f8a19aed13ba1770a99841fb365c07f9e70152539b9f1c2a2cfe047c73e6a8",
+      "observations": [
+        "docs/actor-selected-constructor-observations.json"
+      ],
+      "cases": 27
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/shared_graphics_members.py",
+      "recipe_sha256": "f9d814c0e0c2f24370d91925b1a33c567b2cc74839eaae11de6246822d3273b0",
+      "prior_report_sha256": "67144f42b37ceafd8fe2bf383bda9fc03a9dc5dec959f52fc6951764af8b71b9",
+      "observations": [
+        "docs/actor-shared-graphics-members-observations.json"
+      ],
+      "cases": 36
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/slot_reuse.py",
+      "recipe_sha256": "39054fffd7bf9b66d89acd2f052440629567aed3d181b8e78a0aefa5f9c912ba",
+      "prior_report_sha256": "e0d6fb411636b535225f501facd2a198ea7e7ab2dcf44ac845876b1fa96e9a6b",
+      "observations": [
+        "docs/actor-source-slot-lifetime-observations.json"
+      ],
+      "cases": 15
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/teardown_stage.py",
+      "recipe_sha256": "899729e1694e91af1b04bcc3b590cf075e28b4d8e7bd15d07df93a2efd0fe810",
+      "prior_report_sha256": "333e3c9beed5915dc3acd6f3c9b5110c62923a9ea5ce1fe3a9c024100eb6ecc3",
+      "observations": [
+        "docs/actor-source-slot-lifetime-observations.json"
+      ],
+      "cases": 162
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/worker_attachment.py",
+      "recipe_sha256": "6149e547efdff5c21930c45fbd5de7358085ed5d237a2bf48426494058d9f80a",
+      "prior_report_sha256": "eb8e78b02364b1619d388763472c619bc8d964ce1c9e2a4d1344edfde9560965",
+      "observations": [
+        "docs/actor-source-attachment-observations.json"
+      ],
+      "cases": 33
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/worker_completion.py",
+      "recipe_sha256": "0adce1f726b90d08aaecef214b5d19a90ce840afe0de81c0f601bb75bed49fc8",
+      "prior_report_sha256": "92e944ea6cfcc064ff17457ca3a4c20f38762a27d76cf8085fa24fb46aa312cb",
+      "observations": [
+        "docs/actor-source-worker-completion-observations.json"
+      ],
+      "cases": 32
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/worker_scheduler.py",
+      "recipe_sha256": "82c8de8347d78ce1847e7561d7ef382975206ecced55a344690642955d7547ab",
+      "prior_report_sha256": "3a428d61b1fd10828dec8f5de51c18d81d3e91d13eefbe6b699620e4073496ae",
+      "observations": [
+        "docs/actor-source-worker-scheduler-observations.json"
+      ],
+      "cases": 24
+    },
+    {
+      "recipe": "artifacts/named-source-providers-20261109/verify.py",
+      "recipe_sha256": "3ec31ab63916b45c50f04c489c940d7c71fb908f2a6f2074a8b9982ed320bcd0",
+      "prior_report_sha256": "d9d169b324b89f3a491621cc3866af451ebfdb62f4f32f9cbcf85236b9b7d3c0",
+      "observations": [
+        "docs/named-source-provider-observations.json"
+      ],
+      "cases": 314
+    },
+    {
+      "recipe": "artifacts/named-motion-request-20261109/verify.py",
+      "recipe_sha256": "c7b7379c7f9a279a375b7eabf0b53a67f811123589dbd9f20666ef9ebb05cd9b",
+      "prior_report_sha256": "65c12071e071084d818d285b7c28a36722c5119827dcb04d2036eb2874208c97",
+      "observations": [
+        "docs/named-motion-routing-native-observations.json",
+        "docs/named-motion-request-observations.json"
+      ],
+      "cases": 492
+    },
+    {
+      "recipe": "artifacts/source-publication-writers-20261109/appearance_sources.py",
+      "recipe_sha256": "de7863551429ef8d78fdba51141c1ec04896e7df541cf3c3c27a4e4635ae5da8",
+      "prior_report_sha256": "9247104ea1f872054664a6efe370ce47c830488797087c97aab349a298f30325",
+      "observations": [
+        "docs/actor-appearance-source-observations.json"
+      ],
+      "cases": 30121
+    }
+  ],
+  "architecture_direction": {
+    "boundary": "This is research-harness validation. No production feature owner, Bevy plugin or profile changes.",
+    "provenance": "Preserve prior recipes and reports. New observations must identify their interpreter version and check newly exercised instruction semantics.",
+    "limits": "Keep processor flags, resource ownership and rendered fidelity as distinct evidence contracts."
+  },
+  "artifacts": "artifacts/source-publication-writers-20261109"
+}

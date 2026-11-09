@@ -186,5 +186,6 @@
   "constructed_model_nodes_extension": {
     "observations": "docs/actor-source-model-nodes-observations.json",
     "scope": "Original traversal now joins constructed initialization, synthetic model-node registration and actor retirement. Installed assets and active consumers remain unqualified."
-  }
+  },
+  "predecessor_flag_audit": "docs/actor-source-lifecycle-flag-audit.json"
 }
