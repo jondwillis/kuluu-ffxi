@@ -418,6 +418,7 @@ pub fn sync_entities_system(
     mats: Res<EntityMaterials>,
     mut tracked: ResMut<TrackedEntities>,
     mut prediction: ResMut<crate::combat_stance::EntityPrediction>,
+    npc_timing: Option<Res<crate::npc_arrival_timing::NpcArrivalTiming>>,
     mut motion: ResMut<crate::combat_stance::EntityMotion>,
     mut blends: ResMut<crate::combat_stance::AnimationBlends>,
     mut commands: Commands,
@@ -454,6 +455,9 @@ pub fn sync_entities_system(
             .map_or_else(|| wire.is_invisible(), |record| record.is_invisible());
 
         if !is_self
+            && !npc_timing
+                .as_ref()
+                .is_some_and(|policy| policy.handles(wire))
             && matches!(
                 wire.kind,
                 EntityKind::Mob | EntityKind::Pc | EntityKind::Pet | EntityKind::Npc

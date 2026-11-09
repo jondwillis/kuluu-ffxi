@@ -352,6 +352,7 @@ pub fn update_nameplate_billboards_system(
             &Transform,
             &WorldEntity,
             Option<&NameplateLocator>,
+            Option<&crate::components::ActorVisualPosition>,
             Has<crate::components::MountedRider>,
         ),
         Without<NameplateBillboard>,
@@ -387,8 +388,9 @@ pub fn update_nameplate_billboards_system(
 
     let mut pos_by_id: std::collections::HashMap<u32, Option<Vec3>> =
         std::collections::HashMap::with_capacity(world_q.iter().len());
-    for (t, w, locator, mounted) in &world_q {
-        pos_by_id.insert(w.id, nameplate_anchor(t, locator, mounted));
+    for (t, w, locator, visual, mounted) in &world_q {
+        let placement = visual.map_or(*t, |position| position.transform(t));
+        pos_by_id.insert(w.id, nameplate_anchor(&placement, locator, mounted));
     }
 
     let self_char_id: Option<u32> = state.snapshot.self_char_id;
@@ -1683,6 +1685,31 @@ mod tests {
             Some(&Visibility::Visible)
         );
         assert!((app.world().get::<Transform>(plate).unwrap().translation.y - 2.6).abs() < 1e-5);
+        let authoritative = *app.world().get::<Transform>(actor).unwrap();
+        app.world_mut()
+            .entity_mut(actor)
+            .insert(crate::components::ActorVisualPosition(Vec3::new(
+                0.4, 0.0, -9.8,
+            )));
+        app.update();
+        let visual = app.world().get::<Transform>(plate).unwrap().translation;
+        assert!((visual.x - 0.4).abs() < 1e-5);
+        assert!((visual.y - 2.6).abs() < 1e-5);
+        assert!((visual.z + 9.8).abs() < 1e-5);
+        assert_eq!(*app.world().get::<Transform>(actor).unwrap(), authoritative);
+        app.world_mut()
+            .entity_mut(actor)
+            .remove::<crate::components::ActorVisualPosition>();
+        app.update();
+        assert!(
+            app.world()
+                .get::<Transform>(plate)
+                .unwrap()
+                .translation
+                .x
+                .abs()
+                < 1e-5
+        );
         app.world_mut().despawn(actor);
         app.update();
         assert!(app.world().get_entity(plate).is_err());

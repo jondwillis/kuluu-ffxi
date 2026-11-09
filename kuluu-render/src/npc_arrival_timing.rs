@@ -1,0 +1,540 @@
+use std::collections::HashMap;
+
+use bevy::prelude::*;
+use kuluu_snapshot::{EntityKind, EntityLook, Stage};
+
+use crate::combat_stance::{predict_entities_system, EntityPrediction, PredictSample};
+use crate::scene::{ffxi_to_bevy, sync_entities_system};
+use crate::snapshot::SceneState;
+
+/// Selects counter timing for the recorded ordinary equipped race-5 NPC branch.
+/// Other races retain legacy prediction until their arrival behavior is qualified.
+/// Omission retains the existing arrival policy; both policies share one transform writer.
+pub struct NpcArrivalTimingPlugin;
+
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum NpcArrivalTimingSet {
+    Ingest,
+}
+
+/// Installed by the plugin so entity sync transfers only its supported inputs.
+#[derive(Resource)]
+pub struct NpcArrivalTiming {
+    _private: (),
+}
+
+impl NpcArrivalTiming {
+    pub(crate) fn handles(&self, entity: &kuluu_snapshot::Entity) -> bool {
+        entity.kind == EntityKind::Npc
+            && entity.position_update.is_some()
+            && entity.mount.is_none()
+            && matches!(entity.look, Some(EntityLook::Equipped { race: 5, .. }))
+    }
+}
+
+/// Host-update trajectories captured before the sole arrival transform writer runs.
+/// Grounding supplies its existing surface policy after prediction; presentation only reads it.
+#[derive(Resource, Default)]
+pub struct NpcArrivalTrajectories {
+    pub(crate) by_id: HashMap<u32, NpcArrivalTrajectory>,
+}
+
+pub(crate) struct NpcArrivalTrajectory {
+    pub(crate) sample: PredictSample,
+    pub(crate) ground_reference: Option<f32>,
+}
+
+fn capture_npc_trajectories(
+    state: Res<SceneState>,
+    prediction: Res<EntityPrediction>,
+    mut trajectories: ResMut<NpcArrivalTrajectories>,
+) {
+    trajectories.by_id.clear();
+    if state.snapshot.stage == Stage::InZone {
+        trajectories.by_id.extend(
+            prediction
+                .by_id
+                .iter()
+                .filter(|(_, sample)| sample.has_authored_npc_timing())
+                .map(|(&id, &sample)| {
+                    (
+                        id,
+                        NpcArrivalTrajectory {
+                            sample,
+                            ground_reference: None,
+                        },
+                    )
+                }),
+        );
+    }
+}
+
+impl Plugin for NpcArrivalTimingPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<EntityPrediction>()
+            .init_resource::<NpcArrivalTrajectories>()
+            .insert_resource(NpcArrivalTiming { _private: () })
+            .add_systems(
+                Update,
+                (ingest_npc_arrivals, capture_npc_trajectories)
+                    .chain()
+                    .in_set(NpcArrivalTimingSet::Ingest)
+                    .after(sync_entities_system)
+                    .before(predict_entities_system),
+            );
+    }
+}
+
+fn ingest_npc_arrivals(
+    state: Res<SceneState>,
+    policy: Res<NpcArrivalTiming>,
+    mut prediction: ResMut<EntityPrediction>,
+    mut generation: Local<Option<u64>>,
+) {
+    if state.snapshot.stage != Stage::InZone {
+        prediction.clear_counter_timed_npcs();
+        *generation = None;
+        return;
+    }
+    if generation.is_some_and(|previous| previous != state.snapshot.zone_generation) {
+        prediction.clear_counter_timed_npcs();
+    }
+    *generation = Some(state.snapshot.zone_generation);
+    if !state.dirty {
+        return;
+    }
+    for entity in &state.snapshot.entities {
+        if Some(entity.id) == state.snapshot.self_char_id || !policy.handles(entity) {
+            continue;
+        }
+        if let Some(stamp) = entity.position_update {
+            prediction.observe_counter_timed_npc(
+                entity.id,
+                ffxi_to_bevy(entity.pos),
+                entity.heading,
+                entity.speed,
+                entity.speed_base,
+                stamp,
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::combat_stance::{AnimationBlends, EntityMotion, MotionProbe};
+    use crate::components::WorldEntity;
+    use crate::entity_table::EntityTable;
+    use crate::scene::{EntityMaterials, EntityMesh, TrackedEntities};
+    use crate::scheduler_runtime::CutsceneActorState;
+    use kuluu_snapshot::{Entity, PositionUpdate};
+    use serde::Deserialize;
+    use std::time::Duration;
+
+    fn npc() -> Entity {
+        Entity {
+            id: 1,
+            act_index: 1,
+            kind: EntityKind::Npc,
+            name: Some("Patrol".into()),
+            pos: Default::default(),
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: Some(PositionUpdate {
+                counter: 0,
+                previous_counter: None,
+                revision: 1,
+            }),
+            claim_id: 0,
+            speed: 13,
+            speed_base: 50,
+            look: Some(EntityLook::Equipped {
+                face: 1,
+                race: 5,
+                head: 0,
+                body: 0,
+                hands: 0,
+                legs: 0,
+                feet: 0,
+                main: 0,
+                sub: 0,
+                ranged: 0,
+            }),
+            animation: 0,
+            animationsub: 5,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+            name_vis: None,
+        }
+    }
+
+    fn wire_position(position: [f32; 3]) -> kuluu_snapshot::Vec3 {
+        kuluu_snapshot::Vec3 {
+            x: position[0],
+            y: -position[2],
+            z: -position[1],
+        }
+    }
+
+    fn app(with_policy: bool) -> App {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<SceneState>()
+            .init_resource::<EntityTable>()
+            .init_resource::<TrackedEntities>()
+            .init_resource::<EntityPrediction>()
+            .init_resource::<EntityMotion>()
+            .init_resource::<AnimationBlends>()
+            .init_resource::<CutsceneActorState>()
+            .insert_resource(MotionProbe::init())
+            .insert_resource(EntityMesh {
+                default: Handle::default(),
+                pc: Handle::default(),
+                mob: Handle::default(),
+                pet: Handle::default(),
+            })
+            .insert_resource(EntityMaterials {
+                pc: Handle::default(),
+                self_pc: Handle::default(),
+                npc: Handle::default(),
+                mob: Handle::default(),
+                pet: Handle::default(),
+                other: Handle::default(),
+                aggro: Handle::default(),
+                mob_claimed_self: Handle::default(),
+                mob_claimed_other: Handle::default(),
+                invis_orb: Handle::default(),
+            })
+            .add_systems(
+                Update,
+                (sync_entities_system, predict_entities_system).chain(),
+            );
+        #[cfg(not(target_arch = "wasm32"))]
+        app.init_resource::<crate::dat_mzb::LastAutoLoadedZone>()
+            .init_resource::<crate::dat_mzb::LoadMzbInFlight>();
+        if with_policy {
+            app.add_plugins(NpcArrivalTimingPlugin);
+        }
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::InZone;
+        let entity = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: 1,
+                    act_index: 1,
+                    kind: EntityKind::Npc,
+                },
+                Transform::default(),
+                Visibility::Visible,
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<TrackedEntities>()
+            .by_id
+            .insert(1, entity);
+        app
+    }
+
+    fn publish(app: &mut App, entity: &Entity, ticks: f32) {
+        let mut state = app.world_mut().resource_mut::<SceneState>();
+        state.snapshot.entities = vec![entity.clone()];
+        state.dirty = true;
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_secs_f32(ticks / 60.0));
+        app.update();
+    }
+
+    #[derive(Deserialize)]
+    struct Trace {
+        cases: Vec<Case>,
+    }
+    #[derive(Deserialize)]
+    struct Case {
+        initial_counter: u16,
+        confirmed_position: [f32; 3],
+        rendered_position: [f32; 3],
+        frames: Vec<Frame>,
+    }
+    #[derive(Deserialize)]
+    struct Frame {
+        ticks: f32,
+        expected_remaining: i32,
+        expected_position: [f32; 3],
+        update: Option<Update>,
+    }
+    #[derive(Deserialize)]
+    struct Update {
+        stamp: PositionUpdate,
+        position: [f32; 3],
+    }
+
+    #[test]
+    fn only_recorded_equipped_npc_race_is_eligible() {
+        let policy = NpcArrivalTiming { _private: () };
+        for race in 1..=8 {
+            let mut entity = npc();
+            if let Some(EntityLook::Equipped { race: current, .. }) = entity.look.as_mut() {
+                *current = race;
+            }
+            assert_eq!(policy.handles(&entity), race == 5);
+        }
+        let mut entity = npc();
+        entity.kind = EntityKind::Pc;
+        assert!(!policy.handles(&entity));
+        entity.kind = EntityKind::Npc;
+        entity.position_update = None;
+        assert!(!policy.handles(&entity));
+    }
+
+    #[test]
+    fn recorded_npc_arrival_trace_matches_countdowns_and_actor_positions() {
+        let trace: Trace =
+            serde_json::from_str(include_str!("testdata/recorded_npc_arrivals.json")).unwrap();
+        for case in trace.cases {
+            let mut app = app(true);
+            let mut entity = npc();
+            entity.pos = wire_position(case.confirmed_position);
+            entity.position_update.as_mut().unwrap().counter = case.initial_counter;
+            publish(&mut app, &entity, 0.0);
+            app.world_mut()
+                .resource_mut::<EntityPrediction>()
+                .by_id
+                .get_mut(&1)
+                .unwrap()
+                .rendered_pos = Vec3::from_array(case.rendered_position);
+            for (frame, expected) in case.frames.into_iter().enumerate() {
+                if let Some(update) = expected.update {
+                    entity.position_update = Some(update.stamp);
+                    entity.pos = wire_position(update.position);
+                }
+                publish(&mut app, &entity, expected.ticks);
+                let sample = &app.world().resource::<EntityPrediction>().by_id[&1];
+                assert_eq!(
+                    sample.npc_arrival_remaining_ticks(),
+                    Some(expected.expected_remaining),
+                    "frame {frame}"
+                );
+                let error = sample
+                    .rendered_pos
+                    .distance(Vec3::from_array(expected.expected_position));
+                assert!(error < 0.002, "frame {frame}: actor point error {error}");
+            }
+        }
+    }
+
+    #[test]
+    fn omission_unrelated_entities_and_missing_stamps_keep_legacy_timing() {
+        for (enabled, kind, stamp) in [
+            (false, EntityKind::Npc, true),
+            (true, EntityKind::Pc, true),
+            (true, EntityKind::Mob, true),
+            (true, EntityKind::Pet, true),
+            (true, EntityKind::Npc, false),
+        ] {
+            let mut app = app(enabled);
+            let mut entity = npc();
+            entity.kind = kind;
+            if !stamp {
+                entity.position_update = None;
+            }
+            publish(&mut app, &entity, 0.0);
+            entity.pos.x = 0.3;
+            if let Some(update) = entity.position_update.as_mut() {
+                update.counter = 53;
+                update.previous_counter = Some(0);
+                update.revision += 1;
+            }
+            publish(&mut app, &entity, 2.0);
+            let sample = &app.world().resource::<EntityPrediction>().by_id[&1];
+            assert_eq!(sample.npc_arrival_remaining_ticks(), None);
+            assert!(sample.rendered_pos.x > 0.0);
+        }
+    }
+
+    #[test]
+    fn zone_disconnect_and_removal_drop_owned_arrival_history() {
+        let mut app = app(true);
+        let mut entity = npc();
+        publish(&mut app, &entity, 0.0);
+        entity.pos.x = 0.3;
+        entity.position_update = Some(PositionUpdate {
+            counter: 53,
+            previous_counter: Some(0),
+            revision: 2,
+        });
+        publish(&mut app, &entity, 2.0);
+        assert_eq!(
+            app.world().resource::<EntityPrediction>().by_id[&1].npc_arrival_remaining_ticks(),
+            Some(59)
+        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        publish(&mut app, &entity, 2.0);
+        assert_eq!(
+            app.world().resource::<EntityPrediction>().by_id[&1].npc_arrival_remaining_ticks(),
+            None
+        );
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::Disconnected;
+        app.update();
+        assert!(!app
+            .world()
+            .resource::<EntityPrediction>()
+            .by_id
+            .contains_key(&1));
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::InZone;
+        publish(&mut app, &entity, 2.0);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .clear();
+        app.world_mut().resource_mut::<SceneState>().dirty = true;
+        app.update();
+        assert!(!app
+            .world()
+            .resource::<EntityPrediction>()
+            .by_id
+            .contains_key(&1));
+    }
+
+    #[test]
+    fn coalescing_repeated_snapshots_and_fresh_stop_packets_keep_distinct_timing() {
+        let mut app = app(true);
+        let mut entity = npc();
+        publish(&mut app, &entity, 0.0);
+        entity.pos.x = 0.3;
+        entity.position_update = Some(PositionUpdate {
+            counter: 106,
+            previous_counter: Some(53),
+            revision: 3,
+        });
+        publish(&mut app, &entity, 2.0);
+        assert_eq!(
+            app.world().resource::<EntityPrediction>().by_id[&1].npc_arrival_remaining_ticks(),
+            Some(59)
+        );
+        publish(&mut app, &entity, 2.0);
+        assert_eq!(
+            app.world().resource::<EntityPrediction>().by_id[&1].npc_arrival_remaining_ticks(),
+            Some(57)
+        );
+        entity.position_update = Some(PositionUpdate {
+            counter: 106,
+            previous_counter: Some(106),
+            revision: 4,
+        });
+        publish(&mut app, &entity, 2.0);
+        assert_eq!(
+            app.world().resource::<EntityPrediction>().by_id[&1].npc_arrival_remaining_ticks(),
+            Some(6)
+        );
+        for _ in 0..3 {
+            publish(&mut app, &entity, 2.0);
+        }
+        let sample = &app.world().resource::<EntityPrediction>().by_id[&1];
+        assert_eq!(sample.npc_arrival_remaining_ticks(), Some(0));
+        assert!((sample.rendered_pos.x - 0.3).abs() < 0.00001);
+        assert!(!sample.is_chasing());
+    }
+
+    #[test]
+    fn decreasing_and_zero_counters_use_the_recorded_reset_budget() {
+        let mut app = app(true);
+        let mut entity = npc();
+        publish(&mut app, &entity, 0.0);
+        entity.pos.x = 0.3;
+        entity.position_update = Some(PositionUpdate {
+            counter: 5,
+            previous_counter: Some(8190),
+            revision: 2,
+        });
+        publish(&mut app, &entity, 2.0);
+        assert_eq!(
+            app.world().resource::<EntityPrediction>().by_id[&1].npc_arrival_remaining_ticks(),
+            Some(11)
+        );
+        entity.pos.x = 0.6;
+        entity.position_update = Some(PositionUpdate {
+            counter: 0,
+            previous_counter: Some(5),
+            revision: 3,
+        });
+        publish(&mut app, &entity, 2.0);
+        assert_eq!(
+            app.world().resource::<EntityPrediction>().by_id[&1].npc_arrival_remaining_ticks(),
+            Some(6)
+        );
+    }
+
+    #[test]
+    fn vertical_moves_and_large_snaps_retain_the_unobserved_legacy_branch() {
+        for position in [[0.0, -0.2, 0.0], [100.0, 0.0, 0.0]] {
+            let mut app = app(true);
+            let mut entity = npc();
+            publish(&mut app, &entity, 0.0);
+            entity.pos = wire_position(position);
+            entity.position_update = Some(PositionUpdate {
+                counter: 53,
+                previous_counter: Some(0),
+                revision: 2,
+            });
+            publish(&mut app, &entity, 2.0);
+            assert_eq!(
+                app.world().resource::<EntityPrediction>().by_id[&1].npc_arrival_remaining_ticks(),
+                None
+            );
+        }
+    }
+
+    #[test]
+    fn logical_arrival_clock_is_independent_of_render_frequency() {
+        for fps in [30, 60, 120] {
+            let mut app = app(true);
+            let mut entity = npc();
+            publish(&mut app, &entity, 0.0);
+            entity.pos.x = 0.3;
+            entity.position_update = Some(PositionUpdate {
+                counter: 53,
+                previous_counter: Some(0),
+                revision: 2,
+            });
+            for _ in 0..fps {
+                publish(&mut app, &entity, 60.0 / fps as f32);
+            }
+            let sample = &app.world().resource::<EntityPrediction>().by_id[&1];
+            assert_eq!(sample.npc_arrival_remaining_ticks(), Some(1), "{fps} FPS");
+            assert!((sample.rendered_pos.x - 0.3 * 60.0 / 61.0).abs() < 0.00001);
+        }
+    }
+
+    #[test]
+    fn pose_selection_does_not_transfer_arrival_ownership() {
+        let mut app = app(true);
+        let mut entity = npc();
+        publish(&mut app, &entity, 0.0);
+        entity.pos.x = 0.3;
+        entity.position_update = Some(PositionUpdate {
+            counter: 53,
+            previous_counter: Some(0),
+            revision: 2,
+        });
+        publish(&mut app, &entity, 2.0);
+        let mut remaining = 59;
+        for sub in [0, 1, 2, 3, 4, 5, 6, 7] {
+            entity.animationsub = sub;
+            publish(&mut app, &entity, 2.0);
+            remaining -= 2;
+            let sample = &app.world().resource::<EntityPrediction>().by_id[&1];
+            assert_eq!(sample.npc_arrival_remaining_ticks(), Some(remaining));
+            assert!(sample.is_chasing());
+        }
+    }
+}

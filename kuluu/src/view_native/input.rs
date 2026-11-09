@@ -2398,7 +2398,14 @@ pub fn camera_polish_system(
         ),
         (With<IsSelf>, Without<OperatorCamera>),
     >,
-    target_q: Query<(&WorldEntity, &Transform), Without<OperatorCamera>>,
+    target_q: Query<
+        (
+            &WorldEntity,
+            &Transform,
+            Option<&kuluu_render::components::ActorVisualPosition>,
+        ),
+        Without<OperatorCamera>,
+    >,
 ) {
     if let Some(target) = aim_target.as_deref_mut() {
         target.0 = None;
@@ -2413,9 +2420,9 @@ pub fn camera_polish_system(
         return;
     };
     let mut target_pos: Option<Vec3> = None;
-    for (we, t) in target_q.iter() {
+    for (we, t, visual) in target_q.iter() {
         if we.id == target_id {
-            target_pos = Some(t.translation);
+            target_pos = Some(visual.map_or(t.translation, |position| position.0));
             break;
         }
     }
@@ -2649,6 +2656,28 @@ mod tests {
         );
         assert_eq!(app.world().resource::<ChaseCamera>().yaw, yaw);
         assert_eq!(app.world().resource::<ChaseCamera>().pitch, pitch);
+        app.world_mut()
+            .entity_mut(target)
+            .insert(kuluu_render::components::ActorVisualPosition(Vec3::new(
+                4.5, 0.0, -4.2,
+            )));
+        app.world_mut().run_schedule(Update);
+        assert_eq!(
+            app.world().resource::<FirstPersonAimTarget>().0,
+            Some(Vec3::new(4.5, TARGET_HEAD_OFFSET_Y, -4.2))
+        );
+        assert_eq!(
+            app.world().get::<Transform>(target).unwrap().translation,
+            Vec3::new(4.0, 0.0, -4.0)
+        );
+        app.world_mut()
+            .entity_mut(target)
+            .remove::<kuluu_render::components::ActorVisualPosition>();
+        app.world_mut().run_schedule(Update);
+        assert_eq!(
+            app.world().resource::<FirstPersonAimTarget>().0,
+            Some(Vec3::new(4.0, TARGET_HEAD_OFFSET_Y, -4.0))
+        );
         app.world_mut().despawn(target);
         app.world_mut().run_schedule(Update);
         assert_eq!(app.world().resource::<FirstPersonAimTarget>().0, None);

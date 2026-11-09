@@ -69,7 +69,9 @@ impl Plugin for PickingPlugin {
                 (
                     click_to_target_system,
                     update_hovered_entity_system,
-                    sync_entity_hitboxes.run_if(resource_exists::<HitboxAssets>),
+                    sync_entity_hitboxes
+                        .after(crate::npc_presentation_motion::NpcPresentationMotionSet::Apply)
+                        .run_if(resource_exists::<HitboxAssets>),
                 ),
             );
     }
@@ -194,19 +196,25 @@ fn sync_entity_hitboxes(
     mut commands: Commands,
     assets: Res<HitboxAssets>,
     camera_mode: Res<CameraMode>,
-    q_entity: Query<(
-        Entity,
-        &WorldEntity,
-        Option<&BakedActor>,
-        Option<&HitboxChild>,
-        Has<IsSelf>,
-    )>,
+    q_entity: Query<
+        (
+            Entity,
+            &WorldEntity,
+            Option<&BakedActor>,
+            Option<&HitboxChild>,
+            &Transform,
+            Option<&crate::components::ActorVisualPosition>,
+            Has<IsSelf>,
+        ),
+        Without<EntityHitbox>,
+    >,
     mut q_box: Query<(&mut Transform, &mut Pickable), With<EntityHitbox>>,
     mut q_root_pick: Query<&mut Pickable, (With<WorldEntity>, Without<EntityHitbox>)>,
 ) {
-    for (parent_e, world, baked, child, is_self) in &q_entity {
+    for (parent_e, world, baked, child, parent, visual, is_self) in &q_entity {
         let (half_width, box_height, center_y) = hitbox_dims(world.kind, baked);
-        let translation = Vec3::new(0.0, center_y, 0.0);
+        let translation = Vec3::new(0.0, center_y, 0.0)
+            + visual.map_or(Vec3::ZERO, |position| position.local_offset(parent));
         let scale = Vec3::new(half_width * 2.0, box_height, half_width * 2.0);
         let pickable = if is_self {
             self_hitbox_pickable(*camera_mode)
@@ -959,6 +967,48 @@ mod tests {
         assert_eq!(
             world.entity(box_e).get::<Pickable>().copied(),
             Some(Pickable::IGNORE),
+        );
+    }
+
+    #[test]
+    fn visual_origin_keeps_hitbox_with_the_body_and_releases_without_moving_authority() {
+        use crate::components::ActorVisualPosition;
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.insert_resource(HitboxAssets {
+            mesh: Handle::default(),
+            material: Handle::default(),
+        });
+        world.insert_resource(CameraMode::Chase);
+        let parent = Transform::from_xyz(4.0, 2.0, -3.0)
+            .with_rotation(Quat::from_rotation_y(0.8))
+            .with_scale(Vec3::splat(1.7));
+        let position = Vec3::new(4.4, 2.0, -3.3);
+        let actor = world
+            .spawn((
+                WorldEntity {
+                    id: 1,
+                    act_index: 1,
+                    kind: EntityKind::Npc,
+                },
+                parent,
+                ActorVisualPosition(position),
+            ))
+            .id();
+        world.run_system_once(sync_entity_hitboxes).unwrap();
+        let child = world.get::<HitboxChild>(actor).unwrap().0;
+        let center = hitbox_dims(EntityKind::Npc, None).2;
+        let local = world.get::<Transform>(child).unwrap().translation;
+        let origin = parent
+            .compute_affine()
+            .transform_point3(local - Vec3::Y * center);
+        assert!(origin.distance(position) < 1e-5);
+        assert_eq!(*world.get::<Transform>(actor).unwrap(), parent);
+        world.entity_mut(actor).remove::<ActorVisualPosition>();
+        world.run_system_once(sync_entity_hitboxes).unwrap();
+        assert_eq!(
+            world.get::<Transform>(child).unwrap().translation,
+            Vec3::Y * center
         );
     }
 

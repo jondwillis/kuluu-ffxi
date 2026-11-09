@@ -609,6 +609,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     );
     app.add_plugins((
         ViewerCorePlugin::<NativeSource>::default(),
+        kuluu_render::npc_presentation_adapter::RemoteNpcMotionPlugins,
         kuluu_render::source_receipts::SourceReceiptPlugin::<NativeSource>::default(),
         HudPlugin,
         MousePlugin,
@@ -710,6 +711,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_systems(
         Update,
         input::camera_polish_system
+            .after(kuluu_render::npc_presentation_motion::NpcPresentationMotionSet::Apply)
             .before(kuluu_render::first_person_aim::FirstPersonAimSet)
             .before(kuluu_render::chase_camera_system)
             .before(kuluu_render::firstperson_camera_system)
@@ -940,6 +942,7 @@ fn despawn_ingame_entities(
     events.clear();
 
     entity_motion.by_id.clear();
+    entity_motion.presentations.clear();
     animation_blends.by_id.clear();
 
     tracing::info!(count, "OnExit(InGame): despawned scoped entities");

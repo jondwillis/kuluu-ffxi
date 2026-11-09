@@ -63,7 +63,12 @@ pub fn draw_target_ring_system(
     target: Res<Target>,
     table: Res<EntityTable>,
     time: Res<Time>,
-    world_q: Query<(&Transform, &WorldEntity, Option<&BakedActor>)>,
+    world_q: Query<(
+        &Transform,
+        &WorldEntity,
+        Option<&BakedActor>,
+        Option<&crate::components::ActorVisualPosition>,
+    )>,
     geom: Option<Res<crate::dat_mzb::MzbCollisionGeometry>>,
     mut gizmos: Gizmos,
 ) {
@@ -76,7 +81,12 @@ pub fn draw_target_ring_system(
     target: Res<Target>,
     table: Res<EntityTable>,
     time: Res<Time>,
-    world_q: Query<(&Transform, &WorldEntity, Option<&BakedActor>)>,
+    world_q: Query<(
+        &Transform,
+        &WorldEntity,
+        Option<&BakedActor>,
+        Option<&crate::components::ActorVisualPosition>,
+    )>,
     mut gizmos: Gizmos,
 ) {
     let ground = |_xz: Vec2, _ref_y: f32| None;
@@ -87,7 +97,12 @@ fn draw_target_ring(
     target: &Target,
     table: &EntityTable,
     time: &Time,
-    world_q: &Query<(&Transform, &WorldEntity, Option<&BakedActor>)>,
+    world_q: &Query<(
+        &Transform,
+        &WorldEntity,
+        Option<&BakedActor>,
+        Option<&crate::components::ActorVisualPosition>,
+    )>,
     ground: &impl Fn(Vec2, f32) -> Option<f32>,
     gizmos: &mut Gizmos,
 ) {
@@ -108,17 +123,18 @@ fn draw_target_ring(
         base[2] * brightness,
     );
 
-    for (tr, w, baked) in world_q.iter() {
+    for (tr, w, baked, visual) in world_q.iter() {
+        let placement = visual.map_or(*tr, |position| position.transform(tr));
         if w.id != target_id {
             continue;
         }
         let radius = model_ring_radius(baked) * radius_scale;
-        let center = Vec2::new(tr.translation.x, tr.translation.z);
+        let center = Vec2::new(placement.translation.x, placement.translation.z);
         let spin = t * RING_SPIN_RATE;
         draw_ground_ring(
             gizmos,
             center,
-            tr.translation.y,
+            placement.translation.y,
             radius,
             color,
             spin,

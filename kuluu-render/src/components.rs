@@ -8,6 +8,26 @@ pub struct WorldEntity {
     pub kind: EntityKind,
 }
 
+/// The displayed actor origin in world space, separate from authoritative movement coordinates.
+/// Presentation providers remove this component when they relinquish ownership.
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct ActorVisualPosition(pub Vec3);
+
+impl ActorVisualPosition {
+    /// Substitutes placement while preserving authored orientation and scale.
+    pub fn transform(self, base: &Transform) -> Transform {
+        Transform {
+            translation: self.0,
+            ..*base
+        }
+    }
+
+    /// Offset for visual children whose parent retains the authoritative origin.
+    pub fn local_offset(self, parent: &Transform) -> Vec3 {
+        parent.compute_affine().inverse().transform_point3(self.0)
+    }
+}
+
 #[derive(Component, Debug, Clone, Copy)]
 pub struct IsSelf;
 

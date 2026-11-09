@@ -202,6 +202,7 @@ fn place_target_cursor(
         &Transform,
         &WorldEntity,
         Option<&NameplateLocator>,
+        Option<&crate::components::ActorVisualPosition>,
         Has<MountedRider>,
     )>,
     mut cursors: Query<(&mut Node, &mut Visibility), With<TargetCursor>>,
@@ -214,7 +215,7 @@ fn place_target_cursor(
     let position = |id: u32| {
         actors
             .iter()
-            .find(|(_, w, _, _)| w.id == id)
+            .find(|(_, w, ..)| w.id == id)
             .map(|(t, ..)| t.translation)
     };
     let self_pos = table
@@ -227,10 +228,12 @@ fn place_target_cursor(
     let viewport_to_window = settings.map_or(1.0, |s| 1.0 / s.render_scale());
     let tip = subject.and_then(|(id, _)| {
         let (camera, cam_t) = cameras.single().ok()?;
-        let anchor = actors
-            .iter()
-            .find(|(_, w, _, _)| w.id == id)
-            .and_then(|(t, _, locator, mounted)| nameplate_anchor(t, locator, mounted))?;
+        let anchor = actors.iter().find(|(_, w, ..)| w.id == id).and_then(
+            |(t, _, locator, visual, mounted)| {
+                let placement = visual.map_or(*t, |position| position.transform(t));
+                nameplate_anchor(&placement, locator, mounted)
+            },
+        )?;
         cursor_tip(camera, cam_t, anchor, viewport_to_window)
     });
     let (Some(tip), Some((_, tint))) = (tip, subject) else {
@@ -307,19 +310,22 @@ mod tests {
             .init_resource::<Target>();
         let (camera, cam_t) = camera_at(Vec3::new(0.0, 0.0, 6.0), Vec3::ZERO);
         app.world_mut().spawn((camera, cam_t, OperatorCamera));
-        app.world_mut().spawn((
-            Transform::default(),
-            WorldEntity {
-                id: 7,
-                act_index: 1,
-                kind: kuluu_snapshot::EntityKind::Npc,
-            },
-            NameplateLocator {
-                offset: Some(Vec3::ZERO),
-                root_attached: false,
-                model_scale: 1.0,
-            },
-        ));
+        let actor = app
+            .world_mut()
+            .spawn((
+                Transform::default(),
+                WorldEntity {
+                    id: 7,
+                    act_index: 1,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+                NameplateLocator {
+                    offset: Some(Vec3::ZERO),
+                    root_attached: false,
+                    model_scale: 1.0,
+                },
+            ))
+            .id();
         // The atlas needs retail DATs; stand in for the loaded sprite.
         let cursor = app
             .world_mut()
@@ -352,6 +358,26 @@ mod tests {
             .collect();
         assert_eq!(shown.len(), 1, "one animation frame at a time");
 
+        app.world_mut()
+            .entity_mut(actor)
+            .insert(crate::components::ActorVisualPosition(Vec3::X));
+        app.update();
+        let Val::Px(shifted) = app.world().get::<Node>(cursor).unwrap().left else {
+            panic!("pixel position expected")
+        };
+        assert!(shifted > 640.0);
+        assert_eq!(
+            app.world().get::<Transform>(actor).unwrap().translation,
+            Vec3::ZERO
+        );
+        app.world_mut()
+            .entity_mut(actor)
+            .remove::<crate::components::ActorVisualPosition>();
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(cursor).unwrap().left,
+            Val::Px(640.0)
+        );
         app.world_mut().resource_mut::<Target>().id = None;
         app.update();
         assert_eq!(

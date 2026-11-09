@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-wws.16.3.1.1.1.1",
+  "parent": "kuluu-next-wws.16.3.1.1.1",
+  "base_commit": "7a66a84",
+  "preserved_stash": "6dc674a723d2e8bff1677fb1509fade4ecd907c7",
+  "preservation": "All18 saved blobs match the accepted v14 manifest. Original stashes remain unchanged.",
+  "observable_specification": "docs/remote-npc-motion-observations.md",
+  "prior_evidence": [
+    "artifacts/npc-presentation-motion-20261104/arrival-catchup-v14-source.json",
+    "artifacts/first-person-pose-20261103/npc-patrol-native-v14/validation.json"
+  ],
+  "prior_identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "settings": "Recorded baseline launcher, retail assets, empty overrides, muted. Prior executable retained recorded audio adapters."
+  },
+  "architecture": {
+    "composition": "Native app selects RemoteNpcMotionPlugins. Its arrival, presentation and adapter constituents remain independently omittable.",
+    "ownership": "EntityPrediction remains the sole arrival-transform writer. Adapter publishes optional ActorVisualPosition and child offset; presentation supplies ordered pose frames to the existing actor consumer.",
+    "profile_scope": "Ordinary unmounted equipped race5 NPCs only. Other families retain legacy prediction. Unknown initial arrival placement remains legacy until a subsequent qualified counter stamp.",
+    "handoffs": "Prepared motion, authored rotation/turns and touched cutscene actors withdraw filtered outputs. Actor incarnation, look replacement, entity loss, zoning and disconnect release owned state.",
+    "current_scheduler": "Preserve pose-before-routine-stage ordering. Late rotation drives are excluded instead of introducing the old adapter-after-drive cycle. Early cutscene release precedes collection.",
+    "camera": "Camera and attachment sets retain camera-before-projection ordering. Celestial placement explicitly reads the current camera after that set.",
+    "modern_animation": "Preserve channel sampling roles, modern finite-loop previous-sample boundary, prepared-motion ownership and existing default retargeting. Explicit locomotion retains live outgoing trees with separate context rates."
+  },
+  "verification": {
+    "actor_library": {
+      "passed": 197,
+      "ignored": 5
+    },
+    "render_library": {
+      "passed": 2267,
+      "ignored": 45
+    },
+    "native_input_library": {
+      "passed": 112
+    },
+    "native_camera_collision_library": {
+      "passed": 43
+    },
+    "scenarios": [
+      "Normalized arrival, filtered position and293-frame layer replay",
+      "Actual pose consumer at15/30/60/120hostFPS and hitch catchup",
+      "Single arrival writer and grounded trajectory sampling",
+      "First stamped update preserves legacy placement",
+      "Repeated stamp preserves timer while updating heading/speed metadata",
+      "Race5eligibility and unrelated-family fallback",
+      "Prepared-motion and authored-turn withdrawal and restoration",
+      "Model incarnation, cutscene, source loss and optional omission",
+      "Actual ViewerCore/weather/scheduler/NPC composition graph",
+      "Sampling-role retention, outgoing-tree retirement and finite-loop completion",
+      "Current first-person aim, collision, controller and movement regressions"
+    ],
+    "failed_control": "First render run had2265passes and one full-graph cycle. Removed the obsolete after-rotation dependency while preserving current stage ownership; final run passes.",
+    "gpu": "No GPU, live client, account or server used. GPU-dependent and explicitly configured resource tests retain existing ignored status.",
+    "leased_executable": "No binary build. idx-check/debug/kuluu retained SHA256b011817fcfc2dbd0c18534a3fc1921ef246b99520f779bf1ba4ab18a1ce048e0 during test verification.",
+    "comments": "Reviewed authored and recovered comments for ownership, timing, cleanup, source scope and provenance. Changed rustdoc keeps addresses out of production comments.",
+    "clippy": {
+      "actor_render": "python3 scripts/cargo.py clippy -p ffxi-actor -p kuluu-render --lib -- -D warnings",
+      "native": "python3 scripts/cargo.py clippy -p kuluu --lib --features native-window -- -D warnings",
+      "result": "Both production checks pass without CLI allowances or disallowed-method diagnostics. No allowlist changed.",
+      "earlier_run": "Earlier runs included -A clippy::disallowed_methods; final acceptance uses the unmasked checks only."
+    },
+    "leased_executable_final_sha256": "b011817fcfc2dbd0c18534a3fc1921ef246b99520f779bf1ba4ab18a1ce048e0"
+  },
+  "source_sha256": {
+    "ffxi-actor/src/animation.rs": "65afb6dd7125f60e12b2142e194d023b7a98ea66f683797549857053f68dcf9f",
+    "kuluu-render/src/combat_stance.rs": "87b698def3ad5f71864f67cd5f97686a4bee7c708ce71ff7f7be1d962d3ae0f7",
+    "kuluu-render/src/components.rs": "8b5f8ec1fa26da588b22effa626ffdce02d2f46eba436a1492e1581febf3421e",
+    "kuluu-render/src/ffxi_actor_render.rs": "91a1c32dd2f7200a57ed839e3483c4418e561e68478fec826ec5b2073869012d",
+    "kuluu-render/src/lib.rs": "d04d35ffe9fb52e4b56ec55301addbefb6696cf7b310dded605b66eb308a6f49",
+    "kuluu-render/src/nameplate_billboard.rs": "d893513d7404571c5d2420a3b2b89eeddfb87976fb65386a092bf547187c3d86",
+    "kuluu-render/src/picking.rs": "78755a6c1546df5296b27731149450e59081c6efbe4b8210d84123ae87ad2572",
+    "kuluu-render/src/scene.rs": "9b4a99a54d98d2c67407e86d8d6d1e45ee744b0f23eebfe1198fe2887a43e8f6",
+    "kuluu-render/src/target_cursor.rs": "b98d11af5ec208c8891e0bc3af1114c04fdb7877a318a18b395aa5e7e2204513",
+    "kuluu-render/src/target_ring.rs": "2050d50ec77ac215b11ea588492d9aef611e05dff30dd8f2802cc0c1531b01fd",
+    "kuluu/src/view_native/input.rs": "169fcb3b19c14c1af4fb3a880609cbc5fbe2df819754a229a63390e4ff79d7b4",
+    "kuluu/src/view_native/mod.rs": "73e577e6d0a116fbeee09a4b8001aeb491d516d8dd41a2c01a249a9723d3baf1",
+    "kuluu-render/src/npc_arrival_timing.rs": "b02fe2d924bcbdfc8c7b16b7dc36638dd0a23a19b896acb37a6c65f8ee10398f",
+    "kuluu-render/src/npc_presentation_motion.rs": "a091cf15319a1c38fd95d26afeb4af7a0c37844a2da461dc241820f782c453f3",
+    "kuluu-render/src/npc_presentation_adapter.rs": "ce451b9a54c08b710455ea7edcff7af087970cf3fba69efe35459a32341916a6",
+    "kuluu-render/src/testdata/recorded_npc_arrivals.json": "5f4afd148c2bd4b88606adb8093b5738c253a2737c3ba53d9cc734327db612d0",
+    "kuluu-render/src/testdata/recorded_npc_layers.json": "eac6077a5c6ecee86c380091b02386aea3ad2c1a6708461b722eba67bdb4f719",
+    "kuluu-render/src/testdata/recorded_npc_presentation.json": "e72e83ed626adddd21aa8a698004e663e447fbd3e13d5d31f352405fdfc94eca"
+  },
+  "logs_sha256": {
+    "kuluu-npc-port-actor.log": "9012ecf1f16feff7cd19975dc20052ca4084b0c52ac41bd3056073fe70c3ecad",
+    "kuluu-npc-port-render-v2.log": "b2467d60964269fe37fede81019e4491fef75d8a081b33967a7fc963d82138aa",
+    "kuluu-npc-port-native-input.log": "ad5a8f71d887b62e18bf8ff487a83d5c47d7fdec6ded9b6a01135fd56ac94058",
+    "kuluu-npc-port-camera.log": "ece6f340e8e4dba1ffc7f54b147bd7eba5a9b7c8be144e00fec42d23b41537f5",
+    "kuluu-npc-port-clippy-unmasked.log": "f5d4bd6815fb5f011f51733c683d5633df925258d6fd7bd16c8877cb8948489a",
+    "kuluu-npc-port-native-clippy-unmasked.log": "970a74164f7ba73ffd80e8fa017d284df183a00538ac06be1c4a95b24b5afcad"
+  },
+  "remaining_acceptance": [
+    "Fresh app binary build and rendered smoke check belong to root after the existing executable lease ends.",
+    "Cold/warm first complete model publication and look-replacement clock equivalence remain unqualified.",
+    "Accepted short/long pause-resume transitions and matched rendered poses/anchors remain open.",
+    "Other equipped races and actor families require observations before expanding the eligibility predicate.",
+    "Native host-pacing consistency does not establish reference alternate pacing, packet delivery or whole-client fidelity."
+  ]
+}

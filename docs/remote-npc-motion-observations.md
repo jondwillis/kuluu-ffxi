@@ -220,9 +220,17 @@ The existing arrival policy lives in `combat_stance::EntityPrediction` and `pred
 `ViewerCorePlugin` currently registers these systems centrally.
 The NPC motion-family loader is separate from this arrival policy.
 
-No runtime correction has been implemented yet.
-The recorded NPC arrival rule can now guide an independent implementation within its observed scope.
-Keep transform prediction, movement semantics, and pose selection under explicit plugin ownership, with ordered stages and zone cleanup.
+These owner descriptions record the original survey state.
+The native port now integrates the preserved correction through selectable NPC motion plugins.
+See `docs/npc-motion-port-verification.json` for source identities, tests, scope, and remaining acceptance.
+
+Activation covers ordinary unmounted equipped race-5 NPCs with qualified position stamps.
+Other races and unsupported arrival branches retain legacy prediction.
+The first stamped update also retains legacy placement until counter history exists.
+Prepared motion, authored turns, and cutscenes retain their exclusive owners.
+
+Native replays establish arrival, sampling, and ownership contracts within this scope.
+Cold/warm model initialization, matched transition poses, and broader actor-family fidelity remain unverified.
 
 Both clients exited normally, and their original test positions were restored.
 The native trial used a process-local inert controller mapping after unexpected input invalidated an earlier trial.

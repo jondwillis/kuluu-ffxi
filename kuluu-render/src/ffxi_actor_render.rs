@@ -1726,6 +1726,8 @@ pub struct FfxiRenderActor {
 
     pub inputs: ActorAnimInputs,
 
+    presentation_playback: Option<f32>,
+
     pub world_id: u32,
 
     pub facing_dir: f32,
@@ -1884,6 +1886,7 @@ impl FfxiRenderActor {
     }
 
     fn clear_motion_owner(&mut self) {
+        self.presentation_playback = None;
         self.coordinator.clear();
         self.pose_scratch.clear();
         self.skeleton_authority.reset();
@@ -2890,6 +2893,7 @@ pub fn make_render_actor(
         skin_slot,
         instance_slots,
         inputs: ActorAnimInputs::default(),
+        presentation_playback: None,
         world_id,
         facing_dir,
         scale,
@@ -3669,6 +3673,7 @@ enum PoseTier {
 /// plays `ded?` for a death it saw, so a KO'd zone-in resumes on the held corpse frame.
 fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name: Option<&str>) {
     actor.inputs = ActorAnimInputs::default();
+    actor.presentation_playback = None;
     actor.rest_phase = RestPlayback::Inactive;
 
     actor.action = None;
@@ -3739,6 +3744,7 @@ fn advance_actor_pose(
         routines,
         coordinator,
         inputs,
+        presentation_playback,
         facing_dir,
         scale,
         current_clip,
@@ -3769,6 +3775,9 @@ fn advance_actor_pose(
         model_dat,
         ..
     } = actor;
+    if presentation_playback.is_none() {
+        coordinator.reset_playback_rates();
+    }
     let animations: &[SkeletonAnimation] = animations;
     let battle_clips: &[SkeletonAnimation] = battle_clips;
 
@@ -4155,7 +4164,22 @@ fn advance_actor_pose(
             *pending = None;
         }
 
-        if is_idle {
+        if let Some(rate) =
+            presentation_playback.filter(|_| matches!(selected_tier, PoseTier::Locomotion))
+        {
+            for &clip in &matches {
+                let slot = (clip.id.final_digit().unwrap_or(0) as usize).min(7);
+                let from_battle = battle_clips.iter().any(|b| std::ptr::eq(b, clip));
+                if !slot_keeps_clip(coordinator, registered_slots, slot, (clip.id, from_battle)) {
+                    coordinator.register_locomotion_animation(
+                        clip.clone(),
+                        if is_idle { 1.0 } else { rate },
+                        LOCOMOTION_XFADE_IN,
+                    );
+                    registered_slots[slot] = Some((clip.id, from_battle));
+                }
+            }
+        } else if is_idle {
             // A stop settles instead of playing out: the locomotion on screen is frozen at this
             // tick and idle rises from its own key frame closest to that pose. Letting the held
             // gait keep running under the crossfade made limbs wind back past what they were
@@ -4332,7 +4356,19 @@ fn advance_actor_pose(
     // Retail's AnimationSpeed (SpeedBase * 0.1, ffxi-actor/src/actor_state.rs playback_rate)
     // scales walk/run clip playback relative to the authored rate; idle and override tiers play
     // at their authored pace, so only a winning non-idle locomotion tier takes the scale.
-    let frame_step = if matches!(selected_tier, PoseTier::Locomotion) && !is_idle {
+    let frame_step = if let Some(rate) = presentation_playback {
+        for clip in &matches {
+            coordinator.set_current_playback_rate(
+                clip.id,
+                if matches!(selected_tier, PoseTier::Locomotion) && !is_idle {
+                    *rate
+                } else {
+                    1.0
+                },
+            );
+        }
+        elapsed_frames
+    } else if matches!(selected_tier, PoseTier::Locomotion) && !is_idle {
         elapsed_frames * inputs.playback_rate
     } else {
         elapsed_frames
@@ -4799,6 +4835,7 @@ fn bone_trace_frame(
 /// One frame of what the look-at law consumes: the rotation skinning composes this actor's `world_pose` with,
 /// the actor's world position, and the target's attach-3 point in world space. Only these enter
 /// [`look_point_actor_local`].
+#[derive(Clone, Copy)]
 pub(crate) struct LookAtInput {
     pub pose_rotation: Quat,
     pub actor_world: Vec3,
@@ -6614,14 +6651,27 @@ pub fn tick_live_ffxi_actors(
                 ANIM_TRACE_ID.store(world_id, std::sync::atomic::Ordering::Relaxed);
             }
             let snap = index.by_id.get(&world_id);
+            let pose_identity = crate::npc_presentation_motion::ActorMotionIdentity {
+                world_id,
+                incarnation: _entity.to_bits(),
+            };
+            let pose_frames = actor.prepared_motion.is_none()
+                .then(|| motion.presentations.pose_frames(pose_identity))
+                .flatten();
 
             if zone_changed || (!is_self && snap.is_none()) {
                 reset_actor_pose_state(
                     &mut actor,
-                    elapsed_frames,
+                    if pose_frames.is_some() {
+                        0.0
+                    } else {
+                        elapsed_frames
+                    },
                     snap.and_then(|s| s.name.as_deref()),
                 );
-                return;
+                if snap.is_none() || pose_frames.is_none() {
+                    return;
+                }
             }
 
             // A mount actor has no motion of its own: it is pinned to its rider's
@@ -6662,10 +6712,16 @@ pub fn tick_live_ffxi_actors(
                 (0.0, 0.0)
             };
 
-            // Gait from the wire bytes for chase-owned entities (LSB UpdateSpeed multiplies
-            // `speed` only, so run = speed > speed_base); self keeps its input-driven gait and
-            // the transform-delta fallback covers everything else.
-            let walking = if drives_from_self_input {
+            // Published presentation owns gait; other actors retain their input and wire policies.
+            let presentation = actor.prepared_motion.is_none().then(|| {
+                motion.presentations.get(crate::npc_presentation_motion::ActorMotionIdentity {
+                    world_id: motion_id,
+                    incarnation: _entity.to_bits(),
+                })
+            }).flatten();
+            let walking = if let Some(presentation) = presentation {
+                presentation.gait == crate::npc_presentation_motion::LocomotionGait::Walk
+            } else if drives_from_self_input {
                 self_walking
             } else if let Some((speed, speed_base)) = snap.and_then(|s| s.wire_gait) {
                 actor_state::wire_walking(speed, speed_base)
@@ -6706,16 +6762,11 @@ pub fn tick_live_ffxi_actors(
             } else {
                 motion.is_moving(motion_id)
             };
-            // Retail's AnimationSpeed (SpeedBase * 0.1) scales walk/run clip playback relative to
-            // the authored rate; only chase-owned moving entities get a non-unity scale, and
-            // advance_actor_pose applies it to the locomotion tier alone.
-            //
-            // The stride scale matches a ground stride: the Cib Info movement byte (vekien/
-            // xi-model-viewer ui/js/dat/inspect.js MOVEMENT_TYPE) says Flying and
-            // Sliding mobs have no walk/run stride to match, so their locomotion clips play at
-            // the authored rate. Walking/Large carry the wire scale; Unset (no CIB or CIB_UNSET)
-            // and an out-of-table byte keep today's behavior.
-            let playback_rate = if moving_flag {
+            // Published rates use nominal animation frames; the sampler applies each DAT key rate.
+            // Actors without that provider retain their existing wire-base playback policy.
+            let playback_rate = if let Some(presentation) = presentation {
+                presentation.playback_rate
+            } else if moving_flag {
                 snap.and_then(|s| s.wire_gait)
                     .map_or(1.0, |(_, speed_base)| match actor.movement_type {
                         MovementType::Flying | MovementType::Sliding => 1.0,
@@ -6730,6 +6781,7 @@ pub fn tick_live_ffxi_actors(
                 1.0
             };
 
+            actor.presentation_playback = presentation.map(|value| value.playback_rate);
             actor.facing_dir = 0.0;
             actor.locked_on = drives_from_self_input && !self_reactor_driven && self_move_locked;
             let modes = actor.anim_modes;
@@ -6811,15 +6863,41 @@ pub fn tick_live_ffxi_actors(
 
             let mount_attach = mount_attach_by_rider.get(&world_id).copied();
 
-            advance_actor_pose(
-                &mut actor,
-                elapsed_frames,
-                look_state,
-                look,
-                mount_attach,
-                animation_locked.contains(&world_id),
-                snap.and_then(|s| s.name.as_deref()),
-            );
+            // Owned pose time comes only from published gameplay frames, including every catchup step.
+            // An empty owned buffer holds pose; unrelated actors retain the host clock.
+            if let Some(frames) = pose_frames {
+                for frame in frames {
+                    actor.presentation_playback = Some(frame.presentation.playback_rate);
+                    actor.inputs.moving = frame.motion.moving;
+                    actor.inputs.walking = frame.presentation.gait
+                        == crate::npc_presentation_motion::LocomotionGait::Walk;
+                    actor.inputs.playback_rate = frame.presentation.playback_rate;
+                    actor.inputs.heading_rate = frame.motion.heading_rate;
+                    advance_actor_pose(
+                        &mut actor,
+                        frame.elapsed_frames,
+                        look_state,
+                        look,
+                        mount_attach,
+                        animation_locked.contains(&world_id),
+                        snap.and_then(|s| s.name.as_deref()),
+                    );
+                }
+                if !frames.is_empty() {
+                    tracing::trace!(target: "motion", "NPC_POSE id={:#x} steps={} elapsed={:.6} host={:.6} frame={:.6}",
+                        world_id, frames.len(), frames.iter().map(|frame| frame.elapsed_frames).sum::<f32>(), elapsed_frames, actor.last_frame);
+                }
+            } else {
+                advance_actor_pose(
+                    &mut actor,
+                    elapsed_frames,
+                    look_state,
+                    look,
+                    mount_attach,
+                    animation_locked.contains(&world_id),
+                    snap.and_then(|s| s.name.as_deref()),
+                );
+            }
 
             // Special-pose visibility: status INVISIBLE hides the model root outright (retail
             // destroys the actor on that byte; we keep one hidden actor instead). Nothing else
@@ -14080,6 +14158,299 @@ mod pose_resolution_tests {
                 "released cast still owns the rendered skeleton"
             );
         }
+    }
+
+    #[test]
+    fn recorded_npc_layer_instances_rates_phases_and_retirement_match() {
+        use ffxi_actor::animation::{AnimationTransition, PreviousSide};
+        fn layers(fade: &AnimationTransition, out: &mut Vec<(String, f32, f32)>) {
+            match &fade.previous {
+                PreviousSide::Live(ctx) => out.push((
+                    ctx.animation.id.as_str().to_owned(),
+                    ctx.current_frame * ctx.animation.key_frame_duration,
+                    1.0,
+                )),
+                PreviousSide::Blending(earlier) => layers(earlier, out),
+                PreviousSide::Frozen(_) => panic!("NPC locomotion froze a live layer"),
+            }
+            out.push((
+                fade.next.animation.id.as_str().to_owned(),
+                fade.next.current_frame * fade.next.animation.key_frame_duration,
+                fade.incoming_weight(),
+            ));
+        }
+        let cases: serde_json::Value =
+            serde_json::from_str(include_str!("testdata/recorded_npc_layers.json")).unwrap();
+        let mut samples = 0;
+        for case in cases["cases"].as_array().unwrap() {
+            let frames = case.as_array().unwrap();
+            let mut coord = SkeletonAnimationCoordinator::new();
+            let mut prior_name = String::new();
+            for (index, frame) in frames.iter().enumerate() {
+                let q = frame["speed"].as_f64().unwrap() as f32;
+                let (name, rate, keys, key_rate) = if q <= 0.0001 {
+                    ("idl0", 1.0, 16, 0.25)
+                } else if q <= 0.5 {
+                    ("wlk0", 3.0 * q, 19, 1.0)
+                } else {
+                    ("run0", q, 11, 0.5)
+                };
+                let id = DatId::from_str(name);
+                if name != prior_name {
+                    let mut clip =
+                        keyed_test_anim(name.as_bytes().try_into().unwrap(), 0, keys - 1);
+                    clip.key_frame_duration = key_rate;
+                    coord.register_locomotion_animation(clip, rate, 8.0);
+                } else {
+                    coord.set_current_playback_rate(id, rate);
+                }
+                if index == 0 {
+                    coord.animations[0]
+                        .as_mut()
+                        .unwrap()
+                        .current_animation
+                        .as_mut()
+                        .unwrap()
+                        .current_frame = frame["layers"][0][1].as_f64().unwrap() as f32 / key_rate;
+                } else {
+                    coord.update(1.0);
+                }
+                let animator = coord.animations[0].as_ref().unwrap();
+                let mut actual = Vec::new();
+                if let Some(fade) = &animator.transition {
+                    layers(fade, &mut actual);
+                } else {
+                    let ctx = animator.current_animation.as_ref().unwrap();
+                    actual.push((
+                        name.to_owned(),
+                        ctx.current_frame * ctx.animation.key_frame_duration,
+                        1.0,
+                    ));
+                }
+                let expected = frame["layers"].as_array().unwrap();
+                assert_eq!(actual.len(), expected.len(), "sample {index}");
+                for ((name, key, weight), expected) in actual.iter().zip(expected) {
+                    assert_eq!(name, expected[0].as_str().unwrap(), "sample {index}");
+                    assert!(
+                        (key - expected[1].as_f64().unwrap() as f32).abs() < 0.0002,
+                        "sample {index} {name}: {key} vs {}",
+                        expected[1]
+                    );
+                    assert!(
+                        (weight - expected[2].as_f64().unwrap() as f32).abs() < 0.000001,
+                        "sample {index} {name} weight"
+                    );
+                }
+                prior_name = name.to_owned();
+                samples += 1;
+            }
+        }
+        assert_eq!(samples, 293);
+    }
+
+    #[test]
+    fn published_npc_pose_clock_matches_at_30_60_and_120_host_fps() {
+        use crate::npc_presentation_motion::{
+            ActorMotionIdentity, NpcMotionInput, NpcPresentationMotionPlugin,
+            NpcPresentationMotionSet,
+        };
+        let mut results = Vec::new();
+        for fps in [30, 15, 60, 120] {
+            let mut app = App::new();
+            app.init_resource::<Time>()
+                .init_resource::<crate::snapshot::SceneState>()
+                .init_resource::<combat_stance::RestStance>()
+                .init_resource::<combat_stance::WalkMode>()
+                .init_resource::<combat_stance::SelfMoveIntent>()
+                .init_resource::<FfxiSkinRegistry>()
+                .init_resource::<crate::scene::Target>()
+                .init_resource::<crate::scene::TrackedEntities>()
+                .add_plugins(NpcPresentationMotionPlugin)
+                .add_systems(
+                    Update,
+                    tick_live_ffxi_actors.after(NpcPresentationMotionSet::Publish),
+                );
+            app.world_mut()
+                .resource_mut::<FfxiSkinRegistry>()
+                .alloc_skin();
+            let mut actor = render_actor_stub(1);
+            actor.animations = Arc::new(vec![
+                keyed_test_anim(b"idl0", 0, 100),
+                keyed_test_anim(b"wlk0", 0, 100),
+                keyed_test_anim(b"run0", 0, 100),
+            ]);
+            let entity = app
+                .world_mut()
+                .spawn((actor, GlobalTransform::default(), Visibility::Inherited))
+                .id();
+            let identity = ActorMotionIdentity {
+                world_id: 1,
+                incarnation: entity.to_bits(),
+            };
+            let frame = |generation, x| NpcMotionInput::Frame {
+                zone_generation: generation,
+                actor: identity,
+                arrival_position: Vec3::new(x, 0.0, 0.0),
+                game_ticks: 2.0,
+                animation_base_speed: 5.0,
+                heading_radians: 0.0,
+            };
+            {
+                let mut scene = app
+                    .world_mut()
+                    .resource_mut::<crate::snapshot::SceneState>();
+                scene.dirty = true;
+                scene.snapshot.entities.push(kuluu_snapshot::Entity {
+                    id: 1,
+                    act_index: 1,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                    name: Some("Patrol".into()),
+                    pos: Default::default(),
+                    heading: 0,
+                    hp_pct: Some(100),
+                    bt_target_id: 0,
+                    face_target: 0,
+                    position_update: None,
+                    claim_id: 0,
+                    speed: 13,
+                    speed_base: 50,
+                    look: None,
+                    animation: 0,
+                    animationsub: 0,
+                    mount: None,
+                    status: 0,
+                    char_flags: Default::default(),
+                    monstrosity: false,
+                    name_vis: None,
+                });
+            }
+            app.world_mut()
+                .write_message(NpcMotionInput::Reset { zone_generation: 1 });
+            app.world_mut().write_message(frame(1, 0.0));
+            app.update();
+            let pose = |app: &App| {
+                let actor = app.world().get::<FfxiRenderActor>(entity).unwrap();
+                let animator = actor.coordinator.animations[0].as_ref().unwrap();
+                let current = animator.current_animation.as_ref().unwrap();
+                (
+                    current.animation.id,
+                    current.current_frame,
+                    animator
+                        .transition
+                        .as_ref()
+                        .map_or(1.0, |fade| fade.incoming_weight()),
+                )
+            };
+            let mut states = std::collections::BTreeMap::new();
+            let mut previous_game_frame = 0;
+            for host in 1..=fps {
+                let game_frame = host * 30 / fps;
+                let before = pose(&app);
+                for due in previous_game_frame + 1..=game_frame {
+                    if due == 16 {
+                        app.world_mut()
+                            .write_message(NpcMotionInput::Reset { zone_generation: 2 });
+                        let mut scene = app
+                            .world_mut()
+                            .resource_mut::<crate::snapshot::SceneState>();
+                        scene.snapshot.zone_id = Some(100);
+                        scene.dirty = true;
+                    }
+                    let position = if due <= 4 {
+                        due as f32 * 0.6
+                    } else if due < 20 {
+                        2.4
+                    } else {
+                        2.4 + (due - 20) as f32 * 0.05
+                    };
+                    app.world_mut()
+                        .write_message(frame(if due < 16 { 1 } else { 2 }, position));
+                }
+                app.world_mut()
+                    .resource_mut::<Time>()
+                    .advance_by(std::time::Duration::from_secs_f32(1.0 / fps as f32));
+                app.update();
+                let after = pose(&app);
+                if game_frame == previous_game_frame {
+                    assert_eq!(after, before, "pose advanced without a gameplay frame");
+                } else {
+                    states.insert(game_frame, after);
+                }
+                previous_game_frame = game_frame;
+            }
+            app.world_mut()
+                .write_message(NpcMotionInput::Remove { actor: identity });
+            app.update();
+            assert!(app
+                .world()
+                .get::<FfxiRenderActor>(entity)
+                .unwrap()
+                .presentation_playback
+                .is_none());
+            let before = pose(&app);
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / 120.0));
+            app.update();
+            let after = pose(&app);
+            assert_eq!(after.0, before.0);
+            assert!(
+                (after.1 - before.1 - 0.25).abs() < 0.0001,
+                "legacy clock did not resume"
+            );
+            results.push(states);
+        }
+        for clip in ["idl0", "wlk0", "run0"] {
+            assert!(
+                results[0]
+                    .values()
+                    .any(|state| state.0 == DatId::from_str(clip)),
+                "missing {clip} coverage"
+            );
+        }
+        for (fps, states) in [15, 60, 120].into_iter().zip(&results[1..]) {
+            for (index, actual) in states {
+                let expected = results[0].get(index).unwrap();
+                assert_eq!(actual.0, expected.0, "host{fps} sample{index} clip");
+                assert!(
+                    (actual.1 - expected.1).abs() < 0.0001,
+                    "host{fps} sample{index} frame: {actual:?} vs {expected:?}"
+                );
+                assert!(
+                    (actual.2 - expected.2).abs() < 0.000001,
+                    "host{fps} sample{index} weight: {actual:?} vs {expected:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn presentation_cadence_uses_context_rates_and_releases_them_to_legacy() {
+        let mut actor = render_actor_stub(1);
+        actor.animations = Arc::new(vec![
+            keyed_test_anim(b"idl0", 0, 100),
+            keyed_test_anim(b"wlk0", 0, 100),
+            keyed_test_anim(b"run0", 0, 100),
+        ]);
+        actor.inputs = inputs_for_pose(PoseState::Idle, false);
+        actor.presentation_playback = Some(1.0);
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        actor.inputs = inputs_for_pose(PoseState::Walk, false);
+        actor.inputs.playback_rate = 0.6;
+        actor.presentation_playback = Some(0.6);
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        let start = slot_frame(&actor, 0);
+        actor.presentation_playback = Some(0.3);
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        assert!((slot_frame(&actor, 0) - start - 0.3).abs() < 1e-5);
+        assert!(actor.coordinator.is_transitioning());
+        let before_handoff = slot_frame(&actor, 0);
+        actor.presentation_playback = None;
+        actor.inputs.playback_rate = 1.2;
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        assert!((slot_frame(&actor, 0) - before_handoff - 1.2).abs() < 1e-5);
+        advance_actor_pose_standalone(&mut actor, 5.0 / 1.2, None);
+        assert!(!actor.coordinator.is_transitioning());
     }
 
     #[test]

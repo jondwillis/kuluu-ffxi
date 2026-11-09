@@ -23,6 +23,10 @@ pub mod celestial_particles;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod character_shadow;
 pub mod combat_stance;
+pub mod npc_arrival_timing;
+pub mod npc_presentation_motion;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod npc_presentation_adapter;
 pub mod catalogue_text;
 pub mod catalogue_art;
 pub mod catalogue_panel_gate;
@@ -185,6 +189,14 @@ pub use zone_lines::{
 use std::marker::PhantomData;
 
 use bevy::prelude::*;
+
+/// Camera placement precedes projecting nameplates and target attachments to prevent first-person jitter.
+/// World and weather sampling stay outside this chain so motion can publish before drawing.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ActorPresentationSet {
+    Camera,
+    Attachments,
+}
 
 pub struct ViewerCorePlugin<S> {
     _marker: PhantomData<fn() -> S>,
@@ -445,26 +457,18 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                         scene::ensure_self_render_pos_system,
                         process_entity_look_changes,
                         camera_transition_system,
-                        chase_camera_system,
-                        firstperson_camera_system,
                         sync_aggro_system,
                         nameplate::update_nameplates_system,
-                        nameplate_billboard::update_nameplate_billboards_system,
-                        target_ring::draw_target_ring_system,
                         sync_zone_lines_system,
                         atmosphere::apply_zone_atmosphere_system,
                     )
-                        // Chained so each camera writes its Transform before the nameplate and
-                        // target-ring systems read it. Left unordered, the first-person camera and
-                        // the self nameplate race on the camera Transform, so the overhead self
-                        // nameplate jitters/dips against the eye frame-to-frame (kuluu-gr2).
                         .chain(),
                     (
                         weather_fx::sync_current_weather_from_snapshot,
                         weather_fx::update_weather_modifier_system,
                         weather_fx::apply_weather_to_ambient_and_fog_system,
                         atmosphere::suppress_distance_fog_when_overridden,
-                        sun_moon::sun_moon_system,
+                        sun_moon::sun_moon_system.after(ActorPresentationSet::Camera),
                         weather_fx::apply_weather_to_sun_system,
                     ),
                 )
@@ -536,6 +540,35 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         );
 
         app.init_resource::<combat_stance::EntityMotion>();
+        app.configure_sets(
+            Update,
+            (
+                ActorPresentationSet::Camera,
+                ActorPresentationSet::Attachments,
+            )
+                .chain(),
+        );
+        app.add_systems(
+            Update,
+            (chase_camera_system, firstperson_camera_system)
+                .chain()
+                .in_set(ActorPresentationSet::Camera)
+                .after(camera_transition_system)
+                .after(scene::self_visual_yaw_system)
+                .run_if(resource_exists::<EntityMesh>),
+        );
+        app.add_systems(
+            Update,
+            (
+                nameplate_billboard::update_nameplate_billboards_system,
+                target_ring::draw_target_ring_system,
+            )
+                .chain()
+                .in_set(ActorPresentationSet::Attachments)
+                .after(nameplate::update_nameplates_system)
+                .run_if(resource_exists::<EntityMesh>),
+        );
+
         app.init_resource::<combat_stance::EntityPrediction>();
         app.insert_resource(combat_stance::MotionProbe::init());
         app.init_resource::<combat_stance::RestStance>();

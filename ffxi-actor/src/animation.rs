@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use ffxi_dat::datid::DatId;
 use ffxi_dat::skel_anim::{KeyFrameTransform, SkeletonAnimation};
 
 /// Raw shortest-side interpolation shared by authored sampling and layer composition.
@@ -320,6 +321,7 @@ pub struct SkeletonAnimationContext {
     pub current_frame: f32,
     pub frames_since_complete: f32,
     pub total_life_time: f32,
+    playback_rate: f32,
     completed: bool,
     loop_counter: u32,
     sampling_role: usize,
@@ -339,6 +341,7 @@ impl SkeletonAnimationContext {
             current_frame: 0.0,
             frames_since_complete: 0.0,
             total_life_time: 0.0,
+            playback_rate: 1.0,
             completed: false,
             loop_counter: 0,
             sampling_role,
@@ -372,7 +375,7 @@ impl SkeletonAnimationContext {
         let scaling_factor = length / loop_duration;
 
         let previous_sample = self.current_frame;
-        self.current_frame += elapsed_frames * scaling_factor;
+        self.current_frame += elapsed_frames * self.playback_rate * scaling_factor;
         self.current_frame = self.apply_loop_bounds(previous_sample);
     }
 
@@ -530,15 +533,14 @@ impl AnimationSnapshot {
     }
 }
 
-/// The outgoing side of a crossfade. A layer that stays registered keeps
-/// stepping under the blend, because retail samples every active motion into
-/// the pose scratch each tick and merges live poses by weight (`FFXiMain.dll
-/// retail-2026-09`: queue sampler RVA 0x1B230 per slot, UpdateAllChannels RVA
-/// 0x1A420). Only retargeting *during* a blend freezes the composite that was
-/// on screen — no single live layer matches it.
+/// The outgoing side of a crossfade. Live layers continue sampling under the blend.
+/// Default retargeting freezes the displayed composite. Explicit locomotion registration retains
+/// interrupted blends until a newer layer fully supersedes them.
+/// Build-scoped NPC layer observations and source identities are recorded in `docs/remote-npc-motion-observations.md`.
 pub enum PreviousSide {
     Live(SkeletonAnimationContext),
     Frozen(AnimationSnapshot),
+    Blending(Box<AnimationTransition>),
 }
 
 impl PreviousSide {
@@ -546,12 +548,30 @@ impl PreviousSide {
         match self {
             PreviousSide::Live(ctx) => ctx.get_joint_transform(joint),
             PreviousSide::Frozen(snapshot) => snapshot.get_joint_transform(joint),
+            PreviousSide::Blending(transition) => transition.get_joint_transform(joint),
         }
     }
 
     fn advance(&mut self, elapsed_frames: f32) {
-        if let PreviousSide::Live(ctx) = self {
-            ctx.advance(elapsed_frames);
+        match self {
+            PreviousSide::Live(ctx) => ctx.advance(elapsed_frames),
+            PreviousSide::Frozen(_) => {}
+            PreviousSide::Blending(transition) => {
+                if transition.update(elapsed_frames) {
+                    *self = PreviousSide::Live(transition.next.clone());
+                }
+            }
+        }
+    }
+
+    fn reset_playback_rates(&mut self) {
+        match self {
+            PreviousSide::Live(ctx) => ctx.playback_rate = 1.0,
+            PreviousSide::Frozen(_) => {}
+            PreviousSide::Blending(transition) => {
+                transition.next.playback_rate = 1.0;
+                transition.previous.reset_playback_rates();
+            }
         }
     }
 
@@ -564,6 +584,19 @@ impl PreviousSide {
                 .map(|&k| k as usize)
                 .collect(),
             PreviousSide::Frozen(snapshot) => snapshot.joint_snapshots.keys().copied().collect(),
+            PreviousSide::Blending(transition) => transition
+                .previous
+                .joint_keys()
+                .into_iter()
+                .chain(
+                    transition
+                        .next
+                        .animation
+                        .key_frame_sets
+                        .keys()
+                        .map(|&key| key as usize),
+                )
+                .collect(),
         }
     }
 
@@ -572,6 +605,7 @@ impl PreviousSide {
         match self {
             PreviousSide::Live(ctx) => ctx.is_finished_one_shot(),
             PreviousSide::Frozen(_) => false,
+            PreviousSide::Blending(transition) => transition.holds_finished_one_shot(),
         }
     }
 }
@@ -653,6 +687,11 @@ impl AnimationTransition {
     /// Whether any motion in this blend is a one-shot that has played out.
     fn holds_finished_one_shot(&self) -> bool {
         self.next.is_finished_one_shot() || self.previous.holds_finished_one_shot()
+    }
+
+    /// The incoming layer's weight on the blend clock, independent of either clip's playback rate.
+    pub fn incoming_weight(&self) -> f32 {
+        (self.progress / self.transition_duration).clamp(0.0, 1.0)
     }
 
     pub fn is_complete(&self) -> bool {
@@ -759,8 +798,17 @@ impl SkeletonAnimator {
 
     pub fn set_next_animation(
         &mut self,
+        ctx: SkeletonAnimationContext,
+        transition_params: Option<&TransitionParams>,
+    ) {
+        self.set_next_animation_with_live_retarget(ctx, transition_params, false);
+    }
+
+    fn set_next_animation_with_live_retarget(
+        &mut self,
         mut ctx: SkeletonAnimationContext,
         transition_params: Option<&TransitionParams>,
+        live_retarget: bool,
     ) {
         ctx.sampling_role = self.animation_slot;
         let transition_in_zero = transition_params
@@ -804,13 +852,34 @@ impl SkeletonAnimator {
         };
         let mut ctx = ctx;
         if in_step {
-            ctx.current_frame = in_step_start(current, &ctx.animation, transition_duration);
+            ctx.current_frame = if live_retarget {
+                let from = current.animation.length_in_frames();
+                let to = ctx.animation.length_in_frames();
+                if from > IN_STEP_MIN_SPAN && to > 0.0 && to.is_finite() {
+                    let keys = current.current_frame * current.animation.key_frame_duration
+                        + ctx.animation.key_frame_duration
+                            * transition_duration
+                            * ctx.playback_rate;
+                    (keys * to / from).rem_euclid(to)
+                } else {
+                    0.0
+                }
+            } else {
+                in_step_start(current, &ctx.animation, transition_duration)
+            };
         }
 
         if self.animation_slot != 5 {
-            let previous = match &self.transition {
-                Some(t) => PreviousSide::Frozen(AnimationSnapshot::from_transition(t)),
-                None => PreviousSide::Live(current.clone()),
+            let previous = if live_retarget {
+                match self.transition.take() {
+                    Some(transition) => PreviousSide::Blending(Box::new(transition)),
+                    None => PreviousSide::Live(current.clone()),
+                }
+            } else {
+                match &self.transition {
+                    Some(t) => PreviousSide::Frozen(AnimationSnapshot::from_transition(t)),
+                    None => PreviousSide::Live(current.clone()),
+                }
             };
 
             // Turning toward the target, the pose the request names faces it, or else the slot's clip as it stands
@@ -912,6 +981,7 @@ fn fresh_copy(ctx: &SkeletonAnimationContext) -> SkeletonAnimationContext {
         ctx.transition_params.clone(),
     );
     copy.current_frame = ctx.current_frame;
+    copy.playback_rate = ctx.playback_rate;
     copy.sampling_role = ctx.sampling_role;
     copy
 }
@@ -964,6 +1034,74 @@ impl SkeletonAnimationCoordinator {
         for slot in self.animations.iter_mut().flatten() {
             slot.update(elapsed_frames);
         }
+    }
+
+    /// Changes the named incoming clip's nominal playback without changing its blend clock.
+    /// An outgoing layer retains the rate it had when the next clip was registered.
+    pub fn set_current_playback_rate(&mut self, id: DatId, rate: f32) {
+        if !rate.is_finite() || rate < 0.0 {
+            return;
+        }
+        let slot = (id.final_digit().unwrap_or(0) as usize).min(7);
+        let Some(animator) = self.animations[slot].as_mut() else {
+            return;
+        };
+        if let Some(current) = animator.current_animation.as_mut() {
+            if current.animation.id == id {
+                current.playback_rate = rate;
+            }
+        }
+        if let Some(transition) = animator.transition.as_mut() {
+            if transition.next.animation.id == id {
+                transition.next.playback_rate = rate;
+            }
+        }
+    }
+
+    /// Restores authored playback on all live layers when a cadence provider relinquishes ownership.
+    /// Playheads and blend progress survive the handoff.
+    pub fn reset_playback_rates(&mut self) {
+        for animator in self.animations.iter_mut().flatten() {
+            if let Some(current) = animator.current_animation.as_mut() {
+                current.playback_rate = 1.0;
+            }
+            if let Some(transition) = animator.transition.as_mut() {
+                transition.next.playback_rate = 1.0;
+                transition.previous.reset_playback_rates();
+            }
+        }
+    }
+
+    /// Registers locomotion with a separate blend clock and rate-aware phase alignment.
+    /// Interrupted blends stay live until a newer layer fully supersedes them.
+    pub fn register_locomotion_animation(
+        &mut self,
+        animation: SkeletonAnimation,
+        playback_rate: f32,
+        blend_frames: f32,
+    ) {
+        if !playback_rate.is_finite()
+            || playback_rate < 0.0
+            || !blend_frames.is_finite()
+            || blend_frames < 0.0
+        {
+            return;
+        }
+        let slot = (animation.id.final_digit().unwrap_or(0) as usize).min(7);
+        let params = TransitionParams {
+            transition_in_time: blend_frames,
+            transition_out_time: blend_frames,
+            in_step: true,
+            ..Default::default()
+        };
+        let mut ctx = SkeletonAnimationContext::new(
+            animation,
+            LoopParams::low_priority_loop(),
+            Some(params.clone()),
+        );
+        ctx.playback_rate = playback_rate;
+        self.get_or_put(slot)
+            .set_next_animation_with_live_retarget(ctx, Some(&params), true);
     }
 
     /// Installs the request when that slot's current layer will hand over, and says whether it did: a
@@ -1207,6 +1345,148 @@ mod tests {
     }
 
     #[test]
+    fn live_retarget_preserves_sampling_roles_and_retires_outgoing_tree() {
+        fn check(side: &PreviousSide) {
+            match side {
+                PreviousSide::Live(context) => assert_eq!(context.sampling_role, 4),
+                PreviousSide::Blending(fade) => {
+                    assert_eq!(fade.next.sampling_role, 4);
+                    check(&fade.previous);
+                }
+                PreviousSide::Frozen(_) => panic!("live retarget froze its outgoing layers"),
+            }
+        }
+        let mut coordinator = SkeletonAnimationCoordinator::new();
+        for name in ["idl4", "wlk4", "run4"] {
+            coordinator.register_locomotion_animation(anim(name, 100, 1.0), 0.6, 8.0);
+            coordinator.update(1.0);
+        }
+        let animator = coordinator.animations[4].as_ref().unwrap();
+        let fade = animator.transition.as_ref().unwrap();
+        assert_eq!(fade.next.sampling_role, 4);
+        check(&fade.previous);
+        assert!(matches!(fade.previous, PreviousSide::Blending(_)));
+        coordinator.update(8.0);
+        let animator = coordinator.animations[4].as_ref().unwrap();
+        assert!(animator.transition.is_none());
+        let context = animator.current_animation.as_ref().unwrap();
+        assert_eq!(context.sampling_role, 4);
+        assert_eq!(context.animation.id, DatId::from_str("run4"));
+    }
+
+    #[test]
+    fn context_rate_keeps_the_finite_loop_completion_sample() {
+        let mut coordinator = SkeletonAnimationCoordinator::new();
+        let id = DatId::from_str("wlk0");
+        let loops = LoopParams {
+            num_loops: Some(1),
+            ..LoopParams::low_priority_loop()
+        };
+        coordinator.register_animation(anim("wlk0", 5, 1.0), loops, None, |_| true);
+        coordinator.update(1.0);
+        coordinator.set_current_playback_rate(id, 2.0);
+        coordinator.update(2.0);
+        let context = coordinator.animations[0]
+            .as_ref()
+            .unwrap()
+            .current_animation
+            .as_ref()
+            .unwrap();
+        assert!(context.is_finished_one_shot());
+        assert_eq!(context.current_frame, 1.0);
+    }
+
+    #[test]
+    fn per_clip_rates_preserve_outgoing_cadence_and_unscaled_blend_time() {
+        let mut coord = SkeletonAnimationCoordinator::new();
+        let loops = LoopParams::low_priority_loop();
+        let transition = TransitionParams {
+            transition_in_time: 8.0,
+            transition_out_time: 8.0,
+            in_step: false,
+            ..Default::default()
+        };
+        let walk = DatId::from_str("wlk0");
+        let run = DatId::from_str("run0");
+        coord.register_animation(
+            anim("wlk0", 100, 1.0),
+            loops,
+            Some(transition.clone()),
+            |_| true,
+        );
+        coord.set_current_playback_rate(walk, 0.6);
+        coord.update(1.0);
+        coord.register_animation(anim("run0", 100, 0.5), loops, Some(transition), |_| true);
+        coord.set_current_playback_rate(run, 0.8);
+        coord.update(1.0);
+        let animator = coord.animations[0].as_ref().unwrap();
+        let fade = animator.transition.as_ref().unwrap();
+        let PreviousSide::Live(previous) = &fade.previous else {
+            panic!("expected live outgoing motion")
+        };
+        assert!((previous.current_frame - 1.2).abs() < 1e-6);
+        assert!((fade.next.current_frame - 0.8).abs() < 1e-6);
+        assert_eq!(fade.progress, 1.0);
+        coord.set_current_playback_rate(run, 0.4);
+        coord.update(1.0);
+        let animator = coord.animations[0].as_ref().unwrap();
+        let fade = animator.transition.as_ref().unwrap();
+        let PreviousSide::Live(previous) = &fade.previous else {
+            panic!("expected live outgoing motion")
+        };
+        assert!((previous.current_frame - 1.8).abs() < 1e-6);
+        assert!((fade.next.current_frame - 1.2).abs() < 1e-6);
+        assert_eq!(fade.progress, 2.0);
+        assert!(
+            (animator.current_animation.as_ref().unwrap().current_frame - fade.next.current_frame)
+                .abs()
+                < 1e-6
+        );
+        coord.reset_playback_rates();
+        coord.update(1.0);
+        let animator = coord.animations[0].as_ref().unwrap();
+        let fade = animator.transition.as_ref().unwrap();
+        let PreviousSide::Live(previous) = &fade.previous else {
+            panic!("expected live outgoing motion")
+        };
+        assert!((previous.current_frame - 2.8).abs() < 1e-6);
+        assert!((fade.next.current_frame - 2.2).abs() < 1e-6);
+        assert_eq!(fade.progress, 3.0);
+        for _ in 0..5 {
+            coord.update(1.0);
+        }
+        let animator = coord.animations[0].as_ref().unwrap();
+        assert!(animator.transition.is_none());
+        assert!((animator.current_animation.as_ref().unwrap().current_frame - 7.2).abs() < 1e-5);
+    }
+
+    #[test]
+    fn invalid_or_unrelated_rates_leave_authored_playback() {
+        let mut coord = SkeletonAnimationCoordinator::new();
+        coord.register_animation(
+            anim("idl0", 100, 0.25),
+            LoopParams::low_priority_loop(),
+            None,
+            |_| true,
+        );
+        for rate in [f32::NAN, f32::INFINITY, -1.0] {
+            coord.set_current_playback_rate(DatId::from_str("idl0"), rate);
+        }
+        coord.set_current_playback_rate(DatId::from_str("wlk0"), 2.0);
+        coord.update(2.0);
+        assert_eq!(
+            coord.animations[0]
+                .as_ref()
+                .unwrap()
+                .current_animation
+                .as_ref()
+                .unwrap()
+                .current_frame,
+            2.0
+        );
+    }
+
+    #[test]
     fn advance_wraps_within_length() {
         let mut ctx = SkeletonAnimationContext::new(
             anim("idl0", 5, 1.0),
@@ -1435,10 +1715,14 @@ mod tests {
         let refused = coord.get_joint_transform(0).unwrap().translation[0];
 
         let animators = coord.animations[0].as_ref().unwrap();
-        let outgoing = match &animators.transition.as_ref().unwrap().previous {
-            PreviousSide::Live(p) => p.get_joint_transform(0).unwrap().translation[0],
-            PreviousSide::Frozen(s) => s.get_joint_transform(0).unwrap().translation[0],
-        };
+        let outgoing = animators
+            .transition
+            .as_ref()
+            .unwrap()
+            .previous
+            .get_joint_transform(0)
+            .unwrap()
+            .translation[0];
         assert!(
             (refused - outgoing).abs() < 1e-4,
             "blend not refused at the bone: {refused} vs outgoing {outgoing}"
