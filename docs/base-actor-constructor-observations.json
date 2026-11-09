@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.5",
+  "parent_acceptance": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Qualified original base actor hierarchy with unavailable graphics creation and absent shared actor handles. Selected lifecycle fixtures no longer substitute base actor construction.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions. No community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Zeroed actor storage, controlled scene/global data, absent controller and pending scene update, unavailable graphics creation and controlled RNG/type queries. No live client or graphics settings apply.",
+    "predecessors": [
+      "docs/descriptor-constructor-observations.json",
+      "docs/actor-reset-observations.json",
+      "docs/actor-selected-constructor-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/base_actor_constructor.py",
+    "recipe_sha256": "3b4e75192323694bede4891c9842b0e127f38f7791dbaad3218f4b27ed3ce2ee",
+    "parent_recipe_sha256": "324531a8aeaccd0aceadb00db96b26d6ec538858704a2489ae2d69c55531827d",
+    "interpreter_sha256": "3504764ee6b42afeb3ea58c61e5433f27ea57acc288001d53ab7c41ef99f6fe2",
+    "report_sha256": "80fb87f583b758f9bcb249b93dc967269199eaee288a7e9000d225da8d914df6",
+    "instruction_regions": {
+      "base_actor_construct": {
+        "sha256": "96a37cd90fbd9c67dbc015dd4c26d72141579a34e37971e8e92300eba39d8bc5",
+        "patches_hooks_wraps": []
+      },
+      "actor_member_construct": {
+        "sha256": "bd579b0a5f6438e9c04c2fb5dc440e762e531a6b3c9e5e4f28dcf0c9635bc785",
+        "patches_hooks_wraps": []
+      },
+      "actor_ancestor_construct": {
+        "sha256": "4c13a48a8afa40b9e7a9a61ecc231574b50b99aabd6c78a27230733cf14b9a32",
+        "patches_hooks_wraps": []
+      },
+      "entity_construct": {
+        "sha256": "18a70c04ec84f657c0cd41dead764e0647e0ea3b47e4226fa6af7f21822f9076",
+        "patches_hooks_wraps": []
+      },
+      "entity_reset": {
+        "sha256": "69c4361f528ef8c58a535f08ab50dfb36b6d22d6dd7f9166304f9c8ce943a13f",
+        "patches_hooks_wraps": []
+      },
+      "entity_link": {
+        "sha256": "a114dd9a32f2d4e22f071bad7aec7e388350eee83d75a11c42ad48fcd939d15c",
+        "patches_hooks_wraps": []
+      },
+      "entity_count": {
+        "sha256": "2ec6ee706747b590504bb61e06a14ae724aaef3205f7c1568e665a7884506ce9",
+        "patches_hooks_wraps": []
+      },
+      "entity_first": {
+        "sha256": "3f2b98ea70d441ebdd8548dda95f46a4350f224fc30b769380a674189f0b5095",
+        "patches_hooks_wraps": []
+      },
+      "entity_next": {
+        "sha256": "0d1183b76ba0e035efdab6189a37011e6a6f1d746d0157cdd324dfd431173c24",
+        "patches_hooks_wraps": []
+      },
+      "model_construct": {
+        "sha256": "c2735a2e14f2af6e21ef43e6dbff4b89072ee3659b2c741ee0dabf7c681f68e9",
+        "patches_hooks_wraps": []
+      },
+      "model_storage_construct": {
+        "sha256": "27261ce8b0136d3c252e782e00108a9761109138bf219dc23cbb7a7d615b961b",
+        "patches_hooks_wraps": []
+      },
+      "model_buffers_construct": {
+        "sha256": "d1e56fc9ab25a8cc0e1ed2c95b16c448580b084c3d7736e91a06abd81b8146d4",
+        "patches_hooks_wraps": []
+      },
+      "model_state_construct": {
+        "sha256": "2bdcbfe3f794d04ecc04c82761eb88f36530dc2bbbf21aabba58f1717608f7a9",
+        "patches_hooks_wraps": []
+      },
+      "model_optional_construct": {
+        "sha256": "fefe66257103bc1593a77ec3e769b888dfa76800801a11ed38a2955fe2964d28",
+        "patches_hooks_wraps": []
+      },
+      "model_record_construct": {
+        "sha256": "3529f0c9eed1ede5c6622ae27e1ca4ccf8241289630bb230d32ca53fe5412bc0",
+        "patches_hooks_wraps": []
+      },
+      "weak_array_construct": {
+        "sha256": "e34b851888aab237c95ca1cddd16a1a07d901192372a955ba6bae498c747eb5c",
+        "patches_hooks_wraps": []
+      },
+      "weak_bytes_construct": {
+        "sha256": "c66a1ff55e85c0c5c2ac3af651acddc46f6e928dc61e1e733bd60ef386a70444",
+        "patches_hooks_wraps": []
+      },
+      "link_construct": {
+        "sha256": "72342f7240ccaf3c6b8e1f2d6e5c37eb74fafe5caa81f20eb06470f72535c3b7",
+        "patches_hooks_wraps": []
+      },
+      "optional_construct": {
+        "sha256": "e3a7f2095dda5c7e7fbe8e3f371308a98a6cfb266f56d4c54d9cad3a89f279c1",
+        "patches_hooks_wraps": []
+      },
+      "empty_construct": {
+        "sha256": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
+        "patches_hooks_wraps": []
+      },
+      "viewport_height": {
+        "sha256": "f40c58a5f615c752b796f1431a2e26ed777d4a5a8552218a16c818baf50a43ae",
+        "patches_hooks_wraps": []
+      },
+      "viewport_width": {
+        "sha256": "8573791b97cfbb08afa9be7db4ffb7e801849035f0dfbb376d0f95e7925cb973",
+        "patches_hooks_wraps": []
+      },
+      "scene_origin": {
+        "sha256": "f3511c5bc48572257d1f525f653475e583358234be0fddf0e5b42500977a6860",
+        "patches_hooks_wraps": []
+      },
+      "zero_vector": {
+        "sha256": "07059efe16ba437d97b0eb6d724eec0c82d5c3462eb157bca9a9ed342e3f3f21",
+        "patches_hooks_wraps": []
+      },
+      "assign_vector": {
+        "sha256": "d652ac643de83a326c65cd592f2c88c01ea5024458e926a4fe1af7961110e2ef",
+        "patches_hooks_wraps": []
+      },
+      "register_callback": {
+        "sha256": "6fd3dcc3c71ac1c515bd96a575a12c72c801c6755b4d35a64e1dcb5653b4ca59",
+        "patches_hooks_wraps": []
+      },
+      "current_group": {
+        "sha256": "f9d720aadc7ddef808fbe74fd16478f4c7bfa77cef7c4ad5ae9b0fd6feff08bf",
+        "patches_hooks_wraps": []
+      },
+      "feature_predicate": {
+        "sha256": "9f4fc84f059a8dfd48d22faf4e2e96af429decaf78d978caba80b19622c48536",
+        "patches_hooks_wraps": []
+      },
+      "set_priority": {
+        "sha256": "f44e6baa34330390c273d91d9456b8244d66d9f9467e8a29cf7823bd7e09dc13",
+        "patches_hooks_wraps": []
+      },
+      "pending_scene_update": {
+        "sha256": "2bf373985662db5eae47e8fb2f512fe46d53e3ef4af7024061c9e95fc60a14c8",
+        "patches_hooks_wraps": []
+      },
+      "entity_virtual_0x1bc": {
+        "sha256": "90c2f8a333061ae3ae2c6cda2961f701575b0dd8515b766f152618f87c5624f6",
+        "patches_hooks_wraps": []
+      },
+      "entity_virtual_0x1c0": {
+        "sha256": "b185eed3e098fd3dc404ff66db8be1121a2a2610cf0814ec915e002304c9bccf",
+        "patches_hooks_wraps": []
+      },
+      "entity_virtual_0x268": {
+        "sha256": "8c1d29625b6f8746b6a20f7d863c31c7f9ed7fdf75633f2e1dae02ee9794139a",
+        "patches_hooks_wraps": []
+      },
+      "entity_virtual_0x1ac": {
+        "sha256": "1a83c3ee9c2211bdcab9d52178cf59aad7af37bd3031ddf5b8d7b921c4cdbc43",
+        "patches_hooks_wraps": []
+      },
+      "entity_virtual_0x1a4": {
+        "sha256": "f951497fe23e3a000c8fdb8351a8f4d254655fd7ff00821193b78860efce66e8",
+        "patches_hooks_wraps": []
+      },
+      "entity_virtual_0x1b4": {
+        "sha256": "0f7b33146ce9ad3960eabff84add6d27012a72b89005420538aac67a62507240",
+        "patches_hooks_wraps": []
+      },
+      "entity_virtual_0x290": {
+        "sha256": "b369870918e7ba11fdfc97fdf7c919ff60d90b68117727b59294cc5684f64433",
+        "patches_hooks_wraps": []
+      },
+      "entity_virtual_0x350": {
+        "sha256": "e8415165b1a752883947a928ab726da63b72e2f00b3bfe68cbdec5d32a1cb48a",
+        "patches_hooks_wraps": []
+      }
+    },
+    "virtual_table_sha256": [
+      "03ddad03e8a6ac5f1fb42e942940c0c78a2ed0985f1e9482f9659b3f597c4e8c",
+      "e1dac085c8835d424f0907a22332423f3b724cac01a01e10934058f2bdd5dc63",
+      "9658867d29ebda5b187ea83b411323be94c0c33b6f098eaa01ea74ddea1a6cba",
+      "e6120722733792533c27c4de76866ecf47c0323052618772455f1ad04338bac2"
+    ],
+    "positive_cases": 43,
+    "unique_executed_instructions": 2444,
+    "instruction_count_scope": "Fixture preparation is excluded. Combined coverage includes both deletion orders and selected lifecycle integration.",
+    "mutation_controls": [
+      "entity_link",
+      "source_clear",
+      "stamp_increment",
+      "model_construct",
+      "callback_register",
+      "priority",
+      "population_increment"
+    ],
+    "suite_counts": {
+      "two_base_actors": 2,
+      "base_actor_lifecycle": 32,
+      "selected_base_provider_removed": 9
+    },
+    "execution": "Original entity, ancestor, actor and member constructors execute, including original model-root lookup, reset, scene getters, callback registration, scheduler ordering and matching teardown.",
+    "provider_audit": "Every case records actual provider calls and rejects calls outside the declared boundary set. The model-root provider was removed before final verification.",
+    "providers": {
+      "graphics_creation": "Controlled failure returns zero and clears the output resource pointer. Original viewport getters and member constructors execute.",
+      "rng": "Controlled scalar return values; original callers calculate their initialized fields.",
+      "actor_type_filter": "Controlled include/exclude result for the tested original entity-count query. Actual runtime type semantics remain open.",
+      "shared_actor_handles": "The predecessor actor-handle queries return no actor.",
+      "heaps": "Controlled allocation/deallocation endpoints retain logical lifetime guards.",
+      "selected_spatial_setters": "Selected lifecycle integration retains two predecessor spatial-setter providers. Base construction uses original vector helpers."
+    },
+    "scene_data": "Original state getters read prepared 1280 by 720 viewport data and the supplied position vector [3, -2, 7, 1].",
+    "coverage": "Four category inputs, two group inputs, two RNG inputs and both type-filter results; two simultaneous actors and both deletion orders; nine selected class replacement pairs."
+  },
+  "observations": [
+    {
+      "name": "base_hierarchy",
+      "contract": "Original hierarchy construction initializes the entity and actor members, installs the base actor virtual table and returns the actor address.",
+      "scope": "The model member exists with an empty model root when graphics creation returns the controlled failure result."
+    },
+    {
+      "name": "source_and_default_state",
+      "contract": "The observed descriptor pointer, fallback and primary publications, and owned initialization-task field are empty after base construction.",
+      "names": [
+        "idl?",
+        "wlk?",
+        "run?",
+        "btl?"
+      ],
+      "scope": "The instance stamp comes from the original reset. Selected constructors subsequently bind descriptors and start their owned initialization tasks."
+    },
+    {
+      "name": "scene_copy",
+      "contract": "Original state getters and vector helpers copy the supplied position vector into the three tested actor/model position stores.",
+      "limit": "This proves initialization of those stores, not a final live world transform or movement policy."
+    },
+    {
+      "name": "registration",
+      "contract": "The actor joins the original entity list and scheduler. Construction places it in scheduler priority group 4.",
+      "callbacks": "Three shared callback slots receive the original callback function addresses. The callbacks themselves are not invoked.",
+      "limit": "Actual callback purposes and populated-controller behavior remain unqualified."
+    },
+    {
+      "name": "instance_and_counter_ownership",
+      "contract": "Two constructed actors receive successive instance stamps. Construction increments both assignment-counter groups; matching teardown balances them.",
+      "cases": "Both simultaneous-actor deletion orders leave no actor in the tested entity/scheduler lists and restore both groups to zero.",
+      "limit": "This does not qualify arbitrary re-entry, concurrent callbacks or counter rollover in a live scene."
+    },
+    {
+      "name": "selected_lifecycle",
+      "contract": "All nine selected class replacement pairs execute original base and descriptor construction, owned-task creation and matching retirement.",
+      "cleanup": "Each tested actor and allocated descriptor reaches its controlled deallocation endpoint. Pending owned tasks are deleted, and the reused registry slot is cleared.",
+      "limit": "Spatial setters, absent shared handles and heap endpoints retain their declared providers. Populated model and resource lifetimes remain open."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Later integration reuses ActorPosePlugins and the appearance/lifecycle boundary. Guest state stays inside adapters.",
+    "construction": "Keep base initialization, descriptor binding, source publication and task admission as separate contracts.",
+    "ownership": "Preserve scheduler/entity registration and counter cleanup alongside source ownership. A valid instance stamp alone does not cancel work.",
+    "providers": "Keep graphics and scene adapters separate from motion selection. Empty-resource construction is not proof of active rendered models.",
+    "profiles": "No production or profile changes. Native integration requires qualified live inputs and paired verification."
+  },
+  "remaining_parent_acceptance": [
+    "Qualify populated graphics resources, models, controllers and real shared actor handles.",
+    "Qualify graphics creation success, allocator initialization/failure and upstream actor admission.",
+    "Map selected and ordinary actor classes to actual game-visible roles.",
+    "Qualify active source replacement, callback admission, disconnect and populated cleanup.",
+    "Verify matched native/reference bee and mounted animation scenarios."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+}

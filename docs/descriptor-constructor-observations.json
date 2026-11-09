@@ -138,5 +138,6 @@
     "Verify matched native/reference bee and mounted animation scenarios."
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
-  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session.",
+  "base_actor_constructor_followup": "docs/base-actor-constructor-observations.json"
 }
