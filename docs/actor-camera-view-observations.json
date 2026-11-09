@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "scope": "Original default-camera view production and publication under a controlled scalar math profile. No rendered fidelity claim.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions, original resident data and checked PE views. No community implementation supplies correctness authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Original camera constructor, explicit original scalar-dispatch reset and four camera backing patterns. Resident default vectors and dispatch tables are controlled image-data inputs.",
+    "rendering": "Instruction fixtures only. No real client, account, device, font, overlay, frame pacing or live camera configuration.",
+    "predecessors": [
+      "docs/actor-model-fallback-observations.json",
+      "docs/actor-projection-parameter-observations.json",
+      "docs/actor-transform-publication-observations.json",
+      "docs/research-pe-byte-read-verification.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/camera_view_qualification.py",
+    "recipe_sha256": "ce77dda2225241dc8387a881a8eb0c884859395e4f1ae04d40f255c96a7e22bf",
+    "discovery_recipe_sha256": "24dd5276ec65ba265298052e5e8f2bae1938055c98cdc862adfd5abc3817bf33",
+    "discovery_receipt_sha256": "07e928d66b812a6249a12075aa306ddbfb0dfaf8b398bfe2a39131529f8d3a6b",
+    "discovery_log_sha256": "bfb655ecc2ab1be923368456f776ea298e8955266eaba521586a8cda641b9aff",
+    "interpreter_sha256": "7d9f4d7360c4890e8305c276491830832c2ca2cead13cf48044e9020e086fb48",
+    "reader_sha256": "63f6f9da335b99f5c885b141092bb0983f60503118f44d7bf003bbe0dda12f85",
+    "private_report_sha256": "14c50734b7d22b83fad096c0b2a59a24a14689a78c3868a5ff263847defd6aa9",
+    "input_admission_sha256": "7291e403caef5d5f065012d85a28531e66817ecb35c4b1b298c52d9c4aa1ebfb",
+    "original_input_regions": 7,
+    "instruction_regions": [
+      {
+        "sha256": "e146bd4f4eceb40ea0a8305e2e298e145249bf72263487995127e895bc165e46"
+      },
+      {
+        "sha256": "8dacee5b473b92d436a7b3d6f77b466447a92d4b66a8eb3ac414832f6afd77fa"
+      },
+      {
+        "sha256": "9b78bad1f526fad76099f1693abdd2721af65d11a2753ca32ae801388180b181"
+      },
+      {
+        "sha256": "cc0948f207fa16aa0e5c22649e64b2e74df663c8c1559af80c9d53c3c4a37ea5"
+      },
+      {
+        "sha256": "15e57a211344d1ff463a468096628308600e52cb3c261a45cc6f086613024b58"
+      },
+      {
+        "sha256": "b31078fd2baf0a05f83e42757b7d1159daef862d70e56f9d43d8124243297bdb"
+      },
+      {
+        "sha256": "889e157cd309470eec99eebd699f99d4426423b3ddab016eb009087d8d1f4d32"
+      },
+      {
+        "sha256": "e111ea5f3ef5b238512e2ec29e02e04fc4cb6eb04c05a9312eb4a1661c77b879"
+      },
+      {
+        "sha256": "4f2c8e68389ef39fa67a828aa75c7632b38c69d9af9ad189d362b6743263a30c"
+      },
+      {
+        "sha256": "e18ab2c2a2da0a379d6c87a434d130569ff74f317d473c034437fc1b9f3aa396"
+      },
+      {
+        "sha256": "629359a1f995cd92bc935ae0a7ee2cf3470807d75cdf84642a29abde95d4e7db"
+      },
+      {
+        "sha256": "ceac57f95448804f7673efb8110f63a868b5dfc8b88ce29e008fb125890d086c"
+      },
+      {
+        "sha256": "887a0b8b7b4e2ec2e79fdb29777c6b7e4a27d6ac8d730546fb0d4cbb469f3424"
+      },
+      {
+        "sha256": "5fb3fdcfac2f264e2e304cd9049d01205fc15daea64040c56c2632991ab876c3"
+      },
+      {
+        "sha256": "d1e7abf090df806c0dbfa0dd06de3c10a223ce3f3724e40e4b56d745894fb185"
+      },
+      {
+        "sha256": "b31cf5661d4f7d38d29ebf5c2d85208b0ee39a720dfab44ba2913c66d3a388d0"
+      },
+      {
+        "sha256": "e9a1d27b844bce9bb11551a5b8cb1fa55b9dfa04525c70cda7510a9c0efabc11"
+      },
+      {
+        "sha256": "dab44034281b543fd676fe4dc41214950e16219d9b63269b0cc19fa3ee5badc3"
+      },
+      {
+        "sha256": "030cb712a54b8fb953833f2658f1a9c5fad00e11ea653833fbbaa66f12d7c349"
+      },
+      {
+        "sha256": "2124661f514b9d86f6625c0cceccbba32b5a7cea031c540965531763ac0a89df"
+      },
+      {
+        "sha256": "3bb4a70cd70a24de1d9608761fb782d30d308a0d93cc68b8aceaa40b8f740ce7"
+      },
+      {
+        "sha256": "5f8446555ca755afb0de8ed24977ca83f9ef0bbb3505fd06f24f07b64c0b1ba8"
+      },
+      {
+        "sha256": "be73d4b400a9f7a0daa59fada520bd22282fdbf444fbb70274cedd398fa64c77"
+      },
+      {
+        "sha256": "8b6293e805a369e7c22f0d331635e68cd02d4061aecb3cf19266aaabfd5e8346"
+      },
+      {
+        "sha256": "950775846060cea6dee027ab91b9b059628641e20aea89a2cc89cf1b78787abe"
+      },
+      {
+        "sha256": "8f06de85dc689f97fe8fb07a56a4a4611136d178739f0df857b9695cc4743518"
+      }
+    ],
+    "positive_cases": 12,
+    "unique_executed_instructions": 810,
+    "host_instruction_cases": 13,
+    "mutation_controls": {
+      "target_seed": "d0bb0d380ea31265adc6c621499a97d287058908e1ef23a46b867d84b4f6103f",
+      "matrix_copy": "5b7a13d098bc2cc447c622c2bf0e41c94b8495c0e3551d8d336c052183a42c54",
+      "getter_pointer": "cc2085186394dd4cee76045115f253cc4ac1f5a38d81e34e8dfb31ff514b1175",
+      "focal_store": "f25f4f9a321f31342315b5ea00dc60dfeaffa81ccf2d5a78dddb41179442041e",
+      "dispatch_flag": "4570a36ae304588c2a4cb0e79aa1568e99f1d03af6eca109190fc58f49bef198"
+    },
+    "mutation_admission": "Each log identifies its applied instruction change. Target-direction, copy, pointer, focal-store and dispatch-flag faults fail named assertions. Missing state and harness errors reject controls."
+  },
+  "observed_contract": [
+    "Original default-camera construction and view production yield the same finite matrix across zero, poisoned, all-ones and sequential backing patterns.",
+    "The tested constructor sets the environment focal input to 350 before view production.",
+    "The original scalar-dispatch reset copies its complete default function table and records its reset state before camera math executes.",
+    "View production reconstructs the complete matrix after its previous output is overwritten. Repeated production and constructor resets remain stable.",
+    "The getter returns its camera-owned matrix pointer. Tested calls preserve caller stack balance and leave the floating-point stack empty.",
+    "The actor fixture publishes that matrix through the previously qualified transform wrapper before the first attempted actor update."
+  ],
+  "coverage": {
+    "backing_patterns": 4,
+    "camera_constructions": 8,
+    "view_productions": 16,
+    "dispatch_resets": 8,
+    "repeat_reset_cases": 12,
+    "guards": "Bytes immediately outside the selected camera backing remain unchanged.",
+    "host_checks": "Four constant-load/string-copy cases, five floating-point widening/round-trip cases and four status-transfer cases.",
+    "math_profile": "The original reset selects its scalar function table. Ordinary runtime CPU-feature selection and alternative math backends remain unqualified."
+  },
+  "output": {
+    "matrix_sha256": "eec9f082ea051a6ae54b974a0f9068f35ff647ce744007d9261e45e64d66df32",
+    "matrix_values": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      -0.0,
+      -1.7000000476837158,
+      -0.0,
+      1.0
+    ],
+    "meaning": "Default-camera view output under this fixture. This is not a live zone camera or current native rendering expectation."
+  },
+  "provider_ownership": {
+    "state": "Original camera instructions own default state and matrix construction. Original transform publication owns the cached view update.",
+    "ordering": "The recording endpoint observes the view cache after publication. Actor execution then reaches the previously missing view data.",
+    "cleanup": "Each machine owns its backing, copied input data and recording endpoint. No reference runtime or graphics device enters native execution."
+  },
+  "interpreter_scope": {
+    "changes": "Adds exact zero/one loads, clear-direction single-word string copies, 64-bit floating-point loads/stores and status-byte flag transfer.",
+    "checks": "The additions preserve tested stack values, copied bits, pointer advancement and unaffected overflow state.",
+    "limits": "Finite Python floating-point math remains the interpreter model. Full x87 precision, exceptions, rounding modes, direction-flag changes and CPU-backend equivalence are unqualified."
+  },
+  "actor_probe": {
+    "recipe_sha256": "623a1861fd630f567f57cb5b0bcc53812bf542a822c2012f8abebbec31ca80f6",
+    "parent_recipe_sha256": "ce77dda2225241dc8387a881a8eb0c884859395e4f1ae04d40f255c96a7e22bf",
+    "receipt_sha256": "c2b1707437cbe18bcc18e845cef6933ff3ff64325a044f89977a6957070b1dd7",
+    "log_sha256": "3047f69a8b0d8f3827a451ecd27271600c834ad7d4505aed81b95157b7bafa6d",
+    "prepared_state": "Replaces the hand-prepared scene-camera input with original default construction and view production. Preserves the controlled unavailable-model, inactive-event and absent-player fixture.",
+    "outcome": "Execution passes the cached view read and stops at the unprepared cached projection matrix.",
+    "recorded_transforms": 2,
+    "completed_scheduler_updates": 0,
+    "timing": "One view publication occurs during fixture preparation. One world publication occurs in the first attempted actor update."
+  },
+  "implementation_direction": {
+    "owner": "Reuse the existing environment/render provider and ActorPosePlugins. Camera state must precede dependent actor work.",
+    "boundary": "Keep guest layouts and math dispatch inside adapters. Preserve one camera-state owner and one semantic transform publisher.",
+    "profiles": "This scalar instruction fixture is explicit. It does not establish the baseline client profile or ordinary startup settings."
+  },
+  "limitations": [
+    "Full graphics construction and startup admission remain unqualified. Absence of direct cache writes does not establish nested-constructor behavior.",
+    "The camera fixture replaces earlier supplied scene values; it does not recreate a logged-in camera trajectory.",
+    "Projection construction, later model-fallback writes and complete actor/zone scheduler updates remain open.",
+    "Live camera movement, driver state, model playback and paired native/reference rendered acceptance remain open."
+  ]
+}
