@@ -125,6 +125,9 @@ fn production_actor_idle_and_battle_pose_capture() {
         .unwrap();
     assert!(probe_root_y.is_finite());
     let queue_probe = std::env::var("KULUU_ACTOR_CAPTURE_QUEUE").is_ok_and(|value| value == "1");
+    let runtime_probe =
+        std::env::var("KULUU_ACTOR_CAPTURE_RUNTIME").is_ok_and(|value| value == "1");
+    assert!(!runtime_probe || (queue_probe && policy == PosePolicy::ACTOR_BASELINE));
     let queue_input = queue_probe.then(|| {
         (
             loaded.animations.clone(),
@@ -222,6 +225,14 @@ fn production_actor_idle_and_battle_pose_capture() {
             .disable::<bevy::audio::AudioPlugin>(),
     )
     .add_plugins(FfxiMaterialPlugin);
+    if runtime_probe {
+        app.add_plugins(kuluu_render::actor_pose::ActorPosePlugins);
+        app.add_systems(
+            Update,
+            kuluu_render::ffxi_actor_render::tick_ffxi_render_actors
+                .in_set(kuluu_render::actor_motion::ActorMotionSystems::Pose),
+        );
+    }
     app.finish();
     app.cleanup();
     let target = {
@@ -299,7 +310,46 @@ fn production_actor_idle_and_battle_pose_capture() {
             MotionQueue, MotionRequest, MotionRole, OriginalMotionDelta,
         };
         use ffxi_actor::skeleton_instance::RootTransform;
+        if runtime_probe {
+            app.world_mut()
+                .get_mut::<FfxiRenderActor>(actor)
+                .unwrap()
+                .enable_prepared_motion()
+                .unwrap();
+        }
         let mut queue = MotionQueue::default();
+        let mut runtime_clock = ffxi_actor::motion_clock::CappedMotionClock::new(
+            ffxi_actor::motion_clock::MotionTimestamp(0),
+        );
+        let mut runtime_millis = 0u32;
+        let mut tick = |queue: &mut MotionQueue, app: &mut App| {
+            queue
+                .update(OriginalMotionDelta::new(1.0).unwrap(), true)
+                .unwrap();
+            if runtime_probe {
+                runtime_millis = runtime_millis.wrapping_add(17);
+                let timestamp = ffxi_actor::motion_clock::MotionTimestamp(runtime_millis);
+                let frame = runtime_clock
+                    .publish(
+                        ffxi_actor::motion_clock::ClockReadings {
+                            sample: timestamp,
+                            budget: timestamp,
+                            reset: timestamp,
+                        },
+                        ffxi_actor::motion_clock::CappedClockSettings {
+                            divisor: 1,
+                            rate_multiplier: 1.0,
+                        },
+                    )
+                    .unwrap();
+                assert_eq!(frame.delta.effective(), 1.0);
+                app.world_mut()
+                    .resource_mut::<kuluu_render::actor_motion::SharedMotionClock>()
+                    .publish_external(frame)
+                    .unwrap();
+                app.update();
+            }
+        };
         let mut selected = [false; 7];
         for clip in clips
             .iter()
@@ -323,6 +373,18 @@ fn production_actor_idle_and_battle_pose_capture() {
                     Arc::new(clip.clone()),
                 ))
                 .unwrap();
+            if runtime_probe {
+                app.world_mut()
+                    .get_mut::<FfxiRenderActor>(actor)
+                    .unwrap()
+                    .prepared_motions_mut()
+                    .unwrap()
+                    .register(MotionRequest::new(
+                        MotionRole::try_from(index).unwrap(),
+                        Arc::new(clip.clone()),
+                    ))
+                    .unwrap();
+            }
         }
         assert!(selected[0], "installed base idle clip");
         let incoming = clips
@@ -349,28 +411,60 @@ fn production_actor_idle_and_battle_pose_capture() {
             .pose_into(&mut pose, &mut scratch, &pose_skeleton, |bone| {
                 frame.record(bone)
             });
-            app.world_mut()
-                .resource_mut::<FfxiSkinRegistry>()
-                .set_skin_joints(slot, &pose);
+            let mut runtime_error = 0.0f32;
+            if runtime_probe {
+                app.update();
+                let actor = app.world().get::<FfxiRenderActor>(actor).unwrap();
+                assert!(actor.prepared_motion_error().is_none());
+                assert_eq!(actor.world_pose().len(), pose.len());
+                for (actual, expected) in actor.world_pose().iter().zip(&pose) {
+                    for (a, b) in actual
+                        .to_cols_array()
+                        .into_iter()
+                        .zip(expected.to_cols_array())
+                    {
+                        let error = (a - b).abs();
+                        assert!(error.is_finite(), "nonfinite runtime/direct pose");
+                        runtime_error = runtime_error.max(error);
+                    }
+                }
+                assert!(
+                    runtime_error <= 1e-5,
+                    "runtime/direct pose error {runtime_error}"
+                );
+                pose.clone_from_slice(actor.world_pose());
+                for index in 0..7 {
+                    let role = MotionRole::try_from(index).unwrap();
+                    let actual: Vec<_> = actor.prepared_motions().unwrap().nodes(role).collect();
+                    let expected: Vec<_> = queue.nodes(role).collect();
+                    assert_eq!(actual.len(), expected.len());
+                    for (a, b) in actual.iter().zip(&expected) {
+                        assert_eq!(a.clip, b.clip);
+                        assert_eq!(a.key_clock, b.key_clock);
+                        assert_eq!(a.sample_weight, b.sample_weight);
+                        assert_eq!(a.remaining_loops, b.remaining_loops);
+                    }
+                }
+            } else {
+                app.world_mut()
+                    .resource_mut::<FfxiSkinRegistry>()
+                    .set_skin_joints(slot, &pose);
+            }
             let nodes: Vec<_> = (0..7).flat_map(|index| queue.nodes(MotionRole::try_from(index).unwrap()).map(move |node| {
                 serde_json::json!({"role":index,"clip":node.clip.as_str(),"clock":node.key_clock,"weight":node.sample_weight,"loops":node.remaining_loops})
             })).collect();
-            std::fs::write(output.join(format!("{label}-pose.json")),serde_json::to_vec(&serde_json::json!({"nodes":nodes,"matrices":pose.iter().map(|matrix|matrix.to_cols_array()).collect::<Vec<_>>(),"writers":(0..frame.bone_count()).map(|bone|frame.writer(bone)).collect::<Vec<_>>(),"camera_translation":camera.translation.to_array(),"camera_rotation":camera.rotation.to_array()})).unwrap()).unwrap();
+            std::fs::write(output.join(format!("{label}-pose.json")),serde_json::to_vec(&serde_json::json!({"nodes":nodes,"matrices":pose.iter().map(|matrix|matrix.to_cols_array()).collect::<Vec<_>>(),"writers":(0..frame.bone_count()).map(|bone|frame.writer(bone)).collect::<Vec<_>>(),"camera_translation":camera.translation.to_array(),"camera_rotation":camera.rotation.to_array(),"runtime":runtime_probe,"runtime_max_matrix_error":runtime_error})).unwrap()).unwrap();
             let pixels = stable_capture(app, target.clone());
             save_ppm(&output.join(format!("{label}.ppm")), &pixels);
             pixels
         };
         for _ in 0..12 {
-            queue
-                .update(OriginalMotionDelta::new(1.0).unwrap(), true)
-                .unwrap();
+            tick(&mut queue, &mut app);
         }
         let mut idle_frames = Vec::new();
         for phase in 0..4 {
             idle_frames.push(capture(&queue, &format!("queue-idle-{phase}"), &mut app));
-            queue
-                .update(OriginalMotionDelta::new(1.0).unwrap(), true)
-                .unwrap();
+            tick(&mut queue, &mut app);
         }
         assert!(
             idle_frames.windows(2).any(|pair| pair[0] != pair[1]),
@@ -380,12 +474,24 @@ fn production_actor_idle_and_battle_pose_capture() {
         request.loops = 1;
         request.incoming_duration = 4.0;
         request.outgoing_duration = 4.0;
+        if runtime_probe {
+            let mut incoming =
+                MotionRequest::new(MotionRole::try_from(0).unwrap(), request.clip.clone());
+            incoming.loops = 1;
+            incoming.incoming_duration = 4.0;
+            incoming.outgoing_duration = 4.0;
+            app.world_mut()
+                .get_mut::<FfxiRenderActor>(actor)
+                .unwrap()
+                .prepared_motions_mut()
+                .unwrap()
+                .register(incoming)
+                .unwrap();
+        }
         queue.register(request).unwrap();
         for phase in 0..5 {
             capture(&queue, &format!("queue-handover-{phase}"), &mut app);
-            queue
-                .update(OriginalMotionDelta::new(1.0).unwrap(), true)
-                .unwrap();
+            tick(&mut queue, &mut app);
         }
         for _ in 0..2048 {
             if queue
@@ -397,9 +503,7 @@ fn production_actor_idle_and_battle_pose_capture() {
             {
                 break;
             }
-            queue
-                .update(OriginalMotionDelta::new(1.0).unwrap(), true)
-                .unwrap();
+            tick(&mut queue, &mut app);
         }
         assert!(
             queue

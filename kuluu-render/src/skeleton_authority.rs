@@ -245,6 +245,15 @@ pub struct SkeletonAuthority {
     carried_pose: Vec<Mat4>,
 }
 
+#[derive(Clone, Copy)]
+enum AuthorityInput<'a> {
+    Native {
+        clips: &'a BonePoseScratch,
+        motions: &'a SkeletonAnimationCoordinator,
+    },
+    Prepared(&'a ffxi_actor::motion_frame::MotionFrame),
+}
+
 impl SkeletonAuthority {
     /// The authority for one rig: which joints its look-at records name, the bone each faces by and how that bone
     /// faces in bind.
@@ -289,17 +298,67 @@ impl SkeletonAuthority {
         correction: Correction,
         elapsed_frames: f32,
     ) {
+        self.settle_input(
+            pose,
+            work,
+            skeleton,
+            AuthorityInput::Native { clips, motions },
+            composition,
+            look,
+            correction,
+            elapsed_frames,
+        );
+    }
+
+    /// Applies native look corrections to raw prepared records without adding legacy clip handovers.
+    pub fn settle_prepared(
+        &mut self,
+        pose: &mut Vec<Mat4>,
+        work: &mut PoseScratch,
+        skeleton: &Skeleton,
+        frame: &ffxi_actor::motion_frame::MotionFrame,
+        composition: Composition,
+        look: Option<Look>,
+        correction: Correction,
+        elapsed_frames: f32,
+    ) {
+        self.settle_input(
+            pose,
+            work,
+            skeleton,
+            AuthorityInput::Prepared(frame),
+            composition,
+            look,
+            correction,
+            elapsed_frames,
+        );
+    }
+
+    fn settle_input(
+        &mut self,
+        pose: &mut Vec<Mat4>,
+        work: &mut PoseScratch,
+        skeleton: &Skeleton,
+        input: AuthorityInput<'_>,
+        composition: Composition,
+        look: Option<Look>,
+        correction: Correction,
+        elapsed_frames: f32,
+    ) {
         let bone_count = skeleton.joints.len();
         let primed = self.bones.len() == bone_count;
         if !primed {
             self.bones.clear();
             self.bones.resize(bone_count, Watch::default());
         }
-        let slots: Vec<SlotWatch> = motions
-            .animations
-            .iter()
-            .map(|layer| SlotWatch::of(layer.as_ref()))
-            .collect();
+        let slots: Vec<SlotWatch> = match input {
+            AuthorityInput::Native { motions, .. } => motions
+                .animations
+                .iter()
+                .map(|layer| SlotWatch::of(layer.as_ref()))
+                .collect(),
+            AuthorityInput::Prepared(_) => Vec::new(),
+        };
         let last_slots = std::mem::take(&mut self.slots);
         // A slot holding another clip than at the last pass took a request since.
         let requested: Vec<bool> = slots
@@ -318,8 +377,14 @@ impl SkeletonAuthority {
         self.carried.resize(bone_count, None);
         let mut carrying = false;
         for bone in 0..bone_count {
-            let writer = clips.writer(bone);
-            let (record, handed) = handed_on(motions, writer, bone, clips.get(bone));
+            let (writer, record, handed) = match input {
+                AuthorityInput::Native { clips, motions } => {
+                    let writer = clips.writer(bone);
+                    let (record, handed) = handed_on(motions, writer, bone, clips.get(bone));
+                    (writer, record, handed)
+                }
+                AuthorityInput::Prepared(frame) => (None, frame.record(bone), None),
+            };
             let watch = &mut self.bones[bone];
             let handover = match (watch.writer, writer) {
                 _ if !primed => None,
@@ -998,6 +1063,69 @@ mod tests {
         (-facing.y)
             .atan2((facing.x * facing.x + facing.z * facing.z).sqrt())
             .to_degrees()
+    }
+
+    #[test]
+    fn prepared_records_preserve_native_look_without_legacy_handovers() {
+        use ffxi_actor::motion_admission::MotionAdmission;
+        use ffxi_actor::motion_frame::MotionFrame;
+        use ffxi_actor::motion_queue::{MotionQueue, MotionRequest, MotionRole};
+        use ffxi_dat::skel_mesh::SkelMesh;
+        use std::sync::Arc;
+        for correction in [Correction::Free, Correction::Held] {
+            let mut native = Bench::new();
+            let animation = clip(b"aaa0", &[(CHEST, 0.15), (NECK, -0.1), (HEAD, 0.2)]);
+            native.play(animation.clone(), 0.0);
+            let admission = MotionAdmission::from_resources(
+                &native.skeleton,
+                &[SkelMesh {
+                    id: DatId::from_str("test"),
+                    meshes: Vec::new(),
+                    occlude_type: 0,
+                    motion_membership: Some((0..native.skeleton.joints.len() as u16).collect()),
+                }],
+            )
+            .unwrap();
+            let mut queue = MotionQueue::default();
+            queue
+                .register(MotionRequest::new(
+                    MotionRole::try_from(0).unwrap(),
+                    Arc::new(animation),
+                ))
+                .unwrap();
+            let mut frame = MotionFrame::default();
+            queue.sample(&admission, &mut frame).unwrap();
+            let mut prepared = SkeletonAuthority::of(&native.skeleton);
+            let mut pose = Vec::new();
+            let mut work = PoseScratch::default();
+            let composition = Composition {
+                root: RootTransform::identity(),
+                policy: PosePolicy::DIRECT_AFFINE,
+                parent_overrides: &[],
+                mount: None,
+            };
+            for _ in 0..4 {
+                let expected = native.pass(Some(ahead()), correction);
+                composition.pose_into(&mut pose, &mut work, &native.skeleton, |bone| {
+                    frame.record(bone)
+                });
+                prepared.settle_prepared(
+                    &mut pose,
+                    &mut work,
+                    &native.skeleton,
+                    &frame,
+                    composition,
+                    Some(ahead()),
+                    correction,
+                    1.0,
+                );
+                for (a, b) in pose.iter().zip(&expected) {
+                    for (a, b) in a.to_cols_array().into_iter().zip(b.to_cols_array()) {
+                        assert!((a - b).abs() < 1e-5);
+                    }
+                }
+            }
+        }
     }
 
     #[test]

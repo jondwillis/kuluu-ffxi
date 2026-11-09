@@ -1717,6 +1717,10 @@ pub struct FfxiRenderActor {
     rejected_routines: Vec<ffxi_dat::resource_dir::RejectedRoutine>,
     model_dat: String,
     coordinator: SkeletonAnimationCoordinator,
+    motion_admission: Result<MotionAdmission, MotionAdmissionError>,
+    prepared_motion: Option<crate::actor_motion::PreparedActorMotion>,
+    prepared_publication: Option<crate::actor_motion::MotionPublication>,
+    prepared_error: Option<crate::actor_motion::PreparedMotionError>,
     skin_slot: u32,
     instance_slots: Vec<u32>,
 
@@ -1822,6 +1826,68 @@ pub struct FfxiRenderActor {
 }
 
 impl FfxiRenderActor {
+    /// Transfers pose execution to explicit resolved requests and discards legacy motion state.
+    /// The caller supplies requests and a shared clock; native clip selection is bypassed while active.
+    pub fn enable_prepared_motion(&mut self) -> Result<(), MotionAdmissionError> {
+        if self.prepared_motion.is_none() {
+            let admission = self.motion_admission.clone()?;
+            self.clear_motion_owner();
+            self.prepared_motion = Some(crate::actor_motion::PreparedActorMotion::new(admission));
+        }
+        Ok(())
+    }
+
+    pub fn prepared_motions(&self) -> Option<&ffxi_actor::motion_queue::MotionQueue> {
+        self.prepared_motion.as_ref().map(|state| &state.queue)
+    }
+
+    pub fn prepared_motions_mut(&mut self) -> Option<&mut ffxi_actor::motion_queue::MotionQueue> {
+        self.prepared_motion.as_mut().map(|state| &mut state.queue)
+    }
+
+    pub fn set_prepared_motion_clock_allowed(&mut self, allowed: bool) {
+        if let Some(state) = self.prepared_motion.as_mut() {
+            state.clocks_allowed = allowed;
+        }
+    }
+
+    pub fn prepared_frame(&self) -> Option<&ffxi_actor::motion_frame::MotionFrame> {
+        self.prepared_motion.as_ref().map(|state| &state.frame)
+    }
+
+    pub fn prepared_motion_error(&self) -> Option<&crate::actor_motion::PreparedMotionError> {
+        self.prepared_error.as_ref()
+    }
+
+    /// Returns ownership to native selection; resolved requests and their clip references are released.
+    pub fn disable_prepared_motion(&mut self) {
+        if self.prepared_motion.take().is_some() {
+            self.clear_motion_owner();
+        }
+    }
+
+    fn clear_motion_owner(&mut self) {
+        self.coordinator.clear();
+        self.pose_scratch.clear();
+        self.skeleton_authority.reset();
+        self.current_clip = None;
+        self.registered_slots = [None; 8];
+        self.pending_idle_registrations = [None; 8];
+        self.prepared_publication = None;
+        self.prepared_error = None;
+        self.last_clip = None;
+        self.last_frame = 0.0;
+        self.action = None;
+        self.action_clips.clear();
+        self.event_idle = None;
+        self.rest_phase = RestPlayback::Inactive;
+        self.death_phase = actor_state::DeathPhase::Unobserved;
+        self.engage = EngageMachine::NotEngaged;
+        self.weapon_holds = WeaponHolds::default();
+        self.head_look = HeadLook::default();
+        self.side_step_latch = actor_state::SideStepFlipLatch::default();
+    }
+
     /// Changes skeletal composition without restarting clip clocks or changing entity transforms.
     /// Carried look and handover records are discarded because they belong to the previous policy.
     pub fn set_pose_policy(&mut self, policy: PosePolicy) {
@@ -2001,10 +2067,13 @@ impl FfxiRenderActor {
         };
     }
 
-    /// XIM's `currentlyIdle` (EffectRoutineInterpolatedEffects.kt): every coordinator slot is
-    /// null or running a low-priority clip - the idle clips only. The flinch overwrites those
-    /// and nothing else, so this is its gate.
+    /// Native flinch admission over legacy low-priority slots.
+    /// Prepared requests belong to their explicit provider and never pass this gate.
+    /// Legacy provenance: research/xim EffectRoutineInterpolatedEffects.kt `currentlyIdle`.
     pub fn is_pose_idle(&self) -> bool {
+        if self.prepared_motion.is_some() {
+            return false;
+        }
         self.coordinator.animations.iter().flatten().all(|a| {
             a.current_animation
                 .as_ref()
@@ -2797,6 +2866,10 @@ pub fn make_render_actor(
         rejected_routines: loaded.rejected_routines.clone(),
         model_dat: loaded.model_dat.clone(),
         coordinator: SkeletonAnimationCoordinator::new(),
+        motion_admission: loaded.motion_admission(),
+        prepared_motion: None,
+        prepared_publication: None,
+        prepared_error: None,
         skin_slot,
         instance_slots,
         inputs: ActorAnimInputs::default(),
@@ -3055,6 +3128,7 @@ pub(crate) fn advance_actor_pose_standalone_locked(
         None,
     );
 }
+/// Register this pose owner in `ActorMotionSystems::Pose` when using ordered motion providers.
 pub fn tick_ffxi_render_actors(
     context: crate::actor_pose::ActorPoseContext,
     mut registry: ResMut<FfxiSkinRegistry>,
@@ -3062,8 +3136,10 @@ pub fn tick_ffxi_render_actors(
 ) {
     let elapsed_frames = context.time.delta_secs() * FRAME_RATE;
     let policy = context.policy();
+    let publication = context.publication();
     q_actors.par_iter_mut().for_each(|mut actor| {
         actor.set_pose_policy(policy);
+        actor.prepared_publication = publication;
         advance_actor_pose(
             &mut actor,
             elapsed_frames,
@@ -3585,6 +3661,10 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.look_at_tasks.clear();
     actor.wire_animation = ffxi_proto::decode::animation::NONE;
     actor.coordinator.clear();
+    if let Some(prepared) = actor.prepared_motion.as_mut() {
+        prepared.reset();
+    }
+    actor.prepared_error = None;
     // A carried record belongs to the clip that wrote it, so a reset drops them with the layers: the
     // next pose pass starts from the bind pose again. What the bones were still owed goes with them.
     actor.pose_scratch.clear();
@@ -3631,6 +3711,10 @@ fn advance_actor_pose(
     animation_locked: bool,
     name: Option<&str>,
 ) {
+    if actor.prepared_motion.is_some() {
+        advance_prepared_actor_pose(actor, elapsed_frames, look_state, look, mount);
+        return;
+    }
     let FfxiRenderActor {
         skeleton,
         animations,
@@ -4402,6 +4486,107 @@ fn advance_actor_pose(
             world_pose,
         );
     }
+}
+
+fn advance_prepared_actor_pose(
+    actor: &mut FfxiRenderActor,
+    elapsed_frames: f32,
+    look_state: crate::look_at_gates::LookState,
+    look: Option<LookAtInput>,
+    mount: Option<MountAttach>,
+) {
+    let prepared = actor
+        .prepared_motion
+        .as_mut()
+        .expect("selected prepared owner");
+    let error = prepared.prepare(actor.prepared_publication).err();
+    if error != actor.prepared_error {
+        if let Some(error) = &error {
+            tracing::warn!(
+                world_id = actor.world_id,
+                ?error,
+                "prepared motion input unavailable"
+            );
+        }
+        actor.prepared_error = error;
+    }
+    let last = (0..7).find_map(|role| {
+        prepared
+            .queue
+            .nodes(ffxi_actor::motion_queue::MotionRole::try_from(role).unwrap())
+            .last()
+    });
+    actor.last_clip = last.map(|node| node.clip);
+    actor.last_frame = last.map_or(0.0, |node| node.key_clock);
+    actor.current_clip = last.map(|node| (node.clip, false));
+    let handles: Vec<_> = actor
+        .weapon_handles
+        .iter()
+        .filter(|weapon| actor.weapon_holds.holds(weapon.hand))
+        .map(|weapon| (weapon.handle, weapon.bone))
+        .collect();
+    let composition = Composition {
+        policy: actor.pose_policy,
+        root: RootTransform {
+            facing_dir: actor.facing_dir,
+            skew: 0.0,
+            slope_oriented: false,
+            scale: Vec3::splat(actor.scale),
+        },
+        parent_overrides: &handles,
+        mount,
+    };
+    composition.pose_into(
+        &mut actor.world_pose,
+        &mut actor.pose_work,
+        &actor.skeleton,
+        |bone| prepared.frame.record(bone),
+    );
+    let target_pose = look.map(|input| {
+        look_point_actor_local(
+            input.pose_rotation,
+            input.actor_world,
+            input.target_attach_world,
+        )
+    });
+    let aiming = look_state == crate::look_at_gates::LookState::Aiming
+        && target_pose.is_some_and(|point| !look_at_release(point));
+    actor.head_look.advance(aiming, target_pose, elapsed_frames);
+    let bend_point = if actor.head_look.weight > 0.0 {
+        Some(actor.head_look.chased_pose)
+    } else {
+        ffxi_actor::look_bend::attach_frame(
+            &actor.world_pose,
+            &actor.skeleton,
+            ffxi_dat::skel::standard_position::NECK,
+        )
+        .map(|neck| neck.origin + POSE_FORWARD * HEAD_LOOK_NEUTRAL_AHEAD)
+    };
+    let side_step = actor.inputs.moving
+        && !actor.inputs.walking
+        && actor
+            .last_clip
+            .is_some_and(|id| id.as_str().starts_with("mvl") || id.as_str().starts_with("mvr"));
+    actor.skeleton_authority.settle_prepared(
+        &mut actor.world_pose,
+        &mut actor.pose_work,
+        &actor.skeleton,
+        &prepared.frame,
+        composition,
+        bend_point.map(|point| Look {
+            point,
+            weight: actor.head_look.weight,
+            pace: HEAD_LOOK_WEIGHT_PER_FRAME,
+            records: look_at_gates::look_at_bend_records(actor.wire_animation),
+            anchor_drop: look_at_gates::look_at_anchor_y_drop(actor.wire_animation),
+        }),
+        if actor.locked_on && side_step {
+            Correction::Held
+        } else {
+            Correction::Free
+        },
+        elapsed_frames,
+    );
 }
 
 /// The locomotion layer a stop freezes in `slot`, when one is playing there.
@@ -6003,6 +6188,7 @@ pub fn tick_live_ffxi_actors(
     use ffxi_actor::actor_state::RestKind;
     let time = &context.time;
     let policy = context.policy();
+    let publication = context.publication();
 
     frame_scratch.pending_routine_inserts.clear();
     let elapsed_frames = time.delta_secs() * FRAME_RATE;
@@ -6405,6 +6591,7 @@ pub fn tick_live_ffxi_actors(
             }
 
             actor.set_pose_policy(policy);
+            actor.prepared_publication = publication;
             let is_self = Some(world_id) == self_id;
             if is_self && anim_trace_enabled() {
                 ANIM_TRACE_ID.store(world_id, std::sync::atomic::Ordering::Relaxed);
@@ -7087,7 +7274,10 @@ pub fn update_ffxi_actor_point_lights(
 }
 
 pub fn add_tick_system(app: &mut App) {
-    app.add_systems(Update, tick_ffxi_render_actors);
+    app.add_systems(
+        Update,
+        tick_ffxi_render_actors.in_set(crate::actor_motion::ActorMotionSystems::Pose),
+    );
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -14466,3 +14656,7 @@ mod actor_dat_root_tests {
         panic!("kick_load_actor_tasks task never completed");
     }
 }
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/prepared_motion_tests.rs"]
+mod prepared_motion_tests;

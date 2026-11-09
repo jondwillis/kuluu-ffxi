@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.8",
+  "scope": "Resolved queue execution through actual actor pose systems and serial skin publication. Native request translation and paired live fidelity remain open.",
+  "base_commit": "fdb0972ce6be15a365be727089465b1b51923fa2",
+  "source_sha256": {
+    "kuluu-render/src/actor_pose.rs": "8a93605f09499b144c1bb6c8e4145a8f07ddc9c5cd73e57b5b9d2eff2f43e8ed",
+    "kuluu-render/src/ffxi_actor_render.rs": "f8cb0187751d54ff532eaa47a0ce18a256cbc99087fd99f43f8cbac341ad10c7",
+    "kuluu-render/src/skeleton_authority.rs": "abe6ff98f86a2a31bcddfc8005e58cc5e6b1e0175386d943ae68094486e1b261",
+    "kuluu-render/src/lib.rs": "ed0bdbc977a520701c979b065211473e415e7ba961773cfb3a03823583ab4357",
+    "kuluu-render/tests/actor_pose_capture.rs": "00e2057b02a28aadb8e004419a9e98acf5a9c3b82ddaf7c45cec92f7f6cda9d0",
+    "kuluu-render/src/actor_motion.rs": "5841891f575d2cd4190d6245c0071344933a57176f11ce96512754416d4f0e59",
+    "kuluu-render/src/ffxi_actor_render/prepared_motion_tests.rs": "4ccbd62efe05740402a7c5fc4b2922555424d31239f585296763eaf02ed42fc9"
+  },
+  "reference_identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_changes": "none",
+    "game_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+  },
+  "reused_observable_specifications": [
+    "docs/skeletal-layer-input-producer-observations.json",
+    "docs/skeletal-queue-lifecycle-observations.json",
+    "docs/skeletal-chain-readiness-observations.json",
+    "docs/skeletal-unclaimed-consumption-observations.json",
+    "docs/skeletal-actor-matrix-dispatch-observations.json",
+    "docs/original-capped-clock-observations.json"
+  ],
+  "implementation_method": "Independent native integration from published contracts. No binary research during this implementation turn.",
+  "architecture": {
+    "composition": "ActorPosePlugins exposes matrix policy and ActorMotionClockPlugin as selectable constituents. ViewerCorePlugin retains compatibility composition and an explicit capped-clock configuration method.",
+    "clock_inputs": "One capped driver consumes an explicit ClockReadings inbox before pose execution. External mode accepts prepared MotionClockFrame publications.",
+    "clock_ownership": "Capped selection rejects external publication. Duplicate pending reading sets are rejected. No frame-worker sleep or implicit host-time conversion is introduced.",
+    "ordering": "ActorMotionSystems exposes PrepareClock before Pose. Clock preparation also orders directly before both existing pose functions.",
+    "actor_selection": "enable_prepared_motion validates cached whole-resource admission, clears legacy motion state, and activates the owned queue. Default actors retain native selection.",
+    "exclusive_execution": "Prepared actors bypass native registration, coordinator clocks, held-arc composition and native flinch admission. Existing pose systems remain the only world-pose writers.",
+    "sampling": "MotionQueue samples raw MotionFrame records into the selected matrix policy. Unclaimed partial records reach final composition.",
+    "look": "A prepared input to SkeletonAuthority retains native look correction while omitting legacy clip handover residues. This is not a claim of original look fidelity.",
+    "publication": "Existing serial skin-registry publication remains the only skin writer. Render updates with the same clock sequence do not re-advance queues.",
+    "lifecycle": "Reset clears requests, notifications and frame scratch without changing shared clock history. Deactivation releases queue references and restores native selection. Actor/model replacement rebuilds admission.",
+    "failure": "Invalid admission preserves the native owner. Missing clock publications expose PreparedMotionError and never fall back to legacy clocks.",
+    "remaining_extraction": "Reuse7m8.11.1 for broader central actor lifecycle and shared finalization extraction."
+  },
+  "native_verification": {
+    "renderer_tests": 2238,
+    "preexisting_ignored_tests": 45,
+    "new_runtime_tests": 10,
+    "new_prepared_native_look_test": 1,
+    "checks": [
+      "shared publication across actors",
+      "no duplicate advancement during repeated render updates",
+      "raw records without writer claims",
+      "clock provider omission",
+      "exclusive capped/external publication",
+      "clock preparation before pose",
+      "actor clock gating with weight progression",
+      "admission failure preserves native ownership",
+      "reset and deactivation release requests",
+      "model replacement drops old requests and rebuilds admission",
+      "native free/held look correction equivalence"
+    ],
+    "strict_production_and_capture_clippy": "Passed with -D warnings.",
+    "strict_lib_test_clippy": "Blocked by18 preexisting violations outside changed hunks; existing kuluu-next-jd3h retains this debt. No blanket allowances added.",
+    "native_client_check": "kuluu --features native-window --bin kuluu passed.",
+    "source_scope": "Production sources were unchanged after final production/capture checks. The added test-only replacement case passed in the final unit build.",
+    "source_comments": "Own source comments reviewed against docs/comment-policy.md.",
+    "storage": "Read-only shared-storage inspection reports limits_unmet=false."
+  },
+  "render_verification": {
+    "backend": "Metal",
+    "dimensions": [
+      512,
+      512
+    ],
+    "frames": 20,
+    "models": [
+      "installed bee1572",
+      "installed Hume male"
+    ],
+    "settings": "Offscreen, MSAA off, tonemapping none. Same assets, cameras, logical deltas and clip recipe as the earlier direct queue controls.",
+    "pipeline": "External clock publication to app update, actor queue update, raw frame sampling, matrix/look finalization and serial skin-registry publication. No direct registry overwrite in runtime captures.",
+    "recipe": "First installed idl role0..4 clips, followed by one-cycle ded0 role0 handover with four-unit fades. Higher idle roles remain.",
+    "predefined_tolerance": {
+      "matrix": 1e-05,
+      "mean_rgb_below": 0.2,
+      "changed_fraction_below": 0.02
+    },
+    "max_matrix_difference": 0.0,
+    "max_mean_rgb_difference": 0.0,
+    "changed_pixels": 0,
+    "visual_inspection": "Both contact sheets are textured and unclipped. Bee wings alternate across idle samples. Hume idle, handover and held samples vary. Explicit offline recipe; not live attack/death evidence.",
+    "asset_provenance": "All ten DAT hashes and both resource-table hashes revalidated against skeletal-resource-membership observations. Original game hash and clean reference pin revalidated."
+  },
+  "intentional_boundaries": [
+    "Prepared mode requires an explicit resolved request provider. It does not translate native actor-selection heuristics into claimed original behavior.",
+    "The capped clock plugin consumes timestamp boundaries; platform pacing and provider rescheduling remain application responsibilities.",
+    "Native look correction is preserved as a separate enhancement over the qualified prepared frame.",
+    "The capture recipe is not a real gameplay attack or death transition."
+  ],
+  "remaining_acceptance": [
+    "Native application request-provider wiring and selection in kuluu-next-2z6w.9.",
+    "Active game verification of finite-loop and two-key findings9.2/9.3.",
+    "Effective live clock mode and provider lifetimes in f6s0.18.11.8.6.",
+    "Paired live attack/death, movement, grounding and cleanup scenarios."
+  ],
+  "artifacts": "artifacts/resolved-motion-runtime-native-20261108",
+  "cleanup": "All five owned capture runs and both full renderer-suite runs exited normally and were reaped. Final process inspection finds no remaining owned capture/build/test process. No game account, USER/settings, window input, control port, live reference or server mutation used."
+}

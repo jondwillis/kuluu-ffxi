@@ -8,6 +8,8 @@ pub mod actor_arrival;
 pub mod actor_diag;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_pose;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod actor_motion;
 pub mod atmosphere;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod audio;
@@ -188,6 +190,8 @@ pub struct ViewerCorePlugin<S> {
     _marker: PhantomData<fn() -> S>,
     #[cfg(not(target_arch = "wasm32"))]
     pose_policy: ffxi_actor::skeleton_instance::PosePolicy,
+    #[cfg(not(target_arch = "wasm32"))]
+    motion_clock: Option<(ffxi_actor::motion_clock::CappedClockSettings, u32)>,
 }
 
 impl<S> Default for ViewerCorePlugin<S> {
@@ -196,11 +200,23 @@ impl<S> Default for ViewerCorePlugin<S> {
             _marker: PhantomData,
             #[cfg(not(target_arch = "wasm32"))]
             pose_policy: ffxi_actor::skeleton_instance::PosePolicy::ACTOR_BASELINE,
+            #[cfg(not(target_arch = "wasm32"))]
+            motion_clock: None,
         }
     }
 }
 
 impl<S> ViewerCorePlugin<S> {
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn with_capped_motion_clock(
+        mut self,
+        settings: ffxi_actor::motion_clock::CappedClockSettings,
+        initial_timestamp: u32,
+    ) -> Self {
+        self.motion_clock = Some((settings, initial_timestamp));
+        self
+    }
+
     #[cfg(not(target_arch = "wasm32"))]
     pub fn with_pose_policy(mut self, policy: ffxi_actor::skeleton_instance::PosePolicy) -> Self {
         self.pose_policy = policy;
@@ -276,7 +292,17 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.set_error_handler(tolerate_command_entity_despawn);
 
         #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(actor_pose::ActorPosePlugin { policy: self.pose_policy });
+        app.add_plugins(
+            actor_pose::ActorPosePlugins
+                .build()
+                .set(actor_pose::ActorPosePlugin {
+                    policy: self.pose_policy,
+                })
+                .set(actor_motion::ActorMotionClockPlugin {
+                    capped: self.motion_clock.map(|value| value.0),
+                    initial_timestamp: self.motion_clock.map_or(0, |value| value.1),
+                }),
+        );
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins((
@@ -545,7 +571,9 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
             Update,
-            ffxi_actor_render::tick_live_ffxi_actors.after(scene::apply_invis_flag_system),
+            ffxi_actor_render::tick_live_ffxi_actors
+                .in_set(actor_motion::ActorMotionSystems::Pose)
+                .after(scene::apply_invis_flag_system),
         );
 
         #[cfg(not(target_arch = "wasm32"))]

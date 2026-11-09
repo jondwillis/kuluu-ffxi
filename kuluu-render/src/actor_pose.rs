@@ -1,8 +1,20 @@
 //! Skeletal matrix and root-motion selection for the existing actor pose systems.
 
+use crate::actor_motion::{ActorMotionClockPlugin, MotionPublication, SharedMotionClock};
+use bevy::app::PluginGroupBuilder;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use ffxi_actor::skeleton_instance::PosePolicy;
+
+pub struct ActorPosePlugins;
+
+impl PluginGroup for ActorPosePlugins {
+    fn build(self) -> PluginGroupBuilder {
+        PluginGroupBuilder::start::<Self>()
+            .add(ActorPosePlugin::default())
+            .add(ActorMotionClockPlugin::default())
+    }
+}
 
 #[derive(Default)]
 pub struct ActorPosePlugin {
@@ -23,9 +35,13 @@ impl Plugin for ActorPosePlugin {
 pub struct ActorPoseContext<'w> {
     pub(crate) time: Res<'w, Time>,
     settings: Option<Res<'w, ActorPoseSettings>>,
+    clock: Option<Res<'w, SharedMotionClock>>,
 }
 
 impl ActorPoseContext<'_> {
+    pub(crate) fn publication(&self) -> Option<MotionPublication> {
+        self.clock.as_ref().and_then(|clock| clock.publication())
+    }
     pub(crate) fn policy(&self) -> PosePolicy {
         self.settings
             .as_ref()
