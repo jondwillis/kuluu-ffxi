@@ -53,15 +53,22 @@ impl SkeletonAnimation {
 
     /// Samples an existing key clock without converting through context time.
     /// Terminal clamping remains the same as context-time sampling.
+    /// Returns `None` when the declared key storage is empty or incomplete.
     pub fn get_joint_transform_at_key(&self, joint: u32, scaled: f32) -> Option<KeyFrameTransform> {
         let set = self.key_frame_sets.get(&joint)?;
+        let last_index = self.num_frames.checked_sub(1)?;
+        let last = set.get(last_index)?;
         if scaled >= (self.num_frames as f32) - 1.0 {
-            return Some(set[self.num_frames - 1]);
+            return Some(*last);
         }
 
         let lower = scaled.floor() as usize;
         let delta = scaled - lower as f32;
-        Some(interpolate(&set[lower], &set[lower + 1], delta))
+        Some(interpolate(
+            set.get(lower)?,
+            set.get(lower.checked_add(1)?)?,
+            delta,
+        ))
     }
 
     pub fn length_in_frames(&self) -> f32 {
@@ -339,6 +346,49 @@ mod tests {
             pf(&mut b, f as f32 * 10.0);
         }
         b
+    }
+
+    #[test]
+    fn sampling_rejects_zero_declared_frames() {
+        let mut anim = parse(DatId::from_str("idl0"), &build_anim(3, 2.0));
+        anim.num_frames = 0;
+        assert!(anim.get_joint_transform_at_key(0, 0.0).is_none());
+        assert!(anim.get_joint_transform(0, 0.0).is_none());
+    }
+
+    #[test]
+    fn sampling_rejects_truncated_declared_keys() {
+        for declared in [1, 2, 3] {
+            for stored in 0..declared {
+                let mut anim = parse(DatId::from_str("idl0"), &build_anim(3, 2.0));
+                anim.num_frames = declared;
+                anim.key_frame_sets.get_mut(&0).unwrap().truncate(stored);
+                for key in [0.0, 0.5, 1.0, 2.0, 100.0] {
+                    assert!(anim.get_joint_transform_at_key(0, key).is_none());
+                    assert!(anim.get_joint_transform(0, key / 2.0).is_none());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn sampling_preserves_complete_single_and_multiple_key_storage() {
+        for count in [1, 3] {
+            let anim = parse(DatId::from_str("idl0"), &build_anim(count, 2.0));
+            for (key, x) in [(0.0, 0.0), (0.5, 5.0), (1.5, 15.0), (100.0, 20.0)] {
+                let expected = if count == 1 { 0.0 } else { x };
+                for sample in [
+                    anim.get_joint_transform_at_key(0, key),
+                    anim.get_joint_transform(0, key / 2.0),
+                ] {
+                    let sample = sample.unwrap();
+                    assert_eq!(sample.translation, [expected, 5.0, 7.0]);
+                    assert_eq!(sample.rotation, [0.0, 0.0, 0.0, 1.0]);
+                    assert_eq!(sample.scale, [1.0; 3]);
+                }
+            }
+            assert!(anim.get_joint_transform_at_key(1, 0.0).is_none());
+        }
     }
 
     #[test]
