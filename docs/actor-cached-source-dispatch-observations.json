@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Qualified cached category-six dispatch and controlled deferred completion. Uncached loading, queue-worker ownership and live actor mapping remain open.",
+  "scope": "Original dispatcher, component/file selection, cached resource lookup, root readiness, component publication and weak-handle completion delivery.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions; no community implementation or reconstructed source is used as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled cached resource headers, category 6, zero secondary/member selectors, model availability, registry identity and callback delivery. No live client or server.",
+    "stack": "Scratch stack storage is filled with a poison byte. This covers temporary handle construction that preserves an otherwise unused high byte.",
+    "resources": "Cache metadata and file tags are controlled. This does not execute DAT loading or establish that every tested file ID has matching installed model contents.",
+    "predecessors": [
+      "docs/actor-appearance-source-observations.json",
+      "docs/actor-source-publication-observations.json",
+      "docs/named-source-provider-observations.json"
+    ],
+    "bee_scope": "Index 272 resolves to the prior qualified file 1572 fixture. Full live bee class/packet mapping remains unqualified."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/cached_source_dispatch.py",
+    "recipe_sha256": "44c0426bb0bb6605e29a27ff46257819f6475d273b3b9a911f55077a656363aa",
+    "parent_recipe_sha256": "f2735d956029715ac3c05de0d7fed2090a2a12e2bfdd4cf17522bd7673cfad10",
+    "report_sha256": "7232f2c31019c586f6d2f1168f0c11e81b82b00bf99ddbbeae68f95704ffb996",
+    "instruction_regions": {
+      "dispatch": {
+        "sha256": "be9421f2cf7cb5c866b77f1a7d3d82da3813fc8d366bb12b1022c604dc223b76",
+        "patches_hooks_wraps": []
+      },
+      "cached_lookup": {
+        "sha256": "772bb1611c40bf8488e5e4d0d7adeae964c852b73a5ecd5109a9c8b7991305de",
+        "patches_hooks_wraps": []
+      },
+      "component": {
+        "sha256": "e768c18ec8d9d03662f41175d4f58dcbafdf26d29ef8494a83eb83342a3cf031",
+        "patches_hooks_wraps": []
+      },
+      "file_select": {
+        "sha256": "22678588b06f4aeebd3bffbc21cc86522e542c711a5b1f03f3462c30137c1d0d",
+        "patches_hooks_wraps": []
+      },
+      "ordinary_selector": {
+        "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+        "patches_hooks_wraps": []
+      },
+      "ordinary_component": {
+        "sha256": "6a74fcba2823af7d97eda50cd0ad8b9c33c1961e260727c6c0a3c0f97ae27ed4",
+        "patches_hooks_wraps": []
+      },
+      "weak_construct": {
+        "sha256": "17ddace5f707b2b25c4def32e6736275190f84077d426c72577da81248e407d7",
+        "patches_hooks_wraps": []
+      },
+      "weak_assign": {
+        "sha256": "451c33515af2d911f7347d3411a6ccd6039c0b95e2114b1ccf27cf29f272c281",
+        "patches_hooks_wraps": []
+      },
+      "weak_resolve": {
+        "sha256": "3abb46830d8bc114dd195ea74d820a97c26e394687787648aeb306fd9d7bd5ae",
+        "patches_hooks_wraps": []
+      },
+      "weak_destruct": {
+        "sha256": "52e960051d6d58ea8a3fafe561815d19833d7ec55634ac8e6effb7e55ef5fbb7",
+        "patches_hooks_wraps": []
+      },
+      "completion": {
+        "sha256": "212396ab9ee1f3cf3102b596febcd560b45450f4fe87364c097dba6e98e9612c",
+        "patches_hooks_wraps": []
+      },
+      "virtual_348": {
+        "sha256": "aabd205c59f5a2ae488fe7441a532856f43654015b0bf5af7c8432912465f8b7",
+        "patches_hooks_wraps": []
+      },
+      "virtual_34c": {
+        "sha256": "e3452fa802bdfe1b18ffd3b67033984b4603e86602cc9ed691e76847fc79078b",
+        "patches_hooks_wraps": []
+      },
+      "virtual_354": {
+        "sha256": "026246cc7946775b48fb6ea4c81af8bf1f4f26c7ec6e6860efe2d844ae3b3d61",
+        "patches_hooks_wraps": []
+      },
+      "virtual_358": {
+        "sha256": "10df3be55610022dfeec57c1244851d3813774c78ae6a7045d25290789670d24",
+        "patches_hooks_wraps": []
+      },
+      "virtual_360": {
+        "sha256": "80fc0dd2b4653b7a4509d180a150fce5393ca9d8ac6dba09665a52206b1c4648",
+        "patches_hooks_wraps": []
+      },
+      "virtual_36c": {
+        "sha256": "9e0e5ea7590e9791c1edceb8c8b50dbaf78089c18360326197d2b592066343c1",
+        "patches_hooks_wraps": []
+      },
+      "virtual_394": {
+        "sha256": "80d36d77fa65a3623972561226947e2c614433bd9faa6b542e9d002d80ed787b",
+        "patches_hooks_wraps": []
+      },
+      "virtual_384": {
+        "sha256": "02f5809cdc57574870c6050ddae10649bf644b20dc560e8d0c1746f211931901",
+        "patches_hooks_wraps": []
+      },
+      "virtual_378": {
+        "sha256": "7a5468550bccca2842d4274987bb8274bc3758e1e0789082905d1741a62b4854",
+        "patches_hooks_wraps": []
+      },
+      "virtual_3b4": {
+        "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+        "patches_hooks_wraps": []
+      },
+      "virtual_3c4": {
+        "sha256": "6a74fcba2823af7d97eda50cd0ad8b9c33c1961e260727c6c0a3c0f97ae27ed4",
+        "patches_hooks_wraps": []
+      },
+      "virtual_3a4": {
+        "sha256": "50e6ec0e82dacc7910a995e3cf0fa401a58041ba5578578fd2dd3c356e80ad1e",
+        "patches_hooks_wraps": []
+      }
+    },
+    "original_data_sha256": {
+      "actor_virtual_table": "e6120722733792533c27c4de76866ecf47c0323052618772455f1ad04338bac2",
+      "category_dispatch": "18ddbbc2d48ae050e794d80b58d29095c85b57d4ad492aa2c77ae8ab2cb8c7cf",
+      "file_dispatch": "858981f963ace8dd5d609e9315992f931312256775c1c5c245d585a6257a108f"
+    },
+    "positive_cases": 260,
+    "unique_executed_instructions": 569,
+    "coverage": "216 cached-dispatch contexts, four matching-child cache cases and 40 deferred-delivery contexts.",
+    "execution": "Original dispatcher, relevant virtual predicates, component acquisition, default file mapping, cached lookup, source readiness, weak-handle methods and publication/completion callbacks execute.",
+    "providers": "Model lookup/application, absent component metadata, request-context allocation, deferred queue submission and context freeing remain explicit providers.",
+    "queue_limit": "The queue provider captures the original callback/context/target arguments. It does not execute the deferred worker or establish resource ownership while queued.",
+    "dispatcher_limit": "The complete dispatcher body is loaded, but only the category-six, zero-secondary-selector cached path is qualified.",
+    "checks": "Exact file IDs, cache-root selection/marker, publications, component marker, captured identity/component fields, callback effects and context release.",
+    "mutation_controls": {
+      "cache_file_match": "Inverting file equality selects the wrong cached entry.",
+      "cache_mark": "Omitting the cache marker changes the selected root metadata.",
+      "ready_gate": "Inverting readiness changes immediate versus deferred behavior.",
+      "weak_identity": "Inverting identity comparison changes completion admission.",
+      "delivery_cleanup": "Omitting context release leaves the captured completion context unfreed.",
+      "root_filter": "Accepting a matching child instead of its root changes selection and marker effects."
+    }
+  },
+  "observations": [
+    {
+      "name": "category_six_file_selection",
+      "contract": "The covered dispatcher acquires component 9, preserves its encoded component tag, and maps its nonzero low 12-bit index through selector 0.",
+      "bridge": "Controlled index 272 selects file 1572 through the actual dispatcher path.",
+      "limit": "Zero indices, other categories, other member classifications and uncached resource creation are outside this study."
+    },
+    {
+      "name": "cached_root_selection",
+      "contract": "Cached lookup selects a matching root entry. A matching child entry is skipped even when its file tag equals the requested file ID.",
+      "marker": "Lookup sets an opaque marker on the selected root for both tested readiness states.",
+      "ownership": "The lookup does not add a tested root owner. Model-provider ownership and deferred-worker retention remain outside this fixture."
+    },
+    {
+      "name": "ready_source_publication",
+      "contract": "A ready cached root reaches the original component callback immediately. The covered category/selector combination changes fallback publication and preserves primary publication.",
+      "model_unavailable": "Publication still changes when both controlled model providers return none. That path leaves the component marker unchanged.",
+      "model_available": "The accepting model-application provider and absent-metadata path reach the component marker."
+    },
+    {
+      "name": "deferred_source_request",
+      "contract": "A non-ready cached root leaves publication unchanged and creates a completion context. Queue submission captures the callback, actor target and source reference.",
+      "identity": "The context carries an actor-instance token, weak actor handle, component key and selected file ID.",
+      "limit": "The actual worker, automatic delivery timing and queue-held resource lifetime are unqualified."
+    },
+    {
+      "name": "weak_handle_completion_gate",
+      "contract": "Completion resolves the stored registry index only when the descriptor identity flag is valid and its identity word matches. Missing or mismatched identity skips publication.",
+      "terminology": "The compared word is not established as a generation counter. Its producer and live meaning remain unqualified."
+    },
+    {
+      "name": "instance_and_readiness_delivery",
+      "contract": "A resolved, ready delivery enters the publishing phase. A changed actor-instance token suppresses its publication effects.",
+      "non_ready": "A resolved non-ready delivery enters the mark-only phase. It can set the component marker despite a changed actor-instance token.",
+      "scope": "The weak identity is held unchanged in that controlled case. Actual reset/cancellation ordering and failure-delivery reachability remain unqualified."
+    },
+    {
+      "name": "completion_cleanup",
+      "contract": "Each tested completion destroys its stored weak handle and releases its context, including unresolved actor identities and rejected instance tokens."
+    }
+  ],
+  "examples": {
+    "ready_bee_index": {
+      "scenario": "cached_category_six_dispatch",
+      "inputs": {
+        "model_index": 272,
+        "root_state": 0,
+        "model_provider_available": true,
+        "target_second_in_cache": true,
+        "request_argument": 4294967295
+      },
+      "output": {
+        "file_id": 1572,
+        "fallback_published": true,
+        "component_marked": true,
+        "cache_marker_set": true,
+        "root_owners": 1,
+        "deferred_request_count": 0
+      }
+    },
+    "deferred_bee_index": {
+      "scenario": "cached_category_six_dispatch",
+      "inputs": {
+        "model_index": 272,
+        "root_state": 1,
+        "model_provider_available": true,
+        "target_second_in_cache": true,
+        "request_argument": 4294967295
+      },
+      "output": {
+        "file_id": 1572,
+        "fallback_published": false,
+        "component_marked": false,
+        "cache_marker_set": true,
+        "root_owners": 1,
+        "deferred_request_count": 1
+      }
+    },
+    "identity_rejected": {
+      "scenario": "deferred_cached_source_delivery",
+      "inputs": {
+        "delivery_root_state": 0,
+        "identity_change": "weak_identity_changed",
+        "model_provider_available": true,
+        "target_second_in_cache": true
+      },
+      "output": {
+        "file_id": 1572,
+        "actor_handle_resolved": false,
+        "fallback_published": false,
+        "component_marked": false,
+        "context_freed": true
+      }
+    },
+    "non_ready_stale_instance": {
+      "scenario": "deferred_cached_source_delivery",
+      "inputs": {
+        "delivery_root_state": 1,
+        "identity_change": "instance_changed",
+        "model_provider_available": true,
+        "target_second_in_cache": true
+      },
+      "output": {
+        "file_id": 1572,
+        "actor_handle_resolved": true,
+        "fallback_published": false,
+        "component_marked": true,
+        "context_freed": true
+      }
+    }
+  },
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the appearance/lifecycle extraction. Keep source acquisition before Requests and one active publication owner.",
+    "identity": "Keep registry identity, actor-instance token, component identity and resource identity distinct. Do not replace their checks with one inferred generation value.",
+    "availability": "Separate cached lookup from current readiness. Non-ready cached resources can already have stable reference tokens.",
+    "cleanup": "Give deferred contexts and retained resources explicit owners. Qualify queue-worker retention and cancellation before native integration.",
+    "profile": "No production profile changes. Changed failure/reset handling requires a separately specified baseline or enhancement contract."
+  },
+  "remaining_acceptance": [
+    "Uncached file loading, deferred worker registration, resource retention, error delivery and cancellation.",
+    "Actual constructor/packet mapping to category, member selectors and model indices.",
+    "Real model application/metadata, complete replacement and disconnect behavior.",
+    "Registry identity-word writers, actor reset timing and thread serialization.",
+    "Matched native/reference live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. No production behavior was edited."
+}

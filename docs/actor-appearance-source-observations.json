@@ -348,5 +348,6 @@
     "Matched native/reference live verification."
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
-  "implementation_separation": "Only ignored research/receipt artifacts and public specifications changed. No production source was edited."
+  "implementation_separation": "Only ignored research/receipt artifacts and public specifications changed. No production source was edited.",
+  "cached_dispatch_extension": "docs/actor-cached-source-dispatch-observations.json"
 }
