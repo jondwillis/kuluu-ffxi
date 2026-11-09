@@ -230,5 +230,10 @@
     "native_sources_match_main": true,
     "all_owned_processes_exited": true,
     "account_used": null
+  },
+  "additional_signed_channel_qualification": {
+    "contract": "docs/skeletal-signed-channel-observations.json",
+    "clarification": "The earlier nonzero-role rejection cases do not establish one rejection rule for both sampling paths. Initial admission, partial writes and merge fallback differ.",
+    "implementation": "Use the expanded contract before changing signed-channel decoding or admission."
   }
 }

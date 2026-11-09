@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-tgki.1",
+  "scope": "Original initial and merge sampler behavior for signed channel markers. Research only.",
+  "identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Original instructions run in a bounded interpreter with initialized synthetic contexts. No live client, account, server, asset pack or graphics baseline was exercised."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/signed-channel-admission-20261108/verify.py",
+    "verifier_sha256": "c28589a1702e9a4f2308c468371e74cbf16bf8522839354cd423282178f3df12",
+    "probe_sha256": "104f45e9e8111b2562d1f3750c154e2a8940115e5170535a43d19ed400d8ed94",
+    "direct_adapter_sha256": "21b736b0378fffacbff6332bb23ab50b97c886afb7b8ac9785529f60e58a56ee",
+    "report_sha256": "43e472a32081d7633b4c7d21d730ff212b01c91d251b740ce09bdab977735efa",
+    "cases_sha256": "d417914a7f93c91e0a7aa8acb6c8ceb51fd70eab22633beda756d98420689e63",
+    "instruction_span_sha256": {
+      "owner": "a5f2c6cbc3f4ad779eb831838d233f36afe1f74d9d312093e073bb6f84f6562c",
+      "clear": "cfb6b8a1991ff40bd7515f0a7fa58e3c1e69a3cc1b053cfcece9d80fe89ce3d5",
+      "finish": "784a09f0d8f565203707149f04dbefb0041893334689aa8485f37f02a879790b",
+      "ancestor": "7a1142d4c747ad160ae7ceced6ab8b0a762752fae337210f85895146fb9be31a",
+      "component_a": "b7ebf5e82a426fd44b4c331ac4d327f81e26cdf4ecd21393b5e9b33a81a4f909",
+      "component_b": "c96d6f0718c157777f752a078523000c81fc5d37ff30eed133b963c1af7d8292",
+      "list_head": "dadecdeeff0b9454fd9dc08c558a9148187b2b1bec017fe8b92430570b86012a",
+      "reference_index": "77882af1ed51df9b961fc85e1a50c56c02f9127ee98eb4cd8defb2b67e7d18b9",
+      "reference_record": "36f4debcc8cf1227915cbd889959e6c51e9a4753ace5b56b76aa0d8436e5b95a",
+      "reference_table": "861c5083d44d25ee9dd0c4cc5d6d5087dbb9ff35c95e99bbc043d6e0d8eab34a",
+      "constructor": "301e080db11dd6e20740a2620865570dc5da07c7163fcc0428e95434801515fa",
+      "destructor": "4e6e52a92bdc39d9ebcffb3c67c228d4d3fd7af805cfafcd85446738f0ba1805",
+      "prepare": "ddaa936fd6be4209cc59773a796cb48d10ad8cdf80f92c822fd517e0dc3eac01",
+      "pose_pass": "7c5965a16c6610eebfbce76e6fd2692daa2652f36927f3b1d2d4fc776432e2b8",
+      "layer": "4b596bb1d03d4e9a0fb37e45830a48b84f85f8aaf3c74d9a0ea8d51733f2df1b",
+      "layer_count": "bfb8469202c92f7325f58eeaa127db8f1af86f3e5e8e0fab5ccf1cfa934c66c4",
+      "clip": "f1ba7683bb437bdda7c932f890d9761028120219c6ae6118bb5b5a2754b8bb7a",
+      "policy": "cb062ad0287eface88ab66c16263731936ebc87636c9ab15351a00816ffad98d",
+      "publish_claim": "410f3744762d5aa4c9ae9b8f63eb0852a5b1db78f5eac8294fc9dd6a36a9569b",
+      "initial_sampler": "23523d8d2d0d9cd747600de54ab7fc520bb1acc95fd14b036f51265e3cbb2203",
+      "merge_sampler": "66b0c97a995f6fc60e5a1b9ca115851ed08a80a0bb6334a545c957e14c6fc366",
+      "vector_merge": "9fdee59a81054c380d4e412fe2ac5f3f8ad1d32f885e9d726d38d532716813bd",
+      "quaternion_merge": "b0d9e05ef34994fb06134057bffc2235845de12e8f65ea8ecbd2f54106795feb",
+      "quaternion_constructor": "d1b0800bb779c0422ef79ba903e2f0a793d9e932095eb34c4715f6dad65866e3",
+      "quaternion_initialize": "d1203fc53b2629e3bf141c5f7003fb94bd96cf4d06a2901c33e8a6f9e0b6b004",
+      "quaternion_destructor": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e"
+    },
+    "instruction_coverage": {
+      "owner": 0,
+      "clear": 0,
+      "finish": 0,
+      "ancestor": 0,
+      "component_a": 0,
+      "component_b": 0,
+      "list_head": 0,
+      "reference_index": 0,
+      "reference_record": 0,
+      "reference_table": 0,
+      "constructor": 0,
+      "destructor": 0,
+      "prepare": 0,
+      "pose_pass": 0,
+      "layer": 0,
+      "layer_count": 0,
+      "clip": 0,
+      "policy": 0,
+      "publish_claim": 0,
+      "initial_sampler": 259,
+      "merge_sampler": 265,
+      "vector_merge": 0,
+      "quaternion_merge": 87,
+      "quaternion_constructor": 6,
+      "quaternion_initialize": 6,
+      "quaternion_destructor": 1
+    },
+    "original_contexts": 1792,
+    "tolerance_absolute": 1e-05,
+    "private_mutations": [
+      {
+        "name": "bypass_initial_role_gate",
+        "actual": [
+          0.125,
+          0.25,
+          0.375,
+          0.5,
+          40.0,
+          41.0,
+          42.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "baseline": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "name": "bypass_merge_role_gate",
+        "actual": [
+          0.0625,
+          0.125,
+          0.1875,
+          0.75,
+          25.0,
+          26.0,
+          27.0,
+          1.5,
+          2.0,
+          2.5
+        ],
+        "baseline": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          5.0,
+          5.5,
+          6.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ],
+    "arithmetic": "Bounded original-instruction execution with Python floating-point operations. This is not bit-exact x87 hardware proof.",
+    "providers": "Standard integer conversion, resource readiness, handle resolution and three-component copying retain the previous overlay adapter boundaries.",
+    "exclusions": "Covered original instruction spans avoid declared reference patches, hooks and wrappers."
+  },
+  "prerequisites": {
+    "roles": "Zero through six, passed explicitly to each sampler.",
+    "markers": "Every component-marker subset for quaternion, translation and scale groups. Constant and dynamic references are separate cases.",
+    "channels": "Finite synthetic authored values with three dynamic keys. Sampling occurs at key clock one quarter; merge weight is one half.",
+    "destination": "Two prior records: identity rotation with unit scale, and a non-default quaternion with distinct translation and scale.",
+    "target": "A nonroot record. Root scale policy remains covered separately in the overlay observations.",
+    "whole_pose_probe": "A separate 364-context diagnostic covers three-bone fallback and overlay scratch behavior. It is not the scalar acceptance matrix.",
+    "combination_scope": "One channel group varies at a time. Cross-group marker combinations remain unqualified."
+  },
+  "observations": [
+    {
+      "name": "retain_marker_and_reference",
+      "contract": "Quaternion and translation markers remain distinct from their numerical sample references. Role-zero sampling accepts the tested marked constant and dynamic channels.",
+      "coverage": "Every component subset and both direct sampling paths."
+    },
+    {
+      "name": "initial_quaternion_base",
+      "contract": "A marked quaternion component in roles one through four makes initial sampling decline admission and reset the destination to identity rotation, zero translation and unit scale.",
+      "coverage": "All marker subsets, both reference kinds and both prior records."
+    },
+    {
+      "name": "initial_quaternion_overlay",
+      "contract": "In roles five and six, initial sampling declines admission after writing quaternion components preceding the first marker. Remaining quaternion components and vectors retain prior values.",
+      "coverage": "Both prior records distinguish retained fields from default initialization. Prefix values come from the lower key before interpolation."
+    },
+    {
+      "name": "merge_quaternion_base",
+      "contract": "In roles one through four, a marked quaternion component blends a partially filled quaternion toward the destination. Translation blends toward zero; scale blends toward one.",
+      "coverage": "The candidate starts at identity rotation. Components preceding the first marker use lower-key values. Shortest-side raw quaternion blending matches scalar expectations."
+    },
+    {
+      "name": "merge_quaternion_overlay",
+      "contract": "In roles five and six, a marked quaternion component leaves the destination unchanged during merge sampling.",
+      "coverage": "All marker subsets, both reference kinds and both prior records."
+    },
+    {
+      "name": "initial_translation_marker",
+      "contract": "A marker on the first translation component makes nonzero-role initial sampling decline admission and write zero translation. Sampled quaternion and scale values remain.",
+      "coverage": "Other translation components do not trigger this admission rule. Role zero accepts the tested marker."
+    },
+    {
+      "name": "merge_translation_markers",
+      "contract": "Merge sampling accepts the covered translation markers in every role and samples their numerical references normally.",
+      "coverage": "Every component subset, both reference kinds and both prior records."
+    },
+    {
+      "name": "scale_reference_distinction",
+      "contract": "The covered scale markers do not create a role admission gate. Marked dynamic references sample normally. A marked zero reference takes a dynamic lookup path.",
+      "coverage": "The marked zero lookup reads the start of the controlled pool instead of the inline constant. Its value depends on pool contents."
+    },
+    {
+      "name": "admission_is_separate_from_writes",
+      "contract": "Declining initial admission does not imply an untouched destination. A merge can also alter a destination despite a marked quaternion component.",
+      "coverage": "Reset, partial-write and preserved-destination cases are independently distinguished."
+    }
+  ],
+  "installed_incidence": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/signed-channel-admission-20261108/incidence.py",
+    "verifier_sha256": "df0b26c529a3ad043d8eab82124f1f967614a88b30cd28c6b1d2f445784251f1",
+    "asset_adapter_sha256": "4f75e576bb3422bbe0d78cd898f91a143944ee368abb771e0ae0c3569a9a2e4b",
+    "report_sha256": "10df02842e7de15b529ee3d6deda1f9c4f2b5854061bea1ab5da681f10ec7b78",
+    "assets": {
+      "1572": {
+        "path": "ROM/172/70.DAT",
+        "sha256": "8e47d1510957a0f9cbdbe2def8a5bffa086f51801f255f006b358a405f19d392"
+      },
+      "7072": {
+        "path": "ROM/27/82.DAT",
+        "sha256": "876ac423db19a85fa2bbf8ca41f53bad09fb6a3c064f864572998cd33f91674f"
+      },
+      "7075": {
+        "path": "ROM/27/85.DAT",
+        "sha256": "3b2a34d19d06a2f3ee9890938052528ff679f8af3c7565365575e8c49ba1a8b2"
+      },
+      "9672": {
+        "path": "ROM/32/13.DAT",
+        "sha256": "1562f3017d04abd67d4350865b01b8e4163c9dc59698122022554f4e4a20b911"
+      }
+    },
+    "file_table_sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+    "volume_table_sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+    "raw_clips": 257,
+    "flagged_clips": 222,
+    "signed_fields": {
+      "rotation": 10112,
+      "translation": 0,
+      "scale": 0
+    },
+    "dynamic_markers": 0,
+    "marked_records": 2528,
+    "component_subsets": "All four quaternion components are marked in every marked record found.",
+    "scope": "Four selected installed files only. This scan precedes any original runtime preparation or file-specific rewriting."
+  },
+  "native_reproduction": {
+    "source": "ffxi-dat/src/skel_anim.rs",
+    "source_sha256": "262a6abce03bbc65ee9a383b67598d7483a3c3512ce9355656070cb98543bce3",
+    "diagnostic_source_sha256": "96b507cf16f30631f4892ffa6c0025266dd0e4514db4bdc983d93235d34a7060",
+    "probe_sha256": "f698d6324debf3dbdfa9eb165310d6425d6ebb2b5760a45fd870aecad232a7f3",
+    "command": "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py test -p ffxi-dat --lib diagnostic_signed_rotation_survives_decoding",
+    "result": "Expected test failure: decoding removes the marked quaternion record before a playback role is known.",
+    "cleanup": "Temporary source edits restored and byte-compared. The diagnostic process exited; no GPU, account or server was used."
+  },
+  "implementation_direction": {
+    "owner": "ffxi-dat retains channel metadata and authored samples. ffxi-actor owns role-aware sampling and pose admission. ViewerCorePlugin remains integration owner.",
+    "semantic_boundary": "Keep per-component markers, sample lookup, destination writes and admission claims distinct. A whole-record rejection Boolean is insufficient.",
+    "role": "Use the active semantic sampling role. Do not infer an explicit overlay role from a resource suffix.",
+    "lifecycle": "Preserve lower-layer fallback, transient claims, overlay scratch cleanup, snapshots and clip removal.",
+    "composition": "Reuse kuluu-next-7m8.11.1 extraction and one active pose owner. Qualify whole-pose output after integration.",
+    "independence": "Implement from this address-free contract in a later turn. No production decoder or actor changes were made during research."
+  },
+  "limitations": [
+    "The direct matrix uses one quarter-key clock and half merge weight on a nonroot record.",
+    "Cross-group marker combinations remain unqualified.",
+    "Selected installed files contain no dynamic markers or signed vector fields. Those cases have synthetic execution evidence.",
+    "Runtime preparation can generate additional markers; file-specific rewriting remains kuluu-next-16kj.",
+    "Marked scale zero-reference behavior has no selected installed-file example.",
+    "No rendering, live actor selection, network dispatch or effective reference settings were exercised.",
+    "Existing native mask and overlay composition gaps remain separate acceptance."
+  ],
+  "related": [
+    "docs/skeletal-overlay-policy-observations.json",
+    "docs/skeletal-layer-input-producer-observations.json",
+    "docs/skeletal-terminal-key-observations.json"
+  ],
+  "private_evidence": "artifacts/signed-channel-admission-20261108"
+}
