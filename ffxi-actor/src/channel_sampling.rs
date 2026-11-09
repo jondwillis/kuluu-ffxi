@@ -73,7 +73,11 @@ pub fn initial_sample(
     })
 }
 
-fn blend(prior: KeyFrameTransform, incoming: KeyFrameTransform, weight: f32) -> KeyFrameTransform {
+pub(crate) fn blend(
+    prior: KeyFrameTransform,
+    incoming: KeyFrameTransform,
+    weight: f32,
+) -> KeyFrameTransform {
     KeyFrameTransform {
         rotation: interpolate_rotation_raw(prior.rotation, incoming.rotation, weight),
         translation: std::array::from_fn(|i| {
