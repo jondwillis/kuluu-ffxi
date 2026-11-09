@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Partial evidence. Complete actor teardown, live class mapping, ownership handoff and asynchronous request cancellation remain open.",
+  "scope": "Original resource-slot reservation/assignment and an identified actor source-cleanup stage. Controlled execution only; no production behavior changes.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions; no community implementation or reconstructed source is used as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled resource headers, free chains, publications and actor lists. No live client, server, rendering, fonts, packs, addons or overlays.",
+    "predecessor": "docs/actor-source-reclamation-observations.json"
+  },
+  "allocation_method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/slot_reuse.py",
+    "recipe_sha256": "39054fffd7bf9b66d89acd2f052440629567aed3d181b8e78a0aefa5f9c912ba",
+    "parent_recipe_sha256": "73c90cc640f66f884b47752da48ae4a5934991a75eb1ba2b95f8a5f4fc1ff82f",
+    "report_sha256": "e0d6fb411636b535225f501facd2a198ea7e7ab2dcf44ac845876b1fa96e9a6b",
+    "instruction_regions": {
+      "dispose": {
+        "sha256": "6683458d63c2c97974d3d397a5ad2661fada8141313b6d4cbf0fd6f4d8647d80",
+        "patches_hooks_wraps": []
+      },
+      "reclaim": {
+        "sha256": "253b24e5dc87ba6839fe7949d5d72c3b046a45c0bfaf975f01357a8271883031",
+        "patches_hooks_wraps": []
+      },
+      "delete": {
+        "sha256": "bf8a5383a12af71246727bd0fadf56e49cd9926e87aec8c1e7ad55712444f412",
+        "patches_hooks_wraps": []
+      },
+      "manager_detach": {
+        "sha256": "33985743fe0e6640185b328e896d472fe049567b9a3d18157d205be422217aef",
+        "patches_hooks_wraps": []
+      },
+      "unlink": {
+        "sha256": "9bc07c5c634d57c4a97935213444905e7518b8f2c7a83dc38dd474398e895ac7",
+        "patches_hooks_wraps": []
+      },
+      "slot_release": {
+        "sha256": "c67a342f71bfb34884e22cb591a3c420099f2a930c2302b441da3d5d4fa27e82",
+        "patches_hooks_wraps": []
+      },
+      "slot_reserve": {
+        "sha256": "e4b76d418f2f908cbdc1505efbb6383ac0be2d02b4d6a20a639712525c44b021",
+        "patches_hooks_wraps": []
+      },
+      "slot_assign": {
+        "sha256": "ab85a8b1765ee9c166c96efaed6652dce618580d2f0a5a4309f6bc32f17fccaa",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 15,
+    "unique_executed_instructions": 267,
+    "mutation_controls": [
+      "assign_backlink",
+      "assign_population",
+      "reserve_zero"
+    ]
+  },
+  "cleanup_method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/teardown_stage.py",
+    "recipe_sha256": "899729e1694e91af1b04bcc3b590cf075e28b4d8e7bd15d07df93a2efd0fe810",
+    "parent_recipe_sha256": "73c90cc640f66f884b47752da48ae4a5934991a75eb1ba2b95f8a5f4fc1ff82f",
+    "report_sha256": "333e3c9beed5915dc3acd6f3c9b5110c62923a9ea5ce1fe3a9c024100eb6ecc3",
+    "instruction_regions": {
+      "actor_source_cleanup_stage": {
+        "sha256": "990d45646ab980bbfb58d32e04bb9d9666b1a6984a930c265ae0646f1ea8ffd3",
+        "selection": "identified interior actor destructor stage",
+        "patches_hooks_wraps": []
+      },
+      "attached_cleanup": {
+        "sha256": "36e6d1b6f61b117c7aeb98fabe2f7c2c560d8be60fb4107255dad13d4bbaa7cc",
+        "patches_hooks_wraps": []
+      },
+      "local_cleanup": {
+        "sha256": "51b2e0a9b2b0d4136a8cd1e0a07c6038bf093ee85cbe7f2c92b8fbc3a0f45a5e",
+        "patches_hooks_wraps": []
+      },
+      "local_unlink": {
+        "sha256": "e2af637f74abff3297869ab0c4e1c8fb3a1f1b9e9a521e04d9b80e7e240ad6c1",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 162,
+    "unique_executed_instructions": 313,
+    "mutation_controls": [
+      "owner_release",
+      "disposal"
+    ]
+  },
+  "execution_boundaries": {
+    "allocation": "Complete original reservation and assignment functions execute with previously qualified reclamation, borrowed getter, structural validation and root readiness.",
+    "cleanup": "The identified destructor stage executes through attached-list cleanup, local-list traversal/unlinking, source-owner release and disposal.",
+    "providers": "Attached-list leaf cleanup advances controlled heads. Local virtual destructors record order and poison their next-link. Resource callbacks use the preceding reclamation adapters.",
+    "excluded": "The full actor constructor/destructor, real attached/local destructor implementations, model replacement, thread scheduling and upstream callbacks do not execute."
+  },
+  "observations": [
+    {
+      "name": "resource_slot_assignment",
+      "contract": "A resource with an existing slot returns that slot without consuming the free chain or changing occupancy.",
+      "new_resource": "Without an existing slot, assignment consumes the free head, writes the resource into that slot, records the resource backlink, and increments occupancy.",
+      "exhaustion": "An empty free chain returns an empty output. The tested fresh resource retains an empty backlink and occupancy stays unchanged."
+    },
+    {
+      "name": "slot_reservation",
+      "contract": "Reservation consumes the free head and clears its contents. It does not assign a resource backlink or increment occupancy at this boundary.",
+      "limit": "The callers and intended uses of reservation remain unqualified."
+    },
+    {
+      "name": "borrowed_token_reuse",
+      "contract": "After an unowned controlled resource is reclaimed, assignment reuses its released slot. An unchanged borrowed publication then resolves to the replacement.",
+      "readiness": "The reused token passes structural validation. Readiness follows the replacement root state in the tested ready and non-ready cases.",
+      "retained": "An additional owner prevents reclamation. Assignment uses another free slot, and the old borrowed publication continues to resolve to its retained resource.",
+      "limit": "These boundaries do not compare a generation tag. This is not proof that a live actor retains a stale publication through resource destruction."
+    },
+    {
+      "name": "actor_cleanup_order",
+      "contract": "The selected actor destructor stage clears the first attached list, then the second attached list, then the local list.",
+      "source": "Only afterward does the stage release the primary source owner and invoke disposal, when the publication and resource are present.",
+      "providers": "Leaf providers leave source ownership unchanged. Their observed ordering does not establish their real ownership effects."
+    },
+    {
+      "name": "local_cleanup_cursor",
+      "contract": "Local traversal caches the next node, unlinks the current node, and calls its virtual destructor. The head becomes empty.",
+      "control": "Poisoning the current next-link in the destructor does not truncate the tested one-node and three-node traversals."
+    },
+    {
+      "name": "primary_source_cleanup",
+      "contract": "Absent or empty publications skip primary-source release and disposal. A live publication releases one owner before disposal.",
+      "retained": "With an additional owner, disposal produces no reclamation callbacks. Without that owner, the controlled resource reaches detach and destruction.",
+      "field_lifetime": "The selected stage does not clear the primary publication token. The surrounding actor is being destroyed; subsequent field use is not established."
+    }
+  ],
+  "coverage": {
+    "allocation": "Six assignment contexts, three reservation contexts and six controlled reuse contexts. Exact slot, backlink, free-head, occupancy and readiness assertions.",
+    "cleanup": "162 contexts cover absent, empty and live publications; optional additional ownership; and zero, one or three nodes in each list.",
+    "mutation_checks": "Removing assignment backlink, occupancy increment, reservation clearing, primary-owner release or disposal causes a targeted assertion failure."
+  },
+  "examples": {
+    "unowned_reuse": {
+      "scenario": "borrowed_token_after_reclamation",
+      "inputs": {
+        "old_resource_held": false,
+        "replacement_root_state": 0
+      },
+      "output": {
+        "reused_same_slot": true,
+        "publication_token_unchanged": true,
+        "observed_resource": "replacement",
+        "structural_validation": true,
+        "ready": true
+      }
+    },
+    "retained_resource": {
+      "scenario": "borrowed_token_after_reclamation",
+      "inputs": {
+        "old_resource_held": true,
+        "replacement_root_state": 0
+      },
+      "output": {
+        "reused_same_slot": false,
+        "publication_token_unchanged": true,
+        "observed_resource": "old",
+        "structural_validation": true,
+        "ready": true
+      }
+    }
+  },
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the existing appearance/lifecycle extraction. Acquisition remains before Requests with one active publication owner.",
+    "identity": "Keep actor-instance identity, resource ownership and slot identity distinct. A structurally valid borrowed token alone does not prove the same resource generation.",
+    "cleanup": "Preserve observed cleanup ordering. Establish real leaf-destructor and model effects before transferring complete lifecycle ownership.",
+    "profile": "No baseline or enhanced selection changes. New generation policies require a separately specified contract and explicit profile treatment."
+  },
+  "remaining_acceptance": [
+    "Actual actor/class mapping and resource providers for installed models.",
+    "Model application, old-source release, equipment replacement and real leaf cleanup.",
+    "Complete initialization/destruction, unload/disconnect and thread serialization.",
+    "Request cancellation, callback ordering and the live prevention of stale publications.",
+    "Matched native/reference live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+}

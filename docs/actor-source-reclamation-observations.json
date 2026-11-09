@@ -146,5 +146,6 @@
     "Live actor/class mapping, unload/disconnect and matched native/reference verification."
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
-  "implementation_separation": "Research adapters remain ignored. Public specifications contain semantic contracts. Independent production implementation remains separate."
+  "implementation_separation": "Research adapters remain ignored. Public specifications contain semantic contracts. Independent production implementation remains separate.",
+  "allocation_and_cleanup_extension": "docs/actor-source-slot-lifetime-observations.json"
 }
