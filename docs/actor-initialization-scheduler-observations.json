@@ -1,0 +1,278 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.2",
+  "parent": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Partial scheduler and actor-readiness evidence. Full actor retirement, disconnect and live reachability remain open.",
+  "scope": "Original scheduler construction, registration, intrusive queue updates, task dispatch, ticks, detachment and actor initialization predicates.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions; no community implementation or reconstructed source is used as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled scheduler storage, actors, source publications, predicate inputs and task allocation. No live client, server, rendering, fonts, packs, addons or overlays.",
+    "predecessors": [
+      "docs/actor-initialization-task-observations.json",
+      "docs/named-source-provider-observations.json"
+    ],
+    "mapping_limit": "Categories remain opaque. The shared actor-handle resolver is controlled; it is not labeled player identity."
+  },
+  "scheduler_method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/initialization_scheduler.py",
+    "recipe_sha256": "2f412a57a3d7b9db2d0250e4cdb67c25d9a5b627db67607c8f9e62311a50723c",
+    "report_sha256": "ebba731f77f4dd6f8aa93f71d51c8186d7b8e58d7b744599146ca50d36b2e242",
+    "instruction_regions": {
+      "scheduler_constructor": {
+        "sha256": "b49f836e83d5c34555d626b452d26aa32cca0543e664a068219b3db4aa1b591c",
+        "patches_hooks_wraps": []
+      },
+      "scheduler_tick": {
+        "sha256": "0d986d0ec68d800f52abee12d7531f05d2d25775243a8fd972a02ae6a62391fe",
+        "patches_hooks_wraps": []
+      },
+      "scheduler_append": {
+        "sha256": "208f90b68c0270053303bf65286e06086bd9086b762452deebfebc45ebaffa83",
+        "patches_hooks_wraps": []
+      },
+      "scheduler_register": {
+        "sha256": "65caf0807b1b14ebad0a2fd635f1d9f68f56b71081f09ab7c5f6d3d511e16420",
+        "patches_hooks_wraps": []
+      },
+      "scheduler_priority_insert": {
+        "sha256": "142dee42aa644ecfe719f466c81c1a418fc7b8ae61bd2db72df86ec92d3ec4ad",
+        "patches_hooks_wraps": []
+      },
+      "scheduler_unlink": {
+        "sha256": "e26aeaed45a61581e340de4467f2677743c266109b0f5b4082a60e06243a7000",
+        "patches_hooks_wraps": []
+      },
+      "detach": {
+        "sha256": "99858480c1276e107b809e831caf3ba4511d8354fb78a0378012c2b3864c5923",
+        "patches_hooks_wraps": []
+      },
+      "dispatch": {
+        "sha256": "285418aa6b62cc68e2ec0da09ff8d132c348af3e53adc4d5c2998400ecb26bcd",
+        "patches_hooks_wraps": []
+      },
+      "task_post_poll": {
+        "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+        "patches_hooks_wraps": []
+      },
+      "actor_admission": {
+        "sha256": "58d61189f2f4db399fbadf84b292d26a4be9948c3414ec78390a79eb9903b462",
+        "patches_hooks_wraps": []
+      },
+      "actor_completion": {
+        "sha256": "cfbbf940ced34856b7df5c90714e2c5337db3832785457e7115ad51e1bb1130b",
+        "patches_hooks_wraps": []
+      },
+      "actor_readiness": {
+        "sha256": "c529ef299868123b4da54ea9f3acdfc38f1fb51c7d6b20c452bdb92542e6d1de",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 34,
+    "unique_executed_instructions": 640,
+    "mutation_controls": [
+      "unlink_next",
+      "tick_pause",
+      "tick_next_cursor",
+      "register_current"
+    ]
+  },
+  "readiness_method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/initialization_readiness.py",
+    "recipe_sha256": "0dbe7fc9bf2a31860e2d368965398358270f86e4b7fd16251e6b0de91d18dba4",
+    "report_sha256": "8908caa38ddce90c82a727356314b517d6d2f5961fc9ea6c079f3581d2ff8516",
+    "instruction_regions": {
+      "actor_admission": {
+        "sha256": "58d61189f2f4db399fbadf84b292d26a4be9948c3414ec78390a79eb9903b462",
+        "patches_hooks_wraps": []
+      },
+      "actor_completion": {
+        "sha256": "cfbbf940ced34856b7df5c90714e2c5337db3832785457e7115ad51e1bb1130b",
+        "patches_hooks_wraps": []
+      },
+      "actor_readiness": {
+        "sha256": "c529ef299868123b4da54ea9f3acdfc38f1fb51c7d6b20c452bdb92542e6d1de",
+        "patches_hooks_wraps": []
+      },
+      "category": {
+        "sha256": "ee40e8b32eeefbf5961e4d450791bcb91f031fc76fd62862454a143727838981",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 445,
+    "unique_executed_instructions": 251,
+    "mutation_controls": [
+      "pending_guard",
+      "fallback_required",
+      "primary_requirement",
+      "actor_match"
+    ]
+  },
+  "recipe_dependencies": {
+    "scheduler_parent_sha256": "a193e11aa6f806fe0dc16d8872102eea9f01305ffbdbd8773b562f413847ab34",
+    "readiness_provider_sha256": "3ec31ab63916b45c50f04c489c940d7c71fb908f2a6f2074a8b9982ed320bcd0"
+  },
+  "virtual_entry_sha256": {
+    "task_post_poll": "6b13cea2304266bc51388fe5a166b38cc685f567ac670ec4edb2ffb4f6fa350a",
+    "actor_admission": "cfe527f9be5cd0c359c499cb8676ef62a4288bda34a03d0860f2270686b0c9aa",
+    "actor_completion": "e68b92a2845085f7039b93343254b09551a18291ed86359e9d5f162bd0d469ba"
+  },
+  "execution_boundaries": {
+    "scheduler": "The original constructor initializes its pool and queue anchors. Original registration, unlinking, dispatch and full tick-loop functions execute.",
+    "tasks": "Original initialization tasks and the selected actor task-cleanup stage execute through original scheduler registration and detachment.",
+    "integration": "Two scheduler scenarios replace both actor predicate providers with the selected original actor methods and actual source-readiness helpers.",
+    "readiness": "Original actor completion, source getters, structural validation, root traversal and root-state predicates execute.",
+    "providers": "Task allocation/freeing, resource-selection callbacks, shared actor-handle resolution, local-list acquisition and the component selector remain controlled.",
+    "safety": "The fixture rejects reads from freed task storage. Node links and scheduler cursors are checked after mutations.",
+    "limits": "Original outer frame scheduling, full actor destruction, disconnect, actual resource selection and live model mappings remain unqualified."
+  },
+  "scheduler_observations": [
+    {
+      "name": "repeated_registration",
+      "contract": "Two deferred starts can register two tasks while the actor field names only the newer task. Older registration is not removed at this boundary.",
+      "idle_order": "With an idle scheduler cursor, the tested insertions enter the default priority group newest first.",
+      "limit": "Repeated start inputs and source-selection effects remain controlled. Live caller frequency is unqualified."
+    },
+    {
+      "name": "admission_and_progress",
+      "contract": "Category-zero tasks wait behind the shared active task. Other tested categories can advance and replace that shared pointer.",
+      "completion": "Readiness one allows destruction. Controlled zero and nonunit readiness results preserve waiting tasks.",
+      "cadence": "Each explicit scheduler call processes its reached queue entries. This does not establish ticks per rendered frame or elapsed-time behavior."
+    },
+    {
+      "name": "owned_task_cleanup",
+      "contract": "The selected actor cleanup stage destroys its newer task and clears the actor field. The older task remains registered and later invokes its callback.",
+      "limit": "The actor remains mapped in the fixture. This proves a gap in that selected stage, not a callback after complete live actor destruction."
+    },
+    {
+      "name": "pause_and_resume",
+      "contract": "A nonzero scheduler pause word skips the task callback. Clearing it permits the tested task to progress and complete."
+    },
+    {
+      "name": "mutation_safe_cursor",
+      "contract": "Deletion of the prefetched next task during the current callback updates the scheduler continuation, so the removed task is not dispatched.",
+      "insertion": "A task registered during a callback enters after the current entry and is processed later in that same scheduler pass."
+    },
+    {
+      "name": "integrated_pending_marker",
+      "contract": "With the original actor predicates, a pending actor marker prevents task completion. Clearing the marker permits completion when source prerequisites hold."
+    }
+  ],
+  "predicate_observations": [
+    {
+      "name": "actor_identity_admission",
+      "contract": "The selected admission method compares the actor with a resolved shared actor handle. Existing actor task-field contents do not affect this comparison.",
+      "limit": "The resolver is a provider. The selected handle\u2019s live meaning, writers and lifetime remain unqualified."
+    },
+    {
+      "name": "actor_pending_marker",
+      "contract": "A nonzero actor pending marker rejects completion before the tested source checks."
+    },
+    {
+      "name": "local_source_readiness",
+      "contract": "Each acquired local-list entry must provide a non-null source whose root is ready. A missing or pending local source rejects completion."
+    },
+    {
+      "name": "fallback_source_required",
+      "contract": "Completion requires a non-null, ready fallback source in the covered actor method. A primary source alone does not satisfy this check."
+    },
+    {
+      "name": "primary_source_condition",
+      "contract": "A published primary source must be ready. Without primary publication, category 7 with a nonzero controlled component-zero selector rejects completion.",
+      "other_cases": "The other tested categories and the zero-selector category 7 case permit absent primary publication after earlier prerequisites pass."
+    }
+  ],
+  "coverage": {
+    "scheduler": "24 repeated-start scenarios, two selected actor-cleanup scenarios, four pause/resume cases, two in-tick queue changes and two original-predicate integrations.",
+    "predicates": "Six actor-handle comparisons, 432 source-completion contexts, and seven three-entry local-list cases cover all-ready and unavailable entries at each position.",
+    "mutation_controls": {
+      "unlink_next": "Omitting neighbor-link repair violates queue consistency.",
+      "tick_pause": "Inverting the pause branch changes task phase progression.",
+      "tick_next_cursor": "Omitting continuation repair causes a guarded read after task deallocation.",
+      "register_current": "Omitting insertion continuation prevents the new task from being polled in the same pass.",
+      "pending_guard": "Inverting the pending-marker guard changes actor completion.",
+      "fallback_required": "Changing the fallback presence branch changes required-source acceptance.",
+      "primary_requirement": "Changing the category branch changes missing-primary acceptance.",
+      "actor_match": "Inverting actor equality changes immediate/deferred admission."
+    }
+  },
+  "examples": {
+    "old_task_after_stage": {
+      "scenario": "actor_owned_task_cleanup_leaves_old_registration",
+      "inputs": {
+        "category": 0
+      },
+      "output": {
+        "old_task_survives_stage": true,
+        "old_callback_after_stage": true,
+        "actor_field_remains_empty": true,
+        "all_tasks_freed_after_completion": true
+      }
+    },
+    "in_tick_insertion": {
+      "scenario": "in_tick_queue_change",
+      "inputs": {
+        "insert_after_current": true
+      },
+      "output": {
+        "all_tasks_freed": true,
+        "callbacks": [
+          22,
+          11,
+          33
+        ],
+        "nested_task_polled_in_same_pass": true
+      }
+    },
+    "primary_without_fallback": {
+      "scenario": "actor_source_completion",
+      "inputs": {
+        "pending_marker": false,
+        "local": "none",
+        "fallback": "absent",
+        "primary": "ready",
+        "category": 6,
+        "component_selector_nonzero": false
+      },
+      "output": {
+        "ready": false
+      }
+    },
+    "integrated_sources": {
+      "scenario": "original_actor_predicates_with_scheduler",
+      "inputs": {
+        "category": 6
+      },
+      "output": {
+        "pending_marker_blocks_completion": true,
+        "cleared_marker_allows_completion": true,
+        "both_callbacks_execute": true,
+        "all_tasks_freed": true
+      }
+    }
+  },
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the appearance/lifecycle extraction. Keep one active publication owner and acquisition before Requests.",
+    "tasks": "Track every outstanding task by actor identity. An actor field naming one task does not establish ownership of all scheduler registrations.",
+    "readiness": "Keep actor completion separate from clip/root availability. Actor completion includes pending state and conditional source prerequisites.",
+    "cleanup": "Qualify complete retirement and cancellation before native integration. Preserve scheduler continuation during insertion and removal.",
+    "profile": "No native profile changes. A stronger admission gate or task-generation policy requires explicit baseline or enhancement treatment."
+  },
+  "remaining_acceptance": [
+    "Live repeated-start reachability and actual resource-selection callback effects.",
+    "Complete actor retirement, disconnect and cancellation of every outstanding scheduler task.",
+    "Shared actor-handle resolution, descriptor/category mapping and local-list provider ownership.",
+    "Outer scheduler/frame cadence and thread serialization.",
+    "Matched native/reference live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+}

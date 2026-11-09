@@ -247,5 +247,6 @@
     "Matched native/reference live verification."
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
-  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session.",
+  "scheduler_extension": "docs/actor-initialization-scheduler-observations.json"
 }
