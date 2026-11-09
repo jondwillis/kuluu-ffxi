@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2",
+  "input_domain_follow_up": "kuluu-next-32i9",
+  "status_scope": "Qualified component-getter and file-helper behavior in controlled domains. Actual actor mapping, resource dispatch and live source handoff remain open.",
+  "scope": "Original appearance component acquisition across seven identified virtual tables, file-selector dispatch and a bridge to the prior bee motion asset.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions; no community implementation or reconstructed source is used as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled component storage and file-lookup arguments. No live client, server, rendering, packs, addons or overlays.",
+    "predecessors": [
+      "docs/named-source-provider-observations.json",
+      "docs/actor-creation-source-observations.json"
+    ],
+    "table_scope": "The seven tables retain the preceding shared-provider identification. Their two appearance virtual entries are checked against the original image.",
+    "bee_asset": {
+      "path": "ROM/172/70.DAT",
+      "sha256": "8e47d1510957a0f9cbdbe2def8a5bffa086f51801f255f006b358a405f19d392"
+    },
+    "file_table_sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+    "volume_table_sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+    "asset_check": "The bee file path/hash exactly matches the earlier qualified source-provider report. That report also matches its public receipt."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/appearance_sources.py",
+    "recipe_sha256": "de7863551429ef8d78fdba51141c1ec04896e7df541cf3c3c27a4e4635ae5da8",
+    "provider_recipe_sha256": "3ec31ab63916b45c50f04c489c940d7c71fb908f2a6f2074a8b9982ed320bcd0",
+    "report_sha256": "9247104ea1f872054664a6efe370ce47c830488797087c97aab349a298f30325",
+    "instruction_regions": {
+      "file_select": {
+        "sha256": "22678588b06f4aeebd3bffbc21cc86522e542c711a5b1f03f3462c30137c1d0d",
+        "patches_hooks_wraps": []
+      },
+      "bank_one": {
+        "sha256": "ad93df78671988b8ae01cf9cd7c334278627a4a0cd912cc33419af0ba502ffa4",
+        "patches_hooks_wraps": []
+      },
+      "bank_four": {
+        "sha256": "1826d7756ef8ab8d392b0bcdd8e149b3ea4b86b7c4babccc3b7c2783e19906a4",
+        "patches_hooks_wraps": []
+      },
+      "bank_three": {
+        "sha256": "899082a4d3671184898d561ebb95947adc03c4a3545e2006bde2fa161f3ca2fe",
+        "patches_hooks_wraps": []
+      },
+      "bank_two_thunk": {
+        "sha256": "2393734cdb9f87e401ecbb41876dba921a45261acf9123d6c324a478fbf9b30d",
+        "patches_hooks_wraps": []
+      },
+      "bank_two": {
+        "sha256": "387c7053dfa7de5553b88778103d0ed4c65c84f5676a7d8944f99560fdf25bc7",
+        "patches_hooks_wraps": []
+      },
+      "component": {
+        "sha256": "e768c18ec8d9d03662f41175d4f58dcbafdf26d29ef8494a83eb83342a3cf031",
+        "patches_hooks_wraps": []
+      },
+      "ordinary_selector": {
+        "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+        "patches_hooks_wraps": []
+      },
+      "ordinary_component": {
+        "sha256": "6a74fcba2823af7d97eda50cd0ad8b9c33c1961e260727c6c0a3c0f97ae27ed4",
+        "patches_hooks_wraps": []
+      },
+      "alternate_selector": {
+        "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+        "patches_hooks_wraps": []
+      },
+      "alternate_component": {
+        "sha256": "97b00aed414adff1d855ceb17bfa38051522d1380f19cec9f1d49ed2e13b54bc",
+        "patches_hooks_wraps": []
+      }
+    },
+    "dispatch_table_sha256": "858981f963ace8dd5d609e9315992f931312256775c1c5c245d585a6257a108f",
+    "file_cases": 28707,
+    "component_cases": 1400,
+    "bridge_cases": 14,
+    "unique_executed_instructions": 114,
+    "execution": "Complete original component getter, ordinary/alternate virtual helpers, file dispatch, bank helpers and the secondary-bank thunk execute. These paths have no service stubs.",
+    "file_domain": "Every 12-bit index is tested for selectors 0..5 and the all-bits-set selector, plus five signed/extended edge inputs per selector.",
+    "component_domain": "Seven tables, descriptor presence/absence, components 0..9, five stored words and two nonselected-storage poison values.",
+    "checks": "Exact 32-bit outputs, source precedence, shared component tagging, balanced stacks, immutable table identities and bee file/asset identity.",
+    "mutation_controls": {
+      "default_file_base": "Changing the default file base changes its first output.",
+      "second_bank_gap": "Changing the secondary-bank range branch changes a boundary result.",
+      "alternate_field": "Reading the neighboring actor-local word changes component output.",
+      "shared_component_tag": "Omitting the shared component tag changes nonzero-component output."
+    }
+  },
+  "file_domains": [
+    {
+      "bank": 0,
+      "input_count": 4101,
+      "output_digest_sha256": "0d6e1792d08ca9faf534f26e307e218c423f269b19c2b5ef21b973d0e9a90d2e",
+      "zero_file_results": 0
+    },
+    {
+      "bank": 1,
+      "input_count": 4101,
+      "output_digest_sha256": "1fe3687c5b7a524d8b6f8a049b5736743b100ae94a426f71d74ccf8d03884aaa",
+      "zero_file_results": 0
+    },
+    {
+      "bank": 2,
+      "input_count": 4101,
+      "output_digest_sha256": "5b598a97e148e7289d56bf594a9992269d59b9f9f9beb24e51f3eed01738d51c",
+      "zero_file_results": 3072
+    },
+    {
+      "bank": 3,
+      "input_count": 4101,
+      "output_digest_sha256": "8aa45fd2d1e273c04b030c399591f43bd0ee90f97344aa45dc1fa12dbc6f5e0b",
+      "zero_file_results": 0
+    },
+    {
+      "bank": 4,
+      "input_count": 4101,
+      "output_digest_sha256": "e12f8488e80639b3c95d3605df73924bee11f527f20663024e4f7288a754317d",
+      "zero_file_results": 0
+    },
+    {
+      "bank": 5,
+      "input_count": 4101,
+      "output_digest_sha256": "3944ca2e579379646d1dafe275ac62aabe99b599e670f63cd91c5123e5457118",
+      "zero_file_results": 0
+    },
+    {
+      "bank": 4294967295,
+      "input_count": 4101,
+      "output_digest_sha256": "fcbd02b06a7e23f15cfb63c8f3421fb99695a8ceb9eef0dca57d2fcdbb8e7865",
+      "zero_file_results": 0
+    }
+  ],
+  "component_output_digest_sha256": "446bfe481840b3d4b490ae9f59f7f923f25803effcb0389afbb3c609b67355f3",
+  "table_identities": [
+    {
+      "sha256": "0838e1672824a114dd9b888ffbe526b8343559a59a0ec561d6cc4fa7a195bfc6",
+      "alternate": true
+    },
+    {
+      "sha256": "7067fdf84abf12b7789e5cb6ccda8f4bdb0c1898f7b15e8a54d86157b9dba057",
+      "alternate": false
+    },
+    {
+      "sha256": "9a7eb93bce6439c38fe8db3302a2a4e66c5dee4de413ba92d83c98349333eaad",
+      "alternate": false
+    },
+    {
+      "sha256": "beb5515d1b96b1d7547c1dc0d57a2a31025b6f38beacc78c6d66372edf92d82a",
+      "alternate": false
+    },
+    {
+      "sha256": "f7f837288aac855a811162bc00e4ad5a798ffedff5023202119181c30566c19a",
+      "alternate": false
+    },
+    {
+      "sha256": "e6120722733792533c27c4de76866ecf47c0323052618772455f1ad04338bac2",
+      "alternate": false
+    },
+    {
+      "sha256": "0c09d7faed4d5d4b411c9f8a718a17faf3c87874183ebcde2525a77d1d7e5c09",
+      "alternate": true
+    }
+  ],
+  "observations": [
+    {
+      "name": "ordinary_component_sources",
+      "contract": "Ordinary tables use descriptor component storage when present. Without a descriptor, they use shared construction storage and OR the component tag into the result.",
+      "tagging": "The shared path does not first clear existing tag bits in the controlled stored word."
+    },
+    {
+      "name": "alternate_component_source",
+      "contract": "Two identified tables select actor-local component storage regardless of descriptor presence. The outer helper limits the returned value to 16 bits.",
+      "limit": "The tables are identified structurally. Live actor classes and packet-field meanings remain unqualified."
+    },
+    {
+      "name": "file_mapping",
+      "contract": "Selectors 1..4 choose their dedicated mapping. Other tested selectors use the default mapping. The table below describes nonnegative input branches.",
+      "zero": "Some secondary-bank inputs return zero. The downstream resource manager\u2019s interpretation is outside this helper study."
+    },
+    {
+      "name": "signed_edges",
+      "contract": "The default and secondary-bank comparisons interpret high-bit inputs as signed. Arithmetic wraps to 32 bits in the tested helpers.",
+      "limit": "These direct-helper edge cases do not establish that actor callers pass such inputs."
+    },
+    {
+      "name": "bee_file_bridge",
+      "contract": "A component result with low 12-bit index 272 maps through selector 0 to file 1572, matching the qualified bee motion asset.",
+      "limit": "The bridge supplies component 9 and selector 0 directly. It does not execute the actor dispatcher or establish its choice for a live bee."
+    }
+  ],
+  "nonnegative_file_mapping": [
+    {
+      "bank": 0,
+      "mapping": "For nonnegative input: add 1300 below 1500, 50295 below 3000, 96907 below 3500, or 98239 thereafter. Other tested selectors use this default branch."
+    },
+    {
+      "bank": 1,
+      "mapping": "Add 39275 with 32-bit wrapping."
+    },
+    {
+      "bank": 2,
+      "mapping": "Add 32927 below 256; add 51183 below 512; return zero below 3584; add 59227 below 4096; return 32927 for larger nonnegative input."
+    },
+    {
+      "bank": 3,
+      "mapping": "Add 100507 with 32-bit wrapping."
+    },
+    {
+      "bank": 4,
+      "mapping": "Add 102705 with 32-bit wrapping."
+    }
+  ],
+  "bee_bridge_examples": [
+    {
+      "table_sha256": "0838e1672824a114dd9b888ffbe526b8343559a59a0ec561d6cc4fa7a195bfc6",
+      "descriptor_present": false,
+      "model_index": 272,
+      "lookup_bank": 0,
+      "file_id": 1572
+    },
+    {
+      "table_sha256": "0838e1672824a114dd9b888ffbe526b8343559a59a0ec561d6cc4fa7a195bfc6",
+      "descriptor_present": true,
+      "model_index": 272,
+      "lookup_bank": 0,
+      "file_id": 1572
+    },
+    {
+      "table_sha256": "7067fdf84abf12b7789e5cb6ccda8f4bdb0c1898f7b15e8a54d86157b9dba057",
+      "descriptor_present": false,
+      "model_index": 272,
+      "lookup_bank": 0,
+      "file_id": 1572
+    },
+    {
+      "table_sha256": "7067fdf84abf12b7789e5cb6ccda8f4bdb0c1898f7b15e8a54d86157b9dba057",
+      "descriptor_present": true,
+      "model_index": 272,
+      "lookup_bank": 0,
+      "file_id": 1572
+    },
+    {
+      "table_sha256": "9a7eb93bce6439c38fe8db3302a2a4e66c5dee4de413ba92d83c98349333eaad",
+      "descriptor_present": false,
+      "model_index": 272,
+      "lookup_bank": 0,
+      "file_id": 1572
+    },
+    {
+      "table_sha256": "9a7eb93bce6439c38fe8db3302a2a4e66c5dee4de413ba92d83c98349333eaad",
+      "descriptor_present": true,
+      "model_index": 272,
+      "lookup_bank": 0,
+      "file_id": 1572
+    },
+    {
+      "table_sha256": "beb5515d1b96b1d7547c1dc0d57a2a31025b6f38beacc78c6d66372edf92d82a",
+      "descriptor_present": false,
+      "model_index": 272,
+      "lookup_bank": 0,
+      "file_id": 1572
+    },
+    {
+      "table_sha256": "beb5515d1b96b1d7547c1dc0d57a2a31025b6f38beacc78c6d66372edf92d82a",
+      "descriptor_present": true,
+      "model_index": 272,
+      "lookup_bank": 0,
+      "file_id": 1572
+    },
+    {
+      "table_sha256": "f7f837288aac855a811162bc00e4ad5a798ffedff5023202119181c30566c19a",
+      "descriptor_present": false,
+      "model_index": 272,
+      "lookup_bank": 0,
+      "file_id": 1572
+    },
+    {
+      "table_sha256": "f7f837288aac855a811162bc00e4ad5a798ffedff5023202119181c30566c19a",
+      "descriptor_present": true,
+      "model_index": 272,
+      "lookup_bank": 0,
+      "file_id": 1572
+    },
+    {
+      "table_sha256": "e6120722733792533c27c4de76866ecf47c0323052618772455f1ad04338bac2",
+      "descriptor_present": false,
+      "model_index": 272,
+      "lookup_bank": 0,
+      "file_id": 1572
+    },
+    {
+      "table_sha256": "e6120722733792533c27c4de76866ecf47c0323052618772455f1ad04338bac2",
+      "descriptor_present": true,
+      "model_index": 272,
+      "lookup_bank": 0,
+      "file_id": 1572
+    },
+    {
+      "table_sha256": "0c09d7faed4d5d4b411c9f8a718a17faf3c87874183ebcde2525a77d1d7e5c09",
+      "descriptor_present": false,
+      "model_index": 272,
+      "lookup_bank": 0,
+      "file_id": 1572
+    },
+    {
+      "table_sha256": "0c09d7faed4d5d4b411c9f8a718a17faf3c87874183ebcde2525a77d1d7e5c09",
+      "descriptor_present": true,
+      "model_index": 272,
+      "lookup_bank": 0,
+      "file_id": 1572
+    }
+  ],
+  "native_check": {
+    "receipt_sha256": "ad2afabdf38b7fef89e920086e7b8e78033f593af0119398e7626a09310f9d90",
+    "command": "python3 scripts/cargo.py test -p ffxi-dat --lib vehicle::tests::static_model_file_map_range_edges -- --exact",
+    "result": {
+      "passed": 1,
+      "failed": 0,
+      "filtered_out": 761
+    },
+    "source_sha256": "d5bf7fba4848fce40b16fd1e063592c451fa22e764eda81c976f209809786206",
+    "scope": "Existing native helper range-edge test. Current worktree dependencies were used; this does not establish caller reachability or rendered parity.",
+    "finding": "The native unsigned helper expects the low-range base for all-bits-set input. The original signed secondary-bank helper returns the preceding file ID.",
+    "limit": "Observed component paths produce narrower values. Caller normalization must be qualified before treating this direct-helper discrepancy as a rendering defect.",
+    "follow_up": "kuluu-next-32i9"
+  },
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the appearance/lifecycle extraction. Keep component acquisition distinct from file selection and resource readiness.",
+    "contracts": "Preserve actor-local, descriptor and shared construction provenance until actual class/packet mapping is qualified. Do not normalize their tags by assumption.",
+    "binding": "Keep source acquisition before Requests and one active publication owner. Match actual dispatch and resource handoff before enabling the baseline router live.",
+    "profile": "No native plugin or profile changes. Out-of-domain safety policy and observable enhancements require separate contracts."
+  },
+  "remaining_acceptance": [
+    "Actual constructor/packet-to-component mapping and live actor-class selection.",
+    "Actor dispatcher bank selection, resource-manager lookup and source publication handoff.",
+    "Input normalization at the native static-model caller, tracked in kuluu-next-32i9.",
+    "Replacement, pending readiness, unload/disconnect and callback cancellation.",
+    "Matched native/reference live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research/receipt artifacts and public specifications changed. No production source was edited."
+}
