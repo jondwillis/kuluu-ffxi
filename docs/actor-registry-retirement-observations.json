@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.2",
+  "status_scope": "Qualified controlled descriptor retirement through selected actor deletion and post-return completion admission. Live caller mapping and serialization remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions; no community implementation or reconstructed source serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Prepared out-of-line descriptor, empty optional/morph/model containers, selected actor virtual table, controlled heap endpoints and optional scheduler registration. No live client/server.",
+    "predecessors": [
+      "docs/actor-retirement-task-observations.json",
+      "docs/actor-cached-source-dispatch-observations.json",
+      "docs/actor-source-worker-completion-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/registry_retirement.py",
+    "recipe_sha256": "e87ea7f7a7389e88116636932f9ac1e7b0434c4a2de2f74d6c1e25f01714d1ea",
+    "parent_recipe_sha256": "ee6f16f4ebcdbf0d92548c1f3fe28a9437ae92ea2637fef29f2daf3b69588c77",
+    "report_sha256": "2b5269724d3a85b368605032e37ddd8c2d7c652ac17c5ce9ba0513d4286b9f92",
+    "instruction_regions": {
+      "retire_one": {
+        "sha256": "80120321b13b2312b650ead5d2050d70f9612cfef81638ebc60bffd842f05df7",
+        "patches_hooks_wraps": []
+      },
+      "retire_two": {
+        "sha256": "7370b7ce7a13ae22bd4bdd7ecce13648eb39e6cc3478516b45964466048a5cf3",
+        "patches_hooks_wraps": []
+      },
+      "retire_three": {
+        "sha256": "adadb26cad8563617868b1a620eb77392c973318cda8650f9be57cf559f4b96a",
+        "patches_hooks_wraps": []
+      },
+      "descriptor_destruct": {
+        "sha256": "370496c88b6287ca8d249dae3ead8d82e643d4e7a757232fe52cd2005ed6c04f",
+        "patches_hooks_wraps": []
+      },
+      "descriptor_morph_cleanup": {
+        "sha256": "1ddd7fd3f32673fdad1dfc60756cd6090d826a52e1833d483f45125148f8b7b2",
+        "patches_hooks_wraps": []
+      },
+      "descriptor_actor_cleanup": {
+        "sha256": "92c30b30606978dd7ca42eab3407883e8ab9ac1664124ae6f35cd2eb872f8774",
+        "patches_hooks_wraps": []
+      },
+      "optional_first": {
+        "sha256": "922131649a49ccae16fc2901eb563bebe297acf8d0f0e34072fee8d04b868e46",
+        "patches_hooks_wraps": []
+      },
+      "optional_second": {
+        "sha256": "7f6fc5178426a57050b804650f4c9266cb4738091679e17a32d96eb71a994b5b",
+        "patches_hooks_wraps": []
+      },
+      "optional_slots": {
+        "sha256": "3ad9fc7961bc096f1575dae61f86d1f0aa414a036107c59537239abd45995933",
+        "patches_hooks_wraps": []
+      },
+      "optional_slot": {
+        "sha256": "edb52c446d786c13e3496cb59dd80561be117488c57085e535bb3a45d089a92e",
+        "patches_hooks_wraps": []
+      },
+      "optional_third": {
+        "sha256": "774bf12749ab04c429fd8fd6b463ae74e0c3354d54984f82b04ae1daae5fe662",
+        "patches_hooks_wraps": []
+      },
+      "optional_fourth": {
+        "sha256": "7caaf87621ed225029cded10b06feeae2fd074d85b46885e626f0d6f3949d179",
+        "patches_hooks_wraps": []
+      },
+      "descriptor_flags": {
+        "sha256": "a56f113f861a93adfd59410ef2700c6081cfe2813aa02bfa343c1bd55ff6264d",
+        "patches_hooks_wraps": []
+      },
+      "weak_record_resolve": {
+        "sha256": "3abb46830d8bc114dd195ea74d820a97c26e394687787648aeb306fd9d7bd5ae",
+        "patches_hooks_wraps": []
+      },
+      "completion": {
+        "sha256": "212396ab9ee1f3cf3102b596febcd560b45450f4fe87364c097dba6e98e9612c",
+        "patches_hooks_wraps": []
+      },
+      "weak_construct": {
+        "sha256": "17ddace5f707b2b25c4def32e6736275190f84077d426c72577da81248e407d7",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 99,
+    "unique_executed_instructions": 743,
+    "mutation_controls": [
+      "registry_clear",
+      "identity_clear",
+      "actor_pointer_clear",
+      "actor_delete"
+    ],
+    "coverage": "96 cleanup/completion combinations and three absent-descriptor controls. Actual actor deletion occurs in 24 cases.",
+    "execution": "Original retirement wrappers, descriptor destructor, empty optional cleanup methods, selected actor deleting destructor, registry clear, weak resolution and completion execute.",
+    "providers": "Heap deallocation remains controlled. Actor cleanup retains the prior shared-handle resolvers returning no actor and absent controller/model fixtures.",
+    "selection": "The fixture combines identified wrappers with a compatible selected actor layout. It does not establish installed class mapping or upstream live callers.",
+    "guards": "Actor and descriptor reads fail after their separate logical deallocation endpoints. Raw fixture storage remains mapped; this is not an OS crash test.",
+    "stack": "Scratch stack is poisoned before execution, including temporary weak-handle storage.",
+    "checks": "Cleanup order, binding flags/pointer, registry clearing, auxiliary-state transitions, logical lifetime guards, stack balance and context release."
+  },
+  "observations": [
+    {
+      "name": "conditional_actor_deletion",
+      "contract": "When the binding validity flag is set, descriptor cleanup deletes its actor if present, then clears its actor pointer and validity flag.",
+      "controls": "Without that flag, actor deletion and those field updates are skipped. These injected combinations do not establish live caller preconditions."
+    },
+    {
+      "name": "invalidation_after_actor_delete",
+      "contract": "At the controlled actor deallocation endpoint, before descriptor cleanup continues, original weak resolution still returns the actor address.",
+      "scope": "The resolver reads the live descriptor and returns an address. It does not dereference the logically retired actor.",
+      "limit": "This records ordering, not an actual scheduled callback or proven reentrant defect."
+    },
+    {
+      "name": "descriptor_free_and_registry_clear",
+      "contract": "Descriptor deallocation follows binding invalidation. Its registry entry still points to it at that endpoint; the wrapper clears the cached index afterward.",
+      "guards": "The wrapper performs no guarded descriptor read after logical deallocation.",
+      "limit": "Do not infer safe concurrent lookup between deallocation and slot clearing."
+    },
+    {
+      "name": "post_return_completion",
+      "contract": "After retirement returns with an empty registry entry, original completion skips actor access and frees its context in all 96 cleanup cases.",
+      "scope": "This directly invokes resource completion after retirement. Deferred-worker scheduling is covered separately; direct-pointer initialization tasks have different lifetime contracts."
+    },
+    {
+      "name": "auxiliary_state",
+      "contract": "With the binding flag set, an auxiliary byte changes from 1 or 2 to 3. Other tested values remain unchanged.",
+      "limit": "The byte meaning and complete populated-state teardown remain unqualified."
+    },
+    {
+      "name": "absent_descriptor",
+      "contract": "The three tested wrappers return without descriptor or actor cleanup when the actor descriptor pointer is absent."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the appearance/lifecycle extraction. Keep guest addresses and layouts inside adapters.",
+    "identity": "Distinguish registry membership, descriptor validity, actor-instance identity and direct task ownership.",
+    "ordering": "Establish retirement serialization before using identity checks as a lifetime policy. Those checks alone do not make invalidation atomic.",
+    "cleanup": "Native callbacks need defined actor/descriptor lifetime through completion. Unsafe lifetime effects are not a fidelity target.",
+    "profile": "No production composition changes. Earlier invalidation or stronger leases require an explicit baseline or enhancement contract."
+  },
+  "remaining_acceptance": [
+    "Actual constructor/class/caller mapping for the selected retirement wrappers.",
+    "Populated optional/morph/model state and real shared-handle cleanup.",
+    "Descriptor allocation/free internals and registry reuse.",
+    "Actual scheduler/thread serialization across retirement and completion.",
+    "Disconnect/replacement routes and matched native/reference live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Production behavior is unchanged."
+}

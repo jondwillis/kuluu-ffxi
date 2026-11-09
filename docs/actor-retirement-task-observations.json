@@ -236,5 +236,6 @@
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
   "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session.",
-  "caller_reachability_audit": "docs/actor-initialization-caller-audit.json"
+  "caller_reachability_audit": "docs/actor-initialization-caller-audit.json",
+  "registry_retirement_followup": "docs/actor-registry-retirement-observations.json"
 }
