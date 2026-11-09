@@ -175,5 +175,6 @@
     "Verify live bee idle, attack, death and mounted animation with matched native/reference scenarios."
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
-  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session.",
+  "descriptor_constructor_followup": "docs/descriptor-constructor-observations.json"
 }
