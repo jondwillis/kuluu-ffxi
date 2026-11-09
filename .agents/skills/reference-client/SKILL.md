@@ -59,7 +59,7 @@ Read-only inspection and isolated diagnostic probes may identify gaps; they do n
 3. Check evidence against the pinned reference, game hashes, local patches, settings, server, initial state, and inputs.
 4. Reuse it only when those identities and scenario coverage remain applicable; otherwise obtain missing executable observations first.
 5. Record an observable specification in Beads before editing affected production implementation.
-6. Implement independently from the recorded specification after binary research, as required by AGENTS.md. The same session is allowed.
+6. Implement independently in a later session from the recorded observable specification, separate from binary research, as required by `AGENTS.md`.
 
 The specification must include:
 
@@ -158,6 +158,23 @@ Inspect a fresh screenshot after zone readiness before claiming rendered success
 Manual screenshot checks below apply when named launch automation is disabled.
 
 ## Observe and drive
+
+Reload the relevant skills after compaction or a subsystem switch; do not rely solely on an earlier summary.
+
+Use MCP `game_state` for player, zone, menu, and target state; use `game_entities` for nearby loaded actors.
+Use documented `xi.*` getters through `game_lua` for additional fields after checking existing response coverage.
+Use `game_screenshot` for rendered output. State readbacks do not establish visibility or pixel correctness.
+Confirm each getter's scope; an absent actor target does not exclude a scene-object selection.
+
+Match MCP or the direct control adapter to the owned process and control port.
+A default-port connection may reach another session; do not send a probe merely because that endpoint responds.
+When MCP targets another port, use the pinned adapter with the owned `XI_CONTROL_PORT` instead of changing another session's configuration.
+
+`game_lua` runs in the client addon host. Chat `!exec` runs server Lua and can produce server-side effects or audit entries.
+Use server commands only for a necessary server-owned operation, such as fixture creation or motion.
+For loaded-actor eligibility or client interpretation, query client state rather than inferring it from server data.
+Use CUA for required pointer input when existing controls cannot deliver it; keep client probes as the state evidence.
+See [native probe selection](../verify/SKILL.md#choose-the-state-probe) for native socket and full-snapshot coverage.
 
 Prefer `game_state`, `game_screenshot`, and bounded `game_keys` calls over desktop focus and input.
 Inspect the screenshot before choosing a character or responding to a dialog.

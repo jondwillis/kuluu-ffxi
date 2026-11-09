@@ -9,6 +9,8 @@ Use Beads as the shared project task system. Local plans, scratch files, and per
 
 ## First Step
 
+After compaction or a subsystem switch, reload the applicable skills from disk before selecting tools or implementation work.
+
 Run:
 
 ```bash
@@ -80,6 +82,12 @@ Close proven native corrections using their native acceptance checks, without cl
 Keep unmet behavior acceptance open, with the specific blocker and evidence scope.
 Do not close behavior work solely because its refactor, unit tests, or composition checks pass.
 Harness, documentation, and build-only tasks use direct checks when they change no observable game behavior.
+
+## Record probe scope
+
+For client observations, use [direct state probes](../verify/SKILL.md#choose-the-state-probe) instead of server getters or GM commands.
+Record whether evidence describes client publication, rendered output, server configuration, or a fixture mutation.
+Keep registered-server and loaded-client actor counts separate. Missing probe coverage is an evidence gap, not proof of absence.
 
 ## Architectural direction for client work
 

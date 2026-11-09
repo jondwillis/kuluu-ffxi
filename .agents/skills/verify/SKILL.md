@@ -8,6 +8,38 @@ description: Verify this workspace's native Kuluu client against the local trial
 Use Beads for acceptance cases, session ownership, evidence, and unresolved checks.
 Keep the legacy checkout unchanged. Do not import its harness or account defaults.
 
+## Choose the state probe
+
+For client-state questions, use existing read-only client probes before server commands or new instrumentation.
+Match each question to the state owner and the probe's actual field coverage.
+
+| Native channel | Use and limits |
+| --- | --- |
+| `FFXI_KEY_DRIVE` TCP socket | JSON-line `{"query":"world_input"}` and `{"query":"chat_sources"}` provide focused published state. These responses are not full scene snapshots. |
+| `FFXI_AGENT_LISTEN` Unix socket | Session events and commands. Its event snapshot/replay is not a full `SceneSnapshot`; inspect the current protocol before relying on fields. |
+| Existing `relay` feature | Full published scene snapshots, including entities, decoded looks, and source availability. Use the owned loopback WebSocket endpoint with `?format=json`. |
+
+For NPC eligibility, inspect decoded entity kind, look kind/race, position-update receipt, speed, and status in the current full snapshot.
+Registered server actors, received entities, initialized models, and visible meshes are different sets.
+An eligible snapshot entity does not prove processing; inspect existing consumption diagnostics and rendered output.
+A missing client actor proves nothing about an unloaded zone or the entire server registry.
+Inspect screenshots separately to establish rendered visibility.
+
+Full snapshots require the `relay` build feature and native `--relay-listen` option.
+Check existing executable capabilities before rebuilding; select `--features native-window,relay` once when full snapshots are needed.
+Inspect launcher forwarding support before adding native options; preserve its profiles, credentials, certificate, and game installation.
+Use the existing adapter implementation in `kuluu/src/view_native/key_drive.rs` and `kuluu-session/src/relay.rs` to resolve protocol questions.
+
+Bind every probe to the owned process, account, zone, and endpoint. Retain capture time and available source epochs/revisions.
+Preserve unknown or unavailable fields; do not replace them with zero or infer unsupported getter coverage.
+If a field is absent, check existing channels before proposing a scoped diagnostic extension.
+
+Use server inspection for server-owned facts, such as unloaded-zone configuration, navigation services, or fixture lifecycle.
+GM `!exec` executes server Lua; it does not inspect the client's decoded or rendered state.
+Prefer existing server APIs for server facts; reserve GM commands for a necessary, explicitly scoped server operation.
+Treat SQL appearance bytes and server race getters as fixture leads until client receipt and interpretation are observed.
+Fixture mutations require ownership, before/after capture, cleanup, and checked stage completion before dependent actions.
+
 ## Verify native bug corrections
 
 For native-only bugs, reproduce the failure and define expected behavior independently of binary research.
@@ -100,7 +132,7 @@ Report unresolved cleanup once, with its cause. Release the account reservation 
 ## Observe and record
 
 Define the expected character, zone, input, and visible outcome before launch.
-Build the changed native binary with `cargo build -p kuluu --features native-window`.
+Build when needed with `python3 scripts/cargo.py build -p kuluu --features native-window`.
 Keep one input driver per client.
 Use available native control diagnostics for session readiness and bounded actions.
 Inspect a fresh screenshot for visible behavior; authentication alone does not establish zone entry.

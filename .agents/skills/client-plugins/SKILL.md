@@ -41,6 +41,11 @@ Keep immediate corrective work and unfinished composition acceptance explicit.
 
 ## Define replaceable boundaries
 
+Inspect actual client publications through [direct state probes](../verify/SKILL.md#choose-the-state-probe) before defining provider admission.
+Server configuration and fixture intent do not establish the client's received semantic state.
+Keep configured values, published sources, model readiness, and rendered output distinct.
+Reuse existing diagnostics before adding an observer or another state owner.
+
 - Define typed resources, components, messages, or traits for subsystem state, inputs, outputs, and commands.
 - Keep guest addresses, binary layouts, and reference calls inside adapters.
 - Keep baseline consumers and enhanced consumers dependent on semantic contracts, rather than concrete providers.
