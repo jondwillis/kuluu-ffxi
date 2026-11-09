@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "topic": "Bounded MAPLOAD actor-preparation cleanup provider",
+  "original_build": {
+    "packed_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_local_changes": "none"
+  },
+  "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+  "prior_observations": "docs/event-external-provider-observations.json",
+  "scope": "Execute the previously controlled actor-preparation provider reached by MAPLOAD initial passes. Resource start and retained-context handoff remain separate.",
+  "original_contract": {
+    "release_order": "The complete examined preparation chain processes twelve flag-selected attachment slots before the base-model destruction boundary.",
+    "presence": "A selected null attachment skips virtual destruction but still clears its selected actor link and model backlink.",
+    "flags": "Attachment cleanup clears the corresponding ownership flags. Unselected attachment links are not universally cleared.",
+    "base_model": "With the base-model flag set, preparation invokes virtual destruction when the model pointer is nonnull, clears that pointer, and clears related model flags.",
+    "ordering": "For populated selected attachments, their virtual destruction and link/backlink clearing precede the base-model destruction callback.",
+    "actor_state": "Under the base-model flag, actor cleanup-state values one and two become three. Other examined values remain unchanged.",
+    "tail": "A final packed actor-state rewrite executes independently of whether the base-model pointer is present. Its broader presentation meaning is unqualified.",
+    "missing_base": "The tested null base-model path completes when attachment and related model-owned cleanup predicates are absent.",
+    "prerequisite": "A selected model-owned cleanup service with null backing storage attempts a model-relative read. The adapter rejects it as uninitialized storage.",
+    "safety": "This does not authorize unchecked native dereferences or establish a universal unavailable-model fallback."
+  },
+  "boundaries": {
+    "virtual_destruction": "Callbacks record object identity, order, and deletion argument only. Real resource release, allocation, and renderer effects remain unexecuted.",
+    "linked_cleanup": "Model-owned cleanup lists are empty fixtures. Populated list removal and destruction effects remain unqualified.",
+    "completion": "Preparation cleanup does not establish resource readiness, eventual map completion, or event completion.",
+    "retained_context": "The ordinary nonzero retained-context marker writer remains unidentified by this task."
+  },
+  "verification": {
+    "original_functions": 9,
+    "cases": 49,
+    "mutation_controls": 1,
+    "coverage": [
+      "Base-model flag present or absent",
+      "Selected attachment flags present or absent",
+      "Selected attachment pointers populated or null",
+      "Cleanup-state values zero, one, two, three, and255",
+      "Missing base model with prerequisites absent",
+      "Explicit unsafe-prerequisite adapter rejection",
+      "Distinguishing stale model-pointer mutation"
+    ],
+    "provenance": "Packed, unpacked, independently decompressed text, metadata and pinned reference identities revalidated. Selected spans have no declared patch, hook, or wrapper overlap.",
+    "private_report": "artifacts/event-mapload-preparation-20261109/report.json",
+    "private_report_sha256": "5a9e75a473ebac286029fb40c9a05f661a0857d93d12863dd91093e17643af19",
+    "private_seal": "artifacts/event-mapload-preparation-20261109/seal.json"
+  },
+  "remaining_acceptance": [
+    "Qualify resource start, retained-context continuation, failures, readiness, and real completion/cleanup providers.",
+    "Identify ordinary writer provenance for the nonzero retained-context marker.",
+    "Preserve one zone/resource owner and one event scheduler/pass-abort owner in later independent implementation.",
+    "Matched live rendering, packet timing, and broader MAPLOAD fidelity remain open."
+  ],
+  "activity": "Original-binary research only. No native production source reads or edits, client launch, endpoint, input, account, server, or world activity occurred.",
+  "settings": "Static original-instruction fixtures. No graphics, fonts, texture overlays, addons, server, or measured frame cadence were exercised."
+}
