@@ -169,9 +169,10 @@ pub struct FfxiInstance {
     /// colour stands in for the material diffuse only, and ambient uses the material
     /// ambient of 1.0. At 0.0 the vertex colour scales both ambient and diffuse.
     pub ambient_from_material: f32,
-    /// Whole-actor composite gain, or zero outside a composite. When positive, a blended
-    /// draw outputs `saturate(gain * saturate(2 * texel.a * tfactor.a))` times `opacity`.
-    /// The gain carries the composite quad's MODULATE2X doubling of its vertex alpha.
+    /// Whole-actor composite gain, or zero outside a composite. When positive, each texel that
+    /// passes the alpha test outputs `saturate(gain)` times `opacity`. Texel and TFACTOR alpha
+    /// do not scale it. The gain carries the composite quad's MODULATE2X doubling of its
+    /// vertex alpha.
     pub composite_gain: f32,
 }
 

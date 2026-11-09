@@ -559,6 +559,30 @@ mod tests {
         assert_eq!(composite_gain(120), 240.0 / 255.0);
     }
 
+    /// Face meshes carry TFACTOR alpha 0 and half-scale texel alpha, yet draw opaque. A
+    /// composite alpha that reads either value hides the head and thins the body.
+    #[test]
+    fn composite_alpha_depends_only_on_gain_and_opacity() {
+        let src = include_str!("skinned_ffxi.wesl");
+        let start = src
+            .find("fn presented_alpha(")
+            .expect("actor shader declares presented_alpha");
+        let end = start + src[start..].find("\n}\n").expect("presented_alpha ends");
+        let function = &src[start..end];
+        let (signature, body) = function.split_once('{').unwrap();
+        assert_eq!(
+            signature.trim(),
+            "fn presented_alpha(rec: FfxiInstance) -> f32"
+        );
+        for field in ["tint", "texel", "flags"] {
+            assert!(
+                !body.contains(field),
+                "composite alpha reads `{field}`:\n{function}"
+            );
+        }
+        assert!(body.contains("rec.composite_gain") && body.contains("rec.opacity"));
+    }
+
     #[test]
     fn a_baseline_arrival_composites_for_fifteen_frames_then_draws_opaque() {
         let mut app = arrival_app(ActorArrivalPlugins, false);
