@@ -182,5 +182,9 @@
     "Verify matched native/reference animation, timing and retirement scenarios."
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
-  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session.",
+  "constructed_model_nodes_extension": {
+    "observations": "docs/actor-source-model-nodes-observations.json",
+    "scope": "Original traversal now joins constructed initialization, synthetic model-node registration and actor retirement. Installed assets and active consumers remain unqualified."
+  }
 }
