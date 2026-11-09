@@ -261,8 +261,12 @@ impl SessionState {
                 zone_id,
                 ..
             } => {
+                // The first self LOGIN replaces the placeholder zone; only a bound source can contradict it.
                 if self.char_id != Some(*char_id)
-                    || self.zone_id != Some(*zone_id)
+                    || self
+                        .self_blue_magic_sources
+                        .as_ref()
+                        .is_some_and(|source| source.zone_id != *zone_id)
                     || (*account_id != 0
                         && self
                             .account_id
@@ -551,7 +555,21 @@ mod tests {
         let (tx, mut rx) = EventSender::channel(64);
         let mut scope = BlueMagicReceiptScope::new(false);
         let mut state = state();
-        scope.login(7, 231, &login_body(), &tx);
+        scope.start(7, &tx);
+        drain(&mut rx, &mut state);
+        state.apply_event(&AgentEvent::Connected {
+            account_id: 0,
+            char_id: 7,
+            character: "Self".into(),
+            zone_id: 232,
+        });
+        state.apply_event(&AgentEvent::ZoneChanged {
+            from: Some(231),
+            to: 232,
+            myroom: None,
+            mog_zone_flag: false,
+        });
+        scope.login(7, 232, &login_body(), &tx);
         drain(&mut rx, &mut state);
         assert!(state
             .self_blue_magic_sources
@@ -570,7 +588,18 @@ mod tests {
         let source = state.self_blue_magic_sources.as_ref().unwrap();
         assert_eq!(source.selected_index(0, 0), None);
         assert_eq!(source.selected_index(1, 0), Some(8));
-        scope.login(7, 232, &login_body(), &tx);
+        assert_eq!(source.jobs.unwrap().origin, CurrentJobOrigin::JobInfo);
+        scope.observe(self_blue_magic::EXTENDED_JOB_OPCODE, &record(0, 16, 8), &tx);
+        drain(&mut rx, &mut state);
+        assert_eq!(
+            state
+                .self_blue_magic_sources
+                .as_ref()
+                .unwrap()
+                .selected_index(0, 0),
+            Some(8)
+        );
+        scope.login(7, 233, &login_body(), &tx);
         drain(&mut rx, &mut state);
         assert!(state.self_blue_magic_sources.is_none());
         scope.login(7, 231, &login_body(), &tx);
@@ -584,15 +613,25 @@ mod tests {
         let mut scope = BlueMagicReceiptScope::new(true);
         let mut state = SessionState {
             stage: Stage::MapBootstrap,
-            char_id: Some(7),
-            zone_id: Some(0),
             ..Default::default()
         };
-        // Local bootstrap completion precedes the explicit source context and the receive drain.
-        scope.start(7, &tx);
-        drain(&mut rx, &mut state);
+        state.apply_event(&AgentEvent::Connected {
+            account_id: 0,
+            char_id: 7,
+            character: "Self".into(),
+            zone_id: 0,
+        });
         state.apply_event(&AgentEvent::StageChanged {
             stage: Stage::Zoning,
+        });
+        // The first self LOGIN replaces the placeholder zone after context creation.
+        scope.start(7, &tx);
+        drain(&mut rx, &mut state);
+        state.apply_event(&AgentEvent::Connected {
+            account_id: 0,
+            char_id: 7,
+            character: "Self".into(),
+            zone_id: 231,
         });
         state.apply_event(&AgentEvent::ZoneChanged {
             from: None,
@@ -634,6 +673,27 @@ mod tests {
             stage: Stage::Zoning,
         });
         assert!(state.self_blue_magic_sources.is_none());
+    }
+
+    #[test]
+    fn account_and_self_contradictions_retire_even_before_first_source() {
+        for (account_id, char_id) in [(20, 7), (0, 8)] {
+            let (tx, mut rx) = EventSender::channel(64);
+            let mut scope = BlueMagicReceiptScope::new(true);
+            let mut state = state();
+            scope.start(7, &tx);
+            let start = rx.try_recv().unwrap();
+            assert!(state.apply_event(&start));
+            assert!(state.self_blue_magic_sources.is_none());
+            state.apply_event(&AgentEvent::Connected {
+                account_id,
+                char_id,
+                character: "Changed".into(),
+                zone_id: 232,
+            });
+            assert!(state.blue_magic_receipts.active.is_none());
+            assert!(!state.apply_event(&start));
+        }
     }
 
     #[test]
