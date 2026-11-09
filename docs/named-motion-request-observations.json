@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.9",
+  "scope": "Original named motion admission, source selection and completed-body release. Research only; application routing and live fidelity remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "file_table_sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+    "volume_table_sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions. Installed original text independently decompressed and matched. No reconstructed source is a correctness authority.",
+    "game_build": "30261006_0",
+    "reference_local_changes": "none, checked by inherited identity adapter",
+    "settings": "Controlled instruction execution with explicit source and allocation providers. No client, account, server, graphics, fonts, packs, addons or overlays.",
+    "port_overlap": "Added named-request, completion and descriptor spans have no declared patches, hooks or wrappers. The inherited delta getter overlaps frame_dt; original bytes execute.",
+    "assets": {
+      "1572": {
+        "path": "ROM/172/70.DAT",
+        "sha256": "8e47d1510957a0f9cbdbe2def8a5bffa086f51801f255f006b358a405f19d392"
+      },
+      "7072": {
+        "path": "ROM/27/82.DAT",
+        "sha256": "876ac423db19a85fa2bbf8ca41f53bad09fb6a3c064f864572998cd33f91674f"
+      },
+      "7075": {
+        "path": "ROM/27/85.DAT",
+        "sha256": "3b2a34d19d06a2f3ee9890938052528ff679f8af3c7565365575e8c49ba1a8b2"
+      },
+      "9672": {
+        "path": "ROM/32/13.DAT",
+        "sha256": "1562f3017d04abd67d4350865b01b8e4163c9dc59698122022554f4e4a20b911"
+      }
+    }
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/named-motion-request-20261109/verify.py",
+    "artifact_directory": "artifacts/named-motion-request-20261109",
+    "hashes": {
+      "recipe_sha256": "c7b7379c7f9a279a375b7eabf0b53a67f811123589dbd9f20666ef9ebb05cd9b",
+      "preparation_adapter_sha256": "e51674fcd49487342e53fd2853db6fdb97e603e06f6441c6cbf47dfe2bc76c41",
+      "inherited_producer_sha256": "033549b5835aa6ad9e5ceaa453f52aba8d9f523d6c41ebc515fc92c6bd119a75",
+      "interpreter_sha256": "c2d45e3b2861a69802308ffe6aa6ccfcffb88cdf2bae6bd0f33bf6b6d78a1646"
+    },
+    "report_sha256": "65c12071e071084d818d285b7c28a36722c5119827dcb04d2036eb2874208c97",
+    "original_instruction_region_sha256": {
+      "owner": "a5f2c6cbc3f4ad779eb831838d233f36afe1f74d9d312093e073bb6f84f6562c",
+      "clear": "cfb6b8a1991ff40bd7515f0a7fa58e3c1e69a3cc1b053cfcece9d80fe89ce3d5",
+      "finish": "784a09f0d8f565203707149f04dbefb0041893334689aa8485f37f02a879790b",
+      "ancestor": "7a1142d4c747ad160ae7ceced6ab8b0a762752fae337210f85895146fb9be31a",
+      "component_a": "b7ebf5e82a426fd44b4c331ac4d327f81e26cdf4ecd21393b5e9b33a81a4f909",
+      "component_b": "c96d6f0718c157777f752a078523000c81fc5d37ff30eed133b963c1af7d8292",
+      "list_head": "dadecdeeff0b9454fd9dc08c558a9148187b2b1bec017fe8b92430570b86012a",
+      "reference_index": "77882af1ed51df9b961fc85e1a50c56c02f9127ee98eb4cd8defb2b67e7d18b9",
+      "reference_record": "36f4debcc8cf1227915cbd889959e6c51e9a4753ace5b56b76aa0d8436e5b95a",
+      "reference_table": "861c5083d44d25ee9dd0c4cc5d6d5087dbb9ff35c95e99bbc043d6e0d8eab34a",
+      "constructor": "301e080db11dd6e20740a2620865570dc5da07c7163fcc0428e95434801515fa",
+      "destructor": "4e6e52a92bdc39d9ebcffb3c67c228d4d3fd7af805cfafcd85446738f0ba1805",
+      "clear_role": "00818a0d046a8fc69ce75d9dec25e3b40ddd363c0121f39e1dc3c840c05c9e00",
+      "request": "9915f09033697b4fed85dfe62b7a4b84db386e36efabba1eb6978aa5fd66f363",
+      "simple_once": "15f312867db4dc04b8f7dd321fd2e77ab262cae07fe5dca904e055e586fd33f8",
+      "register_sync": "c3bba9b594fce6844533ff98602386e01037f7a6bcaba570a607546e45981b60",
+      "register_raw": "0bb669a8289e626759139f2ea5829a3f31a91cdb8ba72a8718238ab222ec3e21",
+      "append_sync": "b02e6f31022280ce0561365d2cd9fe60bc400cd4ffc0a052278528a500ce356a",
+      "append": "7a8de544dde8de3ea791c11889462b831a85b1b76da1872d1bc23c6456376858",
+      "tail": "c38b6b47c2eac66eacf951799fbeff1c2e2e1b4149736296aaa0781adea44dbc",
+      "node_constructor": "12effcd5a7ce45a6d021a8c364212b9e0b17967a41e092c2cc0c05c9205d385d",
+      "node_base_constructor": "f08b49db89b5a16a1fb12d30b374ca926095f84b6f81948db34ee758b76e02dc",
+      "set_speed": "b4f3c0e5997d991ad194c8fd1a9871303aefe560b0803af4a518d7cd41634389",
+      "set_resource": "6d731f768f8834c3595c479205dc6991ea8b4b940958f6be330f60aa9373eef1",
+      "get_resource": "4295f3006be6812b669f3dc6a78c1ad8b21e55fc0ee32528b95c80a27b22da20",
+      "get_time": "19e310ae533415c7c2ecaae5a9ae76ceb279a761c43623981f57a65d33a93da0",
+      "get_resource_id": "c8cc0b90c656bd6a43ec1c5684c1a494142d2fce4803153d9b1a0944cad7e281",
+      "schedule_retire": "199aff5d6afaa31e77294f1cf807aa63351e52f36aee0a4818cf301375f08f6e",
+      "end_once": "589ffb54efcb828f5302b2e5d9674ee247d7adc7505d531aef67f3feed0a308a",
+      "weight_update": "0a9488ac5e8db3a3713029bf4fbc34d38bf6b80bbf444e9cf6b601eaa9dd6733",
+      "delta": "5c2c793729be3838f6665fd292862cbb9a96f32b2fe95145bc872ba065c44383",
+      "role_weight_update": "2a8b825cd1b2f4624a457894cfc192215d2a9acd37d376dcd162626be23d56a2",
+      "role_clock_update": "d92827c17556acb5f1723eb6b90293dc7c55b7ae23600f5f64bb681d376ab692",
+      "clock_update": "6e1ccab0c2592f2f64fc51a674f9692e88a138058c0237cb75fcc7c360b813e1",
+      "tick": "a773299c2c0cf088cd919f5e457aba0c7cea26036947c813159da21afb1dfd92",
+      "noop": "36d47cc8d966d56973b08ec4cc447306dca1ce7bde92ec1aa6476057cf336315",
+      "count": "bfb8469202c92f7325f58eeaa127db8f1af86f3e5e8e0fab5ccf1cfa934c66c4",
+      "remove": "7df1f15867e7cafda5fe2154798b1c9eb3a5b75f4cab9e7ae58752fdcdb953ca",
+      "predecessor": "d15bd55ab8cce8e0b7b46ab9de7b5e422c18870e427dbc1f071bc6f1d697c967",
+      "destroy": "19916765c7036225cb0f0953d09f1ed2f69c8ca84b6bce50f0a64442b284e8ad",
+      "release": "12689b6e3ef289f6619cc0c445b8b79997032779e230786b88ce1d67b0e6c072",
+      "base_destroy": "d2ee415e28fbfb9ffbeaf3635b95ab3a791fad10a3b3c400c091e8c2553906a9",
+      "request_reset_prefix": "9abdd5d1caabd29e05290ca6282e6d001d36c2b5ead9f324b284513093818133",
+      "prepare_motion": "82ece8e01bc25c646393a0fdc4bed55b0eb91d9b462a7aa92d28ece2f0d10394",
+      "file_mapping": "22678588b06f4aeebd3bffbc21cc86522e542c711a5b1f03f3462c30137c1d0d",
+      "loading_file": "3ce189b8bdb3ba762a2c5a17c4beea980d95b1b8a9b880873a2695dce1430217",
+      "map_one": "ad93df78671988b8ae01cf9cd7c334278627a4a0cd912cc33419af0ba502ffa4",
+      "map_two": "2393734cdb9f87e401ecbb41876dba921a45261acf9123d6c324a478fbf9b30d",
+      "map_three": "899082a4d3671184898d561ebb95947adc03c4a3545e2006bde2fa161f3ca2fe",
+      "map_four": "1826d7756ef8ab8d392b0bcdd8e149b3ea4b86b7c4babccc3b7c2783e19906a4",
+      "named_request": "8dd73a1bba13cca6946202eccc404094fccfbd1f73e2b676b872edfd60b32ec1",
+      "role_has_finished": "c3f519213fba09bd82253a758efb34a04d15d1f36e644514f30d57eb1bc108f0",
+      "finished": "c0e76c9b4f40a2978b854adb82f6436ecfb21a608647dc3434144341bb1c90b4",
+      "kind": "ee40e8b32eeefbf5961e4d450791bcb91f031fc76fd62862454a143727838981",
+      "family": "681c505a84fb1a4ac21facbbea29e5abbf02fd064f2e9f368e418408c1f495e4"
+    },
+    "original_loaded_data_sha256": {
+      "node_vtable": "41b183700b815bb8c713f6be2207d07975ba4ba038b00667ed98abbb123a2ecd",
+      "retire_switch": "a643a3d2ce890946ccd598840c4ba08f29b9448d9bdf9c1dff1375c487e2c933",
+      "kind_dispatch": "c07c8333aff9aba21bcbb729e320275849359e675a0e76e2e1172bbf383932f5",
+      "kind_targets": "2744b3d4315ed63bff014352365c914a93df7255fc9d27d350e3dfdd149f7047"
+    },
+    "positive_cases": 492,
+    "unique_executed_instructions": 1428,
+    "case_counts": {
+      "source_selection": 120,
+      "descriptor_gates": 240,
+      "explicit_source_admission": 16,
+      "waist_gate": 14,
+      "jump_spelling": 6,
+      "directory_parent": 2,
+      "attempted_mask_without_node": 4,
+      "role_resolution": 16,
+      "completed_body_cleanup": 64,
+      "natural_completed_body_cleanup": 1,
+      "completed_predecessor_clears_active_tail": 1,
+      "repeated_identical_request": 8
+    },
+    "execution": "Full outer and lower named-request functions execute with original registrar, queue operations, completion predicates and installed-motion preparation.",
+    "provider_boundaries": [
+      "Directory enumeration, parent traversal, source handles/readiness, actor feature getters and resource ownership providers are explicit stubs.",
+      "Installed clip bodies are prepared by original instructions before every request.",
+      "Actor-kind and family descriptors are controlled inputs, not a live packet-to-field mapping."
+    ],
+    "checks": "Exact ordered queue rows, attempted masks, return flags, role-zero callbacks, reference acquisition and release counts. Source-selection grid also checks provider getter and enumeration order.",
+    "tolerances": "Jump substitution speed absolute tolerance 1e-6. Other published discrete checks are exact. Stored clocks and weights are recorded, without a new timing-fidelity claim.",
+    "mutation_controls": {
+      "duplicate_role": "Inverted duplicate-role branch changes expected nonempty queue to empty.",
+      "local_readiness": "Inverted readiness branch loses admitted local nodes.",
+      "body_cleanup": "Suppressed body cleanup retains a completed role.",
+      "jump_rate": "Replaced 0.4 factor with 1; exact intended speed check fails."
+    }
+  },
+  "initial_state": {
+    "sources": "Fresh controlled actor and seven empty role queues unless a case explicitly seeds prior nodes. Sources retain supplied enumeration order.",
+    "resources": "Original preparation runs for each installed clip handle before every actor fixture.",
+    "request": "Weight and speed 1, incoming and outgoing durations 4, start and limit 0. Explicit-start flag true unless stated. Default name idl?, requested role 0 and loop counter 0.",
+    "source_selection_grid": "Two preference states, four primary states, five local-chain states and three fallback states. Attempt mask is prefilled before each call to verify reset.",
+    "descriptor_grid": "Controlled descriptor kinds 0 through 9, families 0/28/29, collective feature false/true, local-list presence and preference. No packet-to-descriptor mapping is inferred."
+  },
+  "observations": [
+    {
+      "name": "request_scope",
+      "contract": "Each outer call resets the attempted-role mask. Duplicate roles are suppressed within that call, not across calls.",
+      "example": "Four identical calls append four nodes in each available role, with either explicit-start flag. Each call acquires two references and emits one role-zero callback."
+    },
+    {
+      "name": "name_and_role",
+      "contract": "Ordinary directory matching uses the first three name characters. Requested roles below 5 derive the resource role; explicit roles 5/6 override it.",
+      "limit": "Requested roles 7/8 produce no nodes. Tested negative requested role also uses resource-derived roles."
+    },
+    {
+      "name": "source_priority",
+      "contract": "An eligible ready primary source handling any role ends source search. Missing roles are not filled from local or fallback sources.",
+      "otherwise": "Walk ready local sources in supplied order, then fallback, sharing the attempted-role mask. Child directory matches precede parent matches. Self-parent traversal stops."
+    },
+    {
+      "name": "readiness",
+      "contract": "An unready local source stops later local and fallback search, retains earlier queue mutations and suppresses completed-body cleanup.",
+      "distinction": "An unready primary falls through. An unready fallback adds no nodes. Providers are stable during each call."
+    },
+    {
+      "name": "explicit_source",
+      "contract": "An explicit source is honored when preference is set, or when a question-mark request has descriptor kind 6/7. It bypasses the source getter and readiness check.",
+      "otherwise": "The supplied source is ignored and ordinary routing applies. Sixteen cases cover preference, descriptor presence/kinds 0/6/7, and idl0 versus idl?."
+    },
+    {
+      "name": "descriptor_gates",
+      "contract": "Without early preference, descriptor kinds 2/7 enter the later primary stage. Kinds 0/1/6/8 require family at least 29, local-list presence or an enabled feature.",
+      "otherwise": "Kinds 3/4/5 and 9 skip that later stage. A null descriptor reaches fallback after local sources. A successful later primary stops fallback."
+    },
+    {
+      "name": "waist_gate",
+      "contract": "A false waist gate suppresses resource-derived role 2 for effective kinds 0/1/6.",
+      "limit": "Null descriptor fixtures use controlled global kind 0. Live kind interpretation is unqualified."
+    },
+    {
+      "name": "jump_spelling",
+      "contract": "Literal jmp* skips jmp1 and searches exact run1 for role 1, multiplying speed by 0.4. jmp? and jmp0 retain jmp1 at unit speed.",
+      "explicit_role": "Roles 5/6 admit the first matching jump clip into that role and prevent role-one run1 substitution."
+    },
+    {
+      "name": "body_release",
+      "contract": "Before admission, snapshot whether any node in each body role 0/1/2 has a negative loop counter.",
+      "cleanup": "When the new attempted mask includes role 0 and no local source blocked, clear completed-before body roles absent from that mask.",
+      "edge": "A completed predecessor can clear the entire role even when its tail is active. Natural finite completion confirms the negative-counter fixture boundary."
+    },
+    {
+      "name": "attempts_and_return",
+      "contract": "Return flag 0 means a nonzero attempted mask without a blocking local source in these cases. It does not prove node allocation.",
+      "failure": "Missing model and allocation failure can leave a nonzero attempted mask and return 0. Those attempts can still trigger completed-body cleanup.",
+      "callback": "A handled role-zero attempt with a model emits callback argument 0, including allocation failure. Missing model emits no callback. References are acquired only for allocated nodes."
+    }
+  ],
+  "implementation_direction": {
+    "owner": "Implement a semantic resolved named-request provider before ActorMotionSystems::Pose. Reuse existing prepared-motion ownership and ActorPosePlugins.",
+    "contracts": "Represent source priority, readiness, role attempts, queue requests and pending status separately. Do not expose guest layouts.",
+    "exclusivity": "Preserve the exclusive prepared/native pose owner. Do not infer allocation success from the caller return flag.",
+    "lifecycle": "Reuse kuluu-next-7m8.11.1 for actor appearance, model replacement and finalization boundaries.",
+    "profile": "Baseline uses qualified admission and queue contracts. Native enhancements remain explicit selections.",
+    "next_session": "Implement independently from this address-free specification in a later session. No production behavior changed during this research."
+  },
+  "limits": [
+    "Source directory enumeration, parent lookup, source readiness, feature getters and ownership providers are controlled adapters, not researched implementations.",
+    "The alternate-family provider is disabled. Individual feature-getter branches and changing provider values within one call remain unqualified.",
+    "Null-descriptor global kinds other than zero are untested. Descriptor categories are conditional inputs, not established live actor-type mappings.",
+    "Allocation always fails or always succeeds within a fixture. Partial allocation failures and provider exceptions are untested.",
+    "This study does not establish wall-clock alignment, dynamic source lifetimes, effective port wrapper selection or live request-production timing.",
+    "No application activation, matched live replay or whole-client fidelity acceptance is closed."
+  ]
+}
