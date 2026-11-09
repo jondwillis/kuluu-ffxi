@@ -349,5 +349,6 @@
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
   "implementation_separation": "Only ignored research/receipt artifacts and public specifications changed. No production source was edited.",
-  "cached_dispatch_extension": "docs/actor-cached-source-dispatch-observations.json"
+  "cached_dispatch_extension": "docs/actor-cached-source-dispatch-observations.json",
+  "component_write_followup": "docs/actor-component-write-observations.json"
 }

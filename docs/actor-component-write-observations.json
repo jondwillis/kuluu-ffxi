@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Qualified component writes, selected getter storage and cached-dispatch bridges. Packet mapping, later synchronization and live source lifetime remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions; no community implementation or reconstructed source serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled descriptors, shared/local component words, change masks, cached roots and model endpoints. No live client or server.",
+    "predecessors": [
+      "docs/actor-appearance-source-observations.json",
+      "docs/actor-cached-source-dispatch-observations.json",
+      "docs/named-source-provider-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/component_setter.py",
+    "recipe_sha256": "69b12c4c9ac27fd77d7a0ad52a11ba8dcf9072f3a914d029cd67c029708dab29",
+    "parent_recipe_sha256": "44c0426bb0bb6605e29a27ff46257819f6475d273b3b9a911f55077a656363aa",
+    "report_sha256": "c6f79af395632e37efa0b0b0befcfff98d08059501648b3695617b5be1fc84b4",
+    "instruction_regions": {
+      "component_setter": {
+        "sha256": "f883b100f7cbcd64ade1a99a1de791364859e80f38413ae52e7ec399d04b8612",
+        "patches_hooks_wraps": []
+      },
+      "alternate_selector": {
+        "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+        "patches_hooks_wraps": []
+      },
+      "alternate_component": {
+        "sha256": "97b00aed414adff1d855ceb17bfa38051522d1380f19cec9f1d49ed2e13b54bc",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 1268,
+    "unique_executed_instructions": 539,
+    "mutation_controls": [
+      "descriptor_store",
+      "dirty_mark",
+      "global_absent_store",
+      "unchanged_global_store",
+      "alternate_local_field"
+    ],
+    "coverage": "840 ordinary setter/getter contexts, 420 selected-table getter contexts and eight setter-to-cached-dispatch bridges.",
+    "execution": "Original setter, component getter, selected virtual getter methods and cached dispatcher paths execute.",
+    "selection": "The fixture selects the original table and directly invokes its verified shared setter entry. Automatic upstream caller selection is not established.",
+    "providers": "Model lookup/application, absent metadata, allocation/free and deferred queue submission remain providers in the dispatch bridges.",
+    "checks": "Low-word truncation, mirrored storage, change masks, untouched neighboring entries, getter results, source counters and ready/pending publication."
+  },
+  "table_profiles": [
+    {
+      "table_sha256": "0838e1672824a114dd9b888ffbe526b8343559a59a0ec561d6cc4fa7a195bfc6",
+      "entries": 264,
+      "shared_setter": true,
+      "getter_storage": "actor_local"
+    },
+    {
+      "table_sha256": "7067fdf84abf12b7789e5cb6ccda8f4bdb0c1898f7b15e8a54d86157b9dba057",
+      "entries": 264,
+      "shared_setter": true,
+      "getter_storage": "descriptor_or_shared"
+    },
+    {
+      "table_sha256": "9a7eb93bce6439c38fe8db3302a2a4e66c5dee4de413ba92d83c98349333eaad",
+      "entries": 264,
+      "shared_setter": true,
+      "getter_storage": "descriptor_or_shared"
+    },
+    {
+      "table_sha256": "beb5515d1b96b1d7547c1dc0d57a2a31025b6f38beacc78c6d66372edf92d82a",
+      "entries": 264,
+      "shared_setter": true,
+      "getter_storage": "descriptor_or_shared"
+    },
+    {
+      "table_sha256": "f7f837288aac855a811162bc00e4ad5a798ffedff5023202119181c30566c19a",
+      "entries": 264,
+      "shared_setter": true,
+      "getter_storage": "descriptor_or_shared"
+    },
+    {
+      "table_sha256": "e6120722733792533c27c4de76866ecf47c0323052618772455f1ad04338bac2",
+      "entries": 264,
+      "shared_setter": true,
+      "getter_storage": "descriptor_or_shared"
+    },
+    {
+      "table_sha256": "0c09d7faed4d5d4b411c9f8a718a17faf3c87874183ebcde2525a77d1d7e5c09",
+      "entries": 264,
+      "shared_setter": true,
+      "getter_storage": "actor_local"
+    }
+  ],
+  "observations": [
+    {
+      "name": "descriptor_change_tracking",
+      "contract": "With a descriptor, a changed component stores its low 16 bits and sets its bit in the change mask.",
+      "unchanged": "An equal value leaves the descriptor word and change mask unchanged.",
+      "domain": "Components 0 through 9 and seven value classes are tested. Other component operands and actual caller normalization remain unqualified."
+    },
+    {
+      "name": "shared_mirror",
+      "contract": "The setter mirrors its low 16 bits into shared storage, including descriptor-absent and unchanged-descriptor paths.",
+      "neighbors": "Unselected descriptor and shared component words remain unchanged.",
+      "scope": "Shared storage is not actor-local storage. Multi-actor interleaving and context lifetime remain unqualified."
+    },
+    {
+      "name": "ordinary_getter_after_write",
+      "contract": "Ordinary getter variants read the descriptor when present. Without it, they read the shared word and OR the component tag.",
+      "tag": "Existing high bits are preserved; the getter does not replace them with a clean tag."
+    },
+    {
+      "name": "actor_local_getter_after_write",
+      "contract": "Two inspected table variants use separate actor-local getter storage. The shared setter leaves that storage unchanged.",
+      "result": "Their immediate getter results can differ from the descriptor/shared value just written.",
+      "limit": "Later synchronization and the live meaning of each store are not established. This is not a demonstrated defect."
+    },
+    {
+      "name": "setter_to_source_dispatch",
+      "contract": "The covered category-six bridge writes component 9/index 272. Actual cached dispatch then selects file 1572 through the original getter and file mapping.",
+      "ready": "Ready roots publish fallback; pending roots leave publication unchanged and submit a deferred context.",
+      "scope": "This uses the ordinary getter table. It does not qualify alternate-table source dispatch, new resource loading or live bee mapping."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the existing appearance/lifecycle extraction. Keep guest fields inside adapters.",
+    "contracts": "Keep requested component writes, getter-resolved values, change tracking and source publication distinct.",
+    "ordering": "Use the selected getter contract before Requests. Do not substitute the newest descriptor value for actor-local getter state.",
+    "ownership": "Do not infer actor-local ownership or an atomic snapshot from the shared mirror. Qualify synchronization and context lifetime separately.",
+    "profile": "No production profile changes. Snapshot freezing or eager synchronization needs a separately specified baseline or enhancement contract."
+  },
+  "remaining_acceptance": [
+    "Actual packet/caller mapping and synchronization into actor-local storage.",
+    "Change-mask consumers and clearing/replacement ordering.",
+    "Live class selection, uncached loading and complete source retirement.",
+    "Registry invalidation, descriptor freeing and deferred callback serialization.",
+    "Matched native/reference live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Production behavior is unchanged."
+}
