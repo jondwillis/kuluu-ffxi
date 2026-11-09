@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "topic": "Successful logical-query cursor service and consumption boundary",
+  "original_build": {
+    "packed_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e"
+  },
+  "prior_observations": [
+    "docs/event-cancel-binding-observations.json",
+    "docs/event-cancel-keyboard-acquisition-observations.json"
+  ],
+  "scope": "The service reached after a successful logical query is executed from original bytes. Its external calls are controlled boundaries.",
+  "original_contract": {
+    "argument_zero_dispatch": [
+      "Manager modes four and five request the cursor-on state.",
+      "Modes three and six first replace the manager mode with one or two, according to an executed context predicate, then request cursor-off.",
+      "Other examined byte modes request cursor-off."
+    ],
+    "state_writes": [
+      "The helper stores the requested cursor-state byte, including when the graphics context is unavailable.",
+      "A cursor-on transition can populate a cursor-handle cache. The tested cursor selector is zero."
+    ],
+    "downstream_calls": [
+      "With the examined graphics-cursor capability and context, the helper reaches a device virtual cursor-state boundary with the requested boolean.",
+      "Cursor-off can call USER32 SetCursor with a null handle.",
+      "A cursor-on transition can obtain a default cursor through USER32 LoadCursorA and pass the cached handle to SetCursor.",
+      "A separately examined platform-mode fallback can clear the OS cursor without the device virtual call."
+    ],
+    "import_identity": "SetCursor and LoadCursorA names agree in the identified packed and unpacked original import directories.",
+    "device_boundary_identity": "The reached virtual slot matches the pinned host Direct3D8 ShowCursor interface. Original graphics-object construction provenance was not followed in this bounded task.",
+    "local_consumption_scope": "The executed original subtree writes cursor-manager state and the tested cursor cache. A write whitelist and keyboard sentinels reject local keyboard mutation.",
+    "limits": [
+      "External API implementations were controlled; original Windows side effects and system-wide input consumption were not executed.",
+      "No event-task reset, packet submission, or keyboard mutation appears in the executed paths. This does not establish global nonconsumption.",
+      "Other cursor selectors and broader configuration are outside the executed cases."
+    ]
+  },
+  "pinned_host_boundary": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "source_hashes": {
+      "reference/xi-on-anything/runtime/portable/user32.c": "69dc29f8589596bcc124063ef0e5bb785554c0601579849dec133b26dc18853d",
+      "reference/xi-on-anything/runtime/portable/d3d8.c": "ab8a98f13c0cf7db2aa1c2e117cee9d1935cd7d2c95c1e5e848ad3a0d017d6bf"
+    },
+    "SetCursor": "The unchanged pinned body stores the requested opaque cursor handle and returns the previous handle.",
+    "device_ShowCursor": "The unchanged pinned body stores a boolean cursor-state field and returns its previous value.",
+    "scope": "These primary host bodies were tested separately with isolated argument fixtures. They do not establish original Windows behavior or rendered cursor visibility."
+  },
+  "verification": {
+    "original_cases": 149,
+    "original_mutation_controls": 1,
+    "unchanged_host_body_controls": 4,
+    "private_report": "artifacts/event-cancel-query-service-20261109/report.json",
+    "private_report_sha256": "4bd1b2942b44d922cfb1b97ced60c7964f01c31d00c2a67d78ea5f290d5ba2f3",
+    "private_host_report": "artifacts/event-cancel-query-service-20261109/host-report.json",
+    "private_host_report_sha256": "5ef75f9779e84ec1a09c429916f1dda64f3f9e7d312a553ad9b71d6becfd78cb",
+    "private_seal": "artifacts/event-cancel-query-service-20261109/seal.json"
+  },
+  "remaining_gates": [
+    "Actual external-platform effects, original graphics-object construction provenance, and live input/frame behavior remain open.",
+    "This result does not qualify full gamepad/configuration or exhaustive event enable/reset lifecycle.",
+    "Matched reference/native rendered acceptance remains open; native implementation requires a later independent session."
+  ],
+  "activity": "Offline only. No client, endpoint, input, DB, server, world, or new reference hook activity occurred."
+}
