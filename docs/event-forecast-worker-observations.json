@@ -111,5 +111,6 @@
     "Resolve conditional allocation cleanup and real null-free behavior where implementation requires them.",
     "Implement independently in a later session, then verify reached native/reference scenarios."
   ],
-  "artifacts": "artifacts/event-forecast-lifecycle-20261109"
+  "artifacts": "artifacts/event-forecast-lifecycle-20261109",
+  "queue_and_thread_extension": "docs/event-forecast-queue-observations.json"
 }

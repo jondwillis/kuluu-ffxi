@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.6.3",
+  "status_scope": "Qualified controlled original submission, FIFO APIs, retries and bounded loader-thread iterations. Live event admission and cancellation remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions and installed forecast assets. No community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Prepared manager/queue storage with controlled OS, filesystem and heap endpoints. Original instructions execute on installed table identities and forecast bytes.",
+    "predecessor": "docs/event-forecast-worker-observations.json",
+    "assets": [
+      {
+        "file_identity": 7033,
+        "path": "ROM/27/78.DAT",
+        "sha256": "6214d0b1a85b7b196f59ec0f364125b21e2620d52e3acdd4f2347e4733280de0",
+        "bytes": 246240
+      },
+      {
+        "file_identity": 7037,
+        "path": "ROM/188/67.DAT",
+        "sha256": "abad3b950dff4d07239f02251e99a57403181cfbcddd7491b046f2d24f4abaac",
+        "bytes": 336960
+      }
+    ],
+    "file_table_sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+    "volume_table_sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+  },
+  "method": {
+    "execution_layers": [
+      {
+        "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-forecast-lifecycle-20261109/submission.py",
+        "recipe_sha256": "dd6fdca8c18f9bcc83b2ccdf7f1b2d090f05d77552f13bf97d37f6faa378412d",
+        "parent_recipe_sha256": "a285bc8acc0671c8cf989bd2a65539ecb43c9a7dd4eec43524a5cbdba0a83c6f",
+        "report_sha256": "249a5db08c3c38d9561943d2cb78be1c62e48c0675d963a777ddde0e1a2839cb",
+        "controlled_scenarios": 11,
+        "unique_executed_instructions": 688,
+        "mutation_controls": [
+          "callback_copy",
+          "queue_count",
+          "wake_guard",
+          "slot_clear"
+        ],
+        "additional_instruction_regions": {
+          "submit_entry": {
+            "sha256": "857d7211e30d7889cf5587c027c7b5cc71a7ecce498f97b26a327efdd96e0ae3",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "submit_request": {
+            "sha256": "9b95ce60f534060d874655481041855b7a8e9fdb8f22941c0a907b786a52d73a",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "file_name": {
+            "sha256": "9d2dfc913d9bb2552a082ab60a0b1dec60fb348007eb5e623e92c7af2dd6c34d",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "prefix_name": {
+            "sha256": "80f3d5d516c1ddac3d6a68634cfd71800577854d9107efdda94245d4836e9474",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "queue_submit": {
+            "sha256": "943b40754839a508c826d08859ef86199c8ae19c131a79d20561a525c2f4e3f9",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "queue_push": {
+            "sha256": "eeb99cd33599440b0fe5f9afc68fd702d3ac9035a471c31aad5f242d9cd92731",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "queue_peek": {
+            "sha256": "d08ef1448e56bc37892680f49ba0491552babf4802cc48b22a11962d6ba04c85",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "queue_commit": {
+            "sha256": "9f103ffd18fcdf8e28a63e738b2e8a4561dd6c35b1d2bb2ea294ae33c96aa118",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "queue_wake": {
+            "sha256": "a147d8add8727d1b496a428e3a4b0f6b450aca733799d6afe34562015646dcf7",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "queue_wait": {
+            "sha256": "f1912f328698ff7e8133f2a17e91152802aa0dede951b3cd300ec677dc995921",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "semaphore_acquire": {
+            "sha256": "545650c9d2b9d518afa8af834d45dcf1290eb24fae956ef7ad08846331d24685",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "semaphore_release": {
+            "sha256": "0aa4802c60dd5807983269b4c59e0d69ec8d5d118b6f46c2c61f671fcab9e831",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "event_set": {
+            "sha256": "59e3ae03e60d6119af70247290c10eebb04c88b5326b460492160d353f88866e",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "event_wait": {
+            "sha256": "a49c2eabd74d7100f459bbe1de160ee92b3c4b9417d682a6d2419c4c93969118",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "request_copy": {
+            "sha256": "0c2b284469938422d140ff243b91db04fa62627cb62a03e5887af44d85568349",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          }
+        }
+      },
+      {
+        "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-forecast-lifecycle-20261109/dispatch.py",
+        "recipe_sha256": "49664371dbdea73237e7b3cb9053a72227d513e74b642fc99c81ca526fb34190",
+        "parent_recipe_sha256": "dd6fdca8c18f9bcc83b2ccdf7f1b2d090f05d77552f13bf97d37f6faa378412d",
+        "report_sha256": "6f454d5b4a2518f8a6629f9dfff00994c223246c9712425b605c086fcc338403",
+        "controlled_scenarios": 14,
+        "unique_executed_instructions": 789,
+        "mutation_controls": [
+          "retry_limit",
+          "allocation_shortcut",
+          "retry_success"
+        ],
+        "additional_instruction_regions": {
+          "request_dispatch": {
+            "sha256": "850bd3d903a14e91ea45785a6717266cddd9d20c7a7f09e0e195edfa57ce8f63",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          }
+        }
+      },
+      {
+        "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-forecast-lifecycle-20261109/thread.py",
+        "recipe_sha256": "3e026edd4647fef905c5d450731745ab2712af10ba4c1a1997a2188e606fb0a5",
+        "parent_recipe_sha256": "49664371dbdea73237e7b3cb9053a72227d513e74b642fc99c81ca526fb34190",
+        "report_sha256": "6e33d3af00edc2db65e391a50819a4f2429a4d2e93dc560305403f70fe1ded14",
+        "controlled_scenarios": 16,
+        "unique_executed_instructions": 971,
+        "mutation_controls": [
+          "allocation_rearm",
+          "error_record",
+          "processing_release",
+          "queue_commit"
+        ],
+        "additional_instruction_regions": {
+          "loader_thread": {
+            "sha256": "6a2a49a1643532db6dcc979f98fcdd35aa2239e5e16a1fa081b70efef56a3530",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "queue_available": {
+            "sha256": "ba4683d09b119c50037021002db10dfbc165bdcde1bb35aa3d35a512102a1f7c",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "queue_rearm": {
+            "sha256": "f5942603ee984e89232b6d979496fa645c52d041ff56aa4fdfc72d10c3dee6c2",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "processing_acquire": {
+            "sha256": "336ca00c379ec4d46a5ba88867663a7f6094f5cd008070d6d0307fb11c420555",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "processing_release": {
+            "sha256": "860f2cd9447690646ccb435129f801d13334c90d0f0cc5dd2045768e6ec02b10",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "completion_notify": {
+            "sha256": "edf73c321bc96bc7bfe5f5584997789212fe524557437d522f97d26804f04610",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          },
+          "error_enqueue": {
+            "sha256": "266979bd146702890acfb3f477a8641e0a0dc46891a03e5ed41650a0fde791f7",
+            "patch_overlap": [],
+            "hooks": [],
+            "wraps": []
+          }
+        }
+      }
+    ],
+    "controlled_scenarios": 41,
+    "mutation_controls": 11,
+    "interpreter_sha256": "a9d3c794be84cdef3e90140ec575ed9f1635870e6f7a74038f971c4735767bac",
+    "interpreter_validation": "Reuses the predecessor corrected arithmetic and its twenty boundary checks. Queue and OS wrappers now execute NEG/SBB handling.",
+    "dispatcher_table_sha256": "7cee060ed976cbe3f6973de2d172dbbdd82faa1c93c394d83914959a08044c14",
+    "execution": "Original opcode submission, filename mapping, descriptor construction, ring insertion/peek, callbacks, retries, slot commit/rearm and thread handoff execute.",
+    "thread_scope": "Original thread-entry setup and one or two complete iterations execute between loop-head stops. This does not create an operating-system thread.",
+    "stacks": "The prepared main and worker execution contexts use separate stacks. A main-thread pending poll occurs between allocation-pressure worker iterations.",
+    "providers": "Identified OS imports, CRT formatting, filesystem endpoints and heap endpoints remain controlled. The queue, request manager and worker are not providers.",
+    "os_imports": [
+      "SetEvent",
+      "ResetEvent",
+      "WaitForSingleObject",
+      "ReleaseSemaphore",
+      "GetCurrentThread",
+      "Sleep"
+    ],
+    "provider_audit": "Reached provider calls are restricted to declared endpoints. Logical mutexes, processing ownership, file handles and buffer lifetimes are checked.",
+    "files": "Original file-table lookup resolves both forecast banks. Filesystem providers return the installed asset sizes and bytes.",
+    "data_scope": "Forecast reads use valid prepared region-head zero and bounded nonnegative day samples. Installed assets do not establish every live region-table mapping.",
+    "negative_controls": "Private instruction mutations test callback copying, queue counts, wake admission, slot clearing, retry bounds, allocation rearm, error records and processing release."
+  },
+  "observations": [
+    {
+      "name": "request_descriptor",
+      "contract": "Original submission constructs a request containing the resolved filename, default allocator, forecast completion callback and shared marker address.",
+      "ownership": "The FIFO stores copied request fields. Callback data does not carry the event actor pointer in these examined submissions."
+    },
+    {
+      "name": "fifo_and_backpressure",
+      "contract": "The prepared ring accepts requests in insertion order and preserves them across wrap. Commit clears callback fields, advances the read index and reduces membership.",
+      "capacity": "The tested ring reserves one slot. A full queue can report rejection after the controlled wait fails.",
+      "limit": "Wait and wake outcomes are controlled. Real scheduling, elapsed wait duration and resource-manager construction remain unqualified."
+    },
+    {
+      "name": "rejection_after_enqueue",
+      "contract": "If insertion succeeds but the subsequent wake signal fails, submission reports rejection while the request remains queued.",
+      "opcode": "The opcode takes its immediate-rejection advancement and failure marker. Later processing of that queued record can still publish successful forecast completion.",
+      "limit": "This is an executed original path under an injected OS failure. It is not a reproduced live signaling failure."
+    },
+    {
+      "name": "two_queued_requests",
+      "contract": "Both forecast banks can be queued together. FIFO processing publishes their successful buffers in order.",
+      "consumption": "Consuming each result releases both buffers. Processing both before consumption publishes the later buffer and leaves the earlier allocation unreleased in the tested sequence.",
+      "limit": "Explicit opcode invocations form these requests. Actual authored overlapping-task admission and eventual wider cleanup remain unqualified."
+    },
+    {
+      "name": "ordinary_failure_retries",
+      "contract": "Size, open, read and close failures can cause seven worker attempts. Exhaustion returns the examined dispatcher failure code.",
+      "callbacks": "Read and close failures invoke the forecast failure callback on each attempt. Size and open failures do not invoke it.",
+      "recovery": "A failed read followed by successful reading publishes failure then success. The dispatcher reports success after that retry."
+    },
+    {
+      "name": "thread_error_handoff",
+      "contract": "After exhausted ordinary failures, the original thread enqueues error record 2003, releases processing ownership and commits the request.",
+      "output": "Read/close exhaustion leaves the forecast failure marker. Size/open exhaustion leaves the initially pending marker.",
+      "limit": "The error-record consumer and user-visible error presentation do not execute."
+    },
+    {
+      "name": "allocation_pressure",
+      "contract": "Allocation failure takes the dispatcher allocation-pressure return. The original thread rearms the queue head without removing the request or reporting error record 2003.",
+      "poll": "A main-thread forecast poll remains on its instruction, yields and preserves its timer while the completion marker is pending.",
+      "recovery": "A later successful worker iteration processes that same request, publishes readiness, and commits its queue entry. Forecast consumption then succeeds."
+    },
+    {
+      "name": "padding_cleanup_residual",
+      "contract": "When the first allocation fails but the padding-only cleanup allocation succeeds, later queue recovery does not release that padding allocation in the tested sequence.",
+      "limit": "Heap outcomes remain controlled. This is not a reproduced live leak or a complete original allocator contract.",
+      "follow_up": "kuluu-next-f6s0.18.11.8.6.3.1"
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Keep one forecast request/resource owner at the pure controller/provider boundary. Client integration remains through the existing CutscenePlugin/DialogUiPlugin extraction.",
+    "admission": "Distinguish rejection before ownership transfer from rejection after queue admission. A failure result alone cannot authorize destroying callback-owned state.",
+    "readiness": "Represent pending, ready and failed results separately. Preserve opcode yields and timer independence; do not substitute elapsed host time.",
+    "lifetime": "Define callback lifetime, current-result ownership, consumption and event disposal explicitly. Safe host ownership must not reproduce conditional stale reads or residual allocations.",
+    "profiles": "No production or profile changes. Guest layouts and addresses remain inside ignored adapters."
+  },
+  "remaining_acceptance": [
+    "Qualify event cancellation, disposal and late callbacks across actual event scope changes.",
+    "Identify valid authored overlapping requests and repeated-read admission.",
+    "Qualify real allocator/null-free behavior and error-record consumption where implementation requires them.",
+    "Keep actual OS thread scheduling, live failures, rendered presentation and paired native/reference behavior unverified.",
+    "Implement independently in a later session from the completed semantic contract."
+  ],
+  "artifacts": "artifacts/event-forecast-lifecycle-20261109"
+}
