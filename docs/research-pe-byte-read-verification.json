@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "scope": "Host research adapter correction and bounded source-lifecycle evidence audit; no production client behavior change.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "format_authority": {
+    "title": "Microsoft PE Format: Section Table",
+    "url": "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#section-table-section-headers",
+    "rule": "The declared virtual extent beyond file-backed section data is initially zero-filled."
+  },
+  "defect": {
+    "owner": "Inherited private creator_xrefs.getoff and raw byte-slice helpers.",
+    "reproduction": "A virtual-only scene-vector address maps to unrelated on-disk bytes through the inherited offset conversion.",
+    "impact": "Those bytes were inspected diagnostically and were never supplied to the actor fixture. Prior research impact is bounded by the replay audit below."
+  },
+  "correction": {
+    "owner": "scripts/research_pe.py",
+    "reader_sha256": "63f6f9da335b99f5c885b141092bb0983f60503118f44d7bf003bbe0dda12f85",
+    "file_read": "PEImage.read_file rejects virtual tails, mixed file/tail spans and reads outside one declared section.",
+    "image_read": "PEImage.read_image copies file-backed bytes and supplies zero bytes for the declared virtual tail.",
+    "limits": "Headers, relocations, import binding and later runtime writes are outside this section view.",
+    "integration": "The current actor-update probe uses the checked file view for new static reads and the image view for one explicitly labeled initial vector. Historical recipes remain frozen for identity preservation."
+  },
+  "verification": {
+    "command": "python3 -m unittest discover -s scripts -p test_research_pe.py",
+    "tests": 12,
+    "test_source_sha256": "4e105b70ff0cf016464f1ed3108030d017b4cf299e31041308830e4faa48d56a",
+    "bytecode_check": "python3 -m py_compile scripts/research_pe.py scripts/test_research_pe.py",
+    "cases": [
+      "file-backed equivalence",
+      "virtual-tail alias rejection",
+      "mixed spans",
+      "section-end bounds",
+      "unmapped addresses",
+      "negative sizes and extents",
+      "empty reads",
+      "truncated backing files",
+      "ambiguous overlapping sections",
+      "raw padding outside the virtual extent",
+      "pefile header adaptation"
+    ]
+  },
+  "replay_audit": {
+    "recipes": 37,
+    "cases": 41622,
+    "checked_read_operations": 1252307,
+    "invalid_file_spans": 0,
+    "exact_case_matches": true,
+    "core_report_sha256": "bf1bb8a85b026d17f7b9e532d29af343bdebc7ae9c8847d8210f2f0994b19768",
+    "recent_report_sha256": "93dcf231c5ad224bf4ad02dd376445d9e2800be7127bcb92cf92f44b163e151c",
+    "core_audit_sha256": "22a5d90bc153fd580062c4f896d2ca7970c402efc9c44d39c04f80858e7242fd",
+    "recent_audit_sha256": "6e4aae6dde74fc48761661f0f9733cb42f25c38ffcc00c19b811a8ee86536451",
+    "original_audit_wrapper_sha256": "4899ea252127285324a9c6098558603cbc446d3b9b377d6be4be8bd61c644fbe",
+    "core_receipt_sha256": "fabe547c8661c0703c1a27d9ac1999652b2c18fd1e5aca73b1960d51b7dd8e03",
+    "recovery": "A terminal wrapper variable error occurred after 31 completed phases. The recovery validates those frozen receipts and executes the remaining appearance phase.",
+    "conclusion": "All 37 audited recipe contracts remain unchanged. This does not qualify unaudited research families or live behavior."
+  },
+  "actor_probe": {
+    "recipe_sha256": "887fdbd4142d6cc2d920998dfc07f64f7b46365c1d3d00915fcead04c869c3d1",
+    "receipt_sha256": "532753cc292e94bb61bed0b42a741c05a7c2356d6d2f39d4fe352143edbbb6fb",
+    "log_sha256": "21f2abf65c5a3071947493147f9b59a65cd479d8e1c43cfcf1c571fec67a021f",
+    "initial_state": "Only the reached scene vector receives its declared loader-initial bytes. Later runtime writers and values remain unqualified.",
+    "outcome": "The scheduled actor passes that vector read, then stops at a different unprepared mutable global.",
+    "completed_updates": 0,
+    "live_acceptance": "unverified"
+  },
+  "architecture": {
+    "owner": "Host research adapters; no Bevy gameplay plugin counterpart.",
+    "gameplay_boundary": "Future ActorPosePlugins consume semantic readiness and ownership. Guest layouts and file mapping remain inside adapters.",
+    "composition": "No gameplay owner, profile, clock, command or rendering registration changes."
+  },
+  "limitations": [
+    "The audit covers the identified 37 recorded recipes only.",
+    "Initial image bytes do not establish later scene state or prove that a live actor follows this controlled path.",
+    "Full normal actor updates, replacement, teardown and matched rendering remain open."
+  ]
+}
