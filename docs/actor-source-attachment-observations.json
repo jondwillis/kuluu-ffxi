@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Qualified actor attachment detachment and subsequent controlled worker polling. Full retirement, worker deletion and source lifetime remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions; no community implementation or reconstructed source serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled actor lists, prepared embedded attachment, direct-owner sentinel, matching weak registry and absent registry entry. No live client or server.",
+    "predecessors": [
+      "docs/actor-deferred-source-worker-observations.json",
+      "docs/actor-source-slot-lifetime-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/worker_attachment.py",
+    "recipe_sha256": "6149e547efdff5c21930c45fbd5de7358085ed5d237a2bf48426494058d9f80a",
+    "parent_recipe_sha256": "e5c96f16868a3b641add12f0dc2b6366c4a4e903d60e1d0e97bae2654092d5a6",
+    "report_sha256": "eb8e78b02364b1619d388763472c619bc8d964ce1c9e2a4d1344edfde9560965",
+    "instruction_regions": {
+      "detach_first": {
+        "sha256": "4039ffd87a8078245299e9241e94e8bb3dc18543ee8828ec4a40b44ee472cb1b",
+        "patches_hooks_wraps": []
+      },
+      "detach_second": {
+        "sha256": "fc9b171f9e9d99483f34f46cae8642edc40a63737eabe7af80159e3e46008449",
+        "patches_hooks_wraps": []
+      },
+      "owner_first": {
+        "sha256": "448125e2688309ad9dcb4b6cc8cf25cbb2b27d7e54cab6d6fbe7881650bbaef5",
+        "patches_hooks_wraps": []
+      },
+      "owner_second": {
+        "sha256": "fe71b41cd8ee1be2a6efe6cd4a00ec4583f976c1ffe10ff11f83627a5956c72f",
+        "patches_hooks_wraps": []
+      },
+      "keep_first": {
+        "sha256": "01cb47d078b4841b8408ec4fe278efa83115c6f6e101972987507d2b2b57dcf0",
+        "patches_hooks_wraps": []
+      },
+      "keep_second": {
+        "sha256": "01cb47d078b4841b8408ec4fe278efa83115c6f6e101972987507d2b2b57dcf0",
+        "patches_hooks_wraps": []
+      },
+      "remove_first": {
+        "sha256": "5e74cfe0382443fea4f1c89fef573cbf189b98777ecfc3cb86d1e59f37fed369",
+        "patches_hooks_wraps": []
+      },
+      "remove_second": {
+        "sha256": "a5593f9904f5714bea12cc3949c737f4ac2578d3dee2b8f1ce73ccab9232ac39",
+        "patches_hooks_wraps": []
+      },
+      "clear_first": {
+        "sha256": "c3e6b7f03fe6b289db6e80eb79beda60412354cbce89fad1a91e7dba18757bb9",
+        "patches_hooks_wraps": []
+      },
+      "clear_second": {
+        "sha256": "08c980bd84df16b2e3b2c6edc7b9dc4553968ee268ae399cc62355de2b676620",
+        "patches_hooks_wraps": []
+      },
+      "weak_copy": {
+        "sha256": "f3433d760ad612bb8f016557029a70f4f84ced51162834a6d337faa742b6765d",
+        "patches_hooks_wraps": []
+      },
+      "weak_resolve": {
+        "sha256": "fa96712f3763315fface870f11cf07db9f3a5805578710076d5c4acba6ab09a5",
+        "patches_hooks_wraps": []
+      },
+      "actor_attachment_cleanup": {
+        "sha256": "36e6d1b6f61b117c7aeb98fabe2f7c2c560d8be60fb4107255dad13d4bbaa7cc",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 33,
+    "unique_executed_instructions": 406,
+    "mutation_controls": [
+      "head_unlink",
+      "clear_owner"
+    ],
+    "coverage": "24 individual detachment/polling scenarios and nine original actor attachment cleanup-loop scenarios.",
+    "execution": "Original attachment cleanup wrappers, owner resolution, actor unlinking, owner clearing, weak-handle copying and actor cleanup loop execute.",
+    "providers": "Scheduler insertion, later completion callback body and worker deleting destructor remain providers. Actor and attachment constructors are not executed.",
+    "checks": "List contents, head/middle/tail removal, absent-entry preservation, owner clearing, stack balance, unchanged source counts and preserved worker context.",
+    "loop_fixture": "Eight nonempty loop cases contain the actual prepared worker embedded attachment. Other entries use the same original attachment virtual methods."
+  },
+  "observations": [
+    {
+      "name": "detachment_is_not_worker_cancellation",
+      "contract": "The selected attachment cleanup methods return false from their original virtual predicates, resolve the actor, and request actor-list removal.",
+      "worker": "These paths preserve worker context and do not invoke its callback or deleting destructor.",
+      "scope": "This qualifies attachment removal, not every cancellation or actor retirement path."
+    },
+    {
+      "name": "list_unlink_and_owner_reset",
+      "contract": "Found entries are removed from either actor list. Their next link and raw owner are cleared, and stored weak identity is reset.",
+      "positions": "Head, middle and tail removal preserve the remaining list order. Missing entries leave the list and owner unchanged."
+    },
+    {
+      "name": "owner_resolution",
+      "contract": "The direct-owner sentinel resolves the raw actor. A matching registry descriptor also resolves it through the original weak resolver.",
+      "missing": "An absent indexed descriptor prevents detachment in these individual calls.",
+      "limit": "Weak identity relocation scans, mismatched descriptors and reset timing remain unqualified. Missing-owner fixtures do not enter the cleanup loop."
+    },
+    {
+      "name": "actor_attachment_cleanup_loop",
+      "contract": "The original actor helper drains the first list, then the second, using the original attachment methods.",
+      "coverage": "Each list contains zero, one or three controlled entries with resolvable direct owners.",
+      "worker": "The embedded worker attachment is detached in each nonempty case. Its context remains intact; source counters remain unchanged."
+    },
+    {
+      "name": "delivery_after_detachment",
+      "contract": "After individual detachment, making the pending source ready still permits worker polling to deliver its original callback/context.",
+      "limit": "The actor remains mapped. The callback and deleting destructor are providers. This is not proof of delivery after actor deallocation."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Reuse ActorPosePlugins and the existing appearance/lifecycle extraction. Keep binary layouts inside adapters.",
+    "contracts": "Keep attachment membership, request lifetime, actor identity and retained source ownership distinct.",
+    "cleanup": "A native cleanup contract must specify cancellation or safe completion admission explicitly; list removal alone does not establish either.",
+    "profile": "No production composition changes. Invalid actor lifetime effects are not a fidelity target."
+  },
+  "remaining_acceptance": [
+    "Actual worker construction, scheduler registration and deleting destructor.",
+    "Full actor retirement integrated with original completion and identity invalidation.",
+    "Worker-context ownership during cancellation and source lifetime while queued.",
+    "Cache marker release, slot reuse and real model effects.",
+    "Matched native/reference live verification."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only an ignored research adapter and public specifications changed. Production behavior is unchanged."
+}
