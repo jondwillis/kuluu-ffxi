@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-s03a",
+  "scope": "Fresh native stationary diagnostic. No production correction or reference-fidelity closure.",
+  "build": {
+    "commit": "2cb5674a56bb000016707658bdee32310ec076ec",
+    "checkout": "/private/tmp/kuluu-nameplate-live-20261109",
+    "command": "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py build -p kuluu --features native-window --bin kuluu --locked",
+    "result": "passed",
+    "executable": "/Users/jon/src/kuluu/target/debug/kuluu",
+    "sha256": "8d4546f0347a013249367dabcf5ed7e2af26cddc251de47cfd7ee40a852e4324",
+    "source_sha256": {
+      "kuluu-render/src/nameplate_billboard.rs": "d499fd2c04bbd171d39fa159034914f3d9de9cd014677169833638fe4f44614e",
+      "kuluu-render/src/nameplate_final_pass.rs": "e325549202a0c0e3109fa37fc4a6b48ea668671536ed1c7a371835fe718f3870",
+      "kuluu-render/src/nameplate_final.wesl": "df0a636d2824ac24e78a7173bf8f4cec3306f448aef86af37be34bb435f1aac5",
+      "kuluu-render/src/camera.rs": "5b7895fd679b4d65813027d7d4f199637f0f2b0a00c9bd912ecf89e3b16e45f8",
+      "kuluu-render/src/scene.rs": "1054c43d6a866ffda9c9be342f370a322fa14fc1fba87d5c446acd1e2018b96d",
+      "kuluu/src/view_native/nameplate_occlude.rs": "876615f8ebedc6d9677cd18eebdca9782c29813647dae63fcf4856fbcccc39c6"
+    },
+    "isolation": "Clean committed checkout excludes unrelated shared-tree changes. Existing executable identity and shared target retained.",
+    "storage": "Cross-checkout wrapper maintenance skipped its external target. Main storage inspection recorded before compilation."
+  },
+  "assets": {
+    "install": "/Users/jon/src/kuluu/build/game-installs/30261006_0",
+    "private_game": "/Users/jon/src/kuluu/artifacts/nameplate-live-20261109/game",
+    "identity": {
+      "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "FFXiResource.dll": "78fbf2493cdd1ae4fe5b6328e14f285947d647aafe766777fabb1a8a06ba8010",
+      "FTABLE.DAT": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+      "VTABLE.DAT": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+    },
+    "immutable_links": {
+      "sound5": "/Users/jon/src/kuluu/build/game-installs/30261006_0/sound5",
+      "sound2": "/Users/jon/src/kuluu/build/game-installs/30261006_0/sound2",
+      "sound3": "/Users/jon/src/kuluu/build/game-installs/30261006_0/sound3",
+      "sound4": "/Users/jon/src/kuluu/build/game-installs/30261006_0/sound4",
+      "FFXiResource.dll": "/Users/jon/src/kuluu/build/game-installs/30261006_0/FFXiResource.dll",
+      "FTABLE.DAT": "/Users/jon/src/kuluu/build/game-installs/30261006_0/FTABLE.DAT",
+      "ROM9": "/Users/jon/src/kuluu/build/game-installs/30261006_0/ROM9",
+      "ROM7": "/Users/jon/src/kuluu/build/game-installs/30261006_0/ROM7",
+      "ROM6": "/Users/jon/src/kuluu/build/game-installs/30261006_0/ROM6",
+      "ROM8": "/Users/jon/src/kuluu/build/game-installs/30261006_0/ROM8",
+      "FFXiMain.dll": "/Users/jon/src/kuluu/build/game-installs/30261006_0/FFXiMain.dll",
+      "sound6": "/Users/jon/src/kuluu/build/game-installs/30261006_0/sound6",
+      "ROM": "/Users/jon/src/kuluu/build/game-installs/30261006_0/ROM",
+      "sound9": "/Users/jon/src/kuluu/build/game-installs/30261006_0/sound9",
+      "ROM4": "/Users/jon/src/kuluu/build/game-installs/30261006_0/ROM4",
+      "ROM3": "/Users/jon/src/kuluu/build/game-installs/30261006_0/ROM3",
+      "ROM2": "/Users/jon/src/kuluu/build/game-installs/30261006_0/ROM2",
+      "VTABLE.DAT": "/Users/jon/src/kuluu/build/game-installs/30261006_0/VTABLE.DAT",
+      "ROM5": "/Users/jon/src/kuluu/build/game-installs/30261006_0/ROM5",
+      "sound": "/Users/jon/src/kuluu/build/game-installs/30261006_0/sound"
+    },
+    "mutable_directories": "Private empty USER and TEMP; no stock settings copied."
+  },
+  "recording": {
+    "path": "/var/folders/9x/lqc5hqgn2tn053q8k0q04w080000gn/T/TemporaryItems/NSIRD_screencaptureui_iqIyhr/Screen Recording 2026-11-08 at 3.58.34\u202fPM.mov",
+    "sha256": "1d3681873b0a5f8733800481a4849d9c67d959d523c96645a9091cd6fb7a939e",
+    "matches_prior_analysis": true
+  },
+  "settings": [
+    {
+      "path": "/Users/jon/src/kuluu/artifacts/verification-runtime/native-ui-bjf78k5o/Library/Application Support/kuluu/graphics.json",
+      "sha256": "5eea8603c07596e6fd19d583b0b6d4464e17f07fd6e4e68175a5074665c57a68",
+      "values": {
+        "preset": "Minimum",
+        "anti_aliasing": "Off",
+        "fps_cap": 30,
+        "render_scale": 1.0,
+        "ui_scale": 1.0,
+        "character_shadow_cast": false,
+        "zone_shadow_cast": false
+      }
+    },
+    {
+      "path": "/Users/jon/src/kuluu/artifacts/nameplate-live-20261109/msaa4/home/Library/Application Support/kuluu/graphics.json",
+      "sha256": "8fcdd72a8f64ffa8114d7cd1c259601d1e03dab19475c69b6ef2807e306bdb4e",
+      "values": {
+        "preset": "Custom",
+        "anti_aliasing": "Msaa4",
+        "fps_cap": 30,
+        "render_scale": 1.0,
+        "ui_scale": 1.0,
+        "character_shadow_cast": false,
+        "zone_shadow_cast": false
+      }
+    }
+  ],
+  "scenario": {
+    "server": "Local xi-trial containers; auth58431,data58430,view58001,mapUDP58430.",
+    "character": "Shadenative",
+    "char_id": 8,
+    "account_id": 1005,
+    "zone_id": 4,
+    "initial_ffxi_position": [
+      623.805,
+      861.643,
+      -21.345
+    ],
+    "logical_viewport": [
+      1280,
+      720
+    ],
+    "capture_pixels": [
+      2560,
+      1440
+    ],
+    "actions": "Login and stationary screenshots. Unmounted trials request /dismount, restore original mount0, then shut down normally.",
+    "mutable_files": "Private game USER/TEMP and HOME settings. No database fixture writes or intentional movement."
+  },
+  "cases": [
+    {
+      "case": ".",
+      "capture_count": 40,
+      "span_seconds": 11.166535667027347,
+      "exit_code": 0,
+      "shutdown_action": "agent_shutdown",
+      "completed_manifest_sha256": "b32498d1648bcc0e177f4fc43f61293bfd3adf63566590941cd47ae74c24187d",
+      "artifacts": "artifacts/nameplate-live-20261109",
+      "owned_pid": 57853,
+      "acceptance": "Excluded from flicker scoring: mounted self overhead name absent."
+    },
+    {
+      "case": "unmounted",
+      "capture_count": 40,
+      "span_seconds": 11.098807166912593,
+      "exit_code": 0,
+      "shutdown_action": "agent_shutdown",
+      "completed_manifest_sha256": "4c1e6af00b7a13b68a9bd051620be3a14cc2e5da7fec3d395c56b3156306a72b",
+      "artifacts": "artifacts/nameplate-live-20261109/unmounted",
+      "owned_pid": 62103,
+      "outline_pixel_range": [
+        1648,
+        1657
+      ],
+      "sampled_disappearance": "None found; lowest-outline crop inspected.",
+      "mount_restore_requested": true
+    },
+    {
+      "case": "msaa4",
+      "capture_count": 40,
+      "span_seconds": 11.036422749981284,
+      "exit_code": 0,
+      "shutdown_action": "agent_shutdown",
+      "completed_manifest_sha256": "136199cde17c005b0768446b480809e7d1d0abe40528d028ad114bad489c9a15",
+      "artifacts": "artifacts/nameplate-live-20261109/msaa4",
+      "owned_pid": 65866,
+      "outline_pixel_range": [
+        1671,
+        1691
+      ],
+      "sampled_disappearance": "None found; lowest-outline crop inspected.",
+      "mount_restore_requested": true
+    }
+  ],
+  "measurement": {
+    "roi": [
+      1140,
+      415,
+      1440,
+      480
+    ],
+    "method": "Count pixels with all RGB channels below45 in the inspected label crop; inspect each lowest-count unmounted crop.",
+    "limit": "Sparse asynchronous screenshots do not cover every rendered frame or exclude shorter intermittent dropouts.",
+    "inspection": [
+      "artifacts/nameplate-live-20261109/stationary-000.png",
+      "artifacts/nameplate-live-20261109/unmounted/stationary-000.png",
+      "artifacts/nameplate-live-20261109/unmounted/lowest-label.png",
+      "artifacts/nameplate-live-20261109/msaa4/lowest-label.png"
+    ]
+  },
+  "verification": {
+    "command": "python3 artifacts/nameplate-live-20261109/verify_completed_captures.py",
+    "recipe_sha256": "85f78f90ad2d03d087d05a3bdba50e5e4a7110f335c9db599e9c639800634cf6",
+    "report_sha256": "e291a5e812e673f699121aae10794a14bd884a547e9e4fe7992161a3cc8fdf7b",
+    "capture_identity_limit": "Some initial hashes were computed before asynchronous PNG writes completed. Only completed-captures.json manifests are authoritative.",
+    "completed_pngs": 120
+  },
+  "findings": [
+    "Mounted self overhead name is absent; dismount restores it. Recorded under existing kuluu-next-bg4c.",
+    "The overhead name remains in all80 sampled unmounted Minimum/MSAA4 captures.",
+    "This does not establish the cause or resolution of the supplied recording."
+  ],
+  "cleanup": {
+    "owned_pids": [
+      57853,
+      62103,
+      65866
+    ],
+    "exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "forced_exit": false,
+    "account_sessions": 0,
+    "mount0_restored": true,
+    "mount_effect_fields": [
+      252,
+      0,
+      0,
+      0,
+      0
+    ],
+    "process_check": "Filtered elevated inventory found no remaining native client, Cargo or rustc.",
+    "final_ffxi_position": [
+      623.805,
+      861.643,
+      -21.346
+    ],
+    "position_limit": "Normal grounding changed stored height about0.001. Zone and horizontal position remain unchanged."
+  },
+  "remaining_acceptance": [
+    "Exact camera/movement scene and continuous temporal capture.",
+    "Recording build/settings identity or scoped alternate reproduction.",
+    "Matched qualified reference comparison.",
+    "Root-cause correction if reproduced; mounted-nameplate work remains open."
+  ],
+  "settings_observation_scope": "Saved settings were inspected after each run. GPU sample count was not queried directly; MSAA4 names the configured variant."
+}
