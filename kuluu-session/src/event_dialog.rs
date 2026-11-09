@@ -664,6 +664,7 @@ impl DialogSession {
     /// [`Advance::Ended`] so the caller emits it and closes the cutscene
     /// scope with [`EventSessionExit::Cancelled`] in the same tick.
     fn stall(&mut self, reason: StallReason) -> Advance {
+        self.scene_actions.clear();
         let active = self.active.as_ref().expect("a stall needs an active event");
         let zone = self.loaded_event_zone.unwrap_or(0);
         let (op, ep) = self
@@ -4266,6 +4267,7 @@ pub(crate) mod tests {
             };
             assert!(line.contains("server did not answer"), "{line}");
             assert!(line.ends_with("; cancelled."), "{line}");
+            assert!(session.take_scene_actions().is_empty());
             assert!(session.active_end().is_some());
             accept_completion_for_test(&mut session);
             assert!(session.active_end().is_none());
@@ -4332,6 +4334,21 @@ pub(crate) mod tests {
         assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
         assert_eq!(session.active_end(), Some(original));
         assert_eq!(session.take_scene_actions().len(), 1);
+    }
+
+    #[test]
+    fn stall_discards_unsent_position_updates() {
+        let (mut session, trigger) = position_update_session();
+        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        assert_eq!(session.scene_actions.len(), 1);
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        session.age_liveness_for_test(std::time::Duration::from_secs(3600));
+        assert!(matches!(
+            session.tick(0.0),
+            Advance::Ended { end_para, error: Some(_), .. }
+                if end_para == ffxi_event::EVENT_CANCELLED_END_PARA
+        ));
+        assert!(session.take_scene_actions().is_empty());
     }
 
     #[test]
