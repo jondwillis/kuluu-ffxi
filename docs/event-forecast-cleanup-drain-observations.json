@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.6.3",
+  "status_scope": "Qualified the original completion-cleanup entry through its loader queue drain and admission to the next callback. Complete event disposal remains open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions and the predecessor installed forecast assets. No community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Prepared loader and event fixtures with controlled OS/filesystem/heap endpoints. No live client, account, server or rendered comparison.",
+    "predecessor": "docs/event-forecast-queue-observations.json"
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-forecast-lifecycle-20261109/drain.py",
+    "recipe_sha256": "d34d47a511a6e69daacf197284c5dba9a2e807779b1a1864e8343828a5eaae57",
+    "parent_recipe_sha256": "3e026edd4647fef905c5d450731745ab2712af10ba4c1a1997a2188e606fb0a5",
+    "interpreter_sha256": "a9d3c794be84cdef3e90140ec575ed9f1635870e6f7a74038f971c4735767bac",
+    "report_sha256": "7844ad4449e59ed7cf23c8946148abae096b2dd94497a63c418e1e4050b9b93d",
+    "cleanup_prefix_sha256": "a7baf208e7ddd3bb55d08dbb61b94fe64a964f557e700fcc6b20b00778da2892",
+    "additional_instruction_regions": {
+      "cleanup_drain_entry": {
+        "sha256": "b3fc5c9c0b1ac8303709f3035ba74157846849c7ce128c6b078fb01cdc053cf4",
+        "patch_overlap": [],
+        "hooks": [],
+        "wraps": []
+      },
+      "cleanup_drain_owner": {
+        "sha256": "9ab8ef44481950b5a1599aedb4ad382f7e5560a08642915569da58268da929e3",
+        "patch_overlap": [],
+        "hooks": [],
+        "wraps": []
+      },
+      "queue_drain": {
+        "sha256": "1bd23ee8398211a0f32a21cd49877cd769d021af58c6b5d19576ea986ad70387",
+        "patch_overlap": [],
+        "hooks": [],
+        "wraps": []
+      }
+    },
+    "controlled_scenarios": 12,
+    "unique_executed_instructions": 1035,
+    "mutation_controls": [
+      "initial_count",
+      "remaining_count",
+      "wait_failure"
+    ],
+    "execution": "Original completion-cleanup entry, manager drain wrappers and queue polling execute. Controlled waits advance complete original loader-thread iterations.",
+    "coverage": "Zero, one or two requests cover successful draining, wake failure and wait failure. Additional cases cover allocation recovery, read exhaustion and close exhaustion.",
+    "interleaving": "A controlled wait runs a bounded worker iteration, then restores the waiting execution context. Main and worker stacks, registers and floating state remain separate.",
+    "provider_audit": "The predecessor strict endpoint audit remains active. No provider substitutes the drain, original worker iteration or cleanup entry.",
+    "controls": "Mutations fail observable drain/queue assertions. Unsupported instructions and unmapped reads cannot count as successful mutation detection.",
+    "stopping_boundary": "Execution stops before the first post-drain callback body. Later actor, UI and resource cleanup do not execute.",
+    "timing_limit": "Wait outcomes and worker progress are controlled. Real elapsed waiting, actual scheduling, wake failures and live cancellation are not measured."
+  },
+  "observations": [
+    {
+      "name": "cleanup_starts_with_drain",
+      "contract": "The examined completion-cleanup entry first invokes the loader manager drain. It then calls its next cleanup stage.",
+      "scope": "This establishes the reached entry ordering. It does not qualify every event cancellation or disposal route."
+    },
+    {
+      "name": "empty_queue",
+      "contract": "An empty queue returns drain success without waking or waiting for a worker."
+    },
+    {
+      "name": "successful_drain",
+      "contract": "While queue entries remain, the drain wakes the loader and waits for progress. It checks membership again before returning success.",
+      "order": "In the controlled successful waits, all queued forecast callbacks complete and their entries commit before cleanup reaches the next callback.",
+      "resource_boundary": "At this boundary, successful completion has published forecast storage. Queue draining does not itself consume the forecast."
+    },
+    {
+      "name": "allocation_recovery",
+      "contract": "An allocation-pressure iteration rearms its request and leaves the queue nonempty. The drain waits again.",
+      "output": "A later successful iteration completes the same request. Only then does the drain report success and admit the next cleanup stage."
+    },
+    {
+      "name": "worker_failure_is_not_drain_failure",
+      "contract": "Exhausted read or close failure reports its loader error and commits the request. The now-empty queue permits drain success.",
+      "output": "The forecast completion marker remains failed. Drain success therefore establishes empty membership, not successful forecast delivery."
+    },
+    {
+      "name": "signaling_or_wait_failure",
+      "contract": "A negative wake or wait result returns drain failure while requests remain queued in the tested fixtures.",
+      "caller": "The cleanup entry still calls its next cleanup stage without checking that return.",
+      "limit": "The next callback body and all later cleanup are unexecuted. This does not establish a live callback after completed event disposal."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Keep one controller/provider owner for forecast requests, callbacks and resource disposal. Client integration remains through the existing CutscenePlugin/DialogUiPlugin extraction.",
+    "barrier": "Model queue membership, forecast delivery and completed event disposal separately. Successful draining proves neither consumption nor complete scope cleanup.",
+    "failure": "A failed drain can leave admitted callbacks outstanding. Define their lifetime before releasing associated native state.",
+    "responsiveness": "If native cleanup remains asynchronous while waiting, specify that responsiveness policy explicitly. Do not claim original blocking cadence from these controlled waits.",
+    "profiles": "No production or profile changes. Guest layouts remain inside ignored adapters."
+  },
+  "remaining_acceptance": [
+    "Execute the remaining completion-cleanup stages and their resource owners.",
+    "Qualify other cancellation/disconnect routes, consecutive events and late callbacks after failed draining.",
+    "Identify valid authored overlapping requests and repeated-read admission.",
+    "Preserve real allocator, scheduling, error presentation and paired live behavior as unverified.",
+    "Implement independently in a later session after the required semantic lifetime contract is complete."
+  ],
+  "artifacts": "artifacts/event-forecast-lifecycle-20261109"
+}

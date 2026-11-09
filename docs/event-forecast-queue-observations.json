@@ -305,5 +305,6 @@
     "Keep actual OS thread scheduling, live failures, rendered presentation and paired native/reference behavior unverified.",
     "Implement independently in a later session from the completed semantic contract."
   ],
-  "artifacts": "artifacts/event-forecast-lifecycle-20261109"
+  "artifacts": "artifacts/event-forecast-lifecycle-20261109",
+  "cleanup_drain_extension": "docs/event-forecast-cleanup-drain-observations.json"
 }
