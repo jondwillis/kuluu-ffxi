@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.8",
+  "status_scope": "Qualified original model-container creation and cleanup on empty source graphs. Populated resources and rendered acceptance remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions. No community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled category 6, family 0, subtype 0 and component 9 input 272. Cached source identity is 1572. Actor update nodes remain paused.",
+    "predecessors": [
+      "docs/actor-constructed-initialization-observations.json",
+      "docs/actor-model-registration-observations.json",
+      "docs/actor-shared-graphics-members-observations.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/source_model_container.py",
+    "recipe_sha256": "50190cf82fc42783fbb43d5c4ce11eb6831c572baf614caae4172dc79eadb9c9",
+    "parent_recipe_sha256": "eab2d10078f1c9256168416f782e1e4a878ed67a76152bee0a137cd8c3c9611a",
+    "interpreter_sha256": "bab02b4c45c7a4b600c3cda3d4582c48aca61a6d299cf69abfa4d3a64e180a52",
+    "report_sha256": "2f2f2dba73ed5e17e0e8da7fa41f581a33cb22e7fe73e1529483c45fa44c3b61",
+    "additional_instruction_regions": {
+      "model_create": {
+        "sha256": "b6bd309c4ab6d5f377f9e9b6b0e4403c24dba5dd41468f116e43cf5d05312416",
+        "patches_hooks_wraps": []
+      },
+      "model_construct": {
+        "sha256": "621daa483b90f6d295cdf9abf5acede64c99268790a01209843d734a5136b5bd",
+        "patches_hooks_wraps": []
+      },
+      "model_state_construct": {
+        "sha256": "301e080db11dd6e20740a2620865570dc5da07c7163fcc0428e95434801515fa",
+        "patches_hooks_wraps": []
+      },
+      "model_group_construct": {
+        "sha256": "3ff42ecde747560d8718dfd2b5f052716c721566c9a4eab9fc14ebe6c56dbc3e",
+        "patches_hooks_wraps": []
+      },
+      "model_attach": {
+        "sha256": "fb41aa4c4f8d261a4d2639711018830a54970c309cd6b20492f833ab6b0159f4",
+        "patches_hooks_wraps": []
+      },
+      "model_link_slot": {
+        "sha256": "de78e31142ab4da2aea10bcf8e029f76064897fa451931ef1c93ce9464648f81",
+        "patches_hooks_wraps": []
+      },
+      "model_source_apply": {
+        "sha256": "0a3056d2f3a05d0d7c05a6446232cfa8658627a58f48ee5939c0876c4d5329bc",
+        "patches_hooks_wraps": []
+      },
+      "source_iterator_construct": {
+        "sha256": "92530832a88db8372ed2cc9231c48c7e49d43742179fa473a6a60143d5ec3e92",
+        "patches_hooks_wraps": []
+      },
+      "source_iterator_match": {
+        "sha256": "508654f3f21c17a3d8e99440eaa26c24d51b99c363b4a9cf5c05e51dc485c88b",
+        "patches_hooks_wraps": []
+      },
+      "source_iterator_advance": {
+        "sha256": "e64609a3b281e7deff39cc4651f3daaded3b26244b1224e973a5742336c9a22d",
+        "patches_hooks_wraps": []
+      },
+      "source_iterator_next": {
+        "sha256": "a8af28bd6b3a3512ea1d3c32431b85caa3d49a80c9521da736f32d8bddb057ba",
+        "patches_hooks_wraps": []
+      },
+      "source_metadata_find": {
+        "sha256": "be74c0a4b61f1dfe97c4cdb73f7edcb5edc15cafc3b58eca861be8ff70591ac5",
+        "patches_hooks_wraps": []
+      },
+      "source_info_apply": {
+        "sha256": "03adb9640dd555838926e3d30b759766e303b8d88b6d0eb7fae959426dc9ea10",
+        "patches_hooks_wraps": []
+      },
+      "model_delete": {
+        "sha256": "298e7d73e7fc5b8b13227bed08755ec765344dbde2cc96093f431f2f1236e587",
+        "patches_hooks_wraps": []
+      },
+      "model_destruct": {
+        "sha256": "876c57106d413cd94ba162439f91915ab6014e08557b924b312f9c1731ba93f4",
+        "patches_hooks_wraps": []
+      },
+      "model_group_clear": {
+        "sha256": "00818a0d046a8fc69ce75d9dec25e3b40ddd363c0121f39e1dc3c840c05c9e00",
+        "patches_hooks_wraps": []
+      },
+      "model_group_destruct": {
+        "sha256": "741e7e27691a79be063ecab3bcdb3b9bc6ab1c025f395a45417c1ccdfdee1e0a",
+        "patches_hooks_wraps": []
+      },
+      "model_state_destruct": {
+        "sha256": "4e6e52a92bdc39d9ebcffb3c67c228d4d3fd7af805cfafcd85446738f0ba1805",
+        "patches_hooks_wraps": []
+      },
+      "source_info_gate": {
+        "sha256": "d5e0908c6bd4d786e03d0c133d0d449796b7153110e029f500b670c98282182a",
+        "patches_hooks_wraps": []
+      }
+    },
+    "positive_cases": 18,
+    "unique_executed_instructions": 3601,
+    "instruction_count_scope": "Combined construction, initialization, source traversal, scheduling and retirement coverage. Fixture preparation is excluded.",
+    "mutation_controls": [
+      "model_vtable",
+      "model_link",
+      "model_free",
+      "group_head",
+      "source_apply",
+      "completion_mark"
+    ],
+    "coverage": "Sixteen ready/pending, empty leaf/container, allocation outcome and storage-poison combinations. Two cases retry initialization explicitly after allocation failure.",
+    "execution": "Original factory, member constructors, attachment, source traversal, metadata lookup and model destruction execute within constructed actor initialization and retirement.",
+    "provider_audit": "Each case rejects undeclared provider calls. Animated model-container creation is no longer a provider.",
+    "providers": {
+      "graphics": "Controlled backend query, creation and reference operations remain from the predecessor.",
+      "type_and_rng": "Opaque type filtering and supplied RNG values remain controlled.",
+      "heaps": "Allocation/free endpoints retain guarded logical lifetimes. Model allocation can fail; successful storage begins with zero or repeated nonzero bytes.",
+      "selected_spatial_setters": "Two predecessor constructor spatial setters remain providers."
+    },
+    "interpreter_validation": {
+      "correction": "This verifier copy corrects inherited NEG parity and SBB signed-overflow handling. Predecessor interpreters remain unchanged.",
+      "additional_checks": 13,
+      "checks_scope": "Five byte NEG and eight 32-bit SBB boundary cases check arithmetic results and relevant flags.",
+      "crosscheck_command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/crosscheck_model_interpreter.py",
+      "crosscheck_recipe_sha256": "1a8881cefff03d64b55e15ae746cc99ad5f5d6f033f3dff84a1659dfadc226e8",
+      "crosscheck_report_sha256": "a1b0054a187ec5d6371de93ba17bbb04894f44819591dd2528dfbd1f596990ea",
+      "crosscheck": "All eight predecessor integration cases and provider counts match exactly under the corrected interpreter; unique instruction coverage remains 3274.",
+      "limit": "Bounded interpreter checks do not establish complete processor emulation or validate every earlier research scenario."
+    }
+  },
+  "observations": [
+    {
+      "name": "model_container_construction",
+      "contract": "Successful allocation constructs and attaches one model container through original code. Seven empty groups receive empty heads and unit weights.",
+      "scope": "The tested source graphs contain no model, skeleton or mesh records. Container availability does not establish populated geometry."
+    },
+    {
+      "name": "empty_source_traversal",
+      "contract": "Original source application traverses the prepared empty leaf or container graph and performs the absent-metadata lookup.",
+      "output": "The original publication path sets the tested component completion bit after successful model-container creation."
+    },
+    {
+      "name": "pending_source",
+      "contract": "Pending source initialization delays model allocation. After controlled root readiness, the original worker completes source application and the owned initialization task finishes.",
+      "limit": "Root readiness is an injected transition. Actual asynchronous loading and normal actor updates remain unqualified."
+    },
+    {
+      "name": "allocation_failure",
+      "contract": "A failed model allocation leaves the model-holder empty and the tested completion bit clear. The owned initialization task still completes using fallback source availability.",
+      "limit": "Initialization-task completion does not prove a rendered actor is ready."
+    },
+    {
+      "name": "explicit_retry",
+      "contract": "After one failed allocation, explicitly invoking original initialization again can construct the model container. Both initialization tasks are freed.",
+      "limit": "This proves the bounded explicit retry path. Automatic retry timing or an actual caller remains unqualified."
+    },
+    {
+      "name": "model_retirement",
+      "contract": "Original retirement destroys the attached model container and its empty groups before actor storage is freed. The actor model-holder is empty at freeing.",
+      "ownership": "All tested models, tasks, source workers and contexts free once. Entity lists, scheduler membership and assignment counters balance.",
+      "retained_state": "Shared graphics cache references and the prepared source root counter remain at their predecessor values."
+    }
+  ],
+  "architecture_direction": {
+    "owner": "Later appearance/lifecycle integration owns model-container creation, source application and destruction. ActorPosePlugins consumes semantic source and model availability.",
+    "contracts": "Keep source readiness, container existence, populated geometry and render readiness distinct. Expose allocation failure without treating task completion as visible readiness.",
+    "ordering": "Acquire admitted source state before model application. Clear owned model state during actor retirement before storage reuse.",
+    "profiles": "No production or profile change. Guest layouts and traversal details remain inside research adapters."
+  },
+  "remaining_acceptance": [
+    "Qualify populated model, skeleton, mesh and metadata records with actual retained source ownership.",
+    "Qualify model resource removal and clip lifetime during replacement, unload and disconnect.",
+    "Establish automatic recovery callers and allocator contracts beyond the explicit retry fixture.",
+    "Execute normal actor updates and identify actual live actor/model inputs.",
+    "Verify matched native/reference animation, timing and retirement scenarios."
+  ],
+  "artifacts": "artifacts/source-publication-writers-20261109",
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+}

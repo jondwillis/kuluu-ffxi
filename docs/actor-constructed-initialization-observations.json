@@ -132,5 +132,9 @@
     "Verify matched native/reference scheduling, animation and cleanup scenarios."
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
-  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session."
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Independent implementation remains a later session.",
+  "follow_up_observations": {
+    "model_container": "docs/actor-source-model-container-observations.json",
+    "scope": "Original model-container creation and cleanup now execute on empty source graphs. The predecessor unavailable-model cases retain their original evidence scope."
+  }
 }
