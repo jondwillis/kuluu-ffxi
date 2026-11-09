@@ -1031,6 +1031,7 @@ async fn pending_tag_wire_contract(host: &mut Host) {
         scope: None,
         completion: None,
         replay_actions: Vec::new(),
+        cancel_policy_update: None,
     }
     .send(&mut host.map, previous, &mut host.dialog, &mut host.pending)
     .await
@@ -2276,4 +2277,152 @@ async fn completion_submission_failed_cancellation_retries_the_cancel_result() {
     assert!(host.dialog.active_end().is_none());
     assert!(host.pending.is_empty());
     pending_outbox_no_datagram(&listener);
+}
+
+#[tokio::test]
+async fn shared_cancel_policy_publication_updates_only_held_frame_metadata() {
+    let mut root = vec![0x27, 8];
+    root.extend((NPC + 1).to_le_bytes());
+    root.push(0);
+    message(&mut root, 0);
+    root.push(OP_TASK_END);
+    let child = EventBlock {
+        actor: NPC + 1,
+        event_ids: vec![65535],
+        event_offsets: vec![0],
+        references: vec![1],
+        event_data: vec![0x1C, 0, 0x80, 0x42, 0x1C, 0, 0x80, 0x2E, 0],
+    };
+    let mut host = Host::new(
+        EventDat {
+            blocks: vec![block(root, vec![0]), child],
+        },
+        FARE,
+    )
+    .await;
+    let mut state = crate::state::SessionState::default();
+    while let Ok(event) = host.receiver.try_recv() {
+        state.apply_event(&event);
+    }
+    let initial = state.dialog.clone().expect("initial frame");
+    let mut policies = Vec::new();
+    for _ in 0..8 {
+        let step = host.step(Drive::Tick(0.02));
+        assert!(matches!(step.advance, Advance::Waiting));
+        assert!(step.cues.is_empty());
+        assert!(step.dialogs.is_empty());
+        assert!(
+            host.receiver.try_recv().is_err(),
+            "metadata must wait for submission"
+        );
+        let (advance, cues, dialogs) = step
+            .send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+            .await
+            .unwrap();
+        assert!(matches!(advance, Advance::Waiting));
+        assert!(cues.is_empty() && dialogs.is_empty());
+        while let Ok(event) = host.receiver.try_recv() {
+            let AgentEvent::EventCancelPolicyChanged { cancel_armed, .. } = &event else {
+                panic!("replayed frame or cue: {event:?}")
+            };
+            policies.push(*cancel_armed);
+            assert!(state.apply_event(&event));
+            let mut expected = initial.clone();
+            expected.cancel_armed = *cancel_armed;
+            assert_eq!(state.dialog, Some(expected));
+            let snapshot = crate::wire_translate::state_to_snapshot(&state);
+            assert_eq!(snapshot.dialog.unwrap().cancel_armed, *cancel_armed);
+        }
+    }
+    assert_eq!(policies, vec![false, true]);
+    let stale = AgentEvent::EventCancelPolicyChanged {
+        event_id: initial.event_id,
+        npc_id: initial.npc_id + 1,
+        act_index: initial.act_index,
+        event_para: initial.event_para,
+        cancel_armed: false,
+    };
+    assert!(!state.apply_event(&stale));
+    assert_eq!(state.dialog, Some(initial));
+    state.apply_event(&AgentEvent::DialogDismissed);
+    assert!(!state.apply_event(&stale));
+    assert!(state.dialog.is_none());
+}
+
+#[tokio::test]
+async fn shared_cancel_policy_rechecks_back_without_blocking_explicit_cancel() {
+    for explicit in [false, true] {
+        let mut root = vec![0x27, 8];
+        root.extend((NPC + 1).to_le_bytes());
+        root.push(0);
+        message(&mut root, 0);
+        root.push(OP_TASK_END);
+        let dat = EventDat {
+            blocks: vec![
+                block(root, vec![0]),
+                EventBlock {
+                    actor: NPC + 1,
+                    event_ids: vec![65535],
+                    event_offsets: vec![0],
+                    references: vec![1],
+                    event_data: vec![0x1C, 0, 0x80, 0x42, 0x1C, 0, 0x80, 0x2E, 0],
+                },
+            ],
+        };
+        let mut host = Host::new(dat, FARE).await;
+        let mut disarmed = false;
+        for _ in 0..4 {
+            let step = host.step(Drive::Tick(0.02));
+            disarmed = matches!(
+                &step.cancel_policy_update,
+                Some((
+                    _,
+                    AgentEvent::EventCancelPolicyChanged {
+                        cancel_armed: false,
+                        ..
+                    }
+                ))
+            );
+            step.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+                .await
+                .unwrap();
+            if disarmed {
+                break;
+            }
+        }
+        assert!(disarmed);
+        let back = host.step(Drive::BackCancel);
+        assert!(matches!(back.advance, Advance::Waiting));
+        assert!(back.payload.is_empty() && back.completion.is_none());
+        assert!(back.cues.is_empty() && back.dialogs.is_empty());
+        back.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+            .await
+            .unwrap();
+        assert!(host.dialog.active_end().is_some());
+        if !explicit {
+            for _ in 0..4 {
+                let step = host.step(Drive::Tick(0.02));
+                step.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+                    .await
+                    .unwrap();
+            }
+        }
+        let end = host.step(if explicit {
+            Drive::Cancel
+        } else {
+            Drive::BackCancel
+        });
+        assert!(matches!(
+            end.advance,
+            Advance::Ended {
+                end_para: ffxi_event::EVENT_CANCELLED_END_PARA,
+                ..
+            }
+        ));
+        assert!(!end.payload.is_empty());
+        end.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+            .await
+            .unwrap();
+        assert!(host.dialog.active_end().is_none());
+    }
 }

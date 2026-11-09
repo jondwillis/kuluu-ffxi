@@ -1427,6 +1427,68 @@ mod actor_state_tests {
     }
 
     #[test]
+    fn shared_cancel_policy_follows_root_then_child_dispatch_order() {
+        for (root_marker, child_marker) in [(0x42, 0x2E), (0x2E, 0x42)] {
+            let mut program = vec![root_marker, OP_REQSET, 8];
+            program.extend((ACTOR + 1).to_le_bytes());
+            program.extend([0, OP_YIELD_FOREVER]);
+            let root = block(ACTOR, program, vec![0]);
+            let child = block(ACTOR + 1, vec![child_marker, OP_END], vec![0]);
+            let mut vm = EventVm::start(&root, 7, 5, vec![]).unwrap();
+            vm.attach_scene(
+                Arc::new(EventDat {
+                    blocks: vec![root, child],
+                }),
+                ACTOR,
+                EventPosition::default(),
+            );
+            assert_eq!(vm.step(), StepResult::Waiting);
+            assert_eq!(vm.cancel_armed(), child_marker == 0x2E);
+            assert!(vm.active_requests(ACTOR + 1).is_empty());
+        }
+    }
+
+    #[test]
+    fn shared_cancel_policy_survives_request_retirement_and_new_admission() {
+        for (first, second) in [(0x42, 0x2E), (0x2E, 0x42)] {
+            let a = block(ACTOR, vec![first, OP_END, second, OP_END], vec![0, 2]);
+            let b = block(
+                ACTOR + 1,
+                vec![OP_YIELD_FOREVER, second, OP_END],
+                vec![0, 1],
+            );
+            let mut vm = controller(vec![a.clone(), b.clone()], ZONE_PLAYER_ACTOR);
+            vm.spawn_owner(&a, 0);
+            assert_eq!(vm.step(), StepResult::Waiting);
+            assert_eq!(vm.cancel_armed(), first == 0x2E);
+            assert!(vm.active_requests(ACTOR).is_empty());
+            vm.spawn_owner(&b, 0);
+            assert_eq!(vm.step(), StepResult::Waiting);
+            assert_eq!(
+                vm.cancel_armed(),
+                first == 0x2E,
+                "admission must not reset policy"
+            );
+            assert_eq!(
+                vm.with_child_vm(ACTOR + 1, 0, |peer| peer.cancel_armed()),
+                first == 0x2E
+            );
+            assert!(vm.push_request(ACTOR + 1, 8, 1));
+            assert_eq!(vm.step(), StepResult::Waiting);
+            assert_eq!(vm.cancel_armed(), second == 0x2E);
+            assert!(vm.push_request(ACTOR, 8, 0));
+            assert_eq!(vm.step(), StepResult::Waiting);
+            assert_eq!(vm.cancel_armed(), first == 0x2E);
+            assert!(vm.take_cues().is_empty());
+            let next = controller(vec![a, b], ZONE_PLAYER_ACTOR);
+            assert!(
+                next.cancel_armed(),
+                "separate event retains native initial policy"
+            );
+        }
+    }
+
+    #[test]
     fn priority_preemption_reuses_actor_returns_and_integer_work() {
         let mut data = vec![OP_END; 26];
         data[..5].copy_from_slice(&[OP_GET_STORE, 0, 0, 0, 0x80]);

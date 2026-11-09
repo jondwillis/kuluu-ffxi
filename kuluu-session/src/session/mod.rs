@@ -3064,7 +3064,7 @@ async fn keepalive_loop(
                             }
                         }
                     }
-                     Some(AgentCommand::EndEvent | AgentCommand::EndEventBack) => {
+                     Some(command @ (AgentCommand::EndEvent | AgentCommand::EndEventBack)) => {
                         // Local menus first: dismissing one never involves the server.
                         if local_menu.active() {
                             local_menu.clear();
@@ -3075,7 +3075,9 @@ async fn keepalive_loop(
                         // (OnEventFinish result, vendor/server/src/map/packets/
                         // c2s/0x05b_eventend.cpp GP_CLI_COMMAND_EVENTEND::process).
                         } else if let Some(step) = event_transport::prepare(
-                                &mut dialog_session, event_transport::Drive::Cancel, current_zone_id,
+                                &mut dialog_session, if matches!(command, AgentCommand::EndEventBack) {
+                                    event_transport::Drive::BackCancel
+                                } else { event_transport::Drive::Cancel }, current_zone_id,
                                 &pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
                             ) {
                             let (advance, cues, dialogs) = step

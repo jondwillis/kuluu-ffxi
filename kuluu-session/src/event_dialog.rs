@@ -174,6 +174,7 @@ pub struct DialogSession {
     completion_prepared: bool,
     /// Frames ordered before the scalar outcome, including after normal event finish.
     published_dialogs: Vec<DialogState>,
+    cancel_policy_update: Option<bool>,
     dat_root: Option<Arc<DatRoot>>,
     /// Logged-in character name, substituted for the `{PlayerName}` dialog marker.
     player_name: String,
@@ -258,6 +259,7 @@ impl DialogSession {
             staged_end: None,
             completion_prepared: false,
             published_dialogs: Vec::new(),
+            cancel_policy_update: None,
             dat_root,
             player_name,
             player_id: 0,
@@ -530,7 +532,15 @@ impl DialogSession {
     ) -> Advance {
         use crate::session::event_transport::Drive;
         match drive {
-            Drive::Cancel => self.cancel(),
+            Drive::BackCancel
+                if self
+                    .runner
+                    .as_ref()
+                    .is_some_and(|runner| !runner.cancel_armed()) =>
+            {
+                Advance::Waiting
+            }
+            Drive::BackCancel | Drive::Cancel => self.cancel(),
             Drive::Choice(choice) => self.advance(Some(choice)),
             Drive::Tick(seconds) => self.tick(seconds),
             Drive::ServerAck => self.ack_server(),
@@ -841,7 +851,22 @@ impl DialogSession {
         runner.set_actor_types(&types);
         runner.set_dat_root(self.dat_root.clone());
         runner.set_entity_positions(&self.entity_positions);
+        let previous_policy = runner.cancel_armed();
         let outcome = step(runner, strings);
+        if !runner.frame_displayed()
+            || matches!(
+                outcome,
+                DialogStep::Frame(_) | DialogStep::Ended { .. } | DialogStep::Stopped(_)
+            )
+        {
+            self.cancel_policy_update = None;
+        }
+        if previous_policy != runner.cancel_armed()
+            && runner.frame_displayed()
+            && matches!(outcome, DialogStep::Waiting | DialogStep::AwaitServerAck(_))
+        {
+            self.cancel_policy_update = Some(runner.cancel_armed());
+        }
         self.published_dialogs.extend(
             runner.take_frames().into_iter().map(|frame| {
                 frame_to_dialog(active, frame, &self.player_name, runner.cancel_armed())
@@ -1050,6 +1075,22 @@ impl DialogSession {
         self.scene_actions = actions;
     }
 
+    pub(super) fn take_cancel_policy_update(&mut self) -> Option<bool> {
+        self.cancel_policy_update.take()
+    }
+
+    pub(super) fn restore_cancel_policy_update(&mut self, scope: u64, policy: bool) {
+        if self.active_submission_scope() == Some(scope)
+            && self.cancel_policy_update.is_none()
+            && self
+                .runner
+                .as_ref()
+                .is_some_and(|runner| runner.frame_displayed() && runner.cancel_armed() == policy)
+        {
+            self.cancel_policy_update = Some(policy);
+        }
+    }
+
     pub(super) fn take_published_dialogs(&mut self) -> Vec<DialogState> {
         std::mem::take(&mut self.published_dialogs)
     }
@@ -1063,6 +1104,7 @@ impl DialogSession {
     }
 
     fn finish(&mut self) {
+        self.cancel_policy_update = None;
         self.staged_end = None;
         self.completion_prepared = false;
         self.runner = None;
@@ -4012,6 +4054,73 @@ pub(crate) mod tests {
         session.clear();
         assert!(session.runner.is_none());
         assert!(session.take_cues().is_empty());
+    }
+
+    #[test]
+    fn shared_cancel_policy_tracks_requests_and_refreshes_held_dialog() {
+        for auto in [false, true] {
+            let mut root = vec![0x27, 8];
+            root.extend((NPC + 1).to_le_bytes());
+            root.extend([0, 0x1D, 0, 0x80, 0x23, 0]);
+            let block =
+                |actor, event_ids, references, event_data| ffxi_dat::event_dat::EventBlock {
+                    actor,
+                    event_ids,
+                    event_offsets: vec![0],
+                    references,
+                    event_data,
+                };
+            let mut session = contract_session(
+                EventDat {
+                    blocks: vec![
+                        block(NPC, vec![221], vec![if auto { 3 } else { 0 }], root),
+                        block(
+                            NPC + 1,
+                            vec![65535],
+                            vec![1],
+                            vec![0x1C, 0, 0x80, 0x42, 0x1C, 0, 0x80, 0x2E, 0],
+                        ),
+                    ],
+                },
+                248,
+                248,
+            );
+            session.set_player_position(Default::default());
+            let Begin::Frame(initial) = session
+                .begin(EventTrigger {
+                    event_zone: 248,
+                    text_zone: 248,
+                    unique_no: NPC,
+                    act_index: 54,
+                    event_id: 221,
+                    params: vec![],
+                    npc_name: None,
+                })
+                .unwrap()
+            else {
+                panic!("missing initial frame")
+            };
+            assert!(initial.cancel_armed);
+            session.take_published_dialogs();
+            let mut policies = Vec::new();
+            for _ in 0..8 {
+                assert!(matches!(session.tick(0.02), Advance::Waiting));
+                if let Some(policy) = session.take_cancel_policy_update() {
+                    assert_eq!(session.runner.as_ref().unwrap().cancel_armed(), policy);
+                    policies.push(policy);
+                }
+                assert!(session.take_published_dialogs().is_empty());
+                assert!(session.take_cues().is_empty());
+                assert!(session.runner.as_ref().unwrap().frame_displayed());
+            }
+            assert_eq!(policies, vec![false, true]);
+            assert!(session.runner.as_ref().unwrap().cancel_armed());
+            if auto {
+                assert!(session.auto_advance_remaining.unwrap() < 5.0);
+            }
+            session.clear();
+            assert!(session.take_published_dialogs().is_empty());
+        }
     }
 
     #[test]

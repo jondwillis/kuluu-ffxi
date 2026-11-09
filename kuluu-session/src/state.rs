@@ -2911,6 +2911,29 @@ impl SessionState {
                 self.dialog = Some(dialog.clone());
                 changed
             }
+            AgentEvent::EventCancelPolicyChanged {
+                event_id,
+                npc_id,
+                act_index,
+                event_para,
+                cancel_armed,
+            } => {
+                let Some(dialog) = self.dialog.as_mut() else {
+                    return false;
+                };
+                if (
+                    dialog.event_id,
+                    dialog.npc_id,
+                    dialog.act_index,
+                    dialog.event_para,
+                ) != (*event_id, *npc_id, *act_index, *event_para)
+                {
+                    return false;
+                }
+                let changed = dialog.cancel_armed != *cancel_armed;
+                dialog.cancel_armed = *cancel_armed;
+                changed
+            }
             AgentEvent::DialogDismissed => {
                 let changed = self.dialog.is_some();
                 self.dialog = None;
@@ -4096,6 +4119,14 @@ pub enum AgentEvent {
         slot: u8,
         ok: bool,
         result: u8,
+    },
+    /// Update held-frame policy without reopening the dialog or repeating its speech.
+    EventCancelPolicyChanged {
+        event_id: u32,
+        npc_id: u32,
+        act_index: u16,
+        event_para: u16,
+        cancel_armed: bool,
     },
 }
 

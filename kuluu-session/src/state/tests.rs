@@ -2748,6 +2748,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ChatLine { .. } => (),
         AgentEvent::EventStart { .. } => (),
         AgentEvent::EventDialog { .. } => (),
+        AgentEvent::EventCancelPolicyChanged { .. } => (),
         AgentEvent::DialogDismissed { .. } => (),
         AgentEvent::CutsceneStarted { .. } => (),
         AgentEvent::CutsceneCue { .. } => (),

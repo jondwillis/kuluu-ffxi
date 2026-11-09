@@ -7,6 +7,7 @@ use crate::map_client::MapClient;
 use crate::state::{AgentEvent, Position, Vec3};
 
 pub(crate) enum Drive {
+    BackCancel,
     Cancel,
     Choice(u32),
     Tick(f32),
@@ -25,6 +26,7 @@ pub(super) struct PreparedStep {
     scope: Option<u64>,
     completion: Option<(u32, u16, u16)>,
     replay_actions: Vec<SceneAction>,
+    cancel_policy_update: Option<(EventSender, AgentEvent)>,
 }
 
 impl PreparedStep {
@@ -47,6 +49,11 @@ impl PreparedStep {
                 .await
             {
                 if let Some(scope) = self.scope {
+                    if let Some((_, AgentEvent::EventCancelPolicyChanged { cancel_armed, .. })) =
+                        &self.cancel_policy_update
+                    {
+                        dialog.restore_cancel_policy_update(scope, *cancel_armed);
+                    }
                     dialog.restore_prepared_output(
                         scope,
                         self.cues,
@@ -66,6 +73,9 @@ impl PreparedStep {
                     }
                 }
             }
+        }
+        if let Some((events, update)) = self.cancel_policy_update {
+            let _ = events.send(update);
         }
         Ok((self.advance, self.cues, self.dialogs))
     }
@@ -153,6 +163,7 @@ pub(super) fn prepare_initial(
         scope: dialog.active_submission_scope(),
         completion: None,
         replay_actions,
+        cancel_policy_update: None,
     }
 }
 
@@ -215,6 +226,18 @@ pub(super) fn prepare(
     Some(PreparedStep {
         completion: matches!(advance, Advance::Ended { .. }).then_some((actor, index, event)),
         scope: Some(scope),
+        cancel_policy_update: dialog.take_cancel_policy_update().map(|cancel_armed| {
+            (
+                events.clone(),
+                AgentEvent::EventCancelPolicyChanged {
+                    event_id: crate::event_dialog::agent_event_id(actor, event),
+                    npc_id: actor,
+                    act_index: index,
+                    event_para: event,
+                    cancel_armed,
+                },
+            )
+        }),
         replay_actions,
         advance,
         cues,

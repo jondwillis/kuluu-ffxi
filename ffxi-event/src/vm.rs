@@ -658,11 +658,6 @@ pub struct EventVm {
     message_uses_outbox: bool,
     pending_choice: Option<EventChoice>,
     selection_made: bool,
-    /// Retail's `CliEventCancelFlag`: whether ESC may cancel this event. Armed
-    /// at start (plain conversations stay cancellable); `OP_CANCEL_DISARM`
-    /// disarms it in the prologue of cutscenes that lock you in,
-    /// `OP_CANCEL_ARM` re-arms it.
-    cancel_armed: bool,
     /// Choreography cues emitted since the host last drained them — see
     /// [`Self::take_cues`].
     cues: Vec<EventCue>,
@@ -762,12 +757,25 @@ pub struct EventVm {
     routine_lengths: std::collections::HashMap<(u32, FourCc, u16), Option<u32>>,
 }
 
-#[derive(Default)]
 struct EventSignals {
     completion: EventCompletion,
     message_open: u8,
     send_tag_pending: bool,
     forecast: ForecastResource,
+    /// Shared policy for initialized native events; original bootstrap readiness remains unqualified.
+    cancel_armed: bool,
+}
+
+impl Default for EventSignals {
+    fn default() -> Self {
+        Self {
+            completion: EventCompletion::default(),
+            message_open: 0,
+            send_tag_pending: false,
+            forecast: ForecastResource::default(),
+            cancel_armed: true,
+        }
+    }
 }
 
 // The resident cache outlives requests; only this event-wide state owns a consumable result.
@@ -943,7 +951,6 @@ impl EventVm {
             message_uses_outbox: false,
             pending_choice: None,
             selection_made: false,
-            cancel_armed: true,
             cues: Vec::new(),
             finished: false,
             last_waiting: false,
@@ -1647,9 +1654,9 @@ impl EventVm {
             || matches!(self.park(), Park::CallStackFull | Park::RequestWait)
     }
 
-    /// Whether ESC may cancel this event right now (retail's `CliEventCancelFlag`).
+    /// The shared cancellation policy for this initialized native event.
     pub fn cancel_armed(&self) -> bool {
-        self.cancel_armed
+        self.event_signals.lock().unwrap().cancel_armed
     }
 
     /// True while a dialog frame is displayed and unanswered: a message parked
@@ -3076,17 +3083,13 @@ impl EventVm {
                     }
                     self.exec_pointer += width as usize;
                 }
-                // The retail two-flag gate (CliEventCancelSetFlag) is empirically
-                // open on every event that uses these opcodes — the locked-in
-                // cutscenes disarm and stay disarmed, plain conversations do not
-                // touch it — so model the flag directly
-                // (research/XiEvents/OpCodes/0x0042.md, 0x002E.md).
+                // Actor tasks share policy; this preserves native initialization without modeling original readiness.
                 OP_CANCEL_DISARM => {
-                    self.cancel_armed = false;
+                    self.event_signals.lock().unwrap().cancel_armed = false;
                     self.advance(op);
                 }
                 OP_CANCEL_ARM => {
-                    self.cancel_armed = true;
+                    self.event_signals.lock().unwrap().cancel_armed = true;
                     self.advance(op);
                 }
                 op if op as usize >= OPCODE_META.len() => {
