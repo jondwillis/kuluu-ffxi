@@ -41,6 +41,8 @@ jobs:
         run: python3 -m unittest discover -s scripts -p test_build_safeguards.py
       - name: Target hygiene safety tests
         run: python3 -m unittest discover -s scripts -p test_target_hygiene.py
+      - name: Shared build storage safety tests
+        run: python3 -m unittest discover -s scripts -p test_build_storage.py
       - name: Fixture restore SQL safety tests
         run: python3 -m unittest discover -s scripts -p test_fixture_restore_sql.py
       - name: Cargo provenance safety tests

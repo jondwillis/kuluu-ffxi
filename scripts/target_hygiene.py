@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report or prune bounded Cargo incremental caches without evicting dependencies."""
+"""Maintain bounded Rust outputs, with an optional incremental-only policy."""
 
 import argparse
 import contextlib
@@ -60,7 +60,7 @@ def cargo_roots(arguments=()):
             options.append(argument)
     result = subprocess.run(
         ["cargo", "metadata", "--no-deps", "--format-version", "1", "--offline", "--locked", *options],
-        cwd=ROOT, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8",
+        cwd=ROOT, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8", timeout=30,
     )
     metadata = json.loads(result.stdout)
     if Path(metadata["workspace_root"]).resolve() != ROOT:
@@ -234,15 +234,15 @@ def maintain(roots, *, workspace=ROOT, apply=False, cap=DEFAULT_CAP,
 def automatic(arguments=()):
     """Opportunistic maintenance must preserve the wrapped Cargo exit status."""
     try:
-        cap, min_free = configured_limits()
-        result = maintain(cargo_roots(arguments), apply=True, cap=cap, min_free=min_free)
+        from build_storage import run
+        result = run(apply=True, arguments=arguments)
         if result["removed_bytes"]:
             print(f"target hygiene: reclaimed {result['removed_bytes'] / GIB:.1f} GiB of cache", file=sys.stderr)
-        if result["free_after"] < min_free:
-            print(f"target hygiene: only {result['free_after'] / GIB:.1f} GiB free; dependencies were retained", file=sys.stderr)
+        if result["limits_unmet"]:
+            print(f"target hygiene: limits unmet; {result['free_after'] / GIB:.1f} GiB free; inspect the storage report", file=sys.stderr)
     except subprocess.CalledProcessError as error:
         print(f"target hygiene: skipped (metadata or filesystem query exited {error.returncode})", file=sys.stderr)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, subprocess.SubprocessError, Busy) as error:
         print(f"target hygiene: skipped ({error})", file=sys.stderr)
 
 
@@ -269,7 +269,7 @@ def managed_session(arguments=(), enabled=True):
             automatic(arguments)
 
 
-def main():
+def incremental_main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true", help="Delete eligible caches; default reports only")
     parser.add_argument("--incremental-cap-gib", type=float, default=os.environ.get("KULUU_INCREMENTAL_CAP_GIB", DEFAULT_CAP / GIB))
@@ -286,4 +286,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--incremental-only" in sys.argv:
+        sys.argv.remove("--incremental-only")
+        incremental_main()
+    else:
+        from build_storage import main
+        main()

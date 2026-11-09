@@ -1,93 +1,137 @@
-# Rust target cache maintenance
+# Rust build storage
 
-Use the workspace Cargo wrapper for local compilation:
+Use the Cargo wrapper for local compilation:
 
 ```sh
 python3 scripts/cargo.py build --locked
 python3 scripts/cargo.py test -p kuluu-render --locked
-python3 scripts/cargo.py clippy --workspace --all-targets --locked --no-default-features --features native-window -- -D warnings -A clippy::disallowed_methods
 ```
 
-Preserve the Cargo arguments and feature selection required by your task.
-The wrapper runs maintenance before and after Cargo. It returns Cargo's exit status.
-Help and version requests perform no cleanup.
-The contract and installation-conformance scripts also run maintenance around their Cargo sessions.
-Direct `cargo` commands remain available, but bypass automatic maintenance.
+Preserve the arguments and feature selection required by your task.
+The wrapper runs shared maintenance before and after Cargo and preserves Cargo's exit status.
+The contract and installation runners use the same maintenance entry point.
+An hourly macOS LaunchAgent covers direct Cargo commands and other agent harnesses.
 
-Inspect the proposed cleanup without deleting files:
+## Budget
+
+The aggregate limit is 100 GiB. A cleanup triggered by size targets 80 GiB.
+Maintenance also targets 60 GiB of available space on the workspace filesystem.
+Incremental caches have a separate 16 GiB limit and are reclaimed first.
+
+When pressure remains, maintenance evicts intermediate artifacts from idle Cargo profiles.
+These include `deps`, `.fingerprint`, `build`, and `incremental`, including release and custom profiles.
+Eviction preserves final executables, bundles, examples, dynamic libraries, and symlinks.
+Dynamic libraries and their ancestor directories remain available for existing runnable outputs.
+The next affected build may require a cold compilation.
+
+Auxiliary workspace profiles are considered first, followed by worktree profiles and the main debug profile.
+Within each group, wrapper receipts establish least recent use.
+Profiles without receipts precede recorded profiles, with larger profiles first.
+File age does not establish whether a dependency remains useful.
+
+The budget is opportunistic, rather than a filesystem quota.
+Active builds, preserved outputs, unrecognized paths, and unrelated disk usage can prevent reaching it.
+Reports distinguish unmet limits, skipped profiles, and the cleanup target.
+No whole-workspace `cargo clean` or dependency eviction by file age is used.
+
+## Discovery and safety
+
+The tool discovers Git worktrees from explicitly configured repository sources.
+It also checks each source's `.claude/worktrees` for linked worktrees with the same Git common directory.
+Recognizable Cargo profiles below `target*` directories are enrolled, including nested and cross-target outputs.
+The current workspace's Cargo metadata supplies configured target and build directories.
+CLI target overrides are preserved and recognized by the wrapper.
+
+The default sources are this repository and the legacy `/Users/jon/src/ffxi` worktree registry.
+The original `/Users/jon/src/ffxi` directory and its descendants remain protected.
+Configuration cannot remove that guard.
+Legacy worktrees outside that directory can contribute independently owned caches.
+Symlinked target paths are refused, including links into the original repository.
+A source checkout, session history, game asset directory, or verification recording is never an eviction candidate.
+Submodule build outputs and arbitrary external target overrides are not enrolled automatically.
+
+Deletion holds nonblocking exclusive locks on every existing Cargo profile lock:
+`.cargo-build-lock`, `.cargo-lock`, and `.cargo-artifact-lock`.
+Those files remain in place. Busy profiles are skipped without waiting.
+A shared maintenance lock serializes foreground and background cleanup.
+Cleanup refuses symlinked path components and unrecognized or remote filesystems.
+Profiles on another filesystem are reported, rather than used to satisfy this disk's reserve.
+
+## Inspection and configuration
+
+Report without creating configuration, receipts, logs, or maintenance locks:
 
 ```sh
 python3 scripts/target_hygiene.py
 ```
 
-Apply it manually:
+Apply the policy or override thresholds for one invocation:
 
 ```sh
 python3 scripts/target_hygiene.py --apply
+python3 scripts/target_hygiene.py --cap-gib 100 --target-gib 80 --min-free-gib 60
 ```
 
-## Cleanup policy
+Foreground and background maintenance read `artifacts/target-hygiene/config.json` in the primary Git checkout.
+Installation writes the default configuration when no configuration exists.
+Its fields are `cap_gib`, `target_gib`, `min_free_gib`, `incremental_cap_gib`, `worktree_sources`, and `protected`.
+Environment overrides are `KULUU_CAP_GIB`, `KULUU_TARGET_GIB`, `KULUU_MIN_FREE_GIB`, and `KULUU_INCREMENTAL_CAP_GIB`.
+Environment values override configuration and command-line thresholds.
 
-The default aggregate incremental-cache budget is 16 GiB.
-Maintenance also reclaims incremental caches when available space falls below 32 GiB.
-It considers host, cross-target, and nested cache profiles named `debug` below Cargo's resolved target and build directories.
-This includes the existing `target/idx-check/debug` and `target/idx-test/debug` caches.
-Larger eligible incremental caches are removed first, as complete directories.
-The next changed compilation may take longer; existing compiled outputs remain reusable.
+Applied runs keep only `latest.json` and `previous.json` beside the configuration.
+Reports include enrolled roots, allocated bytes, proposed actions, free space, and skipped paths.
+Action paths name intermediate roots; individual runtime libraries and symlinks within those roots are retained.
+Allocated blocks are deduplicated by inode across the inventory.
+Native physical `du` traversal avoids slow individual file-stat calls.
+Python counting handles large argument lists and concurrent file removal.
+Projected savings remain estimates because hardlinks, APFS sharing, and concurrent writes affect physical recovery.
+Actual free space is read again after deletion.
 
-Maintenance preserves `deps/`, `.fingerprint/`, build-script outputs, final executables, and release caches.
-It never uses file age to evict dependencies. Age indicates compilation time, not current usefulness.
-It skips busy profiles without waiting and retries on the next maintenance pass.
-A cache can exceed the budget during an active build. This is an opportunistic budget, not a filesystem quota.
-If protected artifacts dominate disk usage, maintenance reports low free space without deleting them.
+Linked worktrees resolve the Git common directory to share configuration, receipts, reports, and maintenance locks.
+Wrapper receipts record profile use without changing compiler flags or artifact identities.
+Avoid separate target directories unless isolation is required for a concrete build or verification task.
+Keep justified auxiliary outputs below an enrolled `target*` root and remove their intermediates through this policy.
 
-Example pruning is optional:
+The previous incremental-only policy remains available for narrow troubleshooting:
 
 ```sh
-python3 scripts/target_hygiene.py --apply --examples-days 3
+python3 scripts/target_hygiene.py --incremental-only
+python3 scripts/target_hygiene.py --incremental-only --apply --examples-days 3
 ```
 
-This deletes old example artifacts under idle debug profiles. Routine maintenance leaves examples intact.
-Both thresholds are configurable through `--incremental-cap-gib` and `--min-free-gib`.
-Set `KULUU_INCREMENTAL_CAP_GIB` and `KULUU_MIN_FREE_GIB` to change the automatic wrapper's thresholds.
-These settings change maintenance policy without changing compiler flags or artifact identities.
+That compatibility mode retains its previous 32 GiB free-space default and never evicts dependency artifacts.
+It does not enforce the shared output budget.
 
-## Safety and scope
+## Background operation
 
-The tool resolves Cargo directories using offline, locked metadata, without compiling workspace code.
-The wrapper also recognizes `--target-dir`, `--manifest-path`, and `--config` overrides.
-External workspaces, external cache directories, and symlinked cache paths are refused.
-The tool therefore cannot clean the original repository at `/Users/jon/src/ffxi`.
-An unsupported metadata configuration makes automatic maintenance skip; Cargo still receives its original arguments.
+Install or remove the hourly job:
 
-Deletion requires nonblocking exclusive locks on every existing Cargo profile lock:
-`.cargo-build-lock`, `.cargo-lock`, and `.cargo-artifact-lock`.
-A separate maintenance lock prevents duplicate cleanup passes using the same root.
-Lock files remain in place. Recursive deletion uses Python's symlink-resistant implementation.
-Cleanup supports recognized local POSIX filesystems; network and unrecognized filesystem sources are refused.
-Other platforms can run Cargo directly while cleanup support remains unavailable.
+```sh
+python3 scripts/target_hygiene.py --install-launchagent
+python3 scripts/target_hygiene.py --remove-launchagent
+launchctl print gui/$(id -u)/com.kuluu.target-hygiene
+```
 
-The safety suite includes a real, dependency-free Cargo build held inside a build-script fixture.
-It verifies that cleanup skips the active build.
-After cleanup, another build must reuse the existing library without recompilation.
+The job uses the existing Python interpreter and workspace script, without copying or renaming executable artifacts.
+It lowers CPU priority without applying macOS background I/O throttling.
+It runs hourly while the user session is available. It does not start a sweep during installation.
+Standard streams go to `/dev/null`; the two structured reports provide bounded operational logs.
+Removing the job leaves configuration and reports available for inspection.
+The job requires this workspace and interpreter to remain at their installed paths.
+
+## Verification and provenance
 
 ```sh
 python3 -m unittest discover -s scripts -p test_target_hygiene.py
+python3 -m unittest discover -s scripts -p test_build_storage.py
 ```
 
-## Strategy and source references
+Fixtures verify real Cargo build locks, cold rebuilds, preserved runnable outputs, and unaffected profile reuse.
+Additional cases cover discovery, protected paths, symlinks, accounting, receipts, configuration, and LaunchAgent lifecycle.
+This is host build tooling and has no executable game-reference counterpart.
 
-This adapts the later `run_sweep` strategy from the original repository's `scripts/checks.sh`.
-The [strategy manifest](target-hygiene-sources.json) records source hashes and commit identities.
-The implementation uses Python and stable Cargo; no nightly flags, compiler-profile changes, Git hooks, or Stop hooks are installed.
-It adds an aggregate budget, free-space pressure handling, metadata-based directory discovery, and explicit symlink checks.
-It also recognizes the legacy and newer Cargo lock files and keeps example pruning optional.
-
-Cargo documents the [build-cache layout](https://doc.rust-lang.org/cargo/reference/build-cache.html) as partly internal and subject to change.
-Cargo's [layout implementation](https://doc.rust-lang.org/stable/nightly-rustc/src/cargo/compiler/layout.rs.html) defines the profile locks.
-The integration test checks the installed Cargo version rather than relying only on those documents.
-Cargo's [automatic cache collection](https://doc.rust-lang.org/cargo/reference/config.html#cache) covers its global download cache, not these compiled artifacts.
-
-The initial investigation measured approximately 307 GiB in `target/`, including 89 GiB of incremental data.
-An emergency, locked incremental cleanup restored approximately 76 GiB of available volume space.
-That observation does not establish an exact physical saving: APFS sharing and concurrent filesystem activity affect free-space measurements.
+The original incremental strategy and its source identities remain recorded in `target-hygiene-sources.json`.
+The shared storage policy extends that strategy to compiled intermediates.
+Cargo's [global cache collection](https://doc.rust-lang.org/cargo/reference/config.html#global-caches) does not manage compiled build artifacts.
+The [build-cache documentation](https://doc.rust-lang.org/cargo/reference/build-cache.html) describes the intermediate layout as internal.
+The safety fixtures verify the installed Cargo implementation instead of assuming the layout remains unchanged.

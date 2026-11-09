@@ -206,6 +206,14 @@ class CargoWrapper(unittest.TestCase):
                 with patch.object(module.subprocess, "call", return_value=7):
                     self.assertEqual(module.main(), 7)
 
+    def test_storage_timeout_preserves_cargo_status(self):
+        import build_storage
+        module = self.load()
+        with patch.object(build_storage, "run", side_effect=subprocess.TimeoutExpired("cargo metadata", 30)):
+            with patch("sys.argv", ["cargo.py", "check"]), contextlib.redirect_stderr(io.StringIO()):
+                with patch.object(module.subprocess, "call", return_value=7):
+                    self.assertEqual(module.main(), 7)
+
     def test_cli_target_override_and_runtime_separator(self):
         metadata = {"workspace_root": str(hygiene.ROOT), "target_directory": str(hygiene.ROOT / "target"),
                     "build_directory": str(hygiene.ROOT / "target")}
@@ -214,15 +222,12 @@ class CargoWrapper(unittest.TestCase):
             roots = hygiene.cargo_roots(["test", "--target-dir", "target/idx-test", "--", "--target-dir", "/outside"])
         self.assertEqual(roots, [hygiene.ROOT / "target/idx-test"])
 
-    def test_automatic_threshold_overrides(self):
-        result = {"removed_bytes": 0, "free_after": 100 * hygiene.GIB}
-        with patch.dict(os.environ, {"KULUU_INCREMENTAL_CAP_GIB": "24", "KULUU_MIN_FREE_GIB": "48"}):
-            with patch.object(hygiene, "cargo_roots", return_value=[]) as roots:
-                with patch.object(hygiene, "maintain", return_value=result) as maintain:
-                    hygiene.automatic(["check"])
-        roots.assert_called_once_with(["check"])
-        self.assertEqual(maintain.call_args.kwargs["cap"], 24 * hygiene.GIB)
-        self.assertEqual(maintain.call_args.kwargs["min_free"], 48 * hygiene.GIB)
+    def test_shared_policy_receives_cargo_arguments(self):
+        result = {"removed_bytes": 0, "free_after": 100 * hygiene.GIB, "limits_unmet": False}
+        import build_storage
+        with patch.object(build_storage, "run", return_value=result) as run:
+            hygiene.automatic(["check"])
+        run.assert_called_once_with(apply=True, arguments=["check"])
 
     def test_invalid_configuration_cannot_block_cargo(self):
         module = self.load()
@@ -265,6 +270,14 @@ class CargoIntegration(unittest.TestCase):
                 cache.parent.mkdir(parents=True)
                 cache.write_text("preserve during compilation")
                 result = hygiene.maintain([target], workspace=workspace, apply=True, cap=0, min_free=0)
+                self.assertTrue(cache.exists())
+                self.assertIn("busy", result["profiles"][0]["skipped"])
+                import build_storage
+                result = build_storage.sweep(
+                    [{"path": str(target / "debug"), "owner": str(workspace), "rank": 2}],
+                    config=build_storage.DEFAULTS | {"cap_gib": 0, "target_gib": 0, "min_free_gib": 0},
+                    state=workspace / "state", apply=True,
+                )
                 self.assertTrue(cache.exists())
                 self.assertIn("busy", result["profiles"][0]["skipped"])
             finally:

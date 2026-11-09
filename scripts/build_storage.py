@@ -1,0 +1,409 @@
+#!/usr/bin/env python3
+"""Budget Cargo intermediates across explicitly enrolled repositories and worktrees."""
+
+import argparse
+import contextlib
+import hashlib
+import json
+import os
+from pathlib import Path
+import plistlib
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+
+import target_hygiene as hygiene
+
+ROOT = hygiene.ROOT
+
+
+def shared_root(workspace):
+    """Use the Git common directory so linked worktrees share policy and locks."""
+    result = subprocess.run(
+        ['git', '-C', str(workspace), 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+        capture_output=True, text=True, timeout=20,
+    )
+    common = Path(result.stdout.strip())
+    return common.parent if result.returncode == 0 and common.name == '.git' else workspace
+
+
+PRIMARY = shared_root(ROOT)
+STATE = PRIMARY / 'artifacts/target-hygiene'
+LABEL = 'com.kuluu.target-hygiene'
+INTERMEDIATES = ('incremental', 'deps', '.fingerprint', 'build')
+DEFAULTS = {'cap_gib': 100, 'target_gib': 80, 'min_free_gib': 60,
+            'incremental_cap_gib': 16,
+            'worktree_sources': [str(PRIMARY), '/Users/jon/src/ffxi'],
+            'protected': ['/Users/jon/src/ffxi']}
+
+
+def read_json(path, default):
+    try:
+        return json.loads(path.read_text())
+    except FileNotFoundError:
+        return default
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(dir=path.parent, prefix='.storage-')
+    try:
+        with os.fdopen(fd, 'w') as output:
+            json.dump(value, output, indent=2)
+            output.write('\n')
+        os.replace(temporary, path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
+def configuration(state=STATE, overrides=None):
+    saved = read_json(state / 'config.json', {})
+    if not isinstance(saved, dict):
+        raise ValueError('Storage configuration must be a JSON object')
+    config = DEFAULTS | saved | (overrides or {})
+    for key in ('worktree_sources', 'protected'):
+        values = config[key]
+        if not isinstance(values, list) or any(not isinstance(p, str) or not Path(p).is_absolute() for p in values):
+            raise ValueError(f'{key} must contain absolute directory paths')
+    for key in ('cap_gib', 'target_gib', 'min_free_gib', 'incremental_cap_gib'):
+        config[key] = float(os.environ.get('KULUU_' + key.upper(), config[key]))
+        hygiene.gib_bytes(config[key])
+    if config['target_gib'] > config['cap_gib']:
+        raise ValueError('Cleanup target must not exceed the aggregate cap')
+    return config
+
+
+def git(workspace, *arguments):
+    return subprocess.run(['git', '-C', str(workspace), *arguments], check=True,
+                          capture_output=True, text=True, timeout=20).stdout.strip()
+
+
+def registered_worktrees(source):
+    output = git(source, 'worktree', 'list', '--porcelain', '-z')
+    return [Path(field[9:]) for field in output.split('\0') if field.startswith('worktree ')]
+
+
+def cargo_profiles(root, owner, depth=0):
+    hygiene.contained(root, owner)
+    if not root.is_dir():
+        return
+    if any((root / name).exists() or (root / name).is_symlink() for name in hygiene.LOCKS):
+        yield root
+        return
+    if depth < 3:
+        for child in sorted(root.iterdir()):
+            if child.name not in hygiene.EXCLUDED and child.is_dir() and not child.is_symlink():
+                yield from cargo_profiles(child, owner, depth + 1)
+
+
+def discover(config, arguments=None):
+    """Enroll Cargo profiles without following worktree target symlinks."""
+    skipped = []
+    owners = {ROOT}
+    protected = {Path(p).resolve() for p in [*config['protected'], '/Users/jon/src/ffxi']}
+    for source in map(Path, config['worktree_sources']):
+        if not source.is_dir():
+            continue
+        try:
+            owners.update(registered_worktrees(source))
+            common = Path(git(source, 'rev-parse', '--path-format=absolute', '--git-common-dir')).resolve()
+            for child in (source / '.claude/worktrees').glob('*'):
+                if child.is_dir() and not child.is_symlink():
+                    child_common = Path(git(child, 'rev-parse', '--path-format=absolute', '--git-common-dir')).resolve()
+                    if child_common == common:
+                        owners.add(child)
+        except (OSError, subprocess.SubprocessError) as error:
+            skipped.append({'path': str(source), 'reason': str(error)})
+    candidates = {}
+    roots = set()
+    for owner in sorted(owners):
+        owner = owner.resolve()
+        if any(owner == p or owner.is_relative_to(p) for p in protected):
+            continue
+        if not (owner / 'Cargo.toml').is_file():
+            continue
+        targets = set(owner.glob('target*'))
+        if owner == ROOT:
+            targets.update(hygiene.cargo_roots(arguments or ()))
+        for target in sorted(targets):
+            try:
+                hygiene.contained(target, owner)
+                for profile in cargo_profiles(target, owner):
+                    rank = 2 if profile == PRIMARY / 'target/debug' else 0 if owner == PRIMARY else 1
+                    candidates[profile] = {'path': str(profile), 'owner': str(owner), 'rank': rank}
+                    roots.add(target)
+            except (OSError, ValueError) as error:
+                skipped.append({'path': str(target), 'reason': str(error)})
+    return list(candidates.values()), sorted(roots), skipped
+
+
+def receipt_path(state, profile):
+    return state / 'receipts' / (hashlib.sha256(str(profile).encode()).hexdigest() + '.json')
+
+
+def record_use(state, candidates, arguments):
+    roots = hygiene.cargo_roots(arguments)
+    args = list(arguments).copy()
+    args = args[:args.index('--')] if '--' in args else args
+    profile_name = 'release' if '--release' in args or '-r' in args or args[:1] == ['bench'] else 'debug'
+    targets = []
+    for index, arg in enumerate(args):
+        if arg == '--profile' and index + 1 < len(args):
+            profile_name = args[index + 1]
+        elif arg.startswith('--profile='):
+            profile_name = arg.split('=', 1)[1]
+        elif arg == '--target' and index + 1 < len(args):
+            targets.append(args[index + 1])
+        elif arg.startswith('--target='):
+            targets.append(arg.split('=', 1)[1])
+    profile_name = {'dev': 'debug', 'test': 'debug', 'bench': 'release'}.get(profile_name, profile_name)
+    if not targets and os.environ.get('CARGO_BUILD_TARGET'):
+        targets = [os.environ['CARGO_BUILD_TARGET']]
+    used = {root / target / profile_name for root in roots for target in targets} if targets else {root / profile_name for root in roots}
+    for candidate in candidates:
+        profile = Path(candidate['path'])
+        if profile in used:
+            write_json(receipt_path(state, profile), {'path': str(profile), 'last_used': time.time()})
+
+
+def allocated_many(paths):
+    """Use native physical traversal; retain Python fallback for large argument lists."""
+    paths = [Path(p) for p in paths if os.path.lexists(p)]
+    if not paths:
+        return 0
+    if len(paths) <= 128 and shutil.which('du'):
+        environment = os.environ | {'LC_ALL': 'C', 'BLOCKSIZE': '512', 'DU_BLOCK_SIZE': '512'}
+        try:
+            result = subprocess.run(['du', '-s', '-c', '-P', '--', *map(str, paths)],
+                                    env=environment, capture_output=True, text=True, check=True, timeout=60)
+            return int(result.stdout.splitlines()[-1].split()[0]) * 512
+        except subprocess.CalledProcessError:
+            # Cargo may remove a file during traversal. Retry with race-tolerant counting.
+            pass
+    return python_allocated(paths)
+
+
+def python_allocated(paths):
+    """Count allocated blocks once per inode without following directory symlinks."""
+    seen = set()
+    total = 0
+    pending = list(paths)
+    while pending:
+        path = pending.pop()
+        try:
+            info = path.lstat()
+            key = (info.st_dev, info.st_ino)
+            if key in seen:
+                continue
+            seen.add(key)
+            total += info.st_blocks * 512
+            if stat.S_ISDIR(info.st_mode):
+                pending.extend(path.iterdir())
+        except FileNotFoundError:
+            continue
+    return total
+
+
+def runtime_library(path):
+    name = path.name.lower()
+    return name.endswith(('.dylib', '.so', '.dll', '.framework', '.bundle', '.app')) or '.so.' in name
+
+
+def removable(path):
+    """Retain dynamic libraries and their ancestors for existing runnable outputs."""
+    if runtime_library(path):
+        return []
+    if path.is_symlink():
+        return []
+    if not path.is_dir():
+        return [path] if path.exists() else []
+    children = list(path.iterdir())
+    pieces = [item for child in children for item in removable(child)]
+    if len(pieces) == len(children) and all(p == c for p, c in zip(pieces, children)):
+        return [path]
+    return pieces
+
+
+def ordered(candidates, state):
+    def key(entry):
+        last = read_json(receipt_path(state, entry['path']), {}).get('last_used')
+        return entry['rank'], last is not None, last or 0, -entry['bytes'], entry['path']
+    return sorted(candidates, key=key)
+
+
+def sweep(candidates, *, config, state, apply=False, skipped=()):
+    if os.name != 'posix':
+        raise ValueError('Shared cache cleanup requires POSIX file locks')
+    cap = hygiene.gib_bytes(config['cap_gib'])
+    target = hygiene.gib_bytes(config['target_gib'])
+    min_free = hygiene.gib_bytes(config['min_free_gib'])
+    inc_cap = hygiene.gib_bytes(config['incremental_cap_gib'])
+    result = {'apply': apply, 'cap_bytes': cap, 'target_bytes': target, 'min_free_bytes': min_free,
+              'profiles': [], 'skipped': list(skipped), 'removed_bytes': 0, 'planned_bytes': 0}
+    with contextlib.ExitStack() as stack:
+        if apply:
+            state.mkdir(parents=True, exist_ok=True)
+            try:
+                stack.enter_context(hygiene.exclusive(state / 'maintenance.lock', create=True))
+            except hygiene.Busy:
+                result.update(free_before=shutil.disk_usage(state).free,
+                              free_after=shutil.disk_usage(state).free, limits_unmet=True)
+                result['skipped'].append({'reason': 'Another maintenance process is active'})
+                return result
+        entries = []
+        for candidate in candidates:
+            entry = dict(candidate, actions=[])
+            profile, owner = Path(entry['path']), Path(entry['owner'])
+            try:
+                hygiene.contained(profile, owner)
+                if profile.stat().st_dev != ROOT.stat().st_dev:
+                    raise ValueError('Profile is on a different filesystem')
+                if apply and not hygiene.local_filesystem(profile):
+                    raise ValueError('Refusing network or unrecognized filesystem')
+                entry['bytes'] = allocated_many([profile])
+                entry['incremental_bytes'] = allocated_many([profile / 'incremental'])
+                entries.append(entry)
+            except (OSError, ValueError) as error:
+                result['skipped'].append({'path': str(profile), 'reason': str(error)})
+        result['profiles'] = entries
+        paths = [Path(e['path']) for e in entries]
+        before = allocated_many(paths)
+        free = shutil.disk_usage(ROOT).free
+        result.update(bytes_before=before, free_before=free)
+        total = before
+        incremental = sum(e['incremental_bytes'] for e in entries)
+        pressured = before > cap or free < min_free
+        planned = set()
+        for phase in ('incremental', 'intermediates'):
+            for entry in ordered(entries, state):
+                pressure = pressured and (total > target or free < min_free)
+                need = (incremental > inc_cap or pressure) if phase == 'incremental' else pressure
+                if not need:
+                    continue
+                profile, owner = Path(entry['path']), Path(entry['owner'])
+                try:
+                    with hygiene.profile_locks(profile, owner):
+                        names = ('incremental',) if phase == 'incremental' else INTERMEDIATES
+                        pieces = []
+                        for name in names:
+                            path = hygiene.contained(profile / name, owner)
+                            if path not in planned:
+                                pieces.extend(removable(path))
+                        size = allocated_many(pieces)
+                        if not size:
+                            continue
+                        entry['actions'].append({'kind': phase,
+                                                 'paths': [str(profile / name) for name in names],
+                                                 'items': len(pieces), 'bytes': size,
+                                                 'preserves_runtime_libraries_and_symlinks': True})
+                        result['planned_bytes'] += size
+                        planned.update(pieces)
+                        if apply:
+                            for path in pieces:
+                                hygiene.remove_cache(path, owner)
+                            result['removed_bytes'] += size
+                            total = allocated_many(paths)
+                            free = shutil.disk_usage(ROOT).free
+                        else:
+                            total -= size
+                            free += size
+                        if phase == 'incremental':
+                            planned.add(profile / 'incremental')
+                            incremental -= entry['incremental_bytes']
+                            entry['incremental_bytes'] = 0
+                except (OSError, ValueError, hygiene.Busy) as error:
+                    entry['skipped'] = 'Cargo profile is busy' if isinstance(error, hygiene.Busy) else str(error)
+        final_total = allocated_many(paths) if apply else max(0, total)
+        final_free = shutil.disk_usage(ROOT).free
+        if apply:
+            free = final_free
+        result.update(bytes_after=final_total if apply else before,
+                      remaining_estimate=final_total, free_after=final_free,
+                      projected_free=free, limits_unmet=final_total > cap or free < min_free,
+                      cleanup_target_unmet=pressured and final_total > target)
+        return result
+
+
+def save_report(state, result):
+    # Keep two reports rather than an unbounded append-only background log.
+    state.mkdir(parents=True, exist_ok=True)
+    try:
+        with hygiene.exclusive(state / 'reports.lock', create=True):
+            latest = state / 'latest.json'
+            if latest.exists():
+                os.replace(latest, state / 'previous.json')
+            write_json(latest, result)
+    except hygiene.Busy:
+        return
+
+
+def run(*, apply=False, arguments=None, state=STATE, overrides=None):
+    config = configuration(state, overrides)
+    candidates, roots, skipped = discover(config, arguments)
+    if apply and arguments is not None:
+        record_use(state, candidates, arguments)
+    result = sweep(candidates, config=config, state=state, apply=apply, skipped=skipped)
+    result['roots'] = [str(root) for root in roots]
+    result['time'] = time.time()
+    if apply and not any('active' in e.get('reason', '') for e in result['skipped']):
+        save_report(state, result)
+    return result
+
+
+def launchagent(action, state=STATE):
+    if sys.platform != 'darwin':
+        raise ValueError('LaunchAgent management requires macOS')
+    path = Path.home() / 'Library/LaunchAgents' / (LABEL + '.plist')
+    domain = f'gui/{os.getuid()}'
+    if action == 'remove':
+        unloaded = subprocess.run(['launchctl', 'bootout', domain + '/' + LABEL], capture_output=True)
+        if unloaded.returncode and not subprocess.run(['launchctl', 'print', domain + '/' + LABEL], capture_output=True).returncode:
+            raise ValueError('LaunchAgent is still loaded; its plist was retained')
+        path.unlink(missing_ok=True)
+        return {'removed': str(path)}
+    config = configuration(state)
+    state.mkdir(parents=True, exist_ok=True)
+    write_json(state / 'config.json', config)
+    # CPU niceness preserves responsiveness without throttling metadata I/O into timeouts.
+    payload = {'Label': LABEL, 'ProgramArguments': [sys.executable, str(PRIMARY / 'scripts/target_hygiene.py'), '--apply', '--background'],
+               'WorkingDirectory': str(PRIMARY), 'StartInterval': 3600, 'RunAtLoad': False,
+               'EnvironmentVariables': {'PATH': str(Path.home() / '.cargo/bin') + ':/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin'},
+               'StandardOutPath': '/dev/null', 'StandardErrorPath': '/dev/null', 'ProcessType': 'Standard', 'Nice': 10}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(plistlib.dumps(payload))
+    subprocess.run(['launchctl', 'bootout', domain + '/' + LABEL], capture_output=True)
+    subprocess.run(['launchctl', 'bootstrap', domain, str(path)], check=True)
+    status = subprocess.run(['launchctl', 'print', domain + '/' + LABEL], check=True, capture_output=True, text=True)
+    return {'installed': str(path), 'status': status.stdout}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--apply', action='store_true')
+    parser.add_argument('--background', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--cap-gib', type=float)
+    parser.add_argument('--target-gib', type=float)
+    parser.add_argument('--min-free-gib', type=float)
+    parser.add_argument('--incremental-cap-gib', type=float)
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument('--install-launchagent', action='store_true')
+    actions.add_argument('--remove-launchagent', action='store_true')
+    args = parser.parse_args()
+    try:
+        if args.install_launchagent or args.remove_launchagent:
+            result = launchagent('install' if args.install_launchagent else 'remove')
+        else:
+            overrides = {k: v for k, v in vars(args).items() if k.endswith('_gib') and v is not None}
+            result = run(apply=args.apply, overrides=overrides)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        if args.background:
+            save_report(STATE, {'error': str(error), 'time': time.time(), 'limits_unmet': True})
+        parser.exit(1, f'target hygiene: {error}\n')
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == '__main__':
+    main()

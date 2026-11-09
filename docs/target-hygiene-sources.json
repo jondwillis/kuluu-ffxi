@@ -32,7 +32,7 @@
   "adopted": [
     "nonblocking Cargo profile locking",
     "bounded complete incremental-cache eviction",
-    "preserve deps and fingerprints",
+    "preserve deps and fingerprints in incremental-only compatibility mode",
     "optional aged examples"
   ],
   "not_adopted": [
@@ -40,5 +40,10 @@
     "nightly feature unification and Cranelift",
     "automatic worktree target symlinks",
     "separate rust-analyzer cache without a demonstrated need"
+  ],
+  "extensions": [
+    "aggregate compiled-output budget across registered worktrees",
+    "wrapper usage receipts and coordinated idle-profile eviction",
+    "runtime library retention and hourly macOS maintenance"
   ]
 }
