@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-wws.16.3.1.1.1.2",
+  "status": "partial; October behavioral acceptance remains open",
+  "source_identities": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "september_packed": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "september_unpacked": "5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde",
+    "october_packed": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "october_unpacked": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+  },
+  "reused_observations": {
+    "specification": "docs/remote-npc-motion-observations.md",
+    "scope": "Ordinary equipped race5 NPC, flat patrol and incoming-only replay, baseline30FPS, two game ticks per frame.",
+    "captures": [
+      "npc-patrol-countdown-reference-v5",
+      "npc-patrol-selector-reference-v6",
+      "npc-patrol-wrap-reference-v7",
+      "npc-patrol-locomotion-reference-v8",
+      "npc-patrol-locomotion-reference-v9"
+    ],
+    "capture_root": "artifacts/first-person-pose-20261103",
+    "validation": "Both saved locomotion validators rerun successfully.293 samples,13 incoming phases,369 key steps. Maximum point error0.000015933yalm, speed error0.000010863,key-step error0.0000800001."
+  },
+  "original_span_audit": {
+    "method": "Read complete metadata-bounded spans from identified original images; decode every byte. Use instruction-shape matches only to locate candidates. Compare complete instruction bytes and directly referenced data widths. Follow observed direct-call edges to disambiguate helpers.",
+    "candidate_spans": 27,
+    "unique_complete_span_candidates": 15,
+    "byte_exact_complete_spans": 12,
+    "core_findings": [
+      "Arrival counter setter instruction bytes agree exactly.",
+      "Arrival update differs only at three conversion calls. Both complete conversion targets have identical instruction bytes.",
+      "Arrival reset helper differs only at one random helper call. Both complete helper targets have identical instruction bytes.",
+      "Complete actor update, motion-speed calculator, gait selector and locomotion-selection owner instruction bytes agree exactly.",
+      "Directly referenced image data agrees across all uniquely matched span candidates.",
+      "Logical-delta reader instruction bytes agree through its direct-call edge. This does not close its runtime clock-object provider."
+    ],
+    "evidence_root": "artifacts/npc-october-applicability-20261109",
+    "qualification": "Instruction-level applicability for these bounded arithmetic and selection owners. This is not complete reached-provider or executable equivalence."
+  },
+  "missing_prerequisites": [
+    "No accepted current October hot equipped race5 fixture exists. Historic Zon-Fobun seed row is absent, and no suitable existing race5 NPC was found. Fixture report supplied by implement_pending_ack; no database mutation performed here.",
+    "Reached virtual dispatch providers, runtime clock object and pose-playhead advancement provider have not been sealed for the target October scenario. Complete owner-span equality does not establish those runtime choices."
+  ],
+  "limits": [
+    "No October client execution, account access, Cargo command, production edit, legacy repository edit or pin advance.",
+    "No changed gameplay behavior was inferred from relocated conversion or random calls.",
+    "Other non-exact direct providers remain leads, not accepted correspondence.",
+    "Cold/warm model lifetime, other races, other actor families and alternate original pacing remain unqualified.",
+    "Native CPU tests and host-pacing consistency remain separate evidence."
+  ],
+  "next_verification": "Prepare a reviewed isolated race5 fixture with known original state and explicit restoration. Record October baseline settings and effective providers. Replay existing short/long pause, counter-wrap and resumed walk scenarios. Compare arrival, filtered point, speed, distinct layers, phase, clock and rendered anchors against native tolerances. Do not change implementation from this research."
+}
