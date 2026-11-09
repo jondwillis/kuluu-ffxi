@@ -16,6 +16,7 @@ pub mod entity_list_hud;
 pub mod equipment_status;
 pub mod exit_watchdog;
 pub mod fishing;
+pub mod frame_capture;
 mod gamepad_input;
 mod grounding;
 pub mod input;

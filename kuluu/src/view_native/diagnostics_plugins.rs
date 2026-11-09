@@ -9,8 +9,8 @@ use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
 
 use super::{
-    camera_trace, debug_heights, dev_diagnostics, entity_list_hud, perf_hud, screenshot,
-    target_list_hud, AppPhase,
+    camera_trace, debug_heights, dev_diagnostics, entity_list_hud,
+    frame_capture::FrameSequenceCapturePlugin, perf_hud, screenshot, target_list_hud, AppPhase,
 };
 
 /// Every diagnostics plugin. Disable members to omit their instrumentation.
@@ -23,6 +23,7 @@ impl PluginGroup for ClientDiagnosticsPlugins {
             .add(DeveloperOverlaysPlugin)
             .add(CameraTracePlugin)
             .add(CaptureFacilitiesPlugin)
+            .add(FrameSequenceCapturePlugin::from_environment())
     }
 }
 
@@ -308,11 +309,26 @@ mod tests {
         assert!(all.enabled::<DeveloperOverlaysPlugin>());
         assert!(all.enabled::<CameraTracePlugin>());
         assert!(all.enabled::<CaptureFacilitiesPlugin>());
+        assert!(all.enabled::<FrameSequenceCapturePlugin>());
+
+        let without_sequence = ClientDiagnosticsPlugins
+            .build()
+            .disable::<FrameSequenceCapturePlugin>();
+        assert!(!without_sequence.enabled::<FrameSequenceCapturePlugin>());
+        assert!(without_sequence.enabled::<CaptureFacilitiesPlugin>());
+
+        let without_single_capture = ClientDiagnosticsPlugins
+            .build()
+            .disable::<CaptureFacilitiesPlugin>();
+        assert!(!without_single_capture.enabled::<CaptureFacilitiesPlugin>());
+        assert!(without_single_capture.enabled::<FrameSequenceCapturePlugin>());
 
         let without_capture = ClientDiagnosticsPlugins
             .build()
-            .disable::<CaptureFacilitiesPlugin>();
+            .disable::<CaptureFacilitiesPlugin>()
+            .disable::<FrameSequenceCapturePlugin>();
         assert!(!without_capture.enabled::<CaptureFacilitiesPlugin>());
+        assert!(!without_capture.enabled::<FrameSequenceCapturePlugin>());
         assert!(without_capture.enabled::<PerfInstrumentationPlugin>());
         assert!(without_capture.enabled::<DeveloperOverlaysPlugin>());
         assert!(without_capture.enabled::<CameraTracePlugin>());
@@ -333,7 +349,8 @@ mod tests {
                     .disable::<PerfInstrumentationPlugin>()
                     .disable::<DeveloperOverlaysPlugin>()
                     .disable::<CameraTracePlugin>()
-                    .disable::<CaptureFacilitiesPlugin>(),
+                    .disable::<CaptureFacilitiesPlugin>()
+                    .disable::<FrameSequenceCapturePlugin>(),
             )
             .add_systems(
                 Update,

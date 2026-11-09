@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-s03a.2",
+  "base_commit": "4605732ccb55ab2ec067923055a13f69be53b998",
+  "branch": "codex/frame-sequence-port-20261109",
+  "recovered_candidate": "artifacts/nameplate-sequence-20261109/candidate-source-v2.json",
+  "candidate_patch_sha256": "2f12c2f4fed6fe0f2053dffb6e8bd98671a8a61a13315371630cc2dff8c2e315",
+  "scope": "Host-only diagnostics with no reference counterpart. No game behavior, camera target, graphics policy or shaders changed.",
+  "architecture": {
+    "owner": "FrameSequenceCapturePlugin is an independently omittable member of ClientDiagnosticsPlugins, beside CaptureFacilitiesPlugin.",
+    "selection": "Default configuration admits no frames. Explicit environment configuration selects bounded frame and warmup budgets.",
+    "contracts": "One ordinary-window screenshot admission per InGame application frame, at most8 unfinished admissions, atomically published RGBA/completion receipts with source and receipt frame IDs.",
+    "cleanup": "Exit stops admission permanently, despawns only sequence-owned pending screenshot entities and releases their permits. Existing host publication workers can finish.",
+    "unrelated_features": "Current main module and diagnostics composition preserved; no NPC, lamp, camera, protocol, UI or gameplay owner moved."
+  },
+  "port_delta": "Exact V2 patch applied cleanly. Added two assertions proving each capture plugin can be omitted while its sibling remains selected. Frame capture implementation and usage document are byte-identical to V2.",
+  "checks": {
+    "capture_unit_tests": "7passed on final source; no failures or ignores.",
+    "diagnostics_composition_tests": "2passed on final source; independent selection and omitted request writers verified.",
+    "production_clippy": "python3 scripts/cargo.py clippy -p kuluu --features native-window --lib --target-dir /Users/jon/src/kuluu/target/idx-check -- -D warnings; passed without allowances.",
+    "format": "rustfmt --edition2021 --check on frame_capture.rs and diagnostics_plugins.rs; passed.",
+    "diff": "git diff --check passed.",
+    "comments": "Reviewed recovered comments and rustdoc against docs/comment-policy.md for ownership, async timing, bounds, publication and cancellation. No unrelated comments changed.",
+    "executable_build": "None. Only client-library tests and production-library Clippy ran. Both application executables retained their prior exact hashes.",
+    "target_hygiene": "Wrapper reports external shared target skipped; existing idx-check was reused. No separate target or manual eviction."
+  },
+  "preserved_executable_sha256": {
+    "target/debug/kuluu": "8fbcbafc7cc8cf7f91ef5a5c60941164439ef17b734780eb287667ca80c3af35",
+    "target/idx-check/debug/kuluu": "f481ce955407df1ef6706c2cf7cff96481949487572749835acc2f8128b36d89"
+  },
+  "source_sha256": {
+    "kuluu/src/view_native/diagnostics_plugins.rs": "22cc62cb2caa124f565218b9b921d08c5632a6bf646374a4f61b2473abda89d2",
+    "kuluu/src/view_native/mod.rs": "b4f4a68065d1a7991ccd5bcc2889666f657117398a54f29f0ee9af275077e1ad",
+    "kuluu/src/view_native/frame_capture.rs": "6a00538e036617453fa1958a451e4007105a528a736ba118e272d7bab800611a",
+    "docs/native-frame-sequence-capture.md": "4b5e20dc1f99eef25c4806cf82493e3539126eba2eecae87cd36d82651ef9d39"
+  },
+  "logs_sha256": {
+    "artifacts/frame-sequence-current-port-20261109/kuluu-frame-sequence-port-capture.log": "61b77f6e46d21001437d7988ce2763474162e279fa6cdada201e91bcd89e0194",
+    "artifacts/frame-sequence-current-port-20261109/kuluu-frame-sequence-port-capture-final.log": "53bbca78018b2d5fbf5a5d3dd30c79634e6950a8852632cb3eeac0fcd4ba98e4",
+    "artifacts/frame-sequence-current-port-20261109/kuluu-frame-sequence-port-composition.log": "65ca5a143044cdf41a3547bef510f5d9bb7419217a1be7917e3914c99024c2d9",
+    "artifacts/frame-sequence-current-port-20261109/kuluu-frame-sequence-port-clippy.log": "562e0210c29b79bac586d199b9512eedc72fa13bdfe4e249ed1fda9b4694a6c6"
+  },
+  "open_acceptance": "Root integration and meaningful live native receipt/render verification remain required. No client, account, DB, CUA or server used in this source-port session. Nameplate fidelity remains separately open."
+}
