@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "scope": "Original model fallback selection and payload addressing, with explicit lookup inputs and loader-initial fallback bytes.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions and original PE section extents. No community implementation supplies correctness authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled actor group, root availability, lookup result and record count. Predicate callbacks return false.",
+    "rendering": "Instruction fixture only. No account, actual resource loading, GPU, fonts, overlays or live camera state."
+  },
+  "method": {
+    "recipe_sha256": "98c09bc9bf0b4666f4d41bd32a74029d8ca91e0b5ece8a430774b71454825bdb",
+    "parent_recipe_sha256": "67dabc6f740c927d026f689ae6aea95f237d7cc79fe704d3ea15af0ff9287028",
+    "reader_sha256": "63f6f9da335b99f5c885b141092bb0983f60503118f44d7bf003bbe0dda12f85",
+    "private_report_sha256": "e65935581a13da1c8c65bfc7f43c1580a8a4a625536afbe5fb868741fc65502e",
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/model_fallback.py",
+    "instruction_regions": {
+      "fallback": {
+        "sha256": "e77c8c00e8068dc7085d195d448986266beb98c1a4d7a552fd2c4fab13dbf088"
+      },
+      "select": {
+        "sha256": "b29a0ed16c007c07a6e286ab9b47674df0e2f3b8a040d0194f44f7906576e390"
+      },
+      "payload": {
+        "sha256": "93ba374e053c6e8c82ce6b04e808d30733d200bb2fdc3b52da959a3c849056a6"
+      },
+      "group": {
+        "sha256": "f9d720aadc7ddef808fbe74fd16478f4c7bfa77cef7c4ad5ae9b0fd6feff08bf"
+      },
+      "root": {
+        "sha256": "b185eed3e098fd3dc404ff66db8be1121a2a2610cf0814ec915e002304c9bccf"
+      }
+    },
+    "positive_cases": 792,
+    "unique_executed_instructions": 76,
+    "mutation_controls": {
+      "fallback_pointer": "5e28c41a6ceaca9bb24c315b4d22359a10886fec349d72a857c871e452b1154b",
+      "null_selector": "7cc33a77a3df235bb6b9050c6eefbd6dba17037008d101756ec48b260c3c9d46",
+      "stride": "64c87aae3db0f2174a1f5cc0e0e2dd6a37741215ee58c4d5ce26842add4a0950",
+      "payload_count": "1dc3bdc4eb7c9ffc69cf680c01b3d8ed233eb62f186646677d73fea2656c8fe0"
+    },
+    "mutation_admission": "Pointer, null-selection, record-stride and payload-count faults fail named value assertions. Missing instructions, missing memory and harness errors reject controls."
+  },
+  "observed_contract": [
+    "The wrapper preserves a non-null selection result independently of its fallback selector.",
+    "With no selected data, selector one returns null. Zero, two and the maximum unsigned selector return the shared fallback record.",
+    "The underlying selector returns null when the model root or model payload lookup is absent.",
+    "With a supplied payload header, original instructions calculate its record address using the payload count and group-selected record.",
+    "Repeated calls preserve the fallback bytes and surrounding guards. Calls consume their selector argument and preserve the floating-point stack."
+  ],
+  "coverage": {
+    "groups": "All values from zero through sixty-two, plus sixty-three, two hundred fifty-five and the maximum unsigned value.",
+    "selectors": [
+      0,
+      1,
+      2,
+      4294967295
+    ],
+    "lookup_states": [
+      "absent_root",
+      "absent_payload",
+      "present"
+    ],
+    "payload_counts": [
+      0,
+      1,
+      3
+    ],
+    "repetition": "Each case invokes the complete wrapper twice.",
+    "controlled_providers": "The lower payload lookup supplies null or a designated record. Two group predicates return false. Their true branches remain unqualified."
+  },
+  "fallback_state": {
+    "size_bytes": 24,
+    "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+    "origin": "The identified original PE declares this range within its writable virtual tail. Checked image reads produce loader-initial zeros; file reads reject it.",
+    "fixture_admission": "Loader-initial bytes are an explicit controlled input. They are not a claim about later runtime writes or ordinary startup.",
+    "lifetime": "The shared pointer and bytes remain stable during the tested calls. Concurrent mutation and complete runtime lifetime remain unqualified."
+  },
+  "provider_ownership": {
+    "state": "Original wrapper and selector own selection. The adapter owns controlled lookup inputs and loader-initial memory preparation.",
+    "ordering": "Group selection precedes model payload selection. Non-null data bypasses wrapper fallback selection.",
+    "cleanup": "Fresh machines own each case. Lookup callbacks and memory are discarded with their machine; no retained execution enters the native client."
+  },
+  "actor_probe": {
+    "recipe_sha256": "75ee2d35d4544a6aaf6704f204d1f332325c5346f30550cd9a7e408fa0e1bc0f",
+    "parent_recipe_sha256": "37e039d6d2249aa22bdb0ae34750b5746c282c37d4166192038a66b948aa424d",
+    "receipt_sha256": "5c402ad274d65ef88f74357153e0c838a399a4877c3c22483b8b421461910f67",
+    "log_sha256": "1625b55737edbfaf5bee3d5ed5d03f63ee261164003f253c2981c149c461cfdb",
+    "prepared_state": "Adds only the checked loader-initial fallback record to the prior partial environment and recording-device fixture.",
+    "outcome": "Execution passes the fallback reads and reaches an unprepared cached view-matrix input in the graphics provider.",
+    "recorded_transforms": 1,
+    "completed_scheduler_updates": 0
+  },
+  "implementation_direction": {
+    "owner": "Later integration reuses ActorPosePlugins and the environment/render provider. Preserve one semantic model-data selection owner.",
+    "boundary": "Keep guest addresses, payload layouts and calling conventions in reference adapters. Define semantic optional geometry separately from rendering state."
+  },
+  "limitations": [
+    "No complete actor or zone scheduler update has completed. This does not establish overlap admission or teardown safety.",
+    "Actual model loading and lower lookup internals remain controlled. Predicate true branches and other selector values remain unqualified.",
+    "Loader-initial zeros do not establish later fallback initialization or live geometry values.",
+    "Cached view/projection initialization, successful model playback and paired native/reference rendering remain open."
+  ]
+}
