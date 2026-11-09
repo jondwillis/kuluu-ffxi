@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "scope": "Original shared actor-update context initialization; no normal-update or live-fidelity acceptance.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified original October instructions; no community implementation serves as authority.",
+    "game_build": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Controlled absent or existing context, allocator success or failure, zero or poisoned allocation storage, and preserved flag inputs.",
+    "rendering": "Instruction fixtures only. No reference or native client was launched; fonts, overlays and pacing were not observed.",
+    "writable_templates": "Two original image-data tables are explicit prepared inputs. Their contents are not established live invariants.",
+    "writable_template_identities": [
+      {
+        "size": 272,
+        "sha256": "cf800f10bf0457a7efd27ddefd27c5007a21865bf4601a515828499ecdf01f23"
+      },
+      {
+        "size": 8,
+        "sha256": "a449f5c9b690991377117ca27ead40616c8c3976629710be09e233fc7cd77751"
+      }
+    ],
+    "predecessors": [
+      "docs/actor-source-model-nodes-observations.json",
+      "docs/actor-constructed-initialization-observations.json",
+      "docs/actor-source-lifecycle-flag-audit.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/source-publication-writers-20261109/shared_context_initialization.py",
+    "recipe_sha256": "4b9438b81d38b51cddf272a37a338ee1d3ae8b6efdc93467892865c9043be2fc",
+    "interpreter_sha256": "bab02b4c45c7a4b600c3cda3d4582c48aca61a6d299cf69abfa4d3a64e180a52",
+    "discovery_recipe_sha256": "e74c91be24c43b63236a52a432bf8f54b57668da76fd48f25b6a30d90b4cf3fe",
+    "private_report_sha256": "2ff8be9c09944528b37a8f7732353e5347d7b70fbfa1ff44426440c6fde34734",
+    "private_actor_update_receipt_sha256": "bc376b86498e7660f1c10d522cd1d9e91877f4206c19d9022f93cf2bed984ce7",
+    "private_actor_update_log_sha256": "50c13c321a1898ef1c8f520937b9de8706a7f483f7fead37218e2a0ed43f215c",
+    "positive_cases": 16,
+    "unique_executed_instructions": 576,
+    "mutation_controls": {
+      "publish": "28b2b8cc48c47cf30218755afa25e44b93f1398780d963ed73d583b3cd2d9d0b",
+      "reuse_guard": "28b2b8cc48c47cf30218755afa25e44b93f1398780d963ed73d583b3cd2d9d0b",
+      "flag_mask": "04691d78e30161362f06468b72e26c4967c4d5c00480fe1439a47442896af1f7"
+    },
+    "provider_boundary": "Only allocation is substituted during initialization. Constructor helpers execute original instructions. Strict reads reject unprepared memory.",
+    "mutation_admission": "Each mutation fails an intended state assertion, not an inherited harness option or missing-memory assertion."
+  },
+  "observed_contract": [
+    "An existing nonzero context returns unchanged without allocation, construction or flag mutation.",
+    "An absent context requests storage. Allocation failure preserves absence and the input flags.",
+    "A later initialization retries after allocation failure and can publish a constructed context.",
+    "Successful construction publishes the returned object and clears the two low flag bits while preserving the remaining bits.",
+    "Construction installs a self reference, clears selected transient fields, and consumes both prepared template tables.",
+    "Repeated initialization after success preserves the object bytes and performs no additional allocation."
+  ],
+  "actor_update_boundary": {
+    "reached": "Original construction removes the previous missing-context boundary. The resumed scheduled actor reaches a later context consumer.",
+    "stopping_condition": "The consumer reads 28 bytes before the allocated object pointer. This memory lies outside the declared fixture allocation.",
+    "interpretation": "Allocator-prefix ownership, receiver adjustment and caller admission remain unknown. This is not evidence of an original defect.",
+    "policy": "The fixture stops rather than manufacturing prefix bytes or substituting the consumer."
+  },
+  "implementation_direction": {
+    "owner": "Future semantic readiness belongs before ActorMotionSystems::Requests within ActorPosePlugins.",
+    "integration": "Reuse the existing actor-motion plugin boundary; retain one pose and lifecycle owner.",
+    "restriction": "These constructor observations do not authorize implementing normal actor updates or guessed context-prefix behavior."
+  },
+  "limitations": [
+    "Controlled template tables and flag inputs do not establish ordinary runtime writers or values.",
+    "The existing-context case uses a controlled nonzero handle; initialization does not dereference it.",
+    "The allocator remains a declared provider; its prefix, accounting and physical allocation layout are unqualified.",
+    "Context teardown, ordinary caller admission, actor replacement and complete scheduled updates remain unqualified.",
+    "No installed-model playback, rendered comparison, packet comparison or live native/reference pairing was performed."
+  ]
+}
