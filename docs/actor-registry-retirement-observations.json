@@ -155,5 +155,6 @@
     "Disconnect/replacement routes and matched native/reference live verification."
   ],
   "artifacts": "artifacts/source-publication-writers-20261109",
-  "implementation_separation": "Only ignored research adapters and public specifications changed. Production behavior is unchanged."
+  "implementation_separation": "Only ignored research adapters and public specifications changed. Production behavior is unchanged.",
+  "identity_construction_followup": "docs/actor-selected-identity-observations.json"
 }
