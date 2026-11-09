@@ -1,0 +1,52 @@
+{
+  "bead": "kuluu-next-zdd.32.16.1",
+  "scope": "Reuse accepted October original producer and consumer observations for positive Chat display.",
+  "sources": [
+    "docs/chat-mode-availability-observations.json",
+    "docs/chat-mode-positive-observations.json",
+    "docs/chat-status-art-observations.json",
+    "docs/self-actor-chat-variant-observations.json",
+    "docs/alternate-chat-variant-writer-observations.json"
+  ],
+  "adapter_evidence": "artifacts/positive-chat-modes-32-14/adapter-layouts.json",
+  "bypass_variant": {
+    "producer": "Incoming self status packet 0x037.",
+    "identity": "The original handler first requires a current self actor and matching packet identity. A mismatch returns before the variant store.",
+    "receipt": "Publish the current eight-bit label variant with self identity, session epoch and received origin. Keep it independent from the shared bypass word.",
+    "consumer": "Only a nonzero bypass selects the special label path. Variants 2, 3 and 4 select San d'Oria, Bastok and Windurst. Other values or an absent actor select twelve hyphens.",
+    "unresolved": "The alternate indexed actor writer is source-qualified in docs/alternate-chat-variant-writer-observations.json. Opcode0x00E and its admission branches are established within that document. Native control, prior-admission and actor-lifecycle correspondence remain open. Matching-self0x037 is not the exclusive original producer.",
+    "truncation": "Require the complete retained handler read span qualified by adapter_evidence. A legacy status decode covering the displayed variant cannot establish complete original-handler admission.",
+    "actor_lifetime": "The root-reviewed lifecycle contract qualifies explicit zero after actual original actor construction, common reset and self binding. Current-index lookup, replacement reset and removal are qualified within that contract. Native lifecycle correspondence remains pending. Missing receipts cannot establish an initialization witness."
+  },
+  "unity_preference": {
+    "producer": "Incoming 0x061 supplies both affiliation and an independent preference bit.",
+    "readiness": "The preference getter shares the established readiness gate from incoming 0x119. Preserve each producer receipt independently.",
+    "consumer": "With positive affiliation, preference true uses the bright label and false uses the dim label. Row availability uses affiliation.",
+    "lifecycle": "Reuse the accepted original static-block initialization and native session-scope reset contract. Record initialized and received origins separately.",
+    "truncation": "Retain the existing stronger108-byte coherent admission for the shared Chat affiliation/preference projection. A shorter general status decoder cannot publish a partial Chat receipt."
+  },
+  "pearl_rgb": {
+    "producer": "Reuse each current slot's retained item identity and 24-byte extdata receipt.",
+    "projection": "Decode the original three color nibbles inside the protocol adapter. Convert each channel with 56 + 13*nibble and publish semantic RGB.",
+    "lifecycle": "Retain slot independence and resolve through the current item record. Replacement or loss follows existing item receipt semantics.",
+    "control": "The positive fixture produces packed tint colors 80C7AD5F and 805FBAC7 for its two independently equipped item513 records."
+  },
+  "acceptance": "Require matching self identity and epoch, full source decode, explicit origin, independent readiness, coherent field updates, slot replacement and source-loss checks. Native schema/version and missing legacy fields require review before implementation.",
+  "remaining": "Keep the producer prerequisite open for native actor binding, control/prior-admission correspondence and snapshot compatibility. The accepted92-byte self-status read span does not establish arbitrary malformed original callback behavior. Alternate writer registration and bounded source admission are no longer pending research. Positive native presentation and complete producer acceptance remain open.",
+  "status": "Reconciled bounded source checkpoint. Native actor correspondence and receipt publication remain open.",
+  "reconciliation": {
+    "recovery_stash": "d07f1f09516eb0e2dd7bda0d9e39598d1eb2a404",
+    "accepted_source_children": [
+      "kuluu-next-zdd.32.16.1.1",
+      "kuluu-next-zdd.32.16.1.2"
+    ],
+    "source_sha256": {
+      "docs/chat-mode-availability-observations.json": "2f450a1dcc60f48cae24fb98ec62b46eaa17aff8ee0b48a9ef5580bf1f299e5e",
+      "docs/chat-mode-positive-observations.json": "9f7efbb9eabaf67be11f04d2d4ab1f9538f1f2b1f42291a9d07e904f458c53ea",
+      "docs/chat-status-art-observations.json": "2329842a06ed92b0a11ceb22fdc23acf6b289b10e6005e793e08e975bc938ade",
+      "docs/self-actor-chat-variant-observations.json": "a4821f74cf6b3ff854b88c0d99c0e24fc63e302b20bdbef173789f70abaed335",
+      "docs/alternate-chat-variant-writer-observations.json": "cdd477449102957ff74eda9ab58f5b6dd23c1785247f69336181988486f1be8a"
+    },
+    "scope": "Documentation reconciliation only. No new binary research, native implementation or runtime acceptance."
+  }
+}

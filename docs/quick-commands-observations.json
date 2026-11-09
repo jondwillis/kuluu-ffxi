@@ -633,6 +633,13 @@
     "body_projection": "artifacts/quick-commands-32-category-art/body-projection.json",
     "body_projection_sha256": "ef081b48c6a32bcb37bc983e54226d99b342b3dbf3cf9c25b2b1fcff0c43f599",
     "focus": "Moving focus from first to second moves the newly selected caption one pixel up and left, and restores the prior caption. Exact frame membership and UVs required; compare position within two logical pixels.",
+    "active_pointer": {
+      "scope": "Only settled first and second focus rows. Coordinates are logical top-left corners after the D3D half-pixel correction.",
+      "magic": "Draws 1196 and 1197: (117,515) and (117,531). Relative to child top-left: (-11,3) and (-11,19). UV [32,22,64,42), corresponding anc_s frame 4.",
+      "abilities": "Draws 1108 and 1136: (0,546) and (0,562). Relative to child top-left: (-16,4) and (-16,20). UV [32,1,64,21), corresponding anc_s frame 3.",
+      "shared_contract": "All four quads are 32x20, tinted C0808080, at (-32,-2) from the resting caption origin. Reuse the shared pointer owner and animation. File 39542, ROM/119/51.DAT, anc/anc texture, anc/anc_s frame correspondence. Matching UVs do not uniquely identify a runtime group.",
+      "acceptance": "Check both sampled focus positions per child within two logical pixels. Require the shared art and exact quad size. Sparse captures establish neither entry phase nor cadence; do not bind a static frame per menu. Other rows and native acceptance remain unverified."
+    },
     "part_projection": "matched.json records observed corner positions, packed tints, UVs, clip, alpha-test, blend op, texture dimensions and sampling per matched caption and frame 20. The two candidate comwin banks have equivalent authored components for these frames. Physical bank identity is undetermined.",
     "sha256": {
       "matched.json": "21d63feaddf9bb134d13a1e7f39023bc9ca5f99aa4c5db458100a56fe2d50a1d",

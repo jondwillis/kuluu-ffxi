@@ -1,0 +1,117 @@
+{
+  "bead": "kuluu-next-zdd.32.3.1",
+  "scope": "Original October ordinary-world action lookup, candidate acquisition and Commands fallback. Static source checkpoint.",
+  "evidence": "artifacts/world-confirm-32-3-1/keyboard-checkpoint.json",
+  "original_keyboard_binding": "One initial original binding row includes main Enter and Numpad Enter with the same modifier filter. The world action table maps this logical row to the same ordinary confirmation result. The low key byte reaches the shared physical-key predicate.",
+  "binding_limit": "These are original image initial values. Effective runtime key configuration and layout must be read back before treating them as the active bindings.",
+  "ordinary_no_current_target": [
+    "Resolve the world action through the ordered action table.",
+    "Try candidate acquisition and binding before reaching the ordinary Commands fallback.",
+    "If that path reports handled, return without opening the fallback Commands pane.",
+    "If it reports unhandled, allow the ordinary confirmation result to reach Commands, subject to the remaining world/modal/selection gates."
+  ],
+  "present_target": "A separate current-target branch exists. Retained self-target Numpad Enter evidence applies only to that context.",
+  "candidate_free_requirement": "An empty target field before pressing a key does not establish that acquisition will fail. A candidate may be acquired by that press.",
+  "bounded_acceptance_scenarios": [
+    "Same configured binding, settled ordinary world and matching eligible candidate. Clear the current target, press each physical Enter key separately, and observe acquisition or Commands with exact target identity.",
+    "Find a reference viewpoint where the original acquisition path returns unhandled, then verify Commands opens without a resulting target. Replay the same scene, camera, controls and inputs in Kuluu.",
+    "Read back effective bindings in both cases. Preserve source-defined target policy while finding the scenario."
+  ],
+  "remaining": "Effective bindings and candidate-present Standard Enter parity are witnessed in the linked runtime and correction records. Candidate-free ordinary World, complete acquisition eligibility, origin-getter identity and search tolerances remain open. Do not infer camera identity or a new native target policy from the bounded source geometry.",
+  "runtime_addendum": {
+    "evidence": "artifacts/world-confirm-32-3-1/runtime-observations.json",
+    "bindings": "Live row equals original initial values. Both Enter keys were confirmed separately.",
+    "ordinary_candidate": "Main Enter and Numpad Enter each acquired Anieuvansand from an empty target/menu state at1.70026, with Commands closed. Escape cleared between trials.",
+    "candidate_free": "Three ordinary first-person rotations still acquired NPCs. No candidate-free view established.",
+    "limits": "This reference WAR1 capture is bounded to its recorded pose. Subsequent native candidate-present acceptance is recorded in docs/standard-numpad-enter-verification.json. Candidate-free no-target Commands fallback remains open.",
+    "cleanup": "Normalexit0;31DBscopes and38privateUSER files restored; account offline and ownerPID absent."
+  },
+  "acquisition_source": {
+    "scope": "Reviewed original ordinary confirmation candidate search and its shared predicate. Source evidence in acquisition-checkpoint.json.",
+    "geometry": "The search builds an inverse transform from its origin object heading and position, transforms each candidate position, requires a negative first transformed coordinate, and ranks the squared length of all three transformed coordinates. Initial squared limit is2500. The finite-input winner must be strictly closer than the current limit. This describes a forward half-space and radius in transformed coordinates.",
+    "view_limit": "The reviewed search contains no projected viewport rectangle or horizontal/vertical FOV clipping. An empty-looking screen alone is insufficient.",
+    "predicate": "The caller supplies current-self exclusion. Shared eligibility consults supplied include/exclude masks and backing actor flags where available. It also rejects a nonzero disqualifying object word, one object state, a nonzero auxiliary getter, and the rejected side of a float gate. These fields are retained in the ignored adapter without speculative game labels.",
+    "fixture_direction": "Seek a normal ground position with every nonself candidate outside50 source-coordinate units, or prove each candidate fails the actual predicate/forward half-space. Prefer excess range margin over an exact50 boundary. Confirm reference behavior live before native replay.",
+    "limits": "Remaining include/exclude flag meanings and all object classes are not qualified. The origin-object virtual getters still require explicit runtime identity qualification before equating this transform with a camera or target-distance diagnostic. No new runtime conducted in this source pass."
+  },
+  "mog_house_candidate": {
+    "status": "Plausible bounded fixture lead. Ordinary five-row fallback in the current own-room state remains unverified.",
+    "reused_evidence": "Historical house-event census records settled world accepting Commands after closing delivery and parent house menus. Its old baseline and menu row set require current revalidation.",
+    "fallback_source": "The reviewed fallback selects between ordinary playermo and a separate alternate mode getter. It contains no direct Mog House zone check. The alternate getter reads two qualified source fields; their complete semantic classification is outside this checkpoint.",
+    "prerequisites": [
+      "Use own-room fixture with intro/events completed and settled world, no active house/topic/dialogue menus.",
+      "Read back current actor/object enumeration. A single eligible Moogle is a fixture hypothesis until observed. Other targets or furnishings may remain eligible.",
+      "Open Commands once through the already-qualified world-click path and verify current menu identity and exactly Chat/Magic/Abilities/Trust/Items. Close it and clear target.",
+      "Use ordinary avatar turning to put every eligible object outside the acquisition forward half-space. Read back position, heading and bindings.",
+      "Press each Enter key separately. Accept the candidate-free witness only if Commands opens with no target."
+    ],
+    "unusable_conditions": "If own-room state uses a different menu identity, rows, alternate-mode branch or ongoing event gate, this fixture does not qualify the ordinary five-row keyboard criterion.",
+    "cleanup": "Restore private character fixture and USER state through the normal owned lease procedure."
+  },
+  "mog_house_runtime": {
+    "evidence": "artifacts/world-confirm-32-3-1/mog-house-plan/observations.json",
+    "result": "Ordinaryfive-rowplayermo verified. AttemptedfallbackselectedDoor:BacktoTownandthenexitconfirmation. Candidatefreeuncovered.",
+    "diagnostic_limit": "Actor target absent in game_state does not establish no world selection. Require rendered target absence or a qualified non-actor selection observation.",
+    "room_entities": "Moogle plusSymphonicCurator;singleMoogle assumption corrected.",
+    "cleanup": "Normalexit0/full31DB38privateUSERrestore."
+  },
+  "non_actor_selection": {
+    "scope": "Original-binary selection and confirmation source qualification. No new runtime or native implementation.",
+    "evidence": "artifacts/world-confirm-32-3-1/selection-checkpoint.json",
+    "observable_contract": [
+      "A world selection can refer to a scene object without a network actor index. An absent actor target in the current control response does not prove an empty selection.",
+      "With a valid existing selection, ordinary confirmation follows its confirmation path before fresh candidate acquisition or Commands fallback.",
+      "An installed action continuation has precedence over ordinary confirmation. A contextual continuation can also consume confirmation before ordinary action/menu handling.",
+      "The original room continuation compares the selected object with a stored room object. Its matching branch can open a room-specific menu or prompt and consume confirmation.",
+      "First acquisition and subsequent confirmation are different initial states. Compare physical Enter keys only after restoring the same selection state."
+    ],
+    "adapter_boundary": "Read-only source-qualified adapter reports active/integrity state, scene-object selection, callback presence and room-object match. Guest addresses remain in ignored research. Native input/target and WorldCommands plugin owners consume semantic state only.",
+    "live_check": "Before each key, record both selection records, continuation gates, current menu and a fresh rendered frame. After each key, repeat those observations. Active or invalid records disqualify an empty-state claim.",
+    "acceptance": "Require exact selection class, identity when available, menu, prompts and input outcome. Existing settled UI tolerances remain unchanged. No tolerance permits treating scene selection as no selection.",
+    "uncertainty": "The historical Door: Back to Town capture lacks these readbacks. Source explains a viable omission path, but exact historical descriptor and continuation correspondence remain unverified. Full entity eligibility and candidate-free World replay remain open.",
+    "probe_status": "Offline guards passed; live adapter acceptance is pending."
+  },
+  "status": "Bounded original keyboard arbitration checkpoint. Candidate-present Standard Enter replay subsequently matched; candidate-free fallback remains open.",
+  "native_candidate_present": {
+    "historical_failure": "docs/native-world-input-verification.json",
+    "matched_correction": "docs/standard-numpad-enter-verification.json",
+    "bead": "kuluu-next-zdd.32.3.1.3",
+    "result": "After the correction, Main Enter and Numpad Enter both selected Anieuvansand17723512/index120 in World mode. Escape cleared selection; Commands stayed closed. Native pose remained exactly stationary within its recorded episode.",
+    "limit": "This closes the recorded Standard candidate-present defect only. Candidate-free fallback, other presets, full search policy and timing remain open.",
+    "source_sha256": {
+      "docs/native-world-input-verification.json": "e24f903fe01860148df32ac7a0cbf18f6a933f8d5fccd7aba69deef06342c663",
+      "docs/standard-numpad-enter-verification.json": "b3d899ac6f60e8a8887172864e9416ae02c91ebee22a36a2a8117017b2bbb4dc"
+    }
+  },
+  "reconciliation": {
+    "recovery_stash": "d07f1f09516eb0e2dd7bda0d9e39598d1eb2a404",
+    "artifact_seals": [
+      {
+        "path": "artifacts/world-confirm-32-3-1/keyboard-checkpoint.json",
+        "sha256": "33b7d14c9cf16404e6f280d8696757b568e4296bb178e8db337e0816dcd82df0",
+        "matching_retained_file_seals": 18
+      },
+      {
+        "path": "artifacts/world-confirm-32-3-1/runtime-observations.json",
+        "sha256": "2cae16be2992066ba2e730a4eca622b0bff5db7497e76aa50cdb4169f5137b65",
+        "matching_retained_file_seals": 24
+      },
+      {
+        "path": "artifacts/world-confirm-32-3-1/acquisition-checkpoint.json",
+        "sha256": "bf8dba20b2628441b88b78a72823e9ad9d95ef7e3699f7d68e5559078ebb3b0c",
+        "matching_retained_file_seals": 9
+      },
+      {
+        "path": "artifacts/world-confirm-32-3-1/selection-checkpoint.json",
+        "sha256": "9269828070c5e203aa600ec3158ecf512fc032ef2b5e734fed10ec98ca64b399",
+        "matching_retained_file_seals": 23
+      },
+      {
+        "path": "artifacts/world-confirm-32-3-1/mog-house-plan/observations.json",
+        "sha256": "ef2b6b7d19ca361fbe4e2017be459f749b7535c77cf85dec52e6cf7e5b18022c",
+        "matching_retained_file_seals": 18
+      }
+    ],
+    "scope": "Retained evidence inspection only. No new original execution or paired acceptance was performed during reconciliation."
+  }
+}
