@@ -1,0 +1,468 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.6",
+  "scope": "Original capped pacer publication through the millisecond timer, shared averaging state and original getter. Research only; runtime integration remains open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "provenance": {
+    "authority": "Identified October original instructions, not reconstructed implementation sources. Installed text independently decompressed and matched.",
+    "local_reference_changes": "none",
+    "settings": "Controlled original clock object, millisecond import, allocation and sleep providers. No client, account, server, graphics, fonts, texture packs, addons or overlays.",
+    "port_overlap": "The selected stage contains the declared frame_pace hook. This study executes original bytes without that hook. The final getter overlaps the declared frame_dt wrapper.",
+    "paired_port_specification": "docs/skeletal-port-clock-observations.json qualifies conditional wrapper delegation. Effective live baseline settings remain unobserved."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/original-capped-clock-20261108/verify.py",
+    "recipe_sha256": "0d5f807653916c1f27c7ac6b5038631a94ee9dd45617462abc22e4725946a265",
+    "interpreter_sha256": "01ce334e36cd4c779739bac6ed9bc9ee7a5e233f9aa814c32779d714a22f729a",
+    "inherited_adapter_sha256": "80942e9e9d857fd2a1c18e23967d291d9b872944ffe2b581576058a6234ae503",
+    "identity_prefix_sha256": "cb276a2f0e2961a49135ac0d349daa4ff1ee152f5399ca0e91f2f47b3e8d6856",
+    "report_sha256": "83e1fa537a0c1897c9d0fb2a4985d14ea8a9a574df5d0f142c7c27b7ad8f6ceb",
+    "original_instruction_region_sha256": {
+      "factory": "618566419f8bbef7a4298e7e7c8f71e33b514ccccef8475cb8d8a755b1eea8a1",
+      "timer_constructor": "c1527bdc64528fcbecaf9633e1eaa8828a87c6e5bdb9e4c81512bc2303c5fde0",
+      "base_constructor": "273d165892f8250afde415c5f903fff9b46ec98a83831149d1ec8cdb041abc45",
+      "timer_noop": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "timer_reset": "9b4e7521166263641e6338c882e23b39259bf019abeffdb90d56d54fa28c113d",
+      "timer_rate": "ba0a1a1eb4c08ed0f73715be6467331b9d3ea467b0e2a701499028ec21d30418",
+      "speed": "a4b7d4539fa03abbe69a398ca110f35831e031556ffd14e0089956276d803f49",
+      "set_speed": "b35caac991eb0d06657c3fbba49c85de5f83e8cf4de0b07b70fa4b90cb5770fd",
+      "truncate": "d0a2aca68648a0ae9d5cbfae1b276d4a64d4f797fc0c60f28b64096cdfa3148c",
+      "delta": "5c2c793729be3838f6665fd292862cbb9a96f32b2fe95145bc872ba065c44383",
+      "clock_constructor_stage": "e5abd238b22052123aded7f954b3952cbc794ed87687b22fc6d31fadb83bb675",
+      "pacer_stage": "7b0e78decd10faec27e71fbd9a566fc9d82d7f475ea3cc78f03f930add0a5d7a"
+    },
+    "original_loaded_data_sha256": {
+      "timer_vtable": "8621dd46948a006fef6a146bd72b74b86222574f0e931a76f337edb35453d556",
+      "ring_image": "de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90",
+      "sixtieths": "fb7614b89815f3ebaaba34a1cbd1fe490c839c39571d6a45e3a3cff5fcb1383c",
+      "quarter": "75e253f50979177eba47b2d0805ad36038789108924514d2a761a70de057d16f",
+      "maximum": "8502957747a29907927566be940a9b39fee0a15dd471ba428eb9eedd15aa80e7",
+      "one": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c",
+      "milliseconds": "07883481b5c147464597d44401db095d88c2a6b049fbbcd7b278de98a5ceeb71"
+    },
+    "primary_timer_setup_sha256": "733f9e01449f24787d27e84ee4778158971e33589a83c70ac53b2c4f06aee478",
+    "import_boundaries": [
+      "timeGetTime supplies unsigned32-bit milliseconds",
+      "Sleep receives0 or1 milliseconds",
+      "allocation returns one controlled timer object"
+    ],
+    "execution": "Original factory, timer constructor, timer reset, timer rate, rate multiplier getter/setter, floating truncation helper and delta getter execute completely. Clock-object initialization and frame publication execute identified interior stages.",
+    "loaded_image": "The shared ring lies in the PE zero-filled virtual tail. Read initialized section bytes and zero-fill that tail; do not treat arbitrary raw offsets as initialized memory.",
+    "positive_frames": 2182,
+    "sequences": 415,
+    "unique_original_instructions": 227,
+    "finite_absolute_tolerance": 1e-05,
+    "exact_checks": [
+      "ring values and order",
+      "integer budget",
+      "frame counter",
+      "wait requests",
+      "constructor defaults",
+      "provider read sequence",
+      "rollover behavior"
+    ],
+    "arithmetic": "Binary64 adapter intermediates with binary32 stores. Original truncation-control instructions execute. This does not establish x87 bit-exactness or live floating-point exception state.",
+    "mutation_controls": {
+      "divisor_floor": "Reversing the floor branch publishes0 instead of2.",
+      "upper_cap": "Reversing the upper-cap branch publishes20 instead of2.",
+      "ring_index": "Reducing the ring index mask changes the four-sample history.",
+      "average_factor": "Replacing the quarter factor changes the intermediate mean.",
+      "carry_read": "Reading another field instead of fractional carry changes later budget and remainder."
+    }
+  },
+  "initial_state": {
+    "clock_constructor": "Delta1, raw diagnostic value-1, divisor2, frame counter0, integer budget0 and fractional carry0.",
+    "timer_constructor": "The default factory selects the millisecond implementation. Its multiplier starts at1; constructor and reset read the clock twice.",
+    "shared_history": "Four zero samples and index0 come from the loaded process image. The executed clock-initialization stage does not reset that shared ring."
+  },
+  "observations": [
+    {
+      "name": "millisecond_rate",
+      "contract": "The timer subtracts its last reset timestamp and excluded time using unsigned32-bit arithmetic. Zero elapsed milliseconds becomes one for the rate calculation.",
+      "output": "Rate is1000 divided by elapsed milliseconds, stored as binary32. Timestamp rollover remains ordinary unsigned subtraction."
+    },
+    {
+      "name": "pacing_wait",
+      "contract": "The publication stage reads the timer rate and its multiplier. It waits in one-millisecond requests while the derived delta is below the divisor.",
+      "output": "At divisor2, a33ms input needs one more millisecond in the controlled fixture. At divisor1,16ms similarly needs one more millisecond.",
+      "limit": "Zero-millisecond wait instructions are decoded but not reached by these finite provider scenarios."
+    },
+    {
+      "name": "four_frame_history",
+      "contract": "The raw simulation sample is60 divided by the stored product of timer rate and multiplier. Insert that sample into the four-entry circular history.",
+      "output": "Add stored samples in index order with binary32 publication, then multiply the sum by one quarter. Truncate toward zero for the simulation delta."
+    },
+    {
+      "name": "simulation_limits",
+      "contract": "After averaging and truncation, floor the simulation delta at the configured divisor, then cap it at20.",
+      "output": "The original getter subsequently returns at least1. The separate raw diagnostic delta is also capped at20."
+    },
+    {
+      "name": "stall_ordering",
+      "contract": "The ring receives the uncapped raw sample. Apply the upper cap after averaging; do not cap each ring sample first.",
+      "output": "An800ms stall after two ordinary30FPS frames publishes13 in the controlled fixture. Subsequent frames remain elevated until the stall sample leaves the ring."
+    },
+    {
+      "name": "separate_budget",
+      "contract": "Another timer-rate read computes an unscaled sixtieth budget with retained fractional carry. This read precedes the timer reset.",
+      "output": "That budget is independent of the simulation multiplier, divisor floor, moving average and20-unit cap. The800ms fixture produces budget48 while the simulation delta is13."
+    },
+    {
+      "name": "read_boundaries",
+      "contract": "Simulation sampling, budget sampling and timer reset read time separately. Each may observe a different timestamp.",
+      "output": "A controlled33/40/41ms sequence produces raw delta1.98, budget2, carry0.4 and reset timestamp1041ms. The next frame measures from that reset."
+    },
+    {
+      "name": "frame_counter",
+      "contract": "Increment the frame counter once per publication, regardless of the budget or simulation delta. Skip zero after unsigned rollover.",
+      "output": "A counter initialized to the maximum unsigned32-bit value advances to1."
+    },
+    {
+      "name": "divisor_changes",
+      "contract": "Changing the divisor affects pacing and the simulation floor. It does not clear shared history or fractional carry in this publication stage.",
+      "output": "Covered transitions1 to2 to4 to0 to2 retain history."
+    }
+  ],
+  "coverage": {
+    "elapsed_milliseconds": [
+      0,
+      1,
+      8,
+      16,
+      17,
+      33,
+      34,
+      67,
+      100,
+      334,
+      1000
+    ],
+    "divisors": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "timer_rate_multipliers": [
+      0.5,
+      1,
+      2
+    ],
+    "initial_timestamps": "Zero, ordinary uptime and near unsigned32-bit rollover.",
+    "scenarios": [
+      "ordinary30/60FPS",
+      "original uncapped control",
+      "jitter",
+      "stall and recovery",
+      "divisor changes",
+      "four ring phases",
+      "nonzero carry",
+      "frame-counter rollover",
+      "separate provider timestamps"
+    ],
+    "original_uncapped_control": "Divisor0 can publish0 while the getter returns1. The adapter models the resulting auxiliary divide-by-zero as positive infinity. Live exception state is unqualified."
+  },
+  "examples": {
+    "ordinary30": [
+      {
+        "published": 2.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 0.5099999904632568,
+        "budget": 2,
+        "carry": 0.03999999910593033,
+        "counter": 1,
+        "getter": 2.0,
+        "sleep_one": 1
+      },
+      {
+        "published": 2.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 1.0199999809265137,
+        "budget": 2,
+        "carry": 0.07999999821186066,
+        "counter": 2,
+        "getter": 2.0,
+        "sleep_one": 0
+      },
+      {
+        "published": 2.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 1.5299999713897705,
+        "budget": 2,
+        "carry": 0.11999999731779099,
+        "counter": 3,
+        "getter": 2.0,
+        "sleep_one": 1
+      },
+      {
+        "published": 2.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 2.0399999618530273,
+        "budget": 2,
+        "carry": 0.1599999964237213,
+        "counter": 4,
+        "getter": 2.0,
+        "sleep_one": 0
+      },
+      {
+        "published": 2.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 2.0399999618530273,
+        "budget": 2,
+        "carry": 0.20000000298023224,
+        "counter": 5,
+        "getter": 2.0,
+        "sleep_one": 1
+      },
+      {
+        "published": 2.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 2.0399999618530273,
+        "budget": 2,
+        "carry": 0.24000000953674316,
+        "counter": 6,
+        "getter": 2.0,
+        "sleep_one": 0
+      },
+      {
+        "published": 2.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 2.0399999618530273,
+        "budget": 2,
+        "carry": 0.2800000011920929,
+        "counter": 7,
+        "getter": 2.0,
+        "sleep_one": 1
+      },
+      {
+        "published": 2.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 2.0399999618530273,
+        "budget": 2,
+        "carry": 0.3199999928474426,
+        "counter": 8,
+        "getter": 2.0,
+        "sleep_one": 0
+      }
+    ],
+    "ordinary60": [
+      {
+        "published": 1.0,
+        "raw_delta": 1.0199999809265137,
+        "mean": 0.2549999952316284,
+        "budget": 1,
+        "carry": 0.019999999552965164,
+        "counter": 1,
+        "getter": 1.0,
+        "sleep_one": 1
+      },
+      {
+        "published": 1.0,
+        "raw_delta": 1.0199999809265137,
+        "mean": 0.5099999904632568,
+        "budget": 1,
+        "carry": 0.03999999910593033,
+        "counter": 2,
+        "getter": 1.0,
+        "sleep_one": 0
+      },
+      {
+        "published": 1.0,
+        "raw_delta": 1.0199999809265137,
+        "mean": 0.7649999856948853,
+        "budget": 1,
+        "carry": 0.05999999865889549,
+        "counter": 3,
+        "getter": 1.0,
+        "sleep_one": 1
+      },
+      {
+        "published": 1.0,
+        "raw_delta": 1.0199999809265137,
+        "mean": 1.0199999809265137,
+        "budget": 1,
+        "carry": 0.07999999821186066,
+        "counter": 4,
+        "getter": 1.0,
+        "sleep_one": 0
+      },
+      {
+        "published": 1.0,
+        "raw_delta": 1.0199999809265137,
+        "mean": 1.0199999809265137,
+        "budget": 1,
+        "carry": 0.10000000149011612,
+        "counter": 5,
+        "getter": 1.0,
+        "sleep_one": 1
+      },
+      {
+        "published": 1.0,
+        "raw_delta": 1.0199999809265137,
+        "mean": 1.0199999809265137,
+        "budget": 1,
+        "carry": 0.12000000476837158,
+        "counter": 6,
+        "getter": 1.0,
+        "sleep_one": 0
+      },
+      {
+        "published": 1.0,
+        "raw_delta": 1.0199999809265137,
+        "mean": 1.0199999809265137,
+        "budget": 1,
+        "carry": 0.14000000059604645,
+        "counter": 7,
+        "getter": 1.0,
+        "sleep_one": 1
+      },
+      {
+        "published": 1.0,
+        "raw_delta": 1.0199999809265137,
+        "mean": 1.0199999809265137,
+        "budget": 1,
+        "carry": 0.1599999964237213,
+        "counter": 8,
+        "getter": 1.0,
+        "sleep_one": 0
+      }
+    ],
+    "stall_recovery": [
+      {
+        "published": 2.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 0.5099999904632568,
+        "budget": 2,
+        "carry": 0.03999999910593033,
+        "counter": 1,
+        "getter": 2.0,
+        "sleep_one": 1
+      },
+      {
+        "published": 2.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 1.0199999809265137,
+        "budget": 2,
+        "carry": 0.07999999821186066,
+        "counter": 2,
+        "getter": 2.0,
+        "sleep_one": 0
+      },
+      {
+        "published": 13.0,
+        "raw_delta": 20.0,
+        "mean": 13.020000457763672,
+        "budget": 48,
+        "carry": 0.07999999821186066,
+        "counter": 3,
+        "getter": 13.0,
+        "sleep_one": 0
+      },
+      {
+        "published": 13.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 13.529999732971191,
+        "budget": 2,
+        "carry": 0.11999999731779099,
+        "counter": 4,
+        "getter": 13.0,
+        "sleep_one": 1
+      },
+      {
+        "published": 13.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 13.529999732971191,
+        "budget": 2,
+        "carry": 0.1599999964237213,
+        "counter": 5,
+        "getter": 13.0,
+        "sleep_one": 0
+      },
+      {
+        "published": 13.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 13.529999732971191,
+        "budget": 2,
+        "carry": 0.20000000298023224,
+        "counter": 6,
+        "getter": 13.0,
+        "sleep_one": 1
+      },
+      {
+        "published": 2.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 2.0399999618530273,
+        "budget": 2,
+        "carry": 0.24000000953674316,
+        "counter": 7,
+        "getter": 2.0,
+        "sleep_one": 0
+      },
+      {
+        "published": 2.0,
+        "raw_delta": 2.0399999618530273,
+        "mean": 2.0399999618530273,
+        "budget": 2,
+        "carry": 0.2800000011920929,
+        "counter": 8,
+        "getter": 2.0,
+        "sleep_one": 1
+      }
+    ],
+    "distinct_provider_reads": [
+      {
+        "published": 0.0,
+        "raw_delta": 1.9800000190734863,
+        "mean": 0.4950000047683716,
+        "budget": 2,
+        "carry": 0.4000000059604645,
+        "counter": 1,
+        "getter": 1.0,
+        "sleep_one": 0
+      },
+      {
+        "published": 1.0,
+        "raw_delta": 1.0199999809265137,
+        "mean": 0.75,
+        "budget": 1,
+        "carry": 0.42000001668930054,
+        "counter": 2,
+        "getter": 1.0,
+        "sleep_one": 0
+      }
+    ]
+  },
+  "implementation_direction": {
+    "clock_owner": "Use one shared clock provider for each host frame. Actor queues consume its stable logical delta; they do not derive separate histories from host seconds.",
+    "state_ownership": "Separate process-wide sample history from clock-object budget, fractional carry and frame counter. Actor queue reset must not implicitly reset shared history.",
+    "baseline": "Native frame pacing must provide explicit timestamps at the qualified measurement boundaries. Do not substitute seconds times60 or clamp raw samples before averaging.",
+    "integration": "Keep the existing ActorPosePlugin and7m8.11.1 extraction boundary. Select exactly one motion producer, clock and pose publisher.",
+    "port_modes": "Original capped timing remains separate from the modified port fractional timing contract."
+  },
+  "limits": [
+    "The whole game update, graphics presentation and platform sleep scheduler were not executed.",
+    "The deterministic sleep provider advances one millisecond exactly; real scheduling can overshoot.",
+    "The main timer setup is validated statically and its factory executes, but complete game startup is not replayed.",
+    "Alternative performance-counter timers, excluded-time pause methods and later synchronization controllers are outside this study.",
+    "The shared ring is process state. Cross-process or complete game-reinitialization behavior is not established.",
+    "No effective live baseline mode, actual frame cadence, actor callbacks or paired native/reference animation acceptance is claimed."
+  ],
+  "related": [
+    "docs/skeletal-port-clock-observations.json",
+    "docs/skeletal-layer-input-producer-observations.json",
+    "docs/skeletal-queue-lifecycle-observations.json",
+    "docs/motion-queue-native-observations.json"
+  ],
+  "remaining_acceptance": [
+    "kuluu-next-2z6w.9 runtime integration and ownership",
+    "kuluu-next-f6s0.18.11.8.6 effective live timing and provider lifetimes"
+  ],
+  "evidence_directory": "artifacts/original-capped-clock-20261108",
+  "cleanup": "Every owned original-instruction probe and mutation process exited and was reaped. No client/account/GPU/USER/settings/control/server lease was acquired."
+}
