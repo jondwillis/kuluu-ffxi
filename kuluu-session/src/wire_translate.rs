@@ -83,6 +83,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         received_clistatus_jobs: s.received_clistatus_jobs,
         ability_recasts_received: s.ability_recasts_received,
         self_chat_sources: s.self_chat_sources.clone(),
+        self_blue_magic_sources: s.self_blue_magic_sources.clone(),
         received_miscdata_job_operands: s.received_miscdata_job_operands,
         spell_recasts: s.spell_recasts.clone(),
         key_items: s.key_items.clone(),

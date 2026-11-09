@@ -644,6 +644,10 @@ pub struct SessionState {
     pub ability_recasts_received: bool,
     #[serde(default)]
     pub self_chat_sources: Option<kuluu_snapshot::SelfChatSources>,
+    #[serde(default)]
+    pub self_blue_magic_sources: Option<kuluu_snapshot::SelfBlueMagicSources>,
+    #[serde(skip)]
+    pub blue_magic_receipts: crate::blue_magic_sources::BlueMagicReceiptState,
     #[serde(skip)]
     pub chat_receipts: crate::chat_sources::ChatReceiptState,
 
@@ -1779,12 +1783,16 @@ impl SessionState {
 
     pub fn apply_event(&mut self, event: &AgentEvent) -> bool {
         let chat_changed = self.fold_chat_sources(event);
-        self.apply_base_event(event) || chat_changed
+        let blue_changed = self.fold_blue_magic_sources(event);
+        self.apply_base_event(event) || chat_changed || blue_changed
     }
 
     fn apply_base_event(&mut self, event: &AgentEvent) -> bool {
         match event {
-            AgentEvent::SelfChatSource { .. } => false,
+            AgentEvent::SelfChatSource { .. }
+            | AgentEvent::SelfBlueMagicSource { .. }
+            | AgentEvent::BlueMagicContextStarted { .. }
+            | AgentEvent::BlueMagicContextEnded { .. } => false,
             AgentEvent::Connected {
                 account_id,
                 char_id,
@@ -3327,6 +3335,17 @@ pub struct KnockbackHit {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {
+    BlueMagicContextStarted {
+        context: u64,
+        self_id: u32,
+    },
+    BlueMagicContextEnded {
+        context: u64,
+    },
+    SelfBlueMagicSource {
+        zone_id: u16,
+        source: Box<kuluu_snapshot::SelfBlueMagicSources>,
+    },
     SelfChatSource {
         self_id: u32,
         epoch: u64,

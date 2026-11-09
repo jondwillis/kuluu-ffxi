@@ -156,6 +156,7 @@ fn sub_packet_events_for_actor(
         &mut ReceivedSpellRecasts::new(self_char_id, SpellMetadata::Missing, tx.clone()),
         None,
         &mut ChatReceiptScope::new(false),
+        &mut BlueMagicReceiptScope::new(false),
     );
     let mut out = Vec::new();
     while let Ok(ev) = rx.try_recv() {
@@ -3745,6 +3746,7 @@ fn shop_session_events_from(
             &mut ReceivedSpellRecasts::new(0, SpellMetadata::Missing, tx.clone()),
             None,
             &mut ChatReceiptScope::new(false),
+            &mut BlueMagicReceiptScope::new(false),
         );
     }
     let mut out = Vec::new();
@@ -6062,6 +6064,58 @@ fn login_form_dispatch_is_optional_self_qualified_and_follows_zone_invalidation(
     }
 }
 
+#[test]
+fn blue_login_job_fields_require_accepted_self_and_follow_zone_invalidation() {
+    use ffxi_proto::map::s2c;
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    for (actor, recipient) in [(7, 7), (8, 7), (0, 7), (7, 0)] {
+        let mut body = login_fixture_body(actor, [0.0; 3]);
+        body.resize(180, 0);
+        body[44..48].copy_from_slice(&231u32.to_le_bytes());
+        body[176] = 16;
+        body[179] = 1;
+        let events = sub_packet_events_for_actor(s2c::LOGIN, &body, &names, recipient);
+        let receipt = events
+            .iter()
+            .position(|event| matches!(event, AgentEvent::SelfBlueMagicSource { .. }));
+        if actor == 7 && recipient == 7 {
+            let receipt = receipt.unwrap();
+            let zone = events
+                .iter()
+                .position(|event| matches!(event, AgentEvent::ZoneChanged { .. }))
+                .unwrap();
+            assert!(zone < receipt);
+            let AgentEvent::SelfBlueMagicSource { source, .. } = &events[receipt] else {
+                unreachable!()
+            };
+            assert!(source.jobs.is_none());
+            assert_eq!(
+                source.tables[0],
+                kuluu_snapshot::BlueMagicTableSource::Unknown
+            );
+        } else {
+            assert!(receipt.is_none());
+        }
+        body.pop();
+        let events = sub_packet_events_for_actor(s2c::LOGIN, &body, &names, recipient);
+        for event in events {
+            if let AgentEvent::SelfBlueMagicSource { source, .. } = event {
+                assert!(source.jobs.is_none());
+            }
+        }
+    }
+    for length in [92, 127, 128] {
+        let body = vec![0; length];
+        let events = sub_packet_events_for_actor(s2c::JOB_INFO, &body, &names, 7);
+        assert!(events
+            .iter()
+            .any(|event| matches!(event, AgentEvent::JobInfoUpdated { .. })));
+        assert!(!events
+            .iter()
+            .any(|event| matches!(event, AgentEvent::SelfBlueMagicSource { .. })));
+    }
+}
+
 #[tokio::test]
 async fn complete_clistatus_job_zero_publishes_without_manufacturing_login_form() {
     use crate::state::{SessionState, Stage};
@@ -6361,6 +6415,7 @@ fn feed_recast_packet(
         owner,
         None,
         &mut ChatReceiptScope::new(false),
+        &mut BlueMagicReceiptScope::new(false),
     );
 }
 

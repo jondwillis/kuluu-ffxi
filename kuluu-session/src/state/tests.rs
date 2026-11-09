@@ -2723,6 +2723,9 @@ fn ground_height_correction_is_same_column_and_height_only() {
 fn _agentevent_is_additive_only(x: &AgentEvent) {
     match x {
         AgentEvent::SelfChatSource { .. } => (),
+        AgentEvent::SelfBlueMagicSource { .. } => (),
+        AgentEvent::BlueMagicContextStarted { .. } => (),
+        AgentEvent::BlueMagicContextEnded { .. } => (),
         AgentEvent::Connected { .. } => (),
         AgentEvent::PartyInvitation { .. } => (),
         AgentEvent::StageChanged { .. } => (),
@@ -5049,4 +5052,59 @@ fn self_chat_receipt_wire_tag_and_received_zero_survive_serialization() {
             update: crate::chat_sources::ChatReceiptUpdate::Bypass(0),
         }
     ));
+}
+
+#[test]
+fn blue_receipt_event_and_snapshot_keep_atomic_sources_separate() {
+    use kuluu_snapshot::{
+        BlueMagicTableSource, CurrentJobOrigin, CurrentJobPair, SelfBlueMagicSources,
+    };
+    let source = SelfBlueMagicSources {
+        self_id: 7,
+        zone_id: 231,
+        epoch: 900,
+        revision: 2,
+        jobs: Some(CurrentJobPair {
+            main: 16,
+            sub: 1,
+            origin: CurrentJobOrigin::Login,
+        }),
+        tables: [
+            BlueMagicTableSource::ReceivedBlue {
+                selected: [255; 20],
+            },
+            BlueMagicTableSource::Unknown,
+        ],
+    };
+    let event = AgentEvent::SelfBlueMagicSource {
+        zone_id: 231,
+        source: Box::new(source),
+    };
+    let value = serde_json::to_value(&event).unwrap();
+    assert_eq!(value["type"], "self_blue_magic_source");
+    let decoded: AgentEvent = serde_json::from_value(value).unwrap();
+    let mut state = SessionState {
+        char_id: Some(7),
+        zone_id: Some(231),
+        zone_generation: 5,
+        stage: Stage::Zoning,
+        ..Default::default()
+    };
+    state.apply_event(&AgentEvent::BlueMagicContextStarted {
+        context: 900,
+        self_id: 7,
+    });
+    assert!(state.apply_event(&decoded));
+    assert!(!state.apply_event(&decoded));
+    let snapshot = crate::wire_translate::state_to_snapshot(&state);
+    assert_eq!(
+        snapshot.self_blue_magic_sources,
+        state.self_blue_magic_sources
+    );
+    let source = snapshot.self_blue_magic_sources.unwrap();
+    assert_eq!(source.zone_id, 231);
+    assert_eq!(source.selected_index(0, 19), Some(255));
+    assert!(snapshot.self_chat_sources.is_none());
+    assert!(snapshot.received_clistatus_jobs.is_none());
+    assert!(!snapshot.ability_recasts_received);
 }

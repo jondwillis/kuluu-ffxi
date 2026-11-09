@@ -71,6 +71,7 @@ struct MagicState {
     context: Option<CatalogueContext>,
     order: Vec<u16>,
     sort: MagicSortState,
+    blue_magic_source: Option<(u64, u64)>,
 }
 #[derive(Default)]
 struct MagicSortState {
@@ -419,7 +420,7 @@ enum ContextSpellUnavailable {
     AbilityReceipt,
     Jobs,
     Supplementary,
-    BlueSelection,
+    BlueMagicSelection,
     Metadata,
 }
 
@@ -482,7 +483,26 @@ fn contextual_spell_included(
         return Ok(false);
     }
     if (512..=735).contains(&id) && (jobs.main_job == 16 || jobs.sub_job == 16) {
-        return Err(ContextSpellUnavailable::BlueSelection);
+        let table = usize::from(jobs.main_job != 16);
+        let source = current_blue_magic_source(snapshot)
+            .ok_or(ContextSpellUnavailable::BlueMagicSelection)?;
+        let source_jobs = source
+            .jobs
+            .ok_or(ContextSpellUnavailable::BlueMagicSelection)?;
+        if [source_jobs.main, source_jobs.sub][table] != 16 {
+            return Err(ContextSpellUnavailable::BlueMagicSelection);
+        }
+        let relative = (id - 512) as u8;
+        let mut matched = false;
+        for slot in 0..20 {
+            let selected = source
+                .selected_index(table, slot)
+                .ok_or(ContextSpellUnavailable::BlueMagicSelection)?;
+            matched |= selected == relative;
+        }
+        if !matched {
+            return Ok(false);
+        }
     }
     if metadata.cost_restriction_flags & 8 != 0 && jobs.main_job != 20 {
         return Ok(false);
@@ -491,6 +511,84 @@ fn contextual_spell_included(
         return Ok(false);
     }
     Ok(true)
+}
+
+/// Missing Blue Magic sources omit only affected rows; wholly unavailable pages remain distinct from empty pages.
+fn contextual_spell_members<'a>(
+    snapshot: &SceneSnapshot,
+    spells: impl IntoIterator<
+        Item = Result<(u16, &'a ffxi_dat::spell_info::SpellStatic), ContextSpellUnavailable>,
+    >,
+    selector: ContextMagicSelector,
+) -> Result<Vec<(u16, &'a ffxi_dat::spell_info::SpellStatic)>, ContextSpellUnavailable> {
+    let mut members = Vec::new();
+    let mut blue_magic_unavailable = false;
+    for spell in spells {
+        let (id, metadata) = spell?;
+        match contextual_spell_included(snapshot, id, metadata, selector) {
+            Ok(true) => members.push((id, metadata)),
+            Ok(false) => {}
+            Err(ContextSpellUnavailable::BlueMagicSelection) => blue_magic_unavailable = true,
+            Err(error) => return Err(error),
+        }
+    }
+    if members.is_empty() && blue_magic_unavailable {
+        return Err(ContextSpellUnavailable::BlueMagicSelection);
+    }
+    Ok(members)
+}
+
+fn is_contextual_magic_page(page: MenuPageId) -> bool {
+    page == kuluu_render::hud::world_commands::MAGIC_ALL
+        || page == kuluu_render::hud::world_commands::MAGIC_TRUST
+        || MagicCategory::ALL.into_iter().any(|category| {
+            page == kuluu_render::hud::world_commands::magic_category_page(category)
+        })
+}
+
+fn current_blue_magic_source(
+    snapshot: &SceneSnapshot,
+) -> Option<&kuluu_snapshot::SelfBlueMagicSources> {
+    let source = snapshot.self_blue_magic_sources.as_ref()?;
+    (snapshot.stage == Stage::InZone
+        && snapshot.self_char_id == Some(source.self_id)
+        && source.self_id != 0
+        && snapshot.zone_id == Some(source.zone_id)
+        && source.zone_id != 0
+        && source.epoch != 0
+        && source.revision != 0)
+        .then_some(source)
+}
+
+fn blue_magic_source_revision(snapshot: &SceneSnapshot) -> Option<(u64, u64)> {
+    current_blue_magic_source(snapshot).map(|source| (source.epoch, source.revision))
+}
+
+fn invalidate_contextual_magic_sources(
+    snapshot: &SceneSnapshot,
+    state: &mut MagicState,
+    providers: &mut MenuProviders,
+    models: &mut CatalogueModels,
+) {
+    let revision = blue_magic_source_revision(snapshot);
+    if state.blue_magic_source == revision {
+        return;
+    }
+    state.blue_magic_source = revision;
+    let pages = [
+        kuluu_render::hud::world_commands::MAGIC_ALL,
+        kuluu_render::hud::world_commands::MAGIC_TRUST,
+    ]
+    .into_iter()
+    .chain(
+        MagicCategory::ALL
+            .into_iter()
+            .map(kuluu_render::hud::world_commands::magic_category_page),
+    );
+    for page in pages {
+        providers.clear_page(MenuRoute::Magic, page);
+        models.magic.remove(&page);
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -541,15 +639,15 @@ fn publish_contextual_magic(
             let mut rows = Vec::new();
             let mut icons = std::collections::BTreeMap::new();
             let mut dim = Vec::new();
-            for &id in order {
+            let spells = order.iter().map(|&id| {
                 let metadata = catalog
                     .catalog()
                     .map_err(|_| ContextSpellUnavailable::Metadata)?
                     .metadata(SpellId(id))
                     .map_err(|_| ContextSpellUnavailable::Metadata)?;
-                if !contextual_spell_included(snapshot, id, metadata, selector)? {
-                    continue;
-                }
+                Ok((id, metadata))
+            });
+            for (id, metadata) in contextual_spell_members(snapshot, spells, selector)? {
                 let entry = catalog
                     .entry(SpellId(id))
                     .map_err(|_| ContextSpellUnavailable::Metadata)?;
@@ -722,6 +820,7 @@ fn publish_magic(
         return;
     };
     let snapshot = &scene.snapshot;
+    invalidate_contextual_magic_sources(snapshot, &mut state, &mut providers, &mut models);
     if state.context != Some(context) {
         providers.clear_route(MenuRoute::Magic);
         memory.clear_magic();
@@ -1796,6 +1895,8 @@ fn magic_actions(
         .filter(|r| r.selection.projection.route == MenuRoute::Magic)
     {
         if magic_sort_page(request.selection.projection.page).is_some()
+            || (is_contextual_magic_page(request.selection.projection.page)
+                && state.blue_magic_source != blue_magic_source_revision(&scene.snapshot))
             || state.sort.suppress_actions
             || !active_action(&providers, &mode, request.selection, request.action)
             || catalog
@@ -2034,7 +2135,7 @@ mod tests {
         });
         assert_eq!(
             contextual_spell_included(&snapshot, 513, &metadata, selector),
-            Err(ContextSpellUnavailable::BlueSelection)
+            Err(ContextSpellUnavailable::BlueMagicSelection)
         );
         assert_eq!(
             contextual_spell_included(&snapshot, 736, &metadata, selector),
@@ -2050,6 +2151,329 @@ mod tests {
             contextual_spell_included(&snapshot, 736, &metadata, selector),
             Err(ContextSpellUnavailable::Jobs)
         );
+    }
+
+    #[test]
+    fn contextual_blue_reads_qualified_main_sub_slots_without_empty_sentinels() {
+        use kuluu_snapshot::{
+            BlueMagicTableSource as Table, CurrentJobOrigin, CurrentJobPair, SelfBlueMagicSources,
+        };
+        let mut snapshot = filter_snapshot();
+        snapshot.stage = Stage::InZone;
+        snapshot.self_char_id = Some(7);
+        snapshot.zone_id = Some(231);
+        snapshot.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+            main_job: 16,
+            main_level: 99,
+            sub_job: 16,
+            sub_level: 99,
+        });
+        let mut metadata = filter_metadata();
+        metadata.magic_type = ffxi_dat::spell_info::MagicType::BlueMagic;
+        metadata.required_levels_by_job = [65535; 24];
+        metadata.required_levels_by_job[16] = 1;
+        let selector = ContextMagicSelector::AllExceptTrust;
+        snapshot.self_blue_magic_sources = Some(SelfBlueMagicSources {
+            self_id: 7,
+            zone_id: 231,
+            epoch: 3,
+            revision: 1,
+            jobs: Some(CurrentJobPair {
+                main: 16,
+                sub: 16,
+                origin: CurrentJobOrigin::Login,
+            }),
+            tables: [
+                Table::ReceivedBlue { selected: [0; 20] },
+                Table::ReceivedBlue { selected: [1; 20] },
+            ],
+        });
+        assert_eq!(
+            contextual_spell_included(&snapshot, 512, &metadata, selector),
+            Ok(true)
+        );
+        assert_eq!(
+            contextual_spell_included(&snapshot, 513, &metadata, selector),
+            Ok(false)
+        );
+        snapshot.self_blue_magic_sources.as_mut().unwrap().tables[0] = Table::ReceivedBlue {
+            selected: std::array::from_fn(|slot| if slot == 19 { 223 } else { 255 }),
+        };
+        assert_eq!(
+            contextual_spell_included(&snapshot, 735, &metadata, selector),
+            Ok(true)
+        );
+        assert_eq!(
+            contextual_spell_included(&snapshot, 513, &metadata, selector),
+            Ok(false)
+        );
+        snapshot.received_clistatus_jobs.as_mut().unwrap().main_job = 1;
+        snapshot
+            .self_blue_magic_sources
+            .as_mut()
+            .unwrap()
+            .jobs
+            .as_mut()
+            .unwrap()
+            .main = 1;
+        assert_eq!(
+            contextual_spell_included(&snapshot, 513, &metadata, selector),
+            Ok(true)
+        );
+        snapshot.self_blue_magic_sources.as_mut().unwrap().tables[1] = Table::Unknown;
+        assert_eq!(
+            contextual_spell_included(&snapshot, 513, &metadata, selector),
+            Err(ContextSpellUnavailable::BlueMagicSelection)
+        );
+        snapshot.self_blue_magic_sources.as_mut().unwrap().tables[1] = Table::InitializedMarkerZero;
+        assert_eq!(
+            contextual_spell_included(&snapshot, 512, &metadata, selector),
+            Ok(true)
+        );
+        snapshot
+            .self_blue_magic_sources
+            .as_mut()
+            .unwrap()
+            .jobs
+            .as_mut()
+            .unwrap()
+            .sub = 1;
+        assert_eq!(
+            contextual_spell_included(&snapshot, 512, &metadata, selector),
+            Err(ContextSpellUnavailable::BlueMagicSelection)
+        );
+        snapshot
+            .self_blue_magic_sources
+            .as_mut()
+            .unwrap()
+            .jobs
+            .as_mut()
+            .unwrap()
+            .sub = 16;
+        snapshot.self_blue_magic_sources.as_mut().unwrap().zone_id = 232;
+        assert_eq!(
+            contextual_spell_included(&snapshot, 512, &metadata, selector),
+            Err(ContextSpellUnavailable::BlueMagicSelection)
+        );
+        // Omission affects only the demand-driven Blue branch.
+        snapshot.self_blue_magic_sources = None;
+        snapshot.received_clistatus_jobs = filter_snapshot().received_clistatus_jobs;
+        assert_eq!(
+            contextual_spell_included(&snapshot, 2, &filter_metadata(), selector),
+            Ok(true)
+        );
+    }
+
+    #[test]
+    fn blue_source_revision_retires_contextual_pages_without_clearing_root_pages() {
+        use kuluu_snapshot::{BlueMagicTableSource, SelfBlueMagicSources};
+        let mut snapshot = filter_snapshot();
+        snapshot.stage = Stage::InZone;
+        snapshot.self_char_id = Some(7);
+        snapshot.zone_id = Some(231);
+        snapshot.self_blue_magic_sources = Some(SelfBlueMagicSources {
+            self_id: 7,
+            zone_id: 231,
+            epoch: 5,
+            revision: 1,
+            jobs: None,
+            tables: [BlueMagicTableSource::Unknown, BlueMagicTableSource::Unknown],
+        });
+        let mut providers = MenuProviders::default();
+        providers.register(MenuRoute::Magic, MAGIC).unwrap();
+        let mut state = MagicState::default();
+        let mut models = CatalogueModels::default();
+        invalidate_contextual_magic_sources(&snapshot, &mut state, &mut providers, &mut models);
+        let root = MagicCategory::White.page();
+        let contextual = kuluu_render::hud::world_commands::MAGIC_ALL;
+        publish_page(
+            &mut providers,
+            MenuRoute::Magic,
+            MAGIC,
+            root,
+            "Root",
+            vec![],
+        );
+        publish_page(
+            &mut providers,
+            MenuRoute::Magic,
+            MAGIC,
+            contextual,
+            "Context",
+            vec![],
+        );
+        let before = providers
+            .projection(MenuRoute::Magic, contextual)
+            .unwrap()
+            .key;
+        invalidate_contextual_magic_sources(&snapshot, &mut state, &mut providers, &mut models);
+        assert_eq!(
+            providers
+                .projection(MenuRoute::Magic, contextual)
+                .unwrap()
+                .key,
+            before
+        );
+        snapshot.self_blue_magic_sources.as_mut().unwrap().revision += 1;
+        invalidate_contextual_magic_sources(&snapshot, &mut state, &mut providers, &mut models);
+        assert!(providers.projection(MenuRoute::Magic, contextual).is_none());
+        assert!(providers.projection(MenuRoute::Magic, root).is_some());
+        publish_page(
+            &mut providers,
+            MenuRoute::Magic,
+            MAGIC,
+            contextual,
+            "Context",
+            vec![],
+        );
+        assert_ne!(
+            providers
+                .projection(MenuRoute::Magic, contextual)
+                .unwrap()
+                .key,
+            before
+        );
+        snapshot.self_blue_magic_sources = None;
+        invalidate_contextual_magic_sources(&snapshot, &mut state, &mut providers, &mut models);
+        assert!(providers.projection(MenuRoute::Magic, contextual).is_none());
+        assert!(providers.projection(MenuRoute::Magic, root).is_some());
+    }
+
+    #[test]
+    fn blue_magic_source_omission_keeps_mixed_whm_rows_and_preserves_unavailable_blue_pages() {
+        use kuluu_snapshot::{
+            BlueMagicTableSource, CurrentJobOrigin, CurrentJobPair, SelfBlueMagicSources,
+        };
+        let mut snapshot = filter_snapshot();
+        snapshot.stage = Stage::InZone;
+        snapshot.self_char_id = Some(7);
+        snapshot.zone_id = Some(231);
+        snapshot.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+            main_job: 16,
+            main_level: 99,
+            sub_job: 3,
+            sub_level: 49,
+        });
+        let white = filter_metadata();
+        let mut blue_magic = filter_metadata();
+        blue_magic.magic_type = ffxi_dat::spell_info::MagicType::BlueMagic;
+        blue_magic.required_levels_by_job = [65535; 24];
+        blue_magic.required_levels_by_job[16] = 1;
+        for source in [
+            None,
+            Some(SelfBlueMagicSources {
+                self_id: 7,
+                zone_id: 231,
+                epoch: 1,
+                revision: 1,
+                jobs: Some(CurrentJobPair {
+                    main: 16,
+                    sub: 3,
+                    origin: CurrentJobOrigin::Login,
+                }),
+                tables: [BlueMagicTableSource::Unknown, BlueMagicTableSource::Unknown],
+            }),
+        ] {
+            snapshot.self_blue_magic_sources = source;
+            let spells = [Ok((2, &white)), Ok((513, &blue_magic))];
+            let members =
+                contextual_spell_members(&snapshot, spells, ContextMagicSelector::AllExceptTrust)
+                    .unwrap();
+            assert_eq!(members.iter().map(|(id, _)| *id).collect::<Vec<_>>(), [2]);
+            assert!(matches!(
+                contextual_spell_members(
+                    &snapshot,
+                    spells,
+                    ContextMagicSelector::Category(MagicCategory::Blue)
+                ),
+                Err(ContextSpellUnavailable::BlueMagicSelection)
+            ));
+        }
+        snapshot.self_blue_magic_sources.as_mut().unwrap().tables[0] =
+            BlueMagicTableSource::ReceivedBlue { selected: [0; 20] };
+        let spells = [Ok((2, &white)), Ok((513, &blue_magic))];
+        assert!(contextual_spell_members(
+            &snapshot,
+            spells,
+            ContextMagicSelector::Category(MagicCategory::Blue)
+        )
+        .unwrap()
+        .is_empty());
+        snapshot.ability_recasts_received = false;
+        assert!(matches!(
+            contextual_spell_members(&snapshot, spells, ContextMagicSelector::AllExceptTrust),
+            Err(ContextSpellUnavailable::AbilityReceipt)
+        ));
+    }
+
+    #[test]
+    fn blue_context_reducer_to_snapshot_preserves_main_selection_across_duplicate_zone_notice() {
+        use kuluu_session::state::{AgentEvent, SessionState};
+        use kuluu_snapshot::{
+            BlueMagicTableSource, CurrentJobOrigin, CurrentJobPair, SelfBlueMagicSources,
+        };
+        let mut state = SessionState {
+            char_id: Some(7),
+            zone_id: Some(231),
+            stage: kuluu_session::state::Stage::InZone,
+            ..Default::default()
+        };
+        state.apply_event(&AgentEvent::BlueMagicContextStarted {
+            context: 42,
+            self_id: 7,
+        });
+        let receipt = AgentEvent::SelfBlueMagicSource {
+            zone_id: 231,
+            source: Box::new(SelfBlueMagicSources {
+                self_id: 7,
+                zone_id: 231,
+                epoch: 42,
+                revision: 2,
+                jobs: Some(CurrentJobPair {
+                    main: 16,
+                    sub: 1,
+                    origin: CurrentJobOrigin::JobInfo,
+                }),
+                tables: [
+                    BlueMagicTableSource::ReceivedBlue { selected: [1; 20] },
+                    BlueMagicTableSource::Unknown,
+                ],
+            }),
+        };
+        assert!(state.apply_event(&receipt));
+        state.apply_event(&AgentEvent::ZoneChanged {
+            from: Some(231),
+            to: 231,
+            myroom: None,
+            mog_zone_flag: false,
+        });
+        state.stage = kuluu_session::state::Stage::InZone;
+        let mut snapshot = kuluu_session::wire_translate::state_to_snapshot(&state);
+        snapshot.ability_recasts_received = true;
+        snapshot.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+            main_job: 16,
+            main_level: 99,
+            sub_job: 1,
+            sub_level: 1,
+        });
+        let mut metadata = filter_metadata();
+        metadata.required_levels_by_job[16] = 1;
+        assert_eq!(
+            contextual_spell_included(
+                &snapshot,
+                513,
+                &metadata,
+                ContextMagicSelector::AllExceptTrust
+            ),
+            Ok(true)
+        );
+        state.apply_event(&AgentEvent::StageChanged {
+            stage: kuluu_session::state::Stage::Zoning,
+        });
+        assert!(!state.apply_event(&receipt));
+        assert!(kuluu_session::wire_translate::state_to_snapshot(&state)
+            .self_blue_magic_sources
+            .is_none());
     }
 
     #[derive(Resource, Default)]
