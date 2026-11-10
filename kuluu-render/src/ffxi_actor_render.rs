@@ -1937,6 +1937,10 @@ impl FfxiRenderActor {
         self.anim_modes
     }
 
+    pub(crate) fn pose_graph_error(&self) -> Option<ffxi_actor::skeleton_instance::PoseGraphError> {
+        self.pose_work.last_error()
+    }
+
     pub fn world_pose(&self) -> &[Mat4] {
         &self.world_pose
     }
@@ -2876,6 +2880,16 @@ pub fn make_render_actor(
     facing_dir: f32,
     scale: f32,
 ) -> FfxiRenderActor {
+    let mut pose_work = PoseScratch::default();
+    // Seed graph failure status before stopped or unadvanced actors can publish meshes.
+    let _ = ffxi_actor::skeleton_instance::pose_world_into(
+        &mut Vec::new(),
+        &mut pose_work,
+        &loaded.skeleton,
+        |_| None,
+        RootTransform::identity(),
+        &[],
+    );
     FfxiRenderActor {
         skeleton: loaded.skeleton.clone(),
         animations: loaded.all_animations(),
@@ -2923,7 +2937,7 @@ pub fn make_render_actor(
         last_clip: None,
         last_frame: 0.0,
         world_pose: Vec::new(),
-        pose_work: PoseScratch::default(),
+        pose_work,
         pose_policy: PosePolicy::ACTOR_BASELINE,
         pose_scratch: BonePoseScratch::new(),
         weapon_handles: loaded.weapon_handles.clone(),
@@ -3172,6 +3186,17 @@ pub fn tick_ffxi_render_actors(
         );
     });
     for actor in &q_actors {
+        publish_actor_pose(&mut registry, actor);
+    }
+}
+
+fn publish_actor_pose(registry: &mut FfxiSkinRegistry, actor: &FfxiRenderActor) {
+    if actor.pose_graph_error().is_some() {
+        registry.set_skin_joints(
+            actor.skin_slot,
+            &[Mat4::IDENTITY; crate::skinned_ffxi_material::MAX_JOINTS],
+        );
+    } else {
         registry.set_skin_joints(actor.skin_slot, &actor.world_pose);
     }
 }
@@ -4470,9 +4495,15 @@ fn advance_actor_pose(
         parent_overrides: &handle_overrides,
         mount,
     };
-    composition.pose_into(world_pose, pose_work, skeleton, |joint| {
-        pose_scratch.get(joint)
-    });
+    if composition
+        .pose_into(world_pose, pose_work, skeleton, |joint| {
+            pose_scratch.get(joint)
+        })
+        .is_err()
+    {
+        skeleton_authority.reset();
+        return;
+    }
 
     // Retail removes the actor's yaw from a posed point and nothing else (`FFXiMain.dll retail-2026-09` RVA
     // 0xD5CDA..0xD5D25 — [`look_point_actor_local`]). kuluu composes `world_pose` with the entity transform, so that
@@ -4589,12 +4620,18 @@ fn advance_prepared_actor_pose(
         parent_overrides: &handles,
         mount,
     };
-    composition.pose_into(
-        &mut actor.world_pose,
-        &mut actor.pose_work,
-        &actor.skeleton,
-        |bone| prepared.frame.record(bone),
-    );
+    if composition
+        .pose_into(
+            &mut actor.world_pose,
+            &mut actor.pose_work,
+            &actor.skeleton,
+            |bone| prepared.frame.record(bone),
+        )
+        .is_err()
+    {
+        actor.skeleton_authority.reset();
+        return;
+    }
     let target_pose = look.map(|input| {
         look_point_actor_local(
             input.pose_rotation,
@@ -6912,7 +6949,7 @@ pub fn tick_live_ffxi_actors(
     );
 
     for (_, actor, _, _, _) in &q_actors {
-        registry.set_skin_joints(actor.skin_slot, &actor.world_pose);
+        publish_actor_pose(&mut registry, actor);
     }
 
     if let Some(self_id) = self_id {
@@ -9035,7 +9072,8 @@ mod pose_resolution_tests {
                 },
                 &[],
                 None,
-            );
+            )
+            .unwrap();
             let shown = actor.world_pose();
             let local = |pose: &[Mat4], joint: usize| match actor.skeleton.joints[joint].parent {
                 Some(parent) => pose[parent].inverse() * pose[joint],
@@ -9156,7 +9194,8 @@ mod pose_resolution_tests {
                         },
                         &[],
                         None,
-                    );
+                    )
+                    .unwrap();
                     let off = (shown[handle].w_axis - clips_pose[handle].w_axis)
                         .truncate()
                         .length();
@@ -10007,7 +10046,8 @@ mod pose_resolution_tests {
                 scale: Vec3::ONE,
             },
             &[],
-        );
+        )
+        .unwrap();
         let parent = loaded.skeleton.joints[46].parent.unwrap();
         let rest_local = bind_pose[parent].inverse() * bind_pose[46];
 
@@ -10485,7 +10525,8 @@ mod pose_resolution_tests {
                 scale: Vec3::ONE,
             },
             &[],
-        );
+        )
+        .unwrap();
         let joints = &loaded.skeleton.joints;
         // Axis-agnostic distance from bind, per joint, parent-relative so the root never counts.
         let dev_from_bind = |pose: &[Mat4], bone: usize| -> Option<f32> {
@@ -15048,3 +15089,7 @@ mod actor_dat_root_tests {
 #[cfg(test)]
 #[path = "ffxi_actor_render/prepared_motion_tests.rs"]
 mod prepared_motion_tests;
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/pose_graph_tests.rs"]
+mod pose_graph_tests;

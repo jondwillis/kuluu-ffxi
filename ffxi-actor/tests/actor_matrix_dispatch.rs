@@ -77,7 +77,8 @@ fn pose(skeleton: &Skeleton, records: &[KeyFrameTransform], root_index: usize) -
     }
     .pose_into(&mut out, &mut PoseScratch::default(), skeleton, |i| {
         Some(records[i])
-    });
+    })
+    .unwrap();
     out.into_iter()
         .map(|matrix| Mat4::from_translation(translation) * matrix)
         .collect()

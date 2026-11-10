@@ -31,7 +31,7 @@ use ffxi_actor::animation::{
     BonePoseScratch, SkeletonAnimationCoordinator, SkeletonAnimator, TransitionParams,
 };
 use ffxi_actor::look_bend::{self, BendFrame, POSE_FORWARD};
-use ffxi_actor::skeleton_instance::{pose_world, PoseScratch, RootTransform};
+use ffxi_actor::skeleton_instance::{PoseScratch, RootTransform};
 use ffxi_dat::datid::DatId;
 use ffxi_dat::skel::Skeleton;
 use ffxi_dat::skel_anim::KeyFrameTransform;
@@ -258,7 +258,19 @@ impl SkeletonAuthority {
     /// The authority for one rig: which joints its look-at records name, the bone each faces by and how that bone
     /// faces in bind.
     pub fn of(skeleton: &Skeleton) -> Self {
-        let bind = pose_world(skeleton, |_| None, RootTransform::identity(), &[]);
+        let mut bind = Vec::new();
+        if ffxi_actor::skeleton_instance::pose_world_into(
+            &mut bind,
+            &mut PoseScratch::default(),
+            skeleton,
+            |_| None,
+            RootTransform::identity(),
+            &[],
+        )
+        .is_err()
+        {
+            return Self::default();
+        }
         let record_bones = look_bend::authored_bones(skeleton, look_bend::BEND_RECORDS_MAX)
             .into_iter()
             .filter_map(|bone| {
@@ -444,9 +456,16 @@ impl SkeletonAuthority {
         // handover has not reached yet.
         if carrying {
             let carried = &self.carried;
-            composition.pose_into(&mut self.carried_pose, work, skeleton, |bone| {
-                carried.get(bone).copied().flatten()
-            });
+            if composition
+                .pose_into(&mut self.carried_pose, work, skeleton, |bone| {
+                    carried.get(bone).copied().flatten()
+                })
+                .is_err()
+            {
+                pose.clear();
+                self.reset();
+                return;
+            }
         }
         let standing: &[Mat4] = if carrying { &self.carried_pose } else { pose };
         let law = look.map(|look| Law {
@@ -522,9 +541,14 @@ impl SkeletonAuthority {
 
         if recompose {
             let shown = &self.shown;
-            composition.pose_into(pose, work, skeleton, |bone| {
-                shown.get(bone).copied().flatten()
-            });
+            if composition
+                .pose_into(pose, work, skeleton, |bone| {
+                    shown.get(bone).copied().flatten()
+                })
+                .is_err()
+            {
+                self.reset();
+            }
         }
     }
 
@@ -1003,7 +1027,8 @@ mod tests {
                 RootTransform::identity(),
                 &[],
                 None,
-            );
+            )
+            .unwrap();
             self.pose.clone()
         }
 
@@ -1106,9 +1131,11 @@ mod tests {
             };
             for _ in 0..4 {
                 let expected = native.pass(Some(ahead()), correction);
-                composition.pose_into(&mut pose, &mut work, &native.skeleton, |bone| {
-                    frame.record(bone)
-                });
+                composition
+                    .pose_into(&mut pose, &mut work, &native.skeleton, |bone| {
+                        frame.record(bone)
+                    })
+                    .unwrap();
                 prepared.settle_prepared(
                     &mut pose,
                     &mut work,

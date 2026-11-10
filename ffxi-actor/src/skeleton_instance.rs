@@ -74,14 +74,20 @@ pub struct PoseComposition<'a> {
 }
 
 impl PoseComposition<'_> {
+    /// Publish a complete pose, or clear all output matrices on an invalid effective parent graph.
     pub fn pose_into(
         self,
         out: &mut Vec<Mat4>,
         scratch: &mut PoseScratch,
         skeleton: &Skeleton,
         get_anim: impl Fn(usize) -> Option<KeyFrameTransform>,
-    ) {
-        compose_pose_into(out, scratch, skeleton, get_anim, self);
+    ) -> Result<(), PoseGraphError> {
+        let result = compose_pose_into(out, scratch, skeleton, get_anim, self);
+        scratch.last_error = result.err();
+        if result.is_err() {
+            out.clear();
+        }
+        result
     }
 }
 
@@ -177,14 +183,41 @@ fn arr3(a: [f32; 3]) -> Vec3 {
     Vec3::new(a[0], a[1], a[2])
 }
 
+/// Invalid effective parent graphs cannot publish a complete skeletal pose.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PoseGraphError {
+    OverrideChildOutOfRange {
+        child: usize,
+        joints: usize,
+    },
+    ParentOutOfRange {
+        child: usize,
+        parent: usize,
+        joints: usize,
+    },
+    /// This joint remains blocked by a cycle, but need not belong to that cycle.
+    UnresolvedCycle {
+        joint: usize,
+    },
+}
+
 /// Reusable working buffers for [`pose_world_into`]: a per-caller scratch that
 /// removes the per-call `Vec` allocations on the hot per-actor-per-frame path.
 #[derive(Default)]
 pub struct PoseScratch {
     jt: Vec<Option<JointTransform>>,
     override_parent: Vec<Option<usize>>,
+    last_error: Option<PoseGraphError>,
 }
 
+impl PoseScratch {
+    /// The latest composition outcome; untouched scratch has no graph failure.
+    pub fn last_error(&self) -> Option<PoseGraphError> {
+        self.last_error
+    }
+}
+
+/// Return a complete pose, or an empty vector when the effective parent graph is invalid.
 pub fn pose_world(
     skeleton: &Skeleton,
     get_anim: impl Fn(usize) -> Option<KeyFrameTransform>,
@@ -194,6 +227,7 @@ pub fn pose_world(
     pose_world_mounted(skeleton, get_anim, root, parent_overrides, None)
 }
 
+/// Return a complete mounted pose, or an empty vector for an invalid effective parent graph.
 pub fn pose_world_mounted(
     skeleton: &Skeleton,
     get_anim: impl Fn(usize) -> Option<KeyFrameTransform>,
@@ -202,7 +236,7 @@ pub fn pose_world_mounted(
     mount: Option<MountAttach>,
 ) -> Vec<Mat4> {
     let mut out = Vec::new();
-    pose_world_mounted_into(
+    let _ = pose_world_mounted_into(
         &mut out,
         &mut PoseScratch::default(),
         skeleton,
@@ -214,6 +248,7 @@ pub fn pose_world_mounted(
     out
 }
 
+/// Reuse output storage; invalid graphs clear every matrix and return their typed failure.
 pub fn pose_world_into(
     out: &mut Vec<Mat4>,
     scratch: &mut PoseScratch,
@@ -221,7 +256,7 @@ pub fn pose_world_into(
     get_anim: impl Fn(usize) -> Option<KeyFrameTransform>,
     root: RootTransform,
     parent_overrides: &[(usize, usize)],
-) {
+) -> Result<(), PoseGraphError> {
     pose_world_mounted_into(
         out,
         scratch,
@@ -230,9 +265,10 @@ pub fn pose_world_into(
         root,
         parent_overrides,
         None,
-    );
+    )
 }
 
+/// Reuse mounted-pose storage; invalid graphs clear every matrix and return their typed failure.
 #[allow(clippy::too_many_arguments)]
 pub fn pose_world_mounted_into(
     out: &mut Vec<Mat4>,
@@ -242,14 +278,14 @@ pub fn pose_world_mounted_into(
     root: RootTransform,
     parent_overrides: &[(usize, usize)],
     mount: Option<MountAttach>,
-) {
+) -> Result<(), PoseGraphError> {
     PoseComposition {
         root,
         parent_overrides,
         mount,
         policy: PosePolicy::DIRECT_AFFINE,
     }
-    .pose_into(out, scratch, skeleton, get_anim);
+    .pose_into(out, scratch, skeleton, get_anim)
 }
 
 fn compose_pose_into(
@@ -258,7 +294,7 @@ fn compose_pose_into(
     skeleton: &Skeleton,
     get_anim: impl Fn(usize) -> Option<KeyFrameTransform>,
     composition: PoseComposition<'_>,
-) {
+) -> Result<(), PoseGraphError> {
     let PoseComposition {
         root,
         parent_overrides,
@@ -276,13 +312,27 @@ fn compose_pose_into(
     override_parent.clear();
     override_parent.resize(n, None);
     for &(child, new_parent) in parent_overrides {
-        if child < n {
-            override_parent[child] = Some(new_parent);
+        if child >= n {
+            return Err(PoseGraphError::OverrideChildOutOfRange { child, joints: n });
+        }
+        override_parent[child] = Some(new_parent);
+    }
+
+    for (child, joint) in skeleton.joints.iter().enumerate() {
+        if let Some(parent) = override_parent[child].or(joint.parent) {
+            if parent >= n {
+                return Err(PoseGraphError::ParentOutOfRange {
+                    child,
+                    parent,
+                    joints: n,
+                });
+            }
         }
     }
 
     loop {
-        let mut has_missing_parent = false;
+        let mut missing_parent = None;
+        let mut progressed = false;
 
         for i in 0..n {
             if jt[i].is_some() {
@@ -292,8 +342,8 @@ fn compose_pose_into(
             let effective_parent = override_parent[i].or(skeleton.joints[i].parent);
 
             if let Some(p) = effective_parent {
-                if p >= n || jt[p].is_none() {
-                    has_missing_parent = true;
+                if jt[p].is_none() {
+                    missing_parent.get_or_insert(i);
                     continue;
                 }
             }
@@ -327,10 +377,15 @@ fn compose_pose_into(
 
             out[i] = transform.to_mat4();
             jt[i] = Some(transform);
+            progressed = true;
         }
 
-        if !has_missing_parent {
-            break;
+        match missing_parent {
+            None => return Ok(()),
+            Some(joint) if !progressed => {
+                return Err(PoseGraphError::UnresolvedCycle { joint });
+            }
+            Some(_) => {}
         }
     }
 }
@@ -1139,7 +1194,8 @@ mod tests {
                 |_| None,
                 RootTransform::identity(),
                 &[(1, 0)],
-            );
+            )
+            .unwrap();
             let fresh = pose_world(s, |_| None, RootTransform::identity(), &[(1, 0)]);
             assert_eq!(out, fresh, "reused scratch must not leak prior pose state");
         }
@@ -1543,3 +1599,6 @@ mod tests {
 
 #[cfg(test)]
 mod policy_tests;
+
+#[cfg(test)]
+mod graph_tests;

@@ -450,7 +450,8 @@ fn production_actor_idle_and_battle_pose_capture() {
             }
             .pose_into(&mut pose, &mut scratch, &pose_skeleton, |bone| {
                 frame.record(bone)
-            });
+            })
+            .unwrap();
             let mut runtime_error = 0.0f32;
             if runtime_probe {
                 app.update();
@@ -713,7 +714,8 @@ fn production_actor_idle_and_battle_pose_capture() {
                     None
                 }
             },
-        );
+        )
+        .unwrap();
         std::fs::write(output.join("affine-fixture.json"),serde_json::to_vec(&serde_json::json!({
             "parent":parent,"child":child,"bound_vertices":score,"scale":scale.to_array(),"rotation":rotation.to_array(),"policy":policy_name,"sampled_root_y":probe_root_y,"camera_translation":camera.translation.to_array(),"camera_rotation":camera.rotation.to_array(),
             "matrices":pose.iter().map(|m|m.to_cols_array()).collect::<Vec<_>>()

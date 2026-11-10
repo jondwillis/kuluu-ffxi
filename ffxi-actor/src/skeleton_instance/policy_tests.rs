@@ -60,7 +60,8 @@ fn actor_dispatch_scales_the_completed_world_basis() {
     }
     .pose_into(&mut pose, &mut PoseScratch::default(), &skeleton, |i| {
         Some(records[i])
-    });
+    })
+    .unwrap();
     assert!(
         pose[2]
             .x_axis
@@ -88,7 +89,8 @@ fn compose(
     }
     .pose_into(&mut out, &mut PoseScratch::default(), skeleton, |i| {
         records.get(i).copied()
-    });
+    })
+    .unwrap();
     out
 }
 
@@ -195,7 +197,8 @@ fn scratch_reuse_never_retains_scale_or_root_policy() {
             mount: None,
             policy,
         }
-        .pose_into(&mut out, &mut scratch, &skeleton, |i| Some(records[i]));
+        .pose_into(&mut out, &mut scratch, &skeleton, |i| Some(records[i]))
+        .unwrap();
         assert_eq!(
             out,
             compose(
@@ -218,7 +221,8 @@ fn scratch_reuse_never_retains_scale_or_root_policy() {
         mount: None,
         policy: PosePolicy::ACTOR_BASELINE,
     }
-    .pose_into(&mut out, &mut scratch, &empty, |_| None);
+    .pose_into(&mut out, &mut scratch, &empty, |_| None)
+    .unwrap();
     assert!(out.is_empty());
 }
 

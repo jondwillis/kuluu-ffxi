@@ -27,6 +27,88 @@ struct ActorPoseSettings(PosePolicy);
 impl Plugin for ActorPosePlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(ActorPoseSettings(self.policy));
+        app.add_systems(
+            PostUpdate,
+            (suppress_invalid_pose_meshes, ApplyDeferred)
+                .chain()
+                .before(bevy::camera::visibility::VisibilitySystems::CalculateBounds),
+        );
+    }
+}
+
+/// Retains meshes removed by the invalid-pose guard. Model replacement despawns the owning actor root.
+#[derive(Component)]
+struct SuppressedPoseMesh {
+    owner: Entity,
+    mesh: Handle<Mesh>,
+}
+
+fn suppress_invalid_pose_meshes(
+    mut commands: Commands,
+    actors: Query<(Entity, &crate::ffxi_actor_render::FfxiRenderActor)>,
+    children: Query<&Children>,
+    parents: Query<&ChildOf>,
+    meshes: Query<&Mesh3d>,
+    retained: Query<(Entity, &SuppressedPoseMesh)>,
+) {
+    for (entity, retained) in &retained {
+        let mut current = entity;
+        let mut visited = std::collections::HashSet::new();
+        let owner = loop {
+            if !visited.insert(current) {
+                break None;
+            }
+            if let Ok((owner, actor)) = actors.get(current) {
+                break Some((owner, actor));
+            }
+            let Ok(parent) = parents.get(current) else {
+                break None;
+            };
+            current = parent.parent();
+        };
+        match owner {
+            Some((owner, actor)) if owner == retained.owner => {
+                if actor.pose_graph_error().is_none() {
+                    // Never replace a newer mesh or alter another presentation owner's visibility.
+                    if meshes.get(entity).is_err() {
+                        commands
+                            .entity(entity)
+                            .insert(Mesh3d(retained.mesh.clone()));
+                    }
+                    commands.entity(entity).remove::<SuppressedPoseMesh>();
+                }
+            }
+            _ => {
+                commands.entity(entity).remove::<SuppressedPoseMesh>();
+            }
+        }
+    }
+    for (owner, actor) in &actors {
+        if actor.pose_graph_error().is_none() {
+            continue;
+        }
+        let mut pending = vec![owner];
+        let mut visited = std::collections::HashSet::new();
+        while let Some(entity) = pending.pop() {
+            if !visited.insert(entity) {
+                continue;
+            }
+            if entity != owner && actors.get(entity).is_ok() {
+                continue;
+            }
+            if let Ok(children) = children.get(entity) {
+                pending.extend(children.iter());
+            }
+            if let Ok(mesh) = meshes.get(entity) {
+                commands
+                    .entity(entity)
+                    .insert(SuppressedPoseMesh {
+                        owner,
+                        mesh: mesh.0.clone(),
+                    })
+                    .remove::<Mesh3d>();
+            }
+        }
     }
 }
 
