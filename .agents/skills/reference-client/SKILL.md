@@ -177,6 +177,9 @@ Reload the relevant skills after compaction or a subsystem switch; do not rely s
 Use MCP `game_state` for player, zone, menu, and target state; use `game_entities` for nearby loaded actors.
 Use documented `xi.*` getters through `game_lua` for additional fields after checking existing response coverage.
 Use `game_screenshot` for rendered output. State readbacks do not establish visibility or pixel correctness.
+Treat OS-window capture and internal backbuffer capture as separate capabilities; desktop lock alone does not rule out internal capture.
+Require advancing `xi.ui.capture_result()` serials, successful readbacks, and inspected fresh pixels before relying on that path.
+Zone readiness can precede actor loading. Inspect required subjects before scenario inputs; early zone-entry images do not establish model readiness.
 Confirm each getter's scope; an absent actor target does not exclude a scene-object selection.
 
 Match MCP or the direct control adapter to the owned process and control port.
@@ -229,6 +232,7 @@ Shut down each client you launched when its required checks finish, including fa
 Plan cleanup before launch and run it before reporting completion or switching to unrelated work.
 Release held input before shutdown.
 Use `game_quit` for normal in-zone shutdown through `/shutdown`.
+The pinned port unloads addons before parsing `/shutdown`; a rejected command can leave the game running without control.
 For lobby sessions, use the normal application exit.
 A logout to the lobby or a closed control connection does not establish process exit.
 Verify that the exact owned process exits; wait for normal shutdown to finish.
