@@ -3,6 +3,7 @@ pub mod anim;
 pub mod archive;
 pub mod autotranslate_names;
 pub mod bone;
+pub mod blue_magic_set_costs;
 pub mod camera;
 pub mod catalogue_icons;
 pub mod catalogue_text;
