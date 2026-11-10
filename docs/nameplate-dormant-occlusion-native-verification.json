@@ -22,10 +22,16 @@
       "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py check -p kuluu --lib --locked",
       "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py test -p kuluu-render --lib nameplate --locked",
       "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py test -p kuluu-render --lib entity_sync_ --locked",
-      "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py clippy -p kuluu --lib --locked -- -D warnings -A clippy::disallowed_methods",
+      "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py clippy -p kuluu --lib --locked -- -D warnings",
       "git diff --check"
     ],
-    "results": [],
+    "results": [
+      "Native library check passed.",
+      "Nameplate regressions:103 passed.",
+      "Production-shaped self and cleanup regressions:2 passed.",
+      "Production Clippy passed with -D warnings and no lint allowance.",
+      "Root verified five source seals after integration; diff check passed."
+    ],
     "comment_review": "No source comments or rustdoc added or edited. Reviewed the verification prose for scope and causal limits.",
     "source_sha256": {
       "kuluu/src/view_native/mod.rs": "3688ad7bf0ab5cbc8296ef2edc5688e0fd3303601ef19738b275b1eef9a5ae1d",
@@ -33,7 +39,8 @@
       "kuluu-render/src/scene.rs": "9b4a99a54d98d2c67407e86d8d6d1e45ee744b0f23eebfe1198fe2887a43e8f6",
       "kuluu-render/src/nameplate_billboard.rs": "d893513d7404571c5d2420a3b2b89eeddfb87976fb65386a092bf547187c3d86",
       "kuluu-render/src/lib.rs": "ef3943082bc453d9658591cedd9762d57ec0718ef4b5ff604683d2f7f7c83f07"
-    }
+    },
+    "receipts": "artifacts/nameplate-dormant-occlusion-20261109/root-review.json"
   },
   "remaining_acceptance": [
     "User movement-scene reproduction and matched reference appearance remain open in kuluu-next-s03a.",
