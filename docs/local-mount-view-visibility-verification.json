@@ -81,5 +81,27 @@
     "Parent mount transition timing, reference fidelity and full shadow acceptance remain separate."
   ],
   "comment_review": "Own changed rustdoc and comments reviewed against docs/comment-policy.md. No unrelated comment edits.",
-  "artifact_directory": "artifacts/local-mount-view-visibility-20261110"
+  "artifact_directory": "artifacts/local-mount-view-visibility-20261110",
+  "native_before": {
+    "source": "aa8f16341460a93c626ef4a910c1fb10520fc7e7",
+    "app_sha256": "17bcb724b439fe77d43047f9f8ca8d1b7de37a455def1dc5e2dd10800227eaa5",
+    "controller_session": 82440,
+    "exit_code": 0,
+    "artifact_directory": "artifacts/local-mount-native-20261110/before-v3/native",
+    "scenario": "Stationary mounted Shadecheck: Chase, one V, two steady FirstPerson captures, one V, restored Chase.",
+    "settings": "Saved 45-field graphics seed, 30 FPS; logical 1280x720, physical 2560x1440; parked offscreen capture.",
+    "observed": "Root inspected all four captures. The local chocobo obstructs both first-person views and remains visible in both Chase views.",
+    "capture_route": "Each capture admitted offscreen_image with one retargeted camera and restored one saved camera.",
+    "limits": "FirstPersonEntry is unavailable in this executable. Qualified mode, authority and numeric steady-camera traces do not directly read Done.",
+    "captures_sha256": {
+      "chase-before.png": "5f437f552549f376b523cf1ce4bcc9ab06454b5ea2a93924dc86117c37bf1df4",
+      "first-person-0.png": "18a2263f44764359160a4a7cf8935776c26c272589035c77166a85414454788c",
+      "first-person-1.png": "7241291b2a6215cfb887023c3a323025cf31bcbbefcf6ec18505a1b7f01a6285",
+      "chase-restored.png": "843477c3d593e3d0865e8f4154ad19054b633a1b884a816c5096c5e910866866"
+    },
+    "cleanup": "PID 22702 exited zero and was reaped after typed logout, observed launcher and normal close. Offline; endpoints absent.",
+    "restoration": "Four guarded UPDATEs restored six fields. All 31 tables exactly match original snapshot 2520f00d9ae0376e6914613a7126912135291cf056e82350b08761acd3d21f8b.",
+    "failed_preparations": "Original trial used remote Entity.mount for self. V2 expected logical dimensions as physical pixels. Both failures and their exact restorations are preserved.",
+    "acceptance": "AFTER rendering remains open. No reference timing or shadow-fidelity claim."
+  }
 }
