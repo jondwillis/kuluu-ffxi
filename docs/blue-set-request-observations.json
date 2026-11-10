@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-xfr0.1",
+  "scope": "October original Blue Magic single-slot outgoing edit producer. Capacity and UI command binding are separate research.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "selected_spans_have_patch_hook_wrap_overlap": false
+  },
+  "reused_specification": "docs/blue-selected-spell-source-observations.json",
+  "inputs": {
+    "source": "Current connection-owned Main or Sub retained complete job record, matching Blue marker and collection variant.",
+    "slot": "One of twenty stored selected-index positions. This storage bound does not establish the level-dependent editor capacity.",
+    "assignment": "A nonzero unsigned relative Blue index. Full spell identifiers are not passed directly.",
+    "removal": "A zero command value naming removal of the previously retained index at the selected position."
+  },
+  "guards": [
+    "Caller-side builder: require an available connection owner.",
+    "Caller-side builder: require Main table0 or Sub table1.",
+    "Caller-side builder: require retained Blue job marker16 and collection variant0.",
+    "Caller-side builder: require a stored slot below twenty.",
+    "Caller-side builder: reject when requested command byte equals the previously retained byte."
+  ],
+  "construction": {
+    "model": "Sparse per-slot command; do not encode the complete desired selected array.",
+    "source_metadata": "Zero the156-byte record portion, then copy its retained opaque four-byte metadata prefix. The separate command area includes two allocator-storage bytes that this builder does not write.",
+    "assign": "Place only the requested nonzero relative index at the selected position.",
+    "remove": "Place only the previous retained relative index at the selected position, with the removal command value.",
+    "other_slots": "Remain zero in the outgoing temporary body. Retained source slots remain unchanged.",
+    "output": "Request opcode258 with total record length164. Qualified network fields are specified in network_codec; internal ABI remains ignored.",
+    "transport_header": "Allocator-owned framing bytes are not qualified as fixed zero.",
+    "result": "No available record returns false without finalization. A successful local finalizer call is followed by true; this establishes neither socket submission nor server acceptance."
+  },
+  "execution": {
+    "original_vectors": 484,
+    "distinguishing_mutations": 2,
+    "tested": "Main/Sub, wrong selectors, marker/variant guards, first/last/out-of-range slots, no-op, assign/remove, all byte extremes, allocation success/failure, unchanged received tables.",
+    "internal_abi_limit": "Low-byte/low-word truncation was observed only at this internal ABI. It does not establish valid public inputs.",
+    "controlled_boundaries": "Allocation and record finalization are controlled callbacks; their implementations were not executed."
+  },
+  "evidence": {
+    "report": "artifacts/blue-set-request-20261110/report.json",
+    "report_sha256": "3b7d2010123c7d89704d71325c791c674fd3d24ceb088e48102e5528c34e07c4",
+    "verifier": "artifacts/blue-set-request-20261110/verify.py",
+    "verifier_sha256": "e91774b342ffd5eaf8a69c7edb6bfa01e1af36bfe8a8d442978e60218390b050",
+    "adapter_contract": "artifacts/blue-set-request-20261110/protocol-adapter-contract.json",
+    "adapter_contract_sha256": "cb679d6945a7674f9061ddaff1eed0707725042604e286a4c8cc519af9ac859c"
+  },
+  "remaining": [
+    "Qualify actual editor selection and Main/Sub argument binding.",
+    "Complete level capacity, optional adjustment and cost-resource producer qualification.",
+    "Do not map the separate reset helper to Remove All Yes without its caller/confirmation join.",
+    "Pair later independent native implementation with reached UI and outgoing request capture.",
+    "Qualify allocator-storage byte initialization/reuse before claiming universal values for the two unwritten body bytes. A native codec zero-fill choice must be labeled host policy."
+  ],
+  "activity": "Research only. No native production edits, game clients, DB changes or Cargo builds.",
+  "network_codec": {
+    "scope": "Already-framed map record. Offsets below are network offsets, not guest addresses or internal ABI.",
+    "opcode": 258,
+    "record_header_bytes": 4,
+    "record_bytes": 164,
+    "body_bytes": 160,
+    "fields": [
+      {
+        "name": "command",
+        "body_offset": 0,
+        "byte_length": 1,
+        "type": "rawu8",
+        "assignment": "Requested nonzero relative Blue index.",
+        "removal": "Zero."
+      },
+      {
+        "name": "explicit_zero",
+        "body_offset": 1,
+        "byte_length": 1,
+        "value": 0
+      },
+      {
+        "name": "allocator_storage_bytes",
+        "body_offset": 2,
+        "byte_length": 2,
+        "policy": "Unwritten by the qualified builder. Preserve uncertainty; zero in the reached live capture does not establish a universal zero constant."
+      },
+      {
+        "name": "source_record_prefix",
+        "body_offset": 4,
+        "byte_length": 4,
+        "source": "Exact EXTENDED_JOB received body bytes0..4 from the selected Main/Sub record.",
+        "members": "Source job at prefix0, table at prefix1, opaque received bytes at prefix2/3. Retain all four bytes with the same receipt provenance."
+      },
+      {
+        "name": "sparse_selected_indices",
+        "body_offset": 8,
+        "byte_length": 20,
+        "type": "20rawu8",
+        "assignment": "Zero all positions, then write requested nonzero relative index only at the chosen slot.",
+        "removal": "Zero all positions, then write previous retained relative index only at the chosen slot."
+      },
+      {
+        "name": "zero_tail",
+        "body_offset": 28,
+        "byte_length": 132,
+        "value": 0
+      }
+    ],
+    "framing": "The existing map framer owns the separate four-byte record header. The command producer does not supply a fixed captured sequence/header.",
+    "source_completeness": "Reuse qualified complete EXTENDED_JOB receipts. A projected selected20 array alone loses the opaque source prefix bytes required by this builder.",
+    "capture_crosscheck": "The reached Cocoon assignment record has opcode258 and164bytes, command35, source prefix job16/Main, and sparse slot index1 value35; other selected positions are zero in this outgoing request.",
+    "guard_separation": "Availability, retained-marker matching, variant, slot eligibility and same-value no-op belong to the qualified caller. A pure codec accepts already-validated semantic command data and an exact source-qualified four-byte prefix; it must not create gameplay availability or selection state.",
+    "source_prefix_validation": "For this Blue command, the source prefix must carry job marker16 and table selector0/Main or1/Sub. Preserve opaque prefix bytes2/3 exactly."
+  }
+}
