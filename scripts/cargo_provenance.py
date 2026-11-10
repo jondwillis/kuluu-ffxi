@@ -97,8 +97,14 @@ def source_digest(workspace, omitted=(), excluded=()):
 
 @contextlib.contextmanager
 def locked(path):
+    if os.name == "nt":
+        from cargo_provenance_windows import locked as windows_locked
+
+        with windows_locked(path):
+            yield
+        return
     if os.name != "posix":
-        raise ProvenanceError("Source provenance locking requires POSIX")
+        raise ProvenanceError("Source provenance locking requires POSIX or Windows")
     import fcntl
 
     fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
