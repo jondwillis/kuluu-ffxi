@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.2.3.1",
+  "topic": "Delivery callback-mode completion versus local request publication",
+  "original_build": {
+    "packed_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_local_changes": "none"
+  },
+  "reused_observations": [
+    "docs/event-delivery-provider-observations.json",
+    "docs/event-delivery-context-mode-observations.json",
+    "docs/event-delivery-context-callback-observations.json"
+  ],
+  "observable_contract": {
+    "ordering": "The tested outer completion invokes its selected callback while the independent blocking mode remains pending. Mode reset follows callback return.",
+    "primary_success": "With only the primary callback installed, successful local request publication permits the tested completion path to reset mode.",
+    "primary_rejection": "The same path resets mode after actual local request allocation fails for a full or unavailable ring. Callback failure does not prevent that reset.",
+    "consumer": "After reset, B2 releases and yields only when its other gates allow. An independent context callback or registry blocker still prevents release.",
+    "secondary_control": "With a secondary callback installed, both tested phase inputs leave mode pending after local publication. B2 continues to hold.",
+    "secondary_phase": "The tested nonzero phase selects the secondary callback and becomes zero after its invocation. Its upstream producer remains unqualified.",
+    "acknowledgement": "Local request publication and callback-mode completion do not establish transmission, server response, or server acknowledgement."
+  },
+  "verified_execution": {
+    "outer_joins": 12,
+    "mutations": 2,
+    "actual_providers": "Original outer dispatcher/helper, concrete callbacks, bounded copy, allocator, local publication, reset and B2 execute without controlled outcomes.",
+    "primary_domains": [
+      "Two concrete callbacks",
+      "Local publication success",
+      "Full ring allocation failure",
+      "Unavailable ring allocation failure",
+      "Raw overlong-name rejection control"
+    ],
+    "other_domains": [
+      "Secondary callback with phase zero or one",
+      "Independent context callback",
+      "Independent registry blocker"
+    ],
+    "mutation_controls": [
+      "Remove actual automatic-reset call",
+      "Invert completion-result guard"
+    ],
+    "ordering_probe": "Private instruction execution pauses immediately after the callback returns, records pending mode and callback result, then resumes unchanged."
+  },
+  "limits": [
+    "The dispatcher input is supplied directly. Physical binding, logical event admission and live arrival remain unqualified.",
+    "Controller-list identity/name and raw clock/policy storage are prepared inputs; their acquisition and publication lifecycles remain open.",
+    "Overlong-name rejection uses unvalidated raw list storage. Reachability from a valid populated list is unqualified.",
+    "Controller display entry and return-owner object are absent. Present-owner registry/close effects remain unqualified.",
+    "Automatic secondary phase producers, other provider gates and complete singleton lifetimes remain open.",
+    "No complete readiness provider, bootstrap readiness, native equivalence or live rendered acceptance is established."
+  ],
+  "evidence": {
+    "private_report": "artifacts/event-delivery-mode-completion-20261109/outer-completion/report.json",
+    "private_report_sha256": "058a45c063b3066ea9fd4a991963da0b13a2f84129768bf2bf577484356519ac",
+    "private_blockers": "artifacts/event-delivery-mode-completion-20261109/outer-completion/blockers.json",
+    "private_seal": "artifacts/event-delivery-mode-completion-20261109/outer-completion/seal.json",
+    "qualified_local_providers": "artifacts/event-delivery-mode-completion-20261109/request-provider/seal.json",
+    "qualified_local_provider_seal_sha256": "8b32788b4dae1c1742e0ce611ce667ad86e2e49946c5decdb36558ae7a713fa7"
+  },
+  "settings": "Offline original-instruction fixtures; no live profile, graphics, font, overlay, addon, account or server applies.",
+  "activity": "No native production reads/edits, builds, runtime, endpoints, accounts, USER or protected trial-file access.",
+  "remaining_acceptance": "Keep observation child and implementation parent open. This contract qualifies bounded completion ordering without qualifying all readiness sources."
+}
