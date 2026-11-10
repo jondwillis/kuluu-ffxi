@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.2.3.1",
+  "topic": "Delivery independent context-mode byte producer and explicit reset",
+  "original_build": {
+    "packed_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_local_changes": "none"
+  },
+  "reused_observations": [
+    "docs/event-delivery-provider-observations.json",
+    "docs/event-delivery-context-callback-observations.json",
+    "docs/event-delivery-controller-lifecycle-observations.json"
+  ],
+  "source_contract": {
+    "owner": "A separate callback-driven controller mode writes the exact independent context byte tested by B2.",
+    "enable": "Two concrete original requests supply nonnull callbacks to a shared mode producer. That producer sets the context blocking byte.",
+    "separate_callback": "The mode producer retains its callback and request parameters separately from the previously qualified context completion callback.",
+    "reset": "A concrete original zero-request reset clears the context mode byte. It also clears the examined auxiliary context modes.",
+    "registry_collaboration": "When its display entry exists, enabling and resetting also change that entry and cooperate with original registry ordering helpers.",
+    "consumer": "With other gates allowing, enabled mode holds B2. Explicit reset permits release; mode one still yields.",
+    "independence": "Mode reset preserves an existing context completion callback. That callback, or an independent registry blocker, can keep B2 held.",
+    "unavailable_controller": "The examined concrete request returns without enabling mode when its required controller is absent.",
+    "selection_source": "The enabled path can inspect the stored selection record and search the controller list for its identity.",
+    "selection_limits": "Execution covers no selected record and a valid first active list match. Other lookup and fallback states remain unqualified."
+  },
+  "verified_execution": {
+    "complete_joins": 11,
+    "mutations": 2,
+    "domains": [
+      "Two concrete original request callers",
+      "Selected record absent or valid first active list match",
+      "Controller display entry absent or present",
+      "Original explicit reset and backward registry helper execution",
+      "Independent context callback and registry blocker controls",
+      "Concrete request with unavailable controller"
+    ],
+    "controlled_callbacks": "None replace reached helper outcomes. Registered mode callbacks are not invoked.",
+    "mutation_controls": [
+      "Remove actual mode-byte set",
+      "Remove actual mode-byte clear"
+    ]
+  },
+  "limits": [
+    "No command meaning, physical binding, UI visibility or protocol-open label is established for this mode.",
+    "Mode callback execution, automatic completion/reset and complete controller lifetime remain unqualified.",
+    "Controller-list population and additional lookup outcomes remain open.",
+    "Registry bit collaboration does not qualify the separate delivery mask or kind admission producers.",
+    "Wider-store navigation does not prove exhaustive writer coverage.",
+    "No native mapping, bootstrap readiness or complete delivery-provider readiness is inferred.",
+    "Live timing, rendering, packets and matched acceptance remain open."
+  ],
+  "evidence": {
+    "private_report": "artifacts/event-delivery-context-byte-20261109/report.json",
+    "private_report_sha256": "f82d3114cc2cf0a830f8b0c631334bd85d48196547b1228272dbe2ab411a8d91",
+    "private_blockers": "artifacts/event-delivery-context-byte-20261109/blockers.json",
+    "private_seal": "artifacts/event-delivery-context-byte-20261109/seal.json"
+  },
+  "settings": "Offline original-instruction fixtures; no live profile, graphics, fonts, addons, overlays, account or server applies.",
+  "activity": "No native production source, appbuild, runtime, input, endpoint, account, server, protected reference or trial-file activity.",
+  "remaining_acceptance": "Observation child and implementation parent stay open. Remaining registry producers and lifecycle domains still block complete provider qualification."
+}
