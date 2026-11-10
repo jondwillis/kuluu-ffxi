@@ -51,7 +51,7 @@
     "Controller-list identity/name and raw clock/policy storage are prepared inputs; their acquisition and publication lifecycles remain open.",
     "Overlong-name rejection uses unvalidated raw list storage. Reachability from a valid populated list is unqualified.",
     "Controller display entry and return-owner object are absent. Present-owner registry/close effects remain unqualified.",
-    "Automatic secondary phase producers, other provider gates and complete singleton lifetimes remain open.",
+    "The bounded selected-record phase producer is qualified below. Other phase producers, provider gates and complete singleton lifetimes remain open.",
     "No complete readiness provider, bootstrap readiness, native equivalence or live rendered acceptance is established."
   ],
   "evidence": {
@@ -64,5 +64,24 @@
   },
   "settings": "Offline original-instruction fixtures; no live profile, graphics, font, overlay, addon, account or server applies.",
   "activity": "No native production reads/edits, builds, runtime, endpoints, accounts, USER or protected trial-file access.",
-  "remaining_acceptance": "Keep observation child and implementation parent open. This contract qualifies bounded completion ordering without qualifying all readiness sources."
+  "remaining_acceptance": "Keep observation child and implementation parent open. This contract qualifies bounded completion ordering without qualifying all readiness sources.",
+  "secondary_phase_producer_addendum": {
+    "source": "The examined primary callback publishes the full selected-record identity and companion record index for later secondary processing.",
+    "domain": "Identity remains an opaque selected-record value. Actor, character, party and live UI domains are unqualified.",
+    "primary_completion": "Publishing the selected identity leaves the callback mode pending. A zero/nonzero test then selects subsequent callback processing.",
+    "staged_cancellation": "With a retained nonzero identity, the tested cancellation clears that identity through the primary callback while keeping mode pending.",
+    "subsequent_cancellation": "After identity clearing, another tested cancellation clears mode. B2 releases only when its other gates allow.",
+    "zero_counterexample": "A prepared zero identity still leaves mode pending after primary processing. Its valid-source admission remains unqualified.",
+    "registration_scope": "The direct original paired-callback setter executes. Later display and return-owner effects remain outside the domain.",
+    "verified_sequences": 5,
+    "mutation_controls": 2,
+    "unsupported_secondary": "One positive-secondary path stops before its unresolved identity lookup/action. No provider result or acknowledgement is supplied.",
+    "remaining": "List population, record admission, event admission, positive-secondary effects and complete integration remain open.",
+    "evidence": {
+      "private_report": "artifacts/event-delivery-secondary-phase-20261110/report.json",
+      "private_report_sha256": "569cc41573fcd63fcbce16eded81f061e71b006b74a4aa822843b20ec00529d9",
+      "private_seal": "artifacts/event-delivery-secondary-phase-20261110/seal.json",
+      "private_seal_sha256": "63bc42dbab981ee76d4adf3b0e3e4311d1bd3712f985f12c9571a6db7bf0be41"
+    }
+  }
 }
