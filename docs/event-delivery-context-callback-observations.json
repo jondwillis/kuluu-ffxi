@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.2.3.1",
+  "topic": "Delivery mandatory-context pending callback producer and cancellation",
+  "original_build": {
+    "packed_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_local_changes": "none"
+  },
+  "reused_observations": [
+    "docs/event-delivery-provider-observations.json",
+    "docs/event-delivery-controller-lifecycle-observations.json"
+  ],
+  "source_contract": {
+    "pending_source": "One concrete original attack-target request registers a completion callback in the mandatory context. B2 tests that same pending callback.",
+    "callback_identity": "The original request supplies the callback directly. Its original body formats an attack command for later submission.",
+    "construction": "The complete original context constructor clears its pending callback and the independent blocking byte in the examined fixture.",
+    "admission": "Registration derives restrictions from an original request table and examines a stored scene selection record and actor.",
+    "identity_checks": "The examined record requires its active marker and checksum. Ordinary validation also checks scene-table presence, actor validity and matching identity.",
+    "restriction": "The examined request accepts a candidate with the matching actor restriction bit. The numeric flag has no further gameplay label here.",
+    "pending": "Accepted registration retains the concrete callback and holds B2. The independent context byte remains zero throughout these tests.",
+    "rejected": "Inactive, checksum-invalid, absent-actor, identity-mismatch and unmatched-restriction controls reject registration in the tested domain.",
+    "cancel": "The original explicit cancellation path clears the pending callback. With other gates allowing, B2 can then release and still yields.",
+    "independence": "Cancellation does not clear a registry blocker. Clearing this callback is insufficient for universal readiness."
+  },
+  "verified_execution": {
+    "complete_joins": 7,
+    "mutations": 2,
+    "domain": "Original constructor, concrete request caller, setter, reached admission helpers, explicit cancellation and actual B2 execute over synthetic backing.",
+    "controls": [
+      "Valid selected actor",
+      "Inactive selection record",
+      "Invalid record checksum",
+      "Selected actor absent",
+      "Actor identity mismatch",
+      "Restriction mismatch",
+      "Independent registry blocker"
+    ],
+    "mutation_controls": [
+      "Remove actual callback publication",
+      "Remove actual cancellation clear"
+    ],
+    "controlled_callbacks": "None replace reached outcomes.",
+    "cancellation_domain": "No secondary cancellation callback is installed.",
+    "rejection_domain": "The examined failed-request fallback has no current camera binding. Present-camera search paths remain unqualified."
+  },
+  "limits": [
+    "Positive callback command formatting, submission and live command effects were not executed.",
+    "Callback completion dispatch and secondary cancellation-callback effects remain unqualified.",
+    "The independent context byte nonzero producer remains unknown.",
+    "Upstream selection acquisition, additional request masks and all callers remain outside this slice.",
+    "No protocol-open, UI-visibility, graphics-readiness or native field equivalence is inferred.",
+    "Registry mask, kind and exclusion lifecycle producers remain incomplete.",
+    "These fixtures do not establish bootstrap readiness or complete singleton lifetime."
+  ],
+  "evidence": {
+    "private_report": "artifacts/event-delivery-context-lifecycle-20261109/report.json",
+    "private_report_sha256": "1d3d95e9ca536c5bbaa03b012cc56fe41f175cded4c7919f4f44e8b3ed9b8a14",
+    "private_blockers": "artifacts/event-delivery-context-lifecycle-20261109/blockers.json",
+    "private_seal": "artifacts/event-delivery-context-lifecycle-20261109/seal.json"
+  },
+  "settings": "Offline original-instruction fixtures; no live profile, graphics, fonts, addons, overlays, account or server applies.",
+  "activity": "No native production reads/edits, appbuild, pin changes, runtime, input, endpoint, server or protected camera activity.",
+  "remaining_acceptance": "Keep observation child and implementation parent open. This callback provenance does not qualify the complete delivery readiness provider."
+}
