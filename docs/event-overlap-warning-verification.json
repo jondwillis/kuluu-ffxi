@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.10.3",
+  "observable_specification": {
+    "path": "docs/event-overlap-live-observations.json",
+    "commit": "bff6e87",
+    "separation": "Executable observation and native reproduction preceded implementation. A fresh subagent independently implemented from the committed address-free specification. Root reviewed its timed-out changes and performed all final checks; no binary research was used by the implementation."
+  },
+  "implementation": {
+    "commit": "7932b6d",
+    "authority": "DialogSession and existing begin_server_event rejection remain unchanged.",
+    "publication": "One AgentEvent::ChatLine per rejected trigger. Channel Other, empty sender, zero server timestamp, no spans, exact observed text.",
+    "non_effects": "No new VM, plugin, completion sender, pending state, cues, or presentation owner.",
+    "owned_source_paths": [
+      "kuluu-session/src/session/mod.rs",
+      "kuluu-session/src/session/event_transport/contracts.rs"
+    ]
+  },
+  "checks": [
+    {
+      "command": "python3 scripts/cargo.py test -p ffxi-event -p kuluu-session --lib",
+      "ffxi_event": { "passed": 317, "failed": 0, "ignored": 0 },
+      "kuluu_session": { "passed": 834, "failed": 0, "ignored": 2 },
+      "scope": "Includes all three opcodes, same/different identities, exact warning, accepted-trigger absence, one-per-rejection, original state, cues, outbox, completion, and cleanup. The two ignores are pre-existing explicit-DAT tests."
+    },
+    {
+      "command": "python3 scripts/cargo.py clippy -p ffxi-event -p kuluu-session --lib -- -D warnings -A clippy::disallowed_methods",
+      "result": "passed"
+    },
+    {
+      "command": "rustfmt --check --edition 2021 kuluu-session/src/session/event_transport/contracts.rs",
+      "result": "passed after moving the owned warning constant onto one line. No unrelated formatting was changed."
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "paired_runtime": {
+    "specification_identity": "Full source, executable, game, server, account, settings, and fixture identities are recorded in docs/event-overlap-live-observations.json.",
+    "updated_native": {
+      "source_commit": "7932b6d",
+      "executable_sha256": "7d6597b171b61cd3f87c01691ae26ad9cfbfacb4398fda88c2c585e8ee70ceb3",
+      "protocol_version": 66
+    },
+    "reference": {
+      "path": "artifacts/event-overlap-live-20261110/reference-v3/",
+      "delivery": "Actual map-server player:injectPacket network input, not addon packet injection.",
+      "profiles": "October baseline, verified 36 FX settings, 1280x720, original fonts/DATs, empty overrides, built-in control observer only.",
+      "cases": [
+        "same 0x032 event 38",
+        "different 0x032 event 35",
+        "different 0x034 event 35",
+        "different 0x033 event 35"
+      ],
+      "result": "Four incoming overlaps, four visible mode-191 warning lines, no dropped observations and no outgoing completion during rejection.",
+      "completion": "One Escape emitted exactly one 0x05B for original event 38 and restored mounted status 5.",
+      "inspected_frames": [
+        "00-world.png", "01-start38.png", "02-same32.png", "02-same32-settled.png",
+        "03-different32.png", "04-different34.png", "05-different33.png", "06-cancelled.png"
+      ],
+      "shutdown": "Normal /shutdown and the owned Cmd-Q fallback did not close the process before timeout. The watchdog terminated only owned PID 71456; its reaped exit code was 0. Exact process and account are absent now. This host cleanup failure does not change the captured gameplay results."
+    },
+    "native": {
+      "path": "artifacts/event-overlap-live-20261110/native-v2/",
+      "delivery": "The same four map-server packet files arrived through the actual UDP map input path.",
+      "profiles": "Minimum graphics at 30 FPS, baseline menu profile, 1280x720 logical and 2560x1440 captures, private settings.",
+      "receipts": "The log records one decoded trigger and one rejection for each injected form. world_input remained in dialog mode after each rejection.",
+      "chat_events": {
+        "count": 4,
+        "channel": "other",
+        "sender": "",
+        "server_ts": 0,
+        "spans": [],
+        "text": "Another event was called while current event was running."
+      },
+      "rendered_result": "Each fresh inspected frame contains the exact warning once more than its predecessor, with no duplicate per receipt. The original dialog remains visible.",
+      "completion": "One Escape removed the dialog and restored the mounted world. No injected event replaced it.",
+      "inspected_frames": [
+        "00-world.png", "01-start38.png", "02-same32.png", "03-different32.png",
+        "04-different34.png", "05-different33.png", "06-cancelled.png"
+      ],
+      "cleanup": "Normal native shutdown, exit 0, exact process absent, account offline, original character row unchanged, errors empty."
+    },
+    "comparison": "Matched for this dialogue-parked guard: exact warning text, one publication per real server-delivered rejection, empty reference sender/native equivalent, no replacement, and original cancellation. Native semantic channel Other is the recorded catch-all mapping for reference mode 191. No timing claim was defined or made.",
+    "limits": [
+      "The native captures show warning text in the native chat style. No photometric or font-fidelity acceptance was established.",
+      "Timed, renderer-held, and server-acknowledgement live states remain under kuluu-next-f6s0.18.10.2.",
+      "Direct-event speaker and dialog differences remain under kuluu-next-s84r.",
+      "Four owned server packet files were removed with root-scoped cleanup and verified absent after both runs."
+    ]
+  }
+}
