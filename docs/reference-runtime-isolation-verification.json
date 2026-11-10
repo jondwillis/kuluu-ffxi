@@ -1,0 +1,75 @@
+{
+  "bead": "kuluu-next-7f92",
+  "source_commit": "616c0f8",
+  "launcher_sha256": "dff89015b1cb4e5e1f865e0d13612a71f36c519d71005fd94065eec153633bb4",
+  "offline_tested_launcher_sha256": "d6aa5aaf994d22c268278ed75da7fef16d576c9426b47d565253e40d16228988",
+  "source_qualification": "Root corrected one inaccurate manifest comment after integration; Python AST matches the tested source. Actual host init uses the final launcher hash.",
+  "contract": [
+    "Every preparation owns a unique launch directory, runtime, effects file and window registry.",
+    "Baseline regenerates its fixed profile without consuming or rewriting historical baseline-runtime files.",
+    "Enhanced copies only known host settings and preserves requested scalar effects. Host setting edits remain launch-local; legacy seeds are unchanged.",
+    "Enhanced provider installations/addon-owned writes remain explicitly shared. Texture sources and derived caches are recorded separately. USER files are not copied or inspected."
+  ],
+  "checks": {
+    "before": "Public preparations reproduced shared paths/registry replacement in both profiles.",
+    "offline": "New isolation7 + existing launcher7 + viewer10 pass.",
+    "actual_host_init": {
+      "tool_session": 5697,
+      "exit_code": 0,
+      "concurrent_profiles": [
+        "baseline1280x720",
+        "enhanced800x600"
+      ],
+      "app_returncodes": [
+        0,
+        0
+      ],
+      "private_paths_and_contents_verified": true,
+      "seeds_and_shared_log_unchanged": true,
+      "all_apps_reaped_and_workers_absent": true
+    }
+  },
+  "reference": {
+    "app_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_sha256": {
+      "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "FFXi.dll": "760f8245173c85976ddf2b0828f90a11db6a2987e96982efc58df812dff5b2a4"
+    }
+  },
+  "failed_probe_preserved": "First probe disabled the addon host required by the documented harness. Its nonzero app exit failed the controller assertion; all apps/workers exited and the shared log stayed unchanged. Rerun enabled the host with empty addon settings and control disabled.",
+  "limits": [
+    "Actual probe uses public-main preparations with controlled owned seeddata, mock exec and fake credentials. It removes --user/credential environment and uses fresh private USER plus the existing addon harness.",
+    "No login, GameStart, rendered window, GPU or server. Window/pixel settings remain unverified; manifests retain live_verified:false.",
+    "Provider-owned persistent state is shared intentionally; arbitrary addon writes are outside the host-config isolation contract."
+  ],
+  "evidence_sha256": {
+    "artifacts/reference-launch-isolation-20261110/actual-host-init/alpha/owner.json": "4265e39b07b0b28d4b5f5ac51d163c3acd9314c65711231f7f6838f5fef76632",
+    "artifacts/reference-launch-isolation-20261110/actual-host-init/alpha/stderr.log": "7bd33555641832e572f678cbf129d91a59084117fdfa9212b2428ad3a30bba00",
+    "artifacts/reference-launch-isolation-20261110/actual-host-init/alpha/stdout.log": "589e2b6cfa8547e7d274ab1381e485b0cacf5bcd5fb0e433f2acdaf3b162efe6",
+    "artifacts/reference-launch-isolation-20261110/actual-host-init/beta/owner.json": "40e89bd6dd20d768feff5881cd24b0222801892c3259b25384472c4a512d677f",
+    "artifacts/reference-launch-isolation-20261110/actual-host-init/beta/stderr.log": "16c341a6ade8ca6fd671a47ba1ae0d292fd1de5d768a0406861b9da21a4bf92e",
+    "artifacts/reference-launch-isolation-20261110/actual-host-init/beta/stdout.log": "f75006639f31a587b23fe8e7fd209933054a5f39749b368a6b7658c7b9f92eca",
+    "artifacts/reference-launch-isolation-20261110/actual-host-init/receipt.json": "6e649a4acf4fd7fe2c3609829d1e6fdc5773e0eb5b9c9c7fe1a66da666a08159",
+    "artifacts/reference-launch-isolation-20261110/actual-host-init-2/alpha/owner.json": "1398958a5ccf3d46088faad91143410545708c643a1e406b1198d9cc640b6829",
+    "artifacts/reference-launch-isolation-20261110/actual-host-init-2/alpha/stderr.log": "a22decf416b16a1f2bae22bc65e87ef625b387585872a1747d981155b0744de0",
+    "artifacts/reference-launch-isolation-20261110/actual-host-init-2/alpha/stdout.log": "63189dfa9658d49bed056197d43b4ec8de16db9e6d96efc3374d6b215ebd4b7b",
+    "artifacts/reference-launch-isolation-20261110/actual-host-init-2/beta/owner.json": "6519003849d46b2782fa23291c8f3f04aa4a0608f701fe55daba7758b586fee9",
+    "artifacts/reference-launch-isolation-20261110/actual-host-init-2/beta/stderr.log": "a0e101c60a59ac0d696a257e0da19137d7fe409ebcbf15c0edbca67abb24c705",
+    "artifacts/reference-launch-isolation-20261110/actual-host-init-2/beta/stdout.log": "1a722598e29488f2531e5a4020162694632684523082c0dc66036b117a4a6eb2",
+    "artifacts/reference-launch-isolation-20261110/actual-host-init-2/receipt.json": "80e4c7f19c5cb40de26b27f1b39a4035a273c2f375b2fb4dc16a8e184196d618",
+    "artifacts/reference-launch-isolation-20261110/green-final-1.log": "e6e017fabd7a3dbcac26da51dde7a40d4c302d0fba55bfbec62da22a30f00fc6",
+    "artifacts/reference-launch-isolation-20261110/green-final-2.log": "2f669569dcb9f3078fb1ef4c9d8e45ce65484820add7f57e28aaf0e078bd3d37",
+    "artifacts/reference-launch-isolation-20261110/green-final-3.log": "23aebf5f91c57c37f4471dac1eb41ba0ffdf8506bf0e229a1716095cf4c9b2aa",
+    "artifacts/reference-launch-isolation-20261110/green-final-result.json": "f3f0ddcb1580c35ba7c93ed1ef965533b1e3ab7b5a40c321d07465040b68ed1b",
+    "artifacts/reference-launch-isolation-20261110/red-result.json": "9ef90df367625dcc47140e2165705813a343934f9b1281586fffeaec3867e92e",
+    "artifacts/reference-launch-isolation-20261110/red-tests.log": "a2cea5b0f15c51642573d0691ac8de4f796a307eeec9e48f02de049ff8b824d9",
+    "artifacts/reference-launch-isolation-20261110/registry-collision.json": "b80df4d918894572fd202f4548cf36befc8d178ceaeda03d497f657cb7d58c54",
+    "artifacts/reference-launch-isolation-20261110/runtime_startup_probe-first.py": "0fdfd139e93255234dd1c5d605c2a003075bbc5c82b5b6e375cac5f232456373",
+    "artifacts/reference-launch-isolation-20261110/runtime_startup_probe.py": "4501259b959a7e1fa390dac20a2189c90088f9b352a94546a94a219f021675ee",
+    "/Users/jon/src/kuluu/artifacts/reference-launch-isolation-20261110/green-final-1.log": "e6e017fabd7a3dbcac26da51dde7a40d4c302d0fba55bfbec62da22a30f00fc6",
+    "/Users/jon/src/kuluu/artifacts/reference-launch-isolation-20261110/green-final-2.log": "2f669569dcb9f3078fb1ef4c9d8e45ce65484820add7f57e28aaf0e078bd3d37",
+    "/Users/jon/src/kuluu/artifacts/reference-launch-isolation-20261110/green-final-3.log": "23aebf5f91c57c37f4471dac1eb41ba0ffdf8506bf0e229a1716095cf4c9b2aa",
+    "artifacts/reference-launch-isolation-20261110/red-test-source.py": "f8240e93764578da45ee127b78b08eda0544e7f7a3b9a7d44b8dbfb811f7053b"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "bead": "kuluu-next-zdd.27.10",
+  "source_commit": "1e44c83",
+  "source_sha256": "7727e2223ca187ffd2eef2ab79b88c61e07d258e8fcb9b779d3ef13cfff70a2c",
+  "contract": "Texture-region memoization includes exact baked vertex-alpha bits. Repeated inputs reuse handles; distinct DXT alpha requests retain their own uploaded pixels.",
+  "checks": {
+    "before": "Expected native upload mismatch: alpha0.25 reused68 instead of17.",
+    "atlas": "31 passed;2 existing ignored",
+    "production_clippy": "Passed with -D warnings",
+    "root_admission": "Exact regression passed on explicit October30261006_0, no overlays and no DAT skip."
+  },
+  "source_qualification": "The test source differs from final source only by restoration of unrelated rustfmt wrapping; production Clippy checks final source.",
+  "owners": "UiElementAtlasPlugin remains the sole existing atlas owner; source invalidation and alpha/shader policy are unchanged.",
+  "scope": "Native cache correctness. No actual production caller conflict or visible/reference parity claim.",
+  "evidence_sha256": {
+    "artifacts/ui-region-alpha-20261110/receipt.json": "1ff70ade095db5a8bd45dbee0ecb09c8fee38870ea491c5ce1f746f2b122e7b7",
+    "artifacts/ui-region-alpha-20261110/before.log": "c6cd24d8c81106372d315cc01b66a2a5c5a807049b52ecf5cf98da81aba9bd66",
+    "artifacts/ui-region-alpha-20261110/after.log": "79be2e5404ddeb8f6f092ddf4b7554a045c3dc8743308ec35e9c60e839d079ec",
+    "artifacts/ui-region-alpha-20261110/clippy.log": "147a38e14842183e3700b3d4f945b199a5af640216d964a014594453cd9b4a5c",
+    "artifacts/ui-region-alpha-20261110/root-dat-admission.json": "f9cb4882d297270b620b69e7f4b40413463a9924950f9be2f8304a1a92df7039"
+  }
+}

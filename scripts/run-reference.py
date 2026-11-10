@@ -134,7 +134,7 @@ def prepare_profile(data, profile, *, reference_root=None):
             shared_textures.append({'path': str(textures), 'resolved_path': str(textures.resolve()), 'use': 'read-only host texture source'})
     overrides['FFXI_FX_FILE'] = str(runtime / 'fx.txt')
     os.environ.update(overrides)
-    # Only launcher-owned overrides enter evidence; inherited credentials and environment remain outside it.
+    # Evidence includes managed overrides and allowlisted profile requests, excluding credentials and unrelated environment.
     manifest = {
         'profile': profile, 'environment': overrides, 'arguments': flags,
         'runtime': str(runtime), 'launch_directory': str(launch), 'launcher_pid': os.getpid(),
