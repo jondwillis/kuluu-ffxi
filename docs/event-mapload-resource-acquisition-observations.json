@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "topic": "Bounded MAPLOAD resource acquisition and handle lifetime effects",
+  "original_build": {
+    "packed_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_local_changes": "none"
+  },
+  "prior_observations": [
+    "docs/event-external-provider-observations.json",
+    "docs/event-mapload-preparation-observations.json"
+  ],
+  "original_contract": {
+    "selector_mapping": "The examined primary lookup uses selector plus100 below600, otherwise selector plus83191. Two original key adapters return their supplied key unchanged.",
+    "optional_lookup": "When the examined owner option is enabled, an earlier lookup uses selector plus39831 below600, otherwise selector plus83991.",
+    "shared_lookup": "A further resource lookup uses fixed identifier7052.",
+    "missing_states": "Under returning controlled callbacks, null outer storage and null contained handles both yield a null primary return. Present handles are stored and returned.",
+    "handle_count": "Each nonnull acquired handle executes the original packed-count update. Its low15 bits increment with wraparound while the high bit remains unchanged.",
+    "parent_chain": "The same update propagates along the examined parent links until the parent resolves to the current node. Valid backing links are a prerequisite.",
+    "owner_state": "When the controlled downstream initializer returns, the provider reaches owner state word2 even with a null primary handle. A separate owner marker is cleared.",
+    "payload_boundary": "The final payload consumer is called only for a nonnull primary handle. Its actual effects remain controlled.",
+    "readiness": "Neither the packed-count update nor owner state word2 establishes usable resources, asynchronous completion, or map readiness."
+  },
+  "retained_context_writer": {
+    "result": "Enumerated original direct references read or clear the retained-context marker. This investigation establishes no ordinary nonzero writer.",
+    "limit": "Indirect aliases, overlapping writes, and paths outside the bounded direct-reference inventory remain unresolved. No absence proof is claimed."
+  },
+  "verification": {
+    "original_functions": 4,
+    "original_cases": 41,
+    "mutation_controls": 1,
+    "selectors": [
+      5,
+      149,
+      599,
+      600,
+      699,
+      700
+    ],
+    "outcomes": [
+      "Null outer lookup storage",
+      "Null contained handle",
+      "Nonnull handle",
+      "Optional lookup enabled or disabled",
+      "Packed-count wraparound and high-bit preservation",
+      "Two-node self-terminated parent chain"
+    ],
+    "boundaries": "File lookup, downstream scene initialization, and final payload consumption are controlled callbacks. No file I/O, async readiness, or rendering service executes.",
+    "private_report": "artifacts/event-mapload-resource-20261109/report.json",
+    "private_report_sha256": "8fb2a1877107db23eb5d8ae599cabe2be33f636c38ae63a5254e6a943d5aabb5",
+    "private_seal": "artifacts/event-mapload-resource-20261109/seal.json"
+  },
+  "remaining_acceptance": [
+    "Identify ordinary nonzero retained-context marker provenance.",
+    "Qualify actual file/resource lookup availability, initialization failures, readiness, and complete start/continuation cleanup.",
+    "Exercise full MAPLOAD integration and matched live rendering/packet timing before fidelity acceptance.",
+    "Implement independently in a later session with one resource owner and one event scheduler/pass-abort owner."
+  ],
+  "settings": "Static original-instruction fixtures. No runtime graphics, fonts, overlays, addons, account, server, or measured cadence applies.",
+  "activity": "No native source reads or edits, game/login/server operations, endpoint probes, hooks, app builds, or reference pin changes occurred."
+}
