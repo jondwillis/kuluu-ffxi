@@ -19,8 +19,15 @@ Match each question to the state owner and the probe's actual field coverage.
 | `FFXI_AGENT_LISTEN` Unix socket | Session events and commands. Its event snapshot/replay is not a full `SceneSnapshot`; inspect the current protocol before relying on fields. |
 | Existing `relay` feature | Full published scene snapshots, including entities, decoded looks, and source availability. Use the owned loopback WebSocket endpoint with `?format=json`. |
 
-The Unix agent listener serves one peer at a time. Send commands and collect events on that same connection.
-A second connection cannot bypass a persistent event collector.
+The TCP key-drive and Unix agent listeners each serve one peer at a time.
+Send each listener's commands and readbacks/events through the same connection.
+A second connection cannot bypass an existing persistent collector.
+
+`world_input` preserves raw snapshot fields, including launcher backdrop values.
+Its `session` object reports app phase and the last published session stage.
+Use `session.status == "in_zone"` before treating its derived pose, identity, and zone as an identified in-zone publication.
+This does not prove current transport liveness, model readiness, or visibility.
+Check field availability on the running executable; snapshot protocol version alone does not identify this query extension.
 
 Relay `?format=json` selects outbound frames only. Inbound commands require binary Postcard `ClientFrame` messages; JSON text commands are ignored.
 Use existing command adapters rather than inferring inbound encoding from snapshot output.
