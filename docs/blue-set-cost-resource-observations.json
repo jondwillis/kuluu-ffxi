@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-xfr0.1",
+  "scope": "October installed Blue Magic set-point cost resource, original archive routing and original cost consumption. No native implementation.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "resource": {
+    "logical_identifier": 90,
+    "installed_path": "build/game-installs/30261006_0/ROM/165/113.DAT",
+    "bytes": 1536,
+    "sha256": "f27b09010314c96229f23aef500135257e140d32a34f172213aa48a589918867",
+    "rule": "Resolve the logical identifier through the selected install tables. Do not assume it names physical ROM/0/90.DAT or hard-code this physical path for other installs."
+  },
+  "routing_proof": {
+    "original_chain": [
+      "Execute the original normal-archive table initializer through its primary FTABLE and VTABLE loads, reading the official installed files.",
+      "Execute the original selected-entry merge block with every installed auxiliary table that could claim this identifier.",
+      "Execute the original resource router and path preparation, then its resource read wrappers, using the resulting installed path.",
+      "Execute the original Blue metadata cache fill/search and point-cost consumer with the official file bytes."
+    ],
+    "primary_tables": [
+      {
+        "path": "build/game-installs/30261006_0/FTABLE.DAT",
+        "offset": 0,
+        "size": 219402,
+        "sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+      },
+      {
+        "path": "build/game-installs/30261006_0/VTABLE.DAT",
+        "offset": 0,
+        "size": 109701,
+        "sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+      }
+    ],
+    "primary_selection": {
+      "volume_value": 1,
+      "file_word": 21233,
+      "resolved_suffix": "ROM/165/113.DAT"
+    },
+    "auxiliary_tables": {
+      "executed_selected_entry_cases": 8,
+      "result": "Installed ROM2 through ROM9 tables have no volume claim at logical identifier90. The original merge preserves its primary mapping.",
+      "control": "A synthetic matching auxiliary claim changes the mapping through the actual original merge instructions. Later installs or overlays must be resolved anew."
+    },
+    "adapter_boundaries": [
+      "Normal archive mode and the identified install root are explicit inputs. No live effective file-manager mode is claimed.",
+      "Final OS file reads and CRT string formatting are host adapters. They read actual files and use original format strings. No metadata content or routing result is substituted.",
+      "Primary initialization and the selected auxiliary-entry merge block are bounded execution domains. Complete expansion initialization is not claimed."
+    ]
+  },
+  "pinned_port_provenance": {
+    "declared_hook": "The primary archive table loader has the pinned cexi_file_tables hook. Original-instruction trials execute original bytes instead of that hook.",
+    "review": "The exact pinned hook copies the complete old table prefix and starts overlay merging at the old count. Identifier90 lies inside the preserved prefix.",
+    "compiled_controls": 2,
+    "result": "Official complete prefix remains unchanged on successful growth, including an adversarial overlay claim for identifier90. Allocation failure also preserves the prefix.",
+    "source_path": "reference/xi-on-anything/host/cexi.c",
+    "source_sha256": "f6e63c4ae56c46e0492c2728b1f3bdff1aad5d7c534bbeb84034bdfd2c52c991",
+    "exact_function_sha256": "2fbdc7eeb02109d403ac04410c7b9c0a756a3fb2a6d0cb6c4a96b023e7e89a09",
+    "limit": "Compiled source controls do not establish live hook activation or settings."
+  },
+  "asset_schema": {
+    "format": "A bare fixed-record collection in the qualified installed file. No additional file header is read by this original provider.",
+    "record_count": 256,
+    "record_bytes": 6,
+    "fields": [
+      {
+        "name": "relative_blue_index",
+        "record_offset": 0,
+        "bytes": 1,
+        "type": "u8"
+      },
+      {
+        "name": "set_point_cost",
+        "record_offset": 1,
+        "bytes": 1,
+        "type": "u8"
+      },
+      {
+        "name": "unqualified_metadata",
+        "record_offset": 2,
+        "bytes": 4,
+        "policy": "Opaque in this cost contract. Do not derive family, trait, level or validity labels here."
+      }
+    ],
+    "indexing": "The examined file contains one record for each relative index0through255, with record key equal to its position. The original warm cache still searches for a matching key.",
+    "block_request": "The Blue provider requests96bytes at96times the floor of the relative index divided by16. It searches16six-byte records in a warm decoded block.",
+    "spell_identity": "Reuse the qualified full SpellID minus512 relation. These stored keys remain unsigned relative indices.",
+    "values": "Preserve costs0and255 as data. Their presence does not establish a universal empty/invalid sentinel.",
+    "examples": [
+      {
+        "relative_index": 5,
+        "full_spell_id": 517,
+        "observed_name": "Metallic Body",
+        "set_point_cost": 1
+      },
+      {
+        "relative_index": 35,
+        "full_spell_id": 547,
+        "observed_name": "Cocoon",
+        "set_point_cost": 1
+      }
+    ]
+  },
+  "editor_consumption": {
+    "cost": "Read the unsigned cost byte from the matched original metadata record.",
+    "replacement_budget": "The original replacement-budget consumer refunds the selected occupied slot cost. With total55 and used7, it returns48plus that official cost. Relative index0 follows its existing empty-row branch and receives no refund.",
+    "visible_sum": "Reuse the separately qualified editor-refresh contract: sum nonzero selected indices only across the visible level-dependent slot capacity.",
+    "cold_cache": "The original cold fill returns a block base; subsequent warm lookup resolves the matching record. These tests distinguish both stages. No live first-refresh defect is inferred."
+  },
+  "checks": {
+    "all_official_record_vectors": 256,
+    "selected_auxiliary_merge_vectors": 8,
+    "synthetic_merge_claim_control": 1,
+    "distinguishing_routing_mutations": 2,
+    "compiled_port_hook_controls": 2,
+    "comparison": "Exact integer keys, cost bytes, path, source hashes and budget results."
+  },
+  "evidence": {
+    "report": {
+      "path": "artifacts/blue-cost-resource-20261110/report.json",
+      "sha256": "512463e7cf4a13bc8323370c0ae88221487535ea6390b4a74a0739d4d7523e5b"
+    },
+    "verifier": {
+      "path": "artifacts/blue-cost-resource-20261110/verify.py",
+      "sha256": "a25afaf99c8a4216fd86151cc8e3e287d2b2a7809206021efdddfe76a1d1cb1b"
+    },
+    "port_hook_report": {
+      "path": "artifacts/blue-cost-resource-20261110/port-hook-report.json",
+      "sha256": "e822ecc730edbd3ba64f4e89dba70701ba9d0102b15307f8578afc76c0be01d1"
+    },
+    "private_spans": "Complete identified original spans, guest layouts and control mutations remain in the ignored artifact directory."
+  },
+  "remaining_acceptance": [
+    "Implement independently in a later session from this semantic resource contract.",
+    "Treat unavailable, incomplete or mismatched metadata as unavailable; do not manufacture zero costs. Define native error handling without copying an unqualified original null-pointer failure.",
+    "Keep live effective file-manager mode, UI redraw timing, malformed assets and unsupported install versions separate.",
+    "Complete editor Main/Sub parent-to-list propagation and matched rendered/native workflow acceptance in the parent.",
+    "Additional record fields need their own reached consumer qualification before semantic labels."
+  ],
+  "activity": "No clients, accounts, DB operations, native production changes, Cargo builds or reference pin changes."
+}
