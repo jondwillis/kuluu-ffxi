@@ -75,6 +75,11 @@ impl ChatPanelDecay {
         self.next_drop_secs = now + ROW_HIDE_SECS;
     }
 
+    /// Keeps the rows that show now and restarts the timer.
+    pub fn keep(&mut self, now: f32) {
+        self.next_drop_secs = now + ROW_HIDE_SECS;
+    }
+
     /// Removes due rows and advances the drawn height. Growth is immediate.
     pub fn tick(&mut self, cap: usize, now: f32, dt: f32) {
         self.shown_rows = self.shown_rows.min(cap);
@@ -328,6 +333,33 @@ const YELL_TEXT_COLOR: Color = Color::srgb(1.00, 0.50, 0.50);
 // (kuluu-next-55j, artifacts/chat-keys-ref-20261029/echo.png).
 const ECHO_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 235);
 
+/// The event message that holds for input. Its newest matching log line ends
+/// with [`PROMPT_MARKER`]; the chat log is the marker's only owner. The event
+/// presentation owner writes this resource and clears it when the hold ends.
+/// Without the resource no line is marked.
+#[derive(Resource, Debug, Clone, Default, PartialEq, Eq)]
+pub struct ChatPromptLine(pub Option<HeldChatLine>);
+
+/// Identifies a held message by the fields the session logs it with.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HeldChatLine {
+    pub sender: String,
+    pub text: String,
+}
+
+impl HeldChatLine {
+    fn matches(&self, line: &ChatLine) -> bool {
+        line.channel == ChatChannel::Say && line.sender == self.sender && line.text == self.text
+    }
+}
+
+/// The reference draws a small down-pointing arrowhead directly after the last
+/// character (artifacts/event-homepoint-live-20261110/reference-v1/10-trigger.png).
+/// This glyph stands in for that art.
+pub const PROMPT_MARKER: &str = "\u{25BC}";
+/// Mean of the reference arrowhead's body pixels in the same frame.
+const PROMPT_MARKER_COLOR: Color = Color::srgb_u8(158, 139, 144);
+
 pub fn spawn_chat_panels_as_children(p: &mut ChildSpawnerCommands) {
     p.spawn((
         ChatPanelGroup,
@@ -507,6 +539,7 @@ pub fn update_chat_panel(
     mut span_q: Query<(&mut TextSpan, &mut TextColor), With<ChatRowSpan>>,
     graphics: Res<GraphicsSettings>,
     area: Query<&ChatArea>,
+    prompt: Option<Res<ChatPromptLine>>,
 ) {
     let now = time.elapsed_secs();
     let dt = time.delta_secs();
@@ -520,7 +553,9 @@ pub fn update_chat_panel(
         || scroll.is_changed()
         || battle_scroll.is_changed()
         || debug_scroll.is_changed()
-        || graphics.is_changed();
+        || graphics.is_changed()
+        || prompt.as_ref().is_some_and(|prompt| prompt.is_changed());
+    let held = prompt.as_ref().and_then(|prompt| prompt.0.as_ref());
 
     let mut all = refill.then(|| rendered_chat(&state));
 
@@ -602,6 +637,15 @@ pub fn update_chat_panel(
         let interacted = rel_cursor.cursor_over() || scroll_offset != 0 || focused || chat_expanded;
         if interacted {
             decay.hold(cap, now);
+        } else if held.is_some()
+            && panel
+                .kind
+                .accepts_in_layout(ChatChannel::Say, graphics.chat_layout)
+        {
+            // The held message is the only prompt on screen, so its rows must
+            // not idle out before the player answers. Whether the reference
+            // log idles during a hold was not observed.
+            decay.keep(now);
         }
         decay.tick(cap, now, dt);
         let target_h = if chat_expanded {
@@ -640,6 +684,13 @@ pub fn update_chat_panel(
             .copied()
             .filter(|l| accepts(l))
             .collect();
+        let marked: Option<&ChatLine> = held.and_then(|held| {
+            filtered
+                .iter()
+                .rev()
+                .copied()
+                .find(|line| held.matches(line))
+        });
 
         // Fill the pre-spawned rows newest at the bottom; the panel height and
         // overflow clip window the drawn rows, and expand reveals the rest.
@@ -677,10 +728,15 @@ pub fn update_chat_panel(
                     continue;
                 };
 
-                let segments: Vec<(String, Color)> = match line {
+                let mut segments: Vec<(String, Color)> = match line {
                     Some(l) => segment_line(l),
                     None => Vec::new(),
                 };
+                if let (Some(l), Some(marked)) = (line, marked) {
+                    if std::ptr::eq(l, marked) {
+                        segments.push((PROMPT_MARKER.to_string(), PROMPT_MARKER_COLOR));
+                    }
+                }
                 for (i, span_child) in span_children
                     .into_iter()
                     .flat_map(|children| children.iter())

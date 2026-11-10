@@ -40,6 +40,31 @@ impl Plugin for DialogUiPlugin {
     }
 }
 
+/// Selects the one presentation owner of event frames for `profile`.
+///
+/// Baseline adds the chat-log and selection-window presentation, which takes
+/// message and plain selection frames from the centred panel. Enhanced adds
+/// nothing, so the centred panel presents every frame. Both read the cursor
+/// that [`dialog_mode_sync_system`] reconciles, so the baseline systems run
+/// after it.
+pub fn add_event_dialog_presentation(
+    app: &mut App,
+    profile: kuluu_render::hud::command_menu::CommandMenuProfile,
+) {
+    use kuluu_render::hud::command_menu::CommandMenuProfile;
+    use kuluu_render::hud::event_query::{BaselineEventDialogPlugin, EventDialogPresentationSet};
+    if profile != CommandMenuProfile::Baseline {
+        return;
+    }
+    app.add_plugins(BaselineEventDialogPlugin::new(OnEnter(
+        crate::view_native::AppPhase::InGame,
+    )))
+    .configure_sets(
+        Update,
+        EventDialogPresentationSet.after(dialog_mode_sync_system),
+    );
+}
+
 /// The cutscene input lock: while a VM-driven event frame is up, retail's
 /// DEFCAMERA has taken the camera and disabled menu drawing
 /// (research/XiEvents/OpCodes/0x0046.md), so every key belongs to the frame.
@@ -194,6 +219,49 @@ mod plugin_tests {
             .set(AppPhase::InGame);
         app.update();
         (app, cmd_rx)
+    }
+
+    #[test]
+    fn menu_profile_selects_the_event_presentation_owner() {
+        use kuluu_render::hud::command_menu::CommandMenuProfile;
+        use kuluu_render::hud::dialog::CentredDialogScope;
+        use kuluu_render::hud::event_query::EventQueryWindow;
+        for (profile, scope, windows) in [
+            (
+                CommandMenuProfile::Baseline,
+                Some(CentredDialogScope::UnobservedKinds),
+                1,
+            ),
+            (CommandMenuProfile::Enhanced, None, 0),
+        ] {
+            let (mut app, _commands) = app(true);
+            add_event_dialog_presentation(&mut app, profile);
+            // Re-enter the game so the selected owner spawns its window.
+            for phase in [AppPhase::Launcher, AppPhase::InGame] {
+                app.world_mut()
+                    .resource_mut::<NextState<AppPhase>>()
+                    .set(phase);
+                app.update();
+            }
+            assert_eq!(
+                app.world().get_resource::<CentredDialogScope>().copied(),
+                scope,
+                "{profile:?}: scope left to the centred panel"
+            );
+            let world = app.world_mut();
+            assert_eq!(
+                world.query::<&EventQueryWindow>().iter(world).count(),
+                windows,
+                "{profile:?}: selection windows"
+            );
+            // Either owner leaves dialog input with the dialog input plugin.
+            open_frame(&mut app);
+            app.update();
+            assert!(matches!(
+                *app.world().resource::<InputMode>(),
+                InputMode::Dialog(_)
+            ));
+        }
     }
 
     fn open_frame(app: &mut App) {

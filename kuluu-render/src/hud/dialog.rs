@@ -28,6 +28,11 @@ pub struct DialogChoiceButton {
     pub choice: u32,
 }
 
+/// A [`DialogChoiceButton`] that belongs to the centred panel's row pool.
+/// Other presentation owners spawn their own choice buttons without it.
+#[derive(Component)]
+pub struct DialogPanelRow;
+
 /// The text label inside a [`DialogChoiceButton`] row, updated with the option's
 /// text (and a cursor marker) each frame.
 #[derive(Component)]
@@ -61,6 +66,43 @@ pub const MAX_GRID_CELLS: usize = 8;
 #[derive(Message, Debug, Clone, Copy)]
 pub struct DialogChoiceActivated {
     pub choice: u32,
+}
+
+/// Which event frames the centred panel presents. Exactly one presentation
+/// owner draws a frame: a plugin that takes over a frame kind narrows this
+/// scope, and the panel then stays hidden for the frames that plugin draws.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum CentredDialogScope {
+    /// Every frame, the enhanced presentation.
+    #[default]
+    AllFrames,
+    /// Only frames [`chat_and_query_frame`] rejects. The baseline event
+    /// presentation owns the rest.
+    UnobservedKinds,
+}
+
+impl CentredDialogScope {
+    /// Whether the centred panel is the presentation owner of `dialog`.
+    ///
+    /// A hidden HUD hides the chat log, which carries the other owner's
+    /// message text, so the panel presents every frame while `hud_hidden`.
+    /// The reference presentation under a hidden HUD was not observed.
+    pub fn presents(self, dialog: &DialogState, hud_hidden: bool) -> bool {
+        self == Self::AllFrames || hud_hidden || !chat_and_query_frame(dialog)
+    }
+}
+
+/// Frames the reference was observed to present as chat-log text and a
+/// lower-left selection window (docs/event-homepoint-live-observations.json):
+/// authored messages and plain selections. Grid, text-entry, item-marker,
+/// server custom-menu and undecoded frames were not observed, so they are not
+/// claimed here.
+pub fn chat_and_query_frame(dialog: &DialogState) -> bool {
+    dialog.prompt.is_some()
+        && !dialog.text_entry
+        && dialog.grid.is_none()
+        && !dialog.contains_item
+        && !dialog.custom_menu
 }
 
 const PANEL_WIDTH_PX: f32 = 420.0;
@@ -156,6 +198,7 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
                 for choice in 0..MAX_OPTION_ROWS {
                     col.spawn((
                         DialogChoiceButton { choice },
+                        DialogPanelRow,
                         Button,
                         Hovered::default(),
                         Node {
@@ -182,11 +225,16 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
 pub fn update_dialog_panel_system(
     state: Res<SceneState>,
     mode: Res<InputMode>,
+    scope: Option<Res<CentredDialogScope>>,
+    hud_hidden: Option<Res<crate::hud_hide::HudHidden>>,
     mut panel_q: Query<&mut Node, With<DialogPanel>>,
     mut header_q: Query<&mut Text, (With<DialogHeader>, Without<DialogBody>)>,
     mut body_q: Query<&mut Text, (With<DialogBody>, Without<DialogHeader>)>,
 ) {
-    if !state.is_changed() && !mode.is_changed() {
+    let hud_changed = hud_hidden
+        .as_ref()
+        .is_some_and(|hidden| hidden.is_changed());
+    if !state.is_changed() && !mode.is_changed() && !hud_changed {
         return;
     }
 
@@ -197,7 +245,12 @@ pub fn update_dialog_panel_system(
     let snap = &state.snapshot;
     // The dedicated delivery screen owns the UI while a box is open; suppress
     // the generic dialog panel so a settling Mog-menu frame can't double-render.
-    let dialog = snap.dialog.as_ref().filter(|_| snap.delivery_box.is_none());
+    let scope = scope.map(|scope| *scope).unwrap_or_default();
+    let hud_hidden = hud_hidden.is_some_and(|hidden| hidden.any());
+    let dialog = snap
+        .dialog
+        .as_ref()
+        .filter(|dialog| snap.delivery_box.is_none() && scope.presents(dialog, hud_hidden));
     let Some(dialog) = dialog else {
         if panel_node.display != Display::None {
             panel_node.display = Display::None;
@@ -370,7 +423,7 @@ pub fn update_dialog_grid_system(
 pub fn update_dialog_options_system(
     state: Res<SceneState>,
     mode: Res<InputMode>,
-    mut rows: Query<(&DialogChoiceButton, &mut Node)>,
+    mut rows: Query<(&DialogChoiceButton, &mut Node), With<DialogPanelRow>>,
     mut labels: Query<(&DialogOptionText, &mut Text, &mut TextColor)>,
 ) {
     if !state.is_changed() && !mode.is_changed() {

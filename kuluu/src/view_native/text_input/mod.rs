@@ -34,7 +34,7 @@ mod macros;
 pub use macros::MacroInputPlugin;
 
 mod dialog;
-pub use dialog::{dialog_mode_sync_system, DialogUiPlugin};
+pub use dialog::{add_event_dialog_presentation, dialog_mode_sync_system, DialogUiPlugin};
 
 mod event_map;
 pub use event_map::event_map_sync_system;

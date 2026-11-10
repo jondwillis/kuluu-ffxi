@@ -597,6 +597,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
                 profile: menu_profile,
             }),
     );
+    text_input::add_event_dialog_presentation(&mut app, menu_profile);
     app.configure_sets(
         Update,
         kuluu_render::hud::command_menu::CommandMenuContextSet.before(input::handle_input_system),

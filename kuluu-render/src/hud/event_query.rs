@@ -1,0 +1,962 @@
+//! Baseline presentation of NPC event frames, from the pinned reference at
+//! 1280x720 (docs/event-homepoint-live-observations.json and
+//! artifacts/event-homepoint-live-20261110/reference-v1).
+//!
+//! A message frame draws no window: its text is a chat-log line, and a line
+//! that holds for input ends with a prompt marker. A selection frame draws a
+//! window at the lower left, just above the chat log, with a title line and
+//! three row slots.
+//!
+//! [`BaselineEventDialogPlugin`] owns those two frame kinds. It narrows
+//! [`CentredDialogScope`] so the centred panel keeps only the frame kinds the
+//! reference was not observed to present. Input stays with the dialog input
+//! owner; this module reads the snapshot frame and the `InputMode::Dialog`
+//! cursor and writes presentation only.
+
+use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
+use bevy::picking::hover::Hovered;
+use bevy::prelude::*;
+use bevy::text::LineHeight;
+use bevy::ui_widgets::Button;
+use kuluu_snapshot::DialogState;
+
+use crate::hud::chat_panel::{ChatPanel, ChatPromptLine, HeldChatLine};
+use crate::hud::dialog::{chat_and_query_frame, CentredDialogScope, DialogChoiceButton};
+use crate::hud::list_view::{self, POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
+use crate::hud::style::{self, theme};
+use crate::hud_hide::HudHidden;
+use crate::input_mode::InputMode;
+use crate::snapshot::SceneState;
+use crate::ui_element_atlas::{
+    spawn_element_quads, UiAdditiveMaterial, UiElementAtlas, UiElementDatRoot,
+};
+
+/// Row slots the selection window draws. A longer selection scrolls.
+pub const QUERY_VISIBLE_ROWS: usize = 3;
+
+// The selection window in reference pixels at 1280x720, measured from
+// reference-v1/11-advance.png: the body spans x 16..=381, with its top rule
+// on row 545 and its bottom rule on row 630, five rows above the chat log's
+// top rule. A two-row selection keeps this height (22-set-enter.png).
+const WINDOW_LEFT_PX: f32 = style::HUD_MARGIN_PX;
+const WINDOW_SIZE: Vec2 = Vec2::new(366.0, 87.0);
+/// Rows between the window's box and the chat log's box. The window follows
+/// the log's top edge as the log grows.
+const CHAT_GAP_PX: f32 = 2.0;
+/// The window frame's edge; absolute children are placed inside it.
+const BORDER_PX: f32 = 1.0;
+
+/// Line box of the title and the rows, the chat log's size and pitch.
+const TEXT_PX: f32 = style::text_size::BODY;
+const LINE_PX: f32 = 16.0;
+/// Top-left of the title's line box from the window's outer corner.
+const TITLE_AT: Vec2 = Vec2::new(6.0, 7.0);
+/// Left edge of the row labels from the window's outer corner.
+const ROW_LEFT_PX: f32 = 28.0;
+/// Top of each row slot's line box. The reference rows sit 20, 41 and 61 px
+/// below the title: a 20.5 px pitch on whole pixels.
+const ROW_TOPS_PX: [f32; QUERY_VISIBLE_ROWS] = [27.0, 48.0, 68.0];
+/// Labels stop short of the scrollbar column.
+const ROW_WIDTH_PX: f32 = 326.0;
+/// The hand's node from the focused row's top-left. The hand's quads hang
+/// left of the node, over the window edge.
+const POINTER_AT: Vec2 = Vec2::new(0.0, 1.0);
+
+/// Systems that present event frames. Hosts order this set after the system
+/// that reconciles `InputMode::Dialog` with the snapshot frame, so the cursor
+/// drawn is the one the frame opened on.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct EventDialogPresentationSet;
+
+/// Presents message frames in the chat log and selection frames in the
+/// lower-left window. Add it for the baseline profile only; without it the
+/// centred panel presents every frame.
+pub struct BaselineEventDialogPlugin {
+    spawn_schedule: InternedScheduleLabel,
+}
+
+impl BaselineEventDialogPlugin {
+    /// `schedule` spawns the window; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for BaselineEventDialogPlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(CentredDialogScope::UnobservedKinds)
+            .init_resource::<ChatPromptLine>()
+            .init_resource::<EventQueryViewport>()
+            .add_systems(self.spawn_schedule, spawn_event_query_window)
+            .add_systems(
+                Update,
+                (
+                    publish_prompt_line.before(crate::hud::chat_panel::update_chat_panel),
+                    load_event_query_pointer,
+                    update_event_query_window,
+                    place_event_query_window,
+                    animate_event_query_pointer,
+                )
+                    .chain()
+                    .in_set(EventDialogPresentationSet),
+            );
+    }
+}
+
+/// The selection window's root.
+#[derive(Component)]
+pub struct EventQueryWindow;
+
+#[derive(Component)]
+pub struct EventQueryTitle;
+
+/// One row slot. Its [`DialogChoiceButton`] names the choice it shows now.
+#[derive(Component)]
+pub struct EventQueryRow {
+    pub slot: usize,
+}
+
+#[derive(Component)]
+pub struct EventQueryRowText {
+    pub slot: usize,
+}
+
+/// The hand at the focused row.
+#[derive(Component)]
+pub struct EventQueryPointer;
+
+#[derive(Component)]
+struct EventQueryPointerArt;
+
+#[derive(Component)]
+struct EventQueryPointerFrame(usize);
+
+#[derive(Component)]
+pub struct EventQueryScrollTrack;
+
+#[derive(Component)]
+pub struct EventQueryScrollThumb;
+
+/// First choice the window draws. It moves only as far as the cursor needs,
+/// and a new selection starts from its first row.
+#[derive(Resource, Debug, Default)]
+pub struct EventQueryViewport {
+    pub start: usize,
+    frame: Option<(u32, Option<String>, Vec<String>)>,
+}
+
+impl EventQueryViewport {
+    fn follow(&mut self, dialog: &DialogState, cursor: usize) {
+        let same = self.frame.as_ref().is_some_and(|(event, prompt, choices)| {
+            *event == dialog.event_id && *prompt == dialog.prompt && *choices == dialog.choices
+        });
+        if !same {
+            self.frame = Some((
+                dialog.event_id,
+                dialog.prompt.clone(),
+                dialog.choices.clone(),
+            ));
+            self.start = 0;
+        }
+        let total = dialog.choices.len();
+        let cursor = cursor.min(total.saturating_sub(1));
+        if cursor < self.start {
+            self.start = cursor;
+        } else if cursor >= self.start + QUERY_VISIBLE_ROWS {
+            self.start = cursor + 1 - QUERY_VISIBLE_ROWS;
+        }
+        self.start = self.start.min(total.saturating_sub(QUERY_VISIBLE_ROWS));
+    }
+
+    fn clear(&mut self) {
+        self.start = 0;
+        self.frame = None;
+    }
+}
+
+/// The frame this plugin presents now, if any. A hidden HUD hides the chat
+/// log, so the centred panel owns every frame until the HUD returns.
+fn presented<'a>(state: &'a SceneState, hud_hidden: Option<&HudHidden>) -> Option<&'a DialogState> {
+    let snap = &state.snapshot;
+    snap.dialog.as_ref().filter(|dialog| {
+        snap.delivery_box.is_none()
+            && !hud_hidden.is_some_and(HudHidden::any)
+            && chat_and_query_frame(dialog)
+    })
+}
+
+fn at(offset: Vec2) -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: Val::Px(offset.x),
+        top: Val::Px(offset.y),
+        ..default()
+    }
+}
+
+fn line_text(text_px: f32) -> impl Bundle {
+    (
+        Text::new(String::new()),
+        style::text_font(text_px),
+        LineHeight::Px(LINE_PX),
+        TextColor(theme::TEXT),
+        TextLayout::no_wrap(),
+    )
+}
+
+pub fn spawn_event_query_window(mut commands: Commands) {
+    let (mut node, fill, chrome) = crate::hud::chrome::menu_frame();
+    node.position_type = PositionType::Absolute;
+    node.left = Val::Px(WINDOW_LEFT_PX);
+    node.width = Val::Px(WINDOW_SIZE.x);
+    node.height = Val::Px(WINDOW_SIZE.y);
+    node.padding = UiRect::ZERO;
+    node.flex_direction = FlexDirection::Row;
+    node.justify_content = JustifyContent::FlexEnd;
+    node.display = Display::None;
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            EventQueryWindow,
+            node,
+            fill,
+            chrome,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|window| {
+            window.spawn((
+                EventQueryTitle,
+                line_text(TEXT_PX),
+                at(TITLE_AT - BORDER_PX),
+                ZIndex(1),
+            ));
+            for (slot, top) in ROW_TOPS_PX.into_iter().enumerate() {
+                window
+                    .spawn((
+                        EventQueryRow { slot },
+                        DialogChoiceButton {
+                            choice: slot as u32,
+                        },
+                        Button,
+                        Hovered::default(),
+                        Node {
+                            width: Val::Px(ROW_WIDTH_PX),
+                            height: Val::Px(LINE_PX),
+                            overflow: Overflow::clip(),
+                            ..at(Vec2::new(ROW_LEFT_PX, top) - BORDER_PX)
+                        },
+                        ZIndex(1),
+                    ))
+                    .with_children(|row| {
+                        row.spawn((EventQueryRowText { slot }, line_text(TEXT_PX)));
+                    });
+            }
+            window.spawn((
+                EventQueryPointer,
+                EventQueryPointerArt,
+                at(Vec2::ZERO),
+                Visibility::Hidden,
+                ZIndex(2),
+            ));
+            list_view::spawn_scrollbar(window, EventQueryScrollTrack, EventQueryScrollThumb);
+        });
+}
+
+/// Names the held message for the chat log's prompt marker. A frame that
+/// advances on its own clock, a selection and a closed dialog name none.
+fn publish_prompt_line(
+    state: Res<SceneState>,
+    hud_hidden: Option<Res<HudHidden>>,
+    mut line: ResMut<ChatPromptLine>,
+) {
+    let held = presented(&state, hud_hidden.as_deref())
+        .filter(|dialog| dialog.choices.is_empty() && dialog.auto_advance.is_none())
+        .and_then(|dialog| {
+            Some(HeldChatLine {
+                sender: dialog.npc_name.clone().unwrap_or_default(),
+                text: dialog.prompt.clone()?,
+            })
+        });
+    if line.0 != held {
+        line.0 = held;
+    }
+}
+
+/// Fills the hand with its animation groups once the UI DAT is readable.
+/// Without it the window still shows its rows.
+fn load_event_query_pointer(
+    mut commands: Commands,
+    atlas: Option<ResMut<UiElementAtlas>>,
+    dat_root: Option<Res<UiElementDatRoot>>,
+    images: Option<ResMut<Assets<Image>>>,
+    mut additive: Option<ResMut<Assets<UiAdditiveMaterial>>>,
+    pending: Query<Entity, With<EventQueryPointerArt>>,
+) {
+    let (Some(mut atlas), Some(dat_root), Some(mut images)) = (atlas, dat_root, images) else {
+        return;
+    };
+    if dat_root.0.is_none() || pending.is_empty() {
+        return;
+    }
+    let frames: Option<Vec<_>> = (0..POINTER_FRAMES)
+        .map(|i| atlas.ensure_element(POINTER_SIDE, i, &dat_root, &mut images))
+        .collect();
+    let Some(frames) = frames else {
+        return;
+    };
+    for entity in &pending {
+        commands
+            .entity(entity)
+            .remove::<EventQueryPointerArt>()
+            .with_children(|pointer| {
+                for (i, quads) in frames.iter().cloned().enumerate() {
+                    pointer
+                        .spawn((
+                            EventQueryPointerFrame(i),
+                            at(Vec2::ZERO),
+                            Visibility::Hidden,
+                        ))
+                        .with_children(|frame| {
+                            spawn_element_quads(frame, quads, additive.as_deref_mut())
+                        });
+                }
+            });
+    }
+}
+
+#[allow(clippy::type_complexity, clippy::too_many_arguments)]
+fn update_event_query_window(
+    state: Res<SceneState>,
+    mode: Res<InputMode>,
+    hud_hidden: Option<Res<HudHidden>>,
+    mut viewport: ResMut<EventQueryViewport>,
+    mut windows: Query<&mut Node, With<EventQueryWindow>>,
+    mut titles: Query<&mut Text, (With<EventQueryTitle>, Without<EventQueryRowText>)>,
+    mut rows: Query<
+        (&EventQueryRow, &mut DialogChoiceButton, &mut Node),
+        (
+            Without<EventQueryWindow>,
+            Without<EventQueryPointer>,
+            Without<EventQueryScrollTrack>,
+            Without<EventQueryScrollThumb>,
+        ),
+    >,
+    mut labels: Query<(&EventQueryRowText, &mut Text), Without<EventQueryTitle>>,
+    mut pointers: Query<
+        (&mut Node, &mut Visibility),
+        (
+            With<EventQueryPointer>,
+            Without<EventQueryWindow>,
+            Without<EventQueryScrollTrack>,
+            Without<EventQueryScrollThumb>,
+        ),
+    >,
+    mut tracks: Query<
+        &mut Node,
+        (
+            With<EventQueryScrollTrack>,
+            Without<EventQueryWindow>,
+            Without<EventQueryScrollThumb>,
+        ),
+    >,
+    mut thumbs: Query<
+        &mut Node,
+        (
+            With<EventQueryScrollThumb>,
+            Without<EventQueryWindow>,
+            Without<EventQueryScrollTrack>,
+        ),
+    >,
+) {
+    let selection =
+        presented(&state, hud_hidden.as_deref()).filter(|dialog| !dialog.choices.is_empty());
+    let want_display = if selection.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut window in &mut windows {
+        if window.display != want_display {
+            window.display = want_display;
+        }
+    }
+    let Some(dialog) = selection else {
+        viewport.clear();
+        for (_, mut visibility) in &mut pointers {
+            visibility.set_if_neq(Visibility::Hidden);
+        }
+        return;
+    };
+
+    let cursor = match &*mode {
+        InputMode::Dialog(cursor) => Some(cursor.cursor as usize),
+        _ => None,
+    };
+    viewport.follow(dialog, cursor.unwrap_or(0));
+    let start = viewport.start;
+
+    let title = dialog.prompt.as_deref().unwrap_or_default();
+    for mut text in &mut titles {
+        if text.as_str() != title {
+            **text = title.to_string();
+        }
+    }
+    for (row, mut button, mut node) in &mut rows {
+        let choice = start + row.slot;
+        if button.choice != choice as u32 {
+            button.choice = choice as u32;
+        }
+        let want = if choice < dialog.choices.len() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    for (label, mut text) in &mut labels {
+        let want = dialog
+            .choices
+            .get(start + label.slot)
+            .map(String::as_str)
+            .unwrap_or_default();
+        if text.as_str() != want {
+            **text = want.to_string();
+        }
+    }
+
+    let focused_slot = cursor
+        .map(|cursor| cursor.min(dialog.choices.len() - 1))
+        .and_then(|cursor| cursor.checked_sub(start))
+        .filter(|slot| *slot < QUERY_VISIBLE_ROWS);
+    for (mut node, mut visibility) in &mut pointers {
+        let Some(slot) = focused_slot else {
+            visibility.set_if_neq(Visibility::Hidden);
+            continue;
+        };
+        let corner = Vec2::new(ROW_LEFT_PX, ROW_TOPS_PX[slot]) + POINTER_AT - BORDER_PX;
+        let (left, top) = (Val::Px(corner.x), Val::Px(corner.y));
+        if (node.left, node.top) != (left, top) {
+            node.left = left;
+            node.top = top;
+        }
+        visibility.set_if_neq(Visibility::Inherited);
+    }
+
+    if let (Ok(mut track), Ok(mut thumb)) = (tracks.single_mut(), thumbs.single_mut()) {
+        list_view::apply_scrollbar_page(
+            &mut track,
+            &mut thumb,
+            start,
+            dialog.choices.len(),
+            QUERY_VISIBLE_ROWS,
+        );
+    }
+}
+
+/// Keeps the window's bottom edge [`CHAT_GAP_PX`] above the chat log. It reads
+/// the log's last layout, so the window follows a growing log one frame late.
+fn place_event_query_window(
+    panels: Query<
+        (&Node, &ComputedNode, &UiGlobalTransform),
+        (With<ChatPanel>, Without<EventQueryWindow>),
+    >,
+    mut windows: Query<&mut Node, With<EventQueryWindow>>,
+) {
+    let chat_top = panels
+        .iter()
+        .filter(|(node, _, _)| node.display != Display::None)
+        .map(|(_, computed, transform)| {
+            (transform.translation.y - computed.size().y / 2.0) * computed.inverse_scale_factor()
+        })
+        .reduce(f32::min);
+    let Some(chat_top) = chat_top else {
+        return;
+    };
+    let top = Val::Px((chat_top - CHAT_GAP_PX - WINDOW_SIZE.y).round());
+    for mut window in &mut windows {
+        if window.top != top {
+            window.top = top;
+        }
+    }
+}
+
+/// Steps the hand through its groups at the list pointer's rate.
+fn animate_event_query_pointer(
+    time: Res<Time>,
+    mut frames: Query<(&EventQueryPointerFrame, &mut Visibility)>,
+) {
+    let step = (time.elapsed_secs() / POINTER_FRAME_SECS) as usize % POINTER_FRAMES;
+    for (frame, mut visibility) in &mut frames {
+        visibility.set_if_neq(if frame.0 == step {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::hud::chat_panel::{self, ChatRowSpan, PROMPT_MARKER};
+    use crate::hud::dialog::{self, DialogPanel};
+    use crate::input_mode::DialogCursor;
+    use bevy::ecs::system::RunSystemOnce;
+    use kuluu_snapshot::{ChatChannel, ChatLine, DialogGrid};
+
+    const MENU: [&str; 4] = [
+        "Travel to another home point.",
+        "Set this as your home point.",
+        "Other settings.",
+        "On second thought, never mind.",
+    ];
+
+    fn message(text: &str) -> DialogState {
+        DialogState {
+            event_id: 8700,
+            npc_name: Some(String::new()),
+            prompt: Some(text.into()),
+            cancel_armed: true,
+            ..default()
+        }
+    }
+
+    fn selection(title: &str, choices: &[&str]) -> DialogState {
+        DialogState {
+            choices: choices.iter().map(|c| c.to_string()).collect(),
+            ..message(title)
+        }
+    }
+
+    /// The centred panel with its systems, plus the baseline owner when
+    /// `baseline`, as the native host composes the two profiles.
+    fn app(baseline: bool) -> App {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<SceneState>()
+            .init_resource::<Time>()
+            .insert_resource(InputMode::default())
+            .add_systems(
+                Update,
+                (
+                    dialog::update_dialog_panel_system,
+                    dialog::update_dialog_options_system,
+                ),
+            );
+        if baseline {
+            app.add_plugins(BaselineEventDialogPlugin::new(Startup));
+        }
+        app.world_mut()
+            .run_system_once(dialog::spawn_dialog_panel)
+            .unwrap();
+        app.update();
+        app
+    }
+
+    fn show(app: &mut App, dialog: Option<DialogState>, cursor: u32) {
+        *app.world_mut().resource_mut::<InputMode>() = match dialog {
+            Some(_) => InputMode::Dialog(DialogCursor {
+                cursor,
+                ..default()
+            }),
+            None => InputMode::World,
+        };
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = dialog;
+        app.update();
+    }
+
+    fn display<C: Component>(app: &mut App) -> Option<Display> {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Node, With<C>>()
+            .iter(world)
+            .next()
+            .map(|node| node.display)
+    }
+
+    fn drawn_rows(app: &mut App) -> Vec<(u32, String)> {
+        let world = app.world_mut();
+        let mut rows: Vec<(usize, u32, Display)> = world
+            .query::<(&EventQueryRow, &DialogChoiceButton, &Node)>()
+            .iter(world)
+            .map(|(row, button, node)| (row.slot, button.choice, node.display))
+            .collect();
+        rows.sort_by_key(|row| row.0);
+        let mut labels: Vec<(usize, String)> = world
+            .query::<(&EventQueryRowText, &Text)>()
+            .iter(world)
+            .map(|(label, text)| (label.slot, text.0.clone()))
+            .collect();
+        labels.sort_by_key(|label| label.0);
+        rows.into_iter()
+            .zip(labels)
+            .filter(|((_, _, display), _)| *display != Display::None)
+            .map(|((_, choice, _), (_, label))| (choice, label))
+            .collect()
+    }
+
+    /// Top of the hand's node inside the window, or `None` while it is hidden.
+    fn pointer_top(app: &mut App) -> Option<f32> {
+        let world = app.world_mut();
+        let (node, visibility) = world
+            .query_filtered::<(&Node, &Visibility), With<EventQueryPointer>>()
+            .single(world)
+            .unwrap();
+        match (visibility, node.top) {
+            (Visibility::Hidden, _) => None,
+            (_, Val::Px(top)) => Some(top),
+            _ => panic!("the hand is placed in pixels"),
+        }
+    }
+
+    fn slot_top(slot: usize) -> f32 {
+        ROW_TOPS_PX[slot] + POINTER_AT.y - BORDER_PX
+    }
+
+    #[test]
+    fn each_profile_leaves_one_presentation_owner_for_every_frame_kind() {
+        let grid = DialogState {
+            grid: Some(DialogGrid::default()),
+            ..selection("Deliveries", &["Slot 1", "Cancel"])
+        };
+        let frames = [
+            (
+                "held message",
+                message("You have registered a new home point!"),
+            ),
+            (
+                "timed message",
+                DialogState {
+                    auto_advance: Some(5),
+                    ..message("The year is 1156.")
+                },
+            ),
+            ("selection", selection("What will you do?", &MENU)),
+            ("grid", grid),
+            (
+                "text entry",
+                DialogState {
+                    text_entry: true,
+                    ..message("Who will you send it to?")
+                },
+            ),
+            (
+                "item marker",
+                DialogState {
+                    contains_item: true,
+                    ..message("Take this potion.")
+                },
+            ),
+            (
+                "custom menu",
+                DialogState {
+                    custom_menu: true,
+                    ..selection("Pick one", &["A", "B"])
+                },
+            ),
+            (
+                "undecoded",
+                DialogState {
+                    prompt: None,
+                    ..message("")
+                },
+            ),
+        ];
+        for baseline in [false, true] {
+            let mut app = app(baseline);
+            for (kind, frame) in &frames {
+                show(&mut app, Some(frame.clone()), 0);
+                let panel = display::<DialogPanel>(&mut app) == Some(Display::Flex);
+                let window = display::<EventQueryWindow>(&mut app) == Some(Display::Flex);
+                // A message has no window: its baseline owner is the chat log.
+                let chat_and_query = baseline && chat_and_query_frame(frame);
+                assert_eq!(
+                    panel, !chat_and_query,
+                    "{kind}, baseline {baseline}: centred panel"
+                );
+                assert_eq!(
+                    window,
+                    chat_and_query && !frame.choices.is_empty(),
+                    "{kind}, baseline {baseline}: selection window"
+                );
+            }
+            show(&mut app, None, 0);
+            assert_eq!(display::<DialogPanel>(&mut app), Some(Display::None));
+            assert_ne!(
+                display::<EventQueryWindow>(&mut app),
+                Some(Display::Flex),
+                "a closed dialog leaves no window"
+            );
+        }
+    }
+
+    #[test]
+    fn enhanced_profile_spawns_no_baseline_window_and_marks_no_line() {
+        let mut app = app(false);
+        show(&mut app, Some(selection("What will you do?", &MENU)), 0);
+        assert_eq!(display::<EventQueryWindow>(&mut app), None);
+        assert!(app.world().get_resource::<ChatPromptLine>().is_none());
+    }
+
+    #[test]
+    fn baseline_message_frame_draws_no_window_and_names_the_held_line() {
+        let mut app = app(true);
+        show(
+            &mut app,
+            Some(message("You have registered a new home point!")),
+            0,
+        );
+        assert_eq!(display::<DialogPanel>(&mut app), Some(Display::None));
+        assert_eq!(display::<EventQueryWindow>(&mut app), Some(Display::None));
+        assert_eq!(
+            app.world().resource::<ChatPromptLine>().0,
+            Some(HeldChatLine {
+                sender: String::new(),
+                text: "You have registered a new home point!".into(),
+            })
+        );
+    }
+
+    #[test]
+    fn hidden_hud_returns_every_frame_to_the_centred_panel() {
+        let mut app = app(true);
+        app.init_resource::<HudHidden>();
+        show(&mut app, Some(selection("What will you do?", &MENU)), 0);
+        assert_eq!(display::<EventQueryWindow>(&mut app), Some(Display::Flex));
+        app.world_mut().resource_mut::<HudHidden>().cutscene = true;
+        app.update();
+        assert_eq!(display::<EventQueryWindow>(&mut app), Some(Display::None));
+        assert_eq!(display::<DialogPanel>(&mut app), Some(Display::Flex));
+        app.world_mut().resource_mut::<HudHidden>().cutscene = false;
+        app.update();
+        assert_eq!(display::<EventQueryWindow>(&mut app), Some(Display::Flex));
+        assert_eq!(display::<DialogPanel>(&mut app), Some(Display::None));
+    }
+
+    #[test]
+    fn selection_window_draws_three_rows_and_scrolls_with_the_cursor() {
+        let mut app = app(true);
+        let menu = selection("What will you do?", &MENU);
+        let labels = |app: &mut App| -> Vec<String> {
+            drawn_rows(app)
+                .into_iter()
+                .map(|(_, label)| label)
+                .collect()
+        };
+
+        show(&mut app, Some(menu.clone()), 0);
+        assert_eq!(labels(&mut app), MENU[..3]);
+        assert_eq!(pointer_top(&mut app), Some(slot_top(0)));
+        assert_eq!(
+            display::<EventQueryScrollTrack>(&mut app),
+            Some(Display::Flex),
+            "four rows exceed the three slots"
+        );
+
+        show(&mut app, Some(menu.clone()), 2);
+        assert_eq!(labels(&mut app), MENU[..3], "the cursor is still drawn");
+        assert_eq!(pointer_top(&mut app), Some(slot_top(2)));
+
+        show(&mut app, Some(menu.clone()), 3);
+        assert_eq!(labels(&mut app), MENU[1..]);
+        assert_eq!(pointer_top(&mut app), Some(slot_top(2)));
+        assert_eq!(
+            drawn_rows(&mut app)
+                .iter()
+                .map(|(choice, _)| *choice)
+                .collect::<Vec<_>>(),
+            [1, 2, 3],
+            "a slot answers with the choice it shows"
+        );
+
+        show(&mut app, Some(menu.clone()), 1);
+        assert_eq!(
+            labels(&mut app),
+            MENU[1..],
+            "the page moves only when needed"
+        );
+        assert_eq!(pointer_top(&mut app), Some(slot_top(0)));
+
+        show(&mut app, Some(menu), 0);
+        assert_eq!(labels(&mut app), MENU[..3]);
+    }
+
+    #[test]
+    fn two_row_selection_keeps_the_window_height_and_draws_no_scrollbar() {
+        let mut app = app(true);
+        show(&mut app, Some(selection("What will you do?", &MENU)), 3);
+        let confirm = selection("Set this as current home point?", &["Yes.", "No."]);
+        show(&mut app, Some(confirm), 1);
+        assert_eq!(
+            drawn_rows(&mut app),
+            [(0, "Yes.".to_string()), (1, "No.".to_string())],
+            "a new selection starts from its first row"
+        );
+        assert_eq!(pointer_top(&mut app), Some(slot_top(1)));
+        assert_eq!(
+            display::<EventQueryScrollTrack>(&mut app),
+            Some(Display::None)
+        );
+        let world = app.world_mut();
+        let window = world
+            .query_filtered::<&Node, With<EventQueryWindow>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(window.height, Val::Px(WINDOW_SIZE.y));
+    }
+
+    #[test]
+    fn closing_the_dialog_hides_the_window_and_releases_its_state() {
+        let mut app = app(true);
+        show(&mut app, Some(selection("What will you do?", &MENU)), 3);
+        assert_eq!(app.world().resource::<EventQueryViewport>().start, 1);
+        show(&mut app, None, 0);
+        assert_eq!(display::<EventQueryWindow>(&mut app), Some(Display::None));
+        assert_eq!(pointer_top(&mut app), None);
+        assert_eq!(app.world().resource::<EventQueryViewport>().start, 0);
+        assert_eq!(app.world().resource::<ChatPromptLine>().0, None);
+    }
+
+    /// The chat log with the baseline owner, without layout: rows keep their
+    /// fallback height.
+    fn chat_app() -> App {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<SceneState>()
+            .init_resource::<Time>()
+            .init_resource::<crate::graphics_settings::GraphicsSettings>()
+            .init_resource::<chat_panel::ActiveChatTab>()
+            .init_resource::<chat_panel::ChatScroll>()
+            .init_resource::<chat_panel::BattleScroll>()
+            .init_resource::<chat_panel::DebugScroll>()
+            .init_resource::<crate::hud::party_frame::PartyFrameSettings>()
+            .insert_resource(InputMode::default())
+            .add_plugins(BaselineEventDialogPlugin::new(Startup))
+            .add_systems(Startup, |mut commands: Commands| {
+                commands
+                    .spawn(Node::default())
+                    .with_children(chat_panel::spawn_chat_panels_as_children);
+            })
+            .add_systems(Update, chat_panel::update_chat_panel);
+        app.update();
+        // The layout system that sizes the log is absent, so grant its height.
+        let world = app.world_mut();
+        for mut area in world.query::<&mut chat_panel::ChatArea>().iter_mut(world) {
+            area.panel_height = chat_panel::PANEL_MAX_HEIGHT_PX;
+        }
+        app
+    }
+
+    fn log(app: &mut App, text: &str) {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .chat
+            .push(ChatLine {
+                channel: ChatChannel::Say,
+                text: text.into(),
+                ..default()
+            });
+    }
+
+    /// Log text of every row that ends with the marker.
+    fn marked_lines(app: &mut App) -> Vec<String> {
+        // Spans spawn through commands, so the text settles one update later.
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let mut bodies = world.query_filtered::<&Children, With<chat_panel::ChatRowBody>>();
+        let mut spans = world.query_filtered::<&TextSpan, With<ChatRowSpan>>();
+        let mut marked = Vec::new();
+        for children in bodies.iter(world) {
+            let texts: Vec<&str> = children
+                .iter()
+                .filter_map(|child| spans.get(world, child).ok())
+                .map(|span| span.0.as_str())
+                .filter(|text| !text.is_empty())
+                .collect();
+            if let Some((last, line)) = texts.split_last() {
+                if *last == PROMPT_MARKER {
+                    marked.push(line.concat());
+                }
+            }
+        }
+        marked
+    }
+
+    #[test]
+    fn prompt_marker_ends_only_the_newest_held_line() {
+        let mut app = chat_app();
+        const HELD: &str = "You have registered a new home point!";
+        log(&mut app, HELD);
+        log(&mut app, "An unrelated line.");
+        log(&mut app, HELD);
+        assert!(marked_lines(&mut app).is_empty(), "no dialog, no marker");
+
+        show(&mut app, Some(message(HELD)), 0);
+        assert_eq!(marked_lines(&mut app), [HELD], "one marker, on one line");
+
+        show(
+            &mut app,
+            Some(DialogState {
+                auto_advance: Some(5),
+                ..message(HELD)
+            }),
+            0,
+        );
+        assert!(
+            marked_lines(&mut app).is_empty(),
+            "a line that advances on its own clock shows no marker"
+        );
+
+        show(&mut app, Some(message(HELD)), 0);
+        assert_eq!(marked_lines(&mut app), [HELD]);
+        show(&mut app, Some(selection("What will you do?", &MENU)), 0);
+        assert!(
+            marked_lines(&mut app).is_empty(),
+            "a selection holds no line"
+        );
+
+        show(&mut app, Some(message(HELD)), 0);
+        show(&mut app, None, 0);
+        assert!(
+            marked_lines(&mut app).is_empty(),
+            "the marker leaves with the dialog"
+        );
+    }
+
+    #[test]
+    fn held_message_rows_do_not_idle_out_of_the_log() {
+        use std::time::Duration;
+        let mut app = chat_app();
+        const HELD: &str = "You have registered a new home point!";
+        log(&mut app, HELD);
+        show(&mut app, Some(message(HELD)), 0);
+        let shown = |app: &mut App| -> usize {
+            let world = app.world_mut();
+            world
+                .query::<(&ChatPanel, &chat_panel::ChatPanelDecay)>()
+                .iter(world)
+                .find(|(panel, _)| panel.kind == chat_panel::ChatKind::Social)
+                .map(|(_, decay)| decay.shown_rows)
+                .unwrap()
+        };
+        let idle = |app: &mut App| {
+            for _ in 0..4 {
+                app.world_mut()
+                    .resource_mut::<Time>()
+                    .advance_by(Duration::from_secs_f32(chat_panel::ROW_HIDE_SECS));
+                app.update();
+            }
+        };
+        idle(&mut app);
+        assert_eq!(shown(&mut app), 1, "the held line stays");
+        show(&mut app, None, 0);
+        idle(&mut app);
+        assert_eq!(shown(&mut app), 0, "an answered line idles out as before");
+    }
+}
