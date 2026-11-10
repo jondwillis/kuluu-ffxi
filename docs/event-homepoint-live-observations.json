@@ -24,13 +24,22 @@
   "settings": {
     "reference_profile": "baseline",
     "reference_effective_fx_getters": "All launcher BASELINE_FX getters matched; artifacts/event-homepoint-live-20261110/reference-v1/effective-settings.json.",
-    "reference_window": [1280, 720],
+    "reference_window": [
+      1280,
+      720
+    ],
     "reference_addons": "Built-in control adapter only, with an observational packet listener.",
     "reference_texture_and_dat_overrides": "Empty private override directory.",
     "native_graphics_profile": "minimal-ui: isolated Minimum graphics at 30 FPS.",
     "native_menu_profile": "baseline",
-    "native_window": [1280, 720],
-    "native_capture_pixels": [2560, 1440],
+    "native_window": [
+      1280,
+      720
+    ],
+    "native_capture_pixels": [
+      2560,
+      1440
+    ],
     "muted": true,
     "capture_note": "Minimum native graphics are an interaction profile. No pixel, geometry or timing parity is claimed."
   },
@@ -54,7 +63,12 @@
     "after_enter": "The client sent one event update with option 8. The next message line and the What will you do? menu appeared together without further input.",
     "menu": {
       "prompt": "What will you do?",
-      "choices": ["Travel to another home point.", "Set this as your home point.", "Other settings.", "On second thought, never mind."],
+      "choices": [
+        "Travel to another home point.",
+        "Set this as your home point.",
+        "Other settings.",
+        "On second thought, never mind."
+      ],
       "initial_focus": "Travel to another home point.",
       "visible_rows": 3,
       "wrap": "Down on the last row keeps the last row focused."
@@ -64,16 +78,33 @@
     "set_choice": "Two message lines and the confirmation appeared together without an intermediate advance.",
     "confirmation": {
       "prompt": "Set this as current home point?",
-      "choices": ["Yes.", "No."],
+      "choices": [
+        "Yes.",
+        "No."
+      ],
       "initial_focus": "No.",
       "no": "Returned to the What will you do? menu with Set this as your home point focused. No packet left the client.",
       "yes": "One finish with option 1. Home point set! followed. The target was cleared."
     },
-    "server_receipts": ["trigger 8700 index 11", "update option 8", "finish option 1073741824", "trigger 8700 index 11", "update option 8", "finish option 1"],
+    "server_receipts": [
+      "trigger 8700 index 11",
+      "update option 8",
+      "finish option 1073741824",
+      "trigger 8700 index 11",
+      "update option 8",
+      "finish option 1"
+    ],
     "zone_entry_event": "A separate Start Seekers of Adoulin? query opened at zone entry over a black scene. Maybe later. was focused. The native trial received no zone-entry event from the server, so this query is unpaired."
   },
   "native_observed": {
-    "server_receipts": ["trigger 8700 index 11", "update option 8", "finish option 1073741824", "trigger 8700 index 11", "update option 8", "finish option 1"],
+    "server_receipts": [
+      "trigger 8700 index 11",
+      "update option 8",
+      "finish option 1073741824",
+      "trigger 8700 index 11",
+      "update option 8",
+      "finish option 1"
+    ],
     "prompts_and_choices": "All message texts, both prompts, all choice labels and their order equal the reference.",
     "menu_initial_focus": "Travel to another home point.",
     "no_branch": "Returned to the menu with Set this as your home point focused.",
@@ -128,8 +159,65 @@
     "root": "artifacts/event-homepoint-live-20261110",
     "reference": "reference-v1: launch.py, observer.lua, per-step frames, state and packet records, cleanup.json",
     "native": "native-v1: launch.py, events.jsonl, command-send-receipts.jsonl, per-step frames and world records, cleanup.json",
-    "inspected_reference_frames": ["01-settled.png", "10-trigger.png", "11-advance.png", "12-down1.png", "12-down4.png", "14-log-after-cancel.png", "20-retrigger.png", "22-set-enter.png", "23-confirm-no.png", "25-yes-row.png", "26-yes-enter.png", "27-yes-settled.png", "28-final-log.png"],
-    "inspected_native_frames": ["00-world.png", "01-settled.png", "02-repositioned.png", "10-trigger.png", "11-advance.png", "12-advance2.png", "22-set-enter.png", "22b-confirm.png", "23-confirm-no.png", "25-confirm-again.png", "32-yes-row.png", "33-yes-enter.png", "34-yes-settled.png"]
+    "inspected_reference_frames": [
+      "01-settled.png",
+      "10-trigger.png",
+      "11-advance.png",
+      "12-down1.png",
+      "12-down4.png",
+      "14-log-after-cancel.png",
+      "20-retrigger.png",
+      "22-set-enter.png",
+      "23-confirm-no.png",
+      "25-yes-row.png",
+      "26-yes-enter.png",
+      "27-yes-settled.png",
+      "28-final-log.png"
+    ],
+    "inspected_native_frames": [
+      "00-world.png",
+      "01-settled.png",
+      "02-repositioned.png",
+      "10-trigger.png",
+      "11-advance.png",
+      "12-advance2.png",
+      "22-set-enter.png",
+      "22b-confirm.png",
+      "23-confirm-no.png",
+      "25-confirm-again.png",
+      "32-yes-row.png",
+      "33-yes-enter.png",
+      "34-yes-settled.png"
+    ]
   },
-  "process_cleanup": "Reference PID 71096 and native PID 88120 exited with code 0. Account 1004 is offline. The character row and Home Point unlocks equal the pre-trial snapshot. Server Lua handlers are restored."
+  "process_cleanup": "Reference PID 71096 and native PID 88120 exited with code 0. Account 1004 is offline. The character row and Home Point unlocks equal the pre-trial snapshot. Server Lua handlers are restored.",
+  "native_after_correction": {
+    "source_commits": [
+      "9ddfb73",
+      "f885d1c"
+    ],
+    "native_executable_sha256": "55e12d316f9950c301737892c494d4436e7009d6375f563ce2440835008462e6",
+    "build_note": "Built from the working tree that the two commits record.",
+    "trials": "native-v2 (window captures black after a screen lock; state records only) and native-v3 (hidden-window capture path), same staged row and inputs.",
+    "matched": [
+      "Zone entry at the staged height stands on the street at -10.004 with the Home Point in view.",
+      "After Enter on the registration message, the next line and the What will you do? menu appear without further input.",
+      "The Set lines and the confirmation appear without an intermediate advance.",
+      "The first confirmation opens on No.",
+      "Declining returns to the menu on Set this as your home point.",
+      "The whole interaction published six dialog frames, one per distinct frame."
+    ],
+    "still_open": [
+      "kuluu-next-f6s0.18.26",
+      "kuluu-next-f6s0.18.28",
+      "kuluu-next-s84r"
+    ],
+    "inspected_native_frames": [
+      "native-v3/00-world.png",
+      "native-v3/11-advance.png",
+      "native-v3/22-set-enter.png",
+      "native-v3/23-confirm-no.png"
+    ],
+    "cleanup": "Both native trials exited with code 0; account offline; character row and unlocks restored."
+  }
 }
