@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-xfr0.4",
+  "implementation_commit": "0aa8a21",
+  "scope": "Pure resource parser and selected-install loader. No editor or gameplay integration.",
+  "source_sha256": {
+    "ffxi-dat/src/blue_magic_set_costs.rs": "aa71402ad7bc767a02c865c096460e26eb2b4da3560b7dfcd2752ef6205a2708",
+    "ffxi-dat/src/lib.rs": "e7fcf62d8a779f719741d60b8378e85ed414a3e613214c9f8f40e2bc60abe433"
+  },
+  "specification": "docs/blue-set-cost-resource-observations.json",
+  "resource_identifier": 90,
+  "behavior": [
+    "Resolve through DatRoot and its selected overlay paths.",
+    "Preserve unsigned keys, costs and four opaque bytes.",
+    "Search only the corresponding 16-record block; missing matches remain unavailable.",
+    "Validate the fixed record format without a runtime content whitelist."
+  ],
+  "checks": {
+    "dat_library_passed": 763,
+    "dat_library_ignored": 10,
+    "installed_oracle_test_passed": 1,
+    "independent_original_cost_matches": 256,
+    "strict_production_clippy": true,
+    "receipt": "artifacts/blue-cost-native-20261110/verification.json",
+    "receipt_sha256": "6d71ddfcd71e77a56e229039e6956b311eabd474b2ee002463399b53c38b609e",
+    "oracle_sha256": "554e70afaf0e87a83ef2bc2d69b82c8d23c60d36160bf6a5097ecaab01290a50",
+    "dat_log_sha256": "e5d2d45b8e8b31a67e4c21d681402ded4297eee2320d4c26777b6b7f8e9d398b",
+    "oracle_log_sha256": "30a05426a9eb6d50cd2d0185934280b1eacccbcf7a164ed861acfd2487da87b2",
+    "clippy_log_sha256": "c5a302dfb708f1505bec9ce5e7de20430eebbabbecb4ade00b12adeadcfe2f7c"
+  },
+  "remaining": [
+    "Keep the four opaque bytes semantically unclassified.",
+    "Implement editor providers, command ownership and matched live workflow."
+  ]
+}
