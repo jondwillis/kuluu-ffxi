@@ -1,0 +1,61 @@
+{
+  "format": "kuluu.probe-publication-context/1",
+  "bead": "kuluu-next-chcp",
+  "base_commit": "bdcdf2f",
+  "scope": "Host-only read-only query metadata; no original-game counterpart.",
+  "source_sha256": {
+    "kuluu/src/view_native/key_drive.rs": "be708d0c08e78e185d7873f497dd3e2cd5b14e2e28851e1d423537f9026a906a"
+  },
+  "before": {
+    "artifact": "artifacts/key-drive-plugin-20261109/after/receipt.json",
+    "sha256": "a22f783678ad8ddf6a299a5a84ba5957ef0f2c014c9b25e52c4c3f857da1c17c",
+    "source_commit": "cfe987f",
+    "executable_sha256": "cb014a246e99d7b139d2c0ffee8e5d456316298df718e3c257bb8374ec89d07a",
+    "observation": "No-login launcher reports raw default pose and backdrop zone102 with null player identity; no session context field."
+  },
+  "contract": {
+    "owner": "Existing KeyDrivePlugin and First query system; no extra writer or listener.",
+    "providers": "Optional State<AppPhase> and existing published SceneSnapshot fields.",
+    "compatibility": "All existing raw fields, resource status, source labels and protocol version retain their meanings.",
+    "session": "Additive object: app_phase, published_stage, status, self_char_id, zone_id and self_pose.",
+    "availability": "Derived player fields require InGame, published InZone, player identity and zone. Missing providers and other phases/stages remain explicit.",
+    "limits": "Last published client state only; no current transport liveness, model readiness, visibility or pixel proof."
+  },
+  "checks": [
+    {
+      "command": "python3 scripts/cargo.py test -p kuluu --lib --features native-window,relay key_drive",
+      "result": "40 passed; existing loopback lifecycle test blocked by sandbox socket permission.",
+      "log": "key-drive-tests.log",
+      "sha256": "b8953ff70d9624dceb16243b85cba5b4c1664f131db1ac0746a450495c1bf3d7"
+    },
+    {
+      "command": "python3 scripts/cargo.py test -p kuluu --lib --features native-window,relay key_drive::plugin_tests::listener_and_connected_peer_stop_on_exit_and_app_drop",
+      "result": "1 passed unchanged with bounded local socket permission.",
+      "log": "loopback-test.log",
+      "sha256": "ce0336e3aa368468c3b825fe53a9688a1f644afe2ce3ece5fb04094cc14b1824"
+    },
+    {
+      "command": "python3 scripts/cargo.py clippy -p kuluu --lib --features native-window,relay -- -D warnings",
+      "result": "passed",
+      "log": "production-clippy.log",
+      "sha256": "f6d35766871be8ec86b471e34b0af2551fd65a31e043814f28e1004e8d27302a"
+    }
+  ],
+  "environment": {
+    "CARGO_TARGET_DIR": "/Users/jon/src/kuluu/target/idx-check",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_BUILD_JOBS": "4"
+  },
+  "tested_cases": [
+    "Launcher backdrop and default pose preserve raw fields but expose no session pose.",
+    "Connecting, every non-InZone stage and disconnected stale identity withhold derived player fields.",
+    "Missing phase/scene/identity/zone remain unavailable.",
+    "In-zone zero-valued pose and a new player identity remain available without mutation.",
+    "Existing FIFO, timeout, omission, capture, input and listener lifecycle cases."
+  ],
+  "remaining": [
+    "Combined main native build.",
+    "Bounded owned native launcher/in-zone/logout probe and cleanup/restoration."
+  ],
+  "comment_review": "Reviewed authored module/API comments against the comment policy; scope and liveness limits remain explicit."
+}

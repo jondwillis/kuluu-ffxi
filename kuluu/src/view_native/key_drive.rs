@@ -21,6 +21,9 @@
 //!   {"cursor":[640,360]}     move the pointer in logical window pixels
 //!   {"button":"left","down":true} press a mouse button; use `up` to release
 //!
+//! `world_input` preserves raw scene fields. Its `session` object identifies app phase and published session stage.
+//! Session poses require an identified in-zone publication; readbacks do not establish transport liveness or rendered visibility.
+//!
 //! Wait for the capture output before requesting closure. These are native host controls, not game commands.
 
 use std::net::SocketAddr;
@@ -388,11 +391,61 @@ fn input_mode_name(mode: &kuluu_render::InputMode) -> &'static str {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+enum SessionPublicationStatus {
+    PhaseUnavailable,
+    Launcher,
+    Connecting,
+    SceneUnavailable,
+    NotInZone,
+    IdentityUnavailable,
+    ZoneUnavailable,
+    InZone,
+}
+
+/// Classifies the last published state; it does not verify current transport liveness.
+fn session_publication(
+    phase: Option<&super::AppPhase>,
+    snapshot: Option<&kuluu_snapshot::SceneSnapshot>,
+) -> serde_json::Value {
+    use super::AppPhase;
+    use SessionPublicationStatus as Status;
+    let status = match (phase, snapshot) {
+        (None, _) => Status::PhaseUnavailable,
+        (Some(AppPhase::Launcher), _) => Status::Launcher,
+        (Some(AppPhase::Connecting), _) => Status::Connecting,
+        (Some(AppPhase::InGame), None) => Status::SceneUnavailable,
+        (Some(AppPhase::InGame), Some(s)) if s.stage != kuluu_snapshot::Stage::InZone => {
+            Status::NotInZone
+        }
+        (Some(AppPhase::InGame), Some(s)) if s.self_char_id.is_none() => {
+            Status::IdentityUnavailable
+        }
+        (Some(AppPhase::InGame), Some(s)) if s.zone_id.is_none() => Status::ZoneUnavailable,
+        (Some(AppPhase::InGame), Some(_)) => Status::InZone,
+    };
+    let identified = snapshot.filter(|_| status == Status::InZone);
+    serde_json::json!({
+        "app_phase": phase.map(|phase| match phase {
+            AppPhase::Launcher => "launcher",
+            AppPhase::Connecting => "connecting",
+            AppPhase::InGame => "in_game",
+        }),
+        "published_stage": snapshot.map(|snapshot| snapshot.stage),
+        "status": status,
+        "self_char_id": identified.and_then(|snapshot| snapshot.self_char_id),
+        "zone_id": identified.and_then(|snapshot| snapshot.zone_id),
+        "self_pose": identified.map(|snapshot| snapshot.self_pos),
+    })
+}
+
 // Queue order does not wait for Update consumers of preceding input.
 fn world_input_response(
     scene: Option<&kuluu_render::SceneState>,
     target: Option<&kuluu_render::Target>,
     mode: Option<&kuluu_render::InputMode>,
+    phase: Option<&super::AppPhase>,
 ) -> serde_json::Value {
     let snapshot = scene.map(|scene| &scene.snapshot);
     let selected = target
@@ -425,6 +478,7 @@ fn world_input_response(
         "zone_id": snapshot.and_then(|snapshot| snapshot.zone_id),
         "zone_generation": snapshot.map(|snapshot| snapshot.zone_generation),
         "published_self_pose": snapshot.map(|snapshot| snapshot.self_pos),
+        "session": session_publication(phase, snapshot),
     })
 }
 
@@ -438,7 +492,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
     let mut response = match query {
         StateQuery::ChatSources => chat_sources_response(None),
         StateQuery::WorldInput => {
-            let mut response = world_input_response(None, None, None);
+            let mut response = world_input_response(None, None, None, None);
             response["source"] = serde_json::Value::Null;
             response["selected_entity_status"] = serde_json::Value::Null;
             response
@@ -617,6 +671,7 @@ pub fn key_drive_system(
     scene: Option<Res<kuluu_render::SceneState>>,
     target: Option<Res<kuluu_render::Target>>,
     mode: Option<Res<kuluu_render::InputMode>>,
+    phase: Option<Res<State<super::AppPhase>>>,
 ) {
     let mut primary = windows.single_mut().ok();
     let batch = match queue.0.lock() {
@@ -639,6 +694,7 @@ pub fn key_drive_system(
                 scene.as_deref(),
                 target.as_deref(),
                 mode.as_deref(),
+                phase.as_deref().map(State::get),
             ));
             continue;
         }
@@ -1214,11 +1270,212 @@ mod host_control_tests {
 
     fn query_app(messages: Vec<KeyMsg>) -> App {
         let mut app = App::new();
-        app.add_plugins(MinimalPlugins)
-            .add_message::<KeyboardInput>()
-            .insert_resource(KeyDriveQueue(Arc::new(Mutex::new(messages))))
-            .add_systems(First, key_drive_system);
+        app.add_plugins((MinimalPlugins, KeyDrivePlugin::default()))
+            .insert_resource(KeyDriveQueue(Arc::new(Mutex::new(messages))));
         app
+    }
+
+    #[test]
+    fn launcher_query_preserves_backdrop_values_without_claiming_a_session_pose() {
+        use kuluu_render::{InputMode, SceneState, Target};
+        let (reply, mut receiver) = tokio::sync::oneshot::channel();
+        let mut app = query_app(vec![KeyMsg::ReadWorldInput(reply)]);
+        app.add_plugins(StatesPlugin)
+            .init_state::<AppPhase>()
+            .init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .insert_resource(InputMode::World);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(102);
+        app.update();
+        let response = receiver.try_recv().unwrap();
+        assert_eq!(response["status"], "ok");
+        assert_eq!(response["zone_id"], 102);
+        assert!(response["published_self_pose"].is_object());
+        assert_eq!(
+            response["session"],
+            serde_json::json!({
+                "app_phase": "launcher", "published_stage": "idle", "status": "launcher",
+                "self_char_id": null, "zone_id": null, "self_pose": null,
+            })
+        );
+    }
+
+    #[test]
+    fn session_query_withholds_stale_player_views_during_connection_zone_and_disconnect_states() {
+        use kuluu_render::{InputMode, SceneState, Target};
+        use kuluu_snapshot::Stage;
+        let mut app = query_app(Vec::new());
+        app.add_plugins(StatesPlugin)
+            .init_state::<AppPhase>()
+            .init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .insert_resource(InputMode::World);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos = serde_json::from_value(serde_json::json!({
+            "pos": {"x":0.0,"y":0.0,"z":0.0}, "heading":0, "speed":0, "speed_base":0,
+        }))
+        .unwrap();
+        let scenarios = [
+            (
+                AppPhase::Launcher,
+                Stage::InZone,
+                Some(7),
+                Some(4),
+                "launcher",
+            ),
+            (
+                AppPhase::Connecting,
+                Stage::InZone,
+                Some(7),
+                Some(4),
+                "connecting",
+            ),
+            (
+                AppPhase::InGame,
+                Stage::Idle,
+                Some(7),
+                Some(4),
+                "not_in_zone",
+            ),
+            (
+                AppPhase::InGame,
+                Stage::Authenticating,
+                Some(7),
+                Some(4),
+                "not_in_zone",
+            ),
+            (
+                AppPhase::InGame,
+                Stage::LobbyHandshake,
+                Some(7),
+                Some(4),
+                "not_in_zone",
+            ),
+            (
+                AppPhase::InGame,
+                Stage::MapBootstrap,
+                Some(7),
+                Some(4),
+                "not_in_zone",
+            ),
+            (
+                AppPhase::InGame,
+                Stage::Zoning,
+                Some(7),
+                Some(4),
+                "not_in_zone",
+            ),
+            (
+                AppPhase::InGame,
+                Stage::Disconnected,
+                Some(7),
+                Some(4),
+                "not_in_zone",
+            ),
+            (
+                AppPhase::InGame,
+                Stage::InZone,
+                None,
+                Some(4),
+                "identity_unavailable",
+            ),
+            (
+                AppPhase::InGame,
+                Stage::InZone,
+                Some(7),
+                None,
+                "zone_unavailable",
+            ),
+            (AppPhase::InGame, Stage::InZone, Some(7), Some(4), "in_zone"),
+            (
+                AppPhase::InGame,
+                Stage::InZone,
+                Some(8),
+                Some(231),
+                "in_zone",
+            ),
+            (
+                AppPhase::Launcher,
+                Stage::Disconnected,
+                Some(8),
+                Some(231),
+                "launcher",
+            ),
+        ];
+        for (phase, stage, identity, zone, status) in scenarios {
+            app.world_mut()
+                .resource_mut::<NextState<AppPhase>>()
+                .set(phase);
+            app.update();
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.stage = stage;
+                scene.snapshot.self_char_id = identity;
+                scene.snapshot.zone_id = zone;
+            }
+            let before =
+                serde_json::to_value(&app.world().resource::<SceneState>().snapshot).unwrap();
+            let (reply, mut receiver) = tokio::sync::oneshot::channel();
+            app.world()
+                .resource::<KeyDriveQueue>()
+                .0
+                .lock()
+                .unwrap()
+                .push(KeyMsg::ReadWorldInput(reply));
+            app.update();
+            let response = receiver.try_recv().unwrap();
+            assert_eq!(response["session"]["status"], status);
+            assert_eq!(
+                response["session"]["published_stage"],
+                serde_json::to_value(stage).unwrap()
+            );
+            assert_eq!(
+                response["self_char_id"],
+                serde_json::to_value(identity).unwrap()
+            );
+            assert_eq!(response["zone_id"], serde_json::to_value(zone).unwrap());
+            assert_eq!(response["published_self_pose"], before["self_pos"]);
+            if status == "in_zone" {
+                assert_eq!(response["session"]["self_pose"], before["self_pos"]);
+                assert_eq!(
+                    response["session"]["self_char_id"],
+                    response["self_char_id"]
+                );
+                assert_eq!(response["session"]["zone_id"], response["zone_id"]);
+            } else {
+                assert!(response["session"]["self_pose"].is_null());
+                assert!(response["session"]["self_char_id"].is_null());
+                assert!(response["session"]["zone_id"].is_null());
+            }
+            assert_eq!(
+                serde_json::to_value(&app.world().resource::<SceneState>().snapshot).unwrap(),
+                before
+            );
+            assert!(app.world().resource::<Messages<KeyboardInput>>().is_empty());
+        }
+    }
+
+    #[test]
+    fn missing_phase_or_scene_never_manufactures_a_session_publication() {
+        use kuluu_render::{InputMode, SceneState, Target};
+        let scene = SceneState::default();
+        let target = Target::default();
+        let mode = InputMode::World;
+        let absent_phase = world_input_response(Some(&scene), Some(&target), Some(&mode), None);
+        assert_eq!(absent_phase["status"], "ok");
+        assert_eq!(absent_phase["session"]["status"], "phase_unavailable");
+        assert!(absent_phase["session"]["app_phase"].is_null());
+        assert!(absent_phase["session"]["self_pose"].is_null());
+        let absent_scene =
+            world_input_response(None, Some(&target), Some(&mode), Some(&AppPhase::InGame));
+        assert_eq!(absent_scene["session"]["status"], "scene_unavailable");
+        assert!(absent_scene["session"]["published_stage"].is_null());
+        assert!(absent_scene["session"]["self_pose"].is_null());
     }
 
     #[test]
@@ -1371,11 +1628,11 @@ mod host_control_tests {
         let mode = InputMode::World;
         let target = Target { id: Some(123) };
         assert_eq!(
-            world_input_response(None, Some(&target), Some(&mode))["selected_entity_status"],
+            world_input_response(None, Some(&target), Some(&mode), None)["selected_entity_status"],
             "scene_unavailable"
         );
         let scene = SceneState::default();
-        let response = world_input_response(Some(&scene), Some(&target), Some(&mode));
+        let response = world_input_response(Some(&scene), Some(&target), Some(&mode), None);
         assert_eq!(response["status"], "ok");
         assert_eq!(response["selected_entity_status"], "unresolved");
         assert_eq!(response["target"]["id"], 123);
