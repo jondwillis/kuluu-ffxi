@@ -98,5 +98,19 @@
     },
     "finding": "The macOS create_pipeline_task branch ignores the sync flag and blocks on pipeline creation.",
     "scope": "This qualification does not broaden the earlier nonpipelined HDR results or establish native capture timing."
+  },
+  "pipelined_fixture_followup": {
+    "bead": "kuluu-next-1o7p.1",
+    "main_commit": "23bef60",
+    "source_commit": "7fbba1cfc92f4b40800c61d9e2a20cfdcc2b1b26",
+    "receipt": "artifacts/nameplate-pipelined-retarget-20261109/final-receipt.json",
+    "receipt_sha256": "ac524ee7ed4683c3d0407b1b0760a20905aed3a5a4736478bf7d313bf21a1b33",
+    "analysis_sha256": "6f39529f95af6c00e08672a58b80c7eef6e9a2782ba7d42ee5cd1e07bfc5de10",
+    "configuration": "Matched HDR/MSAA1 retarget rows; only pipelining differs. Existing per-update GPU waits remain.",
+    "result": "Both modes completed100 admission receipts. All20 warmed captures per mode contain3720 white proxy-plate pixels.",
+    "counter_limit": "Fourteen pipelined warmed main-thread samples reported not-ready despite completed visible captures. Those counters are not render-frame witnesses.",
+    "root_review": "Validated all200 rawRGB hashes and independently recomputed white counts. Inspected visible proxy plates and wall occlusion.",
+    "scope": "Fixture timing correction only. No production renderer or native capture lifecycle changed.",
+    "remaining": "Native1o7p omission and s03a movement flicker remain open."
   }
 }
