@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-xfr0.2",
+  "scope": "Pure protocol codec and received prefix preservation. Session and UI integration remain open.",
+  "implementation_commit": "241406b9ea3c03027a04657bbe6c6a208a4c9bcf",
+  "source": {
+    "path": "ffxi-proto/src/self_blue_magic.rs",
+    "sha256": "33844e0c8e95ff333f3fdb75a9f77692534365b82f87583b4a4b8f52cc2a093f"
+  },
+  "specification": {
+    "path": "docs/blue-set-request-observations.json",
+    "sha256": "32675844e477974b7edd00f54ffa591d0fe7b07053e7d8157d85f45d6332076d"
+  },
+  "checks": {
+    "protocol_tests_passed": 320,
+    "failed": 0,
+    "ignored": 0,
+    "strict_production_clippy": true,
+    "comments_reviewed": true,
+    "receipt": "artifacts/blue-slot-edit-20261110/receipt.json",
+    "receipt_sha256": "cf3f816ac436868a7145ca74c873a317d8fa3a59e6471fafcc841c61232bba15",
+    "test_log_sha256": "844a660906956379a601166a2776fb207df7bc1a6f9b48c1ff2cdc3c1ac3b3a9",
+    "clippy_log_sha256": "0414781bcb19d1b6ca2c978586ca8fa9213dfd6c65e9635b3e123a1ba6c735ec"
+  },
+  "reached_request_comparison": {
+    "exact_normalized_body_match": true,
+    "body_bytes": 160,
+    "record_bytes": 164,
+    "opcode": 258,
+    "body_sha256": "284c649a98e59cd3930d32d9704e3b9fa7d7318aa8a3ec56486254ee3f6a95dc",
+    "capture_sha256": "1a8de51b9b0e880b68489e3708278331ecc7518ae15153898226b1901e5d55bf",
+    "comparison_receipt": "artifacts/blue-slot-edit-20261110/root-capture-comparison.json",
+    "comparison_receipt_sha256": "5256f63db11f0821bde9037ceb9df5a4a5f64c5b7fa9bc870a5e20cd82100b97",
+    "scope": "The tested semantic body matches the reached original Cocoon assignment. Map framing is excluded. No native live send was exercised."
+  },
+  "native_policy": "The two unwritten command-area bytes are zeroed. This is explicit serialization policy, not an original constant.",
+  "remaining": [
+    "Preserve received metadata through session and snapshot publications before constructing edits there.",
+    "Qualify caller eligibility, capacity, cost and command ownership.",
+    "Implement and verify the complete editor and paired gameplay."
+  ]
+}
