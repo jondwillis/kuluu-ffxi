@@ -33,6 +33,8 @@ Relay `?format=json` selects outbound frames only. Inbound commands require bina
 Use existing command adapters rather than inferring inbound encoding from snapshot output.
 
 For NPC eligibility, inspect decoded entity kind, look kind/race, position-update receipt, speed, and status in the current full snapshot.
+For mount queries, follow `SceneSnapshot::mount_of`: use `self_mount` for `self_char_id`, and `Entity.mount` for other actors.
+The local player's `Entity.mount == null` does not establish that the player is unmounted.
 Registered server actors, received entities, initialized models, and visible meshes are different sets.
 An eligible snapshot entity does not prove processing; inspect existing consumption diagnostics and rendered output.
 A missing client actor proves nothing about an unloaded zone or the entire server registry.
