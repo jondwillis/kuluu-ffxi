@@ -12,9 +12,20 @@ pub struct CollisionBvh {
     nodes: Vec<BvhNode>,
 
     triangles: Vec<[Vec3; 3]>,
+    source_file_id: Option<u32>,
 }
 
 impl CollisionBvh {
+    pub(crate) fn from_zone_geometry(geom: &MzbCollisionGeometry) -> Self {
+        let mut bvh = Self::from_world_triangles(geom.camera_triangles());
+        bvh.source_file_id = geom.source_file_id();
+        bvh
+    }
+
+    pub(crate) fn source_file_id(&self) -> Option<u32> {
+        self.source_file_id
+    }
+
     pub fn root_aabb(&self) -> Option<(Vec3, Vec3)> {
         self.nodes.first().map(|n| (n.aabb_min, n.aabb_max))
     }
@@ -102,6 +113,7 @@ impl CollisionBvh {
             return Self {
                 nodes: Vec::new(),
                 triangles,
+                source_file_id: None,
             };
         }
 
@@ -121,6 +133,7 @@ impl CollisionBvh {
         Self {
             nodes,
             triangles: reordered,
+            source_file_id: None,
         }
     }
 }
@@ -363,9 +376,8 @@ pub fn build_zone_collision_bvh_system(
         zone_bvh.0 = None;
         return;
     }
-    let tris = geom.camera_triangles();
-    let tri_count = tris.len();
-    let bvh = CollisionBvh::from_world_triangles(tris);
+    let bvh = CollisionBvh::from_zone_geometry(&geom);
+    let tri_count = bvh.triangles.len();
     debug!(
         triangles = tri_count,
         skipped = geom.tri_count() - tri_count,

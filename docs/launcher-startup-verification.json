@@ -1,0 +1,99 @@
+{
+  "bead": "kuluu-next-gtkw",
+  "base_source": "4bba0d20d015425f04189aec81974838a328903a",
+  "scope": "Native LauncherBackdropPlugin startup readiness; no original launcher counterpart or reference fidelity claim.",
+  "source_sha256": {
+    "kuluu/src/view_native/launcher_backdrop.rs": "bcf93cef7324690d9bdae66d4dd71c20b45d30b5c67c94ff4b88d667ae130d8d",
+    "kuluu/src/view_native/collision_bvh.rs": "57655d47d82f1d1c3d57453990663968462dfca84476fd290954196402c85f3d"
+  },
+  "compiler": "rustc 1.97.1 (8bab26f4f 2026-07-14)\nbinary: rustc\ncommit-hash: 8bab26f4f68e0e26f0bb7960be334d5b520ea452\ncommit-date: 2026-07-14\nhost: aarch64-apple-darwin\nrelease: 1.97.1\nLLVM version: 22.1.6",
+  "checks": [
+    {
+      "argv": [
+        "python3",
+        "scripts/cargo.py",
+        "test",
+        "-p",
+        "kuluu",
+        "--lib",
+        "--features",
+        "native-window,relay",
+        "--target-dir",
+        "/Users/jon/src/kuluu/target/idx-check",
+        "-j4",
+        "launcher_backdrop::tests",
+        "--",
+        "--nocapture"
+      ],
+      "session": 35319,
+      "exit_code": 0,
+      "result": "5 passed; 1106 filtered",
+      "log": "tests-final-2.log",
+      "log_sha256": "abb20087ab8fdd2ab97f2539c1b98907f9c4e6869362a966eb251cb14df7c8e8"
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/cargo.py",
+        "test",
+        "-p",
+        "kuluu",
+        "--lib",
+        "--features",
+        "native-window,relay",
+        "--target-dir",
+        "/Users/jon/src/kuluu/target/idx-check",
+        "-j4",
+        "collision_bvh::bvh_tests",
+        "--",
+        "--nocapture"
+      ],
+      "session": 89595,
+      "exit_code": 0,
+      "result": "5 passed; 1106 filtered",
+      "log": "bvh-tests.log",
+      "log_sha256": "6f36f2c43cf85d7bd395214b084ba0e912169baae9c1aad5bbe4d313b9d4e915"
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/cargo.py",
+        "clippy",
+        "-p",
+        "kuluu",
+        "--lib",
+        "--bins",
+        "--features",
+        "native-window,relay",
+        "--target-dir",
+        "/Users/jon/src/kuluu/target/idx-check",
+        "-j4",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "session": 5384,
+      "exit_code": 0,
+      "result": "strict production Clippy passed",
+      "log": "clippy-final.log",
+      "log_sha256": "3ec08add34de584b30c335d71f4190bef2052142f7492f9464d5a81302c60ea3"
+    }
+  ],
+  "test_executable": {
+    "path": "/Users/jon/src/kuluu/target/idx-check/debug/deps/kuluu-08588e81a053f3dd",
+    "sha256": "45d1ba69ae60f5bfd74b3a250652ccab5c7c3f7cebf35179ff4dd6ffaad1c9bb"
+  },
+  "evidence": "artifacts/launcher-startup-20261110/before-observations.json",
+  "retained_intermediate_logs": [
+    "tests.log",
+    "tests-2.log",
+    "tests-final.log",
+    "clippy.log"
+  ],
+  "limitations": [
+    "Two existing asset-backed BVH tests selected default Horizon2023 install and overlays; they establish native algorithm regression coverage only.",
+    "Current-zone DAT provenance does not establish full GPU/asset/lighting readiness.",
+    "Rendered after acceptance and normal navigation/exit remain pending."
+  ],
+  "comment_review": "Owned changed comment reviewed against docs/comment-policy.md; describes concealed backdrop during any unsafe placement retry."
+}
