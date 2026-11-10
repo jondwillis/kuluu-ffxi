@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.18.3",
+  "parent": "kuluu-next-f6s0.18.18",
+  "scope": "Original opcode0x43 SENDTAG allocation, retry, polling, payload sources and admitted two-actor ordering. Research only; no production behavior changed.",
+  "identity": {
+    "game_version": "30261006_0",
+    "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_reference_changes": "none"
+  },
+  "reused_evidence": [
+    "docs/event-bootstrap-handoff-observations.json",
+    "docs/event-message-publication-observations.json",
+    "docs/event-lifecycle-mapping-observations.json",
+    "docs/event-pending-outbox-verification.json"
+  ],
+  "method": {
+    "private_artifacts": "artifacts/event-pending-allocation-20261110",
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-pending-allocation-20261110/verify.py",
+    "verifier_sha256": "ee16ebc4a61195e34d6f7f01ffc88134f54c60e8e81e0c8c3e054babfcc1307a",
+    "interpreter_sha256": "7f9fa745e895aee1f2f39c4d7360d3ca76116545d7d0a3485605797b27cff8c5",
+    "report_sha256": "ef44bcd54cbaf4e3bebc7a4527390dde182095675b1e4ed47a437485b02d9614",
+    "independent_verification_log_sha256": "154a72250b7f93ea1e9c947fc04fd5b8a682f6a685ba73b79170bbc766e18e90",
+    "independent_result": "Root re-execution completed: PASS 19 cases; 3 mutation controls.",
+    "execution": "The actual original opcode handler, packet builder and both field readers execute inside the established selected scheduler/frame chain. Allocation and submission are controlled endpoints.",
+    "provenance": "The October image, reference pin, previous observation identities, interpreter bytes, four complete instruction ranges and opcode dispatch target agree. Declared generated patches, hooks and wrappers do not overlap the selected ranges or dispatch slot.",
+    "provider_limits": [
+      "Allocation produces scripted null/success results and records its call identity, PC and arguments. It is not a tested operating-system allocator.",
+      "Submission records its buffer, size and flag arguments without sending packets or returning a delivery result. Actual UDP delivery and server acknowledgement are unverified.",
+      "Other inherited world/scheduler services retain their already-qualified controlled scopes. The completed protocol helper code does not make every provider native-runtime qualified.",
+      "No operating-system multithreading, first-person world input, rendering, live account or server is involved."
+    ],
+    "coverage": "Every mnemonic in the four selected spans is supported. An unsupported instruction fails as noncoverage. Every allocation sequence is enumerated, and an extra request fails its case. All controlled branch results are present in the terminal report.",
+    "case_total": 19,
+    "mutation_cases": 3
+  },
+  "observations": [
+    {
+      "name": "accepted_mode_zero_submission",
+      "contract": "A successful mode-zero handler allocates packet kind0x5B with two zero ancillary arguments, submits a20-byte record with flag zero, sets the shared pending marker and advances two bytes per instruction invocation.",
+      "isolation": "A direct invocation starting with its yield flag zero confirms that accepted submission does not itself set that flag. Later normal dispatch can set it."
+    },
+    {
+      "name": "null_allocation_preserves_work",
+      "contract": "A null allocation returns without submission, without arming shared pending state and without advancing the caller PC. The handler sets its ordinary yield flag.",
+      "retry": "The original record remains active. One, two and three successive null outcomes each hold the same caller PC. A later successful attempt performs exactly one submission, advances two and arms pending state.",
+      "retry_boundary": "This does not describe general host socket failure or operating-system allocation pressure. Native transport failure remains separately owned and explicitly modeled."
+    },
+    {
+      "name": "retry_uses_latest_sources",
+      "contract": "Failed attempts do not latch packet payload fields. The successful retry reads the latest actor identity/index, event-zone, completion-result and continuation fields.",
+      "proof": "After a controlled null result, changing the actor-index source and completion-result source changes those fields in the next successful record."
+    },
+    {
+      "name": "completed_payload_sources",
+      "contract": "The record carries a32-bit actor identity,16-bit actor index,16-bit event zone,32-bit completion result,16-bit continuation value and a constant16-bit one marker.",
+      "mapping": "Keep existing type-safe session identity/zone/result encoders and qualified byte boundaries. They preserve these sources without exposing raw guest layout to consumers.",
+      "fixture_values": "Controlled identity0x01000001,index9,zone248,result42 and continuation7 are carried exactly. Another retry uses index11 and result77.",
+      "claim_limit": "These field semantics and the packet size do not qualify byte-for-byte framing, key scheduling, transport delivery or every opcode sharing the packet family."
+    },
+    {
+      "name": "mode_one_poll_is_separate",
+      "contract": "Mode one performs no packet allocation or submission. While the shared marker is set, it preserves PC and yields. When the marker is clear, it advances two and yields.",
+      "pc_limit": "The subsequent record retirement tests use the original ordinary END. Clearing an acknowledgement must not itself be treated as an instruction advance."
+    },
+    {
+      "name": "two_actor_ordering",
+      "contract": "Two admitted actors execute mode zero in scheduler order, with distinct buffers and record ownership. Each successful send arms the common marker independently of earlier task retirement.",
+      "consecutive_payloads": "Both same-body and changed-identity fixtures submit their records in that actor order. A null first-actor allocation does not suppress a later actor; recovery produces its submission on the following pass.",
+      "native_relation": "This supports ordered SceneAction/PreparedStep collection and per-actor command results. It does not admit overlapping live triggers that the server or active-event policy rejects."
+    },
+    {
+      "name": "shared_marker_can_hold_another_actor",
+      "contract": "After another actor arms shared pending state, a distinct actor's mode-one instruction holds. Clearing shared state allows the waiting actor's next invocation to advance and yield without any new submission."
+    },
+    {
+      "name": "record_retirement_does_not_drain_marker",
+      "contract": "The executed handler, packet builder and field readers never clear the marker. Further updates after task retirement create no new packets and do not drain pending state.",
+      "ownership": "The acknowledgement/drain writer must be separately owned; it is outside these executed ranges."
+    }
+  ],
+  "mutation_controls": [
+    "Neutralizing the null-allocation branch arms pending state and advances without submission.",
+    "Replacing the successful pending store with zero lets the mode-one poll advance despite submission.",
+    "Neutralizing the held-poll guard releases a held poll unexpectedly."
+  ],
+  "architecture": {
+    "controller": "The existing pure EventVm/canonical scheduler owns opcode invocation, record PC and ordinary yields. Presentation must not advance an acknowledgement-held record.",
+    "submission": "Maintain one typed SceneAction/PreparedStep command owner. Publish commands from executed send operations independently from later polling. Preserve actor ordering and latest-at-send payload semantics.",
+    "markers": "Keep one shared event-scoped pending marker for the qualified opcode. Its input owner must separate pending state from message state and task-specific progress.",
+    "failure": "Do not treat original allocation-null and host socket/queue failure as interchangeable. Preserve native initial-failure withholding/explicit cleanup and array fallibility as separate host policies.",
+    "transport": "Do not map the original submission function's void outcome into an undocumented acknowledgement or network-retry rule. Preserve the acknowledged state until its qualified release input arrives.",
+    "cleanup": "Task retirement alone does not release pending state. Cancellation, active-scope replacement, zone/disconnect and acknowledgement ownership remain explicit integration concerns.",
+    "plugins": "CutscenePlugin and DialogUiPlugin retain current integration. No new plugin or second dispatcher is required for this scoped contract.",
+    "implementation_gate": "Use this address-free specification in a later independent session for any further behavior change. Do not copy layouts or research-adapter addresses into production Rust."
+  },
+  "verification": {
+    "original_execution": "16 ordinary positive/fixture cases plus3 explicit mutation cases (19 total) passed in the private interpreter and root's independent replay.",
+    "native_diagnostics": "The previously reproduced duplicate native loopback UDP submissions and corrected single ordered command owner are covered by docs/event-pending-outbox-verification.json. Unsolicited submap admission is covered separately by the closed .18.18.2 child.",
+    "remaining_native_correction": "No new production discrepancy is established by this research alone. Existing native failure cleanup is a host transport policy, not assumed original allocation behavior."
+  },
+  "remaining_acceptance": [
+    "Pending-state acknowledgement writers and their exact input packet contract were not executed by this scoped handler study.",
+    "Cancellation with a held poll, actual server delivery, framing/sequence ordering on the encrypted map path, rendered cadence and current retail service behavior remain unverified.",
+    "Authored timing where no acknowledgement arrives and simultaneous actual server requests were not exercised; two admitted controlled actors are not proof of live server concurrency.",
+    "Other pending-tag packet families and global completion phases retain their own qualified providers and are not generalized from opcode0x43.",
+    "The pending-command parent and broader event/fidelity work remain open for actual transport/live acceptance. No numerical fidelity ratio is claimed."
+  ],
+  "process_cleanup": "The research produced no owned live-client/account/server process. Root verified the account released before this static work. Private helper/mutation/logs remain in ignored artifacts; no generated game assets or raw dumps entered Git."
+}
