@@ -1427,6 +1427,54 @@ mod actor_state_tests {
     }
 
     #[test]
+    fn maximum_event_id_preserves_full_ordinal_and_independent_request_tag() {
+        for selected_id in [u16::MAX, ffxi_dat::event_dat::EVENT_ID_WILDCARD] {
+            let mut ids = vec![7; 259];
+            ids[258] = selected_id;
+            let mut offsets = vec![0; 259];
+            offsets[258] = 1;
+            let owner = EventBlock {
+                actor: ACTOR,
+                event_ids: ids,
+                event_offsets: offsets,
+                references: vec![],
+                event_data: vec![OP_YIELD_FOREVER, 0x42, OP_YIELD_FOREVER],
+            };
+            let dat = Arc::new(EventDat {
+                blocks: vec![owner.clone()],
+            });
+            let planned = EventVm::owner_blocks(&dat, u16::MAX);
+            assert_eq!(
+                planned
+                    .iter()
+                    .map(|(_, ordinal)| *ordinal)
+                    .collect::<Vec<_>>(),
+                [258]
+            );
+            let mut vm =
+                EventVm::start(&owner, u16::MAX, 5, vec![]).expect("maximum ID is requestable");
+            assert_eq!(vm.initial_tag, 2);
+            assert_eq!(vm.exec_pointer(), 1);
+            vm.attach_scene(dat, ACTOR, EventPosition::default());
+            assert_eq!(vm.step(), StepResult::Waiting);
+            assert!(!vm.cancel_armed(), "full ordinal selected the disarm entry");
+            assert_eq!(
+                vm.active_requests(ACTOR)
+                    .iter()
+                    .map(|(_, tag)| *tag)
+                    .collect::<Vec<_>>(),
+                [2]
+            );
+            assert!(vm.push_request(ACTOR, 8, 1));
+            assert_eq!(vm.step(), StepResult::Waiting);
+            assert_eq!(
+                vm.with_child_vm(ACTOR, 0, |request| request.exec_pointer()),
+                0
+            );
+        }
+    }
+
+    #[test]
     fn shared_cancel_policy_follows_root_then_child_dispatch_order() {
         for (root_marker, child_marker) in [(0x42, 0x2E), (0x2E, 0x42)] {
             let mut program = vec![root_marker, OP_REQSET, 8];

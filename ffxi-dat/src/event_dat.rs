@@ -30,10 +30,8 @@ pub const ZONE_PLAYER_ACTOR: u32 = 0x7FFF_FFF0;
 /// three zone DATs surveyed) and clusters on the master block.
 pub const EVENT_ID_WILDCARD: u16 = 0xFFFE;
 
-/// A placeholder occupying an otherwise-real entry offset. It cannot be
-/// requested by event id, so an exact match on it must not resolve; but the
-/// entry is still a valid REQSET target, because ReqSet indexes TagOffset by
-/// tag byte (research/XiEvents/Event VM Functions.md XiEvent::ReqSet).
+/// Directory ID 65535 remains requestable by exact event lookup.
+/// Request tags independently select directory positions, including entries with this ID.
 pub const EVENT_ID_PLACEHOLDER: u16 = 0xFFFF;
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
@@ -78,9 +76,6 @@ impl EventBlock {
     /// Select the first exact directory ordinal, then the first wildcard ordinal.
     /// The ordinal remains distinct from its offset when multiple entries share bytecode.
     pub fn event_ordinal(&self, event_id: u16) -> Option<usize> {
-        if event_id == EVENT_ID_PLACEHOLDER {
-            return None;
-        }
         self.event_ordinal_exact(event_id)
             .or_else(|| self.event_ordinal_exact(EVENT_ID_WILDCARD))
     }
@@ -93,9 +88,6 @@ impl EventBlock {
 
     /// Return the first exact ordinal only when its paired offset exists.
     pub fn event_ordinal_exact(&self, event_id: u16) -> Option<usize> {
-        if event_id == EVENT_ID_PLACEHOLDER {
-            return None;
-        }
         self.event_ids
             .iter()
             .position(|&id| id == event_id)
@@ -510,7 +502,35 @@ mod tests {
     }
 
     #[test]
-    fn wildcard_entry_matches_any_id_and_placeholder_matches_none() {
+    fn maximum_event_id_uses_exact_then_wildcard_directory_selection() {
+        let mut block = EventBlock {
+            actor: ZONE_PLAYER_ACTOR,
+            event_ids: vec![
+                EVENT_ID_WILDCARD,
+                EVENT_ID_PLACEHOLDER,
+                EVENT_ID_PLACEHOLDER,
+                7,
+            ],
+            event_offsets: vec![0, 2, 4, 6],
+            references: vec![],
+            event_data: vec![0; 7],
+        };
+        assert_eq!(block.event_ordinal_exact(u16::MAX), Some(1));
+        assert_eq!(block.event_ordinal(u16::MAX), Some(1));
+        assert_eq!(block.event_entry_exact(u16::MAX), Some(2));
+        assert_eq!(block.event_entry(u16::MAX), Some(2));
+        assert_eq!(block.event_entry(7), Some(6));
+        block.event_ids[1] = 8;
+        block.event_ids[2] = 9;
+        assert_eq!(block.event_ordinal_exact(u16::MAX), None);
+        assert_eq!(block.event_ordinal(u16::MAX), Some(0));
+        assert_eq!(block.event_entry(u16::MAX), Some(0));
+        block.event_offsets.clear();
+        assert_eq!(block.event_entry(u16::MAX), None);
+    }
+
+    #[test]
+    fn wildcard_entry_matches_unknown_ids_and_preserves_exact_maximum_id() {
         let dat = EventDat::parse(&dat_bytes(&[block_bytes(
             ZONE_PLAYER_ACTOR,
             &[(7, 0), (EVENT_ID_PLACEHOLDER, 2), (EVENT_ID_WILDCARD, 4)],
@@ -528,8 +548,8 @@ mod tests {
         );
         assert_eq!(
             blk.event_entry(EVENT_ID_PLACEHOLDER),
-            None,
-            "a placeholder cannot be requested by id"
+            Some(2),
+            "ID 65535 selects its exact directory entry"
         );
 
         // Without a wildcard present, an unknown id still resolves to nothing.

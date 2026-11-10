@@ -3006,6 +3006,51 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn maximum_event_id_reaches_session_dialog_through_exact_or_wildcard_entry() {
+        for directory_id in [u16::MAX, ffxi_dat::event_dat::EVENT_ID_WILDCARD] {
+            let mut event_ids = vec![7; 260];
+            event_ids[258] = directory_id;
+            event_ids[259] = directory_id;
+            let mut event_offsets = vec![0; 260];
+            event_offsets[258] = 1;
+            event_offsets[259] = 6;
+            let mut session = contract_session(
+                EventDat {
+                    blocks: vec![ffxi_dat::event_dat::EventBlock {
+                        actor: NPC,
+                        event_ids,
+                        event_offsets,
+                        references: vec![0, 1],
+                        event_data: vec![0, 0x1D, 0, 0x80, 0x23, 0, 0x1D, 1, 0x80, 0x23, 0],
+                    }],
+                },
+                248,
+                248,
+            );
+            session.set_player_position(Default::default());
+            let Begin::Frame(dialog) = session
+                .begin(EventTrigger {
+                    event_zone: 248,
+                    text_zone: 248,
+                    unique_no: NPC,
+                    act_index: 54,
+                    event_id: u16::MAX,
+                    params: vec![12, 34],
+                    npc_name: None,
+                })
+                .unwrap()
+            else {
+                panic!("ID 65535 must reach its dialog")
+            };
+            assert_eq!(dialog.event_para, u16::MAX);
+            assert_eq!(dialog.prompt.as_deref(), Some("Balance 12, fare 34"));
+            assert!(session.runner.as_ref().unwrap().frame_displayed());
+            session.clear();
+            assert!(session.active_end().is_none());
+        }
+    }
+
+    #[test]
     fn active_event_admission_preserves_every_parked_runner() {
         let mut motion = vec![0x2C];
         motion.extend(NPC.to_le_bytes());
