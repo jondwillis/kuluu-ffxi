@@ -1,7 +1,7 @@
 {
   "bead": "kuluu-next-wws.31.1.1",
   "base_source": "23bef60d9632795a64d0b228f3395a697bd71946",
-  "scope": "Native CPU per-camera admission correction. Rendered acceptance remains open. No original mount timing or shadow-rendering fidelity claim.",
+  "scope": "Native CPU and rendered per-camera admission correction. Original mount timing and full shadow fidelity remain open.",
   "contract": "Selectable LocalMountViewVisibilityPlugin filters only current local mount FfxiActorMeshChild Mesh3d entries from OperatorCamera after CheckVisibility. FirstPerson+Done and unlocked CutsceneMode authority are required. Missing providers or unavailable identity leave admission unchanged. No global visibility, layers, materials, rider fade or restore cache changes.",
   "source_sha256": {
     "kuluu-render/src/local_mount_view_visibility.rs": "8401ecc586fdf220153f29f6802d4d892bf0186bc02fd83de61c07beb6536089",
@@ -77,8 +77,8 @@
   "limits": [
     "Manual populated light-list checks prove preservation, not actual shadow rendering.",
     "Current constructors are covered without NoCpuCulling; GPU-only admission is outside this capability.",
-    "Fresh matched native rendered before/after acceptance remains open.",
-    "Parent mount transition timing, reference fidelity and full shadow acceptance remain separate."
+    "Parent mount transition timing, reference fidelity and full shadow acceptance remain separate.",
+    "Natural world time differs between rendered runs. Acceptance covers local mount geometry, not lighting or whole-frame pixel parity."
   ],
   "comment_review": "Own changed rustdoc and comments reviewed against docs/comment-policy.md. No unrelated comment edits.",
   "artifact_directory": "artifacts/local-mount-view-visibility-20261110",
@@ -102,6 +102,32 @@
     "cleanup": "PID 22702 exited zero and was reaped after typed logout, observed launcher and normal close. Offline; endpoints absent.",
     "restoration": "Four guarded UPDATEs restored six fields. All 31 tables exactly match original snapshot 2520f00d9ae0376e6914613a7126912135291cf056e82350b08761acd3d21f8b.",
     "failed_preparations": "Original trial used remote Entity.mount for self. V2 expected logical dimensions as physical pixels. Both failures and their exact restorations are preserved.",
-    "acceptance": "AFTER rendering remains open. No reference timing or shadow-fidelity claim."
+    "acceptance": "BEFORE reproduction verified. Matched native AFTER geometry acceptance is recorded below; original timing and full shadow fidelity remain open."
+  },
+  "native_after": {
+    "source": "0b1fc63",
+    "app_sha256": "05dbdf2edb5a49272c7084b52189b8bdecb62b51992e69807d94f7f41e53ef47",
+    "stable_build_session": 98058,
+    "stable_build_exit_code": 0,
+    "trial_session": 79486,
+    "trial_exit_code": 0,
+    "artifact_directory": "artifacts/local-mount-native-20261110/after/native",
+    "comparison": "artifacts/local-mount-native-20261110/comparison.json",
+    "comparison_sha256": "d35f6376a0ffb9aaf005cd15e90f7a2347f77fae5c430e955b1b6bfdd0f95fa7",
+    "observed": "Root inspected all eight BEFORE/AFTER frames. BEFORE mount obstructs both first-person frames. AFTER rider, mount and saddle are absent from both first-person frames. Mounted geometry remains visible in both AFTER Chase frames.",
+    "captures_sha256": {
+      "chase-before.png": "5123b862b33e2aafcd9dd56bf8814a2abac95df689f63ef495ee1f3f9defab2c",
+      "first-person-0.png": "2d5e8aa26e7b58f598fef2848a96d3243ada525b784d057819d16c3c74f36243",
+      "first-person-1.png": "70c6b87423630f32435d11cfa981c7c9716d5cc79bd2af999e75a1c3f50ed94e",
+      "chase-restored.png": "5fb06eb85255328365b2346c056bcfd4fe54b3caacf8e114eca28448e12b9d75"
+    },
+    "capture_route": "All four captures admitted offscreen_image with one retargeted camera. Every capture restored one saved camera.",
+    "cleanup": "PID 95490 logged out to the observed launcher, closed normally and was reaped with exit zero. Account offline; endpoints absent.",
+    "restoration": "Four guarded UPDATEs restored six fields. All 31 tables exactly match original snapshot 2520f00d9ae0376e6914613a7126912135291cf056e82350b08761acd3d21f8b.",
+    "restoration_session": 14108,
+    "restoration_exit_code": 0,
+    "stable_build_receipt": "artifacts/local-mount-native-20261110/after-build/stable-result.json",
+    "retained_build_failure": "Session 9550 compiled successfully but exited two after detecting concurrent tracked-file edits. That executable was not used for acceptance.",
+    "acceptance": "Native view-only geometry correction verified. Parent timing, reference fidelity and full shadow acceptance remain open."
   }
 }
