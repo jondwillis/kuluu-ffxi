@@ -492,12 +492,27 @@ pub fn spawn_scrollbar(parent: &mut ChildSpawnerCommands, track: impl Bundle, th
 /// Where the thumb sits and how much of the list the page covers, as fractions
 /// of the track. `None` for a list that fits on one page and so has no bar.
 pub fn thumb_geometry(start: usize, total: usize) -> Option<(f32, f32)> {
-    (total > LIST_ROWS).then(|| (start as f32 / total as f32, LIST_ROWS as f32 / total as f32))
+    thumb_geometry_for(start, total, LIST_ROWS)
+}
+
+fn thumb_geometry_for(start: usize, total: usize, page_size: usize) -> Option<(f32, f32)> {
+    (total > page_size).then(|| (start as f32 / total as f32, page_size as f32 / total as f32))
 }
 
 /// Drive a scrollbar spawned by [`spawn_scrollbar`] from the page it reports.
 pub fn apply_scrollbar(track: &mut Node, thumb: &mut Node, start: usize, total: usize) {
-    let Some((top, height)) = thumb_geometry(start, total) else {
+    apply_scrollbar_page(track, thumb, start, total, LIST_ROWS);
+}
+
+/// Supply the visible row count when a shared list has a nonstandard page size.
+pub fn apply_scrollbar_page(
+    track: &mut Node,
+    thumb: &mut Node,
+    start: usize,
+    total: usize,
+    page_size: usize,
+) {
+    let Some((top, height)) = thumb_geometry_for(start, total, page_size) else {
         if track.display != Display::None {
             track.display = Display::None;
         }

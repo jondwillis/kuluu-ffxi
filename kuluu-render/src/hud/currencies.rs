@@ -94,6 +94,21 @@ pub struct CurrencyCell {
     pub value: bool,
 }
 
+/// The list's current page offset, shared by its rows and scrollbar.
+#[derive(Resource, Default)]
+pub struct CurrencyViewport {
+    start: usize,
+}
+
+#[derive(Component)]
+pub struct CurrencyScrollTrack;
+
+#[derive(Component)]
+pub struct CurrencyScrollThumb;
+
+#[derive(Component)]
+struct CurrencyBullet;
+
 /// Reference frame c000: a list panel at the top left, under the help bar,
 /// with labels left and totals right.
 pub fn spawn_currency_panel(mut commands: Commands) {
@@ -118,10 +133,39 @@ pub fn spawn_currency_panel(mut commands: Commands) {
             for slot in 0..CURRENCY_VISIBLE_ROWS {
                 p.spawn(Node {
                     flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::Center,
                     column_gap: Val::Px(12.0),
                     ..default()
                 })
                 .with_children(|r| {
+                    // OBSERVED: Reference Currencies rows have these same three circle tones.
+                    r.spawn((
+                        CurrencyBullet,
+                        Node {
+                            width: Val::Px(7.0),
+                            height: Val::Px(7.0),
+                            border: UiRect::all(Val::Px(1.0)),
+                            border_radius: BorderRadius::all(Val::Percent(50.0)),
+                            flex_shrink: 0.0,
+                            ..default()
+                        },
+                        BackgroundColor(Color::srgb_u8(115, 129, 87)),
+                        BorderColor::all(Color::srgb_u8(86, 99, 49)),
+                        bevy::picking::Pickable::IGNORE,
+                    ))
+                    .with_child((
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: Val::Px(1.0),
+                            top: Val::Px(1.0),
+                            width: Val::Px(5.0),
+                            height: Val::Px(5.0),
+                            border_radius: BorderRadius::all(Val::Percent(50.0)),
+                            ..default()
+                        },
+                        BackgroundColor(Color::srgb_u8(149, 179, 90)),
+                        bevy::picking::Pickable::IGNORE,
+                    ));
                     for (value, width, justify) in
                         [(false, 260.0, Justify::Left), (true, 60.0, Justify::Right)]
                     {
@@ -139,27 +183,46 @@ pub fn spawn_currency_panel(mut commands: Commands) {
                     }
                 });
             }
+            p.spawn((
+                bevy::picking::Pickable::IGNORE,
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: Val::Px(-2.0),
+                    top: Val::Px(-1.0),
+                    bottom: Val::Px(-1.0),
+                    width: Val::Px(8.0),
+                    justify_content: JustifyContent::Center,
+                    ..default()
+                },
+            ))
+            .with_children(|dock| {
+                super::list_view::spawn_scrollbar(dock, CurrencyScrollTrack, CurrencyScrollThumb);
+            });
         });
+}
+
+fn open_page(mode: &InputMode) -> Option<(u8, usize)> {
+    match mode {
+        InputMode::Menu(stack) => stack.current().and_then(|l| match l.kind {
+            MenuKind::Currencies { page } => Some((page, l.cursor)),
+            _ => None,
+        }),
+        _ => None,
+    }
 }
 
 pub fn update_currency_panel(
     mode: Res<InputMode>,
     state: Res<SceneState>,
     text: Res<CurrencyText>,
-    mut start: Local<usize>,
+    mut start: ResMut<CurrencyViewport>,
     mut panel_q: Query<&mut Node, (With<CurrencyPanel>, Without<CurrencyCell>)>,
     mut cell_q: Query<(&CurrencyCell, &mut Text, &mut TextColor)>,
 ) {
     let Ok(mut panel) = panel_q.single_mut() else {
         return;
     };
-    let open = match &*mode {
-        InputMode::Menu(stack) => stack.current().and_then(|l| match l.kind {
-            MenuKind::Currencies { page } => Some((page, l.cursor)),
-            _ => None,
-        }),
-        _ => None,
-    };
+    let open = open_page(&mode);
     let want = if open.is_some() {
         Display::Flex
     } else {
@@ -169,13 +232,13 @@ pub fn update_currency_panel(
         panel.display = want;
     }
     let Some((page, cursor)) = open else {
-        *start = 0;
+        start.start = 0;
         return;
     };
     let rows = currency_rows(page);
-    *start = window_start(*start, cursor, rows.len());
+    start.start = window_start(start.start, cursor, rows.len());
     for (cell, mut label, mut color) in cell_q.iter_mut() {
-        let index = *start + cell.slot;
+        let index = start.start + cell.slot;
         let want_text = match rows.get(index) {
             Some(row) if cell.value => currency_value(&state.snapshot, page, row).to_string(),
             Some(row) => {
@@ -197,6 +260,29 @@ pub fn update_currency_panel(
             color.0 = want_color;
         }
     }
+}
+
+/// Report the shared Currency page window without taking over list input.
+pub fn update_currency_scrollbar(
+    mode: Res<InputMode>,
+    start: Res<CurrencyViewport>,
+    mut track_q: Query<&mut Node, (With<CurrencyScrollTrack>, Without<CurrencyScrollThumb>)>,
+    mut thumb_q: Query<&mut Node, (With<CurrencyScrollThumb>, Without<CurrencyScrollTrack>)>,
+) {
+    let (Ok(mut track), Ok(mut thumb)) = (track_q.single_mut(), thumb_q.single_mut()) else {
+        return;
+    };
+    let Some((page, _)) = open_page(&mode) else {
+        track.display = Display::None;
+        return;
+    };
+    super::list_view::apply_scrollbar_page(
+        &mut track,
+        &mut thumb,
+        start.start,
+        currency_rows(page).len(),
+        CURRENCY_VISIBLE_ROWS,
+    );
 }
 
 pub const CURRENCIES_1_ROWS: &[CurrencyRow] = &[
@@ -269,11 +355,11 @@ pub const CURRENCIES_1_ROWS: &[CurrencyRow] = &[
     row(187, 773, Some(CurrencyField::i32(148))), // Zeni
     row(188, 774, Some(CurrencyField::i32(152))), // Jettons
     row(189, 775, Some(CurrencyField::i32(156))), // Therion Ichor
-    row(215, 811, None), // Bloodshed Plans Stored
-    row(216, 812, None), // Umbrage Plans Stored
-    row(217, 813, None), // Ritualistic Plans Stored
-    row(218, 814, None), // Tutelary Plans Stored
-    row(219, 815, None), // Primacy Plans Stored
+    row(215, 811, None),                        // Bloodshed Plans Stored
+    row(216, 812, None),                        // Umbrage Plans Stored
+    row(217, 813, None),                        // Ritualistic Plans Stored
+    row(218, 814, None),                        // Tutelary Plans Stored
+    row(219, 815, None),                        // Primacy Plans Stored
     row(190, 776, Some(CurrencyField::i32(160))), // Allied Notes
     row(208, 794, Some(CurrencyField::u8(187))), // Op Credits
     row(197, 783, Some(CurrencyField::i32(168))), // Cruor
@@ -302,96 +388,96 @@ pub const CURRENCIES_1_ROWS: &[CurrencyRow] = &[
 ];
 
 pub const CURRENCIES_2_ROWS: &[CurrencyRow] = &[
-    row(191, 777, Some(CurrencyField::i32(0))), // Bayld
-    row(209, 795, Some(CurrencyField::u8(6))), // Coalition Imprimaturs
-    row(192, 778, Some(CurrencyField::u16(4))), // Kinetic Units
-    row(193, 779, Some(CurrencyField::i32(8))), // Obsidian Fragments
-    row(194, 780, Some(CurrencyField::u16(12))), // Lebondopt Wings Stored
-    row(195, 781, Some(CurrencyField::u16(14))), // Pulchridopt Wings Stored
-    row(445, 923, Some(CurrencyField::u16(68))), // Mellidopt Wings Stored
-    row(350, 839, Some(CurrencyField::u8(20))), // Ghastly Stones Stored
-    row(351, 840, Some(CurrencyField::u8(21))), // Ghastly Stones +1 Stored
-    row(352, 841, Some(CurrencyField::u8(22))), // Ghastly Stones +2 Stored
-    row(353, 842, Some(CurrencyField::u8(23))), // Verdigris Stones Stored
-    row(354, 843, Some(CurrencyField::u8(24))), // Verdigris Stones +1 Stored
-    row(355, 844, Some(CurrencyField::u8(25))), // Verdigris Stones +2 Stored
-    row(356, 845, Some(CurrencyField::u8(26))), // Wailing Stones Stored
-    row(357, 846, Some(CurrencyField::u8(27))), // Wailing Stones +1 Stored
-    row(358, 847, Some(CurrencyField::u8(28))), // Wailing Stones +2 Stored
-    row(359, 848, Some(CurrencyField::u8(29))), // Snowslit Stones Stored
-    row(360, 849, Some(CurrencyField::u8(30))), // Snowslit Stones +1 Stored
-    row(361, 850, Some(CurrencyField::u8(31))), // Snowslit Stones +2 Stored
-    row(362, 851, Some(CurrencyField::u8(32))), // Snowtip Stones Stored
-    row(363, 852, Some(CurrencyField::u8(33))), // Snowtip Stones +1 Stored
-    row(364, 853, Some(CurrencyField::u8(34))), // Snowtip Stones +2 Stored
-    row(365, 854, Some(CurrencyField::u8(35))), // Snowdim Stones Stored
-    row(366, 855, Some(CurrencyField::u8(36))), // Snowdim Stones +1 Stored
-    row(367, 856, Some(CurrencyField::u8(37))), // Snowdim Stones +2 Stored
-    row(368, 857, Some(CurrencyField::u8(38))), // Snoworb Stones Stored
-    row(369, 858, Some(CurrencyField::u8(39))), // Snoworb Stones +1 Stored
-    row(370, 859, Some(CurrencyField::u8(40))), // Snoworb Stones +2 Stored
-    row(371, 860, Some(CurrencyField::u8(41))), // Leafslit Stones Stored
-    row(372, 861, Some(CurrencyField::u8(42))), // Leafslit Stones +1 Stored
-    row(373, 862, Some(CurrencyField::u8(43))), // Leafslit Stones +2 Stored
-    row(374, 863, Some(CurrencyField::u8(44))), // Leaftip Stones Stored
-    row(375, 864, Some(CurrencyField::u8(45))), // Leaftip Stones +1 Stored
-    row(376, 865, Some(CurrencyField::u8(46))), // Leaftip Stones +2 Stored
-    row(377, 866, Some(CurrencyField::u8(47))), // Leafdim Stones Stored
-    row(378, 867, Some(CurrencyField::u8(48))), // Leafdim Stones +1 Stored
-    row(379, 868, Some(CurrencyField::u8(49))), // Leafdim Stones +2 Stored
-    row(380, 869, Some(CurrencyField::u8(50))), // Leaforb Stones Stored
-    row(381, 870, Some(CurrencyField::u8(51))), // Leaforb Stones +1 Stored
-    row(382, 871, Some(CurrencyField::u8(52))), // Leaforb Stones +2 Stored
-    row(383, 872, Some(CurrencyField::u8(53))), // Duskslit Stones Stored
-    row(384, 873, Some(CurrencyField::u8(54))), // Duskslit Stones +1 Stored
-    row(385, 874, Some(CurrencyField::u8(55))), // Duskslit Stones +2 Stored
-    row(386, 875, Some(CurrencyField::u8(56))), // Dusktip Stones Stored
-    row(387, 876, Some(CurrencyField::u8(57))), // Dusktip Stones +1 Stored
-    row(388, 877, Some(CurrencyField::u8(58))), // Dusktip Stones +2 Stored
-    row(389, 878, Some(CurrencyField::u8(59))), // Duskdim Stones Stored
-    row(390, 879, Some(CurrencyField::u8(60))), // Duskdim Stones +1 Stored
-    row(391, 880, Some(CurrencyField::u8(61))), // Duskdim Stones +2 Stored
-    row(392, 881, Some(CurrencyField::u8(62))), // Duskorb Stones Stored
-    row(393, 882, Some(CurrencyField::u8(63))), // Duskorb Stones +1 Stored
-    row(394, 883, Some(CurrencyField::u8(64))), // Duskorb Stones +2 Stored
-    row(196, 782, Some(CurrencyField::i32(16))), // Mweya Plasm Corpuscles
-    row(454, 940, Some(CurrencyField::i32(72))), // Escha Silt
-    row(455, 941, Some(CurrencyField::u16(70))), // Escha Beads
-    row(468, 981, Some(CurrencyField::u8(65))), // Pellucid Stones Stored
-    row(469, 982, Some(CurrencyField::u8(66))), // Fern Stones Stored
-    row(470, 983, Some(CurrencyField::u8(67))), // Taupe Stones Stored
-    row(471, 984, Some(CurrencyField::i32(76))), // Potpourri
-    row(485, 1013, Some(CurrencyField::i32(92))), // Crafter Points
-    row(486, 1014, Some(CurrencyField::u8(96))), // Fire Crystals Set
-    row(487, 1015, Some(CurrencyField::u8(97))), // Ice Crystals Set
-    row(488, 1016, Some(CurrencyField::u8(98))), // Wind Crystals Set
-    row(489, 1017, Some(CurrencyField::u8(99))), // Earth Crystals Set
-    row(490, 1018, Some(CurrencyField::u8(100))), // Lightning Crystals Set
-    row(491, 1019, Some(CurrencyField::u8(101))), // Water Crystals Set
-    row(492, 1020, Some(CurrencyField::u8(102))), // Light Crystals Set
-    row(493, 1021, Some(CurrencyField::u8(103))), // Dark Crystals Set
-    row(494, 1022, Some(CurrencyField::u8(104))), // MC-I-SR01s Set
-    row(495, 1023, Some(CurrencyField::u8(105))), // MC-I-SR02s Set
-    row(496, 1024, Some(CurrencyField::u8(106))), // MC-I-SR03s Set
-    row(497, 1025, Some(CurrencyField::u8(107))), // Liquefactions Spheres Set
-    row(498, 1026, Some(CurrencyField::u8(108))), // Induration Spheres Set
-    row(499, 1027, Some(CurrencyField::u8(109))), // Detonation Spheres Set
-    row(500, 1028, Some(CurrencyField::u8(110))), // Scission Spheres Set
-    row(501, 1029, Some(CurrencyField::u8(111))), // Impaction Spheres Set
-    row(502, 1030, Some(CurrencyField::u8(112))), // Reverberation Spheres Set
-    row(503, 1031, Some(CurrencyField::u8(113))), // Transfixion Spheres Set
-    row(504, 1032, Some(CurrencyField::u8(114))), // Compression Spheres Set
-    row(505, 1033, Some(CurrencyField::u8(115))), // Fusion Spheres Set
-    row(506, 1034, Some(CurrencyField::u8(116))), // Distortion Spheres Set
-    row(507, 1035, Some(CurrencyField::u8(117))), // Fragmentation Spheres Set
-    row(508, 1036, Some(CurrencyField::u8(118))), // Gravitation Spheres Set
-    row(509, 1037, Some(CurrencyField::u8(119))), // Light Spheres Set
-    row(510, 1038, Some(CurrencyField::u8(120))), // Darkness Spheres Set
-    row(481, 1009, Some(CurrencyField::i32(80))), // Hallmarks
-    row(482, 1010, Some(CurrencyField::i32(84))), // Total Hallmarks
-    row(483, 1011, Some(CurrencyField::i32(88))), // Badges of Gallantry
+    row(191, 777, Some(CurrencyField::i32(0))),    // Bayld
+    row(209, 795, Some(CurrencyField::u8(6))),     // Coalition Imprimaturs
+    row(192, 778, Some(CurrencyField::u16(4))),    // Kinetic Units
+    row(193, 779, Some(CurrencyField::i32(8))),    // Obsidian Fragments
+    row(194, 780, Some(CurrencyField::u16(12))),   // Lebondopt Wings Stored
+    row(195, 781, Some(CurrencyField::u16(14))),   // Pulchridopt Wings Stored
+    row(445, 923, Some(CurrencyField::u16(68))),   // Mellidopt Wings Stored
+    row(350, 839, Some(CurrencyField::u8(20))),    // Ghastly Stones Stored
+    row(351, 840, Some(CurrencyField::u8(21))),    // Ghastly Stones +1 Stored
+    row(352, 841, Some(CurrencyField::u8(22))),    // Ghastly Stones +2 Stored
+    row(353, 842, Some(CurrencyField::u8(23))),    // Verdigris Stones Stored
+    row(354, 843, Some(CurrencyField::u8(24))),    // Verdigris Stones +1 Stored
+    row(355, 844, Some(CurrencyField::u8(25))),    // Verdigris Stones +2 Stored
+    row(356, 845, Some(CurrencyField::u8(26))),    // Wailing Stones Stored
+    row(357, 846, Some(CurrencyField::u8(27))),    // Wailing Stones +1 Stored
+    row(358, 847, Some(CurrencyField::u8(28))),    // Wailing Stones +2 Stored
+    row(359, 848, Some(CurrencyField::u8(29))),    // Snowslit Stones Stored
+    row(360, 849, Some(CurrencyField::u8(30))),    // Snowslit Stones +1 Stored
+    row(361, 850, Some(CurrencyField::u8(31))),    // Snowslit Stones +2 Stored
+    row(362, 851, Some(CurrencyField::u8(32))),    // Snowtip Stones Stored
+    row(363, 852, Some(CurrencyField::u8(33))),    // Snowtip Stones +1 Stored
+    row(364, 853, Some(CurrencyField::u8(34))),    // Snowtip Stones +2 Stored
+    row(365, 854, Some(CurrencyField::u8(35))),    // Snowdim Stones Stored
+    row(366, 855, Some(CurrencyField::u8(36))),    // Snowdim Stones +1 Stored
+    row(367, 856, Some(CurrencyField::u8(37))),    // Snowdim Stones +2 Stored
+    row(368, 857, Some(CurrencyField::u8(38))),    // Snoworb Stones Stored
+    row(369, 858, Some(CurrencyField::u8(39))),    // Snoworb Stones +1 Stored
+    row(370, 859, Some(CurrencyField::u8(40))),    // Snoworb Stones +2 Stored
+    row(371, 860, Some(CurrencyField::u8(41))),    // Leafslit Stones Stored
+    row(372, 861, Some(CurrencyField::u8(42))),    // Leafslit Stones +1 Stored
+    row(373, 862, Some(CurrencyField::u8(43))),    // Leafslit Stones +2 Stored
+    row(374, 863, Some(CurrencyField::u8(44))),    // Leaftip Stones Stored
+    row(375, 864, Some(CurrencyField::u8(45))),    // Leaftip Stones +1 Stored
+    row(376, 865, Some(CurrencyField::u8(46))),    // Leaftip Stones +2 Stored
+    row(377, 866, Some(CurrencyField::u8(47))),    // Leafdim Stones Stored
+    row(378, 867, Some(CurrencyField::u8(48))),    // Leafdim Stones +1 Stored
+    row(379, 868, Some(CurrencyField::u8(49))),    // Leafdim Stones +2 Stored
+    row(380, 869, Some(CurrencyField::u8(50))),    // Leaforb Stones Stored
+    row(381, 870, Some(CurrencyField::u8(51))),    // Leaforb Stones +1 Stored
+    row(382, 871, Some(CurrencyField::u8(52))),    // Leaforb Stones +2 Stored
+    row(383, 872, Some(CurrencyField::u8(53))),    // Duskslit Stones Stored
+    row(384, 873, Some(CurrencyField::u8(54))),    // Duskslit Stones +1 Stored
+    row(385, 874, Some(CurrencyField::u8(55))),    // Duskslit Stones +2 Stored
+    row(386, 875, Some(CurrencyField::u8(56))),    // Dusktip Stones Stored
+    row(387, 876, Some(CurrencyField::u8(57))),    // Dusktip Stones +1 Stored
+    row(388, 877, Some(CurrencyField::u8(58))),    // Dusktip Stones +2 Stored
+    row(389, 878, Some(CurrencyField::u8(59))),    // Duskdim Stones Stored
+    row(390, 879, Some(CurrencyField::u8(60))),    // Duskdim Stones +1 Stored
+    row(391, 880, Some(CurrencyField::u8(61))),    // Duskdim Stones +2 Stored
+    row(392, 881, Some(CurrencyField::u8(62))),    // Duskorb Stones Stored
+    row(393, 882, Some(CurrencyField::u8(63))),    // Duskorb Stones +1 Stored
+    row(394, 883, Some(CurrencyField::u8(64))),    // Duskorb Stones +2 Stored
+    row(196, 782, Some(CurrencyField::i32(16))),   // Mweya Plasm Corpuscles
+    row(454, 940, Some(CurrencyField::i32(72))),   // Escha Silt
+    row(455, 941, Some(CurrencyField::u16(70))),   // Escha Beads
+    row(468, 981, Some(CurrencyField::u8(65))),    // Pellucid Stones Stored
+    row(469, 982, Some(CurrencyField::u8(66))),    // Fern Stones Stored
+    row(470, 983, Some(CurrencyField::u8(67))),    // Taupe Stones Stored
+    row(471, 984, Some(CurrencyField::i32(76))),   // Potpourri
+    row(485, 1013, Some(CurrencyField::i32(92))),  // Crafter Points
+    row(486, 1014, Some(CurrencyField::u8(96))),   // Fire Crystals Set
+    row(487, 1015, Some(CurrencyField::u8(97))),   // Ice Crystals Set
+    row(488, 1016, Some(CurrencyField::u8(98))),   // Wind Crystals Set
+    row(489, 1017, Some(CurrencyField::u8(99))),   // Earth Crystals Set
+    row(490, 1018, Some(CurrencyField::u8(100))),  // Lightning Crystals Set
+    row(491, 1019, Some(CurrencyField::u8(101))),  // Water Crystals Set
+    row(492, 1020, Some(CurrencyField::u8(102))),  // Light Crystals Set
+    row(493, 1021, Some(CurrencyField::u8(103))),  // Dark Crystals Set
+    row(494, 1022, Some(CurrencyField::u8(104))),  // MC-I-SR01s Set
+    row(495, 1023, Some(CurrencyField::u8(105))),  // MC-I-SR02s Set
+    row(496, 1024, Some(CurrencyField::u8(106))),  // MC-I-SR03s Set
+    row(497, 1025, Some(CurrencyField::u8(107))),  // Liquefactions Spheres Set
+    row(498, 1026, Some(CurrencyField::u8(108))),  // Induration Spheres Set
+    row(499, 1027, Some(CurrencyField::u8(109))),  // Detonation Spheres Set
+    row(500, 1028, Some(CurrencyField::u8(110))),  // Scission Spheres Set
+    row(501, 1029, Some(CurrencyField::u8(111))),  // Impaction Spheres Set
+    row(502, 1030, Some(CurrencyField::u8(112))),  // Reverberation Spheres Set
+    row(503, 1031, Some(CurrencyField::u8(113))),  // Transfixion Spheres Set
+    row(504, 1032, Some(CurrencyField::u8(114))),  // Compression Spheres Set
+    row(505, 1033, Some(CurrencyField::u8(115))),  // Fusion Spheres Set
+    row(506, 1034, Some(CurrencyField::u8(116))),  // Distortion Spheres Set
+    row(507, 1035, Some(CurrencyField::u8(117))),  // Fragmentation Spheres Set
+    row(508, 1036, Some(CurrencyField::u8(118))),  // Gravitation Spheres Set
+    row(509, 1037, Some(CurrencyField::u8(119))),  // Light Spheres Set
+    row(510, 1038, Some(CurrencyField::u8(120))),  // Darkness Spheres Set
+    row(481, 1009, Some(CurrencyField::i32(80))),  // Hallmarks
+    row(482, 1010, Some(CurrencyField::i32(84))),  // Total Hallmarks
+    row(483, 1011, Some(CurrencyField::i32(88))),  // Badges of Gallantry
     row(511, 1039, Some(CurrencyField::i32(124))), // Silver A.M.A.N. Vouchers Stored
-    row(512, 1040, Some(CurrencyField::u8(7))), // Mystical Canteens
+    row(512, 1040, Some(CurrencyField::u8(7))),    // Mystical Canteens
     row(513, 1041, Some(CurrencyField::i32(128))), // Domain Points
     row(514, 1042, Some(CurrencyField::i32(132))), // Domain Points Earned Today
     row(519, 1087, Some(CurrencyField::i32(136))), // Moogle Segments
@@ -403,6 +489,7 @@ pub const CURRENCIES_2_ROWS: &[CurrencyRow] = &[
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::input_mode::MenuStack;
 
     /// Reference frames c000-c105, d000-d100: 99 and 97 rows.
     #[test]
@@ -426,8 +513,56 @@ mod tests {
         assert_eq!(window_start(0, 7, 99), 0);
         assert_eq!(window_start(0, 8, 99), 1);
         assert_eq!(window_start(91, 98, 99), 91);
-        assert_eq!(window_start(91, 0, 99), 0, "Down on the last row wraps to the top");
-        assert_eq!(window_start(0, 98, 99), 91, "Up on the first row shows the end");
+        assert_eq!(
+            window_start(91, 0, 99),
+            0,
+            "Down on the last row wraps to the top"
+        );
+        assert_eq!(
+            window_start(0, 98, 99),
+            91,
+            "Up on the first row shows the end"
+        );
+    }
+
+    #[test]
+    fn rows_and_scrollbar_share_the_currency_window() {
+        let mut app = App::new();
+        app.init_resource::<CurrencyViewport>()
+            .init_resource::<SceneState>()
+            .init_resource::<CurrencyText>()
+            .insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::Currencies {
+                page: 1,
+            })))
+            .add_systems(Startup, spawn_currency_panel)
+            .add_systems(
+                Update,
+                (update_currency_panel, update_currency_scrollbar).chain(),
+            );
+        app.update();
+        let mut mode = app.world_mut().resource_mut::<InputMode>();
+        let InputMode::Menu(stack) = &mut *mode else {
+            unreachable!()
+        };
+        stack.current_mut().unwrap().cursor = CURRENCY_VISIBLE_ROWS;
+        app.update();
+        assert_eq!(app.world().resource::<CurrencyViewport>().start, 1);
+        let mut track_q = app
+            .world_mut()
+            .query_filtered::<&Node, With<CurrencyScrollTrack>>();
+        assert_eq!(track_q.single(app.world()).unwrap().display, Display::Flex);
+        let mut thumb_q = app
+            .world_mut()
+            .query_filtered::<&Node, With<CurrencyScrollThumb>>();
+        let thumb = thumb_q.single(app.world()).unwrap();
+        assert_eq!(thumb.top, Val::Percent(100.0 / 99.0));
+        assert_eq!(thumb.height, Val::Percent(800.0 / 99.0));
+        let mut bullets = app.world_mut().query::<&CurrencyBullet>();
+        assert_eq!(bullets.iter(app.world()).count(), CURRENCY_VISIBLE_ROWS);
+        app.insert_resource(InputMode::World);
+        app.update();
+        assert_eq!(track_q.single(app.world()).unwrap().display, Display::None);
+        assert_eq!(app.world().resource::<CurrencyViewport>().start, 0);
     }
 
     #[test]
@@ -438,7 +573,10 @@ mod tests {
         snap.currencies_2 = vec![0; 156];
         snap.currencies_2[0..4].copy_from_slice(&1234i32.to_le_bytes());
         assert_eq!(currency_value(&snap, 2, &bayld), 1234);
-        let plans = CURRENCIES_1_ROWS.iter().find(|r| r.value.is_none()).unwrap();
+        let plans = CURRENCIES_1_ROWS
+            .iter()
+            .find(|r| r.value.is_none())
+            .unwrap();
         assert_eq!(currency_value(&snap, 1, plans), 0);
     }
 }

@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.9.5",
+  "base_commit": "291093a1a2e48b28cb0d83c3d3464214c8113131",
+  "scope": "Retain the Status list beside an open Currencies list, and provide the observed bullets and scrolling indicator.",
+  "observed_specification": {
+    "prior": "artifacts/zdd92-currencies-20261030/findings.md",
+    "fresh_reference": "artifacts/currency-status-20261110/reference",
+    "initial_state": "Owned account1004, char7 Shadecheck, zone4, existing GM5, unchanged pose. No fixture, inventory, job, GM or clock mutation.",
+    "input_order": [
+      "Open Command menu from the inspected world.",
+      "Select Status, enter its list, and select Currencies.",
+      "Activate Currencies after inspecting the selected row.",
+      "Press Down eight times from row zero to row eight, causing a one-row scroll.",
+      "Press Escape and observe the retained Status selection."
+    ],
+    "required_structure": [
+      "The Status parent remains visible on the right while evitem Currencies is open.",
+      "Currencies remains highlighted in its parent, without replacing child input.",
+      "Eight green row bullets appear at the initial viewport.",
+      "The scrollbar appears at the right and reports the eight-of-99-row viewport.",
+      "Down eight times from zero displays Ancient Beastcoins Stored and its observed help.",
+      "Escape removes Currencies and returns to Status with Currencies selected."
+    ],
+    "tolerances": "Structure, labels, help, parent selection, visible row count and scroll transition are exact. This task defines no whole-frame similarity score or font/panel-geometry tolerance.",
+    "decoration_color": [
+      {
+        "role": "center",
+        "observed_srgb": [149, 179, 90]
+      },
+      {
+        "role": "body",
+        "observed_srgb": [115, 129, 87]
+      },
+      {
+        "role": "edge",
+        "observed_srgb": [86, 99, 49]
+      }
+    ]
+  },
+  "reference_identity": {
+    "pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "source_changes": "none; stock validated application",
+    "app": "build/reference-october/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI",
+    "app_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_version": "30261006_0",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "profile": "baseline; effective36 FX values checked exactly through launcher.BASELINE_FX",
+    "window": [1280, 720],
+    "muted": true,
+    "font_and_texture_provenance": "Original October game resources, baseline empty overrides/replacement texture pack and automatic addon loading disabled; host control adapters retained.",
+    "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+    "frames": "01-root.png,02-status.png,03-selected.png,04-currencies.png,05-scrolled.png,06-status-return.png",
+    "state_trails": "actions.jsonl and effective-settings.json under the reference artifact directory"
+  },
+  "native_before": {
+    "binary": "Menu-text correctionff6815f5e1cf7142217ee12cdd0d3c15f4fd1e586e67b2eeb95fd6746f99dcee on base291093a",
+    "frame": "artifacts/menu-october-20261110/native/04-currencies.png",
+    "finding": "Correct October labels and help are present; the Status parent, row bullets and scrollbar are absent.",
+    "return": "The Status parent became visible again only after Escape removed Currencies."
+  },
+  "architecture": {
+    "current_owner": "HudPlugin owns Currencies presentation and generic menu projection. CurrenciesUiPlugin retains typed data, input and request publication.",
+    "menu_stack": "MenuStack remains authoritative. Currencies remains current while the immediately preceding Status level supplies a read-only projected pane.",
+    "exclusive_input": "The same read-only-backdrop predicate guards parent drawing, hover and click routing. Existing feature-owned retained-root behavior is unchanged.",
+    "viewport": "CurrencyViewport supplies one page offset to row cells and the scrollbar through ordered systems.",
+    "scrollbar_reuse": "The existing item/shop list scrollbar uses its normal ten-row default. A new page-size argument supports Currencies eight-row pages.",
+    "lifecycle": "Closing Currencies resets CurrencyViewport and hides the panel and track. Component teardown remains parent-owned.",
+    "profile_and_plugins": "No bootstrap route, command sender, profile option or new plugin was added. Existing baseline composition is preserved.",
+    "markers": "Bevy presentation primitives reconstruct the observed three-tone green circles. No game bitmap or binary layout is embedded."
+  },
+  "checks": [
+    {
+      "command": "python3 scripts/cargo.py test -p kuluu-render --lib",
+      "initial_and_formatted_result": "2309 passed,0 failed,46 existing optional ignores",
+      "initial_log": "artifacts/currency-status-20261110/render-tests.log",
+      "initial_log_sha256": "0581a15d671fa6a10423e79feb73ef380b115012f7dfe3b161d5cbcbfa0ac51b",
+      "formatted_log": "artifacts/currency-status-20261110/render-tests-final.log",
+      "coverage": [
+        "Status and Currencies parent selection remain correct while Currency owns current input.",
+        "Currency rows and scrollbar share page offset1 after entering the ninth row.",
+        "Thumb geometry uses8/99, rather than the default list page's10/99.",
+        "Eight marker circles are retained.",
+        "Closing the feature resets offset and hides the track.",
+        "All previous root, feature-owned, item, shop, equipment and bazaar regressions run in the full suite."
+      ]
+    },
+    {
+      "command": "python3 scripts/cargo.py test -p kuluu --features native-window currencies",
+      "result": "Two native currency request tests passed;1109 unrelated lib filters and3 ignored test binary filters passed zero by selection.",
+      "log": "artifacts/currency-status-20261110/native-currency-tests.log",
+      "sha256": "91c5147d6735583dbb770134aed505d1f1cf38dcf91e89b3d50c8761bcf70c3b"
+    },
+    {
+      "command": "python3 scripts/cargo.py clippy -p kuluu-render -p kuluu --features native-window --lib -- -D warnings -A clippy::disallowed_methods",
+      "result": "passed",
+      "log": "artifacts/currency-status-20261110/clippy.log",
+      "sha256": "bed6263e5dd2b5858fb2dce5c49956e5a769e64333128dc5c7801a6f8df0ebb1"
+    },
+    {
+      "command": "rustfmt --edition 2021 --config skip_children=true on the four owned renderer files",
+      "result": "passed, then changed-file diff checks passed. Formatting includes the owned data alignment, without running crate-wide formatting."
+    }
+  ],
+  "native_live": {
+    "source_patch_before_formatting": {
+      "path": "artifacts/currency-status-20261110/source-changes.patch",
+      "sha256": "3ee3e72df1a1dd251d9d7270427daace53ee42a6c592c7851c202d2160767646"
+    },
+    "binary_sha256": "ef789ee43b0e5e6aafae149b844d4f390a0676aa5a58f0a362298a56ff1ff2f6",
+    "source_commit": "291093a1a2e48b28cb0d83c3d3464214c8113131 plus the captured changes",
+    "formatting_limit": "The verified executable precedes formatting-only source changes. Focused and full tests pass afterward. Its semantics and rendered verification belong to the same feature changes.",
+    "profile": "Baseline menus, isolated Minimum graphics at30 FPS,1280x720 logical,2560x1440 Retina frames, muted audio.",
+    "scenario": "Same owned account, character, zone, GM state and pose, run after normal reference shutdown.",
+    "matched": [
+      "04-currencies.png and reference04-currencies.png show Currency labels/help plus the retained highlighted Status parent.",
+      "Eight green row markers and the right-edge scrollbar are present.",
+      "05-scrolled.png and reference05-scrolled.png move from ConquestPointsSanDOria to AncientBeastcoins after eight Down actions.",
+      "The Ancient Beastcoins help text is identical.",
+      "Both return frames retain Status with Currencies selected."
+    ],
+    "cleanup": "Native normal exit0, exact child PID absent, driver reaped, key/agent ports released, account offline, original character row unchanged, cleanup.errors empty.",
+    "reference_cleanup": "Normal application exit0, exact PID absent, control port absent, account offline, original character row unchanged. The wrapper first timed out while waiting for the account reservation; cleanup-resolved.json preserves it and the later zero-session readback. No forced termination or production correction is inferred.",
+    "contracts": {
+      "character_pose_and_identity": "unchanged",
+      "server_fixtures": "none created or modified"
+    }
+  },
+  "remaining": [
+    "This is a structural/content comparison, not pixel-identical typography, panel size or whole-client validation.",
+    "The existing native text cursor is not claimed as the reference animated side-pointer asset. Pointer animation and exact frame geometry remain unverified.",
+    "No live mouse/pointer experiment was in scope; read-only hover/click guards are source and application-test coverage.",
+    "Currencies2 was previously covered by zdd.9.2 but was not replayed in this fresh pair. Its shared renderer uses the same parent and decoration paths.",
+    "Non-zero values, exact uniforms and broader StatusUiPlugin extraction remain with their existing acceptance scopes.",
+    "No whole-client fidelity ratio is measured."
+  ],
+  "comment_review": "Authored comments explain retained read-only ownership, viewport sharing, nonstandard scrollbar pages and observed marker colors. Source format and ownership boundaries were reviewed locally."
+}

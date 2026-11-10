@@ -65,7 +65,6 @@ pub mod status_panel;
 pub mod status_ribbon;
 pub mod style;
 pub mod target_action_menu;
-pub mod world_commands;
 pub mod target_panel;
 pub mod trade;
 pub mod treasure_pool;
@@ -73,6 +72,7 @@ pub mod typography;
 pub mod vana_clock;
 pub mod view_house;
 pub mod weather_icon;
+pub mod world_commands;
 pub mod zone_flash;
 
 use bevy::picking::{events::PointerPress, pointer::PointerButton};
@@ -471,7 +471,15 @@ impl Plugin for HudPlugin {
 
         app.add_systems(Update, treasure_pool::update_treasure_pool);
 
-        app.add_systems(Update, currencies::update_currency_panel);
+        app.init_resource::<currencies::CurrencyViewport>()
+            .add_systems(
+                Update,
+                (
+                    currencies::update_currency_panel,
+                    currencies::update_currency_scrollbar,
+                )
+                    .chain(),
+            );
 
         app.add_systems(
             Update,

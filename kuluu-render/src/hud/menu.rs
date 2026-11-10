@@ -1678,10 +1678,27 @@ fn retained_root_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<Pa
         })
 }
 
+fn retained_currency_status(stack: &MenuStack) -> Option<PaneView> {
+    if !matches!(stack.current()?.kind, MenuKind::Currencies { .. }) {
+        return None;
+    }
+    let parent_index = stack.levels.len().checked_sub(2)?;
+    let level = &stack.levels[parent_index];
+    (level.kind == MenuKind::Status).then_some(PaneView {
+        kind: level.kind,
+        cursor: level.cursor,
+    })
+}
+
+/// The retained backdrop never receives input intended for its child.
+fn read_only_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
+    retained_currency_status(stack).or_else(|| retained_root_backdrop(stack, dynamic))
+}
+
 fn rendered_generic_view(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
     let view = current_view(stack)?;
     if generic_menu_suppressed(view.kind, dynamic) {
-        retained_root_backdrop(stack, dynamic)
+        read_only_backdrop(stack, dynamic)
     } else {
         Some(view)
     }
@@ -2006,7 +2023,7 @@ pub fn menu_mouse_hover_system(
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
-    if retained_root_backdrop(stack, &dynamic).is_some() {
+    if read_only_backdrop(stack, &dynamic).is_some() {
         return;
     }
     let Some(level_idx) = stack.levels.len().checked_sub(1) else {
@@ -2053,7 +2070,7 @@ pub fn menu_mouse_click_system(
     let InputMode::Menu(stack) = &*mode else {
         return;
     };
-    if retained_root_backdrop(stack, &dynamic).is_some() {
+    if read_only_backdrop(stack, &dynamic).is_some() {
         return;
     }
     let Some(level) = stack.current() else {
@@ -2503,9 +2520,47 @@ mod tests {
         assert_eq!(stack.current().unwrap().kind, kind);
         assert_eq!(stack.current().unwrap().cursor, 0);
         assert_eq!(stack.levels[0].cursor, 19);
-        let projection = world.resource::<DynamicMenu>().provider_projection(kind).unwrap();
+        let projection = world
+            .resource::<DynamicMenu>()
+            .provider_projection(kind)
+            .unwrap();
         assert_eq!(projection.title, "Help Desk");
-        assert_eq!(projection.rows[0].help, "You can search Q&A by typing in keywords.");
+        assert_eq!(
+            projection.rows[0].help,
+            "You can search Q&A by typing in keywords."
+        );
+    }
+
+    #[test]
+    fn currencies_retain_their_status_parent_as_a_read_only_backdrop() {
+        use crate::hud::status_panel::{StatusEntryKind, STATUS_ENTRIES};
+        let selected = STATUS_ENTRIES
+            .iter()
+            .position(|row| row.kind == StatusEntryKind::Currencies)
+            .unwrap();
+        let mut app = root_menu_app(0);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        stack.current_mut().unwrap().cursor = selected;
+        stack.push(MenuKind::Currencies { page: 1 });
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        assert_eq!(main_menu_display(&mut app), Display::Flex);
+        assert_eq!(title_text(&mut app), "Status");
+        assert_eq!(visible_rows(&mut app)[selected].1, "> Currencies");
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        assert!(matches!(
+            stack.current().map(|level| level.kind),
+            Some(MenuKind::Currencies { page: 1 })
+        ));
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        let world = app.world_mut();
+        assert!(world
+            .query::<&ProviderMenuRow>()
+            .iter(world)
+            .all(|row| row.selection.is_none()));
     }
 
     #[test]
