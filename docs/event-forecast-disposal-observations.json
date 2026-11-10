@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.6.3.2",
+  "parent": "kuluu-next-f6s0.18.11.8.6.3",
+  "scope": "Original October post-drain completion cleanup, forecast resource lifetime, and reached late reads. Research only; no production behavior changed.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "local_reference_changes": "none",
+    "provenance": "Selected original instruction regions are independently decoded. They have no declared generated patch, hook or wrapper overlap. Controlled providers do not establish original provider behavior."
+  },
+  "predecessors": [
+    "docs/event-forecast-worker-observations.json",
+    "docs/event-forecast-queue-observations.json",
+    "docs/event-forecast-cleanup-drain-observations.json",
+    "docs/event-delay-consumer-observations.json",
+    "docs/event-motion-ownership-observations.json"
+  ],
+  "method": {
+    "private_artifacts": "artifacts/event-forecast-lifecycle-20261109",
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-forecast-lifecycle-20261109/disposal.py",
+    "execution": "Execute actual original completion cleanup through the established queue drain, full post-drain callbacks and balanced return. Controlled waits run original bounded worker iterations. Main and worker execution state remain separate.",
+    "execution_entry": "The previously validated completion-cleanup entry, continuing after its first post-drain callback instead of stopping there.",
+    "provider_boundary": "UI, dialog, shell, lower-level input and selected presentation services are controlled synthetic endpoints. Their invocation order and arguments are checked; their internal semantics remain unqualified.",
+    "progress_model": "Operating-system waits and worker progress are controlled. This is not actual thread creation, elapsed scheduling or a live cancellation trace.",
+    "resource_model": "The original queue, request descriptors, actual installed forecast bytes, completion callback, worker retries and resource release instructions execute. Only the declared OS, filesystem and allocation endpoints are controlled.",
+    "integrity_checks": [
+      "Original October image identity and the predecessor recipe hashes agree.",
+      "Drain-region hashes are recomputed from the pinned original image.",
+      "Actor detach/destroy instruction hashes agree with the earlier motion-ownership research.",
+      "Every selected instruction range has full disassembly coverage.",
+      "The cleanup return restores balanced execution state.",
+      "Reached external calls are restricted to the validated endpoints.",
+      "Queue/mutex/processing/error ownership and file-handle balance are checked.",
+      "Logger-dependent region cleanup and conditional resource frees are distinguished."
+    ],
+    "positive_cases": 17,
+    "unique_executed_original_instructions": 1384,
+    "recipe_sha256": "b1f53b9cf740b92d0103bdb935dae2d187f2dba299f1462d1a96e4a95e20b581",
+    "report_sha256": "0cbd5f082cf901c5b42efffaa892d8803a9eb05877294c3ac6a368f615d367e4",
+    "verification_log_sha256": "ebab29d30316888d2bbd7a2476e734bd90e417dc8cd9541ee265f55c805e6eab",
+    "mutation_controls": [
+      {
+        "name": "manager_callback_skip",
+        "purpose": "The next cleanup callback must be reached after the drain."
+      },
+      {
+        "name": "output_reset_skip",
+        "purpose": "The eight forecast publication slots must be cleared."
+      },
+      {
+        "name": "region_release_skip",
+        "purpose": "The reached region-release branch must set its flag."
+      },
+      {
+        "name": "second_free_invert",
+        "purpose": "The conditional second-buffer free must be distinguished."
+      }
+    ],
+    "independent_review": "Root read the selected callback/provider assertions and re-ran every positive scenario and mutation. All mutation logs report detected assertion failures rather than surviving mutations or unsupported-input coverage. No scenarios were inferred from logs without execution."
+  },
+  "observations": [
+    {
+      "name": "shared_post_drain_stage_order",
+      "contract": "Empty, successful, failed-read, allocation-recovery and controlled signaling/wait-failure drains reach the same post-drain cleanup ordering.",
+      "sequence_in_semantic_terms": [
+        "Close the manager through its callback and set its completion flag.",
+        "Run dialog/flag tail cleanup and traverse admitted actor state.",
+        "Release the covered shared buffers and mouse/cursor ownership.",
+        "Clear the eight forecast publication slots.",
+        "Apply first-run effects and presentation/window teardown.",
+        "Release the covered collection, shell/input and logger endpoints.",
+        "Set region-release state when its logger-owned prerequisite exists.",
+        "Run final teardown and return."
+      ],
+      "branch_note": "Controlled fixture variants execute conditional actor detach/destroy, selected-actor reset, open-menu release, mouse-owner handoff, pending-string republish and second-buffer release."
+    },
+    {
+      "name": "drain_failure_does_not_cancel_later_cleanup",
+      "contract": "The original drain return value is not checked before its next callback or later reached cleanup stages.",
+      "limit": "This establishes reached original instruction ordering. It does not recreate actual operating-system failures or visible teardown behavior."
+    },
+    {
+      "name": "forecast_state_survives_complete_cleanup",
+      "contract": "The reached cleanup clears eight published forecast outputs but does not write the shared forecast readiness marker or shared resource pointer.",
+      "ownership": "Region/extended tables and the completed shared forecast buffer are not freed by this cleanup.",
+      "limit": "This does not prove there is no other disposal path outside the reached event-completion cleanup."
+    },
+    {
+      "name": "successful_resource_consumption_after_cleanup",
+      "contract": "After successful completion cleanup, a mode-one forecast read still delivers the retained installed forecast. That read releases the buffer; the readiness marker remains set.",
+      "native_mapping": "This informs semantic result ownership and consumption. It does not instruct native Rust to retain raw guest pointers."
+    },
+    {
+      "name": "stale_buffer_after_failed_refresh",
+      "contract": "A failed refresh after an earlier successful read keeps the earlier shared pointer. A mode-one read delivers the prior forecast despite the nonzero failure marker, then releases that prior buffer.",
+      "provenance": "This follows the real reached completion failure/read path after complete cleanup in the controlled interpreter.",
+      "live_limit": "It is not a reproduced stale weather cast, crash or retail network failure."
+    },
+    {
+      "name": "first_read_failure_has_no_shared_pointer",
+      "contract": "After a failed first read, the failure marker is nonzero but the shared resource pointer is null. The reached mode-one read attempts a null dereference. The harness rejects that memory access.",
+      "classification": "This is an executed original-code path under synthetic request diagnostics, not an observed live crash. Native safe failure handling remains an explicit safety policy instead of reproducing unsafe memory access."
+    },
+    {
+      "name": "failed_signaling_can_leave_a_late_resource_publication",
+      "contract": "When controlled wake or wait failure leaves queue membership, later event cleanup still reaches its later stages without cancelling the queued request. A later worker iteration publishes successful forecast completion and mode one delivers it.",
+      "monitoring_requirement": "Any future host queue model needs explicit ownership that can receive that late completion. A matched native provider without the original OS queue must not be called lifecycle-identical."
+    },
+    {
+      "name": "empty_or_pending_reads",
+      "contract": "The empty initial state has no ready mode-one value. Direct ordinary read failure awaits no usable buffer. These paths differ from completed-successful and stale-after-refresh states."
+    }
+  ],
+  "architecture_direction": {
+    "consumer": "One pure event controller/provider boundary owns forecast requests, readiness snapshots, semantic read results and cleanup. Mode-zero/mode-one control remains with its existing EventVm owner.",
+    "safe_native_differences": "Preserve immutable qualified data and safe missing/error outcomes. Release host snapshots using Rust ownership, not guest pointers or the original null-dereference path.",
+    "concurrency": "Do not use ordinary local resource destruction as proof that queued work is cancelled or stale results are prevented. Explicit source/scope generation ownership is required if native asynchronous providers are introduced.",
+    "presentation": "Existing CutscenePlugin/DialogUiPlugin integration retains presentation. No new plugin, central dispatcher or central event-output owner is proposed.",
+    "cleanup": "Split actor/UI cleanup from forecast publication disposal. The examined original cleanup does not consume the forecast or free its completed shared buffer.",
+    "implementation_gate": "Any forecast implementation or replacement requires a later independent session from this address-free specification. Preserve existing baseline composition and label safety differences explicitly.",
+    "current_native_scope": "The existing resident forecast correction already has explicit safe rejection, consumption and replacement policies. Do not use these original defects to introduce unsafe native state or undo its tests without observable requirements."
+  },
+  "accepted_scope": "This child completes the reached completion-cleanup continuation and current semantic resource lifetime contract; it does not close the broader forecast-lifecycle or live-event acceptance.",
+  "remaining": [
+    "Valid authored overlapping tasks, real callback interleavings and exact repeated-read admission need actual authored-event coverage.",
+    "Other event cancellation routes, zone/disconnect transitions and new-event generation ownership remain outside the reached completion cleanup.",
+    "The real allocation, queue scheduling, UI, logger, actor and failure-presentation providers are synthetic endpoints unless their actual original instructions were explicitly executed.",
+    "No live account, server, native client or reference process was used by this research. The separate paired Currency UI trials used account1004 and are unrelated to these original-instruction outcomes.",
+    "All raw addresses, layouts, memory objects and execution diagnostics remain in ignored artifacts.",
+    "Keep broader f6s0.18.11.8.6.3 work open for actual authored overlap and later provider acceptance. No live fidelity or whole-client ratio is claimed."
+  ]
+}
