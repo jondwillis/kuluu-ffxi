@@ -1,0 +1,85 @@
+{
+  "bead": "kuluu-next-wws.31.1.1",
+  "base_source": "23bef60d9632795a64d0b228f3395a697bd71946",
+  "scope": "Native CPU per-camera admission correction. Rendered acceptance remains open. No original mount timing or shadow-rendering fidelity claim.",
+  "contract": "Selectable LocalMountViewVisibilityPlugin filters only current local mount FfxiActorMeshChild Mesh3d entries from OperatorCamera after CheckVisibility. FirstPerson+Done and unlocked CutsceneMode authority are required. Missing providers or unavailable identity leave admission unchanged. No global visibility, layers, materials, rider fade or restore cache changes.",
+  "source_sha256": {
+    "kuluu-render/src/local_mount_view_visibility.rs": "8401ecc586fdf220153f29f6802d4d892bf0186bc02fd83de61c07beb6536089",
+    "kuluu-render/src/lib.rs": "5fa8651fb7d6104b9e191e9884166e0392567af8c55a85021964186b6a0ae461",
+    "kuluu-render/src/ffxi_actor_render.rs": "6d8566d34dab829c907692df333b6e4fa79827f159c590d23d31c0cf2828519c"
+  },
+  "compiler": "rustc 1.97.1 (8bab26f4f 2026-07-14)\nbinary: rustc\ncommit-hash: 8bab26f4f68e0e26f0bb7960be334d5b520ea452\ncommit-date: 2026-07-14\nhost: aarch64-apple-darwin\nrelease: 1.97.1\nLLVM version: 22.1.6",
+  "checks": {
+    "behavioral": {
+      "argv": [
+        "python3",
+        "scripts/cargo.py",
+        "test",
+        "-p",
+        "kuluu-render",
+        "--lib",
+        "--locked",
+        "--target-dir",
+        "/Users/jon/src/kuluu/target",
+        "-j4",
+        "local_mount_view_visibility",
+        "--",
+        "--nocapture"
+      ],
+      "tool_session": 3595,
+      "exit_code": 0,
+      "result": "13 passed; 0 failed; 2339 filtered",
+      "test_executable": "/Users/jon/src/kuluu/target/debug/deps/kuluu_render-f2c801f2b6fb591a",
+      "test_executable_sha256": "f9c048ffeb970ef39b4fdd63a3d2d2bfe691343d6e66508ebb5464b34087ea4d",
+      "log": "artifacts/local-mount-view-visibility-20261110/green-tests-2.log",
+      "log_sha256": "67f8a9b84bdf5b8ef7fea7a88027206c5532d9aaeee81c19edc4d9ab0880a823"
+    },
+    "constructor": {
+      "argv": [
+        "/Users/jon/src/kuluu/target/debug/deps/kuluu_render-f2c801f2b6fb591a",
+        "ffxi_actor_render::actor_bounds_tests::actor_children_spawn_with_manual_aabbs",
+        "--exact",
+        "--nocapture"
+      ],
+      "executed_by": "root; not repeated",
+      "exit_code": 0,
+      "result": "1 passed; 0 failed; nonempty constructor output retains CPU admission",
+      "test_executable_sha256": "f9c048ffeb970ef39b4fdd63a3d2d2bfe691343d6e66508ebb5464b34087ea4d",
+      "log": "artifacts/local-mount-view-visibility-20261110/constructor-test.log",
+      "log_sha256": "c980996f3e271e8ba361e2bb6ee3ec07fe512d7e6666cd656883b0b007d39661"
+    },
+    "clippy": {
+      "argv": [
+        "python3",
+        "scripts/cargo.py",
+        "clippy",
+        "-p",
+        "kuluu-render",
+        "--lib",
+        "--locked",
+        "--target-dir",
+        "/Users/jon/src/kuluu/target",
+        "-j4",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "tool_session": 93897,
+      "exit_code": 0,
+      "log": "artifacts/local-mount-view-visibility-20261110/clippy.log",
+      "log_sha256": "0a89814758a2ce73c927d30d966039abc4434eb08f2b78d5fdda5547d8a7aca8"
+    }
+  },
+  "retained_failures": {
+    "before": "artifacts/local-mount-view-visibility-20261110/before-result.json: actual behavioral admission failure after nonempty preconditions",
+    "green_1": "artifacts/local-mount-view-visibility-20261110/green-1-result.json: E0119 test-helper derive conflict; no behavioral execution"
+  },
+  "limits": [
+    "Manual populated light-list checks prove preservation, not actual shadow rendering.",
+    "Current constructors are covered without NoCpuCulling; GPU-only admission is outside this capability.",
+    "Fresh matched native rendered before/after acceptance remains open.",
+    "Parent mount transition timing, reference fidelity and full shadow acceptance remain separate."
+  ],
+  "comment_review": "Own changed rustdoc and comments reviewed against docs/comment-policy.md. No unrelated comment edits.",
+  "artifact_directory": "artifacts/local-mount-view-visibility-20261110"
+}

@@ -14895,10 +14895,21 @@ mod actor_bounds_tests {
         );
         state.apply(&mut world);
 
-        let mut q = world.query_filtered::<(Option<&Aabb>, Option<&ActorMeshJointBounds>), With<FfxiActorMeshChild>>();
+        let mut q = world.query_filtered::<
+            (
+                Option<&Aabb>,
+                Option<&ActorMeshJointBounds>,
+                Has<bevy::camera::visibility::NoCpuCulling>,
+            ),
+            With<FfxiActorMeshChild>,
+        >();
         let children: Vec<_> = q.iter(&world).collect();
         assert!(!children.is_empty(), "spawn must produce submesh children");
-        for (aabb, bounds) in children {
+        for (aabb, bounds, no_cpu_culling) in children {
+            assert!(
+                !no_cpu_culling,
+                "actor view suppression requires per-camera CPU mesh admission"
+            );
             assert!(
                 aabb.is_some(),
                 "actor submesh children must carry an Aabb or every submesh is drawn \

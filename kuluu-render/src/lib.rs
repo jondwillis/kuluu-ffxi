@@ -17,6 +17,8 @@ pub mod byte_space_ui;
 pub mod original_numeric_art;
 pub mod combat_vitals_panel_gate;
 pub mod camera;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod local_mount_view_visibility;
 pub mod first_person_aim;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod celestial_particles;
@@ -198,7 +200,7 @@ pub enum ActorPresentationSet {
     Attachments,
 }
 
-/// Default viewer composition with independently selectable lighting constituents.
+/// Default viewer composition with selectable view and lighting features.
 pub struct ViewerPlugins<S> {
     _marker: PhantomData<fn() -> S>,
 }
@@ -218,7 +220,9 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         let group =
             bevy::app::PluginGroupBuilder::start::<Self>().add(ViewerCorePlugin::<S>::default());
         #[cfg(not(target_arch = "wasm32"))]
-        let group = group.add_group(zone_point_lights::ZoneLightingPlugins);
+        let group = group
+            .add(local_mount_view_visibility::LocalMountViewVisibilityPlugin)
+            .add_group(zone_point_lights::ZoneLightingPlugins);
         group
     }
 }
