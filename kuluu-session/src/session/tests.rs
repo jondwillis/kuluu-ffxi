@@ -1661,8 +1661,12 @@ fn armed_cast(total_ms: u32) -> Option<CastInFlight> {
 }
 
 fn battle2_self(action_kind: u8, cmd_arg: u32) -> Battle2Header {
+    battle2_actor(0xCAFE, action_kind, cmd_arg)
+}
+
+fn battle2_actor(actor_id: u32, action_kind: u8, cmd_arg: u32) -> Battle2Header {
     let mut w = BattleBitWriter::new(8);
-    w.write(0xCAFEu64, 32);
+    w.write(u64::from(actor_id), 32);
     w.write(0, 6);
     w.write(0, 4);
     w.write(u64::from(action_kind), 4);
@@ -1690,6 +1694,7 @@ fn self_cast_bar_starts_on_magic_start_not_on_send() {
     );
 
     apply_self_battle2_to_cast(
+        0xCAFE,
         &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_START, CABK),
         &mut cast,
         &tx,
@@ -1704,6 +1709,7 @@ fn self_cast_bar_starts_on_magic_start_not_on_send() {
     assert!(rx.try_recv().is_err(), "exactly one start event");
 
     apply_self_battle2_to_cast(
+        0xCAFE,
         &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_START, CABK),
         &mut cast,
         &tx,
@@ -1714,6 +1720,7 @@ fn self_cast_bar_starts_on_magic_start_not_on_send() {
     );
 
     apply_self_battle2_to_cast(
+        0xCAFE,
         &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_START, SPBK),
         &mut cast,
         &tx,
@@ -1733,12 +1740,14 @@ fn self_cast_bar_ends_on_magic_finish() {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
     let mut cast = armed_cast(1000);
     apply_self_battle2_to_cast(
+        0xCAFE,
         &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_START, CAWH),
         &mut cast,
         &tx,
     );
     let _started = rx.try_recv().expect("start");
     apply_self_battle2_to_cast(
+        0xCAFE,
         &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH, 0),
         &mut cast,
         &tx,
@@ -1748,6 +1757,145 @@ fn self_cast_bar_ends_on_magic_finish() {
         AgentEvent::SelfCastEnded { interrupted: false }
     ));
     assert!(cast.is_none());
+}
+
+#[test]
+fn self_cast_bar_ignores_unknown_start_routines() {
+    for argument in [
+        0,
+        u32::from_le_bytes(*b"zzzz"),
+        u32::from_le_bytes(*b"ca\xff\xff"),
+        u32::from_le_bytes(*b"sp\0\0"),
+    ] {
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+        let mut cast = armed_cast(10_000);
+        let original_lock = cast.as_ref().unwrap().lock_until;
+        apply_self_battle2_to_cast(
+            0xCAFE,
+            &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_START, argument),
+            &mut cast,
+            &tx,
+        );
+        let armed = cast.as_ref().expect("unknown routine preserves the request");
+        assert!(
+            armed.bar.as_ref().unwrap().started_at.is_none(),
+            "unknown routine {argument:#010x} must not start the bar"
+        );
+        assert_eq!(armed.lock_until, original_lock);
+        assert!(rx.try_recv().is_err());
+
+        apply_self_battle2_to_cast(
+            0xCAFE,
+            &battle2_self(
+                ffxi_vocab::magic::CATEGORY_MAGIC_START,
+                u32::from_le_bytes(*b"cabk"),
+            ),
+            &mut cast,
+            &tx,
+        );
+        assert!(matches!(
+            rx.try_recv().unwrap(),
+            AgentEvent::SelfCastStarted { .. }
+        ));
+        assert!(cast.as_ref().unwrap().lock_until > original_lock);
+        apply_self_battle2_to_cast(
+            0xCAFE,
+            &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH, 0),
+            &mut cast,
+            &tx,
+        );
+        assert!(matches!(
+            rx.try_recv().unwrap(),
+            AgentEvent::SelfCastEnded { interrupted: false }
+        ));
+        assert!(cast.is_none());
+        assert!(rx.try_recv().is_err());
+    }
+}
+
+#[test]
+fn self_cast_bar_preserves_active_state_for_unrelated_receipts() {
+    const START: u32 = u32::from_le_bytes(*b"cabk");
+    const INTERRUPT: u32 = u32::from_le_bytes(*b"spbk");
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+    let mut cast = armed_cast(10_000);
+    let original_lock = cast.as_ref().unwrap().lock_until;
+    for (category, argument) in [(8, START), (8, INTERRUPT), (4, 0)] {
+        apply_self_battle2_to_cast(
+            0xCAFE,
+            &battle2_actor(0xBABE, category, argument),
+            &mut cast,
+            &tx,
+        );
+        let armed = cast.as_ref().unwrap();
+        assert!(armed.bar.as_ref().unwrap().started_at.is_none());
+        assert_eq!(armed.lock_until, original_lock);
+        assert!(rx.try_recv().is_err());
+    }
+    apply_self_battle2_to_cast(0xCAFE, &battle2_self(8, START), &mut cast, &tx);
+    assert!(matches!(
+        rx.try_recv().unwrap(),
+        AgentEvent::SelfCastStarted { .. }
+    ));
+    let started = cast.as_ref().unwrap().bar.as_ref().unwrap().started_at;
+    let lock = cast.as_ref().unwrap().lock_until;
+    for (actor, category, argument) in [
+        (0xBABE, 8, START),
+        (0xBABE, 8, INTERRUPT),
+        (0xBABE, 4, 0),
+        (0xCAFE, 8, START),
+        (0xCAFE, 8, u32::from_le_bytes(*b"zzzz")),
+        (0xCAFE, 1, 0),
+    ] {
+        apply_self_battle2_to_cast(
+            0xCAFE,
+            &battle2_actor(actor, category, argument),
+            &mut cast,
+            &tx,
+        );
+        let active = cast.as_ref().unwrap();
+        assert_eq!(active.bar.as_ref().unwrap().started_at, started);
+        assert_eq!(active.lock_until, lock);
+        assert!(rx.try_recv().is_err());
+    }
+    apply_self_battle2_to_cast(0xCAFE, &battle2_self(8, INTERRUPT), &mut cast, &tx);
+    assert!(matches!(
+        rx.try_recv().unwrap(),
+        AgentEvent::SelfCastEnded { interrupted: true }
+    ));
+    assert!(cast.is_none());
+    assert!(rx.try_recv().is_err());
+}
+
+#[test]
+fn self_cast_bar_receipts_do_not_create_or_release_nonspell_actions() {
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+    let lock = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    for armed in [false, true] {
+        let mut cast = armed.then_some(CastInFlight {
+            lock_until: lock,
+            bar: None,
+        });
+        for (category, argument) in [
+            (8, u32::from_le_bytes(*b"cabk")),
+            (8, u32::from_le_bytes(*b"spbk")),
+            (8, 0),
+            (4, 0),
+        ] {
+            apply_self_battle2_to_cast(
+                0xCAFE,
+                &battle2_self(category, argument),
+                &mut cast,
+                &tx,
+            );
+            assert_eq!(cast.is_some(), armed);
+            if let Some(action) = &cast {
+                assert!(action.bar.is_none());
+                assert_eq!(action.lock_until, lock);
+            }
+            assert!(rx.try_recv().is_err());
+        }
+    }
 }
 
 /// A zone message buffered during the zone-in flood must replay as a chat

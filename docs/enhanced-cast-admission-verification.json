@@ -1,0 +1,50 @@
+{
+  "bead": "kuluu-next-7m8.9.18.11",
+  "base_source": "289d509",
+  "scope": "Native optimistic enhanced cast projection; no baseline lifecycle or reference-fidelity closure.",
+  "contract": [
+    "Unrecognized category8 routines preserve the armed request, start time and re-issue deadline without emitting cast events.",
+    "Recognized ca starts once. Recognized sp interrupts. MagicFinish resolves.",
+    "The existing self-actor admission check now belongs to the pure receipt consumer. Other actors and non-spell gates remain unaffected."
+  ],
+  "source_sha256": {
+    "kuluu-session/src/session/mod.rs": "d66257bdce65d6987d8aeb8efd6adbaf4dfe80a40e4c11d16ea4f8e90b92b094",
+    "kuluu-session/src/session/tests.rs": "f35c8294aaa2a25eb5284d1c3681eecb0edcf1db7de262ddeed52013d6892b58"
+  },
+  "checks": {
+    "before": {
+      "tool_session": 97536,
+      "exit_code": 101,
+      "result": "Expected failure: argument0 incorrectly started the bar."
+    },
+    "targeted": {
+      "tool_session": 5482,
+      "exit_code": 0,
+      "result": "5 passed"
+    },
+    "session": {
+      "tool_session": 7014,
+      "exit_code": 0,
+      "result": "832 passed;2 existing ignored",
+      "command": "python3 scripts/cargo.py test -p kuluu-session --lib --locked --target-dir /Users/jon/src/kuluu/target -j4"
+    },
+    "clippy": {
+      "tool_session": 82853,
+      "exit_code": 0,
+      "command": "python3 scripts/cargo.py clippy -p kuluu-session --lib --locked --target-dir /Users/jon/src/kuluu/target -j4 -- -D warnings"
+    }
+  },
+  "retained_environment_failure": "Initial full suite95926 failed39 local-socket fixtures under the sandbox. The identical suite passed with loopback access.",
+  "evidence_sha256": {
+    "artifacts/enhanced-cast-admission-20261110/before-result.json": "539caaf945a8b8470838ea711a5d9f7ed6344e550e6d170bd9f9c775641299a3",
+    "artifacts/enhanced-cast-admission-20261110/clippy.log": "4e159fcda0ba1a232f35ce7fb8536029c93b90f14f60dcb724f6a0e7f04fa918",
+    "artifacts/enhanced-cast-admission-20261110/session-tests-loopback.log": "564b7945f33b6448d806c5e206657da280b00d24f8b58b2455db13e1e8ace1a7",
+    "artifacts/enhanced-cast-admission-20261110/session-tests.log": "b6844113d4929f61802d2727e5057665839d61dfdf33cf707ba029a832637d3b",
+    "artifacts/enhanced-cast-admission-20261110/targeted-result.json": "0ccee2beed9b1d0ff4587843ff485b1e151d98febd67b832e04c959f89903773"
+  },
+  "limits": [
+    "Enhanced unknown-routine policy is independently specified; it is not an original-client parity claim.",
+    "Baseline preparation lifecycle, timing, rendering and matched live verification remain in the parent."
+  ],
+  "comment_review": "Reviewed own added contract rustdoc; existing source identities retained."
+}

@@ -2798,11 +2798,19 @@ struct CastBar {
 /// so this packet is the server's cast-start instant and carries the same cast
 /// pose and "starts casting" line. An interrupt reuses the MagicStart category
 /// with an "sp*" FourCC (vendor/server/src/map/action/interrupts.cpp MagicInterrupt).
+///
+/// Only self-owned receipts update this optimistic projection.
+/// Unknown start routines preserve the armed request and re-issue gate.
+/// This projection is separate from baseline preparation lifecycle and timing.
 fn apply_self_battle2_to_cast(
+    self_char_id: u32,
     header: &Battle2Header,
     cast_in_flight: &mut Option<CastInFlight>,
     event_tx: &EventSender,
 ) {
+    if header.actor_id != self_char_id {
+        return;
+    }
     let now = std::time::Instant::now();
     let mut clear = false;
     if let Some(c) = cast_in_flight.as_mut() {
@@ -2819,7 +2827,7 @@ fn apply_self_battle2_to_cast(
                     if routine.is_some_and(|r| r.interrupt) {
                         end(true);
                         clear = true;
-                    } else if !started {
+                    } else if routine.is_some() && !started {
                         bar.started_at = Some(now);
                         let _ = event_tx.send(AgentEvent::SelfCastStarted {
                             name: bar.name.clone(),
@@ -5467,13 +5475,12 @@ async fn keepalive_loop(
 
                             if sub.opcode == ffxi_proto::map::s2c::BATTLE2 {
                                 if let Some(h) = decode_battle2_header(sub.data) {
-                                    if h.actor_id == self_char_id {
-                                        apply_self_battle2_to_cast(
-                                            &h,
-                                            &mut cast_in_flight,
-                                            &event_tx,
-                                        );
-                                    }
+                                    apply_self_battle2_to_cast(
+                                        self_char_id,
+                                        &h,
+                                        &mut cast_in_flight,
+                                        &event_tx,
+                                    );
                                 }
                             }
 
