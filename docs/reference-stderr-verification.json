@@ -1,0 +1,93 @@
+{
+  "bead": "kuluu-next-6j57",
+  "source_commit": "8aec379",
+  "scope": "Host-only reference-launcher stderr ownership; no original-game counterpart.",
+  "behavior": {
+    "workspace_launcher": "On Darwin with redirected stderr, a raw PTY forwards bytes to the original caller destination. Exec retains the game PID, argv, stdin and stdout.",
+    "legacy_fallback": "The unwrapped bundled macOS host still redirects non-terminal stderr to the shared SDL preference host64.log and attaches stdout there. Finder defaults remain unchanged.",
+    "worker_lifecycle": "Close unrelated descriptors. Restore caller stderr and reap on setup/exec failure. Drain normal output; bound exit after parent death even with a held slave or blocked sink.",
+    "configuration_boundary": "This change owns stderr forwarding. Runtime and registry file ownership remain separate."
+  },
+  "reference": {
+    "commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "build": "2026-10-05",
+    "app": "/Users/jon/src/kuluu/build/reference-october/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI",
+    "app_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_sha256": {
+      "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "FFXi.dll": "760f8245173c85976ddf2b0828f90a11db6a2987e96982efc58df812dff5b2a4"
+    },
+    "before_reproduction": "artifacts/casting-time-art-20261107/live-reference/identity.json",
+    "before_app_and_commit_match": true
+  },
+  "source_sha256": {
+    "scripts/reference_stderr.py": "6a3b1b7d1ee38bacc6ab49f55c50fd66073637ea28ee1e33704ebebf5f7b9107",
+    "scripts/run-reference.py": "91105022b27844543bb792a8bfa2a9dd44982c3ba49fd683bbe94ca0ec200a16",
+    "scripts/run-reference.test.py": "b83c5aa4869e9dc0cda9ac6c3c3d9967298be0794e40cebfc728b93e602c2735",
+    "scripts/test_reference_stderr.py": "4c98543935518d084ed466b0f676c4e5066aa6880225964c8fea284f834010a5"
+  },
+  "checks": {
+    "synthetic": {
+      "tool_session": 49070,
+      "result": "9 passed; raw-byte/concurrency/PID, private reproduction, TTY bypass, setup/exec rollback, unrelated descriptors, held slave, blocked sink, non-Darwin import"
+    },
+    "launcher": {
+      "result": "7 passed"
+    },
+    "viewer": {
+      "result": "10 passed"
+    },
+    "actual_invalid_session": {
+      "exit_code": 0,
+      "app_returncodes": [
+        2,
+        2
+      ],
+      "reaped_apps": 2,
+      "workers_absent": true
+    },
+    "actual_headless": {
+      "tool_session": 21752,
+      "exit_code": 0,
+      "app_returncodes": [
+        0,
+        0
+      ],
+      "simultaneous_existing_app_identity": true,
+      "private_stdout_stderr_verified": true,
+      "reaped_apps": 2,
+      "workers_absent": true
+    }
+  },
+  "shared_log": "Readonly snapshots match hash, inode, mode, size, mtime and ctime across both actual phases. Atime is excluded because snapshots read the file. No restore was attempted.",
+  "limits": [
+    "The actual normal host initialization uses the documented addon harness; GameStart, login, window, GPU, input and server are absent.",
+    "No live rendering or gameplay fidelity claim.",
+    "Initial synthetic held-slave test failed because its buffered stdout reader prefetched a line. Unbuffered test pipes corrected that failure; all later checks pass."
+  ],
+  "evidence_sha256": {
+    "artifacts/reference-stderr-20261110/diagnostic-processes-1.json": "f2183a33801afad1e01f3655c7e2403cdf0a43deb6571688acc4331a452c9af6",
+    "artifacts/reference-stderr-20261110/diagnostic-processes-2.json": "574f7f814bedc1f1ceb41afa8024da4d3ff51ea372b54ef8350e8776f1d1962f",
+    "artifacts/reference-stderr-20261110/diagnostic-processes-3.json": "2b3f461de79ffc16edf5366d96827c9f4890776f9ad13aa82ff1413ca31a1b85",
+    "artifacts/reference-stderr-20261110/launcher-tests.log": "0027d35b45398a7ba9c68b451bc8527aca33ffb26ebe324bb5ebae44c6342cff",
+    "artifacts/reference-stderr-20261110/stock-headless-1/alpha/owner.json": "11665bc3c4cdd7b1aeb3d6b7e81c23fd7f5ec44d30a900e5453a2604e25fcf05",
+    "artifacts/reference-stderr-20261110/stock-headless-1/alpha/stderr.log": "e79a9e16d3ad59b14118232b0b3f461728dc3e1db9b718e7a34be07cd4d94af7",
+    "artifacts/reference-stderr-20261110/stock-headless-1/alpha/stdout.log": "7a013e6aa837ffbd40e5c5170d6f1ffe4155f5da92e8870916ec230ec6fe9a2c",
+    "artifacts/reference-stderr-20261110/stock-headless-1/beta/owner.json": "387dc62a81bfa9be85432cc5e025b65e93c03d0db24c294639287984d0f2e825",
+    "artifacts/reference-stderr-20261110/stock-headless-1/beta/stderr.log": "28fd2e0af2d1aa365200053fee5f4472e876acf76f3b6f314c1fa10cc7871dfc",
+    "artifacts/reference-stderr-20261110/stock-headless-1/beta/stdout.log": "e599f216000b349f9decbc9ea492d0a5011e71939bbeed4c1e123d9bd3a87d5f",
+    "artifacts/reference-stderr-20261110/stock-headless-1/receipt.json": "c54221588b8a98368c214750c619cb97a711e1e795dcc9a93960558b38bf802e",
+    "artifacts/reference-stderr-20261110/stock-invalid-1/alpha/owner.json": "fe1f43bc4887e34493987a5981eab9403a78663cf517ed1c947a055fd72316fe",
+    "artifacts/reference-stderr-20261110/stock-invalid-1/alpha/stderr.log": "eb08505ffb48626ad749a87afdf2b6df2b71991ab726448da6384bcc7da3c676",
+    "artifacts/reference-stderr-20261110/stock-invalid-1/alpha/stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/reference-stderr-20261110/stock-invalid-1/beta/owner.json": "4981359918096fcaa9956b690cfbcd6ba490c429d6589414048f25c7ebbe18e9",
+    "artifacts/reference-stderr-20261110/stock-invalid-1/beta/stderr.log": "eb08505ffb48626ad749a87afdf2b6df2b71991ab726448da6384bcc7da3c676",
+    "artifacts/reference-stderr-20261110/stock-invalid-1/beta/stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/reference-stderr-20261110/stock-invalid-1/receipt.json": "8cfa2f7b1c0cafb8be94f0806ad436ed273f048690ebb6181a3f3a8e18b5895b",
+    "artifacts/reference-stderr-20261110/stock_startup_probe.py": "9b948e923ad085479a65c466e91d40ac9d96353b33434c0154f8aeacd87f76d0",
+    "artifacts/reference-stderr-20261110/tests-1.log": "ecd9db09529ebe5cffd2d8142d357dd90784d122c842c26deb616d09df28b41a",
+    "artifacts/reference-stderr-20261110/tests-2.log": "24c120b0f31e745586d83665c023a1bc68dc6b3ad26574b8d94b860e090ec0fc",
+    "artifacts/reference-stderr-20261110/tests-3.log": "4fb9721d90482d3f44ee86984dbad9fd7da67107b3c622fd24d115bcdfdfa2d3",
+    "artifacts/reference-stderr-20261110/viewer-tests.log": "0d73e89437e0616983e7792e7c92c662313275149178d798d21fb72dc7e39ae7"
+  }
+}
