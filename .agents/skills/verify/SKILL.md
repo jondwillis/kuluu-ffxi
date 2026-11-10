@@ -12,6 +12,9 @@ Keep the legacy checkout unchanged. Do not import its harness or account default
 
 For client-state questions, use existing read-only client probes before server commands or new instrumentation.
 Match each question to the state owner and the probe's actual field coverage.
+Reference MCP tools query the reference client; they do not expose a running native Kuluu client's state.
+Use the native channels below for native observations and [reference controls](../reference-client/SKILL.md#observe-and-drive) for reference observations.
+Choose read-only getters for inspection. Client Lua, socket commands, and server Lua can all mutate state.
 
 | Native channel | Use and limits |
 | --- | --- |

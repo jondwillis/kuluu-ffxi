@@ -43,6 +43,7 @@ Keep immediate corrective work and unfinished composition acceptance explicit.
 
 Inspect actual client publications through [direct state probes](../verify/SKILL.md#choose-the-state-probe) before defining provider admission.
 Server configuration and fixture intent do not establish the client's received semantic state.
+Use the affected client's MCP or socket channel; reference MCP observations cannot establish native provider state.
 Keep configured values, published sources, model readiness, and rendered output distinct.
 Reuse existing diagnostics before adding an observer or another state owner.
 

@@ -187,6 +187,8 @@ A default-port connection may reach another session; do not send a probe merely 
 When MCP targets another port, use the pinned adapter with the owned `XI_CONTROL_PORT` instead of changing another session's configuration.
 
 `game_lua` runs in the client addon host. Chat `!exec` runs server Lua and can produce server-side effects or audit entries.
+Client Lua is not inherently read-only; use documented getters for inspection and classify setters or actions as mutations.
+MCP and the direct adapter reach the same reference control service; neither exposes native Kuluu state.
 Use server commands only for a necessary server-owned operation, such as fixture creation or motion.
 For loaded-actor eligibility or client interpretation, query client state rather than inferring it from server data.
 Use CUA for required pointer input when existing controls cannot deliver it; keep client probes as the state evidence.
@@ -211,11 +213,15 @@ Observed on build 2026-09-03 with local account `cleanup1022`:
 Inspect a fresh game screenshot to establish rendered output separately.
 Keep captures under `reference/xi-on-anything/build/milestone-evidence/`.
 
-If MCP tools are not loaded, use the same pinned adapter directly:
+If MCP tools are unavailable or target another session, use the same pinned adapter directly.
+Set `XI_CONTROL_PORT` to the verified owned endpoint before running this example; it deliberately has no default:
 
 ```python
+import os
 import runpy
+owned_port = int(os.environ["XI_CONTROL_PORT"])
 m = runpy.run_path("reference/xi-on-anything/tools/xi_mcp.py")
+m["GAME"].port = owned_port
 print(m["GAME"].call("state", timeout=5))
 # Screenshot returns inline base64; save it without printing that payload.
 m["t_screenshot"]({"save_to": "/absolute/path/frame.png"})
