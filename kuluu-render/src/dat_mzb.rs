@@ -724,6 +724,17 @@ impl MzbCollisionGeometry {
             .map(|floor_bevy_y| -floor_bevy_y)
     }
 
+    /// Floor for a freshly placed walker at a wire position, as a wire z.
+    ///
+    /// A server seed can sit a few millimetres under the floor it names (integer
+    /// teleport heights against authored geometry), so the seed reaches up by one
+    /// step like the walker does. A one-sided cutoff at the seed height would skip
+    /// that floor and land on whatever lies beneath it.
+    pub fn ground_seed_wire_z(&self, x: f32, y: f32, z: f32) -> Option<f32> {
+        self.ground_step(Vec2::new(x, -y), -z, MAX_GROUND_STEP_UP)
+            .map(|floor_bevy_y| -floor_bevy_y)
+    }
+
     /// Highest up-facing floor in `xz`'s column at or below `ceiling_y + slack`.
     /// The slack above the nominal ceiling keeps a coplanar slab that meets its
     /// neighbour along a shared edge (quantized f32 vertices differ by ~1e-4) from

@@ -1588,10 +1588,12 @@ pub fn dispatch_movement_system(
         .is_some_and(|file| env.collision.source_file_id() == Some(file));
     let mut basis_pos = basis_pos;
     if geometry_ready && std::mem::take(&mut locals.ground_seed) {
-        let column = Vec2::new(basis_pos.x, -basis_pos.y);
-        if let Some(floor) = env.collision.ground_raycast(column, -basis_pos.z) {
-            if (-floor - basis_pos.z).abs() > 1e-3 {
-                basis_pos.z = -floor;
+        if let Some(floor_z) =
+            env.collision
+                .ground_seed_wire_z(basis_pos.x, basis_pos.y, basis_pos.z)
+        {
+            if (floor_z - basis_pos.z).abs() > 1e-3 {
+                basis_pos.z = floor_z;
                 // The free eye ignores drops, so the camera seats again on the floor.
                 chase.snap_to_anchor = true;
                 prediction.teleported = true;
