@@ -60,7 +60,7 @@ pub struct Look {
 pub use ffxi_actor::skeleton_instance::PoseComposition as Composition;
 
 #[cfg(test)]
-use ffxi_actor::skeleton_instance::{pose_world_mounted_into, PosePolicy};
+use ffxi_actor::skeleton_instance::PosePolicy;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Law {
@@ -986,6 +986,7 @@ mod tests {
         authority: SkeletonAuthority,
         pose: Vec<Mat4>,
         work: PoseScratch,
+        policy: PosePolicy,
     }
 
     impl Bench {
@@ -999,6 +1000,7 @@ mod tests {
                 authority,
                 pose: Vec::new(),
                 work: PoseScratch::default(),
+                policy: PosePolicy::DIRECT_AFFINE,
             }
         }
 
@@ -1019,15 +1021,15 @@ mod tests {
             self.motions.update(1.0);
             self.motions
                 .sample_pose(self.skeleton.joints.len(), &mut self.clips);
-            pose_world_mounted_into(
-                &mut self.pose,
-                &mut self.work,
-                &self.skeleton,
-                |bone| self.clips.get(bone),
-                RootTransform::identity(),
-                &[],
-                None,
-            )
+            Composition {
+                root: RootTransform::identity(),
+                policy: self.policy,
+                parent_overrides: &[],
+                mount: None,
+            }
+            .pose_into(&mut self.pose, &mut self.work, &self.skeleton, |bone| {
+                self.clips.get(bone)
+            })
             .unwrap();
             self.pose.clone()
         }
@@ -1047,7 +1049,7 @@ mod tests {
                 &self.motions,
                 Composition {
                     root: RootTransform::identity(),
-                    policy: PosePolicy::DIRECT_AFFINE,
+                    policy: self.policy,
                     parent_overrides: &[],
                     mount: None,
                 },
@@ -1088,6 +1090,47 @@ mod tests {
         (-facing.y)
             .atan2((facing.x * facing.x + facing.z * facing.z).sqrt())
             .to_degrees()
+    }
+
+    #[test]
+    fn handover_recomposition_keeps_the_selected_nonfinite_policy() {
+        use ffxi_actor::skeleton_instance::NonfiniteRotationPolicy;
+        for nonfinite_rotation in [
+            NonfiniteRotationPolicy::Propagate,
+            NonfiniteRotationPolicy::BindOrIdentity,
+        ] {
+            let mut bench = Bench::new();
+            bench.policy = PosePolicy {
+                nonfinite_rotation,
+                ..PosePolicy::DIRECT_AFFINE
+            };
+            bench.skeleton.joints[0].rotation = [f32::NAN, 0.0, 0.0, 1.0];
+            bench.play(clip(b"aaa0", &[(NECK, 0.2)]), 0.0);
+            let first = bench.pass(None, Correction::Free);
+            assert_eq!(
+                first.iter().all(|m| m.is_finite()),
+                nonfinite_rotation == NonfiniteRotationPolicy::BindOrIdentity
+            );
+            for _ in 0..2 {
+                bench.pass(None, Correction::Free);
+            }
+            bench.play(clip(b"bbb0", &[(1, 0.0)]), 8.0);
+            bench.clips_pose();
+            bench.pose.fill(Mat4::IDENTITY);
+            let shown = bench.settle(None, Correction::Free);
+            assert!(bench
+                .authority
+                .bones
+                .iter()
+                .any(|bone| bone.carry.is_some()));
+            assert_eq!(
+                shown.iter().all(|m| m.is_finite()),
+                nonfinite_rotation == NonfiniteRotationPolicy::BindOrIdentity
+            );
+            assert_ne!(shown[NECK], Mat4::IDENTITY);
+            bench.authority.reset();
+            assert!(bench.authority.bones.is_empty());
+        }
     }
 
     #[test]

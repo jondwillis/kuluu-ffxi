@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-a2yu.3.1",
+  "parent": "kuluu-next-a2yu.3",
+  "base_commit": "2fc7a7894f9455c64d184d1f30e554f413d8a0a1",
+  "scope": "Explicit native nonfinite rotation selection. Original comparisons classify finiteness only in the covered ordinary consumption path.",
+  "specification": {
+    "path": "docs/skeletal-pose-consumption-observations.json",
+    "sha256": "dd5cea8194a2d803ee132a2a097de5b8eb98b67b643ac2ca20308516e3fef531",
+    "identity": {
+      "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "game_version": "30261006_0"
+    }
+  },
+  "policy": {
+    "baseline": "NonfiniteRotationPolicy::Propagate",
+    "robustness": "NonfiniteRotationPolicy::BindOrIdentity",
+    "zero": "Identity for a zero combined rotation under both selections.",
+    "finite": "Shared finite normalization and existing matrix constructors remain unchanged.",
+    "owner": "PosePolicy passes through PoseComposition, ActorPosePlugin, ViewerCorePlugin and SkeletonAuthority recomposition.",
+    "matrix_safety": "Nonfinite rotations use explicit quaternion matrix algebra, including ordinary children, avoiding normalized-input constructor assertions."
+  },
+  "coverage": [
+    "Sampled and bind NaN, positive infinity and negative infinity.",
+    "Robust finite-bind fallback and whole-root identity for invalid binds.",
+    "Recorded finite rotations, tiny magnitudes, zero identity and unchanged finite matrices.",
+    "ViewerCore builder, plugin group selection, omission, respawn and duplicate-owner rejection.",
+    "Authority handover recomposition with overwritten initial matrices and reset cleanup."
+  ],
+  "source_sha256": {
+    "ffxi-actor/src/skeleton_instance.rs": "171ffd75c0628b97e6db0b45aac1e51205e930e9285e0177ac8ad57c184a821f",
+    "ffxi-actor/src/skeleton_instance/policy_tests.rs": "658d2f3563049894b7d731bc215ab6ade62f168992d52c199a6084b396d0c50b",
+    "kuluu-render/src/actor_pose.rs": "1a70cf549f4b79ac3422fd86f4a603bbb141e70cd0d2da3d90c28c9ca8b0ec05",
+    "kuluu-render/src/skeleton_authority.rs": "5bab1b9dee367f2aa32cbb87f4cb18cbf7e2405d64c566fac0378c91ee45e1e9"
+  },
+  "commands": {
+    "prefix": [
+      "python3",
+      "scripts/cargo.py"
+    ],
+    "environment": {
+      "CARGO_BUILD_JOBS": "4"
+    },
+    "existing_target": "/Users/jon/src/kuluu/target",
+    "checks": [
+      {
+        "result": "1 expected failure",
+        "log": "artifacts/nonfinite-pose-policy-20261109/fail-before.log",
+        "log_sha256": "2cc2443793f8f0706c0a888db90926432d75835a60322b5895014f88a08c28ce",
+        "command": "python3 scripts/cargo.py test -p ffxi-actor --lib --locked --target-dir /Users/jon/src/kuluu/target ordinary_baseline_propagates_nonfinite_rotation_matrices -- --nocapture"
+      },
+      {
+        "result": "202 passed; 5 preexisting ignored",
+        "log": "artifacts/nonfinite-pose-policy-20261109/actor-tests.log",
+        "log_sha256": "ede4b6a8a1e6d34223ea1e6f477d1282407114aa542fd09e89087314ba3a35bb",
+        "command": "python3 scripts/cargo.py test -p ffxi-actor --lib --locked --target-dir /Users/jon/src/kuluu/target"
+      },
+      {
+        "result": "202 passed; 5 preexisting ignored",
+        "log": "artifacts/nonfinite-pose-policy-20261109/actor-glam-assert-tests.log",
+        "log_sha256": "88fc1468e9f2a09d00a4868c18d2c83adfa1f80df24deb500dcce6bfd548f067",
+        "command": "python3 scripts/cargo.py test -p ffxi-actor --lib --locked --features glam/glam-assert --target-dir /Users/jon/src/kuluu/target",
+        "source_scope": "Final production code; whole-root assertion added later and covered by the final targeted assertion-enabled check."
+      },
+      {
+        "result": "1 passed on final frozen sources",
+        "log": "artifacts/nonfinite-pose-policy-20261109/actor-final-glam-numeric.log",
+        "log_sha256": "6d27c5e3509a5c256fbdbe47425e85107e3c56f4cb1f792bc016ad30644c48b1",
+        "command": "python3 scripts/cargo.py test -p ffxi-actor --lib --locked --features glam/glam-assert --target-dir /Users/jon/src/kuluu/target nonfinite_sample_and_bind_policies_reach_pose_matrices"
+      },
+      {
+        "result": "passed",
+        "log": "artifacts/nonfinite-pose-policy-20261109/actor-production-clippy.log",
+        "log_sha256": "30407f6124699cbe594d1f77ffe4cccb39e531e6f6a982893cad61118f2da428",
+        "command": "python3 scripts/cargo.py clippy -p ffxi-actor --lib --locked --features glam/glam-assert --target-dir /Users/jon/src/kuluu/target -- -D warnings"
+      },
+      {
+        "result": "3 passed",
+        "log": "artifacts/nonfinite-pose-policy-20261109/renderer-policy-tests.log",
+        "log_sha256": "bb9a7d7d6023284916539c3af2a81945acd60bdc24d2d1bf090a9c95027fa80e",
+        "command": "python3 scripts/cargo.py test -p kuluu-render --lib --locked --target-dir /Users/jon/src/kuluu/target actor_pose::tests"
+      },
+      {
+        "result": "13 passed",
+        "log": "artifacts/nonfinite-pose-policy-20261109/renderer-authority-tests.log",
+        "log_sha256": "c24a58484a21d2ea0df20cd26b8092f06061d839155eb92abed87734cb11a771",
+        "command": "python3 scripts/cargo.py test -p kuluu-render --lib --locked --target-dir /Users/jon/src/kuluu/target skeleton_authority::tests"
+      },
+      {
+        "result": "passed",
+        "log": "artifacts/nonfinite-pose-policy-20261109/renderer-production-clippy.log",
+        "log_sha256": "7e2147cc8890bff105c053ecd52a93b085669334752181129f88efefcc0a7a90",
+        "command": "python3 scripts/cargo.py clippy -p kuluu-render --lib --locked --target-dir /Users/jon/src/kuluu/target -- -D warnings"
+      }
+    ],
+    "profile": "Existing target/debug; default Cargo test/dev profiles."
+  },
+  "intermediate_failures": {
+    "retained": [
+      "fail-before.log",
+      "renderer-authority-before-fix.log",
+      "actor-clippy.log"
+    ],
+    "glam_assert": "Initial normalized-constructor failure details remain transcribed in intermediate-glam-failure.json; its raw log was overwritten.",
+    "unrelated_clippy": "Integration-test Clippy encounters existing disallowed std::thread::sleep at ffxi-actor/tests/pose_graph_termination.rs:71. Production strict Clippy passes."
+  },
+  "comment_review": "Own edited comments reviewed for current contracts, precision and evidence scope.",
+  "limits": [
+    "Exact NaN payloads and floating-point exception delivery are unqualified.",
+    "Actor-specific and attachment malformed-record fidelity remains unqualified.",
+    "No client, account, window, server action or new binary research occurred.",
+    "Rendered/reference acceptance remains open in the parent.",
+    "Combined native-window,relay compilation belongs to root integration.",
+    "No new target directory or manual cache cleanup was used."
+  ],
+  "final_binding": {
+    "source_freeze_sha256": "5a923d50c496bae15144db6443691cc8d425074bc2434d58f3e6793e6a21a6ba",
+    "final_normal_actor_suite": true,
+    "final_assertion_enabled_numeric_test": true,
+    "production_sources_unchanged_between_passing_checks": true
+  }
+}

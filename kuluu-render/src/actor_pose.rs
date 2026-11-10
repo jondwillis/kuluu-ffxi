@@ -143,6 +143,11 @@ mod tests {
             None,
             Some(PosePolicy::ACTOR_BASELINE),
             Some(PosePolicy::DIRECT_AFFINE),
+            Some(PosePolicy {
+                nonfinite_rotation:
+                    ffxi_actor::skeleton_instance::NonfiniteRotationPolicy::BindOrIdentity,
+                ..PosePolicy::ACTOR_BASELINE
+            }),
         ] {
             let mut app = App::new();
             app.init_resource::<Time>()
@@ -174,5 +179,47 @@ mod tests {
                 selected.unwrap_or(PosePolicy::ACTOR_BASELINE)
             );
         }
+    }
+    #[test]
+    fn viewer_and_group_select_explicit_nonfinite_policy() {
+        use ffxi_actor::skeleton_instance::NonfiniteRotationPolicy;
+        for nonfinite_rotation in [
+            NonfiniteRotationPolicy::Propagate,
+            NonfiniteRotationPolicy::BindOrIdentity,
+        ] {
+            let policy = PosePolicy {
+                nonfinite_rotation,
+                ..PosePolicy::ACTOR_BASELINE
+            };
+            let viewer = crate::ViewerCorePlugin::<()>::default().with_pose_policy(policy);
+            assert_eq!(viewer.pose_policy, policy);
+            let mut app = App::new();
+            app.add_plugins(ActorPosePlugins.build().set(ActorPosePlugin { policy }));
+            assert_eq!(app.world().resource::<ActorPoseSettings>().0, policy);
+            assert!(app.is_plugin_added::<ActorPosePlugin>());
+            assert!(app.is_plugin_added::<ActorMotionClockPlugin>());
+        }
+        assert_eq!(
+            crate::ViewerCorePlugin::<()>::default()
+                .pose_policy
+                .nonfinite_rotation,
+            NonfiniteRotationPolicy::Propagate
+        );
+    }
+
+    #[test]
+    fn duplicate_pose_plugin_rejects_a_second_owner_before_policy_override() {
+        use ffxi_actor::skeleton_instance::NonfiniteRotationPolicy;
+        let policy = PosePolicy {
+            nonfinite_rotation: NonfiniteRotationPolicy::BindOrIdentity,
+            ..PosePolicy::ACTOR_BASELINE
+        };
+        let mut app = App::new();
+        app.add_plugins(ActorPosePlugin { policy });
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            app.add_plugins(ActorPosePlugins);
+        }));
+        assert!(result.is_err());
+        assert_eq!(app.world().resource::<ActorPoseSettings>().0, policy);
     }
 }

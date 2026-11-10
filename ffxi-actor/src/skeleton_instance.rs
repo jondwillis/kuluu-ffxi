@@ -1,6 +1,6 @@
 use ffxi_dat::skel::Skeleton;
 use ffxi_dat::skel_anim::KeyFrameTransform;
-use glam::{DMat4, DQuat, Mat4, Quat, Vec3};
+use glam::{DMat4, DQuat, DVec4, Mat4, Quat, Vec3};
 
 #[derive(Debug, Clone, Copy)]
 pub struct RootTransform {
@@ -40,21 +40,34 @@ pub enum VerticalRootMotion {
     Lock,
 }
 
+/// How nonfinite combined sample and bind rotations enter matrix construction.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NonfiniteRotationPolicy {
+    /// Propagate nonfinite values, as observed in the covered ordinary consumption path.
+    /// Actor-specific and attachment malformed-record fidelity remains unqualified.
+    Propagate,
+    /// Use the normalized finite bind rotation, or identity when the bind is invalid.
+    BindOrIdentity,
+}
+
 /// Skeletal composition policy; entity movement and grounding remain outside this contract.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PosePolicy {
     pub hierarchy: HierarchyComposition,
     pub vertical_root: VerticalRootMotion,
+    pub nonfinite_rotation: NonfiniteRotationPolicy,
 }
 
 impl PosePolicy {
     pub const ACTOR_BASELINE: Self = Self {
         hierarchy: HierarchyComposition::ActorDispatch,
         vertical_root: VerticalRootMotion::Preserve,
+        nonfinite_rotation: NonfiniteRotationPolicy::Propagate,
     };
     pub const DIRECT_AFFINE: Self = Self {
         hierarchy: HierarchyComposition::DirectAffine,
         vertical_root: VerticalRootMotion::Preserve,
+        nonfinite_rotation: NonfiniteRotationPolicy::Propagate,
     };
 }
 
@@ -120,10 +133,20 @@ impl JointTransform {
             HierarchyComposition::ActorDispatch => {
                 (actor_local_matrix(rotation, translation), scale)
             }
-            HierarchyComposition::DirectAffine => (
-                Mat4::from_scale_rotation_translation(scale, rotation, translation),
-                Vec3::ONE,
-            ),
+            HierarchyComposition::DirectAffine => {
+                let matrix = if rotation.is_finite() {
+                    Mat4::from_scale_rotation_translation(scale, rotation, translation)
+                } else {
+                    let rotation = nonfinite_rotation_matrix(rotation, translation);
+                    Mat4::from_cols(
+                        rotation.x_axis * scale.x,
+                        rotation.y_axis * scale.y,
+                        rotation.z_axis * scale.z,
+                        rotation.w_axis,
+                    )
+                };
+                (matrix, Vec3::ONE)
+            }
         };
         Self {
             matrix,
@@ -143,9 +166,28 @@ impl JointTransform {
 }
 
 fn actor_local_matrix(rotation: Quat, translation: Vec3) -> Mat4 {
+    if !rotation.is_finite() {
+        return nonfinite_rotation_matrix(rotation, translation);
+    }
     DMat4::from_rotation_translation(
         DQuat::from_array(rotation.to_array().map(f64::from)),
         translation.as_dvec3(),
+    )
+    .as_mat4()
+}
+
+// Explicit algebra preserves nonfinite propagation without normalized-quaternion constructor assertions.
+fn nonfinite_rotation_matrix(rotation: Quat, translation: Vec3) -> Mat4 {
+    let [x, y, z, w] = rotation.to_array().map(f64::from);
+    let (x2, y2, z2) = (x + x, y + y, z + z);
+    let (xx, xy, xz) = (x * x2, x * y2, x * z2);
+    let (yy, yz, zz) = (y * y2, y * z2, z * z2);
+    let (wx, wy, wz) = (w * x2, w * y2, w * z2);
+    DMat4::from_cols(
+        DVec4::new(1.0 - (yy + zz), xy + wz, xz - wy, 0.0),
+        DVec4::new(xy - wz, 1.0 - (xx + zz), yz + wx, 0.0),
+        DVec4::new(xz + wy, yz - wx, 1.0 - (xx + yy), 0.0),
+        translation.as_dvec3().extend(1.0),
     )
     .as_mat4()
 }
@@ -159,7 +201,11 @@ fn rotate270(v: Vec3) -> Vec3 {
     Vec3::new(-v.z, v.y, v.x)
 }
 
-fn consume_pose_rotation(sample: [f32; 4], bind: [f32; 4]) -> Quat {
+fn consume_pose_rotation(
+    sample: [f32; 4],
+    bind: [f32; 4],
+    nonfinite: NonfiniteRotationPolicy,
+) -> Quat {
     // Widen before multiplication so finite f32 records retain their direction across the full magnitude range.
     let bind = DQuat::from_array(bind.map(f64::from));
     let combined = DQuat::from_array(sample.map(f64::from)) * bind;
@@ -168,8 +214,9 @@ fn consume_pose_rotation(sample: [f32; 4], bind: [f32; 4]) -> Quat {
         combined.normalize().as_quat()
     } else if squared_length == 0.0 {
         Quat::IDENTITY
+    } else if nonfinite == NonfiniteRotationPolicy::Propagate {
+        combined.as_quat()
     } else {
-        // Nonfinite records retain the native bind fallback, unlike the original nonfinite matrix propagation.
         let bind_length = bind.length_squared();
         if bind_length.is_finite() && bind_length > 0.0 {
             bind.normalize().as_quat()
@@ -418,6 +465,7 @@ fn update_joint(
     let rotation = consume_pose_rotation(
         animation.map_or(Quat::IDENTITY.to_array(), |anim| anim.rotation),
         joint.rotation,
+        policy.nonfinite_rotation,
     );
     let mut scale = Vec3::ONE;
 
@@ -463,7 +511,7 @@ fn update_joint(
             },
             HierarchyComposition::DirectAffine => JointTransform {
                 matrix: parent.matrix
-                    * Mat4::from_scale_rotation_translation(scale, rotation, translation),
+                    * JointTransform::from_srt(scale, rotation, translation, policy).matrix,
                 scale: Vec3::ONE,
                 rotation: parent.rotation * rotation,
             },
@@ -950,17 +998,23 @@ mod tests {
         let mut skeleton = skel(vec![joint(None, [0.0; 3]), joint(Some(0), [1.0, 0.0, 0.0])]);
         skeleton.joints[0].rotation = [0.0, 0.0, 0.5, 0.5];
         for rotation in [[f32::NAN, 0.0, 0.0, 1.0], [f32::INFINITY, 0.0, 0.0, 1.0]] {
-            let world = pose_world(
-                &skeleton,
-                |i| {
-                    (i == 0).then_some(KeyFrameTransform {
-                        rotation,
-                        ..Default::default()
-                    })
+            let mut world = Vec::new();
+            PoseComposition {
+                root: RootTransform::identity(),
+                parent_overrides: &[],
+                mount: None,
+                policy: PosePolicy {
+                    nonfinite_rotation: NonfiniteRotationPolicy::BindOrIdentity,
+                    ..PosePolicy::DIRECT_AFFINE
                 },
-                RootTransform::identity(),
-                &[],
-            );
+            }
+            .pose_into(&mut world, &mut PoseScratch::default(), &skeleton, |i| {
+                (i == 0).then_some(KeyFrameTransform {
+                    rotation,
+                    ..Default::default()
+                })
+            })
+            .unwrap();
             assert!(world.iter().all(|matrix| matrix.is_finite()));
             assert!(approx(world[1].transform_point3(Vec3::ZERO), Vec3::Y, 1e-5));
         }
@@ -1007,7 +1061,9 @@ mod tests {
     #[test]
     fn final_rotations_match_recorded_original_outputs() {
         for case in super::rotation_cases::CASES {
-            let consumed = consume_pose_rotation(case.sample, case.bind).to_array();
+            let consumed =
+                consume_pose_rotation(case.sample, case.bind, NonfiniteRotationPolicy::Propagate)
+                    .to_array();
             for (actual, expected) in consumed.into_iter().zip(case.consumed) {
                 assert!((actual - expected).abs() <= 1e-5);
             }
@@ -1061,6 +1117,7 @@ mod tests {
                 let rotation = consume_pose_rotation(
                     [0.0, sample_magnitude, 0.0, 0.0],
                     [0.0, 0.0, bind_magnitude, bind_magnitude],
+                    NonfiniteRotationPolicy::Propagate,
                 );
                 assert!(rotation.is_finite());
                 assert!((rotation.length() - 1.0).abs() < 1e-5);

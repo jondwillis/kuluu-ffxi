@@ -113,6 +113,7 @@ fn vertical_lock_is_explicit_and_keeps_bind_offsets() {
             PosePolicy {
                 hierarchy,
                 vertical_root: VerticalRootMotion::Preserve,
+                ..PosePolicy::ACTOR_BASELINE
             },
             &[],
             None,
@@ -124,6 +125,7 @@ fn vertical_lock_is_explicit_and_keeps_bind_offsets() {
             PosePolicy {
                 hierarchy,
                 vertical_root: VerticalRootMotion::Lock,
+                ..PosePolicy::ACTOR_BASELINE
             },
             &[],
             None,
@@ -188,6 +190,7 @@ fn scratch_reuse_never_retains_scale_or_root_policy() {
         PosePolicy {
             hierarchy: HierarchyComposition::ActorDispatch,
             vertical_root: VerticalRootMotion::Lock,
+            ..PosePolicy::ACTOR_BASELINE
         },
         PosePolicy::ACTOR_BASELINE,
     ] {
@@ -262,5 +265,140 @@ fn native_mount_and_override_boundaries_reset_cumulative_scale() {
             .truncate()
             .abs_diff_eq(Vec3::new(3.0, 4.0, 5.0), 1e-5));
         assert!((mounted[2].x_axis.length() - 1.0).abs() < 1e-5);
+    }
+}
+
+#[test]
+fn ordinary_baseline_propagates_nonfinite_rotation_matrices() {
+    let skeleton = rig();
+    for value in [f32::NAN, f32::INFINITY] {
+        let records = [KeyFrameTransform {
+            rotation: [value, 0.0, 0.0, 1.0],
+            ..Default::default()
+        }; 3];
+        let pose = compose(
+            &skeleton,
+            &records,
+            RootTransform::identity(),
+            PosePolicy::DIRECT_AFFINE,
+            &[],
+            None,
+        );
+        assert!(pose.iter().any(|matrix| !matrix.is_finite()));
+    }
+}
+
+#[test]
+fn nonfinite_sample_and_bind_policies_reach_pose_matrices() {
+    for invalid in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+        for invalid_bind in [false, true] {
+            let mut skeleton = rig();
+            skeleton.joints[0].rotation = if invalid_bind {
+                [invalid, 0.0, 0.0, 1.0]
+            } else {
+                [0.0, 0.0, 0.5, 0.5]
+            };
+            let records = [KeyFrameTransform {
+                rotation: if invalid_bind {
+                    Quat::IDENTITY.to_array()
+                } else {
+                    [invalid, 0.0, 0.0, 1.0]
+                },
+                ..Default::default()
+            }; 3];
+            for hierarchy in [
+                HierarchyComposition::DirectAffine,
+                HierarchyComposition::ActorDispatch,
+            ] {
+                for nonfinite_rotation in [
+                    NonfiniteRotationPolicy::Propagate,
+                    NonfiniteRotationPolicy::BindOrIdentity,
+                ] {
+                    let pose = compose(
+                        &skeleton,
+                        &records,
+                        RootTransform::identity(),
+                        PosePolicy {
+                            hierarchy,
+                            nonfinite_rotation,
+                            ..PosePolicy::ACTOR_BASELINE
+                        },
+                        &[],
+                        None,
+                    );
+                    assert_eq!(
+                        pose.iter().all(|m| m.is_finite()),
+                        nonfinite_rotation == NonfiniteRotationPolicy::BindOrIdentity
+                    );
+                    if nonfinite_rotation == NonfiniteRotationPolicy::BindOrIdentity {
+                        if invalid_bind {
+                            assert_eq!(pose[0], Mat4::IDENTITY);
+                        }
+                        let expected = if invalid_bind {
+                            Quat::IDENTITY
+                        } else {
+                            Quat::from_rotation_z(std::f32::consts::FRAC_PI_2)
+                        };
+                        assert!((pose[0].x_axis.truncate() - expected * Vec3::X).length() < 1e-5);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn rotation_policy_preserves_zero_and_finite_pose_outputs() {
+    for case in super::rotation_cases::CASES {
+        for nonfinite in [
+            NonfiniteRotationPolicy::Propagate,
+            NonfiniteRotationPolicy::BindOrIdentity,
+        ] {
+            let actual = consume_pose_rotation(case.sample, case.bind, nonfinite).to_array();
+            for (a, b) in actual.into_iter().zip(case.consumed) {
+                assert!((a - b).abs() <= 1e-5);
+            }
+        }
+    }
+    for sample in [[0.0; 4], [0.0, 1e-30, 0.0, 0.0], [0.125, 0.5, 0.0, 0.375]] {
+        for hierarchy in [
+            HierarchyComposition::DirectAffine,
+            HierarchyComposition::ActorDispatch,
+        ] {
+            let mut skeleton = rig();
+            skeleton.joints[0].rotation = [0.0, 0.0, 0.5, 0.5];
+            let records = [KeyFrameTransform {
+                rotation: sample,
+                ..Default::default()
+            }; 3];
+            let policy = PosePolicy {
+                hierarchy,
+                ..PosePolicy::ACTOR_BASELINE
+            };
+            let observed = compose(
+                &skeleton,
+                &records,
+                RootTransform::identity(),
+                policy,
+                &[],
+                None,
+            );
+            let robust = compose(
+                &skeleton,
+                &records,
+                RootTransform::identity(),
+                PosePolicy {
+                    nonfinite_rotation: NonfiniteRotationPolicy::BindOrIdentity,
+                    ..policy
+                },
+                &[],
+                None,
+            );
+            assert_eq!(observed, robust);
+            assert!(observed.iter().all(|m| m.is_finite()));
+            if sample == [0.0; 4] {
+                assert_eq!(observed[0], Mat4::IDENTITY);
+            }
+        }
     }
 }
