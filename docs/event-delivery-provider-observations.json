@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.2.3.1",
+  "implementation_parent": "kuluu-next-f6s0.18.11.8.2.3",
+  "topic": "B2 integer-clock linkage and actual mode-one predicate provider",
+  "original_build": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_local_changes": "none"
+  },
+  "reused_evidence": [
+    "docs/event-delay-consumer-observations.json",
+    "docs/original-capped-clock-observations.json",
+    "docs/skeletal-port-clock-observations.json"
+  ],
+  "clock_contract": {
+    "identity_link": "B2 mode zero directly calls the original integer getter. It reads the exact budget field qualified by the capped-publication study.",
+    "publication": "Reuse the separately sampled unscaled sixtieth budget with fractional carry. It is distinct from the averaged/clamped simulation delta and frame counter.",
+    "zero": "An available integer budget can be zero. The getter applies no minimum-one clamp.",
+    "distinguishing_examples": "Controlled publication/getter joins produce budgets zero, one, two, and48. A48 budget coexists with a clamped simulation delta below20.",
+    "availability": "The original getter assumes the clock object exists. Missing storage is unqualified and must not be represented as a proven zero value.",
+    "port_limit": "The getter has no declared hook/wrapper. The reused pacer span has the declared frame_pace hook; this evidence executes original bytes.",
+    "cadence_limit": "Effective live port mode, host timestamp scheduling, alternative timer implementations and measured cadence remain unverified."
+  },
+  "mode_one_contract": {
+    "lookup": "B2 reads the current service singleton each invocation. A null singleton holds PC and yields without calling the predicate.",
+    "callee": "With service storage present, B2 invokes the original structural predicate with argument zero. Its result controls opcode release, not an observed delivery-resource completion flag.",
+    "eligible_conditions": [
+      "No returned linked entry matches mask131072, except entries with kind14 are ignored.",
+      "The required context byte is zero and its subordinate pointer is null.",
+      "The service condition word is zero.",
+      "The required global presence pointer and indexed actor exist.",
+      "The indexed actor condition code differs from seven and33."
+    ],
+    "registry_selection": "The actual iterator skips nodes marked by one byte. Another original helper excludes returned objects with a nonzero exclusion byte.",
+    "result": "A reached rejection returns low-byte zero. All reached passing conditions return low-byte one.",
+    "release": "B2 advances two bytes only for one, and yields for both hold and release. These consumer transitions reuse the earlier210-vector contract.",
+    "effects": "With argument zero, examined predicate paths publish no provider state or packets. Only B2 PC/yield state changes.",
+    "constructor_scope": "The original constructor prefix clears the service condition word. This does not establish whole-service lifetime or default eligibility.",
+    "unavailable_inputs": [
+      "A missing singleton, required presence pointer, or indexed actor is a reached rejecting outcome.",
+      "The global context has no examined null guard. Missing backing context is unqualified, not a proven rejecting outcome.",
+      "Producers, semantic roles, and synchronized lifetimes of these structural inputs remain unqualified."
+    ],
+    "list_limit": "An all-skipped null-terminated synthetic list reaches the interpreter bound. Its upstream producer invariant is unqualified; no live hang is claimed.",
+    "semantic_roles": "Entry kind14, mask131072, context fields, service word, and actor codes7/33 have unqualified semantic roles. Numeric similarity establishes no UI-visibility, model-readiness, or wire-status mapping.",
+    "mode_scope": "This release/yield contract is mode one only. Earlier mode-zero timing remains separate."
+  },
+  "verification": {
+    "new_clock_linkage_cases": 8,
+    "new_service_cases": 20,
+    "mutation_controls": 2,
+    "duplicate_coverage": "The prior210 delay-consumer vectors were reused, not repeated. New cases join actual providers and distinguish service inputs.",
+    "private_clock_report": "artifacts/event-delivery-providers-20261109/clock-report.json",
+    "private_clock_report_sha256": "684449fc3706bbc6d24f4db0588708d86b0ddb02b3e0fdffed75ad2727a6b323",
+    "private_service_report": "artifacts/event-delivery-providers-20261109/service-report.json",
+    "private_service_report_sha256": "3c623d72fba0503e4d6b9cb0247ea8950dcd920f872848bf803a822ac85f1566",
+    "private_seal": "artifacts/event-delivery-providers-20261109/seal.json"
+  },
+  "architecture": "Later independent implementation supplies distinct typed integer-clock and predicate inputs to the existing selected-record controller. Preserve one clock/provider owner and CutscenePlugin/DialogUiPlugin integration.",
+  "settings": "Offline original-instruction fixtures. No effective graphics, fonts, overlays, addons, account, server or frame schedule was observed.",
+  "remaining_acceptance": [
+    "Identify original structural-input producers and semantic roles before calling provider integration implementation-ready.",
+    "Keep implementation parent open until independent implementation and native checks are complete.",
+    "Qualify provider-source integration/lifetimes and effective timing before live fidelity acceptance.",
+    "Do not substitute an async delivery-completion marker for the examined eligibility conditions.",
+    "Matched rendered behavior, actual packet delivery, measured cadence and whole-event fidelity remain open."
+  ],
+  "activity": "No native production source reads or edits, game/login/server operations, endpoint probes, hooks, app rebuilds, legacy writes or reference pin changes.",
+  "unknown_modes": "Earlier examined modes two,127,and255 keep PC and the initially clear yield flag unchanged. They do not inherit mode-zero/mode-one yielding."
+}
