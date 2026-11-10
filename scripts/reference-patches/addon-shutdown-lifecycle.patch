@@ -1,0 +1,397 @@
+From 2e709ae84868c2ea77c4eebf7b4172d78831e9a3 Mon Sep 17 00:00:00 2001
+From: jw <jon@MacBookPro.lan>
+Date: Tue, 10 Nov 2026 03:28:58 -0800
+Subject: [PATCH] Keep addons loaded until an actual host quit or exit
+
+---
+ host/addons/hooks.c          |   7 --
+ host/addons/keys.c           |  11 +-
+ host/host64.c                |   2 +
+ runtime/portable/k32.c       |   8 +-
+ runtime/portable/kobj.c      |   2 +
+ runtime/portable/user32.c    |   1 -
+ runtime/portable/user32.h    |   3 +-
+ runtime/runtime.c            |   2 +
+ runtime/runtime.h            |   5 +
+ tests/addon_shutdown_test.py | 223 +++++++++++++++++++++++++++++++++++
+ 10 files changed, 252 insertions(+), 12 deletions(-)
+ create mode 100644 tests/addon_shutdown_test.py
+
+diff --git a/host/addons/hooks.c b/host/addons/hooks.c
+index 886e99f..c969402 100644
+--- a/host/addons/hooks.c
++++ b/host/addons/hooks.c
+@@ -106,13 +106,6 @@ static void wrap_parse_input(Guest* g)
+         rt_orig_parse_input(g);
+         return;
+     }
+-    if (!strncmp(line, "/shutdown", 9) || !strncmp(line, "/logout", 7))
+-    {
+-        /* the game is going: addons save their settings in unload */
+-        extern void addons_shutdown(void);
+-        if (!strncmp(line, "/shutdown", 9))
+-            addons_shutdown();
+-    }
+     if (xi_command(line, mode, injected))
+     {
+         rt_return(g, 0, 0);
+diff --git a/host/addons/keys.c b/host/addons/keys.c
+index e2238fb..353e66f 100644
+--- a/host/addons/keys.c
++++ b/host/addons/keys.c
+@@ -18,6 +18,7 @@
+ #include "d3d8.h"
+ #include "dinput.h"
+ #include "host.h"
++#include "gthread.h"
+ #include "input.h"
+ #include "user32.h"
+ 
+@@ -442,7 +443,15 @@ static void xpad(uint32_t user, XPad* pad)
+     pad->buttons &= (uint16_t)~held[user];
+ }
+ 
+-static void quit(void) { addons_shutdown(); }
++static void quit(void)
++{
++    int took = !gt_holds();
++    if (took)
++        gt_lock();
++    addons_shutdown();
++    if (took)
++        gt_unlock();
++}
+ 
+ void xi_input_init(void)
+ {
+diff --git a/host/host64.c b/host/host64.c
+index f8843d2..9ec355e 100644
+--- a/host/host64.c
++++ b/host/host64.c
+@@ -1557,5 +1557,7 @@ int main(int argc, char** argv)
+     int32_t code = gamecore_exit_code(&message);
+     rt_log("[recomp] GameStart returned %08x; exit code %d%s%s\n", hr, code, message && *message ? ", message: " : "",
+         message ? message : "");
++    if (user32_quit_hook)
++        user32_quit_hook();
+     return hr ? 1 : 0;
+ }
+diff --git a/runtime/portable/k32.c b/runtime/portable/k32.c
+index e3e39a5..45f5741 100644
+--- a/runtime/portable/k32.c
++++ b/runtime/portable/k32.c
+@@ -616,7 +616,13 @@ static uint32_t g_top_filter;
+ static void sh_SetUnhandledExceptionFilter(Guest* g) { uint32_t old = g_top_filter; g_top_filter = ARG(0); RET(old, 1); }
+ static void sh_IsProcessorFeaturePresent(Guest* g) { RET(0, 1); } /* the same CPU as rt_cpuid: no SIMD */
+ static void sh_OutputDebugStringA(Guest* g) { plat_debug(ARGS(0)); RET(0, 1); }
+-static void sh_ExitProcess(Guest* g) { rt_log("[recomp] ExitProcess(%u)\n", ARG(0)); exit((int)ARG(0)); }
++static void sh_ExitProcess(Guest* g)
++{
++    rt_log("[recomp] ExitProcess(%u)\n", ARG(0));
++    if (user32_quit_hook)
++        user32_quit_hook();
++    exit((int)ARG(0));
++}
+ 
+ /* --- time --------------------------------------------------------------------------------------- */
+ static void sh_GetTickCount(Guest* g) { RET((uint32_t)(rt_monotonic_ns() / 1000000u), 0); }
+diff --git a/runtime/portable/kobj.c b/runtime/portable/kobj.c
+index 725c593..37521ca 100644
+--- a/runtime/portable/kobj.c
++++ b/runtime/portable/kobj.c
+@@ -404,6 +404,8 @@ void k_thread_exit(uint32_t code)
+     if (!c)
+     {
+         rt_log("[recomp] ExitThread(%u) on a thread the guest did not create: ending the process\n", code);
++        if (user32_quit_hook)
++            user32_quit_hook();
+         exit((int)code);
+     }
+     c->exit_code = code;
+diff --git a/runtime/portable/user32.c b/runtime/portable/user32.c
+index 9595128..ee81e57 100644
+--- a/runtime/portable/user32.c
++++ b/runtime/portable/user32.c
+@@ -570,7 +570,6 @@ static uint16_t scan_of_vk(uint32_t vk)
+ }
+ 
+ int (*user32_event_hook)(const void* sdl_event, int window_w, int window_h);
+-void (*user32_quit_hook)(void);
+ 
+ static uint32_t mouse_keys(SDL_MouseButtonFlags b)
+ {
+diff --git a/runtime/portable/user32.h b/runtime/portable/user32.h
+index 2d410f1..9b7a94f 100644
+--- a/runtime/portable/user32.h
++++ b/runtime/portable/user32.h
+@@ -41,8 +41,7 @@ extern int (*user32_ui_hit)(float fx, float fy);
+  * is for (points); returns 1 to keep a press, a wheel turn or typed text from the game (DirectInput
+  * and the window messages alike). Releases and motion always reach the game. */
+ extern int (*user32_event_hook)(const void* sdl_event, int window_w, int window_h);
+-/* Set by the addon host: runs once when the player quits (the window closing), before the process
+- * ends. */
++/* Compatibility declaration; runtime.h owns the process-lifetime hook contract. */
+ extern void (*user32_quit_hook)(void);
+ /* Set by Config > Modern: hwnd's window (a window, not full screen; desktop Linux) has a size other
+  * than the game gave it - the compositor refused it, or resized or tiled the window since - and the
+diff --git a/runtime/runtime.c b/runtime/runtime.c
+index 7cf9c9b..eadecda 100644
+--- a/runtime/runtime.c
++++ b/runtime/runtime.c
+@@ -5,6 +5,8 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ 
++void (*user32_quit_hook)(void);
++
+ /* rt_table (table.c, generated): every translated function, sorted by guest address. */
+ int rt_index(uint32_t addr)
+ {
+diff --git a/runtime/runtime.h b/runtime/runtime.h
+index b7f0a96..d08bd02 100644
+--- a/runtime/runtime.h
++++ b/runtime/runtime.h
+@@ -59,6 +59,11 @@ GuestFn rt_lookup_any(uint32_t runtime_addr);
+ 
+ #include <stdio.h>
+ 
++/* Host cleanup precedes window quit, guest ExitProcess, host-thread ExitThread, or GameStart return.
++ * The callback tolerates repeated calls and either guest-lock state.
++ * Shared runtime ownership keeps headless hosts independent of USER32. */
++extern void (*user32_quit_hook)(void);
++
+ /* Diagnostics: everything goes to stderr and, once set, to a log file. The fatal hook runs just
+  * before abort (the Windows host shows a message box there). */
+ void rt_log(const char* fmt, ...);
+diff --git a/tests/addon_shutdown_test.py b/tests/addon_shutdown_test.py
+new file mode 100644
+index 0000000..c0ede01
+--- /dev/null
++++ b/tests/addon_shutdown_test.py
+@@ -0,0 +1,223 @@
++#!/usr/bin/env python3
++"""Compile actual host shutdown entry points against controlled addon and guest services.
++
++No game image, parser implementation, window, Lua state, or GPU is used.
++"""
++
++import argparse
++import os
++from pathlib import Path
++import re
++import shlex
++import subprocess
++import sys
++import tempfile
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def function(source, signature):
++    match = re.search(r'(?m)^' + re.escape(signature) + r' \{[^\n]*\}$', source)
++    if not match:
++        match = re.search(r'(?ms)^' + re.escape(signature) + r'\s*\{.*?^\}', source)
++    if not match:
++        raise AssertionError(f'Function not found: {signature}')
++    return match.group()
++
++
++FIXTURE = r'''
++#include <setjmp.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#define CHECK(value) do { if (!(value)) { fprintf(stderr, "FAIL %d: %s\n", __LINE__, #value); exit(2); } } while (0)
++typedef struct Guest { uint32_t args[2]; } Guest;
++typedef struct Addon { int id; } Addon;
++typedef struct ThreadCtx { uint32_t exit_code; jmp_buf exit; } ThreadCtx;
++static ThreadCtx *t_ctx;
++static Addon addons[3] = { {0}, {1}, {2} };
++static Addon *g_addons[3] = { &addons[0], &addons[1], &addons[2] };
++static unsigned g_naddons = 3;
++static int g_shut, held, takes, releases, unloaded, seen, resources_alive = 1;
++static int g_injecting, g_raw, handled, parsed, returned, last_injected;
++static const char *input;
++int gt_holds(void) { return held; }
++void gt_lock(void) { CHECK(!held); held = 1; ++takes; }
++void gt_unlock(void) { CHECK(held); held = 0; ++releases; }
++static void xi_log(const char *format, unsigned count) { (void)format; (void)count; }
++static void unload_now(Addon *addon)
++{
++    CHECK(held && resources_alive);
++    CHECK(!(seen & (1 << addon->id)));
++    seen |= 1 << addon->id;
++    ++unloaded;
++    --g_naddons;
++}
++static uint32_t rt_arg(Guest *g, unsigned n) { return g->args[n]; }
++static void guest_str(uint32_t address, char *out, size_t size)
++{ (void)address; snprintf(out, size, "%s", input); }
++static int xi_command(const char *line, int mode, int injected)
++{ CHECK(!strcmp(line, input) && mode == 3); last_injected = injected; return handled; }
++static void rt_return(Guest *g, unsigned a, unsigned b)
++{ (void)g; (void)a; (void)b; ++returned; }
++static void original(Guest *g) { (void)g; ++parsed; }
++#define rt_orig_parse_input original
++#define ARG(n) rt_arg(g, n)
++#define rt_log(...) ((void)0)
++void (*user32_quit_hook)(void);
++@SHUTDOWN@
++@QUIT@
++@PARSE@
++@EXIT@
++@THREAD_EXIT@
++static int game_return(int hr)
++{
++@RETURN@
++}
++static void teardown(void)
++{
++    CHECK(unloaded == 3 && seen == 7 && g_shut && g_naddons == 0);
++    CHECK(takes == releases);
++    resources_alive = 0;
++    puts("PASS lifecycle before teardown");
++}
++int main(int argc, char **argv)
++{
++    CHECK(argc == 2);
++    Guest g = { {0, 3} };
++    user32_quit_hook = quit;
++    if (!strcmp(argv[1], "commands"))
++    {
++        held = 1;
++        const char *lines[] = { "/shutdown", "/logout", "/shutdownnow", "/say test" };
++        for (unsigned i = 0; i < sizeof lines / sizeof *lines; ++i)
++            for (int blocked = 0; blocked < 2; ++blocked)
++            {
++                input = lines[i]; handled = blocked; g_injecting = 1;
++                parsed = returned = 0;
++                wrap_parse_input(&g);
++                CHECK(!g_injecting && last_injected == 1);
++                CHECK(parsed == !blocked && returned == blocked);
++                CHECK(!unloaded && !g_shut && g_naddons == 3);
++            }
++        input = "/shutdown"; handled = 1; g_raw = 1; parsed = returned = 0;
++        wrap_parse_input(&g);
++        CHECK(!g_raw && parsed == 1 && returned == 0 && unloaded == 0);
++        puts("PASS rejected handled and raw commands retain addons");
++        return 0;
++    }
++    if (!strcmp(argv[1], "guestthread"))
++    {
++        ThreadCtx context;
++        t_ctx = &context;
++        held = 1;
++        if (!setjmp(context.exit))
++            k_thread_exit(99);
++        CHECK(context.exit_code == 99 && !held && !unloaded && !g_shut);
++        puts("PASS guest-created thread exit retains addons");
++        return 0;
++    }
++    if (!strcmp(argv[1], "nohook-thread"))
++    {
++        user32_quit_hook = NULL;
++        puts("PASS no addon hook preserves thread process-exit status");
++        fflush(NULL);
++        k_thread_exit(9);
++        CHECK(0);
++    }
++    if (!strcmp(argv[1], "nohook"))
++    {
++        user32_quit_hook = NULL;
++        g.args[0] = 7;
++        puts("PASS no addon hook preserves exit status");
++        fflush(NULL);
++        sh_ExitProcess(&g);
++        CHECK(0);
++    }
++    held = strstr(argv[1], "unheld") ? 0 : 1;
++    CHECK(atexit(teardown) == 0);
++    if (!strncmp(argv[1], "exitthread-", 11))
++    {
++        k_thread_exit(0);
++        CHECK(0);
++    }
++    if (!strncmp(argv[1], "exit-", 5))
++    {
++        g.args[0] = 0;
++        sh_ExitProcess(&g);
++        CHECK(0);
++    }
++    if (!strncmp(argv[1], "quit-", 5))
++    {
++        quit(); quit();
++        CHECK(unloaded == 3 && seen == 7 && takes == releases);
++        puts("PASS quit before immediate process exit");
++        fflush(NULL);
++        _Exit(0);
++    }
++    if (!strncmp(argv[1], "duplicate-", 10))
++    {
++        quit(); quit();
++    }
++    CHECK(game_return(0) == 0);
++    return 0;
++}
++'''
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument('--source-root', type=Path, default=ROOT)
++    args = parser.parse_args()
++    root = args.source_root
++    sources = {name: (root / name).read_text() for name in [
++        'host/addons/hooks.c', 'host/addons/core.c', 'host/addons/keys.c',
++        'runtime/portable/k32.c', 'runtime/portable/kobj.c', 'runtime/portable/user32.c',
++        'runtime/runtime.c', 'host/host64.c']}
++    ending = re.search(r'(?m)^(    if \(user32_quit_hook\)\n        user32_quit_hook\(\);\n)?    return hr \? 1 : 0;', sources['host/host64.c'])
++    assert ending
++    quit_path = sources['runtime/portable/user32.c'].split('case SDL_EVENT_QUIT:', 1)[1].split('case SDL_EVENT_WINDOW_FOCUS_GAINED:', 1)[0]
++    assert quit_path.index('user32_quit_hook();') < quit_path.index('_Exit(0);')
++    program = FIXTURE
++    for marker, name, signature in [
++        ('@SHUTDOWN@', 'host/addons/core.c', 'void addons_shutdown(void)'),
++        ('@QUIT@', 'host/addons/keys.c', 'static void quit(void)'),
++        ('@PARSE@', 'host/addons/hooks.c', 'static void wrap_parse_input(Guest* g)'),
++        ('@EXIT@', 'runtime/portable/k32.c', 'static void sh_ExitProcess(Guest* g)'),
++        ('@THREAD_EXIT@', 'runtime/portable/kobj.c', 'void k_thread_exit(uint32_t code)')]:
++        program = program.replace(marker, function(sources[name], signature))
++    program = program.replace('@RETURN@', ending.group())
++    with tempfile.TemporaryDirectory(prefix='xi-addon-shutdown-') as directory:
++        source = Path(directory) / 'shutdown.c'
++        source.write_text(program)
++        executable = Path(directory) / 'shutdown-test'
++        subprocess.run(shlex.split(os.environ.get('CC', 'cc')) +
++                       ['-std=c11', '-Wall', '-Wextra', '-Werror', str(source), '-o', str(executable)],
++                       check=True, timeout=30)
++        for case in ['commands', 'exit-held', 'exit-unheld', 'return-held', 'return-unheld',
++                     'quit-held', 'quit-unheld', 'duplicate-held', 'duplicate-unheld', 'nohook',
++                     'exitthread-held', 'exitthread-unheld', 'guestthread', 'nohook-thread']:
++            result = subprocess.run([str(executable), case], capture_output=True, text=True, timeout=5)
++            expected = {'nohook': 7, 'nohook-thread': 9}.get(case, 0)
++            assert result.returncode == expected, (case, result.returncode, result.stdout, result.stderr)
++            print(case + ': ' + result.stdout.strip())
++        definition = 'void (*user32_quit_hook)(void);'
++        assert definition in sources['runtime/runtime.c']
++        assert definition not in sources['runtime/portable/user32.c']
++        probe = Path(directory) / 'headless.c'
++        probe.write_text('#include "runtime.h"\nint main(void) { return user32_quit_hook != 0; }\n')
++        headless = Path(directory) / 'headless-test'
++        gc = '-Wl,-dead_strip' if sys.platform == 'darwin' else '-Wl,--gc-sections'
++        subprocess.run(shlex.split(os.environ.get('CC', 'cc')) +
++                       ['-std=c11', '-D_DEFAULT_SOURCE', '-D_DARWIN_C_SOURCE',
++                        '-ffunction-sections', '-fdata-sections', '-I' + str(root / 'runtime'),
++                        '-I' + str(root / 'runtime/portable'), str(root / 'runtime/runtime.c'),
++                        str(root / 'runtime/portable/k32.c'), str(root / 'runtime/portable/kobj.c'),
++                        str(probe), gc, '-o', str(headless)], check=True, timeout=30)
++        subprocess.run([str(headless)], check=True, timeout=5)
++        print('headless runtime ownership link: PASS (no USER32/SDL)')
++
++
++if __name__ == '__main__':
++    main()
+-- 
+2.54.0 (Apple Git-157)
+

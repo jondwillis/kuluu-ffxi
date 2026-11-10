@@ -1,4 +1,4 @@
-# Reference diagnostic patches
+# Reference patches
 
 These patches target reference commit `feca21f0ad3393a44d6b87f328949f805cecd60e`.
 Apply them explicitly in an isolated checkout. They do not advance the pinned reference.
@@ -20,3 +20,21 @@ Readback can stall rendering. These captures establish draw composition and pixe
 
 The regression covers selected-draw pixels, standalone backbuffers, texture mip dimensions, and request gating.
 Verification identities and live evidence are recorded in `docs/reference-drawlog-target-verification.json`.
+
+## Addon shutdown lifecycle
+
+`addon-shutdown-lifecycle.patch` keeps addons loaded until an actual host quit or exit.
+Command parsing no longer unloads addons before the original parser can accept or reject a command.
+The existing quit callback handles guest ExitProcess, host-thread ExitThread, GameStart return, and window quit.
+Shared runtime ownership preserves headless linking. Guest locking and the existing idempotent unload guard preserve cleanup ownership.
+Fatal and forced termination retain their existing behavior.
+
+Apply the patch with `git apply /absolute/path/to/addon-shutdown-lifecycle.patch`.
+Run `python3 tests/addon_shutdown_test.py` before building the isolated `host64` and normal application.
+The test compiles actual host entry points with controlled services and checks headless runtime linkage.
+It does not execute the original parser or real Lua unload callbacks.
+
+Select the corrected checkout explicitly with `scripts/run-reference.py --reference-root /absolute/path/to/isolated-reference`.
+Preserve the default application and pinned checkout.
+
+Verification identities and runtime evidence appear in `docs/reference-addon-shutdown-verification.json`.

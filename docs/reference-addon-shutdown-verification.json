@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-pn5",
+  "status": "scoped host/runtime correction verified; original fixture restored",
+  "scope": "Reference-port host addon lifetime correction. No original parser-return or binary-layout claim.",
+  "source": {
+    "base_pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "private_commit": "2e709ae84868c2ea77c4eebf7b4172d78831e9a3",
+    "source_sha256": {
+      "host/addons/hooks.c": "5fdddb5676aa875a5ed1f178b276e155e2c72bc60ec6f743d46cf8301ea25b23",
+      "host/addons/keys.c": "ff35bd7ae0ead22c84d3c9e92782a9ec9ab8be961828ce76d4201b334eb46d10",
+      "host/host64.c": "bab5639d748c532b53b5cbede9bcb80a7ef4932e539c2a1cd758ea1086db1960",
+      "runtime/portable/k32.c": "ecd76a359dd92f1711f937a5c0134d3f7322ff2a56c8c3bcdd66a52deb3e317b",
+      "runtime/portable/kobj.c": "b0975e329dba40c1109c8658332d037190accb43e9279ba1098d05ce5ded879b",
+      "runtime/portable/user32.c": "ae94945d268727f3f2b55200f867780155cdf500c2a0d5852ed1ffddbe7db6db",
+      "runtime/portable/user32.h": "e7f52f81bce0e145c3d339997379e01574b22982cf4b04e1138c27321a4f2b5b",
+      "runtime/runtime.c": "5eba0c99cfeff237ee01e90f8fae79bd6b18752366cc8b577816f05f2a340e16",
+      "runtime/runtime.h": "25c885241fddc39b044fba46fd54d4c1e322fa0484b0983de9b778f3efcfe214",
+      "tests/addon_shutdown_test.py": "e15f49d18d160d90557a5403f059f0343865e62b9d6961343aad60973b18a9c1"
+    },
+    "patch": {
+      "sha256": "5a8958e0bb45ae198d5b6e0abd74f58ba96e3936f78cb47e157dc2631a24588f",
+      "path": "scripts/reference-patches/addon-shutdown-lifecycle.patch"
+    },
+    "pin_advanced": false,
+    "usage": "scripts/reference-patches/README.md"
+  },
+  "host_verification": {
+    "receipt": "artifacts/pn5-host-20261110/receipt.json",
+    "receipt_sha256": "4169a2dadd461a0ffae96c20c803e93e9301eb9aaad710ed7b568e1458cfe3f3",
+    "controlled_lifecycle_cases": 14,
+    "headless_runtime_link_without_user32_or_sdl": true,
+    "full_host_fresh_objects": 69,
+    "host_build_exit": 0,
+    "app_build_exit": 0,
+    "corrected_app_sha256": "6c85607a5751f46576bcae684415de0b7fd293f555a1da135eb225264c63599a",
+    "limits": "Controlled compiled actual host functions and build/link checks do not prove original parser decisions or real Lua unload callbacks."
+  },
+  "before_v2": {
+    "reference_app_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "runtime_stamp": {
+      "format": "xi-runtime-stamp/1",
+      "version": "0.2.37",
+      "commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "build": "2026-10-05"
+    },
+    "account": 1004,
+    "character": 7,
+    "zone": 230,
+    "player_status": 0,
+    "menu": "post1",
+    "observed_logout_rejection": "You cannot use that command while checking your delivery box.",
+    "logout_rejection_mode": 123,
+    "shutdown_submission_result": true,
+    "shutdown_text_available": false,
+    "observation": "Shutdown submission unloaded control while the exact app remained alive and its listener disappeared. No shutdown-specific rejection text was captured.",
+    "addon_lifecycle": {
+      "loaded": {
+        "control": 1
+      },
+      "unloaded": {
+        "control": 1
+      },
+      "shutdown_entries": 1,
+      "scope": "Actual host lifecycle log counts; tests separately qualify callback ordering/idempotence."
+    },
+    "cleanup": {
+      "errors": [],
+      "pid": 11243,
+      "returncode": 0,
+      "worker": 11247,
+      "worker_absent": true,
+      "offline": true,
+      "listeners": [],
+      "all31_after_sha256": "667f81ac3363764c5c71296fd096cb568dd8dca021e9865cab73e9ff7a042779",
+      "no_restoration_performed": true
+    },
+    "staged_before_sha256": "2365381150dc93059dd61410bd4bd8c354cd18920df1a1d6fa0326ca3ecd8556",
+    "preserved_after_sha256": "667f81ac3363764c5c71296fd096cb568dd8dca021e9865cab73e9ff7a042779",
+    "baseline_profile_evidence": "Launcher manifest and effective FX readbacks retained; no 3D appearance or timing parity claim.",
+    "evidence_sha256": {
+      "artifacts/pn5-runtime-20261110/before-v2/identity.json": "e93fbff5cef753e9d2dd5739b7b9d85ba7222d455a1561416e8f04ca76622deb",
+      "artifacts/pn5-runtime-20261110/before-v2/owner.json": "f41949736d427f56d41b9e7d58c13998f05aeb4a9487c7fbf7412dbc014988f8",
+      "artifacts/pn5-runtime-20261110/before-v2/profile-evidence.json": "ad20803561c06c48f4d779ceedb273686b0a9ebe2d9aa137dc595600e832dbbb",
+      "artifacts/pn5-runtime-20261110/before-v2/effective-fx.json": "7478fc5114b36495a52ef0bb0f68774857e8cda9904ee9f291fcd4d6902095c8",
+      "artifacts/pn5-runtime-20261110/before-v2/receive-before-commands.json": "1b4777df6fc1556d3688dfa8eb385c22b36e8931c36507350ffb210580573c81",
+      "artifacts/pn5-runtime-20261110/before-v2/receive-before-commands.png": "38e6f7c5e08c0108579261a52fb6ce3058e09da6eec8de564f27609a8f7832f1",
+      "artifacts/pn5-runtime-20261110/before-v2/receive-before-commands.xif": "685616856a7cf37d8adda0009eca0fd886244fc77ed6c812bee5210e18f2d33c",
+      "artifacts/pn5-runtime-20261110/before-v2/logout-rejection-response.json": "356125f4f4d0b35b098f4fb211238db60ef9f5277b6208ae5c0bf8c0d5da6b48",
+      "artifacts/pn5-runtime-20261110/before-v2/logout-rejection.json": "5b5fadf67746dea124bbb1aebe81336ecb0f97c890105518dc4d1c1be75f8fda",
+      "artifacts/pn5-runtime-20261110/before-v2/logout-rejection.png": "0793d193d057b1aa837487524d682446d8d6037e7f81e9a010b488b4aa13b3d0",
+      "artifacts/pn5-runtime-20261110/before-v2/logout-rejection.xif": "efb93fc13c7c735299e08c92357208e1ce03e616ebfdcf433a3b86cc55c2a90b",
+      "artifacts/pn5-runtime-20261110/before-v2/shutdown-send.json": "afae119a07e2817dc399f5902e34136dc9a891175d5218011b9f858fab55d66f",
+      "artifacts/pn5-runtime-20261110/before-v2/expected-control-loss.json": "1045695a8445e52b2466ac65b17fd4751ac8e24545c7d3679417bb00e400ab7b",
+      "artifacts/pn5-runtime-20261110/before-v2/addon-lifecycle.json": "45d229686889e6c60f28612ba73afe33e00281b4501e590146383df6d98ec2f7",
+      "artifacts/pn5-runtime-20261110/before-v2/expected-stock-normal-appquit.json": "d2eb4f3ecaedc1819d87e605bb2b6c30273304009b3edb58a75aa93a9b64ec44",
+      "artifacts/pn5-runtime-20261110/before-v2/completed.json": "00efad403f1ba0c0dd47f0a238b1f03ef62abdfc2eb726f26e60d69d40a72391",
+      "artifacts/pn5-runtime-20261110/before-v2/cleanup.json": "d56398488933683038d0ad9b9b4b81e0ffbca764c4e8783fa49e170e776c94be",
+      "artifacts/pn5-runtime-20261110/before-v2/all31-before.json": "2365381150dc93059dd61410bd4bd8c354cd18920df1a1d6fa0326ca3ecd8556",
+      "artifacts/pn5-runtime-20261110/before-v2/all31-after.json": "667f81ac3363764c5c71296fd096cb568dd8dca021e9865cab73e9ff7a042779",
+      "artifacts/pn5-runtime-20261110/before-v2/console.log": "3eb520b8aeda8832d1147ea1837535cc569d3cdbfd46632e3d76167db229c652"
+    },
+    "baseline_scope": {
+      "generated_profile": true,
+      "effective_fx_getters": 15,
+      "measured_frame_rate": null,
+      "timing_fidelity_claim": false
+    }
+  },
+  "earlier_attempt": {
+    "path": "artifacts/pn5-runtime-20261110/before",
+    "disposition": "Preserved partial attempt; filename collision after observed logout rejection. Not final paired acceptance."
+  },
+  "pending": {},
+  "limitations": [
+    "BEFORE shutdown-specific rejection text was unavailable; AFTER captured the actual shutdown rejection.",
+    "Host tests and runtime observations do not establish original parser return semantics or general rendering/timing fidelity.",
+    "Select the corrected reference root explicitly; preserve the default app and pin."
+  ],
+  "game_identity": {
+    "build": "30261006_0",
+    "runtime_build": "2026-10-05",
+    "install": "/Users/jon/src/kuluu/build/game-installs/30261006_0",
+    "sha256": {
+      "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "FFXi.dll": "760f8245173c85976ddf2b0828f90a11db6a2987e96982efc58df812dff5b2a4",
+      "FTABLE.DAT": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+      "VTABLE.DAT": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+    },
+    "source": "Hash-checked private build reuse manifest and runtime build stamps; no new binary research."
+  },
+  "before_v2_staged_restoration": {
+    "exact_staged_equality": true,
+    "all31_restored_sha256": "2365381150dc93059dd61410bd4bd8c354cd18920df1a1d6fa0326ca3ecd8556",
+    "offline": true,
+    "scope": "Restores the staged delivery fixture, not the original mounted character state.",
+    "evidence_sha256": {
+      "artifacts/pn5-runtime-20261110/before-v2/restore-review/verified.json": "36738fdf10513e37dbd9d60dc76e9e70c83372b1969bf96e33fe36ec563622a2",
+      "artifacts/pn5-runtime-20261110/before-v2/restore-review/committed.json": "80de4b1fb9c2ad07447a8607dbd7c8538d13e70af5a450ec4d667c0cd6227ea5",
+      "artifacts/pn5-runtime-20261110/before-v2/restore-review/all31-restored.json": "2365381150dc93059dd61410bd4bd8c354cd18920df1a1d6fa0326ca3ecd8556",
+      "artifacts/pn5-runtime-20261110/before-v2/restore-review/locked-before-restore.json": "667f81ac3363764c5c71296fd096cb568dd8dca021e9865cab73e9ff7a042779",
+      "artifacts/pn5-runtime-20261110/before-v2/restore-review/locked-restored.json": "2365381150dc93059dd61410bd4bd8c354cd18920df1a1d6fa0326ca3ecd8556"
+    }
+  },
+  "after_v2": {
+    "app_sha256": "6c85607a5751f46576bcae684415de0b7fd293f555a1da135eb225264c63599a",
+    "runtime_stamp": {
+      "format": "xi-runtime-stamp/1",
+      "version": "0.2.37",
+      "commit": "2e709ae84868c2ea77c4eebf7b4172d78831e9a3",
+      "build": "2026-10-05"
+    },
+    "pid": 28450,
+    "worker_pid": 28452,
+    "staged_before_sha256": "2365381150dc93059dd61410bd4bd8c354cd18920df1a1d6fa0326ca3ecd8556",
+    "logout_rejection_confirmed": true,
+    "shutdown_rejection": {
+      "sequence": 7,
+      "mode": 123,
+      "text": "You cannot use that command while checking your delivery box.",
+      "menu": "post1",
+      "control_retained": true,
+      "fresh_capture_serial": [
+        9,
+        true,
+        1280,
+        720,
+        22
+      ]
+    },
+    "observed_escape_menus": [
+      "mogpost",
+      "myroom",
+      ""
+    ],
+    "accepted_shutdown_submitted": true,
+    "accepted_shutdown_ordinary_exit": true,
+    "observed_host_exit_path": "GameStart returned, then addons_shutdown logged.",
+    "gamecore_exit_code": -14,
+    "gamecore_exit_code_interpretation": "Unqualified; process returncode0 is recorded separately.",
+    "addon_lifecycle": {
+      "loaded": {
+        "control": 1
+      },
+      "unloaded": {
+        "control": 1
+      },
+      "shutdown_entries": 1,
+      "scope": "Actual host lifecycle log counts; tests separately qualify callback ordering/idempotence."
+    },
+    "cleanup": {
+      "errors": [],
+      "pid": 28450,
+      "returncode": 0,
+      "worker": 28452,
+      "worker_absent": true,
+      "offline": true,
+      "listeners": [],
+      "all31_after_sha256": "6c9b49833374d913f02526a6f5eb6aa39111e65f57a9455a5d25c11d1a6eb9d0",
+      "no_restoration_performed": true
+    },
+    "root_rendered_review": [
+      "loaded-moghouse-02.png",
+      "shutdown-rejection.png",
+      "box-closed.png"
+    ],
+    "baseline_scope": {
+      "generated_profile": true,
+      "effective_fx_getters": 15,
+      "effective_fx_values": {
+        "draw": 1,
+        "aniso": 1,
+        "sat": 1,
+        "fx": 0,
+        "filter": 0,
+        "scene": 0,
+        "scene_hdr": 0,
+        "water": 0,
+        "bloom": 0,
+        "gi": 0,
+        "ao": 0,
+        "sun": 0,
+        "shadow": 0,
+        "gameshadows": 0,
+        "light": 0
+      },
+      "same_as_before": true,
+      "measured_frame_rate": null,
+      "timing_fidelity_claim": false
+    },
+    "evidence_sha256": {
+      "artifacts/pn5-runtime-20261110/after-v2/identity.json": "8bf0c153bfd61fa421daaef634ec6b080b56e2af102e784e275570c1b06eb77f",
+      "artifacts/pn5-runtime-20261110/after-v2/owner.json": "c3f51a086cc9ebbcf27710811c2dde8b7d7b1539cc9fbe6e32c9c8a50de35fbc",
+      "artifacts/pn5-runtime-20261110/after-v2/profile-evidence.json": "2e01fa8f6517008f97e6c2e2cdfcec2d6938ae163a0fcb449a69208c25294f2a",
+      "artifacts/pn5-runtime-20261110/after-v2/effective-fx.json": "607d0b54f238f6b15258192da5d828effbd0aefcbb5274d71a13dea796d23a3e",
+      "artifacts/pn5-runtime-20261110/after-v2/loaded-moghouse-02.json": "af3db2710b43f0599d0db0c88a027e53894169b13bfd07d3dac3d4b5c2a0b863",
+      "artifacts/pn5-runtime-20261110/after-v2/loaded-moghouse-02.png": "da73eb1f22ce94cb55d787509471d9701fc29798bdc5e80e813dd68bff696e4c",
+      "artifacts/pn5-runtime-20261110/after-v2/loaded-moghouse-02.xif": "bb98bee074b17763e858f5168ce931423b098744c69d8a37eaad342704ae3efd",
+      "artifacts/pn5-runtime-20261110/after-v2/receive-before-commands.json": "b881c846694bdb16cbc474487242ec9cdccac1a651f55a4e28ab2dadd03a5f0a",
+      "artifacts/pn5-runtime-20261110/after-v2/receive-before-commands.png": "5dd553e2aec4d0b676afcf0d683efaa543daafbff432f3e6b15399739a5ad91f",
+      "artifacts/pn5-runtime-20261110/after-v2/receive-before-commands.xif": "92ff90fd5f223c6aaafadedd6ad5043e7fe3e45efb406dc3795682c99119869e",
+      "artifacts/pn5-runtime-20261110/after-v2/logout-rejection-response.json": "1fed0946859fe619b9b87e3517afbf03c4397383720284647b689a0070bfe8d7",
+      "artifacts/pn5-runtime-20261110/after-v2/shutdown-rejection-response.json": "5187557f875c6dc91db6fe5841b6db8086baef5c5f4634b5a180d76c57d96fa9",
+      "artifacts/pn5-runtime-20261110/after-v2/shutdown-rejection.json": "9e87368226e0cca09bf6d5b2530ca275298fe380477d2abb96318ed2eb67f772",
+      "artifacts/pn5-runtime-20261110/after-v2/shutdown-rejection.png": "5e04dd35d43a035ed4c9d6b95fa54e62981c89620f44c31ea6c173ae9198ea47",
+      "artifacts/pn5-runtime-20261110/after-v2/shutdown-rejection.xif": "0176655dc299def9503a53cc65459aeca48ee9ccbdf514ff8b42542ec6fff60b",
+      "artifacts/pn5-runtime-20261110/after-v2/escape-mogpost.json": "79910aff4b207a2311262dbd24858daca6b1bef63e91808c2b9958a84a244e26",
+      "artifacts/pn5-runtime-20261110/after-v2/escape-myroom.json": "4098921b2a08a328198f28edfbb679ecc3607d327b9e266efaa0a23cba9e12db",
+      "artifacts/pn5-runtime-20261110/after-v2/escape-None.json": "c413f115636181d78a96f55d35747300e9a894f09cdc5c25dd4da179c976793a",
+      "artifacts/pn5-runtime-20261110/after-v2/box-closed.json": "e1a83e5275b2034d7c9b7598f1795672f26532813f188a3e7659f4cc6a21465f",
+      "artifacts/pn5-runtime-20261110/after-v2/box-closed.png": "84d958ef1c57eb1e6726bac6d6500b144e3720a7dd9d3ac9e1af13f85a25439c",
+      "artifacts/pn5-runtime-20261110/after-v2/box-closed.xif": "0a95220207bc2a49483b50e29dd87c5e593318322b33436f43774a796c647fe9",
+      "artifacts/pn5-runtime-20261110/after-v2/accepted-shutdown-send.json": "afae119a07e2817dc399f5902e34136dc9a891175d5218011b9f858fab55d66f",
+      "artifacts/pn5-runtime-20261110/after-v2/addon-lifecycle.json": "45d229686889e6c60f28612ba73afe33e00281b4501e590146383df6d98ec2f7",
+      "artifacts/pn5-runtime-20261110/after-v2/completed.json": "4854d1e2d3f16f43b293ea771fc63099ab16c2673402b859f93defb5f98d8d39",
+      "artifacts/pn5-runtime-20261110/after-v2/cleanup.json": "b7f999bcf1cf22410c60228551201a6ef6d9004bb736033a7f7faf004b5bc61a",
+      "artifacts/pn5-runtime-20261110/after-v2/all31-before.json": "2365381150dc93059dd61410bd4bd8c354cd18920df1a1d6fa0326ca3ecd8556",
+      "artifacts/pn5-runtime-20261110/after-v2/all31-after.json": "6c9b49833374d913f02526a6f5eb6aa39111e65f57a9455a5d25c11d1a6eb9d0",
+      "artifacts/pn5-runtime-20261110/after-v2/console.log": "51903238c7489a6f045e3a39c226ba7c6b6cf2a2ee1039a0001b5d364a2dcdde"
+    }
+  },
+  "unexercised": [
+    "Patched-runtime normal window quit was not separately exercised. Controlled host tests cover its callback; BEFORE normal AppKit quit is separate evidence.",
+    "Actual runtime loaded only control. Arbitrary third-party Lua unload callbacks were not exercised."
+  ],
+  "final_original_restoration": {
+    "exact_original_equality": true,
+    "all31_restored_sha256": "2520f00d9ae0376e6914613a7126912135291cf056e82350b08761acd3d21f8b",
+    "independent_root_readback_sha256": "2520f00d9ae0376e6914613a7126912135291cf056e82350b08761acd3d21f8b",
+    "offline": true,
+    "gm_preserved": 5,
+    "transaction_handle": 33515,
+    "transaction_exit_code": 0,
+    "committed_receipt_sha256": "7bbc8e9bcdcdde40ac3bd396591122e969dae1c2195314d0b2b8cf9ae72d2c95",
+    "evidence_sha256": {
+      "artifacts/pn5-runtime-20261110/after-v2/restore-review/verified.json": "610c78d6e1bed43297b1df2be194d0feb2679834fdce547007eab35d6b574f54",
+      "artifacts/pn5-runtime-20261110/after-v2/restore-review/committed.json": "7bbc8e9bcdcdde40ac3bd396591122e969dae1c2195314d0b2b8cf9ae72d2c95",
+      "artifacts/pn5-runtime-20261110/after-v2/restore-review/all31-restored.json": "2520f00d9ae0376e6914613a7126912135291cf056e82350b08761acd3d21f8b",
+      "artifacts/pn5-runtime-20261110/after-v2/restore-review/locked-before-restore.json": "6c9b49833374d913f02526a6f5eb6aa39111e65f57a9455a5d25c11d1a6eb9d0",
+      "artifacts/pn5-runtime-20261110/after-v2/restore-review/locked-restored.json": "2520f00d9ae0376e6914613a7126912135291cf056e82350b08761acd3d21f8b",
+      "artifacts/pn5-runtime-20261110/after-v2/root-final-all31.json": "2520f00d9ae0376e6914613a7126912135291cf056e82350b08761acd3d21f8b"
+    }
+  },
+  "acceptance": {
+    "host_lifecycle_and_headless_linkage": "verified within controlled test scope",
+    "rejected_shutdown_retains_real_control": "verified AFTER-V2",
+    "accepted_shutdown_ordinary_exit_and_single_control_unload": "verified AFTER-V2 through GameStart return",
+    "patched_runtime_normal_window_quit": "not separately exercised; host tests cover callback; BEFORE AppKit quit remains separate",
+    "original_all31_state_and_offline": "verified, including independent root readback",
+    "default_app_and_primary_pin": "preserved",
+    "global_reference_fidelity_claim": false
+  },
+  "preserved_final_identities": {
+    "default_app_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "primary_pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "primary_reference_source_clean": true,
+    "root_reported_no_live_game_clients": true
+  }
+}
