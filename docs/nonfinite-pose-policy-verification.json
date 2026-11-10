@@ -112,7 +112,6 @@
     "Actor-specific and attachment malformed-record fidelity remains unqualified.",
     "No client, account, window, server action or new binary research occurred.",
     "Rendered/reference acceptance remains open in the parent.",
-    "Combined native-window,relay compilation belongs to root integration.",
     "No new target directory or manual cache cleanup was used."
   ],
   "final_binding": {
@@ -120,5 +119,14 @@
     "final_normal_actor_suite": true,
     "final_assertion_enabled_numeric_test": true,
     "production_sources_unchanged_between_passing_checks": true
+  },
+  "root_integration": {
+    "source_commit": "cfe987f9446678c7b143c700b522339775be90b9",
+    "executable_sha256": "cb014a246e99d7b139d2c0ffee8e5d456316298df718e3c257bb8374ec89d07a",
+    "build_result": "artifacts/key-drive-plugin-20261109/combined-build-result.json",
+    "build_exit_code": 0,
+    "root_key_drive_review_sha256": "0f02651a9ebc22ba12f07365f178aca359169ceeef883bbaf34b6c5d6eabe5c5",
+    "root_pose_review_sha256": "e09c3d5513459381a559b1d7b49a646ab1629e0b337291a3fc6fe95568bca263",
+    "source_child_acceptance": "passed"
   }
 }
