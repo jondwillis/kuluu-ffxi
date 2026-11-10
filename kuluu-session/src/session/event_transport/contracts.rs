@@ -169,6 +169,12 @@ struct Host {
 impl Host {
     /// Offline fixture socket with no server behind its ephemeral UDP bind.
     async fn new(dat: EventDat, gil: i32) -> Self {
+        // Every declared directory actor is a controlled current-identity fixture.
+        let actors: Vec<(u32, u16)> = dat
+            .blocks
+            .iter()
+            .map(|block| (block.actor, (block.actor & 0x3ff) as u16))
+            .collect();
         let (events, receiver) = crate::event_bus::EventSender::channel(64);
         let map = MapClient::connect_with_local_sync(
             std::net::SocketAddr::from(([127, 0, 0, 1], 9)),
@@ -185,6 +191,9 @@ impl Host {
             receiver,
             map,
         };
+        for (actor, table_position) in actors {
+            host.dialog.note_actor_table_position(actor, table_position);
+        }
         host.begin(gil).await;
         host
     }
@@ -1614,12 +1623,14 @@ async fn rejected_trigger_does_not_drain_existing_cues_or_send_another_tag() {
 
 #[tokio::test]
 async fn actor_placement_packets_supply_dispatch_order_before_the_next_pass() {
+    // Preserve the intentionally earlier table position with a compatible full identity.
+    const TARGET: u32 = NPC - 53;
     let mut source = vec![0x6F, 0x27, 8];
-    source.extend((NPC + 1).to_le_bytes());
+    source.extend(TARGET.to_le_bytes());
     source.extend([1, OP_TASK_END]);
     let mut child = vec![OP_TASK_END, 0x67, 0, 0, 0, 0, OP_EXECEND];
     let mut target = block(std::mem::take(&mut child), vec![]);
-    target.actor = NPC + 1;
+    target.actor = TARGET;
     target.event_ids = vec![0xffff, 0xffff];
     target.event_offsets = vec![0, 1];
     let mut host = Host::new(
@@ -1631,7 +1642,7 @@ async fn actor_placement_packets_supply_dispatch_order_before_the_next_pass() {
     .await;
     while host.receiver.try_recv().is_ok() {}
     let mut body = [0; 40];
-    body[..4].copy_from_slice(&(NPC + 1).to_le_bytes());
+    body[..4].copy_from_slice(&TARGET.to_le_bytes());
     body[4..6].copy_from_slice(&1u16.to_le_bytes());
     host.packet(map::s2c::CHAR_NPC, &body);
     let first = host.step(Drive::Tick(1.0));

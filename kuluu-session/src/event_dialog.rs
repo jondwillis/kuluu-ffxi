@@ -398,7 +398,7 @@ impl DialogSession {
             params,
             npc_name,
         } = trigger;
-        self.actor_table_positions.insert(unique_no, act_index);
+        self.note_actor_table_position(unique_no, act_index);
         self.ensure_event_dat(event_zone);
         self.ensure_strings(text_zone);
         self.ensure_weather_forecast();
@@ -451,13 +451,7 @@ impl DialogSession {
                 }
             }
             for (&actor, &table_position) in &self.actor_table_positions {
-                runner.set_actor_dispatch(
-                    actor,
-                    ffxi_event::vm::scene::ActorDispatch {
-                        table_position,
-                        ready: true,
-                    },
-                );
+                runner.set_actor_presence(actor, Some(table_position));
             }
         }
         let step = runner.advance(None, strings);
@@ -948,19 +942,56 @@ impl DialogSession {
     }
 
     pub(crate) fn note_actor_table_position(&mut self, actor: u32, table_position: u16) {
+        // A table position identifies only the current full entity identity.
+        let replaced: Vec<u32> = self
+            .actor_table_positions
+            .iter()
+            .filter(|(old, _)| **old != actor && **old != ffxi_dat::event_dat::ZONE_PLAYER_ACTOR)
+            .filter(|(_, old_position)| **old_position == table_position)
+            .map(|(old, _)| *old)
+            .collect();
+        for old in replaced {
+            self.note_actor_absence(old, table_position);
+        }
         self.actor_table_positions.insert(actor, table_position);
         if actor == self.player_id {
             self.actor_table_positions
                 .insert(ffxi_dat::event_dat::ZONE_PLAYER_ACTOR, table_position);
         }
         if let Some(runner) = &mut self.runner {
-            let dispatch = ffxi_event::vm::scene::ActorDispatch {
-                table_position,
-                ready: true,
-            };
-            runner.set_actor_dispatch(actor, dispatch);
+            runner.set_actor_presence(actor, Some(table_position));
             if actor == self.player_id {
-                runner.set_actor_dispatch(ffxi_dat::event_dat::ZONE_PLAYER_ACTOR, dispatch);
+                runner.set_actor_presence(
+                    ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+                    Some(table_position),
+                );
+            }
+        }
+    }
+
+    /// Revoke one missing or replaced full identity without retiring its queued records.
+    #[cfg(test)]
+    pub(crate) fn published_actor_table_position(&self, actor: u32) -> Option<u16> {
+        self.actor_table_positions.get(&actor).copied()
+    }
+
+    pub(crate) fn note_actor_absence(&mut self, actor: u32, table_position: u16) {
+        if self.actor_table_positions.get(&actor) == Some(&table_position) {
+            self.actor_table_positions.remove(&actor);
+        }
+        if actor == self.player_id
+            && self
+                .actor_table_positions
+                .get(&ffxi_dat::event_dat::ZONE_PLAYER_ACTOR)
+                == Some(&table_position)
+        {
+            self.actor_table_positions
+                .remove(&ffxi_dat::event_dat::ZONE_PLAYER_ACTOR);
+        }
+        if let Some(runner) = &mut self.runner {
+            runner.set_actor_presence(actor, None);
+            if actor == self.player_id {
+                runner.set_actor_presence(ffxi_dat::event_dat::ZONE_PLAYER_ACTOR, None);
             }
         }
     }
@@ -3934,6 +3965,8 @@ pub(crate) mod tests {
             248,
             248,
         );
+        session.note_actor_table_position(NPC, 54);
+        session.note_actor_table_position(NPC + 1, 55);
         session.set_player_position(Default::default());
         let trigger = EventTrigger {
             event_zone: 248,
@@ -4130,6 +4163,8 @@ pub(crate) mod tests {
                 248,
                 248,
             );
+            session.note_actor_table_position(NPC, 54);
+            session.note_actor_table_position(NPC + 1, 55);
             session.set_player_position(Default::default());
             let Begin::Frame(initial) = session
                 .begin(EventTrigger {

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.7.3",
+  "specification": {
+    "path": "docs/event-admission-provider-observations.json",
+    "research_commit": "78f432fb0ddba8da418ad1960e1893e48c35d0a0",
+    "native_base": "9a1d415",
+    "separation": "The original identity research predates this implementation session. No binary research or historical implementation import was used. The failed fresh pi delegation produced no source edits; root implemented from the published semantic specification."
+  },
+  "architecture": {
+    "producer": "Session event_transport::receive decodes current entity placement and despawn records. DialogSession owns their full identity to table-position map.",
+    "semantic_snapshot": "The canonical scheduler stores current publications separately from task records and dispatch readiness. Its table has no queue-creation or presentation side effects.",
+    "consumer": "Ordinary request insertion and later checked-request admission require current source and destination identities. Literal targets also require the qualified low-bit table index.",
+    "integration": "Existing EventVm, DialogRunner, DialogSession and CutscenePlugin/DialogUiPlugin owners remain unchanged. No plugin, VM, command publisher or response router was added.",
+    "cleanup": "Despawn or replacement revokes publication without retiring queued bodies. map session recreation after zone/disconnect constructs a fresh empty DialogSession/provider table."
+  },
+  "reproduction": {
+    "worktree": "A temporary detached worktree at pre-change 9a1d415 contained only the two tests and their test-only table reader. It was removed after preserving logs.",
+    "commands": [
+      "python3 scripts/cargo.py test -p kuluu-session --lib session::event_transport::tests::replacement_revokes_the_old_identity_at_the_same_table_position -- --exact",
+      "python3 scripts/cargo.py test -p kuluu-session --lib session::event_transport::tests::despawn_revokes_the_current_full_identity -- --exact"
+    ],
+    "before": "Both tests failed on the old table: replacement retained the old full identity, and despawn retained the removed actor. Two initial test attempts had fixture import or visibility errors and are not counted as behavioral failures.",
+    "after": "The exact two tests pass in the final combined suite.",
+    "logs": [
+      "artifacts/event-identity-provider-20261110/before-replacement.log",
+      "artifacts/event-identity-provider-20261110/before-despawn.log"
+    ]
+  },
+  "coverage": [
+    "A new identity at an occupied table position revokes the former identity.",
+    "Despawn revokes the current identity, including short six-byte despawn headers.",
+    "Initial canonical requests require current source and destination publications.",
+    "A literal full identity cannot use a mismatched low-bit table index.",
+    "Revocation retains already queued records and their liveness without authorizing replacements.",
+    "A subsequent valid publication permits a distinct new request.",
+    "Checked and enqueue-wait later phases clear the caller phase, advance through the following normal instruction, and retain the destination body.",
+    "Map-session recreation drops previous publications.",
+    "Existing request selectors, directory initialization, table ordering, readiness, completion, outbox, cancellation and shared frame policies remain covered by the full suites."
+  ],
+  "fixture_repairs": {
+    "actor_placement": "The target now uses a full identity compatible with its intentionally earlier table index. The old pair contradicted the qualified low-bit rule; this repair retains the original scheduling assertions.",
+    "session_request_targets": "The request-status and shared-cancel fixtures declare both source and target current identities. The original 54/55 table pair is retained.",
+    "physical_record_order": "The despawn/republication test preserves qualified highest-free-slot allocation instead of assuming append order.",
+    "post_admission_yield": "The later-phase test records the ordinary following HUD yield and continued retained-task liveness, not an artificial immediate idle."
+  },
+  "checks": [
+    {
+      "command": "python3 scripts/cargo.py test -p ffxi-event -p kuluu-session --lib",
+      "ffxi_event": { "passed": 320, "failed": 0, "ignored": 0 },
+      "kuluu_session": { "passed": 837, "failed": 0, "ignored": 2 },
+      "log": "artifacts/event-identity-provider-20261110/tests-final.log",
+      "sha256": "d03b321fe4896733e4c2df121f8fc02ec9739e92e51974b9c57445619fee2a1e"
+    },
+    {
+      "command": "python3 scripts/cargo.py clippy -p ffxi-event -p kuluu-session --lib -- -D warnings -A clippy::disallowed_methods",
+      "result": "passed",
+      "log": "artifacts/event-identity-provider-20261110/clippy-final.log",
+      "sha256": "891d660c4539edf47055a78bfcd6677bb39a59465df8c0085439750b019a1140"
+    },
+    {
+      "command": "rustfmt --check --edition 2021 --config skip_children=true on the owned Rust paths",
+      "result": "passed; no crate-wide formatter was run"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "scope_and_remaining": [
+    "No live account, client, server fixture, reference execution or rendered comparison was used by this identity correction.",
+    "Raw standalone VM setup remains queue-only unless a test binds explicit publications. Session triggers publish the trigger record and known current actors before initial dispatch.",
+    "Participation and suppression marker producers remain unqualified and unchanged in kuluu-next-f6s0.18.11.7.",
+    "Actual party/alliance membership providers, their asynchronous updates and later member-disappearance evidence remain in the parent.",
+    "No paired fidelity or complete live-event admission claim is made.",
+    "Comment review: new documentation distinguishes identity, directory, readiness and lifecycle ownership and contains no binary-derived source-layout authority."
+  ]
+}

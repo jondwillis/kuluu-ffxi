@@ -95,6 +95,11 @@ impl DialogRunner {
         })
     }
 
+    /// Publish or revoke one current full actor identity and its table position.
+    pub fn set_actor_presence(&mut self, actor: u32, table_position: Option<u16>) {
+        self.vm.set_actor_presence(actor, table_position);
+    }
+
     /// Apply the host actor-table order and dispatch admission.
     pub fn set_actor_dispatch(&mut self, actor: u32, dispatch: crate::vm::scene::ActorDispatch) {
         self.vm.set_actor_dispatch(actor, dispatch);

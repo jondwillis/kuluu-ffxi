@@ -209,6 +209,40 @@ fn checked_request_releases_at_selection_and_enqueue_wait_releases_at_absence() 
 }
 
 #[test]
+fn revoked_destinations_advance_later_request_phases_without_retiring_work() {
+    for opcode in [OP_REQSET_CHECKED, OP_REQUEST_WAIT] {
+        let mut program = request(opcode, FIRST, 1);
+        program.extend(hud());
+        let end = program.len();
+        let mut vm = controller(
+            block(SECOND, program, vec![0]),
+            vec![block(FIRST, vec![OP_YIELD_FOREVER], vec![0, 0])],
+        );
+        vm.set_actor_presence(FIRST, Some(1));
+        vm.set_actor_presence(SECOND, Some(2));
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(vm.request_phase(), RequestPhase::AwaitSelection);
+        assert_eq!(vm.active_requests(FIRST), vec![(8, 1)]);
+
+        vm.set_actor_presence(FIRST, None);
+        // Advancing past the request reaches the following ordinary HUD yield.
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(
+            vm.exec_pointer(),
+            end - 1,
+            "the terminal END retains its PC"
+        );
+        assert_eq!(vm.request_phase(), RequestPhase::New);
+        assert_eq!(vm.active_requests(FIRST), vec![(8, 1)]);
+        assert_eq!(vm.take_cues(), [EventCue::HudHide { hide: true }]);
+        // The retained destination remains live and can still hold the event open.
+        assert_eq!(vm.step(), StepResult::Waiting);
+        vm.force_cancel();
+        assert_eq!(vm.step(), StepResult::Cancelled);
+    }
+}
+
+#[test]
 fn disappearing_before_selection_still_requires_the_second_enqueue_wait_phase() {
     let mut program = request(OP_REQUEST_WAIT, FIRST, 1);
     program.extend(hud());

@@ -707,6 +707,8 @@ pub struct EventVm {
     /// value when the entity has no back-ptr.
     actor_types: std::collections::HashMap<u32, u8>,
     entity_positions: std::collections::HashMap<u32, scene::EventPosition>,
+    /// Session publication mode, separate from raw scripts and explicit provider fixtures.
+    identity_provider_attached: bool,
     /// Actions this VM's own `OP_LOADEVENTSCHEDULER2`/`OP_LOADEXTSCHEDULER`
     /// opcodes started within the current step, before the host has drained the
     /// cues and armed their holds. They bridge a loader to its WAIT* when both
@@ -969,6 +971,7 @@ impl EventVm {
             move_holds: Vec::new(),
             actor_types: std::collections::HashMap::new(),
             entity_positions: std::collections::HashMap::new(),
+            identity_provider_attached: false,
             pending_action_starts: Vec::new(),
             pending_action_holds: Vec::new(),
             parked_on_action_hold: false,

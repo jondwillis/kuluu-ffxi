@@ -190,11 +190,11 @@ impl EventVm {
         };
         {
             let queue = scheduler.lock().unwrap();
+            let require_current = queue.require_current;
             if ![request.actor, request.peer].iter().all(|actor| {
-                queue
-                    .actors
-                    .get(actor)
-                    .is_some_and(|actor| actor.dispatch.ready)
+                queue.actors.get(actor).is_some_and(|record| {
+                    (!require_current || queue.identity_is_current(*actor)) && record.dispatch.ready
+                })
             }) {
                 return DeferredTaskResult::Unavailable;
             }
@@ -219,6 +219,7 @@ impl EventVm {
         vm.current_zone = self.current_zone;
         vm.dat_root = self.dat_root.clone();
         vm.shared_player = self.shared_player.clone();
+        vm.identity_provider_attached = self.identity_provider_attached;
         vm.attach_task_scene(
             scene.dat.clone(),
             request.actor,
@@ -374,7 +375,30 @@ impl EventVm {
         });
     }
 
-    /// Set host actor admission and order before the next dispatch pass.
+    /// Set current entity/table identity without changing suppression or readiness.
+    /// A removal preserves queued records but revokes later request admission.
+    /// Session triggers attach this provider before their initial dispatch. Raw
+    /// standalone fixtures retain queue-only setup until a test binds a provider.
+    pub fn set_actor_presence(&mut self, actor: u32, table_position: Option<u16>) {
+        self.identity_provider_attached = true;
+        let Some(scene) = &self.scene else { return };
+        if scene.dat.block_for_actor(actor).is_none() && scene.actor != actor {
+            return;
+        }
+        let Some(scheduler) = scene.scheduler.get() else {
+            return;
+        };
+        let mut scheduler = scheduler.lock().unwrap();
+        scheduler.require_current = true;
+        scheduler.publish_identity(actor, table_position);
+        if let Some(queue) = scheduler.actors.get_mut(&actor) {
+            if let Some(table_position) = table_position {
+                queue.dispatch.table_position = table_position;
+            }
+        }
+    }
+
+    /// Apply host table order and readiness independently of identity currency.
     pub fn set_actor_dispatch(&mut self, actor: u32, dispatch: ActorDispatch) {
         let Some(scene) = &self.scene else { return };
         if scene.dat.block_for_actor(actor).is_none() && scene.actor != actor {
@@ -932,6 +956,25 @@ impl EventVm {
             .is_some_and(|scheduler| scheduler.lock().unwrap().at_or_below(actor, priority))
     }
 
+    fn actor_has_current_publication(&self, actor: u32) -> bool {
+        if !self.identity_provider_attached {
+            return true;
+        }
+        let Some(scene) = &self.scene else {
+            return false;
+        };
+        let Some(scheduler) = scene.scheduler.get() else {
+            return false;
+        };
+        let scheduler = scheduler.lock().unwrap();
+        let Some(table_position) = scheduler.publications.get(&actor) else {
+            return false;
+        };
+        ActorLookup(actor)
+            .target_index()
+            .is_none_or(|index| *table_position == index)
+    }
+
     fn enqueue_request(
         &mut self,
         actor: u32,
@@ -942,13 +985,20 @@ impl EventVm {
         let Some(scene) = &self.scene else {
             return Enqueue::Missing;
         };
+        let owner = entry.is_some();
+        // Directory initialization has separate authority; request opcodes require both identities.
+        if !owner
+            && (!self.actor_has_current_publication(actor)
+                || !self.actor_has_current_publication(scene.actor))
+        {
+            return Enqueue::Missing;
+        }
         let Some(scheduler) = scene.scheduler.get() else {
             return Enqueue::Missing;
         };
         let Some(block) = scene.dat.block_for_actor(actor) else {
             return Enqueue::Missing;
         };
-        let owner = entry.is_some();
         let Some(entry) = entry.or_else(|| {
             block
                 .event_offsets
@@ -976,6 +1026,7 @@ impl EventVm {
         child.current_zone = self.current_zone;
         child.dat_root = self.dat_root.clone();
         child.shared_player = self.shared_player.clone();
+        child.identity_provider_attached = self.identity_provider_attached;
         child.attach_task_scene(
             scene.dat.clone(),
             actor,
@@ -1044,6 +1095,8 @@ impl EventVm {
             return false;
         };
         scene.dat.block_for_actor(actor).is_some()
+            && self.actor_has_current_publication(scene.actor)
+            && self.actor_has_current_publication(actor)
             && scene
                 .scheduler
                 .get()
@@ -1788,6 +1841,55 @@ mod request_admission_tests {
         assert_eq!(vm.exec_pointer(), 0);
         assert_eq!(vm.active_requests(ACTOR).len(), REQUEST_STACK_LIMIT);
         assert!(!vm.request_queued(ACTOR, 16));
+    }
+
+    #[test]
+    fn despawn_preserves_queued_work_but_rejects_new_or_stale_index_requests() {
+        let owner = actor_block(vec![OP_YIELD_FOREVER]);
+        let mut vm = controller(vec![OP_YIELD_FOREVER], owner);
+        vm.spawn_owner(&actor_block(vec![OP_YIELD_FOREVER]), 0);
+        vm.set_actor_presence(ZONE_PLAYER_ACTOR, Some(0));
+        vm.set_actor_presence(ACTOR, Some(1));
+        assert!(vm.push_request(ACTOR, 8, 1));
+
+        vm.set_actor_presence(ACTOR, None);
+        assert!(!vm.push_request(ACTOR, 8, 2));
+        assert_eq!(
+            vm.active_requests(ACTOR),
+            vec![(OWNER_REQUEST_PRIORITY, 0), (8, 1)]
+        );
+
+        vm.set_actor_presence(ACTOR, Some(2));
+        assert!(
+            !vm.push_request(ACTOR, 8, 2),
+            "literal low bits bind the index"
+        );
+        assert_eq!(
+            vm.active_requests(ACTOR),
+            vec![(OWNER_REQUEST_PRIORITY, 0), (8, 1)]
+        );
+
+        vm.set_actor_presence(ACTOR, Some(1));
+        assert!(vm.push_request(ACTOR, 8, 2));
+        assert_eq!(
+            vm.active_requests(ACTOR),
+            vec![(OWNER_REQUEST_PRIORITY, 0), (8, 2), (8, 1)]
+        );
+        vm.force_cancel();
+        assert_eq!(vm.step(), StepResult::Cancelled);
+    }
+
+    #[test]
+    fn missing_source_cannot_issue_to_a_current_destination() {
+        let owner = actor_block(vec![OP_YIELD_FOREVER]);
+        let mut vm = controller(vec![OP_YIELD_FOREVER], owner);
+        vm.spawn_owner(&actor_block(vec![OP_YIELD_FOREVER]), 0);
+        vm.set_actor_presence(ACTOR, Some(1));
+        vm.set_actor_presence(ZONE_PLAYER_ACTOR, None);
+        assert!(!vm.push_request(ACTOR, 8, 1));
+        assert!(!vm.request_queued(ACTOR, 1));
+        vm.force_cancel();
+        assert_eq!(vm.step(), StepResult::Cancelled);
     }
 
     #[test]

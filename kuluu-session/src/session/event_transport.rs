@@ -293,6 +293,12 @@ pub(super) fn receive(
             }
         }
         map::s2c::CHAR_PC | map::s2c::CHAR_NPC => {
+            if decode::PosHead::is_entity_despawn(sub.opcode, sub.data) && sub.data.len() >= 6 {
+                let unique_no = u32::from_le_bytes(sub.data[..4].try_into().unwrap());
+                let act_index = u16::from_le_bytes(sub.data[4..6].try_into().unwrap());
+                dialog.note_actor_absence(unique_no, act_index);
+                return;
+            }
             if let Ok(head) = decode::PosHead::decode(sub.data) {
                 dialog.note_actor_table_position(head.unique_no, head.act_index);
                 dialog.note_entity_position(
@@ -515,6 +521,57 @@ mod tests {
             ffxi_proto::map::event_position_wire::UPDATE_PENDING as u8
         );
         assert_eq!(packet[31], 192);
+    }
+
+    fn receive_identity(
+        session: &mut crate::event_dialog::DialogSession,
+        unique_no: u32,
+        act_index: u16,
+        despawn: bool,
+    ) {
+        let mut data = vec![0; 40];
+        data[..4].copy_from_slice(&unique_no.to_le_bytes());
+        data[4..6].copy_from_slice(&act_index.to_le_bytes());
+        data[6] = if despawn { 0x20 } else { 0 };
+        receive(
+            session,
+            &ffxi_proto::framing::SubPacket {
+                opcode: ffxi_proto::map::s2c::CHAR_NPC,
+                sequence: 0,
+                data: &data,
+            },
+            7,
+            Position::default(),
+        );
+    }
+
+    #[test]
+    fn replacement_revokes_the_old_identity_at_the_same_table_position() {
+        let mut session = crate::event_dialog::DialogSession::new(None, "test".into());
+        let old = 0x0100_0001;
+        let new = 0x0200_0001;
+        receive_identity(&mut session, old, 1, false);
+        receive_identity(&mut session, new, 1, false);
+        assert_eq!(session.published_actor_table_position(old), None);
+        assert_eq!(session.published_actor_table_position(new), Some(1));
+    }
+
+    #[test]
+    fn map_session_recreation_drops_the_previous_identity_table() {
+        let actor = 0x0100_0001;
+        let mut first = crate::event_dialog::DialogSession::new(None, "test".into());
+        receive_identity(&mut first, actor, 1, false);
+        let second = crate::event_dialog::DialogSession::new(None, "test".into());
+        assert_eq!(second.published_actor_table_position(actor), None);
+    }
+
+    #[test]
+    fn despawn_revokes_the_current_full_identity() {
+        let mut session = crate::event_dialog::DialogSession::new(None, "test".into());
+        let actor = 0x0100_0001;
+        receive_identity(&mut session, actor, 1, false);
+        receive_identity(&mut session, actor, 1, true);
+        assert_eq!(session.published_actor_table_position(actor), None);
     }
 }
 

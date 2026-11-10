@@ -114,6 +114,10 @@ pub(super) enum Enqueue {
 
 pub(super) struct Scheduler {
     pub actors: BTreeMap<u32, ActorQueue>,
+    /// Current full identities and table positions, stored independently of task queues.
+    pub publications: BTreeMap<u32, u16>,
+    /// Session providers require identity currency; raw standalone fixtures retain their setup mode.
+    pub require_current: bool,
     generation: u64,
     pub elapsed: Option<f32>,
     pub event_signals: Arc<Mutex<EventSignals>>,
@@ -128,6 +132,8 @@ impl Scheduler {
     ) -> (Arc<Mutex<Self>>, TaskKey) {
         let mut scheduler = Self {
             actors: BTreeMap::new(),
+            publications: BTreeMap::new(),
+            require_current: false,
             generation: 1,
             elapsed: None,
             event_signals,
@@ -221,6 +227,7 @@ impl Scheduler {
         self.context(actor);
         let queue = self.actors.get_mut(&actor).unwrap();
         let slot = if owner {
+            // Directory initialization has separate host authority from request admission.
             (queue.records[0].priority == u8::MAX).then_some(0)
         } else {
             queue
@@ -276,6 +283,21 @@ impl Scheduler {
             record.wait_remaining = -1.0;
             record.body = None;
         }
+    }
+
+    pub fn publish_identity(&mut self, actor: u32, table_position: Option<u16>) {
+        match table_position {
+            Some(table_position) => {
+                self.publications.insert(actor, table_position);
+            }
+            None => {
+                self.publications.remove(&actor);
+            }
+        }
+    }
+
+    pub fn identity_is_current(&self, actor: u32) -> bool {
+        self.publications.contains_key(&actor)
     }
 
     pub fn next_actor(&self, after: Option<(u16, u32)>) -> Option<(u16, u32)> {
