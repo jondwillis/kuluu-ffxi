@@ -676,6 +676,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             (
                 scene::apply_server_retarget_system,
                 scene::auto_clear_target_system,
+                scene::clear_event_target_system,
             )
                 .chain()
                 .before(sync_entities_system),

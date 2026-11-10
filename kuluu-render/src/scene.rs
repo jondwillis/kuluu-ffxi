@@ -153,6 +153,36 @@ pub fn auto_clear_target_system(
     }
 }
 
+/// Drops the target when the event of the targeted NPC ends.
+///
+/// The pinned reference reports no target after a Home Point event ends, by
+/// cancel and by completion, while the target stays shown during the event
+/// (docs/event-homepoint-live-observations.json). Only the NPC that spoke in
+/// the event is released; a target on another actor is not observed and stays.
+pub fn clear_event_target_system(
+    events: Res<crate::snapshot::EventLog>,
+    state: Res<SceneState>,
+    mut cursor: Local<u64>,
+    mut speaker: Local<Option<u32>>,
+    mut target: ResMut<Target>,
+) {
+    if let Some(dialog) = state.snapshot.dialog.as_ref() {
+        *speaker = Some(dialog.npc_id);
+    }
+    let total = events.pushed_total;
+    let first_global = total.saturating_sub(events.recent.len() as u64);
+    for g in (*cursor).max(first_global)..total {
+        if matches!(
+            events.recent[(g - first_global) as usize],
+            kuluu_snapshot::ViewerEvent::CutsceneEnded
+        ) && speaker.take().is_some_and(|npc| target.id == Some(npc))
+        {
+            target.id = None;
+        }
+    }
+    *cursor = total;
+}
+
 /// Snapshot frames a server retarget waits for its entity to appear. The 0x058
 /// (0x058_assist.cpp) reaches the viewer on the event channel while the entity
 /// reaches it in the snapshot, so a retarget onto a mob spawning into view can
@@ -1542,6 +1572,55 @@ mod tests {
         app.world_mut()
             .resource_mut::<crate::snapshot::EventLog>()
             .push(ev);
+    }
+
+    fn event_target_app() -> App {
+        let mut app = App::new();
+        app.init_resource::<crate::snapshot::EventLog>()
+            .init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .add_systems(Update, clear_event_target_system);
+        app
+    }
+
+    fn show_dialog_from(app: &mut App, npc_id: u32) {
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog =
+            Some(kuluu_snapshot::DialogState {
+                npc_id,
+                ..Default::default()
+            });
+    }
+
+    #[test]
+    fn the_event_npc_target_is_released_when_its_event_ends() {
+        const NPC: u32 = 17_739_860;
+        let mut app = event_target_app();
+        app.world_mut().resource_mut::<Target>().id = Some(NPC);
+        show_dialog_from(&mut app, NPC);
+        app.update();
+        assert_eq!(
+            app.world().resource::<Target>().id,
+            Some(NPC),
+            "the target stays during the event"
+        );
+
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
+        push_event(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, None);
+    }
+
+    #[test]
+    fn a_target_on_another_actor_survives_the_event_end() {
+        const NPC: u32 = 17_739_860;
+        const OTHER: u32 = 17_739_893;
+        let mut app = event_target_app();
+        app.world_mut().resource_mut::<Target>().id = Some(OTHER);
+        show_dialog_from(&mut app, NPC);
+        app.update();
+        push_event(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(OTHER));
     }
 
     fn retarget_to(id: u32) -> kuluu_snapshot::ViewerEvent {

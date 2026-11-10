@@ -205,10 +205,10 @@
       "The Set lines and the confirmation appear without an intermediate advance.",
       "The first confirmation opens on No.",
       "Declining returns to the menu on Set this as your home point.",
-      "The whole interaction published six dialog frames, one per distinct frame."
+      "The whole interaction published six dialog frames, one per distinct frame.",
+      "After cancel and after the Yes branch the native target is empty; it stays on the Home Point during the event (native-v4)."
     ],
     "still_open": [
-      "kuluu-next-f6s0.18.26",
       "kuluu-next-f6s0.18.28",
       "kuluu-next-s84r"
     ],
@@ -218,6 +218,13 @@
       "native-v3/22-set-enter.png",
       "native-v3/23-confirm-no.png"
     ],
-    "cleanup": "Both native trials exited with code 0; account offline; character row and unlocks restored."
+    "cleanup": "Both native trials exited with code 0; account offline; character row and unlocks restored.",
+    "target_release": {
+      "native_executable_sha256_prefix": "4dd7ca5c2a838b75",
+      "trial": "native-v4",
+      "inspected_native_frames": [
+        "native-v4/23-yes.png"
+      ]
+    }
   }
 }
