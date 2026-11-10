@@ -83,5 +83,25 @@
       "private_seal": "artifacts/event-delivery-secondary-phase-20261110/seal.json",
       "private_seal_sha256": "63bc42dbab981ee76d4adf3b0e3e4311d1bd3712f985f12c9571a6db7bf0be41"
     }
+  },
+  "secondary_identity_lookup_addendum": {
+    "traversal": "The original lookup searches seven groups of twenty logical positions in order. Stored mapping bytes select backing records before identity comparison.",
+    "tested_mapping_domain": "Constructed mapping values range from zero through nineteen. Producer validity and other mapping values remain unqualified.",
+    "result": "The return value is the first matching enumerated position, not the mapped backing-slot number. Duplicate matches follow traversal order.",
+    "zero_ambiguity": "Zero represents either a first-position match or no match. It cannot independently identify missing lookup.",
+    "zero_query": "A prepared zero query identity is searched normally. Valid-source admission of zero remains unqualified.",
+    "source_immutability": "The examined lookup leaves stored records and mapping unchanged. Only stack-local writes occur in these fixtures.",
+    "normal_return_cases": 13,
+    "strict_storage_rejections": 2,
+    "storage_limit": "Missing mandatory owner or mapping storage causes strict adapter rejection of an unbacked read. These are not original guarded no-match outcomes.",
+    "mutation_controls": 2,
+    "remaining": "Collection construction, publication, record admission, mapping validity and the later positive-secondary action remain open.",
+    "semantic_limits": "No gameplay, party, actor, character or live UI identity domain is established. No transport acknowledgement or complete native provider is qualified.",
+    "evidence": {
+      "private_report": "artifacts/event-delivery-secondary-lookup-20261110/report.json",
+      "private_report_sha256": "6a8d740840cff44ea23b3e327cd7f717e92ce31039f0181aeffb4e8152af5b68",
+      "private_seal": "artifacts/event-delivery-secondary-lookup-20261110/seal.json",
+      "private_seal_sha256": "5e6a0f33a870a43b1c9f0eb2c76d86dc9e25d91888a7443f05280aad653514ba"
+    }
   }
 }
