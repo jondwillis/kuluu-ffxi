@@ -129,5 +129,12 @@
     "stable_build_receipt": "artifacts/local-mount-native-20261110/after-build/stable-result.json",
     "retained_build_failure": "Session 9550 compiled successfully but exited two after detecting concurrent tracked-file edits. That executable was not used for acceptance.",
     "acceptance": "Native view-only geometry correction verified. Parent timing, reference fidelity and full shadow acceptance remain open."
+  },
+  "post_cpu_test_source_qualification": {
+    "file": "kuluu-render/src/ffxi_actor_render.rs",
+    "rendered_source_sha256": "db45cde92177c935b67aeac24d680d552b2eee0b17d592a76e9829f90802069d",
+    "change": "Three diagnostic strings in the model-1556 pose test changed after the CPU batch. Production code and test assertions are identical.",
+    "independent_comparison": "Root applied exactly those three string replacements to the tested source and confirmed complete byte equality with rendered source.",
+    "test_scope": "Existing admission and constructor results remain applicable. No production behavior or assertion changed."
   }
 }
