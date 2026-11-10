@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.18.28",
+    "kuluu-next-f6s0.18.10.2"
+  ],
+  "scope": "Attempted live observation of the unacknowledged event-update state on Home Point event 8700. One acknowledgement case was reached and paired; the parked state was not reachable with the available controls.",
+  "identities": {
+    "native_source_commit": "a5842fd",
+    "native_executable_sha256_prefix": "4dd7ca5c2a838b75",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_root": "build/reference-october",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_version": "30261006_0",
+    "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+    "account_id": 1004,
+    "character_id": 7,
+    "zone_id": 235,
+    "settings": "Reference baseline profile with verified effective getters; native minimal-ui, baseline menus, 1280x720."
+  },
+  "observed": {
+    "release_packet_alone_acknowledges": {
+      "method": "A server Lua wrapper logged the Home Point update and skipped the script's reply, so no event parameter packet followed the update.",
+      "reference": "The server still sent the event release packet. The next line and the menu opened. Receipts: trigger, update 8, finish 1073741824.",
+      "native": "Same inputs: the next line and the menu opened. Receipts: trigger, update 8, finish 1073741824.",
+      "result": "matched",
+      "contract": "The map server sends the release packet for every received event update, independent of the script. That packet alone releases the client's pending update."
+    },
+    "reference_packet_block_is_ineffective": {
+      "method": "A reference addon packet_in handler returned true for incoming event release, event parameter and event start packets.",
+      "observed": "The handler ran and counted each packet, yet the client still processed them: the menu opened with both acknowledgement packets blocked, and an event opened with its start packet blocked.",
+      "consequence": "Captures 20-held, 30-held and 32-blocked-start do not show a parked client. No conclusion about parked behavior is drawn from them.",
+      "classification": "Suspected limitation of the pinned port's addon host. Not original-game behavior."
+    },
+    "zone_entry_prompt": "This login received no Start Seekers of Adoulin query, unlike the earlier reference login the same day. The offer is server-gated per session state, so its absence in native trials is not a client difference."
+  },
+  "unreached": [
+    "Overlapping triggers while an update is unacknowledged.",
+    "Escape while an update is unacknowledged.",
+    "A missing acknowledgement and any retry.",
+    "Timed or renderer-held active states; event 8700 has none before its end."
+  ],
+  "prerequisites_for_unreached_cases": [
+    "An effective client-side packet drop in the reference, or a server build that can defer the release packet.",
+    "A native packet-drop control with the same scope, or acceptance of headless session tests for the native side.",
+    "An event with an authored timed wait for the timed and held cases."
+  ],
+  "fixture_and_cleanup": {
+    "server_lua": "xi.homepoint handlers were wrapped during the trial. The first restore command exceeded the native chat length limit and was not sent before shutdown. A short native relaunch (native-v2) restored the original functions and cleared helper fields; a player-visible check confirmed it.",
+    "packet_files": "Two owned overlap packet files were written to the map container and removed unused.",
+    "clients": "Reference and both native launches exited with code 0. Account offline. Character row and Home Point unlocks equal the pre-trial snapshot."
+  },
+  "artifacts": "artifacts/event-pending-hold-live-20261110 (reference-v1, native-v1, native-v2, server-packets/manifest.json)"
+}
