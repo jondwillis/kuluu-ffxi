@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.18.4",
+  "parent": "kuluu-next-f6s0.18.18",
+  "scope": "Paired live Home Point #1 NPC event 8700 in Bastok Markets. Server-received event update and finish delivery, ordered prompts, choices and initial focus. Sequential baseline reference and native trials on one character.",
+  "identities": {
+    "native_source_commit": "8bd0221a8afa86b783e797f91fb5cf1c6a21682b",
+    "native_executable": "target/debug/kuluu",
+    "native_executable_sha256": "c1767bcc0496234f89820d3f300ca39553684ef0567243af67a15040e6452543",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_changes": "None in build/reference-october; the driver asserts a clean tree.",
+    "reference_root": "build/reference-october",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_version": "30261006_0",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+    "server_source_commit": "73e015192696e3208d0e3af46215db8fc79fb49c",
+    "account_id": 1004,
+    "character_id": 7,
+    "character": "Shadecheck",
+    "zone_id": 235,
+    "npc": "Home Point #1, actor index 84"
+  },
+  "settings": {
+    "reference_profile": "baseline",
+    "reference_effective_fx_getters": "All launcher BASELINE_FX getters matched; artifacts/event-homepoint-live-20261110/reference-v1/effective-settings.json.",
+    "reference_window": [1280, 720],
+    "reference_addons": "Built-in control adapter only, with an observational packet listener.",
+    "reference_texture_and_dat_overrides": "Empty private override directory.",
+    "native_graphics_profile": "minimal-ui: isolated Minimum graphics at 30 FPS.",
+    "native_menu_profile": "baseline",
+    "native_window": [1280, 720],
+    "native_capture_pixels": [2560, 1440],
+    "muted": true,
+    "capture_note": "Minimum native graphics are an interaction profile. No pixel, geometry or timing parity is claimed."
+  },
+  "fixture": {
+    "staging": "Offline UPDATE placed char 7 at Bastok Markets (-342, -10, -154), rotation 109, with no Home Point unlocks. Both trials started from this state.",
+    "restoration": "Each driver restored position, previous zone, home point and Home Point unlocks by UPDATE after normal shutdown. Both final rows equal artifacts/event-homepoint-live-20261110/original-state.json.",
+    "server_observer": "GM !exec wrapped xi.homepoint.onTrigger, onEventUpdate and onEventFinish to append one record per server receipt. A player-visible dump reported the records. The original functions were restored and verified before the native shutdown.",
+    "post_trial_rows": "Reference and native left identical character rows before restoration: same pose, same home point, same Home Point unlock bit."
+  },
+  "inputs": [
+    "Target Home Point #1, then Enter.",
+    "Enter on the registration message.",
+    "Escape on the What will you do? menu.",
+    "Target Home Point #1, then Enter.",
+    "Select Set this as your home point.",
+    "Select No on the confirmation.",
+    "Select Set this as your home point again, then select Yes."
+  ],
+  "reference_observed": {
+    "first_trigger": "Two-line registration message with an advance prompt in the chat log. No central dialog box.",
+    "after_enter": "The client sent one event update with option 8. The next message line and the What will you do? menu appeared together without further input.",
+    "menu": {
+      "prompt": "What will you do?",
+      "choices": ["Travel to another home point.", "Set this as your home point.", "Other settings.", "On second thought, never mind."],
+      "initial_focus": "Travel to another home point.",
+      "visible_rows": 3,
+      "wrap": "Down on the last row keeps the last row focused."
+    },
+    "escape": "One Escape ended the event with one finish carrying option 1073741824. The target was cleared.",
+    "repeat_trigger": "With the Home Point registered, the update with option 8 left the client about 11 frames after the event start without input. The message line and menu appeared together.",
+    "set_choice": "Two message lines and the confirmation appeared together without an intermediate advance.",
+    "confirmation": {
+      "prompt": "Set this as current home point?",
+      "choices": ["Yes.", "No."],
+      "initial_focus": "No.",
+      "no": "Returned to the What will you do? menu with Set this as your home point focused. No packet left the client.",
+      "yes": "One finish with option 1. Home point set! followed. The target was cleared."
+    },
+    "server_receipts": ["trigger 8700 index 11", "update option 8", "finish option 1073741824", "trigger 8700 index 11", "update option 8", "finish option 1"],
+    "zone_entry_event": "A separate Start Seekers of Adoulin? query opened at zone entry over a black scene. Maybe later. was focused. The native trial received no zone-entry event from the server, so this query is unpaired."
+  },
+  "native_observed": {
+    "server_receipts": ["trigger 8700 index 11", "update option 8", "finish option 1073741824", "trigger 8700 index 11", "update option 8", "finish option 1"],
+    "prompts_and_choices": "All message texts, both prompts, all choice labels and their order equal the reference.",
+    "menu_initial_focus": "Travel to another home point.",
+    "no_branch": "Returned to the menu with Set this as your home point focused.",
+    "yes_branch": "Finish option 1, Home point set!, one bind actor-motion cue on the Home Point, then event end."
+  },
+  "comparison": {
+    "matched": [
+      "Server-received trigger, update and finish count, order and option values in the cancel, No and Yes branches.",
+      "Ordered message texts, prompts, choice labels and choice order.",
+      "Initial focus of the What will you do? menu.",
+      "Menu focus after declining the confirmation.",
+      "Post-trial server character state."
+    ],
+    "failed": [
+      {
+        "bead": "kuluu-next-f6s0.18.25",
+        "summary": "Native waits for Enter on message lines that the reference shows together with the following menu or confirmation."
+      },
+      {
+        "bead": "kuluu-next-f6s0.18.24",
+        "summary": "Native focuses Yes on the first confirmation; the reference focuses No."
+      },
+      {
+        "bead": "kuluu-next-f6s0.18.26",
+        "summary": "Native keeps the Home Point targeted after the event ends; the reference clears the target after cancel and after completion."
+      },
+      {
+        "bead": "kuluu-next-f6s0.18.27",
+        "summary": "Native republishes an identical dialog agent event on most frames while a menu is open."
+      },
+      {
+        "bead": "kuluu-next-3y9q",
+        "summary": "Native placed the local player 18 units below the street at the staged height -10. The reference stood at -10.004. A server reposition to -10.2 recovered the native trial."
+      }
+    ],
+    "unverified": [
+      "Dialog presentation geometry. Native draws a central box and a chat line; the reference draws the chat log line and a lower-left query window. kuluu-next-s84r owns this.",
+      "Bind effect appearance and timing.",
+      "The nearest-NPC target command, which selected an actor in the reference and nothing in native.",
+      "Chat log window visibility and the system message header line.",
+      "Travel and Other settings branches, favourites and layout updates.",
+      "Cancellation while an update is unacknowledged, retries and missing acknowledgements."
+    ]
+  },
+  "limits": [
+    "One NPC event in one zone. Other pending-tag packet families and event scripts are not generalized from it.",
+    "The server observer counts handler calls. It does not observe datagram retransmission.",
+    "Native target acquisition used Tab; the reference used the nearest-NPC command after a server-side turn. Target acquisition is not compared.",
+    "No numerical fidelity ratio is claimed."
+  ],
+  "artifacts": {
+    "root": "artifacts/event-homepoint-live-20261110",
+    "reference": "reference-v1: launch.py, observer.lua, per-step frames, state and packet records, cleanup.json",
+    "native": "native-v1: launch.py, events.jsonl, command-send-receipts.jsonl, per-step frames and world records, cleanup.json",
+    "inspected_reference_frames": ["01-settled.png", "10-trigger.png", "11-advance.png", "12-down1.png", "12-down4.png", "14-log-after-cancel.png", "20-retrigger.png", "22-set-enter.png", "23-confirm-no.png", "25-yes-row.png", "26-yes-enter.png", "27-yes-settled.png", "28-final-log.png"],
+    "inspected_native_frames": ["00-world.png", "01-settled.png", "02-repositioned.png", "10-trigger.png", "11-advance.png", "12-advance2.png", "22-set-enter.png", "22b-confirm.png", "23-confirm-no.png", "25-confirm-again.png", "32-yes-row.png", "33-yes-enter.png", "34-yes-settled.png"]
+  },
+  "process_cleanup": "Reference PID 71096 and native PID 88120 exited with code 0. Account 1004 is offline. The character row and Home Point unlocks equal the pre-trial snapshot. Server Lua handlers are restored."
+}
