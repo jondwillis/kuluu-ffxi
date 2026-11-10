@@ -139,7 +139,8 @@ pub use self_chat::*;
 // v63: Optional received Blue Magic selection records and LOGIN/JOB_INFO job fields.
 // v64: Optional complete first-result action values.
 // v65: Combined Blue Magic source records and complete action values.
-pub const PROTOCOL_VERSION: u32 = 65;
+// v66: Optional received opaque prefix bytes accompany Blue Magic selections.
+pub const PROTOCOL_VERSION: u32 = 66;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2857,7 +2858,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 65;
+        const VERSION: u32 = 66;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

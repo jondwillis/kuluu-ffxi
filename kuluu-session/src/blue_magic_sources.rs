@@ -166,6 +166,7 @@ impl BlueMagicReceiptScope {
                 source.tables[record.table] = if record.job == 16 {
                     BlueMagicTableSource::ReceivedBlue {
                         selected: record.selected,
+                        opaque_prefix: Some(record.opaque_prefix),
                     }
                 } else {
                     BlueMagicTableSource::ReceivedOtherJob { job: record.job }
@@ -341,6 +342,49 @@ mod tests {
             count += 1;
         }
         count
+    }
+
+    #[test]
+    fn opaque_metadata_is_atomic_scoped_and_revises_without_selection_changes() {
+        let (tx, mut rx) = EventSender::channel(64);
+        let mut scope = BlueMagicReceiptScope::new(true);
+        let mut state = state();
+        scope.login(7, 231, &login_body(), &tx);
+        drain(&mut rx, &mut state);
+        for table in 0..=1 {
+            let mut body = record(table, 16, 35);
+            body[2..4].copy_from_slice(&[0xa5, 0x5a]);
+            scope.observe(self_blue_magic::EXTENDED_JOB_OPCODE, &body, &tx);
+            assert_eq!(drain(&mut rx, &mut state), 1);
+            let before = state.self_blue_magic_sources.clone().unwrap();
+            assert_eq!(
+                before.tables[usize::from(table)],
+                BlueMagicTableSource::ReceivedBlue {
+                    selected: [35; 20],
+                    opaque_prefix: Some([0xa5, 0x5a]),
+                }
+            );
+            scope.observe(self_blue_magic::EXTENDED_JOB_OPCODE, &body, &tx);
+            assert!(rx.try_recv().is_err());
+            body[2] = 0xff;
+            scope.observe(self_blue_magic::EXTENDED_JOB_OPCODE, &body, &tx);
+            assert_eq!(drain(&mut rx, &mut state), 1);
+            let after = state.self_blue_magic_sources.clone().unwrap();
+            assert_eq!(after.epoch, before.epoch);
+            assert_eq!(after.revision, before.revision + 1);
+            assert_eq!(
+                after.tables[usize::from(table)],
+                BlueMagicTableSource::ReceivedBlue {
+                    selected: [35; 20],
+                    opaque_prefix: Some([0xff, 0x5a]),
+                }
+            );
+            let snapshot = crate::wire_translate::state_to_snapshot(&state);
+            assert_eq!(snapshot.self_blue_magic_sources, Some(after));
+        }
+        scope.retire(&tx);
+        drain(&mut rx, &mut state);
+        assert!(state.self_blue_magic_sources.is_none());
     }
 
     #[test]

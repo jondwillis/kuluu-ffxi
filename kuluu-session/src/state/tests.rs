@@ -5073,6 +5073,7 @@ fn blue_receipt_event_and_snapshot_keep_atomic_sources_separate() {
         tables: [
             BlueMagicTableSource::ReceivedBlue {
                 selected: [255; 20],
+                opaque_prefix: Some([0xa5, 0x5a]),
             },
             BlueMagicTableSource::Unknown,
         ],

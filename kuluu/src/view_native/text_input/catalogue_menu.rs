@@ -2184,8 +2184,14 @@ mod tests {
                 origin: CurrentJobOrigin::Login,
             }),
             tables: [
-                Table::ReceivedBlue { selected: [0; 20] },
-                Table::ReceivedBlue { selected: [1; 20] },
+                Table::ReceivedBlue {
+                    selected: [0; 20],
+                    opaque_prefix: None,
+                },
+                Table::ReceivedBlue {
+                    selected: [1; 20],
+                    opaque_prefix: None,
+                },
             ],
         });
         assert_eq!(
@@ -2198,6 +2204,7 @@ mod tests {
         );
         snapshot.self_blue_magic_sources.as_mut().unwrap().tables[0] = Table::ReceivedBlue {
             selected: std::array::from_fn(|slot| if slot == 19 { 223 } else { 255 }),
+            opaque_prefix: None,
         };
         assert_eq!(
             contextual_spell_included(&snapshot, 735, &metadata, selector),
@@ -2390,7 +2397,10 @@ mod tests {
             ));
         }
         snapshot.self_blue_magic_sources.as_mut().unwrap().tables[0] =
-            BlueMagicTableSource::ReceivedBlue { selected: [0; 20] };
+            BlueMagicTableSource::ReceivedBlue {
+                selected: [0; 20],
+                opaque_prefix: None,
+            };
         let spells = [Ok((2, &white)), Ok((513, &blue_magic))];
         assert!(contextual_spell_members(
             &snapshot,
@@ -2435,7 +2445,10 @@ mod tests {
                     origin: CurrentJobOrigin::JobInfo,
                 }),
                 tables: [
-                    BlueMagicTableSource::ReceivedBlue { selected: [1; 20] },
+                    BlueMagicTableSource::ReceivedBlue {
+                        selected: [1; 20],
+                        opaque_prefix: None,
+                    },
                     BlueMagicTableSource::Unknown,
                 ],
             }),

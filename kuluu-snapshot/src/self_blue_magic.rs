@@ -23,6 +23,9 @@ pub enum BlueMagicTableSource {
     /// Unmodified relative selection bytes, including zero; these are not full spell identifiers.
     ReceivedBlue {
         selected: [u8; 20],
+        /// Opaque received prefix bytes, unavailable for legacy publications.
+        #[serde(default)]
+        opaque_prefix: Option<[u8; 2]>,
     },
     ReceivedOtherJob {
         job: u8,
@@ -50,7 +53,7 @@ impl SelfBlueMagicSources {
         match self.tables.get(table)? {
             BlueMagicTableSource::Unknown => None,
             BlueMagicTableSource::InitializedMarkerZero => Some(0),
-            BlueMagicTableSource::ReceivedBlue { selected } => Some(selected[slot]),
+            BlueMagicTableSource::ReceivedBlue { selected, .. } => Some(selected[slot]),
             BlueMagicTableSource::ReceivedOtherJob { .. } => Some(0),
         }
     }
@@ -79,7 +82,10 @@ mod tests {
         };
         assert_eq!(source.selected_index(0, 0), None);
         assert_eq!(source.selected_index(1, 0), Some(0));
-        source.tables[0] = BlueMagicTableSource::ReceivedBlue { selected: [0; 20] };
+        source.tables[0] = BlueMagicTableSource::ReceivedBlue {
+            selected: [0; 20],
+            opaque_prefix: None,
+        };
         assert_eq!(source.selected_index(0, 19), Some(0));
         assert_ne!(source.tables[0], source.tables[1]);
         assert_eq!(source.selected_index(0, 20), None);
@@ -111,6 +117,7 @@ mod tests {
             tables: [
                 BlueMagicTableSource::ReceivedBlue {
                     selected: [255; 20],
+                    opaque_prefix: Some([0xa5, 0x5a]),
                 },
                 BlueMagicTableSource::Unknown,
             ],
@@ -133,12 +140,28 @@ mod tests {
                 .self_blue_magic_sources,
             snapshot.self_blue_magic_sources
         );
+        json["self_blue_magic_sources"]["tables"][0]["ReceivedBlue"]
+            .as_object_mut()
+            .unwrap()
+            .remove("opaque_prefix");
+        let legacy: crate::SceneSnapshot = serde_json::from_value(json.clone()).unwrap();
+        let legacy_source = legacy.self_blue_magic_sources.unwrap();
+        assert_eq!(legacy_source.selected_index(0, 19), Some(255));
+        assert!(matches!(
+            legacy_source.tables[0],
+            BlueMagicTableSource::ReceivedBlue {
+                opaque_prefix: None,
+                ..
+            }
+        ));
         json.as_object_mut()
             .unwrap()
             .remove("self_blue_magic_sources");
-        assert!(serde_json::from_value::<crate::SceneSnapshot>(json)
-            .unwrap()
-            .self_blue_magic_sources
-            .is_none());
+        assert!(
+            serde_json::from_value::<crate::SceneSnapshot>(json)
+                .unwrap()
+                .self_blue_magic_sources
+                .is_none()
+        );
     }
 }
