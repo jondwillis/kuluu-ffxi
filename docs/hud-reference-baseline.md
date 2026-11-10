@@ -126,7 +126,10 @@ Captures are in `artifacts/hud-baseline-20261028/scaling/`.
 - UI resolution 1280x720 in a 1728x1080 window: the UI canvas stretches non-uniformly, by about 1.35 horizontally and 1.5 vertically.
 
 Native `ui_scale` 1.0 draws logical pixels at a fixed size, so `--scale fixed` is the matching comparison.
-Native applies a UI scale of 0.9 at `ui_scale` 1.0; a 16 px margin renders as 14.4 logical pixels.
+The historical native run applied a 0.9 multiplier; its 16 px margin rendered as 14.4 logical pixels.
+Current production uses `settings.ui_scale.max(0.25)` directly, following correction `8c69b8b`.
+At `ui_scale` 1.0, HUD metrics retain their logical size during resize. Bevy applies display DPI separately.
+These source facts do not revalidate the historical scores below.
 
 ## Results
 
