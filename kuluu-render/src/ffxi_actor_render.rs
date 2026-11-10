@@ -8930,9 +8930,9 @@ mod pose_resolution_tests {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        let loaded = load_npc(&root, 1556).expect("load Huge Hornet dat 1556");
+        let loaded = load_npc(&root, 1556).expect("load NPC model 1556");
         let Some((bind_lo, bind_hi)) = loaded.bind_pose_bounds(0.0, 1.0) else {
-            panic!("Huge Hornet: no bind-pose bounds");
+            panic!("NPC model 1556: no bind-pose bounds");
         };
         let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
         // The idle hover bobs between two heights; the lowest drawn point across sampled
@@ -8945,7 +8945,7 @@ mod pose_resolution_tests {
         }
         assert!(
             drawn_lo > bind_hi.y + 0.5,
-            "Huge Hornet idle no longer lifts off its rest pose: drawn lo {drawn_lo:.3} vs bind [{bind_lo:.3}, {bind_hi:.3}]"
+            "NPC model 1556 idle no longer lifts off its rest pose: drawn lo {drawn_lo:.3} vs bind [{bind_lo:.3}, {bind_hi:.3}]"
         );
     }
 
