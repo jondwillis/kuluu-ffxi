@@ -19,9 +19,13 @@ pub const MENU_HELP_FILE_ID: u32 = 55651;
 /// retail-2026-09 install): Currencies row labels among others.
 pub const MENU_LABEL_FILE_ID: u32 = 55653;
 
-/// The client the entry indices were read from (artifacts/zdd92-currencies-20261030).
-/// Other eras number their entries differently, so their tables load empty.
+/// The first client whose entry indices were read from (artifacts/zdd92-currencies-20261030).
 pub const MENU_TEXT_CLIENT: &str = "retail-2026-09";
+
+/// Builds with directly observed indices for these tables.
+/// October uses the same current Currencies bindings, with its installed table census
+/// recorded in `docs/feature-census-menu-data.json`. Other builds retain safe rejection.
+pub const MENU_TEXT_CLIENTS: &[&str] = &[MENU_TEXT_CLIENT, "retail-2026-10"];
 
 /// Shift-JIS full-width colon, used before quoted NPC names in some help.
 const SJIS_COLON: &str = "\u{81}F";
@@ -57,7 +61,9 @@ pub fn parse_menu_text(dat_bytes: &[u8]) -> Result<MenuTextTable, KeyItemTextErr
         if entry_size == 0 {
             return Err(out_of_range());
         }
-        (0..count as usize).map(|i| (i * entry_size, entry_size)).collect()
+        (0..count as usize)
+            .map(|i| (i * entry_size, entry_size))
+            .collect()
     } else {
         (0..count as usize)
             .map(|i| {
@@ -83,12 +89,11 @@ impl MenuTextTable {
         Self { entries }
     }
 
-    /// Empty when the install is not [`MENU_TEXT_CLIENT`], the file id does not
-    /// resolve, or the table is malformed.
+    /// Empty for an unsupported build, unresolved file id, or rejected table.
     pub fn open_from_root(root: &DatRoot, file_id: u32) -> MenuTextTable {
-        if root.profile().name() != MENU_TEXT_CLIENT {
+        if !MENU_TEXT_CLIENTS.contains(&root.profile().name()) {
             eprintln!(
-                "menu text: client {} has unobserved entry indices; expected {MENU_TEXT_CLIENT}",
+                "menu text: client {} has unobserved entry indices; expected a supported client",
                 root.profile().name()
             );
             return MenuTextTable::default();
@@ -176,14 +181,25 @@ mod tests {
 
     #[test]
     fn indexed_table_reads_each_entry_text() {
-        let table =
-            parse_menu_text(&indexed_table(&[b"Currencies", b"Bayld", b"NPCs\x81F\"Zurim.\""]))
-                .unwrap();
+        let table = parse_menu_text(&indexed_table(&[
+            b"Currencies",
+            b"Bayld",
+            b"NPCs\x81F\"Zurim.\"",
+        ]))
+        .unwrap();
         assert_eq!(table.len(), 3);
         assert_eq!(table.get(0), Some("Currencies"));
         assert_eq!(table.get(1), Some("Bayld"));
         assert_eq!(table.get(2), Some("NPCs:\"Zurim.\""), "SJIS colon");
         assert_eq!(table.get(3), None);
+    }
+
+    #[test]
+    fn profile_support_is_explicit_and_bounded() {
+        assert!(MENU_TEXT_CLIENTS.contains(&"retail-2026-09"));
+        assert!(MENU_TEXT_CLIENTS.contains(&"retail-2026-10"));
+        assert!(!MENU_TEXT_CLIENTS.contains(&"retail-2026-11"));
+        assert!(!MENU_TEXT_CLIENTS.contains(&"horizonxi-2023"));
     }
 
     #[test]

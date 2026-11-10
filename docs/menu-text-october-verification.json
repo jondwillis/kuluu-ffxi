@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-6vyz",
+  "scope": "Support the qualified September and October menu-table profiles without changing generic menu ownership or inferred unknown-build behavior.",
+  "base_commit": "f39afc8899915742154d1fb455bed0761897c782",
+  "qualified_resources": {
+    "game_version": "30261006_0",
+    "root": "build/game-installs/30261006_0",
+    "client_profile": "retail-2026-10",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "vtable_sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+    "ftable_sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+    "labels": {
+      "file_id": 55653,
+      "path": "ROM/165/77.DAT",
+      "sha256": "4e188fbceba49f20cc67ee8b6cf388cfc1d93abdd00ccf756dd9a4e5a8dab06d",
+      "records": 526,
+      "census": "docs/feature-census-menu-data.json"
+    },
+    "help": {
+      "file_id": 55651,
+      "path": "ROM/165/75.DAT",
+      "sha256": "9a9e84766a959ca2d5641d06f8b12aeeab8be7c8babf74bf31d958ad46139fec",
+      "records": 1099,
+      "census": "docs/feature-census-menu-data.json and docs/feature-census-menu-data-remainder.json"
+    }
+  },
+  "prior_executable_observation": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "path": "artifacts/zdd92-currencies-20261030/findings.md",
+    "identity_preservation": "The pin agrees. No new reference execution or local patch was required for this existing indexed-text correction.",
+    "inputs": "Baseline reference Readability entered Status, then Currencies and Currencies 2; all observed row labels and help entries were recorded.",
+    "bindings": "Currencies retains 99 rows and Currencies 2 has 97. Examples are labels136/524 and help721/722/785/1000/1095. Real input, normal menu frame and clean shutdown were recorded.",
+    "coverage_limit": "This correction reuses indexed string bindings. It does not carry old graphics/world settings into a rated image comparison or prove all client text resources are unchanged."
+  },
+  "architecture": {
+    "owner": "ffxi_dat::menu_text retains parsing and explicit profile admission. CurrenciesUiPlugin retains its text resource, input and one request per opening.",
+    "composition": "No plugin group, input route, command subscriber or presentation owner changed.",
+    "cleanup": "The existing resource-changed reload and menu-stack cancellation are unchanged.",
+    "unknown_builds": "Only the original September profile and the directly observed October profile are enabled. Other builds retain empty-table failure and an unsupported-index diagnostic. The diagnostic is not suppressed.",
+    "table_structure": "The existing decoder still rejects non-d_msg and truncated tables. The supported-profile test includes both known names and rejected future/HorizonXI names. No inferred remapping was introduced."
+  },
+  "reproduction": {
+    "prior_native_logs": [
+      "artifacts/event-overlap-live-20261110/native-v1/client.log",
+      "artifacts/event-overlap-live-20261110/native-v2/client.log"
+    ],
+    "isolated_before_test": "The pre-change executable-independent loader kept October rejected. The new exact-label test failed because labels were empty. A test-only supported-profile fixture let the changed test reach that behavior; an earlier incomplete fixture failed to compile and was not counted as behavioral evidence.",
+    "log": "artifacts/menu-october-20261110/before.log",
+    "sha256": "c3f7fb225e2af9652fe9c4736cc952605153407ea18feb54c663c5637b1473d2",
+    "fixture_cleanup": "The detached pre-change worktree was removed. Cross-checking the shared build cache exposed stale metadata; refreshing only the two owned source timestamps produced a fresh matching test binary."
+  },
+  "checks": [
+    {
+      "command": "FFXI_DAT_PATH=/Users/jon/src/kuluu/build/game-installs/30261006_0 python3 scripts/cargo.py test -p ffxi-dat",
+      "result": "All tests passed. Unit tests:764 passed and10 explicit optional ignores. Integration binaries:1,1,2,3,10,7,1,4,3,13 and0 passes. The menu_text integration test has no SKIP or unsupported-profile warning.",
+      "log": "artifacts/menu-october-20261110/tests.log",
+      "sha256": "a8cdd4bb61e95f44c398de184bd3a4fac6c11100de9d3cffad587bccb7041786"
+    },
+    {
+      "command": "python3 scripts/cargo.py clippy -p ffxi-dat --all-targets -- -D warnings -A clippy::disallowed_methods",
+      "result": "passed",
+      "log": "artifacts/menu-october-20261110/clippy.log",
+      "sha256": "a4bb26c4af7c27a4b557f61fe56e84b11609e044e1d73122bf035b9d90702253"
+    },
+    {
+      "command": "rustfmt --check --edition 2021 --config skip_children=true on ffxi-dat/src/menu_text.rs and its menu_text integration test",
+      "result": "No source-wide formatter was run. git diff --check passed."
+    }
+  ],
+  "native_live": {
+    "source": "The uncommitted correction on top of f39afc8899915742154d1fb455bed0761897c782",
+    "binary_sha256": "ff6815f5e1cf7142217ee12cdd0d3c15f4fd1e586e67b2eeb95fd6746f99dcee",
+    "profile": "Baseline menus, isolated Minimum graphics at30 FPS,1280x720 logical,2560x1440 captures, muted audio.",
+    "account": "Owned xi-trial1004, char7 Shadecheck, existing zone4 and GM5. No fixture, GM, pose or inventory mutation.",
+    "process_identity": "artifacts/menu-october-20261110/native/identity.json",
+    "observations": [
+      "Inspected world, root Command menu, Status list and Currencies selection.",
+      "Opening Currencies shows the correct title, Conquest Points labels and zero values.",
+      "The first eight labels match the recorded reference order through Sacred Kindred's Crests Stored.",
+      "The selected row shows help: Currency earned from participating in Conquest as a citizen of the Kingdom of San d'Oria.",
+      "Escape returns to Status with Currencies selected.",
+      "The entire native client.log lacks both former unsupported-profile warnings and the unavailability toast."
+    ],
+    "captures": [
+      "artifacts/menu-october-20261110/native/00-world.png",
+      "artifacts/menu-october-20261110/native/01-root.png",
+      "artifacts/menu-october-20261110/native/02-status.png",
+      "artifacts/menu-october-20261110/native/03-selected.png",
+      "artifacts/menu-october-20261110/native/04-currencies.png",
+      "artifacts/menu-october-20261110/native/05-status-return.png"
+    ],
+    "cleanup": "Native23693 exited normally0; exact PID absent, driver reaped, port released, account offline, character row unchanged, cleanup.errors empty. Reservation released in kuluu-next-kie1.",
+    "client_log_sha256": "fad3eff7394d3d72787f44eeea3d8ce80201681f37b704b895cf42d1c24a3585"
+  },
+  "remaining_fidelity": {
+    "status_parent": "Native hides Status while Currencies is open; the reference retains it on the right with Currencies highlighted. Existing kuluu-next-zdd.9.5 is claimed for this correction. It also covers the missing row bullets and scrollbar.",
+    "visual_scope": "Different character, world zone, native typography and controlled render dimensions prevent a pixel-parity claim. Exact indexed label/help opening is verified. Full Currencies visual fidelity remains open.",
+    "other_families": "This profile admission does not assert that all September/October indices in these entire tables are identical; only the reached Currencies bindings have executable and rendered support.",
+    "fidelity_ratio": "No numerical whole-client ratio is measured."
+  },
+  "comment_review": "Changed Rust documentation distinguishes first measurement from current supported builds, preserves original evidence citations, and states safe rejection and retained ownership. No binary-layout authority was inferred from installed data."
+}
