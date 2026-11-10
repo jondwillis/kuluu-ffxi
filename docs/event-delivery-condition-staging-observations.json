@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.2.3.1",
+  "topic": "Delivery actor-condition producer staging and bounded lifecycle",
+  "original_build": {
+    "packed_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_local_changes": "none"
+  },
+  "reused_observations": [
+    "docs/event-delivery-provider-observations.json",
+    "docs/event-delivery-index-owner-observations.json",
+    "docs/event-lifecycle-mapping-observations.json",
+    "docs/descriptor-default-motion-observations.json"
+  ],
+  "source_contract": {
+    "ownership": "B2 reads the scene descriptor\u2019s published condition. This is separate from its primary input and event-selected alternate input.",
+    "motion_relation": "The same descriptor condition participates in the previously qualified default-motion selection. This establishes a shared source, not gameplay labels for its numbers.",
+    "registration_seed": "The examined local scene-registration slice copies one session metadata byte into both primary and published condition fields.",
+    "initial_setup": "An original setup slice copies primary into published condition before subsequent model setup. The slice does not establish a completed model or frame.",
+    "conditional_update": "After upstream admission, the original update selects primary or the alternate input under event-participation/readiness conditions, then publishes the selected condition.",
+    "staging_control": "A primary value seven or33 can differ from the currently published value. B2 continues to read the published value until its store occurs.",
+    "alternate_producer": "For examined current values seven/33 and an allowing control state, the initialization slice preserves current for category3 and prepares alternate zero for category1.",
+    "alternate_limits": "These category values and their live local-actor applicability remain unqualified. They must not be renamed as gameplay classes.",
+    "reset": "The common reset prefix explicitly clears primary and published conditions. This does not establish scene binding, actor presence, or completed reset/rendering."
+  },
+  "verified_joins": {
+    "count": 14,
+    "mutation_controls": 1,
+    "coverage": [
+      "Session metadata values zero,seven,33,and255 seed the two fields",
+      "Primary-to-published setup capture",
+      "Conditional primary publication with original model-helper paths over synthetic backing storage",
+      "Event initializer preservation and conditional alternate selection",
+      "Alternate-zero preparation without premature B2 release",
+      "Normal-exit stop before unqualified side effects",
+      "Common reset storage clearing",
+      "Redirected capture-store mutation"
+    ]
+  },
+  "limits": {
+    "entry": "Conditional update tests start after upstream admission/model gates and stop before final synchronization. They do not establish a complete actor update.",
+    "model_helpers": "The actual attachment predicate reuses its qualified identity. Conditional tests use explicit category3 and prepared model/descriptor storage; virtual model callbacks are not reached.",
+    "normal_exit": "A complete exit from condition seven or33 requires original session-control and interface-transition providers. Their effects remain unqualified.",
+    "code_meaning": "No wire-status, death, visibility, fishing, or graphics-readiness label is established for seven or33.",
+    "producer_completeness": "Other direct and indirect writers, live class taxonomy and whole-frame ordering remain open.",
+    "safety": "Original pointer/indexing assumptions are evidence limits, not approved unchecked native policy."
+  },
+  "native_applicability": "Keep primary input, event-selected input, and published descriptor condition distinct. This staging proof does not make the complete delivery provider implementation-ready.",
+  "evidence": {
+    "private_report": "artifacts/event-delivery-condition-source-20261109/report.json",
+    "private_report_sha256": "8e45571e221b360b02a778743a568396221873c25573ee0326857757352743f1",
+    "private_blockers": "artifacts/event-delivery-condition-source-20261109/blockers.json",
+    "private_seal": "artifacts/event-delivery-condition-source-20261109/seal.json"
+  },
+  "remaining_acceptance": "Observation child and implementation parent remain open. Model admission, condition-exit services, source meanings and matched live behavior remain unqualified.",
+  "settings": "Offline original-instruction fixtures; no live profile, fonts, overlays, addons, timing, account or server applies.",
+  "activity": "No native production source reads/edits, appbuild, pin change, runtime, input, endpoint, server or protected reference-camera activity."
+}
