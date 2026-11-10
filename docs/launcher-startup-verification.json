@@ -93,7 +93,38 @@
   "limitations": [
     "Two existing asset-backed BVH tests selected default Horizon2023 install and overlays; they establish native algorithm regression coverage only.",
     "Current-zone DAT provenance does not establish full GPU/asset/lighting readiness.",
-    "Rendered after acceptance and normal navigation/exit remain pending."
+    "Nominal filenames do not identify actual capture timing; receipt request/completion bounds do not identify exact render moment.",
+    "Settled sky/time differs between before/after; no pixel-color or reference-fidelity claim.",
+    "Synthetic lifecycle checks cover zone readiness/reentry; no account or in-zone trial was performed."
   ],
-  "comment_review": "Owned changed comment reviewed against docs/comment-policy.md; describes concealed backdrop during any unsafe placement retry."
+  "comment_review": "Owned changed comment reviewed against docs/comment-policy.md; describes concealed backdrop during any unsafe placement retry.",
+  "integration": {
+    "main_commit": "01c6c10",
+    "compiled_commit": "021f403aaa40c8dd5e2df552d6f290d979f7e38e",
+    "compiled_inputs_identical": true,
+    "build_receipt": "artifacts/launcher-startup-20261110/build-result.json",
+    "build_receipt_sha256": "290e43b91ee429f88e4c854892f603d0ee5b7a6723f123e3997ef05992316675",
+    "executable_sha256": "2315f37be0aad5bf7fa6060231f2891efdd1f24a0213a983a080d3017cacdc13"
+  },
+  "rendered_verification": {
+    "before_receipt": "artifacts/launcher-startup-20261110/before-observations.json",
+    "before_sha256": "ccf80a9dcd4b0ffe871541ff63a788ea5cef675be3a05562f09d4d3dcf6bdc6c",
+    "after_receipt": "artifacts/launcher-startup-20261110/after-observations.json",
+    "after_sha256": "9ea2593803c1535d263e241ef325cbee7910662f6b36b62fce839548585580eb",
+    "matched_settings": "Both before/after pairs have identical effective graphics, including Minimum,30FPS cap, viewport and fresh private settings.",
+    "root_inspected": [
+      "before-no-keys/00-0s.png",
+      "before-no-keys/02-1s.png",
+      "before-no-keys/05-7s.png",
+      "after-no-keys/00-0s.png",
+      "after-no-keys/01-0.5s.png",
+      "after-no-keys/05-7s.png",
+      "after-delayed-tab/00-0s.png",
+      "after-delayed-tab/03-2s.png",
+      "after-delayed-tab/05-7s.png"
+    ],
+    "result": "Early sampled white origin view is replaced with opaque concealment. Settled terrain, readable UI, Tab focus and normal exit are preserved.",
+    "cleanup": "Both after clients normally exited0 and were reaped. Root independently confirmed no game processes and no TCP9549 listener. No accounts or server state used."
+  },
+  "deferred_architecture": "Zone BVH provider extraction remains open under7m8.17.1. This fix retains existing owners."
 }
