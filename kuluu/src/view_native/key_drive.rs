@@ -401,10 +401,12 @@ enum SessionPublicationStatus {
     NotInZone,
     IdentityUnavailable,
     ZoneUnavailable,
+    EntityUnavailable,
     InZone,
 }
 
 /// Classifies the last published state; it does not verify current transport liveness.
+/// Snapshots can contain a default self pose when no matching entity exists.
 fn session_publication(
     phase: Option<&super::AppPhase>,
     snapshot: Option<&kuluu_snapshot::SceneSnapshot>,
@@ -423,6 +425,14 @@ fn session_publication(
             Status::IdentityUnavailable
         }
         (Some(AppPhase::InGame), Some(s)) if s.zone_id.is_none() => Status::ZoneUnavailable,
+        (Some(AppPhase::InGame), Some(s))
+            if !s
+                .entities
+                .iter()
+                .any(|entity| Some(entity.id) == s.self_char_id) =>
+        {
+            Status::EntityUnavailable
+        }
         (Some(AppPhase::InGame), Some(_)) => Status::InZone,
     };
     let identified = snapshot.filter(|_| status == Status::InZone);
@@ -1275,6 +1285,16 @@ mod host_control_tests {
         app
     }
 
+    fn player_entity(id: u32, position: kuluu_snapshot::Position) -> kuluu_snapshot::Entity {
+        serde_json::from_value(serde_json::json!({
+            "id": id, "act_index": 0, "kind": "pc", "name": "Probe player",
+            "pos": position.pos, "heading": position.heading,
+            "speed": position.speed, "speed_base": position.speed_base,
+            "hp_pct": null, "bt_target_id": 0,
+        }))
+        .unwrap()
+    }
+
     #[test]
     fn launcher_query_preserves_backdrop_values_without_claiming_a_session_pose() {
         use kuluu_render::{InputMode, SceneState, Target};
@@ -1417,6 +1437,11 @@ mod host_control_tests {
                 scene.snapshot.stage = stage;
                 scene.snapshot.self_char_id = identity;
                 scene.snapshot.zone_id = zone;
+                let position = scene.snapshot.self_pos;
+                scene.snapshot.entities = identity
+                    .map(|id| player_entity(id, position))
+                    .into_iter()
+                    .collect();
             }
             let before =
                 serde_json::to_value(&app.world().resource::<SceneState>().snapshot).unwrap();
@@ -1457,6 +1482,42 @@ mod host_control_tests {
                 before
             );
             assert!(app.world().resource::<Messages<KeyboardInput>>().is_empty());
+        }
+    }
+
+    #[test]
+    fn session_pose_requires_the_identified_entity_without_rejecting_initial_zero_positions() {
+        use kuluu_render::{InputMode, SceneState, Target};
+        let mut scene = SceneState::default();
+        scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+        scene.snapshot.self_char_id = Some(7);
+        scene.snapshot.zone_id = Some(4);
+        let target = Target::default();
+        let mode = InputMode::World;
+        for entity_id in [None, Some(8), Some(7)] {
+            scene.snapshot.entities = entity_id
+                .map(|id| player_entity(id, scene.snapshot.self_pos))
+                .into_iter()
+                .collect();
+            let before = serde_json::to_value(&scene.snapshot).unwrap();
+            let response = world_input_response(
+                Some(&scene),
+                Some(&target),
+                Some(&mode),
+                Some(&AppPhase::InGame),
+            );
+            assert_eq!(response["published_self_pose"], before["self_pos"]);
+            assert_eq!(response["self_char_id"], 7);
+            if entity_id == Some(7) {
+                assert!(scene.snapshot.entities[0].position_update.is_none());
+                assert_eq!(response["session"]["status"], "in_zone");
+                assert_eq!(response["session"]["self_pose"], before["self_pos"]);
+            } else {
+                assert_eq!(response["session"]["status"], "entity_unavailable");
+                assert!(response["session"]["self_pose"].is_null());
+                assert!(response["session"]["self_char_id"].is_null());
+            }
+            assert_eq!(serde_json::to_value(&scene.snapshot).unwrap(), before);
         }
     }
 

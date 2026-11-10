@@ -4,7 +4,7 @@
   "base_commit": "bdcdf2f",
   "scope": "Host-only read-only query metadata; no original-game counterpart.",
   "source_sha256": {
-    "kuluu/src/view_native/key_drive.rs": "be708d0c08e78e185d7873f497dd3e2cd5b14e2e28851e1d423537f9026a906a"
+    "kuluu/src/view_native/key_drive.rs": "b838f1a8b53712093660a16220c60bb4ae273c20f7d7d44585a39147119cfea5"
   },
   "before": {
     "artifact": "artifacts/key-drive-plugin-20261109/after/receipt.json",
@@ -18,7 +18,7 @@
     "providers": "Optional State<AppPhase> and existing published SceneSnapshot fields.",
     "compatibility": "All existing raw fields, resource status, source labels and protocol version retain their meanings.",
     "session": "Additive object: app_phase, published_stage, status, self_char_id, zone_id and self_pose.",
-    "availability": "Derived player fields require InGame, published InZone, player identity and zone. Missing providers and other phases/stages remain explicit.",
+    "availability": "Derived player fields require InGame, published InZone, player identity, zone and a matching entity. Missing providers or other phases/stages remain explicit.",
     "limits": "Last published client state only; no current transport liveness, model readiness, visibility or pixel proof."
   },
   "checks": [
@@ -39,6 +39,18 @@
       "result": "passed",
       "log": "production-clippy.log",
       "sha256": "f6d35766871be8ec86b471e34b0af2551fd65a31e043814f28e1004e8d27302a"
+    },
+    {
+      "command": "python3 scripts/cargo.py test -p kuluu --lib --features native-window,relay key_drive",
+      "result": "42 passed on final source with bounded loopback permission.",
+      "log": "final-key-drive-tests.log",
+      "sha256": "7c427adf9d4bf71bb9c8a4b1a36eb3eca6bf16ed03528be23dda635914249367"
+    },
+    {
+      "command": "python3 scripts/cargo.py clippy -p kuluu --lib --features native-window,relay -- -D warnings",
+      "result": "passed on final source",
+      "log": "final-production-clippy.log",
+      "sha256": "a17e7ca284ee845f03aceef940d7d9f1ffdc7435b0472f5a4e756be533fa7ac6"
     }
   ],
   "environment": {
@@ -51,11 +63,18 @@
     "Connecting, every non-InZone stage and disconnected stale identity withhold derived player fields.",
     "Missing phase/scene/identity/zone remain unavailable.",
     "In-zone zero-valued pose and a new player identity remain available without mutation.",
-    "Existing FIFO, timeout, omission, capture, input and listener lifecycle cases."
+    "Existing FIFO, timeout, omission, capture, input and listener lifecycle cases.",
+    "Missing or mismatched self entity withholds derived fields; a matched zero pose without an authored counter remains available."
   ],
   "remaining": [
     "Combined main native build.",
     "Bounded owned native launcher/in-zone/logout probe and cleanup/restoration."
   ],
-  "comment_review": "Reviewed authored module/API comments against the comment policy; scope and liveness limits remain explicit."
+  "comment_review": "Reviewed authored module/API comments against the comment policy; scope and liveness limits remain explicit.",
+  "provider_audit": {
+    "owner": "kuluu-session::wire_translate::state_to_snapshot uses self_position().unwrap_or_default().",
+    "guard": "A matched self entity is required before exposing the derived pose; no authored timing counter is required.",
+    "initial_self_position": "The native0x00A path legitimately provides a position with position_update=None.",
+    "raw_fields": "Default and stale raw fields remain unchanged for diagnostics."
+  }
 }
