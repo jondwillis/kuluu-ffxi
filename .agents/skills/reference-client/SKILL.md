@@ -118,6 +118,11 @@ Restart the MCP connection after configuration changes. Verify the tools are ava
 
 Launch with `python3 scripts/run-reference.py --accept-agreement` from the repository root.
 The user authorizes agreement auto-accept for this workspace's local trial reference sessions. Do not request confirmation again.
+
+For direct launches, select the app through `reference/baseline.json`.
+Verify its `runtime.json` build and executable identity against the selected game.
+The source submodule's app can target a different game build.
+The source pin alone does not establish executable compatibility.
 For MCP, call `game_launch` with `args: ["--accept-agreement"]`; its configured executable is `scripts/run-reference.py`.
 Check for an existing client first. Keep one driver per process.
 

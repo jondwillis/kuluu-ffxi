@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.10.2",
+  "implementation_followup": "kuluu-next-f6s0.18.10.3",
+  "scope": "Reached baseline dialogue overlap admission, warning output, ordinary server queuing, and native rejection. Timed, motion-held, and acknowledgement-parked live states remain open.",
+  "identities": {
+    "native_source_commit": "33375012d28c299c5ae2672fb34cdcb592d9036e",
+    "native_executable": "target/debug/kuluu",
+    "native_executable_sha256": "35a26aff7e530c3f73b92ebf10900bd8a7f3369066c016eba7dde13cdb79a285",
+    "native_protocol_version": 66,
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_changes": "None in build/reference-october or reference/xi-on-anything.",
+    "reference_root": "build/reference-october",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "reference_runtime_build": "2026-10-05",
+    "game_version": "30261006_0",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+    "server_source_commit": "73e015192696e3208d0e3af46215db8fc79fb49c",
+    "account_id": 1004,
+    "character_id": 7,
+    "character": "Shadecheck",
+    "zone_id": 4,
+    "zone": "Bibiki Bay"
+  },
+  "settings": {
+    "reference_profile": "baseline",
+    "reference_effective_fx_getters": "All 36 equal scripts/run-reference.py BASELINE_FX; artifacts/event-overlap-live-20261110/reference-v2/effective-settings.json.",
+    "reference_window": [1280, 720],
+    "reference_ui_scale": 1,
+    "reference_frame_pacing": "Launcher --fps-divisor 2 and runtime log establish 30 FPS.",
+    "reference_addons": "Built-in control adapter only; its text_in observer records original local chat output.",
+    "reference_texture_and_dat_overrides": "Empty private override directory; original DAT and font resources.",
+    "native_graphics_profile": "minimal-ui: isolated Minimum graphics at 30 FPS; native identity and client log record the generated settings path.",
+    "native_menu_profile": "baseline",
+    "native_window": [1280, 720],
+    "native_capture_pixels": [2560, 1440],
+    "muted": true,
+    "initial_fixture": "Existing WAR1, GM5, mounted status 5, no target, unchanged position and heading. GM5 was not staged or changed.",
+    "capture_note": "Minimum native graphics are an interaction profile, not a matched 3D appearance baseline. No numerical visual parity is claimed."
+  },
+  "event_fixture": {
+    "initial_event": {
+      "input": "!exec player:startEvent(38)",
+      "network_opcode": "0x032",
+      "unique_no": 7,
+      "act_index": 1024,
+      "event_id": 38,
+      "native_agent_event_id": 458790,
+      "baseline_chat": "Rhalo Davigoh : Earn a fortune working on a lazy trrropical island.",
+      "native_prompt": "Earn a fortune working on a lazy trrropical island."
+    },
+    "ordinary_overlap": [
+      "Repeat !exec player:startEvent(38) while the first event is active.",
+      "Run !exec player:startEvent(35,0,0,80,0,-1,500) while event 38 remains active."
+    ],
+    "raw_overlap_packets": {
+      "same_0x32": "The captured event 38 packet, with its Framing sequence cleared for the server file.",
+      "different_0x32": "The same 0x032 fields except event id 35.",
+      "different_0x34": "The captured event 35 packet, including its numeric parameters and redirected text table.",
+      "different_0x33": "A bounded 112-byte packet whose event identity is actor 7, index 1024, zone 4, event 35; remaining strings and numbers are zero.",
+      "native_delivery": "The map server's player:injectPacket path sent each owned file as actual network input. Host manifests and hashes are under artifacts/event-overlap-live-20261110/server-packets/.",
+      "reference_initial_delivery": "xi.packets.inject(false, ...) reached the same client handlers and was explicitly marked injected. This is not UDP delivery evidence.",
+      "cleanup": "All four owned /tmp packet files were root-scoped removed after an initial permission failure, and absence was verified."
+    }
+  },
+  "observed": {
+    "ordinary_server_policy": {
+      "reference": "Neither ordinary repeated nor different startEvent produced another incoming event while event 38 was active. No warning or completion followed those server-gated calls.",
+      "native": "The same calls produced no replacement or warning while event 458790 remained active.",
+      "after_completion": "Event 35 arrived as 0x034 immediately after event 38 completion. Reference admitted it. Native opened event 458787 after the original cutscene ended.",
+      "native_cleanup": "The final event 35 cancellation returned to the world. Native exited normally with code 0; the account became offline and its character row was unchanged.",
+      "limit": "The server queues or suppresses these ordinary calls. They do not establish original-client overlapping-packet behavior."
+    },
+    "overlap_guard": {
+      "reference": "Injected same 0x032, different 0x032, different 0x034, and different 0x033 each emitted one warning while original event 38 remained active.",
+      "native": "Actual server injection of the same four forms produced one debug rejection per receipt. Event 458790 and its dialog input remained active; no warning, replacement event, or completion appeared.",
+      "warning": {
+        "text": "Another event was called while current event was running.",
+        "reference_chat_mode": 191,
+        "sender": "",
+        "provider": "Original local client chat path observed through the baseline control adapter's text_in event. No incoming 0x017 server chat packet or automatic addon producer supplies this line.",
+        "frequency": "Once per rejected trigger receipt in all four cases.",
+        "presentation": "The line is visible in the ordinary reference chat log. It does not replace or dismiss the current event."
+      },
+      "reference_cleanup": "One Escape emitted exactly one EVENT_END for original event 38 and restored mounted status 5. Four injected overlaps emitted no completion.",
+      "native_completion_limit": "Native incoming receipt/rejection and semantic event cleanup were observed. Native outgoing completion packets were not instrumented in this run; existing transport tests retain their scoped coverage."
+    }
+  },
+  "observable_warning_contract": {
+    "owner": "DialogSession supplies admission. The existing begin_server_event transport rejection publishes one typed local chat event through AgentEvent; existing chat state and presentation consume it.",
+    "input": "Each rejected 0x032, 0x033, or 0x034 receipt while an event is active.",
+    "output": "One ChatLine with channel Other, empty sender, zero server timestamp, no spans, and the exact observed warning text.",
+    "ordering": "Publish after begin returns EventAlreadyActive and before any other transport work for the rejected trigger. Preserve all current early-return state guards.",
+    "non_effects": "No event replacement, cues, pending completion, automatic completion, or cutscene-scope transition. Accepted and server-gated requests do not synthesize this local warning.",
+    "architecture": "Small correction inside established session and chat owners. CutscenePlugin/DialogUiPlugin and chat presentation retain integration; no additional dispatcher or plugin is required.",
+    "lifecycle": "Existing chat and event scope owners handle completion, zoning, disconnect, and shutdown. No persistent overlap warning state is introduced.",
+    "exact_tolerances": "Warning text, channel, sender, one-per-rejection count, and preserved event identity match exactly. No timing or pixel tolerance is inferred from these asynchronous captures.",
+    "after_verification": "Repeat all four real server-injected overlaps in both clients with matched packet fixtures. Require exact visible text/count and unchanged admission/cleanup. Test accepted and server-gated branches separately."
+  },
+  "remaining_acceptance": [
+    "Observe timed, renderer-held, and server-acknowledgement active states in both clients before closing kuluu-next-f6s0.18.10.2.",
+    "Use server pushPacket injection for the final matched reference and native warning comparison.",
+    "Keep direct-event speaker and dialog presentation differences in kuluu-next-s84r; direct startEvent uses self actor identity 7 and is not an ordinary NPC fixture.",
+    "Do not claim whole-event or whole-client fidelity from these shared-guard cases."
+  ],
+  "artifacts": {
+    "reference": "artifacts/event-overlap-live-20261110/reference-v2/",
+    "native": "artifacts/event-overlap-live-20261110/native-v1/",
+    "raw_packets": "artifacts/event-overlap-live-20261110/server-packets/manifest.json",
+    "inspected_reference_frames": [
+      "00-world.png", "01-start38.png", "02-repeat38.png", "03-different35.png",
+      "04-cancel.png", "05-cancel35.png", "06-new38.png", "07-inject-same.png",
+      "08-inject-different32.png", "09-inject-different34.png", "10-inject-different33.png",
+      "11-cancel-original.png"
+    ],
+    "inspected_native_frames": [
+      "00-world.png", "01-start38.png", "02-inject-same32.png",
+      "03-inject-different32.png", "04-inject-different34.png", "04-inject-different33.png",
+      "05-after-cancel-queued35.png", "06-world-after-cancel35.png"
+    ],
+    "native_cleanup": "Native exit 0, exact processes absent, account offline, character row unchanged, errors empty.",
+    "reference_shutdown_failure": "The pinned port unloaded control before /shutdown completed. The owned watchdog timed out and terminated reference PID 31053. Its exact process is absent; stale account reservation later cleared. A direct Cmd-Q attempt failed lookup and is not credited with the exit.",
+    "initial_launch_failure": "reference-v1 used the source submodule's September app with the October game and exited before login. No event input occurred. The correction selects build/reference-october through reference/baseline.json and checks runtime.json."
+  }
+}
