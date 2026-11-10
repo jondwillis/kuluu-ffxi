@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.2.3.1",
+  "topic": "Delivery predicate indexed-actor source and scene-registration lifecycle",
+  "original_build": {
+    "packed_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_local_changes": "none"
+  },
+  "reused_observations": [
+    "docs/event-admission-provider-observations.json",
+    "docs/event-delivery-provider-observations.json"
+  ],
+  "supported_provenance": {
+    "registration": "The examined scene-registration path calls the previously qualified local-session index getter and stores its result in the exact index consumed by B2 mode one.",
+    "scene_actor": "Original registration stores the supplied created-actor pointer at that scene position. It copies the qualified local identity/index pair into that actor.",
+    "selection": "After this registration, mode one selects the registered scene-local actor. The executing actor VM does not supply the condition-code source.",
+    "snapshot_control": "Changing session-local index storage alone leaves the captured scene index unchanged. Repeating the original registration store refreshes selection.",
+    "reset": "The examined original reset clears the captured scene index and scene entity table. The subsequent predicate holds because its selected scene actor is absent.",
+    "replacement_limit": "The examined predicate does not revalidate complete actor identity after a slot replacement. It reads the replacement record\u2019s condition code.",
+    "missing_session_scope": "The local-index getter can produce zero without session storage. B2 rejects missing session before actor lookup. Full scene registration without session storage is unqualified."
+  },
+  "semantic_boundary": {
+    "qualified": "Distinguish session-local identity, registered scene-local actor instance, and executing event VM. Keep scene-registration freshness and disposal ownership explicit.",
+    "unqualified": [
+      "Meaning and producers of actor condition codes seven and33.",
+      "Semantic roles and producers of registry kind/mask, context fields, and service condition word.",
+      "Complete identity replacement, every later index writer, concurrent scene/session transitions and live synchronization."
+    ],
+    "native_applicability": "This supplies one input\u2019s identity/lifecycle provenance. It does not make the complete delivery predicate integration implementation-ready.",
+    "safety": "Unchecked original indexing and pointer assumptions are not approved native storage policy."
+  },
+  "verification": {
+    "new_original_join_cases": 8,
+    "mutation_controls": 1,
+    "coverage": [
+      "Three valid session indices and copied full local identity",
+      "Executing VM distinct from registered actor",
+      "Session-index change without registration",
+      "Registration reseed",
+      "Replacement scene slot without identity revalidation",
+      "Original scene reset",
+      "Missing-session getter/predicate join"
+    ],
+    "scope": "Original local getters execute completely. Registration/index/identity/reset slices join the previously qualified actual predicate. Created actor storage and session data are synthetic.",
+    "private_report": "artifacts/event-delivery-index-owner-20261109/report.json",
+    "private_report_sha256": "4601c73566864d34e17abb9e873da919f39240b371e39917270b198516b31a12",
+    "private_seal": "artifacts/event-delivery-index-owner-20261109/seal.json"
+  },
+  "remaining_acceptance": "Observation child and implementation parent remain open. Other input producer semantics, effective timing and matched live fidelity remain unqualified.",
+  "settings": "Offline original-instruction fixtures. No client profile, graphics, fonts, overlays, addons, account, server or measured cadence applies.",
+  "activity": "No native production source reads or edits, runtime, endpoint, input, server, appbuild, reference pin or protected legacy changes."
+}
