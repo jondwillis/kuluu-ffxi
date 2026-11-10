@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-xfr0.1",
+  "scope": "Original October Blue editor level capacity, optional point adjustment, cost consumption and bounded UI/request joins.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "selected_span_patch_hook_wrap_overlap": false
+  },
+  "prior_sources": [
+    "docs/spell-admission-receipt-schema-observations.json",
+    "docs/blue-selected-spell-source-observations.json",
+    "docs/blue-set-request-observations.json",
+    "docs/blue-set-cost-resource-observations.json"
+  ],
+  "capacity": {
+    "level_input": "Unsigned byte. Compute the ceiling of level divided by10, capped at band10. Level0 uses band0.",
+    "slots_by_band": [
+      0,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      20,
+      20
+    ],
+    "base_points_by_band": [
+      0,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55
+    ],
+    "job_binding": "The editor requires the received ability-recast ready state. Main job16 selects Main and its CLISTATUS main level. Otherwise subjob16 selects Sub and its CLISTATUS sub level. Main wins when both are16. Other job contexts do not bind the editor.",
+    "source_identity": "Reuse the source-coherent CLISTATUS job/level tuple, not LOGIN/JOB_INFO levels. Received selected records use their separately qualified ownership and job markers.",
+    "points": "Base points plus an optional six-bit received adjustment. No gameplay label such as merits or job points is established.",
+    "observed_fixture": "Main BLU8 without the optional adjustment produces6slots and10points, matching the reached live editor."
+  },
+  "optional_adjustment": {
+    "producer": "Original MISCDATA opcode99 subtype2 copies two unsigned32 source words and sets its own availability state. This is separate from subtype5 and ability-recast readiness.",
+    "network_schema": {
+      "discriminator_body_offset": 0,
+      "discriminator_type": "little-endianu16",
+      "required_subtype": 2,
+      "opaque_prefix_body_offset": 2,
+      "opaque_prefix_bytes": 2,
+      "first_word_body_offset": 4,
+      "second_word_body_offset": 8,
+      "word_bytes": 4,
+      "read_source_body_bytes": 12
+    },
+    "consumer": "When available, extract bits23through28 of the first received word and add that unsigned value to base points. Otherwise the original getter contributes0.",
+    "zero": "A received all-zero source is available and contributes0; it differs from unknown native provenance.",
+    "boundaries": "The original handler read extent establishes these fields, not malformed/truncated callback behavior or universal cache lifetime. Preserve native source completeness and self/session binding."
+  },
+  "cost_provider": {
+    "resource_request": "Logical resource90. Installed routing and actual unsigned cost records are qualified separately in docs/blue-set-cost-resource-observations.json.",
+    "block_selection": "Request96bytes at96times the floor of relative index divided by16.",
+    "record_search": "A warm decoded cache searches16six-byte records. Match the first unsigned byte to the requested relative index; read the next unsigned byte as point cost. Other record bytes remain outside this cost contract.",
+    "cost_usage": "The editor adds costs of nonzero selected indices only across the visible level-dependent slot capacity. Empty visible slots contribute0. Stored slots beyond visible capacity do not contribute in the executed refresh.",
+    "replacement_budget": "Available budget equals total points minus used points, plus the current selected slot cost when replacing an occupied slot.",
+    "cold_fill_limit": "A cold external fill returns its whole block base. A later warm lookup searches for the matching record. No live first-refresh anomaly is claimed.",
+    "file_gap": "The resource boundary was controlled in these trials. Later original-execution evidence resolves installed routing and actual costs; see docs/blue-set-cost-resource-observations.json."
+  },
+  "ui_command_join": {
+    "slot_action": "The original slot handler uses its selected visible row and the editor Main/Sub binding. A staged relative index selects assignment. Selecting the same retained index generates removal instead.",
+    "learned_list_action": "The original learned-list handler uses the pending slot and chosen row. It converts the row value to the relative index, preserves Main/Sub context, and toggles removal for the same retained index. The examined disabled-row color refuses submission.",
+    "submission": "Both handlers reach the qualified sparse command producer. Received selected tables remain unchanged. UI request success is not server acceptance.",
+    "confirmation_callback": "Controlled negative confirmation produces no request. Controlled nonzero confirmation reaches a separate removal request carrying the complete retained20-index collection. The actual dialog Yes/No row-to-callback result, live server removal and RemoveAllYes acceptance remain unobserved."
+  },
+  "execution": {
+    "level_provider_vectors": 1536,
+    "editor_binding_vectors": 864,
+    "miscdata_adjustment_joins": 8,
+    "slot_handler_joins": 144,
+    "list_handler_joins": 144,
+    "warm_cost_cache_budget_joins": 384,
+    "external_resource_boundary_joins": 192,
+    "cost_refresh_vectors": 120,
+    "confirmation_callback_vectors": 48,
+    "new_mutation_controls": 4,
+    "total_with_separate_request_vectors": 3924,
+    "controlled_boundaries": [
+      "Allocation and finalization for outgoing records.",
+      "External file-manager resource bytes for cold metadata loads.",
+      "Text lookup, row presentation and list publication during refresh."
+    ],
+    "precision": "Exact integer and byte comparisons. No floating-point model or timing tolerance applies."
+  },
+  "evidence": {
+    "capacity-report.json": {
+      "path": "artifacts/blue-set-request-20261110/capacity-report.json",
+      "sha256": "59896f7c482006f66b9f4fbb1d78208682393b53a6ba0913d71bacb39d9e877b"
+    },
+    "joins-report.json": {
+      "path": "artifacts/blue-set-request-20261110/joins-report.json",
+      "sha256": "02ed054ec0bbe923d08ab07f0bc6cb39760139fd3f171da1efc41b41ff01c06a"
+    },
+    "provider-report.json": {
+      "path": "artifacts/blue-set-request-20261110/provider-report.json",
+      "sha256": "a982df6929d9557ac58a6ac000cd7f437c4030a3d04527b4950153ee2eea5b91"
+    },
+    "refresh-report.json": {
+      "path": "artifacts/blue-set-request-20261110/refresh-report.json",
+      "sha256": "a8b381a9d88dcf5f4e67439fa9e8e4c1fb3d267fcfa7a4d395fcfc3bb4cac646"
+    },
+    "reset-report.json": {
+      "path": "artifacts/blue-set-request-20261110/reset-report.json",
+      "sha256": "b37c3f0f2a7792a9671fa02f99ec5268bb7247e8c3eacb8ea4f21b675852eba0"
+    }
+  },
+  "remaining_acceptance": [
+    "Installed resource resolution and all256 costs are separately qualified in docs/blue-set-cost-resource-observations.json; retain both evidence scopes.",
+    "Join source admission/lifetime for the new optional adjustment with native completeness and epoch contracts.",
+    "Complete parent-to-learned-list Main/Sub propagation; handler table input was controlled, while editor initial Main/Sub binding was executed.",
+    "Observe matched rendered native/reference workflows after later independent implementation.",
+    "Do not claim whole UI parity, live timing or RemoveAllYes server behavior from these bounded original instruction trials."
+  ],
+  "activity": "Research only. No native production edits, game clients, DB operations, Cargo builds or reference pin changes.",
+  "candidate_provenance": {
+    "path": "artifacts/blue-set-request-20261110/blue-set-capacity-cost-observations.json",
+    "sha256": "812fffd47098fbefb1bf73366d6c14ffd3db67ac0124c7698762d953cc3bb110",
+    "review": "All five evidence file hashes matched during promotion. Later cost evidence supersedes only the external-file gap."
+  }
+}
