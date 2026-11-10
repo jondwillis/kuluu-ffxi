@@ -4379,8 +4379,11 @@ async fn keepalive_loop(
                     Some(AgentCommand::CutsceneMotionDone { actor, key }) => {
                         dialog_session.motion_done(actor, key);
                     }
-                    Some(AgentCommand::TreasureLot { slot }) => {
-                        let payload = build_subpacket_trophy_lot(sub_seq, slot);
+                    Some(AgentCommand::TreasureLot {
+                        slot,
+                        inventory_slot,
+                    }) => {
+                        let payload = build_subpacket_trophy_lot(sub_seq, slot, inventory_slot);
                         sub_seq = sub_seq.wrapping_add(1);
                         if let Err(e) = map
                             .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)

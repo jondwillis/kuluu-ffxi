@@ -4270,9 +4270,12 @@ pub enum AgentCommand {
     OpenMogMenu,
 
     /// Cast lots on a treasure-pool slot — c2s 0x041 TROPHY_ENTRY. The server
-    /// rolls the value, so there is nothing to send but the slot.
+    /// rolls the value. `inventory_slot` is the main-bag slot the caller chose
+    /// for the item: the original picks the first empty slot from 1 and sends
+    /// no request when the bag is full (docs/feature-census-treasure.json).
     TreasureLot {
         slot: u8,
+        inventory_slot: u8,
     },
 
     /// Pass on a treasure-pool slot — c2s 0x042 TROPHY_ABSENCE.

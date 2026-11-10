@@ -492,12 +492,17 @@ pub fn build_subpacket_item_stack(
 
 // GP_CLI_COMMAND_TROPHY_ENTRY / GP_CLI_COMMAND_TROPHY_ABSENCE,
 // vendor/server/src/map/packets/c2s/0x041_trophy_entry.h and
-// 0x042_trophy_absence.h: a single TrophyItemIndex after the header, the rest
-// padding, so 8 bytes total (size_words = 2). The server rolls the lot value
-// itself and ignores repeat lots/passes on a slot the player already acted on
+// 0x042_trophy_absence.h: TrophyItemIndex after the header, 8 bytes total
+// (size_words = 2). The server rolls the lot value itself and ignores repeat
+// lots/passes on a slot the player already acted on
 // (0x041_trophy_entry.cpp / 0x042_trophy_absence.cpp process).
-pub fn build_subpacket_trophy_lot(sync: u16, slot: u8) -> Vec<u8> {
-    build_subpacket_trophy(ffxi_proto::map::c2s::TROPHY_ENTRY, sync, slot)
+//
+// The original lot request also carries the chosen main-bag slot in the byte
+// after the pool index (docs/feature-census-treasure.json). A pass leaves it zero.
+pub fn build_subpacket_trophy_lot(sync: u16, slot: u8, inventory_slot: u8) -> Vec<u8> {
+    let mut buf = build_subpacket_trophy(ffxi_proto::map::c2s::TROPHY_ENTRY, sync, slot);
+    buf[5] = inventory_slot;
+    buf
 }
 
 pub fn build_subpacket_trophy_pass(sync: u16, slot: u8) -> Vec<u8> {
@@ -1174,6 +1179,21 @@ pub(crate) fn build_subpacket_pos(
 
 #[cfg(test)]
 mod tests {
+
+    /// One pool item with the first empty main-bag slot at 7, the fixture
+    /// docs/feature-census-treasure.json names for the lot request.
+    #[test]
+    fn lot_request_carries_pool_and_inventory_slots_and_pass_only_the_pool_slot() {
+        let lot = super::build_subpacket_trophy_lot(3, 0, 7);
+        assert_eq!(lot.len(), 8);
+        assert_eq!(&lot[4..6], &[0, 7]);
+        let lot = super::build_subpacket_trophy_lot(4, 9, 1);
+        assert_eq!(&lot[4..6], &[9, 1]);
+
+        let pass = super::build_subpacket_trophy_pass(5, 9);
+        assert_eq!(pass.len(), 8);
+        assert_eq!(&pass[4..8], &[9, 0, 0, 0]);
+    }
 
     #[test]
     fn equipment_batch_orders_status_after_equip_and_advances_both_sequences() {
