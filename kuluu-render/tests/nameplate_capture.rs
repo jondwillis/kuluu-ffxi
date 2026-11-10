@@ -306,7 +306,9 @@ fn stable_nameplate_final_pass() {
             if frame < 40 && dbg.pipeline_ready {
                 warmed_ids.insert((dbg.target_fmt, dbg.samples), dbg.pipeline_id);
             }
-            if (40..60).contains(&frame) {
+            // Pipelined app.update() can return before the current render tick completes.
+            // The completed screenshot receipts below own the visibility assertion.
+            if !pipelined && (40..60).contains(&frame) {
                 assert!(
                     dbg.pipeline_ready,
                     "warmed pipeline not ready on frame {frame}"

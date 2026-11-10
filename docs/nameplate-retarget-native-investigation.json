@@ -88,5 +88,15 @@
     "artifacts/nameplate-retarget-20261109/hdr-before/metrics.csv": "432c2883c76dc1a294ec092afd02104d36e33d97fb49c263f7d49a88d20d1c6e",
     "artifacts/nameplate-retarget-20261109/hdr-before/raw-frame-and-counter-manifest.json": "c091227dd8fb5d8ce221c73e5d63ae59169a111291c36e54462fab3a0b868e64"
   },
-  "raw_frames": "Three per-case raw-frame-and-counter-manifest.json files seal all300 rawRGB PPM frames and match every white count to admission receipts. Alpha was discarded by the existing fixture export; no RGBA-byte preservation is claimed."
+  "raw_frames": "Three per-case raw-frame-and-counter-manifest.json files seal all300 rawRGB PPM frames and match every white count to admission receipts. Alpha was discarded by the existing fixture export; no RGBA-byte preservation is claimed.",
+  "macos_sync_flag_qualification": {
+    "dependency": "bevy_render0.20.0 from resolved Cargo.lock",
+    "package_sha256": "5f438a921fd3ef82cc09ccf5e0cd8f1214dcae6286890f9d4acba0409d9a61a8",
+    "verified_package_source_sha256": {
+      "src/lib.rs": "9ec265c9880cd93cdb5ade10689b815970640ead5971d399b3338ad825d080ee",
+      "src/render_resource/pipeline_cache.rs": "0f7901569b5f1492870ab17dec82dbea27919b073052ca6706571abb193b3205"
+    },
+    "finding": "The macOS create_pipeline_task branch ignores the sync flag and blocks on pipeline creation.",
+    "scope": "This qualification does not broaden the earlier nonpipelined HDR results or establish native capture timing."
+  }
 }
