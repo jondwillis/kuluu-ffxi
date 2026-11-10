@@ -254,7 +254,7 @@ impl NameplatePassGpu {
 /// full-res fragment is mapped down into that corner before the load — walls still
 /// occlude plates post-upscale. Group 1 (the depth binding) is set on the Gather and
 /// Subrect runs only.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 enum PlateDepthMode {
     /// Single-sample view: scene depth attached, hardware GreaterEqual.
     Hardware,
@@ -263,6 +263,28 @@ enum PlateDepthMode {
     /// Upscaled view: shader-side nearest load at the render-res sub-rect pixel
     /// (group 1; single-sample depth unless a future upscaler runs multisampled).
     Subrect,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+struct PlatePipelineKey {
+    format: TextureFormat,
+    depth: PlateDepthMode,
+    msaa: Msaa,
+}
+
+/// Retains compiled variants across target changes without retaining target identities.
+/// Finite format, depth and MSAA enums bound the keys; render-system teardown releases this lookup.
+#[derive(Default)]
+struct PlatePipelines(HashMap<PlatePipelineKey, CachedRenderPipelineId>);
+
+impl PlatePipelines {
+    fn get_or_queue(
+        &mut self,
+        key: PlatePipelineKey,
+        queue: impl FnOnce() -> CachedRenderPipelineId,
+    ) -> CachedRenderPipelineId {
+        *self.0.entry(key).or_insert_with(queue)
+    }
 }
 
 /// The MSAA sample count feeds the manual variants: they read exactly that many
@@ -471,6 +493,8 @@ pub struct NameplateFrameSnap {
     pub draws: u32,
     /// Pipeline was ready when the draw system ran this tick.
     pub pipeline_ready: bool,
+    /// Selected semantic variant in the render world PipelineCache.
+    pub pipeline_id: Option<usize>,
     /// Operator view color attachment format (None = the draw stage did not run).
     pub target_fmt: Option<TextureFormat>,
     /// Operator view sample count (>1 means MSAA on — shader-side gather test
@@ -515,6 +539,7 @@ impl Default for NameplateFrameSnap {
             gpu_images_total: 0,
             draws: 0,
             pipeline_ready: false,
+            pipeline_id: None,
             target_fmt: None,
             samples: 0,
             operator_cam: false,
@@ -554,6 +579,7 @@ const NAMEPLATE_SNAP_ZERO: NameplateFrameSnap = NameplateFrameSnap {
     gpu_images_total: 0,
     draws: 0,
     pipeline_ready: false,
+    pipeline_id: None,
     target_fmt: None,
     samples: 0,
     operator_cam: false,
@@ -933,7 +959,7 @@ fn draw_nameplate_final_pass(
     pipeline_cache: Res<PipelineCache>,
     queue: Res<RenderQueue>,
     mut ctx: RenderContext,
-    mut pipe_state: Local<Option<((TextureFormat, PlateDepthMode, u32), CachedRenderPipelineId)>>,
+    mut pipelines: Local<PlatePipelines>,
 ) {
     let (ev, resolution_override, target, depth, msaa) = view.into_inner();
     let Some(depth_view) = depth.attachment.depth_stencil_views().depth_only_view() else {
@@ -949,7 +975,8 @@ fn draw_nameplate_final_pass(
         return;
     }
 
-    let samples = msaa.map_or(1, Msaa::samples);
+    let msaa = msaa.copied().unwrap_or(Msaa::Off);
+    let samples = msaa.samples();
     let mode = if resolution_override.is_some() {
         PlateDepthMode::Subrect
     } else if samples > 1 {
@@ -998,20 +1025,22 @@ fn draw_nameplate_final_pass(
         dbg.cur.samples = samples;
     }
 
-    let key = (target.main_texture_format(), mode, samples);
-    if pipe_state.as_ref().is_none_or(|(k, _)| *k != key) {
-        let id = pipeline_cache.queue_render_pipeline(plate_pipeline_descriptor(
+    let key = PlatePipelineKey {
+        format: target.main_texture_format(),
+        depth: mode,
+        msaa,
+    };
+    let pipeline_id = pipelines.get_or_queue(key, || {
+        pipeline_cache.queue_render_pipeline(plate_pipeline_descriptor(
             &gpu.shader,
             &gpu.bgl_descriptor,
             &gpu.depth_bgl_descriptor,
             &gpu.ss_depth_bgl_descriptor,
-            key.0,
-            key.1,
-            key.2,
-        ));
-        *pipe_state = Some((key, id));
-    }
-    let (_, pipeline_id) = pipe_state.expect("set above");
+            key.format,
+            key.depth,
+            key.msaa.samples(),
+        ))
+    });
 
     let Some(pipeline) = pipeline_cache.get_render_pipeline(pipeline_id) else {
         {
@@ -1020,7 +1049,8 @@ fn draw_nameplate_final_pass(
                 .unwrap_or_else(|p| p.into_inner());
             dbg.cur.draws = 0;
             dbg.cur.pipeline_ready = false;
-            dbg.cur.target_fmt = Some(key.0);
+            dbg.cur.pipeline_id = Some(pipeline_id.id());
+            dbg.cur.target_fmt = Some(key.format);
         }
         return;
     };
@@ -1031,7 +1061,8 @@ fn draw_nameplate_final_pass(
             .unwrap_or_else(|p| p.into_inner());
         dbg.cur.draws = draws.len() as u32;
         dbg.cur.pipeline_ready = true;
-        dbg.cur.target_fmt = Some(key.0);
+        dbg.cur.pipeline_id = Some(pipeline_id.id());
+        dbg.cur.target_fmt = Some(key.format);
         if let Some(far) = draws.first() {
             let c = clip * far.center.extend(1.0);
             dbg.cur.far_alpha = far.alpha;
@@ -1148,6 +1179,50 @@ mod tests {
     use crate::camera::{build_operator_camera, WORLD_GIZMO_LAYER};
     use crate::graphics_settings::GraphicsSettings;
     use bevy::camera::visibility::RenderLayers;
+
+    #[test]
+    fn warmed_pipeline_variants_survive_format_depth_and_sample_switches() {
+        let mut pipelines = PlatePipelines::default();
+        let mut queued = 0;
+        let mut keys = Vec::new();
+        for format in [
+            TextureFormat::Rgba8UnormSrgb,
+            TextureFormat::Bgra8UnormSrgb,
+            TextureFormat::Rgba16Float,
+        ] {
+            for depth in [
+                PlateDepthMode::Hardware,
+                PlateDepthMode::Gather,
+                PlateDepthMode::Subrect,
+            ] {
+                for msaa in [Msaa::Off, Msaa::Sample2, Msaa::Sample4, Msaa::Sample8] {
+                    keys.push(PlatePipelineKey {
+                        format,
+                        depth,
+                        msaa,
+                    });
+                }
+            }
+        }
+        let mut expected = Vec::new();
+        for key in &keys {
+            expected.push(pipelines.get_or_queue(*key, || {
+                queued += 1;
+                CachedRenderPipelineId::new(queued)
+            }));
+        }
+        assert_eq!(queued, keys.len());
+        for _ in 0..20 {
+            for (key, expected_id) in keys.iter().zip(&expected).rev() {
+                assert_eq!(
+                    pipelines.get_or_queue(*key, || panic!("warmed variant queued again")),
+                    *expected_id
+                );
+            }
+        }
+        assert_eq!(pipelines.0.len(), keys.len());
+        assert!(PlatePipelines::default().0.is_empty());
+    }
 
     /// The operator camera must NOT include the plate layer: that exclusion is
     /// what keeps core_3d from drawing the plates (and keeps them out of every

@@ -223,7 +223,9 @@ fn stable_nameplate_final_pass() {
                 *capture.lock().unwrap() = Some(event.data.clone());
             });
     }
-    let mut metrics = String::from("frame,white,draws,hidden,pipeline,format,samples\n");
+    let mut warmed_ids = std::collections::HashMap::new();
+    let mut metrics =
+        String::from("frame,white,draws,hidden,pipeline,format,samples,pipeline_id\n");
     let mut started = false;
     let mut seen = 0;
     for frame in 0..100 {
@@ -292,10 +294,30 @@ fn stable_nameplate_final_pass() {
         if retarget {
             let dbg = NAMEPLATE_PASS_DEBUG.lock().unwrap().cur;
             metrics.push_str(&format!(
-                "{frame},pending,{},{},{},{:?},{}\n",
-                dbg.draws, dbg.hidden, dbg.pipeline_ready, dbg.target_fmt, dbg.samples
+                "{frame},pending,{},{},{},{:?},{},{:?}\n",
+                dbg.draws,
+                dbg.hidden,
+                dbg.pipeline_ready,
+                dbg.target_fmt,
+                dbg.samples,
+                dbg.pipeline_id
             ));
             std::fs::write(output.join("metrics.csv"), &metrics).unwrap();
+            if frame < 40 && dbg.pipeline_ready {
+                warmed_ids.insert((dbg.target_fmt, dbg.samples), dbg.pipeline_id);
+            }
+            if (40..60).contains(&frame) {
+                assert!(
+                    dbg.pipeline_ready,
+                    "warmed pipeline not ready on frame {frame}"
+                );
+                assert_eq!(
+                    warmed_ids.get(&(dbg.target_fmt, dbg.samples)),
+                    Some(&dbg.pipeline_id),
+                    "warmed pipeline ID changed on frame {frame}"
+                );
+                assert!(dbg.pipeline_id.is_some());
+            }
         }
         if let Some(pixels) = output_pixels.lock().unwrap().take() {
             let white = pixels
@@ -304,8 +326,13 @@ fn stable_nameplate_final_pass() {
                 .count();
             let dbg = NAMEPLATE_PASS_DEBUG.lock().unwrap().cur;
             metrics.push_str(&format!(
-                "{frame},{white},{},{},{},{:?},{}\n",
-                dbg.draws, dbg.hidden, dbg.pipeline_ready, dbg.target_fmt, dbg.samples
+                "{frame},{white},{},{},{},{:?},{},{:?}\n",
+                dbg.draws,
+                dbg.hidden,
+                dbg.pipeline_ready,
+                dbg.target_fmt,
+                dbg.samples,
+                dbg.pipeline_id
             ));
             save_ppm(&output.join(format!("frame-{frame:03}.ppm")), &pixels);
             std::fs::write(output.join("metrics.csv"), &metrics).unwrap();

@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-ll3m",
+  "scope": "Host-only nameplate pipeline reuse. No original-executable counterpart or fidelity claim.",
+  "native_base": "3e62694",
+  "reused_fixture_commit": "ac8d8937ba41b409b95ff681e790017a1acfa974",
+  "rebased_fixture_commit": "260cdab33ab9af8c4dee84c04e3615b6de06c30c",
+  "before": {
+    "observation": "docs/nameplate-retarget-native-investigation.json",
+    "production_source_sha256": "e325549202a0c0e3109fa37fc4a6b48ea668671536ed1c7a371835fe718f3870",
+    "source_equivalence": "The affected production source at current base matches the sealed before fixture exactly.",
+    "result": "All 20 warmed non-HDR alternating frames had zero white plate pixels and pipeline_ready=false. Steady and HDR controls passed."
+  },
+  "architecture": {
+    "owner": "Existing NameplateFinalPassPlugin; one draw system and PipelineCache resource owner.",
+    "key": "Finite TextureFormat, PlateDepthMode and Msaa enums. No image, target or entity identity is retained.",
+    "admission": "First encounter queues once. Pending and ready entries reuse the same cached pipeline ID.",
+    "lifecycle": "Local lookup follows the existing render-system lifetime. GPU pipelines remain owned by PipelineCache.",
+    "preserved": "Draw ordering, hardware/manual depth bindings, shader inputs, early missing-resource exits and plugin registration are unchanged.",
+    "diagnostic": "Existing debug snapshot publishes an optional selected pipeline ID. No selected variant leaves the field absent."
+  },
+  "verification": {
+    "nameplate_library_tests": 104,
+    "strict_clippy": "Passed: clippy -p kuluu-render --lib --test nameplate_capture --locked -- -D warnings. No allowances.",
+    "fixture_build": "cargo.py test -p kuluu-render --test nameplate_capture --no-run --locked.",
+    "execution": "Exact freshly compiled integration-test executable, standard path/name, --ignored --exact. No copy or rename.",
+    "source_provenance": "Final successful checks ran with frozen source. An initial unit run was rejected after diagnostic source changed during Cargo; final stable rerun passed.",
+    "cache_test": "36 format/depth/MSAA combinations queue once, then retain exact IDs across 20 reversed traversals.",
+    "comment_review": "Reviewed only own comments and rustdoc against docs/comment-policy.md.",
+    "source_sha256": {
+      "kuluu-render/src/nameplate_final_pass.rs": "a51797ceae9762d2d363e1800536b4c2e6f9878da59261e99664bd344f1f1539",
+      "kuluu-render/tests/nameplate_capture.rs": "f8ea35c17cd086b8ba851b68551aa5f557a4607144f9fb43817b996432a0fc5f",
+      "Cargo.lock": "fe0b58a132c0ec00d47eb460c03e8ae518e08bb7622f11c422035063251b0b3a"
+    }
+  },
+  "rendering": {
+    "backend": "Explicit Metal",
+    "viewport": [
+      256,
+      256
+    ],
+    "window": null,
+    "fixtures": "Generated white plate, wall and UI node; no game assets or account.",
+    "settings": "Nonpipelined, synchronous pipeline compilation; alternating Rgba8UnormSrgb/Bgra8UnormSrgb targets. HDR controls use Rgba16Float at samples 1/4.",
+    "results": {
+      "nonhdr-after": {
+        "receipts": 100,
+        "ranges": {
+          "steady_first": {
+            "min_white": 3720,
+            "max_white": 3720
+          },
+          "steady_second": {
+            "min_white": 3720,
+            "max_white": 3720
+          },
+          "alternation": {
+            "min_white": 3720,
+            "max_white": 3720
+          },
+          "wall": {
+            "min_white": 0,
+            "max_white": 0
+          },
+          "hidden": {
+            "min_white": 0,
+            "max_white": 0
+          }
+        },
+        "stable_pipeline_ids": {
+          "Some(Rgba8UnormSrgb),1": [
+            "Some(45)"
+          ],
+          "Some(Bgra8UnormSrgb),1": [
+            "Some(51)"
+          ]
+        }
+      },
+      "hdr-after": {
+        "receipts": 100,
+        "ranges": {
+          "steady_first": {
+            "min_white": 3720,
+            "max_white": 3720
+          },
+          "steady_second": {
+            "min_white": 3720,
+            "max_white": 3720
+          },
+          "alternation": {
+            "min_white": 3720,
+            "max_white": 3720
+          },
+          "wall": {
+            "min_white": 0,
+            "max_white": 0
+          },
+          "hidden": {
+            "min_white": 0,
+            "max_white": 0
+          }
+        },
+        "stable_pipeline_ids": {
+          "Some(Rgba16Float),1": [
+            "Some(45)"
+          ]
+        }
+      },
+      "hdr-msaa4-after": {
+        "receipts": 100,
+        "ranges": {
+          "steady_first": {
+            "min_white": 3720,
+            "max_white": 3720
+          },
+          "steady_second": {
+            "min_white": 3720,
+            "max_white": 3720
+          },
+          "alternation": {
+            "min_white": 3720,
+            "max_white": 3720
+          },
+          "wall": {
+            "min_white": 0,
+            "max_white": 0
+          },
+          "hidden": {
+            "min_white": 0,
+            "max_white": 0
+          }
+        },
+        "stable_pipeline_ids": {
+          "Some(Rgba16Float),4": [
+            "Some(45)"
+          ]
+        }
+      }
+    },
+    "visual_inspection": [
+      "nonhdr-after/frame-040.png",
+      "nonhdr-after/frame-041.png",
+      "nonhdr-after/frame-070.png",
+      "nonhdr-after/frame-090.png"
+    ],
+    "raw_frames": "All 300 admission-indexed PPM frames preserved; raw RGB white counts match every receipt. PPM export discards alpha.",
+    "timing": "No timing or performance claim. CPU unit compilation could overlap GPU fixtures."
+  },
+  "cleanup": {
+    "process_receipts": "artifacts/nameplate-variants-native-20261109/process-receipts.json",
+    "test_pids": [
+      88682,
+      90166,
+      90282
+    ],
+    "exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "wait_returned": true,
+    "capture_pids_absent_after": true,
+    "metal_reservation_released": true
+  },
+  "artifact_root": "artifacts/nameplate-variants-native-20261109",
+  "limitations": [
+    "Current native operator HDR composition was unaffected in the before fixture.",
+    "This correction does not establish the cause of actual-native socket capture omission; kuluu-next-1o7p remains open.",
+    "No game client, original binary research, account, server, control port or window action occurred.",
+    "Plugin omission and missing-resource behavior retain existing code; no new composition or provider was introduced."
+  ]
+}
