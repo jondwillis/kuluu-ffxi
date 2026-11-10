@@ -1,0 +1,147 @@
+{
+  "format": "kuluu.key-drive-plugin-verification/1",
+  "bead": "kuluu-next-7m8.35.1",
+  "parent": "kuluu-next-7m8.35",
+  "source_base": "2fc7a7894f9455c64d184d1f30e554f413d8a0a1",
+  "scope": "Native host diagnostics; no original-game counterpart or reference-fidelity claim.",
+  "ownership": {
+    "plugin": "view_native::key_drive::KeyDrivePlugin",
+    "group": "ClientDiagnosticsPlugins",
+    "injection": "KeyDriveInjection in First, before PreUpdate input/picking consumers",
+    "queue": "One shared KeyDriveQueue; KeyboardInput contract registered without another input consumer",
+    "listener": "Explicit address only; Startup requires existing launcher RuntimeHandle",
+    "cleanup": "AppExit or resource drop aborts the single listener/connected-peer task",
+    "omission": "Group member can be disabled; unrelated input/capture consumers remain selectable"
+  },
+  "source_sha256": {
+    "kuluu/src/view_native/key_drive.rs": "b9e82fd96a35aaaa108a0ee4c9732d44054db3f2f27bfb0f52e3dfff106963a8",
+    "kuluu/src/view_native/diagnostics_plugins.rs": "bcd80a2d135b32bdb7e7571f48abfb63eb9a61ad990bf553075ecf7cef47ddd6",
+    "kuluu/src/view_native/launcher_ui/mod.rs": "56f1fcde3c72919f77d26075f2210e1ace1bcc1298a078a2c0c8a02a3fb4b6c2"
+  },
+  "environment": {
+    "CARGO_TARGET_DIR": "/Users/jon/src/kuluu/target/idx-check",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "artifact_directory": "artifacts/key-drive-plugin-20261109",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "scripts/cargo.py",
+        "test",
+        "-p",
+        "kuluu",
+        "--lib",
+        "--features",
+        "native-window,relay",
+        "key_drive"
+      ],
+      "source": "main2fc7a78 before changes",
+      "result": "34 passed;0failed",
+      "log": "before-key-drive.log",
+      "log_sha256": "01162e107f7bc4f4744cd4ad17a0c8199f3174121f1d52d6e23950f6bb3f7148"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/cargo.py",
+        "test",
+        "-p",
+        "kuluu",
+        "--lib",
+        "--features",
+        "native-window,relay"
+      ],
+      "source": "isolated patch",
+      "result": "1070 passed;32ignored;0failed",
+      "log": "after-native-tests-loopback.log",
+      "note": "Initial sandbox denied the loopback lifecycle test. The unchanged suite passed with local socket permission.",
+      "log_sha256": "5550ed07ce612c1761b67b25d447f03bcc9009c2d1136c1d7ba87f353758a4a0",
+      "source_sha256_at_run": {
+        "kuluu/src/view_native/key_drive.rs": "7dfa01246926a9a5ffd9bdb66cfa3f947832f7275c02ec381786d19c1ffa032b",
+        "kuluu/src/view_native/diagnostics_plugins.rs": "bcd80a2d135b32bdb7e7571f48abfb63eb9a61ad990bf553075ecf7cef47ddd6",
+        "kuluu/src/view_native/launcher_ui/mod.rs": "56f1fcde3c72919f77d26075f2210e1ace1bcc1298a078a2c0c8a02a3fb4b6c2"
+      }
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/cargo.py",
+        "clippy",
+        "-p",
+        "kuluu",
+        "--lib",
+        "--features",
+        "native-window,relay",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "isolated patch",
+      "result": "passed",
+      "log": "after-clippy.log",
+      "log_sha256": "a9344058b8be5390be015a81cf13a0128cdf7f2d57118dc98511bca99f3e31d7",
+      "source_sha256_at_run": {
+        "kuluu/src/view_native/key_drive.rs": "7dfa01246926a9a5ffd9bdb66cfa3f947832f7275c02ec381786d19c1ffa032b",
+        "kuluu/src/view_native/diagnostics_plugins.rs": "bcd80a2d135b32bdb7e7571f48abfb63eb9a61ad990bf553075ecf7cef47ddd6",
+        "kuluu/src/view_native/launcher_ui/mod.rs": "56f1fcde3c72919f77d26075f2210e1ace1bcc1298a078a2c0c8a02a3fb4b6c2"
+      }
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/cargo.py",
+        "clippy",
+        "-p",
+        "kuluu",
+        "--lib",
+        "--tests",
+        "--features",
+        "native-window,relay",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "final isolated patch",
+      "result": "Blocked by five unchanged existing test lint failures; no new test diagnostics.",
+      "log": "after-test-clippy.log",
+      "log_sha256": "9155f5b088a4af8dc527cd548dca46030bfd187f3e83cee50e918c37389737ba",
+      "existing_failures": [
+        "input.rs:5130 disallowed sleep",
+        "qos.rs:195 disallowed join",
+        "key_drive.rs:1841 cmp_owned",
+        "text_input/catalogue_menu.rs:3300 clone_on_copy",
+        "text_input/auction.rs:1121 redundant_closure_call"
+      ]
+    }
+  ],
+  "installed_checks": [
+    "Synthetic tap press/release timing",
+    "Physical input with plugin omitted",
+    "Queries without listener or runtime",
+    "Duplicate plugin rejection",
+    "Capture/close provider omission",
+    "Normal primary-window close in launcher/game states",
+    "Connected peer and listener cancellation on exit/drop",
+    "Unrelated runtime task remains live"
+  ],
+  "before_launcher": {
+    "receipt": "before-final.json",
+    "receipt_sha256": "7206e7c7f1dc183c5f35afee6bf508f99000189f4cf6a8812d1c3ecad0dfa906",
+    "executable_sha256": "a35bfa56c962671fccbeb4fb31f9e92d60c6eb9c32f92d5f9e4e3ce6bd9cbd6f",
+    "owned_pid": 93308,
+    "exit_code": 0,
+    "reaped": true,
+    "listener_absent": true,
+    "port_bindable": true,
+    "inputs": "Two internal captures, one Tab, two world_input queries, typed normal close",
+    "profile": "baseline menus; isolated Minimum30; hidden launcher; no credentials or character"
+  },
+  "remaining": [
+    "Build combined source and repeat the approved no-login after trial.",
+    "Parent retains rendered game-phase before/after acceptance.",
+    "No backdrop appearance or full-scene query provenance claim."
+  ],
+  "comment_review": "Reviewed authored contracts, schedule rationale, task cancellation, diagnostic ownership and dedicated test-thread lint exceptions.",
+  "post_test_change": "Only two test-scoped Clippy allowances were added after runtime tests. Production code and test bodies are unchanged."
+}

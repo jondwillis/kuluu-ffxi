@@ -1,7 +1,7 @@
 //! Optional developer diagnostics: performance instrumentation, developer
-//! overlays, camera tracing, and capture facilities (kuluu-next-7m8.19).
+//! overlays, camera tracing, capture facilities, and native host controls.
 //!
-//! These observe semantic state and never own targeting or gameplay commands.
+//! Host controls inject input through existing consumers; diagnostics never own gameplay commands.
 //! `ScreenshotRequest` and `DebugHeightsRequest` stay registered by the client
 //! bootstrap as contracts, so their writers work when a plugin is omitted.
 
@@ -10,7 +10,8 @@ use bevy::prelude::*;
 
 use super::{
     camera_trace, debug_heights, dev_diagnostics, entity_list_hud,
-    frame_capture::FrameSequenceCapturePlugin, perf_hud, screenshot, target_list_hud, AppPhase,
+    frame_capture::FrameSequenceCapturePlugin, key_drive::KeyDrivePlugin, perf_hud, screenshot,
+    target_list_hud, AppPhase,
 };
 
 /// Every diagnostics plugin. Disable members to omit their instrumentation.
@@ -24,6 +25,7 @@ impl PluginGroup for ClientDiagnosticsPlugins {
             .add(CameraTracePlugin)
             .add(CaptureFacilitiesPlugin)
             .add(FrameSequenceCapturePlugin::from_environment())
+            .add(KeyDrivePlugin::from_environment())
     }
 }
 
@@ -310,6 +312,11 @@ mod tests {
         assert!(all.enabled::<CameraTracePlugin>());
         assert!(all.enabled::<CaptureFacilitiesPlugin>());
         assert!(all.enabled::<FrameSequenceCapturePlugin>());
+        assert!(all.enabled::<KeyDrivePlugin>());
+
+        let without_key_drive = ClientDiagnosticsPlugins.build().disable::<KeyDrivePlugin>();
+        assert!(!without_key_drive.enabled::<KeyDrivePlugin>());
+        assert!(without_key_drive.enabled::<CaptureFacilitiesPlugin>());
 
         let without_sequence = ClientDiagnosticsPlugins
             .build()
@@ -350,7 +357,8 @@ mod tests {
                     .disable::<DeveloperOverlaysPlugin>()
                     .disable::<CameraTracePlugin>()
                     .disable::<CaptureFacilitiesPlugin>()
-                    .disable::<FrameSequenceCapturePlugin>(),
+                    .disable::<FrameSequenceCapturePlugin>()
+                    .disable::<KeyDrivePlugin>(),
             )
             .add_systems(
                 Update,
@@ -369,6 +377,9 @@ mod tests {
             .resource_mut::<NextState<AppPhase>>()
             .set(AppPhase::InGame);
         app.update();
+        assert!(!app
+            .world()
+            .contains_resource::<super::super::key_drive::KeyDriveQueue>());
         assert!(app
             .world()
             .get_resource::<perf_hud::PerfMonitor>()

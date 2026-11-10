@@ -32,6 +32,99 @@ use bevy::input::ButtonState;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
+/// Optional native host controls. A default instance injects queued requests without listening.
+/// Listening requires the launcher's runtime; missing runtime support disables only the listener.
+/// Registers `KeyboardInput` messages. Input consumers remain owned by their existing plugins.
+#[derive(Default)]
+pub struct KeyDrivePlugin {
+    listen_addr: Option<SocketAddr>,
+}
+
+impl KeyDrivePlugin {
+    pub fn listening_on(addr: SocketAddr) -> Self {
+        Self {
+            listen_addr: Some(addr),
+        }
+    }
+
+    pub fn from_environment() -> Self {
+        Self {
+            listen_addr: std::env::var("FFXI_KEY_DRIVE").ok().map(|spec| {
+                spec.parse().unwrap_or_else(|_| {
+                    let port = spec.trim_start_matches(':').parse().unwrap_or(9538);
+                    SocketAddr::from((std::net::Ipv4Addr::LOCALHOST, port))
+                })
+            }),
+        }
+    }
+}
+
+/// Host injection precedes the `PreUpdate` input and picking consumers.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct KeyDriveInjection;
+
+#[derive(Resource)]
+struct KeyDriveListener {
+    addr: Option<SocketAddr>,
+    task: Option<tokio::task::JoinHandle<()>>,
+}
+
+impl KeyDriveListener {
+    fn stop(&mut self) {
+        if let Some(task) = self.task.take() {
+            // Accepted sockets are handled inside this task, so cancellation closes them too.
+            task.abort();
+        }
+    }
+}
+
+impl Drop for KeyDriveListener {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+impl Plugin for KeyDrivePlugin {
+    fn build(&self, app: &mut App) {
+        app.add_message::<KeyboardInput>()
+            .init_resource::<KeyDriveQueue>()
+            .insert_resource(KeyDriveListener {
+                addr: self.listen_addr,
+                task: None,
+            })
+            .add_systems(Startup, start_listener)
+            .add_systems(First, key_drive_system.in_set(KeyDriveInjection))
+            .add_systems(Last, stop_listener_on_exit);
+    }
+}
+
+fn start_listener(
+    mut listener: ResMut<KeyDriveListener>,
+    queue: Res<KeyDriveQueue>,
+    runtime: Option<Res<super::launcher_ui::RuntimeHandle>>,
+) {
+    let Some(addr) = listener.addr else { return };
+    let Some(runtime) = runtime else {
+        tracing::warn!(%addr, "FFXI_KEY_DRIVE requires a runtime; listener disabled");
+        return;
+    };
+    let queue = queue.0.clone();
+    listener.task = Some(runtime.0.spawn(serve_key_drive(addr, queue, None)));
+}
+
+fn stop_listener_on_exit(
+    exit: Option<Res<Messages<AppExit>>>,
+    mut listener: ResMut<KeyDriveListener>,
+    queue: Res<KeyDriveQueue>,
+) {
+    if exit.is_some_and(|messages| !messages.is_empty()) {
+        listener.stop();
+        if let Ok(mut messages) = queue.0.lock() {
+            messages.clear();
+        }
+    }
+}
+
 /// One queued input or host-control request.
 #[derive(Debug)]
 pub enum KeyMsg {
@@ -745,8 +838,7 @@ mod tests {
     fn enter_taps_keep_physical_identity_and_release_after_one_frame() {
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, bevy::input::InputPlugin))
-            .insert_resource(KeyDriveQueue::default())
-            .add_systems(First, key_drive_system);
+            .add_plugins(KeyDrivePlugin::default());
         app.world_mut().spawn(PrimaryWindow);
         for (name, physical, other) in [
             ("Enter", KeyCode::Enter, KeyCode::NumpadEnter),
@@ -1780,7 +1872,7 @@ mod host_control_tests {
         app.add_plugins(MinimalPlugins)
             .add_message::<KeyboardInput>()
             .insert_resource(KeyDriveQueue(Arc::new(Mutex::new(messages))))
-            .add_systems(First, key_drive_system);
+            .add_plugins(KeyDrivePlugin::default());
         app.world_mut().spawn(PrimaryWindow);
         if controls {
             app.add_message::<ScreenshotRequest>()
@@ -1853,8 +1945,7 @@ mod host_control_tests {
             app.add_plugins((MinimalPlugins, WindowPlugin::default(), StatesPlugin))
                 .init_state::<AppPhase>()
                 .add_message::<KeyboardInput>()
-                .insert_resource(KeyDriveQueue(Arc::new(Mutex::new(Vec::new()))))
-                .add_systems(First, key_drive_system);
+                .add_plugins(KeyDrivePlugin::default());
             app.world_mut()
                 .resource_mut::<NextState<AppPhase>>()
                 .set(phase);
@@ -1946,6 +2037,145 @@ mod text_widget_tests {
                     );
                 }
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod plugin_tests {
+    use super::*;
+    use std::io::{BufRead, BufReader, Read, Write};
+    use std::net::{TcpListener, TcpStream};
+    use std::time::{Duration, Instant};
+
+    #[test]
+    fn plugin_omission_preserves_physical_input_without_a_queue() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::input::InputPlugin));
+        app.world_mut().write_message(KeyboardInput {
+            key_code: KeyCode::KeyW,
+            logical_key: Key::Character("w".into()),
+            state: ButtonState::Pressed,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+        assert!(app
+            .world()
+            .resource::<ButtonInput<KeyCode>>()
+            .pressed(KeyCode::KeyW));
+        assert!(!app.world().contains_resource::<KeyDriveQueue>());
+        assert!(!app.world().contains_resource::<KeyDriveListener>());
+    }
+
+    #[test]
+    fn no_listener_or_missing_runtime_keeps_queue_queries_available() {
+        for plugin in [
+            KeyDrivePlugin::default(),
+            KeyDrivePlugin::listening_on("127.0.0.1:0".parse().unwrap()),
+        ] {
+            let mut app = App::new();
+            app.add_plugins((MinimalPlugins, plugin));
+            let (reply, mut receive) = tokio::sync::oneshot::channel();
+            app.world()
+                .resource::<KeyDriveQueue>()
+                .0
+                .lock()
+                .unwrap()
+                .push(KeyMsg::ReadWorldInput(reply));
+            app.update();
+            assert!(receive.try_recv().is_ok());
+            assert!(app.world().resource::<KeyDriveListener>().task.is_none());
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "was already added")]
+    fn duplicate_plugin_owner_is_rejected() {
+        App::new().add_plugins((KeyDrivePlugin::default(), KeyDrivePlugin::default()));
+    }
+
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "Dedicated synchronous test thread polls listener readiness; no frame or task worker is blocked."
+    )]
+    fn connect(addr: SocketAddr) -> TcpStream {
+        let deadline = Instant::now() + Duration::from_secs(2);
+        loop {
+            if let Ok(stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(50)) {
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(2)))
+                    .unwrap();
+                return stream;
+            }
+            assert!(
+                Instant::now() < deadline,
+                "Listener did not become available"
+            );
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    #[test]
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "Dedicated synchronous test thread polls socket cleanup; no frame or task worker is blocked."
+    )]
+    fn listener_and_connected_peer_stop_on_exit_and_app_drop() {
+        for exit_message in [true, false] {
+            let runtime = tokio::runtime::Runtime::new().unwrap();
+            let (unrelated_reply, unrelated_wait) = tokio::sync::oneshot::channel();
+            let unrelated = runtime.spawn(async { unrelated_wait.await.unwrap() });
+            let port = TcpListener::bind("127.0.0.1:0").unwrap();
+            let addr = port.local_addr().unwrap();
+            drop(port);
+            let mut app = App::new();
+            app.add_plugins((MinimalPlugins, bevy::input::InputPlugin))
+                .insert_resource(super::super::launcher_ui::RuntimeHandle(
+                    runtime.handle().clone(),
+                ))
+                .add_plugins(KeyDrivePlugin::listening_on(addr));
+            app.update();
+            let queue = app.world().resource::<KeyDriveQueue>().0.clone();
+            let mut peer = connect(addr);
+            peer.write_all(b"{\"query\":\"knobs\"}\n").unwrap();
+            let mut response = String::new();
+            BufReader::new(&mut peer).read_line(&mut response).unwrap();
+            assert!(!response.is_empty());
+            peer.write_all(b"{\"key\":").unwrap();
+            if exit_message {
+                queue.lock().unwrap().push(KeyMsg::Press("w".into()));
+                app.world_mut().write_message(AppExit::Success);
+                app.update();
+                assert!(app.world().resource::<KeyDriveListener>().task.is_none());
+                assert!(queue.lock().unwrap().is_empty());
+            }
+            drop(app);
+            let mut byte = [0];
+            match peer.read(&mut byte) {
+                Ok(0) => {}
+                Err(error)
+                    if matches!(
+                        error.kind(),
+                        std::io::ErrorKind::ConnectionReset | std::io::ErrorKind::ConnectionAborted
+                    ) => {}
+                result => panic!("Connected peer survived listener shutdown: {result:?}"),
+            }
+            drop(peer);
+            let deadline = Instant::now() + Duration::from_secs(2);
+            loop {
+                if TcpListener::bind(addr).is_ok() {
+                    break;
+                }
+                assert!(
+                    Instant::now() < deadline,
+                    "Listener port remained bound after cleanup"
+                );
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            unrelated_reply.send(42).unwrap();
+            assert_eq!(runtime.block_on(unrelated).unwrap(), 42);
         }
     }
 }

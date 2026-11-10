@@ -640,11 +640,6 @@ pub(crate) struct LauncherCamera;
 
 /// Registers the launcher's screens, resources, and systems.
 ///
-/// FFXI_KEY_DRIVE: synthetic-key injection listener (see view_native::key_drive).
-/// The queue is present so systems can depend on it; only listens when the env
-/// var names an address. Lets a remote driver operate launcher UI screens with
-/// no OS keystrokes and no window focus.
-///
 /// One pad-driven focus model for every launcher screen: the producer in
 /// `gamepad_input` writes `LauncherNav` earlier in the same `Update`, so the
 /// ring moves on the frame the pad was read.
@@ -695,23 +690,6 @@ pub(crate) fn register(
         .insert_resource(DatSetupReturn::default())
         .insert_resource(ChangePasswordForm::default())
         .insert_resource(DefaultCharName(defaults.char_name));
-
-    let key_msgs: Arc<Mutex<Vec<super::key_drive::KeyMsg>>> = Arc::new(Mutex::new(Vec::new()));
-    app.insert_resource(super::key_drive::KeyDriveQueue(key_msgs.clone()))
-        .add_systems(
-            First,
-            super::key_drive::key_drive_system.before(bevy::picking::PickingSystems::Input),
-        );
-    if let Ok(spec) = std::env::var("FFXI_KEY_DRIVE") {
-        let addr: std::net::SocketAddr = spec.parse().unwrap_or_else(|_| {
-            let port: u16 = spec.trim_start_matches(':').parse().unwrap_or(9538);
-            std::net::SocketAddr::from((std::net::Ipv4Addr::LOCALHOST, port))
-        });
-        let queue = key_msgs.clone();
-        runtime.spawn(async move {
-            super::key_drive::serve_key_drive(addr, queue, None).await;
-        });
-    }
 
     app.add_systems(OnEnter(AppPhase::Launcher), spawn_launcher_camera)
         .add_systems(OnExit(AppPhase::Launcher), despawn_launcher_camera);

@@ -31,8 +31,9 @@ This preserves UI selection when the camera targets an image instead of the prim
 Restoration removes only the marker owned by capture. Existing explicit markers remain intact.
 Consecutive requests retain that ownership until final restoration. Camera removal safely releases it.
 
-Key-drive registration remains in `launcher_ui::register`.
-Separate task `kuluu-next-7m8.35` tracks its optional diagnostic plugin boundary.
+At this checkpoint, key-drive registration remained in `launcher_ui::register`.
+The later plugin implementation is recorded in [key-drive-plugin-verification.json](key-drive-plugin-verification.json).
+Task `kuluu-next-7m8.35` retains its broader rendered acceptance.
 
 ## Checks
 
