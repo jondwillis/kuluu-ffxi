@@ -2602,6 +2602,11 @@ fn is_fresh_bundle(last_applied: Option<u16>, incoming: u16) -> bool {
     }
 }
 
+/// The one local warning the client publishes for each event trigger rejected
+/// because another event is active. Live-observed baseline text (chat mode
+/// 191, empty sender) in docs/event-overlap-live-observations.json.
+const EVENT_OVERLAP_WARNING: &str = "Another event was called while current event was running.";
+
 /// Route a server-initiated event into the event VM: display it when the VM
 /// can drive it (EVENT_END goes out when the script ends), auto-release it
 /// otherwise so the char never sticks server-side InEvent (which rejects
@@ -2635,6 +2640,18 @@ async fn begin_server_event(
             event_id,
             "ignored overlapping event trigger"
         );
+        // A rejected overlap leaves the active event, its cues, and its
+        // pending completion untouched; the only output is this one local
+        // chat line, matching the observed baseline warning.
+        let _ = event_tx.send(AgentEvent::ChatLine {
+            line: ChatLine {
+                spans: Vec::new(),
+                channel: ChatChannel::Other,
+                sender: String::new(),
+                text: EVENT_OVERLAP_WARNING.into(),
+                server_ts: 0,
+            },
+        });
         return;
     };
     let initial = event_transport::prepare_initial(

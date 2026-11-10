@@ -1,7 +1,7 @@
 use super::*;
 use crate::event_bus::EventSender;
 use crate::map_client::MapClient;
-use crate::state::ActionKind;
+use crate::state::{ActionKind, ChatChannel, ChatLine};
 use ffxi_dat::event_dat::{EventBlock, EventDat, ZONE_PLAYER_ACTOR};
 use ffxi_proto::{decode::PosMode, framing, map};
 
@@ -1369,32 +1369,110 @@ async fn event_state_contract() {
     stall_contract().await;
 }
 
+/// An s2c event trigger of the given opcode whose actor and event shift by
+/// `different`, for driving overlapping-admission rejections while another
+/// event is active.
+fn overlap_trigger(opcode: u16, different: bool) -> crate::event_dialog::EventTrigger {
+    let mut body = vec![0; 108];
+    let actor = NPC + u32::from(different);
+    let event = EVENT + u16::from(different);
+    body[..4].copy_from_slice(&actor.to_le_bytes());
+    let offset = if opcode == map::s2c::EVENTNUM { 36 } else { 4 };
+    body[offset..offset + 2].copy_from_slice(&INDEX.to_le_bytes());
+    body[offset + 2..offset + 4].copy_from_slice(&ZONE.to_le_bytes());
+    body[offset + 4..offset + 6].copy_from_slice(&event.to_le_bytes());
+    if opcode != map::s2c::EVENTSTR {
+        body[offset + 8..offset + 10].copy_from_slice(&TEXT_ZONE.to_le_bytes());
+    }
+    super::super::event_trigger(&framing::SubPacket {
+        opcode,
+        sequence: 0,
+        data: &body,
+    })
+    .unwrap()
+}
+
+/// The exact overlap warning text, pinned literally so the test cannot drift
+/// with the production constant.
+const OVERLAP_WARNING_TEXT: &str = "Another event was called while current event was running.";
+
+/// Pop the one local warning a rejected overlap publishes. The exact shape is
+/// the live-observed contract in docs/event-overlap-live-observations.json
+/// (`observable_warning_contract`): chat mode 191 maps to the catch-all
+/// channel, with no sender, no server timestamp, and no spans.
+fn take_overlap_warning(host: &mut Host, context: &str) -> ChatLine {
+    let line = match host.receiver.try_recv() {
+        Ok(AgentEvent::ChatLine { line }) => line,
+        other => panic!("{context}: expected one overlap warning, got {other:?}"),
+    };
+    assert_eq!(line.channel, ChatChannel::Other, "{context}");
+    assert_eq!(line.sender, "", "{context}");
+    assert_eq!(line.text, OVERLAP_WARNING_TEXT, "{context}");
+    assert_eq!(line.server_ts, 0, "{context}");
+    assert!(line.spans.is_empty(), "{context}");
+    line
+}
+
+#[tokio::test]
+async fn rejected_overlap_trigger_publishes_the_observed_warning() {
+    for opcode in [map::s2c::EVENT, map::s2c::EVENTSTR, map::s2c::EVENTNUM] {
+        for different in [false, true] {
+            let context = format!("opcode {opcode:#x} different {different}");
+            let mut host = Host::new(affordability_dat(), FARE).await;
+            let mut accepted = Vec::new();
+            while let Ok(event) = host.receiver.try_recv() {
+                accepted.push(event);
+            }
+            assert!(
+                !accepted.iter().any(|event| matches!(
+                    event,
+                    AgentEvent::ChatLine { line } if line.text == OVERLAP_WARNING_TEXT
+                )),
+                "{context}: an accepted trigger emits no overlap warning"
+            );
+            let mut scope = crate::event_dialog::CutsceneScope::default();
+            scope.start(
+                crate::event_dialog::agent_event_id(NPC, EVENT),
+                &host.events,
+            );
+            while host.receiver.try_recv().is_ok() {}
+            let mut automatic = vec![];
+            super::super::begin_server_event(
+                &mut host.map,
+                &mut host.sequence,
+                0,
+                ZONE,
+                &mut host.position,
+                &mut host.dialog,
+                overlap_trigger(opcode, different),
+                &host.events,
+                &mut scope,
+                &mut host.pending,
+                &mut automatic,
+                &std::collections::HashMap::new(),
+                &std::collections::HashMap::new(),
+            )
+            .await;
+            take_overlap_warning(&mut host, &context);
+            assert!(
+                host.receiver.try_recv().is_err(),
+                "{context}: exactly one warning per rejected receipt"
+            );
+        }
+    }
+}
+
 #[tokio::test]
 async fn overlapping_server_triggers_preserve_the_original_event() {
     for opcode in [map::s2c::EVENT, map::s2c::EVENTSTR, map::s2c::EVENTNUM] {
         for different in [false, true] {
+            let context = format!("opcode {opcode:#x} different {different}");
             let mut host = Host::new(affordability_dat(), FARE).await;
             while host.receiver.try_recv().is_ok() {}
             let original = host.dialog.active_end();
             let pending = host.pending.clone();
             let sequence = host.sequence;
-            let mut body = vec![0; 108];
-            let actor = NPC + u32::from(different);
-            let event = EVENT + u16::from(different);
-            body[..4].copy_from_slice(&actor.to_le_bytes());
-            let offset = if opcode == map::s2c::EVENTNUM { 36 } else { 4 };
-            body[offset..offset + 2].copy_from_slice(&INDEX.to_le_bytes());
-            body[offset + 2..offset + 4].copy_from_slice(&ZONE.to_le_bytes());
-            body[offset + 4..offset + 6].copy_from_slice(&event.to_le_bytes());
-            if opcode != map::s2c::EVENTSTR {
-                body[offset + 8..offset + 10].copy_from_slice(&TEXT_ZONE.to_le_bytes());
-            }
-            let trigger = super::super::event_trigger(&framing::SubPacket {
-                opcode,
-                sequence: 0,
-                data: &body,
-            })
-            .unwrap();
+            let trigger = overlap_trigger(opcode, different);
             let mut scope = crate::event_dialog::CutsceneScope::default();
             scope.start(
                 crate::event_dialog::agent_event_id(NPC, EVENT),
@@ -1422,7 +1500,11 @@ async fn overlapping_server_triggers_preserve_the_original_event() {
             assert_eq!(host.pending, pending);
             assert!(automatic.is_empty());
             assert_eq!(host.sequence, sequence);
-            assert!(host.receiver.try_recv().is_err());
+            take_overlap_warning(&mut host, &context);
+            assert!(
+                host.receiver.try_recv().is_err(),
+                "{context}: nothing but the one warning"
+            );
             scope.start(0, &host.events);
             assert!(
                 host.receiver.try_recv().is_err(),
@@ -1515,7 +1597,11 @@ async fn rejected_trigger_does_not_drain_existing_cues_or_send_another_tag() {
         assert_eq!(host.sequence, sequence);
         assert_eq!(host.pending, pending);
         assert!(automatic.is_empty());
-        assert!(host.receiver.try_recv().is_err());
+        take_overlap_warning(&mut host, "tagged rejection");
+        assert!(
+            host.receiver.try_recv().is_err(),
+            "nothing but the one warning"
+        );
         assert!(matches!(
             host.dialog.take_cues().as_slice(),
             [ResolvedCue::Scene(crate::state::CutsceneCue::HudHide {
