@@ -15,7 +15,8 @@ use bevy::tasks::{AsyncComputeTaskPool, Task};
 use crate::look_at_gates::{self as look_at_gates, LockLookAtInterval, LookAtLockTask};
 use ffxi_actor::actor_state::{self, ActorAnimInputs, RestKind};
 use ffxi_actor::animation::{
-    AnimationSnapshot, BonePoseScratch, LoopParams, SkeletonAnimationCoordinator, TransitionParams,
+    AnimationRoleAdmission, AnimationSnapshot, BonePoseScratch, LoopParams,
+    SkeletonAnimationCoordinator, TransitionParams,
 };
 use ffxi_actor::motion_admission::{MotionAdmission, MotionAdmissionError};
 use ffxi_actor::skeleton_instance::{
@@ -1717,6 +1718,7 @@ pub struct FfxiRenderActor {
     rejected_routines: Vec<ffxi_dat::resource_dir::RejectedRoutine>,
     model_dat: String,
     coordinator: SkeletonAnimationCoordinator,
+    motion_roles_started: bool,
     motion_admission: Result<MotionAdmission, MotionAdmissionError>,
     prepared_motion: Option<crate::actor_motion::PreparedActorMotion>,
     prepared_publication: Option<crate::actor_motion::MotionPublication>,
@@ -1827,7 +1829,38 @@ pub struct FfxiRenderActor {
     point_light_selection: Option<ActorPointLightSelection>,
 }
 
+/// A role profile is fixed once any motion or pose execution begins.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RoleAdmissionChangeError {
+    pub current: AnimationRoleAdmission,
+    pub requested: AnimationRoleAdmission,
+}
+
 impl FfxiRenderActor {
+    /// Selects roles before the first pose pass. Late changes preserve all motion state and return an error.
+    pub fn configure_role_admission(
+        &mut self,
+        requested: AnimationRoleAdmission,
+    ) -> Result<(), RoleAdmissionChangeError> {
+        let current = self.coordinator.role_admission();
+        if requested == current {
+            return Ok(());
+        }
+        if self.motion_roles_started
+            || self.coordinator.occupied_slots() != 0
+            || self.registered_slots.iter().any(Option::is_some)
+            || self.pending_idle_registrations.iter().any(Option::is_some)
+        {
+            return Err(RoleAdmissionChangeError { current, requested });
+        }
+        self.coordinator = SkeletonAnimationCoordinator::with_role_admission(requested);
+        Ok(())
+    }
+
+    pub fn role_admission(&self) -> AnimationRoleAdmission {
+        self.coordinator.role_admission()
+    }
+
     /// Transfers pose execution to explicit resolved requests and discards legacy motion state.
     /// The caller supplies requests and a shared clock; native clip selection is bypassed while active.
     pub fn enable_prepared_motion(&mut self) -> Result<(), MotionAdmissionError> {
@@ -2900,6 +2933,7 @@ pub fn make_render_actor(
         rejected_routines: loaded.rejected_routines.clone(),
         model_dat: loaded.model_dat.clone(),
         coordinator: SkeletonAnimationCoordinator::new(),
+        motion_roles_started: false,
         motion_admission: loaded.motion_admission(),
         prepared_motion: None,
         prepared_publication: None,
@@ -3171,8 +3205,17 @@ pub fn tick_ffxi_render_actors(
 ) {
     let elapsed_frames = context.time.delta_secs() * FRAME_RATE;
     let policy = context.policy();
+    let role_admission = context.role_admission();
     let publication = context.publication();
     q_actors.par_iter_mut().for_each(|mut actor| {
+        if let Err(error) = actor.configure_role_admission(role_admission) {
+            tracing::error!(
+                ?error,
+                world_id = actor.world_id,
+                "motion role profile is immutable; replace the actor to change it"
+            );
+            return;
+        }
         actor.set_pose_policy(policy);
         actor.prepared_publication = publication;
         advance_actor_pose(
@@ -3536,7 +3579,9 @@ fn slot_keeps_clip(
     slot: usize,
     book: (DatId, bool),
 ) -> bool {
-    registered_slots[slot] == Some(book) && !coordinator.holds_finished_one_shot(slot)
+    coordinator.admitted_slot(book.0) == Some(slot)
+        && registered_slots[slot] == Some(book)
+        && !coordinator.holds_finished_one_shot(slot)
 }
 
 /// Re-issue the idle-family requests a slot declined, until each lands. The handover gate is
@@ -3556,6 +3601,10 @@ fn retry_idle_registrations(
         let Some(book) = *request else {
             continue;
         };
+        if coordinator.admitted_slot(book.0) != Some(slot) {
+            *request = None;
+            continue;
+        }
         let live = coordinator.animations[slot]
             .as_ref()
             .and_then(|a| a.current_animation.as_ref())
@@ -3758,6 +3807,7 @@ fn advance_actor_pose(
     animation_locked: bool,
     name: Option<&str>,
 ) {
+    actor.motion_roles_started = true;
     if actor.prepared_motion.is_some() {
         advance_prepared_actor_pose(actor, elapsed_frames, look_state, look, mount);
         return;
@@ -4003,12 +4053,17 @@ fn advance_actor_pose(
         || inputs.engage_state.is_battle_idle();
     let overlay: &[SkeletonAnimation] = if use_battle { battle_clips } else { &[] };
     // Skill-DAT (localDir) clips win over the actor's own pose set, per XIM resolution order.
+    let role_admission = coordinator.role_admission();
     let resolve = |id: DatId| -> Vec<&SkeletonAnimation> {
-        if !action_clips.is_empty() {
+        let matches = if !action_clips.is_empty() {
             pose_clip_matches(animations, action_clips.iter().chain(overlay.iter()), id)
         } else {
             pose_clip_matches(animations, overlay.iter(), id)
-        }
+        };
+        matches
+            .into_iter()
+            .filter(|clip| role_admission.animation_slot(clip.id).is_some())
+            .collect()
     };
     let usable = |matches: &[&SkeletonAnimation]| matches.iter().any(|a| is_usable_clip(a));
 
@@ -4090,8 +4145,11 @@ fn advance_actor_pose(
     // Every motion the draw or sheathe has started plays at once, a later start taking the slots it shares with an
     // earlier one, the way each Motion stage registers its own clips when it fires.
     if matches!(selected_tier, PoseTier::EngageOverlay) && engage_overlay.len() > 1 {
-        let slot_of =
-            |clip: &SkeletonAnimation| (clip.id.final_digit().unwrap_or(0) as usize).min(7);
+        let slot_of = |clip: &SkeletonAnimation| {
+            role_admission
+                .animation_slot(clip.id)
+                .expect("admitted clip")
+        };
         let mut layers: Vec<&SkeletonAnimation> = Vec::new();
         for &id in &engage_overlay {
             for clip in resolve(id) {
@@ -4153,7 +4211,9 @@ fn advance_actor_pose(
     // their end frame until the lock lapses (buried/emerged dig), as retail's mechanism does.
     let mut new_mask = 0u8;
     for clip in &matches {
-        let slot = (clip.id.final_digit().unwrap_or(0) as usize).min(7);
+        let slot = role_admission
+            .animation_slot(clip.id)
+            .expect("admitted clip");
         new_mask |= 1 << slot;
     }
     if !matches.is_empty() && !animation_locked {
@@ -4193,7 +4253,9 @@ fn advance_actor_pose(
             presentation_playback.filter(|_| matches!(selected_tier, PoseTier::Locomotion))
         {
             for &clip in &matches {
-                let slot = (clip.id.final_digit().unwrap_or(0) as usize).min(7);
+                let slot = role_admission
+                    .animation_slot(clip.id)
+                    .expect("admitted clip");
                 let from_battle = battle_clips.iter().any(|b| std::ptr::eq(b, clip));
                 if !slot_keeps_clip(coordinator, registered_slots, slot, (clip.id, from_battle)) {
                     coordinator.register_locomotion_animation(
@@ -4215,7 +4277,9 @@ fn advance_actor_pose(
             // idle are one authored motion, and a frame matched per layer plays them out of step.
             let mut settling = Vec::new();
             for &clip in &matches {
-                let slot = (clip.id.final_digit().unwrap_or(0) as usize).min(7);
+                let slot = role_admission
+                    .animation_slot(clip.id)
+                    .expect("admitted clip");
                 let from_battle = battle_clips.iter().any(|b| std::ptr::eq(b, clip));
                 if slot_keeps_clip(coordinator, registered_slots, slot, (clip.id, from_battle)) {
                     continue;
@@ -4226,7 +4290,9 @@ fn advance_actor_pose(
             }
             let shared_start = matched_idle_start(&settling);
             for &clip in &matches {
-                let slot = (clip.id.final_digit().unwrap_or(0) as usize).min(7);
+                let slot = role_admission
+                    .animation_slot(clip.id)
+                    .expect("admitted clip");
                 let from_battle = battle_clips.iter().any(|b| std::ptr::eq(b, clip));
                 if slot_keeps_clip(coordinator, registered_slots, slot, (clip.id, from_battle)) {
                     continue;
@@ -4283,11 +4349,14 @@ fn advance_actor_pose(
                 // root and the battle run's up to 52, against 2 deg standing); measured from a side-on gait, Mithra's
                 // flip went round her back.
                 facing: turn_toward_target.then(|| {
-                    AnimationSnapshot::of_layers(pose_clip_matches(
-                        animations,
-                        std::iter::empty(),
-                        DatId::from_str(STANDING_POSE),
-                    ))
+                    AnimationSnapshot::of_layers_with_admission(
+                        pose_clip_matches(
+                            animations,
+                            std::iter::empty(),
+                            DatId::from_str(STANDING_POSE),
+                        ),
+                        role_admission,
+                    )
                 }),
                 ..Default::default()
             };
@@ -4317,7 +4386,9 @@ fn advance_actor_pose(
                 low_priority: false,
             };
             for &clip in &matches {
-                let slot = (clip.id.final_digit().unwrap_or(0) as usize).min(7);
+                let slot = role_admission
+                    .animation_slot(clip.id)
+                    .expect("admitted clip");
                 let from_battle = battle_clips.iter().any(|b| std::ptr::eq(b, clip));
                 if slot_keeps_clip(coordinator, registered_slots, slot, (clip.id, from_battle)) {
                     continue;
@@ -6279,6 +6350,7 @@ pub fn tick_live_ffxi_actors(
     use ffxi_actor::actor_state::RestKind;
     let time = &context.time;
     let policy = context.policy();
+    let role_admission = context.role_admission();
     let publication = context.publication();
 
     frame_scratch.pending_routine_inserts.clear();
@@ -6681,6 +6753,10 @@ pub fn tick_live_ffxi_actors(
                 return;
             }
 
+            if let Err(error) = actor.configure_role_admission(role_admission) {
+                tracing::error!(?error, world_id = actor.world_id, "motion role profile is immutable; replace the actor to change it");
+                return;
+            }
             actor.set_pose_policy(policy);
             actor.prepared_publication = publication;
             let is_self = Some(world_id) == self_id;
@@ -15093,3 +15169,6 @@ mod prepared_motion_tests;
 #[cfg(test)]
 #[path = "ffxi_actor_render/pose_graph_tests.rs"]
 mod pose_graph_tests;
+
+#[cfg(test)]
+mod role_admission_tests;

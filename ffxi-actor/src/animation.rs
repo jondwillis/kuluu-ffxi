@@ -313,6 +313,8 @@ pub fn in_step_start(
     (keys * to / from).rem_euclid(to) as f32
 }
 
+/// Raw clip sampling and playback state. An owning coordinator supplies admitted semantic roles.
+/// Standalone construction does not establish a selected client motion owner.
 #[derive(Clone)]
 pub struct SkeletonAnimationContext {
     pub animation: SkeletonAnimation,
@@ -447,6 +449,41 @@ impl SkeletonAnimationContext {
     }
 }
 
+/// Roles admitted by a motion owner for its complete lifetime.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum AnimationRoleAdmission {
+    #[default]
+    ObservedSeven,
+    /// Retains the native eighth slot and its suffix-clamping behavior.
+    NativeEight,
+}
+
+impl AnimationRoleAdmission {
+    pub fn resolve(self, role: usize) -> Option<usize> {
+        match self {
+            Self::ObservedSeven => crate::motion_queue::MotionRole::try_from(role)
+                .ok()
+                .map(|role| role.index()),
+            Self::NativeEight => Some(role.min(7)),
+        }
+    }
+
+    pub fn animation_slot(self, id: DatId) -> Option<usize> {
+        self.resolve(id.final_digit().unwrap_or(0) as usize)
+    }
+
+    fn admits_slot(self, role: usize) -> bool {
+        match self {
+            Self::ObservedSeven => role < crate::motion_queue::MOTION_ROLE_COUNT,
+            Self::NativeEight => role < 8,
+        }
+    }
+
+    fn admits_sources(self, roles: u8) -> bool {
+        self == Self::NativeEight || roles & (1 << 7) == 0
+    }
+}
+
 // Base layers claim shared bones in descending order. Other slots retain the existing fallback order;
 // their overlay composition has not been qualified by the base-layer observations.
 fn sampling_priority(slot: usize) -> usize {
@@ -464,16 +501,30 @@ fn sampling_slots() -> impl Iterator<Item = usize> {
 #[derive(Clone)]
 pub struct AnimationSnapshot {
     joint_snapshots: HashMap<usize, KeyFrameTransform>,
+    // Retained source roles let a new request reject an incompatible facing snapshot before allocation.
+    source_roles: u8,
 }
 
 impl AnimationSnapshot {
-    /// The first-frame pose composed with the coordinator's per-bone layer precedence.
+    /// The first-frame pose from admitted seven-role layers, using the coordinator's per-bone precedence.
     pub fn of_layers<'a>(layers: impl IntoIterator<Item = &'a SkeletonAnimation>) -> Self {
-        let mut layers: Vec<&SkeletonAnimation> = layers.into_iter().collect();
+        Self::of_layers_with_admission(layers, AnimationRoleAdmission::ObservedSeven)
+    }
+
+    /// Selects snapshot source roles explicitly, including the optional native eighth slot.
+    pub fn of_layers_with_admission<'a>(
+        layers: impl IntoIterator<Item = &'a SkeletonAnimation>,
+        admission: AnimationRoleAdmission,
+    ) -> Self {
+        let mut layers: Vec<&SkeletonAnimation> = layers
+            .into_iter()
+            .filter(|clip| admission.animation_slot(clip.id).is_some())
+            .collect();
         layers.sort_by_key(|clip| {
             sampling_priority((clip.id.final_digit().unwrap_or(0) as usize).min(7))
         });
         let mut joint_snapshots = HashMap::new();
+        let mut source_roles = 0;
         for clip in layers {
             for &joint in clip.key_frame_sets.keys() {
                 let role = (clip.id.final_digit().unwrap_or(0) as usize).min(7);
@@ -485,28 +536,66 @@ impl AnimationSnapshot {
                     KeyFrameTransform::default(),
                 ) {
                     if sample.admitted {
-                        joint_snapshots
-                            .entry(joint as usize)
-                            .or_insert(sample.record);
+                        if let std::collections::hash_map::Entry::Vacant(entry) =
+                            joint_snapshots.entry(joint as usize)
+                        {
+                            entry.insert(sample.record);
+                            source_roles |= 1 << role;
+                        }
                     }
                 }
             }
         }
-        AnimationSnapshot { joint_snapshots }
+        AnimationSnapshot {
+            joint_snapshots,
+            source_roles,
+        }
     }
 
+    /// Captures the effective semantic role. Standalone resource suffixes do not establish client admission.
     pub fn from_context(ctx: &SkeletonAnimationContext) -> Self {
+        Self::from_context_with_admission(ctx, AnimationRoleAdmission::ObservedSeven)
+    }
+
+    pub fn from_context_with_admission(
+        ctx: &SkeletonAnimationContext,
+        admission: AnimationRoleAdmission,
+    ) -> Self {
         let mut joint_snapshots = HashMap::new();
+        if !admission.admits_slot(ctx.sampling_role) {
+            return Self {
+                joint_snapshots,
+                source_roles: 0,
+            };
+        }
         for &joint in ctx.animation.key_frame_sets.keys() {
             if let Some(t) = ctx.get_joint_transform(joint as usize) {
                 joint_snapshots.insert(joint as usize, t);
             }
         }
-        AnimationSnapshot { joint_snapshots }
+        AnimationSnapshot {
+            joint_snapshots,
+            source_roles: 1 << ctx.sampling_role,
+        }
     }
 
     pub fn from_transition(transition: &AnimationTransition) -> Self {
+        Self::from_transition_with_admission(transition, AnimationRoleAdmission::ObservedSeven)
+    }
+
+    pub fn from_transition_with_admission(
+        transition: &AnimationTransition,
+        admission: AnimationRoleAdmission,
+    ) -> Self {
         let mut joint_snapshots = HashMap::new();
+        let source_roles =
+            transition.previous.source_roles() | (1 << transition.next.sampling_role);
+        if !admission.admits_sources(source_roles) {
+            return Self {
+                joint_snapshots,
+                source_roles: 0,
+            };
+        }
         let joints: std::collections::HashSet<usize> = transition
             .previous
             .joint_keys()
@@ -525,7 +614,10 @@ impl AnimationSnapshot {
                 joint_snapshots.insert(joint, t);
             }
         }
-        AnimationSnapshot { joint_snapshots }
+        AnimationSnapshot {
+            joint_snapshots,
+            source_roles,
+        }
     }
 
     fn get_joint_transform(&self, joint: usize) -> Option<KeyFrameTransform> {
@@ -544,6 +636,16 @@ pub enum PreviousSide {
 }
 
 impl PreviousSide {
+    fn source_roles(&self) -> u8 {
+        match self {
+            Self::Live(ctx) => 1 << ctx.sampling_role,
+            Self::Frozen(snapshot) => snapshot.source_roles,
+            Self::Blending(transition) => {
+                transition.previous.source_roles() | (1 << transition.next.sampling_role)
+            }
+        }
+    }
+
     fn get_joint_transform(&self, joint: usize) -> Option<KeyFrameTransform> {
         match self {
             PreviousSide::Live(ctx) => ctx.get_joint_transform(joint),
@@ -755,6 +857,7 @@ fn arc_for(
 }
 
 pub struct SkeletonAnimator {
+    role_admission: AnimationRoleAdmission,
     animation_slot: usize,
     pub current_animation: Option<SkeletonAnimationContext>,
     pub transition: Option<AnimationTransition>,
@@ -762,7 +865,15 @@ pub struct SkeletonAnimator {
 
 impl SkeletonAnimator {
     pub fn new(animation_slot: usize) -> Self {
+        Self::with_role_admission(animation_slot, AnimationRoleAdmission::ObservedSeven)
+    }
+
+    pub fn with_role_admission(
+        animation_slot: usize,
+        role_admission: AnimationRoleAdmission,
+    ) -> Self {
         SkeletonAnimator {
+            role_admission,
             animation_slot,
             current_animation: None,
             transition: None,
@@ -810,6 +921,13 @@ impl SkeletonAnimator {
         transition_params: Option<&TransitionParams>,
         live_retarget: bool,
     ) {
+        if !self.role_admission.admits_slot(self.animation_slot)
+            || transition_params
+                .and_then(|params| params.facing.as_ref())
+                .is_some_and(|snapshot| !self.role_admission.admits_sources(snapshot.source_roles))
+        {
+            return;
+        }
         ctx.sampling_role = self.animation_slot;
         let transition_in_zero = transition_params
             .map(|t| t.transition_in_time == 0.0)
@@ -877,7 +995,9 @@ impl SkeletonAnimator {
                 }
             } else {
                 match &self.transition {
-                    Some(t) => PreviousSide::Frozen(AnimationSnapshot::from_transition(t)),
+                    Some(t) => PreviousSide::Frozen(
+                        AnimationSnapshot::from_transition_with_admission(t, self.role_admission),
+                    ),
                     None => PreviousSide::Live(current.clone()),
                 }
             };
@@ -887,9 +1007,9 @@ impl SkeletonAnimator {
             let facing = transition_params
                 .filter(|tp| tp.turn_toward_target)
                 .map(|tp| {
-                    tp.facing
-                        .clone()
-                        .unwrap_or_else(|| AnimationSnapshot::from_context(current))
+                    tp.facing.clone().unwrap_or_else(|| {
+                        AnimationSnapshot::from_context_with_admission(current, self.role_admission)
+                    })
                 });
             self.transition = Some(AnimationTransition::new(
                 previous,
@@ -914,6 +1034,9 @@ impl SkeletonAnimator {
         start_frame: f32,
         fade_frames: f32,
     ) {
+        if !self.role_admission.admits_slot(self.animation_slot) {
+            return;
+        }
         let mut ctx = SkeletonAnimationContext::new(animation, loop_params, None);
         ctx.sampling_role = self.animation_slot;
         let length = ctx.animation.length_in_frames();
@@ -928,9 +1051,13 @@ impl SkeletonAnimator {
         let previous = match &self.transition {
             // Interrupting a live blend: freeze the composite on screen, exactly as a retarget during a
             // blend does in `set_next_animation`.
-            Some(t) => PreviousSide::Frozen(AnimationSnapshot::from_transition(t)),
-            None => PreviousSide::Frozen(AnimationSnapshot::from_context(
+            Some(t) => PreviousSide::Frozen(AnimationSnapshot::from_transition_with_admission(
+                t,
+                self.role_admission,
+            )),
+            None => PreviousSide::Frozen(AnimationSnapshot::from_context_with_admission(
                 self.current_animation.as_ref().unwrap(),
+                self.role_admission,
             )),
         };
         self.transition = Some(AnimationTransition::new(
@@ -988,6 +1115,7 @@ fn fresh_copy(ctx: &SkeletonAnimationContext) -> SkeletonAnimationContext {
 
 #[derive(Default)]
 pub struct SkeletonAnimationCoordinator {
+    role_admission: AnimationRoleAdmission,
     pub animations: [Option<SkeletonAnimator>; 8],
     /// One mask byte per bone (`FFXiMain.dll retail-2026-09` array `.data 0x1045F028`, the law in
     /// [`BoneMotionMask`]).
@@ -997,6 +1125,22 @@ pub struct SkeletonAnimationCoordinator {
 impl SkeletonAnimationCoordinator {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Constructs an owner with a fixed role policy; clearing motions does not change that selection.
+    pub fn with_role_admission(role_admission: AnimationRoleAdmission) -> Self {
+        Self {
+            role_admission,
+            ..Self::default()
+        }
+    }
+
+    pub fn role_admission(&self) -> AnimationRoleAdmission {
+        self.role_admission
+    }
+
+    pub fn admitted_slot(&self, id: DatId) -> Option<usize> {
+        self.role_admission.animation_slot(id)
     }
 
     /// Size the mask array to a skeleton. Growing fills with [`BoneMotionMask::DEFAULT`] (everything
@@ -1031,8 +1175,12 @@ impl SkeletonAnimationCoordinator {
     }
 
     pub fn update(&mut self, elapsed_frames: f32) {
-        for slot in self.animations.iter_mut().flatten() {
-            slot.update(elapsed_frames);
+        for (index, slot) in self.animations.iter_mut().enumerate() {
+            if self.role_admission.admits_slot(index) {
+                if let Some(slot) = slot {
+                    slot.update(elapsed_frames);
+                }
+            }
         }
     }
 
@@ -1042,7 +1190,9 @@ impl SkeletonAnimationCoordinator {
         if !rate.is_finite() || rate < 0.0 {
             return;
         }
-        let slot = (id.final_digit().unwrap_or(0) as usize).min(7);
+        let Some(slot) = self.admitted_slot(id) else {
+            return;
+        };
         let Some(animator) = self.animations[slot].as_mut() else {
             return;
         };
@@ -1087,7 +1237,9 @@ impl SkeletonAnimationCoordinator {
         {
             return;
         }
-        let slot = (animation.id.final_digit().unwrap_or(0) as usize).min(7);
+        let Some(slot) = self.admitted_slot(animation.id) else {
+            return;
+        };
         let params = TransitionParams {
             transition_in_time: blend_frames,
             transition_out_time: blend_frames,
@@ -1113,8 +1265,16 @@ impl SkeletonAnimationCoordinator {
         transition_params: Option<TransitionParams>,
         override_condition: impl Fn(&SkeletonAnimator) -> bool,
     ) -> bool {
-        let slot = animation.id.final_digit().unwrap_or(0) as usize;
-        let slot = slot.min(7);
+        let Some(slot) = self.admitted_slot(animation.id) else {
+            return false;
+        };
+        if transition_params
+            .as_ref()
+            .and_then(|params| params.facing.as_ref())
+            .is_some_and(|snapshot| !self.role_admission.admits_sources(snapshot.source_roles))
+        {
+            return false;
+        }
         let animator = self.get_or_put(slot);
 
         if override_condition(animator) {
@@ -1162,8 +1322,9 @@ impl SkeletonAnimationCoordinator {
         start_frame: f32,
         fade_frames: f32,
     ) -> bool {
-        let slot = animation.id.final_digit().unwrap_or(0) as usize;
-        let slot = slot.min(7);
+        let Some(slot) = self.admitted_slot(animation.id) else {
+            return false;
+        };
         let animator = self.get_or_put(slot);
         if !ready_for_transition_out(animator, true) {
             return false;
@@ -1195,7 +1356,7 @@ impl SkeletonAnimationCoordinator {
             return None;
         }
         let blend_allowed = mask.accepts_blend_layers();
-        for slot in sampling_slots() {
+        for slot in sampling_slots().filter(|&slot| self.role_admission.admits_slot(slot)) {
             let Some(animator) = self.animations[slot].as_ref() else {
                 continue;
             };
@@ -1219,6 +1380,7 @@ impl SkeletonAnimationCoordinator {
         }
         let blend_allowed = mask.accepts_blend_layers();
         sampling_slots()
+            .filter(|&slot| self.role_admission.admits_slot(slot))
             .filter(|&under| sampling_priority(under) > sampling_priority(slot))
             .find_map(|under| {
                 self.animations[under]
@@ -1281,7 +1443,10 @@ impl SkeletonAnimationCoordinator {
 
     fn get_or_put(&mut self, slot: usize) -> &mut SkeletonAnimator {
         if self.animations[slot].is_none() {
-            self.animations[slot] = Some(SkeletonAnimator::new(slot));
+            self.animations[slot] = Some(SkeletonAnimator::with_role_admission(
+                slot,
+                self.role_admission,
+            ));
         }
         self.animations[slot].as_mut().unwrap()
     }
@@ -2438,7 +2603,8 @@ mod tests {
 
     #[test]
     fn non_base_slots_retain_their_existing_fallback_order() {
-        let mut coord = SkeletonAnimationCoordinator::new();
+        let mut coord =
+            SkeletonAnimationCoordinator::with_role_admission(AnimationRoleAdmission::NativeEight);
         for slot in [7, 6, 5, 0] {
             coord.register_idle_animation(authored(&format!("idl{slot}"), 0, slot as f32), false);
         }
@@ -2633,3 +2799,6 @@ mod tests {
         assert_eq!(snapshot.get_joint_transform(0).unwrap().translation[0], 5.0);
     }
 }
+
+#[cfg(test)]
+mod role_admission_tests;

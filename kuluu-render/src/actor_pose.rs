@@ -4,6 +4,7 @@ use crate::actor_motion::{ActorMotionClockPlugin, MotionPublication, SharedMotio
 use bevy::app::PluginGroupBuilder;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use ffxi_actor::animation::AnimationRoleAdmission;
 use ffxi_actor::skeleton_instance::PosePolicy;
 
 pub struct ActorPosePlugins;
@@ -19,14 +20,15 @@ impl PluginGroup for ActorPosePlugins {
 #[derive(Default)]
 pub struct ActorPosePlugin {
     pub policy: PosePolicy,
+    pub role_admission: AnimationRoleAdmission,
 }
 
 #[derive(Resource)]
-struct ActorPoseSettings(PosePolicy);
+struct ActorPoseSettings(PosePolicy, AnimationRoleAdmission);
 
 impl Plugin for ActorPosePlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(ActorPoseSettings(self.policy));
+        app.insert_resource(ActorPoseSettings(self.policy, self.role_admission));
         app.add_systems(
             PostUpdate,
             (suppress_invalid_pose_meshes, ApplyDeferred)
@@ -124,6 +126,11 @@ impl ActorPoseContext<'_> {
     pub(crate) fn publication(&self) -> Option<MotionPublication> {
         self.clock.as_ref().and_then(|clock| clock.publication())
     }
+    pub(crate) fn role_admission(&self) -> AnimationRoleAdmission {
+        self.settings
+            .as_ref()
+            .map_or(AnimationRoleAdmission::ObservedSeven, |settings| settings.1)
+    }
     pub(crate) fn policy(&self) -> PosePolicy {
         self.settings
             .as_ref()
@@ -153,7 +160,10 @@ mod tests {
             app.init_resource::<Time>()
                 .init_resource::<FfxiSkinRegistry>();
             if let Some(policy) = selected {
-                app.add_plugins(ActorPosePlugin { policy });
+                app.add_plugins(ActorPosePlugin {
+                    policy,
+                    ..Default::default()
+                });
             }
             app.add_systems(Update, tick_ffxi_render_actors);
             let mut actor = render_actor_stub(1);
@@ -194,7 +204,10 @@ mod tests {
             let viewer = crate::ViewerCorePlugin::<()>::default().with_pose_policy(policy);
             assert_eq!(viewer.pose_policy, policy);
             let mut app = App::new();
-            app.add_plugins(ActorPosePlugins.build().set(ActorPosePlugin { policy }));
+            app.add_plugins(ActorPosePlugins.build().set(ActorPosePlugin {
+                policy,
+                ..Default::default()
+            }));
             assert_eq!(app.world().resource::<ActorPoseSettings>().0, policy);
             assert!(app.is_plugin_added::<ActorPosePlugin>());
             assert!(app.is_plugin_added::<ActorMotionClockPlugin>());
@@ -215,11 +228,38 @@ mod tests {
             ..PosePolicy::ACTOR_BASELINE
         };
         let mut app = App::new();
-        app.add_plugins(ActorPosePlugin { policy });
+        app.add_plugins(ActorPosePlugin {
+            policy,
+            role_admission: AnimationRoleAdmission::NativeEight,
+        });
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             app.add_plugins(ActorPosePlugins);
         }));
         assert!(result.is_err());
         assert_eq!(app.world().resource::<ActorPoseSettings>().0, policy);
+        assert_eq!(
+            app.world().resource::<ActorPoseSettings>().1,
+            AnimationRoleAdmission::NativeEight
+        );
+    }
+    #[test]
+    fn viewer_role_selection_reaches_the_existing_plugin_group() {
+        for admission in [
+            AnimationRoleAdmission::ObservedSeven,
+            AnimationRoleAdmission::NativeEight,
+        ] {
+            let viewer = crate::ViewerCorePlugin::<()>::default().with_role_admission(admission);
+            assert_eq!(viewer.role_admission, admission);
+            let mut app = App::new();
+            app.add_plugins(ActorPosePlugins.build().set(ActorPosePlugin {
+                role_admission: admission,
+                ..Default::default()
+            }));
+            assert_eq!(app.world().resource::<ActorPoseSettings>().1, admission);
+        }
+        assert_eq!(
+            crate::ViewerCorePlugin::<()>::default().role_admission,
+            AnimationRoleAdmission::ObservedSeven
+        );
     }
 }

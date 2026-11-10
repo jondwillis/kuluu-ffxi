@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-48wt.1",
+  "parent": "kuluu-next-48wt",
+  "base": "bdcdf2f4a7a0475e1eff18503e6b7ba9659b9f2c",
+  "scope": "Independent role admission and immutable client composition. Actual runtime necessity of suffix7/8/9 remains unverified.",
+  "specification": {
+    "path": "docs/skeletal-layer-input-producer-observations.json",
+    "sha256": "386ebb7fcad03ec3f402d3e03d64c30582ca3a9c5c564a8ed389e4858560d6dc",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "report_sha256": "6c464720296eea11561fc959487e99482a64b7c19bf65007699793714714e4cd"
+  },
+  "ownership": {
+    "baseline": "AnimationRoleAdmission::ObservedSeven rejects effective roles outside0..6 before coordinator allocation, callbacks or renderer bookkeeping.",
+    "enhancement": "AnimationRoleAdmission::NativeEight retains eight-slot storage, suffix clamping, fallback ordering, playback, snapshots and held retargeting.",
+    "composition": "ActorPosePlugin and ViewerCorePlugin select admission independently of matrix PosePolicy. Omission selects seven roles.",
+    "binding": "Both pose-system entry points configure admission before selectors. Model constructors begin with empty coordinator and registered/pending arrays.",
+    "immutability": "Equal policy is a no-op. Differing late requests return RoleAdmissionChangeError without changing motion state. Callers surface the conflict and do not advance the incompatible owner.",
+    "cleanup": "Fresh actor replacement is the reconfiguration boundary. Clear/despawn retire existing enhanced contexts and bookkeeping; clearing does not unlock admission.",
+    "raw_context": "Standalone SkeletonAnimationContext sampling/playback remains outside client owner admission. Its completion contract is unchanged. Effective role5/6 overrides resource suffixes."
+  },
+  "source_sha256": {
+    "ffxi-actor/src/animation.rs": "354aee5ff97a65716a09b27988c891e65a8c93409b0e28a630881954cc0b6abe",
+    "ffxi-actor/src/animation/role_admission_tests.rs": "cede91c9cb962781b7c5b0cb559626dfa594e1a725da45ed6aa9444387fad5a8",
+    "kuluu-render/src/actor_pose.rs": "0d4504afeaac19b821fa7f2b8bc190e034ff922fc95dcb72f4160aa58dd95699",
+    "kuluu-render/src/ffxi_actor_render.rs": "206794e79d363da6bbf185dbe61ae5c92d46a23a79d73d58a6561c61f3dbdfe8",
+    "kuluu-render/src/ffxi_actor_render/role_admission_tests.rs": "d4c8bd808b5ef11d521260ef51a536fec9685c7b472304f42089014d7f91adff",
+    "kuluu-render/src/lib.rs": "331e5c9f48ed649494147423eeca07f46754023b5c9f82e4b4600a537f0bc356"
+  },
+  "checks": {
+    "environment": {
+      "CARGO_BUILD_JOBS": "4"
+    },
+    "existing_profile": "/Users/jon/src/kuluu/target/debug",
+    "actor_command": "python3 scripts/cargo.py test -p ffxi-actor --lib --locked --target-dir /Users/jon/src/kuluu/target",
+    "actor_result": "209 passed; 5 preexisting ignored",
+    "renderer_build_command": "python3 scripts/cargo.py test -p kuluu-render --lib --no-run --locked --message-format=json --target-dir /Users/jon/src/kuluu/target",
+    "renderer_executable": "/Users/jon/src/kuluu/target/debug/deps/kuluu_render-f2c801f2b6fb591a",
+    "renderer_executable_sha256": "88e03617cfe9d4d56102223af9410eda354748573980bb9a75eb8ab1ca9c5f5f",
+    "renderer_invocations": [
+      {
+        "argv": [
+          "/Users/jon/src/kuluu/target/debug/deps/kuluu_render-f2c801f2b6fb591a",
+          "ffxi_actor_render::role_admission_tests",
+          "--test-threads=4"
+        ],
+        "exit_code": 0,
+        "passed": 4,
+        "log": "renderer-roles-final.log",
+        "log_sha256": "f098d689e2bf468d2b019be55413923503b36bac04ed26453cd54b54d5f25072"
+      },
+      {
+        "argv": [
+          "/Users/jon/src/kuluu/target/debug/deps/kuluu_render-f2c801f2b6fb591a",
+          "actor_pose::tests",
+          "--test-threads=4"
+        ],
+        "exit_code": 0,
+        "passed": 4,
+        "log": "renderer-composition-final.log",
+        "log_sha256": "683c4c0939f9d0bcc8766be06c4d6f75d6a1c09f02c1bd169c750a16a8812911"
+      },
+      {
+        "argv": [
+          "/Users/jon/src/kuluu/target/debug/deps/kuluu_render-f2c801f2b6fb591a",
+          "skeleton_authority::tests",
+          "--test-threads=4"
+        ],
+        "exit_code": 0,
+        "passed": 13,
+        "log": "renderer-authority-final.log",
+        "log_sha256": "27b3e3e929384be44a026545065c4c5e058f4fcf99a9fb26e65ca5bbaef2d89d"
+      },
+      {
+        "argv": [
+          "/Users/jon/src/kuluu/target/debug/deps/kuluu_render-f2c801f2b6fb591a",
+          "ffxi_actor_render::prepared_motion_tests",
+          "--test-threads=4"
+        ],
+        "exit_code": 0,
+        "passed": 11,
+        "log": "renderer-prepared-final.log",
+        "log_sha256": "ab3be112db77065cae9be6ebdf26af0f4a0a268e68df9d39acd4f61b290a54b2"
+      }
+    ],
+    "artifact_path_from": "Cargo compiler-artifact JSON; expected test names and nonzero counts verified.",
+    "production_clippy_command": "python3 scripts/cargo.py clippy -p ffxi-actor -p kuluu-render --lib --locked --target-dir /Users/jon/src/kuluu/target -- -D warnings",
+    "production_clippy_result": "passed"
+  },
+  "witnesses": [
+    "Invalid suffix7/8/9 registration rejects before allocation or override callback.",
+    "Coordinator idle, locomotion and playback entry paths use admitted slots. Explicit native fallback and held behavior remain available.",
+    "Effective overlay roles5/6 survive suffix7 registration, sampling and snapshot provenance.",
+    "Pending and registered masks exclude rejected resources; enhancement binds before initial idle.",
+    "Late rejection preserves valid roles0/6 and enhanced role7 playheads, transition progress, held samples and bookkeeping.",
+    "Incompatible actor configuration does not advance the old owner or block an unrelated actor.",
+    "Plugin omission, explicit selection, duplicate-owner rejection, enhanced despawn/replacement and prepared-owner checks pass."
+  ],
+  "evidence_directory": "artifacts/animation-role-admission-20261110",
+  "log_sha256": {
+    "fail-before.log": "4a8d751542e978c7a1b44fc64b17e144e5900c3548a7407e08fe963acc187c9f",
+    "actor-initial-role-fixture-failure.log": "8502593eb546605969b07e43c0491f1b50383d186bc3aa8721643c74c19f1b74",
+    "actor-tests-final.log": "631df6f8cb17a8ec8df0abdf5c87db19f3a6e804fd5f6f5cbe641b15536f6e66",
+    "renderer-build.log": "a8f7f3563178c75f0889f5cfee4e0e619bd05d07b9c2b6d4f0a61eb7690f479b",
+    "renderer-test-receipt.json": "e9b1be1e4a5ed67803714099c3a812180af072fece2ad389021b72edc2f7005c",
+    "production-clippy.log": "2d3f5a4252f24c0ff951eeece1cea52a01958387f740840d99d8c27f3c745fee"
+  },
+  "comment_review": "Own changed comments reviewed against project policy; no reference-fidelity claim added.",
+  "limits": [
+    "Parent runtime request inventory, necessity qualification, rendered output and live motion acceptance remain open.",
+    "Hot switching is unsupported; this source slice does not implement a downgrade or reset valid motions.",
+    "No new binary research, game launch, account/input/server operation or app build occurred.",
+    "The protected cb014a24 executable and main source tree were not changed.",
+    "Root owns final combined native integration verification. No new target directory or manual cache cleanup was used."
+  ]
+}

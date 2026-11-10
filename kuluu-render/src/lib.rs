@@ -229,6 +229,8 @@ pub struct ViewerCorePlugin<S> {
     #[cfg(not(target_arch = "wasm32"))]
     pose_policy: ffxi_actor::skeleton_instance::PosePolicy,
     #[cfg(not(target_arch = "wasm32"))]
+    role_admission: ffxi_actor::animation::AnimationRoleAdmission,
+    #[cfg(not(target_arch = "wasm32"))]
     motion_clock: Option<(ffxi_actor::motion_clock::CappedClockSettings, u32)>,
 }
 
@@ -238,6 +240,8 @@ impl<S> Default for ViewerCorePlugin<S> {
             _marker: PhantomData,
             #[cfg(not(target_arch = "wasm32"))]
             pose_policy: ffxi_actor::skeleton_instance::PosePolicy::ACTOR_BASELINE,
+            #[cfg(not(target_arch = "wasm32"))]
+            role_admission: ffxi_actor::animation::AnimationRoleAdmission::ObservedSeven,
             #[cfg(not(target_arch = "wasm32"))]
             motion_clock: None,
         }
@@ -252,6 +256,16 @@ impl<S> ViewerCorePlugin<S> {
         initial_timestamp: u32,
     ) -> Self {
         self.motion_clock = Some((settings, initial_timestamp));
+        self
+    }
+
+    /// Selects motion-role admission before actors begin execution; existing actors cannot switch profiles.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn with_role_admission(
+        mut self,
+        admission: ffxi_actor::animation::AnimationRoleAdmission,
+    ) -> Self {
+        self.role_admission = admission;
         self
     }
 
@@ -335,6 +349,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                 .build()
                 .set(actor_pose::ActorPosePlugin {
                     policy: self.pose_policy,
+                    role_admission: self.role_admission,
                 })
                 .set(actor_motion::ActorMotionClockPlugin {
                     capped: self.motion_clock.map(|value| value.0),
