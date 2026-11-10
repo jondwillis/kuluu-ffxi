@@ -66,15 +66,76 @@
     "Existing FIFO, timeout, omission, capture, input and listener lifecycle cases.",
     "Missing or mismatched self entity withholds derived fields; a matched zero pose without an authored counter remains available."
   ],
-  "remaining": [
-    "Combined main native build.",
-    "Bounded owned native launcher/in-zone/logout probe and cleanup/restoration."
-  ],
+  "remaining": [],
   "comment_review": "Reviewed authored module/API comments against the comment policy; scope and liveness limits remain explicit.",
   "provider_audit": {
     "owner": "kuluu-session::wire_translate::state_to_snapshot uses self_position().unwrap_or_default().",
     "guard": "A matched self entity is required before exposing the derived pose; no authored timing counter is required.",
     "initial_self_position": "The native0x00A path legitimately provides a position with position_update=None.",
     "raw_fields": "Default and stale raw fields remain unchanged for diagnostics."
-  }
+  },
+  "combined_native_build": {
+    "receipt": "artifacts/probe-publication-context-20261109/final-combined-build-result.json",
+    "sha256": "49fe9dc0a55967348470ebb4dddca26a1f93470ca860798e60081092799fa7a1",
+    "source_commit": "4bba0d20d015425f04189aec81974838a328903a",
+    "executable_sha256": "5cb2d1e2e31d448bcd999af5dee7c352f97350b696541ade0bfaf7d4d5293a2e"
+  },
+  "runtime_verification": {
+    "directory": "artifacts/native-state-provenance-20261109",
+    "query_rows_checked": 21,
+    "observed_states": [
+      [
+        "launcher",
+        "idle",
+        "launcher"
+      ],
+      [
+        "in_game",
+        "map_bootstrap",
+        "not_in_zone"
+      ],
+      [
+        "in_game",
+        "zoning",
+        "not_in_zone"
+      ],
+      [
+        "in_game",
+        "in_zone",
+        "in_zone"
+      ]
+    ],
+    "findings": [
+      "Derived identity, zone and pose appear only in the identified InZone publication.",
+      "Normal logout returns to launcher with derived player fields absent.",
+      "Root inspected rendered in-zone and returned-launcher screenshots.",
+      "The first guard used incorrect fixture coordinate axes and stopped dependent input.",
+      "A separately reviewed same-process continuation passed twelve readbacks without game input."
+    ],
+    "axis_scope": "Native wire preserves login coordinates; this fixture maps database(x,y,z) to publication(x,z,y). This is not original-game behavioral evidence.",
+    "cleanup": "One normal logout, normal window close, exact PID83333 exit0 and reaping; TCP9551 and Unix endpoint removed.",
+    "restoration": "Four UPDATEs restored six captured scalars. Two independent all31 readbacks equal the original snapshot.",
+    "all31_sha256": "8311429516f2d196a313525e65cf06333946c026ce5c8e2dc01215cf6a2740df",
+    "artifacts": {
+      "observe-result.json": "3a102478e02e7daf445b2bbec292dd8024fe620e5da766ea33e43c5834634a47",
+      "guard-stopped.json": "7f1710cd8c286799c2ad4704dbff89f4d9bee170ad5699d1f550fafe7ec8455b",
+      "continuation-result.json": "c79579e2d9ba80aea5e7f3a1296b09d02ea795f07557385580645ef8795e04ee",
+      "continuation-queries.jsonl": "2a5086ba9f22b5687855234c5f02d1f5cc28f44270df8a5a45694cccaeb06b04",
+      "continuation-in-zone.png": "ca682d240037f8d25d28f1044572a7fb889aff3065469e996f0a49afd898bb7e",
+      "logout-result.json": "42ae07213ad559a3380642a541eb2f9557f2dba9c62a2e6ee9502b7cab531fa5",
+      "logout-queries.jsonl": "8b88ddb6ae33bebba463bd75c1323ad271a2f36f4bbe08056ed7a60872e02b8a",
+      "logout-stage-2.png": "94dd9264037efd9c9a47391c0877eb9bc8455076b628d26f26b8dff2310caaa5",
+      "process-terminal.json": "8331eccc659964859aec968f520be9055ed08c01cacdf23fcf05116ab52c7887",
+      "after-cleanup.json": "775a649c2139d855338ce9d4b054c5c2b7fcd842061f3492e791e902eb41fdcf",
+      "database-diff.json": "21dce10359288d53434269a66fd3d711e50852d9ecd8e0341fd7e08612cd2730",
+      "restore-plan.json": "cc4706fec029677030198e5d4eeda9ac8d692d6293ff0f7fbfcdc052622cadb1",
+      "restore-schema.json": "f7962aaa4471d39d035723569394abc7354bf67c20682a988294df0b478654f4",
+      "restore-result.json": "f6fde44587eb1f08f0cc62e111b7672926cd04a4545d2cd132963e536d7d3f84"
+    }
+  },
+  "limits": [
+    "Connecting and Disconnected transitions were not sampled live; deterministic phase/stage tests cover their query classification.",
+    "This host-only metadata does not establish transport liveness, source freshness, model readiness or reference fidelity.",
+    "The native trial sent no movement, dismount, combat, privilege or shared-server setting command."
+  ]
 }
