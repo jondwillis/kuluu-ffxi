@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.2.3.1",
+  "topic": "Delivery controller phase producer and bounded lifecycle",
+  "original_build": {
+    "packed_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_local_changes": "none"
+  },
+  "reused_observations": [
+    "docs/event-delivery-provider-observations.json",
+    "docs/event-delivery-index-owner-observations.json",
+    "docs/event-delivery-condition-staging-observations.json"
+  ],
+  "source_contract": {
+    "owner": "The tested delivery service owns a controller phase consumed by the actual mode-one readiness predicate.",
+    "construction": "Complete original construction initializes this phase to zero.",
+    "activation": "The original virtual activation callback writes phase one. Repeated activation retains one.",
+    "reset": "The original virtual reset callback writes phase zero. Repeated reset retains zero.",
+    "poll": "With the other tested gates allowing, phase one holds B2; phase zero permits release. Polling preserves the phase.",
+    "yield": "Mode one still yields on release. The unknown-mode behavior from the prior consumer specification remains unchanged.",
+    "independence": "Resetting this phase does not clear other gates. A registry blocker still holds B2 after phase reset.",
+    "associated_state": "Both callbacks reset two selectors to24 and two timer/state cells to all-ones. Activation also sets a separate flag.",
+    "bound_view": "When a bound view exists, activation writes its examined byte zero; reset writes one. The byte meaning remains unqualified.",
+    "resource_provenance": "Original instruction/data linkage ties this controller to money, delivery and stringdl menu resources. Successful launch-tail instructions write phase one.",
+    "resource_limit": "The resource launch flow was not executed. Phase zero does not prove protocol closure, UI invisibility, or universal readiness."
+  },
+  "verified_execution": {
+    "complete_sequences": 2,
+    "sequence_domain": [
+      "Bound view absent",
+      "Bound view present with prepared storage"
+    ],
+    "stages": [
+      "Construct",
+      "Activate",
+      "Activate again",
+      "Reset",
+      "Reset again",
+      "Activate again",
+      "Reset"
+    ],
+    "independent_gate_controls": 1,
+    "phase_clear_mutations": 1,
+    "reached_callees": "All reached lifecycle callees execute original instructions; no opaque callbacks supply their outcomes.",
+    "auxiliary_domain": "Optional auxiliary controllers are absent under the original null guards. Their present paths remain unqualified."
+  },
+  "limits": [
+    "Full singleton lifetime and resource-driven controller transitions remain open.",
+    "Mandatory context and registry producer semantics remain open.",
+    "Previously qualified clock, actor-condition and other readiness gates remain independent and unchanged.",
+    "No native semantic mapping or implementation-ready complete provider is claimed.",
+    "Live timing, packet delivery, rendering and matched-client acceptance remain unverified."
+  ],
+  "evidence": {
+    "private_report": "artifacts/event-delivery-gate-lifecycle-20261109/report.json",
+    "private_report_sha256": "4ebf647a97b15bb2262ac5ec2d710c69a9905fd03e4f8a4e15afc94f2d6651f0",
+    "private_blockers": "artifacts/event-delivery-gate-lifecycle-20261109/blockers.json",
+    "private_seal": "artifacts/event-delivery-gate-lifecycle-20261109/seal.json"
+  },
+  "settings": "Offline original-instruction fixtures; no live graphics, fonts, overlays, account or server applies.",
+  "activity": "No native production source reads/edits, runtime, endpoints, input, appbuild, pin changes or protected camera activity.",
+  "remaining_acceptance": "The observation child and implementation parent remain open. Later independent implementation requires the remaining source producers and matched acceptance."
+}
