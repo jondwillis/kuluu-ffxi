@@ -70,7 +70,7 @@ pub struct UiElementAtlas {
     unavailable: bool,
     sprites: HashMap<(String, usize), Option<Handle<Image>>>,
     elements: HashMap<(String, usize), Option<Vec<UiElementQuad>>>,
-    regions: HashMap<(String, [u16; 4]), Option<Handle<Image>>>,
+    regions: HashMap<(String, [u16; 4], u32), Option<Handle<Image>>>,
     prepared: HashMap<(String, usize), Option<Vec<PreparedUiQuad>>>,
     prepared_textures: HashMap<String, Option<Handle<Image>>>,
     prepared_context_elements: HashMap<(PreparedUiContext, String, usize), Option<Vec<PreparedUiQuad>>>,
@@ -346,7 +346,7 @@ impl UiElementAtlas {
         images: &mut Assets<Image>,
     ) -> Option<Handle<Image>> {
         self.sync_source(dat_root);
-        let key = (texture.to_string(), region);
+        let key = (texture.to_string(), region, vertex_alpha.to_bits());
         if let Some(slot) = self.regions.get(&key) {
             return slot.clone();
         }
@@ -708,7 +708,7 @@ mod tests {
                 sprites: HashMap::from([((TEST_GROUP.to_string(), 0), Some(handle.clone()))]),
                 elements,
                 regions: HashMap::from([(
-                    (TEST_TEXTURE.to_string(), TEST_REGION),
+                    (TEST_TEXTURE.to_string(), TEST_REGION, 1.0_f32.to_bits()),
                     Some(handle.clone()),
                 )]),
                 prepared: HashMap::new(),
@@ -978,6 +978,79 @@ mod tests {
     fn test_dat_root() -> Option<UiElementDatRoot> {
         let root = ffxi_dat::archive::open_test_install()?;
         Some(UiElementDatRoot(Some(Arc::new(root))))
+    }
+
+    #[test]
+    fn real_dat_texture_region_keeps_distinct_baked_alpha_in_either_order() {
+        let Some(root) = test_dat_root() else {
+            return;
+        };
+        let texture = "anc     anc";
+        let region = [0, 1, 32, 20];
+        let mut dats = UiElementAtlas::default();
+        let decoded = dats
+            .ensure_dats(&root)
+            .iter()
+            .find_map(|bytes| find_texture(bytes, texture))
+            .unwrap();
+        assert_eq!(decoded.format_tag, TexFormat::Dxt3);
+        let original = crop_sprite(&decoded, 0, 1, 32, 20, 0).unwrap();
+        assert!(original.rgba.chunks_exact(4).any(|pixel| pixel[3] > 0));
+        for alphas in [[1.0, 0.25], [0.25, 1.0]] {
+            let mut atlas = UiElementAtlas::default();
+            let mut images = Assets::<Image>::default();
+            let mut handles = Vec::new();
+            for alpha in alphas {
+                let handle = atlas
+                    .ensure_texture_region(texture, region, alpha, &root, &mut images)
+                    .unwrap();
+                let mut expected = original.clone();
+                modulate_dxt_ui_alpha(&mut expected, alpha);
+                assert_eq!(
+                    images.get(&handle).unwrap().data.as_ref().unwrap(),
+                    &expected.rgba,
+                    "uploaded pixels must use the requested alpha {alpha}"
+                );
+                assert_eq!(
+                    atlas.ensure_texture_region(texture, region, alpha, &root, &mut images),
+                    Some(handle.clone())
+                );
+                handles.push(handle);
+            }
+            assert_ne!(handles[0], handles[1]);
+            assert_eq!(images.len(), 2);
+            let source = root.0.as_ref().unwrap();
+            let replacement = UiElementDatRoot(Some(Arc::new(
+                DatRoot::open(source.root())
+                    .unwrap()
+                    .with_overlays(source.overlays()),
+            )));
+            for current_root in [&replacement, &UiElementDatRoot(None), &root] {
+                for (index, alpha) in alphas.into_iter().enumerate() {
+                    let result = atlas.ensure_texture_region(
+                        texture,
+                        region,
+                        alpha,
+                        current_root,
+                        &mut images,
+                    );
+                    if current_root.0.is_none() {
+                        assert!(result.is_none());
+                        assert!(atlas.regions.is_empty());
+                        continue;
+                    }
+                    let handle = result.unwrap();
+                    assert_ne!(handle, handles[index]);
+                    let mut expected = original.clone();
+                    modulate_dxt_ui_alpha(&mut expected, alpha);
+                    assert_eq!(
+                        images.get(&handle).unwrap().data.as_ref().unwrap(),
+                        &expected.rgba
+                    );
+                    handles[index] = handle;
+                }
+            }
+        }
     }
 
     #[test]
