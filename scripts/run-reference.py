@@ -6,6 +6,8 @@ import json
 import os
 from pathlib import Path
 import stat
+import sys
+import tempfile
 
 from reference_stderr import capture_stderr
 
@@ -27,39 +29,124 @@ BASELINE_MODERN = ('fps_divisor=2\nfps_limit=0\nui_aspect=0\nhide=0\n'
                    'nameplates=0\nnameplate_scale=1x1\n')
 
 
-def prepare_profile(data, profile):
-    """Select isolated baseline settings, or explicitly retain the port's enhanced settings."""
-    if profile == 'enhanced':
-        runtime = data / 'local-runtime'
-        runtime.mkdir(parents=True, exist_ok=True)
-        return runtime, []
+def read_seed(source):
+    """Read one regular configuration seed without entering USER."""
+    source = Path(source).absolute()
+    resolved = source.resolve()
+    if any(part.casefold() == 'user' for path in (source, resolved) for part in path.parts):
+        raise ValueError('Host configuration seeds must not come from USER')
+    record = {'source': str(source), 'resolved_source': str(resolved)}
+    directory = os.open(resolved.anchor, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        for component in resolved.parts[1:-1]:
+            child = os.open(component, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        descriptor = os.open(resolved.name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW, dir_fd=directory)
+        with os.fdopen(descriptor, 'rb') as stream:
+            before = os.fstat(stream.fileno())
+            if not stat.S_ISREG(before.st_mode):
+                raise ValueError(f'Host configuration seed must be a regular file: {source}')
+            payload = stream.read()
+            after = os.fstat(stream.fileno())
+            if (before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (after.st_size, after.st_mtime_ns, after.st_ctime_ns):
+                raise ValueError(f'Host configuration seed changed while reading: {source}')
+    except FileNotFoundError:
+        record['status'] = 'absent'
+        return None, record
+    finally:
+        os.close(directory)
+    record.update(status='copied', bytes=len(payload), sha256=hashlib.sha256(payload).hexdigest())
+    return payload, record
 
-    runtime = data / 'baseline-runtime'
-    runtime.mkdir(parents=True, exist_ok=True)
-    empty = runtime / 'empty-overrides'
-    empty.mkdir(exist_ok=True)
-    if any(empty.iterdir()):
-        raise ValueError(f'Baseline override directory must remain empty: {empty}')
-    fx_file = runtime / 'fx.txt'
-    fx_file.write_text(''.join(f'{key}={value}\n' for key, value in BASELINE_FX.items()))
-    (runtime / 'modern.cfg').write_text(BASELINE_MODERN)
-    (runtime / 'addons.cfg').write_text('')
-    for key in list(os.environ):
-        if key == 'FFXI_FX' or key.startswith('FFXI_FX_'):
-            del os.environ[key]
-    overrides = {('FFXI_FX' if key == 'fx' else f'FFXI_FX_{key.upper()}'): str(value)
-                 for key, value in BASELINE_FX.items()}
-    overrides.update(FFXI_FX_FILE=str(fx_file), FFXI_BUNDLED_TEXTURES='0', FFXI_FPS_LIMIT='0')
+
+def write_private(path, payload):
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, 'wb') as stream:
+        stream.write(payload)
+
+
+def prepare_profile(data, profile, *, reference_root=None):
+    """Snapshot host settings per launch; enhanced addon installations remain shared."""
+    data = Path(data).resolve()
+    legacy = data / 'local-runtime'
+    seeds = {}
+    inherited_requests = {}
+    if profile == 'enhanced':
+        scalar_keys = {('FFXI_FX' if key == 'fx' else f'FFXI_FX_{key.upper()}') for key in BASELINE_FX}
+        scalar_keys.update(('FFXI_FPS_LIMIT', 'FFXI_BUNDLED_TEXTURES', 'FFXI_ADDONS'))
+        inherited_requests = {key: os.environ[key] for key in sorted(scalar_keys) if key in os.environ}
+        for name in ('modern.cfg', 'addons.cfg'):
+            seeds[name] = read_seed(legacy / name)
+        fx_source = os.environ.get('FFXI_FX_FILE')
+        if fx_source:
+            fx_source = Path(fx_source)
+            if not fx_source.is_absolute():
+                fx_source = Path(reference_root or Path.cwd()) / fx_source
+        else:
+            fx_source = data / 'cache/fx.txt'
+        seeds['fx.txt'] = read_seed(fx_source)
+
+    launches = data / 'launches'
+    launches.mkdir(parents=True, exist_ok=True)
+    if launches.is_symlink():
+        raise ValueError('Launch evidence directory must not be a symlink')
+    launch = Path(tempfile.mkdtemp(prefix=profile + '-', dir=launches))
+    runtime = launch / 'runtime'
+    runtime.mkdir(mode=0o700)
+    private_settings = {}
+    shared_providers = []
+    shared_textures = []
+    overrides = {}
+    flags = []
+    if profile == 'baseline':
+        empty = runtime / 'empty-overrides'
+        empty.mkdir(mode=0o700)
+        for name, payload in {
+            'fx.txt': ''.join(f'{key}={value}\n' for key, value in BASELINE_FX.items()),
+            'modern.cfg': BASELINE_MODERN, 'addons.cfg': '',
+        }.items():
+            write_private(runtime / name, payload.encode())
+            private_settings[name] = {'path': str(runtime / name), 'origin': 'generated baseline',
+                                      'sha256': hashlib.sha256(payload.encode()).hexdigest()}
+        for key in list(os.environ):
+            if key == 'FFXI_FX' or key.startswith('FFXI_FX_'):
+                del os.environ[key]
+        overrides = {('FFXI_FX' if key == 'fx' else f'FFXI_FX_{key.upper()}'): str(value)
+                     for key, value in BASELINE_FX.items()}
+        overrides.update(FFXI_BUNDLED_TEXTURES='0', FFXI_FPS_LIMIT='0')
+        os.environ.pop('FFXI_PROBE', None)
+        flags = ['--fps-divisor', '2', '--nameplates', 'off', '--nameplate-scale', '1',
+                 '--ui-aspect', 'off', '--draw-distance', '1x1', '--lod', 'game', '--cexi', 'off',
+                 '--textures', str(empty), '--dats', str(empty)]
+    else:
+        for name, (payload, record) in seeds.items():
+            write_private(runtime / name, payload if payload is not None else b'')
+            private_settings[name] = {'path': str(runtime / name), **record}
+        for kind in ('xi', 'ashita', 'windower'):
+            source = legacy / kind
+            if source.is_dir():
+                (runtime / kind).symlink_to(source, target_is_directory=True)
+                shared_providers.append({'kind': kind, 'path': str(source), 'resolved_path': str(source.resolve())})
+        textures = legacy / 'textures'
+        if textures.is_dir():
+            flags = ['--textures', str(textures)]
+            shared_textures.append({'path': str(textures), 'resolved_path': str(textures.resolve()), 'use': 'read-only host texture source'})
+    overrides['FFXI_FX_FILE'] = str(runtime / 'fx.txt')
     os.environ.update(overrides)
-    os.environ.pop('FFXI_PROBE', None)
-    flags = ['--fps-divisor', '2', '--nameplates', 'off', '--nameplate-scale', '1',
-             '--ui-aspect', 'off', '--draw-distance', '1x1', '--lod', 'game', '--cexi', 'off',
-             '--textures', str(empty), '--dats', str(empty)]
-    # No credentials or arbitrary inherited environment enters this evidence file.
-    (runtime / 'reference-profile.json').write_text(json.dumps({
-        'profile': 'baseline', 'environment': overrides, 'arguments': flags,
-        'runtime': str(runtime), 'live_verified': False,
-    }, indent=2) + '\n')
+    # Only launcher-owned overrides enter evidence; inherited credentials and environment remain outside it.
+    manifest = {
+        'profile': profile, 'environment': overrides, 'arguments': flags,
+        'runtime': str(runtime), 'launch_directory': str(launch), 'launcher_pid': os.getpid(),
+        'live_verified': False, 'private_host_settings': private_settings,
+        'inherited_profile_requests': {'values': inherited_requests, 'live_applied': False},
+        'shared_provider_roots': shared_providers, 'shared_texture_roots': shared_textures,
+        'shared_derived_cache': str(data / 'cache'),
+        'settings_retention': 'Launch-local host changes are not written back to legacy seeds.',
+        'addon_write_scope': 'Provider installations and addon-owned persistent state remain shared; arbitrary addon writes are not isolated.',
+        'user_scope': 'USER is not inspected or copied; selected game namespace is unchanged.',
+    }
+    write_private(runtime / 'reference-profile.json', (json.dumps(manifest, indent=2) + '\n').encode())
     return runtime, flags
 
 
@@ -123,18 +210,25 @@ def main():
     except (ValueError, KeyError, TypeError):
         ap.error('Invalid private credential file.')
     try:
-        runtime, profile_flags = prepare_profile(data, args.reference_profile)
-    except ValueError as error:
+        runtime, profile_flags = prepare_profile(data, args.reference_profile, reference_root=ref)
+    except (OSError, ValueError) as error:
         ap.error(str(error))
-    registry = data / 'windowed.reg'
-    registry.write_text('REGEDIT4\n\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\PlayOnlineUS\\SquareEnix\\FinalFantasyXI]\n' + ''.join(
+    registry = runtime.parent / 'windowed.reg'
+    registry_text = 'REGEDIT4\n\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\PlayOnlineUS\\SquareEnix\\FinalFantasyXI]\n' + ''.join(
         f'"{key}"=dword:{value:08x}\n' for key, value in [
             ('0001', args.window[0]), ('0002', args.window[1]), ('0003', args.window[0]), ('0004', args.window[1]),
-            ('0034', 1), ('0037', (args.ui or args.window)[0]), ('0038', (args.ui or args.window)[1])]))
+            ('0034', 1), ('0037', (args.ui or args.window)[0]), ('0038', (args.ui or args.window)[1])])
+    write_private(registry, registry_text.encode())
     os.environ.update(FFXI_PASSWORD=credentials['password'], FFXI_DISCORD='0',
                       FFXI_AUDIO='1' if args.sound else '0', FFXI_CONTROL=os.environ.get('XI_CONTROL_PORT', '54300'),
                       FFXI_ACCEPT_AGREEMENT='1' if args.accept_agreement else '0',
                       FFXI_CHARACTER=args.character or '', FFXI_CACHE_DIR=str(data / 'cache'))
+    manifest_path = runtime / 'reference-profile.json'
+    manifest = json.loads(manifest_path.read_text())
+    manifest.update(reference_root=str(ref), game=str(args.game),
+                    registry={'path': str(registry), 'sha256': hashlib.sha256(registry.read_bytes()).hexdigest()})
+    manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
+    print(f'[run-reference] profile manifest: {manifest_path}', file=sys.stderr, flush=True)
     # Load the workspace adapter sources even when the app predates this patch.
     os.environ['FFXI_ADDONS_LUA'] = str(ref / 'host/addons/lua')
     exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'

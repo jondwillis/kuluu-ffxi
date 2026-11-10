@@ -18,7 +18,8 @@ The user reports disabling them intentionally in the original experiment worktre
 
 Use `scripts/run-reference.py --reference-profile baseline --accept-agreement` for baseline observations.
 Baseline is the launcher's default. Enhanced reference trials require explicit `--reference-profile enhanced` and separate evidence labeling.
-Baseline uses isolated `build/milestone-evidence/baseline-runtime` settings and an empty texture/DAT override directory.
+Each launch owns `build/milestone-evidence/launches/<profile>-<unique>/runtime` settings and a sibling `windowed.reg`.
+Baseline uses generated settings and an empty texture/DAT override directory.
 It disables known scene/post effects, replacement packs, automatic addon loading, nameplate reshaping, extended draw distance, and forced near LOD.
 It requests the game's 30 FPS pacing, unit nameplate scale, and unmodified interface shape.
 The existing window/UI resolution options still control capture dimensions.
@@ -26,11 +27,23 @@ Necessary host/control adapters remain; this profile does not prove all port dif
 
 Before collecting evidence:
 
-- Inspect `baseline-runtime/reference-profile.json`, effective runtime settings, and a fresh rendered frame.
+- Inspect the exact `reference-profile.json` path printed by the launcher, effective runtime settings, and a fresh rendered frame.
 - Record the profile, Config > Advanced state, font/texture provenance, addons, overlays, frame pacing, and capture dimensions.
 - Treat `live_verified: false` as a generated launch configuration, not proof that the client applied it.
 - Recheck after changing Advanced options; isolate enhanced experiments from baseline captures.
 - Revalidate earlier captures with missing settings provenance before using them for retail appearance or timing claims.
+
+Enhanced launches seed `modern.cfg` and `addons.cfg` from `local-runtime` without changing those sources.
+They seed `fx.txt` from explicit `FFXI_FX_FILE`, or the selected reference's `build/milestone-evidence/cache/fx.txt`.
+Relative FX paths resolve against the selected reference root.
+Known scalar environment requests appear under `inherited_profile_requests`; they do not prove live application.
+Host setting edits remain launch-local; the launcher does not promote them back to legacy seeds.
+Existing enhanced `xi`, `ashita`, and `windower` provider directories remain shared through explicit links.
+Their installations and addon-owned writes are not isolated; inspect `shared_provider_roots` in the manifest.
+Enhanced textures retain their existing source through explicit `--textures`; the host reads that source without copying it.
+Derived asset caches remain shared and are recorded separately from private host settings.
+Historical `baseline-runtime` evidence remains unchanged and is not a launch input.
+The launcher never reads or copies old `USER` files.
 
 The port reads `modern.cfg` from its data directory and `fx.txt` from `FFXI_FX_FILE` or its cache.
 Some controls, including `fx` and `filter`, ignore file values; the baseline launcher supplies their environment overrides.

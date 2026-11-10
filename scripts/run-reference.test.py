@@ -52,11 +52,12 @@ class ReferenceProfileTests(unittest.TestCase):
                 main()
             arguments = execute.call_args.args[1]
             pairs = dict(zip(arguments[1::2], arguments[2::2]))
-            self.assertEqual(pairs['--data-dir'], str(data / 'baseline-runtime'))
+            runtime = Path(pairs['--data-dir'])
+            self.assertEqual(runtime.parent.parent, data / 'launches')
             self.assertEqual(pairs['--lod'], 'game')
             self.assertEqual(pairs['--game'], str(game))
-            self.assertEqual(pairs['--reg-final'], str(data / 'windowed.reg'))
-            self.assertTrue((data / 'windowed.reg').is_file())
+            self.assertEqual(pairs['--reg-final'], str(runtime.parent / 'windowed.reg'))
+            self.assertTrue(Path(pairs['--reg-final']).is_file())
             self.assertEqual(os.environ['FFXI_CACHE_DIR'], str(data / 'cache'))
             self.assertEqual(os.environ['FFXI_ADDONS_LUA'], str(ref / 'host/addons/lua'))
             change_directory.assert_called_once_with(ref)
@@ -85,8 +86,11 @@ class ReferenceProfileTests(unittest.TestCase):
                 data = override / 'build/milestone-evidence'
                 self.assertEqual(execute.call_args.args[0],
                                  str(override / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'))
-                self.assertTrue((data / 'baseline-runtime/reference-profile.json').is_file())
-                self.assertTrue((data / 'windowed.reg').is_file())
+                arguments = execute.call_args.args[1]
+                runtime = Path(arguments[arguments.index('--data-dir') + 1])
+                self.assertEqual(runtime.parent.parent, data / 'launches')
+                self.assertTrue((runtime / 'reference-profile.json').is_file())
+                self.assertTrue((runtime.parent / 'windowed.reg').is_file())
                 self.assertEqual(os.environ['FFXI_CACHE_DIR'], str(data / 'cache'))
                 self.assertFalse((default / 'build/milestone-evidence').exists())
 
@@ -143,19 +147,21 @@ class ReferenceProfileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {'FFXI_FX': '1'}, clear=True):
             data = Path(temp)
             runtime, flags = REFERENCE['prepare_profile'](data, 'enhanced')
-            self.assertEqual(runtime, data / 'local-runtime')
+            self.assertNotEqual(runtime, data / 'local-runtime')
             self.assertEqual(flags, [])
             self.assertEqual(os.environ['FFXI_FX'], '1')
-            self.assertFalse((runtime / 'fx.txt').exists())
+            self.assertEqual((runtime / 'fx.txt').read_bytes(), b'')
 
-    def test_baseline_refuses_nonempty_override_directory(self):
+    def test_baseline_preserves_and_ignores_historical_override_directory(self):
         with tempfile.TemporaryDirectory() as temp:
             data = Path(temp)
             target = data / 'baseline-runtime/empty-overrides'
             target.mkdir(parents=True)
             (target / 'replacement.dds').write_text('test')
-            with self.assertRaisesRegex(ValueError, 'must remain empty'):
-                REFERENCE['prepare_profile'](data, 'baseline')
+            runtime, flags = REFERENCE['prepare_profile'](data, 'baseline')
+            self.assertEqual((target / 'replacement.dds').read_text(), 'test')
+            self.assertEqual(list((runtime / 'empty-overrides').iterdir()), [])
+            self.assertNotIn(str(target), flags)
 
     def test_manifest_contains_only_selected_profile_data(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {
