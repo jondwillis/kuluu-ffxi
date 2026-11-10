@@ -664,7 +664,18 @@ const CURSOR_MEMORY_FRAMES: usize = 64;
 impl DialogCursors {
     /// Files `cursor` under the frame being left and returns the row the newly
     /// shown `frame` opens on — `None` while the frame is unchanged.
-    fn switch(&mut self, frame: Option<u64>, cursor: u32, first_row: u32) -> Option<u32> {
+    ///
+    /// An event script names its own opening row each time it opens a
+    /// selection, so `authored` wins over the remembered row. Home Point event
+    /// 8700 reopens its menu on the row just declined that way, and opens its
+    /// confirmation on "No." every time.
+    fn switch(
+        &mut self,
+        frame: Option<u64>,
+        cursor: u32,
+        first_row: u32,
+        authored: Option<u32>,
+    ) -> Option<u32> {
         if frame == self.open {
             return None;
         }
@@ -673,7 +684,7 @@ impl DialogCursors {
         }
         self.open = frame;
         let frame = frame?;
-        Some(self.seen.get(&frame).copied().unwrap_or(first_row))
+        Some(authored.unwrap_or_else(|| self.seen.get(&frame).copied().unwrap_or(first_row)))
     }
 
     /// `seen` outlives the close: retail reopens the Mog Menu on the row it was
@@ -2529,9 +2540,9 @@ mod dialog_cursor_tests {
     #[test]
     fn a_submenu_opens_on_its_first_row() {
         let mut cursors = DialogCursors::default();
-        assert_eq!(cursors.switch(Some(MOG_ROOT), 0, NO_GRID), Some(0));
+        assert_eq!(cursors.switch(Some(MOG_ROOT), 0, NO_GRID, None), Some(0));
         assert_eq!(
-            cursors.switch(Some(DELIVERY_SUBMENU), 1, NO_GRID),
+            cursors.switch(Some(DELIVERY_SUBMENU), 1, NO_GRID, None),
             Some(0),
             "the parent's row does not follow us in"
         );
@@ -2541,10 +2552,10 @@ mod dialog_cursor_tests {
     #[test]
     fn backing_out_restores_the_parent_row() {
         let mut cursors = DialogCursors::default();
-        cursors.switch(Some(MOG_ROOT), 0, NO_GRID);
-        cursors.switch(Some(DELIVERY_SUBMENU), 1, NO_GRID);
+        cursors.switch(Some(MOG_ROOT), 0, NO_GRID, None);
+        cursors.switch(Some(DELIVERY_SUBMENU), 1, NO_GRID, None);
         assert_eq!(
-            cursors.switch(Some(MOG_ROOT), 0, NO_GRID),
+            cursors.switch(Some(MOG_ROOT), 0, NO_GRID, None),
             Some(1),
             "Delivery Box is still the highlighted root row"
         );
@@ -2555,8 +2566,11 @@ mod dialog_cursor_tests {
     #[test]
     fn an_unchanged_frame_leaves_the_cursor_alone() {
         let mut cursors = DialogCursors::default();
-        cursors.switch(Some(DELIVERY_SUBMENU), 0, NO_GRID);
-        assert_eq!(cursors.switch(Some(DELIVERY_SUBMENU), 2, NO_GRID), None);
+        cursors.switch(Some(DELIVERY_SUBMENU), 0, NO_GRID, None);
+        assert_eq!(
+            cursors.switch(Some(DELIVERY_SUBMENU), 2, NO_GRID, None),
+            None
+        );
     }
 
     /// Retail reopens a menu on the row it was left on, including across a
@@ -2565,17 +2579,17 @@ mod dialog_cursor_tests {
     #[test]
     fn the_row_a_menu_was_left_on_survives_a_close() {
         let mut cursors = DialogCursors::default();
-        cursors.switch(Some(MOG_ROOT), 0, NO_GRID);
-        cursors.switch(Some(DELIVERY_SUBMENU), 3, NO_GRID);
+        cursors.switch(Some(MOG_ROOT), 0, NO_GRID, None);
+        cursors.switch(Some(DELIVERY_SUBMENU), 3, NO_GRID, None);
         cursors.closed(1);
         assert_eq!(
-            cursors.switch(Some(DELIVERY_SUBMENU), 0, NO_GRID),
+            cursors.switch(Some(DELIVERY_SUBMENU), 0, NO_GRID, None),
             Some(1),
             "the row the panel was closed on"
         );
-        cursors.switch(Some(MOG_ROOT), 0, NO_GRID);
+        cursors.switch(Some(MOG_ROOT), 0, NO_GRID, None);
         assert_eq!(
-            cursors.switch(Some(MOG_ROOT), 0, NO_GRID),
+            cursors.switch(Some(MOG_ROOT), 0, NO_GRID, None),
             None,
             "already showing"
         );
@@ -2587,8 +2601,27 @@ mod dialog_cursor_tests {
         const FIRST_CELL: u32 = 1;
         let mut cursors = DialogCursors::default();
         assert_eq!(
-            cursors.switch(Some(DELIVERY_SUBMENU), 0, FIRST_CELL),
+            cursors.switch(Some(DELIVERY_SUBMENU), 0, FIRST_CELL, None),
             Some(FIRST_CELL)
+        );
+    }
+
+    /// An event script's opening row wins over the row the player last left
+    /// the same selection on.
+    #[test]
+    fn an_authored_row_overrides_the_remembered_row() {
+        const CONFIRM: u64 = 3;
+        const NO_ROW: u32 = 1;
+        let mut cursors = DialogCursors::default();
+        assert_eq!(
+            cursors.switch(Some(CONFIRM), 0, NO_GRID, Some(NO_ROW)),
+            Some(NO_ROW)
+        );
+        cursors.closed(0);
+        assert_eq!(
+            cursors.switch(Some(CONFIRM), 0, NO_GRID, Some(NO_ROW)),
+            Some(NO_ROW),
+            "the row left on does not replace the script's row"
         );
     }
 }

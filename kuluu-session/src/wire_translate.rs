@@ -390,6 +390,7 @@ pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
         speaker_index: d.speaker_index,
         contains_item: d.contains_item,
         auto_advance: d.auto_advance,
+        default_choice: d.default_choice,
     }
 }
 

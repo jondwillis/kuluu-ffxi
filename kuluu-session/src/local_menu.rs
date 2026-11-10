@@ -715,6 +715,7 @@ fn frame(menu: &Menu) -> DialogState {
         speaker_index: None,
         contains_item: false,
         auto_advance: None,
+        default_choice: None,
     }
 }
 
@@ -883,6 +884,7 @@ fn recipient_entry_frame() -> DialogState {
         speaker_index: None,
         contains_item: false,
         auto_advance: None,
+        default_choice: None,
     }
 }
 

@@ -2062,6 +2062,7 @@ fn frame_to_dialog(
         choices,
         params,
         prompt,
+        default_choice,
     } = frame;
     let substitute = |text: String| {
         substitute_entity_names(
@@ -2079,6 +2080,7 @@ fn frame_to_dialog(
         || choices
             .iter()
             .any(|c| c.contains(&item_marker) || c.contains(&key_item_marker));
+    let choices_empty = choices.is_empty();
     DialogState {
         event_id: active.agent_event_id,
         npc_id: active.unique_no,
@@ -2100,6 +2102,7 @@ fn frame_to_dialog(
         speaker_index,
         contains_item,
         auto_advance: prompt.auto_seconds(),
+        default_choice: (!choices_empty).then_some(default_choice),
     }
 }
 
@@ -3026,9 +3029,9 @@ pub(crate) mod tests {
         session.event_dat = Some(Arc::new(dat));
         session.strings = Some(
             StringDat::parse(&synth_dat(&[
-                b"Balance {Num:0}, fare {Num:1}\0",
-                b"Accepted: {Num:0}, fare {Num:1}\0",
-                b"Insufficient: {Num:0}, fare {Num:1}\0",
+                b"Balance {Num:0}, fare {Num:1}\x7f\x31\0",
+                b"Accepted: {Num:0}, fare {Num:1}\x7f\x31\0",
+                b"Insufficient: {Num:0}, fare {Num:1}\x7f\x31\0",
                 b"Narration\x7f\x34\x05\x00",
             ]))
             .unwrap(),
@@ -3349,6 +3352,17 @@ pub(crate) mod tests {
             matches!(session.tick(0.0), Advance::Ended { .. }),
             "the player's key press ends the event"
         );
+
+        // A line with no continue-prompt code runs on at the next tick.
+        let (mut session, trigger) = session_with(&[b"menu preface\x00", b"npc line\x7f\x31\x00"]);
+        let Begin::Frame(dialog) = session.begin(trigger).unwrap() else {
+            panic!("the unprompted line should open on a frame");
+        };
+        assert_eq!(dialog.auto_advance, Some(0));
+        let Advance::Frame(dialog) = session.tick(0.02) else {
+            panic!("the unprompted line must not hold for input");
+        };
+        assert_eq!(dialog.auto_advance, None, "the npc line is manual");
     }
 
     /// A manual frame's clock is never armed: ticking it for far longer than
@@ -3773,7 +3787,7 @@ pub(crate) mod tests {
         session.event_dat = Some(Arc::new(EventDat {
             blocks: vec![block],
         }));
-        session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
+        session.strings = Some(StringDat::parse(&synth_dat(&[b"test\x7f\x31"])).unwrap());
         session
     }
 
@@ -4656,8 +4670,10 @@ pub(crate) mod tests {
             choices: vec!["Pay {Num:1}.".to_string(), "Decline.".to_string()],
             params: vec![0, 250],
             prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            default_choice: 1,
         };
         let dialog = frame_to_dialog(&active, frame, "Zeid", true);
+        assert_eq!(dialog.default_choice, Some(1), "the script's opening row");
         assert_eq!(dialog.nums, vec![0, 250]);
         assert_eq!(dialog.prompt.as_deref(), Some("Trion: 250 gil, Zeid."));
         assert_eq!(dialog.choices, vec!["Pay 250.", "Decline."]);

@@ -140,7 +140,8 @@ pub use self_chat::*;
 // v64: Optional complete first-result action values.
 // v65: Combined Blue Magic source records and complete action values.
 // v66: Optional received opaque prefix bytes accompany Blue Magic selections.
-pub const PROTOCOL_VERSION: u32 = 66;
+// v67: DialogState.default_choice carries the event script's opening selection row.
+pub const PROTOCOL_VERSION: u32 = 67;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1798,6 +1799,11 @@ pub struct DialogState {
     /// The session counts it down and advances exactly like a key press.
     #[serde(default)]
     pub auto_advance: Option<u8>,
+    /// Row an event selection opens on, from the script's QUERY instruction.
+    /// `None` for frames no event script authored; those keep the client's
+    /// remembered row.
+    #[serde(default)]
+    pub default_choice: Option<u32>,
 }
 
 fn cancel_armed_default() -> bool {
@@ -2858,7 +2864,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 66;
+        const VERSION: u32 = 67;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

@@ -142,13 +142,21 @@ pub enum DialogPrompt {
     /// seconds, no key press needed (the cutscene narration's timed
     /// progression).
     Auto { seconds: u8 },
+    /// No continue-prompt code anywhere in the entry: the text prints and the
+    /// script runs on without input. Observed on the pinned reference, where
+    /// such a line appears together with the menu that follows it
+    /// (docs/event-homepoint-live-observations.json).
+    Unprompted,
 }
 
 impl DialogPrompt {
-    /// The auto-advance seconds, `None` for a manual prompt.
+    /// Seconds the frame holds before it advances on its own: the authored
+    /// count for an auto prompt, zero for an unprompted entry, `None` for a
+    /// manual prompt.
     pub fn auto_seconds(self) -> Option<u8> {
         match self {
             Self::Auto { seconds } => Some(seconds),
+            Self::Unprompted => Some(0),
             Self::Manual => None,
         }
     }
@@ -471,8 +479,9 @@ impl StringDat {
     /// text (the first NUL-terminated sub-string) governs — `7F 31/32/33/37`
     /// waits for a key press, `7F 34/35/36 NN` self-advances after `NN`
     /// seconds (research/cexi-docs/dialog/format.md). A line whose last
-    /// segment carries no prompt of its own, and an entry with no prompt code
-    /// at all, wait manually. The zone-235 census: 14,614 manual-prompt
+    /// segment carries no prompt of its own waits manually. An entry with no
+    /// prompt code at all is [`DialogPrompt::Unprompted`]. The zone-235 census,
+    /// taken before unprompted entries were separated: 14,614 manual-prompt
     /// entries, 17 auto-prompt (the Bastok intro narration at 5–7 s, plus a
     /// handful of quest lines), and zero of the 560 menus.
     pub fn prompt(&self, index: usize) -> Option<DialogPrompt> {
@@ -540,10 +549,10 @@ impl StringDat {
                 _ => i += 1,
             }
         }
-        Some(if text_since_prompt {
-            DialogPrompt::Manual
-        } else {
-            prompt.unwrap_or(DialogPrompt::Manual)
+        Some(match prompt {
+            None => DialogPrompt::Unprompted,
+            Some(_) if text_since_prompt => DialogPrompt::Manual,
+            Some(prompt) => prompt,
         })
     }
 }
@@ -793,9 +802,10 @@ mod tests {
         let dat = StringDat::parse(&synth(&[entry])).expect("parse");
         assert_eq!(dat.prompt(0), Some(DialogPrompt::Manual));
 
-        // No prompt code at all: manual, like retail's standard.
+        // No prompt code at all: the line does not hold for input.
         let dat = StringDat::parse(&synth(&[b"Just a line\x00\x07"])).expect("parse");
-        assert_eq!(dat.prompt(0), Some(DialogPrompt::Manual));
+        assert_eq!(dat.prompt(0), Some(DialogPrompt::Unprompted));
+        assert_eq!(DialogPrompt::Unprompted.auto_seconds(), Some(0));
 
         // The position prefix and its parameter NUL must not confuse the walk:
         // set_x(80) is `02 50 00`, and the auto prompt after the text governs.

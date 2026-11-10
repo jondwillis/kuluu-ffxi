@@ -1099,6 +1099,11 @@ pub struct DialogState {
     /// The session counts it down and advances exactly like a key press.
     #[serde(default)]
     pub auto_advance: Option<u8>,
+    /// Row an event selection opens on, from the script's QUERY instruction.
+    /// `None` for frames no event script authored; those keep the client's
+    /// remembered row.
+    #[serde(default)]
+    pub default_choice: Option<u32>,
 }
 
 fn cancel_armed_default() -> bool {

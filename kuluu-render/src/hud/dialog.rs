@@ -519,6 +519,7 @@ mod tests {
             speaker_index: None,
             contains_item: false,
             auto_advance: None,
+            default_choice: None,
         }
     }
 

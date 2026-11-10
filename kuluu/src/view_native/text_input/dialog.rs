@@ -89,7 +89,8 @@ pub fn dialog_mode_sync_system(
         return;
     };
     let first_row = dialog.and_then(default_grid_choice).unwrap_or_default();
-    if let Some(row) = cursors.switch(dialog.map(frame_id), cursor.cursor, first_row) {
+    let authored = dialog.and_then(|d| d.default_choice);
+    if let Some(row) = cursors.switch(dialog.map(frame_id), cursor.cursor, first_row, authored) {
         cursor.cursor = row;
     }
 }

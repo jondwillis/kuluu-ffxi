@@ -35,6 +35,9 @@ pub struct DialogFrame {
     /// is a branch the player must pick, and the zone-235 census found no
     /// auto-prompt menu among its 560.
     pub prompt: DialogPrompt,
+    /// Row the selection opens on: the QUERY instruction's authored default.
+    /// Zero for a frame with no choices.
+    pub default_choice: u32,
 }
 
 /// Result of advancing the dialog one step. Not `Eq`: [`PendingTag::SendXzy`]
@@ -76,6 +79,8 @@ pub struct DialogRunner {
     vm: EventVm,
     pending: Pending,
     published_frames: Vec<DialogFrame>,
+    /// The selection frame last handed to the host and still unanswered.
+    shown_choice: Option<DialogFrame>,
 }
 
 impl DialogRunner {
@@ -92,6 +97,7 @@ impl DialogRunner {
             vm: EventVm::start(block, event_id, speaker_index, params)?,
             pending: Pending::Start,
             published_frames: Vec::new(),
+            shown_choice: None,
         })
     }
 
@@ -147,6 +153,7 @@ impl DialogRunner {
     /// `choice` is the selected option index for a menu frame (`None` cancels);
     /// it is ignored for a message frame and on the first call.
     pub fn advance(&mut self, choice: Option<u32>, strings: &StringDat) -> DialogStep {
+        self.shown_choice = None;
         match self.pending {
             Pending::Message => self.vm.dismiss_message(),
             Pending::Choice => self.vm.select_choice(choice),
@@ -262,7 +269,16 @@ impl DialogRunner {
             return DialogStep::Waiting;
         }
         self.vm.tick(dt_secs);
-        self.run(strings)
+        // Other event tasks can keep the VM runnable while a selection is open.
+        // The open selection is already on screen; only a changed frame is news.
+        let shown = self.shown_choice.take();
+        match self.run(strings) {
+            DialogStep::Frame(frame) if shown.as_ref() == Some(&frame) => {
+                self.shown_choice = shown;
+                DialogStep::Waiting
+            }
+            step => step,
+        }
     }
 
     /// The server acknowledged the pending tag (s2c PENDINGNUM/PENDINGSTR):
@@ -395,6 +411,7 @@ impl DialogRunner {
                         .prompt(m.message_id as usize)
                         .unwrap_or(DialogPrompt::Manual),
                     params: m.params,
+                    default_choice: 0,
                 }
             }));
             if published {
@@ -419,6 +436,7 @@ impl DialogRunner {
                         prompt: strings
                             .prompt(m.message_id as usize)
                             .unwrap_or(DialogPrompt::Manual),
+                        default_choice: 0,
                     });
                 }
                 StepResult::AwaitMessageAck
@@ -430,13 +448,16 @@ impl DialogRunner {
                 StepResult::AwaitChoice(c) => {
                     self.pending = Pending::Choice;
                     let (text, choices) = choice_text(strings, c.message_id, &c.params);
-                    return DialogStep::Frame(DialogFrame {
+                    let frame = DialogFrame {
                         speaker_index: Some(c.speaker_index),
                         text,
                         choices,
                         params: c.params,
                         prompt: DialogPrompt::Manual,
-                    });
+                        default_choice: c.default_index,
+                    };
+                    self.shown_choice = Some(frame.clone());
+                    return DialogStep::Frame(frame);
                 }
                 StepResult::Done => {
                     return match self.vm.completion_result() {
@@ -613,9 +634,9 @@ mod tests {
     }
 
     /// A message frame carries the continue-prompt code of its entry: the
-    /// Bastok narration's `7F 34 NN` auto-advances after NN seconds, while a
-    /// `7F 31` line and a line with no prompt code wait for a key press
-    /// (research/cexi-docs/dialog/format.md).
+    /// Bastok narration's `7F 34 NN` auto-advances after NN seconds, a `7F 31`
+    /// line waits for a key press (research/cexi-docs/dialog/format.md), and a
+    /// line with no prompt code does not hold for input.
     #[test]
     fn message_frames_carry_the_entry_prompt() {
         let strings = strings_with(&[
@@ -640,7 +661,7 @@ mod tests {
         let DialogStep::Frame(frame) = r.advance(None, &strings) else {
             panic!("the prompt-less line should be a frame");
         };
-        assert_eq!(frame.prompt, DialogPrompt::Manual);
+        assert_eq!(frame.prompt, DialogPrompt::Unprompted);
         assert!(matches!(
             finish_after_input(&mut r, &strings),
             DialogStep::Ended { .. }

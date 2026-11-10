@@ -7205,6 +7205,7 @@ fn decode_event_0x032(data: &[u8]) -> Option<crate::state::DialogState> {
         speaker_index: None,
         contains_item: false,
         auto_advance: None,
+        default_choice: None,
     })
 }
 
@@ -7257,6 +7258,7 @@ fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
         speaker_index: None,
         contains_item: false,
         auto_advance: None,
+        default_choice: None,
     })
 }
 
@@ -7298,6 +7300,7 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
         speaker_index: None,
         contains_item: false,
         auto_advance: None,
+        default_choice: None,
     })
 }
 
