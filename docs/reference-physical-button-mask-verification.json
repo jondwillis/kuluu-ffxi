@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-lg9.9.1.1",
+  "scope": "Host message translation from admitted SDL events. Original game mouse-policy acceptance remains separate.",
+  "reference_patch": {
+    "base": "e6784021f3b6d9053992a0f8318f79777f5bf15e",
+    "commit": "8e689dd2eb95b296a67f5122c1a2528051d65a48",
+    "branch": "codex/physical-mouse-button-masks",
+    "worktree": "/private/tmp/kuluu-reference-physical-masks-20261109",
+    "main_pin_unchanged": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "packaged_apps": "Existing executables remain unchanged. No app build or live trial occurred."
+  },
+  "defect": {
+    "reproduction": "Actual pump, window queue and guest-call dispatch received pump-final physical state for batched events.",
+    "before_masks": [
+      3,
+      3,
+      0,
+      0
+    ],
+    "after_masks": [
+      1,
+      3,
+      1,
+      0
+    ]
+  },
+  "architecture": {
+    "owner": "Existing user32 message translator and admitted DirectInput state.",
+    "change": "Physical and handoff messages read admitted button state without consuming deltas. Controlled messages retain their logical mask.",
+    "preserved": "Overlay filtering, modifiers, coordinates, release records, retry payloads and callback barriers retain their existing owners."
+  },
+  "verification": {
+    "agent_checks": "Twelve added scenarios, host/Lua/agreement/four fake-MCP checks, strict production syntax and ASan/UBSan passed.",
+    "root_checks": "Reviewed source and comments; independently reran the complete host/Lua/fake-MCP suite.",
+    "source_sha256": {
+      "runtime/portable/user32.c": "a90d7098637f1048451deb32e2ac5db25ba2bd24647784a4f14526be47ea3360",
+      "tests/pointer_control_test.c": "e32b08ce7cad2b641c732b8e6e265463b7d8784a895f6d30e1ecc696c1915c81",
+      "docs/pointer-control.md": "16717236b0e6a1277b8634fe2f4b1787560d6f7602bf45b4daf6df57b9383d20",
+      "tools/test_pointer.py": "3d77374c6d652058c2634551163d908f07b1db4eb739da50fa02dfe9cfa0790a",
+      "runtime/portable/input.c": "ae2f4652d275fff65f10c8527155424a813194ddea1d02edebf50850b0ddee30"
+    },
+    "sealed_artifacts": 13,
+    "artifact_manifest_sha256": "6ccb42cd9de9acab855782d61e6317c56a5bf6d3ded4b0248d060d2674ed4bc7",
+    "root_suite_log_sha256": "e0f1b4c340c40b9137eed7c320b61d58d3aec71bc3a9004441701a814085c6d6"
+  },
+  "evidence_root": "artifacts/mouse-camera-recovery-20261109/physical-button-masks",
+  "limits": [
+    "Left, right and middle button masks are covered. Extended mouse buttons remain outside this correction.",
+    "The controlled C01 trial did not establish walking. This physical-input fix does not explain that result.",
+    "Original movement gates and live acceptance remain open under kuluu-next-lg9.9.1 and kuluu-next-lg9.10."
+  ]
+}
