@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-ufqm",
+  "native_base": "ea5b57c",
+  "scope": "Native dormant-system removal. No game client, rendered capture or reference comparison.",
+  "decision": {
+    "presenter": "Production keeps the existing billboard ensure/update pass and NameplateFinalPassPlugin. No screen-space presenter is selected by native bootstrap.",
+    "removal": "Remove the unreachable native navmesh occluder and its bootstrap registration. Do not repair its self query or activate another visibility writer.",
+    "library": "Keep the public screen-space label helper and its existing renderer support. External callers remain outside this native integration audit.",
+    "architecture": "ViewerCorePlugin and NameplateFinalPassPlugin retain existing presentation ownership. Selectable provider/presenter extraction remains in kuluu-next-7m8.18."
+  },
+  "evidence": {
+    "prior_audit": "docs/nameplate-occlusion-reachability-native-observations.json",
+    "self_anchor": "sync_entities_system attaches IsSelf to the same WorldEntity actor. The deleted occluder required IsSelf without WorldEntity.",
+    "spawning": "Production spawning uses update_nameplate_billboards_system. The only direct spawn_nameplate caller in both source trees is its library unit test.",
+    "visibility": "The deleted system wrote only ScreenSpaceNameplateVisibility. Removing its registration cannot change billboard visibility through that query.",
+    "cleanup": "Billboard entities, UI helpers, scene synchronization and existing cleanup code are unchanged.",
+    "causality": "Prior observations already limit the synthetic visibility conflict to its fixture. They do not identify the user recording cause."
+  },
+  "verification": {
+    "commands": [
+      "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py check -p kuluu --lib --locked",
+      "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py test -p kuluu-render --lib nameplate --locked",
+      "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py test -p kuluu-render --lib entity_sync_ --locked",
+      "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py clippy -p kuluu --lib --locked -- -D warnings -A clippy::disallowed_methods",
+      "git diff --check"
+    ],
+    "results": [],
+    "comment_review": "No source comments or rustdoc added or edited. Reviewed the verification prose for scope and causal limits.",
+    "source_sha256": {
+      "kuluu/src/view_native/mod.rs": "3688ad7bf0ab5cbc8296ef2edc5688e0fd3303601ef19738b275b1eef9a5ae1d",
+      "kuluu-render/src/nameplate.rs": "8f23f4975999b599863f3c6558b8d51fc1a18ee40356a35fd39ca0ab682370c8",
+      "kuluu-render/src/scene.rs": "9b4a99a54d98d2c67407e86d8d6d1e45ee744b0f23eebfe1198fe2887a43e8f6",
+      "kuluu-render/src/nameplate_billboard.rs": "d893513d7404571c5d2420a3b2b89eeddfb87976fb65386a092bf547187c3d86",
+      "kuluu-render/src/lib.rs": "ef3943082bc453d9658591cedd9762d57ec0718ef4b5ff604683d2f7f7c83f07"
+    }
+  },
+  "remaining_acceptance": [
+    "User movement-scene reproduction and matched reference appearance remain open in kuluu-next-s03a.",
+    "No runtime selection or live screen-space integration is introduced or claimed.",
+    "Full selectable nameplate composition remains open in kuluu-next-7m8.18."
+  ]
+}

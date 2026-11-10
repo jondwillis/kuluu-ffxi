@@ -28,7 +28,6 @@ pub mod launcher_ui;
 pub mod locked_camera;
 pub mod logout_flow;
 pub mod model_viewer;
-pub mod nameplate_occlude;
 mod navmesh;
 pub mod navmesh_overlay;
 pub mod perf_hud;
@@ -785,13 +784,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_systems(
         Update,
         camera_collision::draw_camera_collision_debug
-            .after(camera_collision::resolve_camera)
-            .run_if(in_state(AppPhase::InGame)),
-    );
-
-    app.add_systems(
-        PostUpdate,
-        nameplate_occlude::occlude_nameplates_system
             .after(camera_collision::resolve_camera)
             .run_if(in_state(AppPhase::InGame)),
     );
