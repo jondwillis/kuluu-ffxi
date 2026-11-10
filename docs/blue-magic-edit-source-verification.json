@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-xfr0.3",
+  "implementation_commit": "a5e61fa6f1bbf920ae3eddb721ed64832d701d09",
+  "scope": "Scoped metadata publication only. No editor, game command, app build or live source probe.",
+  "source_sha256": {
+    "kuluu-snapshot/src/self_blue_magic.rs": "01224059d602ba85717b98f5b075eb9996e959919619c06947f4d22c019822be",
+    "kuluu-snapshot/src/lib.rs": "04eda2b8f93787cd35640c0571ecb507ef3bf6d77c0f2229242890f8b09e3104",
+    "kuluu-session/src/blue_magic_sources.rs": "841f7f7cf6f8457694b6fb55d73a2a430ecb71f2396cca9eea5f84c8bb77374a",
+    "kuluu-session/src/state/tests.rs": "330a733e44efb1ea41dee0eefc7dbbaff1f8e1e052df444501c9a4fe6f34593a",
+    "kuluu/src/view_native/text_input/catalogue_menu.rs": "2c6a6291e91e0bc84052b3812eacdbb6d644e9a4bc1149775eaeb76b536587e9"
+  },
+  "protocol_version": 66,
+  "behavior": [
+    "Complete received Blue records publish opaque prefix bytes with the same selection and scope.",
+    "Metadata-only changes increment the publication revision; identical duplicates remain suppressed.",
+    "Legacy JSON lacks edit metadata. Initialized and unknown sources do not manufacture it.",
+    "Existing retirement and job-contradiction paths retain ownership."
+  ],
+  "checks": {
+    "session_passed": 833,
+    "snapshot_passed": 37,
+    "existing_ignored": 2,
+    "strict_production_clippy": true,
+    "native_test_compilation_features": [
+      "native-window",
+      "relay"
+    ],
+    "receipt": "artifacts/blue-magic-edit-source-20261110/receipt.json",
+    "receipt_sha256": "5c8c1e3c956bf82072b0aec92dea4b562edbf8b286a98e2df546f8ca0bb10897",
+    "logs": [
+      {
+        "command": "python3 scripts/cargo.py test -p kuluu-snapshot -p kuluu-session --lib --locked --target-dir /Users/jon/src/kuluu/target/idx-check -j4",
+        "exit_code": 0,
+        "log": {
+          "path": "/Users/jon/src/kuluu/artifacts/blue-magic-edit-source-20261110/tests-final.log",
+          "sha256": "e1caf34a7a0e5db06937d65d7d5bcd75f97d921b2a9a171e0e8bf1e3417b7cf1"
+        }
+      },
+      {
+        "command": "python3 scripts/cargo.py clippy -p kuluu-snapshot -p kuluu-session --lib --locked --target-dir /Users/jon/src/kuluu/target/idx-check -j4 -- -D warnings",
+        "exit_code": 0,
+        "log": {
+          "path": "/Users/jon/src/kuluu/artifacts/blue-magic-edit-source-20261110/clippy.log",
+          "sha256": "723c3fdc22cd294a477c6aaf633cb1ab4f9b6e17ea79a64c39b9a18e630d79a0"
+        }
+      },
+      {
+        "command": "python3 scripts/cargo.py check -p kuluu --tests --features native-window,relay --locked --target-dir /Users/jon/src/kuluu/target/idx-check -j4",
+        "exit_code": 0,
+        "log": {
+          "path": "/Users/jon/src/kuluu/artifacts/blue-magic-edit-source-20261110/native-tests-check.log",
+          "sha256": "f7ebc941764bc3f2c64f165009e50cc25d539253965e121dbfce8dd941f13dc7"
+        }
+      }
+    ],
+    "initial_sandbox_attempt": "Local socket fixtures lacked bind permission. The preserved escalated final run passed."
+  },
+  "remaining": [
+    "Consume the scoped metadata in the future editor and command owner.",
+    "Qualify remaining capacity/cost source joins and paired gameplay."
+  ]
+}
