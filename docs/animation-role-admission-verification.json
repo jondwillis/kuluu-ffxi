@@ -110,9 +110,17 @@
   "comment_review": "Own changed comments reviewed against project policy; no reference-fidelity claim added.",
   "limits": [
     "Parent runtime request inventory, necessity qualification, rendered output and live motion acceptance remain open.",
-    "Hot switching is unsupported; this source slice does not implement a downgrade or reset valid motions.",
-    "No new binary research, game launch, account/input/server operation or app build occurred.",
-    "The protected cb014a24 executable and main source tree were not changed.",
-    "Root owns final combined native integration verification. No new target directory or manual cache cleanup was used."
-  ]
+    "Hot switching is unsupported; valid motions are preserved on conflicting configuration.",
+    "The independent implementation session performed no binary research or runtime trial.",
+    "Root integrated the source and built the native app using the existing idx-check target."
+  ],
+  "integration": {
+    "main_commit": "c59742f97d26f7ce3c5226244eb556cf67387e9f",
+    "combined_source_commit": "4bba0d20d015425f04189aec81974838a328903a",
+    "combined_build_receipt": "artifacts/probe-publication-context-20261109/final-combined-build-result.json",
+    "combined_build_receipt_sha256": "49fe9dc0a55967348470ebb4dddca26a1f93470ca860798e60081092799fa7a1",
+    "executable_sha256": "5cb2d1e2e31d448bcd999af5dee7c352f97350b696541ade0bfaf7d4d5293a2e",
+    "root_review": "Reviewed production changes, admission tests, composition checks, public contract identity and sealed evidence.",
+    "scope": "Source admission and native build only; runtime motion fidelity remains in parent48wt."
+  }
 }
