@@ -55,7 +55,7 @@ pub struct ChatPanelDecay {
     pub next_drop_secs: f32,
     /// Rows drawn now; eases down to `shown_rows` one row per [`ROW_STEP_SECS`].
     pub drawn_rows: f32,
-    /// Bottom rows holding text; the rest are blank.
+    /// Bottom rows permitted to draw ink; other rows retain text for measurement.
     pub filled_rows: usize,
 }
 
@@ -502,7 +502,7 @@ pub fn update_chat_panel(
         &RelativeCursorPosition,
         &Children,
     )>,
-    rows: Query<(&ChatRow, &Children, &ComputedNode), Without<ChatPanel>>,
+    mut rows: Query<(&ChatRow, &Children, &ComputedNode, &mut Visibility), Without<ChatPanel>>,
     body_q: Query<Option<&Children>, With<ChatRowBody>>,
     mut span_q: Query<(&mut TextSpan, &mut TextColor), With<ChatRowSpan>>,
     graphics: Res<GraphicsSettings>,
@@ -556,15 +556,16 @@ pub fn update_chat_panel(
         // Bottom-up logical row heights: the newest line is the last slot.
         let mut row_px = [FALLBACK_ROW_PX; EXPANDED_ROWS];
         for child in panel_children.iter() {
-            if let Ok((row, _, computed)) = rows.get(child) {
+            if let Ok((row, _, computed, _)) = rows.get(child) {
                 let h = computed.size().y * computed.inverse_scale_factor();
                 if h > 0.0 {
                     row_px[EXPANDED_ROWS - 1 - row.slot] = h;
                 }
             }
         }
-        let compact_limit = height_limit.min(PANEL_MAX_HEIGHT_PX) - PANEL_CHROME_PX;
-        let cap = row_px
+        let compact_height_limit = height_limit.clamp(0.0, PANEL_MAX_HEIGHT_PX);
+        let compact_limit = compact_height_limit - PANEL_CHROME_PX;
+        let mut cap = row_px
             .iter()
             .scan(0.0, |used, h| {
                 *used += h;
@@ -578,6 +579,20 @@ pub fn update_chat_panel(
                 .accepts_in_layout(l.channel, graphics.chat_layout)
                 && crate::snapshot::chat_line_visible(l.channel, graphics.debug_chat)
         };
+        // A positive viewport can clip the newest line when no complete row fits.
+        if cap == 0
+            && compact_limit > 0.0
+            && all
+                .get_or_insert_with(|| rendered_chat(&state))
+                .iter()
+                .rev()
+                .copied()
+                .filter(|line| accepts(line))
+                .nth(scroll_offset)
+                .is_some()
+        {
+            cap = 1;
+        }
         if refill {
             let arrived = new_panel_lines(&state, &decay, accepts);
             decay.seen_server = state.snapshot.chat_base_seq + state.snapshot.chat.len() as u64;
@@ -596,7 +611,7 @@ pub fn update_chat_panel(
             let part = decay.drawn_rows.fract();
             let rows_h: f32 =
                 row_px[..whole].iter().sum::<f32>() + row_px.get(whole).map_or(0.0, |h| h * part);
-            PANEL_CHROME_PX + rows_h
+            (PANEL_CHROME_PX + rows_h).min(compact_height_limit)
         };
         let want_h = Val::Px(target_h);
         if node.height != want_h {
@@ -609,8 +624,7 @@ pub fn update_chat_panel(
         };
         visibility.set_if_neq(want_visibility);
 
-        // Rows past the drawn count stay blank, so none shows in the top
-        // padding; refill when that count changes.
+        // Hidden rows retain their intrinsic text height so clipping cannot change the next capacity calculation.
         let filled_rows = if chat_expanded {
             EXPANDED_ROWS
         } else {
@@ -629,14 +643,14 @@ pub fn update_chat_panel(
 
         // Fill the pre-spawned rows newest at the bottom; the panel height and
         // overflow clip window the drawn rows, and expand reveals the rest.
-        let visible: Vec<Option<&ChatLine>> = (0..EXPANDED_ROWS)
+        let row_lines: Vec<Option<&ChatLine>> = (0..EXPANDED_ROWS)
             .rev()
             .map(|i| {
                 let n = filtered.len();
                 let newest_visible = n.checked_sub(1 + scroll_offset);
                 match newest_visible {
                     Some(top) => {
-                        if i <= top && i < filled_rows {
+                        if i <= top {
                             Some(filtered[top - i])
                         } else {
                             None
@@ -648,10 +662,15 @@ pub fn update_chat_panel(
             .collect();
 
         for child in panel_children.iter() {
-            let Ok((row, row_children, _)) = rows.get(child) else {
+            let Ok((row, row_children, _, mut row_visibility)) = rows.get_mut(child) else {
                 continue;
             };
-            let line = visible.get(row.slot).copied().flatten();
+            row_visibility.set_if_neq(if EXPANDED_ROWS - 1 - row.slot < filled_rows {
+                Visibility::Inherited
+            } else {
+                Visibility::Hidden
+            });
+            let line = row_lines.get(row.slot).copied().flatten();
 
             for body_child in row_children.iter() {
                 let Ok(span_children) = body_q.get(body_child) else {
@@ -1269,6 +1288,532 @@ mod tests {
     use super::*;
 
     use kuluu_snapshot::ChatSpan;
+
+    fn configure_chat_layout_fixture(app: &mut App) {
+        use std::time::Duration;
+        app.init_resource::<SceneState>()
+            .init_resource::<GraphicsSettings>()
+            .init_resource::<ActiveChatTab>()
+            .init_resource::<ChatScroll>()
+            .init_resource::<BattleScroll>()
+            .init_resource::<DebugScroll>()
+            .init_resource::<crate::hud::party_frame::PartyFrameSettings>()
+            .init_resource::<crate::ui_font::UiFont>()
+            .insert_resource(InputMode::PassiveCursor(
+                crate::input_mode::PassiveCursorState::fresh_chat(),
+            ))
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                Duration::from_secs_f32(1.0 / 60.0),
+            ))
+            .add_systems(
+                Startup,
+                (crate::ui_font::load_ui_font, |mut commands: Commands| {
+                    commands
+                        .spawn(Node {
+                            width: Val::Px(320.0),
+                            height: Val::Px(600.0),
+                            flex_direction: FlexDirection::Column,
+                            justify_content: JustifyContent::FlexEnd,
+                            ..default()
+                        })
+                        .with_children(|parent| {
+                            spawn_panel(parent, ChatKind::Social, Display::Flex)
+                        });
+                }),
+            )
+            .add_systems(Update, update_chat_panel)
+            .add_systems(
+                PostUpdate,
+                crate::ui_font::apply_ui_font.before(bevy::ui::UiSystems::Prepare),
+            );
+        let line = |text: &str| ChatLine {
+            channel: ChatChannel::System,
+            sender: String::new(),
+            text: text.into(),
+            server_ts: 0,
+            local_seq: 0,
+            spans: vec![],
+        };
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = std::iter::once(line(
+            "A fixed older message wraps across several text lines in this narrow chat panel and must remain measured while clipped."))
+            .chain((0..9).map(|_| line("short"))).collect();
+    }
+
+    fn chat_layout_app() -> App {
+        use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::input::InputPlugin,
+            bevy::picking::PickingPlugin,
+            bevy::picking::InteractionPlugin,
+            bevy::asset::AssetPlugin::default(),
+            bevy::image::ImagePlugin::default(),
+            bevy::image::TextureAtlasPlugin,
+            bevy::text::TextPlugin,
+            bevy::ui::UiPlugin,
+        ));
+        configure_chat_layout_fixture(&mut app);
+        let physical = UVec2::new(1280, 720);
+        app.world_mut().spawn((
+            Camera2d,
+            Camera {
+                computed: ComputedCameraValues {
+                    target_info: Some(RenderTargetInfo {
+                        physical_size: physical,
+                        scale_factor: 1.0,
+                    }),
+                    ..default()
+                },
+                viewport: Some(Viewport {
+                    physical_size: physical,
+                    ..default()
+                }),
+                ..default()
+            },
+            bevy::ui::IsDefaultUiCamera,
+        ));
+        app.finish();
+        app.cleanup();
+        assert!(app.get_sub_app(bevy::render::RenderApp).is_none());
+        app
+    }
+
+    #[test]
+    #[ignore = "requires an explicit account-free Metal capture directory"]
+    fn focused_chat_layout_gpu_capture() {
+        use bevy::camera::RenderTarget;
+        use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
+        use bevy::render::render_resource::{TextureFormat, TextureUsages};
+        use bevy::render::renderer::RenderDevice;
+        use bevy::render::settings::{RenderCreation, WgpuSettings};
+        use bevy::render::view::screenshot::{save_to_disk, Screenshot};
+        let output = std::path::PathBuf::from(
+            std::env::var_os("KULUU_CHAT_CAPTURE_DIR").expect("explicit capture directory"),
+        );
+        std::fs::create_dir_all(&output).unwrap();
+        let mut app = App::new();
+        app.add_plugins(
+            DefaultPlugins
+                .set(WindowPlugin {
+                    primary_window: None,
+                    exit_condition: bevy::window::ExitCondition::DontExit,
+                    ..default()
+                })
+                .set(bevy::render::RenderPlugin {
+                    render_creation: RenderCreation::Automatic(Box::new(WgpuSettings {
+                        backends: Some(wgpu::Backends::METAL),
+                        ..default()
+                    })),
+                    synchronous_pipeline_compilation: true,
+                    ..default()
+                })
+                .disable::<bevy::winit::WinitPlugin>()
+                .disable::<bevy::audio::AudioPlugin>()
+                .disable::<PipelinedRenderingPlugin>(),
+        );
+        configure_chat_layout_fixture(&mut app);
+        if std::env::var_os("KULUU_CHAT_CAPTURE_OVERSIZED").is_some() {
+            app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
+                channel: ChatChannel::System,
+                text: "x".repeat(127),
+                ..default()
+            }];
+            app.add_systems(
+                Update,
+                (|panels: Query<&ChildOf, With<ChatPanel>>, mut nodes: Query<&mut Node>| {
+                    let root = panels.single().unwrap().parent();
+                    nodes.get_mut(root).unwrap().width = Val::Px(90.0);
+                })
+                .before(update_chat_panel),
+            );
+        }
+        if std::env::var_os("KULUU_CHAT_CAPTURE_EXPANDED").is_some() {
+            *app.world_mut().resource_mut::<InputMode>() =
+                InputMode::PassiveCursor(crate::input_mode::PassiveCursorState {
+                    chat_expanded: true,
+                    ..crate::input_mode::PassiveCursorState::fresh_chat()
+                });
+            app.world_mut().spawn(ChatArea {
+                panel_height: 600.0,
+                horizontal: false,
+            });
+        }
+        app.insert_resource(UiScale(1.0));
+        app.finish();
+        app.cleanup();
+        let target = {
+            let mut image =
+                Image::new_target_texture(1280, 720, TextureFormat::Rgba8UnormSrgb, None);
+            image.texture_descriptor.usage |= TextureUsages::COPY_SRC;
+            app.world_mut().resource_mut::<Assets<Image>>().add(image)
+        };
+        app.world_mut().spawn((
+            Camera2d,
+            IsDefaultUiCamera,
+            Camera {
+                clear_color: Color::srgb(0.08, 0.09, 0.10).into(),
+                ..default()
+            },
+            RenderTarget::Image(target.clone().into()),
+            Msaa::Off,
+        ));
+        let captures = [40, 48, 56, 64, 72, 80];
+        let mut metrics = String::from("frame,height,bottom,filled_rows\n");
+        for frame in 0..100 {
+            if captures.contains(&frame) {
+                app.world_mut()
+                    .spawn(Screenshot::image(target.clone()))
+                    .observe(save_to_disk(output.join(format!("frame-{frame:03}.png"))));
+            }
+            app.update();
+            app.world()
+                .resource::<RenderDevice>()
+                .wgpu_device()
+                .poll(wgpu::PollType::Wait {
+                    submission_index: None,
+                    timeout: Some(std::time::Duration::from_secs(10)),
+                })
+                .unwrap();
+            let world = app.world_mut();
+            let mut panels = world.query_filtered::<(&ComputedNode, &ChatPanelDecay, &UiGlobalTransform), With<ChatPanel>>();
+            let (node, decay, transform) = panels.single(world).unwrap();
+            metrics.push_str(&format!(
+                "{frame},{},{},{}\n",
+                node.size().y,
+                transform.translation.y + node.size().y / 2.0,
+                decay.filled_rows
+            ));
+        }
+        std::fs::write(output.join("metrics.csv"), metrics).unwrap();
+        for frame in captures {
+            assert!(output.join(format!("frame-{frame:03}.png")).exists());
+        }
+    }
+
+    #[test]
+    fn hidden_wrapped_chat_text_keeps_measuring_content_and_width_changes() {
+        let mut app = chat_layout_app();
+        let text = "A fixed hidden message must keep measuring and wrapping as its available width changes.";
+        let witness = app
+            .world_mut()
+            .spawn((
+                Text::new(text),
+                style::text_font(style::text_size::BODY),
+                LineHeight::Px(16.0),
+                Node {
+                    width: Val::Px(180.0),
+                    ..default()
+                },
+                Visibility::Hidden,
+            ))
+            .id();
+        for _ in 0..10 {
+            app.update();
+        }
+        let wide = app.world().get::<ComputedNode>(witness).unwrap().size().y;
+        assert!(wide > 16.0, "hidden text must have real multiline layout");
+        app.world_mut().get_mut::<Node>(witness).unwrap().width = Val::Px(90.0);
+        for _ in 0..10 {
+            app.update();
+        }
+        let narrow = app.world().get::<ComputedNode>(witness).unwrap().size().y;
+        assert!(
+            narrow > wide,
+            "hidden text must reflow after narrowing: {wide} -> {narrow}"
+        );
+        app.world_mut().get_mut::<Text>(witness).unwrap().0 = "short".into();
+        for _ in 0..10 {
+            app.update();
+        }
+        let short = app.world().get::<ComputedNode>(witness).unwrap().size().y;
+        assert!(short < narrow, "hidden text must remeasure changed content");
+        assert_eq!(
+            *app.world().get::<Visibility>(witness).unwrap(),
+            Visibility::Hidden
+        );
+    }
+
+    fn assert_focused_chat_layout_settles(hz: u32) {
+        let mut app = chat_layout_app();
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+            std::time::Duration::from_secs_f32(1.0 / hz as f32),
+        ));
+        let mut heights = Vec::new();
+        let mut bottoms = Vec::new();
+        for frame in 0..hz * 12 {
+            app.update();
+            let world = app.world_mut();
+            let mut panels =
+                world.query_filtered::<(&ComputedNode, &ChatPanelDecay, &UiGlobalTransform), With<ChatPanel>>();
+            let (computed, decay, transform) = panels.single(world).unwrap();
+            if frame > 30 {
+                heights.push((computed.size().y, decay.filled_rows));
+                bottoms.push(transform.translation.y + computed.size().y / 2.0);
+            }
+        }
+        let bounds = heights
+            .iter()
+            .map(|(height, _)| *height)
+            .fold((f32::INFINITY, 0.0_f32), |(min, max), height| {
+                (min.min(height), max.max(height))
+            });
+        eprintln!(
+            "cadence={hz}Hz settled bounds={bounds:?}, sample={:?}",
+            &heights[..20]
+        );
+        let bottom_bounds = bottoms
+            .iter()
+            .copied()
+            .fold((f32::INFINITY, 0.0_f32), |(min, max), value| {
+                (min.min(value), max.max(value))
+            });
+        eprintln!("bottom bounds={bottom_bounds:?}");
+        assert!(
+            bottom_bounds.1 - bottom_bounds.0 <= 1.0,
+            "bottom anchor must remain fixed"
+        );
+        assert!(bounds.0 > 0.0, "actual UI layout must run");
+        assert!(
+            bounds.1 - bounds.0 <= 1.0,
+            "fixed focused content must settle: {bounds:?}"
+        );
+    }
+
+    #[test]
+    fn focused_chat_layout_settles_with_fixed_wrapping_history() {
+        for hz in [30, 60] {
+            assert_focused_chat_layout_settles(hz);
+        }
+    }
+
+    fn measured_chat_bounds(app: &mut App) -> (f32, f32) {
+        let world = app.world_mut();
+        let mut panels =
+            world.query_filtered::<(&ComputedNode, &UiGlobalTransform), With<ChatPanel>>();
+        let (node, transform) = panels.single(world).unwrap();
+        (node.size().y, transform.translation.y + node.size().y / 2.0)
+    }
+
+    fn settle_chat(app: &mut App) -> (f32, f32) {
+        for _ in 0..40 {
+            app.update();
+        }
+        let expected = measured_chat_bounds(app);
+        for _ in 0..30 {
+            app.update();
+            let measured = measured_chat_bounds(app);
+            assert!(
+                (measured.0 - expected.0).abs() <= 1.0,
+                "height reversed after settling"
+            );
+            assert!(
+                (measured.1 - expected.1).abs() <= 1.0,
+                "bottom anchor moved"
+            );
+        }
+        expected
+    }
+
+    #[test]
+    fn focused_chat_layout_stays_stable_after_history_scroll_width_and_expansion_changes() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut app = chat_layout_app();
+        app.world_mut().spawn(ChatArea {
+            panel_height: 600.0,
+            horizontal: false,
+        });
+        settle_chat(&mut app);
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat.push(ChatLine {
+            channel: ChatChannel::System, text: "A newly arrived message also wraps across several lines while the focused log keeps a fixed viewport.".into(),
+            ..default()
+        });
+        settle_chat(&mut app);
+        app.world_mut().resource_mut::<ChatScroll>().rows = 2;
+        settle_chat(&mut app);
+        let root = {
+            let world = app.world_mut();
+            let mut panels = world.query_filtered::<&ChildOf, With<ChatPanel>>();
+            panels.single(world).unwrap().parent()
+        };
+        app.world_mut().get_mut::<Node>(root).unwrap().width = Val::Px(240.0);
+        settle_chat(&mut app);
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::PassiveCursor(crate::input_mode::PassiveCursorState {
+                chat_expanded: true,
+                ..crate::input_mode::PassiveCursorState::fresh_chat()
+            });
+        assert_eq!(settle_chat(&mut app).0, PANEL_EXPANDED_HEIGHT_PX);
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::PassiveCursor(crate::input_mode::PassiveCursorState::fresh_chat());
+        app.world_mut().resource_mut::<ChatScroll>().rows = 0;
+        settle_chat(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .chat
+            .clear();
+        settle_chat(&mut app);
+        app.world_mut().entity_mut(root).despawn();
+        assert_eq!(
+            app.world_mut()
+                .query::<&ChatPanelDecay>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+        app.world_mut()
+            .run_system_once(|mut commands: Commands| {
+                commands
+                    .spawn(Node {
+                        width: Val::Px(320.0),
+                        height: Val::Px(600.0),
+                        flex_direction: FlexDirection::Column,
+                        justify_content: JustifyContent::FlexEnd,
+                        ..default()
+                    })
+                    .with_children(|parent| spawn_panel(parent, ChatKind::Social, Display::Flex));
+            })
+            .unwrap();
+        settle_chat(&mut app);
+        let world = app.world_mut();
+        let mut spans = world.query::<&TextSpan>();
+        assert!(
+            spans.iter(world).all(|span| span.is_empty()),
+            "disposed rows must not retain prior history"
+        );
+    }
+
+    #[test]
+    fn oversized_newest_chat_row_stays_visible_within_existing_compact_bounds() {
+        let mut app = chat_layout_app();
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
+            channel: ChatChannel::System,
+            text: "x".repeat(127),
+            ..default()
+        }];
+        app.update();
+        let root = {
+            let world = app.world_mut();
+            let mut panels = world.query_filtered::<&ChildOf, With<ChatPanel>>();
+            panels.single(world).unwrap().parent()
+        };
+        app.world_mut().get_mut::<Node>(root).unwrap().width = Val::Px(90.0);
+        let bounds = settle_chat(&mut app);
+        assert_eq!(bounds.0, PANEL_MAX_HEIGHT_PX);
+        for _ in 0..700 {
+            app.update();
+            let (height, bottom) = measured_chat_bounds(&mut app);
+            assert!(height > PANEL_CHROME_PX && height <= PANEL_MAX_HEIGHT_PX);
+            assert_eq!(bottom, bounds.1);
+            let world = app.world_mut();
+            let mut panels = world.query_filtered::<&Visibility, With<ChatPanel>>();
+            assert_ne!(*panels.single(world).unwrap(), Visibility::Hidden);
+        }
+        let world = app.world_mut();
+        let mut rows = world.query_filtered::<(&ChatRow, &ComputedNode), Without<ChatPanel>>();
+        let newest = rows
+            .iter(world)
+            .find(|(row, _)| row.slot == EXPANDED_ROWS - 1)
+            .unwrap()
+            .1
+            .size()
+            .y;
+        assert!(
+            newest > PANEL_MAX_HEIGHT_PX,
+            "the actual wrapped row must exceed the viewport"
+        );
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        let mut previous = bounds.0;
+        for _ in 0..700 {
+            app.update();
+            let (height, bottom) = measured_chat_bounds(&mut app);
+            assert!(height <= previous + 1.0);
+            assert_eq!(bottom, bounds.1);
+            previous = height;
+        }
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::PassiveCursor(crate::input_mode::PassiveCursorState::fresh_chat());
+        assert_eq!(settle_chat(&mut app).0, PANEL_MAX_HEIGHT_PX);
+        let area = app
+            .world_mut()
+            .spawn(ChatArea {
+                panel_height: 50.0,
+                horizontal: false,
+            })
+            .id();
+        assert_eq!(settle_chat(&mut app).0, 50.0);
+        app.world_mut()
+            .get_mut::<ChatArea>(area)
+            .unwrap()
+            .panel_height = 600.0;
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::PassiveCursor(crate::input_mode::PassiveCursorState {
+                chat_expanded: true,
+                ..crate::input_mode::PassiveCursorState::fresh_chat()
+            });
+        assert_eq!(settle_chat(&mut app).0, PANEL_EXPANDED_HEIGHT_PX);
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::PassiveCursor(crate::input_mode::PassiveCursorState::fresh_chat());
+        app.world_mut()
+            .get_mut::<ChatArea>(area)
+            .unwrap()
+            .panel_height = PANEL_CHROME_PX;
+        assert_eq!(settle_chat(&mut app).0, PANEL_CHROME_PX);
+        let world = app.world_mut();
+        let mut panels = world.query_filtered::<&Visibility, With<ChatPanel>>();
+        assert_eq!(*panels.single(world).unwrap(), Visibility::Hidden);
+        app.world_mut()
+            .get_mut::<ChatArea>(area)
+            .unwrap()
+            .panel_height = PANEL_CHROME_PX + 1.0;
+        app.world_mut().resource_mut::<ChatScroll>().rows = 1;
+        settle_chat(&mut app);
+        let world = app.world_mut();
+        let mut panels = world.query_filtered::<&Visibility, With<ChatPanel>>();
+        assert_eq!(
+            *panels.single(world).unwrap(),
+            Visibility::Hidden,
+            "no clipped row without a line at the scroll offset"
+        );
+        app.world_mut().resource_mut::<ChatScroll>().rows = 0;
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .chat
+            .clear();
+        app.world_mut()
+            .get_mut::<ChatArea>(area)
+            .unwrap()
+            .panel_height = PANEL_CHROME_PX + 1.0;
+        settle_chat(&mut app);
+        let world = app.world_mut();
+        let mut panels = world.query_filtered::<&Visibility, With<ChatPanel>>();
+        assert_eq!(
+            *panels.single(world).unwrap(),
+            Visibility::Hidden,
+            "empty history must not admit a clipped row"
+        );
+    }
+
+    #[test]
+    fn unfocused_chat_layout_decays_without_height_reversals() {
+        let mut app = chat_layout_app();
+        let initial = settle_chat(&mut app);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        let mut previous = initial.0;
+        for _ in 0..700 {
+            app.update();
+            let bounds = measured_chat_bounds(&mut app);
+            assert!(
+                bounds.0 <= previous + 1.0,
+                "idle height must not regrow without new content"
+            );
+            assert!((bounds.1 - initial.1).abs() <= 1.0);
+            previous = bounds.0;
+        }
+        assert!(previous < initial.0, "two idle intervals must remove rows");
+    }
 
     #[test]
     fn unified_log_clears_hidden_selection_and_reads_combined_history() {
