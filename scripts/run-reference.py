@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 import stat
 
+from reference_stderr import capture_stderr
+
 ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / 'reference/xi-on-anything'
 DATA = REF / 'build/milestone-evidence'
@@ -139,9 +141,10 @@ def main():
     if not exe.is_file():
         ap.error(f'No reference app under {ref}/build.')
     os.chdir(ref)
-    os.execv(str(exe), [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', '58431',
-                       '--dataport', '58430', '--viewport', '58001', '--user', credentials['user'],
-                       '--data-dir', str(runtime), '--reg-final', str(registry), *profile_flags])
+    with capture_stderr():
+        os.execv(str(exe), [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', '58431',
+                           '--dataport', '58430', '--viewport', '58001', '--user', credentials['user'],
+                           '--data-dir', str(runtime), '--reg-final', str(registry), *profile_flags])
 
 
 if __name__ == '__main__':

@@ -1,5 +1,6 @@
 """Offline checks for reference profile isolation; no game or account access."""
 import os
+import contextlib
 import hashlib
 import io
 from pathlib import Path
@@ -45,7 +46,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, game, credentials = self.launcher_fixture(root)
             data = ref / 'build/milestone-evidence'
             main = REFERENCE['main']
-            with patch.dict(main.__globals__, {'ROOT': root}), \
+            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials)]), \
                     patch('os.chdir') as change_directory, patch('os.execv') as execute:
                 main()
@@ -78,7 +79,7 @@ class ReferenceProfileTests(unittest.TestCase):
                 if explicit:
                     argv += ['--reference-root', str(override)]
                 main = REFERENCE['main']
-                with patch.dict(main.__globals__, {'ROOT': root}), patch('sys.argv', argv), \
+                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext}), patch('sys.argv', argv), \
                         patch('os.chdir'), patch('os.execv') as execute:
                     main()
                 data = override / 'build/milestone-evidence'
@@ -98,7 +99,7 @@ class ReferenceProfileTests(unittest.TestCase):
                 (game / name).write_bytes(b'wrong build')
                 credentials.unlink()
                 main = REFERENCE['main']
-                with patch.dict(main.__globals__, {'ROOT': root}), \
+                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext}), \
                         patch('sys.argv', ['run-reference.py', '--credentials', str(credentials)]), \
                         patch('sys.stderr', new_callable=io.StringIO) as errors, \
                         patch('os.execv') as execute:
