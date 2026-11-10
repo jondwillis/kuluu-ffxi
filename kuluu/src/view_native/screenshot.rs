@@ -122,12 +122,16 @@ pub fn track_window_occlusion(
     let Ok((primary_entity, window)) = primary.single() else {
         return;
     };
+    let was_occluded = capture.occluded;
     for ev in events.read() {
         if ev.window == primary_entity {
             capture.occluded = ev.occluded;
         }
     }
     capture.occluded |= capture.parked;
+    if capture.occluded != was_occluded {
+        tracing::debug!(occluded = capture.occluded, "capture occlusion changed");
+    }
     if !capture.occluded {
         capture.image = None;
         return;
@@ -167,12 +171,20 @@ pub fn process_screenshot_requests(
 ) {
     // Phase 3: the capture frame was extracted last frame; return the cameras.
     if capture.captured {
+        let saved_cameras = capture.restore.len();
+        let mut restored_cameras = 0;
         for (entity, target) in std::mem::take(&mut capture.restore) {
             if let Ok((_, mut current)) = cameras.p1().get_mut(entity) {
                 *current = target;
+                restored_cameras += 1;
             }
         }
         capture.captured = false;
+        tracing::debug!(
+            cameras = restored_cameras,
+            saved_cameras,
+            "screenshot targets restored"
+        );
     }
     // Phase 2: the cameras rendered into the image last frame; read it back.
     if !capture.restore.is_empty() && !capture.captured {
@@ -203,6 +215,14 @@ pub fn process_screenshot_requests(
             .clone()
             .filter(|_| retargeted || has_window_camera)
         else {
+            tracing::debug!(
+                path = %path.display(),
+                route = "primary_window",
+                occluded = capture.occluded,
+                image_ready = capture.image.is_some(),
+                has_window_camera,
+                "screenshot admitted"
+            );
             commands
                 .spawn(Screenshot::primary_window())
                 .observe(save_to_disk(path));
@@ -237,6 +257,12 @@ pub fn process_screenshot_requests(
             capture.target = Some(target.clone());
             capture.captured = false;
         }
+        tracing::debug!(
+            path = %path.display(),
+            route = "offscreen_image",
+            retargeted_cameras = capture.restore.len(),
+            "screenshot admitted"
+        );
         if capture.captured {
             // The cameras still target the image for this frame's extraction.
             commands
