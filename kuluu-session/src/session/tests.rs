@@ -5422,6 +5422,40 @@ fn item_max_publishes_storage_facts_without_replacing_normalized_capacities() {
 /// gets a blank header (retail's no-speaker lines); an unresolvable index
 /// prints retail's missing-entity marker rather than guessing the trigger NPC.
 #[test]
+fn a_speaker_the_server_never_sent_takes_its_name_from_the_zone_list() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let mut resolver = super::NpcNameResolver::new(Some(std::sync::Arc::new(root)));
+    let mut target_cache = std::collections::HashMap::new();
+    let mut name_cache = std::collections::HashMap::new();
+    target_cache.insert(0x0400u16, 7u32);
+    name_cache.insert(7u32, "Shadecheck".to_string());
+    resolver.seed_zone(4, &mut target_cache, &mut name_cache);
+
+    let mut d = crate::state::DialogState {
+        speaker_index: Some(413),
+        ..Default::default()
+    };
+    super::attribute_event_speaker(&mut d, &target_cache, &name_cache);
+    assert_eq!(d.npc_name.as_deref(), Some("Rhalo Davigoh"));
+
+    let mut d = crate::state::DialogState {
+        speaker_index: Some(0x0400),
+        ..Default::default()
+    };
+    super::attribute_event_speaker(&mut d, &target_cache, &name_cache);
+    assert_eq!(d.npc_name.as_deref(), Some("Shadecheck"));
+
+    let mut d = crate::state::DialogState {
+        speaker_index: Some(0x0FFE),
+        ..Default::default()
+    };
+    super::attribute_event_speaker(&mut d, &target_cache, &name_cache);
+    assert_eq!(d.npc_name.as_deref(), Some("???"));
+}
+
+#[test]
 fn speaker_attribution_resolves_the_frame_speaker_not_the_trigger() {
     let mut target_cache: std::collections::HashMap<u16, u32> = std::collections::HashMap::new();
     target_cache.insert(7u16, 0x010E_60D5u32);

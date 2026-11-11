@@ -70,6 +70,26 @@ impl NpcNameResolver {
         }
         self.current.as_ref()?.lookup_by_id(npc_id)
     }
+
+    /// Gives every NPC the zone's name list covers its identity and name
+    /// before the server sends it. The reference names an event speaker
+    /// from that list when no update for the NPC has arrived. A later
+    /// server update overwrites both entries.
+    fn seed_zone(
+        &mut self,
+        zone: u16,
+        target_cache: &mut std::collections::HashMap<u16, u32>,
+        name_cache: &mut std::collections::HashMap<u32, String>,
+    ) {
+        for slot in 1..=0x0FFF_u16 {
+            let id = ffxi_dat::compose_id(zone, slot);
+            if let Some(name) = self.lookup(id) {
+                let name = name.replace('_', " ");
+                target_cache.insert(slot, id);
+                name_cache.insert(id, name);
+            }
+        }
+    }
 }
 
 /// Lazy loader for the canned-emote chat-text DialogTable (ROM/27/70); when
@@ -1195,6 +1215,7 @@ fn handle_sub_packet(
                 }
                 if login.unique_no == self_char_id {
                     *self_act_index = Some(login.act_index);
+                    npc_name_resolver.seed_zone(login.zone_no, target_cache, name_cache);
 
                     kind_cache.insert(login.unique_no, EntityKind::Pc);
 
