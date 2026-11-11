@@ -121,6 +121,7 @@ mod plugin_tests {
             .init_resource::<LockOn>()
             .init_resource::<CameraTransition>()
             .init_resource::<TabCycleStack>()
+            .init_resource::<kuluu_render::cutscene::CutsceneMode>()
             .init_resource::<kuluu_render::combat_stance::RestStance>()
             .init_resource::<kuluu_render::combat_stance::WalkMode>()
             .init_resource::<kuluu_render::hud_hide::HudHidden>()

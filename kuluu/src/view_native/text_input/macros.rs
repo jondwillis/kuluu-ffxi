@@ -147,6 +147,7 @@ fn macro_bar_input_system(
     let row = held_row(&keys).filter(|_| {
         matches!(*mode, InputMode::World)
             && !dialog::cutscene_input_locked(&cutscene_mode, &scene_state)
+            && !cutscene_mode.holds_player()
     });
     match row {
         Some(row) => bar.show(row),

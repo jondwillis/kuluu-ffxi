@@ -259,6 +259,15 @@ impl CutsceneMode {
         *self = Self::default();
     }
 
+    /// True while a running event has not released the player: the event owns
+    /// movement and the world keys, between its frames too.
+    ///
+    /// Observed in Bastok Mines event 1 on the reference: Tab, Enter, Space and Escape
+    /// inside a wait change no target, menu or chat input. Pointer input is unobserved.
+    pub fn holds_player(&self) -> bool {
+        self.active && !self.player_released
+    }
+
     /// An active session holding the camera, no 0x67/0x68 staged yet — what tests construct
     /// when they need a locked cutscene without driving the cue stream.
     /// research/XiEvents/OpCodes/0x0067.md

@@ -368,6 +368,9 @@ pub(crate) fn text_input_system(
                 if claimed.contains(&ev.logical_key) {
                     continue;
                 }
+                if cutscene_mode.holds_player() {
+                    continue;
+                }
                 if bindings.matches_logical(Action::SelectActiveWindow, &ev.logical_key) {
                     if slash_writers.graphics.chat_layout
                         != kuluu_render::graphics_settings::ChatLayout::Tabbed
@@ -3253,6 +3256,33 @@ mod cs_input_lock_tests {
             sent.is_empty(),
             "ESC must be a no-op while disarmed, got {sent:?}"
         );
+    }
+
+    /// Between the frames of a running event the world keys do nothing. The keys
+    /// return when the event releases the player.
+    #[test]
+    fn an_event_wait_holds_the_world_keys_until_the_player_is_released() {
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = gate_app(cmd_tx);
+        app.insert_resource(InputMode::World);
+        app.insert_resource(kuluu_render::cutscene::CutsceneMode::active_locked());
+
+        press(&mut app, Key::Space);
+        app.update();
+        assert!(
+            matches!(*app.world().resource::<InputMode>(), InputMode::World),
+            "the chat key must not open chat inside an event wait"
+        );
+
+        app.world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .player_released = true;
+        press(&mut app, Key::Space);
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::Chat(_)
+        ));
     }
 
     /// The gate must not overreach: with no cutscene session active (the gate

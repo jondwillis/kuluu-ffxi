@@ -996,15 +996,72 @@ mod tests {
         }
     }
 
-    #[test]
-    fn injected_keys_reach_existing_control_handlers() {
+    /// An app with the key drive and the world control handlers that read its keys.
+    fn control_handler_app(
+        queue: Arc<Mutex<Vec<KeyMsg>>>,
+        bindings: kuluu_render::keybinds::Bindings,
+    ) -> App {
         use super::super::input::{handle_input_system, AutoRun, CommandTx, TabCycleStack};
         use super::super::screenshot::ScreenshotRequest;
-        use kuluu_render::keybinds::Preset;
         use kuluu_render::{
             CameraMode, CameraTransition, ChaseCamera, CursorLockRequest, InputMode, LockOn,
             SceneState, Target,
         };
+        let (tx, _rx) = tokio::sync::mpsc::channel(1);
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::input::InputPlugin))
+            .insert_resource(KeyDriveQueue(queue))
+            .insert_resource(bindings)
+            .insert_resource(CommandTx(tx))
+            .init_resource::<super::super::gamepad_input::PadPressed>()
+            .init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .init_resource::<InputMode>()
+            .init_resource::<AutoRun>()
+            .init_resource::<CameraMode>()
+            .init_resource::<ChaseCamera>()
+            .init_resource::<CursorLockRequest>()
+            .init_resource::<LockOn>()
+            .init_resource::<CameraTransition>()
+            .init_resource::<TabCycleStack>()
+            .init_resource::<kuluu_render::cutscene::CutsceneMode>()
+            .init_resource::<super::super::input::WorldInputClaim>()
+            .init_resource::<kuluu_render::combat_stance::RestStance>()
+            .init_resource::<kuluu_render::combat_stance::WalkMode>()
+            .init_resource::<kuluu_render::hud_hide::HudHidden>()
+            .add_message::<bevy::window::WindowCloseRequested>()
+            .add_message::<ScreenshotRequest>()
+            .add_systems(PreUpdate, key_drive_system)
+            .add_systems(Update, handle_input_system);
+        app.world_mut().spawn(PrimaryWindow);
+        app
+    }
+
+    /// A running event that holds the player takes the world target keys.
+    #[test]
+    fn an_event_that_holds_the_player_takes_the_target_keys() {
+        use kuluu_render::keybinds::Preset;
+        const SELF_ID: u32 = 0xE111_0001;
+        for (released, expected) in [(false, None), (true, Some(SELF_ID))] {
+            let queue = Arc::new(Mutex::new(vec![KeyMsg::Press("F1".to_owned())]));
+            let mut app = control_handler_app(queue, Preset::Standard.bindings());
+            app.world_mut()
+                .resource_mut::<kuluu_render::SceneState>()
+                .snapshot
+                .self_char_id = Some(SELF_ID);
+            let mut cutscene = kuluu_render::cutscene::CutsceneMode::active_locked();
+            cutscene.player_released = released;
+            app.insert_resource(cutscene);
+            app.update();
+            assert_eq!(app.world().resource::<kuluu_render::Target>().id, expected);
+        }
+    }
+
+    #[test]
+    fn injected_keys_reach_existing_control_handlers() {
+        use super::super::screenshot::ScreenshotRequest;
+        use kuluu_render::keybinds::Preset;
+        use kuluu_render::{SceneState, Target};
 
         const SELF_ID: u32 = 0xE111_0001;
         let cases = [
@@ -1021,32 +1078,7 @@ mod tests {
         for preset in [Preset::Standard, Preset::Compact1, Preset::Compact2] {
             for (name, expected_target) in cases {
                 let queue = Arc::new(Mutex::new(vec![KeyMsg::Press(name.to_owned())]));
-                let (tx, _rx) = tokio::sync::mpsc::channel(1);
-                let mut app = App::new();
-                app.add_plugins((MinimalPlugins, bevy::input::InputPlugin))
-                    .insert_resource(KeyDriveQueue(queue.clone()))
-                    .insert_resource(preset.bindings())
-                    .insert_resource(CommandTx(tx))
-                    .init_resource::<super::super::gamepad_input::PadPressed>()
-                    .init_resource::<SceneState>()
-                    .init_resource::<Target>()
-                    .init_resource::<InputMode>()
-                    .init_resource::<AutoRun>()
-                    .init_resource::<CameraMode>()
-                    .init_resource::<ChaseCamera>()
-                    .init_resource::<CursorLockRequest>()
-                    .init_resource::<LockOn>()
-                    .init_resource::<CameraTransition>()
-                    .init_resource::<TabCycleStack>()
-                    .init_resource::<super::super::input::WorldInputClaim>()
-                    .init_resource::<kuluu_render::combat_stance::RestStance>()
-                    .init_resource::<kuluu_render::combat_stance::WalkMode>()
-                    .init_resource::<kuluu_render::hud_hide::HudHidden>()
-                    .add_message::<bevy::window::WindowCloseRequested>()
-                    .add_message::<ScreenshotRequest>()
-                    .add_systems(PreUpdate, key_drive_system)
-                    .add_systems(Update, handle_input_system);
-                app.world_mut().spawn(PrimaryWindow);
+                let mut app = control_handler_app(queue.clone(), preset.bindings());
                 {
                     let mut scene = app.world_mut().resource_mut::<SceneState>();
                     scene.snapshot.self_char_id = Some(SELF_ID);

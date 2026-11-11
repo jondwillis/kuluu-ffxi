@@ -261,5 +261,24 @@
       "40-adv-07.png"
     ],
     "cleanup": "native-v36 to native-v39 exited with code 0; account 1004 offline; character row restored by UPDATE."
+  },
+  "event_wait_keys": {
+    "bead": "kuluu-next-f6s0.18.42",
+    "trials": "reference-v16-mines-waitkeys then native-v41-mines-waitkeys; same character, identities and profiles as the sections above. Native executable sha256 prefix b5b6a1930a23dae5, built from the working tree that the closing commit records.",
+    "schedule": "!zone 234, 25 s wait, startEvent(1). At 30 s, inside the narration: Tab, Enter, Space, Escape, each with a state record and capture after 1.5 s. From 92 s: 40 Enter presses.",
+    "reference_observed": [
+      "Tab, Enter, Space and Escape at 30 s change no target, menu or chat input (30-wait-*-state.json) and draw no window (30-wait-*.png).",
+      "reference-v15-mines-shots: the target is empty at all 32 Enter steps inside the event. After the event ends, Enter selects an NPC."
+    ],
+    "native_before": "native-v34 and native-v40: an Enter inside a wait between dialogue frames selected Medicine Eagle (cursor, target box and selection flash at adv-07) and kept it to the end of the event.",
+    "native_after": "native-v41: no target at the four keys at 30 s or at any Enter inside the event (adv-00 to adv-35). After the event ends, Enter selects an NPC.",
+    "rule": "While an event is active and has not released the player, world-mode keys do nothing. Dialogue frames and menus opened by the event keep their own input.",
+    "unverified": [
+      "Pointer targeting during an event wait.",
+      "Which NPC the first Enter after the event selects: Griselda in the reference, Emaliveulaux in native; the events ended at different steps.",
+      "Events that release the player (0x20) were not exercised live; the unit tests cover the release.",
+      "Native input mode reads world after Escape in the narration; the reference has no equivalent record."
+    ],
+    "cleanup": "Reference and native trials exited with code 0; account 1004 offline; character row restored by UPDATE."
   }
 }

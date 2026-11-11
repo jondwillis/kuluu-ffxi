@@ -647,6 +647,7 @@ pub fn handle_input_system(
     mut tab_stack: ResMut<TabCycleStack>,
     mut hud_capture: HudCaptureParams,
     mut world_claim: ResMut<WorldInputClaim>,
+    cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
 ) {
     // Taken first so a claim never outlives its frame.
     let world_claimed = std::mem::take(&mut world_claim.0);
@@ -709,9 +710,9 @@ pub fn handle_input_system(
         return;
     }
 
-    // A modal world consumer (fishing) took this frame's keys: they take
-    // priority over chat/menu/targeting.
-    if world_claimed {
+    // A modal world consumer (fishing) took this frame's keys, or a running event
+    // holds the player: both take priority over chat/menu/targeting.
+    if world_claimed || cutscene.holds_player() {
         return;
     }
 
@@ -1117,8 +1118,7 @@ pub fn dispatch_movement_system(
         return;
     }
 
-    let dialog_driven = matches!(*mode, InputMode::Dialog(_))
-        || (env.cutscene.active && !env.cutscene.player_released);
+    let dialog_driven = matches!(*mode, InputMode::Dialog(_)) || env.cutscene.holds_player();
     let snapshot_driven =
         snapshot_drives_movement(state.snapshot.current_goal.as_ref()) || dialog_driven;
     if snapshot_driven || prediction.snapshot_driven {
