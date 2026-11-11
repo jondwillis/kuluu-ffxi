@@ -250,8 +250,9 @@ pub struct BillboardAspect {
     /// Texture rows of one name line, the unit the on-screen size is set in.
     pub line_px: f32,
 
-    /// Texture rows of the HP strip under the text.
-    pub strip_px: f32,
+    /// Texture rows from the anchor up to the line's center. A negative
+    /// value hangs the line under the anchor.
+    pub line_lift_px: f32,
 
     /// The texture is in square glyph units and the plate stretches across
     /// with the window's aspect, as the letter cells do.
@@ -305,7 +306,7 @@ pub fn spawn_nameplate_billboard(
                 height: 1,
                 text_center_y_px: 0.0,
                 line_px: 1.0,
-                strip_px: 0.0,
+                line_lift_px: 0.0,
                 window_shaped: false,
             },
             Mesh3d(mesh_handle),
@@ -573,7 +574,7 @@ pub fn update_nameplate_billboards_system(
                     line_px,
                     aspect.height,
                     aspect.text_center_y_px,
-                    aspect.strip_px,
+                    aspect.line_lift_px,
                 );
                 transform.translation = head_pos + Vec3::from(cam_t.up()) * rise;
                 transform.rotation = cam_t.rotation;
@@ -709,7 +710,7 @@ pub fn update_nameplate_billboards_system(
         aspect.height = new_img.image.height();
         aspect.text_center_y_px = new_img.text_center_y_px;
         aspect.line_px = new_img.line_px;
-        aspect.strip_px = new_img.strip_px;
+        aspect.line_lift_px = new_img.line_lift_px;
         aspect.window_shaped = new_img.window_shaped;
         mat_data.base_color_texture = Some(images.add(new_img.image));
         if np.rastered.is_none() {
@@ -786,20 +787,23 @@ pub fn legibility_scale_for_view_depth(view_depth_yalms: f32) -> Option<f32> {
     scale_for_view_depth(view_depth_yalms).map(|s| s.max(NAMEPLATE_MIN_DEPTH_SCALE))
 }
 
-/// On-screen height of a plate's name line at this view depth, in the units
-/// of `viewport_height`. The line is centred on the plate's anchor.
-pub fn line_height_on_screen(
+/// How far the top of a plate's name line sits above its anchor on screen
+/// at this view depth, in the units of `viewport_height`. `None` when the
+/// plate is not drawn at that depth.
+pub fn line_top_above_anchor(
     lettering: NameplateLettering,
     view_depth_yalms: f32,
     viewport_height: f32,
 ) -> Option<f32> {
-    let scale = match lettering {
+    match lettering {
         NameplateLettering::Legible => {
-            legibility_scale_for_view_depth(view_depth_yalms)? * NAMEPLATE_LEGIBILITY_SCALE
+            let scale =
+                legibility_scale_for_view_depth(view_depth_yalms)? * NAMEPLATE_LEGIBILITY_SCALE;
+            Some(viewport_height * NAME_LINE_SCREEN_FRACTION * scale / 2.0)
         }
-        NameplateLettering::ShapeGroup => scale_for_view_depth(view_depth_yalms)?,
-    };
-    Some(viewport_height * NAME_LINE_SCREEN_FRACTION * scale)
+        // The letter cell hangs from the anchor.
+        NameplateLettering::ShapeGroup => scale_for_view_depth(view_depth_yalms).map(|_| 0.0),
+    }
 }
 
 pub fn scale_for_view_depth(view_depth_yalms: f32) -> Option<f32> {
@@ -818,7 +822,7 @@ pub fn scale_for_view_depth(view_depth_yalms: f32) -> Option<f32> {
 
 /// The lift the quad center needs so the text line — not the center of the
 /// icon-padded box — sits at the same anchor-relative height on every plate.
-/// Zero for a bare plate (its box center already is the anchor, the
+/// Zero for a bare legible plate (its box center already is the anchor, the
 /// always-present HP strip balancing the outline pad), nonzero once an icon's
 /// overhang grows the box asymmetrically: the name never moves, the overhang
 /// just extends the box around it.
@@ -827,10 +831,9 @@ fn quad_center_rise(
     line_px: f32,
     texture_height: u32,
     text_center_y_px: f32,
-    hp_strip: f32,
+    line_lift_px: f32,
 ) -> f32 {
-    line_world * (hp_strip * 0.5 - (texture_height.max(1) as f32 * 0.5 - text_center_y_px))
-        / line_px
+    line_world * (line_lift_px - (texture_height.max(1) as f32 * 0.5 - text_center_y_px)) / line_px
 }
 
 pub fn target_alpha_pulse(frame: u32) -> f32 {
@@ -977,7 +980,7 @@ struct PlateImage {
     image: Image,
     text_center_y_px: f32,
     line_px: f32,
-    strip_px: f32,
+    line_lift_px: f32,
     window_shaped: bool,
 }
 
@@ -1066,16 +1069,22 @@ fn rasterize_shape_group_plate(
         );
     }
 
-    Some(finish_plate(
-        pixels,
-        width,
-        text_height,
-        hp_pct,
-        SHAPE_HP_STRIP,
-        line_center_y,
-        NAME_LINE_HEIGHT_UNITS * t,
-        true,
-    ))
+    Some(PlateImage {
+        // The reference rests the top edge of the letter cell on the anchor,
+        // measured on the local name and on two reduced NPC names. Marks rise
+        // above it.
+        line_lift_px: -cell.height_units / 2.0 * t,
+        ..finish_plate(
+            pixels,
+            width,
+            text_height,
+            hp_pct,
+            SHAPE_HP_STRIP,
+            line_center_y,
+            NAME_LINE_HEIGHT_UNITS * t,
+            true,
+        )
+    })
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1341,7 +1350,7 @@ fn finish_plate(
         image,
         text_center_y_px,
         line_px,
-        strip_px: strip.rows() as f32,
+        line_lift_px: strip.rows() as f32 * 0.5,
         window_shaped,
     }
 }
@@ -1584,7 +1593,7 @@ mod icon_raster_tests {
                 line_px,
                 bare.image.height(),
                 bare.text_center_y_px,
-                bare.strip_px
+                bare.line_lift_px
             ),
             0.0
         );
@@ -1913,7 +1922,7 @@ mod tests {
                         &BillboardFont::from_world(&mut World::new()).0,
                         NAME_PX,
                     ) as f32,
-                    strip_px: LEGIBLE_HP_STRIP.rows() as f32,
+                    line_lift_px: LEGIBLE_HP_STRIP.rows() as f32 * 0.5,
                     window_shaped: false,
                 },
                 Transform::default(),
@@ -2056,7 +2065,7 @@ mod tests {
                         &BillboardFont::from_world(&mut World::new()).0,
                         NAME_PX,
                     ) as f32,
-                    strip_px: LEGIBLE_HP_STRIP.rows() as f32,
+                    line_lift_px: LEGIBLE_HP_STRIP.rows() as f32 * 0.5,
                     window_shaped: false,
                 },
                 Transform::default(),
@@ -2265,6 +2274,19 @@ mod tests {
         );
     }
 
+    /// With and without a mark above the line, a negative lift of half the
+    /// letter cell leaves the top of the cell on the anchor.
+    #[test]
+    fn a_hung_line_keeps_its_cell_top_on_the_anchor() {
+        let (line_world, line_px, cell_px) = (0.02_f32, 32.0, 40.0);
+        for (h, tc) in [(57_u32, 24.0), (77, 32.0)] {
+            let center = quad_center_rise(line_world, line_px, h, tc, -cell_px / 2.0)
+                + line_world * (h as f32 * 0.5 - tc) / line_px;
+            let top = center + line_world * (cell_px / 2.0) / line_px;
+            assert!(top.abs() < 1e-7, "cell top {top} for a {h}-row plate");
+        }
+    }
+
     #[test]
     fn text_line_pins_to_one_anchor_height_with_or_without_icons() {
         // (texture height, text-center y) pairs consistent with the raster
@@ -2281,8 +2303,13 @@ mod tests {
         // Where the line lands relative to the anchor: the quad rise plus the
         // line's own offset from the quad center.
         let line_height = |(h, tc): (u32, f32)| {
-            quad_center_rise(line_world, line_px, h, tc, LEGIBLE_HP_STRIP.rows() as f32)
-                + line_world * (h as f32 * 0.5 - tc) / line_px
+            quad_center_rise(
+                line_world,
+                line_px,
+                h,
+                tc,
+                LEGIBLE_HP_STRIP.rows() as f32 * 0.5,
+            ) + line_world * (h as f32 * 0.5 - tc) / line_px
         };
         assert!((line_height(bare) - line_height(pearl)).abs() < 1e-9);
         assert!((line_height(bare) - line_height(lopsided)).abs() < 1e-9);
@@ -2292,7 +2319,7 @@ mod tests {
                 line_px,
                 lopsided.0,
                 lopsided.1,
-                LEGIBLE_HP_STRIP.rows() as f32
+                LEGIBLE_HP_STRIP.rows() as f32 * 0.5
             ) > 0.0,
             "an upward overhang lifts the quad to keep the line put"
         );
@@ -2302,7 +2329,7 @@ mod tests {
                 line_px,
                 bare.0,
                 bare.1,
-                LEGIBLE_HP_STRIP.rows() as f32
+                LEGIBLE_HP_STRIP.rows() as f32 * 0.5
             ),
             0.0,
             "a bare plate keeps its box centered on the anchor"
@@ -2690,7 +2717,7 @@ mod tests {
                         height: 100,
                         text_center_y_px: 50.0,
                         line_px: 32.0,
-                        strip_px: 0.0,
+                        line_lift_px: 0.0,
                         window_shaped: true,
                     },
                     Transform::default(),

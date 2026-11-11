@@ -176,12 +176,38 @@
     ],
     "different": [
       "The native capture has two device pixels per logical pixel, so the letter art is magnified and reads softer and lighter than the 1280x720 reference frame. A capture at one device pixel per logical pixel was not available.",
-      "The native camera sits slightly differently at full zoom out; distant names are displaced by up to 30 px while their sizes agree.",
-      "The native name sits about 10 px higher on screen than the reference at the staged pose and at full zoom in (letter rows 219..231 against 229..241 at the staged pose). kuluu-next-pcc9 owns the anchor height."
+      "The native camera sits slightly differently at full zoom out; distant names are displaced by up to 30 px while their sizes agree."
     ],
     "unverified": [
       "Other aspect ratios, PC names other than the local player, names with an HP bar, and the target pulse with the new lettering."
     ],
     "cleanup": "Native trials native-v1 and native-v2 exited with code 0; account 1004 offline; character row restored."
+  },
+  "anchor_height": {
+    "bead": "kuluu-next-pcc9",
+    "reference_observed": "Reference frames 00-world, 02-zoom-far and 03-zoom-near of reference-v1. Local name letter rows 229..241, 270..282 and 19..31. NPC names at about 0.29 scale at full zoom out: rows 195..199, 201..204 and 207..211.",
+    "native_before": "native-v2 (29ab731) drew the local name about 10 px higher at each zoom and the reduced NPC names 3.5 to 4 px higher. Its letter cell centre sat 1.9 px above the anchor at unit scale.",
+    "rule": "The top edge of the 10-unit letter cell rests on the projected name anchor. The offset scales with the name. Marks rise 2 units above the anchor.",
+    "native_after": {
+      "trial": "native-v3, built from the working tree that the commit after 92083e1 records",
+      "native_executable_sha256_prefix": "6aa07c5212c9e7b9",
+      "matched": [
+        "Local name rows at full zoom out: 270..281.5 (reference 270..282).",
+        "Local name rows at full zoom in: 19.5..31.5 (reference 19..31).",
+        "Local name top row at the staged pose: 228.5 (reference 229).",
+        "Reduced NPC name rows at full zoom out equal the reference rows within 0.5 px."
+      ],
+      "inspected_native_frames": [
+        "native-v3/00-world.png",
+        "native-v3/01-a.png",
+        "native-v3/03-near.png"
+      ],
+      "cleanup": "Native exited with code 0; account 1004 offline; character row restored."
+    },
+    "unverified": [
+      "The world anchor is assumed equal in both clients; the cameras differ slightly at full zoom out.",
+      "Other races, mounted actors and names with an HP bar.",
+      "Where the reference rests the target cursor tip against the name."
+    ]
   }
 }

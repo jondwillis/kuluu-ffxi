@@ -166,10 +166,10 @@ fn cursor_tip(
         * viewport_to_window;
     let view_depth = (anchor - cam_t.translation).dot(Vec3::from(cam_t.forward()));
     let viewport_height = camera.logical_viewport_size()?.y * viewport_to_window;
-    let line =
-        crate::nameplate_billboard::line_height_on_screen(lettering, view_depth, viewport_height)
+    let rise =
+        crate::nameplate_billboard::line_top_above_anchor(lettering, view_depth, viewport_height)
             .unwrap_or(0.0);
-    Some(screen - Vec2::Y * (line / 2.0))
+    Some(screen - Vec2::Y * rise)
 }
 
 /// Who the cursor marks and its colour gain: the sub-target candidate while
@@ -302,12 +302,25 @@ mod tests {
             let (camera, cam_t) = camera_at(Vec3::new(0.0, 0.0, depth), Vec3::ZERO);
             let tip =
                 cursor_tip(&camera, &cam_t, Vec3::ZERO, 1.0, default()).expect("anchor ahead");
-            let line =
-                crate::nameplate_billboard::line_height_on_screen(default(), depth, 720.0).unwrap();
+            let rise =
+                crate::nameplate_billboard::line_top_above_anchor(default(), depth, 720.0).unwrap();
+            assert!(rise > 0.0);
             assert!((tip.x - 640.0).abs() < 0.01, "centred over the anchor");
             assert!(
-                (tip.y - (360.0 - line / 2.0)).abs() < 0.01,
+                (tip.y - (360.0 - rise)).abs() < 0.01,
                 "at {depth} yalms the tip sits half a name line above the anchor"
+            );
+            let hung = cursor_tip(
+                &camera,
+                &cam_t,
+                Vec3::ZERO,
+                1.0,
+                crate::nameplate_billboard::NameplateLettering::ShapeGroup,
+            )
+            .expect("anchor ahead");
+            assert!(
+                (hung.y - 360.0).abs() < 0.01,
+                "a hung letter cell has its top on the anchor"
             );
         }
     }
