@@ -561,6 +561,42 @@ pub struct PendingListing {
     pub stack_quantity: Option<u32>,
 }
 
+/// Draws the auction window, projects the sellable inventory, echoes auction
+/// results to chat and turns pointer input on its rows into
+/// [`AuctionRowActivated`]. The auction input owner drives
+/// [`AuctionScreenState`]. Without this plugin no auction window spawns.
+pub struct AuctionPresentationPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl AuctionPresentationPlugin {
+    /// `schedule` spawns the window; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for AuctionPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<AuctionScreenState>()
+            .init_resource::<AuctionSellInventory>()
+            .init_resource::<AuctionEventCursor>()
+            .add_message::<AuctionRowActivated>()
+            .add_systems(self.spawn_schedule, spawn_auction_screen)
+            .add_systems(
+                Update,
+                (
+                    (rebuild_sell_inventory, update_auction_screen).chain(),
+                    auction_chat_echo_system,
+                    auction_mouse_hover_system,
+                    auction_mouse_click_system,
+                ),
+            );
+    }
+}
+
 #[derive(Resource, Debug, Clone, PartialEq)]
 pub struct AuctionScreenState {
     /// The UI is open (the counter menu was triggered and not yet Esc'd out).

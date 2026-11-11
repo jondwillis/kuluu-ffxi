@@ -365,10 +365,9 @@ impl Plugin for HudPlugin {
 
         app.init_resource::<shop::ShopScreenState>();
         app.add_message::<shop::ShopRowActivated>();
+        // The help bar reads these with or without the auction window plugin.
         app.init_resource::<auction::AuctionScreenState>();
         app.init_resource::<auction::AuctionSellInventory>();
-        app.init_resource::<auction::AuctionEventCursor>();
-        app.add_message::<auction::AuctionRowActivated>();
 
         app.add_message::<target_action_menu::TargetActionActivated>();
         app.init_resource::<target_panel::SwingPulse>();
@@ -490,9 +489,6 @@ impl Plugin for HudPlugin {
                 status_panel::update_status_panel,
                 status_panel::update_status_page_panel,
                 status_panel::close_status_page_outside_status,
-                auction::rebuild_sell_inventory,
-                auction::update_auction_screen.after(auction::rebuild_sell_inventory),
-                auction::auction_chat_echo_system,
             ),
         );
         // Map screen + minimap markers depend on `crate::minimap` (wasm-gated).
@@ -536,8 +532,6 @@ impl Plugin for HudPlugin {
                 dialog::dialog_mouse_click_system,
                 quick_action::quick_action_mouse_hover_system,
                 quick_action::quick_action_mouse_click_system,
-                auction::auction_mouse_hover_system,
-                auction::auction_mouse_click_system,
             ),
         );
 
@@ -581,6 +575,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     app.add_plugins(network_status::NetworkStatusPlugin::new(schedule.clone()));
     app.add_plugins(death_prompt::DeathPresentationPlugin::new(schedule.clone()));
     app.add_plugins(delivery::DeliveryPresentationPlugin::new(schedule.clone()));
+    app.add_plugins(auction::AuctionPresentationPlugin::new(schedule.clone()));
     app.add_systems(
         schedule.clone(),
         (
@@ -617,7 +612,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             status_panel::spawn_status_panel,
             status_panel::spawn_status_page_panel,
             currencies::spawn_currency_panel,
-            auction::spawn_auction_screen,
             shop::spawn_shop_panel,
         ),
     );
