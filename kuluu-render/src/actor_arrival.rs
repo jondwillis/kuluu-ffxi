@@ -161,6 +161,70 @@ struct WholeActorFadeSort {
     depth: bool,
 }
 
+/// A part whose camera-driven self fade draws through a depth sibling.
+#[derive(Component, Debug)]
+pub struct SelfFadeComposite;
+
+/// The depth-only sibling of a [`SelfFadeComposite`] part, spawned as its child.
+#[derive(Component, Debug)]
+pub struct SelfFadeDepth;
+
+/// Gives a blended part a depth-only sibling so that only its nearest surface shows.
+/// The caller owns the part's blended material and removes the composite with
+/// [`end_self_fade_composite`].
+pub(crate) fn begin_self_fade_composite(
+    commands: &mut Commands,
+    part: Entity,
+    anchor: Entity,
+    mesh: Handle<Mesh>,
+    depth: Handle<FfxiSkinnedMaterial>,
+    slot: u32,
+    layers: Option<&RenderLayers>,
+) {
+    commands.entity(part).insert((
+        SelfFadeComposite,
+        WholeActorFadeSort {
+            anchor,
+            depth: false,
+        },
+    ));
+    let mut sibling = commands.spawn((
+        Mesh3d(mesh),
+        MeshMaterial3d(depth),
+        MeshTag::new(slot),
+        Transform::IDENTITY,
+        NotShadowCaster,
+        NoFrustumCulling,
+        SelfFadeDepth,
+        WholeActorFadeSort {
+            anchor,
+            depth: true,
+        },
+        ChildOf(part),
+    ));
+    if let Some(layers) = layers {
+        sibling.insert(layers.clone());
+    }
+}
+
+/// Removes the composite that [`begin_self_fade_composite`] gave `part`.
+pub(crate) fn end_self_fade_composite(
+    commands: &mut Commands,
+    part: Entity,
+    arrival_composite: bool,
+    siblings: impl IntoIterator<Item = Entity>,
+) {
+    let mut entity = commands.entity(part);
+    entity.try_remove::<SelfFadeComposite>();
+    // A running arrival fade owns the sort anchor until it ends.
+    if !arrival_composite {
+        entity.try_remove::<WholeActorFadeSort>();
+    }
+    for sibling in siblings {
+        commands.entity(sibling).try_despawn();
+    }
+}
+
 fn start_whole_actor_fade(
     mut commands: Commands,
     mut published: MessageReader<ActorLookPublished>,

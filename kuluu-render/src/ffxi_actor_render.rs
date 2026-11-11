@@ -6017,21 +6017,36 @@ pub fn tick_cutscene_transpar(
     }
 }
 
-/// Draws the self body at the camera's [`crate::camera::SelfBodyFade`] opacity. Its parts blend
-/// while the fade is partial and return to the alpha-tested materials once it is opaque.
+/// Draws the self body and its ridden mount at the camera's [`crate::camera::SelfBodyFade`]
+/// opacity. Their parts blend while the fade is partial and return to the alpha-tested materials
+/// once it is opaque. A partial fade draws each part after a depth-only sibling, so the far
+/// side of the body stays hidden behind the near side.
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub fn apply_self_body_fade(
+    mut commands: Commands,
     fade: Res<crate::camera::SelfBodyFade>,
     mut applied: Local<Option<f32>>,
-    q_self: Query<&FfxiRenderRoot, With<crate::components::IsSelf>>,
+    q_self: Query<
+        (&FfxiRenderRoot, Option<&crate::components::WorldEntity>),
+        With<crate::components::IsSelf>,
+    >,
+    q_mounts: Query<
+        (&crate::components::WorldEntity, &FfxiRenderRoot),
+        Without<crate::components::IsSelf>,
+    >,
     q_children: Query<&Children>,
     mut q_parts: Query<
         (
             &FfxiInstanceSlot,
+            &Mesh3d,
             &mut MeshMaterial3d<FfxiSkinnedMaterial>,
+            Option<&bevy::camera::visibility::RenderLayers>,
             Has<crate::actor_arrival::WholeActorFadePart>,
+            Has<crate::actor_arrival::SelfFadeComposite>,
         ),
         With<FfxiActorMeshChild>,
     >,
+    q_depth: Query<(), With<crate::actor_arrival::SelfFadeDepth>>,
     mut registry: ResMut<FfxiSkinRegistry>,
     mut material_cache: ResMut<FfxiSkinnedMaterialCache>,
     mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
@@ -6044,23 +6059,56 @@ pub fn apply_self_body_fade(
     }
     *applied = Some(opacity);
     let fading = opacity < 1.0;
-    for root in &q_self {
+    let self_id = q_self.iter().find_map(|(_, world)| world.map(|world| world.id));
+    let mount_roots = q_mounts.iter().filter_map(|(world, root)| {
+        let rider = crate::scene::mount_actor_rider(world.id)?;
+        (Some(rider) == self_id).then_some(root)
+    });
+    for root in q_self.iter().map(|(root, _)| root).chain(mount_roots) {
         let Ok(children) = q_children.get(root.0) else {
             continue;
         };
         for &child in children {
-            let Ok((slot, mut material, composited)) = q_parts.get_mut(child) else {
+            let Ok((slot, mesh, mut material, layers, composited, self_composite)) =
+                q_parts.get_mut(child)
+            else {
                 continue;
             };
             registry.set_instance_opacity(slot.0, opacity);
-            // An arrival composite keeps the part blended; its end restores the phase.
-            let fading = fading || composited;
             let Some(current) = materials.get(&material.0) else {
                 continue;
             };
-            if current.fading != fading {
-                let texture = current.base_color_texture.clone();
-                material.0 = material_cache.get_for_phase(texture, fading, &mut materials);
+            let texture = current.base_color_texture.clone();
+            // An arrival composite keeps the part blended; its end restores the phase.
+            if current.fading != (fading || composited) {
+                material.0 =
+                    material_cache.get_for_phase(texture.clone(), fading || composited, &mut materials);
+            }
+            let partial = fading && opacity > 0.0;
+            if partial && !self_composite && !composited {
+                let depth = material_cache.get_depth_only(texture, &mut materials);
+                crate::actor_arrival::begin_self_fade_composite(
+                    &mut commands,
+                    child,
+                    root.0,
+                    mesh.0.clone(),
+                    depth,
+                    slot.0,
+                    layers,
+                );
+            } else if !partial && self_composite {
+                let siblings = q_children
+                    .get(child)
+                    .into_iter()
+                    .flatten()
+                    .copied()
+                    .filter(|&sibling| q_depth.contains(sibling));
+                crate::actor_arrival::end_self_fade_composite(
+                    &mut commands,
+                    child,
+                    composited,
+                    siblings,
+                );
             }
         }
     }
@@ -6097,6 +6145,7 @@ mod self_body_fade_tests {
             let entity = world
                 .spawn((
                     FfxiInstanceSlot(slot),
+                    Mesh3d::default(),
                     MeshMaterial3d(opaque.clone()),
                     FfxiActorMeshChild,
                     ChildOf(root),
@@ -6106,10 +6155,31 @@ mod self_body_fade_tests {
         };
         let self_root = world.spawn_empty().id();
         let other_root = world.spawn_empty().id();
-        world.spawn((crate::components::IsSelf, FfxiRenderRoot(self_root)));
+        let mount_root = world.spawn_empty().id();
+        let other_mount_root = world.spawn_empty().id();
+        let world_entity = |id| crate::components::WorldEntity {
+            id,
+            act_index: 0,
+            kind: kuluu_snapshot::EntityKind::Pc,
+        };
+        world.spawn((
+            crate::components::IsSelf,
+            world_entity(7),
+            FfxiRenderRoot(self_root),
+        ));
         world.spawn(FfxiRenderRoot(other_root));
+        world.spawn((
+            world_entity(crate::scene::mount_actor_id(7)),
+            FfxiRenderRoot(mount_root),
+        ));
+        world.spawn((
+            world_entity(crate::scene::mount_actor_id(8)),
+            FfxiRenderRoot(other_mount_root),
+        ));
         let (self_slot, self_part) = part(world, self_root);
         let (other_slot, other_part) = part(world, other_root);
+        let (mount_slot, mount_part) = part(world, mount_root);
+        let (other_mount_slot, other_mount_part) = part(world, other_mount_root);
         let state = |app: &App, slot: u32, entity: Entity| {
             let world = app.world();
             let handle = &world
@@ -6133,12 +6203,31 @@ mod self_body_fade_tests {
         app.update();
         assert_eq!(state(&app, self_slot, self_part), (0.5, true));
         assert_eq!(state(&app, other_slot, other_part), (1.0, false));
+        assert_eq!(state(&app, mount_slot, mount_part), (0.5, true));
+        let depth_siblings = |app: &mut App| {
+            app.world_mut()
+                .query_filtered::<&ChildOf, With<crate::actor_arrival::SelfFadeDepth>>()
+                .iter(app.world())
+                .map(|parent| parent.parent())
+                .collect::<Vec<_>>()
+        };
+        let mut siblings = depth_siblings(&mut app);
+        siblings.sort();
+        let mut fading_parts = vec![self_part, mount_part];
+        fading_parts.sort();
+        assert_eq!(siblings, fading_parts);
+        assert_eq!(
+            state(&app, other_mount_slot, other_mount_part),
+            (1.0, false)
+        );
 
         app.world_mut()
             .resource_mut::<crate::camera::SelfBodyFade>()
             .opacity = 1.0;
         app.update();
         assert_eq!(state(&app, self_slot, self_part), (1.0, false));
+        assert_eq!(state(&app, mount_slot, mount_part), (1.0, false));
+        assert!(depth_siblings(&mut app).is_empty());
         assert_eq!(
             app.world()
                 .get::<MeshMaterial3d<FfxiSkinnedMaterial>>(self_part)
