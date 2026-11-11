@@ -38,6 +38,7 @@ pub use dialog::{add_event_dialog_presentation, dialog_mode_sync_system, DialogU
 
 mod event_map;
 pub use event_map::event_map_sync_system;
+pub use map_screen::map_zoom_hold_system;
 
 mod auto_enter;
 pub use auto_enter::auto_enter_cs_system;
@@ -472,7 +473,6 @@ pub(crate) fn text_input_system(
                     &mut slash_writers.map_screen_state,
                     slash_writers.map_markers.reborrow(),
                     &slash_writers.map_view,
-                    &slash_writers.minimap_state,
                     &slash_writers.change_map_catalog,
                 ) {
                     *mode = next;

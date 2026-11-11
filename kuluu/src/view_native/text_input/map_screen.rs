@@ -3,6 +3,29 @@ use super::*;
 /// UV moved per arrow press by the Markers placement crosshair.
 const MAP_CURSOR_STEP_UV: f32 = 0.02;
 
+/// Zoom the open map while a camera-zoom or page key is held, as the chase
+/// camera reads the same keys. The reference zooms its map with PgUp/PgDn and
+/// Period/Comma at one rate.
+pub fn map_zoom_hold_system(
+    time: Res<Time>,
+    keys: Res<ButtonInput<KeyCode>>,
+    bindings: Res<Bindings>,
+    mode: Res<InputMode>,
+    mut map_state: ResMut<kuluu_render::hud::map_screen::MapScreenState>,
+) {
+    if !kuluu_render::hud::map_screen::map_open(&mode) || map_state.marker_entry.is_some() {
+        return;
+    }
+    let zoom_in =
+        bindings.pressed(Action::CameraZoomIn, &keys) || bindings.pressed(Action::PageUp, &keys);
+    let zoom_out =
+        bindings.pressed(Action::CameraZoomOut, &keys) || bindings.pressed(Action::PageDown, &keys);
+    if zoom_in != zoom_out {
+        let direction = if zoom_in { 1.0 } else { -1.0 };
+        map_state.zoom.hold(direction, time.delta_secs());
+    }
+}
+
 /// Route one keypress on the Map screen. While an event's SAY frame is
 /// pending over the Map (the beat after MAP_TUTORIAL), confirm/cancel advance
 /// the event instead of navigating; the Map stays open until CLOSE_MAP
@@ -18,7 +41,6 @@ pub(super) fn handle_map_key(
     map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
     map_markers: Mut<kuluu_render::hud::map_screen::MapMarkers>,
     map_view: &kuluu_render::hud::map_screen::MapView,
-    minimap_state: &kuluu_render::minimap::MinimapState,
     change_map_catalog: &kuluu_render::hud::map_screen::ChangeMapCatalog,
 ) -> Option<InputMode> {
     use kuluu_render::hud::map_screen::{
@@ -43,22 +65,15 @@ pub(super) fn handle_map_key(
         }
     }
 
-    // Zoom the map with the camera-zoom keys in any submode, except while a
-    // marker label is being typed: the default binds are Period/Comma, which
-    // the label needs as literal '.'/',' text. Matched on the raw keycode
-    // because the logical-key path never resolves symbol keys (kuluu-kzxp).
-    // The Map keeps its own zoom, independent of the minimap (kuluu-bi1s.3).
-    if map_state.marker_entry.is_none() {
-        let zone_half =
-            kuluu_render::minimap::zone_half_span(minimap_state.retail_aabb.or(minimap_state.aabb));
-        if bindings.matches_keycode(Action::CameraZoomIn, key_code) {
-            map_state.zoom_by(1.0 / kuluu_render::minimap::ZOOM_STEP_FACTOR, zone_half);
-            return None;
-        }
-        if bindings.matches_keycode(Action::CameraZoomOut, key_code) {
-            map_state.zoom_by(kuluu_render::minimap::ZOOM_STEP_FACTOR, zone_half);
-            return None;
-        }
+    // The camera-zoom keys zoom the map while held (`map_zoom_hold_system`), so
+    // their key events stop here. A marker label takes them as text: the
+    // default binds are Period/Comma. Matched on the raw keycode because the
+    // logical-key path never resolves symbol keys (kuluu-kzxp).
+    if map_state.marker_entry.is_none()
+        && (bindings.matches_keycode(Action::CameraZoomIn, key_code)
+            || bindings.matches_keycode(Action::CameraZoomOut, key_code))
+    {
+        return None;
     }
 
     match map_state.mode {
@@ -349,7 +364,6 @@ mod tests {
     use kuluu_render::hud::map_screen::{
         ChangeMapCatalog, MapMarkers, MapScreenState, MapView, PANEL_ROWS,
     };
-    use kuluu_render::minimap::MinimapState;
 
     fn map_key_harness(
         dialog: Option<kuluu_snapshot::DialogState>,
@@ -391,7 +405,6 @@ mod tests {
             &mut MapScreenState::default(),
             world.resource_mut::<MapMarkers>(),
             &MapView::default(),
-            &MinimapState::default(),
             &ChangeMapCatalog::default(),
         )
     }

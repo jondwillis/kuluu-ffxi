@@ -29,7 +29,15 @@ pub fn event_map_sync_system(
                 x_milli,
                 y_milli,
                 label,
-            } => upsert_event_marker(*map_id, *x_milli, *y_milli, label.clone(), &mut markers),
+            } => {
+                let world =
+                    upsert_event_marker(*map_id, *x_milli, *y_milli, label.clone(), &mut markers);
+                if map_state.event_view {
+                    // The reference event view draws the placed marker at the focus
+                    // anchor (Bastok Mines event 1, marker "Arva").
+                    map_state.focus = Some(Vec2::new(world.x, world.z));
+                }
+            }
             kuluu_snapshot::ViewerEvent::MapClosed => close_event_map(&mut mode, &mut map_state),
             _ => {}
         }
@@ -37,9 +45,10 @@ pub fn event_map_sync_system(
     *cursor = total;
 }
 
-/// Open (or keep open) the Map screen on the event's map. `viewed` stays
-/// None when the authored zone is the live one, so the surface shows the live
-/// map rather than a Change-Map override.
+/// Open (or keep open) the Map screen on the event's map, on its marker list:
+/// the reference event view shows the Markers list and no command menu.
+/// `viewed` stays None when the authored zone is the live one, so the surface
+/// shows the live map rather than a Change-Map override.
 fn open_event_map(
     map_id: u16,
     live_zone: Option<u16>,
@@ -56,17 +65,20 @@ fn open_event_map(
         *mode = InputMode::Menu(stack);
     }
     map_state.viewed = (live_zone != Some(map_id)).then_some((map_id, 0));
+    map_state.mode = kuluu_render::hud::map_screen::MapSubMode::Markers;
+    map_state.event_view = true;
 }
 
-/// Place or move the event's marker. Re-running the event replaces a
-/// same-label marker instead of stacking duplicates on top of it.
+/// Place or move the event's marker and return its world position. Re-running
+/// the event replaces a same-label marker instead of stacking duplicates on
+/// top of it.
 fn upsert_event_marker(
     map_id: u16,
     x_milli: i32,
     y_milli: i32,
     label: String,
     markers: &mut kuluu_render::hud::map_screen::MapMarkers,
-) {
+) -> kuluu_snapshot::Vec3 {
     let world = kuluu_snapshot::Vec3 {
         x: x_milli as f32 / MILLI_PER_UNIT,
         y: 0.0,
@@ -78,6 +90,7 @@ fn upsert_event_marker(
     } else {
         zone.push(kuluu_render::hud::map_screen::MapMarker { world, label });
     }
+    world
 }
 
 /// Close the event-opened Map. An event-driven close lands back in the world
@@ -162,6 +175,50 @@ mod tests {
         assert!(mode_is_map_open(&world));
         let map_state = world.resource::<MapScreenState>();
         assert_eq!(map_state.viewed, None, "live zone shows the live map");
+    }
+
+    #[test]
+    fn an_event_map_opens_on_the_marker_list_and_focuses_its_marker() {
+        let mut world = world_with_zone(Some(234));
+        push(
+            &mut world,
+            ViewerEvent::MapOpen {
+                map_id: 234,
+                tutorial: true,
+            },
+        );
+        push(
+            &mut world,
+            ViewerEvent::MapMarkerPlaced {
+                map_id: 234,
+                x_milli: 12_500,
+                y_milli: -40_250,
+                label: "Arva".into(),
+            },
+        );
+        run(&mut world);
+
+        let map_state = world.resource::<MapScreenState>();
+        assert_eq!(map_state.mode, MapSubMode::Markers);
+        assert!(map_state.event_view);
+        assert_eq!(map_state.focus, Some(Vec2::new(12.5, -40.25)));
+    }
+
+    #[test]
+    fn a_marker_placed_with_the_map_closed_leaves_the_focus_to_the_player() {
+        let mut world = world_with_zone(Some(234));
+        push(
+            &mut world,
+            ViewerEvent::MapMarkerPlaced {
+                map_id: 234,
+                x_milli: 12_500,
+                y_milli: -40_250,
+                label: "Arva".into(),
+            },
+        );
+        run(&mut world);
+
+        assert_eq!(world.resource::<MapScreenState>().focus, None);
     }
 
     #[test]

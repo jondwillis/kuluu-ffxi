@@ -851,7 +851,6 @@ pub(super) fn handle_menu_key(
     // (kuluu-df0x).
     map_markers: Mut<kuluu_render::hud::map_screen::MapMarkers>,
     map_view: &kuluu_render::hud::map_screen::MapView,
-    minimap_state: &kuluu_render::minimap::MinimapState,
     change_map_catalog: &kuluu_render::hud::map_screen::ChangeMapCatalog,
 ) -> Option<InputMode> {
     let top_kind = stack.current()?.kind;
@@ -878,7 +877,6 @@ pub(super) fn handle_menu_key(
             map_state,
             map_markers,
             map_view,
-            minimap_state,
             change_map_catalog,
         );
     }
@@ -1304,7 +1302,7 @@ mod menu_key_tests {
         ChangeMapCatalog, MapMarkers, MapScreenState, MapSubMode, MapView,
     };
     use kuluu_render::input_mode::Pane;
-    use kuluu_render::minimap::{MinimapAabb, MinimapState};
+    use kuluu_render::minimap::MinimapAabb;
 
     struct Harness {
         bindings: Bindings,
@@ -1324,7 +1322,6 @@ mod menu_key_tests {
         dynamic: kuluu_render::hud::menu::DynamicMenu,
         map_state: MapScreenState,
         map_view: MapView,
-        minimap_state: MinimapState,
         change_map_catalog: ChangeMapCatalog,
         cmd_tx: Sender<AgentCommand>,
         _cmd_rx: tokio::sync::mpsc::Receiver<AgentCommand>,
@@ -1356,7 +1353,6 @@ mod menu_key_tests {
                 dynamic: Default::default(),
                 map_state: MapScreenState::default(),
                 map_view: MapView::default(),
-                minimap_state: MinimapState::default(),
                 change_map_catalog: ChangeMapCatalog::default(),
                 cmd_tx,
                 _cmd_rx,
@@ -1395,7 +1391,6 @@ mod menu_key_tests {
                 &mut self.map_state,
                 map_markers,
                 &self.map_view,
-                &self.minimap_state,
                 &self.change_map_catalog,
             )
         }
@@ -2601,43 +2596,8 @@ mod menu_key_tests {
         );
     }
 
-    /// kuluu-kzxp: Period/Comma zoom the full-screen map on default binds. The
-    /// logical-key path never resolves non-letter printables, so the zoom gate
-    /// must match on the raw keycode.
     #[test]
-    fn default_zoom_keys_zoom_the_map_screen() {
-        let mut harness = Harness::new();
-        let mut world = marker_world();
-        let mut stack = MenuStack::root();
-        stack.push(MenuKind::Map);
-        stack.take_absorb_open_minus();
-        assert_eq!(harness.map_state.zoom_radius, None, "opens fit-to-zone");
-
-        let markers = world.resource_mut::<MapMarkers>();
-        harness.key(
-            &Key::Character(".".into()),
-            KeyCode::Period,
-            &mut stack,
-            markers,
-        );
-        let zoomed_in = harness.map_state.zoom_radius;
-        assert!(zoomed_in.is_some(), "Period zooms in from fit-to-zone");
-
-        let markers = world.resource_mut::<MapMarkers>();
-        harness.key(
-            &Key::Character(",".into()),
-            KeyCode::Comma,
-            &mut stack,
-            markers,
-        );
-        assert_eq!(
-            harness.map_state.zoom_radius, None,
-            "Comma zooms back out to fit-to-zone"
-        );
-    }
-
-    #[test]
-    fn typing_punctuation_into_a_marker_label_does_not_zoom() {
+    fn a_marker_label_takes_the_zoom_keys_as_text() {
         let mut harness = Harness::new();
         let mut world = marker_world();
         let mut stack = MenuStack::root();
@@ -2661,10 +2621,6 @@ mod menu_key_tests {
             markers,
         );
         assert_eq!(harness.map_state.marker_entry.as_deref(), Some("E-8,."));
-        assert_eq!(
-            harness.map_state.zoom_radius, None,
-            "zoom binds must not fire while a marker label is being typed"
-        );
     }
 }
 

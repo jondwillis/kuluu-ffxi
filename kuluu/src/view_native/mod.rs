@@ -695,6 +695,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         (
             text_input::bazaar_mode_sync_system,
             text_input::event_map_sync_system,
+            text_input::map_zoom_hold_system,
             input::handle_input_system,
             text_input::text_input_system
                 .in_set(text_input::provider_menu::NativeProviderMenuSet::Dispatch),

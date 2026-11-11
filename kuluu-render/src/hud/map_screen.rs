@@ -16,17 +16,15 @@ use crate::nameplate_color::NameColorTable;
 use crate::scene::Target;
 use crate::snapshot::SceneState;
 
-/// Retail's Map is full-screen: the DAT map image fills the viewport with the 3D
-/// world faintly visible behind it, drawn at this alpha (retail composites the
-/// map semi-transparently over the scene).
-const MAP_IMAGE_ALPHA: f32 = 0.90;
+/// The map image fills the window over a dark scrim. The two alphas are fitted
+/// to reference frames at 1280x720 (Bastok Mines, artifacts
+/// reference-v15-mines-shots and reference-v21-map): plain parchment reads near
+/// sRGB (112, 96, 62) by day and by night, and about 7 percent of the scene
+/// shows through.
+const MAP_IMAGE_ALPHA: f32 = 0.50;
 
-/// Black scrim between the scene and the map image. Without it the parchment's
-/// contrast tracks whatever the camera happens to face — a sunlit dune or PC
-/// silhouette bleeding through at (1 - MAP_IMAGE_ALPHA) washes the map out —
-/// so damp the scene uniformly first; through scrim + image it contributes a
-/// steady ~6% instead of a scene-dependent 14% (kuluu-kshw).
-const MAP_BACKDROP_ALPHA: f32 = 0.40;
+/// Black scrim between the scene and the map image.
+const MAP_BACKDROP_ALPHA: f32 = 0.88;
 
 /// Top-right command/submode panel geometry.
 const PANEL_WIDTH_PX: f32 = 190.0;
@@ -145,29 +143,62 @@ pub struct MapScreenState {
     pub viewed: Option<(u16, u8)>,
     /// Active text-entry buffer while naming a new marker.
     pub marker_entry: Option<String>,
-    /// Map zoom radius in yalms. `None` = fit the whole zone (the default, so
-    /// the Map opens showing the full map, not a close crop); `Some(r)` = a
-    /// player-centered window of half-span `r`. Independent of the minimap zoom.
-    pub zoom_radius: Option<f32>,
+    /// Map magnification. At 1.0 the map image is as wide as the window.
+    /// Independent of the minimap zoom.
+    pub zoom: MapZoom,
+    /// The world XZ point drawn at [`MAP_FOCUS_ANCHOR`]. `None` takes the local
+    /// player on the next view update. The view update stores the clamped
+    /// point back, so a zoom after a clamp does not return to the player.
+    pub focus: Option<Vec2>,
+    /// An event script opened this map and set its mode, map and focus. The
+    /// open-edge reset leaves such a map as the event set it.
+    pub event_view: bool,
 }
 
-impl MapScreenState {
-    /// Reset to the default command submenu (Map open / logout).
-    pub fn reset(&mut self) {
-        *self = Self::default();
+/// Map magnification inside the limits observed in the reference player map.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MapZoom(f32);
+
+impl MapZoom {
+    pub const MIN: f32 = 1.0;
+    pub const MAX: f32 = 4.0;
+    /// The magnification of the first map opened in a session.
+    pub const DEFAULT: f32 = 2.0;
+    /// Change per second while a zoom key is held: 0.04 per frame at 30 FPS.
+    pub const RATE_PER_SEC: f32 = 1.2;
+
+    pub fn get(self) -> f32 {
+        self.0
     }
 
-    /// Step the map zoom by `factor` (>1 zooms out), snapping to fit when it
-    /// reaches the zone span — mirrors `MinimapZoom::zoom_by`.
-    pub fn zoom_by(&mut self, factor: f32, zone_half_span: Option<f32>) {
-        let full = zone_half_span.unwrap_or(crate::minimap::ZOOM_DEFAULT_RADIUS);
-        let current = self.zoom_radius.unwrap_or(full);
-        let next = current * factor;
-        if next >= full {
-            self.zoom_radius = None;
-        } else {
-            self.zoom_radius = Some(next.max(crate::minimap::ZOOM_MIN_RADIUS));
-        }
+    /// Hold a zoom key for `secs`. `direction` is positive to zoom in.
+    pub fn hold(&mut self, direction: f32, secs: f32) {
+        self.0 = (self.0 + direction.signum() * Self::RATE_PER_SEC * secs)
+            .clamp(Self::MIN, Self::MAX);
+    }
+}
+
+impl Default for MapZoom {
+    fn default() -> Self {
+        Self(Self::DEFAULT)
+    }
+}
+
+/// Where the focus point draws, as a share of the window from its top left.
+/// Observed at 1280x720 only: column 505 of 1280, the centre row.
+pub const MAP_FOCUS_ANCHOR: Vec2 = Vec2::new(505.0 / 1280.0, 0.5);
+
+/// Window height over width when the map surface has no layout yet.
+const MAP_FALLBACK_ASPECT: f32 = 9.0 / 16.0;
+
+impl MapScreenState {
+    /// Reset to the default command submenu (Map open / logout). The zoom
+    /// stays: the reference reopens the map at the zoom it was closed with.
+    pub fn reset(&mut self) {
+        *self = Self {
+            zoom: self.zoom,
+            ..Self::default()
+        };
     }
 
     /// The `(zone, index)` being previewed via Change Map, or `None` when the
@@ -187,19 +218,40 @@ pub struct ViewedMap {
     pub aabb: Option<crate::minimap::MinimapAabb>,
 }
 
-/// The Map screen's own visible AABB, computed from `MapScreenState.zoom_radius`
-/// independent of the minimap widget (which keeps its own zoom). Fit-to-zone by
-/// default so the Map opens showing the whole map, zoomable via the map's zoom.
+/// The Map screen's own visible AABB, computed from the map zoom and focus,
+/// independent of the minimap widget (which keeps its own zoom).
 #[derive(Resource, Default)]
 pub struct MapView {
     pub visible_aabb: Option<crate::minimap::MinimapAabb>,
 }
 
-/// Recompute the Map screen's visible AABB each frame it's open, mirroring
-/// `update_minimap_view` but driven by the map's own zoom (kuluu-bi1s.3).
+/// The world window the map surface shows. The image keeps one scale on both
+/// axes: its width fills the window at zoom 1.0. `focus` draws at
+/// [`MAP_FOCUS_ANCHOR`] unless that would show past the image edge; then the
+/// window stops at the edge. `aspect` is window height over width.
+pub fn map_visible_window(
+    full: crate::minimap::MinimapAabb,
+    focus: Vec2,
+    zoom: f32,
+    aspect: f32,
+) -> crate::minimap::MinimapAabb {
+    let span = full.max - full.min;
+    let shown = Vec2::new(1.0 / zoom, (aspect / zoom).min(1.0));
+    let focus_uv = (focus - full.min) / span;
+    let min_uv = (focus_uv - MAP_FOCUS_ANCHOR * shown).clamp(Vec2::ZERO, Vec2::ONE - shown);
+    let min = full.min + min_uv * span;
+    crate::minimap::MinimapAabb {
+        min,
+        max: min + shown * span,
+    }
+}
+
+/// Recompute the Map screen's visible AABB each frame it's open.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn update_map_view(
     mode: Res<InputMode>,
-    map_state: Res<MapScreenState>,
+    mut map_state: ResMut<MapScreenState>,
+    q_root: Query<&ComputedNode, With<MapScreenRoot>>,
     minimap_state: Res<MinimapState>,
     minimap_mode: Res<MinimapMode>,
     viewed: Res<ViewedMap>,
@@ -220,20 +272,24 @@ pub(crate) fn update_map_view(
         map_view.visible_aabb = None;
         return;
     };
-    let visible = match map_state.zoom_radius {
-        None => full,
-        Some(r) => {
-            let center = q_self
-                .single()
-                .ok()
-                .map(|t| Vec2::new(t.translation.x, t.translation.z))
-                .unwrap_or_else(|| (full.min + full.max) * 0.5);
-            crate::minimap::MinimapAabb {
-                min: center - Vec2::splat(r),
-                max: center + Vec2::splat(r),
-            }
-        }
-    };
+    let focus = map_state.focus.unwrap_or_else(|| {
+        q_self
+            .single()
+            .ok()
+            .map(|t| Vec2::new(t.translation.x, t.translation.z))
+            .unwrap_or_else(|| (full.min + full.max) * 0.5)
+    });
+    let aspect = q_root
+        .single()
+        .ok()
+        .map(|node| node.size())
+        .filter(|size| size.x > 0.0 && size.y > 0.0)
+        .map_or(MAP_FALLBACK_ASPECT, |size| size.y / size.x);
+    let visible = map_visible_window(full, focus, map_state.zoom.get(), aspect);
+    let held = visible.min + MAP_FOCUS_ANCHOR * (visible.max - visible.min);
+    if map_state.focus != Some(held) {
+        map_state.focus = Some(held);
+    }
     map_view.visible_aabb = Some(visible);
 }
 
@@ -904,15 +960,20 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
 
 /// Reset the submode to the command submenu on the rising edge of the Map
 /// screen opening, so a fresh open always lands on Markers/Wide Scan/Change Map
-/// rather than whatever submode the previous session left behind.
+/// rather than whatever submode the previous session left behind. A map that an
+/// event opened keeps the state the event gave it.
 pub(crate) fn reset_map_screen_on_open(
     mode: Res<InputMode>,
     mut state: ResMut<MapScreenState>,
     mut was_open: Local<bool>,
 ) {
     let open = map_open(&mode);
-    if open && !*was_open {
+    if open && !*was_open && !state.event_view {
         state.reset();
+    }
+    if !open && state.event_view {
+        // The event map closed by a route that did not reset the state.
+        state.event_view = false;
     }
     *was_open = open;
 }
@@ -1734,16 +1795,85 @@ mod tests {
     }
 
     #[test]
-    fn zoom_defaults_to_fit_and_snaps_back_out() {
+    fn zoom_starts_at_the_default_and_stops_at_both_limits() {
+        let mut zoom = MapZoom::default();
+        assert_eq!(zoom.get(), MapZoom::DEFAULT);
+        zoom.hold(1.0, 0.25);
+        assert!((zoom.get() - 2.3).abs() < 1e-5);
+        zoom.hold(1.0, 10.0);
+        assert_eq!(zoom.get(), MapZoom::MAX);
+        zoom.hold(-1.0, 10.0);
+        assert_eq!(zoom.get(), MapZoom::MIN);
+    }
+
+    #[test]
+    fn the_open_reset_leaves_an_event_map_as_the_event_set_it() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        let mut stack = crate::input_mode::MenuStack::root();
+        stack.push(MenuKind::Map);
+        world.insert_resource(InputMode::Menu(stack));
+        world.insert_resource(MapScreenState {
+            mode: MapSubMode::Markers,
+            focus: Some(Vec2::new(3.0, 4.0)),
+            event_view: true,
+            ..Default::default()
+        });
+        world.run_system_once(reset_map_screen_on_open).unwrap();
+        let state = world.resource::<MapScreenState>();
+        assert_eq!(state.mode, MapSubMode::Markers);
+        assert_eq!(state.focus, Some(Vec2::new(3.0, 4.0)));
+
+        world.resource_mut::<MapScreenState>().event_view = false;
+        world.insert_resource(InputMode::World);
+        world.run_system_once(reset_map_screen_on_open).unwrap();
+        let mut stack = crate::input_mode::MenuStack::root();
+        stack.push(MenuKind::Map);
+        world.insert_resource(InputMode::Menu(stack));
+        world.run_system_once(reset_map_screen_on_open).unwrap();
+        assert_eq!(world.resource::<MapScreenState>().mode, MapSubMode::Command);
+    }
+
+    #[test]
+    fn closing_the_map_keeps_its_zoom() {
         let mut s = MapScreenState::default();
-        assert_eq!(s.zoom_radius, None, "opens fit-to-zone");
-        s.zoom_by(1.0 / crate::minimap::ZOOM_STEP_FACTOR, Some(100.0));
-        assert!(s.zoom_radius.is_some(), "zoom in leaves fit");
-        // Zooming back out past the zone span snaps to fit (None) again.
-        for _ in 0..12 {
-            s.zoom_by(crate::minimap::ZOOM_STEP_FACTOR, Some(100.0));
+        s.zoom.hold(1.0, 0.5);
+        s.focus = Some(Vec2::ONE);
+        s.mode = MapSubMode::Markers;
+        let zoom = s.zoom;
+        s.reset();
+        assert_eq!(s.zoom, zoom);
+        assert_eq!(s.focus, None);
+        assert_eq!(s.mode, MapSubMode::Command);
+    }
+
+    fn square_map() -> crate::minimap::MinimapAabb {
+        crate::minimap::MinimapAabb {
+            min: Vec2::new(-256.0, -256.0),
+            max: Vec2::new(256.0, 256.0),
         }
-        assert_eq!(s.zoom_radius, None, "zoom out past the zone span refits");
+    }
+
+    // reference-v23-map at 1280x720: 2.5, 5.0 and 10.0 px per map texel at
+    // zoom 1, 2 and 4, with the player dot at column 505 and the centre row.
+    #[test]
+    fn the_focus_draws_at_the_anchor_with_one_scale_on_both_axes() {
+        let focus = Vec2::new(20.0, -30.0);
+        let window = map_visible_window(square_map(), focus, 2.0, 720.0 / 1280.0);
+        let shown = window.max - window.min;
+        assert_eq!(shown, Vec2::new(256.0, 144.0));
+        assert!(((focus - window.min) / shown - MAP_FOCUS_ANCHOR).length() < 1e-5);
+    }
+
+    // reference-v23-map 86-out-max: at zoom 1 the image spans the window width
+    // and the player dot leaves the anchor column.
+    #[test]
+    fn the_window_stops_at_the_image_edge() {
+        let full = square_map();
+        let wide = map_visible_window(full, Vec2::new(20.0, -30.0), 1.0, 0.5625);
+        assert_eq!((wide.min.x, wide.max.x), (full.min.x, full.max.x));
+        let corner = map_visible_window(full, Vec2::new(250.0, 250.0), 2.0, 0.5625);
+        assert_eq!(corner.max, full.max);
     }
 
     #[test]
