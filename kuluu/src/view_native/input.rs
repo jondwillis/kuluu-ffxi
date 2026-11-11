@@ -574,6 +574,8 @@ pub struct LocalPlayerPrediction {
     pub initialized: bool,
     /// The position jumped rather than moved, so the rendered body does not lerp across the gap.
     teleported: bool,
+    /// Where the server placed the player; the next movement tick restarts there.
+    server_reposition: Option<Vec3>,
     snapshot_driven: bool,
     dialog_walk: Option<DialogWalk>,
 }
@@ -1570,7 +1572,10 @@ pub fn dispatch_movement_system(
     }
 
     let snap_pos = Vec3::new(self_pos.pos.x, self_pos.pos.y, self_pos.pos.z);
+    let server_reposition = prediction.server_reposition.take();
+    let snap_pos = server_reposition.unwrap_or(snap_pos);
     let basis_pos = if !prediction.initialized
+        || server_reposition.is_some()
         || (snap_pos - prediction.pos).length() > PREDICTION_RESYNC_YALMS
     {
         previous_fp_facing = None;
@@ -2162,6 +2167,33 @@ fn ground_recovery_candidate(
 /// slots are still the placeholder ZERO (the frame before scene sync seeds
 /// the spawn Transform), seed to this tick's target so the first render
 /// does not warp from origin.
+/// Marks the prediction for a restart when the server places the local player.
+/// The pinned reference moves the player on a 1.5 yalm reposition; the distance
+/// test alone restarts only beyond [`PREDICTION_RESYNC_YALMS`].
+pub fn note_server_reposition_system(
+    events: Res<kuluu_render::snapshot::EventLog>,
+    mut prediction: ResMut<LocalPlayerPrediction>,
+    mut last_seen: Local<u64>,
+) {
+    let new_count =
+        (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
+    *last_seen = events.pushed_total;
+    let placed = events
+        .recent
+        .iter()
+        .rev()
+        .take(new_count)
+        .find_map(|event| match event {
+            kuluu_snapshot::ViewerEvent::SelfRepositioned { pos } => {
+                Some(Vec3::new(pos.x, pos.y, pos.z))
+            }
+            _ => None,
+        });
+    if placed.is_some() {
+        prediction.server_reposition = placed;
+    }
+}
+
 pub fn apply_self_prediction_system(
     mut prediction: ResMut<LocalPlayerPrediction>,
     cadence: Option<Res<kuluu_render::scene::SelfMotionCadence>>,
@@ -2584,6 +2616,37 @@ mod tests {
             floor
         );
         assert!(!world.resource::<LocalPlayerPrediction>().teleported);
+    }
+
+    /// A GM reposition of 1.5 yalms moved the reference player. The distance
+    /// test alone left the native prediction at the old place.
+    #[test]
+    fn a_small_server_reposition_restarts_the_prediction() {
+        let (mut app, _commands) = movement_app();
+        app.init_resource::<kuluu_render::snapshot::EventLog>();
+        app.add_systems(
+            Update,
+            note_server_reposition_system.before(dispatch_movement_system),
+        );
+        app.update();
+        assert!(app.world().resource::<LocalPlayerPrediction>().initialized);
+        assert_eq!(app.world().resource::<LocalPlayerPrediction>().pos.x, 0.0);
+
+        const SMALL_MOVE: f32 = 1.5;
+        assert!(SMALL_MOVE < PREDICTION_RESYNC_YALMS);
+        app.world_mut()
+            .resource_mut::<kuluu_render::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::SelfRepositioned {
+                pos: kuluu_snapshot::Vec3 {
+                    x: SMALL_MOVE,
+                    y: 0.0,
+                    z: 0.0,
+                },
+            });
+        app.update();
+        let prediction = app.world().resource::<LocalPlayerPrediction>();
+        assert_eq!(prediction.pos.x, SMALL_MOVE);
+        assert!(prediction.teleported);
     }
 
     fn movement_app() -> (App, mpsc::Receiver<AgentCommand>) {

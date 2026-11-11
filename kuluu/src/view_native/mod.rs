@@ -728,6 +728,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_systems(
         FixedUpdate,
         (
+            input::note_server_reposition_system,
             input::dispatch_movement_system,
             input::recover_self_ground_system,
             input::apply_self_prediction_system,

@@ -141,7 +141,8 @@ pub use self_chat::*;
 // v65: Combined Blue Magic source records and complete action values.
 // v66: Optional received opaque prefix bytes accompany Blue Magic selections.
 // v67: DialogState.default_choice carries the event script's opening selection row.
-pub const PROTOCOL_VERSION: u32 = 67;
+// v68: ViewerEvent::SelfRepositioned - the server placed the local player (s2c 0x05B/0x065).
+pub const PROTOCOL_VERSION: u32 = 68;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2303,6 +2304,13 @@ pub enum ViewerEvent {
     /// camera lock is the zone change, so the producer sends this on every
     /// exit (script end, cancel, watchdog release, zone change, disconnect).
     CutsceneEnded,
+
+    /// The server placed the local player at `pos`. The local movement
+    /// prediction must restart there at any distance; a small move is otherwise
+    /// taken for the echo of the player's own movement.
+    SelfRepositioned {
+        pos: Vec3,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -2864,7 +2872,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 67;
+        const VERSION: u32 = 68;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

@@ -471,6 +471,9 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         AgentEvent::SkillLevelUp { skill_id, level } => {
             Some(wire::ViewerEvent::SkillLevelUp { skill_id, level })
         }
+        AgentEvent::ForcedMove { target, .. } => Some(wire::ViewerEvent::SelfRepositioned {
+            pos: position_to_wire(target).pos,
+        }),
         AgentEvent::Knockbacks { actor_id, hits } => Some(wire::ViewerEvent::Knockbacks {
             actor_id,
             hits: hits.iter().map(|h| (h.target_id, h.level)).collect(),
@@ -1046,6 +1049,27 @@ pub fn reconnect_to_wire(r: &ReconnectInfo) -> wire::ReconnectInfo {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_forced_move_reaches_the_viewer_as_a_self_reposition() {
+        let target = Position {
+            pos: Vec3 {
+                x: 10.19,
+                y: -117.2,
+                z: 0.0,
+            },
+            ..Position::default()
+        };
+        let event = event_to_viewer_event(AgentEvent::ForcedMove {
+            mode: 0,
+            target,
+            duration_ms: 1000,
+        });
+        assert!(matches!(
+            event,
+            Some(wire::ViewerEvent::SelfRepositioned { pos }) if pos.x == 10.19 && pos.y == -117.2
+        ));
+    }
 
     #[test]
     fn self_vitals_projection_distinguishes_unknown_zero_and_current_values() {
