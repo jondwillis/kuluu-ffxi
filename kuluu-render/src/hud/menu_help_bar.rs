@@ -751,6 +751,10 @@ pub fn update_menu_help_bar(
                             title: if l.kind == MenuKind::Root {
                                 root_help_title(menu::entry_label(l.kind, l.cursor, &dynamic))
                                     .to_string()
+                            } else if l.kind == MenuKind::Map && sources.map_event_view() {
+                                // An event-opened map has an empty title cell
+                                // (reference-v15-mines-shots 40-adv-25).
+                                String::new()
                             } else {
                                 help_bar_title(l.kind).to_string()
                             },
@@ -1018,6 +1022,10 @@ pub struct HelpSources<'w> {
 }
 
 impl HelpSources<'_> {
+    fn map_event_view(&self) -> bool {
+        self.map.as_ref().is_some_and(|map| map.event_view)
+    }
+
     fn map_zone_name(&self, live_zone: Option<u16>) -> Option<String> {
         self.map
             .as_ref()?
