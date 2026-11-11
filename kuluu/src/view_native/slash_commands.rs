@@ -835,6 +835,13 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 handler: |c| parse_clock(c.rest),
             },
             Command {
+                names: &["statustimer"],
+                set: CommandSet::Retail,
+                usage: "[on|off]",
+                summary: "show or hide the countdown on status icons",
+                handler: |c| parse_status_timer(c.rest),
+            },
+            Command {
                 names: &["mutebgm"],
                 set: CommandSet::Retail,
                 usage: "[on|off]",
@@ -1291,6 +1298,8 @@ pub enum SlashOutcome {
     SetMinimap(MinimapOp),
 
     SetSound(SoundOp),
+    /// `/statustimer`: `None` toggles the Timer Display setting.
+    SetStatusTimer(Option<bool>),
 
     Overlay(OverlayOp),
 
@@ -2747,6 +2756,17 @@ fn parse_mute(rest: &str, op: fn(Option<bool>) -> SoundOp) -> SlashOutcome {
         }
     };
     SlashOutcome::SetSound(op(muted))
+}
+
+/// `/statustimer [on|off]`. The bare command toggles
+/// (docs/feature-census-october-status-timer.json).
+fn parse_status_timer(rest: &str) -> SlashOutcome {
+    match rest.trim().to_ascii_lowercase().as_str() {
+        "" => SlashOutcome::SetStatusTimer(None),
+        "on" => SlashOutcome::SetStatusTimer(Some(true)),
+        "off" => SlashOutcome::SetStatusTimer(Some(false)),
+        other => SlashOutcome::SystemMessage(format!("bad arg `{other}` (use on|off)")),
+    }
 }
 
 fn parse_weather(rest: &str) -> SlashOutcome {

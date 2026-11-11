@@ -149,6 +149,101 @@ fn timer_line_px() -> f32 {
     0.0
 }
 
+/// The original Timer Display setting (Config > Misc. 3 > Status Icons). It starts ON and
+/// `/statustimer` changes it (docs/feature-census-october-status-timer.json). Persistence
+/// across sessions is not observed, so the value lasts for the session.
+#[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StatusTimerDisplay(pub bool);
+
+impl Default for StatusTimerDisplay {
+    fn default() -> Self {
+        Self(true)
+    }
+}
+
+/// Baseline countdown under a status icon: the remaining whole seconds.
+#[cfg(not(feature = "enhanced-buff-timers"))]
+pub mod baseline_timer {
+    use super::*;
+
+    #[derive(Component)]
+    pub struct BaselineChipTimer;
+
+    const TIMER_FONT_PX: f32 = 10.0;
+    /// The digits straddle the lower edge of the icon.
+    const TIMER_DROP_PX: f32 = 5.0;
+    /// The observation covers one effect under a minute. The format of longer times is
+    /// not observed, so those icons carry no number.
+    const OBSERVED_SECS: std::ops::Range<u32> = 1..60;
+
+    pub fn timer_label(remaining_secs: u32) -> String {
+        if OBSERVED_SECS.contains(&remaining_secs) {
+            remaining_secs.to_string()
+        } else {
+            String::new()
+        }
+    }
+
+    /// The label has no horizontal inset, so the chip's `justify_content` centres it.
+    pub(super) fn spawn_chip_timer(chip: &mut ChildSpawnerCommands) {
+        chip.spawn((
+            BaselineChipTimer,
+            Node {
+                position_type: PositionType::Absolute,
+                bottom: Val::Px(-TIMER_DROP_PX),
+                ..default()
+            },
+            Text::new(""),
+            TextLayout {
+                justify: Justify::Center,
+                linebreak: LineBreak::NoWrap,
+            },
+            style::text_font(TIMER_FONT_PX),
+            TextColor(Color::WHITE),
+            style::text_outline(),
+        ));
+    }
+
+    pub fn update_baseline_status_timers(
+        state: Res<SceneState>,
+        display: Res<StatusTimerDisplay>,
+        chips: Query<(&StatusChip, &Children)>,
+        mut timers: Query<&mut Text, With<BaselineChipTimer>>,
+    ) {
+        // Status expiries use local Unix seconds, as the enhanced formatter reads them.
+        let now = kuluu_snapshot::recast_now_unix();
+        let expiries = &state.snapshot.status_icon_expiries;
+        for (chip, children) in &chips {
+            let want = expiries
+                .get(chip.slot)
+                .copied()
+                .filter(|&expiry| display.0 && expiry != 0)
+                .map(|expiry| timer_label(expiry.saturating_sub(now)))
+                .unwrap_or_default();
+            for child in children.iter() {
+                if let Ok(mut text) = timers.get_mut(child) {
+                    if **text != want {
+                        **text = want.clone();
+                    }
+                }
+            }
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn the_label_is_whole_seconds_within_the_observed_range() {
+            assert_eq!(timer_label(42), "42");
+            assert_eq!(timer_label(7), "7");
+            assert_eq!(timer_label(0), "");
+            assert_eq!(timer_label(60), "");
+        }
+    }
+}
+
 pub fn spawn_status_ribbon(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);
     let pitch = cell_pitch_px();
@@ -205,6 +300,8 @@ pub fn spawn_status_ribbon(mut commands: Commands, mut images: ResMut<Assets<Ima
                     ));
                     #[cfg(feature = "enhanced-buff-timers")]
                     timers::spawn_chip_timer(chip, pitch);
+                    #[cfg(not(feature = "enhanced-buff-timers"))]
+                    baseline_timer::spawn_chip_timer(chip);
                 });
             }
         });
@@ -753,11 +850,11 @@ mod tests {
         }
     }
 
-    /// A build without `enhanced-buff-timers` currently spawns no countdown labels
-    /// and reserves no additional timer space.
+    /// A build without `enhanced-buff-timers` reserves no timer space.
+    /// Its countdown labels are absolute and overlap the icon edge.
     #[cfg(not(feature = "enhanced-buff-timers"))]
     #[test]
-    fn default_build_packs_the_ribbon_tight_with_no_countdown() {
+    fn default_build_packs_the_ribbon_tight_under_overlaid_countdowns() {
         use bevy::ecs::system::RunSystemOnce;
 
         let mut app = App::new();
@@ -786,9 +883,18 @@ mod tests {
             .collect();
         assert_eq!(
             texts.len(),
-            MAX_VISIBLE,
-            "only the icon-id fallback text belongs under a chip"
+            2 * MAX_VISIBLE,
+            "a chip holds the icon-id fallback text and one countdown label"
         );
+        let labels: Vec<Node> = world
+            .query_filtered::<&Node, With<baseline_timer::BaselineChipTimer>>()
+            .iter(world)
+            .cloned()
+            .collect();
+        assert_eq!(labels.len(), MAX_VISIBLE);
+        assert!(labels
+            .iter()
+            .all(|node| node.position_type == PositionType::Absolute));
     }
 
     #[test]

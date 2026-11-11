@@ -331,6 +331,7 @@ impl Plugin for HudPlugin {
         app.init_resource::<zone_flash::ZoneFlashState>();
 
         app.init_resource::<status_ribbon::StatusIconCache>();
+        app.init_resource::<status_ribbon::StatusTimerDisplay>();
         app.init_resource::<status_ribbon::StatusIconDatRoot>();
 
         app.init_resource::<item_dat_root::ItemDatRoot>();
@@ -432,6 +433,8 @@ impl Plugin for HudPlugin {
                     status_ribbon::update_status_ribbon,
                     #[cfg(feature = "enhanced-buff-timers")]
                     status_ribbon::timers::update_status_timers,
+                    #[cfg(not(feature = "enhanced-buff-timers"))]
+                    status_ribbon::baseline_timer::update_baseline_status_timers,
                     status_ribbon::update_status_ribbon_selection,
                 ),
                 (

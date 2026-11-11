@@ -134,6 +134,8 @@ pub struct SlashWriters<'w, 's> {
 
     pub hud_verbosity: ResMut<'w, kuluu_render::hud::HudVerbosity>,
 
+    pub status_timers: Option<ResMut<'w, kuluu_render::hud::status_ribbon::StatusTimerDisplay>>,
+
     pub hud_panels: ResMut<'w, kuluu_render::hud::HudPanels>,
 
     pub net_status_visible: ResMut<'w, kuluu_render::hud::network_status::NetStatusVisible>,

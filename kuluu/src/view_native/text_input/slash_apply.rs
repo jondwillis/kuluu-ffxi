@@ -704,6 +704,14 @@ pub(super) fn apply_slash_outcome(
             };
             push_system_chat_line(scene_state, chat);
         }
+        SlashOutcome::SetStatusTimer(target) => {
+            // A composition without the HUD status ribbon has no timer display to set.
+            if let Some(display) = slash_writers.status_timers.as_deref_mut() {
+                display.0 = target.unwrap_or(!display.0);
+                let state = if display.0 { "enabled" } else { "disabled" };
+                push_system_chat_line(scene_state, format!("Status icon timers are {state}."));
+            }
+        }
         SlashOutcome::SetSound(op) => {
             use crate::view_native::slash_commands::SoundOp;
             let mute = &mut *slash_writers.audio_mute;
