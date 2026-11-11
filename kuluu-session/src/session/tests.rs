@@ -824,6 +824,17 @@ fn emote_send_block_mirrors_lsb_validator() {
     );
 }
 
+#[test]
+fn event_speech_colours_the_item_it_names() {
+    let text = "Oh, and take this. It's an adventurer coupon.\nArva should give you money for it.";
+    let spans = event_speech_item_spans(text, &[0, 0, 0, 0, 0, 0, 0, 536]);
+    let kinds: Vec<(&str, crate::state::ChatSpanKind)> =
+        spans.iter().map(|s| (s.text.as_str(), s.kind)).collect();
+    assert_eq!(kinds[1], ("adventurer coupon", crate::state::ChatSpanKind::Item));
+    assert_eq!(spans.iter().map(|s| s.text.as_str()).collect::<String>(), text);
+    assert!(event_speech_item_spans("Hello.", &[536]).is_empty());
+}
+
 /// The reference's request for actor index 2: 16 04, sequence, 02 00 00 00.
 #[test]
 fn actor_request_carries_the_index_after_the_header() {

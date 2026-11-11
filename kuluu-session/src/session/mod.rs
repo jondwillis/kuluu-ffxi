@@ -7677,15 +7677,60 @@ fn emit_event_speech_to_chat(event_tx: &EventSender, dialog: &crate::state::Dial
     let Some(text) = dialog.prompt.as_ref() else {
         return;
     };
+    let spans = if dialog.contains_item {
+        event_speech_item_spans(text, &dialog.nums)
+    } else {
+        Vec::new()
+    };
     let _ = event_tx.send(AgentEvent::ChatLine {
         line: ChatLine {
-            spans: Vec::new(),
+            spans,
             channel: ChatChannel::Say,
             sender: dialog.npc_name.clone().unwrap_or_default(),
             text: text.clone(),
             server_ts: 0,
         },
     });
+}
+
+/// Split event speech around the first item or key item it names, so the log
+/// colours the name as the reference does
+/// (docs/event-mines-opening-live-observations.json). The frame's text is
+/// already substituted, so the name is found again by its wording; a log name
+/// that differs from the display name by more than case stays uncoloured.
+fn event_speech_item_spans(text: &str, nums: &[i32]) -> Vec<crate::state::ChatSpan> {
+    use crate::state::{ChatSpan, ChatSpanKind};
+    let folded = text.to_ascii_lowercase();
+    let found = nums
+        .iter()
+        .filter_map(|&n| u16::try_from(n).ok())
+        .flat_map(|id| {
+            [
+                (ffxi_vocab::item_names::lookup(id), ChatSpanKind::Item),
+                (ffxi_vocab::key_item_names::lookup(id), ChatSpanKind::KeyItem),
+            ]
+        })
+        .filter_map(|(name, kind)| {
+            let name = name?;
+            let at = folded.find(&name.to_ascii_lowercase())?;
+            Some((at, name.len(), kind))
+        })
+        .min_by_key(|(at, _, _)| *at);
+    let Some((at, len, kind)) = found else {
+        return Vec::new();
+    };
+    [
+        (&text[..at], ChatSpanKind::Text),
+        (&text[at..at + len], kind),
+        (&text[at + len..], ChatSpanKind::Text),
+    ]
+    .into_iter()
+    .filter(|(part, _)| !part.is_empty())
+    .map(|(part, kind)| ChatSpan {
+        text: part.to_string(),
+        kind,
+    })
+    .collect()
 }
 
 /// Mode low byte of s2c 0x052 EVENTUCOFF (u32 right after the 4-byte
