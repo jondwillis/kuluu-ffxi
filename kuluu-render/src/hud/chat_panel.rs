@@ -574,6 +574,10 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                         flex_shrink: 0.0,
                         width: Val::Percent(100.0),
                         min_width: Val::Px(0.0),
+                        // Room for the shifted later lines of a message. Padding
+                        // on the text node itself makes one-line rows measure
+                        // two lines high.
+                        padding: UiRect::right(Val::Px(CONTINUATION_INDENT_PX)),
                         ..default()
                     },
                 ))
@@ -589,6 +593,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                             max_width: Val::Percent(100.0),
                             ..default()
                         },
+                        crate::entity_typography::ContinuationLineIndent(0.0),
                         style::text_font(style::text_size::BODY),
                         LineHeight::Px(FALLBACK_ROW_PX),
                         TextColor(theme::TEXT),
@@ -618,7 +623,13 @@ pub fn update_chat_panel(
         &Children,
     )>,
     mut rows: Query<(&ChatRow, &Children, &ComputedNode, &mut Visibility), Without<ChatPanel>>,
-    body_q: Query<Option<&Children>, With<ChatRowBody>>,
+    mut body_q: Query<
+        (
+            Option<&Children>,
+            &mut crate::entity_typography::ContinuationLineIndent,
+        ),
+        With<ChatRowBody>,
+    >,
     mut span_q: Query<(&mut TextSpan, &mut TextColor), With<ChatRowSpan>>,
     graphics: Res<GraphicsSettings>,
     area: Query<&ChatArea>,
@@ -814,9 +825,13 @@ pub fn update_chat_panel(
             let line = row_lines.get(row.slot).copied().flatten();
 
             for body_child in row_children.iter() {
-                let Ok(span_children) = body_q.get(body_child) else {
+                let Ok((span_children, mut indent)) = body_q.get_mut(body_child) else {
                     continue;
                 };
+                let want_indent = line.map_or(0.0, |l| continuation_indent_px(l.channel));
+                if indent.0 != want_indent {
+                    indent.0 = want_indent;
+                }
 
                 let mut segments: Vec<(String, Color)> = match line {
                     Some(l) => segment_line(l),
@@ -947,18 +962,24 @@ const BLANK_ROW: &str = " ";
 /// green against the channel colour); anything else takes the channel colour
 /// with autotranslate phrases picked out.
 pub fn segment_line(l: &ChatLine) -> Vec<(String, Color)> {
-    let mut runs = line_runs(l);
-    for (text, _) in &mut runs {
-        if text.contains('\n') {
-            *text = text.replace('\n', CONTINUATION_BREAK);
-        }
-    }
-    runs
+    line_runs(l)
 }
 
-/// A line break inside one message, with the indent the reference gives every
-/// line after the first (docs/dialog-symbol-observations.json).
-const CONTINUATION_BREAK: &str = "\n  ";
+/// The indent the reference gives every line of one message after the first,
+/// for a break inside the message and for a wrapped line: two cells
+/// (docs/dialog-symbol-observations.json;
+/// artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png).
+const CONTINUATION_INDENT_PX: f32 = 2.0 * style::text_size::BODY * style::MONO_ADVANCE_EM;
+
+/// Later-line indent for a message on `channel`. The reference starts a
+/// wrapped `/echo` line at the left edge.
+fn continuation_indent_px(channel: ChatChannel) -> f32 {
+    if channel == ChatChannel::Echo {
+        0.0
+    } else {
+        CONTINUATION_INDENT_PX
+    }
+}
 
 fn line_runs(l: &ChatLine) -> Vec<(String, Color)> {
     let base = channel_color(l.channel);
@@ -1472,8 +1493,10 @@ mod tests {
         let text: String = segment_line(&line).into_iter().map(|(t, _)| t).collect();
         assert_eq!(
             text,
-            "Gumbah : Is there anything you want to do?\n  Maybe I can help."
+            "Gumbah : Is there anything you want to do?\nMaybe I can help."
         );
+        assert_eq!(continuation_indent_px(ChatChannel::Say), CONTINUATION_INDENT_PX);
+        assert_eq!(continuation_indent_px(ChatChannel::Echo), 0.0);
     }
 
     use kuluu_snapshot::ChatSpan;
@@ -2602,5 +2625,40 @@ mod tests {
             ..default()
         };
         assert_eq!(new_panel_lines(&state, &ahead, |_| true), 0);
+    }
+
+    #[test]
+    fn the_indent_reserve_keeps_one_line_rows_one_line_high() {
+        let mut app = chat_layout_app();
+        app.world_mut().spawn(ChatArea {
+            panel_height: 600.0,
+            horizontal: false,
+        });
+        let line = |text: &str| ChatLine {
+            channel: ChatChannel::Say,
+            text: text.into(),
+            ..default()
+        };
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![
+            line("short"),
+            line("A message that wraps across several lines in this narrow chat panel width."),
+            line("short"),
+        ];
+        for _ in 0..60 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let mut rows = world.query::<(&ChatRow, &ComputedNode)>();
+        let mut heights: Vec<(usize, f32)> = rows
+            .iter(world)
+            .filter(|(_, node)| node.size().y > 0.0)
+            .map(|(row, node)| (row.slot, node.size().y))
+            .collect();
+        heights.sort_by_key(|(slot, _)| *slot);
+        let heights: Vec<f32> = heights.into_iter().map(|(_, h)| h).collect();
+        assert_eq!(heights.len(), 3);
+        assert_eq!(heights[0], heights[2]);
+        assert!(heights[1] >= 2.0 * heights[0]);
+        assert!(heights[0] < 1.5 * FALLBACK_ROW_PX, "{heights:?}");
     }
 }
