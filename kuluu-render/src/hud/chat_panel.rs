@@ -53,6 +53,12 @@ impl Plugin for ChatPanelPlugin {
             .init_resource::<ChatAutoSwitch>()
             .init_resource::<ChatUnread>()
             .init_resource::<ChatActivityTracker>()
+            .init_resource::<ChatScroll>()
+            .init_resource::<BattleScroll>()
+            .init_resource::<DebugScroll>()
+            .init_resource::<ChatScrollAccum>()
+            .init_resource::<BattleScrollAccum>()
+            .init_resource::<DebugScrollAccum>()
             .add_systems(
                 bevy::app::PreUpdate,
                 chat_wheel_scroll_system.after(crate::mouse::collect_mouse_system),
