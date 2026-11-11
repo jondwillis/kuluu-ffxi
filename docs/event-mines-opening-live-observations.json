@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.16",
+  "parent": "kuluu-next-f6s0.18",
+  "scope": "Paired live run of Bastok Mines event 1 (the Bastok opening event), started by the server. Subtitle and dialogue order, menus, end state and visible presentation. Sequential baseline reference and native trials on one character.",
+  "identities": {
+    "native_source_commit": "f43787a2d1297668ccbd76b1413a86b5329bd7b2",
+    "native_executable": "target/debug/kuluu",
+    "native_executable_sha256": "4ceef03c12a6905f4a979f806ec49bf6cea62f35c4dc211f036f6cd35644a5e6",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_root": "build/reference-october",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_version": "30261006_0",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+    "account_id": 1004,
+    "character_id": 7,
+    "character": "Shadecheck",
+    "zone_id": 234
+  },
+  "settings": {
+    "reference_profile": "baseline; every effective FX getter read 0 (reference-v10-mines1/effective-settings.json).",
+    "reference_window": [1280, 720],
+    "native_graphics_profile": "minimal-ui: isolated Minimum graphics at 30 FPS.",
+    "native_menu_profile": "baseline",
+    "native_window": [1280, 720],
+    "capture_note": "Minimum native graphics are an interaction profile. No pixel or timing parity is claimed."
+  },
+  "scenario": [
+    "Log in at the staged Bastok Markets pose.",
+    "GM command !zone 234.",
+    "GM command !exec player:startEvent(1).",
+    "Press Enter at each advance prompt and on each menu, keeping the initial focus."
+  ],
+  "reference_observed": {
+    "start": "The scene went black about 10 s after the command, then the first subtitle appeared.",
+    "narration": "Nine subtitles advanced without input for about 55 s. Each is unboxed white text at the left of the screen. The HUD and the chat log are hidden. The camera cuts between city shots and the player walks through most of them.",
+    "dialogue": "After the last subtitle the chat log returns and holds the subtitles as unnamed lines. Hani, Deidogg and Gumbah lines carry a speaker prefix. The player stands in the foreground of the shots.",
+    "item_line": "Gumbah : Oh, and take this. It's an adventurer coupon. The item name is green.",
+    "end": "The event ended at (-45.913, 22.748) with the player in control. The server added one item 536 to the inventory."
+  },
+  "native_observed": {
+    "start": "The scene dimmed within 1 s of the command and the first subtitle appeared within 1.5 s.",
+    "narration": "The same nine subtitles in the same order, each in a small boxed window near the screen centre. Most shots look at the sky or past the edge of the zone. The player is not in any shot.",
+    "dialogue": "The same lines and speakers in the same order. The player is not drawn. Distant buildings are absent in the shots.",
+    "menus": "First time in Bastok? (Yes. / No.) and What do you want to do? (Fight monsters! / Go shopping. / Find some work.) opened with the first row focused.",
+    "item_line": "Oh, and take this. It's  Adventurer Coupon. Two spaces, no article, capitalised name.",
+    "stray_line": "One chat line reported a zone change request that was silently dropped while the event moved the player.",
+    "end": "The event ended at (-45.913, 22.748). The server added one item 536."
+  },
+  "comparison": {
+    "matched": [
+      "Subtitle and dialogue texts and their order through the default branch.",
+      "Speaker names on the dialogue lines.",
+      "Event end, final player position and the granted item."
+    ],
+    "failed": [
+      "Camera shots and the player actor during the event.",
+      "Subtitle presentation and HUD hiding during the narration.",
+      "Item name form in the coupon line.",
+      "A zone change request left the native client during the event.",
+      "Event start delay and opening fade."
+    ],
+    "unverified": [
+      "Reference menu prompts and focus; the reference frames at those steps were not inspected.",
+      "Whether the reference opens the map window on the Arva line as native did.",
+      "Per-opcode execution. The static scan found one actor early-exit opcode in this event; neither client traced it."
+    ]
+  },
+  "fixture": {
+    "coupon": "The native trial deleted item 536 with !delitem before and after the event. The inventory state before the reference trial was not snapshotted.",
+    "restoration": "Each driver restored the character row by UPDATE after normal shutdown. Both cleanup records report exit code 0 and the account offline."
+  },
+  "artifacts": {
+    "root": "artifacts/nameplate-size-20261110",
+    "reference": "reference-v10-mines1: 20-ev1 burst, 30-cs samples, 40-adv, 50, 60 and 70 frames with state records",
+    "native": "native-v21-mines1: 20-ev1 burst, 30-cs samples, 40-adv, 80-adv and 90 frames, events.jsonl",
+    "inspected": [
+      "reference-v10-mines1/30-cs-01..23 (odd)", "reference-v10-mines1/40-sheet.png", "reference-v10-mines1/70-end.png",
+      "native-v21-mines1/20-sheet.png", "native-v21-mines1/30-cs-01..23 (odd)", "native-v21-mines1/40-sheet.png", "native-v21-mines1/90-end.png"
+    ]
+  }
+}
