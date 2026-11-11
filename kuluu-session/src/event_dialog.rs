@@ -2136,9 +2136,14 @@ pub fn substitute_text_params(text: String, name: Option<&str>) -> String {
 /// text: `{Num:N}` → `params[N]` (the event's numeric parameters). A marker
 /// whose index is out of range is left as-is so the missing parameter stays
 /// visible in fixtures instead of silently printing a wrong value.
+/// `{PaddedNum:N}` prints the value with at least two digits, and prints
+/// `00` for an index the message does not carry, as the reference does.
 pub fn substitute_nums(text: String, params: &[i32]) -> String {
-    substitute_param_marker(text, MARKER_NUM, &|index| {
+    let text = substitute_param_marker(text, MARKER_NUM, &|index| {
         params.get(index).map(|v| v.to_string())
+    });
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_PADDED_NUM, &|index| {
+        Some(format!("{:02}", params.get(index).copied().unwrap_or(0)))
     })
 }
 
@@ -2732,6 +2737,12 @@ mod zone_text_skew_tests {
 
 #[cfg(test)]
 pub(crate) mod tests {
+    #[test]
+    fn padded_numbers_print_two_digits_and_zero_for_absent_parameters() {
+        let text = "{PaddedNum:0} {PaddedNum:1} {PaddedNum:5} {Num:0}".to_string();
+        assert_eq!(super::substitute_nums(text, &[3, 120]), "03 120 00 3");
+    }
+
     fn accept_completion_for_test(session: &mut super::DialogSession) {
         let scope = session
             .active_submission_scope()

@@ -38,18 +38,29 @@ pub fn apply_ui_font(
     }
 }
 
-/// `text` with the wide forms the bundled font lacks replaced by characters
-/// it draws. Game text uses these in English lines: an ideographic space
-/// becomes two spaces, and a full-width ASCII form becomes its ASCII
-/// character at single width.
+/// Monochrome stand-ins for the game's coloured element icons, in
+/// [`ffxi_dat::dmsg::ELEMENT_ICON_BASE`] order. The bundled font draws each.
+const ELEMENT_STAND_INS: [char; ffxi_dat::dmsg::ELEMENT_ICON_COUNT as usize] = [
+    '\u{2668}', '\u{2744}', '\u{224B}', '\u{25C6}', '\u{26A1}', '\u{2652}', '\u{263C}',
+    '\u{263D}',
+];
+
+fn element_stand_in(ch: char) -> Option<char> {
+    let index = (ch as u32).checked_sub(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32)?;
+    ELEMENT_STAND_INS.get(index as usize).copied()
+}
+
+/// `text` with the forms the bundled font lacks replaced by characters it
+/// draws. Game text uses these in English lines: an ideographic space
+/// becomes two spaces, a full-width ASCII form becomes its ASCII character
+/// at single width, and an element icon becomes its stand-in symbol.
 pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
     const IDEOGRAPHIC_SPACE: char = '\u{3000}';
     const FULL_WIDTH_FORMS: std::ops::RangeInclusive<char> = '\u{FF01}'..='\u{FF5E}';
     const FULL_WIDTH_OFFSET: u32 = 0xFEE0;
-    if !text
-        .chars()
-        .any(|ch| ch == IDEOGRAPHIC_SPACE || FULL_WIDTH_FORMS.contains(&ch))
-    {
+    if !text.chars().any(|ch| {
+        ch == IDEOGRAPHIC_SPACE || FULL_WIDTH_FORMS.contains(&ch) || element_stand_in(ch).is_some()
+    }) {
         return text.into();
     }
     let mut out = String::with_capacity(text.len());
@@ -58,6 +69,8 @@ pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
             out.push_str("  ");
         } else if FULL_WIDTH_FORMS.contains(&ch) {
             out.push(char::from_u32(ch as u32 - FULL_WIDTH_OFFSET).unwrap_or(ch));
+        } else if let Some(stand_in) = element_stand_in(ch) {
+            out.push(stand_in);
         } else {
             out.push(ch);
         }
@@ -132,6 +145,12 @@ mod tests {
         let folded = drawable_text("\u{3000}Kupo\u{FF5E}\u{FF01} \u{FF11}\u{2605}");
         assert_eq!(folded, "  Kupo~! 1\u{2605}");
         assert!(folded.chars().all(|ch| font.glyph_id(ch).0 != 0));
+        let icons: String = (0..ffxi_dat::dmsg::ELEMENT_ICON_COUNT)
+            .filter_map(|i| char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32 + i))
+            .collect();
+        let stand_ins = drawable_text(&icons);
+        assert_eq!(stand_ins.chars().count(), 8);
+        assert!(stand_ins.chars().all(|ch| font.glyph_id(ch).0 != 0));
         assert!(matches!(
             drawable_text("plain"),
             std::borrow::Cow::Borrowed("plain")

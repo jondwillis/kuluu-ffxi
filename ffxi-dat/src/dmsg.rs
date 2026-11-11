@@ -42,11 +42,16 @@ const CC_ITEM: u8 = 0x19;
 const CC_KEY_ITEM: u8 = 0x1a;
 const CC_CHOCOBO_NAME: u8 = 0x1c;
 const CC_SET_COLOR: u8 = 0x1e;
+/// `0x1F <mode>`: the chat-log message type of the line. The mode byte can
+/// equal a double-byte lead, so the code consumes it.
+const CC_LOG_MODE: u8 = 0x1f;
 pub(crate) const CC_AUTO: u8 = 0x7f;
 /// The one 0x7f code POLUtils reads as two bytes (`7f 85`, player-gender
 /// choice); every other `7f <type>` carries one more parameter byte
 /// (POLUtils Things/DialogTableEntry.cs, the 0x7f branch).
 const AUTO_GENDER_CHOICE: u8 = 0x85;
+/// `0x7F 0x94 <n>`: numeric parameter `n` printed with at least two digits.
+const AUTO_PADDED_NUM: u8 = 0x94;
 pub(crate) const PRINTABLE: std::ops::RangeInclusive<u8> = 0x20..=0x7e;
 
 // Inline substitution tag: `01 <len> <kind> <data…>` where `len` is the whole
@@ -103,6 +108,8 @@ pub const MARKER_PLAYER_NAME: &str = "PlayerName";
 pub const MARKER_SPEAKER_NAME: &str = "SpeakerName";
 pub const MARKER_SELECTION: &str = "Selection";
 pub const MARKER_NUM: &str = "Num";
+/// A numeric parameter the game prints with at least two digits.
+pub const MARKER_PADDED_NUM: &str = "PaddedNum";
 pub const MARKER_CHOICE: &str = "Choice";
 pub const MARKER_ITEM: &str = "Item";
 pub const MARKER_KEY_ITEM: &str = "KeyItem";
@@ -174,7 +181,13 @@ pub fn plain_marker(name: &str) -> String {
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 4] = [MARKER_NUM, MARKER_CHOICE, MARKER_ITEM, MARKER_KEY_ITEM];
+const NUM_PARAM_MARKERS: [&str; 5] = [
+    MARKER_NUM,
+    MARKER_PADDED_NUM,
+    MARKER_CHOICE,
+    MARKER_ITEM,
+    MARKER_KEY_ITEM,
+];
 
 /// Highest message-parameter index [`StringDat::param_slots`] reports; the
 /// widest TALKNUM body carries `num1[4]` + `num2[8]`
@@ -588,11 +601,42 @@ pub(crate) fn is_sjis_lead(b: u8) -> bool {
     matches!(b, 0x81..=0x9F | 0xE0..=0xFC)
 }
 
-/// The character a standard Shift-JIS double-byte pair encodes. `None` for a
-/// missing trail byte and for pairs the standard leaves unassigned; the game
-/// draws its own symbols (element marks, name brackets) from some of those.
+/// First of eight private-use characters that stand for the game's element
+/// icons, in the order fire, ice, wind, earth, lightning, water, light, dark.
+/// Unicode has no characters for them; a display sink selects their drawing.
+pub const ELEMENT_ICON_BASE: char = '\u{E000}';
+pub const ELEMENT_ICON_COUNT: u32 = 8;
+
+const ELEMENT_ICON_LEAD: u8 = 0xEF;
+const ELEMENT_ICON_FIRST_TRAIL: u8 = 0x1F;
+const NAME_QUOTE_LEAD: u8 = 0x87;
+const NAME_QUOTE_OPEN_TRAIL: u8 = 0xB2;
+const NAME_QUOTE_CLOSE_TRAIL: u8 = 0xB3;
+
+/// The game's own drawing for a double-byte code outside the standard: the
+/// element icons and the curved double quotation marks around names.
+fn game_symbol(pair: [u8; 2]) -> Option<char> {
+    match pair {
+        [NAME_QUOTE_LEAD, NAME_QUOTE_OPEN_TRAIL] => Some('\u{201C}'),
+        [NAME_QUOTE_LEAD, NAME_QUOTE_CLOSE_TRAIL] => Some('\u{201D}'),
+        [ELEMENT_ICON_LEAD, trail] => {
+            let index = u32::from(trail.checked_sub(ELEMENT_ICON_FIRST_TRAIL)?);
+            (index < ELEMENT_ICON_COUNT)
+                .then(|| char::from_u32(ELEMENT_ICON_BASE as u32 + index))
+                .flatten()
+        }
+        _ => None,
+    }
+}
+
+/// The character a double-byte pair encodes: a game symbol, else the standard
+/// Shift-JIS character. `None` for a missing trail byte and for other pairs
+/// the standard leaves unassigned.
 pub(crate) fn sjis_pair(lead: u8, trail: Option<u8>) -> Option<char> {
     let pair = [lead, trail?];
+    if let Some(symbol) = game_symbol(pair) {
+        return Some(symbol);
+    }
     let (text, malformed) = encoding_rs::SHIFT_JIS.decode_without_bom_handling(&pair);
     let mut chars = text.chars();
     match (malformed, chars.next(), chars.next()) {
@@ -620,7 +664,12 @@ fn decode_dialog_text(bytes: &[u8]) -> String {
             CC_KEY_ITEM => push_param(&mut out, bytes, &mut i, MARKER_KEY_ITEM),
             CC_CHOCOBO_NAME => push_param(&mut out, bytes, &mut i, MARKER_CHOCOBO_NAME),
             CC_SET_COLOR => push_param(&mut out, bytes, &mut i, MARKER_SET_COLOR),
+            CC_LOG_MODE => i += 1,
             CC_AUTO => match bytes.get(i + 1) {
+                Some(&AUTO_PADDED_NUM) if i + 2 < bytes.len() => {
+                    out.push_str(&format!("{{{MARKER_PADDED_NUM}:{}}}", bytes[i + 2]));
+                    i += 2;
+                }
                 Some(&kind) => {
                     out.push_str(&format!("{{{MARKER_AUTO}:{kind}}}"));
                     i += 1;
@@ -750,6 +799,26 @@ mod tests {
     /// A blank dialog line is two ideographic spaces. Codes the standard
     /// leaves unassigned, and a lead byte at the end, keep the replacement.
     #[test]
+    fn game_symbols_and_the_log_mode_decode() {
+        assert_eq!(
+            decode_dialog_text(&[0x87, 0xB2, b'A', 0x87, 0xB3]),
+            "\u{201C}A\u{201D}"
+        );
+        assert_eq!(
+            decode_dialog_text(&[0xEF, 0x1F, b'/', 0xEF, 0x26, 0xEF, 0x27]),
+            "\u{E000}/\u{E007}\u{FFFD}"
+        );
+        assert_eq!(
+            decode_dialog_text(&[CC_LOG_MODE, 0x8D, 0xEF, 0x1F, b'1']),
+            "\u{E000}1"
+        );
+        assert_eq!(
+            decode_dialog_text(&[0xEF, 0x20, CC_AUTO, AUTO_PADDED_NUM, 0x01, b' ']),
+            "\u{E001}{PaddedNum:1} "
+        );
+    }
+
+    #[test]
     fn standard_double_byte_characters_decode() {
         assert_eq!(
             decode_dialog_text(&[0x81, 0x40, 0x81, 0x40]),
@@ -759,7 +828,7 @@ mod tests {
             decode_dialog_text(&[b'K', b'u', 0x81, 0x60, 0x81, 0x9a, 0x82, 0x4f]),
             "Ku\u{FF5E}\u{2605}\u{FF10}"
         );
-        assert_eq!(decode_dialog_text(&[0xef, 0x1f, b'a']), "\u{FFFD}a");
+        assert_eq!(decode_dialog_text(&[0xef, 0x27, b'a']), "\u{FFFD}a");
         assert_eq!(decode_dialog_text(&[b'a', 0x81]), "a\u{FFFD}");
     }
 

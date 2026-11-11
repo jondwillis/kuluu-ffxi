@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-okdr",
+  "scope": "Double-byte codes outside standard Shift-JIS in the Bastok Markets dialog table, the two-digit numeric code, and the log-mode code. Reference observation and native check with the same GM messages.",
+  "identities": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_root": "build/reference-october",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_version": "30261006_0",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "native_executable_sha256": "fa1db29ccd24d2f858ea48e08a4d5cad11d34a6cb825ba19fc0dd380b974b02c",
+    "native_source": "Working tree that the okdr commit records; HEAD at the trial was fd7860f.",
+    "account_id": 1004,
+    "character": "Shadecheck",
+    "zone_id": 235
+  },
+  "settings": {
+    "reference_profile": "baseline, 1280x720, muted, built-in control adapter only, empty override directory",
+    "native": "menu profile baseline, graphics profile minimal-ui, 1280x720 window, 2560x1440 captures"
+  },
+  "inputs": [
+    "!exec player:messageSpecial(3)",
+    "!exec player:messageSpecial(43,0,1,1,2)",
+    "!exec player:messageSpecial(43,2,3,3,4)",
+    "!exec player:messageSpecial(43,4,5,5,6)",
+    "!exec player:messageSpecial(43,6,7,7,8)",
+    "!exec player:messageSpecial(70,1,2,3,4)"
+  ],
+  "reference_observed": {
+    "name_quotes": "87 B2 and 87 B3 draw as curved opening and closing double quotation marks around Thrifty Transit.",
+    "element_icons": "EF 1F to EF 26 draw as coloured icons one text cell wide, in the order fire, ice, wind, earth, lightning, water, light, dark.",
+    "two_digit_number": "7F 94 n prints parameter n with two digits: 01 02 03 04 for the four supplied values and 00 for indices 4 to 7, which the message does not carry.",
+    "continuation_lines": "Lines after the first line of one message are indented by about two cells.",
+    "colour": "Entry 3 (log mode A1) is dimmer than the white entry 43 and 70 lines."
+  },
+  "native_observed": {
+    "name_quotes": "U+201C and U+201D drawn.",
+    "element_icons": "Eight monochrome stand-in symbols from the bundled font, in the same order. Intended substitute until the game icons are drawn.",
+    "two_digit_number": "01 02 03 04 00 00 00 00.",
+    "no_replacement_characters": true
+  },
+  "open_differences": [
+    "Coloured game icons in place of the stand-ins.",
+    "Continuation line indent.",
+    "Line colour by log mode; native draws these lines in one yellow tone.",
+    "Full-width digit line in the reference was not observed.",
+    "Text sinks other than chat, dialog and event query do not fold the icon characters."
+  ],
+  "decoder_defect_corrected": "The dialog decoder did not consume the mode byte of 1F. Entry 71 (1F 8D EF 1F) paired 8D with EF and printed a kanji.",
+  "artifacts": {
+    "root": "artifacts/nameplate-size-20261110",
+    "reference": "reference-v5-symbols: 10-symbols-a.png, 11-symbols-b.png and crops",
+    "native": "native-v13-symbols (before the number rule), native-v14-symbols: 10-symbols.png and crop",
+    "inspected": [
+      "reference-v5-symbols/10-crop.png",
+      "reference-v5-symbols/11-crop.png",
+      "native-v13-symbols/10-crop.png",
+      "native-v14-symbols/10-crop.png"
+    ]
+  },
+  "process_cleanup": "Reference and native clients exited through the drivers. Account 1004 is offline and the character row equals the pre-trial snapshot.",
+  "limits": [
+    "One zone table and one message path (messageSpecial).",
+    "Two-digit rule seen for values 0 to 4 only.",
+    "No numerical fidelity ratio is claimed."
+  ]
+}
