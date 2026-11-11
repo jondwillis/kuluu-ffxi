@@ -167,6 +167,9 @@ pub struct EventTrigger {
     pub npc_name: Option<String>,
 }
 
+/// The low bits of an entity id are its index in the zone's actor table.
+const ACTOR_INDEX_MASK: u32 = 0x0FFF;
+
 pub struct DialogSession {
     /// Clearing or replacing an event invalidates every prepared batch from its previous generation.
     submission_scope: u64,
@@ -306,6 +309,20 @@ impl DialogSession {
         self.active
             .as_ref()
             .map(|a| (a.unique_no, a.act_index, a.event_id))
+    }
+
+    /// The actor indices a server-started event needs loaded before it runs:
+    /// every actor of `zone` with its own entry for `event_id`, in event-file
+    /// order (docs/event-mines-opening-live-observations.json).
+    pub fn event_actor_indices(&mut self, zone: u16, event_id: u16) -> Vec<u16> {
+        self.ensure_event_dat(zone);
+        self.event_dat
+            .as_ref()
+            .map(|dat| dat.actors_with_event(event_id))
+            .unwrap_or_default()
+            .into_iter()
+            .map(|actor| (actor & ACTOR_INDEX_MASK) as u16)
+            .collect()
     }
 
     fn ensure_event_dat(&mut self, zone: u16) {

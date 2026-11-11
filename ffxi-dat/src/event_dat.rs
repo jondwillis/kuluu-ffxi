@@ -137,6 +137,16 @@ impl EventDat {
         Ok(Self { blocks })
     }
 
+    /// The actors whose block holds an exact entry for `event_id`, in file
+    /// order. The zone/player block is not an actor and is left out.
+    pub fn actors_with_event(&self, event_id: u16) -> Vec<u32> {
+        self.blocks
+            .iter()
+            .filter(|b| b.actor != ZONE_PLAYER_ACTOR && b.event_entry_exact(event_id).is_some())
+            .map(|b| b.actor)
+            .collect()
+    }
+
     pub fn block_for_actor(&self, actor: u32) -> Option<&EventBlock> {
         self.blocks.iter().find(|b| b.actor == actor)
     }

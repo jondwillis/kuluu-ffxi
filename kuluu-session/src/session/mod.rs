@@ -2982,6 +2982,7 @@ async fn keepalive_loop(
     let mut last_reqlogout_shutdown = false;
 
     let mut pending_maprect: Option<(std::time::Instant, u32)> = None;
+    let mut event_actor_load: Option<EventActorLoad> = None;
 
     let mut pending_event_end_since: Option<std::time::Instant> = None;
     let mut pending_event_end_anchor: Option<Vec3> = None;
@@ -4873,6 +4874,38 @@ async fn keepalive_loop(
                 let mut payload = Vec::new();
                 let mut resrdy_in_payload = false;
 
+                if event_actor_load
+                    .as_ref()
+                    .is_some_and(|load| std::time::Instant::now() >= load.next_at)
+                {
+                    let mut load = event_actor_load.take().expect("checked above");
+                    if let Some(index) = load.requests.pop_front() {
+                        payload.extend(build_subpacket_actor_request(sub_seq, index));
+                        sub_seq = sub_seq.wrapping_add(1);
+                        load.next_at = std::time::Instant::now() + EVENT_ACTOR_REQUEST_PERIOD;
+                        event_actor_load = Some(load);
+                    } else if load.trigger.event_zone == current_zone_id {
+                        dialog_session
+                            .set_player_position(event_transport::event_position(self_pos));
+                        begin_server_event(
+                            map,
+                            &mut sub_seq,
+                            server_last_seq,
+                            current_zone_id,
+                            &mut self_pos,
+                            &mut dialog_session,
+                            load.trigger,
+                            &event_tx,
+                            &mut cutscene,
+                            &mut pending_event_end,
+                            &mut auto_event_end,
+                            &name_cache,
+                            &target_cache,
+                        )
+                        .await;
+                    }
+                }
+
                 if enterzone_seen && !zone_transition_sent {
                     payload.extend(build_subpacket_zone_transition(sub_seq));
                     sub_seq = sub_seq.wrapping_add(1);
@@ -5408,6 +5441,22 @@ async fn keepalive_loop(
                                                 .lookup(unique_no)
                                                 .map(|s| s.replace('_', " "))
                                         });
+                                    // A server-started event first asks for its actors.
+                                    if unique_no == self_char_id
+                                        && event_actor_load.is_none()
+                                        && !in_event(&dialog_session, &pending_event_end)
+                                    {
+                                        let actors = dialog_session
+                                            .event_actor_indices(trigger.event_zone, trigger.event_id);
+                                        if let (false, Some(own)) = (actors.is_empty(), self_act_index) {
+                                            event_actor_load = Some(EventActorLoad {
+                                                trigger,
+                                                requests: std::iter::once(own).chain(actors).collect(),
+                                                next_at: std::time::Instant::now(),
+                                            });
+                                            continue;
+                                        }
+                                    }
                                     dialog_session.set_player_position(event_transport::event_position(self_pos));
                                     begin_server_event(
                                         map,
@@ -8098,6 +8147,17 @@ fn face_target_for(target_index: u16, self_act_index: Option<u16>) -> u16 {
 pub const SESSION_TICK_PERIOD: std::time::Duration = std::time::Duration::from_millis(100);
 
 const MOVE_EMISSION_PERIOD: std::time::Duration = std::time::Duration::from_millis(100);
+
+/// The reference sent one actor request per outgoing datagram, 0.27 s to
+/// 0.41 s apart, and started the event after the last one.
+const EVENT_ACTOR_REQUEST_PERIOD: std::time::Duration = std::time::Duration::from_millis(400);
+
+/// A server-started event held while its actors are requested.
+struct EventActorLoad {
+    trigger: EventTrigger,
+    requests: std::collections::VecDeque<u16>,
+    next_at: std::time::Instant,
+}
 
 const MOVE_BIG_JUMP_YALMS: f32 = 0.5;
 

@@ -89,3 +89,30 @@ fn every_event_zone_resolves_to_a_file_that_parses() {
         "event DATs that do not parse: {unparsed:?}"
     );
 }
+
+/// The reference requested these actors, in this order, when the server
+/// started Bastok Mines event 1 (docs/event-mines-opening-live-observations.json).
+#[test]
+fn bastok_mines_event_1_names_its_actors_in_file_order() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let loc = root
+        .resolve(ffxi_dat::event_locate::event_dat_file_id(234))
+        .expect("event DAT resolves");
+    let bytes = std::fs::read(loc.path_under(&root)).expect("event DAT readable");
+    let dat = ffxi_dat::event_dat::EventDat::parse(&bytes).expect("event DAT parses");
+    let indices: Vec<u32> = dat
+        .actors_with_event(1)
+        .into_iter()
+        .map(|actor| actor & 0xFFF)
+        .collect();
+    assert_eq!(
+        indices,
+        [
+            0x01, 0x02, 0x03, 0x04, 0x06, 0x08, 0x09, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x16,
+            0x17, 0x13, 0x12, 0x1d, 0x22, 0x2e, 0x49
+        ]
+    );
+}

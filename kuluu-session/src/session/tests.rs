@@ -824,6 +824,13 @@ fn emote_send_block_mirrors_lsb_validator() {
     );
 }
 
+/// The reference's request for actor index 2: 16 04, sequence, 02 00 00 00.
+#[test]
+fn actor_request_carries_the_index_after_the_header() {
+    let buf = build_subpacket_actor_request(0x0040, 2);
+    assert_eq!(buf, [0x16, 0x04, 0x40, 0x00, 0x02, 0x00, 0x00, 0x00]);
+}
+
 #[test]
 fn door_menu_picks_encode_zmrq_maprect_pairs() {
     use crate::local_menu::{Advance, LocalMenuSession, HOME_ROW, MOG_GARDEN_ROW};

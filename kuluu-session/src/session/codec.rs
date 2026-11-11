@@ -1089,6 +1089,16 @@ pub(crate) fn build_subpacket_maprect(
     buf
 }
 
+/// c2s 0x016: ask the server for one actor's data by its index. The second
+/// word was 0 in all but one observed request; its meaning is unresolved
+/// (docs/event-mines-opening-live-observations.json).
+pub(crate) fn build_subpacket_actor_request(sync: u16, act_index: u16) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(0x016, 2, sync));
+    buf[4..6].copy_from_slice(&act_index.to_le_bytes());
+    buf
+}
+
 /// The RectID fourcc LSB matches for the universal MH exit
 /// (vendor/server/src/map/packets/c2s/0x05e_maprect.cpp GP_CLI_COMMAND_MAPRECT::process isMogHouseExit). Emitted by
 /// [`build_subpacket_maprect_mh_exit`]; also the `pending_maprect` line id.
