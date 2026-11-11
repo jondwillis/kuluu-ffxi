@@ -35,6 +35,7 @@ fn snap_entities_to_mzb_floor_system(
     interiors: Res<kuluu_render::sub_area_activation::SubAreaActivation>,
     scene: Res<SceneState>,
     tracked: Res<kuluu_render::scene::TrackedEntities>,
+    departures: Option<Res<kuluu_render::mount_departure::MountDepartures>>,
     mut q: Query<
         (
             Entity,
@@ -78,6 +79,10 @@ fn snap_entities_to_mzb_floor_system(
         let Some(&rider) = tracked.by_id.get(&rider_id) else {
             continue;
         };
+        // A leaving chocobo travels away from its rider under the departure owner.
+        if departures.as_deref().is_some_and(|d| d.departing(rider_id)) {
+            continue;
+        }
         let Ok((_, _, rider_transform, _)) = q.get(rider) else {
             continue;
         };

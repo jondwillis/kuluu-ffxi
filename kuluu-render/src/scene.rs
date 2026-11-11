@@ -401,6 +401,7 @@ pub struct EntitySyncQueries<'w, 's> {
     vis: Query<'w, 's, &'static mut Visibility, (With<WorldEntity>, Without<IsSelf>)>,
     self_tagged: Query<'w, 's, Has<IsSelf>, With<WorldEntity>>,
     mounted: Query<'w, 's, Has<crate::components::MountedRider>, With<WorldEntity>>,
+    departures: Option<Res<'w, crate::mount_departure::MountDepartures>>,
 }
 
 #[derive(SystemParam)]
@@ -627,18 +628,21 @@ pub fn sync_entities_system(
             continue;
         };
         let mounted = queries.mounted.get(rider_e).unwrap_or(false);
-        if snap.mount_of(wire).is_none() {
-            if mounted {
-                commands
-                    .entity(rider_e)
-                    .remove::<crate::components::MountedRider>();
-            }
-            continue;
-        }
-        if !mounted {
+        let riding = snap.mount_of(wire).is_some();
+        if mounted && !riding {
+            commands
+                .entity(rider_e)
+                .remove::<crate::components::MountedRider>();
+        } else if riding && !mounted {
             commands
                 .entity(rider_e)
                 .insert(crate::components::MountedRider);
+        }
+        // A chocobo that is leaving keeps its actor after the rider stops being mounted.
+        let presented =
+            crate::mount_departure::presented_mount(queries.departures.as_deref(), snap, wire);
+        if presented.is_none() {
+            continue;
         }
         let id = mount_actor_id(wire.id);
         seen.insert(id);
@@ -734,12 +738,17 @@ pub fn apply_invis_flag_system(
 
 pub fn pin_mount_actors_system(
     tracked: Res<TrackedEntities>,
+    departures: Option<Res<crate::mount_departure::MountDepartures>>,
     mut q_xform: Query<&mut Transform, With<WorldEntity>>,
 ) {
     for (&id, &bevy_e) in tracked.by_id.iter() {
         let Some(rider_id) = mount_actor_rider(id) else {
             continue;
         };
+        // A leaving chocobo moves on its own; the departure owner writes its transform.
+        if departures.as_deref().is_some_and(|d| d.departing(rider_id)) {
+            continue;
+        }
         let Some(&rider_e) = tracked.by_id.get(&rider_id) else {
             continue;
         };

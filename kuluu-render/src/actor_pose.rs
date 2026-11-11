@@ -120,6 +120,7 @@ pub struct ActorPoseContext<'w> {
     pub(crate) time: Res<'w, Time>,
     settings: Option<Res<'w, ActorPoseSettings>>,
     clock: Option<Res<'w, SharedMotionClock>>,
+    pub(crate) departures: Option<Res<'w, crate::mount_departure::MountDepartures>>,
 }
 
 impl ActorPoseContext<'_> {

@@ -1250,6 +1250,19 @@ pub fn load_pc_with_sub_model(
             Some(bytes) => anim_dirs.insert(0, ResourceDir::from_bytes(bytes)),
             None => warn!("load_pc race={race}: no mount-pose DAT — rider will not sit"),
         }
+        // The chocobo DAT goes first so that its `coff` is the one a rider resolves: the
+        // mount-pose DAT carries a shorter `coff` without the dismount clips. Which mounts
+        // retail gives which DAT is unobserved, and the model is not keyed on the mount, so
+        // every rider carries both.
+        match action_anim_dat(
+            root,
+            dll.as_deref(),
+            race,
+            ffxi_dat::main_dll::ACTION_ANIM_CHOCOBO_OFFSET,
+        ) {
+            Some(bytes) => anim_dirs.insert(0, ResourceDir::from_bytes(bytes)),
+            None => warn!("load_pc race={race}: no chocobo DAT — rider will not dismount"),
+        }
     }
 
     // Fishing is not a load-time property the way mounting is — any PC in view
@@ -6545,7 +6558,13 @@ pub fn tick_live_ffxi_actors(
             );
             index.id_by_targid.insert(e.act_index, e.id);
 
-            if mounted {
+            // A chocobo that is leaving keeps its entry after its rider's `mounted` clears.
+            let presented_mount = crate::mount_departure::presented_mount(
+                context.departures.as_deref(),
+                &state.snapshot,
+                e,
+            );
+            if let Some(presented_mount) = presented_mount {
                 index.by_id.insert(
                     crate::scene::mount_actor_id(e.id),
                     SnapshotActorState {
@@ -6562,10 +6581,7 @@ pub fn tick_live_ffxi_actors(
                             Some(kuluu_snapshot::EntityLook::Equipped { race, .. }) => race,
                             _ => 0,
                         },
-                        mount_is_chocobo: state
-                            .snapshot
-                            .mount_of(e)
-                            .is_some_and(|m| m.is_chocobo()),
+                        mount_is_chocobo: presented_mount.is_chocobo(),
                         special: ffxi_actor::actor_state::SpecialPose::default(),
                         wire_gait: None,
                         // A mount actor mirrors its rider's entity look, and retail has no separate
@@ -6716,6 +6732,14 @@ pub fn tick_live_ffxi_actors(
         let Some(mount_state) = index.by_id.get(&a.world_id) else {
             continue;
         };
+        // A rider that has dismounted is no longer held on the seat of a mount that is leaving.
+        if !index
+            .by_id
+            .get(&rider_id)
+            .is_some_and(|rider| rider.mount_or_chocobo)
+        {
+            continue;
+        }
         if let Some(seat) = mount_seat_local(
             &a.world_pose,
             &a.skeleton,
@@ -11881,6 +11905,23 @@ mod pose_resolution_tests {
                 .any(|a| a.id.as_str().starts_with("chi"))
         };
         assert!(has_chi(true), "a rider must have chi? to sit on a chocobo");
+        let rider = load_pc(&root, 1, true, &[], None, None, None).expect("load Hume M");
+        assert_eq!(
+            routine_motion_clip(
+                &rider.routines,
+                &rider.rejected_routines,
+                DatId::from_str("coff")
+            ),
+            Some(DatId::from_str("ch1?")),
+            "a rider's dismount routine must be the chocobo one, which starts on ch1?"
+        );
+        assert!(
+            rider
+                .animations
+                .iter()
+                .any(|a| a.id.as_str().starts_with("ch1")),
+            "the dismount clip ships with the chocobo DAT"
+        );
         assert!(
             !has_chi(false),
             "the seat clips must not be paid for by every PC on foot"

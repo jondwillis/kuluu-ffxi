@@ -150,6 +150,7 @@ pub fn dispatch_mount_models(
     state: Res<SceneState>,
     tracked: Res<TrackedEntities>,
     q_current: Query<&crate::components::MountModel>,
+    departures: Option<Res<crate::mount_departure::MountDepartures>>,
     mut load_actor_tx: MessageWriter<crate::ffxi_actor_render::LoadActorRequest>,
     mut commands: Commands,
 ) {
@@ -157,7 +158,9 @@ pub fn dispatch_mount_models(
         return;
     }
     for wire in &state.snapshot.entities {
-        let Some(mount) = state.snapshot.mount_of(wire) else {
+        let Some(mount) =
+            crate::mount_departure::presented_mount(departures.as_deref(), &state.snapshot, wire)
+        else {
             continue;
         };
         let id = crate::scene::mount_actor_id(wire.id);
@@ -227,6 +230,7 @@ pub fn dispatch_look_driven_models(
     settings: Res<GraphicsSettings>,
     dll: Option<Res<ActionMainDll>>,
     dat_root: Res<crate::dat_root::SharedDatRoot>,
+    departures: Option<Res<crate::mount_departure::MountDepartures>>,
 ) {
     let Some(zone_id) = state.snapshot.zone_id else {
         return;
@@ -243,11 +247,15 @@ pub fn dispatch_look_driven_models(
 
     let _ = &settings;
     let dll: Option<&MainDll> = dll.as_ref().and_then(|dll| dll.0.as_deref());
+    // A rider keeps the seated model, and its dismount clips, until its chocobo has left.
     let mounted_riders: std::collections::HashSet<u32> = state
         .snapshot
         .entities
         .iter()
-        .filter(|e| state.snapshot.mount_of(e).is_some())
+        .filter(|e| {
+            crate::mount_departure::presented_mount(departures.as_deref(), &state.snapshot, e)
+                .is_some()
+        })
         .map(|e| e.id)
         .collect();
     let appearance_by_id: std::collections::HashMap<u32, (u8, bool)> = state

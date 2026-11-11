@@ -58,6 +58,11 @@ pub const EQUIPMENT_SLOT_BANDS: usize = 6;
 /// research/xim poc/Model.kt, PcModel.getMountAnimationResource.
 pub const ACTION_ANIM_MOUNT_OFFSET: u16 = 0x05;
 
+/// A chocobo rider's clips (`ch1?`, `ch2?`, `chh?`) and the `coff`, `chor` and `cdam`
+/// schedulers that play them sit at the race's action-animation base itself.
+/// Read from the retail-2026-10 install; offset 3 holds a byte-identical copy for Hume male.
+pub const ACTION_ANIM_CHOCOBO_OFFSET: u16 = 0x00;
+
 /// The fishing DAT, in the same block. It holds the `fsh0`..`fsh9` *routines*
 /// (each naming the `fh0?`..`fhd?` motion clips that live alongside them) plus
 /// the `hits`/`hitl` sweat routines s2c 0x038 SCHEDULOR triggers.

@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-boad",
+  "scope": "Paired chocobo dismount on one character in Bastok Markets: rider and chocobo choreography, departure and duration. Sequential baseline reference and native trials.",
+  "identities": {
+    "native_source_commit": "ef076acfabe8b902ea79c16723d95376f47721d1",
+    "native_source_changes": "Working tree of the commit that adds this file.",
+    "native_executable": "target/debug/kuluu",
+    "native_executable_sha256_prefix": "524825b63fbeb6d6",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_changes": "None in build/reference-october; the driver asserts a clean tree.",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_version": "30261006_0",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+    "account_id": 1004,
+    "character_id": 7,
+    "character": "Shadecheck (Hume male)",
+    "zone_id": 235
+  },
+  "settings": {
+    "reference_profile": "baseline; effective FX getters asserted equal to the launcher baseline in each trial",
+    "reference_window": [
+      1280,
+      720
+    ],
+    "reference_addons": "Built-in control adapter only.",
+    "native_graphics_profile": "minimal-ui: isolated Minimum graphics at 30 FPS.",
+    "native_menu_profile": "baseline",
+    "native_window": [
+      1280,
+      720
+    ],
+    "native_capture_pixels": [
+      2560,
+      1440
+    ],
+    "capture_note": "Minimum native graphics are an interaction profile. No pixel parity is claimed."
+  },
+  "inputs": [
+    "GM !mount 0, wait 6 s.",
+    "/dismount, then a burst of 20 to 26 captures about 0.17 s apart."
+  ],
+  "reference_observed": {
+    "behind_view": "reference-v6-mount, 21-dismount burst. The rider swings the right leg over and drops to the chocobo's left, turns and pats it, then stands and returns to the entity position. The chocobo turns its head to the rider, turns away, runs along its heading and fades. About 12 captures from the first rider motion to the last visible chocobo.",
+    "side_view": "reference-v12-dismount, 20-dismount burst after a 0.9 s camera turn. Rider motion starts at capture 4. Capture 14 shows the chocobo one body length ahead in a run, capture 15 about 2.5 lengths ahead, capture 16 out of view. Travel between captures 14 and 15 is about 2.8 yalms with the rider height as scale.",
+    "target_line": "The self target line is absent during the sequence and returns about 3.1 s after its start.",
+    "position": "The reported player position and heading are equal before and after."
+  },
+  "dat_data": {
+    "source": "Install 30261006_0, Hume male race 1, action-animation base 38603, read through the native loaders.",
+    "rider_dat": "Offsets +0 and +3 are byte-identical. Clips ch1? (52), ch2? (36), chh? (84), chi? (75). Schedulers coff, chor, cdam.",
+    "rider_coff": "Rotation, movement and animation locks for 180 frames. Motion ch1? at 0 for 104 frames. Motion ch2? at 104 for 72 frames.",
+    "chocobo_coff": "Motion ch1? at 0 for 100 frames. Motion run? at 100. Opcode 110 at 102 for 72 frames with payload 12.0. Actor fade at 150 for 12 frames. End at 174.",
+    "mount_pose_dat": "Offset +5 carries a different coff (idl? for 80 frames) without the dismount clips."
+  },
+  "native_observed": {
+    "trial": "native-v31-dismount, 21-dismount burst, behind view.",
+    "sequence": "Leg swing, drop to the left, pat, stand and return; chocobo head turn, turn away, run along its heading, removal. About 12 captures from the first rider motion to the last visible chocobo.",
+    "rider": "Opaque throughout. The seated model is replaced after the sequence without a fade."
+  },
+  "comparison": {
+    "matched": [
+      "Rider and chocobo clip order.",
+      "Chocobo departure direction and that it leaves its rider.",
+      "Duration from first motion to chocobo removal within one capture.",
+      "Rider end position."
+    ],
+    "intended_differences": [],
+    "failed": [
+      {
+        "bead": "kuluu-next-boad.1",
+        "summary": "Native removes the chocobo at the midpoint of the 12-frame fade stage; the reference fades it."
+      },
+      {
+        "bead": "kuluu-next-boad.2",
+        "summary": "Native shows the self target line during the sequence; the reference hides it until the rider lock ends."
+      }
+    ],
+    "unverified": [
+      "Whether native blocks movement input for the 180-frame lock (kuluu-next-boad.3).",
+      "The exact travel speed. Opcode 110's payload is read as yalms per second from one measurement.",
+      "Dismounts of other riders, other races and other mounts.",
+      "The chor and cdam schedulers and their triggers.",
+      "Sound.",
+      "A matched side view in native."
+    ]
+  },
+  "limits": [
+    "One character, one zone, flat ground. The travel does not follow terrain.",
+    "Capture spacing of 0.17 s bounds every timing statement.",
+    "No numerical fidelity ratio is claimed."
+  ],
+  "artifacts": {
+    "root": "artifacts/nameplate-size-20261110",
+    "reference": [
+      "reference-v6-mount/21-dismount-sheet.png",
+      "reference-v6-mount/21-dismount-tail.png",
+      "reference-v12-dismount/20-dismount-sheet.png",
+      "reference-v12-dismount/20-dismount-run.png"
+    ],
+    "native": [
+      "native-v31-dismount/21-dismount-sheet.png",
+      "native-v31-dismount/21-run.png"
+    ],
+    "native_before": "native-v17-mount/38-yes.png: mount removed at once.",
+    "superseded_native_trials": "native-v28 to native-v30: chocobo ran in place because a second owner pinned it to the rider."
+  },
+  "process_cleanup": "All reference and native trial clients exited with code 0. Account 1004 is offline. The character row equals the pre-trial snapshot."
+}

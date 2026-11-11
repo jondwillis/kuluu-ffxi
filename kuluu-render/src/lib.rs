@@ -25,6 +25,7 @@ pub mod celestial_particles;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod character_shadow;
 pub mod combat_stance;
+pub mod mount_departure;
 pub mod npc_arrival_timing;
 pub mod npc_presentation_motion;
 #[cfg(not(target_arch = "wasm32"))]
@@ -222,6 +223,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
             .add(local_mount_view_visibility::LocalMountViewVisibilityPlugin)
+            .add(mount_departure::BaselineMountDeparturePlugin)
             .add_group(zone_point_lights::ZoneLightingPlugins);
         group
     }
