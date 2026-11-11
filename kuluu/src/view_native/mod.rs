@@ -477,7 +477,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         .init_resource::<LocalPlayerPrediction>()
         .init_resource::<input::DispatchLocals>()
         .init_resource::<text_input::CaptureMode>()
-        .init_resource::<collision_bvh::ZoneCollisionBvh>()
         .insert_resource(ports)
         .insert_resource(RelayListen(relay_listen));
     insert_dat_roots(&mut app, dat_root);
@@ -774,13 +773,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
 
     app.add_systems(
         Update,
-        collision_bvh::build_zone_collision_bvh_system
-            .before(camera_collision::resolve_camera)
-            .run_if(in_state(AppPhase::InGame).or_else(in_state(AppPhase::Launcher))),
-    );
-    app.add_systems(
-        Update,
         camera_collision::resolve_camera
+            .after(collision_bvh::ZoneCollisionBvhSystems::Rebuild)
             .after(kuluu_render::camera::camera_transition_system)
             .before(kuluu_render::nameplate_billboard::update_nameplate_billboards_system)
             .run_if(in_state(AppPhase::InGame)),
@@ -968,14 +962,11 @@ fn drain_motion_probe(mut probe: ResMut<kuluu_render::combat_stance::MotionProbe
 fn drain_mzb_load_state(
     mut mzb_in_flight: ResMut<kuluu_render::dat_mzb::LoadMzbInFlight>,
     mut zone_geom_cache: ResMut<kuluu_render::dat_mzb::ZoneGeomCache>,
-    mut zone_collision_bvh: ResMut<collision_bvh::ZoneCollisionBvh>,
 ) {
     let dropped_tasks = mzb_in_flight.tasks.len();
     let dropped_cache = zone_geom_cache.entries.len();
     mzb_in_flight.tasks.clear();
     zone_geom_cache.entries.clear();
-
-    zone_collision_bvh.0 = None;
     if dropped_tasks > 0 || dropped_cache > 0 {
         tracing::info!(
             dropped_tasks,

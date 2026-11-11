@@ -4,8 +4,39 @@ use kuluu_render::dat_mzb::{DrawDistance, MzbCollisionGeometry};
 
 const LEAF_THRESHOLD: usize = 16;
 
+/// The camera-collision BVH of the loaded zone, with the main DAT it came from.
+/// `None` while no zone collision geometry is published.
 #[derive(Resource, Default)]
 pub struct ZoneCollisionBvh(pub Option<CollisionBvh>);
+
+/// Ordering points for consumers of [`ZoneCollisionBvh`].
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub enum ZoneCollisionBvhSystems {
+    /// Rebuilds the BVH from settled zone collision geometry.
+    Rebuild,
+}
+
+/// Sole producer of [`ZoneCollisionBvh`] from `MzbCollisionGeometry`.
+/// Without a geometry provider the resource stays `None`.
+pub struct ZoneCollisionBvhPlugin;
+
+impl Plugin for ZoneCollisionBvhPlugin {
+    fn build(&self, app: &mut App) {
+        use super::AppPhase;
+        app.init_resource::<ZoneCollisionBvh>()
+            .add_systems(
+                Update,
+                build_zone_collision_bvh_system
+                    .in_set(ZoneCollisionBvhSystems::Rebuild)
+                    .run_if(in_state(AppPhase::InGame).or_else(in_state(AppPhase::Launcher))),
+            )
+            .add_systems(OnExit(AppPhase::InGame), retire_zone_collision_bvh);
+    }
+}
+
+fn retire_zone_collision_bvh(mut zone_bvh: ResMut<ZoneCollisionBvh>) {
+    zone_bvh.0 = None;
+}
 
 #[derive(Component)]
 pub struct CollisionBvh {
@@ -352,11 +383,14 @@ pub fn build_collision_bvh_system(
 const BVH_REBUILD_QUIET_SECS: f32 = 1.0;
 
 pub fn build_zone_collision_bvh_system(
-    geom: Res<MzbCollisionGeometry>,
+    geom: Option<Res<MzbCollisionGeometry>>,
     mut zone_bvh: ResMut<ZoneCollisionBvh>,
     time: Res<Time>,
     mut debounce: Local<Option<f32>>,
 ) {
+    let Some(geom) = geom else {
+        return;
+    };
     // Zone geometry streams in chunk-by-chunk; rebuilding the full BVH on
     // every chunk stalls the main thread for the whole load. Wait until the
     // geometry has been quiet before building once.
@@ -577,5 +611,88 @@ mod bvh_tests {
         let off_grid = Vec3::new(-CELL_PITCH, -CELL_PITCH, 0.0);
         assert_eq!(bvh.ray_cast(off_grid, Vec3::Z, MAX_T), None);
         assert_eq!(bvh.ray_cast_brute_force(off_grid, Vec3::Z, MAX_T), None);
+    }
+}
+
+#[cfg(test)]
+mod plugin_tests {
+    use super::super::AppPhase;
+    use super::*;
+    use bevy::state::app::StatesPlugin;
+    use kuluu_render::dat_mzb::MzbCollisionBlock;
+    use std::time::Duration;
+
+    fn floor_geometry() -> MzbCollisionGeometry {
+        let mut block = MzbCollisionBlock::default();
+        block.positions = vec![
+            Vec3::new(-10.0, 0.0, -10.0),
+            Vec3::new(10.0, 0.0, -10.0),
+            Vec3::new(-10.0, 0.0, 10.0),
+        ];
+        block.indices = vec![0, 1, 2];
+        block.camera_skip = vec![false];
+        MzbCollisionGeometry::from_block(block)
+    }
+
+    fn app_in(phase: AppPhase) -> App {
+        let mut app = App::new();
+        app.add_plugins(StatesPlugin)
+            .init_resource::<Time>()
+            .insert_state(phase)
+            .add_plugins(ZoneCollisionBvhPlugin);
+        app
+    }
+
+    fn settle(app: &mut App) {
+        app.update();
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_secs_f32(BVH_REBUILD_QUIET_SECS + 1.0));
+        app.update();
+    }
+
+    fn built(app: &App) -> bool {
+        app.world().resource::<ZoneCollisionBvh>().0.is_some()
+    }
+
+    #[test]
+    fn the_bvh_stays_empty_without_a_geometry_provider() {
+        let mut app = app_in(AppPhase::InGame);
+        settle(&mut app);
+        assert!(!built(&app));
+    }
+
+    #[test]
+    fn leaving_the_game_retires_the_bvh_and_reentry_rebuilds_it() {
+        let mut app = app_in(AppPhase::InGame);
+        app.insert_resource(floor_geometry());
+        settle(&mut app);
+        assert!(built(&app));
+
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Connecting);
+        app.update();
+        assert!(!built(&app));
+        // No rebuild while neither the game nor the launcher is active.
+        *app.world_mut().resource_mut::<MzbCollisionGeometry>() = floor_geometry();
+        settle(&mut app);
+        assert!(!built(&app));
+
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        *app.world_mut().resource_mut::<MzbCollisionGeometry>() = floor_geometry();
+        settle(&mut app);
+        assert!(built(&app));
+    }
+
+    #[test]
+    fn the_launcher_builds_the_bvh_for_its_backdrop() {
+        let mut app = app_in(AppPhase::Launcher);
+        app.insert_resource(floor_geometry());
+        settle(&mut app);
+        assert!(built(&app));
     }
 }
