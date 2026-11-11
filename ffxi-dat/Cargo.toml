@@ -11,6 +11,7 @@ thiserror = { workspace = true }
 sha2.workspace = true
 ffxi-proto = { path = "../ffxi-proto" }
 dirs = "7"
+encoding_rs = "0.8"
 [build-dependencies]
 anyhow.workspace = true
 lsb-scrape = { path = "../lsb-scrape" }

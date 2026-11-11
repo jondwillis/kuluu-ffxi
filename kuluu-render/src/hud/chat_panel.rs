@@ -846,6 +846,8 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
     }
 }
 
+const BLANK_ROW: &str = " ";
+
 /// Split one chat line into coloured runs. A line that carries retail's
 /// per-substitution spans keeps them (the item name in a treasure line renders
 /// green against the channel colour); anything else takes the channel colour
@@ -854,17 +856,23 @@ pub fn segment_line(l: &ChatLine) -> Vec<(String, Color)> {
     let base = channel_color(l.channel);
     if l.spans.is_empty() {
         let formatted = format_chat_line(l.channel, &l.sender, &l.text);
-        return segment_chat_line(&formatted, base);
+        if formatted.trim().is_empty() {
+            // A blank message line still takes a log row. An empty text node
+            // has no height.
+            return vec![(BLANK_ROW.to_string(), base)];
+        }
+        return segment_chat_line(&crate::ui_font::drawable_text(&formatted), base);
     }
     // The channel's name prefix still belongs in front of the spans; it is
     // empty for the unattributed channels the spanned lines actually use.
     let prefix = format_chat_line(l.channel, &l.sender, "");
     std::iter::once((prefix, base))
-        .chain(
-            l.spans
-                .iter()
-                .flat_map(|s| segment_chat_line(&s.text, span_color(s.kind, base))),
-        )
+        .chain(l.spans.iter().flat_map(|s| {
+            segment_chat_line(
+                &crate::ui_font::drawable_text(&s.text),
+                span_color(s.kind, base),
+            )
+        }))
         .filter(|(t, _)| !t.is_empty())
         .collect()
 }
@@ -1590,6 +1598,67 @@ mod tests {
         );
     }
 
+    #[test]
+    fn a_blank_row_measures_one_text_line() {
+        let mut app = chat_layout_app();
+        let mut spawn = |text: &str| {
+            app.world_mut()
+                .spawn((
+                    Text::new(text),
+                    style::text_font(style::text_size::BODY),
+                    LineHeight::Px(16.0),
+                    Node::default(),
+                ))
+                .id()
+        };
+        let (empty, blank, word) = (spawn(""), spawn(BLANK_ROW), spawn("short"));
+        for _ in 0..10 {
+            app.update();
+        }
+        let height = |entity| app.world().get::<ComputedNode>(entity).unwrap().size().y;
+        eprintln!(
+            "heights {} {} {}",
+            height(empty),
+            height(blank),
+            height(word)
+        );
+        assert!(height(word) > 0.0);
+        assert_eq!(height(blank), height(word));
+    }
+
+    #[test]
+    fn a_blank_newest_line_takes_the_bottom_row() {
+        let mut app = chat_layout_app();
+        app.update();
+        {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            let template = state.snapshot.chat[0].clone();
+            for text in ["said", ""] {
+                state.snapshot.chat.push(ChatLine {
+                    channel: ChatChannel::Say,
+                    text: text.into(),
+                    ..template.clone()
+                });
+            }
+        }
+        for _ in 0..10 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let mut rows = world.query_filtered::<(&ChatRow, &ComputedNode), Without<ChatPanel>>();
+        let mut height = |slot: usize| {
+            rows.iter(world)
+                .find(|(row, _)| row.slot == slot)
+                .unwrap()
+                .1
+                .size()
+                .y
+        };
+        let (blank, said) = (height(EXPANDED_ROWS - 1), height(EXPANDED_ROWS - 2));
+        assert!(said > 0.0);
+        assert_eq!(blank, said);
+    }
+
     fn assert_focused_chat_layout_settles(hz: u32) {
         let mut app = chat_layout_app();
         app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
@@ -2047,6 +2116,20 @@ mod tests {
         assert_eq!(ChatKind::Social.cycle_next(), ChatKind::Battle);
         assert_eq!(ChatKind::Battle.cycle_next(), ChatKind::Debug);
         assert_eq!(ChatKind::Debug.cycle_next(), ChatKind::Social);
+    }
+
+    #[test]
+    fn a_blank_message_line_keeps_a_row_and_wide_forms_fold() {
+        let mut line = drop_line();
+        line.spans.clear();
+        line.sender.clear();
+        line.channel = ChatChannel::Say;
+        line.text = String::new();
+        assert_eq!(segment_line(&line)[0].0, " ");
+        line.text = "\u{3000}\u{3000}".into();
+        assert_eq!(segment_line(&line)[0].0, " ");
+        line.text = "Kupo\u{FF5E}".into();
+        assert_eq!(segment_line(&line)[0].0, "Kupo~");
     }
 
     #[test]

@@ -455,7 +455,10 @@ pub fn update_dialog_options_system(
         }
     }
     for (lbl, mut text, mut color) in &mut labels {
-        let (want_text, want_color) = match choices.get(lbl.choice as usize) {
+        let choice = choices
+            .get(lbl.choice as usize)
+            .map(|choice| crate::ui_font::drawable_text(choice));
+        let (want_text, want_color) = match choice {
             _ if in_grid(lbl.choice) => (String::new(), theme::TEXT),
             Some(opt) if lbl.choice == cursor => (format!("{CURSOR_MARKER} {opt}"), theme::CURSOR),
             Some(opt) => (format!("  {opt}"), theme::TEXT),
@@ -510,18 +513,18 @@ fn format_body(d: &DialogState, cursor: Option<u32>, entry: Option<&str>) -> Str
         let typed = entry.unwrap_or("");
         return format!("{prompt}\n\n{typed}_\n\nEnter send · Esc cancel");
     }
-    if let Some(prompt) = &d.prompt {
+    if let Some(prompt) = d.prompt.as_deref().map(crate::ui_font::drawable_text) {
         // A menu's options render as separate rows, so the body is the prompt
         // alone; plain speech gets an advance hint — except frames retail
         // dismisses on its own clock (the `7F 34/35/36 NN` auto-prompt code,
         // research/cexi-docs/dialog/format.md): those show no ▼ prompt.
         if d.choices.is_empty() {
             if d.auto_advance.is_some() {
-                return prompt.clone();
+                return prompt.into_owned();
             }
             return format!("{prompt}\n\n{CONTINUE_MARKER} Enter to continue");
         }
-        return prompt.clone();
+        return prompt.into_owned();
     }
 
     // Fallback: no event DAT drove this dialog — show the raw packet params.

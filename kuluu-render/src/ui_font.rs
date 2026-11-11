@@ -38,6 +38,33 @@ pub fn apply_ui_font(
     }
 }
 
+/// `text` with the wide forms the bundled font lacks replaced by characters
+/// it draws. Game text uses these in English lines: an ideographic space
+/// becomes two spaces, and a full-width ASCII form becomes its ASCII
+/// character at single width.
+pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
+    const IDEOGRAPHIC_SPACE: char = '\u{3000}';
+    const FULL_WIDTH_FORMS: std::ops::RangeInclusive<char> = '\u{FF01}'..='\u{FF5E}';
+    const FULL_WIDTH_OFFSET: u32 = 0xFEE0;
+    if !text
+        .chars()
+        .any(|ch| ch == IDEOGRAPHIC_SPACE || FULL_WIDTH_FORMS.contains(&ch))
+    {
+        return text.into();
+    }
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        if ch == IDEOGRAPHIC_SPACE {
+            out.push_str("  ");
+        } else if FULL_WIDTH_FORMS.contains(&ch) {
+            out.push(char::from_u32(ch as u32 - FULL_WIDTH_OFFSET).unwrap_or(ch));
+        } else {
+            out.push(ch);
+        }
+    }
+    out.into()
+}
+
 struct MonoMetrics {
     advance_em: f32,
     line_em: f32,
@@ -97,6 +124,20 @@ mod tests {
 
     // text_width_px multiplies one advance by the char count, which only holds
     // while the bundled font is monospace across every glyph the HUD measures.
+    #[test]
+    fn wide_forms_fold_to_characters_the_font_draws() {
+        let font = FontArc::try_from_slice(DEJAVU_SANS_MONO).expect("valid ttf");
+        assert_eq!(font.glyph_id('\u{3000}').0, 0);
+        assert_eq!(font.glyph_id('\u{FF10}').0, 0);
+        let folded = drawable_text("\u{3000}Kupo\u{FF5E}\u{FF01} \u{FF11}\u{2605}");
+        assert_eq!(folded, "  Kupo~! 1\u{2605}");
+        assert!(folded.chars().all(|ch| font.glyph_id(ch).0 != 0));
+        assert!(matches!(
+            drawable_text("plain"),
+            std::borrow::Cow::Borrowed("plain")
+        ));
+    }
+
     #[test]
     fn bundled_font_is_monospace_over_hud_glyphs() {
         let font = FontArc::try_from_slice(DEJAVU_SANS_MONO).expect("valid ttf");

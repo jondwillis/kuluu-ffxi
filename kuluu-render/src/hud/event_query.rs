@@ -397,7 +397,7 @@ fn update_event_query_window(
     viewport.follow(dialog, cursor.unwrap_or(0));
     let start = viewport.start;
 
-    let title = dialog.prompt.as_deref().unwrap_or_default();
+    let title = crate::ui_font::drawable_text(dialog.prompt.as_deref().unwrap_or_default());
     for mut text in &mut titles {
         if text.as_str() != title {
             **text = title.to_string();
@@ -418,11 +418,13 @@ fn update_event_query_window(
         }
     }
     for (label, mut text) in &mut labels {
-        let want = dialog
-            .choices
-            .get(start + label.slot)
-            .map(String::as_str)
-            .unwrap_or_default();
+        let want = crate::ui_font::drawable_text(
+            dialog
+                .choices
+                .get(start + label.slot)
+                .map(String::as_str)
+                .unwrap_or_default(),
+        );
         if text.as_str() != want {
             **text = want.to_string();
         }

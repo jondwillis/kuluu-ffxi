@@ -12,9 +12,9 @@
 //! u8  text[]    ^ 0x80         // per-entry, sliced by adjacent offsets
 //! ```
 //!
-//! Text decode handles ASCII + the control-code placeholder system; Shift-JIS
-//! (cp932) double-byte runs are not yet mapped and surface as `\u{FFFD}` (rare
-//! in NA English dialog).
+//! Text decode handles ASCII, the control-code placeholder system and standard
+//! Shift-JIS (cp932) double-byte characters. Double-byte codes outside the
+//! standard, which the game uses for its own symbols, surface as `\u{FFFD}`.
 
 const TEXT_XOR: u8 = 0x80;
 /// Offset entries in the DialogTable header are stored XORed with this value;
@@ -588,6 +588,19 @@ pub(crate) fn is_sjis_lead(b: u8) -> bool {
     matches!(b, 0x81..=0x9F | 0xE0..=0xFC)
 }
 
+/// The character a standard Shift-JIS double-byte pair encodes. `None` for a
+/// missing trail byte and for pairs the standard leaves unassigned; the game
+/// draws its own symbols (element marks, name brackets) from some of those.
+pub(crate) fn sjis_pair(lead: u8, trail: Option<u8>) -> Option<char> {
+    let pair = [lead, trail?];
+    let (text, malformed) = encoding_rs::SHIFT_JIS.decode_without_bom_handling(&pair);
+    let mut chars = text.chars();
+    match (malformed, chars.next(), chars.next()) {
+        (false, Some(ch), None) => Some(ch),
+        _ => None,
+    }
+}
+
 /// Decode an XOR-decoded dialog entry. Control codes per POLUtils
 /// `Things/DialogTableEntry.cs`; the parameterized ones consume a following byte.
 fn decode_dialog_text(bytes: &[u8]) -> String {
@@ -628,7 +641,7 @@ fn decode_dialog_text(bytes: &[u8]) -> String {
             }
             _ if PRINTABLE.contains(&b) => out.push(b as char),
             _ if is_sjis_lead(b) => {
-                out.push('\u{FFFD}'); // cp932 double-byte run not yet mapped
+                out.push(sjis_pair(b, bytes.get(i + 1).copied()).unwrap_or('\u{FFFD}'));
                 i += 1; // skip the trail byte too
             }
             _ => {} // other control bytes: drop
@@ -732,6 +745,22 @@ mod tests {
             buf.extend(e.iter().map(|b| b ^ TEXT_XOR));
         }
         buf
+    }
+
+    /// A blank dialog line is two ideographic spaces. Codes the standard
+    /// leaves unassigned, and a lead byte at the end, keep the replacement.
+    #[test]
+    fn standard_double_byte_characters_decode() {
+        assert_eq!(
+            decode_dialog_text(&[0x81, 0x40, 0x81, 0x40]),
+            "\u{3000}\u{3000}"
+        );
+        assert_eq!(
+            decode_dialog_text(&[b'K', b'u', 0x81, 0x60, 0x81, 0x9a, 0x82, 0x4f]),
+            "Ku\u{FF5E}\u{2605}\u{FF10}"
+        );
+        assert_eq!(decode_dialog_text(&[0xef, 0x1f, b'a']), "\u{FFFD}a");
+        assert_eq!(decode_dialog_text(&[b'a', 0x81]), "a\u{FFFD}");
     }
 
     #[test]
