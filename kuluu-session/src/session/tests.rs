@@ -1646,7 +1646,7 @@ fn talknumwork_composes_real_keyitem_line_from_zone_dat() {
 
 #[test]
 fn a_speakerless_zone_line_keeps_the_channel_of_its_dialog_entry() {
-    let zone = ChatChannel::ZoneMessage {
+    let zone = ChatChannel::GameMessage {
         log_mode: Some(0xA1),
     };
     let line = zone_message_chat_line(

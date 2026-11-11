@@ -2252,9 +2252,12 @@ fn handle_sub_packet(
             if let Ok(m) = decode::SystemMessage::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
-                let line = sysmes
+                let mut line = sysmes
                     .system_message(&m)
                     .unwrap_or_else(|| build_system_message_line(m));
+                if let Some(log_mode) = sysmes.system_log_mode(m.message_id) {
+                    line.channel = ChatChannel::GameMessage { log_mode };
+                }
 
                 if m.message_id <= 4 {
                     tracing::info!(
@@ -6013,7 +6016,7 @@ fn emit_zone_message_chat(
                         let line =
                             dialog_session.zone_chat_text(zone_id, msg.message_index, &msg.nums);
                         if let Some((_, log_mode)) = &line {
-                            zone_channel = ChatChannel::ZoneMessage {
+                            zone_channel = ChatChannel::GameMessage {
                                 log_mode: *log_mode,
                             };
                         }

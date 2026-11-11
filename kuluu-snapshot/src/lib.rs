@@ -146,7 +146,8 @@ pub use self_chat::*;
 // v70: ChatChannel::ServerMessage - the server message shown at login (s2c 0x04D).
 // v71: ChatChannel::Area - the client's area line at zone entry.
 // v72: ChatChannel::ZoneMessage - speakerless zone dialog lines with their log mode.
-pub const PROTOCOL_VERSION: u32 = 72;
+// v73: ChatChannel::ZoneMessage becomes GameMessage and also carries system messages.
+pub const PROTOCOL_VERSION: u32 = 73;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -776,9 +777,10 @@ pub enum ChatChannel {
     /// The area line the client prints in the log on zone entry.
     Area,
 
-    /// A zone dialog entry printed without a speaker. `log_mode` is the
-    /// chat-log message type the entry selects, when it carries one.
-    ZoneMessage { log_mode: Option<u8> },
+    /// A line from a game message table printed without a speaker: a zone
+    /// dialog entry or a system message. `log_mode` is the chat-log message
+    /// type the entry selects, when it carries one.
+    GameMessage { log_mode: Option<u8> },
 }
 
 /// Which retail colour a run of a chat line takes. Retail renders some

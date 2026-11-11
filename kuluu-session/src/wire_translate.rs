@@ -943,7 +943,7 @@ pub fn channel_to_wire(c: ChatChannel) -> wire::ChatChannel {
         ChatChannel::Emote => wire::ChatChannel::Emote,
         ChatChannel::ServerMessage => wire::ChatChannel::ServerMessage,
         ChatChannel::Area => wire::ChatChannel::Area,
-        ChatChannel::ZoneMessage { log_mode } => wire::ChatChannel::ZoneMessage { log_mode },
+        ChatChannel::GameMessage { log_mode } => wire::ChatChannel::GameMessage { log_mode },
     }
 }
 

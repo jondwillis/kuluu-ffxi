@@ -84,6 +84,15 @@ impl SysMesResolver {
         (lines.len() == 1).then(|| lines.remove(0))
     }
 
+    /// The log mode of system message `message_id` in the game's table.
+    /// `None` when the table or the entry is unavailable.
+    pub(super) fn system_log_mode(&mut self, message_id: u16) -> Option<Option<u8>> {
+        let line = self
+            .table()?
+            .message(usize::from(message_id), &SysMesParams::default())?;
+        Some(line.log_mode)
+    }
+
     fn plural_log_name(&mut self, item_id: u16) -> Option<String> {
         let root = self.root.as_ref();
         self.items
@@ -298,7 +307,9 @@ pub(super) fn chat_lines(line: &SysMesLine) -> Vec<ChatLine> {
         .iter()
         .map(|spans| {
             ChatLine::spanned(
-                ChatChannel::System,
+                ChatChannel::GameMessage {
+                    log_mode: line.log_mode,
+                },
                 spans
                     .iter()
                     .map(|s| ChatSpan {
