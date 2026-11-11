@@ -402,9 +402,13 @@ const YELL_TEXT_COLOR: Color = Color::srgb(1.00, 0.50, 0.50);
 // Baseline reference /echo glyph cores measured (255,255,227..243)
 // (kuluu-next-55j, artifacts/chat-keys-ref-20261029/echo.png).
 const ECHO_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 235);
-// Baseline reference server message glyph cores measure about (192,87,255)
-// (artifacts/nameplate-size-20261110/reference-v30-mh/12-up.png).
-const SERVER_MESSAGE_TEXT_COLOR: Color = Color::srgb_u8(192, 87, 255);
+// Baseline reference server message glyph cores measure about (206,108,255)
+// over the outdoor log (artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png,
+// reference-v34-chatzone/61-z008.png).
+const SERVER_MESSAGE_TEXT_COLOR: Color = Color::srgb_u8(206, 108, 255);
+// Baseline reference say line glyph cores measure (255,255,255)
+// (artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png).
+const SAY_TEXT_COLOR: Color = Color::WHITE;
 // Baseline reference area line glyph cores measure (255,255,255)
 // (artifacts/nameplate-size-20261110/reference-v34-chatzone/61-z008.png).
 const AREA_LINE_TEXT_COLOR: Color = Color::WHITE;
@@ -1020,7 +1024,7 @@ pub fn segment_chat_line(line: &str, base: Color) -> Vec<(String, Color)> {
 
 pub fn channel_color(c: ChatChannel) -> Color {
     match c {
-        ChatChannel::Say => theme::TEXT,
+        ChatChannel::Say => SAY_TEXT_COLOR,
         ChatChannel::Shout => Color::srgb(1.00, 0.65, 0.45),
         ChatChannel::Tell => Color::srgb(0.95, 0.40, 0.95),
         ChatChannel::Party => Color::srgb(0.50, 0.65, 1.00),
