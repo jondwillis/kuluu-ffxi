@@ -609,6 +609,34 @@ mod mounted_tests {
     use kuluu_render::input_mode::TargetActionState;
 
     #[test]
+    fn nav_down_reaches_dismount_in_the_mounted_self_menu() {
+        let ctx = TargetActionContext {
+            modern_mount: true,
+            ..Default::default()
+        };
+        let mut state = TargetActionState::open(ctx);
+        let mut scene = SceneState::default();
+        let (tx, _rx) = tokio::sync::mpsc::channel(1);
+        let next = handle_target_action_key(
+            &Key::ArrowDown,
+            KeyCode::ArrowDown,
+            &Bindings::default(),
+            &mut state,
+            &mut scene,
+            None,
+            &[],
+            &tx,
+            &mut Default::default(),
+            None,
+            &mut Default::default(),
+            None,
+        );
+        assert!(next.is_none());
+        let entries = kuluu_render::hud::overlay::RETAIL.resolve_target_actions(&state.ctx);
+        assert_eq!(entries[state.cursor].id, TargetActionId::Dismount);
+    }
+
+    #[test]
     fn dismount_menu_confirmation_starts_on_no() {
         let ctx = TargetActionContext {
             modern_mount: true,
