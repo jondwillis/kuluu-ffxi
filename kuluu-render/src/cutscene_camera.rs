@@ -257,6 +257,17 @@ impl From<CurrentCameraState> for CameraFrame {
     }
 }
 
+impl From<CameraFrame> for CurrentCameraState {
+    fn from(frame: CameraFrame) -> Self {
+        Self {
+            eye: frame.eye,
+            target: frame.target,
+            roll: frame.roll,
+            focal_length: frame.focal_length,
+        }
+    }
+}
+
 /// The attach context a route's start needs (research/XIClient source/World/Camera/
 /// CameraTask.cpp constructor: the smoothed attach matrix seeds from the caster/target's
 /// state at task creation, and OnMove chases the live matrix at InterpFactor/255 per frame).

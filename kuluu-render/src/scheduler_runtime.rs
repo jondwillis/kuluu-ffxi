@@ -1808,8 +1808,9 @@ fn actor_routines_via_mut<'a>(
 // Game/Scheduler/Tags/0x04.cpp HandleTag0x04): one task per such stage, each scaled by the 0x45
 // duration operand against the routine's authored end frame - the same ratio kuluu-session
 // applies when it arms the WAIT* hold for this cue. The endpoints a route substitutes come from
-// the operator camera's live state (START_AT_CURRENT_POS) and the player's default chase state
-// (END_AT_CURRENT_POS), both captured at start time.
+// the held cutscene frame or, without one, the operator camera's live state
+// (START_AT_CURRENT_POS) and the player's default chase state (END_AT_CURRENT_POS), both
+// captured at start time.
 #[cfg(not(target_arch = "wasm32"))]
 fn start_cutscene_camera_tasks(
     parsed: &ParsedActionDat,
@@ -1847,7 +1848,14 @@ fn start_cutscene_camera_tasks(
         );
         return;
     };
-    let Some(current) = crate::cutscene_camera::capture_current_camera(cam_t, cam_proj) else {
+    // A held cutscene frame is the camera's current state. The chase camera can write
+    // the operator transform earlier in the frame, before the hold is applied again.
+    let held = tasks
+        .held()
+        .map(crate::cutscene_camera::CurrentCameraState::from);
+    let Some(current) =
+        held.or_else(|| crate::cutscene_camera::capture_current_camera(cam_t, cam_proj))
+    else {
         tracing::debug!(
             target: "kuluu_render::scheduler_runtime",
             routine = %fourcc(active.name()),
@@ -10107,6 +10115,166 @@ mod tests {
         assert!(app.world().resource::<CutsceneActorState>().is_empty());
     }
 
+    /// An app with the real cutscene dispatch, load and camera pipeline, a local player at
+    /// `player_pos` with identity yaw, and an operator camera at (0, 0, 4).
+    #[cfg(not(target_arch = "wasm32"))]
+    fn camera_route_app(root: Arc<ffxi_dat::DatRoot>, self_id: u32, player_pos: Vec3) -> App {
+        let mut app = App::new();
+        app.add_message::<CutsceneMotionDone>();
+        app.init_resource::<Time>()
+            .init_resource::<crate::snapshot::EventLog>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::cutscene::CutsceneMode>()
+            .init_resource::<crate::cutscene::FadePrograms>()
+            .init_resource::<crate::cutscene::ScreenFade>()
+            .init_resource::<crate::cutscene::EventNameOverrides>()
+            .init_resource::<crate::entity_table::EntityTable>()
+            .init_resource::<crate::scene::TrackedEntities>()
+            .init_resource::<ActionDatCache>()
+            .init_resource::<CutsceneCameraTasks>()
+            .init_resource::<crate::camera::CameraMode>()
+            .init_resource::<crate::graphics_settings::GraphicsSettings>()
+            .insert_resource(ActionDatRoot(Some(root)));
+
+        let player = app
+            .world_mut()
+            .spawn((
+                Transform::from_translation(player_pos),
+                crate::components::WorldEntity {
+                    id: self_id,
+                    act_index: 72,
+                    kind: kuluu_snapshot::EntityKind::Pc,
+                },
+                crate::components::IsSelf,
+            ))
+            .id();
+        app.world_mut().spawn((
+            Transform::from_translation(Vec3::new(0.0, 0.0, 4.0)).looking_at(Vec3::ZERO, Vec3::Y),
+            Camera::default(),
+            Projection::Perspective(PerspectiveProjection::default()),
+            crate::camera::OperatorCamera,
+        ));
+        app.world_mut()
+            .resource_mut::<crate::entity_table::EntityTable>()
+            .set_self_id(Some(self_id));
+        app.world_mut()
+            .resource_mut::<crate::scene::TrackedEntities>()
+            .by_id
+            .insert(self_id, player);
+        // The local-player attach reads the snapshot's self_pos, not the
+        // rendered Transform: seed it so ffxi_to_bevy(self_pos.pos) is the
+        // player's position at identity heading (ffxi_to_bevy is (x, -z, -y)).
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .self_pos = kuluu_snapshot::Position {
+            pos: kuluu_snapshot::Vec3 {
+                x: player_pos.x,
+                y: -player_pos.z,
+                z: -player_pos.y,
+            },
+            heading: 0,
+            speed: 0,
+            speed_base: 0,
+        };
+
+        app.add_systems(
+            Update,
+            (
+                adopt_action_dat_root.run_if(resource_exists_and_changed::<ActionDatRoot>),
+                crate::cutscene::drain_cutscene_events,
+                (dispatch_cutscene_motion, poll_action_dat_tasks).chain(),
+                crate::cutscene_camera::advance_cutscene_camera_task,
+            )
+                .chain(),
+        );
+        app
+    }
+
+    /// A route that starts at the camera's current state starts at the held cutscene
+    /// frame, whatever the chase camera wrote to the operator transform in between.
+    /// Self-skips without a real install.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_route_from_the_current_state_starts_at_the_held_cutscene_frame() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        // Bastok Mines event 1: routine s001 of this file carries START_AT_CURRENT_POS.
+        const NARRATION_DAT: u32 = 30838;
+        if root.resolve(NARRATION_DAT).is_err() {
+            return;
+        }
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let mut app = camera_route_app(Arc::new(root), 1, Vec3::new(10.0, 0.0, -5.0));
+        let held_eye = Vec3::new(0.0, 0.0, 4.0);
+        let chase_eye = Vec3::new(300.0, 0.0, 300.0);
+        let write_chase =
+            move |mut q: Query<&mut Transform, With<crate::camera::OperatorCamera>>| {
+                for mut t in &mut q {
+                    t.translation = chase_eye;
+                }
+            };
+        let step = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / ROUTINE_FPS));
+            app.update();
+        };
+        let push = |app: &mut App, event| {
+            app.world_mut()
+                .resource_mut::<crate::snapshot::EventLog>()
+                .push(event);
+        };
+        push(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 1 },
+        );
+        push(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: kuluu_snapshot::CutsceneCue::CameraLock { lock: true },
+            },
+        );
+        step(&mut app);
+        assert!(app
+            .world()
+            .resource::<CutsceneCameraTasks>()
+            .held()
+            .is_some());
+
+        app.add_systems(Update, write_chase.before(dispatch_cutscene_motion));
+        push(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: kuluu_snapshot::CutsceneCue::Scheduler {
+                    dat_id: NARRATION_DAT,
+                    actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                    partner: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                    tag: *b"s001",
+                    duration: 0,
+                },
+            },
+        );
+        for _ in 0..120 {
+            step(&mut app);
+            if app.world().resource::<CutsceneCameraTasks>().is_active() {
+                break;
+            }
+        }
+        assert!(app.world().resource::<CutsceneCameraTasks>().is_active());
+        let eye = app
+            .world()
+            .resource::<CutsceneCameraTasks>()
+            .held()
+            .expect("the running route applied a frame")
+            .eye;
+        assert!(
+            (eye - held_eye).length() < 1.0,
+            "the route started at {eye:?}, not at the held frame {held_eye:?}"
+        );
+    }
+
     /// The 0x45 camera route drives the operator camera to where the DAT
     /// authored it: the captured chocobo-rental CS cues (camera lock, then the
     /// 30906 c05i/c01i/c00i routines on the local player) are fed through the
@@ -10167,76 +10335,7 @@ mod tests {
             )
         };
 
-        let mut app = App::new();
-        app.add_message::<CutsceneMotionDone>();
-        app.init_resource::<Time>()
-            .init_resource::<crate::snapshot::EventLog>()
-            .init_resource::<crate::snapshot::SceneState>()
-            .init_resource::<crate::cutscene::CutsceneMode>()
-            .init_resource::<crate::cutscene::FadePrograms>()
-            .init_resource::<crate::cutscene::ScreenFade>()
-            .init_resource::<crate::cutscene::EventNameOverrides>()
-            .init_resource::<crate::entity_table::EntityTable>()
-            .init_resource::<crate::scene::TrackedEntities>()
-            .init_resource::<ActionDatCache>()
-            .init_resource::<CutsceneCameraTasks>()
-            .init_resource::<crate::camera::CameraMode>()
-            .init_resource::<crate::graphics_settings::GraphicsSettings>()
-            .insert_resource(ActionDatRoot(Some(root.clone())));
-
-        let player = app
-            .world_mut()
-            .spawn((
-                Transform::from_translation(player_pos),
-                crate::components::WorldEntity {
-                    id: SELF_ID,
-                    act_index: 72,
-                    kind: kuluu_snapshot::EntityKind::Pc,
-                },
-                crate::components::IsSelf,
-            ))
-            .id();
-        app.world_mut().spawn((
-            Transform::from_translation(Vec3::new(0.0, 0.0, 4.0)).looking_at(Vec3::ZERO, Vec3::Y),
-            Camera::default(),
-            Projection::Perspective(PerspectiveProjection::default()),
-            crate::camera::OperatorCamera,
-        ));
-        app.world_mut()
-            .resource_mut::<crate::entity_table::EntityTable>()
-            .set_self_id(Some(SELF_ID));
-        app.world_mut()
-            .resource_mut::<crate::scene::TrackedEntities>()
-            .by_id
-            .insert(SELF_ID, player);
-        // The local-player attach reads the snapshot's self_pos, not the
-        // rendered Transform: seed it so ffxi_to_bevy(self_pos.pos) is the
-        // player's position at identity heading (ffxi_to_bevy is
-        // (x, -z, -y), so bevy (10, 0, -5) is wire (10, 5, 0)).
-        app.world_mut()
-            .resource_mut::<crate::snapshot::SceneState>()
-            .snapshot
-            .self_pos = kuluu_snapshot::Position {
-            pos: kuluu_snapshot::Vec3 {
-                x: 10.0,
-                y: 5.0,
-                z: 0.0,
-            },
-            heading: 0,
-            speed: 0,
-            speed_base: 0,
-        };
-
-        app.add_systems(
-            Update,
-            (
-                adopt_action_dat_root.run_if(resource_exists_and_changed::<ActionDatRoot>),
-                crate::cutscene::drain_cutscene_events,
-                (dispatch_cutscene_motion, poll_action_dat_tasks).chain(),
-                crate::cutscene_camera::advance_cutscene_camera_task,
-            )
-                .chain(),
-        );
+        let mut app = camera_route_app(root.clone(), SELF_ID, player_pos);
 
         let step =
             |app: &mut App, frames: u32| {
