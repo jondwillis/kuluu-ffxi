@@ -245,6 +245,7 @@ pub struct DialogSession {
     /// the player (manual prompt), while no frame is up, or after the event
     /// ends.
     auto_advance_remaining: Option<f32>,
+    pub(crate) walk_pacer: crate::session::event_transport::WalkPacer,
     /// Per-zone dialog-numbering skew between the server and this install,
     /// learned from the messages themselves.
     skew: std::collections::HashMap<u16, ZoneTextSkew>,
@@ -288,6 +289,7 @@ impl DialogSession {
             pending_motion_holds: std::collections::HashMap::new(),
             frame_was_up: false,
             auto_advance_remaining: None,
+            walk_pacer: Default::default(),
             skew: std::collections::HashMap::new(),
             liveness: None,
             registration_result: None,

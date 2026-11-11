@@ -2969,6 +2969,7 @@ async fn keepalive_loop(
 
     let mut tick = tokio::time::interval(SESSION_TICK_PERIOD);
     tick.tick().await;
+    let mut event_tick = tokio::time::interval(EVENT_TICK_PERIOD);
     let mut reconnect_addr: Option<std::net::SocketAddr> = None;
 
     let mut reconnect_via_zoneline: Option<u32> = None;
@@ -4712,39 +4713,12 @@ async fn keepalive_loop(
                     }
                 }
             }
-            _ = tick.tick() => {
-                spell_recasts.publish(std::time::Instant::now());
-                // A Query without a reply fails visibly instead of pending forever.
-                let (expired, next) = recipient_lookup.expire(std::time::Instant::now());
-                if let Some(name) = expired {
-                    let _ = event_tx.send(AgentEvent::DeliveryBoxUpdated {
-                        box_no: crate::state::DeliveryBoxNo::Outgoing,
-                        update: crate::state::DeliveryBoxUpdate::RecipientCheck {
-                            ok: false,
-                            same_account: false,
-                        },
-                    });
-                    let _ = event_tx.send(AgentEvent::Error {
-                        message: format!("[delivery] No reply while checking {name}; try again."),
-                    });
-                }
-                if let Some(next) = next {
-                    send_recipient_query(
-                        map,
-                        &mut recipient_lookup,
-                        next,
-                        &mut sub_seq,
-                        server_last_seq,
-                        &event_tx,
-                    )
-                    .await;
-                }
-
+            _ = event_tick.tick() => {
                 // Carry a scene holding on a timed wait (0x1C/0x6F). Without
                 // this the VM runs a cutscene to its end in the tick the player
                 // answers, and every cue lands on one frame.
                 if let Some(step) = event_transport::prepare(
-                        &mut dialog_session, event_transport::Drive::Tick(SESSION_TICK_PERIOD.as_secs_f32()), current_zone_id,
+                        &mut dialog_session, event_transport::Drive::Tick(EVENT_TICK_PERIOD.as_secs_f32()), current_zone_id,
                         &pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
                     ) {
                     let (advance, cues, dialogs) = step
@@ -4782,6 +4756,34 @@ async fn keepalive_loop(
                         }
                         crate::event_dialog::Advance::Waiting => {}
                     }
+                }
+            }
+            _ = tick.tick() => {
+                spell_recasts.publish(std::time::Instant::now());
+                // A Query without a reply fails visibly instead of pending forever.
+                let (expired, next) = recipient_lookup.expire(std::time::Instant::now());
+                if let Some(name) = expired {
+                    let _ = event_tx.send(AgentEvent::DeliveryBoxUpdated {
+                        box_no: crate::state::DeliveryBoxNo::Outgoing,
+                        update: crate::state::DeliveryBoxUpdate::RecipientCheck {
+                            ok: false,
+                            same_account: false,
+                        },
+                    });
+                    let _ = event_tx.send(AgentEvent::Error {
+                        message: format!("[delivery] No reply while checking {name}; try again."),
+                    });
+                }
+                if let Some(next) = next {
+                    send_recipient_query(
+                        map,
+                        &mut recipient_lookup,
+                        next,
+                        &mut sub_seq,
+                        server_last_seq,
+                        &event_tx,
+                    )
+                    .await;
                 }
 
                 // Advance the cast bar and clear the action lock when it expires.
@@ -4882,7 +4884,7 @@ async fn keepalive_loop(
                     if let Some(index) = load.requests.pop_front() {
                         payload.extend(build_subpacket_actor_request(sub_seq, index));
                         sub_seq = sub_seq.wrapping_add(1);
-                        load.next_at = std::time::Instant::now() + EVENT_ACTOR_REQUEST_PERIOD;
+                        load.schedule_next();
                         event_actor_load = Some(load);
                     } else if load.trigger.event_zone == current_zone_id {
                         dialog_session
@@ -8187,9 +8189,11 @@ fn face_target_for(target_index: u16, self_act_index: Option<u16>) -> u16 {
     }
 }
 
-/// Also the resolution a cutscene's timed waits are served at, so it bounds how
-/// far a fade can overrun its authored duration.
 pub const SESSION_TICK_PERIOD: std::time::Duration = std::time::Duration::from_millis(100);
+
+/// Period of the event VM clock. A timed wait ends on a tick: at the session
+/// period each 0.5 s narration wait took 0.7 s.
+const EVENT_TICK_PERIOD: std::time::Duration = std::time::Duration::from_nanos(33_333_333);
 
 const MOVE_EMISSION_PERIOD: std::time::Duration = std::time::Duration::from_millis(100);
 
@@ -8202,6 +8206,15 @@ struct EventActorLoad {
     trigger: EventTrigger,
     requests: std::collections::VecDeque<u16>,
     next_at: std::time::Instant,
+}
+
+impl EventActorLoad {
+    /// Sets the next request one period after the previous deadline. A deadline
+    /// measured from the serving tick adds up to one tick to each request: a
+    /// 22-actor load took 10.4 s against 8.6 s in the reference.
+    fn schedule_next(&mut self) {
+        self.next_at += EVENT_ACTOR_REQUEST_PERIOD;
+    }
 }
 
 const MOVE_BIG_JUMP_YALMS: f32 = 0.5;

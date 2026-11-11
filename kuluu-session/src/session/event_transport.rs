@@ -16,6 +16,45 @@ pub(crate) enum Drive {
 
 pub(crate) struct DrivePermit(());
 
+/// Seconds between scripted player positions that leave the session.
+const WALK_SAMPLE_PERIOD: f32 = 0.1;
+
+/// Holds scripted player positions to one sample per [`WALK_SAMPLE_PERIOD`].
+/// The event clock ticks faster than the position cadence the server and the
+/// walk interpolation receive.
+#[derive(Default)]
+pub(crate) struct WalkPacer {
+    held: Option<EventPosition>,
+    since_sample: f32,
+}
+
+impl WalkPacer {
+    /// Applies one step's actions. A timer step that carries only positions
+    /// keeps the newest and releases it when the period has elapsed. Any other
+    /// step sends the held position first, then its own actions in order.
+    fn pace(&mut self, actions: &mut Vec<SceneAction>, tick: Option<f32>) {
+        let only_positions = actions
+            .iter()
+            .all(|action| matches!(action, SceneAction::PlayerPosition(_)));
+        let Some(dt) = tick.filter(|_| only_positions) else {
+            if let Some(position) = self.held.take() {
+                actions.insert(0, SceneAction::PlayerPosition(position));
+            }
+            self.since_sample = 0.0;
+            return;
+        };
+        self.since_sample += dt;
+        if let Some(SceneAction::PlayerPosition(position)) = actions.pop() {
+            self.held = Some(position);
+        }
+        actions.clear();
+        if self.held.is_some() && self.since_sample + f32::EPSILON >= WALK_SAMPLE_PERIOD {
+            actions.extend(self.held.take().map(SceneAction::PlayerPosition));
+            self.since_sample = 0.0;
+        }
+    }
+}
+
 #[must_use = "an event step must transmit its complete packet before exposing its outcome"]
 pub(super) struct PreparedStep {
     advance: Advance,
@@ -181,6 +220,10 @@ pub(super) fn prepare(
     if dialog.completion_is_prepared() {
         return None;
     }
+    let tick = match drive {
+        Drive::Tick(seconds) => Some(seconds),
+        _ => None,
+    };
     let advance = dialog.step(drive, &DrivePermit(()));
     if matches!(advance, Advance::Ended { .. }) && !dialog.prepare_completion(scope) {
         return None;
@@ -188,6 +231,8 @@ pub(super) fn prepare(
     dialog.trace_step(&advance);
     let cues = dialog.take_cues();
     let mut actions = dialog.drain_scene_actions(&DrivePermit(()));
+    let tick = tick.filter(|_| !matches!(advance, Advance::Ended { .. }));
+    dialog.walk_pacer.pace(&mut actions, tick);
     if let Advance::Ended {
         final_position: Some(final_position),
         ..
@@ -457,6 +502,42 @@ fn encode_pending_tag(
 mod tests {
     use super::contracts::NPC;
     use super::*;
+
+    fn walk_sample(x: i32) -> SceneAction {
+        SceneAction::PlayerPosition(EventPosition {
+            x,
+            y: 0,
+            z: 0,
+            heading: 0,
+        })
+    }
+
+    #[test]
+    fn walk_samples_leave_once_per_period_and_keep_the_newest() {
+        let mut pacer = WalkPacer::default();
+        let mut sent = Vec::new();
+        for x in 1..=9 {
+            let mut actions = vec![walk_sample(x)];
+            pacer.pace(&mut actions, Some(1.0 / 30.0));
+            sent.extend(actions);
+        }
+        assert_eq!(sent, [walk_sample(3), walk_sample(6), walk_sample(9)]);
+    }
+
+    #[test]
+    fn a_held_walk_sample_leaves_before_the_actions_of_an_input_step() {
+        let mut pacer = WalkPacer::default();
+        let mut actions = vec![walk_sample(1)];
+        pacer.pace(&mut actions, Some(1.0 / 30.0));
+        assert!(actions.is_empty());
+        let tag = SceneAction::PendingTag(ffxi_event::PendingTag::SubMapNum);
+        let mut actions = vec![tag.clone()];
+        pacer.pace(&mut actions, None);
+        assert_eq!(actions, [walk_sample(1), tag]);
+        let mut actions = Vec::new();
+        pacer.pace(&mut actions, Some(1.0));
+        assert!(actions.is_empty());
+    }
 
     /// The fixture heading, in event units; the value coincides with
     /// ffxi-event's motion band edge, which is unrelated.

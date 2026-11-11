@@ -633,6 +633,27 @@ mod tests {
         ));
     }
 
+    /// The Bastok narration opens a line, runs a timed wait, then reaches
+    /// MESWAIT. The frame is emitted once, at the opening instruction.
+    #[test]
+    fn a_meswait_reached_after_a_timed_wait_does_not_emit_the_frame_again() {
+        let strings = empty_strings();
+        let data = vec![OP_MESSAGE, 0x00, 0x80, 0x1C, 0x00, 0x80, OP_MESWAIT, 0x21];
+        let mut runner = DialogRunner::start(&one_event_block(data, vec![10]), 1, 0, vec![])
+            .expect("synthetic block has event 1");
+        assert!(matches!(
+            runner.advance(None, &strings),
+            DialogStep::Frame(_)
+        ));
+        for _ in 0..10 {
+            assert_eq!(runner.tick(0.1, &strings), DialogStep::Waiting);
+        }
+        assert!(matches!(
+            finish_after_input(&mut runner, &strings),
+            DialogStep::Ended { .. }
+        ));
+    }
+
     /// A message frame carries the continue-prompt code of its entry: the
     /// Bastok narration's `7F 34 NN` auto-advances after NN seconds, a `7F 31`
     /// line waits for a key press (research/cexi-docs/dialog/format.md), and a

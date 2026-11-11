@@ -2248,10 +2248,9 @@ impl EventVm {
                     _ => {
                         // The shared frame stays open; only this poll holds its selected instruction.
                         // Another actor can wait without owning the frame payload.
-                        return match self.pending_message.clone() {
-                            Some(msg) if !self.message_uses_outbox => StepResult::AwaitMessage(msg),
-                            _ => StepResult::Waiting,
-                        };
+                        // The opening instruction already emitted the frame. A second
+                        // emission restarts the host's automatic advance clock.
+                        return StepResult::Waiting;
                     }
                 },
                 OP_QUERY => {

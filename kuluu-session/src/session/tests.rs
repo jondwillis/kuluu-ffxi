@@ -7211,3 +7211,41 @@ fn battle_bit_reader_accepts_exact_spans_and_matches_independent_bitwise_oracle(
         }
     }
 }
+
+/// Late ticks must not add up over an event actor load: 22 requests leave over
+/// 21 periods plus at most one tick.
+#[test]
+fn event_actor_requests_keep_their_period_under_late_ticks() {
+    use std::time::Duration;
+    const REQUESTS: u16 = 22;
+    let start = std::time::Instant::now();
+    let mut load = EventActorLoad {
+        trigger: crate::event_dialog::EventTrigger {
+            event_zone: 234,
+            text_zone: 234,
+            unique_no: 7,
+            act_index: 0x400,
+            event_id: 1,
+            params: Vec::new(),
+            npc_name: None,
+        },
+        requests: (0..REQUESTS).collect(),
+        next_at: start,
+    };
+    let mut last_sent = Duration::ZERO;
+    for tick in 0..400u32 {
+        // Each tick is late by a different part of a millisecond.
+        let late = Duration::from_micros(u64::from(tick % 7) * 130);
+        let now = start + SESSION_TICK_PERIOD * tick + late;
+        if now >= load.next_at && load.requests.pop_front().is_some() {
+            load.schedule_next();
+            last_sent = now - start;
+        }
+    }
+    assert!(load.requests.is_empty());
+    let nominal = EVENT_ACTOR_REQUEST_PERIOD * u32::from(REQUESTS - 1);
+    assert!(
+        last_sent <= nominal + SESSION_TICK_PERIOD,
+        "the last request left at {last_sent:?}"
+    );
+}

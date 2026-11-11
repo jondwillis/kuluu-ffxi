@@ -326,5 +326,56 @@
     ],
     "inspected_frames": "Paired frames nearest 28, 30, 31, 32, 33, 35, 37, 39, 41, 43, 45 and 47 s from the three trials.",
     "cleanup": "All three trials exited with code 0; account 1004 offline; character row restored by UPDATE."
+  },
+  "narration_line_timing": {
+    "bead": "kuluu-next-f6s0.18.37",
+    "reference_trial": "reference-v17-mines-burst",
+    "native_trials": {
+      "before": "native-v47-mines-ops at 3011f12 plus the actor request pacing change",
+      "after": "native-v48-mines-tick, working tree of this change plus a temporary opcode trace that the commit omits"
+    },
+    "reference_line_intervals_s": [
+      5.5,
+      7.8,
+      7.8,
+      5.65,
+      8.65,
+      7.8,
+      8.4,
+      5.7
+    ],
+    "native_before_intervals_s": [
+      5.8,
+      7.8,
+      8.5,
+      5.8,
+      8.8,
+      7.8,
+      8.2,
+      5.8
+    ],
+    "native_after_intervals_s": [
+      5.6,
+      7.6,
+      7.6,
+      5.6,
+      8.43,
+      7.6,
+      7.9,
+      5.6
+    ],
+    "reference_resolution": "Reference times come from 12-frame bursts about 2.3 s apart. Native times come from the opcode trace.",
+    "causes_corrected": [
+      "Event actor requests were scheduled from the serving tick. A 22-actor load took 10.4 s against 8.6 s in the reference. The event now opens 9.2 s after the command.",
+      "The event clock ticked each 100 ms. Each 0.5 s script wait took 0.7 s. The clock now ticks each 1/30 s and the wait takes 0.57 s.",
+      "A MESWAIT reached after a timed wait emitted the open line again. This restarted the 7 s clock of line 3."
+    ],
+    "wire_note": "Scripted player positions still leave the session once per 100 ms.",
+    "unresolved": [
+      "Native 7 s lines end about 0.2 s before the reference. The reference frame period was not measured.",
+      "The interval before line 8 is 7.9 s in native and 8.4 s in the reference.",
+      "Metalworks route phase and the player position at 28 s were not compared again after this change."
+    ],
+    "cleanup": "native-v48-mines-tick exited with code 0. Account 1004 is offline and the character row is restored."
   }
 }
