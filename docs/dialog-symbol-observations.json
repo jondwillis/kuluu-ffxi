@@ -63,5 +63,26 @@
     "One zone table and one message path (messageSpecial).",
     "Two-digit rule seen for values 0 to 4 only.",
     "No numerical fidelity ratio is claimed."
-  ]
+  ],
+  "log_mode_colours": {
+    "scope": "Reference chat log colour by 1F log mode, Bastok Markets, account 1004, baseline profile, 1280x720. Mid-glyph values; the reference shades each glyph from top to bottom.",
+    "inputs": "!exec player:messageSystem(id, 1, 2) for ids 5, 241, 100 (reference-v31-sysmodes) and 9, 0, 7, 30, 46, 41, 19, 89 (reference-v32-sysmodes); zone entries 3, 43, 70 (reference-v5-symbols).",
+    "observed": {
+      "none": "255,255,255",
+      "9": "255,255,255",
+      "10": "255,184,201",
+      "121": "255,255,234",
+      "123": "255,127,177",
+      "127": "255,255,219",
+      "136": "255,255,222",
+      "138": "255,255,222",
+      "141": "255,255,114",
+      "200": "192,100,254",
+      "208": "224,183,255",
+      "161": "220,214,222 (thin glyphs without outline)"
+    },
+    "native": "native-v126-sysmodes 97-sys frames show the same colour per line. Modes 121, 127, 136 and 138 share the echo colour; mode 200 shares the server message colour.",
+    "unobserved": "Modes 13, 14 and 214 occur only in poll proposal entries. Message 100 (mode 10) stopped the reference client from answering its control port after one frame; the trial process was ended by hand and the character row restored by UPDATE (reference-v31-sysmodes/cleanup-manual.json).",
+    "text_differences": "Native composes ids 7, 19 and 89 from the frozen vocabulary table: id 7 on one line (reference: two lines), id 19 as a source comment string (reference: 'Shadecheck obtains 1 gil.'), id 89 with an empty name (reference: one unknown glyph)."
+  }
 }
