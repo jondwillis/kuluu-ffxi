@@ -472,6 +472,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .init_resource::<fishing_spot::FishingSpot>()
             .init_resource::<scene::SelfAppearance>()
             .init_resource::<nameplate_billboard::BillboardFont>()
+            .init_resource::<nameplate_billboard::NameplateLettering>()
             .init_resource::<nameplate_billboard::NameplateBillboardDebug>()
             .init_resource::<ui_font::UiFont>()
             .add_plugins(entity_typography::EntityTypographyPlugin::default())

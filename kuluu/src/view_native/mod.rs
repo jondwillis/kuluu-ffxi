@@ -598,6 +598,9 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             }),
     );
     text_input::add_event_dialog_presentation(&mut app, menu_profile);
+    if menu_profile == CommandMenuProfile::Baseline {
+        app.add_plugins(kuluu_render::nameplate_billboard::BaselineNameplateLetteringPlugin);
+    }
     app.configure_sets(
         Update,
         kuluu_render::hud::command_menu::CommandMenuContextSet.before(input::handle_input_system),

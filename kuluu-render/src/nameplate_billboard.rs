@@ -92,6 +92,35 @@ const HP_BAR_TOP_GAP_PX: u32 = 8;
 
 const HP_BAR_WIDTH_FRACTION: f32 = 1.0;
 
+/// Texture rows under the text that hold the HP bar. Every plate reserves
+/// them, so a bar appearing does not move the name.
+#[derive(Clone, Copy)]
+struct HpStrip {
+    gap_px: u32,
+    bar_px: u32,
+}
+
+impl HpStrip {
+    fn rows(self) -> u32 {
+        self.gap_px + self.bar_px
+    }
+}
+
+const LEGIBLE_HP_STRIP: HpStrip = HpStrip {
+    gap_px: HP_BAR_TOP_GAP_PX,
+    bar_px: HP_BAR_HEIGHT_PX,
+};
+
+/// Plate texels per glyph unit in the shape-group raster. The letter art has
+/// about 2.4 texels per unit, so this loses none of it.
+const SHAPE_TEXELS_PER_UNIT: f32 = 4.0;
+
+/// The legible strip scaled to the shape-group line.
+const SHAPE_HP_STRIP: HpStrip = HpStrip {
+    gap_px: 3,
+    bar_px: 6,
+};
+
 // The frustum test centers on the head anchor, not the plate's own quad
 // extent, and only gates how often the raster key is rechecked (never
 // whether the plate draws) — this radius errs generously above the plate's
@@ -117,6 +146,30 @@ impl FromWorld for BillboardFont {
     }
 }
 
+/// Which lettering draws overhead names. One value is active for the whole
+/// client; plates re-raster when it or the glyph provider changes.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum NameplateLettering {
+    /// The bundled outline font, with the legibility scale and depth floor.
+    #[default]
+    Legible,
+    /// The game's own letter cells at the size the pinned reference draws:
+    /// across by the window's width and down by its height
+    /// (docs/nameplate-size-observations.json). A name with a character
+    /// outside the letter run falls back to [`Self::Legible`].
+    ShapeGroup,
+}
+
+/// Selects [`NameplateLettering::ShapeGroup`]. Add it for the baseline
+/// profile; without it names keep the legible lettering.
+pub struct BaselineNameplateLetteringPlugin;
+
+impl Plugin for BaselineNameplateLetteringPlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(NameplateLettering::ShapeGroup);
+    }
+}
+
 /// Everything the billboard texture is a function of. Comparing the whole key
 /// is what keeps the raster off the hot path: it only re-runs when one of these
 /// actually changes.
@@ -127,6 +180,8 @@ pub struct RasterKey {
     pub hp: Option<u8>,
     pub markers: Vec<u8>,
     pub linkshell_tint: [u8; 4],
+    /// The plate draws the game's letter cells instead of the bundled font.
+    pub shape_group: bool,
 }
 
 impl RasterKey {
@@ -136,6 +191,7 @@ impl RasterKey {
             && self.hp == other.hp
             && self.markers == other.markers
             && self.linkshell_tint == other.linkshell_tint
+            && self.shape_group == other.shape_group
     }
 }
 
@@ -190,6 +246,16 @@ pub struct BillboardAspect {
     /// line — not the icon-padded box — to the anchor, so an icon changes the
     /// plate's extent without moving the name.
     pub text_center_y_px: f32,
+
+    /// Texture rows of one name line, the unit the on-screen size is set in.
+    pub line_px: f32,
+
+    /// Texture rows of the HP strip under the text.
+    pub strip_px: f32,
+
+    /// The texture is in square glyph units and the plate stretches across
+    /// with the window's aspect, as the letter cells do.
+    pub window_shaped: bool,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -238,6 +304,9 @@ pub fn spawn_nameplate_billboard(
                 width: 1,
                 height: 1,
                 text_center_y_px: 0.0,
+                line_px: 1.0,
+                strip_px: 0.0,
+                window_shaped: false,
             },
             Mesh3d(mesh_handle),
             MeshMaterial3d(material_handle),
@@ -256,6 +325,7 @@ pub struct RasterInputs<'w> {
     pub font: Res<'w, BillboardFont>,
     pub name_colors: Res<'w, crate::nameplate_color::NameColorTable>,
     pub icons: Res<'w, crate::nameplate_icons::NameplateIcons>,
+    pub lettering: Res<'w, NameplateLettering>,
     /// A running event's 0xB5 renames (event_dialog.rs); win over the
     /// record's name while set.
     pub name_overrides: Res<'w, crate::cutscene::EventNameOverrides>,
@@ -383,7 +453,6 @@ pub fn update_nameplate_billboards_system(
     let cam_pos = cam_t.translation;
     let cam_forward = Vec3::from(cam_t.forward());
     let half_fov_tan = (perspective.fov * 0.5).tan();
-    let line_px = text_line_height_px(&raster.font.0, NAME_PX) as f32;
     let pulse_frame = (time.elapsed_secs() * RETAIL_FPS) as u32;
 
     let mut pos_by_id: std::collections::HashMap<u32, Option<Vec3>> =
@@ -476,22 +545,35 @@ pub fn update_nameplate_billboards_system(
                 hidden_depth += 1;
                 *vis = Visibility::Hidden;
             }
-            Some(scale) => {
+            Some(legible_scale) => {
+                let (scale, across) = if aspect.window_shaped {
+                    // The reference keeps the local name at full size over the
+                    // whole zoom range. Other names use the depth ramp; three
+                    // distant NPC names agree with it, and the view depths
+                    // behind them were not measured.
+                    let ramp = if is_self {
+                        1.0
+                    } else {
+                        scale_for_view_depth(view_depth).unwrap_or(legible_scale)
+                    };
+                    (ramp, perspective.aspect_ratio)
+                } else {
+                    (legible_scale * NAMEPLATE_LEGIBILITY_SCALE, 1.0)
+                };
+                let line_px = aspect.line_px;
                 let aspect_ratio = aspect.width.max(1) as f32 / aspect.height.max(1) as f32;
                 let plate_to_line = aspect.height.max(1) as f32 / line_px;
                 let viewport_height_yalms = 2.0 * view_depth * half_fov_tan;
-                let world_height = viewport_height_yalms
-                    * NAME_LINE_SCREEN_FRACTION
-                    * plate_to_line
-                    * scale
-                    * NAMEPLATE_LEGIBILITY_SCALE;
-                let world_width = world_height * aspect_ratio;
+                let world_height =
+                    viewport_height_yalms * NAME_LINE_SCREEN_FRACTION * plate_to_line * scale;
+                let world_width = world_height * aspect_ratio * across;
 
                 let rise = quad_center_rise(
                     world_height / plate_to_line,
                     line_px,
                     aspect.height,
                     aspect.text_center_y_px,
+                    aspect.strip_px,
                 );
                 transform.translation = head_pos + Vec3::from(cam_t.up()) * rise;
                 transform.rotation = cam_t.rotation;
@@ -550,7 +632,7 @@ pub fn update_nameplate_billboards_system(
             self_id: self_char_id,
             party: &state.snapshot.party,
         };
-        let key = raster_key_for(&rec.entity, ctx, &raster.name_colors, settings.mob_hp_under);
+        let mut key = raster_key_for(&rec.entity, ctx, &raster.name_colors, settings.mob_hp_under);
         let effective_name = raster
             .name_overrides
             .get(np.entity_id)
@@ -565,6 +647,8 @@ pub fn update_nameplate_billboards_system(
         if let Some(name) = effective_name {
             np.base_name = name;
         }
+        key.shape_group = *raster.lettering == NameplateLettering::ShapeGroup
+            && raster.icons.spells(&np.base_name);
         if np
             .rastered
             .as_ref()
@@ -599,19 +683,34 @@ pub fn update_nameplate_billboards_system(
             continue;
         };
         crate::perf_probe::note_nameplate_raster();
-        let new_img = rasterize_plate(
-            &raster.font.0,
-            &want.text,
-            NAME_PX,
-            want.color,
-            want.hp,
-            &want.markers,
-            want.linkshell_tint,
-            Some(&raster.icons),
-        );
+        let shaped = want.shape_group.then(|| {
+            rasterize_shape_group_plate(
+                &want.text,
+                want.color,
+                want.hp,
+                &want.markers,
+                want.linkshell_tint,
+                &raster.icons,
+            )
+        });
+        let new_img = shaped.flatten().unwrap_or_else(|| {
+            rasterize_plate(
+                &raster.font.0,
+                &want.text,
+                NAME_PX,
+                want.color,
+                want.hp,
+                &want.markers,
+                want.linkshell_tint,
+                Some(&raster.icons),
+            )
+        });
         aspect.width = new_img.image.width();
         aspect.height = new_img.image.height();
         aspect.text_center_y_px = new_img.text_center_y_px;
+        aspect.line_px = new_img.line_px;
+        aspect.strip_px = new_img.strip_px;
+        aspect.window_shaped = new_img.window_shaped;
         mat_data.base_color_texture = Some(images.add(new_img.image));
         if np.rastered.is_none() {
             *vis = Visibility::Hidden;
@@ -666,6 +765,7 @@ fn raster_key_for(
         hp,
         markers,
         linkshell_tint,
+        shape_group: false,
     }
 }
 
@@ -688,9 +788,18 @@ pub fn legibility_scale_for_view_depth(view_depth_yalms: f32) -> Option<f32> {
 
 /// On-screen height of a plate's name line at this view depth, in the units
 /// of `viewport_height`. The line is centred on the plate's anchor.
-pub fn line_height_on_screen(view_depth_yalms: f32, viewport_height: f32) -> Option<f32> {
-    legibility_scale_for_view_depth(view_depth_yalms)
-        .map(|s| viewport_height * NAME_LINE_SCREEN_FRACTION * s * NAMEPLATE_LEGIBILITY_SCALE)
+pub fn line_height_on_screen(
+    lettering: NameplateLettering,
+    view_depth_yalms: f32,
+    viewport_height: f32,
+) -> Option<f32> {
+    let scale = match lettering {
+        NameplateLettering::Legible => {
+            legibility_scale_for_view_depth(view_depth_yalms)? * NAMEPLATE_LEGIBILITY_SCALE
+        }
+        NameplateLettering::ShapeGroup => scale_for_view_depth(view_depth_yalms)?,
+    };
+    Some(viewport_height * NAME_LINE_SCREEN_FRACTION * scale)
 }
 
 pub fn scale_for_view_depth(view_depth_yalms: f32) -> Option<f32> {
@@ -718,8 +827,8 @@ fn quad_center_rise(
     line_px: f32,
     texture_height: u32,
     text_center_y_px: f32,
+    hp_strip: f32,
 ) -> f32 {
-    let hp_strip = (HP_BAR_TOP_GAP_PX + HP_BAR_HEIGHT_PX) as f32;
     line_world * (hp_strip * 0.5 - (texture_height.max(1) as f32 * 0.5 - text_center_y_px))
         / line_px
 }
@@ -763,9 +872,61 @@ struct IconPlacement {
     height_px: f32,
 }
 
+/// One icon of the marker run in glyph units. `y_units` is measured from the
+/// letter cell's origin and may be negative.
+struct IconUnits {
+    code: u8,
+    x_units: f32,
+    y_units: f32,
+    width_units: f32,
+    height_units: f32,
+}
+
 /// Retail's marker layout pass (CXiActorNameDraw.cpp DrawActorNameText), reduced to the
-/// icon run that prefixes the name. Returns the placements and the pen advance
-/// the name text starts after.
+/// icon run that prefixes the name. Returns the icons and the pen advance the
+/// name text starts after, in glyph units.
+fn icon_run_units(
+    markers: &[u8],
+    icons: &crate::nameplate_icons::NameplateIcons,
+) -> (Vec<IconUnits>, f32) {
+    let mut run = Vec::with_capacity(markers.len());
+    let mut pen = 0.0_f32;
+    for (i, &code) in markers.iter().enumerate() {
+        let Some(glyph) = icons.get(code) else {
+            continue;
+        };
+        let is_tail = code == crate::nameplate_marker::glyph::JOB_MASTER_TAIL;
+        let (scale, advance_scale, x_nudge, y_nudge) = if is_tail {
+            (
+                ICON_TAIL_SCALE,
+                0.0,
+                ICON_TAIL_OFFSET_UNITS - glyph.width_units,
+                ICON_TAIL_OFFSET_UNITS,
+            )
+        } else if i == 0 {
+            (1.0, 1.0, 0.0, 0.0)
+        } else {
+            (
+                ICON_TRAILING_SCALE,
+                ICON_TRAILING_ADVANCE,
+                -glyph.width_units / 2.0,
+                glyph.height_units / 2.0,
+            )
+        };
+        run.push(IconUnits {
+            code,
+            x_units: pen + glyph.x_offset_units + x_nudge,
+            y_units: glyph.y_offset_units + y_nudge,
+            width_units: glyph.width_units * scale,
+            height_units: glyph.height_units * scale,
+        });
+        pen += glyph.width_units * advance_scale;
+    }
+    (run, pen)
+}
+
+/// The marker run placed against the bundled font. Returns the placements and
+/// the pen advance the name text starts after.
 ///
 /// Retail lays icons and letters out in one run of shape-group cells, so an
 /// icon's size is fixed against the *letter* cell (8x10 units against the
@@ -794,44 +955,18 @@ fn layout_icons(
     let unit_px = letter_advance_px / cell.width_units * ICON_DRAW_SCALE;
     let letter_center_units = cell.y_offset_units + cell.height_units / 2.0;
 
-    let mut placements = Vec::with_capacity(markers.len());
-    let mut pen = 0.0_f32;
-    for (i, &code) in markers.iter().enumerate() {
-        let Some(glyph) = icons.get(code) else {
-            continue;
-        };
-        let is_tail = code == crate::nameplate_marker::glyph::JOB_MASTER_TAIL;
-        let (scale, advance_scale, x_nudge, y_nudge) = if is_tail {
-            (
-                ICON_TAIL_SCALE,
-                0.0,
-                ICON_TAIL_OFFSET_UNITS - glyph.width_units,
-                ICON_TAIL_OFFSET_UNITS,
-            )
-        } else if i == 0 {
-            (1.0, 1.0, 0.0, 0.0)
-        } else {
-            (
-                ICON_TRAILING_SCALE,
-                ICON_TRAILING_ADVANCE,
-                -glyph.width_units / 2.0,
-                glyph.height_units / 2.0,
-            )
-        };
-        let height_units = glyph.height_units * scale;
-        // Centre the icon on the text line the way retail's cells do, then
-        // apply retail's own nudge for this slot.
-        let center_units = glyph.y_offset_units + y_nudge + height_units / 2.0;
-        placements.push(IconPlacement {
-            code,
-            x_px: (pen + glyph.x_offset_units + x_nudge) * unit_px,
-            y_px: letter_box_px / 2.0 + (center_units - letter_center_units) * unit_px
-                - height_units * unit_px / 2.0,
-            width_px: glyph.width_units * scale * unit_px,
-            height_px: height_units * unit_px,
-        });
-        pen += glyph.width_units * advance_scale;
-    }
+    // Each icon is centred on the text line the way retail's cells are.
+    let (run, pen) = icon_run_units(markers, icons);
+    let placements = run
+        .into_iter()
+        .map(|icon| IconPlacement {
+            code: icon.code,
+            x_px: icon.x_units * unit_px,
+            y_px: letter_box_px / 2.0 + (icon.y_units - letter_center_units) * unit_px,
+            width_px: icon.width_units * unit_px,
+            height_px: icon.height_units * unit_px,
+        })
+        .collect();
     (placements, pen * unit_px)
 }
 
@@ -841,6 +976,106 @@ fn layout_icons(
 struct PlateImage {
     image: Image,
     text_center_y_px: f32,
+    line_px: f32,
+    strip_px: f32,
+    window_shaped: bool,
+}
+
+/// Linkshell pearls keep their tint; retail forces every other icon to the
+/// neutral diffuse (CXiActorNameDraw.cpp DrawActorNameText).
+fn icon_tint(code: u8, linkshell_tint: [u8; 4]) -> [u8; 4] {
+    if code == crate::nameplate_marker::glyph::LINKSHELL {
+        linkshell_tint
+    } else {
+        [u8::MAX; 4]
+    }
+}
+
+/// Draws a name from the game's letter cells in square glyph units. The quad
+/// stretches the texture across the window, so no axis is scaled here.
+/// Returns `None` when a glyph is missing; the caller then uses the bundled
+/// font.
+fn rasterize_shape_group_plate(
+    text: &str,
+    color: [u8; 4],
+    hp_pct: Option<u8>,
+    markers: &[u8],
+    linkshell_tint: [u8; 4],
+    icons: &crate::nameplate_icons::NameplateIcons,
+) -> Option<PlateImage> {
+    let cell = icons.letter_cell()?;
+    let t = SHAPE_TEXELS_PER_UNIT;
+
+    let (marks, mut pen) = icon_run_units(markers, icons);
+    if !marks.is_empty() {
+        pen += icons.get(b' ')?.width_units;
+    }
+    let mut letters = Vec::with_capacity(text.len());
+    for code in text.bytes() {
+        let glyph = icons.get(code)?;
+        letters.push((glyph, pen));
+        pen += glyph.width_units;
+    }
+
+    let top = marks.iter().map(|m| m.y_units).fold(0.0_f32, f32::min);
+    let bottom = marks
+        .iter()
+        .map(|m| m.y_units + m.height_units)
+        .chain(
+            letters
+                .iter()
+                .map(|(glyph, _)| glyph.y_offset_units + glyph.height_units),
+        )
+        .fold(cell.height_units, f32::max);
+    // One unit of margin on every side.
+    let width = ((pen + 2.0) * t).ceil() as u32;
+    let text_height = ((bottom - top + 2.0) * t).ceil() as u32;
+    let origin_x = t;
+    let origin_y = (1.0 - top) * t;
+    let line_center_y = origin_y + (cell.y_offset_units + cell.height_units / 2.0) * t;
+
+    let height = text_height + SHAPE_HP_STRIP.rows();
+    let mut pixels = vec![0u8; (width * height * 4) as usize];
+    for (glyph, x_units) in letters {
+        blit_icon(
+            &mut pixels,
+            width,
+            text_height,
+            &glyph.sprite,
+            (origin_x + (x_units + glyph.x_offset_units) * t).round() as i32,
+            (origin_y + glyph.y_offset_units * t).round() as i32,
+            (glyph.width_units * t).round().max(1.0) as u32,
+            (glyph.height_units * t).round().max(1.0) as u32,
+            color,
+        );
+    }
+    for mark in &marks {
+        let Some(glyph) = icons.get(mark.code) else {
+            continue;
+        };
+        blit_icon(
+            &mut pixels,
+            width,
+            text_height,
+            &glyph.sprite,
+            (origin_x + mark.x_units * t).round() as i32,
+            (origin_y + mark.y_units * t).round() as i32,
+            (mark.width_units * t).round().max(1.0) as u32,
+            (mark.height_units * t).round().max(1.0) as u32,
+            icon_tint(mark.code, linkshell_tint),
+        );
+    }
+
+    Some(finish_plate(
+        pixels,
+        width,
+        text_height,
+        hp_pct,
+        SHAPE_HP_STRIP,
+        line_center_y,
+        NAME_LINE_HEIGHT_UNITS * t,
+        true,
+    ))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -918,8 +1153,7 @@ fn rasterize_plate(
         (max_x.ceil() as u32).max(1) + 2 * pad + icon_strip_px + left_overhang + right_overhang;
     let text_height = line_h + 2 * pad + top_extra_px + bottom_extra_px;
 
-    let hp_strip = HP_BAR_TOP_GAP_PX + HP_BAR_HEIGHT_PX;
-    let height = text_height + hp_strip;
+    let height = text_height + LEGIBLE_HP_STRIP.rows();
 
     let mut coverage = vec![0u8; (width * height) as usize];
     for outline_glyph in glyphs {
@@ -1000,13 +1234,6 @@ fn rasterize_plate(
             let Some(glyph) = icons.get(placement.code) else {
                 continue;
             };
-            // Only the linkshell pearl keeps a tint; retail forces every other
-            // icon to the neutral diffuse (CXiActorNameDraw.cpp DrawActorNameText).
-            let tint = if placement.code == crate::nameplate_marker::glyph::LINKSHELL {
-                linkshell_tint
-            } else {
-                [u8::MAX; 4]
-            };
             blit_icon(
                 &mut pixels,
                 width,
@@ -1016,16 +1243,42 @@ fn rasterize_plate(
                 (text_origin_y as f32 + placement.y_px).round() as i32,
                 placement.width_px.round().max(1.0) as u32,
                 placement.height_px.round().max(1.0) as u32,
-                tint,
+                icon_tint(placement.code, linkshell_tint),
             );
         }
     }
 
+    finish_plate(
+        pixels,
+        width,
+        text_height,
+        hp_pct,
+        LEGIBLE_HP_STRIP,
+        text_origin_y as f32 + line_h as f32 * 0.5,
+        line_h as f32,
+        false,
+    )
+}
+
+/// Adds the HP bar to a drawn text box and builds the plate texture. `pixels`
+/// holds `text_height` rows of straight-alpha text followed by `strip` rows.
+#[allow(clippy::too_many_arguments)]
+fn finish_plate(
+    mut pixels: Vec<u8>,
+    width: u32,
+    text_height: u32,
+    hp_pct: Option<u8>,
+    strip: HpStrip,
+    text_center_y_px: f32,
+    line_px: f32,
+    window_shaped: bool,
+) -> PlateImage {
+    let height = text_height + strip.rows();
     if let Some(pct) = hp_pct {
         let bar_pixel_w = (width as f32 * HP_BAR_WIDTH_FRACTION) as u32;
         let bar_x = (width.saturating_sub(bar_pixel_w)) / 2;
-        let bar_y = text_height + HP_BAR_TOP_GAP_PX;
-        let bar_h = HP_BAR_HEIGHT_PX;
+        let bar_y = text_height + strip.gap_px;
+        let bar_h = strip.bar_px;
         let fill_color = hp_color_rgba(pct);
 
         for x in 0..bar_pixel_w {
@@ -1066,16 +1319,19 @@ fn rasterize_plate(
     // AlphaMode::Premultiplied keeps the GPU blend consistent with it.
     premultiply_linear(&mut pixels);
 
-    // The plate rasters at NAME_PX but draws minified almost everywhere the
+    // The legible plate rasters at NAME_PX but draws minified almost everywhere the
     // depth ramp is past its plateau; without mips that minification aliases
-    // the glyph edges into sparkle. Clamp sampler: the HP strip touches the
-    // texture edge, and a Repeat wrap would bleed it across.
+    // the glyph edges into sparkle. A shape-group plate draws near its own
+    // resolution, and a mip level averages its one-texel strokes to grey
+    // where the reference keeps them white, so it has no mips. Clamp sampler:
+    // the HP strip touches the texture edge, and a Repeat wrap would bleed it
+    // across.
     let mut image = crate::zone_texture::image_with_mips(
         pixels,
         width,
         height,
         crate::zone_texture::TextureQuality {
-            mipmaps: true,
+            mipmaps: !window_shaped,
             anisotropy: 1,
         },
         false,
@@ -1083,7 +1339,10 @@ fn rasterize_plate(
     image.sampler = ImageSampler::linear();
     PlateImage {
         image,
-        text_center_y_px: text_origin_y as f32 + line_h as f32 * 0.5,
+        text_center_y_px,
+        line_px,
+        strip_px: strip.rows() as f32,
+        window_shaped,
     }
 }
 
@@ -1103,8 +1362,8 @@ fn premultiply_linear(pixels: &mut [u8]) {
     }
 }
 
-/// Scale one icon sprite into the plate and alpha-blend it over what is already
-/// there. Retail filters these glyphs linearly
+/// Scale one glyph sprite, icon or letter, into the plate and alpha-blend it
+/// over what is already there. Retail filters these glyphs linearly
 /// (CXiActorNameDraw.cpp CXiActorNameDraw::OnMove), so the resample is bilinear.
 #[allow(clippy::too_many_arguments)]
 fn blit_icon(
@@ -1320,7 +1579,13 @@ mod icon_raster_tests {
         let line_px = text_line_height_px(&font, NAME_PX) as f32;
         let bare = rasterize_plate(&font, "Test", NAME_PX, WHITE, None, &[], WHITE, None);
         assert_eq!(
-            quad_center_rise(0.02, line_px, bare.image.height(), bare.text_center_y_px),
+            quad_center_rise(
+                0.02,
+                line_px,
+                bare.image.height(),
+                bare.text_center_y_px,
+                bare.strip_px
+            ),
             0.0
         );
     }
@@ -1607,6 +1872,7 @@ mod tests {
             .init_resource::<BillboardFont>()
             .init_resource::<crate::nameplate_color::NameColorTable>()
             .init_resource::<crate::nameplate_icons::NameplateIcons>()
+            .init_resource::<NameplateLettering>()
             .init_resource::<NameplateBillboardDebug>()
             .init_resource::<crate::entity_table::EntityTable>()
             .init_resource::<crate::cutscene::EventNameOverrides>()
@@ -1643,6 +1909,12 @@ mod tests {
                     width: 130,
                     height: 130,
                     text_center_y_px: 53.0,
+                    line_px: text_line_height_px(
+                        &BillboardFont::from_world(&mut World::new()).0,
+                        NAME_PX,
+                    ) as f32,
+                    strip_px: LEGIBLE_HP_STRIP.rows() as f32,
+                    window_shaped: false,
                 },
                 Transform::default(),
                 Visibility::Visible,
@@ -1737,6 +2009,7 @@ mod tests {
             .init_resource::<BillboardFont>()
             .init_resource::<crate::nameplate_color::NameColorTable>()
             .init_resource::<crate::nameplate_icons::NameplateIcons>()
+            .init_resource::<NameplateLettering>()
             .init_resource::<NameplateBillboardDebug>()
             .init_resource::<crate::entity_table::EntityTable>()
             .init_resource::<crate::cutscene::EventNameOverrides>()
@@ -1779,6 +2052,12 @@ mod tests {
                     width: 130,
                     height: 130,
                     text_center_y_px: 53.0,
+                    line_px: text_line_height_px(
+                        &BillboardFont::from_world(&mut World::new()).0,
+                        NAME_PX,
+                    ) as f32,
+                    strip_px: LEGIBLE_HP_STRIP.rows() as f32,
+                    window_shaped: false,
                 },
                 Transform::default(),
                 Visibility::Visible,
@@ -2002,17 +2281,29 @@ mod tests {
         // Where the line lands relative to the anchor: the quad rise plus the
         // line's own offset from the quad center.
         let line_height = |(h, tc): (u32, f32)| {
-            quad_center_rise(line_world, line_px, h, tc)
+            quad_center_rise(line_world, line_px, h, tc, LEGIBLE_HP_STRIP.rows() as f32)
                 + line_world * (h as f32 * 0.5 - tc) / line_px
         };
         assert!((line_height(bare) - line_height(pearl)).abs() < 1e-9);
         assert!((line_height(bare) - line_height(lopsided)).abs() < 1e-9);
         assert!(
-            quad_center_rise(line_world, line_px, lopsided.0, lopsided.1) > 0.0,
+            quad_center_rise(
+                line_world,
+                line_px,
+                lopsided.0,
+                lopsided.1,
+                LEGIBLE_HP_STRIP.rows() as f32
+            ) > 0.0,
             "an upward overhang lifts the quad to keep the line put"
         );
         assert_eq!(
-            quad_center_rise(line_world, line_px, bare.0, bare.1),
+            quad_center_rise(
+                line_world,
+                line_px,
+                bare.0,
+                bare.1,
+                LEGIBLE_HP_STRIP.rows() as f32
+            ),
             0.0,
             "a bare plate keeps its box centered on the anchor"
         );
@@ -2186,5 +2477,239 @@ mod tests {
                 target_alpha_pulse(frame + period)
             );
         }
+    }
+
+    /// Bounding box of the pixels `hit` accepts at or right of `from_x`, as
+    /// (left, right, top, bottom).
+    fn bounds(
+        image: &[[u8; 4]],
+        width: usize,
+        from_x: usize,
+        hit: impl Fn([u8; 4]) -> bool,
+    ) -> (usize, usize, usize, usize) {
+        let mut found = (usize::MAX, 0, usize::MAX, 0);
+        for (i, px) in image.iter().enumerate() {
+            let (x, y) = (i % width, i / width);
+            if x >= from_x && hit(*px) {
+                found = (
+                    found.0.min(x),
+                    found.1.max(x),
+                    found.2.min(y),
+                    found.3.max(y),
+                );
+            }
+        }
+        assert_ne!(found.0, usize::MAX, "no pixel matched");
+        found
+    }
+
+    /// Gated on a 2026 retail install (self-skips): its letter art is italic
+    /// and heavier than that of older installs. The reference draws the
+    /// local name `Shadecheck` with the new-player mark at 1280x720 as recorded in
+    /// docs/nameplate-size-observations.json: ten white letter cores 13 px
+    /// tall at the listed columns, and a red mark 26x23 px whose top is 5 px
+    /// above the letters.
+    #[test]
+    fn shape_group_plate_matches_the_reference_name_at_1280x720() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        if !root.profile().name().starts_with("retail-2026") {
+            return;
+        }
+        let mut icons = crate::nameplate_icons::NameplateIcons::default();
+        let codes = crate::nameplate_icons::plate_codes();
+        assert!(crate::ui_element_atlas::read_ui_dats(&root)
+            .into_iter()
+            .any(|(_, bytes)| icons.load_from_dat(&bytes, &codes)));
+        let plate = rasterize_shape_group_plate(
+            "Shadecheck",
+            [u8::MAX; 4],
+            None,
+            &[crate::nameplate_marker::glyph::NEW_PLAYER],
+            [u8::MAX; 4],
+            &icons,
+        )
+        .expect("every letter resolves");
+        assert!(plate.window_shaped);
+        assert_eq!(
+            plate.line_px,
+            NAME_LINE_HEIGHT_UNITS * SHAPE_TEXELS_PER_UNIT
+        );
+
+        // Sample the plate at window pixel centres, as the linear sampler
+        // does, over a mid-grey ground.
+        let per_texel = Vec2::new(1280.0, 720.0) * NAME_SCREEN_SCALE / SHAPE_TEXELS_PER_UNIT;
+        let (tw, th) = (plate.image.width() as usize, plate.image.height() as usize);
+        let data = plate.image.data.as_ref().expect("plate pixels");
+        assert_eq!(data.len(), tw * th * 4, "a shape-group plate has no mips");
+        let texel = |x: usize, y: usize, c: usize| f32::from(data[(y * tw + x) * 4 + c]);
+        let (sw, sh) = (
+            (tw as f32 * per_texel.x) as usize,
+            (th as f32 * per_texel.y) as usize,
+        );
+        let mut screen = vec![[0u8; 4]; sw * sh];
+        for sy in 0..sh {
+            for sx in 0..sw {
+                let u = ((sx as f32 + 0.5) / per_texel.x - 0.5).clamp(0.0, (tw - 1) as f32);
+                let v = ((sy as f32 + 0.5) / per_texel.y - 0.5).clamp(0.0, (th - 1) as f32);
+                let (x0, y0) = (u as usize, v as usize);
+                let (x1, y1) = ((x0 + 1).min(tw - 1), (y0 + 1).min(th - 1));
+                let (fx, fy) = (u - x0 as f32, v - y0 as f32);
+                let mix = |c: usize| {
+                    let top = texel(x0, y0, c) + (texel(x1, y0, c) - texel(x0, y0, c)) * fx;
+                    let bottom = texel(x0, y1, c) + (texel(x1, y1, c) - texel(x0, y1, c)) * fx;
+                    top + (bottom - top) * fy
+                };
+                // The texels are premultiplied; add the ground under them.
+                let ground = 96.0 * (255.0 - mix(3)) / 255.0;
+                for (c, out) in screen[sy * sw + sx].iter_mut().take(3).enumerate() {
+                    *out = (mix(c) + ground).min(255.0) as u8;
+                }
+            }
+        }
+
+        let red = bounds(&screen, sw, 0, |p| p[0] > 170 && p[1] < 90 && p[2] < 90);
+        // The mark has white highlights of its own; the letters start past it.
+        let white = bounds(&screen, sw, red.1 + 8, |p| p[0].min(p[1]).min(p[2]) > 215);
+        let near = |got: usize, want: usize| got.abs_diff(want) <= 2;
+        assert!(near(red.1 - red.0 + 1, 26), "mark wide: {red:?}");
+        assert!(near(red.3 - red.2 + 1, 23), "mark tall: {red:?}");
+        assert!(near(white.3 - white.2 + 1, 13), "letters tall: {white:?}");
+        assert!(
+            near(white.2 - red.2, 5),
+            "mark above name: {red:?} {white:?}"
+        );
+
+        // First and last column of each letter, counted from the mark's
+        // right edge, against the reference frame's columns.
+        const REFERENCE_RUNS: [(usize, usize); 10] = [
+            (24, 38),
+            (50, 62),
+            (72, 83),
+            (93, 107),
+            (119, 130),
+            (143, 154),
+            (167, 179),
+            (191, 202),
+            (215, 226),
+            (239, 251),
+        ];
+        let lit = |x: usize| (0..sh).any(|y| screen[y * sw + x].iter().take(3).all(|c| *c > 215));
+        let mut runs: Vec<(usize, usize)> = Vec::new();
+        // A dim column can split a stem from its arch; letters are at least
+        // eight columns apart.
+        for x in (white.0..=white.1).filter(|&x| lit(x)) {
+            match runs.last_mut() {
+                Some(run) if run.1 + 3 >= x => run.1 = x,
+                _ => runs.push((x, x)),
+            }
+        }
+        let runs: Vec<(usize, usize)> = runs
+            .into_iter()
+            .map(|(left, right)| (left - red.1, right - red.1))
+            .collect();
+        assert_eq!(runs.len(), REFERENCE_RUNS.len(), "letters: {runs:?}");
+        for (got, want) in runs.iter().zip(REFERENCE_RUNS) {
+            assert!(
+                got.0.abs_diff(want.0) <= 1 && got.1.abs_diff(want.1) <= 1,
+                "letters: {runs:?}"
+            );
+        }
+    }
+
+    /// A shape-group plate is sized in glyph units: down by the viewport
+    /// height and across by its width, with no legibility scale. The local
+    /// name keeps full size past the depth where other names shrink.
+    #[test]
+    fn shape_group_plates_stretch_with_the_window_and_keep_the_local_name_full_size() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<crate::graphics::settings::GraphicsSettings>()
+            .init_resource::<CameraMode>()
+            .init_resource::<Time>()
+            .init_resource::<Target>()
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<StandardMaterial>>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<BillboardFont>()
+            .init_resource::<crate::nameplate_color::NameColorTable>()
+            .init_resource::<crate::nameplate_icons::NameplateIcons>()
+            .add_plugins(BaselineNameplateLetteringPlugin)
+            .init_resource::<NameplateBillboardDebug>()
+            .init_resource::<crate::entity_table::EntityTable>()
+            .init_resource::<crate::cutscene::EventNameOverrides>()
+            .add_systems(Update, update_nameplate_billboards_system);
+        assert_eq!(
+            *app.world().resource::<NameplateLettering>(),
+            NameplateLettering::ShapeGroup
+        );
+        const SELF_ID: u32 = 7;
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(SELF_ID);
+        let projection = PerspectiveProjection {
+            aspect_ratio: 16.0 / 9.0,
+            ..default()
+        };
+        let half_fov_tan = (projection.fov * 0.5).tan();
+        app.world_mut().spawn((
+            OperatorCamera,
+            Transform::default(),
+            Projection::Perspective(projection),
+            test_frustum(Transform::default()),
+        ));
+        let depth = 10.0;
+        let mut plate = |id: u32| {
+            app.world_mut().spawn((
+                Transform::from_xyz(0.0, 0.0, -depth),
+                WorldEntity {
+                    id,
+                    act_index: id as u16,
+                    kind: EntityKind::Pc,
+                },
+                NameplateLocator {
+                    offset: Some(Vec3::ZERO),
+                    root_attached: true,
+                    model_scale: 1.0,
+                },
+            ));
+            app.world_mut()
+                .spawn((
+                    NameplateBillboard {
+                        entity_id: id,
+                        kind: EntityKind::Pc,
+                        base_name: "Name".into(),
+                        rastered: None,
+                        last_alpha: 1.0,
+                        next_key_check_frame: 0,
+                    },
+                    BillboardAspect {
+                        width: 400,
+                        height: 100,
+                        text_center_y_px: 50.0,
+                        line_px: 32.0,
+                        strip_px: 0.0,
+                        window_shaped: true,
+                    },
+                    Transform::default(),
+                    Visibility::Visible,
+                    MeshMaterial3d::<StandardMaterial>(Handle::default()),
+                ))
+                .id()
+        };
+        let (own, other) = (plate(SELF_ID), plate(SELF_ID + 1));
+        app.update();
+
+        let line = 2.0 * depth * half_fov_tan * NAME_LINE_SCREEN_FRACTION;
+        let own = app.world().get::<Transform>(own).unwrap().scale;
+        assert!((own.y - line * 100.0 / 32.0).abs() < 1e-5, "{own:?}");
+        assert!((own.x / own.y - 4.0 * 16.0 / 9.0).abs() < 1e-4, "{own:?}");
+        let other = app.world().get::<Transform>(other).unwrap().scale;
+        let ramp = scale_for_view_depth(depth).unwrap();
+        assert!(ramp < 1.0);
+        assert!((other.y - own.y * ramp).abs() < 1e-5, "{other:?}");
+        assert!((other.x / other.y - own.x / own.y).abs() < 1e-4);
     }
 }

@@ -65,6 +65,17 @@ impl NameplateIcons {
         self.letter_cell
     }
 
+    /// Whether every character of `text` has a letter glyph in the group, so
+    /// the name can be drawn from the game's own cells.
+    pub fn spells(&self, text: &str) -> bool {
+        self.loaded
+            && !text.is_empty()
+            && text.bytes().all(|code| {
+                (FIRST_GLYPH_CODE..=LAST_LETTER_CODE).contains(&code)
+                    && self.glyphs.contains_key(&code)
+            })
+    }
+
     pub fn load_from_dat(&mut self, dat_bytes: &[u8], codes: &[u8]) -> bool {
         let Some(group) = find_ui_element_group(dat_bytes, FONT_SHAPE_GROUP) else {
             return false;
@@ -120,6 +131,17 @@ impl NameplateIcons {
     }
 }
 
+/// The last code of the group's printable ASCII run, which starts at
+/// [`FIRST_GLYPH_CODE`].
+pub const LAST_LETTER_CODE: u8 = 0x7E;
+
+/// Every glyph a plate can draw: the marker icons and the letter run.
+pub(crate) fn plate_codes() -> Vec<u8> {
+    let mut codes = marker_codes().to_vec();
+    codes.extend(FIRST_GLYPH_CODE..=LAST_LETTER_CODE);
+    codes
+}
+
 /// Every glyph `nameplate_marker` can emit. Loading is one pass over the shape
 /// group, so the set is enumerated rather than faulted in per plate.
 fn marker_codes() -> [u8; 24] {
@@ -165,7 +187,7 @@ pub fn load_nameplate_icons_system(
     let Some(root) = dat_root.0.as_ref() else {
         return;
     };
-    let codes = marker_codes();
+    let codes = plate_codes();
     for (id, bytes) in read_ui_dats(root) {
         if icons.load_from_dat(&bytes, &codes) {
             info!(
@@ -229,6 +251,29 @@ mod tests {
                 "marker glyph 0x{code:02X} has no pixels"
             );
         }
+    }
+
+    /// The letter run backs the baseline lettering: an 8-unit capital cell,
+    /// a narrower `a`, and a descender that extends the cell downward.
+    #[test]
+    fn real_dat_resolves_the_letter_run() {
+        let dats = retail_dats();
+        if dats.is_empty() {
+            return;
+        }
+        let mut icons = NameplateIcons::default();
+        let codes = plate_codes();
+        assert!(dats.iter().any(|b| icons.load_from_dat(b, &codes)));
+
+        assert!(icons.spells("Home Point #1"));
+        assert!(icons.spells("Rabid Wolf, I.M."));
+        assert!(!icons.spells(""));
+        assert!(!icons.spells("caf\u{e9}"));
+        let width = |c: u8| icons.get(c).unwrap().width_units;
+        let height = |c: u8| icons.get(c).unwrap().height_units;
+        assert_eq!((width(b'S'), height(b'S')), (8.0, 10.0));
+        assert_eq!(width(b'a'), 7.0);
+        assert_eq!(height(b'g'), 12.0);
     }
 
     /// The icons are noticeably taller than a text line — retail draws them at

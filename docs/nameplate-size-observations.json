@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "bead": "kuluu-next-1r1f",
-  "scope": "Baseline reference size of the local player's overhead name at 1280x720 across camera zoom and rotation, with two unqualified distant NPC samples. Observation only; no native change.",
+  "scope": "Baseline reference size and lettering of overhead names at 1280x720: the local name across camera zoom and rotation, two distant NPC names, and one capture at four times the nameplate size to resolve letter geometry. Native comparison after the baseline lettering change.",
   "identities": {
     "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
     "reference_changes": "None in build/reference-october; the driver asserts a clean tree.",
@@ -57,42 +57,129 @@
       ],
       "pitch": "24 px between the left edges of the six consecutive lowercase letters e c h e c k; other pairs vary from 21 to 26 with letter shape.",
       "invariance": "Columns 552..779 and the 13-row height are identical in 00-world.png and 01-zoom-try.png while the model height changes from about 257 px to about 175 px. The near and rotated frames show the same lettering size.",
-      "style": "White italic letters with a dark outline; a red question-mark status mark about 28 px wide and 30 px tall stands left of the name."
+      "style": "White italic letters with a dark outline; a red question-mark status mark 26 px wide and 23 px tall stands left of the name, its top 5 px above the letter cores and its right edge 24 px left of the first letter.",
+      "letter_columns_from_mark_right_edge": [
+        [
+          24,
+          38
+        ],
+        [
+          50,
+          62
+        ],
+        [
+          72,
+          83
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          119,
+          130
+        ],
+        [
+          143,
+          154
+        ],
+        [
+          167,
+          179
+        ],
+        [
+          191,
+          202
+        ],
+        [
+          215,
+          226
+        ],
+        [
+          239,
+          251
+        ]
+      ]
     },
     "distant_npc_samples": [
       {
         "name": "Voidwatch Officer",
         "player_distance": 13.2,
         "frame": "02-zoom-far.png",
-        "approx_pitch_px": 6.2
+        "green_width_px": 119,
+        "note": "Another name overlaps its right end."
       },
       {
         "name": "Isakoth",
         "player_distance": 17.6,
         "frame": "02-zoom-far.png",
-        "approx_pitch_px": 9.3
+        "green_width_px": 63
+      },
+      {
+        "name": "Atmacite Refiner",
+        "player_distance": 14.6,
+        "frame": "02-zoom-far.png",
+        "green_width_px": 112
       }
     ]
   },
   "derived": {
-    "cell": "A 24 px pitch equals 8 units of 0.00234375 x 1280. A 13 px letter height is consistent with 8 units of 0.00234375 x 720 (13.5 px). This reading takes the unit from the native constant; the reference frames alone give only the pixel values.",
+    "cell": "Letters come from the shape group 'font    fontshp ' of the game's interface data. A capital spans 9 by 11 vertex units; the drawn box and the advance are one less (8 by 10). The unit is 0.00234375 of the window width across and of the window height down: 3 px by 1.6875 px at 1280x720.",
+    "mark": "Marker icons use the same units: a 15 by 15 box that starts 2 units above the letter cell, then a 3-unit space before the name.",
+    "lean": "The 2026 retail letter art is itself italic. No shear is applied. An earlier reading of a separate shear and narrower letters came from the upright letter art of an older install and was wrong.",
+    "local_name_scale": "The local name keeps unit scale at every observed zoom.",
+    "check": "kuluu-render test shape_group_plate_matches_the_reference_name_at_1280x720 draws the name from the reference game's data and compares mark size, letter rows and each letter's columns with the values above, within 1 to 2 px.",
     "native_before": "artifacts/event-homepoint-live-20261110/native-v3/00-world.png shows the same name about 92 logical px wide: a pitch near 9 px."
   },
   "limits": [
-    "Camera position is not available from the control adapter, so view depth is unknown. The depth ramp for distant names is not qualified.",
-    "One name, one status mark, one window size. Other aspect ratios are not observed.",
-    "Glyph source, per-letter advances and outline width are not qualified.",
+    "Camera position is not available from the control adapter, so view depth is unknown. The depth ramp is checked only through the three distant NPC widths.",
+    "One window size. Other aspect ratios are not observed.",
+    "Whether the port's nameplate option 'off' equals the original game's sizing rests on the port's documentation.",
     "No PC other than the local player was in view."
   ],
   "artifacts": {
     "root": "artifacts/nameplate-size-20261110",
     "frames_sha256": {
-      "00-world.png": "7e903442b2e3efb50f768bac5f6f807614b692f67d70e5da7eac3c88e5670b48",
-      "01-zoom-try.png": "cf3ab0082f20e3c8e140dc67d6aadeb0607e12583f3083919a39fe76883086e9",
-      "02-zoom-far.png": "0ef4c7023cd7d33250310e80aba85b196cc0896f079b2b7356160018763011a5",
-      "03-zoom-near.png": "07d8101de1c4660cb03c50774d1b1c06cf26502b0e33d99641e6ab05f7763de6",
-      "04-rot-left.png": "6925172bee11f3147fc827f04d31eea892a9c0a55f093d7746c7881859e9d1b3"
+      "native-v2/00-world.png": "09980dc33d927f3063066421312a46e68b779d296ca484536f8e658a1ac489ae",
+      "native-v2/01-far.png": "a8cc122cd9d35281720224bf14f399185740d194406c888c3e34d1975c35b5d9",
+      "native-v2/02-near.png": "0fe516f31ad4ee9f717bf3d1f6ed1cfb9def88235114f82d1331aade758c2199",
+      "reference-v1/00-world.png": "7e903442b2e3efb50f768bac5f6f807614b692f67d70e5da7eac3c88e5670b48",
+      "reference-v1/01-zoom-try.png": "cf3ab0082f20e3c8e140dc67d6aadeb0607e12583f3083919a39fe76883086e9",
+      "reference-v1/02-zoom-far.png": "0ef4c7023cd7d33250310e80aba85b196cc0896f079b2b7356160018763011a5",
+      "reference-v1/03-zoom-near.png": "07d8101de1c4660cb03c50774d1b1c06cf26502b0e33d99641e6ab05f7763de6",
+      "reference-v1/04-rot-left.png": "6925172bee11f3147fc827f04d31eea892a9c0a55f093d7746c7881859e9d1b3",
+      "reference-v2-scale4/00-world.png": "6f8fb201fd93d7ed22ac695bf939bba82c0d096206b7c89e1e643e78d5171c41",
+      "reference-v2-scale4/01-far.png": "6d42b5424e47aa73357a7e98ca7e1cc865d4a4a55fb7cb0547343c74db09b832"
     }
   },
-  "process_cleanup": "Reference PID 14040 exited with code 0. Account 1004 is offline. The character row equals the pre-trial snapshot."
+  "process_cleanup": "Reference trials reference-v1 and reference-v2-scale4 and native trials native-v1 and native-v2 exited with code 0. Account 1004 is offline. The character row equals the pre-trial snapshot.",
+  "measurement_aid": {
+    "trial": "reference-v2-scale4",
+    "difference_from_baseline": "The launcher flag --nameplate-scale was 4 instead of 1. All other baseline flags and the effective FX getters were unchanged. This capture is not baseline appearance; it only enlarges the same drawing.",
+    "observed": "Pitch 96 px. At one row the two stems of h are 36.5 px apart. Letter rows span about 66 px. The mark's red area is 102 px wide and 95 px tall.",
+    "frames": [
+      "00-world.png",
+      "01-far.png"
+    ]
+  },
+  "native_after": {
+    "trial": "native-v2",
+    "native_executable_sha256": "2c0370810786ca8f5b8d23615e49d1572470cbe0cfd6ca0f6979f201ecfcb624",
+    "source_note": "Built from the working tree of the lettering commit before its final formatting and comment edits; those edits change no behavior.",
+    "settings": "--menu-profile baseline, --graphics-profile minimal-ui, 1280x720 logical, 2560x1440 capture, hidden window, same game data as the reference.",
+    "matched": [
+      "Local name at the staged pose: letter cores span x 551.5..779 (reference 552..779); mark to first letter 23.5 px (reference 24).",
+      "Local name at full zoom out: x 551.5..779 (reference 552..779).",
+      "Distant NPC names at full zoom out: Isakoth 63.5 px wide (reference 63); Atmacite Refiner 111.5 px (reference 112); Voidwatch Officer 124 px (reference 119, overlapped).",
+      "Letter shapes and lean, by inspection of measure/native-v2-vs-ref-name.png and measure/far-ref-top-native-bottom.png."
+    ],
+    "different": [
+      "The native capture has two device pixels per logical pixel, so the letter art is magnified and reads softer and lighter than the 1280x720 reference frame. A capture at one device pixel per logical pixel was not available.",
+      "The native camera sits slightly differently at full zoom out; distant names are displaced by up to 30 px while their sizes agree."
+    ],
+    "unverified": [
+      "Near zoom, other aspect ratios, PC names other than the local player, names with an HP bar, and the target pulse with the new lettering."
+    ],
+    "cleanup": "Native trials native-v1 and native-v2 exited with code 0; account 1004 offline; character row restored."
+  }
 }

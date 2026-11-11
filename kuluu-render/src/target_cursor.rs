@@ -158,6 +158,7 @@ fn cursor_tip(
     cam_t: &Transform,
     anchor: Vec3,
     viewport_to_window: f32,
+    lettering: crate::nameplate_billboard::NameplateLettering,
 ) -> Option<Vec2> {
     let screen = camera
         .world_to_viewport(&GlobalTransform::from(*cam_t), anchor)
@@ -165,8 +166,9 @@ fn cursor_tip(
         * viewport_to_window;
     let view_depth = (anchor - cam_t.translation).dot(Vec3::from(cam_t.forward()));
     let viewport_height = camera.logical_viewport_size()?.y * viewport_to_window;
-    let line = crate::nameplate_billboard::line_height_on_screen(view_depth, viewport_height)
-        .unwrap_or(0.0);
+    let line =
+        crate::nameplate_billboard::line_height_on_screen(lettering, view_depth, viewport_height)
+            .unwrap_or(0.0);
     Some(screen - Vec2::Y * (line / 2.0))
 }
 
@@ -197,6 +199,7 @@ fn place_target_cursor(
     time: Res<Time>,
     settings: Option<Res<crate::graphics::settings::GraphicsSettings>>,
     ui_scale: Option<Res<UiScale>>,
+    lettering: Option<Res<crate::nameplate_billboard::NameplateLettering>>,
     cameras: Query<(&Camera, &Transform), With<OperatorCamera>>,
     actors: Query<(
         &Transform,
@@ -234,7 +237,13 @@ fn place_target_cursor(
                 nameplate_anchor(&placement, locator, mounted)
             },
         )?;
-        cursor_tip(camera, cam_t, anchor, viewport_to_window)
+        cursor_tip(
+            camera,
+            cam_t,
+            anchor,
+            viewport_to_window,
+            lettering.as_deref().copied().unwrap_or_default(),
+        )
     });
     let (Some(tip), Some((_, tint))) = (tip, subject) else {
         shown.set_if_neq(Visibility::Hidden);
@@ -291,8 +300,10 @@ mod tests {
     fn the_tip_rests_on_the_name_line_at_any_distance() {
         for depth in [4.0, 30.0] {
             let (camera, cam_t) = camera_at(Vec3::new(0.0, 0.0, depth), Vec3::ZERO);
-            let tip = cursor_tip(&camera, &cam_t, Vec3::ZERO, 1.0).expect("anchor ahead");
-            let line = crate::nameplate_billboard::line_height_on_screen(depth, 720.0).unwrap();
+            let tip =
+                cursor_tip(&camera, &cam_t, Vec3::ZERO, 1.0, default()).expect("anchor ahead");
+            let line =
+                crate::nameplate_billboard::line_height_on_screen(default(), depth, 720.0).unwrap();
             assert!((tip.x - 640.0).abs() < 0.01, "centred over the anchor");
             assert!(
                 (tip.y - (360.0 - line / 2.0)).abs() < 0.01,
@@ -414,6 +425,6 @@ mod tests {
     #[test]
     fn an_anchor_behind_the_camera_has_no_tip() {
         let (camera, cam_t) = camera_at(Vec3::new(0.0, 0.0, 4.0), Vec3::new(0.0, 0.0, 8.0));
-        assert!(cursor_tip(&camera, &cam_t, Vec3::ZERO, 1.0).is_none());
+        assert!(cursor_tip(&camera, &cam_t, Vec3::ZERO, 1.0, default()).is_none());
     }
 }
