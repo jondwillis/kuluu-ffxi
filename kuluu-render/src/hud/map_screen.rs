@@ -31,6 +31,10 @@ const PANEL_WIDTH_PX: f32 = 190.0;
 const PANEL_TOP_PX: f32 = 48.0;
 const PANEL_RIGHT_PX: f32 = 8.0;
 
+/// The grid cell readout sits under the help bar, which carries the map title.
+const GRID_LABEL_TOP_PX: f32 = 47.0;
+const GRID_LABEL_LEFT_PX: f32 = 18.0;
+
 /// Retail anchors the Wide Scan roster on the left screen edge; the other
 /// submodes keep the panel top-right (vanilla reference, kuluu-lf42).
 const PANEL_LEFT_PX: f32 = 8.0;
@@ -201,6 +205,16 @@ impl MapScreenState {
         };
     }
 
+    /// Name of the zone whose map is shown, for the help bar.
+    pub fn viewed_zone_name(
+        &self,
+        live_zone: Option<u16>,
+        resolver: &ZoneNameResolver,
+    ) -> Option<String> {
+        let zone = self.viewed.map(|(zone, _)| zone).or(live_zone)?;
+        (resolver.0)(zone).map(|name| name.replace('_', " "))
+    }
+
     /// The `(zone, index)` being previewed via Change Map, or `None` when the
     /// map shows the live zone's floor 0 (the minimap's own image). Used to gate
     /// the on-demand viewed-map loader and to suppress live entity markers.
@@ -223,6 +237,8 @@ pub struct ViewedMap {
 #[derive(Resource, Default)]
 pub struct MapView {
     pub visible_aabb: Option<crate::minimap::MinimapAabb>,
+    /// The whole map image, which the grid cells divide.
+    pub full_aabb: Option<crate::minimap::MinimapAabb>,
 }
 
 /// The world window the map surface shows. The image keeps one scale on both
@@ -266,10 +282,12 @@ pub(crate) fn update_map_view(
     if map_state.viewed_override(live_zone).is_some() {
         // Change Map preview: show the viewed map whole against its own AABB.
         map_view.visible_aabb = viewed.aabb;
+        map_view.full_aabb = viewed.aabb;
         return;
     }
     let Some(full) = minimap_state.active_aabb(*minimap_mode) else {
         map_view.visible_aabb = None;
+        map_view.full_aabb = None;
         return;
     };
     let focus = map_state.focus.unwrap_or_else(|| {
@@ -291,6 +309,7 @@ pub(crate) fn update_map_view(
         map_state.focus = Some(held);
     }
     map_view.visible_aabb = Some(visible);
+    map_view.full_aabb = Some(full);
 }
 
 /// Map-screen dot store, disjoint from the minimap widget's `MinimapDots`; both
@@ -322,9 +341,6 @@ pub struct MapScreenImage;
 
 #[derive(Component)]
 pub struct MapScreenOverlayLayer;
-
-#[derive(Component)]
-pub struct MapTitleLabel;
 
 #[derive(Component)]
 pub struct MapGridLabel;
@@ -891,26 +907,17 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             root.spawn((
                 Node {
                     position_type: PositionType::Absolute,
-                    top: Val::Px(8.0),
-                    left: Val::Px(10.0),
-                    flex_direction: FlexDirection::Column,
-                    row_gap: Val::Px(2.0),
+                    top: Val::Px(GRID_LABEL_TOP_PX),
+                    left: Val::Px(GRID_LABEL_LEFT_PX),
                     ..default()
                 },
-                BackgroundColor(theme::FRAME_BG),
             ))
             .with_children(|title| {
-                title.spawn((
-                    MapTitleLabel,
-                    Text::new("Map"),
-                    style::text_font(15.0),
-                    TextColor(theme::TITLE),
-                ));
                 title.spawn((
                     MapGridLabel,
                     Text::new(""),
                     style::text_font(13.0),
-                    TextColor(theme::MUTED),
+                    TextColor(theme::TEXT),
                 ));
             });
         });
@@ -1209,8 +1216,10 @@ pub(crate) fn update_map_screen_markers(
         &mut q_dot,
     );
 
-    if let (Ok(mut label), Ok(self_t)) = (grid_q.single_mut(), q_self.single()) {
-        let (col, row) = aabb.world_to_grid(self_t.translation);
+    if let (Ok(mut label), Ok(self_t), Some(full)) =
+        (grid_q.single_mut(), q_self.single(), map_view.full_aabb)
+    {
+        let (col, row) = full.world_to_grid(self_t.translation);
         let want = format!("({col}-{row})");
         if **label != want {
             **label = want;
@@ -1440,16 +1449,6 @@ pub(crate) fn update_map_panel(
         (
             With<MapPanelTitle>,
             Without<MapGridLabel>,
-            Without<MapTitleLabel>,
-            Without<MapPanelRow>,
-        ),
-    >,
-    mut screen_title_q: Query<
-        &mut Text,
-        (
-            With<MapTitleLabel>,
-            Without<MapPanelTitle>,
-            Without<MapGridLabel>,
             Without<MapPanelRow>,
         ),
     >,
@@ -1458,7 +1457,6 @@ pub(crate) fn update_map_panel(
         (
             Without<MapPanelRoot>,
             Without<MapPanelTitle>,
-            Without<MapTitleLabel>,
             Without<MapGridLabel>,
         ),
     >,
@@ -1508,15 +1506,6 @@ pub(crate) fn update_map_panel(
             **t = submode_name.to_string();
         }
     }
-    if let Ok(mut t) = screen_title_q.single_mut() {
-        let want = match zone_name(zone) {
-            Some(name) => format!("{submode_name}   {name}"),
-            None => submode_name.to_string(),
-        };
-        if **t != want {
-            **t = want;
-        }
-    }
 
     let markers = map_markers.for_zone(zone);
     let rows = panel_rows(&map_state, snap, markers, &catalog, &zone_name);
@@ -1555,6 +1544,26 @@ pub(crate) fn update_map_panel(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_map_title_names_the_previewed_zone_before_the_live_zone() {
+        let resolver = ZoneNameResolver::new(|zone| match zone {
+            234 => Some("Bastok_Mines"),
+            235 => Some("Bastok_Markets"),
+            _ => None,
+        });
+        let mut state = MapScreenState::default();
+        assert_eq!(
+            state.viewed_zone_name(Some(234), &resolver).as_deref(),
+            Some("Bastok Mines")
+        );
+        state.viewed = Some((235, 0));
+        assert_eq!(
+            state.viewed_zone_name(Some(234), &resolver).as_deref(),
+            Some("Bastok Markets")
+        );
+        assert_eq!(MapScreenState::default().viewed_zone_name(None, &resolver), None);
+    }
     use kuluu_snapshot::{Entity, EntityKind, Vec3, WidescanEntry, WidescanList};
 
     fn entry(act_index: u16, level: u8, kind: u8, rel_x: i16, rel_z: i16) -> WidescanEntry {

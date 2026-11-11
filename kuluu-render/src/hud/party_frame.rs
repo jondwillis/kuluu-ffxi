@@ -491,6 +491,8 @@ pub fn spawn_party_frames(mut commands: Commands) {
             .spawn((
                 crate::components::InGameEntity,
                 PartyFrameRoot { party_no },
+                // Above the full-screen map, as on the reference.
+                GlobalZIndex(style::WINDOW_Z - 1),
                 ColumnPanel::ROSTER,
                 crate::hud::chrome::PanelChrome::TITLED,
                 ColumnOverhang {

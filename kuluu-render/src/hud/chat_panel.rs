@@ -364,6 +364,9 @@ pub fn spawn_chat_panels_as_children(p: &mut ChildSpawnerCommands) {
     p.spawn((
         ChatPanelGroup,
         ChatArea::default(),
+        // Above the full-screen map, below windows: the reference draws its
+        // chat log over the map.
+        GlobalZIndex(super::style::WINDOW_Z - 1),
         Node {
             width: Val::Percent(100.0),
             flex_direction: FlexDirection::Column,

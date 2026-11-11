@@ -769,6 +769,11 @@ pub fn update_menu_help_bar(
                                 {
                                     MOVE_ITEM_HINT.to_string()
                                 }
+                                // The reference titles the map with its zone
+                                // (reference-v23-map 84-pos0-a).
+                                MenuKind::Map => sources
+                                    .map_zone_name(scene.snapshot.zone_id)
+                                    .unwrap_or_default(),
                                 _ => entry_help(l.kind, l.cursor, &dynamic),
                             },
                         },
@@ -1008,6 +1013,16 @@ pub struct HelpSources<'w> {
     macro_bar: Option<Res<'w, crate::hud::macro_bar::MacroBarHelp>>,
     macro_editor: Option<Res<'w, crate::hud::macro_editor::MacroEditorHelp>>,
     death: Option<Res<'w, crate::hud::death_prompt::DeathPromptHelp>>,
+    map: Option<Res<'w, crate::hud::map_screen::MapScreenState>>,
+    zone_names: Option<Res<'w, crate::hud::zone_flash::ZoneNameResolver>>,
+}
+
+impl HelpSources<'_> {
+    fn map_zone_name(&self, live_zone: Option<u16>) -> Option<String> {
+        self.map
+            .as_ref()?
+            .viewed_zone_name(live_zone, self.zone_names.as_ref()?)
+    }
 }
 
 fn retained_action_help(
