@@ -143,7 +143,8 @@ pub use self_chat::*;
 // v67: DialogState.default_choice carries the event script's opening selection row.
 // v68: ViewerEvent::SelfRepositioned - the server placed the local player (s2c 0x05B/0x065).
 // v69: ViewerEvent::SelfRepositioned carries the placed heading.
-pub const PROTOCOL_VERSION: u32 = 69;
+// v70: ChatChannel::ServerMessage - the server message shown at login (s2c 0x04D).
+pub const PROTOCOL_VERSION: u32 = 70;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -766,6 +767,9 @@ pub enum ChatChannel {
 
     /// A `/echo` line: local to this client, never sent (kuluu-next-55j).
     Echo,
+
+    /// One line of the server message the server sends at login (s2c 0x04D).
+    ServerMessage,
 }
 
 /// Which retail colour a run of a chat line takes. Retail renders some
@@ -2886,7 +2890,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 69;
+        const VERSION: u32 = 70;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

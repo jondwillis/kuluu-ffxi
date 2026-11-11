@@ -505,6 +505,29 @@ pub fn build_subpacket_trophy_lot(sync: u16, slot: u8, inventory_slot: u8) -> Ve
     buf
 }
 
+/// GP_CLI_COMMAND_FRAGMENTS (c2s 0x04B) request for the server message from
+/// `offset`. The field layout mirrors the reply
+/// (vendor/server/src/map/packets/s2c/0x04d_fragments_servmes.h): Command 1
+/// starts the message and 2 continues it, value1 1 selects the server message,
+/// value2 is the language. The values the original client writes are not
+/// observed; the server reads value1, value2, timestamp and offset.
+pub fn build_subpacket_server_message_request(sync: u16, timestamp: i32, offset: i32) -> Vec<u8> {
+    const SERVER_MESSAGE: u8 = 1;
+    const LANGUAGE_ENGLISH: u8 = 2;
+    let mut buf = vec![0u8; 24];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::FRAGMENTS,
+        6,
+        sync,
+    ));
+    buf[4] = if offset == 0 { 1 } else { 2 };
+    buf[6] = SERVER_MESSAGE;
+    buf[7] = LANGUAGE_ENGLISH;
+    buf[8..12].copy_from_slice(&timestamp.to_le_bytes());
+    buf[16..20].copy_from_slice(&offset.to_le_bytes());
+    buf
+}
+
 pub fn build_subpacket_trophy_pass(sync: u16, slot: u8) -> Vec<u8> {
     build_subpacket_trophy(ffxi_proto::map::c2s::TROPHY_ABSENCE, sync, slot)
 }

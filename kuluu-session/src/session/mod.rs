@@ -766,6 +766,7 @@ async fn run_map_session(
         chat_receipts,
         blue_magic_receipts,
         vana_clock,
+        iteration == 1,
     )
     .await
 }
@@ -2957,6 +2958,10 @@ async fn keepalive_loop(
     mut chat_receipts: ChatReceiptScope,
     mut blue_magic_receipts: BlueMagicReceiptScope,
     mut vana_clock: ServerVanaClock,
+    // The reference shows the server message in the chat log after login
+    // (artifacts/nameplate-size-20261110/reference-v30-mh). Its behaviour
+    // after a zone change is not observed, so only the login zone asks.
+    request_server_message: bool,
 ) -> Result<MapOutcome> {
     let mut last_recv = std::time::Instant::now();
 
@@ -3075,6 +3080,18 @@ async fn keepalive_loop(
     let mut cast_in_flight: Option<CastInFlight> = None;
 
     let mut shop_session = ShopSession::default();
+
+    let mut server_message = crate::server_message::ServerMessageFetch::default();
+    if request_server_message {
+        let payload = build_subpacket_server_message_request(sub_seq, 0, 0);
+        sub_seq = sub_seq.wrapping_add(1);
+        if let Err(e) = map
+            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+            .await
+        {
+            tracing::warn!(error = %e, "server message request send failed");
+        }
+    }
 
     loop {
         tokio::select! {
@@ -5397,6 +5414,38 @@ async fn keepalive_loop(
                                     }
                                     Err(e) => {
                                         tracing::warn!(error = ?e, "could not decode 0x04B PBX_RESULT");
+                                    }
+                                }
+                                continue;
+                            }
+
+                            if sub.opcode == ffxi_proto::map::s2c::FRAGMENTS {
+                                use crate::server_message::FragmentOutcome;
+                                match server_message.on_fragment(sub.data) {
+                                    FragmentOutcome::Ignored => {}
+                                    FragmentOutcome::Request { timestamp, offset } => {
+                                        let payload = build_subpacket_server_message_request(
+                                            sub_seq, timestamp, offset,
+                                        );
+                                        sub_seq = sub_seq.wrapping_add(1);
+                                        if let Err(e) = map
+                                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                                            .await
+                                        {
+                                            tracing::warn!(error = %e, "server message request send failed");
+                                        }
+                                    }
+                                    FragmentOutcome::Complete(message) => {
+                                        let text = decode_chat_text(&message, &autotranslate_names);
+                                        for line in text.lines() {
+                                            let _ = event_tx.send(AgentEvent::ChatLine {
+                                                line: ChatLine::plain(
+                                                    ChatChannel::ServerMessage,
+                                                    "",
+                                                    line,
+                                                ),
+                                            });
+                                        }
                                     }
                                 }
                                 continue;

@@ -7270,3 +7270,21 @@ fn event_actor_requests_keep_their_period_under_late_ticks() {
         "the last request left at {last_sent:?}"
     );
 }
+
+#[test]
+fn server_message_request_starts_at_zero_and_continues_from_an_offset() {
+    let first = build_subpacket_server_message_request(0x0102, 0, 0);
+    assert_eq!(first.len(), 24);
+    let hdr_word = u16::from_le_bytes([first[0], first[1]]);
+    assert_eq!(
+        hdr_word & framing::SUBPACKET_OPCODE_MASK,
+        ffxi_proto::map::c2s::FRAGMENTS
+    );
+    assert_eq!(&first[4..8], &[1, 0, 1, 2]);
+    assert_eq!(&first[8..24], &[0u8; 16]);
+
+    let next = build_subpacket_server_message_request(0x0103, 77, 236);
+    assert_eq!(next[4], 2);
+    assert_eq!(i32::from_le_bytes(next[8..12].try_into().unwrap()), 77);
+    assert_eq!(i32::from_le_bytes(next[16..20].try_into().unwrap()), 236);
+}

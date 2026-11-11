@@ -111,6 +111,10 @@ pub mod c2s {
     // process).
     pub const ITEM_DUMP: u16 = 0x028;
 
+    // GP_CLI_COMMAND_FRAGMENTS, vendor/server/src/map/enums/packet_c2s.h.
+    // Requests one fragment of the server message.
+    pub const FRAGMENTS: u16 = 0x04B;
+
     // GP_CLI_COMMAND_PBX, vendor/server/src/map/packets/c2s/0x04d_pbx.h.
     // Delivery box sub-protocol; see [`crate::map::pbx`] for the Command bytes.
     pub const PBX: u16 = 0x04D;
@@ -561,6 +565,10 @@ pub mod s2c {
     // GP_SERV_COMMAND_PBX_RESULT, vendor/server/src/map/packets/s2c/0x04b_pbx_result.h.
     // Delivery box reply; short (0x14) or full (0x58, with item payload) form.
     pub const PBX_RESULT: u16 = 0x04B;
+
+    // GP_SERV_COMMAND_FRAGMENTS, vendor/server/src/map/packets/s2c/0x04d_fragments_servmes.h.
+    // One fragment of the server message.
+    pub const FRAGMENTS: u16 = 0x04D;
 
     // GP_SERV_COMMAND_AUC, vendor/server/src/map/packets/s2c/0x04c_auc.h.
     // Auction house reply, same body layout as c2s AUC

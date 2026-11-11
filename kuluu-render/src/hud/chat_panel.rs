@@ -332,6 +332,9 @@ const YELL_TEXT_COLOR: Color = Color::srgb(1.00, 0.50, 0.50);
 // Baseline reference /echo glyph cores measured (255,255,227..243)
 // (kuluu-next-55j, artifacts/chat-keys-ref-20261029/echo.png).
 const ECHO_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 235);
+// Baseline reference server message glyph cores measure about (192,87,255)
+// (artifacts/nameplate-size-20261110/reference-v30-mh/12-up.png).
+const SERVER_MESSAGE_TEXT_COLOR: Color = Color::srgb_u8(192, 87, 255);
 
 /// The event message that holds for input. Its newest matching log line ends
 /// with [`PROMPT_MARKER`]; the chat log is the marker's only owner. The event
@@ -833,7 +836,10 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
         ChatChannel::Yell => format!("[{sender}] : {text}"),
 
         // The reference prints an echo as bare text (kuluu-next-55j).
-        ChatChannel::System | ChatChannel::Battle | ChatChannel::Echo => text.to_string(),
+        ChatChannel::System
+        | ChatChannel::Battle
+        | ChatChannel::Echo
+        | ChatChannel::ServerMessage => text.to_string(),
 
         // Canned emotes arrive fully composed (empty sender); /em free text
         // arrives as (sender, body) and retail renders "Name body".
@@ -951,6 +957,7 @@ pub fn channel_color(c: ChatChannel) -> Color {
         ChatChannel::Emote => theme::TEXT,
 
         ChatChannel::Echo => ECHO_TEXT_COLOR,
+        ChatChannel::ServerMessage => SERVER_MESSAGE_TEXT_COLOR,
     }
 }
 

@@ -346,6 +346,9 @@ pub enum ChatChannel {
     /// from its DAT, plus free-form /em text
     /// (vendor/server/src/map/enums/chat_message_type.h CHAT_MESSAGE_TYPE MESSAGE_EMOTION).
     Emote,
+
+    /// One line of the server message the server sends at login (s2c 0x04D).
+    ServerMessage,
 }
 
 impl ChatChannel {
