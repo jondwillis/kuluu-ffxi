@@ -377,5 +377,31 @@
       "Metalworks route phase and the player position at 28 s were not compared again after this change."
     ],
     "cleanup": "native-v48-mines-tick exited with code 0. Account 1004 is offline and the character row is restored."
+  },
+  "camera_route_pacing": {
+    "bead": "kuluu-next-f6s0.18.37",
+    "reference_trial": "reference-v17-mines-burst",
+    "native_trials": {
+      "before": "native-v48-mines-tick at 9158419",
+      "rejected": "native-v49-mines-knots: segment shares from the Param.x value of each point",
+      "after": "native-v50-mines-spline, working tree of this change"
+    },
+    "method": "Each reference burst frame was paired with the native frame of highest edge correlation (48x27 edge maps). The offset is native time minus reference time.",
+    "before": "On route c002 (45.8 to 60.8 s) native reached the end pose after 7.5 s of 15 s. The old basis ran ahead on the 88-unit last leg and moved back before the end.",
+    "rejected_hypothesis": "Param.x as point time made the first half of c002 about 3 s late against the reference.",
+    "after_offsets_s": {
+      "12 to 20": -0.15,
+      "25 to 37": -0.5,
+      "38 to 55": -0.7,
+      "56 to 60": -0.95,
+      "62 to 68": -1.6
+    },
+    "after": "The offset is constant in each route. A chordal Catmull-Rom spline with near constant speed passes c002 with the reference.",
+    "unresolved": [
+      "Native leads by 0.1 s at line 1 and 1.6 s at line 8. Native 7 s lines last 7.6 s against 7.8 s; the interval before line 8 is 0.5 s short.",
+      "The reference shows two magenta-tinted frames at the cut near 46 s. Native shows none. The cause is not identified.",
+      "Curve shape between control points was compared by frame pairing only."
+    ],
+    "cleanup": "native-v49 and native-v50 exited with code 0. Account 1004 is offline and the character row is restored."
   }
 }

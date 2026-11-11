@@ -43,153 +43,91 @@ pub fn progression_curve(smoothing: CameraSmoothType, t: f32) -> f32 {
     }
 }
 
-/// One of retail's three chordal Catmull-Rom splines (research/XIClient
-/// source/Common/Math/Spline.cpp PrecomputeSpline / EvaluateComponent): the components share
-/// one set of segment parameters, the boundary points are mirrored per component, and each
-/// segment evaluates a Hermite basis through its precomputed matrix.
+/// A chordal Catmull-Rom spline over three components that share one set of
+/// segment lengths. Each end has one mirrored point. The parameter advances at
+/// near constant speed along the path: route c002 of the Bastok opening spends
+/// about two thirds of its time on its last leg in the pinned reference, and
+/// that leg holds 73% of the chord length.
 struct SplineTrack {
-    /// The authored control values per component; evaluation reads them with one mirrored point on each side.
+    /// The authored control values per component.
     components: [Vec<f32>; 3],
 
-    /// Normalized chord of every inter-point segment, [0..n-1].
-    params: Vec<f32>,
+    /// Chord of every inter-point segment, [0..n-1].
+    chords: Vec<f32>,
 
-    /// One Hermite-basis matrix per segment, row-major 4x4.
-    matrices: Vec<[f32; 16]>,
+    total: f32,
 }
 
 impl SplineTrack {
-    /// Builds the per-segment Hermite-basis matrices (research/XIClient
-    /// source/Common/Math/Spline.cpp PrecomputeSpline): row 0 is the position
-    /// basis, row 1 the first-derivative (tangent) basis, row 2 the
-    /// second-derivative (curvature) basis, row 3 the constraint row.
     fn build(components: [Vec<f32>; 3]) -> Option<Self> {
         let n = components[0].len();
         if n < 2 || components[1].len() != n || components[2].len() != n {
             return None;
         }
-        // Chordal segment parameters: the inter-point chord across all three components, floored so a stacked point cannot zero a segment (Spline.cpp MIN_SPINE_SEGMENT_LENGTH).
-        let mut chords = vec![0.0f32; n - 1];
-        let mut total = 0.0f32;
-        for i in 0..n - 1 {
-            let dx = components[0][i + 1] - components[0][i];
-            let dy = components[1][i + 1] - components[1][i];
-            let dz = components[2][i + 1] - components[2][i];
-            let chord = if dx == 0.0 && dy == 0.0 && dz == 0.0 {
-                MIN_SPLINE_SEGMENT_LENGTH
-            } else {
+        // The floor keeps a segment between stacked points from having zero length.
+        let chords: Vec<f32> = (0..n - 1)
+            .map(|i| {
+                let dx = components[0][i + 1] - components[0][i];
+                let dy = components[1][i + 1] - components[1][i];
+                let dz = components[2][i + 1] - components[2][i];
                 (dx * dx + dy * dy + dz * dz)
                     .sqrt()
                     .max(MIN_SPLINE_SEGMENT_LENGTH)
-            };
-            chords[i] = chord;
-            total += chord;
-        }
-        let params: Vec<f32> = chords.iter().map(|c| c / total).collect();
-
-        // The per-segment matrices (Spline.cpp PrecomputeSpline): the boundary segments reuse
-        // their neighbour's chord, which is what retail's duplicated SegmentParameters entries
-        // do.
-        let mut matrices = Vec::with_capacity(n - 1);
-        for s in 0..n - 1 {
-            let prev_param = if s == 0 { chords[0] } else { chords[s - 1] };
-            let current_param = chords[s];
-            let next_param = if s == n - 2 {
-                chords[n - 2]
-            } else {
-                chords[s + 1]
-            };
-
-            let prev_weight = prev_param / (current_param + prev_param);
-            let prev_complement = 1.0 - prev_weight;
-            let prev_complement_sq = prev_complement * prev_complement;
-            let next_weight = current_param / (current_param + next_param);
-            let next_complement = 1.0 - next_weight;
-            let cross_influence = prev_weight * next_weight;
-            let left_endpoint_influence = -prev_complement_sq / prev_weight;
-            let right_endpoint_influence = next_weight * next_weight / next_complement;
-
-            matrices.push([
-                left_endpoint_influence,
-                (prev_complement + cross_influence) / prev_weight,
-                -(prev_complement + cross_influence) / next_complement,
-                right_endpoint_influence,
-                (prev_complement_sq + prev_complement_sq) / prev_weight,
-                -(prev_complement + prev_complement + cross_influence) / prev_weight,
-                (prev_complement + prev_complement
-                    - (next_weight - (cross_influence + cross_influence)))
-                    / next_complement,
-                -right_endpoint_influence,
-                left_endpoint_influence,
-                (1.0 - (prev_weight + prev_weight)) / prev_weight,
-                prev_weight,
-                0.0,
-                0.0,
-                1.0,
-                0.0,
-                0.0,
-            ]);
-        }
-
+            })
+            .collect();
+        let total = chords.iter().sum();
         Some(Self {
             components,
-            params,
-            matrices,
+            chords,
+            total,
         })
     }
 
-    /// The track's value at normalized time `t` for one component (Spline.cpp EvaluateComponent):
-    /// the segment is found by accumulating normalized chords, then the Hermite basis over that
-    /// segment's four control values (the two mirrored boundary points included).
+    /// The track's value at normalized time `t` for one component.
     fn evaluate(&self, component: u8, t: f32) -> f32 {
         let points = &self.components[component as usize];
         let n = points.len();
-        let segment_count = n - 1;
+        let distance = t.clamp(0.0, 1.0) * self.total;
 
-        let mut cumulative = 0.0f32;
-        let mut segment_index = 0;
-        for s in 0..segment_count {
-            cumulative += self.params[s];
-            if cumulative >= t {
-                break;
-            }
-            segment_index = s + 1;
+        let mut start = 0.0f32;
+        let mut segment = 0;
+        while segment + 1 < self.chords.len() && start + self.chords[segment] < distance {
+            start += self.chords[segment];
+            segment += 1;
         }
-
-        let (local_t, segment_index) = if segment_index >= segment_count {
-            (1.0f32, segment_count - 1)
+        let chord = self.chords[segment];
+        let before = if segment == 0 {
+            chord
         } else {
-            let current_segment_param = self.params[segment_index];
-            let previous_cumulative = cumulative - current_segment_param;
-            (
-                (t - previous_cumulative) / current_segment_param,
-                segment_index,
-            )
+            self.chords[segment - 1]
+        };
+        let after = self.chords.get(segment + 1).copied().unwrap_or(chord);
+
+        let p1 = points[segment];
+        let p2 = points[segment + 1];
+        let p0 = if segment == 0 {
+            2.0 * p1 - p2
+        } else {
+            points[segment - 1]
+        };
+        let p3 = if segment + 2 < n {
+            points[segment + 2]
+        } else {
+            2.0 * p2 - p1
         };
 
-        // The four control values: the mirrored predecessor, the segment's two points, and the
-        // mirrored successor (Spline.cpp EvaluateComponent's componentData[s..s+3]).
-        let c0 = points[segment_index] - (points[segment_index + 1] - points[segment_index]);
-        let c1 = points[segment_index];
-        let c2 = points[segment_index + 1];
-        let c3 = if segment_index + 2 < n {
-            points[segment_index + 2]
-        } else {
-            2.0 * points[n - 1] - points[n - 2]
+        // Barry-Goldman evaluation with knots at the cumulative chords.
+        let (t0, t1) = (start - before, start);
+        let (t2, t3) = (start + chord, start + chord + after);
+        let mix = |a: f32, b: f32, ta: f32, tb: f32| {
+            (a * (tb - distance) + b * (distance - ta)) / (tb - ta)
         };
-
-        let m = &self.matrices[segment_index];
-        let t2 = local_t * local_t;
-        let t3 = t2 * local_t;
-        // weights[j] = column j of the matrix times [t^3, t^2, t, 1], the way retail's
-        // TransformPointToHomogeneous applies it (GraphicsMathProvider.cpp): out.x takes
-        // _11/_21/_31/_41. Row-wise application would not interpolate the control points.
-        let w0 = m[0] * t3 + m[4] * t2 + m[8] * local_t + m[12];
-        let w1 = m[1] * t3 + m[5] * t2 + m[9] * local_t + m[13];
-        let w2 = m[2] * t3 + m[6] * t2 + m[10] * local_t + m[14];
-        let w3 = m[3] * t3 + m[7] * t2 + m[11] * local_t + m[15];
-
-        w0 * c0 + w1 * c1 + w2 * c2 + w3 * c3
+        let a1 = mix(p0, p1, t0, t1);
+        let a2 = mix(p1, p2, t1, t2);
+        let a3 = mix(p2, p3, t2, t3);
+        let b1 = mix(a1, a2, t0, t2);
+        let b2 = mix(a2, a3, t1, t3);
+        mix(b1, b2, t1, t2)
     }
 }
 
@@ -1258,6 +1196,37 @@ mod tests {
         assert!(task
             .advance(1.0 / crate::scheduler_runtime::ROUTINE_FPS, None)
             .is_none());
+    }
+
+    /// The control points of route c002 of the Bastok opening. Its last leg is
+    /// five times longer than the others; the path must not run ahead on it.
+    #[test]
+    fn a_spline_with_uneven_legs_advances_at_near_constant_speed() {
+        let points = [
+            [-43.085f32, -0.78, -24.89],
+            [-53.95, -0.95, -11.29],
+            [-69.64, -0.95, -9.76],
+            [-157.73, -9.0, -16.04],
+        ];
+        let component = |i: usize| points.iter().map(|p| p[i]).collect::<Vec<f32>>();
+        let track = SplineTrack::build([component(0), component(1), component(2)]).unwrap();
+        let at = |t: f32| {
+            Vec3::new(
+                track.evaluate(0, t),
+                track.evaluate(1, t),
+                track.evaluate(2, t),
+            )
+        };
+        let steps = 100;
+        let mean = track.total / steps as f32;
+        for i in 0..steps {
+            let step = at((i + 1) as f32 / steps as f32).distance(at(i as f32 / steps as f32));
+            assert!(
+                step > 0.6 * mean && step < 1.5 * mean,
+                "step {i} moved {step}, mean {mean}"
+            );
+        }
+        assert!(at(1.0).distance(Vec3::from(points[3])) < 1e-3);
     }
 
     #[test]
