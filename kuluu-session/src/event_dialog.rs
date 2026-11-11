@@ -1256,7 +1256,12 @@ impl DialogSession {
     /// — prompt plus options — which retail drives through the event VM; a menu
     /// entry is not a chat line, and returning `None` keeps the caller's
     /// placeholder.
-    pub fn zone_chat_text(&mut self, zone: u16, mes_num: u16, nums: &[i32]) -> Option<String> {
+    pub fn zone_chat_text(
+        &mut self,
+        zone: u16,
+        mes_num: u16,
+        nums: &[i32],
+    ) -> Option<(String, Option<u8>)> {
         self.ensure_strings(zone);
         let dat = self.strings.as_ref()?;
         let shape = |index: usize| dat.menu(index).is_none().then(|| dat.param_slots(index))?;
@@ -1285,7 +1290,7 @@ impl DialogSession {
             );
             return None;
         }
-        dat.text(index)
+        Some((dat.text(index)?, dat.log_mode(index)))
     }
 
     /// Resolve a TALKNUM-family message as a fishing line, reconciling the

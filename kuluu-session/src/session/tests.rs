@@ -1585,6 +1585,7 @@ fn talknumwork_resolves_key_item_marker_from_zone_text() {
     let line = zone_message_chat_line(
         &tnw(6438 | decode::MESNUM_HIDE_NAME_FLAG, [1, 0, 0, 0], ""),
         Some("Obtained key item: {KeyItem:0}.".to_string()),
+        ChatChannel::System,
         "Zeid",
     );
     assert_eq!(line.text, "Obtained key item: Zeruhn Report.");
@@ -1636,6 +1637,7 @@ fn talknumwork_composes_real_keyitem_line_from_zone_dat() {
     let line = zone_message_chat_line(
         &tnw(index | decode::MESNUM_HIDE_NAME_FLAG, [1, 0, 0, 0], ""),
         Some(zone_text),
+        ChatChannel::System,
         "Tester",
     );
     assert_eq!(line.text, "Obtained key item: Zeruhn Report.");
@@ -1643,10 +1645,32 @@ fn talknumwork_composes_real_keyitem_line_from_zone_dat() {
 }
 
 #[test]
+fn a_speakerless_zone_line_keeps_the_channel_of_its_dialog_entry() {
+    let zone = ChatChannel::ZoneMessage {
+        log_mode: Some(0xA1),
+    };
+    let line = zone_message_chat_line(
+        &tnw(100 | decode::MESNUM_HIDE_NAME_FLAG, [7, 0, 0, 0], ""),
+        Some("Count {Num:0}.".to_string()),
+        zone,
+        "Zeid",
+    );
+    assert_eq!(line.channel, zone);
+    let spoken = zone_message_chat_line(
+        &tnw(100, [7, 0, 0, 0], "Trion"),
+        Some("Count {Num:0}.".to_string()),
+        zone,
+        "Zeid",
+    );
+    assert_eq!(spoken.channel, ChatChannel::Say);
+}
+
+#[test]
 fn talknumwork_shows_speaker_name_when_not_hidden() {
     let line = zone_message_chat_line(
         &tnw(100, [7, 0, 0, 0], "Trion"),
         Some("{SpeakerName} counts {Num:0}.".to_string()),
+        ChatChannel::System,
         "Zeid",
     );
     assert_eq!(line.sender, "Trion");
@@ -1659,6 +1683,7 @@ fn talknumwork_degrades_to_placeholder_without_zone_strings() {
     let line = zone_message_chat_line(
         &tnw(6438 | decode::MESNUM_HIDE_NAME_FLAG, [512, 0, 0, 0], ""),
         None,
+        ChatChannel::System,
         "Zeid",
     );
     assert!(
@@ -1997,6 +2022,7 @@ fn talknumwork2_substitutes_the_caught_item() {
     let line = zone_message_chat_line(
         &msg,
         Some("{PlayerName} caught {Item:0}!".to_string()),
+        ChatChannel::System,
         "Kuluu",
     );
     assert_eq!(line.channel, ChatChannel::System);
@@ -2084,6 +2110,7 @@ fn ferry_fishing_chat_replays_reported_catches_with_installed_dat() {
             nums: vec![4451, 3, 3, 3],
         },
         Some(text),
+        ChatChannel::System,
         "Observer",
     );
     assert!(line.text.contains("Silver Shark"), "{}", line.text);

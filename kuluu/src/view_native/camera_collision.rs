@@ -2218,7 +2218,7 @@ mod tests {
             .add_systems(Update, resolve_camera);
         app.world_mut().spawn((IsSelf, Transform::default()));
         app.world_mut().spawn((OperatorCamera, Transform::default()));
-        let mut enter = |app: &mut App, heading: u8, stage| {
+        let enter = |app: &mut App, heading: u8, stage| {
             let mut state = app.world_mut().resource_mut::<SceneState>();
             state.snapshot.self_pos.heading = heading;
             state.snapshot.stage = stage;

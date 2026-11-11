@@ -463,6 +463,12 @@ impl StringDat {
         self.entries.get(index).map(|b| decode_dialog_text(b))
     }
 
+    /// The chat-log message type entry `index` selects for its line, when it
+    /// carries one.
+    pub fn log_mode(&self, index: usize) -> Option<u8> {
+        decode_dialog_entry(self.entries.get(index)?).1
+    }
+
     /// Which message parameters entry `index` substitutes, as a bitmask over
     /// `num[]` slots (bit N = `{Num:N}` / `{Item:N}` / `{KeyItem:N}` /
     /// `{Choice:N}`). Slots past [`MAX_PARAM_SLOT`] are dropped.
@@ -651,7 +657,13 @@ pub(crate) fn sjis_pair(lead: u8, trail: Option<u8>) -> Option<char> {
 /// Decode an XOR-decoded dialog entry. Control codes per POLUtils
 /// `Things/DialogTableEntry.cs`; the parameterized ones consume a following byte.
 fn decode_dialog_text(bytes: &[u8]) -> String {
+    decode_dialog_entry(bytes).0
+}
+
+/// [`decode_dialog_text`] with the mode of the entry's first `0x1F` code.
+fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
     let mut out = String::with_capacity(bytes.len());
+    let mut log_mode = None;
     let mut i = 0;
     while i < bytes.len() {
         let b = bytes[i];
@@ -667,7 +679,10 @@ fn decode_dialog_text(bytes: &[u8]) -> String {
             CC_KEY_ITEM => push_param(&mut out, bytes, &mut i, MARKER_KEY_ITEM),
             CC_CHOCOBO_NAME => push_param(&mut out, bytes, &mut i, MARKER_CHOCOBO_NAME),
             CC_SET_COLOR => push_param(&mut out, bytes, &mut i, MARKER_SET_COLOR),
-            CC_LOG_MODE => i += 1,
+            CC_LOG_MODE => {
+                i += 1;
+                log_mode = log_mode.or(bytes.get(i).copied());
+            }
             CC_AUTO => match bytes.get(i + 1) {
                 Some(&AUTO_PADDED_NUM) if i + 2 < bytes.len() => {
                     out.push_str(&format!("{{{MARKER_PADDED_NUM}:{}}}", bytes[i + 2]));
@@ -705,7 +720,7 @@ fn decode_dialog_text(bytes: &[u8]) -> String {
         }
         i += 1;
     }
-    out
+    (out, log_mode)
 }
 
 /// The a/an slot: an inline tag with no kind data.
@@ -832,9 +847,10 @@ mod tests {
             "\u{E000}/\u{E007}\u{FFFD}"
         );
         assert_eq!(
-            decode_dialog_text(&[CC_LOG_MODE, 0x8D, 0xEF, 0x1F, b'1']),
-            "\u{E000}1"
+            decode_dialog_entry(&[CC_LOG_MODE, 0x8D, 0xEF, 0x1F, b'1']),
+            ("\u{E000}1".to_string(), Some(0x8D))
         );
+        assert_eq!(decode_dialog_entry(b"plain").1, None);
         assert_eq!(
             decode_dialog_text(&[0xEF, 0x20, CC_AUTO, AUTO_PADDED_NUM, 0x01, b' ']),
             "\u{E001}{PaddedNum:1} "

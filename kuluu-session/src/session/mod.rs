@@ -5998,6 +5998,9 @@ fn emit_zone_message_chat(
             // Fishing lines resolve against the DAT-located fishing block,
             // reconciling server/install client-era skew; anything else takes
             // the direct lookup.
+            // A fishing line keeps the system channel: its reference colour
+            // is not observed.
+            let mut zone_channel = ChatChannel::System;
             let (zone_text, size) =
                 match dialog_session.fishing_chat(zone_id, msg.message_index, opcode) {
                     FishingChat::Line { text, offset } => (Some(text), fish_size_of_offset(offset)),
@@ -6006,16 +6009,25 @@ fn emit_zone_message_chat(
                     // bar label keeps the pin-era classification, correct for the
                     // dev stack and era-matched servers.
                     FishingChat::Unresolved => (None, hooked_fish_size(zone_id, msg.message_index)),
-                    FishingChat::NotFishing => (
-                        dialog_session.zone_chat_text(zone_id, msg.message_index, &msg.nums),
-                        hooked_fish_size(zone_id, msg.message_index),
-                    ),
+                    FishingChat::NotFishing => {
+                        let line =
+                            dialog_session.zone_chat_text(zone_id, msg.message_index, &msg.nums);
+                        if let Some((_, log_mode)) = &line {
+                            zone_channel = ChatChannel::ZoneMessage {
+                                log_mode: *log_mode,
+                            };
+                        }
+                        (
+                            line.map(|(text, _)| text),
+                            hooked_fish_size(zone_id, msg.message_index),
+                        )
+                    }
                 };
             if let Some(size) = size {
                 let _ = event_tx.send(AgentEvent::FishHookedSize { size });
             }
             let _ = event_tx.send(AgentEvent::ChatLine {
-                line: zone_message_chat_line(&msg, zone_text, character_name),
+                line: zone_message_chat_line(&msg, zone_text, zone_channel, character_name),
             });
         }
         Err(e) => warn_decode_err(opcode, &e),
@@ -6050,13 +6062,14 @@ fn fish_size_of_offset(offset: u8) -> Option<crate::state::FishSize> {
 fn zone_message_chat_line(
     msg: &ZoneMessage,
     zone_text: Option<String>,
+    speakerless_channel: ChatChannel,
     player_name: &str,
 ) -> ChatLine {
     let speaker = msg.speaker.clone();
     let channel = if speaker.is_some() {
         ChatChannel::Say
     } else {
-        ChatChannel::System
+        speakerless_channel
     };
     let Some(raw) = zone_text else {
         return ChatLine {

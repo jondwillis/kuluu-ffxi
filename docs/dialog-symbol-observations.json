@@ -42,7 +42,7 @@
   "open_differences": [
     "Coloured game icons in place of the stand-ins.",
     "Continuation line indent.",
-    "Line colour by log mode; native draws these lines in one yellow tone.",
+    "Line colour by log mode: native now draws entries without a mode white and mode A1 light grey (220,214,222), measured from reference-v5-symbols/10-symbols-a.png and checked in native-v125-modes/96-modes.png. The reference A1 glyphs are also thinner and carry no dark outline; native keeps its usual weight. Other modes keep the yellow system colour.",
     "Full-width digit line in the reference was not observed.",
     "Text sinks other than chat, dialog and event query do not fold the icon characters."
   ],

@@ -625,7 +625,7 @@ fn fishing_blocks_sit_within_the_era_skew_of_the_lsb_pin() {
             .zone_chat_text(zone, index as u16, &[])
             .unwrap_or_else(|| panic!("zone {zone} entry {index} is not a chat line"));
         assert!(
-            line.starts_with(norod),
+            line.0.starts_with(norod),
             "zone {zone} entry {index}: {line:?} is not the NOROD line"
         );
     }
@@ -680,7 +680,7 @@ fn the_item_obtained_line_is_the_only_shape_its_neighbours_are_not() {
             )
             .unwrap_or_else(|| panic!("zone {zone} entry {wire} resolved to nothing"));
         assert!(
-            line.starts_with(ITEM_OBTAINED_PLURAL_PREFIX),
+            line.0.starts_with(ITEM_OBTAINED_PLURAL_PREFIX),
             "zone {zone}: wire index {wire} printed {line:?}, not the obtained line at {obtain}"
         );
     }

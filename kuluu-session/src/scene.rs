@@ -190,6 +190,7 @@ fn chat_channel_label(c: ChatChannel) -> &'static str {
         ChatChannel::Emote => "emote",
         ChatChannel::ServerMessage => "servmes",
         ChatChannel::Area => "area",
+        ChatChannel::ZoneMessage { .. } => "zone",
     }
 }
 

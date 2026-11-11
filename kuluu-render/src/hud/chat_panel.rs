@@ -319,11 +319,17 @@ impl ChatKind {
 
     pub fn accepts(self, c: ChatChannel) -> bool {
         match self {
-            ChatKind::Battle => matches!(c, ChatChannel::Battle | ChatChannel::System),
+            ChatKind::Battle => matches!(
+                c,
+                ChatChannel::Battle | ChatChannel::System | ChatChannel::ZoneMessage { .. }
+            ),
             ChatKind::Debug => matches!(c, ChatChannel::Debug),
             ChatKind::Social => !matches!(
                 c,
-                ChatChannel::Battle | ChatChannel::System | ChatChannel::Debug
+                ChatChannel::Battle
+                    | ChatChannel::System
+                    | ChatChannel::ZoneMessage { .. }
+                    | ChatChannel::Debug
             ),
         }
     }
@@ -412,6 +418,13 @@ const SAY_TEXT_COLOR: Color = Color::WHITE;
 // Baseline reference area line glyph cores measure (255,255,255)
 // (artifacts/nameplate-size-20261110/reference-v34-chatzone/61-z008.png).
 const AREA_LINE_TEXT_COLOR: Color = Color::WHITE;
+// Reference speakerless zone dialog lines, Bastok Markets entries 43 and 70
+// (artifacts/nameplate-size-20261110/reference-v5-symbols/10-symbols-a.png).
+const ZONE_MESSAGE_TEXT_COLOR: Color = Color::WHITE;
+// Entry 3 of the same table carries log mode A1 and draws light grey in that
+// frame.
+const ZONE_MESSAGE_FAINT_LOG_MODE: u8 = 0xA1;
+const ZONE_MESSAGE_FAINT_TEXT_COLOR: Color = Color::srgb_u8(220, 214, 222);
 
 /// The event message that holds for input. Its newest matching log line ends
 /// with [`PROMPT_MARKER`]; the chat log is the marker's only owner. The event
@@ -939,7 +952,8 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
         | ChatChannel::Battle
         | ChatChannel::Echo
         | ChatChannel::ServerMessage
-        | ChatChannel::Area => text.to_string(),
+        | ChatChannel::Area
+        | ChatChannel::ZoneMessage { .. } => text.to_string(),
 
         // Canned emotes arrive fully composed (empty sender); /em free text
         // arrives as (sender, body) and retail renders "Name body".
@@ -1065,6 +1079,12 @@ pub fn channel_color(c: ChatChannel) -> Color {
         ChatChannel::Echo => ECHO_TEXT_COLOR,
         ChatChannel::ServerMessage => SERVER_MESSAGE_TEXT_COLOR,
         ChatChannel::Area => AREA_LINE_TEXT_COLOR,
+        ChatChannel::ZoneMessage { log_mode: None } => ZONE_MESSAGE_TEXT_COLOR,
+        ChatChannel::ZoneMessage {
+            log_mode: Some(ZONE_MESSAGE_FAINT_LOG_MODE),
+        } => ZONE_MESSAGE_FAINT_TEXT_COLOR,
+        // The reference colour of the other modes is not observed.
+        ChatChannel::ZoneMessage { log_mode: Some(_) } => LOG_TEXT_COLOR,
     }
 }
 
@@ -2660,5 +2680,30 @@ mod tests {
         assert_eq!(heights[0], heights[2]);
         assert!(heights[1] >= 2.0 * heights[0]);
         assert!(heights[0] < 1.5 * FALLBACK_ROW_PX, "{heights:?}");
+    }
+
+    #[test]
+    fn zone_messages_take_the_colour_of_their_log_mode() {
+        let plain = ChatChannel::ZoneMessage { log_mode: None };
+        let faint = ChatChannel::ZoneMessage {
+            log_mode: Some(ZONE_MESSAGE_FAINT_LOG_MODE),
+        };
+        let unobserved = ChatChannel::ZoneMessage {
+            log_mode: Some(0x7B),
+        };
+        assert_eq!(channel_color(plain), Color::WHITE);
+        assert_eq!(channel_color(faint), ZONE_MESSAGE_FAINT_TEXT_COLOR);
+        assert_eq!(channel_color(unobserved), channel_color(ChatChannel::System));
+        for channel in [plain, faint, unobserved] {
+            assert_eq!(format_chat_line(channel, "", "text"), "text");
+            assert_eq!(
+                ChatKind::Social.accepts(channel),
+                ChatKind::Social.accepts(ChatChannel::System)
+            );
+            assert_eq!(
+                ChatKind::Battle.accepts(channel),
+                ChatKind::Battle.accepts(ChatChannel::System)
+            );
+        }
     }
 }
