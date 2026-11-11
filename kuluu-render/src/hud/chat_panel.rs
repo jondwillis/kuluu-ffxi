@@ -856,6 +856,20 @@ const BLANK_ROW: &str = " ";
 /// green against the channel colour); anything else takes the channel colour
 /// with autotranslate phrases picked out.
 pub fn segment_line(l: &ChatLine) -> Vec<(String, Color)> {
+    let mut runs = line_runs(l);
+    for (text, _) in &mut runs {
+        if text.contains('\n') {
+            *text = text.replace('\n', CONTINUATION_BREAK);
+        }
+    }
+    runs
+}
+
+/// A line break inside one message, with the indent the reference gives every
+/// line after the first (docs/dialog-symbol-observations.json).
+const CONTINUATION_BREAK: &str = "\n  ";
+
+fn line_runs(l: &ChatLine) -> Vec<(String, Color)> {
     let base = channel_color(l.channel);
     if l.spans.is_empty() {
         let formatted = format_chat_line(l.channel, &l.sender, &l.text);
@@ -1353,6 +1367,21 @@ pub fn update_chat_tab_visuals_system(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lines_after_the_first_line_of_a_message_are_indented() {
+        let line = ChatLine {
+            channel: ChatChannel::Say,
+            sender: "Gumbah".into(),
+            text: "Is there anything you want to do?\nMaybe I can help.".into(),
+            ..Default::default()
+        };
+        let text: String = segment_line(&line).into_iter().map(|(t, _)| t).collect();
+        assert_eq!(
+            text,
+            "Gumbah : Is there anything you want to do?\n  Maybe I can help."
+        );
+    }
 
     use kuluu_snapshot::ChatSpan;
 
