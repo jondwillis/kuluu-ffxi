@@ -575,7 +575,7 @@ pub struct LocalPlayerPrediction {
     /// The position jumped rather than moved, so the rendered body does not lerp across the gap.
     teleported: bool,
     /// Where the server placed the player; the next movement tick restarts there.
-    server_reposition: Option<Vec3>,
+    server_reposition: Option<(Vec3, u8)>,
     snapshot_driven: bool,
     dialog_walk: Option<DialogWalk>,
 }
@@ -1573,7 +1573,7 @@ pub fn dispatch_movement_system(
 
     let snap_pos = Vec3::new(self_pos.pos.x, self_pos.pos.y, self_pos.pos.z);
     let server_reposition = prediction.server_reposition.take();
-    let snap_pos = server_reposition.unwrap_or(snap_pos);
+    let snap_pos = server_reposition.map_or(snap_pos, |(pos, _)| pos);
     let basis_pos = if !prediction.initialized
         || server_reposition.is_some()
         || (snap_pos - prediction.pos).length() > PREDICTION_RESYNC_YALMS
@@ -1584,6 +1584,16 @@ pub fn dispatch_movement_system(
         locals.walker = super::walker::Walker::default();
         locals.ground_seed = true;
         prediction.teleported = true;
+        if let Some((_, heading)) = server_reposition {
+            // The reference camera goes behind the placed facing, as on zone entry
+            // (observed for GM `!pos`; event placements are not yet compared).
+            chase.yaw = kuluu_render::yaw_for_heading(heading);
+            if matches!(*camera_mode, CameraMode::Chase) {
+                chase.pitch = ChaseCamera::resting_pitch();
+                chase.distance = ChaseCamera::RESTING_STANDOFF;
+            }
+            chase.snap_to_anchor = true;
+        }
         snap_pos
     } else {
         prediction.pos
@@ -2153,20 +2163,6 @@ fn ground_recovery_candidate(
     })
 }
 
-/// Publish the tick's authoritative render position to the interpolation
-/// buffer. Runs in FixedUpdate right after `dispatch_movement_system` so the
-/// rendered player follows the walker deterministically at 60 Hz;
-/// interpolate_self_transform_system (RunFixedMainLoop) lerps
-/// Transform.translation between prev and curr every render frame, so the
-/// chase camera sees smooth motion instead of stair-stepped 60Hz updates.
-/// Render Y == wire Y: no vertical smoothing here — the walker's stop settle
-/// owns the "don't dip when we stop mid-step" job.
-///
-/// `prediction.pos` is in wire (ffxi) space; the Transform is Bevy space.
-/// Rotation is preserved: self_visual_yaw_system owns it. When both buffer
-/// slots are still the placeholder ZERO (the frame before scene sync seeds
-/// the spawn Transform), seed to this tick's target so the first render
-/// does not warp from origin.
 /// Marks the prediction for a restart when the server places the local player.
 /// The pinned reference moves the player on a 1.5 yalm reposition; the distance
 /// test alone restarts only beyond [`PREDICTION_RESYNC_YALMS`].
@@ -2184,8 +2180,8 @@ pub fn note_server_reposition_system(
         .rev()
         .take(new_count)
         .find_map(|event| match event {
-            kuluu_snapshot::ViewerEvent::SelfRepositioned { pos } => {
-                Some(Vec3::new(pos.x, pos.y, pos.z))
+            kuluu_snapshot::ViewerEvent::SelfRepositioned { pos, heading } => {
+                Some((Vec3::new(pos.x, pos.y, pos.z), *heading))
             }
             _ => None,
         });
@@ -2194,6 +2190,20 @@ pub fn note_server_reposition_system(
     }
 }
 
+/// Publish the tick's authoritative render position to the interpolation
+/// buffer. Runs in FixedUpdate right after `dispatch_movement_system` so the
+/// rendered player follows the walker deterministically at 60 Hz;
+/// interpolate_self_transform_system (RunFixedMainLoop) lerps
+/// Transform.translation between prev and curr every render frame, so the
+/// chase camera sees smooth motion instead of stair-stepped 60Hz updates.
+/// Render Y == wire Y: no vertical smoothing here — the walker's stop settle
+/// owns the "don't dip when we stop mid-step" job.
+///
+/// `prediction.pos` is in wire (ffxi) space; the Transform is Bevy space.
+/// Rotation is preserved: self_visual_yaw_system owns it. When both buffer
+/// slots are still the placeholder ZERO (the frame before scene sync seeds
+/// the spawn Transform), seed to this tick's target so the first render
+/// does not warp from origin.
 pub fn apply_self_prediction_system(
     mut prediction: ResMut<LocalPlayerPrediction>,
     cadence: Option<Res<kuluu_render::scene::SelfMotionCadence>>,
@@ -2633,6 +2643,7 @@ mod tests {
         assert_eq!(app.world().resource::<LocalPlayerPrediction>().pos.x, 0.0);
 
         const SMALL_MOVE: f32 = 1.5;
+        const PLACED_HEADING: u8 = 64;
         assert!(SMALL_MOVE < PREDICTION_RESYNC_YALMS);
         app.world_mut()
             .resource_mut::<kuluu_render::snapshot::EventLog>()
@@ -2642,11 +2653,17 @@ mod tests {
                     y: 0.0,
                     z: 0.0,
                 },
+                heading: PLACED_HEADING,
             });
         app.update();
+        assert_eq!(
+            app.world().resource::<ChaseCamera>().yaw,
+            kuluu_render::yaw_for_heading(PLACED_HEADING)
+        );
         let prediction = app.world().resource::<LocalPlayerPrediction>();
         assert_eq!(prediction.pos.x, SMALL_MOVE);
         assert!(prediction.teleported);
+        assert!(app.world().resource::<ChaseCamera>().snap_to_anchor);
     }
 
     fn movement_app() -> (App, mpsc::Receiver<AgentCommand>) {

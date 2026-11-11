@@ -473,6 +473,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         }
         AgentEvent::ForcedMove { target, .. } => Some(wire::ViewerEvent::SelfRepositioned {
             pos: position_to_wire(target).pos,
+            heading: target.heading,
         }),
         AgentEvent::Knockbacks { actor_id, hits } => Some(wire::ViewerEvent::Knockbacks {
             actor_id,
@@ -1058,8 +1059,10 @@ mod tests {
                 y: -117.2,
                 z: 0.0,
             },
+            heading: 64,
             ..Position::default()
         };
+        let target_heading = target.heading;
         let event = event_to_viewer_event(AgentEvent::ForcedMove {
             mode: 0,
             target,
@@ -1067,7 +1070,8 @@ mod tests {
         });
         assert!(matches!(
             event,
-            Some(wire::ViewerEvent::SelfRepositioned { pos }) if pos.x == 10.19 && pos.y == -117.2
+            Some(wire::ViewerEvent::SelfRepositioned { pos, heading })
+                if pos.x == 10.19 && pos.y == -117.2 && heading == target_heading
         ));
     }
 
