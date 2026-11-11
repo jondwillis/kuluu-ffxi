@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-1r1f",
+  "scope": "Baseline reference size of the local player's overhead name at 1280x720 across camera zoom and rotation, with two unqualified distant NPC samples. Observation only; no native change.",
+  "identities": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_changes": "None in build/reference-october; the driver asserts a clean tree.",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_version": "30261006_0",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+    "account_id": 1004,
+    "character_id": 7,
+    "character": "Shadecheck",
+    "zone_id": 235
+  },
+  "settings": {
+    "reference_profile": "baseline",
+    "effective_fx_getters": "All launcher BASELINE_FX getters matched; reference-v1/effective-settings.json.",
+    "nameplate_options": "The baseline launcher passes --nameplates off and --nameplate-scale 1. The port documents off as the game's own sizing (across by window width, down by window height) and fix as its 4:3 correction. The live value of these two options was not read back.",
+    "window": [
+      1280,
+      720
+    ],
+    "texture_and_dat_overrides": "Empty private override directory.",
+    "addons": "Built-in control adapter only."
+  },
+  "scenario": "Shadecheck at Bastok Markets (-342, -10, -154) beside Home Point #1. Inputs: PageDown holds (zoom out), PageUp holds (zoom in), one Left hold (camera rotation). Frames were captured after each settled.",
+  "method": "measure/runs.py lists column runs of pixels whose minimum channel exceeds 215 inside a box around the name. Values are window pixels.",
+  "observed": {
+    "self_name": {
+      "text": "Shadecheck",
+      "frames": [
+        "00-world.png",
+        "01-zoom-try.png",
+        "02-zoom-far.png",
+        "03-zoom-near.png",
+        "04-rot-left.png"
+      ],
+      "white_core_x": [
+        552,
+        779
+      ],
+      "white_core_width": 228,
+      "white_core_height": 13,
+      "glyph_left_edges": [
+        552,
+        578,
+        600,
+        621,
+        647,
+        671,
+        695,
+        719,
+        743,
+        767
+      ],
+      "pitch": "24 px between the left edges of the six consecutive lowercase letters e c h e c k; other pairs vary from 21 to 26 with letter shape.",
+      "invariance": "Columns 552..779 and the 13-row height are identical in 00-world.png and 01-zoom-try.png while the model height changes from about 257 px to about 175 px. The near and rotated frames show the same lettering size.",
+      "style": "White italic letters with a dark outline; a red question-mark status mark about 28 px wide and 30 px tall stands left of the name."
+    },
+    "distant_npc_samples": [
+      {
+        "name": "Voidwatch Officer",
+        "player_distance": 13.2,
+        "frame": "02-zoom-far.png",
+        "approx_pitch_px": 6.2
+      },
+      {
+        "name": "Isakoth",
+        "player_distance": 17.6,
+        "frame": "02-zoom-far.png",
+        "approx_pitch_px": 9.3
+      }
+    ]
+  },
+  "derived": {
+    "cell": "A 24 px pitch equals 8 units of 0.00234375 x 1280. A 13 px letter height is consistent with 8 units of 0.00234375 x 720 (13.5 px). This reading takes the unit from the native constant; the reference frames alone give only the pixel values.",
+    "native_before": "artifacts/event-homepoint-live-20261110/native-v3/00-world.png shows the same name about 92 logical px wide: a pitch near 9 px."
+  },
+  "limits": [
+    "Camera position is not available from the control adapter, so view depth is unknown. The depth ramp for distant names is not qualified.",
+    "One name, one status mark, one window size. Other aspect ratios are not observed.",
+    "Glyph source, per-letter advances and outline width are not qualified.",
+    "No PC other than the local player was in view."
+  ],
+  "artifacts": {
+    "root": "artifacts/nameplate-size-20261110",
+    "frames_sha256": {
+      "00-world.png": "7e903442b2e3efb50f768bac5f6f807614b692f67d70e5da7eac3c88e5670b48",
+      "01-zoom-try.png": "cf3ab0082f20e3c8e140dc67d6aadeb0607e12583f3083919a39fe76883086e9",
+      "02-zoom-far.png": "0ef4c7023cd7d33250310e80aba85b196cc0896f079b2b7356160018763011a5",
+      "03-zoom-near.png": "07d8101de1c4660cb03c50774d1b1c06cf26502b0e33d99641e6ab05f7763de6",
+      "04-rot-left.png": "6925172bee11f3147fc827f04d31eea892a9c0a55f093d7746c7881859e9d1b3"
+    }
+  },
+  "process_cleanup": "Reference PID 14040 exited with code 0. Account 1004 is offline. The character row equals the pre-trial snapshot."
+}
