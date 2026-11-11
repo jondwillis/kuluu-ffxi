@@ -65,6 +65,35 @@ pub enum DeathPromptArt {
     HomePointShadow,
 }
 
+/// Draws the KO prompt, its confirmation choice and the Home Point clock.
+/// The decision owner reads and moves [`DeathPromptSelection`]; this plugin
+/// draws it and publishes [`DeathPromptHelp`] for the help bar. Without it
+/// no KO prompt spawns.
+pub struct DeathPresentationPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl DeathPresentationPlugin {
+    /// `schedule` spawns the prompt; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for DeathPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<DeathPromptSelection>()
+            .init_resource::<DeathPromptHelp>()
+            .add_systems(self.spawn_schedule, spawn_death_prompt)
+            .add_systems(
+                Update,
+                (load_death_prompt_art, update_death_prompt_system),
+            );
+    }
+}
+
 #[derive(Resource, Debug, Default)]
 pub struct DeathPromptSelection {
     observed_offer: Option<kuluu_snapshot::DeathMenuOffer>,
@@ -236,7 +265,7 @@ fn at(offset: Vec2) -> Node {
     }
 }
 
-pub fn spawn_death_prompt(mut commands: Commands) {
+fn spawn_death_prompt(mut commands: Commands) {
     let (mut node, bg, chrome) = crate::hud::chrome::menu_frame();
     node.position_type = PositionType::Absolute;
     node.top = Val::Px(KO_BOX_TOP_PX);
@@ -379,7 +408,7 @@ fn spawn_choice(choice: &mut ChildSpawnerCommands, yes: bool) {
 
 /// Fills the bars, shadows and hands with menu art once the UI DAT is
 /// readable. Without it the labels still show.
-pub fn load_death_prompt_art(
+fn load_death_prompt_art(
     mut commands: Commands,
     atlas: Option<ResMut<UiElementAtlas>>,
     dat_root: Option<Res<UiElementDatRoot>>,
@@ -538,7 +567,7 @@ pub struct DeathClockAnchor {
 }
 
 #[allow(clippy::type_complexity)]
-pub fn update_death_prompt_system(
+fn update_death_prompt_system(
     time: Res<Time>,
     state: Res<SceneState>,
     mut selection: ResMut<DeathPromptSelection>,
@@ -725,6 +754,30 @@ pub fn is_dead(state: &SceneState) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[derive(bevy::ecs::schedule::ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+    struct EnterGame;
+
+    #[test]
+    fn the_plugin_spawns_one_hidden_prompt_on_its_schedule() {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<SceneState>()
+            .init_resource::<Assets<Image>>()
+            .init_schedule(EnterGame)
+            .add_plugins(DeathPresentationPlugin::new(EnterGame));
+        app.update();
+        let panels = |app: &mut App| {
+            let world = app.world_mut();
+            let mut q = world.query_filtered::<&Node, With<DeathPromptPanel>>();
+            q.iter(world).map(|node| node.display).collect::<Vec<_>>()
+        };
+        assert!(panels(&mut app).is_empty());
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        assert_eq!(panels(&mut app), [Display::None]);
+        assert_eq!(*app.world().resource::<DeathPromptHelp>(), DeathPromptHelp(None));
+    }
     use kuluu_snapshot::PartyMember;
 
     fn member(id: u32, hp_pct: u8) -> PartyMember {

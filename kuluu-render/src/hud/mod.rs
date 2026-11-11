@@ -374,8 +374,6 @@ impl Plugin for HudPlugin {
 
         app.add_message::<target_action_menu::TargetActionActivated>();
         app.init_resource::<target_panel::SwingPulse>();
-        app.init_resource::<death_prompt::DeathPromptSelection>()
-            .init_resource::<death_prompt::DeathPromptHelp>();
 
         app.add_message::<menu::MenuRowActivated>();
         app.add_message::<menu_navigation::MenuProviderHovered>();
@@ -430,11 +428,7 @@ impl Plugin for HudPlugin {
                     status_ribbon::baseline_timer::update_baseline_status_timers,
                     status_ribbon::update_status_ribbon_selection,
                 ),
-                (
-                    death_prompt::load_death_prompt_art,
-                    death_prompt::update_death_prompt_system,
-                    weather_icon::update_weather_icon,
-                ),
+                weather_icon::update_weather_icon,
             ),
         );
 
@@ -528,7 +522,6 @@ impl Plugin for HudPlugin {
         #[cfg(feature = "enhanced-cast-bar")]
         app.add_systems(Update, cast_bar::update_cast_bar);
 
-        app.add_systems(Update, weather_icon::update_weather_icon);
         app.add_systems(Update, entity_hover_card::update_entity_hover_card_system);
 
         app.add_systems(
@@ -590,6 +583,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     app.add_plugins(menu_help_bar::MenuHelpBarPlugin::new(schedule.clone()));
     app.add_plugins(chat_mode_label::ChatModeLabelPlugin::new(schedule.clone()));
     app.add_plugins(network_status::NetworkStatusPlugin::new(schedule.clone()));
+    app.add_plugins(death_prompt::DeathPresentationPlugin::new(schedule.clone()));
     app.add_systems(
         schedule.clone(),
         (
@@ -602,7 +596,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             self_fishing::spawn_fishing_hud,
             party_frame::spawn_party_frames,
             status_ribbon::spawn_status_ribbon,
-            death_prompt::spawn_death_prompt,
             treasure_pool::spawn_treasure_pool,
             mesh_debug::spawn_mesh_debug_hud,
             entity_hover_card::spawn_entity_hover_card,
