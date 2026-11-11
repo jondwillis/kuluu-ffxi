@@ -110,6 +110,8 @@ pub struct CharList {
 pub struct CharSlot {
     pub char_id: u32,
     pub name: String,
+    /// The world the character is on, as the lobby names it.
+    pub world_name: String,
     pub status: u16,
 
     pub race: u8,
@@ -132,6 +134,8 @@ pub struct CharSlot {
 pub struct MapHandoff {
     pub char_id: u32,
     pub character_name: String,
+    /// The selected character's world name; empty when the roster lacks it.
+    pub world_name: String,
     pub server_ip: u32,
     pub server_port: u16,
 
@@ -441,11 +445,14 @@ impl LobbyHandle {
 
         tokio::time::sleep(std::time::Duration::from_millis(50)).await;
 
-        let handoff = lobby_io(
+        let mut handoff = lobby_io(
             "lpkt_next_login (view)",
             read_lpkt_next_login(&mut self.view, char_id, &key3),
         )
         .await?;
+        if let Some(slot) = self.chars.iter().find(|slot| slot.char_id == char_id) {
+            handoff.world_name.clone_from(&slot.world_name);
+        }
         tracing::info!(
             server_port = handoff.server_port,
             "lobby: lpkt_next_login received"
@@ -982,6 +989,9 @@ const CHR_INFO2_SLOTS_OFFSET: usize = 28;
 const CHR_INFO2_SLOT_SIZE: usize = 140;
 const CHR_INFO2_SLOT_NAME_OFFSET: usize = 12;
 const CHR_INFO2_SLOT_NAME_LEN: usize = 16;
+/// The world name follows the character name, in a field of the same length.
+const CHR_INFO2_SLOT_WORLD_NAME_OFFSET: usize =
+    CHR_INFO2_SLOT_NAME_OFFSET + CHR_INFO2_SLOT_NAME_LEN;
 // vendor/server/src/login/login_packets.h TC_OPERATION_MAKE (mon_no, face_no,
 // GrapIDTbl, zone_no2 field widths).
 const CHR_INFO2_RACE_MASK: u16 = 0x00FF;
@@ -1045,13 +1055,16 @@ async fn parse_view_chr_info2(stream: &mut TcpStream) -> Result<Vec<CharSlot>> {
         let off = CHR_INFO2_SLOTS_OFFSET + i * CHR_INFO2_SLOT_SIZE;
         let char_id = u32::from_le_bytes(rest[off..off + 4].try_into().unwrap());
         let status = u16::from_le_bytes(rest[off + 8..off + 10].try_into().unwrap());
-        let name_bytes = &rest[off + CHR_INFO2_SLOT_NAME_OFFSET
-            ..off + CHR_INFO2_SLOT_NAME_OFFSET + CHR_INFO2_SLOT_NAME_LEN];
-        let nul = name_bytes
-            .iter()
-            .position(|&b| b == 0)
-            .unwrap_or(CHR_INFO2_SLOT_NAME_LEN);
-        let name = String::from_utf8_lossy(&name_bytes[..nul]).into_owned();
+        let text_at = |field: usize| {
+            let bytes = &rest[off + field..off + field + CHR_INFO2_SLOT_NAME_LEN];
+            let nul = bytes
+                .iter()
+                .position(|&b| b == 0)
+                .unwrap_or(CHR_INFO2_SLOT_NAME_LEN);
+            String::from_utf8_lossy(&bytes[..nul]).into_owned()
+        };
+        let name = text_at(CHR_INFO2_SLOT_NAME_OFFSET);
+        let world_name = text_at(CHR_INFO2_SLOT_WORLD_NAME_OFFSET);
 
         let tc = off + 44;
         let mon_no = u16::from_le_bytes(rest[tc..tc + 2].try_into().unwrap());
@@ -1084,6 +1097,7 @@ async fn parse_view_chr_info2(stream: &mut TcpStream) -> Result<Vec<CharSlot>> {
         slots.push(CharSlot {
             char_id,
             name,
+            world_name,
             status,
             race,
             face,
@@ -1169,6 +1183,7 @@ async fn read_lpkt_next_login(
     Ok(MapHandoff {
         char_id,
         character_name,
+        world_name: String::new(),
         server_ip,
         server_port,
         session_key_seed: *key3,
@@ -1221,10 +1236,13 @@ mod tests {
     const HANDOFF_SERVER_PORT: u16 = ffxi_proto::map::MAP_PORT;
     const DATA_ACK_SELECT: [u8; 5] = [DATA_RESP_SELECT_ACK, 0, 0, 0, 0];
 
+    const ROSTER_WORLD: &str = "Testworld";
+
     fn slot(char_id: u32, name: &str) -> CharSlot {
         CharSlot {
             char_id,
             name: name.to_owned(),
+            world_name: ROSTER_WORLD.to_owned(),
             status: 0,
             race: 0,
             face: 0,
@@ -1273,6 +1291,9 @@ mod tests {
             let n = name.len().min(CHR_INFO2_SLOT_NAME_LEN - 1);
             let name_off = off + CHR_INFO2_SLOT_NAME_OFFSET;
             body[name_off..name_off + n].copy_from_slice(&name[..n]);
+            let world = s.world_name.as_bytes();
+            let world_off = off + CHR_INFO2_SLOT_WORLD_NAME_OFFSET;
+            body[world_off..world_off + world.len()].copy_from_slice(world);
         }
         buf
     }
@@ -1696,6 +1717,7 @@ mod tests {
             .await
             .expect("handshake");
         assert_eq!(handoff.char_id, ROSTER_CHAR_ID);
+        assert_eq!(handoff.world_name, ROSTER_WORLD);
         assert_eq!(handoff.server_port, HANDOFF_SERVER_PORT);
         assert_eq!(handoff.session_key_seed, EXPECTED_MAP_SEED);
 

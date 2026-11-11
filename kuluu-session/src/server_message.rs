@@ -68,6 +68,20 @@ impl ServerMessageFetch {
     }
 }
 
+/// The welcome the reference prints at login between the area line and the
+/// server message (kuluu-next-hf9f,
+/// artifacts/nameplate-size-20261110/reference-v33-chatlife). The world name
+/// is the lobby's; without one there is no line.
+pub(crate) fn welcome_line(world_name: &str) -> Option<crate::state::ChatLine> {
+    (!world_name.is_empty()).then(|| {
+        crate::state::ChatLine::plain(
+            crate::state::ChatChannel::ServerMessage,
+            "",
+            format!("<<< Welcome to {world_name}! >>>"),
+        )
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -122,5 +136,13 @@ mod tests {
         let mut truncated = fragment(1, 6, 0, b"hello\0");
         truncated.truncate(22);
         assert_eq!(fetch.on_fragment(&truncated), FragmentOutcome::Ignored);
+    }
+
+    #[test]
+    fn the_welcome_names_the_world_and_needs_a_name() {
+        let line = welcome_line("Nameless").expect("named world");
+        assert_eq!(line.text, "<<< Welcome to Nameless! >>>");
+        assert_eq!(line.channel, crate::state::ChatChannel::ServerMessage);
+        assert!(welcome_line("").is_none());
     }
 }

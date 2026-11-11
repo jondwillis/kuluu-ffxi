@@ -368,6 +368,7 @@ pub async fn run(
             &mut map,
             cert_sha256.clone(),
             iteration,
+            &handoff.world_name,
             spawn_fallback.take(),
             &mut cmd_rx,
             &event_tx,
@@ -427,6 +428,7 @@ async fn run_map_session(
     map: &mut MapClient,
     cert_sha256: Option<String>,
     iteration: u32,
+    world_name: &str,
 
     spawn_fallback: Option<Vec3>,
     cmd_rx: &mut mpsc::Receiver<AgentCommand>,
@@ -714,6 +716,11 @@ async fn run_map_session(
         emit_stage(event_tx, Stage::InZone);
         if let Some(line) = area_names.entry_line(current_zone_id, mog.in_myroom) {
             let _ = event_tx.send(AgentEvent::ChatLine { line });
+        }
+        if iteration == 1 {
+            if let Some(line) = crate::server_message::welcome_line(world_name) {
+                let _ = event_tx.send(AgentEvent::ChatLine { line });
+            }
         }
         let _ = event_tx.send(AgentEvent::Diagnostics {
             diagnostics: Diagnostics {
