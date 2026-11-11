@@ -165,5 +165,54 @@
     "native_after": "native-v26-subtitle/30-cs-04 and -22, measured at half of the 2x capture: left edge 85 to 86, line starts 344.5, 360.5, 376.5, 393.5. No box.",
     "scope": "Message frames without a selection while the HUD is hidden. A selection under a hidden HUD was not observed.",
     "not_matched": "Typeface. Native uses its HUD font."
+  },
+  "shot_pairs": {
+    "bead": "kuluu-next-f6s0.18.34",
+    "trials": "reference-v15-mines-shots then native-v34-mines-shots, same character, identities and profiles as the sections above. Native executable sha256 prefix 36899b73aff3b01c at source c74fc32.",
+    "schedule": "!zone 234, 25 s wait, !exec player:startEvent(1) at t=0. Captures every 2.7 s from t=4 s to t=91 s (cs-00 to cs-32). Then 38 Enter presses, each followed by a capture after 1.6 s (adv-00 to adv-37). Capture times per client are in each trial's schedule-log.json; narration capture times agree within 0.25 s.",
+    "sheets": "native-v34-mines-shots/pair-cs-0..2.png and pair-adv-0..3.png; reference left, native right.",
+    "matched": [
+      "cs-00 to cs-02 before the event; cs-04 to cs-09 first walking shots; cs-12 to cs-15 Metalworks and Wahid shots; cs-21; cs-25 to cs-32 final standing shot and the return of the chat log.",
+      "The self name line is visible in the same narration shots in both clients.",
+      "adv-08 to adv-15 Deidogg and Gumbah shots; the Arva shot; the Gumbah close shots; the end of the event in the Mines."
+    ],
+    "failed": [
+      {
+        "bead": "kuluu-next-f6s0.18.36",
+        "summary": "Hani and Nangst have name lines without models in native during adv-00 to adv-06; a white untextured figure appears at adv-07."
+      },
+      {
+        "bead": "kuluu-next-f6s0.18.37",
+        "summary": "cs-10, cs-11 and cs-17 to cs-24 differ in camera pose or subject."
+      },
+      {
+        "bead": "kuluu-next-f6s0.18.38",
+        "summary": "White streaks beside the walking player in native cs-04 to cs-09."
+      },
+      {
+        "bead": "kuluu-next-f6s0.18.39",
+        "summary": "cs-03 at 12.6 s is nearly black in the reference and about half bright in native."
+      },
+      {
+        "bead": "kuluu-next-f6s0.18.40",
+        "summary": "The event map view is a zoomed opaque map in the reference and the player map window with its side menu in native."
+      },
+      {
+        "bead": "kuluu-next-f6s0.18.41",
+        "summary": "A white quad beside Gumbah in native adv-19 to adv-21."
+      }
+    ],
+    "unpaired": [
+      "Reference capture cs-16 is a solid magenta frame; treated as a capture fault.",
+      "From about adv-16 native is one Enter behind the reference and from adv-28 two. The reference steps were 2.6 s apart and the native steps 2.2 s, so an Enter can fall inside a wait in one client only. Not classified.",
+      "Scene lighting at the end differs; the runs were 8 minutes apart in game time.",
+      "Chat log window height (about 8 lines in the reference, 6 in native) under the native minimal-ui profile.",
+      "Actor animation within shots; 2.7 s spacing does not sample it."
+    ],
+    "limits": [
+      "Native ran Minimum graphics; no pixel or lighting parity is claimed.",
+      "One run per client."
+    ],
+    "cleanup": "Both clients exited with code 0. Account offline. Character row restored. Item 536 removed after each run."
   }
 }
