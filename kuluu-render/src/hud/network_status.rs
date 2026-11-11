@@ -6,6 +6,38 @@ use crate::snapshot::SceneState;
 const ARROW_PHASE_COUNT: usize = 4;
 const ARROW_PHASE_HZ: f64 = 30.0;
 
+/// The network indicator: send and receive arrows, rates, and link health.
+/// It reads `SceneState` counters and the shared [`NetStatusVisible`]
+/// preference. Without this plugin no indicator spawns.
+pub struct NetworkStatusPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl NetworkStatusPlugin {
+    /// `schedule` spawns the indicator; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for NetworkStatusPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<NetStatusVisible>()
+            .add_systems(self.spawn_schedule, spawn_network_status)
+            .add_systems(
+                Update,
+                (
+                    update_network_status,
+                    (load_network_arrow_art, update_network_arrow_art).chain(),
+                    apply_net_status_visibility,
+                ),
+            );
+    }
+}
+
+/// Whether the player wants the network indicator shown.
 #[derive(Resource, Debug, Clone, Copy)]
 pub struct NetStatusVisible(pub bool);
 
@@ -87,7 +119,7 @@ fn spawn_arrow(parent: &mut ChildSpawnerCommands, send: bool) {
         });
 }
 
-pub(super) fn load_network_arrow_art(
+fn load_network_arrow_art(
     mut commands: Commands,
     atlas: Option<ResMut<crate::ui_element_atlas::UiElementAtlas>>,
     root: Option<Res<crate::ui_element_atlas::UiElementDatRoot>>,
@@ -170,7 +202,7 @@ pub(super) fn load_network_arrow_art(
     }
 }
 
-pub(super) fn update_network_arrow_art(
+fn update_network_arrow_art(
     time: Res<Time>,
     state: Res<SceneState>,
     mut layers: Query<(&ArrowArtLayer, &mut ImageNode)>,
@@ -200,7 +232,7 @@ fn arrow_phase(seconds: f64) -> usize {
     ((seconds * ARROW_PHASE_HZ) as u64 % ARROW_PHASE_COUNT as u64) as usize
 }
 
-pub fn spawn_network_status(mut commands: Commands) {
+fn spawn_network_status(mut commands: Commands) {
     commands
         .spawn((
             crate::components::InGameEntity,
@@ -298,7 +330,7 @@ fn spawn_baud_row<M: Component>(col: &mut ChildSpawnerCommands, prefix: &str, va
 }
 
 #[allow(clippy::type_complexity)]
-pub fn update_network_status(
+fn update_network_status(
     time: Res<Time>,
     state: Res<SceneState>,
     mut send_arrow: Query<
@@ -374,11 +406,13 @@ pub fn update_network_status(
     }
 }
 
-pub fn apply_net_status_visibility(
+fn apply_net_status_visibility(
     visible: Res<NetStatusVisible>,
+    spawned: Query<(), Added<NetworkStatusPanel>>,
     mut q: Query<&mut Visibility, With<NetworkStatusPanel>>,
 ) {
-    if !visible.is_changed() {
+    // A panel spawned at re-entry must take the standing preference.
+    if !visible.is_changed() && spawned.is_empty() {
         return;
     }
     let want = if visible.0 {
@@ -416,6 +450,59 @@ fn animated_arrow_color(health: u8, t: f32) -> Color {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[derive(bevy::ecs::schedule::ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+    struct EnterGame;
+
+    fn indicator_app() -> App {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<SceneState>()
+            .init_resource::<Assets<Image>>()
+            .init_schedule(EnterGame)
+            .add_plugins(NetworkStatusPlugin::new(EnterGame));
+        app
+    }
+
+    fn panel_visibility(app: &mut App) -> Vec<Visibility> {
+        let world = app.world_mut();
+        let mut panels = world.query_filtered::<&Visibility, With<NetworkStatusPanel>>();
+        panels.iter(world).copied().collect()
+    }
+
+    #[test]
+    fn the_indicator_spawns_only_on_its_spawn_schedule() {
+        let mut app = indicator_app();
+        app.update();
+        assert!(panel_visibility(&mut app).is_empty());
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        assert_eq!(panel_visibility(&mut app), [Visibility::Inherited]);
+    }
+
+    #[test]
+    fn a_respawned_indicator_keeps_the_hidden_preference() {
+        let mut app = indicator_app();
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        app.world_mut().resource_mut::<NetStatusVisible>().0 = false;
+        app.update();
+        assert_eq!(panel_visibility(&mut app), [Visibility::Hidden]);
+
+        let panels: Vec<Entity> = {
+            let world = app.world_mut();
+            let mut q = world.query_filtered::<Entity, With<NetworkStatusPanel>>();
+            q.iter(world).collect()
+        };
+        for panel in panels {
+            app.world_mut().entity_mut(panel).despawn();
+        }
+        // Clear the change tick of the preference before the re-entry.
+        app.update();
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        assert_eq!(panel_visibility(&mut app), [Visibility::Hidden]);
+    }
 
     fn rgb(c: Color) -> (f32, f32, f32) {
         let s = c.to_srgba();

@@ -521,6 +521,7 @@ fn capture_reference_scenarios() {
             ),
         )
         .init_resource::<crate::audio::AudioMuteState>()
+        .add_plugins(network_status::NetworkStatusPlugin::new(Startup))
         .add_systems(
             Startup,
             (
@@ -528,7 +529,6 @@ fn capture_reference_scenarios() {
                 crate::hud::spawn_bottom_left_stack,
                 party_frame::spawn_party_frames,
                 target_panel::spawn_target_panel,
-                network_status::spawn_network_status,
                 menu_help_bar::spawn_menu_help_bar,
                 menu::spawn_main_menu,
             ),
@@ -541,7 +541,6 @@ fn capture_reference_scenarios() {
                 party_frame::update_party_frame_system,
                 party_frame::update_party_dist_text_system,
                 target_panel::update_target_panel_system,
-                network_status::update_network_status,
                 chat_panel::update_chat_panel,
                 chat_input::update_chat_input,
                 menu::update_main_menu,

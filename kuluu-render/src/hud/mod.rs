@@ -300,6 +300,7 @@ impl Plugin for HudPlugin {
         // The list cursor row's slot focus and side pointer.
         app.add_plugins(list_view::ListCursorPlugin);
         app.add_plugins(item_grid::StackCountArtPlugin);
+        // The menu toggles this preference with or without the indicator plugin.
         app.init_resource::<network_status::NetStatusVisible>();
         app.init_resource::<vana_clock::VanaClockVisible>();
 
@@ -521,19 +522,7 @@ impl Plugin for HudPlugin {
             ),
         );
         app.add_systems(Update, apply_dev_hud_visibility);
-        app.add_systems(
-            Update,
-            (
-                network_status::update_network_status,
-                (
-                    network_status::load_network_arrow_art,
-                    network_status::update_network_arrow_art,
-                )
-                    .chain(),
-                network_status::apply_net_status_visibility,
-                vana_clock::apply_vana_clock_visibility,
-            ),
-        );
+        app.add_systems(Update, vana_clock::apply_vana_clock_visibility);
         #[cfg(feature = "enhanced-buff-tooltips")]
         app.add_systems(Update, status_ribbon::tooltip::update_buff_tooltip);
         #[cfg(feature = "enhanced-cast-bar")]
@@ -600,6 +589,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     app.add_plugins(equipment_screen::EquipmentUiPlugin::new(schedule.clone()));
     app.add_plugins(menu_help_bar::MenuHelpBarPlugin::new(schedule.clone()));
     app.add_plugins(chat_mode_label::ChatModeLabelPlugin::new(schedule.clone()));
+    app.add_plugins(network_status::NetworkStatusPlugin::new(schedule.clone()));
     app.add_systems(
         schedule.clone(),
         (
@@ -616,7 +606,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             treasure_pool::spawn_treasure_pool,
             mesh_debug::spawn_mesh_debug_hud,
             entity_hover_card::spawn_entity_hover_card,
-            network_status::spawn_network_status,
         ),
     );
     app.add_systems(schedule.clone(), stair_debug::spawn_stair_debug_hud);
