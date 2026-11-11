@@ -214,5 +214,52 @@
       "One run per client."
     ],
     "cleanup": "Both clients exited with code 0. Account offline. Character row restored. Item 536 removed after each run."
+  },
+  "actor_draw_after_correction": {
+    "bead": "kuluu-next-f6s0.18.36",
+    "trials": "native-v39-mines-shots against reference-v15-mines-shots; same character, schedule (92 s wait, Enter steps with a capture after each) and profiles as shot_pairs. Native executable sha256 prefix 418e0c2954738e67, built from the working tree that the closing commit records.",
+    "causes": [
+      "Each full snapshot rebuilt the render entity table and dropped per-spawn reveal state, so the event show cue for Hani (status CUTSCENE_ONLY) had no lasting effect.",
+      "The event VM ran MOVE case 1 in the same pass as case 0, before the session armed the move hold. Nangst's hide cue followed his walk cue in one tick.",
+      "The session measured a move hold from the server position of a placed actor. Hani's 0.66 s walk was held for 88.8 s.",
+      "Event walkers faced the mirror of their travel direction."
+    ],
+    "matched": [
+      "adv-01: Nangst and Hani are drawn with name lines at the reference positions; Nangst walks left.",
+      "adv-03 and adv-05: Hani stands at the reference position and faces the player.",
+      "Nangst is hidden 8.1 s after his walk starts; the reference shows him walking in adv-01 and absent in adv-03."
+    ],
+    "failed": [
+      {
+        "bead": "kuluu-next-f6s0.18.42",
+        "summary": "An Enter inside an event wait selects Medicine Eagle in native (cursor, target box, white flash at adv-07). This is the white figure recorded under kuluu-next-f6s0.18.36."
+      },
+      {
+        "bead": "kuluu-next-f6s0.18.43",
+        "summary": "adv-01: Hani faces Nangst's start position in native and the walking Nangst in the reference."
+      },
+      {
+        "bead": "kuluu-next-f6s0.18.44",
+        "summary": "adv-03 and adv-05 of native-v39 show no name lines; the reference shows them."
+      }
+    ],
+    "limits": [
+      "Positions are compared by eye in 1280x720 frames. No coordinates were paired.",
+      "Enter steps can fall inside a wait in one client only, so later steps are not paired here.",
+      "Move holds for other placed actors in the narration now start from placed positions; narration shot timing was not re-paired (kuluu-next-f6s0.18.37 stays open)."
+    ],
+    "inspected_frames": [
+      "native-v39-mines-shots/40-adv-01.png",
+      "40-adv-03.png",
+      "40-adv-05.png",
+      "40-adv-06.png",
+      "40-adv-07.png",
+      "40-adv-08.png",
+      "reference-v15-mines-shots/40-adv-01.png",
+      "40-adv-03.png",
+      "40-adv-05.png",
+      "40-adv-07.png"
+    ],
+    "cleanup": "native-v36 to native-v39 exited with code 0; account 1004 offline; character row restored by UPDATE."
   }
 }

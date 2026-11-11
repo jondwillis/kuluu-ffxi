@@ -2462,15 +2462,26 @@ fn arm_move_holds(
     positions: &mut std::collections::HashMap<u32, ffxi_event::vm::scene::EventPosition>,
     event_entity: u32,
 ) {
+    let resolve = |actor: ActorLookup| {
+        if actor.is_event_entity() {
+            Some(event_entity)
+        } else {
+            actor.server_id()
+        }
+    };
     for cue in raw_cues {
+        // A placed actor walks from its placed position, so the place updates the
+        // session's record before a later move measures from it.
+        if let EventCue::ActorPlace { actor, position } = *cue {
+            if let Some(server_id) = resolve(actor) {
+                positions.insert(server_id, position);
+            }
+            continue;
+        }
         let EventCue::ActorMove { actor, goal, speed } = *cue else {
             continue;
         };
-        let server_id = if actor.is_event_entity() {
-            event_entity
-        } else if let Some(id) = actor.server_id() {
-            id
-        } else {
+        let Some(server_id) = resolve(actor) else {
             tracing::debug!(
                 target: "kuluu_session::event_dialog",
                 "move cue names no resolvable actor; the MOVE hold falls through"
@@ -2886,6 +2897,42 @@ pub(crate) mod tests {
     }
 
     use crate::session::event_transport::contracts::NPC;
+
+    #[test]
+    fn a_move_hold_measures_from_the_placed_position() {
+        use ffxi_event::vm::scene::{EventPosition, EVENT_COORD_UNITS};
+        const END: u8 = 0x21;
+        /// Raw speed 10 is 1 yalm per second.
+        const SPEED: i32 = 10;
+        let block = ffxi_dat::event_dat::EventBlock {
+            actor: NPC,
+            event_ids: vec![1],
+            event_offsets: vec![0],
+            references: vec![],
+            event_data: vec![END],
+        };
+        let mut runner = DialogRunner::start(&block, 1, 0, vec![]).unwrap();
+        let actor = ActorLookup(NPC);
+        let at = |x: f32| EventPosition {
+            x: (x * EVENT_COORD_UNITS) as i32,
+            ..EventPosition::default()
+        };
+        let mut positions = std::collections::HashMap::from([(NPC, at(100.0))]);
+        let cues = [
+            EventCue::ActorPlace {
+                actor,
+                position: at(0.0),
+            },
+            EventCue::ActorMove {
+                actor,
+                goal: at(2.0),
+                speed: SPEED,
+            },
+        ];
+        arm_move_holds(&mut runner, &cues, &mut positions, NPC);
+        assert_eq!(runner.move_units_remaining(), 2.0 * WAIT_UNITS_PER_SEC);
+        assert_eq!(positions[&NPC], at(2.0));
+    }
 
     /// A miniature fishing block: offsets relative to a base, mirroring the
     /// real layout's landmark lines.

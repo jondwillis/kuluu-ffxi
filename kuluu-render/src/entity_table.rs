@@ -20,6 +20,10 @@ pub struct EntityRecord {
     pub dirty: bool,
     /// Whether this spawn has carried a status other than `CUTSCENE_ONLY`.
     revealed: bool,
+    /// The last show (`true`) or hide (`false`) cue of the running event for this actor.
+    /// It replaces the status rule until the event ends: events show `CUTSCENE_ONLY`
+    /// actors and hide normal ones without a status change.
+    cutscene_shown: Option<bool>,
 }
 
 impl EntityRecord {
@@ -28,6 +32,7 @@ impl EntityRecord {
             entity: entity.clone(),
             dirty: true,
             revealed: entity.status != status_type::CUTSCENE_ONLY,
+            cutscene_shown: None,
         }
     }
 
@@ -43,9 +48,10 @@ impl EntityRecord {
     ///
     /// The reference draws nothing for an entity that spawns `CUTSCENE_ONLY`,
     /// whatever its animation or look. A later status reveals it, and a return
-    /// to `CUTSCENE_ONLY` leaves it drawn until it despawns.
+    /// to `CUTSCENE_ONLY` leaves it drawn until it despawns. A running event's
+    /// show or hide cue replaces that rule; see [`EntityTable::set_cutscene_shown`].
     pub fn is_invisible(&self) -> bool {
-        self.entity.is_invisible() || !self.revealed
+        self.entity.is_invisible() || !self.is_revealed()
     }
 
     /// `Flags1.InvisFlag` (bit 29), PCs only — see [`Entity::invis_flag`] on the
@@ -58,9 +64,10 @@ impl EntityRecord {
         self.entity.name_hidden()
     }
 
-    /// Whether this spawn has carried a status other than `CUTSCENE_ONLY`.
+    /// Whether a running event shows this spawn or, without an event cue, whether
+    /// it has carried a status other than `CUTSCENE_ONLY`.
     pub(crate) fn is_revealed(&self) -> bool {
-        self.revealed
+        self.cutscene_shown.unwrap_or(self.revealed)
     }
 
     pub fn is_dead(&self) -> bool {
@@ -109,6 +116,31 @@ impl EntityTable {
         self.records.get(&id)
     }
 
+    /// Records that a running event shows or hides `id`. The cue holds until the
+    /// next one or until [`Self::clear_cutscene_shown`] runs.
+    ///
+    /// Observed in Bastok Mines event 1: the reference draws Hani, a `CUTSCENE_ONLY`
+    /// actor, between the event's show and hide cues, and draws neither model nor
+    /// name for Nangst, a normal actor, after his hide cue. Whether the reference
+    /// keeps a shown actor after an event that never hides it is unobserved.
+    pub fn set_cutscene_shown(&mut self, id: u32, shown: bool) {
+        if let Some(record) = self.records.get_mut(&id) {
+            if record.cutscene_shown != Some(shown) {
+                record.cutscene_shown = Some(shown);
+                record.dirty = true;
+            }
+        }
+    }
+
+    /// Drops every event show and hide at the end of the event.
+    pub fn clear_cutscene_shown(&mut self) {
+        for record in self.records.values_mut() {
+            if record.cutscene_shown.take().is_some() {
+                record.dirty = true;
+            }
+        }
+    }
+
     /// All live records in insertion order.
     pub fn iter(&self) -> impl Iterator<Item = &EntityRecord> + '_ {
         self.live.iter().filter_map(|id| self.records.get(id))
@@ -144,11 +176,18 @@ impl EntityTable {
     /// Full replace from a snapshot (resync / zone change). Every record is
     /// dirty; ids that were live but are absent from the snapshot become
     /// pending removals. Ids still present void any pending removal of theirs.
+    /// An id present before and after is the same spawn, so it keeps its reveal
+    /// and its event show.
     pub fn apply_snapshot(&mut self, snap: &SceneSnapshot) {
         let mut records = HashMap::with_capacity(snap.entities.len());
         let mut live = Vec::with_capacity(snap.entities.len());
         for e in &snap.entities {
-            records.insert(e.id, EntityRecord::new(e));
+            let mut record = EntityRecord::new(e);
+            if let Some(previous) = self.records.get(&e.id) {
+                record.revealed |= previous.revealed;
+                record.cutscene_shown = previous.cutscene_shown;
+            }
+            records.insert(e.id, record);
             live.push(e.id);
         }
         self.removed_since_drain
@@ -410,5 +449,50 @@ mod tests {
             ..Default::default()
         });
         assert!(t.get(2).unwrap().is_invisible());
+    }
+
+    #[test]
+    fn an_event_show_draws_a_cutscene_only_spawn_until_hidden_or_ended() {
+        let hidden_spawn = Entity {
+            status: status_type::CUTSCENE_ONLY,
+            ..ent(1, 0.0)
+        };
+        let mut t = EntityTable::default();
+        t.upsert(&hidden_spawn);
+        t.changed_ids();
+
+        t.set_cutscene_shown(1, true);
+        assert!(!t.get(1).unwrap().is_invisible());
+        assert_eq!(t.changed_ids(), vec![1], "consumers must see the change");
+        t.upsert(&hidden_spawn);
+        assert!(
+            !t.get(1).unwrap().is_invisible(),
+            "a server update during the event keeps the show"
+        );
+
+        t.apply_snapshot(&SceneSnapshot {
+            entities: vec![hidden_spawn.clone()],
+            ..Default::default()
+        });
+        assert!(
+            !t.get(1).unwrap().is_invisible(),
+            "a full snapshot during the event keeps the show"
+        );
+
+        t.set_cutscene_shown(1, false);
+        assert!(t.get(1).unwrap().is_invisible());
+
+        t.set_cutscene_shown(1, true);
+        t.clear_cutscene_shown();
+        assert!(t.get(1).unwrap().is_invisible(), "the event end hides it");
+
+        t.upsert(&ent(2, 0.0));
+        t.set_cutscene_shown(2, false);
+        assert!(
+            t.get(2).unwrap().is_invisible(),
+            "a hide cue hides a normal actor"
+        );
+        t.clear_cutscene_shown();
+        assert!(!t.get(2).unwrap().is_invisible());
     }
 }

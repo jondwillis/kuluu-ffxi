@@ -3638,7 +3638,7 @@ fn look_at_rotation(dx: f32, dz: f32) -> Quat {
 pub fn apply_cutscene_actor_cues(
     events: Res<crate::snapshot::EventLog>,
     tracked: Res<crate::scene::TrackedEntities>,
-    table: Res<crate::entity_table::EntityTable>,
+    mut table: ResMut<crate::entity_table::EntityTable>,
     mut state: ResMut<CutsceneActorState>,
     mut q_xform: Query<&mut Transform, With<WorldEntity>>,
     mut q_vis: Query<&mut Visibility, With<WorldEntity>>,
@@ -3818,6 +3818,7 @@ pub fn apply_cutscene_actor_cues(
                 let Some(&entity) = tracked.by_id.get(&id) else {
                     continue;
                 };
+                table.set_cutscene_shown(id, !hide);
                 if hide {
                     commands.entity(entity).insert(CutsceneHidden);
                     state.hide(id);
@@ -3834,7 +3835,8 @@ pub fn apply_cutscene_actor_cues(
                     state.unhide(id);
                     // Leave Visibility to culling/sync (scene.rs apply_invis_flag_system):
                     // next frame it is Inherited when in range and not server-invisible, so
-                    // an out-of-range or buried actor is not force-shown.
+                    // an out-of-range or buried actor is not force-shown. The table records
+                    // the show, which is what draws an actor that spawned `CUTSCENE_ONLY`.
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",
                         id,
@@ -3912,7 +3914,7 @@ pub fn advance_cutscene_walks(
         t.translation.x += dx / dist * travel;
         t.translation.z += dz / dist * travel;
         t.translation.y = goal.y;
-        t.rotation = Quat::from_rotation_y(dz.atan2(dx));
+        t.rotation = look_at_rotation(dx, dz);
         if travel >= dist {
             arrived.push(id);
         }
@@ -3933,6 +3935,7 @@ pub fn release_cutscene_actors(
     mut state: ResMut<CutsceneActorState>,
     mut cursor: Local<u64>,
     mut q_xform: Query<&mut Transform, With<WorldEntity>>,
+    mut table: ResMut<crate::entity_table::EntityTable>,
     q_hidden: Query<Entity, With<CutsceneHidden>>,
     q_faded: Query<Entity, With<crate::ffxi_actor_render::CutsceneTranspar>>,
     q_scheds: Query<(Entity, &ActiveSchedulers), With<WorldEntity>>,
@@ -3955,6 +3958,7 @@ pub fn release_cutscene_actors(
     if !ended {
         return;
     }
+    table.clear_cutscene_shown();
     // A cutscene cast's Motion stage owns the caster's pose (the gate guard's
     // Signet arm-raise, research/XiEvents/OpCodes/0x0073.md). The event
     // ending must release it: stop the routine so its Motion stage cannot
@@ -8518,6 +8522,7 @@ mod tests {
         app.init_resource::<crate::snapshot::SceneState>();
         app.init_resource::<crate::scene::TrackedEntities>();
         app.init_resource::<CutsceneActorState>();
+        app.init_resource::<crate::entity_table::EntityTable>();
         app.add_systems(Update, release_cutscene_actors);
         app.world_mut()
             .resource_mut::<crate::snapshot::EventLog>()
@@ -9877,6 +9882,31 @@ mod tests {
             .by_id
             .insert(id, e);
         e
+    }
+
+    /// A walking actor faces its travel direction on the basis every other heading uses.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn a_cutscene_walk_faces_its_goal() {
+        const NPC: u32 = 0x010E_60D5;
+        let mut app = actor_cue_app();
+        app.init_resource::<Time>()
+            .add_systems(Update, advance_cutscene_walks);
+        let npc = spawn_tracked_actor(&mut app, NPC);
+        let goal = Vec3::new(4.0, 0.0, 6.0);
+        app.world_mut()
+            .resource_mut::<CutsceneActorState>()
+            .walks
+            .insert(NPC, (goal, 1.0));
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_millis(100));
+        app.update();
+
+        let t = app.world().get::<Transform>(npc).unwrap();
+        let forward = t.rotation * Vec3::X;
+        let to_goal = (goal - t.translation).normalize();
+        assert!(forward.dot(to_goal) > 0.999, "forward {forward:?}");
     }
 
     fn push_hide(app: &mut App, target: kuluu_snapshot::CutsceneActor, hide: bool) {

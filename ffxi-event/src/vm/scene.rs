@@ -1240,6 +1240,8 @@ impl EventVm {
                 if self.byte_at(1) == 0 {
                     let goal = self.position_operands(MOVE_GOAL_OFS, false);
                     let speed = self.movement_speed();
+                    self.pending_move_starts
+                        .push(self.resolve_hold_actor(ActorLookup::EVENT_ENTITY));
                     self.cues.push(EventCue::ActorMove {
                         actor: ActorLookup::EVENT_ENTITY,
                         goal,

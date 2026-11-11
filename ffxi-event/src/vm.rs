@@ -716,6 +716,11 @@ pub struct EventVm {
     /// [`step`](Self::step) clear them, so an action whose DAT the host cannot
     /// read falls through instead of holding forever.
     pending_action_starts: Vec<(ActorLookup, FourCc)>,
+    /// Moves this VM's own MOVE case 0 started within the current step, before
+    /// the host has drained the cue and armed its hold. They bridge a MOVE case 0
+    /// to its case 1 when both run in one pass, with the lifetime of
+    /// [`Self::pending_action_starts`].
+    pending_move_starts: Vec<ActorLookup>,
     /// Motion holds the renderer's finish report releases instead of a timer:
     /// every routine the host plays and reports (`OP_SCHEDULOR`,
     /// `OP_LOADEVENTSCHEDULER2` non-fade, `OP_LOADEXTSCHEDULER`/
@@ -973,6 +978,7 @@ impl EventVm {
             entity_positions: std::collections::HashMap::new(),
             identity_provider_attached: false,
             pending_action_starts: Vec::new(),
+            pending_move_starts: Vec::new(),
             pending_action_holds: Vec::new(),
             parked_on_action_hold: false,
             parked_on_move_hold: false,
@@ -1176,6 +1182,7 @@ impl EventVm {
     pub fn take_cues(&mut self) -> Vec<EventCue> {
         let cues = std::mem::take(&mut self.cues);
         self.pending_action_starts.clear();
+        self.pending_move_starts.clear();
         if let Some(scene) = &self.scene {
             cues.into_iter()
                 .map(|cue| cue.resolve_event_actor(ActorLookup(scene.actor)))
@@ -1497,11 +1504,15 @@ impl EventVm {
         });
     }
 
+    /// True while a host-armed move hold for `actor` still has frames left, or
+    /// this VM started the move in the current pass and the host has not armed
+    /// its hold yet.
     fn move_running(&self, actor: ActorLookup) -> bool {
         let actor = self.resolve_hold_actor(actor);
         self.move_holds
             .iter()
             .any(|h| h.actor == actor && h.remaining_units > 0.0)
+            || self.pending_move_starts.contains(&actor)
     }
 
     /// True while a host-armed hold for `(actor, key)` still has frames left,
@@ -1852,6 +1863,7 @@ impl EventVm {
         // yet armed by the host) spans only the pass that emitted them
         // (research/XiEvents/OpCodes/0x0053.md).
         self.pending_action_starts.clear();
+        self.pending_move_starts.clear();
         self.parked_on_request = false;
         if self.finished {
             return self.finish_result();
@@ -3069,6 +3081,8 @@ impl EventVm {
                         // frames left (research/XiEvents/OpCodes/0x001F.md).
                         (OP_MOVE, 0x00) => {
                             let goal = self.position_operands(MOVE_GOAL_X_OFS, false);
+                            self.pending_move_starts
+                                .push(self.resolve_hold_actor(ActorLookup::EVENT_ENTITY));
                             self.cues.push(EventCue::ActorMove {
                                 actor: ActorLookup::EVENT_ENTITY,
                                 goal,
@@ -6178,6 +6192,40 @@ mod tests {
         );
     }
 
+    /// A MOVE case 1 that runs in the same pass as its case 0 waits for the host
+    /// to arm the hold. Without a hold it falls through on the next pass.
+    #[test]
+    fn move_case1_waits_for_the_host_to_arm_a_same_pass_move() {
+        let program = || {
+            let mut data = vec![crate::opcode_meta::OP_MOVE, 0x00];
+            data.extend_from_slice(&REF0);
+            data.extend_from_slice(&REF1);
+            data.extend_from_slice(&REF2);
+            data.extend_from_slice(&[crate::opcode_meta::OP_MOVE, 0x01, OP_END]);
+            data
+        };
+        let mut armed = vm(program(), vec![1, 2, 3]);
+        assert_eq!(armed.step(), StepResult::Waiting, "the move just started");
+        assert_eq!(armed.take_cues().len(), 1);
+        armed.hold_move(ActorLookup::EVENT_ENTITY, 5.0);
+        assert_eq!(
+            armed.step(),
+            StepResult::Waiting,
+            "the armed move is running"
+        );
+        armed.tick(5.0 / WAIT_UNITS_PER_SEC);
+        assert_eq!(armed.step(), StepResult::Done);
+
+        let mut unarmed = vm(program(), vec![1, 2, 3]);
+        assert_eq!(unarmed.step(), StepResult::Waiting);
+        unarmed.take_cues();
+        assert_eq!(
+            unarmed.step(),
+            StepResult::Done,
+            "no hold: the wait falls through"
+        );
+    }
+
     /// 0x1F case 1 parks on the host-armed move hold and advances once it is
     /// released (research/XiEvents/OpCodes/0x001F.md).
     #[test]
@@ -7693,8 +7741,17 @@ mod tests {
             StepResult::Waiting,
             "the master ends; the child is queued"
         );
-        assert_eq!(e.step(), StepResult::Idle);
+        assert_eq!(
+            e.step(),
+            StepResult::Waiting,
+            "case 1 waits for the host to arm the move"
+        );
         let cues = e.take_cues();
+        assert_eq!(
+            e.step(),
+            StepResult::Idle,
+            "no hold: the wait falls through"
+        );
         assert_eq!(
             cues,
             [EventCue::ActorMove {
@@ -7926,26 +7983,37 @@ mod tests {
             StepResult::Waiting,
             "the master ends; the child is queued"
         );
-        assert_eq!(e.step(), StepResult::Idle);
+        assert_eq!(
+            e.step(),
+            StepResult::Waiting,
+            "case 1 waits for the host to arm the move"
+        );
         let cues = e.take_cues();
         assert_eq!(
+            e.step(),
+            StepResult::Idle,
+            "no hold: the wait falls through"
+        );
+        assert_eq!(
             cues,
-            [
-                EventCue::ActorMove {
-                    actor: ActorLookup(NPC_SERVER_ID),
-                    goal: crate::vm::scene::EventPosition {
-                        x: 20,
-                        y: -5,
-                        z: 40,
-                        heading: 0,
-                    },
-                    speed: SPEED_REF as i32,
+            [EventCue::ActorMove {
+                actor: ActorLookup(NPC_SERVER_ID),
+                goal: crate::vm::scene::EventPosition {
+                    x: 20,
+                    y: -5,
+                    z: 40,
+                    heading: 0,
                 },
-                EventCue::ActorHide {
-                    target: ActorLookup(NPC_SERVER_ID),
-                    hide: true,
-                },
-            ]
+                speed: SPEED_REF as i32,
+            },]
+        );
+        assert_eq!(
+            e.take_cues(),
+            [EventCue::ActorHide {
+                target: ActorLookup(NPC_SERVER_ID),
+                hide: true,
+            }],
+            "the hide follows the wait"
         );
 
         let mut dat = ffxi_dat::event_dat::EventDat {
