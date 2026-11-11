@@ -9,9 +9,14 @@
 //! [`spawn_art_layer`] as the cell's first child, so the icon and count draw
 //! over the art. The cell keeps its flat fill and border until the art
 //! loads; then the cell gets [`MenuCellArtLoaded`] and the window clears them.
+//!
+//! A cell with [`MenuCellCursor`] also takes the animated pointer. One
+//! pointer of each kind exists; it moves to the cell that asks for it, so a
+//! window must set its cells to [`MenuCellCursor::Hidden`] when it closes.
 
 use bevy::prelude::*;
 
+use crate::hud::list_view::{POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
 use crate::ui_element_atlas::{
     merge_flush_quads, spawn_element_quads, UiAdditiveMaterial, UiElementAtlas, UiElementDatRoot,
     UiElementQuad,
@@ -62,6 +67,37 @@ impl MenuCellArt {
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct MenuCellFocus(pub bool);
 
+/// The pointer a cell asks for. The owning window writes it.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum MenuCellCursor {
+    #[default]
+    Hidden,
+    /// `anc_equi`: an orange frame with an arrow at the lower right.
+    Framed,
+    /// `anc_s`: a hand at the cell's left.
+    Side,
+}
+
+/// Whether the pointer sprites exist. A window draws its own focus mark on
+/// cells without art until they do.
+#[derive(Resource, Default)]
+pub(crate) struct MenuPointerReady(pub bool);
+
+/// The child of a cell that the pointer hangs from, at the cell's outer
+/// origin.
+#[derive(Component)]
+struct MenuPointerAnchor;
+
+#[derive(Component)]
+struct MenuPointer {
+    side: bool,
+}
+
+#[derive(Component)]
+struct MenuPointerFrame(usize);
+
+const POINTER_FRAMED: &str = "anc     anc_equi";
+
 /// On a cell and its art layer once the sprites exist.
 #[derive(Component)]
 pub(crate) struct MenuCellArtLoaded;
@@ -76,21 +112,35 @@ pub(crate) struct MenuCellArtPlugin;
 
 impl Plugin for MenuCellArtPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (load_menu_cell_art, apply_menu_cell_focus).chain());
+        app.init_resource::<MenuPointerReady>().add_systems(
+            Update,
+            (
+                load_menu_cell_art,
+                apply_menu_cell_focus,
+                update_menu_pointer,
+            )
+                .chain(),
+        );
     }
 }
 
 /// Spawns the art layer of a cell that has a 1 px border.
 pub(crate) fn spawn_art_layer(cell: &mut ChildSpawnerCommands, art: MenuCellArt) {
-    cell.spawn((
-        art,
-        Node {
-            position_type: PositionType::Absolute,
-            left: Val::Px(-1.0),
-            top: Val::Px(-1.0),
-            ..default()
-        },
-    ));
+    cell.spawn((art, MenuPointerAnchor, outer_origin()));
+}
+
+/// Spawns a pointer anchor in a cell that has a 1 px border and no art.
+pub(crate) fn spawn_pointer_anchor(cell: &mut ChildSpawnerCommands) {
+    cell.spawn((MenuPointerAnchor, outer_origin()));
+}
+
+fn outer_origin() -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: Val::Px(-1.0),
+        top: Val::Px(-1.0),
+        ..default()
+    }
 }
 
 fn tint(quads: &mut [UiElementQuad], by: Color) {
@@ -179,6 +229,105 @@ fn apply_menu_cell_focus(
             .and_then(|layer| cells.get(layer.parent()).ok())
             .is_some_and(|focus| focus.0);
         let want = if variant.focused == focused {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
+}
+
+/// Moves each pointer under the cell that asks for its kind, hides the
+/// other, and steps the animation. The sprites spawn on first use.
+#[allow(clippy::too_many_arguments)]
+fn update_menu_pointer(
+    mut commands: Commands,
+    time: Res<Time>,
+    atlas: Option<ResMut<UiElementAtlas>>,
+    dat_root: Option<Res<UiElementDatRoot>>,
+    mut images: ResMut<Assets<Image>>,
+    mut additive: Option<ResMut<Assets<UiAdditiveMaterial>>>,
+    mut ready: ResMut<MenuPointerReady>,
+    cells: Query<&MenuCellCursor>,
+    anchors: Query<(Entity, &ChildOf), With<MenuPointerAnchor>>,
+    mut pointers: Query<(Entity, &MenuPointer, &ChildOf, &mut Visibility)>,
+    mut frames: Query<(&MenuPointerFrame, &mut Visibility), Without<MenuPointer>>,
+) {
+    let target = anchors.iter().find_map(|(anchor, parent)| {
+        match cells.get(parent.parent()).ok()? {
+            MenuCellCursor::Hidden => None,
+            MenuCellCursor::Framed => Some((anchor, false)),
+            MenuCellCursor::Side => Some((anchor, true)),
+        }
+    });
+    if ready.0 != !pointers.is_empty() {
+        ready.0 = !pointers.is_empty();
+    }
+    if pointers.is_empty() {
+        let (Some((anchor, _)), Some(mut atlas), Some(dat_root)) = (target, atlas, dat_root)
+        else {
+            return;
+        };
+        if dat_root.0.is_none() {
+            return;
+        }
+        for (list, side) in [(POINTER_FRAMED, false), (POINTER_SIDE, true)] {
+            let groups: Option<Vec<_>> = (0..POINTER_FRAMES)
+                .map(|i| atlas.ensure_element(list, i, &dat_root, &mut images))
+                .collect();
+            let Some(groups) = groups else {
+                continue;
+            };
+            commands
+                .spawn((
+                    MenuPointer { side },
+                    Node {
+                        position_type: PositionType::Absolute,
+                        ..default()
+                    },
+                    // The arrow overhangs the next cell, which draws later.
+                    GlobalZIndex(crate::hud::item_ui::WINDOW_Z + 1),
+                    Visibility::Hidden,
+                    ChildOf(anchor),
+                ))
+                .with_children(|pointer| {
+                    for (i, quads) in groups.into_iter().enumerate() {
+                        pointer
+                            .spawn((
+                                MenuPointerFrame(i),
+                                Node {
+                                    position_type: PositionType::Absolute,
+                                    ..default()
+                                },
+                                Visibility::Hidden,
+                            ))
+                            .with_children(|frame| {
+                                spawn_element_quads(frame, quads, additive.as_deref_mut())
+                            });
+                    }
+                });
+        }
+        return;
+    }
+    for (pointer, kind, parent, mut visibility) in &mut pointers {
+        let want = match target {
+            Some((anchor, side)) if side == kind.side => {
+                if parent.parent() != anchor {
+                    commands.entity(pointer).insert(ChildOf(anchor));
+                }
+                Visibility::Inherited
+            }
+            _ => Visibility::Hidden,
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
+    let step = (time.elapsed_secs() / POINTER_FRAME_SECS) as usize % POINTER_FRAMES;
+    for (frame, mut visibility) in &mut frames {
+        let want = if frame.0 == step {
             Visibility::Inherited
         } else {
             Visibility::Hidden

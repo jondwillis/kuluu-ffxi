@@ -530,7 +530,9 @@ pub fn first_free_slot(d: &DeliveryBoxState) -> Option<usize> {
 use crate::hud::chrome::menu_frame;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, transparent_placeholder};
-use crate::hud::menu_cell_art::{self, MenuCellArt, MenuCellArtLoaded, MenuCellFocus};
+use crate::hud::menu_cell_art::{
+    self, MenuCellArt, MenuCellArtLoaded, MenuCellCursor, MenuCellFocus, MenuPointerReady,
+};
 use crate::hud::style::{text_font, theme};
 use crate::snapshot::SceneState;
 
@@ -742,6 +744,7 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                 grid.spawn((
                     DeliveryFrame(FrameId::GilField),
                     MenuCellFocus(false),
+                    MenuCellCursor::Hidden,
                     Node {
                         border: UiRect::all(Val::Px(1.0)),
                         justify_content: JustifyContent::FlexEnd,
@@ -784,18 +787,25 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                 lower
                     .spawn((
                         DeliveryFrame(FrameId::RecipientField),
+                        MenuCellCursor::Hidden,
                         Node {
                             border: UiRect::all(Val::Px(1.0)),
                             align_items: AlignItems::Center,
                             padding: UiRect::left(Val::Px(4.0)),
-                            overflow: Overflow::clip(),
                             ..def_node(x, y, width, height)
                         },
                         BorderColor::all(theme::CELL_EDGE),
                         BackgroundColor(RECIPIENT_FIELD_BG),
                     ))
                     .with_children(|field| {
-                        spawn_text(field, Role::RecipientValue, 13.0, theme::TEXT);
+                        menu_cell_art::spawn_pointer_anchor(field);
+                        // The name clips here, not on the field: the pointer
+                        // hangs outside the field's left edge.
+                        field
+                            .spawn(list_view::row_label_clip())
+                            .with_children(|clip| {
+                                spawn_text(clip, Role::RecipientValue, 13.0, theme::TEXT);
+                            });
                     });
                 for id in [
                     BtnId::RecipientOk,
@@ -932,6 +942,7 @@ fn spawn_slot_cell(p: &mut ChildSpawnerCommands, slot: usize, placeholder: Handl
     p.spawn((
         DeliveryFrame(FrameId::Cell(slot)),
         MenuCellFocus(false),
+        MenuCellCursor::Hidden,
         Node {
             border: UiRect::all(Val::Px(1.0)),
             justify_content: JustifyContent::Center,
@@ -972,6 +983,7 @@ fn spawn_button(p: &mut ChildSpawnerCommands, id: BtnId) {
     p.spawn((
         DeliveryFrame(FrameId::Button(id)),
         MenuCellFocus(false),
+        MenuCellCursor::Hidden,
         Node {
             border: UiRect::all(Val::Px(1.0)),
             justify_content: JustifyContent::Center,
@@ -1139,6 +1151,7 @@ pub(crate) fn update_delivery_screen(
             &mut BorderColor,
             &mut BackgroundColor,
             Option<&mut MenuCellFocus>,
+            Option<&mut MenuCellCursor>,
             Has<MenuCellArtLoaded>,
         ),
         (
@@ -1148,12 +1161,19 @@ pub(crate) fn update_delivery_screen(
         ),
     >,
     mut bar_q: Query<(&DeliveryRowBar, &mut Visibility)>,
+    pointer_ready: Option<Res<MenuPointerReady>>,
 ) {
     let snap = &state.snapshot;
     let Some(d) = snap.delivery_box.as_ref() else {
         if let Ok(mut node) = root_q.single_mut() {
             if node.display != Display::None {
                 node.display = Display::None;
+                // The shared pointer follows any cell that still asks for it.
+                for (.., cursor, _) in frame_q.iter_mut() {
+                    if let Some(mut cursor) = cursor {
+                        *cursor = MenuCellCursor::Hidden;
+                    }
+                }
             }
         }
         return;
@@ -1296,7 +1316,9 @@ pub(crate) fn update_delivery_screen(
     .then_some(screen.last_out_slot);
 
     // Frames: visibility + focus highlight.
-    for (tag, mut node, mut border, mut bg, cell_focus, art_loaded) in frame_q.iter_mut() {
+    let pointer_ready = pointer_ready.is_some_and(|ready| ready.0);
+    for (tag, mut node, mut border, mut bg, cell_focus, cursor, art_loaded) in frame_q.iter_mut()
+    {
         let (visible, focused) = frame_state(
             tag.0,
             outgoing,
@@ -1317,6 +1339,12 @@ pub(crate) fn update_delivery_screen(
                 cell_focus.0 = focused;
             }
         }
+        let want_cursor = cursor_for(tag.0, focus, screen.selector.is_some());
+        if let Some(mut cursor) = cursor {
+            if *cursor != want_cursor {
+                *cursor = want_cursor;
+            }
+        }
         // Loaded art replaces a cell's flat fill and edge. The counter box
         // rests on the panel chrome's edge.
         let flat_edge = match (focused, tag.0) {
@@ -1327,6 +1355,10 @@ pub(crate) fn update_delivery_screen(
         let (edge, fill) = match tag.0 {
             _ if art_loaded => (Color::NONE, Some(Color::NONE)),
             FrameId::SpinnerBox => (flat_edge, None),
+            // The pointer marks the field once its sprites exist.
+            FrameId::RecipientField if pointer_ready => {
+                (theme::CELL_EDGE, Some(RECIPIENT_FIELD_BG))
+            }
             FrameId::RecipientField => (flat_edge, Some(RECIPIENT_FIELD_BG)),
             FrameId::GilField => (flat_edge, Some(GIL_FIELD_BG)),
             FrameId::Button(_) if focused => (flat_edge, Some(theme::CURSOR_BG)),
@@ -1525,6 +1557,26 @@ fn frame_state(
     }
 }
 
+/// The pointer on the cell under the cursor. The grid's menu `delivery`
+/// draws the framed pointer; the lower pane's menus `stringdl` and `post2`
+/// draw the hand, as the gil field does in the trade window. The quantity
+/// counter and the item list take the cursor away from the panes.
+fn cursor_for(id: FrameId, focus: DeliveryFocus, selector_active: bool) -> MenuCellCursor {
+    if selector_active {
+        return MenuCellCursor::Hidden;
+    }
+    match id {
+        FrameId::Cell(i) if focus == DeliveryFocus::Slot(i) => MenuCellCursor::Framed,
+        FrameId::Button(bid) if Some(focus) == bid.focus() => match bid {
+            BtnId::Send | BtnId::Cancel => MenuCellCursor::Framed,
+            _ => MenuCellCursor::Side,
+        },
+        FrameId::GilField if focus == DeliveryFocus::Gil => MenuCellCursor::Side,
+        FrameId::RecipientField if focus == DeliveryFocus::Recipient => MenuCellCursor::Side,
+        _ => MenuCellCursor::Hidden,
+    }
+}
+
 fn set_text(text: &mut Text, s: &str) {
     if text.0 != s {
         text.0 = s.to_string();
@@ -1602,6 +1654,7 @@ mod tests {
         app.init_resource::<ItemIconCache>();
         app.init_resource::<SceneState>();
         app.init_resource::<crate::hud::party_frame::PartyFrameSettings>();
+        app.init_resource::<Time>();
         app.init_schedule(EnterGame);
         app.add_plugins(DeliveryPresentationPlugin::new(EnterGame));
         app.update();
@@ -1727,6 +1780,40 @@ mod tests {
         assert_eq!(
             edge(&mut app, |id| matches!(id, FrameId::Cell(1))),
             (theme::CELL_EDGE, false)
+        );
+    }
+
+    /// The cursor's pointer follows focus, and the resting slot has none.
+    #[test]
+    fn the_pointer_kind_follows_the_focused_control() {
+        let at = |id, focus| cursor_for(id, focus, false);
+        assert_eq!(
+            at(FrameId::RecipientField, DeliveryFocus::Recipient),
+            MenuCellCursor::Side
+        );
+        assert_eq!(
+            at(FrameId::Cell(0), DeliveryFocus::Recipient),
+            MenuCellCursor::Hidden
+        );
+        assert_eq!(
+            at(FrameId::Cell(4), DeliveryFocus::Slot(4)),
+            MenuCellCursor::Framed
+        );
+        assert_eq!(
+            at(FrameId::Button(BtnId::Send), DeliveryFocus::SendOk),
+            MenuCellCursor::Framed
+        );
+        assert_eq!(
+            at(FrameId::Button(BtnId::RecipientOk), DeliveryFocus::RecipientOk),
+            MenuCellCursor::Side
+        );
+        assert_eq!(
+            at(FrameId::Button(BtnId::Drop), DeliveryFocus::TakeBtn),
+            MenuCellCursor::Hidden
+        );
+        assert_eq!(
+            cursor_for(FrameId::Cell(4), DeliveryFocus::Slot(4), true),
+            MenuCellCursor::Hidden
         );
     }
 
