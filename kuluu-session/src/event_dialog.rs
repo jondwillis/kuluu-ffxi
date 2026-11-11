@@ -176,6 +176,7 @@ pub struct DialogSession {
     published_dialogs: Vec<DialogState>,
     cancel_policy_update: Option<bool>,
     dat_root: Option<Arc<DatRoot>>,
+    item_wording: ItemWording,
     /// Logged-in character name, substituted for the `{PlayerName}` dialog marker.
     player_name: String,
     /// The player's server id: the wire id a LocalPlayer emote cue resolves to.
@@ -260,6 +261,7 @@ impl DialogSession {
             completion_prepared: false,
             published_dialogs: Vec::new(),
             cancel_policy_update: None,
+            item_wording: ItemWording::new(dat_root.clone()),
             dat_root,
             player_name,
             player_id: 0,
@@ -490,12 +492,23 @@ impl DialogSession {
         };
         self.published_dialogs
             .extend(runner.take_frames().into_iter().map(|frame| {
-                frame_to_dialog(&active, frame, &self.player_name, runner.cancel_armed())
+                frame_to_dialog(
+                    &active,
+                    frame,
+                    &self.player_name,
+                    &self.item_wording,
+                    runner.cancel_armed(),
+                )
             }));
         match step {
             DialogStep::Frame(frame) => {
-                let dialog =
-                    frame_to_dialog(&active, frame, &self.player_name, runner.cancel_armed());
+                let dialog = frame_to_dialog(
+                    &active,
+                    frame,
+                    &self.player_name,
+                    &self.item_wording,
+                    runner.cancel_armed(),
+                );
                 self.runner = Some(runner);
                 self.active = Some(active);
                 Begin::Frame(dialog)
@@ -861,11 +874,16 @@ impl DialogSession {
         {
             self.cancel_policy_update = Some(runner.cancel_armed());
         }
-        self.published_dialogs.extend(
-            runner.take_frames().into_iter().map(|frame| {
-                frame_to_dialog(active, frame, &self.player_name, runner.cancel_armed())
-            }),
-        );
+        self.published_dialogs
+            .extend(runner.take_frames().into_iter().map(|frame| {
+                frame_to_dialog(
+                    active,
+                    frame,
+                    &self.player_name,
+                    &self.item_wording,
+                    runner.cancel_armed(),
+                )
+            }));
         let final_position = runner.controlled_position();
         self.scene_actions.extend(runner.take_scene_actions());
         let raw_cues = runner.take_cues();
@@ -888,6 +906,7 @@ impl DialogSession {
                 active,
                 frame,
                 &self.player_name,
+                &self.item_wording,
                 runner.cancel_armed(),
             )),
             DialogStep::Ended { end_para } => Advance::Ended {
@@ -2054,6 +2073,7 @@ fn frame_to_dialog(
     active: &ActiveEvent,
     frame: ffxi_event::DialogFrame,
     player_name: &str,
+    items: &ItemWording,
     cancel_armed: bool,
 ) -> DialogState {
     let ffxi_event::DialogFrame {
@@ -2071,6 +2091,7 @@ fn frame_to_dialog(
                 &params,
             ),
             &params,
+            items,
         )
     };
     let item_marker = format!("{{{MARKER_ITEM}:");
@@ -2147,10 +2168,86 @@ pub fn substitute_nums(text: String, params: &[i32]) -> String {
     })
 }
 
+/// The game's own item wording for dialog text, read from the item DAT on
+/// first use. Without an install every lookup is `None`.
+#[derive(Default)]
+pub struct ItemWording {
+    root: Option<Arc<DatRoot>>,
+    table: std::sync::OnceLock<ffxi_dat::item_dat::ItemTable>,
+}
+
+impl ItemWording {
+    pub fn new(root: Option<Arc<DatRoot>>) -> Self {
+        Self {
+            root,
+            table: std::sync::OnceLock::new(),
+        }
+    }
+
+    fn table(&self) -> Option<&ffxi_dat::item_dat::ItemTable> {
+        let root = self.root.as_ref()?;
+        Some(
+            self.table
+                .get_or_init(|| ffxi_dat::item_dat::ItemTable::open(root.root())),
+        )
+    }
+
+    fn log_name(&self, item_id: u16) -> Option<String> {
+        let name = self.table()?.lookup(item_id)?.log_name;
+        (!name.is_empty()).then_some(name)
+    }
+
+    fn article(&self, item_id: u16) -> Option<&'static str> {
+        Some(self.table()?.log_article(item_id)?.word())
+    }
+}
+
+/// An item marker that prints the singular log name. [`place_articles`] writes
+/// it; the dialog decoder does not.
+const MARKER_ITEM_LOG: &str = "ItemLog";
+
+/// Resolve each `{ItemArticle:N}`. Where the item's article and log name are
+/// known, the slot prints the article and the item marker behind it becomes a
+/// log-name marker ("an adventurer coupon"). Otherwise the slot prints nothing.
+fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
+    let open = format!("{{{}:", ffxi_dat::dmsg::MARKER_ITEM_ARTICLE);
+    if !text.contains(&open) {
+        return text;
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text.as_str();
+    while let Some(start) = rest.find(&open) {
+        out.push_str(&rest[..start]);
+        let after_open = &rest[start + open.len()..];
+        let Some(end) = after_open.find('}') else {
+            rest = after_open;
+            continue;
+        };
+        let index = &after_open[..end];
+        rest = &after_open[end + 1..];
+        let worded = index
+            .parse::<usize>()
+            .ok()
+            .and_then(|i| u16::try_from(*params.get(i)?).ok())
+            .and_then(|id| Some((items.article(id)?, items.log_name(id)?)));
+        let item = format!(" {{{MARKER_ITEM}:{index}}}");
+        if let (Some((article, _)), Some(tail)) = (worded, rest.strip_prefix(item.as_str())) {
+            out.push_str(&format!("{article} {{{MARKER_ITEM_LOG}:{index}}}"));
+            rest = tail;
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
 /// Resolve `{KeyItem:N}` / `{Item:N}` (dmsg control codes 0x1a / 0x19):
 /// `params[N]` is a key-item / item id looked up in the scraped LSB name
 /// tables. Unresolvable markers are left as-is, like [`substitute_nums`].
-pub fn substitute_entity_names(text: String, params: &[i32]) -> String {
+pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording) -> String {
+    let text =
+        substitute_param_marker(place_articles(text, params, items), MARKER_ITEM_LOG, &|i| {
+            items.log_name(u16::try_from(*params.get(i)?).ok()?)
+        });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM, &|index| {
         let id = u16::try_from(*params.get(index)?).ok()?;
         ffxi_vocab::key_item_names::lookup(id).map(str::to_string)
@@ -2166,13 +2263,20 @@ pub fn substitute_entity_names(text: String, params: &[i32]) -> String {
 /// it as its own green run — the boundary is exactly the substitution slot,
 /// excluding the article before it and the punctuation after
 /// (`.agents/skills/retail-observe/references/treasure-pool-chat.md`).
-pub fn spanned_entity_names(text: &str, params: &[i32]) -> Vec<ffxi_dat::sysmes::Span> {
+pub fn spanned_entity_names(
+    text: &str,
+    params: &[i32],
+    items: &ItemWording,
+) -> Vec<ffxi_dat::sysmes::Span> {
     use ffxi_dat::sysmes::{Span, SpanKind};
 
-    const MARKERS: [(&str, SpanKind); 2] = [
+    const MARKERS: [(&str, SpanKind); 3] = [
         (MARKER_KEY_ITEM, SpanKind::KeyItem),
         (MARKER_ITEM, SpanKind::Item),
+        (MARKER_ITEM_LOG, SpanKind::Item),
     ];
+    let placed = place_articles(text.to_string(), params, items);
+    let text = placed.as_str();
     let opens: Vec<(String, SpanKind)> = MARKERS
         .iter()
         .map(|(m, k)| (format!("{{{m}:"), *k))
@@ -2205,10 +2309,11 @@ pub fn spanned_entity_names(text: &str, params: &[i32]) -> Vec<ffxi_dat::sysmes:
             let index: usize = after_open[..end].parse().ok()?;
             let id = u16::try_from(*params.get(index)?).ok()?;
             let name = match kind {
-                SpanKind::KeyItem => ffxi_vocab::key_item_names::lookup(id),
-                _ => ffxi_vocab::item_names::lookup(id),
-            }?;
-            Some((name.to_string(), end + 1))
+                SpanKind::KeyItem => ffxi_vocab::key_item_names::lookup(id)?.to_string(),
+                _ if open.contains(MARKER_ITEM_LOG) => items.log_name(id)?,
+                _ => ffxi_vocab::item_names::lookup(id)?.to_string(),
+            };
+            Some((name, end + 1))
         });
 
         push_text(&mut spans, &rest[..at]);
@@ -4651,16 +4756,49 @@ pub(crate) mod tests {
         // item 4509 = Flask of Distilled Water (vendor/server/sql/item_basic.sql).
         let text = "Obtained key item: {KeyItem:0}. Also {Item:1}.".to_string();
         assert_eq!(
-            substitute_entity_names(text, &[1, 4509]),
+            substitute_entity_names(text, &[1, 4509], &ItemWording::default()),
             "Obtained key item: Zeruhn Report. Also Flask of Distilled Water."
         );
+    }
+
+    #[test]
+    fn article_slot_prints_nothing_without_item_data() {
+        let text = "It's {ItemArticle:1} {Item:1}.".to_string();
+        assert_eq!(
+            substitute_entity_names(text, &[0, 4509], &ItemWording::default()),
+            "It's  Flask of Distilled Water."
+        );
+    }
+
+    /// The Bastok Mines coupon line as the reference prints it
+    /// (docs/event-mines-opening-live-observations.json).
+    #[test]
+    fn article_slot_and_item_use_the_game_wording() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let items = ItemWording::new(Some(Arc::new(root)));
+        let text = "It's {ItemArticle:7} {Item:7}.";
+        let params = [0, 0, 0, 0, 0, 0, 0, 536];
+        assert_eq!(
+            substitute_entity_names(text.to_string(), &params, &items),
+            "It's an adventurer coupon."
+        );
+        let spans = spanned_entity_names(text, &params, &items);
+        let item: Vec<&str> = spans
+            .iter()
+            .filter(|s| s.kind == ffxi_dat::sysmes::SpanKind::Item)
+            .map(|s| s.text.as_str())
+            .collect();
+        assert_eq!(item, ["adventurer coupon"]);
     }
 
     #[test]
     fn leaves_entity_markers_when_unresolvable() {
         let text = "Got {KeyItem:0} and {Item:3}.".to_string();
         assert_eq!(
-            substitute_entity_names(text, &[-1]),
+            substitute_entity_names(text, &[-1], &ItemWording::default()),
             "Got {KeyItem:0} and {Item:3}.",
             "negative id and out-of-range param both stay visible"
         );
@@ -4683,7 +4821,7 @@ pub(crate) mod tests {
             prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
             default_choice: 1,
         };
-        let dialog = frame_to_dialog(&active, frame, "Zeid", true);
+        let dialog = frame_to_dialog(&active, frame, "Zeid", &ItemWording::default(), true);
         assert_eq!(dialog.default_choice, Some(1), "the script's opening row");
         assert_eq!(dialog.nums, vec![0, 250]);
         assert_eq!(dialog.prompt.as_deref(), Some("Trion: 250 gil, Zeid."));

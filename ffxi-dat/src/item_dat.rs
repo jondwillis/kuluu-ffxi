@@ -373,6 +373,12 @@ impl ItemTable {
         decode_item_static(&block, layout)
     }
 
+    /// `None` when the item has no log strings or takes an unobserved form.
+    pub fn log_article(&self, item_id: u16) -> Option<LogArticle> {
+        let (_, block) = self.block(item_id)?;
+        read_item_strings(&block)?.article
+    }
+
     /// The common DAT sort value, independent of names, icons, and equipment tails.
     pub fn sort_value(&self, item_id: u16) -> Option<u16> {
         let (layout, block) = self.block(item_id)?;
@@ -447,12 +453,33 @@ struct ItemStrings {
     log_name: String,
     log_name_plural: String,
     description: String,
+    article: Option<LogArticle>,
+}
+
+/// The indefinite article the game prints before an item's singular log name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LogArticle {
+    A,
+    An,
+}
+
+impl LogArticle {
+    pub fn word(self) -> &'static str {
+        match self {
+            LogArticle::A => "a",
+            LogArticle::An => "an",
+        }
+    }
 }
 
 // The count==5 string table is (0=display name, 1=numeric kind flag,
 // 2=log name singular, 3=log name plural, 4=description) — POLUtils Item.cs's
 // LogNameSingular/LogNamePlural layout, verified against this install
 // (id 636 "Chamomile" logs as "sprig of chamomile", a distinct string).
+// Entry 1 holds a number, not text. In install 30261006_0 it is 0 where the
+// log name takes "a" and 1 where it takes "an"; 2 and 3 mark paired and suited
+// equipment, whose printed form is unobserved.
+const STRING_TABLE_ARTICLE: usize = 1;
 const STRING_TABLE_LOG_NAME: usize = 2;
 const STRING_TABLE_LOG_NAME_PLURAL: usize = 3;
 const STRING_TABLE_DESCRIPTION: usize = 4;
@@ -500,6 +527,14 @@ fn parse_string_table(block: &[u8], table_off: usize, count: usize) -> Option<It
     };
 
     let name = read_at(metas.first()?.0)?;
+    let article = (count == 5)
+        .then(|| table_off + metas[STRING_TABLE_ARTICLE].0)
+        .and_then(|at| block.get(at..at + 4))
+        .and_then(|word| match read_u32_le(word) {
+            0 => Some(LogArticle::A),
+            1 => Some(LogArticle::An),
+            _ => None,
+        });
     let (log_name, log_name_plural, description) = match count {
         5 => (
             read_at(metas[STRING_TABLE_LOG_NAME].0).unwrap_or_default(),
@@ -523,6 +558,7 @@ fn parse_string_table(block: &[u8], table_off: usize, count: usize) -> Option<It
         log_name_plural: fallback(log_name_plural),
         name,
         description,
+        article,
     })
 }
 

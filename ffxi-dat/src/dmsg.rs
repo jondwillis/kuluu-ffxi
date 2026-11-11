@@ -113,6 +113,9 @@ pub const MARKER_PADDED_NUM: &str = "PaddedNum";
 pub const MARKER_CHOICE: &str = "Choice";
 pub const MARKER_ITEM: &str = "Item";
 pub const MARKER_KEY_ITEM: &str = "KeyItem";
+/// The a/an slot in front of an item name. Its parameter is the item's
+/// message-parameter index, taken from the item tag that follows the slot.
+pub const MARKER_ITEM_ARTICLE: &str = "ItemArticle";
 pub const MARKER_CHOCOBO_NAME: &str = "ChocoboName";
 pub const MARKER_SET_COLOR: &str = "SetColor";
 pub const MARKER_AUTO: &str = "Auto";
@@ -679,6 +682,11 @@ fn decode_dialog_text(bytes: &[u8]) -> String {
                 }
                 None => push_plain(&mut out, MARKER_AUTO),
             },
+            CC_INLINE_TAG if item_article_param(bytes, i).is_some() => {
+                let param = item_article_param(bytes, i).unwrap_or(0);
+                out.push_str(&format!("{{{MARKER_ITEM_ARTICLE}:{param}}}"));
+                i += ARTICLE_SLOT.len() - 1;
+            }
             // A malformed tag drops only the 0x01, like other control bytes.
             CC_INLINE_TAG => {
                 if let Some(tag) = parse_inline_tag(bytes, i) {
@@ -698,6 +706,21 @@ fn decode_dialog_text(bytes: &[u8]) -> String {
         i += 1;
     }
     out
+}
+
+/// The a/an slot: an inline tag with no kind data.
+const ARTICLE_SLOT: [u8; 3] = [CC_INLINE_TAG, 0x01, 0x01];
+
+/// The message-parameter index of the item an article slot at `at` belongs
+/// to. Observed shape: the slot, one space, then a singular articled item tag
+/// (zone 234 "It's <slot> <item>.").
+fn item_article_param(bytes: &[u8], at: usize) -> Option<u8> {
+    let after = at + ARTICLE_SLOT.len();
+    if bytes.get(at..after)? != ARTICLE_SLOT || *bytes.get(after)? != b' ' {
+        return None;
+    }
+    let tag = parse_inline_tag(bytes, after + 1)?;
+    (tag.kind == INLINE_KIND_ITEM_SINGULAR_ARTICLED).then_some(tag.param)
 }
 
 pub(crate) struct InlineTag {
@@ -1242,6 +1265,34 @@ mod tests {
         ];
         let dat = StringDat::parse(&synth(&[&articled])).expect("parse");
         assert_eq!(dat.text(0).as_deref(), Some("{Item:0}"));
+    }
+
+    #[test]
+    fn article_slot_before_an_item_names_that_item() {
+        // Zone 234, "Oh, and take this. It's <slot> <item 7>."
+        let line = [
+            b's',
+            b' ',
+            0x01,
+            0x01,
+            0x01,
+            b' ',
+            CC_INLINE_TAG,
+            0x05,
+            INLINE_KIND_ITEM_SINGULAR_ARTICLED,
+            0x82,
+            0x87,
+            0x80,
+            0x80,
+            b'.',
+        ];
+        let dat = StringDat::parse(&synth(&[&line])).expect("parse");
+        assert_eq!(dat.text(0).as_deref(), Some("s {ItemArticle:7} {Item:7}."));
+
+        // A slot with no item behind it prints nothing, as before.
+        let bare = [b'a', 0x01, 0x01, 0x01, b' ', b'b'];
+        let dat = StringDat::parse(&synth(&[&bare])).expect("parse");
+        assert_eq!(dat.text(0).as_deref(), Some("a b"));
     }
 
     #[test]

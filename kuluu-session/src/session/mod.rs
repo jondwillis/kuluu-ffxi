@@ -1930,7 +1930,11 @@ fn handle_sub_packet(
             }
         }
         s2c::CURRENCIES_1 | s2c::CURRENCIES_2 => {
-            let page = if sub.opcode == s2c::CURRENCIES_2 { 2 } else { 1 };
+            let page = if sub.opcode == s2c::CURRENCIES_2 {
+                2
+            } else {
+                1
+            };
             let _ = event_tx.send(AgentEvent::CurrenciesUpdated {
                 page,
                 body: sub.data.to_vec(),
@@ -2495,8 +2499,8 @@ fn handle_sub_packet(
             }
         }
         s2c::MOUNT_DATA => {
-            if let Ok(mounts) = decode::MountData::decode(sub.data)
-                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            if let Ok(mounts) =
+                decode::MountData::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
                 let _ = event_tx.send(AgentEvent::MountsKnownUpdated {
                     ids: mounts.known_ids(),
@@ -2731,7 +2735,9 @@ async fn begin_server_event(
         crate::event_dialog::Begin::Frame(mut dialog) => {
             cutscene.start(dialog.event_id, event_tx);
             if !published_start {
-                let _ = event_tx.send(AgentEvent::EventStart { event_id: dialog.event_id });
+                let _ = event_tx.send(AgentEvent::EventStart {
+                    event_id: dialog.event_id,
+                });
             }
             attribute_event_speaker(&mut dialog, target_cache, name_cache);
             emit_event_speech_to_chat(event_tx, &dialog);
@@ -4606,7 +4612,12 @@ async fn keepalive_loop(
                         }
                     }
                     Some(AgentCommand::RequestZoneChange { line_id }) => {
-
+                        // An event can walk the player across a zone line.
+                        // The server ignores the request until the event ends.
+                        if in_event(&dialog_session, &pending_event_end) {
+                            tracing::debug!(line_id, "zone change request dropped during an event");
+                            continue;
+                        }
                         let Some(act_index) = self_act_index else {
                             let _ = event_tx.send(AgentEvent::Error {
                                 message: "RequestZoneChange before self ActIndex \
@@ -5949,18 +5960,21 @@ fn zone_message_chat_line(
         ),
         &msg.nums,
     );
-    let spans: Vec<crate::state::ChatSpan> =
-        crate::event_dialog::spanned_entity_names(&substituted, &msg.nums)
-            .into_iter()
-            .map(|s| crate::state::ChatSpan {
-                text: s.text,
-                kind: match s.kind {
-                    ffxi_dat::sysmes::SpanKind::Text => crate::state::ChatSpanKind::Text,
-                    ffxi_dat::sysmes::SpanKind::Item => crate::state::ChatSpanKind::Item,
-                    ffxi_dat::sysmes::SpanKind::KeyItem => crate::state::ChatSpanKind::KeyItem,
-                },
-            })
-            .collect();
+    let spans: Vec<crate::state::ChatSpan> = crate::event_dialog::spanned_entity_names(
+        &substituted,
+        &msg.nums,
+        &crate::event_dialog::ItemWording::default(),
+    )
+    .into_iter()
+    .map(|s| crate::state::ChatSpan {
+        text: s.text,
+        kind: match s.kind {
+            ffxi_dat::sysmes::SpanKind::Text => crate::state::ChatSpanKind::Text,
+            ffxi_dat::sysmes::SpanKind::Item => crate::state::ChatSpanKind::Item,
+            ffxi_dat::sysmes::SpanKind::KeyItem => crate::state::ChatSpanKind::KeyItem,
+        },
+    })
+    .collect();
 
     ChatLine {
         sender: speaker.unwrap_or_default(),
