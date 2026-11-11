@@ -761,8 +761,10 @@ pub(crate) fn update_item_screen_layout(
     if let Ok(mut node) = card_q.single_mut() {
         set_display(&mut node, open);
     }
+    // The reference map screen draws no compass or clock (reference-v23-map 84-pos0-a).
+    let map_open = crate::hud::map_screen::map_open(&mode);
     if let Ok(mut node) = cluster_q.single_mut() {
-        set_display(&mut node, !open);
+        set_display(&mut node, !open && !map_open);
     }
     let options_visible = screen_mode == Some(ItemScreenMode::Inventory) && !submenu_open(&mode);
     if let Ok(mut node) = options_q.single_mut() {
