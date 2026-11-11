@@ -2037,6 +2037,19 @@ fn handle_dialog_key(
             // itself (retail behavior), with any pre-grid rows (recipient)
             // above and post-grid rows (Cancel) below.
             Some(grid) => grid_nav_choice(grid, max_index, cursor.cursor, dx, dy),
+            // The Mog House root wraps from its last row to its first
+            // (artifacts/nameplate-size-20261110/reference-v30-mh 14-down7).
+            // Upward wrap is not observed.
+            None if dy == 1
+                && cursor.cursor >= max_index
+                && scene_state
+                    .snapshot
+                    .dialog
+                    .as_ref()
+                    .is_some_and(|d| d.is_mog_house_root_menu()) =>
+            {
+                0
+            }
             None => match dy {
                 -1 => cursor.cursor.saturating_sub(1),
                 1 => (cursor.cursor + 1).min(max_index),
@@ -2919,6 +2932,35 @@ mod dialog_esc_gate_tests {
             sent.push(msg);
         }
         sent
+    }
+
+    #[test]
+    fn down_on_the_last_mog_house_row_wraps_and_other_selections_clamp() {
+        let bindings = Bindings::default();
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut item_bag = kuluu_render::hud::item_screen::ItemScreenContainer::default();
+        for (npc_id, want) in [(kuluu_snapshot::MOG_MENU_NPC_ID, 0), (17, 1)] {
+            let mut scene_state = SceneState::default();
+            scene_state.snapshot.dialog = Some(DialogState {
+                npc_id,
+                prompt: Some(kuluu_snapshot::MOG_MENU_ROOT_PROMPT.into()),
+                choices: vec!["Storage".into(), "Delivery Box".into()],
+                ..Default::default()
+            });
+            let mut cursor = DialogCursor {
+                cursor: 1,
+                ..Default::default()
+            };
+            handle_dialog_key(
+                &Key::ArrowDown,
+                &bindings,
+                &mut cursor,
+                &mut scene_state,
+                &cmd_tx,
+                &mut item_bag,
+            );
+            assert_eq!(cursor.cursor, want, "npc {npc_id}");
+        }
     }
 
     /// Event 503's master block runs 0x42 (research/XiEvents/OpCodes/0x0042.md)

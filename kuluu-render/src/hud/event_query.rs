@@ -21,7 +21,10 @@ use bevy::ui_widgets::Button;
 use kuluu_snapshot::DialogState;
 
 use crate::hud::chat_panel::{ChatPanel, ChatPromptLine, HeldChatLine};
-use crate::hud::dialog::{chat_and_query_frame, CentredDialogScope, DialogChoiceButton};
+use crate::hud::dialog::{
+    chat_and_query_frame, mog_house_menu_frame, CentredDialogScope, DialogChoiceButton,
+    MogHouseMenuOwned,
+};
 use crate::hud::list_view::{self, POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
 use crate::hud::style::{self, theme};
 use crate::hud_hide::HudHidden;
@@ -181,12 +184,17 @@ impl EventQueryViewport {
 
 /// The frame this plugin presents now, if any. A hidden HUD hides the chat
 /// log, so the centred panel owns every frame until the HUD returns.
-fn presented<'a>(state: &'a SceneState, hud_hidden: Option<&HudHidden>) -> Option<&'a DialogState> {
+fn presented<'a>(
+    state: &'a SceneState,
+    hud_hidden: Option<&HudHidden>,
+    house_menu: Option<&MogHouseMenuOwned>,
+) -> Option<&'a DialogState> {
     let snap = &state.snapshot;
     snap.dialog.as_ref().filter(|dialog| {
         snap.delivery_box.is_none()
             && !hud_hidden.is_some_and(HudHidden::any)
             && chat_and_query_frame(dialog)
+            && !mog_house_menu_frame(dialog, house_menu, false)
     })
 }
 
@@ -272,9 +280,10 @@ pub fn spawn_event_query_window(mut commands: Commands) {
 fn publish_prompt_line(
     state: Res<SceneState>,
     hud_hidden: Option<Res<HudHidden>>,
+    house_menu: Option<Res<MogHouseMenuOwned>>,
     mut line: ResMut<ChatPromptLine>,
 ) {
-    let held = presented(&state, hud_hidden.as_deref())
+    let held = presented(&state, hud_hidden.as_deref(), house_menu.as_deref())
         .filter(|dialog| dialog.choices.is_empty() && dialog.auto_advance.is_none())
         .and_then(|dialog| {
             Some(HeldChatLine {
@@ -334,6 +343,7 @@ fn update_event_query_window(
     state: Res<SceneState>,
     mode: Res<InputMode>,
     hud_hidden: Option<Res<HudHidden>>,
+    house_menu: Option<Res<MogHouseMenuOwned>>,
     mut viewport: ResMut<EventQueryViewport>,
     mut windows: Query<&mut Node, With<EventQueryWindow>>,
     mut titles: Query<&mut Text, (With<EventQueryTitle>, Without<EventQueryRowText>)>,
@@ -374,7 +384,7 @@ fn update_event_query_window(
     >,
 ) {
     let selection =
-        presented(&state, hud_hidden.as_deref()).filter(|dialog| !dialog.choices.is_empty());
+        presented(&state, hud_hidden.as_deref(), house_menu.as_deref()).filter(|dialog| !dialog.choices.is_empty());
     let want_display = if selection.is_some() {
         Display::Flex
     } else {

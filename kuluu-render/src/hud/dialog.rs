@@ -95,6 +95,20 @@ impl CentredDialogScope {
     }
 }
 
+/// Present while a dedicated plugin draws the Mog House root menu. The generic
+/// frame owners then leave that frame to it, except under a hidden HUD.
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub struct MogHouseMenuOwned;
+
+/// Whether the dedicated Mog House menu owner presents `dialog`.
+pub fn mog_house_menu_frame(
+    dialog: &DialogState,
+    owned: Option<&MogHouseMenuOwned>,
+    hud_hidden: bool,
+) -> bool {
+    owned.is_some() && !hud_hidden && dialog.is_mog_house_root_menu()
+}
+
 /// Frames the reference was observed to draw as unboxed text over the scene:
 /// authored messages without a selection while the HUD is hidden
 /// (docs/event-mines-opening-live-observations.json).
@@ -238,6 +252,7 @@ pub fn update_dialog_panel_system(
     mode: Res<InputMode>,
     scope: Option<Res<CentredDialogScope>>,
     hud_hidden: Option<Res<crate::hud_hide::HudHidden>>,
+    house_menu: Option<Res<MogHouseMenuOwned>>,
     mut panel_q: Query<&mut Node, With<DialogPanel>>,
     mut header_q: Query<&mut Text, (With<DialogHeader>, Without<DialogBody>)>,
     mut body_q: Query<&mut Text, (With<DialogBody>, Without<DialogHeader>)>,
@@ -261,7 +276,11 @@ pub fn update_dialog_panel_system(
     let dialog = snap
         .dialog
         .as_ref()
-        .filter(|dialog| snap.delivery_box.is_none() && scope.presents(dialog, hud_hidden));
+        .filter(|dialog| {
+            snap.delivery_box.is_none()
+                && scope.presents(dialog, hud_hidden)
+                && !mog_house_menu_frame(dialog, house_menu.as_deref(), hud_hidden)
+        });
     let Some(dialog) = dialog else {
         if panel_node.display != Display::None {
             panel_node.display = Display::None;

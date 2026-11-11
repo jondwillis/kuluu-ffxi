@@ -1738,6 +1738,18 @@ pub struct LogoutCountdown {
     pub shutdown: bool,
 }
 
+/// [`DialogState::npc_id`] of the client-local Mog House menus.
+pub const MOG_MENU_NPC_ID: u32 = 0xFFFF_FF02;
+/// [`DialogState::prompt`] of the Mog House root menu frame.
+pub const MOG_MENU_ROOT_PROMPT: &str = "Mog Menu";
+
+impl DialogState {
+    /// Whether this frame is the root of the client-local Mog House menu.
+    pub fn is_mog_house_root_menu(&self) -> bool {
+        self.npc_id == MOG_MENU_NPC_ID && self.prompt.as_deref() == Some(MOG_MENU_ROOT_PROMPT)
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct DialogState {
     pub event_id: u32,

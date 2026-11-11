@@ -901,6 +901,19 @@ pub fn update_menu_help_bar(
                 }),
             false,
         ),
+        // reference-v30-mh 13-enter: the bar names the focused Mog House row.
+        InputMode::Dialog(_) => (
+            sources
+                .mog_house
+                .as_ref()
+                .and_then(|help| help.0.clone())
+                .map(|(title, hint)| BarContent {
+                    title,
+                    counter: None,
+                    hint,
+                }),
+            false,
+        ),
         _ => (None, false),
     };
 
@@ -1019,6 +1032,7 @@ pub struct HelpSources<'w> {
     death: Option<Res<'w, crate::hud::death_prompt::DeathPromptHelp>>,
     map: Option<Res<'w, crate::hud::map_screen::MapScreenState>>,
     zone_names: Option<Res<'w, crate::hud::zone_flash::ZoneNameResolver>>,
+    mog_house: Option<Res<'w, crate::hud::mog_house_menu::MogHouseMenuHelp>>,
 }
 
 impl HelpSources<'_> {

@@ -19,7 +19,7 @@ use crate::state::{
 /// unique_no encodings ((4<<28)|(zone<<12)|targid at the largest) never reach
 /// 0xFFFF_FF00 (vendor/server/src/map/zone_entities.cpp id assignment).
 pub const MH_DOOR_ENTITY_ID: u32 = 0xFFFF_FF01;
-pub const MOG_MENU_ID: u32 = 0xFFFF_FF02;
+pub const MOG_MENU_ID: u32 = kuluu_snapshot::MOG_MENU_NPC_ID;
 
 /// Nameplate/dialog speaker for the synthesized exit door, matching XIM's
 /// re-creation: research/xim/src/jsMain/kotlin/xim/poc/game/configuration/assetviewer/AssetViewer.kt createMogHouseActors
@@ -36,13 +36,15 @@ pub const MOG_GARDEN_ROW: &str = "Mog Garden.";
 
 // Mog Menu labels, order, prompts, and disabled rules follow the retail client
 // as observed on HorizonXI 2026-07-17 (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
-pub const MOG_MENU_PROMPT: &str = "Mog Menu";
+pub const MOG_MENU_PROMPT: &str = kuluu_snapshot::MOG_MENU_ROOT_PROMPT;
 pub const STORAGE_ROW: &str = "Storage";
 pub const DELIVERY_BOX_ROW: &str = "Delivery Box";
 pub const CHANGE_JOBS_ROW: &str = "Change Jobs";
 pub const GARDENING_ROW: &str = "Gardening";
 pub const LAYOUT_ROW: &str = "Layout";
-pub const OPEN_MOG_HOUSE_ROW: &str = "Open Mog House";
+/// The pinned reference draws this row as "Open Mog"
+/// (artifacts/nameplate-size-20261110/reference-v30-mh).
+pub const OPEN_MOG_HOUSE_ROW: &str = "Open Mog";
 pub const REMODEL_ROW: &str = "Remodel";
 pub const CANCEL_ROW: &str = "Cancel";
 
@@ -738,6 +740,8 @@ fn areas_menu(exit_bit: u8) -> Menu {
     }
 }
 
+/// The root has seven rows and no Cancel row in the pinned reference
+/// (artifacts/nameplate-size-20261110/reference-v30-mh). Escape closes it.
 fn mog_menu() -> Menu {
     let rows = vec![
         (STORAGE_ROW.to_string(), Action::OpenStorageList),
@@ -761,7 +765,6 @@ fn mog_menu() -> Menu {
             REMODEL_ROW.to_string(),
             Action::Stub("Remodel is not yet implemented — tracked as kuluu-6a0."),
         ),
-        (CANCEL_ROW.to_string(), Action::Close),
     ];
     Menu {
         npc_id: MOG_MENU_ID,
@@ -1429,7 +1432,6 @@ mod tests {
                 LAYOUT_ROW,
                 OPEN_MOG_HOUSE_ROW,
                 REMODEL_ROW,
-                CANCEL_ROW,
             ]
         );
         s.clear();

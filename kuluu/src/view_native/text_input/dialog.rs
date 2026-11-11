@@ -44,7 +44,8 @@ impl Plugin for DialogUiPlugin {
 ///
 /// Baseline adds the chat-log and selection-window presentation, which takes
 /// message and plain selection frames from the centred panel. Enhanced adds
-/// nothing, so the centred panel presents every frame. Both read the cursor
+/// nothing, so the centred panel presents every frame. Baseline also adds the
+/// Mog House root menu owner, which takes that one frame. All read the cursor
 /// that [`dialog_mode_sync_system`] reconciles, so the baseline systems run
 /// after it.
 pub fn add_event_dialog_presentation(
@@ -56,12 +57,19 @@ pub fn add_event_dialog_presentation(
     if profile != CommandMenuProfile::Baseline {
         return;
     }
-    app.add_plugins(BaselineEventDialogPlugin::new(OnEnter(
-        crate::view_native::AppPhase::InGame,
-    )))
+    use kuluu_render::hud::mog_house_menu::{
+        MogHouseMenuPresentationPlugin, MogHouseMenuPresentationSet,
+    };
+    app.add_plugins((
+        BaselineEventDialogPlugin::new(OnEnter(crate::view_native::AppPhase::InGame)),
+        MogHouseMenuPresentationPlugin::new(OnEnter(crate::view_native::AppPhase::InGame)),
+    ))
     .configure_sets(
         Update,
-        EventDialogPresentationSet.after(dialog_mode_sync_system),
+        (
+            EventDialogPresentationSet.after(dialog_mode_sync_system),
+            MogHouseMenuPresentationSet.after(dialog_mode_sync_system),
+        ),
     );
 }
 

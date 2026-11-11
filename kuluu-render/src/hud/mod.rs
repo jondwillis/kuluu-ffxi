@@ -48,6 +48,7 @@ pub mod graphics_debug;
 pub mod map_screen;
 pub mod menu;
 pub mod menu_help_bar;
+pub mod mog_house_menu;
 pub mod menu_navigation;
 pub mod mesh_debug;
 pub mod network_status;
