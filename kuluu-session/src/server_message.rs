@@ -69,8 +69,8 @@ impl ServerMessageFetch {
 }
 
 /// The welcome the reference prints at login between the area line and the
-/// server message (kuluu-next-hf9f,
-/// artifacts/nameplate-size-20261110/reference-v33-chatlife). The world name
+/// server message
+/// (artifacts/nameplate-size-20261110/reference-v33-chatlife). The world name
 /// is the lobby's; without one there is no line.
 pub(crate) fn welcome_line(world_name: &str) -> Option<crate::state::ChatLine> {
     (!world_name.is_empty()).then(|| {

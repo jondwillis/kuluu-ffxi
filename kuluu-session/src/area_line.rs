@@ -1,7 +1,7 @@
 //! The area line: the reference prints `=== Area: Bastok Markets ===` as the
 //! first log line after login and after each zone change, and prints none on
-//! entry to the Mog House (kuluu-next-qpay,
-//! artifacts/nameplate-size-20261110/reference-v34-chatzone).
+//! entry to the Mog House
+//! (artifacts/nameplate-size-20261110/reference-v34-chatzone).
 
 use std::sync::Arc;
 

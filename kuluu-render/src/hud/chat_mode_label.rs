@@ -1,6 +1,6 @@
 //! The chat mode label: the reference names the current chat mode ("Say") on
-//! the top border of the chat log window (kuluu-next-1v0v,
-//! artifacts/nameplate-size-20261110/reference-v34-chatzone/61-z008.png).
+//! the top border of the chat log window
+//! (artifacts/nameplate-size-20261110/reference-v34-chatzone/61-z008.png).
 
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;

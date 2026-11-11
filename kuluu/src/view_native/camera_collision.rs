@@ -496,8 +496,7 @@ pub fn resolve_camera(
         *leash_state = LeashState::default();
         chase.yaw = yaw_for_heading(scene_state.snapshot.self_pos.heading);
         // The self actor can exist before the zone-in placement lands, so the
-        // yaw follows the heading while the session is still entering the zone
-        // (kuluu-next-yaq3).
+        // yaw follows the heading while the session is still entering the zone.
         chase.synced_initial = !matches!(
             scene_state.snapshot.stage,
             kuluu_snapshot::Stage::MapBootstrap | kuluu_snapshot::Stage::Zoning
@@ -2202,7 +2201,7 @@ mod tests {
     }
 
     /// The server can place the player after the self actor appears; the eye
-    /// must start behind the placed heading (kuluu-next-yaq3).
+    /// must start behind the placed heading.
     #[test]
     fn the_initial_yaw_follows_the_heading_until_zone_entry() {
         let mut app = App::new();

@@ -41,6 +41,40 @@ const PANEL_CHROME_PX: f32 = 6.0;
 /// Row height before the first layout pass.
 const FALLBACK_ROW_PX: f32 = 16.0;
 
+/// Owns the chat log windows: tab and unread state, wheel scrolling, the
+/// layout region, and the row and idle-hide presentation. The HUD stack
+/// spawns the windows with [`spawn_chat_panels_as_children`]; the host resets
+/// session state with [`reset_chat_session`].
+pub struct ChatPanelPlugin;
+
+impl Plugin for ChatPanelPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ActiveChatTab>()
+            .init_resource::<ChatAutoSwitch>()
+            .init_resource::<ChatUnread>()
+            .init_resource::<ChatActivityTracker>()
+            .add_systems(
+                bevy::app::PreUpdate,
+                chat_wheel_scroll_system.after(crate::mouse::collect_mouse_system),
+            )
+            .add_systems(
+                Update,
+                (
+                    chat_tab_click_system,
+                    chat_auto_switch_click_system,
+                    chat_auto_switch_and_unread_system
+                        .after(chat_tab_click_system)
+                        .before(update_chat_tab_visuals_system),
+                    update_chat_tab_visuals_system,
+                    apply_chat_layout
+                        .after(super::panel_column::layout_panel_column_system)
+                        .before(update_chat_panel),
+                    update_chat_panel,
+                ),
+            );
+    }
+}
+
 /// One arrival in a zone: login, a zone change, or re-entry to the same zone.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ZoneEntry {

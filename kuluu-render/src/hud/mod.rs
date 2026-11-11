@@ -306,10 +306,7 @@ impl Plugin for HudPlugin {
         app.init_resource::<menu::DynamicMenu>();
 
         app.init_resource::<overlay::ActiveOverlay>();
-        app.init_resource::<chat_panel::ActiveChatTab>();
-        app.init_resource::<chat_panel::ChatAutoSwitch>();
-        app.init_resource::<chat_panel::ChatUnread>();
-        app.init_resource::<chat_panel::ChatActivityTracker>();
+        app.add_plugins(chat_panel::ChatPanelPlugin);
         // One owner for panel fill, frame, and chrome layers (kuluu-next-q7y.6).
         app.init_resource::<chrome::ScanlineTexture>();
         app.add_systems(
@@ -386,14 +383,9 @@ impl Plugin for HudPlugin {
         app.add_message::<quick_action::QuickActionActivated>();
 
         app.add_systems(
-            bevy::app::PreUpdate,
-            chat_panel::chat_wheel_scroll_system.after(crate::mouse::collect_mouse_system),
-        );
-        app.add_systems(
             Update,
             (
                 stage_bar::update_stage_bar,
-                chat_panel::update_chat_panel,
                 diagnostics::update_diagnostics,
                 chat_input::update_chat_input,
                 menu::update_main_menu,
@@ -546,23 +538,6 @@ impl Plugin for HudPlugin {
         app.add_systems(Update, status_ribbon::tooltip::update_buff_tooltip);
         #[cfg(feature = "enhanced-cast-bar")]
         app.add_systems(Update, cast_bar::update_cast_bar);
-
-        app.add_systems(Update, chat_panel::chat_tab_click_system);
-        app.add_systems(Update, chat_panel::chat_auto_switch_click_system);
-
-        app.add_systems(
-            Update,
-            chat_panel::chat_auto_switch_and_unread_system
-                .after(chat_panel::chat_tab_click_system)
-                .before(chat_panel::update_chat_tab_visuals_system),
-        );
-        app.add_systems(Update, chat_panel::update_chat_tab_visuals_system);
-        app.add_systems(
-            Update,
-            chat_panel::apply_chat_layout
-                .after(panel_column::layout_panel_column_system)
-                .before(chat_panel::update_chat_panel),
-        );
 
         app.add_systems(Update, weather_icon::update_weather_icon);
         app.add_systems(Update, entity_hover_card::update_entity_hover_card_system);

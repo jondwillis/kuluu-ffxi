@@ -18,7 +18,7 @@ impl ZoneNameResolver {
 }
 
 /// Shows a centred zone name banner at zone entry. The reference has no such
-/// banner (kuluu-next-n818), so only enhanced profiles select it.
+/// banner, so only enhanced profiles select it.
 pub struct ZoneFlashPlugin {
     spawn_schedule: InternedScheduleLabel,
 }
