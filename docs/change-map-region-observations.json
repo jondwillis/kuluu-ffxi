@@ -1,0 +1,685 @@
+{
+  "schema_version": 1,
+  "subject": "Change Map (Search by Area) region rows, zone order and bracket counts",
+  "install": "build/game-installs/30261006_0",
+  "binary": {
+    "file": "FFXiMain.dll",
+    "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "size": 2901584
+  },
+  "region_name_table": {
+    "file": "ROM/97/48.DAT",
+    "sha256": "bdfcc4c3d07c22dae0129f76726b64ebe734ae24cb18ae10dad528c7c6017b75",
+    "format": "XISTRING, the layout ffxi-dat zone_short_names reads; the string at data offset 0 is id 0",
+    "entries": 34
+  },
+  "row_table": {
+    "location": "A run of 50 u32 list pointers at file offset 0x5cca8, followed by 50 bytes of region name ids, one per row. Each pointer names a zero-terminated u16 zone id list; the lists start at file offset 0x5ca34.",
+    "locator_hint": "The u16 sequence 230,231,232,233,0,0,234,235,236,237 starts the first list.",
+    "rows": [
+      {
+        "row": 0,
+        "region_name_id": 0,
+        "region_name": "San d'Oria",
+        "zones": [
+          230,
+          231,
+          232,
+          233
+        ],
+        "source": "list"
+      },
+      {
+        "row": 1,
+        "region_name_id": 1,
+        "region_name": "Bastok",
+        "zones": [
+          234,
+          235,
+          236,
+          237
+        ],
+        "source": "list"
+      },
+      {
+        "row": 2,
+        "region_name_id": 2,
+        "region_name": "Windurst",
+        "zones": [
+          238,
+          239,
+          240,
+          241,
+          242
+        ],
+        "source": "list"
+      },
+      {
+        "row": 3,
+        "region_name_id": 3,
+        "region_name": "Jeuno",
+        "zones": [
+          243,
+          244,
+          245,
+          246
+        ],
+        "source": "list"
+      },
+      {
+        "row": 4,
+        "region_name_id": 29,
+        "region_name": "West Aht Urhgan",
+        "zones": [
+          48,
+          50,
+          52,
+          71
+        ],
+        "source": "list"
+      },
+      {
+        "row": 5,
+        "region_name_id": 50,
+        "region_name": null,
+        "zones": [
+          256,
+          257,
+          258,
+          259,
+          280,
+          284,
+          283
+        ],
+        "source": "list"
+      },
+      {
+        "row": 6,
+        "region_name_id": 4,
+        "region_name": "Ronfaure",
+        "zones": [
+          100,
+          101,
+          140,
+          141,
+          142,
+          190,
+          167
+        ],
+        "source": "list"
+      },
+      {
+        "row": 7,
+        "region_name_id": 5,
+        "region_name": "Zulkheim",
+        "zones": [
+          103,
+          108,
+          196,
+          102,
+          193,
+          248
+        ],
+        "source": "list"
+      },
+      {
+        "row": 8,
+        "region_name_id": 6,
+        "region_name": "Norvallen",
+        "zones": [
+          104,
+          105,
+          195,
+          149,
+          150,
+          1,
+          2
+        ],
+        "source": "list"
+      },
+      {
+        "row": 9,
+        "region_name_id": 7,
+        "region_name": "Gustaberg",
+        "zones": [
+          106,
+          107,
+          172,
+          143,
+          191,
+          173
+        ],
+        "source": "list"
+      },
+      {
+        "row": 10,
+        "region_name_id": 8,
+        "region_name": "Derfland",
+        "zones": [
+          109,
+          110,
+          197,
+          147,
+          148
+        ],
+        "source": "list"
+      },
+      {
+        "row": 11,
+        "region_name_id": 9,
+        "region_name": "Sarutabaruta",
+        "zones": [
+          115,
+          116,
+          145,
+          169,
+          192,
+          194
+        ],
+        "source": "list"
+      },
+      {
+        "row": 12,
+        "region_name_id": 10,
+        "region_name": "Kolshushu",
+        "zones": [
+          118,
+          117,
+          198,
+          249,
+          213,
+          3,
+          4
+        ],
+        "source": "list"
+      },
+      {
+        "row": 13,
+        "region_name_id": 11,
+        "region_name": "Aragoneu",
+        "zones": [
+          119,
+          120,
+          200,
+          151,
+          152,
+          7
+        ],
+        "source": "list"
+      },
+      {
+        "row": 14,
+        "region_name_id": 12,
+        "region_name": "Fauregandi",
+        "zones": [
+          111,
+          166,
+          204,
+          9
+        ],
+        "source": "list"
+      },
+      {
+        "row": 15,
+        "region_name_id": 13,
+        "region_name": "Valdeaunia",
+        "zones": [
+          112,
+          161,
+          162,
+          5
+        ],
+        "source": "list"
+      },
+      {
+        "row": 16,
+        "region_name_id": 14,
+        "region_name": "Qufim",
+        "zones": [
+          126,
+          127,
+          158,
+          157,
+          184
+        ],
+        "source": "list"
+      },
+      {
+        "row": 17,
+        "region_name_id": 15,
+        "region_name": "Li'Telor",
+        "zones": [
+          121,
+          122,
+          251,
+          153,
+          154
+        ],
+        "source": "list"
+      },
+      {
+        "row": 18,
+        "region_name_id": 16,
+        "region_name": "Kuzotz",
+        "zones": [
+          114,
+          125,
+          247,
+          208
+        ],
+        "source": "list"
+      },
+      {
+        "row": 19,
+        "region_name_id": 17,
+        "region_name": "Vollbow",
+        "zones": [
+          113,
+          174,
+          128,
+          212
+        ],
+        "source": "list"
+      },
+      {
+        "row": 20,
+        "region_name_id": 18,
+        "region_name": "Elshimo Lowlands",
+        "zones": [
+          123,
+          250,
+          252,
+          176
+        ],
+        "source": "list"
+      },
+      {
+        "row": 21,
+        "region_name_id": 19,
+        "region_name": "Elshimo Uplands",
+        "zones": [
+          124,
+          159,
+          160,
+          205
+        ],
+        "source": "list"
+      },
+      {
+        "row": 22,
+        "region_name_id": 20,
+        "region_name": "Tu'Lia",
+        "zones": [
+          130,
+          177,
+          178
+        ],
+        "source": "list"
+      },
+      {
+        "row": 23,
+        "region_name_id": 21,
+        "region_name": "Dynamis",
+        "zones": [
+          185,
+          186,
+          187,
+          188,
+          134,
+          135,
+          39,
+          40,
+          41,
+          42,
+          294,
+          295,
+          296,
+          297
+        ],
+        "source": "list"
+      },
+      {
+        "row": 24,
+        "region_name_id": 22,
+        "region_name": "Movalpolos",
+        "zones": [
+          11,
+          12
+        ],
+        "source": "list"
+      },
+      {
+        "row": 25,
+        "region_name_id": 23,
+        "region_name": "Tavnazian Marquisate",
+        "zones": [
+          26
+        ],
+        "source": "list"
+      },
+      {
+        "row": 26,
+        "region_name_id": 24,
+        "region_name": "Tavnazian Archipelago",
+        "zones": [
+          24,
+          25,
+          27,
+          28,
+          29,
+          30
+        ],
+        "source": "list"
+      },
+      {
+        "row": 27,
+        "region_name_id": 25,
+        "region_name": "Promyvion",
+        "zones": [
+          16,
+          18,
+          20,
+          22
+        ],
+        "source": "list"
+      },
+      {
+        "row": 28,
+        "region_name_id": 26,
+        "region_name": "Lumoria",
+        "zones": [
+          33,
+          34,
+          35
+        ],
+        "source": "list"
+      },
+      {
+        "row": 29,
+        "region_name_id": 27,
+        "region_name": "Limbus",
+        "zones": [
+          37,
+          38
+        ],
+        "source": "list"
+      },
+      {
+        "row": 30,
+        "region_name_id": 28,
+        "region_name": "Empire of Aht Urhgan",
+        "zones": [],
+        "source": "pointer outside the file image; contents not read"
+      },
+      {
+        "row": 31,
+        "region_name_id": 30,
+        "region_name": "Mamool Ja Savagelands",
+        "zones": [
+          65,
+          51,
+          68
+        ],
+        "source": "list"
+      },
+      {
+        "row": 32,
+        "region_name_id": 31,
+        "region_name": "Halvung Territory",
+        "zones": [
+          62,
+          61
+        ],
+        "source": "list"
+      },
+      {
+        "row": 33,
+        "region_name_id": 32,
+        "region_name": "Arrapago Islands",
+        "zones": [
+          53,
+          79,
+          54,
+          78
+        ],
+        "source": "list"
+      },
+      {
+        "row": 34,
+        "region_name_id": 33,
+        "region_name": "Ruins of Alzadaal",
+        "zones": [
+          72,
+          73,
+          74,
+          75,
+          76,
+          77
+        ],
+        "source": "list"
+      },
+      {
+        "row": 35,
+        "region_name_id": 34,
+        "region_name": null,
+        "zones": [
+          80,
+          81
+        ],
+        "source": "list"
+      },
+      {
+        "row": 36,
+        "region_name_id": 35,
+        "region_name": null,
+        "zones": [
+          82,
+          84,
+          85,
+          86,
+          175
+        ],
+        "source": "list"
+      },
+      {
+        "row": 37,
+        "region_name_id": 36,
+        "region_name": null,
+        "zones": [
+          87,
+          88,
+          89,
+          93
+        ],
+        "source": "list"
+      },
+      {
+        "row": 38,
+        "region_name_id": 37,
+        "region_name": null,
+        "zones": [
+          83,
+          90,
+          91,
+          92,
+          171
+        ],
+        "source": "list"
+      },
+      {
+        "row": 39,
+        "region_name_id": 38,
+        "region_name": null,
+        "zones": [
+          94,
+          95,
+          96,
+          129
+        ],
+        "source": "list"
+      },
+      {
+        "row": 40,
+        "region_name_id": 39,
+        "region_name": null,
+        "zones": [
+          97,
+          98,
+          99,
+          164
+        ],
+        "source": "list"
+      },
+      {
+        "row": 41,
+        "region_name_id": 40,
+        "region_name": null,
+        "zones": [
+          136
+        ],
+        "source": "list"
+      },
+      {
+        "row": 42,
+        "region_name_id": 41,
+        "region_name": null,
+        "zones": [
+          137,
+          138,
+          155,
+          156
+        ],
+        "source": "list"
+      },
+      {
+        "row": 43,
+        "region_name_id": 46,
+        "region_name": null,
+        "zones": [
+          132,
+          15,
+          45,
+          215,
+          216,
+          217,
+          218,
+          253,
+          254
+        ],
+        "source": "list"
+      },
+      {
+        "row": 44,
+        "region_name_id": 47,
+        "region_name": null,
+        "zones": [
+          182,
+          298,
+          279
+        ],
+        "source": "list"
+      },
+      {
+        "row": 45,
+        "region_name_id": 48,
+        "region_name": null,
+        "zones": [
+          43,
+          44,
+          183,
+          287
+        ],
+        "source": "list"
+      },
+      {
+        "row": 46,
+        "region_name_id": 51,
+        "region_name": null,
+        "zones": [
+          260,
+          261,
+          262,
+          263,
+          264,
+          265,
+          266,
+          267,
+          268,
+          269,
+          270,
+          271,
+          272,
+          273,
+          281,
+          282
+        ],
+        "source": "list"
+      },
+      {
+        "row": 47,
+        "region_name_id": 52,
+        "region_name": null,
+        "zones": [
+          274,
+          275,
+          133,
+          189,
+          276,
+          277
+        ],
+        "source": "list"
+      },
+      {
+        "row": 48,
+        "region_name_id": 53,
+        "region_name": null,
+        "zones": [
+          288,
+          289
+        ],
+        "source": "list"
+      },
+      {
+        "row": 49,
+        "region_name_id": 54,
+        "region_name": null,
+        "zones": [
+          291,
+          292
+        ],
+        "source": "list"
+      }
+    ]
+  },
+  "observed": {
+    "frames": [
+      "artifacts/feature-census-o5/map-07-change.png",
+      "artifacts/feature-census-o5/map-08-region.png"
+    ],
+    "spec": "docs/feature-census-october-map.json",
+    "list": "Current Area (Area), San d'Oria [4], Ronfaure [2], Zulkheim [3], Norvallen [1]; more rows below the five visible.",
+    "group": "San d'Oria opens Southern San d'Oria (SSandOria), Northern San d'Oria (NSandOria), Port San d'Oria (PSandOria), Chateau d'Oraguille (ChatdOrag)."
+  },
+  "agreement": [
+    "Rows 0, 6, 7 and 8 carry name ids 0, 4, 5 and 6: San d'Oria, Ronfaure, Zulkheim, Norvallen, in the observed order.",
+    "Row 0 lists zones 230, 231, 232, 233 in the observed order.",
+    "Rows 1 to 5 (Bastok, Windurst, Jeuno, West Aht Urhgan, name id 50) do not appear between San d'Oria and Ronfaure in the frame."
+  ],
+  "count_rule": {
+    "statement": "Inferred, matching all four visible rows: the bracket count is the number of zones in the row whose map record in the zone-map table names a map key item the character holds. A row with count 0 is not listed.",
+    "check": "Character Readability (id 6) held one map key item, 385, when read from the trial database on 2026-11-11. Zone-map key items: row 0 zones all 385 (4); row 6 zones 100, 101 are 385 (2); row 7 zones 103, 102, 248 are 385 (3); row 8 zone 104 is 385 (1); rows 1, 2, 3 have no zone with 385.",
+    "limits": [
+      "The key items were read six days after the frames; no change is known but none was ruled out.",
+      "Zones whose map record names no key item are not shown to count or not count: zone 1 in row 8 names none and the row reads 1.",
+      "Zone 242 has no map record.",
+      "Which zones a group lists when only some are held is not observed: the San d'Oria group had all four."
+    ]
+  },
+  "unknown": [
+    "Region names for ids 34 and above (rows 5 and 35 to 49): ROM/97/48.DAT has 34 strings.",
+    "Row 30 (name id 28): its pointer leaves the file image, so its zones are not read.",
+    "The source of the first row, Current Area (Area), and of the list title.",
+    "Row order beyond the four visible rows is taken from the table, not from a frame.",
+    "Whether the zone order inside a filtered group keeps table order."
+  ]
+}
