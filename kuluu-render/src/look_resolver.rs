@@ -21,7 +21,9 @@ const EQUIP_SLOT_BODY: u8 = 2;
 const EQUIP_SLOT_MAIN: u8 = 6;
 const EQUIP_SLOT_SUB: u8 = 7;
 const EQUIP_SLOT_RANGED: u8 = 8;
-const WEAPON_SLOTS: [u8; 3] = [EQUIP_SLOT_MAIN, EQUIP_SLOT_SUB, EQUIP_SLOT_RANGED];
+/// Slots omitted from a mounted rider's model. The reference keeps the main
+/// weapon sheathed at the hip; the sub and ranged slots are not yet observed.
+const MOUNTED_OMITTED_SLOTS: [u8; 2] = [EQUIP_SLOT_SUB, EQUIP_SLOT_RANGED];
 
 /// The playable look races, HumeM=1..Galka=8: the equipment table rows the look
 /// race byte indexes directly (the non-playable configs map to other rows, see
@@ -302,11 +304,7 @@ pub fn dispatch_look_driven_models(
             let mut slot_trace: [(u8, u16, Option<u32>); 8] = Default::default();
             for (i, &model_id) in slot_models.iter().enumerate() {
                 let slot_index = (i + 1) as u8;
-                // A rider's hands are on the reins, so retail drops the three
-                // weapon slots from the model while mounted
-                // (research/xim poc/ActorModel.kt,
-                // ActorModel.getHiddenSlotIds).
-                let file_id = (!(mounted && WEAPON_SLOTS.contains(&slot_index)))
+                let file_id = (!(mounted && MOUNTED_OMITTED_SLOTS.contains(&slot_index)))
                     .then(|| equipment_dat_id(dll, slot_index, model_id, race))
                     .flatten();
                 slot_trace[i] = (slot_index, model_id, file_id);
@@ -335,9 +333,9 @@ pub fn dispatch_look_driven_models(
                     // slot identity, so pass it separately.
                     body: equipment_dat_id(dll, EQUIP_SLOT_BODY, body, race),
 
-                    // Still resolved while mounted even though the model is
-                    // suppressed: load_pc reads their CIBs for the waist/shield
-                    // motion selectors, which the seat pose still needs.
+                    // Resolved while mounted even when a model is omitted:
+                    // load_pc reads their CIBs for the waist/shield motion
+                    // selectors, which the seat pose still needs.
                     main_weapon: equipment_dat_id(dll, EQUIP_SLOT_MAIN, main, race),
                     sub_weapon: equipment_dat_id(dll, EQUIP_SLOT_SUB, sub, race),
                     sub_model: Some(sub),
@@ -639,12 +637,12 @@ mod tests {
     }
 
     #[test]
-    fn mounted_rider_loses_only_the_weapon_slots() {
-        assert_eq!(WEAPON_SLOTS, [6, 7, 8]);
-        for slot in [1u8, 2, 3, 4, 5] {
+    fn a_mounted_rider_keeps_armour_and_the_main_weapon() {
+        assert_eq!(MOUNTED_OMITTED_SLOTS, [7, 8]);
+        for slot in [1u8, 2, 3, 4, 5, EQUIP_SLOT_MAIN] {
             assert!(
-                !WEAPON_SLOTS.contains(&slot),
-                "slot {slot} is body armour and must still render while mounted"
+                !MOUNTED_OMITTED_SLOTS.contains(&slot),
+                "slot {slot} must still render while mounted"
             );
         }
     }
