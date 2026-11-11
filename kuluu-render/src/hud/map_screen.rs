@@ -48,6 +48,8 @@ const PANEL_LIST_HEIGHT_PCT: f32 = 55.0;
 /// Rows in the reusable panel pool — sized for the wide-scan roster and the
 /// Change Map zone list, which are the longest submode lists.
 pub const PANEL_ROWS: usize = 24;
+/// Marker slots the reference Markers list shows.
+const MARKER_SLOT_ROWS: usize = 10;
 
 const TRACKED_MARKER_PX: f32 = 14.0;
 const TRACKED_MARKER_RING_PX: f32 = 2.0;
@@ -553,18 +555,12 @@ fn panel_rows(
                     is_cursor: false,
                 }];
             }
-            if markers.is_empty() {
-                return vec![PanelRow {
-                    text: "(no markers — Confirm to place)".to_string(),
-                    color: theme::MUTED,
-                    is_cursor: false,
-                }];
-            }
-            markers
-                .iter()
-                .enumerate()
-                .map(|(i, m)| PanelRow {
-                    text: m.label.clone(),
+            // The reference list always shows its marker slots; unused slots
+            // have no text (docs/feature-census-october-map.json map-02).
+            let slots = markers.len().max(MARKER_SLOT_ROWS);
+            (0..slots)
+                .map(|i| PanelRow {
+                    text: markers.get(i).map(|m| m.label.clone()).unwrap_or_default(),
                     color: theme::TEXT,
                     is_cursor: i == cursor,
                 })
@@ -1546,6 +1542,35 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_markers_list_shows_ten_slots_with_the_first_selected() {
+        let state = MapScreenState {
+            mode: MapSubMode::Markers,
+            ..Default::default()
+        };
+        let marker = MapMarker {
+            world: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            label: "Arva".into(),
+        };
+        for (markers, first) in [(vec![], ""), (vec![marker], "Arva")] {
+            let rows = panel_rows(
+                &state,
+                &SceneSnapshot::default(),
+                &markers,
+                &ChangeMapCatalog::default(),
+                &|_| None,
+            );
+            assert_eq!(rows.len(), 10);
+            assert_eq!(rows[0].text, first);
+            assert!(rows[0].is_cursor);
+            assert!(rows[1..].iter().all(|row| row.text.is_empty() && !row.is_cursor));
+        }
+    }
+
+    #[test]
     fn the_map_title_names_the_previewed_zone_before_the_live_zone() {
         let resolver = ZoneNameResolver::new(|zone| match zone {
             234 => Some("Bastok_Mines"),
@@ -1896,18 +1921,6 @@ mod tests {
         let rows = panel_rows(&state, &snap, &[], &ChangeMapCatalog::default(), &|_| None);
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].text, "Name: Camp_");
-    }
-
-    #[test]
-    fn empty_markers_shows_placement_hint() {
-        let state = MapScreenState {
-            mode: MapSubMode::Markers,
-            ..Default::default()
-        };
-        let snap = SceneSnapshot::default();
-        let rows = panel_rows(&state, &snap, &[], &ChangeMapCatalog::default(), &|_| None);
-        assert_eq!(rows.len(), 1);
-        assert!(!rows[0].is_cursor);
     }
 
     /// Headless draw-level proof for event 503 (Southern San d'Oria new-character
