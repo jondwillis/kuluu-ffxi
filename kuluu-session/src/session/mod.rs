@@ -2224,7 +2224,9 @@ fn handle_sub_packet(
             if let Ok(m) = decode::SystemMessage::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
-                let line = build_system_message_line(m);
+                let line = sysmes
+                    .system_message(&m)
+                    .unwrap_or_else(|| build_system_message_line(m));
 
                 if m.message_id <= 4 {
                     tracing::info!(

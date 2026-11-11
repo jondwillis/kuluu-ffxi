@@ -58,6 +58,41 @@ impl SysMesResolver {
             .filter(|n| !n.is_empty())
             .unwrap_or_else(|| item_name(item_id))
     }
+
+    /// A server system message composed from the game's own table, for an
+    /// id the vocabulary table lacks. The first parameter also fills the
+    /// item slot with the plural log name: the reference prints message 39
+    /// as "You don't have any bunches of gysahl greens."
+    pub(super) fn system_message(
+        &mut self,
+        message: &ffxi_proto::decode::SystemMessage,
+    ) -> Option<ChatLine> {
+        if ffxi_vocab::msg_system::lookup(message.message_id).is_some() {
+            return None;
+        }
+        let item = u16::try_from(message.para)
+            .ok()
+            .and_then(|id| self.plural_log_name(id));
+        let mut params = SysMesParams::default();
+        params.numbers[0] = i64::from(message.para);
+        params.numbers[1] = i64::from(message.para2);
+        params.items[0] = item.as_deref();
+        let line = self
+            .table()?
+            .message(usize::from(message.message_id), &params)?;
+        let mut lines = chat_lines(&line);
+        (lines.len() == 1).then(|| lines.remove(0))
+    }
+
+    fn plural_log_name(&mut self, item_id: u16) -> Option<String> {
+        let root = self.root.as_ref();
+        self.items
+            .get_or_insert_with(|| root.map(|r| ffxi_dat::item_dat::ItemTable::open(r.root())))
+            .as_ref()
+            .and_then(|t| t.lookup(item_id))
+            .map(|i| i.log_name_plural)
+            .filter(|n| !n.is_empty())
+    }
 }
 
 /// The session task's own view of the pool. s2c 0x0D3 names only a slot index,
@@ -297,6 +332,29 @@ fn entry_to_state(e: TrophyEntryKind) -> TreasureEntry {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_system_message_outside_the_vocabulary_composes_from_the_game_table() {
+        const NO_ITEM_MESSAGE: u16 = 39;
+        const GYSAHL_GREENS: u32 = 4545;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        assert!(ffxi_vocab::msg_system::lookup(NO_ITEM_MESSAGE).is_none());
+        let mut resolver = SysMesResolver::new(Some(std::sync::Arc::new(root)));
+        let line = resolver
+            .system_message(&ffxi_proto::decode::SystemMessage {
+                para: GYSAHL_GREENS,
+                para2: 0,
+                message_id: NO_ITEM_MESSAGE,
+            })
+            .expect("entry 39 composes");
+        assert_eq!(line.text, "You don't have any bunches of gysahl greens.");
+        assert!(line
+            .spans
+            .iter()
+            .any(|s| s.kind == ChatSpanKind::Item && s.text == "bunches of gysahl greens"));
+    }
 
     fn line_with(text: &str, item: &str) -> SysMesLine {
         SysMesLine {
