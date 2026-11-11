@@ -170,15 +170,17 @@
     "matched": [
       "Local name at the staged pose: letter cores span x 551.5..779 (reference 552..779); mark to first letter 23.5 px (reference 24).",
       "Local name at full zoom out: x 551.5..779 (reference 552..779).",
+      "Local name with its mark at full zoom in: x 506..778.5 (reference 506..779).",
       "Distant NPC names at full zoom out: Isakoth 63.5 px wide (reference 63); Atmacite Refiner 111.5 px (reference 112); Voidwatch Officer 124 px (reference 119, overlapped).",
       "Letter shapes and lean, by inspection of measure/native-v2-vs-ref-name.png and measure/far-ref-top-native-bottom.png."
     ],
     "different": [
       "The native capture has two device pixels per logical pixel, so the letter art is magnified and reads softer and lighter than the 1280x720 reference frame. A capture at one device pixel per logical pixel was not available.",
-      "The native camera sits slightly differently at full zoom out; distant names are displaced by up to 30 px while their sizes agree."
+      "The native camera sits slightly differently at full zoom out; distant names are displaced by up to 30 px while their sizes agree.",
+      "The native name sits about 10 px higher on screen than the reference at the staged pose and at full zoom in (letter rows 219..231 against 229..241 at the staged pose). kuluu-next-pcc9 owns the anchor height."
     ],
     "unverified": [
-      "Near zoom, other aspect ratios, PC names other than the local player, names with an HP bar, and the target pulse with the new lettering."
+      "Other aspect ratios, PC names other than the local player, names with an HP bar, and the target pulse with the new lettering."
     ],
     "cleanup": "Native trials native-v1 and native-v2 exited with code 0; account 1004 offline; character row restored."
   }
