@@ -705,13 +705,17 @@ mod tests {
     }
 
     fn policy_app(data: SceneSnapshot) -> (App, std::path::PathBuf) {
+        // Parallel tests can read the same clock value, so a counter names
+        // the directory.
+        static NEXT_DIR: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
         let path = std::env::temp_dir().join(format!(
-            "kuluu-view-house-order-{}-{}",
+            "kuluu-view-house-order-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
-                .as_nanos()
+                .as_nanos(),
+            NEXT_DIR.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
         ));
         std::fs::create_dir(&path).unwrap();
         std::fs::write(path.join("VTABLE.DAT"), [1]).unwrap();
