@@ -9,6 +9,7 @@ pub mod casting_time;
 pub mod catalogue_layout;
 pub mod catalogue_menu;
 pub mod chat_input;
+pub mod chat_mode_label;
 pub mod chat_panel;
 pub mod check_view;
 pub mod chrome;
@@ -623,6 +624,7 @@ impl Plugin for HudPlugin {
 pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut App, schedule: L) {
     app.add_plugins(equipment_screen::EquipmentUiPlugin::new(schedule.clone()));
     app.add_plugins(menu_help_bar::MenuHelpBarPlugin::new(schedule.clone()));
+    app.add_plugins(chat_mode_label::ChatModeLabelPlugin::new(schedule.clone()));
     app.add_systems(
         schedule.clone(),
         (
