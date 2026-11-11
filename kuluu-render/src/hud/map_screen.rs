@@ -1474,7 +1474,8 @@ pub(crate) fn update_map_panel(
         if node.right != right {
             node.right = right;
         }
-        let height = if map_state.mode == MapSubMode::Command {
+        // The ten marker slots never scroll, so that list is content-sized too.
+        let height = if matches!(map_state.mode, MapSubMode::Command | MapSubMode::Markers) {
             Val::Auto
         } else {
             Val::Percent(PANEL_LIST_HEIGHT_PCT)
