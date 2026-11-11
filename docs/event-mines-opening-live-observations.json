@@ -131,5 +131,34 @@
       "Whether the client waits for each answer or only paces the requests.",
       "Whether the trailing request for the player follows every event."
     ]
+  },
+  "native_after_correction": {
+    "source_commits": [
+      "de22111",
+      "9cc8c7f",
+      "this commit"
+    ],
+    "trials": "native-v22-mines1 (item article, zone request), native-v23-mines-actors (actor requests), native-v25-body (player body follows the event). Same staged row, settings and inputs as native-v21-mines1.",
+    "matched": [
+      "The coupon line prints: It's an adventurer coupon.",
+      "No zone change request and no stray chat line during the event.",
+      "22 actor requests leave before the event; the world stays visible about 9 s, then the first fade.",
+      "All 21 event actors exist; no actor move lacks its actor.",
+      "The player walks through the narration shots and stands in the foreground of the dialogue shots.",
+      "Shot subjects equal the reference in the inspected frames: street with the player, Metalworks front, Wahid's doorway, the arch, the mine scaffold, the stairs, the gate dialogue."
+    ],
+    "still_open": [
+      "kuluu-next-f6s0.18.30 (subtitle presentation and HUD hiding)",
+      "kuluu-next-f6s0.18.31 (item colour and other item forms)",
+      "Hani was not identified in the two inspected native dialogue frames where the reference shows her; not compared frame by frame.",
+      "No pixel, pose or timing parity is claimed for the shots."
+    ],
+    "inspected_native_frames": [
+      "native-v23-mines-actors/20-sheet.png",
+      "native-v23-mines-actors/30-sheet.png",
+      "native-v25-body/30-sheet.png",
+      "native-v25-body/40-sheet.png"
+    ],
+    "cleanup": "All native trials exited with code 0; account offline; character row restored by UPDATE; item 536 removed with !delitem."
   }
 }

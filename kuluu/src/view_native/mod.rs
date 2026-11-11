@@ -734,8 +734,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             input::stair_capture_system,
         )
             .chain()
-            .run_if(in_state(AppPhase::InGame))
-            .run_if(kuluu_render::cutscene::player_camera_allowed),
+            .run_if(in_state(AppPhase::InGame)),
     );
     app.add_systems(
         Update,
