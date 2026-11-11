@@ -30,6 +30,25 @@ const MOUNTED_OMITTED_SLOTS: [u8; 2] = [EQUIP_SLOT_SUB, EQUIP_SLOT_RANGED];
 /// `MainDll::equipment_model_index`).
 pub const PC_LOOK_RACES: std::ops::RangeInclusive<u8> = 1..=8;
 
+/// The child look races. Bastok Mines NPCs Roh Latteh (29) and Valeri (31) carry
+/// them with equipped looks.
+const CHILD_LOOK_RACES: std::ops::RangeInclusive<u8> = 29..=31;
+/// Look race minus this is the equipment table row for the child races. In the
+/// 30261006_0 FFXiMain.dll, rows 9..=11 hold 64-entry slot bands whose files
+/// adjoin the config files that races 30, 31 and 29 name (29912, 30304, 30696).
+const CHILD_EQUIPMENT_ROW_OFFSET: u8 = 20;
+
+/// The equipment table row for a look race that carries an equipped look.
+fn equipment_table_row(race: u8) -> Option<u8> {
+    if PC_LOOK_RACES.contains(&race) {
+        Some(race)
+    } else if CHILD_LOOK_RACES.contains(&race) {
+        Some(race - CHILD_EQUIPMENT_ROW_OFFSET)
+    } else {
+        None
+    }
+}
+
 const EQUIP_SLOT_ID_SHIFT: u32 = 12;
 const EQUIP_SLOT_ID_SLOT_MASK: u16 = 0xF;
 const EQUIP_SLOT_ID_MODEL_MASK: u16 = 0x0FFF;
@@ -55,22 +74,20 @@ pub fn npc_dat_id(modelid: u16) -> u32 {
 }
 
 /// Model DAT for one retail equipment slot (1 head .. 8 ranged) of a playable
-/// race, from the FFXiMain.dll equipment lookup table
+/// or child race, from the FFXiMain.dll equipment lookup table
 /// (`MainDll::equipment_model_index`; the look race byte is the table row for
 /// the playable races). A model id past the slot's bands renders the slot's
 /// model 0 instead of dropping the part: retail's "wrong GRP number" clamp
 /// (research/XIClient/src/XIClient/source/World/Actor/SkeletalMeshActor.cpp
-/// SkeletalMeshActor::SetEquipModel). A race outside [`PC_LOOK_RACES`] is `None`.
+/// SkeletalMeshActor::SetEquipModel). A race with no equipment row is `None`.
 pub fn equipment_dat_id(dll: &MainDll, slot_index: u8, model_id: u16, race: u8) -> Option<u32> {
-    if slot_index == EQUIP_SLOT_FACE
-        || slot_index > EQUIP_SLOT_RANGED
-        || !PC_LOOK_RACES.contains(&race)
-    {
+    if slot_index == EQUIP_SLOT_FACE || slot_index > EQUIP_SLOT_RANGED {
         return None;
     }
+    let row = equipment_table_row(race)?;
     let model_id = model_id & EQUIP_SLOT_ID_MODEL_MASK;
-    dll.equipment_model_index(race, slot_index, model_id)
-        .or_else(|| dll.equipment_model_index(race, slot_index, 0))
+    dll.equipment_model_index(row, slot_index, model_id)
+        .or_else(|| dll.equipment_model_index(row, slot_index, 0))
 }
 
 // .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Offhand appearance classification is build-scoped
@@ -106,11 +123,9 @@ pub fn equipment_slot_dat_id(dll: &MainDll, slot_id: u16, race: u8) -> Option<u3
 /// stylist spans the full row; xim EquipmentModelTable.getItemModelPath indexes
 /// the Face slot directly the same way.
 pub fn face_dat_id(dll: &MainDll, face: u8, race: u8) -> Option<u32> {
-    if !PC_LOOK_RACES.contains(&race) {
-        return None;
-    }
-    let face_zero = dll.equipment_model_index(race, EQUIP_SLOT_FACE, 0)?;
-    match dll.equipment_model_index(race, EQUIP_SLOT_FACE, u16::from(face)) {
+    let row = equipment_table_row(race)?;
+    let face_zero = dll.equipment_model_index(row, EQUIP_SLOT_FACE, 0)?;
+    match dll.equipment_model_index(row, EQUIP_SLOT_FACE, u16::from(face)) {
         Some(file_id) => Some(file_id),
         None => {
             // Retail clamp: an id past the slot's table renders model 0, never a
@@ -302,7 +317,7 @@ pub fn dispatch_look_driven_models(
                 equipment.push(file_id);
             } else {
                 warn!(
-                    "pc face unresolved (entity {}): race {} is not a PC race (face {}) -- head/hair will not render",
+                    "pc face unresolved (entity {}): race {} has no equipment row (face {}) -- head/hair will not render",
                     we.id, race, face
                 );
             }
@@ -427,7 +442,10 @@ mod tests {
     const DLL_EQUIPMENT_TABLE_AT: usize = DLL_SCAN_START + 0x1000;
     const HUME_M_FACE_BASE: u32 = DLL_EQUIPMENT_MARKER.swap_bytes();
 
-    /// `rows`: `(race, slot, bands)` with bands as the `(first_file_id, count)`
+    /// The playable rows and the three child rows after them.
+    const SYNTHETIC_TABLE_ROWS: usize = 11;
+
+    /// `rows`: `(table row, slot, bands)` with bands as the `(first_file_id, count)`
     /// pairs the table stores.
     struct SyntheticDll {
         dir: std::path::PathBuf,
@@ -439,7 +457,7 @@ mod tests {
             let mut bytes = vec![
                 0u8;
                 DLL_EQUIPMENT_TABLE_AT
-                    + DLL_EQUIPMENT_RACE_STRIDE * PC_LOOK_RACES.count()
+                    + DLL_EQUIPMENT_RACE_STRIDE * SYNTHETIC_TABLE_ROWS
             ];
             bytes[DLL_SCAN_START..DLL_SCAN_START + 4]
                 .copy_from_slice(&DLL_WEAPON_SKILL_MARKER.to_be_bytes());
@@ -504,6 +522,27 @@ mod tests {
                 (6, 0, &[(22952, 32)]),
             ],
         )
+    }
+
+    // The bands are the 30261006_0 values for rows 9 and 11.
+    #[test]
+    fn child_look_races_read_the_rows_after_the_playable_races() {
+        let dll = SyntheticDll::new(
+            "child-rows",
+            &[
+                (1, 0, &[(HUME_M_FACE_BASE, 32)]),
+                (9, 0, &[(30376, 64)]),
+                (9, 2, &[(30312, 64)]),
+                (11, 0, &[(29984, 64)]),
+                (11, 2, &[(29920, 64)]),
+            ],
+        );
+        assert_eq!(face_dat_id(&dll.dll, 0, 29), Some(30376));
+        assert_eq!(face_dat_id(&dll.dll, 20, 31), Some(30004));
+        assert_eq!(equipment_slot_dat_id(&dll.dll, 8212, 31), Some(29940));
+        assert_eq!(equipment_slot_dat_id(&dll.dll, 8199, 29), Some(30319));
+        assert_eq!(face_dat_id(&dll.dll, 0, 28), None);
+        assert_eq!(equipment_slot_dat_id(&dll.dll, 8212, 32), None);
     }
 
     #[test]

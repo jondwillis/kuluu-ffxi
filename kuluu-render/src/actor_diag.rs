@@ -88,7 +88,7 @@ fn probe_textures(node: &ChunkNode<'_>, out: &mut Vec<TextureProbe>) {
 fn face_lines(root: &DatRoot, face: u8, race: u8, lines: &mut Vec<String>) {
     let Some(fid) = resolve_face(face, race) else {
         lines.push(format!(
-            "  face: UNRESOLVED (race {race} is not a PC race) -> no head/hair"
+            "  face: UNRESOLVED (race {race} has no equipment row) -> no head/hair"
         ));
         return;
     };
