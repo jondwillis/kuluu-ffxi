@@ -166,9 +166,15 @@ fn start_whole_actor_fade(
     mut published: MessageReader<ActorLookPublished>,
     available: Option<Res<EnhancedActorArrivalAvailable>>,
     settings: Option<Res<GraphicsSettings>>,
+    fading: Query<(), With<WholeActorFade>>,
 ) {
     let baseline = !enhanced_selected(available.as_deref(), settings.as_deref());
     for look in published.read() {
+        // A rider that only mounts or dismounts stays opaque. A fade already
+        // in progress restarts, because its parts belonged to the old root.
+        if look.seat_change_only && !fading.contains(look.wire_entity) {
+            continue;
+        }
         let mut wire = commands.entity(look.wire_entity);
         wire.try_remove::<WholeActorFade>();
         if baseline {
@@ -394,10 +400,14 @@ fn start_morph_in(
     mut published: MessageReader<ActorLookPublished>,
     settings: Option<Res<GraphicsSettings>>,
     actors: Query<&FfxiRenderActor>,
+    morphing: Query<(), With<MorphIn>>,
     mut registry: ResMut<FfxiSkinRegistry>,
 ) {
     let enhanced = settings.is_some_and(|s| s.enhanced_actor_arrival);
     for look in published.read() {
+        if look.seat_change_only && !morphing.contains(look.wire_entity) {
+            continue;
+        }
         let mut wire = commands.entity(look.wire_entity);
         wire.try_remove::<MorphIn>();
         if !enhanced {
@@ -491,6 +501,7 @@ mod tests {
         app.world_mut().write_message(ActorLookPublished {
             wire_entity,
             actor_root,
+            seat_change_only: false,
         });
         app.update();
     }
@@ -616,6 +627,50 @@ mod tests {
                 1.0
             );
         }
+    }
+
+    fn publish_seat_change(app: &mut App, wire_entity: Entity, actor_root: Entity) {
+        app.world_mut().write_message(ActorLookPublished {
+            wire_entity,
+            actor_root,
+            seat_change_only: true,
+        });
+        app.update();
+    }
+
+    #[test]
+    fn a_settled_rider_stays_opaque_when_only_the_seat_changes() {
+        for enhanced in [false, true] {
+            let mut app = arrival_app(ActorArrivalPlugins, enhanced);
+            let wire = app.world_mut().spawn_empty().id();
+            let (root, parts) = spawn_actor(&mut app);
+            publish_seat_change(&mut app, wire, root);
+
+            assert!(app.world().get::<WholeActorFade>(wire).is_none());
+            assert!(app.world().get::<MorphIn>(wire).is_none());
+            assert_opaque(&mut app, &parts);
+        }
+    }
+
+    #[test]
+    fn a_seat_change_during_a_fade_restarts_the_ramp_on_the_new_root() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        let wire = app.world_mut().spawn_empty().id();
+        let (old_root, _) = spawn_actor(&mut app);
+        publish(&mut app, wire, old_root);
+        for _ in 0..5 {
+            next_frame(&mut app);
+        }
+        let (new_root, mut parts) = spawn_actor(&mut app);
+        parts.sort();
+        app.world_mut().entity_mut(old_root).despawn();
+        publish_seat_change(&mut app, wire, new_root);
+
+        assert_eq!(
+            app.world().get::<WholeActorFade>(wire).unwrap().actor_root,
+            new_root
+        );
+        assert_eq!(depth_draws(&mut app), parts);
     }
 
     #[test]

@@ -101,7 +101,14 @@ pub struct FfxiRenderRoot(pub Entity);
 pub struct ActorLookPublished {
     pub wire_entity: Entity,
     pub actor_root: Entity,
+    /// The look replaces one that differs only in the PC seat state (mounted or
+    /// on foot). The reference keeps such a rider opaque.
+    pub seat_change_only: bool,
 }
+
+/// Key of the look a wire entity currently shows.
+#[derive(Component)]
+pub struct PublishedLookKey(ActorPrepKey);
 
 // The skeleton domain ticks at half the routine clock (research/xim poc/ActorManager.kt updateAll);
 // every `half_frames()`/`* 0.5` conversion in this module is that same 2:1 bridge.
@@ -549,6 +556,62 @@ pub enum ActorPrepKey {
         mipmaps: bool,
         anisotropy: u16,
     },
+}
+
+impl ActorPrepKey {
+    /// Both keys describe one PC appearance and differ only in the seat state.
+    /// A mounted look omits the weapon models, which are the last entries of
+    /// the equipment list, so one list is a prefix of the other.
+    fn differs_only_in_seat(&self, other: &Self) -> bool {
+        let (
+            Self::Pc {
+                race,
+                graph_size,
+                npc_motion,
+                mounted,
+                equipment,
+                body,
+                sub_model,
+                mipmaps,
+                anisotropy,
+                main_weapon: _,
+                sub_weapon: _,
+            },
+            Self::Pc {
+                race: other_race,
+                graph_size: other_graph_size,
+                npc_motion: other_npc_motion,
+                mounted: other_mounted,
+                equipment: other_equipment,
+                body: other_body,
+                sub_model: other_sub_model,
+                mipmaps: other_mipmaps,
+                anisotropy: other_anisotropy,
+                main_weapon: _,
+                sub_weapon: _,
+            },
+        ) = (self, other)
+        else {
+            return false;
+        };
+        let (seated, standing) = if *mounted {
+            (equipment, other_equipment)
+        } else {
+            (other_equipment, equipment)
+        };
+        mounted != other_mounted
+            && standing.starts_with(seated)
+            && (race, graph_size, npc_motion, body, sub_model, mipmaps, anisotropy)
+                == (
+                    other_race,
+                    other_graph_size,
+                    other_npc_motion,
+                    other_body,
+                    other_sub_model,
+                    other_mipmaps,
+                    other_anisotropy,
+                )
+    }
 }
 
 fn actor_model_scale(subject: &ActorSubject, cib: Option<Cib>) -> f32 {
@@ -5713,6 +5776,7 @@ pub fn poll_load_actor_tasks(
     entity_mesh: Option<Res<crate::scene::EntityMesh>>,
     mut in_flight: ResMut<ActorLoadInFlight>,
     q_existing: Query<&FfxiRenderRoot>,
+    q_published_key: Query<&PublishedLookKey>,
     gpu_assets: Option<Res<crate::gpu_assets::GpuAssetResidency>>,
     mut published: MessageWriter<ActorLookPublished>,
 ) {
@@ -5850,9 +5914,19 @@ pub fn poll_load_actor_tasks(
         commands
             .entity(wire_entity)
             .try_insert(FfxiRenderRoot(root));
+        let seat_change_only = key.as_ref().is_some_and(|key| {
+            q_published_key
+                .get(wire_entity)
+                .is_ok_and(|before| key.differs_only_in_seat(&before.0))
+        });
+        match key.clone() {
+            Some(key) => commands.entity(wire_entity).try_insert(PublishedLookKey(key)),
+            None => commands.entity(wire_entity).try_remove::<PublishedLookKey>(),
+        };
         published.write(ActorLookPublished {
             wire_entity,
             actor_root: root,
+            seat_change_only,
         });
 
         // Animated mob extents need their own camera/picking policy (BakedActor, scene.rs);
@@ -7950,6 +8024,7 @@ mod mesh_dedup_tests {
             [ActorLookPublished {
                 wire_entity: wire,
                 actor_root: root,
+                seat_change_only: false,
             }]
         );
         let actor = app.world().get::<FfxiRenderActor>(root).unwrap();
@@ -15088,6 +15163,65 @@ mod skin_slab_tests {
         assert_eq!(world_pose.len(), joints);
         let reg = app.world().resource::<FfxiSkinRegistry>();
         assert_eq!(&reg.skin(slot).joints.matrices[..joints], &world_pose[..]);
+    }
+}
+
+#[cfg(test)]
+mod look_key_tests {
+    use super::*;
+
+    fn pc_key(mounted: bool, body: u32) -> ActorPrepKey {
+        ActorPrepKey::Pc {
+            race: 1,
+            graph_size: 1,
+            npc_motion: false,
+            mounted,
+            equipment: vec![body],
+            body: Some(body),
+            main_weapon: None,
+            sub_weapon: None,
+            sub_model: None,
+            mipmaps: true,
+            anisotropy: 1,
+        }
+    }
+
+    #[test]
+    fn only_a_seat_change_of_one_pc_appearance_counts_as_seat_only() {
+        assert!(pc_key(true, 8).differs_only_in_seat(&pc_key(false, 8)));
+        assert!(pc_key(false, 8).differs_only_in_seat(&pc_key(true, 8)));
+        assert!(!pc_key(true, 8).differs_only_in_seat(&pc_key(true, 8)));
+        assert!(!pc_key(true, 9).differs_only_in_seat(&pc_key(false, 8)));
+        let mut armed = pc_key(false, 8);
+        if let ActorPrepKey::Pc {
+            equipment,
+            main_weapon,
+            ..
+        } = &mut armed
+        {
+            equipment.push(77);
+            *main_weapon = Some(77);
+        }
+        assert!(pc_key(true, 8).differs_only_in_seat(&armed));
+        assert!(armed.differs_only_in_seat(&pc_key(true, 8)));
+        let mut armed = pc_key(false, 8);
+        if let ActorPrepKey::Pc {
+            equipment,
+            main_weapon,
+            ..
+        } = &mut armed
+        {
+            equipment.push(77);
+            *main_weapon = Some(77);
+        }
+        assert!(pc_key(true, 8).differs_only_in_seat(&armed));
+        assert!(armed.differs_only_in_seat(&pc_key(true, 8)));
+        let mount = ActorPrepKey::Mount {
+            race: 1,
+            mipmaps: true,
+            anisotropy: 1,
+        };
+        assert!(!mount.differs_only_in_seat(&pc_key(false, 8)));
     }
 }
 
