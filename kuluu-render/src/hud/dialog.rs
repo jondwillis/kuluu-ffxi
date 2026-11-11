@@ -84,12 +84,22 @@ pub enum CentredDialogScope {
 impl CentredDialogScope {
     /// Whether the centred panel is the presentation owner of `dialog`.
     ///
-    /// A hidden HUD hides the chat log, which carries the other owner's
-    /// message text, so the panel presents every frame while `hud_hidden`.
-    /// The reference presentation under a hidden HUD was not observed.
+    /// A hidden HUD hides the chat log and the selection window. The
+    /// baseline then draws messages as subtitles ([`subtitle_frame`]). The
+    /// reference selection under a hidden HUD was not observed, so the panel
+    /// presents it.
     pub fn presents(self, dialog: &DialogState, hud_hidden: bool) -> bool {
-        self == Self::AllFrames || hud_hidden || !chat_and_query_frame(dialog)
+        self == Self::AllFrames
+            || !chat_and_query_frame(dialog)
+            || (hud_hidden && !subtitle_frame(dialog, hud_hidden))
     }
+}
+
+/// Frames the reference was observed to draw as unboxed text over the scene:
+/// authored messages without a selection while the HUD is hidden
+/// (docs/event-mines-opening-live-observations.json).
+pub fn subtitle_frame(dialog: &DialogState, hud_hidden: bool) -> bool {
+    hud_hidden && chat_and_query_frame(dialog) && dialog.choices.is_empty()
 }
 
 /// Frames the reference was observed to present as chat-log text and a
@@ -550,10 +560,15 @@ fn format_body(d: &DialogState, cursor: Option<u32>, entry: Option<&str>) -> Str
 }
 
 #[cfg(test)]
+pub(crate) fn test_dialog() -> DialogState {
+    tests::d()
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
-    fn d() -> DialogState {
+    pub(super) fn d() -> DialogState {
         DialogState {
             event_id: 0xDEAD_BEEF,
             npc_id: 0x1234,

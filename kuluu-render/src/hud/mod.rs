@@ -23,6 +23,7 @@ pub mod detail_badges;
 pub mod diagnostics;
 pub mod dialog;
 pub mod event_query;
+pub mod event_subtitle;
 pub mod digit_spinner;
 pub mod entity_hover_card;
 pub mod equipment_screen;

@@ -87,6 +87,9 @@ impl BaselineEventDialogPlugin {
 impl Plugin for BaselineEventDialogPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(CentredDialogScope::UnobservedKinds)
+            .add_plugins(
+                crate::hud::event_subtitle::BaselineEventSubtitlePlugin::new(self.spawn_schedule),
+            )
             .init_resource::<ChatPromptLine>()
             .init_resource::<EventQueryViewport>()
             .add_systems(self.spawn_schedule, spawn_event_query_window)

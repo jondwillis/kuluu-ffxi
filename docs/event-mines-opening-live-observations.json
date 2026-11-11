@@ -148,7 +148,6 @@
       "Shot subjects equal the reference in the inspected frames: street with the player, Metalworks front, Wahid's doorway, the arch, the mine scaffold, the stairs, the gate dialogue."
     ],
     "still_open": [
-      "kuluu-next-f6s0.18.30 (subtitle presentation and HUD hiding)",
       "kuluu-next-f6s0.18.31 (item colour and other item forms)",
       "Hani was not identified in the two inspected native dialogue frames where the reference shows her; not compared frame by frame.",
       "No pixel, pose or timing parity is claimed for the shots."
@@ -160,5 +159,11 @@
       "native-v25-body/40-sheet.png"
     ],
     "cleanup": "All native trials exited with code 0; account offline; character row restored by UPDATE; item 536 removed with !delitem."
+  },
+  "subtitles": {
+    "reference": "1280x720 frames reference-v10-mines1/30-cs-03, -09 and -19. Unboxed white text with a dark edge. Left edge at x 85. First line glyph rows start at y 345 for two-line and four-line messages. Line pitch 16 px. The HUD and the chat log are hidden.",
+    "native_after": "native-v26-subtitle/30-cs-04 and -22, measured at half of the 2x capture: left edge 85 to 86, line starts 344.5, 360.5, 376.5, 393.5. No box.",
+    "scope": "Message frames without a selection while the HUD is hidden. A selection under a hidden HUD was not observed.",
+    "not_matched": "Typeface. Native uses its HUD font."
   }
 }
