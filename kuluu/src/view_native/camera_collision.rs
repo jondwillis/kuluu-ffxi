@@ -495,7 +495,13 @@ pub fn resolve_camera(
         *smoothed_effective = None;
         *leash_state = LeashState::default();
         chase.yaw = yaw_for_heading(scene_state.snapshot.self_pos.heading);
-        chase.synced_initial = true;
+        // The self actor can exist before the zone-in placement lands, so the
+        // yaw follows the heading while the session is still entering the zone
+        // (kuluu-next-yaq3).
+        chase.synced_initial = !matches!(
+            scene_state.snapshot.stage,
+            kuluu_snapshot::Stage::MapBootstrap | kuluu_snapshot::Stage::Zoning
+        );
     }
 
     let player_pos = self_t.translation;
@@ -2193,6 +2199,41 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// The server can place the player after the self actor appears; the eye
+    /// must start behind the placed heading (kuluu-next-yaq3).
+    #[test]
+    fn the_initial_yaw_follows_the_heading_until_zone_entry() {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .insert_resource(CameraMode::Chase)
+            .init_resource::<kuluu_render::GraphicsSettings>()
+            .init_resource::<SceneState>()
+            .init_resource::<ZoneCollisionBvh>()
+            .init_resource::<kuluu_render::camera::CameraStepSmoothing>()
+            .init_resource::<kuluu_render::cutscene::CutsceneMode>()
+            .init_resource::<kuluu_render::lock_on::LockOn>()
+            .init_resource::<kuluu_render::ViewFov>()
+            .init_resource::<ChaseCamera>()
+            .add_systems(Update, resolve_camera);
+        app.world_mut().spawn((IsSelf, Transform::default()));
+        app.world_mut().spawn((OperatorCamera, Transform::default()));
+        let mut enter = |app: &mut App, heading: u8, stage| {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.snapshot.self_pos.heading = heading;
+            state.snapshot.stage = stage;
+            app.world_mut().run_schedule(Update);
+            app.world().resource::<ChaseCamera>().yaw
+        };
+        use kuluu_snapshot::Stage;
+        let near = |yaw: f32, heading: u8| (yaw - yaw_for_heading(heading)).abs() < 1e-4;
+        assert!(near(enter(&mut app, 0, Stage::Zoning), 0));
+        assert!(near(enter(&mut app, 192, Stage::InZone), 192));
+        assert!(
+            near(enter(&mut app, 64, Stage::InZone), 192),
+            "a later heading leaves the eye alone"
+        );
     }
 
     /// The behind-the-target case: a wide gap turns at the constant max rate,
