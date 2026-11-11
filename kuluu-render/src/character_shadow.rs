@@ -30,7 +30,7 @@ use bevy::render::render_resource::{
 use bevy::shader::ShaderRef;
 
 use crate::camera::OperatorCamera;
-use crate::components::IsSelf;
+use crate::components::{IsSelf, WorldEntity};
 use crate::dat_mzb::MzbCollisionGeometry;
 use crate::ffxi_actor_render::FfxiActorMeshChild;
 use crate::scene::BakedActor;
@@ -457,17 +457,33 @@ fn load_shadow_assets(
     });
 }
 
-/// Puts the player's own actor meshes on the silhouette layer as well as the world layer,
-/// and takes every other actor's meshes off it.
+/// The actor of the mount that the player rides, when one is drawn.
+fn self_mount_actor(
+    selves: &Query<&WorldEntity, (With<BakedActor>, With<IsSelf>)>,
+    mounts: &Query<(Entity, &WorldEntity), (With<BakedActor>, Without<IsSelf>)>,
+) -> Option<Entity> {
+    let mount_id = crate::scene::mount_actor_id(selves.single().ok()?.id);
+    mounts
+        .iter()
+        .find_map(|(entity, world)| (world.id == mount_id).then_some(entity))
+}
+
+/// Puts the meshes of the player's own actor and ridden mount on the silhouette layer as
+/// well as the world layer, and takes every other actor's meshes off it.
 fn tag_silhouette_meshes(
     mut commands: Commands,
     meshes: Query<(Entity, Option<&RenderLayers>), With<FfxiActorMeshChild>>,
     parents: Query<&ChildOf>,
     selves: Query<(), (With<BakedActor>, With<IsSelf>)>,
+    self_worlds: Query<&WorldEntity, (With<BakedActor>, With<IsSelf>)>,
+    mounts: Query<(Entity, &WorldEntity), (With<BakedActor>, Without<IsSelf>)>,
 ) {
     let silhouette_layers = RenderLayers::from_layers(&[0, CHARACTER_SHADOW_LAYER]);
+    let mount = self_mount_actor(&self_worlds, &mounts);
     for (entity, layers) in &meshes {
-        let is_self = parents.iter_ancestors(entity).any(|a| selves.contains(a));
+        let is_self = parents
+            .iter_ancestors(entity)
+            .any(|a| selves.contains(a) || Some(a) == mount);
         let tagged =
             layers.is_some_and(|l| l.intersects(&RenderLayers::layer(CHARACTER_SHADOW_LAYER)));
         if is_self && !tagged {
@@ -533,6 +549,8 @@ fn update_character_shadows(
         With<FfxiActorMeshChild>,
     >,
     parents: Query<&ChildOf>,
+    self_worlds: Query<&WorldEntity, (With<BakedActor>, With<IsSelf>)>,
+    mounts: Query<(Entity, &WorldEntity), (With<BakedActor>, Without<IsSelf>)>,
     mut visibility: Query<&mut Visibility>,
     mut cameras: Query<(&mut Camera, &mut Transform)>,
 ) {
@@ -575,13 +593,21 @@ fn update_character_shadows(
         }
     }
 
+    // The ridden mount casts inside the player's silhouette, not as an actor of its own.
+    let self_mount = self_mount_actor(&self_worlds, &mounts);
+    let mount_bounds = self_mount.and_then(|mount| bounds.remove(&mount));
+
     let mut blob = ShadowMeshData::default();
     let mut silhouette = ShadowMeshData::default();
     let mut silhouette_view = None;
     for (entity, transform, shown, is_self, shadow_light) in &mut actors {
-        let Some(&(min, max)) = bounds.get(&entity) else {
+        let Some(&(mut min, mut max)) = bounds.get(&entity) else {
             continue;
         };
+        if let Some((mount_min, mount_max)) = mount_bounds.filter(|_| is_self) {
+            min = min.min(mount_min);
+            max = max.max(mount_max);
+        }
         if !shown.get() {
             continue;
         }
@@ -657,6 +683,43 @@ fn set_shown(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_ridden_mount_joins_the_self_silhouette_and_other_mounts_do_not() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        let actor = |world: &mut World, id: u32, is_self: bool| {
+            let mut entity = world.spawn((
+                BakedActor {
+                    min_mesh_y: 0.0,
+                    actor_height: 1.0,
+                    skeleton_span: None,
+                },
+                WorldEntity {
+                    id,
+                    act_index: 0,
+                    kind: kuluu_snapshot::EntityKind::Pc,
+                },
+            ));
+            if is_self {
+                entity.insert(IsSelf);
+            }
+            let actor = entity.id();
+            world.spawn((FfxiActorMeshChild, ChildOf(actor))).id()
+        };
+        let self_mesh = actor(&mut world, 7, true);
+        let mount_mesh = actor(&mut world, crate::scene::mount_actor_id(7), false);
+        let other_mount_mesh = actor(&mut world, crate::scene::mount_actor_id(8), false);
+        world.run_system_once(tag_silhouette_meshes).unwrap();
+        let tagged = |world: &World, mesh: Entity| {
+            world
+                .get::<RenderLayers>(mesh)
+                .is_some_and(|l| l.intersects(&RenderLayers::layer(CHARACTER_SHADOW_LAYER)))
+        };
+        assert!(tagged(&world, self_mesh));
+        assert!(tagged(&world, mount_mesh));
+        assert!(!tagged(&world, other_mount_mesh));
+    }
 
     #[test]
     fn the_enhanced_shadow_map_owner_hides_the_baseline_shadow() {
