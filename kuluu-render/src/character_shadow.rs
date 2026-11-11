@@ -48,6 +48,11 @@ const SILHOUETTE_TEXELS: u32 = 512;
 /// Vertex gray `0x60 - 48 * |dy|` in byte units, clamped at 0 (`DrawTerrainShadow`).
 const GRAY_AT_FEET: f32 = 96.0;
 const GRAY_LOSS_PER_YALM: f32 = 48.0;
+/// The reference silhouette keeps half of the ground colour at the feet, which is a
+/// darkening of 0x80 against the vertex gray 0x60. Measured in four reference frames by day
+/// and night (kuluu-next-u7y1); the stage that supplies the gain is not identified. The blob
+/// is not measured and keeps the vertex gray.
+const SILHOUETTE_DARKENING_GAIN: f32 = 128.0 / GRAY_AT_FEET;
 
 /// Beyond this camera distance other actors take the flat quad (`ShadowRenderer::Render`
 /// mode 0).
@@ -101,6 +106,7 @@ pub struct CharacterShadowMaterial {
     #[sampler(1)]
     pub texture: Handle<Image>,
     /// x = 1 to read coverage from alpha (the silhouette), 0 to read the blob's red.
+    /// y = gain on the darkening.
     #[uniform(2)]
     pub params: Vec4,
 }
@@ -406,7 +412,16 @@ fn load_shadow_assets(
         let mesh = meshes.add(shadow_mesh());
         let material = materials.add(CharacterShadowMaterial {
             texture,
-            params: Vec4::new(coverage_from_alpha, 0.0, 0.0, 0.0),
+            params: Vec4::new(
+                coverage_from_alpha,
+                if coverage_from_alpha > 0.5 {
+                    SILHOUETTE_DARKENING_GAIN
+                } else {
+                    1.0
+                },
+                0.0,
+                0.0,
+            ),
         });
         let entity = commands
             .spawn((
