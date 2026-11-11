@@ -514,6 +514,10 @@ pub fn click_to_target_system(
                 fishing_spot.0.is_ready(),
                 scene.snapshot.self_mount.is_some(),
             );
+            let ctx = action_model::TargetActionContext {
+                chocobo_mount: scene.snapshot.self_mount.is_some_and(|m| m.is_chocobo()),
+                ..ctx
+            };
             if !action_model::build_target_action_entries(&ctx, &crate::hud::overlay::RETAIL)
                 .is_empty()
             {

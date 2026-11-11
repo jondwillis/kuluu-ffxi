@@ -120,6 +120,13 @@ fn open_target_action_menu(
         can_fish,
         modern_mount,
     );
+    let ctx = action_model::TargetActionContext {
+        chocobo_mount: scene_state
+            .snapshot
+            .self_mount
+            .is_some_and(|mount| mount.is_chocobo()),
+        ..ctx
+    };
     let entries = kuluu_render::hud::overlay::RETAIL.resolve_target_actions(&ctx);
     if entries.is_empty() {
         return None;
@@ -453,6 +460,10 @@ pub(super) fn confirm_target_action_at_cursor(
             if let Err(err) = cmd_tx.try_send(AgentCommand::Fish) {
                 push_system_chat_line(scene_state, format!("[menu] Fish dispatch dropped: {err}"));
             }
+            Some(InputMode::World)
+        }
+        TargetActionId::Dig => {
+            send_self_action(ActionKind::ChocoboDig, "Dig", scene_state, entities, cmd_tx);
             Some(InputMode::World)
         }
         TargetActionId::Dismount => {

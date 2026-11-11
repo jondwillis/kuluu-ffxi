@@ -429,6 +429,7 @@ mod tests {
             usable_items_available: true,
             can_fish: false,
             modern_mount: false,
+            chocobo_mount: false,
         }
     }
 

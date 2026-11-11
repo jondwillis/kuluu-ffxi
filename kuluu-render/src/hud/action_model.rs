@@ -16,6 +16,7 @@ pub enum TargetActionId {
     Check,
     Open,
     Fish,
+    Dig,
     Dismount,
 }
 
@@ -37,6 +38,7 @@ impl TargetActionId {
             | TargetActionId::Items
             | TargetActionId::Trade
             | TargetActionId::Disengage
+            | TargetActionId::Dig
             | TargetActionId::Fish => false,
         }
     }
@@ -94,6 +96,9 @@ pub struct TargetActionContext {
     pub can_fish: bool,
 
     pub modern_mount: bool,
+
+    /// The local mount is a chocobo, which adds the Dig row.
+    pub chocobo_mount: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -171,7 +176,7 @@ fn applies_to(id: TargetActionId, kind: TargetKindLite, engaged: bool) -> bool {
         // appends it independently of the target).
         TargetActionId::Fish => true,
 
-        TargetActionId::Dismount => false,
+        TargetActionId::Dig | TargetActionId::Dismount => false,
     }
 }
 
@@ -196,10 +201,16 @@ pub fn build_target_action_entries(
 
     // .agents/skills/retail-observe/references/2026-10-02-mounted-command-menu.md
     if ctx.modern_mount && (ctx.target_kind == TargetKindLite::SelfPc || !ctx.has_target) {
-        return [TargetActionId::Chat, TargetActionId::Dismount]
-            .iter()
-            .map(|&id| entry_for(id, ctx))
-            .collect();
+        let rows: &[TargetActionId] = if ctx.chocobo_mount {
+            &[
+                TargetActionId::Chat,
+                TargetActionId::Dig,
+                TargetActionId::Dismount,
+            ]
+        } else {
+            &[TargetActionId::Chat, TargetActionId::Dismount]
+        };
+        return rows.iter().map(|&id| entry_for(id, ctx)).collect();
     }
 
     let mut out = Vec::new();
@@ -259,6 +270,7 @@ fn entry_for(id: TargetActionId, ctx: &TargetActionContext) -> ActionEntry {
         TargetActionId::Check => (ActionEntryKind::Plain, "Check".to_string()),
         TargetActionId::Open => (ActionEntryKind::Plain, "Open".to_string()),
         TargetActionId::Fish => (ActionEntryKind::Plain, "Fish".to_string()),
+        TargetActionId::Dig => (ActionEntryKind::Plain, "Dig".to_string()),
         TargetActionId::Dismount => (ActionEntryKind::Plain, "Dismount".to_string()),
     };
 
@@ -323,6 +335,7 @@ pub fn context_for_target(
         usable_items_available,
         can_fish,
         modern_mount,
+        chocobo_mount: false,
     }
 }
 
@@ -363,6 +376,7 @@ mod tests {
             usable_items_available: true,
             can_fish: false,
             modern_mount: false,
+            chocobo_mount: false,
         }
     }
 
@@ -532,6 +546,25 @@ mod tests {
         let ids: Vec<_> = entries.iter().map(|e| e.id).collect();
         assert_eq!(ids, vec![TargetActionId::Chat, TargetActionId::Dismount]);
         assert!(entries.iter().all(|e| e.enabled));
+    }
+
+    #[test]
+    fn a_chocobo_rider_gains_dig_between_chat_and_dismount() {
+        for mut ctx in [mounted_ctx(TargetKindLite::SelfPc), mounted_no_target()] {
+            ctx.chocobo_mount = true;
+            let ids: Vec<_> = build_target_action_entries(&ctx, &RETAIL)
+                .iter()
+                .map(|e| e.id)
+                .collect();
+            assert_eq!(
+                ids,
+                vec![
+                    TargetActionId::Chat,
+                    TargetActionId::Dig,
+                    TargetActionId::Dismount
+                ]
+            );
+        }
     }
 
     #[test]
