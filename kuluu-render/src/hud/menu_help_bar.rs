@@ -914,6 +914,23 @@ pub fn update_menu_help_bar(
                 }),
             false,
         ),
+        InputMode::DeliveryBox => (
+            sources
+                .delivery
+                .as_ref()
+                .and_then(|state| {
+                    crate::hud::delivery::help_bar_content(
+                        state,
+                        scene.snapshot.delivery_box.as_ref(),
+                    )
+                })
+                .map(|(title, hint)| BarContent {
+                    title: title.into(),
+                    counter: None,
+                    hint: hint.into(),
+                }),
+            false,
+        ),
         _ => (None, false),
     };
 
@@ -1033,6 +1050,7 @@ pub struct HelpSources<'w> {
     map: Option<Res<'w, crate::hud::map_screen::MapScreenState>>,
     zone_names: Option<Res<'w, crate::hud::zone_flash::ZoneNameResolver>>,
     mog_house: Option<Res<'w, crate::hud::mog_house_menu::MogHouseMenuHelp>>,
+    delivery: Option<Res<'w, crate::hud::delivery::DeliveryScreenState>>,
 }
 
 impl HelpSources<'_> {

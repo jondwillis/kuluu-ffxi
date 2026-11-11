@@ -51,6 +51,35 @@ impl Default for DeliveryFocus {
     }
 }
 
+/// Help bar title and hint for the Send box, where the reference text is
+/// observed: the Recipient field at open and an empty slot with no recipient
+/// (artifacts/nameplate-size-20261110/reference-v34-dbox d00-open, d01-up).
+/// `None` for every other state.
+pub fn help_bar_content(
+    state: &DeliveryScreenState,
+    delivery_box: Option<&DeliveryBoxState>,
+) -> Option<(&'static str, &'static str)> {
+    let delivery_box = delivery_box?;
+    if delivery_box.box_no != DeliveryBoxNo::Outgoing || state.selector.is_some() {
+        return None;
+    }
+    match state.focus {
+        DeliveryFocus::Recipient if state.recipient_buf.is_none() => Some((
+            "Deliveries",
+            "After specifying recipient, place items in empty slots to send them to recipient's delivery box.",
+        )),
+        DeliveryFocus::Slot(slot)
+            if delivery_box.slots.get(slot).is_some_and(Option::is_none) =>
+        {
+            Some((
+                "Cancel Delivery",
+                "You may be able to cancel deliveries if the recipients have not yet collected the items from their delivery box.",
+            ))
+        }
+        _ => None,
+    }
+}
+
 /// Draws the delivery box window and projects the deliverable inventory.
 /// The delivery input owner drives [`DeliveryScreenState`]; this plugin reads
 /// it. Without this plugin no delivery window spawns.
@@ -1281,6 +1310,35 @@ fn set_text(text: &mut Text, s: &str) {
 mod tests {
     use super::*;
     use kuluu_snapshot::DeliverySlot;
+
+    #[test]
+    fn the_send_box_names_its_observed_help_text() {
+        let outgoing = DeliveryBoxState {
+            box_no: DeliveryBoxNo::Outgoing,
+            slots: vec![None; GRID_SLOTS],
+            ..Default::default()
+        };
+        let mut screen = DeliveryScreenState::default();
+        screen.open(DeliveryBoxNo::Outgoing);
+        assert_eq!(
+            help_bar_content(&screen, Some(&outgoing)).map(|(title, _)| title),
+            Some("Deliveries")
+        );
+        screen.focus = DeliveryFocus::Slot(4);
+        assert_eq!(
+            help_bar_content(&screen, Some(&outgoing)).map(|(title, _)| title),
+            Some("Cancel Delivery")
+        );
+        screen.focus = DeliveryFocus::Exit;
+        assert_eq!(help_bar_content(&screen, Some(&outgoing)), None);
+        let incoming = DeliveryBoxState {
+            box_no: DeliveryBoxNo::Incoming,
+            ..outgoing.clone()
+        };
+        screen.focus = DeliveryFocus::Slot(0);
+        assert_eq!(help_bar_content(&screen, Some(&incoming)), None);
+        assert_eq!(help_bar_content(&screen, None), None);
+    }
 
     #[derive(bevy::ecs::schedule::ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
     struct EnterGame;
