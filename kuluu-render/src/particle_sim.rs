@@ -459,6 +459,7 @@ struct ChildDraw {
 struct GeneratorTracks {
     scale_x: Option<KeyFrameTrack>,
     scale_y: Option<KeyFrameTrack>,
+    scale_z: Option<KeyFrameTrack>,
     // sec2 0x21..0x23 position tracks — each frame the bound track replaces the particle's
     // channel, key 0 seeded from its spawn-time value (research/xim ParticleUpdaters.kt
     // ProgressValueUpdater initialValueOverride; CYyGenerator.cpp ElemIdle cases 0x0F..0x11).
@@ -490,6 +491,7 @@ impl GeneratorTracks {
         GeneratorTracks {
             scale_x: resolve(def.scale_x_track),
             scale_y: resolve(def.scale_y_track),
+            scale_z: resolve(def.scale_z_track),
             position_x: resolve(def.position_x_track),
             position_y: resolve(def.position_y_track),
             position_z: resolve(def.position_z_track),
@@ -3433,6 +3435,8 @@ struct ParticleDraw {
     // The armed time-of-day z-scale track's value. It replaces the init z-scale wherever the
     // mesh keeps its depth axis (see `depth_scale`).
     tod_scale_z: Option<f32>,
+    // The life-progress z-scale track's value, seeded from the init z-scale.
+    track_scale_z: Option<f32>,
     // Stage 1's F argument (TEXTUREFACTOR): the generator colour after the time-of-day,
     // day-of-week and moon-phase modulations, in raw byte/255 space.
     factor_rgb: Vec3,
@@ -3561,6 +3565,11 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
         flipbook_frame,
         scale: Vec2::new(sx, sy),
         tod_scale_z: tod_scale[2],
+        track_scale_z: g
+            .tracks
+            .scale_z
+            .as_ref()
+            .map(|t| t.sample_from(progress, Some(g.def.init_scale[2]))),
         factor_rgb: rgb,
         factor_alpha,
         world,
@@ -3846,6 +3855,33 @@ fn movement_orientation(movement: Vec3) -> Quat {
     Quat::from_rotation_y(-m.z.atan2(m.x)) * Quat::from_axis_angle(left, angle)
 }
 
+/// True for a sprite quad authored in the YZ plane: no extent in x, extent in z.
+/// Its face normal is local x. The Enigmatic Footprints sparkle `kr_a` and glow
+/// `pou ` are such quads; drawn as XY sprites they are edge-on to the camera and
+/// 8 units deep.
+fn faces_local_x(template: &SpriteTemplate) -> bool {
+    let mut lo = Vec3::splat(f32::INFINITY);
+    let mut hi = Vec3::splat(f32::NEG_INFINITY);
+    for p in &template.positions {
+        lo = lo.min(*p);
+        hi = hi.max(*p);
+    }
+    hi.x == lo.x && hi.z > lo.z
+}
+
+/// The z-axis scale of a YZ sprite quad: the armed time-of-day track, else the
+/// life-progress track, else the init z-scale carried through the x-axis growth.
+fn yz_sprite_depth_scale(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
+    let [init_x, _, init_z] = g.def.init_scale;
+    draw.tod_scale_z.or(draw.track_scale_z).unwrap_or_else(|| {
+        if init_x > 0.0 {
+            draw.scale.x * init_z / init_x
+        } else {
+            init_z
+        }
+    })
+}
+
 fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh: &mut Mesh) {
     let verts_per = g.template.positions.len();
     let n = g.particles.len();
@@ -3855,6 +3891,10 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
     let mut factors = Vec::with_capacity(n * verts_per);
     let mut indices = Vec::with_capacity(n * g.template.indices.len());
     let axial = is_axial_camera_billboard(g);
+    let yz_sprite = !axial
+        && g.orientation.is_none()
+        && g.def.billboard == ParticleBillboard::Camera
+        && faces_local_x(&g.template);
 
     for p in &g.particles {
         let mut draw = particle_draw(g, p, clock);
@@ -3928,8 +3968,16 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
             .zip(&tpl.colors)
             .enumerate()
         {
-            let local =
-                Vec3::new(tp.x * draw.scale.x, tp.y * draw.scale.y, tp.z * sz) * g.model_fit;
+            // A YZ sprite turns its face normal, local x, to the view axis.
+            let local = if yz_sprite {
+                Vec3::new(
+                    -tp.z * yz_sprite_depth_scale(g, &draw),
+                    tp.y * draw.scale.y,
+                    0.0,
+                )
+            } else {
+                Vec3::new(tp.x * draw.scale.x, tp.y * draw.scale.y, tp.z * sz)
+            } * g.model_fit;
             let oriented = orient(local);
             positions.push((draw.world + oriented).to_array());
             uvs.push([uv[0] + g.tex_translate.x, uv[1] + g.tex_translate.y]);
@@ -7573,6 +7621,41 @@ mod tests {
             },
         );
         assert!((positions[0].length() - Z_SCALE).abs() < 1e-3);
+    }
+
+    // The Enigmatic Footprints generator `kir0` (file 52621) links `kr_a`, a quad at x = 0
+    // with y and z in +-4.
+    #[test]
+    fn a_yz_sprite_quad_turns_its_face_to_the_view() {
+        const SCALE: [f32; 3] = [0.5, 0.25, 0.125];
+        let mut g = axial_celestial(SCALE, Vec3::ZERO);
+        g.solid_mesh = false;
+        g.particles[0].scale = Vec2::new(SCALE[0], SCALE[1]);
+        g.template = SpriteTemplate {
+            positions: vec![
+                Vec3::new(0.0, -4.0, -4.0),
+                Vec3::new(0.0, 4.0, -4.0),
+                Vec3::new(0.0, 4.0, 4.0),
+                Vec3::new(0.0, -4.0, 4.0),
+            ],
+            uvs: vec![[0.0, 0.0]; 4],
+            indices: vec![0, 1, 2, 0, 2, 3],
+            colors: vec![Vec4::ONE; 4],
+            normals: Vec::new(),
+        };
+        let (positions, _) = rebuilt(
+            &g,
+            CameraView {
+                rot: Quat::IDENTITY,
+                pos: Vec3::new(0.0, 0.0, 900.0),
+            },
+        );
+        let lo = positions.iter().copied().reduce(Vec3::min).unwrap();
+        let hi = positions.iter().copied().reduce(Vec3::max).unwrap();
+        let extent = hi - lo;
+        assert!(extent.z.abs() < 1e-4, "the quad lies in the view plane: {extent:?}");
+        assert!((extent.x - 8.0 * SCALE[2]).abs() < 1e-4, "{extent:?}");
+        assert!((extent.y - 8.0 * SCALE[1]).abs() < 1e-4, "{extent:?}");
     }
 
     // Mirrors what `spawn_zone_particle_generator` wires up for a generator declared in a zone
