@@ -357,8 +357,6 @@ impl Plugin for HudPlugin {
         app.init_resource::<currencies::CurrencyText>();
         app.init_resource::<party_frame::PartyFrameSettings>();
 
-        app.init_resource::<delivery::DeliveryScreenState>();
-        app.init_resource::<delivery::DeliveryInventory>();
 
         app.add_systems(
             PostUpdate,
@@ -492,8 +490,6 @@ impl Plugin for HudPlugin {
                 status_panel::update_status_panel,
                 status_panel::update_status_page_panel,
                 status_panel::close_status_page_outside_status,
-                delivery::rebuild_delivery_inventory,
-                delivery::update_delivery_screen.after(delivery::rebuild_delivery_inventory),
                 auction::rebuild_sell_inventory,
                 auction::update_auction_screen.after(auction::rebuild_sell_inventory),
                 auction::auction_chat_echo_system,
@@ -584,6 +580,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     app.add_plugins(chat_mode_label::ChatModeLabelPlugin::new(schedule.clone()));
     app.add_plugins(network_status::NetworkStatusPlugin::new(schedule.clone()));
     app.add_plugins(death_prompt::DeathPresentationPlugin::new(schedule.clone()));
+    app.add_plugins(delivery::DeliveryPresentationPlugin::new(schedule.clone()));
     app.add_systems(
         schedule.clone(),
         (
@@ -620,7 +617,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             status_panel::spawn_status_panel,
             status_panel::spawn_status_page_panel,
             currencies::spawn_currency_panel,
-            delivery::spawn_delivery_screen,
             auction::spawn_auction_screen,
             shop::spawn_shop_panel,
         ),

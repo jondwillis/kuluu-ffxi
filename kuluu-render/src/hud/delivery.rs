@@ -51,6 +51,34 @@ impl Default for DeliveryFocus {
     }
 }
 
+/// Draws the delivery box window and projects the deliverable inventory.
+/// The delivery input owner drives [`DeliveryScreenState`]; this plugin reads
+/// it. Without this plugin no delivery window spawns.
+pub struct DeliveryPresentationPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl DeliveryPresentationPlugin {
+    /// `schedule` spawns the window; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for DeliveryPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<DeliveryScreenState>()
+            .init_resource::<DeliveryInventory>()
+            .add_systems(self.spawn_schedule, spawn_delivery_screen)
+            .add_systems(
+                Update,
+                (rebuild_delivery_inventory, update_delivery_screen).chain(),
+            );
+    }
+}
+
 /// Transient UI state for the delivery screen (focus, active spinner, in-flight
 /// recipient text, and per-region cursor memory so returning to a region lands
 /// where you left it — "top on enter, historical on back").
@@ -1253,6 +1281,34 @@ fn set_text(text: &mut Text, s: &str) {
 mod tests {
     use super::*;
     use kuluu_snapshot::DeliverySlot;
+
+    #[derive(bevy::ecs::schedule::ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+    struct EnterGame;
+
+    /// The plugin alone, with its required providers, spawns one window on
+    /// its schedule and keeps it out of the layout while no box is open.
+    #[test]
+    fn the_plugin_spawns_one_closed_window_on_its_schedule() {
+        let mut app = App::new();
+        app.add_plugins(bevy::asset::AssetPlugin::default());
+        app.init_asset::<Image>();
+        app.init_resource::<ItemDatRoot>();
+        app.init_resource::<ItemIconCache>();
+        app.init_resource::<SceneState>();
+        app.init_resource::<crate::hud::party_frame::PartyFrameSettings>();
+        app.init_schedule(EnterGame);
+        app.add_plugins(DeliveryPresentationPlugin::new(EnterGame));
+        app.update();
+        let roots = |app: &mut App| {
+            let world = app.world_mut();
+            let mut q = world.query_filtered::<&Node, With<DeliveryScreenRoot>>();
+            q.iter(world).map(|node| node.display).collect::<Vec<_>>()
+        };
+        assert!(roots(&mut app).is_empty());
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        assert_eq!(roots(&mut app), [Display::None]);
+    }
 
     /// The picker the player actually sees: spawn the panel, open a stack
     /// quantity on it, run the real update system, and read the drawn row back
