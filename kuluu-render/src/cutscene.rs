@@ -370,12 +370,32 @@ pub enum EventHudDefault {
     Shown,
 }
 
-/// Selects [`EventHudDefault::Shown`].
+/// Selects [`EventHudDefault::Shown`] and hides the compass and clock while an
+/// event runs. The reference draws neither during an event, with or without a
+/// camera lock.
 pub struct BaselineEventHudPlugin;
 
 impl Plugin for BaselineEventHudPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(EventHudDefault::Shown);
+        app.insert_resource(EventHudDefault::Shown).add_systems(
+            Update,
+            hide_compass_and_clock_during_events.in_set(CutsceneSet::Presentation),
+        );
+    }
+}
+
+/// Writes only `Visibility`; the item screen owns the cluster's `Display`.
+fn hide_compass_and_clock_during_events(
+    mode: Option<Res<CutsceneMode>>,
+    mut clusters: Query<&mut Visibility, With<crate::hud::item_screen::CompassClockCluster>>,
+) {
+    let want = if mode.is_some_and(|mode| mode.active) {
+        Visibility::Hidden
+    } else {
+        Visibility::Inherited
+    };
+    for mut visibility in &mut clusters {
+        visibility.set_if_neq(want);
     }
 }
 
@@ -1433,6 +1453,39 @@ mod tests {
         fade.start(back);
         fade.tick(back.total_secs());
         assert!(fade.is_clear(), "fdi2 ends clear");
+    }
+
+    #[test]
+    fn the_baseline_hides_the_compass_and_clock_for_the_length_of_an_event() {
+        let mut app = test_app();
+        app.add_plugins(BaselineEventHudPlugin);
+        let cluster = app
+            .world_mut()
+            .spawn((
+                crate::hud::item_screen::CompassClockCluster,
+                Visibility::Inherited,
+            ))
+            .id();
+        step(&mut app, 0.0);
+        assert_eq!(
+            *app.world().get::<Visibility>(cluster).unwrap(),
+            Visibility::Inherited
+        );
+        // This fixture leaves the cutscene sets unordered, so allow a frame.
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 8700 });
+        step(&mut app, 0.1);
+        step(&mut app, 0.1);
+        assert_eq!(
+            *app.world().get::<Visibility>(cluster).unwrap(),
+            Visibility::Hidden
+        );
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        step(&mut app, 0.1);
+        step(&mut app, 0.1);
+        assert_eq!(
+            *app.world().get::<Visibility>(cluster).unwrap(),
+            Visibility::Inherited
+        );
     }
 
     /// With the baseline default a camera lock leaves the HUD; an explicit

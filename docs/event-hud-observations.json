@@ -55,10 +55,10 @@
       "Black scene from the first scheduler to the last.",
       "Chat log, party frame and network indicator drawn over the black scene.",
       "Selection in the lower-left query window, same labels, focus on 'Maybe later.', no speaker line.",
-      "Message lines in the chat log."
+      "Message lines in the chat log.",
+      "Compass and clock absent during the event and drawn after it (native-v9-compass, executable 1cf6775ae5a8be90; rule also seen in the Home Point event reference frames)."
     ],
     "different": [
-      "Compass and clock stay drawn during the event (kuluu-next-i668).",
       "The native chat log shows fewer rows than the reference log."
     ],
     "unverified": [
