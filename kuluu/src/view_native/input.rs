@@ -45,6 +45,8 @@ pub struct MoveEnvParams<'w, 's> {
     // The scene's tracked entities: the engage gate resolves the self char id
     // to its wire entity here.
     pub tracked: Res<'w, kuluu_render::scene::TrackedEntities>,
+    /// Chocobo departures. A rider cannot move until its own has finished.
+    pub departures: Option<Res<'w, kuluu_render::mount_departure::MountDepartures>>,
     /// The wire entity's link to its actor root: FfxiRenderActor lives on the
     /// root (ffxi_actor_render.rs spawn_live_actor), not on the tracked entity.
     pub roots: Query<'w, 's, &'static kuluu_render::ffxi_actor_render::FfxiRenderRoot>,
@@ -1177,7 +1179,18 @@ pub fn dispatch_movement_system(
     // so a dialog frame or a running event mutes the keys the way chat does.
     // research/XIClient ControllableActor::StepControl, ActorTelemetry::CanIMove
     let no_keys = ButtonInput::<KeyCode>::default();
-    let keys: &ButtonInput<KeyCode> = if mode_swallows_keys(&mode) || dialog_driven {
+    // The reference ignores held movement keys from a dismount until the chocobo has left.
+    // Cast and ranged routines also carry movement locks and do not hold a player, so this
+    // reads the departure, not the routine's lock stages.
+    let dismounting = state.snapshot.self_char_id.is_some_and(|id| {
+        env.departures
+            .as_deref()
+            .is_some_and(|departures| departures.departing(id))
+    });
+    if dismounting {
+        autorun.phantom_forward = false;
+    }
+    let keys: &ButtonInput<KeyCode> = if mode_swallows_keys(&mode) || dialog_driven || dismounting {
         &no_keys
     } else {
         &keys
@@ -1196,7 +1209,7 @@ pub fn dispatch_movement_system(
     // menu is open (menus are the d-pad's domain, not the sticks'). A locked
     // player (dialog frame or running event) reads no analog input at all
     // (research/XIClient ControllableActor::StepControl).
-    let pad_move = if dialog_driven {
+    let pad_move = if dialog_driven || dismounting {
         Vec2::ZERO
     } else {
         env.pad.movement
@@ -3000,6 +3013,49 @@ mod tests {
         assert!(
             (held - shoved).length() < 1e-3,
             "with the shove spent and the lock on, W moves nothing: {shoved:?} -> {held:?}"
+        );
+    }
+
+    /// A rider's held keys and auto-run do nothing until its chocobo has left.
+    #[test]
+    fn a_dismount_holds_the_player_until_the_chocobo_has_left() {
+        const SELF_ID: u32 = 1;
+        let mut drive = MoveDrive::new();
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(SELF_ID);
+        let mut departures = kuluu_render::mount_departure::MountDepartures::default();
+        departures.begin(
+            SELF_ID,
+            kuluu_snapshot::Mount::Chocobo {
+                colour: kuluu_snapshot::ChocoboColour::Yellow,
+            },
+        );
+        drive.app.insert_resource(departures);
+        drive.tick();
+        drive.engage_autorun();
+        drive.press(KeyCode::KeyW);
+        let held = drive.run(SETTLE_TICKS);
+        assert_eq!(
+            held.last().expect("ticks").1,
+            held.first().expect("ticks").1,
+            "a departing chocobo must hold its rider"
+        );
+        assert!(!drive.autorun_engaged(), "the hold must end auto-run");
+
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::mount_departure::MountDepartures>()
+            .cancel(SELF_ID);
+        let free = drive.run(SETTLE_TICKS);
+        assert_ne!(
+            free.last().expect("ticks").1,
+            free.first().expect("ticks").1,
+            "the keys must move the player once the departure ends"
         );
     }
 

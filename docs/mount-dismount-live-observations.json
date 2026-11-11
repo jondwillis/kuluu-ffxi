@@ -78,7 +78,6 @@
       }
     ],
     "unverified": [
-      "Whether native blocks movement input for the 180-frame lock (kuluu-next-boad.3).",
       "The exact travel speed. Opcode 110's payload is read as yalms per second from one measurement.",
       "Dismounts of other riders, other races and other mounts.",
       "The chor and cdam schedulers and their triggers.",
@@ -106,5 +105,22 @@
     "native_before": "native-v17-mount/38-yes.png: mount removed at once.",
     "superseded_native_trials": "native-v28 to native-v30: chocobo ran in place because a second owner pinned it to the rider."
   },
-  "process_cleanup": "All reference and native trial clients exited with code 0. Account 1004 is offline. The character row equals the pre-trial snapshot."
+  "process_cleanup": "All reference and native trial clients exited with code 0. Account 1004 is offline. The character row equals the pre-trial snapshot.",
+  "movement_hold": {
+    "bead": "kuluu-next-boad.3",
+    "native_executable_sha256_prefix": "36899b73aff3b01c",
+    "method": "After /dismount at t=0, repeated 0.2 s holds of a run key about 0.55 s apart; position read after each hold. Open ground. A control before mounting confirmed that each hold moves the player.",
+    "reference": "reference-v14-dismount-lock/20-holds.json. Holds pressed from t=0.05 s to t=3.32 s moved 0.00 yalms with unchanged heading. The hold pressed at t=3.87 s and every later hold moved about 1.2 yalms.",
+    "native_before": "No reader of the routine movement lock existed; movement was free during the sequence.",
+    "native_after": "native-v33-dismount-lock/20-holds.json. Holds pressed from t=0.00 s to t=2.67 s moved 0.00 yalms. The hold pressed at t=3.21 s and every later hold moved about 1.0 yalm.",
+    "matched": [
+      "Run input produces no displacement and no heading change during the dismount sequence.",
+      "Movement returns without a new command once the sequence ends."
+    ],
+    "unresolved": [
+      "Release time after the command: reference between 3.5 s and 3.9 s, native between 2.9 s and 3.2 s. The reference sequence also starts later after the command (first rider motion at about 0.7 s in reference-v12-dismount). The lock length is consistent with 180 frames in both. Single runs; the server update tick is 0.4 s.",
+      "A key held across the release, turning-only input, pad input and auto-run in the reference."
+    ],
+    "scope": "Native holds the player for the chocobo departure only. An earlier retail observation recorded that cast and ranged routines do not hold a player, although their schedulers carry movement locks."
+  }
 }

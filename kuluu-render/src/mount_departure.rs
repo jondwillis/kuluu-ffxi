@@ -133,6 +133,22 @@ impl MountDepartures {
     pub fn departing(&self, rider_id: u32) -> bool {
         self.by_rider.contains_key(&rider_id)
     }
+
+    /// Starts the departure of `mount` from `rider_id`. It ends by itself.
+    pub fn begin(&mut self, rider_id: u32, mount: Mount) {
+        self.by_rider.insert(
+            rider_id,
+            Departure {
+                mount,
+                phase: Phase::Waiting { frames: 0.0 },
+            },
+        );
+    }
+
+    /// Ends a departure early. The mount actor follows the snapshot again.
+    pub fn cancel(&mut self, rider_id: u32) {
+        self.by_rider.remove(&rider_id);
+    }
 }
 
 /// The mount to draw for `entity`: the one it rides, or the one still leaving it.
@@ -181,21 +197,14 @@ fn track_mount_departures(
             match snapshot.mount_of(entity) {
                 Some(mount) => {
                     // A remount ends the departure; the mount actor is reused.
-                    departures.by_rider.remove(&entity.id);
+                    departures.cancel(entity.id);
                     seen.insert(entity.id, mount);
                 }
                 None => {
-                    if let Some(mount) = departures.last_mount.get(&entity.id) {
-                        if mount.is_chocobo() {
-                            departures.by_rider.insert(
-                                entity.id,
-                                Departure {
-                                    mount: *mount,
-                                    phase: Phase::Waiting { frames: 0.0 },
-                                },
-                            );
-                            started = true;
-                        }
+                    let left = departures.last_mount.get(&entity.id).copied();
+                    if let Some(mount) = left.filter(|mount| mount.is_chocobo()) {
+                        departures.begin(entity.id, mount);
+                        started = true;
                     }
                 }
             }
