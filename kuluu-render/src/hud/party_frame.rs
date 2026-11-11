@@ -133,7 +133,9 @@ pub struct PartyFrameSettings {
     pub show_when_solo: bool,
     /// Draw the MP bar for no-MP jobs too.
     pub always_show_mp_bar: bool,
-    /// Additional TP numeral on Reference rows; TP values on L1/L2 rows.
+    /// Additional TP numeral on Reference rows; TP values on L1/L2 rows. Off
+    /// by default: the reference baseline profile draws no TP numeral on the
+    /// Solo row (artifacts/nameplate-size-20261110/reference-v34-chatzone).
     pub show_tp: bool,
     /// Per-member distance to self (L1 name line).
     pub show_member_distance: bool,
@@ -170,7 +172,7 @@ impl Default for PartyFrameSettings {
             layout_c: 0,
             show_when_solo: true,
             always_show_mp_bar: true,
-            show_tp: true,
+            show_tp: false,
             show_member_distance: true,
             show_target_distance: false,
             show_target_details: false,
