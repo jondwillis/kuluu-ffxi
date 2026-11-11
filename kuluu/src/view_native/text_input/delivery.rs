@@ -244,7 +244,13 @@ pub(super) fn handle_delivery_key(
 
     if bindings.matches_logical(Action::NavUp, key) {
         screen.confirm_send = false;
+        let from_recipient = screen.focus == DeliveryFocus::Recipient;
         delivery::focus_up(screen, &ctx);
+        // The reference prints this on each entry into the grid while no
+        // recipient is set (reference-v36-dbox d01-up, d10-up).
+        if from_recipient && !recipient_ok {
+            push_system_chat_line(scene_state, delivery::CANCEL_DELIVERY_MODE_LINE.to_string());
+        }
         return;
     }
     if bindings.matches_logical(Action::NavDown, key) {
@@ -263,15 +269,22 @@ pub(super) fn handle_delivery_key(
         return;
     }
     // Esc unwinds one level: the item list to the slot it was entered from,
-    // Take/Return to the grid, an armed dispatch to unarmed. From the panel
-    // itself it closes the box, which lands back on Receive/Send
-    // (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md
-    // "How the menu opens", "Send flow" step 7).
+    // Take/Return to the grid, an armed dispatch to unarmed. The Send grid
+    // returns to the Recipient field, and the Recipient pane closes the box
+    // (reference-v36-dbox d06-escape, d20-escape). The Receive grid closes it.
     if bindings.matches_logical(Action::NavCancel, key) {
         match screen.focus {
             DeliveryFocus::TakeBtn | DeliveryFocus::RejectBtn => screen.leave_parcel_actions(),
             DeliveryFocus::InvRow(_) => screen.leave_item_list(),
             _ if screen.confirm_send => screen.confirm_send = false,
+            DeliveryFocus::Slot(_)
+            | DeliveryFocus::Gil
+            | DeliveryFocus::SendOk
+            | DeliveryFocus::GridCancel
+                if outgoing =>
+            {
+                screen.leave_send_grid();
+            }
             _ => close(),
         }
         return;
@@ -289,10 +302,11 @@ pub(super) fn handle_delivery_key(
             screen.recipient_buf = Some(d.recipient.clone().unwrap_or_default());
         }
         DeliveryFocus::Slot(i) if outgoing => match d.slots.get(i).and_then(|c| c.as_ref()) {
+            // With no recipient the reference shows no change
+            // (reference-v36-dbox d02-enter).
+            None if !recipient_ok => {}
             None => {
-                if !recipient_ok {
-                    notice(scene_state, "Specify a recipient first.");
-                } else if inv.rows.is_empty() {
+                if inv.rows.is_empty() {
                     notice(scene_state, "No deliverable items.");
                 } else {
                     screen.enter_item_list(i, inv.rows.len());
@@ -356,6 +370,9 @@ pub(super) fn handle_delivery_key(
                 }
             }
         }
+        // With no recipient the reference shows no change
+        // (reference-v36-dbox d16-enter).
+        DeliveryFocus::SendOk if !recipient_ok => {}
         DeliveryFocus::SendOk => {
             let staged: Vec<u8> = d
                 .slots
@@ -363,9 +380,7 @@ pub(super) fn handle_delivery_key(
                 .enumerate()
                 .filter_map(|(i, cell)| cell.as_ref().filter(|it| it.stat != sent).map(|_| i as u8))
                 .collect();
-            if !recipient_ok {
-                notice(scene_state, "Specify a recipient first.");
-            } else if staged.is_empty() {
+            if staged.is_empty() {
                 notice(scene_state, "Place an item in the delivery box first.");
             } else if !screen.confirm_send {
                 screen.confirm_send = true;
@@ -376,6 +391,11 @@ pub(super) fn handle_delivery_key(
                 }
             }
         }
+        // Observed with an empty name: OK returns the cursor to the field
+        // (reference-v36-dbox d19-enter). The named case is not observed.
+        DeliveryFocus::RecipientOk => screen.focus = DeliveryFocus::Recipient,
+        // The grid's Cancel has no observed action.
+        DeliveryFocus::GridCancel => {}
         DeliveryFocus::Exit => close(),
         DeliveryFocus::TakeBtn => {
             let _ = cmd_tx.try_send(AgentCommand::DeliveryTake {
@@ -473,6 +493,41 @@ mod plugin_tests {
             AgentCommand::DeliveryBox {
                 op: kuluu_session::state::DeliveryBoxOp::Query { recipient }
             } if recipient == "a"
+        ));
+    }
+
+    /// Send box with no recipient: Up from the Recipient field enters the
+    /// grid at slot 5 and prints the cancel-mode line; Escape returns to the
+    /// field without closing, and Escape there closes the box
+    /// (reference-v36-dbox).
+    #[test]
+    fn the_send_grid_is_entered_from_and_left_to_the_recipient_field() {
+        use kuluu_render::hud::delivery::{DeliveryFocus, CANCEL_DELIVERY_MODE_LINE};
+        let (mut app, mut rx) = app(true);
+        open_outgoing_box(&mut app);
+        let focus = |app: &App| app.world().resource::<DeliveryScreenState>().focus;
+        assert_eq!(focus(&app), DeliveryFocus::Recipient);
+
+        press(&mut app, Key::ArrowUp);
+        assert_eq!(focus(&app), DeliveryFocus::Slot(4));
+        let toasts = &app.world().resource::<SceneState>().local_toasts;
+        assert_eq!(
+            toasts.last().map(|line| line.text.as_str()),
+            Some(CANCEL_DELIVERY_MODE_LINE)
+        );
+
+        press(&mut app, Key::Enter);
+        assert_eq!(focus(&app), DeliveryFocus::Slot(4));
+        press(&mut app, Key::Escape);
+        assert_eq!(focus(&app), DeliveryFocus::Recipient);
+        assert!(drain(&mut rx).is_empty());
+
+        press(&mut app, Key::Escape);
+        assert!(matches!(
+            drain(&mut rx).as_slice(),
+            [AgentCommand::DeliveryBox {
+                op: kuluu_session::state::DeliveryBoxOp::PostClose { .. }
+            }]
         ));
     }
 

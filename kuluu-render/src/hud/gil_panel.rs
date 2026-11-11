@@ -10,8 +10,9 @@ pub(super) struct GilText;
 #[derive(Component)]
 struct GilValue;
 
+/// A coin image node, hidden until the coin sprite loads.
 #[derive(Component)]
-struct GilCoin;
+pub(super) struct GilCoin;
 
 pub(crate) struct CurrentGilPlugin;
 

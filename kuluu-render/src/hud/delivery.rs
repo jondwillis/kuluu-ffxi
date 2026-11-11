@@ -1,9 +1,10 @@
-//! Dedicated retail-faithful delivery box screen.
+//! The delivery box window for the Send and Receive boxes.
 //!
-//! Replaces the old dialog+grid delivery UI. One modal window, gated on
-//! `SceneSnapshot::delivery_box`, with a 4x2 slot grid, a recipient field, the
-//! rich inventory list (reused item detail + icons), the shared numeric picker
-//! ([`super::digit_spinner`]) for quantity and gil, and a Current Gil line.
+//! One modal window, gated on `SceneSnapshot::delivery_box`. Its panes follow
+//! the install's menu definitions: the 4x2 slot grid with the gil field, the
+//! lower pane (Recipient for Send, Take, Drop and Return for Receive), the
+//! inventory list, Current Gil, and the item detail strip. The shared numeric
+//! picker ([`super::digit_spinner`]) stages quantity and gil.
 //! Rendering reads the snapshot + [`DeliveryScreenState`]; the native input
 //! layer drives focus and emits the delivery `AgentCommand`s.
 
@@ -35,8 +36,12 @@ pub enum DeliveryFocus {
     /// outbox slot (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md
     /// "Send flow" step 3), never as a sibling of the grid.
     InvRow(usize),
-    /// The Send button: dispatch every staged slot (outgoing).
+    /// The grid's OK button: dispatch every staged slot (outgoing).
     SendOk,
+    /// The grid's Cancel button (outgoing).
+    GridCancel,
+    /// The Recipient pane's OK button (outgoing).
+    RecipientOk,
     /// Close the box (PostClose).
     Exit,
     /// Take the focused incoming parcel (Accept→Get).
@@ -51,34 +56,56 @@ impl Default for DeliveryFocus {
     }
 }
 
-/// Help bar title and hint for the Send box, where the reference text is
-/// observed: the Recipient field at open and an empty slot with no recipient
-/// (artifacts/nameplate-size-20261110/reference-v34-dbox d00-open, d01-up).
+/// Help bar title and hint where the reference text is observed. Send box
+/// with no recipient: the Recipient pane, and the grid with its empty slots,
+/// OK and Cancel (artifacts/nameplate-size-20261110/reference-v36-dbox).
+/// Receive box: an empty slot
+/// (artifacts/input-acceptance-20261105/delivery/reference/05-incoming-open.png).
 /// `None` for every other state.
 pub fn help_bar_content(
     state: &DeliveryScreenState,
     delivery_box: Option<&DeliveryBoxState>,
 ) -> Option<(&'static str, &'static str)> {
     let delivery_box = delivery_box?;
-    if delivery_box.box_no != DeliveryBoxNo::Outgoing || state.selector.is_some() {
+    if state.selector.is_some() {
         return None;
     }
+    let empty = |slot: usize| delivery_box.slots.get(slot).is_some_and(Option::is_none);
+    if delivery_box.box_no == DeliveryBoxNo::Incoming {
+        return match state.focus {
+            DeliveryFocus::Slot(slot) if empty(slot) => Some((
+                "Delivery Box",
+                "Select an item from the delivery box.",
+            )),
+            _ => None,
+        };
+    }
+    let no_recipient = !matches!(delivery_box.recipient_status, RecipientStatus::Ok { .. });
     match state.focus {
-        DeliveryFocus::Recipient if state.recipient_buf.is_none() => Some((
-            "Deliveries",
-            "After specifying recipient, place items in empty slots to send them to recipient's delivery box.",
-        )),
-        DeliveryFocus::Slot(slot)
-            if delivery_box.slots.get(slot).is_some_and(Option::is_none) =>
+        DeliveryFocus::Recipient | DeliveryFocus::RecipientOk | DeliveryFocus::Exit
+            if no_recipient =>
         {
             Some((
-                "Cancel Delivery",
-                "You may be able to cancel deliveries if the recipients have not yet collected the items from their delivery box.",
+                "Deliveries",
+                "After specifying recipient, place items in empty slots to send them to recipient's delivery box.",
             ))
+        }
+        DeliveryFocus::Slot(slot) if no_recipient && empty(slot) => Some(CANCEL_DELIVERY_HELP),
+        DeliveryFocus::SendOk | DeliveryFocus::GridCancel if no_recipient => {
+            Some(CANCEL_DELIVERY_HELP)
         }
         _ => None,
     }
 }
+
+const CANCEL_DELIVERY_HELP: (&str, &str) = (
+    "Cancel Delivery",
+    "You may be able to cancel deliveries if the recipients have not yet collected the items from their delivery box.",
+);
+
+/// The chat line the reference prints when the cursor enters the Send grid
+/// with no recipient (reference-v36-dbox d01-up).
+pub const CANCEL_DELIVERY_MODE_LINE: &str = "Entering cancel delivery mode.";
 
 /// Draws the delivery box window and projects the deliverable inventory.
 /// The delivery input owner drives [`DeliveryScreenState`]; this plugin reads
@@ -98,6 +125,9 @@ impl DeliveryPresentationPlugin {
 
 impl Plugin for DeliveryPresentationPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
+            app.add_plugins(menu_cell_art::MenuCellArtPlugin);
+        }
         app.init_resource::<DeliveryScreenState>()
             .init_resource::<DeliveryInventory>()
             .add_systems(self.spawn_schedule, spawn_delivery_screen)
@@ -170,6 +200,13 @@ impl DeliveryScreenState {
     /// cursor on a control aimed at an empty slot.
     pub fn leave_parcel_actions(&mut self) {
         self.focus = DeliveryFocus::Slot(clamp_slot(self.last_in_slot));
+    }
+
+    /// Escape out of the Send grid, back to the Recipient field. The grid
+    /// remembers the slot it was left on.
+    pub fn leave_send_grid(&mut self) {
+        self.remember(DeliveryBoxNo::Outgoing);
+        self.focus = DeliveryFocus::Recipient;
     }
 
     pub fn close(&mut self) {
@@ -256,28 +293,29 @@ fn col_of(slot: usize) -> usize {
     slot % GRID_COLS
 }
 
-/// Move focus up. Grid top row escapes to Recipient (outgoing); the item list
-/// steps a row; buttons walk back toward the grid.
+/// Move focus by the edges of the install's menu definitions `delivery`
+/// and `stringdl` (Send) and `post1` and `post2` (Receive). The gil field
+/// takes the cursor only with a confirmed recipient: with none, Up on the top
+/// row stays (reference-v36-dbox d11-up). The item list steps a row.
 pub fn focus_up(state: &mut DeliveryScreenState, ctx: &DeliveryCtx) {
     state.remember(ctx.box_no);
+    let gil_or = |stay: DeliveryFocus| {
+        if ctx.outgoing() && ctx.recipient_ok {
+            DeliveryFocus::Gil
+        } else {
+            stay
+        }
+    };
     state.focus = match state.focus {
-        DeliveryFocus::Slot(i) if row_of(i) == 0 => {
-            if ctx.outgoing() {
-                DeliveryFocus::Recipient
-            } else {
-                DeliveryFocus::Slot(i)
-            }
-        }
+        // Slot 5, wherever the cursor left the grid (reference-v36-dbox d10-up).
+        DeliveryFocus::Recipient => DeliveryFocus::Slot(GRID_COLS),
+        DeliveryFocus::RecipientOk => DeliveryFocus::Recipient,
+        DeliveryFocus::Exit if ctx.outgoing() => DeliveryFocus::Recipient,
+        DeliveryFocus::Slot(i) if row_of(i) == 0 => gil_or(DeliveryFocus::Slot(i)),
         DeliveryFocus::Slot(i) => DeliveryFocus::Slot(i - GRID_COLS),
+        DeliveryFocus::SendOk => gil_or(DeliveryFocus::SendOk),
+        DeliveryFocus::GridCancel => DeliveryFocus::SendOk,
         DeliveryFocus::InvRow(i) => step_list(state, i, ctx.inv_len, false),
-        DeliveryFocus::Gil if ctx.outgoing() => {
-            DeliveryFocus::Slot(GRID_COLS + state.last_out_slot % GRID_COLS)
-        }
-        DeliveryFocus::SendOk => DeliveryFocus::Gil,
-        DeliveryFocus::Exit if ctx.outgoing() => DeliveryFocus::Gil,
-        DeliveryFocus::TakeBtn | DeliveryFocus::RejectBtn => {
-            DeliveryFocus::Slot(clamp_slot(state.last_in_slot))
-        }
         other => other,
     };
 }
@@ -294,42 +332,55 @@ fn step_list(
     DeliveryFocus::InvRow(row)
 }
 
-/// Move focus down. Grid bottom row escapes to the Gil line (outgoing); buttons
-/// step Gil → Send/Exit.
+/// Move focus down. The bottom row stays (reference-v36-dbox d03-down); the
+/// Recipient field steps to its OK button and the gil field to the grid's.
 pub fn focus_down(state: &mut DeliveryScreenState, ctx: &DeliveryCtx) {
     state.remember(ctx.box_no);
     state.focus = match state.focus {
-        DeliveryFocus::Recipient => DeliveryFocus::Slot(clamp_slot(state.last_out_slot)),
+        DeliveryFocus::Recipient => DeliveryFocus::RecipientOk,
         DeliveryFocus::Slot(i) if row_of(i) + 1 < GRID_ROWS => DeliveryFocus::Slot(i + GRID_COLS),
-        DeliveryFocus::Slot(_) if ctx.outgoing() => DeliveryFocus::Gil,
-        DeliveryFocus::InvRow(i) => step_list(state, i, ctx.inv_len, true),
         DeliveryFocus::Gil => DeliveryFocus::SendOk,
+        DeliveryFocus::SendOk => DeliveryFocus::GridCancel,
+        DeliveryFocus::InvRow(i) => step_list(state, i, ctx.inv_len, true),
         other => other,
     };
 }
 
-/// Move focus left: one grid cell, or a page back inside the item list.
-/// Arrows stay within one surface: grid or list, not both.
+/// Move focus left: one grid cell, a button back to the grid's last column or
+/// to its neighbour, or a page back inside the item list. Take and Return
+/// wrap. Arrows stay within one surface: grid or list, not both.
 pub fn focus_left(state: &mut DeliveryScreenState, ctx: &DeliveryCtx) {
     state.remember(ctx.box_no);
     state.focus = match state.focus {
         DeliveryFocus::Slot(i) if col_of(i) > 0 => DeliveryFocus::Slot(i - 1),
+        DeliveryFocus::SendOk => DeliveryFocus::Slot(GRID_COLS - 1),
+        DeliveryFocus::GridCancel => DeliveryFocus::Slot(GRID_SLOTS - 1),
         DeliveryFocus::InvRow(i) => page_list(state, i, ctx.inv_len, false),
-        DeliveryFocus::Exit => DeliveryFocus::SendOk,
+        DeliveryFocus::Exit if ctx.outgoing() => DeliveryFocus::RecipientOk,
         DeliveryFocus::RejectBtn => DeliveryFocus::TakeBtn,
+        DeliveryFocus::TakeBtn => DeliveryFocus::RejectBtn,
         other => other,
     };
 }
 
-/// Move focus right: one grid cell, Send -> Exit, Take -> Return, or a page
-/// forward inside the item list.
+/// Move focus right: one grid cell, the last column to the grid's OK or
+/// Cancel (Send), a button to its neighbour, or a page forward inside the
+/// item list.
 pub fn focus_right(state: &mut DeliveryScreenState, ctx: &DeliveryCtx) {
     state.remember(ctx.box_no);
     state.focus = match state.focus {
         DeliveryFocus::Slot(i) if col_of(i) + 1 < GRID_COLS => DeliveryFocus::Slot(i + 1),
+        DeliveryFocus::Slot(i) if ctx.outgoing() => {
+            if row_of(i) == 0 {
+                DeliveryFocus::SendOk
+            } else {
+                DeliveryFocus::GridCancel
+            }
+        }
         DeliveryFocus::InvRow(i) => page_list(state, i, ctx.inv_len, true),
-        DeliveryFocus::SendOk => DeliveryFocus::Exit,
+        DeliveryFocus::RecipientOk => DeliveryFocus::Exit,
         DeliveryFocus::TakeBtn => DeliveryFocus::RejectBtn,
+        DeliveryFocus::RejectBtn => DeliveryFocus::TakeBtn,
         other => other,
     };
 }
@@ -479,57 +530,98 @@ pub fn first_free_slot(d: &DeliveryBoxState) -> Option<usize> {
 use crate::hud::chrome::menu_frame;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, transparent_placeholder};
-use crate::hud::style::{cursor_prefix, text_font, theme};
+use crate::hud::menu_cell_art::{self, MenuCellArt, MenuCellArtLoaded, MenuCellFocus};
+use crate::hud::style::{text_font, theme};
 use crate::snapshot::SceneState;
 
-/// A styled `Button`-like caption identifying an action region.
+/// An icon button of the Send or Receive box.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BtnId {
+    /// The Send grid's OK.
     Send,
+    /// The Send grid's Cancel.
+    Cancel,
+    /// The Recipient pane's OK.
+    RecipientOk,
     Exit,
     Take,
+    /// Drawn as the reference draws it. It takes no cursor: the client has
+    /// no observed Drop action for a parcel.
+    Drop,
     Reject,
 }
 
 impl BtnId {
-    fn focus(self) -> DeliveryFocus {
-        match self {
+    fn focus(self) -> Option<DeliveryFocus> {
+        Some(match self {
             BtnId::Send => DeliveryFocus::SendOk,
+            BtnId::Cancel => DeliveryFocus::GridCancel,
+            BtnId::RecipientOk => DeliveryFocus::RecipientOk,
             BtnId::Exit => DeliveryFocus::Exit,
             BtnId::Take => DeliveryFocus::TakeBtn,
+            BtnId::Drop => return None,
             BtnId::Reject => DeliveryFocus::RejectBtn,
+        })
+    }
+
+    /// The caption the flat fallback draws until the button art loads; the
+    /// art carries its own. The wire command behind Return is PBX Reject.
+    fn caption(self) -> &'static str {
+        match self {
+            BtnId::Send | BtnId::RecipientOk => "OK",
+            BtnId::Cancel => "Cancel",
+            BtnId::Exit => "Exit",
+            BtnId::Take => "Take",
+            BtnId::Drop => "Drop",
+            BtnId::Reject => "Return",
         }
     }
 
-    /// Retail's Receive panel labels the send-back button "Return"
-    /// (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md); the wire command behind it is
-    /// PBX Reject.
-    fn caption(self) -> &'static str {
+    fn outgoing(self) -> bool {
+        matches!(
+            self,
+            BtnId::Send | BtnId::Cancel | BtnId::RecipientOk | BtnId::Exit
+        )
+    }
+
+    fn art(self) -> MenuCellArt {
         match self {
-            BtnId::Send => "Send",
-            BtnId::Exit => "Exit",
-            BtnId::Take => "Take",
-            BtnId::Reject => "Return",
+            BtnId::Send => MenuCellArt::Ok,
+            BtnId::Cancel => MenuCellArt::Cancel,
+            BtnId::RecipientOk => MenuCellArt::OkPlain,
+            BtnId::Exit => MenuCellArt::Exit,
+            BtnId::Take => MenuCellArt::Take,
+            BtnId::Drop => MenuCellArt::Drop,
+            BtnId::Reject => MenuCellArt::Return,
+        }
+    }
+
+    /// Frame-relative origin in the button's menu definition: `delivery` for
+    /// the grid's buttons, `stringdl` and `post2` for the lower pane's.
+    fn origin(self) -> (f32, f32) {
+        match self {
+            BtnId::Send => (143.0, 22.0),
+            BtnId::Cancel => (143.0, 56.0),
+            BtnId::RecipientOk | BtnId::Drop => (96.0, 56.0),
+            BtnId::Exit | BtnId::Reject => (132.0, 56.0),
+            BtnId::Take => (60.0, 56.0),
         }
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Role {
-    GridHeader,
     RecipientLabel,
     RecipientValue,
     CellQty(usize),
-    GilLine,
+    StagedGil,
     SenderLine,
     Spinner(SpinnerSlot),
     DetailName,
     DetailRow(usize),
-    InvHeader,
     InvRow(usize),
     InvQty(usize),
     Button(BtnId),
-    Hint,
     ConfirmPrompt,
 }
 
@@ -543,21 +635,10 @@ enum IconId {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum FrameId {
     Cell(usize),
-    RecipientBox,
+    GilField,
+    RecipientField,
     SpinnerBox,
-    InvBox,
-    DetailBox,
-    InvRow(usize),
     Button(BtnId),
-}
-
-impl FrameId {
-    fn is_window(self) -> bool {
-        matches!(
-            self,
-            Self::RecipientBox | Self::SpinnerBox | Self::InvBox | Self::DetailBox
-        )
-    }
 }
 
 /// This screen's item detail badge row (kuluu-next-zdd.14.3).
@@ -576,8 +657,64 @@ pub(crate) struct DeliveryIcon(IconId);
 #[derive(Component)]
 pub(crate) struct DeliveryFrame(FrameId);
 
+/// The cursor bar behind list row `i`.
+#[derive(Component)]
+pub(crate) struct DeliveryRowBar(usize);
+
 const DETAIL_ROWS: usize = 8;
-const DETAIL_ICON_PX: f32 = 32.0;
+
+// Pane rectangles at 1280x720 from the install's menu definitions: the grid
+// `delivery` and `post1`, the lower pane `stringdl` and `post2`, `money`,
+// and `iteminfo`. The list pane and the x origin of `iteminfo` are measured
+// in artifacts/nameplate-size-20261110/reference-v36-dbox d00-open.
+const GRID_PANE: (f32, f32, f32, f32) = (16.0, 48.0, 182.0, 94.0);
+const LOWER_PANE: (f32, f32, f32, f32) = (16.0, 144.0, 182.0, 94.0);
+const LIST_PANE: (f32, f32, f32, f32) = (200.0, 48.0, 182.0, 190.0);
+const GIL_PANE: (f32, f32, f32, f32) = (16.0, 240.0, 112.0, 56.0);
+const DETAIL_PANE: (f32, f32, f32, f32) = (130.0, 240.0, 366.0, 56.0);
+/// The staging counter and the send confirmation have no observed reference
+/// place yet; they sit under the panes.
+const EXTRAS_ORIGIN: (f32, f32) = (16.0, 300.0);
+const CELL_PX: f32 = 32.0;
+const CELL_PITCH_PX: f32 = 34.0;
+const CELL_ORIGIN: (f32, f32) = (7.0, 22.0);
+const BUTTON_PX: f32 = 34.0;
+const GIL_FIELD: (f32, f32, f32, f32) = (76.0, 7.0, 84.0, 16.0);
+const RECIPIENT_FIELD: (f32, f32, f32, f32) = (20.0, 26.0, 144.0, 24.0);
+const RECIPIENT_LABEL: (f32, f32) = (10.0, 7.0);
+const COIN_PX: f32 = 14.0;
+const GIL_FIELD_BG: Color = Color::srgba(0.62, 0.30, 0.40, 0.9);
+const RECIPIENT_FIELD_BG: Color = Color::srgba(0.0, 0.02, 0.35, 0.9);
+
+/// A child node at a menu definition's position. The definition counts from
+/// the frame's outer edge, and the frame's 1 px border moves children in.
+fn def_node(x: f32, y: f32, width: f32, height: f32) -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: Val::Px(x - 1.0),
+        top: Val::Px(y - 1.0),
+        width: Val::Px(width),
+        height: Val::Px(height),
+        ..default()
+    }
+}
+
+fn pane(
+    (x, y, width, height): (f32, f32, f32, f32),
+) -> (
+    Node,
+    BackgroundColor,
+    (BorderColor, crate::hud::chrome::PanelChrome),
+) {
+    let (mut node, fill, border) = menu_frame();
+    node.position_type = PositionType::Absolute;
+    node.left = Val::Px(x);
+    node.top = Val::Px(y);
+    node.width = Val::Px(width);
+    node.min_height = Val::Px(height);
+    node.padding = UiRect::ZERO;
+    (node, fill, border)
+}
 
 pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);
@@ -588,147 +725,179 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
             DeliveryScreenRoot,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(48.0),
-                left: Val::Px(8.0),
-                column_gap: Val::Px(6.0),
-                flex_direction: FlexDirection::Row,
-                align_items: AlignItems::FlexStart,
+                top: Val::Px(0.0),
+                left: Val::Px(0.0),
                 display: Display::None,
                 ..default()
             },
         ))
         .with_children(|root| {
-            // Left column: recipient, grid, gil/spinner, buttons.
-            root.spawn(Node {
-                width: Val::Px(230.0),
-                flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(6.0),
-                ..default()
-            })
-            .with_children(|col| {
-                // Recipient field (outgoing only).
-                let (n, bg, bd) = menu_frame();
-                col.spawn((DeliveryFrame(FrameId::RecipientBox), n, bg, bd))
-                    .with_children(|p| {
-                        spawn_text(p, Role::RecipientLabel, 13.0, theme::TITLE);
-                        spawn_text(p, Role::RecipientValue, 14.0, theme::TEXT);
-                    });
-
-                // Grid box: header + 4x2 cells.
-                let (n, bg, bd) = menu_frame();
-                col.spawn((n, bg, bd)).with_children(|p| {
-                    spawn_text(p, Role::GridHeader, 14.0, theme::TITLE);
-                    p.spawn(Node {
-                        flex_direction: FlexDirection::Column,
-                        row_gap: Val::Px(4.0),
-                        margin: UiRect::top(Val::Px(4.0)),
-                        ..default()
-                    })
-                    .with_children(|grid| {
-                        for row in 0..GRID_ROWS {
-                            grid.spawn(Node {
-                                flex_direction: FlexDirection::Row,
-                                column_gap: Val::Px(4.0),
-                                ..default()
-                            })
-                            .with_children(|line| {
-                                for col_i in 0..GRID_COLS {
-                                    let slot = row * GRID_COLS + col_i;
-                                    crate::hud::item_grid::spawn_item_cell(
-                                        line,
-                                        DeliveryFrame(FrameId::Cell(slot)),
-                                        DeliveryIcon(IconId::Cell(slot)),
-                                        DeliveryText(Role::CellQty(slot)),
-                                        crate::hud::item_grid::CellOverlay::StackCount,
-                                        placeholder.clone(),
-                                    );
-                                }
-                            });
-                        }
-                    });
+            root.spawn(pane(GRID_PANE)).with_children(|grid| {
+                for slot in 0..GRID_SLOTS {
+                    spawn_slot_cell(grid, slot, placeholder.clone());
+                }
+                spawn_button(grid, BtnId::Send);
+                spawn_button(grid, BtnId::Cancel);
+                let (x, y, width, height) = GIL_FIELD;
+                grid.spawn((
+                    DeliveryFrame(FrameId::GilField),
+                    MenuCellFocus(false),
+                    Node {
+                        border: UiRect::all(Val::Px(1.0)),
+                        justify_content: JustifyContent::FlexEnd,
+                        align_items: AlignItems::Center,
+                        padding: UiRect::right(Val::Px(4.0)),
+                        ..def_node(x, y, width, height)
+                    },
+                    BorderColor::all(theme::CELL_EDGE),
+                    BackgroundColor(GIL_FIELD_BG),
+                ))
+                .with_children(|field| {
+                    menu_cell_art::spawn_art_layer(field, MenuCellArt::GilField);
+                    spawn_text(field, Role::StagedGil, 12.0, theme::TEXT);
                 });
-
-                spawn_row_hidden(col, Role::SenderLine, 13.0, theme::TEXT);
-
-                // Current Gil line + spinner line.
-                let (n, bg, bd) = menu_frame();
-                col.spawn((n, bg, bd)).with_children(|p| {
-                    spawn_text(p, Role::GilLine, 13.0, theme::TEXT);
-                });
-                let (mut n, bg, bd) = menu_frame();
-                n.display = Display::None;
-                col.spawn((DeliveryFrame(FrameId::SpinnerBox), n, bg, bd))
-                    .with_children(|p| {
-                        digit_spinner::spawn_row(p, digit_spinner::slots(), |s| {
-                            DeliveryText(Role::Spinner(s))
-                        });
-                    });
-
-                // Button row.
-                col.spawn(Node {
-                    flex_direction: FlexDirection::Row,
-                    column_gap: Val::Px(6.0),
-                    ..default()
-                })
-                .with_children(|row| {
-                    for id in [BtnId::Send, BtnId::Exit, BtnId::Take, BtnId::Reject] {
-                        spawn_button(row, id);
-                    }
-                });
-
-                spawn_row_hidden(col, Role::ConfirmPrompt, 13.0, theme::CURSOR);
-                spawn_text(col, Role::Hint, 11.0, theme::MUTED);
+                grid.spawn((
+                    crate::hud::gil_panel::GilCoin,
+                    Node {
+                        display: Display::None,
+                        ..def_node(x + width + 2.0, y + 1.0, COIN_PX, COIN_PX)
+                    },
+                    ImageNode::default(),
+                ));
             });
 
-            // Right column: inventory list + detail (outgoing only).
+            root.spawn(pane(LOWER_PANE)).with_children(|lower| {
+                let (x, y) = RECIPIENT_LABEL;
+                lower
+                    .spawn(Node {
+                        position_type: PositionType::Absolute,
+                        left: Val::Px(x - 1.0),
+                        top: Val::Px(y - 1.0),
+                        flex_direction: FlexDirection::Column,
+                        ..default()
+                    })
+                    .with_children(|labels| {
+                        spawn_row_hidden(labels, Role::RecipientLabel, 13.0, theme::TEXT);
+                        spawn_row_hidden(labels, Role::SenderLine, 13.0, theme::TEXT);
+                    });
+                let (x, y, width, height) = RECIPIENT_FIELD;
+                lower
+                    .spawn((
+                        DeliveryFrame(FrameId::RecipientField),
+                        Node {
+                            border: UiRect::all(Val::Px(1.0)),
+                            align_items: AlignItems::Center,
+                            padding: UiRect::left(Val::Px(4.0)),
+                            overflow: Overflow::clip(),
+                            ..def_node(x, y, width, height)
+                        },
+                        BorderColor::all(theme::CELL_EDGE),
+                        BackgroundColor(RECIPIENT_FIELD_BG),
+                    ))
+                    .with_children(|field| {
+                        spawn_text(field, Role::RecipientValue, 13.0, theme::TEXT);
+                    });
+                for id in [
+                    BtnId::RecipientOk,
+                    BtnId::Exit,
+                    BtnId::Take,
+                    BtnId::Drop,
+                    BtnId::Reject,
+                ] {
+                    spawn_button(lower, id);
+                }
+            });
+
+            let (mut node, fill, border) = pane(LIST_PANE);
+            node.padding = UiRect::new(Val::Px(3.0), Val::Px(3.0), Val::Px(5.0), Val::Px(0.0));
+            node.row_gap = Val::Px(0.0);
+            root.spawn((node, fill, border)).with_children(|list| {
+                for i in 0..LIST_ROWS {
+                    spawn_inv_row(list, i, placeholder.clone());
+                }
+            });
+
+            let (x, y, width, height) = GIL_PANE;
             root.spawn(Node {
-                width: Val::Px(230.0),
-                flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(6.0),
+                position_type: PositionType::Absolute,
+                left: Val::Px(x),
+                top: Val::Px(y),
                 ..default()
             })
-            .with_children(|col| {
-                let (n, bg, bd) = menu_frame();
-                col.spawn((DeliveryFrame(FrameId::InvBox), n, bg, bd))
-                    .with_children(|p| {
-                        spawn_text(p, Role::InvHeader, 13.0, theme::TITLE);
-                        for i in 0..LIST_ROWS {
-                            spawn_inv_row(p, i, placeholder.clone());
-                        }
-                    });
+            .with_children(|gil| crate::hud::gil_panel::spawn_current_gil(gil, width, height));
 
-                let (n, bg, bd) = menu_frame();
-                col.spawn((DeliveryFrame(FrameId::DetailBox), n, bg, bd))
-                    .with_children(|p| {
-                        p.spawn(Node {
+            let (mut node, fill, border) = pane(DETAIL_PANE);
+            node.flex_direction = FlexDirection::Row;
+            node.column_gap = Val::Px(6.0);
+            node.padding = UiRect::new(Val::Px(8.0), Val::Px(8.0), Val::Px(11.0), Val::Px(8.0));
+            root.spawn((node, fill, border)).with_children(|detail| {
+                let (slot, mut node, face, edge) = list_view::slot_plate();
+                node.width = Val::Px(CELL_PX);
+                node.height = Val::Px(CELL_PX);
+                detail
+                    .spawn((slot, node, face, edge))
+                    .with_children(|plate| {
+                        plate.spawn((
+                            DeliveryIcon(IconId::Detail),
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: Val::Px(-1.0),
+                                top: Val::Px(-2.0),
+                                width: Val::Px(CELL_PX),
+                                height: Val::Px(CELL_PX),
+                                display: Display::None,
+                                ..default()
+                            },
+                            ImageNode::new(placeholder.clone()),
+                        ));
+                    });
+                detail
+                    .spawn(Node {
+                        flex_direction: FlexDirection::Column,
+                        ..default()
+                    })
+                    .with_children(|card| {
+                        card.spawn(Node {
                             flex_direction: FlexDirection::Row,
                             align_items: AlignItems::Center,
                             column_gap: Val::Px(6.0),
                             ..default()
                         })
-                        .with_children(|h| {
-                            h.spawn((
-                                DeliveryIcon(IconId::Detail),
-                                Node {
-                                    width: Val::Px(DETAIL_ICON_PX),
-                                    height: Val::Px(DETAIL_ICON_PX),
-                                    display: Display::None,
-                                    ..default()
-                                },
-                                ImageNode::new(placeholder.clone()),
-                            ));
-                            h.spawn((
+                        .with_children(|head| {
+                            head.spawn((
                                 DeliveryText(Role::DetailName),
                                 Text::new(""),
-                                text_font(14.0),
+                                text_font(13.0),
                                 TextColor(theme::TITLE),
                             ));
-                            h.spawn((DeliveryDetailBadges, DetailBadges::inline()));
+                            head.spawn((DeliveryDetailBadges, DetailBadges::inline()));
                         });
                         for i in 0..DETAIL_ROWS {
-                            spawn_row_hidden(p, Role::DetailRow(i), 12.0, theme::TEXT);
+                            spawn_row_hidden(card, Role::DetailRow(i), 12.0, theme::TEXT);
                         }
                     });
+            });
+
+            let (x, y) = EXTRAS_ORIGIN;
+            root.spawn(Node {
+                position_type: PositionType::Absolute,
+                left: Val::Px(x),
+                top: Val::Px(y),
+                flex_direction: FlexDirection::Column,
+                row_gap: Val::Px(4.0),
+                ..default()
+            })
+            .with_children(|extras| {
+                let (mut n, bg, bd) = menu_frame();
+                n.display = Display::None;
+                extras
+                    .spawn((DeliveryFrame(FrameId::SpinnerBox), n, bg, bd))
+                    .with_children(|p| {
+                        digit_spinner::spawn_row(p, digit_spinner::slots(), |s| {
+                            DeliveryText(Role::Spinner(s))
+                        });
+                    });
+                spawn_row_hidden(extras, Role::ConfirmPrompt, 13.0, theme::CURSOR);
             });
         });
 }
@@ -739,6 +908,7 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color)
         Text::new(""),
         text_font(size),
         TextColor(color),
+        TextLayout::no_wrap(),
     ));
 }
 
@@ -755,54 +925,99 @@ fn spawn_row_hidden(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: 
     ));
 }
 
-fn spawn_button(p: &mut ChildSpawnerCommands, id: BtnId) {
+/// A grid slot: the cell art, then the item icon and its stack count over it.
+fn spawn_slot_cell(p: &mut ChildSpawnerCommands, slot: usize, placeholder: Handle<Image>) {
+    let x = CELL_ORIGIN.0 + CELL_PITCH_PX * col_of(slot) as f32;
+    let y = CELL_ORIGIN.1 + CELL_PITCH_PX * row_of(slot) as f32;
     p.spawn((
-        DeliveryFrame(FrameId::Button(id)),
+        DeliveryFrame(FrameId::Cell(slot)),
+        MenuCellFocus(false),
         Node {
-            padding: UiRect::axes(Val::Px(8.0), Val::Px(3.0)),
             border: UiRect::all(Val::Px(1.0)),
-            display: Display::None,
-            ..default()
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            ..def_node(x, y, CELL_PX, CELL_PX)
         },
-        BackgroundColor(theme::CELL_BG),
         BorderColor::all(theme::CELL_EDGE),
-    ))
-    .with_children(|b| {
-        b.spawn((
-            DeliveryText(Role::Button(id)),
-            Text::new(id.caption()),
-            text_font(13.0),
-            TextColor(theme::TEXT),
-        ));
-    });
-}
-
-fn spawn_inv_row(p: &mut ChildSpawnerCommands, i: usize, placeholder: Handle<Image>) {
-    p.spawn((
-        DeliveryFrame(FrameId::InvRow(i)),
-        Node {
-            display: Display::None,
-            ..list_view::row_node()
-        },
         BackgroundColor(theme::CELL_BG),
     ))
-    .with_children(|row| {
-        row.spawn((
-            DeliveryIcon(IconId::Inv(i)),
+    .with_children(|cell| {
+        menu_cell_art::spawn_art_layer(cell, MenuCellArt::Slot);
+        cell.spawn((
+            DeliveryIcon(IconId::Cell(slot)),
             Node {
-                width: Val::Px(ROW_ICON_PX),
-                height: Val::Px(ROW_ICON_PX),
+                width: Val::Px(CELL_PX - 4.0),
+                height: Val::Px(CELL_PX - 4.0),
                 flex_shrink: 0.0,
                 display: Display::None,
                 ..default()
             },
             ImageNode::new(placeholder),
         ));
+        crate::hud::item_grid::spawn_stack_count(
+            cell,
+            DeliveryText(Role::CellQty(slot)),
+            Node {
+                position_type: PositionType::Absolute,
+                right: Val::Px(-1.0),
+                bottom: Val::Px(-3.0),
+                ..default()
+            },
+        );
+    });
+}
+
+fn spawn_button(p: &mut ChildSpawnerCommands, id: BtnId) {
+    let (x, y) = id.origin();
+    p.spawn((
+        DeliveryFrame(FrameId::Button(id)),
+        MenuCellFocus(false),
+        Node {
+            border: UiRect::all(Val::Px(1.0)),
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            display: Display::None,
+            ..def_node(x, y, BUTTON_PX, BUTTON_PX)
+        },
+        BackgroundColor(theme::CELL_BG),
+        BorderColor::all(theme::CELL_EDGE),
+    ))
+    .with_children(|b| {
+        menu_cell_art::spawn_art_layer(b, id.art());
+        b.spawn((
+            DeliveryText(Role::Button(id)),
+            Text::new(id.caption()),
+            text_font(10.0),
+            TextColor(theme::TEXT),
+        ));
+    });
+}
+
+/// A list row: cursor bar, icon slot, name and count. The reference draws
+/// every row's slot, with or without an item.
+fn spawn_inv_row(p: &mut ChildSpawnerCommands, i: usize, placeholder: Handle<Image>) {
+    p.spawn(list_view::row_node()).with_children(|row| {
+        row.spawn((DeliveryRowBar(i), list_view::row_bar()));
+        row.spawn(list_view::slot_plate()).with_children(|plate| {
+            plate.spawn((
+                DeliveryIcon(IconId::Inv(i)),
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(-1.0),
+                    top: Val::Px(-2.0),
+                    width: Val::Px(ROW_ICON_PX),
+                    height: Val::Px(ROW_ICON_PX),
+                    display: Display::None,
+                    ..default()
+                },
+                ImageNode::new(placeholder),
+            ));
+        });
         row.spawn(list_view::row_label_clip()).with_children(|col| {
             col.spawn((
                 DeliveryText(Role::InvRow(i)),
                 Text::new(""),
-                text_font(12.0),
+                text_font(13.0),
                 TextColor(theme::TEXT),
                 list_view::row_label_layout(),
             ));
@@ -865,10 +1080,9 @@ fn recipient_value_text(d: &DeliveryBoxState, editing: Option<&String>) -> Strin
         return format!("{buf}_");
     }
     match &d.recipient_status {
-        RecipientStatus::Unset => d
-            .recipient
-            .clone()
-            .unwrap_or_else(|| "(not specified)".to_string()),
+        // The reference leaves the field empty until a name is entered
+        // (reference-v36-dbox d00-open).
+        RecipientStatus::Unset => d.recipient.clone().unwrap_or_default(),
         RecipientStatus::Pending => "(checking...)".to_string(),
         RecipientStatus::Ok { .. } => d.recipient.clone().unwrap_or_default(),
         RecipientStatus::NoSuchChar => "(no such character)".to_string(),
@@ -924,6 +1138,8 @@ pub(crate) fn update_delivery_screen(
             &mut Node,
             &mut BorderColor,
             &mut BackgroundColor,
+            Option<&mut MenuCellFocus>,
+            Has<MenuCellArtLoaded>,
         ),
         (
             Without<DeliveryScreenRoot>,
@@ -931,6 +1147,7 @@ pub(crate) fn update_delivery_screen(
             Without<DeliveryIcon>,
         ),
     >,
+    mut bar_q: Query<(&DeliveryRowBar, &mut Visibility)>,
 ) {
     let snap = &state.snapshot;
     let Some(d) = snap.delivery_box.as_ref() else {
@@ -954,7 +1171,18 @@ pub(crate) fn update_delivery_screen(
         .iter()
         .flatten()
         .any(|s| s.stat == ffxi_proto::map::pbx::stat::SENT);
-    let gil = current_gil(snap);
+    let staged_gil: u32 = d
+        .slots
+        .iter()
+        .flatten()
+        .filter(|s| s.item_no == GIL_ITEM_NO)
+        .map(|s| s.quantity)
+        .sum();
+    // Button art carries its own caption, and every button's art loads from
+    // the same list.
+    let button_art = frame_q
+        .iter()
+        .any(|(tag, .., loaded)| loaded && matches!(tag.0, FrameId::Button(_)));
 
     // Detail: the item under focus (inventory row or grid slot).
     let focus_item = match focus {
@@ -964,8 +1192,12 @@ pub(crate) fn update_delivery_screen(
             .and_then(|c| c.as_ref())
             .map(|it| it.item_no),
     };
-    let (detail_name, detail_rows) =
-        item_ui::focus_detail(focus_item, None, snap, &dat_root, &mut icon_cache);
+    // The reference leaves the strip empty with no item under the cursor
+    // (reference-v36-dbox d00-open).
+    let (detail_name, detail_rows) = match focus_item {
+        Some(_) => item_ui::focus_detail(focus_item, None, snap, &dat_root, &mut icon_cache),
+        None => Default::default(),
+    };
     let flags = item_ui::focus_flags(focus_item, &dat_root, &mut icon_cache);
     for mut badges in &mut badges_q {
         if badges.flags != flags {
@@ -994,7 +1226,8 @@ pub(crate) fn update_delivery_screen(
             &screen,
             outgoing,
             any_sent,
-            gil,
+            staged_gil,
+            button_art,
             &inv.rows,
             inv_start,
             inv_cursor,
@@ -1052,15 +1285,24 @@ pub(crate) fn update_delivery_screen(
         }
     }
 
+    // While the cursor is in the Recipient pane, the Send grid keeps its
+    // tint on the slot it remembers: slot 1 at open, then the slot Escape
+    // left (reference-v36-dbox d00-open, d06-escape).
+    let resting_slot = (outgoing
+        && matches!(
+            focus,
+            DeliveryFocus::Recipient | DeliveryFocus::RecipientOk | DeliveryFocus::Exit
+        ))
+    .then_some(screen.last_out_slot);
+
     // Frames: visibility + focus highlight.
-    for (tag, mut node, mut border, mut bg) in frame_q.iter_mut() {
+    for (tag, mut node, mut border, mut bg, cell_focus, art_loaded) in frame_q.iter_mut() {
         let (visible, focused) = frame_state(
             tag.0,
             outgoing,
             focus,
             screen.selector.is_some(),
-            inv_start,
-            total,
+            resting_slot,
         );
         let want = if visible {
             Display::Flex
@@ -1070,25 +1312,45 @@ pub(crate) fn update_delivery_screen(
         if node.display != want {
             node.display = want;
         }
-        // Window boxes rest on the panel chrome's edge; rows, cells and
-        // buttons keep their own.
-        let edge = match (focused, tag.0.is_window()) {
+        if let Some(mut cell_focus) = cell_focus {
+            if cell_focus.0 != focused {
+                cell_focus.0 = focused;
+            }
+        }
+        // Loaded art replaces a cell's flat fill and edge. The counter box
+        // rests on the panel chrome's edge.
+        let flat_edge = match (focused, tag.0) {
             (true, _) => theme::CURSOR,
-            (false, true) => crate::hud::chrome::panel_edge(&frame_settings),
-            (false, false) => theme::CELL_EDGE,
+            (false, FrameId::SpinnerBox) => crate::hud::chrome::panel_edge(&frame_settings),
+            (false, _) => theme::CELL_EDGE,
+        };
+        let (edge, fill) = match tag.0 {
+            _ if art_loaded => (Color::NONE, Some(Color::NONE)),
+            FrameId::SpinnerBox => (flat_edge, None),
+            FrameId::RecipientField => (flat_edge, Some(RECIPIENT_FIELD_BG)),
+            FrameId::GilField => (flat_edge, Some(GIL_FIELD_BG)),
+            FrameId::Button(_) if focused => (flat_edge, Some(theme::CURSOR_BG)),
+            FrameId::Button(_) | FrameId::Cell(_) => (flat_edge, Some(theme::CELL_BG)),
         };
         let want_border = BorderColor::all(edge);
         if *border != want_border {
             *border = want_border;
         }
-        let tinted = matches!(tag.0, FrameId::Button(_) | FrameId::InvRow(_));
-        let want_bg = if focused && tinted {
-            theme::CURSOR_BG
+        if let Some(fill) = fill {
+            if bg.0 != fill {
+                bg.0 = fill;
+            }
+        }
+    }
+
+    for (bar, mut visibility) in &mut bar_q {
+        let want = if focus == DeliveryFocus::InvRow(inv_start + bar.0) {
+            Visibility::Inherited
         } else {
-            theme::CELL_BG
+            Visibility::Hidden
         };
-        if tinted && bg.0 != want_bg {
-            bg.0 = want_bg;
+        if *visibility != want {
+            *visibility = want;
         }
     }
 }
@@ -1102,7 +1364,8 @@ fn text_value(
     screen: &DeliveryScreenState,
     outgoing: bool,
     any_sent: bool,
-    gil: u32,
+    staged_gil: u32,
+    button_art: bool,
     rows: &[InvRow],
     inv_start: usize,
     inv_cursor: usize,
@@ -1110,23 +1373,13 @@ fn text_value(
     detail_rows: &[String],
 ) -> (String, Color, bool) {
     match role {
-        Role::GridHeader => (
-            if outgoing {
-                "Deliveries"
-            } else {
-                "Delivery Box"
-            }
-            .to_string(),
-            theme::TITLE,
-            true,
-        ),
         Role::RecipientLabel => (
             if any_sent {
                 "Recipient (sent)".to_string()
             } else {
                 "Recipient".to_string()
             },
-            theme::TITLE,
+            theme::TEXT,
             outgoing,
         ),
         Role::RecipientValue => {
@@ -1150,15 +1403,11 @@ fn text_value(
                 None => (String::new(), theme::MUTED, false),
             }
         }
-        // Retail shows Current Gil on both panels, comma-grouped with a " G"
-        // suffix (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
-        Role::GilLine => (
-            format!("Current Gil  {} G", ffxi_vocab::gil::group_digits(gil)),
-            if matches!(screen.focus, DeliveryFocus::Gil) {
-                theme::CURSOR
-            } else {
-                theme::TEXT
-            },
+        // Assumed, not observed with gil staged: the field above the grid
+        // totals the gil in the box's slots. It reads 0 in an empty box.
+        Role::StagedGil => (
+            ffxi_vocab::gil::group_digits(staged_gil),
+            theme::TEXT,
             true,
         ),
         // Retail labels the focused parcel's sender under the Receive grid
@@ -1188,19 +1437,13 @@ fn text_value(
             Some(line) => (line.clone(), theme::TEXT, true),
             None => (String::new(), theme::TEXT, false),
         },
-        Role::InvHeader => ("Items".to_string(), theme::TITLE, outgoing),
         Role::InvRow(i) => {
             let list_idx = inv_start + i;
             match rows.get(list_idx) {
                 Some(r) => {
                     let cursor =
                         matches!(screen.focus, DeliveryFocus::InvRow(_)) && list_idx == inv_cursor;
-                    let prefix = cursor_prefix(cursor);
-                    (
-                        format!("{prefix}{}", r.name),
-                        inv_row_color(r, cursor),
-                        outgoing,
-                    )
+                    (r.name.clone(), inv_row_color(r, cursor), true)
                 }
                 None => (String::new(), theme::TEXT, false),
             }
@@ -1214,22 +1457,13 @@ fn text_value(
                     (
                         format!(" x{}", r.quantity),
                         inv_row_color(r, cursor),
-                        outgoing,
+                        true,
                     )
                 }
                 _ => (String::new(), theme::TEXT, false),
             }
         }
-        Role::Button(id) => (id.caption().to_string(), theme::TEXT, true),
-        Role::Hint => (
-            if screen.confirm_send {
-                "Enter send | Esc cancel".to_string()
-            } else {
-                "Enter select | Esc back".to_string()
-            },
-            theme::MUTED,
-            true,
-        ),
+        Role::Button(id) => (id.caption().to_string(), theme::TEXT, !button_art),
         Role::ConfirmPrompt => {
             let staged = d
                 .slots
@@ -1277,26 +1511,17 @@ fn frame_state(
     outgoing: bool,
     focus: DeliveryFocus,
     selector_active: bool,
-    inv_start: usize,
-    total: usize,
+    resting_slot: Option<usize>,
 ) -> (bool, bool) {
     match id {
-        FrameId::Cell(i) => (true, focus == DeliveryFocus::Slot(i)),
-        FrameId::RecipientBox => (outgoing, focus == DeliveryFocus::Recipient),
-        FrameId::SpinnerBox => (selector_active, false),
-        FrameId::InvBox => (outgoing, false),
-        FrameId::DetailBox => (true, false),
-        FrameId::InvRow(i) => (
-            inv_start + i < total,
-            focus == DeliveryFocus::InvRow(inv_start + i),
+        FrameId::Cell(i) => (
+            true,
+            focus == DeliveryFocus::Slot(i) || resting_slot == Some(i),
         ),
-        FrameId::Button(bid) => {
-            let visible = match bid {
-                BtnId::Send | BtnId::Exit => outgoing,
-                BtnId::Take | BtnId::Reject => !outgoing,
-            };
-            (visible, focus == bid.focus())
-        }
+        FrameId::GilField => (true, focus == DeliveryFocus::Gil),
+        FrameId::RecipientField => (outgoing, focus == DeliveryFocus::Recipient),
+        FrameId::SpinnerBox => (selector_active, false),
+        FrameId::Button(bid) => (bid.outgoing() == outgoing, Some(focus) == bid.focus()),
     }
 }
 
@@ -1329,14 +1554,37 @@ mod tests {
             help_bar_content(&screen, Some(&outgoing)).map(|(title, _)| title),
             Some("Cancel Delivery")
         );
-        screen.focus = DeliveryFocus::Exit;
-        assert_eq!(help_bar_content(&screen, Some(&outgoing)), None);
+        for focus in [DeliveryFocus::SendOk, DeliveryFocus::GridCancel] {
+            screen.focus = focus;
+            assert_eq!(
+                help_bar_content(&screen, Some(&outgoing)).map(|(title, _)| title),
+                Some("Cancel Delivery")
+            );
+        }
+        for focus in [DeliveryFocus::RecipientOk, DeliveryFocus::Exit] {
+            screen.focus = focus;
+            assert_eq!(
+                help_bar_content(&screen, Some(&outgoing)).map(|(title, _)| title),
+                Some("Deliveries")
+            );
+        }
+        // With a confirmed recipient the text is not observed.
+        let named = DeliveryBoxState {
+            recipient_status: RecipientStatus::Ok {
+                same_account: false,
+            },
+            ..outgoing.clone()
+        };
+        assert_eq!(help_bar_content(&screen, Some(&named)), None);
         let incoming = DeliveryBoxState {
             box_no: DeliveryBoxNo::Incoming,
             ..outgoing.clone()
         };
         screen.focus = DeliveryFocus::Slot(0);
-        assert_eq!(help_bar_content(&screen, Some(&incoming)), None);
+        assert_eq!(
+            help_bar_content(&screen, Some(&incoming)),
+            Some(("Delivery Box", "Select an item from the delivery box."))
+        );
         assert_eq!(help_bar_content(&screen, None), None);
     }
 
@@ -1412,10 +1660,10 @@ mod tests {
         assert_eq!(drawn, "All \u{25c4} 1/12 \u{25ba}");
     }
 
-    /// Window boxes take the menu chrome and rest on its edge; focus still
-    /// marks the recipient field, and item cells keep their own edge.
+    /// Until the menu art loads, cells and the recipient field keep a flat
+    /// edge, and focus marks the field.
     #[test]
-    fn window_boxes_rest_on_the_chrome_edge() {
+    fn flat_cells_mark_focus_until_their_art_loads() {
         let mut app = App::new();
         app.add_plugins(bevy::asset::AssetPlugin::default());
         app.init_asset::<Image>();
@@ -1442,30 +1690,78 @@ mod tests {
         app.add_systems(Update, update_delivery_screen);
         app.update();
 
-        let resting = crate::hud::chrome::panel_edge(
-            app.world()
-                .resource::<crate::hud::party_frame::PartyFrameSettings>(),
-        );
         let edge = |app: &mut App, want: fn(FrameId) -> bool| {
             let world = app.world_mut();
-            let mut q = world.query::<(
-                &DeliveryFrame,
-                &BorderColor,
-                Has<crate::hud::chrome::PanelChrome>,
-            )>();
+            let mut q = world.query::<(&DeliveryFrame, &BorderColor, &MenuCellFocus)>();
             q.iter(world)
                 .find(|(f, ..)| want(f.0))
-                .map(|(_, b, chrome)| (b.left, chrome))
+                .map(|(_, b, focus)| (b.left, focus.0))
                 .unwrap()
         };
-        let recipient = |id| matches!(id, FrameId::RecipientBox);
-        let cell = |id| matches!(id, FrameId::Cell(1));
-        assert_eq!(edge(&mut app, recipient), (resting, true));
-        assert_eq!(edge(&mut app, cell), (theme::CELL_EDGE, false));
+        let field_edge = |app: &mut App| {
+            let world = app.world_mut();
+            let mut q = world.query::<(&DeliveryFrame, &BorderColor)>();
+            q.iter(world)
+                .find(|(f, _)| matches!(f.0, FrameId::RecipientField))
+                .map(|(_, b)| b.left)
+                .unwrap()
+        };
+        assert_eq!(field_edge(&mut app), theme::CELL_EDGE);
+        assert_eq!(
+            edge(&mut app, |id| matches!(id, FrameId::Cell(0))),
+            (theme::CURSOR, true)
+        );
+        assert_eq!(
+            edge(&mut app, |id| matches!(id, FrameId::Cell(1))),
+            (theme::CELL_EDGE, false)
+        );
 
         app.world_mut().resource_mut::<DeliveryScreenState>().focus = DeliveryFocus::Recipient;
         app.update();
-        assert_eq!(edge(&mut app, recipient), (theme::CURSOR, true));
+        assert_eq!(field_edge(&mut app), theme::CURSOR);
+        // The grid keeps its tint on the remembered slot.
+        assert_eq!(
+            edge(&mut app, |id| matches!(id, FrameId::Cell(0))),
+            (theme::CURSOR, true)
+        );
+        assert_eq!(
+            edge(&mut app, |id| matches!(id, FrameId::Cell(1))),
+            (theme::CELL_EDGE, false)
+        );
+    }
+
+    /// The Send box shows the grid's OK and Cancel and the Recipient pane's
+    /// OK and Exit; the Receive box shows Take, Drop and Return.
+    #[test]
+    fn each_box_shows_its_own_buttons() {
+        let shown = |outgoing: bool| {
+            [
+                BtnId::Send,
+                BtnId::Cancel,
+                BtnId::RecipientOk,
+                BtnId::Exit,
+                BtnId::Take,
+                BtnId::Drop,
+                BtnId::Reject,
+            ]
+            .into_iter()
+            .filter(|id| {
+                frame_state(
+                    FrameId::Button(*id),
+                    outgoing,
+                    DeliveryFocus::Slot(0),
+                    false,
+                    None,
+                )
+                .0
+            })
+            .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            shown(true),
+            [BtnId::Send, BtnId::Cancel, BtnId::RecipientOk, BtnId::Exit]
+        );
+        assert_eq!(shown(false), [BtnId::Take, BtnId::Drop, BtnId::Reject]);
     }
 
     /// The same panel, same nodes, showing a gil amount: only the bound target
@@ -1553,7 +1849,7 @@ mod tests {
         }
     }
 
-    fn button_text(id: BtnId) -> (String, bool) {
+    fn button_text(id: BtnId, button_art: bool) -> (String, bool) {
         let state = DeliveryBoxState {
             box_no: DeliveryBoxNo::Incoming,
             slots: vec![None; ffxi_proto::map::pbx::SLOT_COUNT],
@@ -1566,6 +1862,7 @@ mod tests {
             false,
             false,
             0,
+            button_art,
             &[],
             0,
             0,
@@ -1575,40 +1872,14 @@ mod tests {
         (text, visible)
     }
 
-    /// Same empty-box cause as the buttons: the Current Gil frame is spawned
-    /// for both panels, so its text has to render on the Receive panel too.
+    /// A flat button draws its caption; loaded button art carries its own.
     #[test]
-    fn current_gil_line_renders_on_the_receive_panel() {
-        let state = DeliveryBoxState {
-            box_no: DeliveryBoxNo::Incoming,
-            slots: vec![None; ffxi_proto::map::pbx::SLOT_COUNT],
-            ..Default::default()
-        };
-        let (text, _, visible) = text_value(
-            Role::GilLine,
-            &state,
-            &DeliveryScreenState::default(),
-            false,
-            false,
-            80_146,
-            &[],
-            0,
-            0,
-            "",
-            &[],
-        );
-        assert_eq!(text, "Current Gil  80,146 G");
-        assert!(visible);
-    }
-
-    /// The action buttons rendered as empty bordered boxes: the frame showed
-    /// but its caption was pinned to `Display::None`.
-    #[test]
-    fn action_buttons_show_their_retail_captions() {
-        assert_eq!(button_text(BtnId::Take), ("Take".to_string(), true));
-        assert_eq!(button_text(BtnId::Reject), ("Return".to_string(), true));
-        assert_eq!(button_text(BtnId::Send), ("Send".to_string(), true));
-        assert_eq!(button_text(BtnId::Exit), ("Exit".to_string(), true));
+    fn flat_buttons_show_their_captions() {
+        assert_eq!(button_text(BtnId::Take, false), ("Take".to_string(), true));
+        assert_eq!(button_text(BtnId::Reject, false), ("Return".to_string(), true));
+        assert_eq!(button_text(BtnId::Send, false), ("OK".to_string(), true));
+        assert_eq!(button_text(BtnId::Exit, false), ("Exit".to_string(), true));
+        assert!(!button_text(BtnId::Take, true).1);
     }
 
     #[test]
@@ -1628,29 +1899,82 @@ mod tests {
         assert_eq!(s.focus, DeliveryFocus::Slot(0));
     }
 
+    /// The Recipient pane's edges in `stringdl`, and Up into the grid at
+    /// slot 5 (reference-v36-dbox d07-down to d10-up).
     #[test]
-    fn top_row_up_reaches_recipient_outgoing() {
+    fn the_recipient_pane_walks_its_buttons_and_enters_the_grid_at_slot_five() {
+        let ctx = ctx_out(0, false);
+        let mut s = DeliveryScreenState::default();
+        s.open(DeliveryBoxNo::Outgoing);
+        focus_down(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::RecipientOk);
+        focus_down(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::RecipientOk);
+        focus_right(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::Exit);
+        focus_right(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::Exit);
+        focus_left(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::RecipientOk);
+        focus_up(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::Recipient);
+        s.last_out_slot = 6;
+        focus_up(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::Slot(4));
+    }
+
+    /// The Send grid's edges with no recipient (reference-v35-dbox,
+    /// reference-v36-dbox): rows stop at the top and bottom, the last column
+    /// reaches OK or Cancel, and the gil field takes no cursor.
+    #[test]
+    fn the_send_grid_reaches_ok_and_cancel_and_stops_at_its_rows() {
+        let ctx = ctx_out(0, false);
+        let mut s = DeliveryScreenState {
+            focus: DeliveryFocus::Slot(4),
+            ..Default::default()
+        };
+        focus_down(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::Slot(4));
+        focus_up(&mut s, &ctx);
+        focus_up(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::Slot(0));
+        for _ in 0..4 {
+            focus_right(&mut s, &ctx);
+        }
+        assert_eq!(s.focus, DeliveryFocus::SendOk);
+        focus_right(&mut s, &ctx);
+        focus_up(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::SendOk);
+        focus_down(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::GridCancel);
+        focus_down(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::GridCancel);
+        focus_left(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::Slot(7));
+        focus_right(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::GridCancel);
+        focus_up(&mut s, &ctx);
+        focus_left(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::Slot(3));
+    }
+
+    /// With a confirmed recipient the gil field sits above the top row and
+    /// OK, and steps down to OK, as `delivery` defines.
+    #[test]
+    fn a_confirmed_recipient_opens_the_gil_field() {
+        let ctx = ctx_out(0, true);
         let mut s = DeliveryScreenState {
             focus: DeliveryFocus::Slot(2),
             ..Default::default()
         };
-        focus_up(&mut s, &ctx_out(0, false));
-        assert_eq!(s.focus, DeliveryFocus::Recipient);
-    }
-
-    #[test]
-    fn bottom_row_down_reaches_gil_then_send() {
-        let mut s = DeliveryScreenState {
-            focus: DeliveryFocus::Slot(6),
-            ..Default::default()
-        };
-        let ctx = ctx_out(0, true);
-        focus_down(&mut s, &ctx);
+        focus_up(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::Gil);
+        focus_up(&mut s, &ctx);
         assert_eq!(s.focus, DeliveryFocus::Gil);
         focus_down(&mut s, &ctx);
         assert_eq!(s.focus, DeliveryFocus::SendOk);
-        focus_right(&mut s, &ctx);
-        assert_eq!(s.focus, DeliveryFocus::Exit);
+        focus_up(&mut s, &ctx);
+        assert_eq!(s.focus, DeliveryFocus::Gil);
     }
 
     /// Retail activates the item list from Enter on an empty slot, not as a
@@ -1773,16 +2097,23 @@ mod tests {
         );
     }
 
-    /// The action buttons are an arrow-key dead end otherwise: Enter is the
-    /// only way in and Esc the only way out.
+    /// The Receive action edges in `post2`: Left and Right wrap between
+    /// Take and Return, and Up and Down stay. Escape leaves the buttons.
     #[test]
-    fn receive_buttons_walk_back_to_the_grid() {
+    fn receive_buttons_wrap_and_keep_the_cursor_on_up_and_down() {
         let mut s = DeliveryScreenState {
             focus: DeliveryFocus::TakeBtn,
             last_in_slot: 3,
             ..Default::default()
         };
         focus_up(&mut s, &ctx_in());
+        focus_down(&mut s, &ctx_in());
+        assert_eq!(s.focus, DeliveryFocus::TakeBtn);
+        focus_left(&mut s, &ctx_in());
+        assert_eq!(s.focus, DeliveryFocus::RejectBtn);
+        focus_right(&mut s, &ctx_in());
+        assert_eq!(s.focus, DeliveryFocus::TakeBtn);
+        s.leave_parcel_actions();
         assert_eq!(s.focus, DeliveryFocus::Slot(3));
     }
 
