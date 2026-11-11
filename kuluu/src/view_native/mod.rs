@@ -603,6 +603,10 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             kuluu_render::nameplate_billboard::BaselineNameplateLetteringPlugin,
             kuluu_render::cutscene::BaselineEventHudPlugin,
         ));
+    } else {
+        app.add_plugins(kuluu_render::hud::zone_flash::ZoneFlashPlugin::new(OnEnter(
+            AppPhase::InGame,
+        )));
     }
     app.configure_sets(
         Update,

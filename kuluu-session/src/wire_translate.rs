@@ -942,6 +942,7 @@ pub fn channel_to_wire(c: ChatChannel) -> wire::ChatChannel {
         ChatChannel::Debug => wire::ChatChannel::Debug,
         ChatChannel::Emote => wire::ChatChannel::Emote,
         ChatChannel::ServerMessage => wire::ChatChannel::ServerMessage,
+        ChatChannel::Area => wire::ChatChannel::Area,
     }
 }
 

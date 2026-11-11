@@ -329,7 +329,6 @@ impl Plugin for HudPlugin {
                     .in_set(bevy::render::RenderSystems::PrepareViews),
             );
         }
-        app.init_resource::<zone_flash::ZoneFlashState>();
 
         app.init_resource::<status_ribbon::StatusIconCache>();
         app.init_resource::<status_ribbon::StatusTimerDisplay>();
@@ -423,7 +422,6 @@ impl Plugin for HudPlugin {
                     compass::update_compass_track_pointer,
                 ),
                 vana_clock::update_vana_clock,
-                zone_flash::update_zone_flash,
                 party_frame::update_party_frame_system,
                 (
                     party_frame::update_ui_settings_system,
@@ -634,7 +632,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             quick_action::spawn_quick_action,
             target_panel::spawn_target_panel,
             dialog::spawn_dialog_panel,
-            zone_flash::spawn_zone_flash,
             self_fishing::spawn_fishing_hud,
             party_frame::spawn_party_frames,
             status_ribbon::spawn_status_ribbon,

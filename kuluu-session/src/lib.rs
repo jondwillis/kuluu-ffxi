@@ -5,6 +5,7 @@ pub mod agent_codec;
 pub mod agent_io;
 #[cfg(unix)]
 pub mod agent_socket;
+mod area_line;
 pub mod auction;
 pub mod auth_binary;
 pub mod auth_client;

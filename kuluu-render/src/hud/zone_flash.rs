@@ -1,3 +1,4 @@
+use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
 use kuluu_snapshot::MyRoom;
 
@@ -13,6 +14,29 @@ impl ZoneNameResolver {
         F: Fn(u16) -> Option<&'static str> + Send + Sync + 'static,
     {
         Self(Box::new(f))
+    }
+}
+
+/// Shows a centred zone name banner at zone entry. The reference has no such
+/// banner (kuluu-next-n818), so only enhanced profiles select it.
+pub struct ZoneFlashPlugin {
+    spawn_schedule: InternedScheduleLabel,
+}
+
+impl ZoneFlashPlugin {
+    /// `schedule` spawns the banner; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for ZoneFlashPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ZoneFlashState>()
+            .add_systems(self.spawn_schedule, spawn_zone_flash)
+            .add_systems(Update, update_zone_flash);
     }
 }
 
@@ -187,6 +211,27 @@ mod tests {
     fn alpha_zero_after_total() {
         assert_eq!(compute_alpha(TOTAL_SECS), 0.0);
         assert_eq!(compute_alpha(TOTAL_SECS + 1.0), 0.0);
+    }
+
+    #[test]
+    fn only_an_app_with_the_plugin_spawns_the_banner() {
+        #[derive(ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+        struct Spawn;
+        let banners = |app: &mut App| {
+            app.world_mut().run_schedule(Spawn);
+            let world = app.world_mut();
+            world
+                .query_filtered::<(), With<ZoneFlashBanner>>()
+                .iter(world)
+                .count()
+        };
+        let mut baseline = App::new();
+        baseline.init_schedule(Spawn);
+        assert_eq!(banners(&mut baseline), 0);
+        let mut enhanced = App::new();
+        enhanced.init_schedule(Spawn);
+        enhanced.add_plugins(ZoneFlashPlugin::new(Spawn));
+        assert_eq!(banners(&mut enhanced), 1);
     }
 
     #[test]

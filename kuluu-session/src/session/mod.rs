@@ -490,6 +490,7 @@ async fn run_map_session(
         .as_deref()
         .map(ffxi_dat::autotranslate_names::InstalledNames::open_from_root)
         .unwrap_or_default();
+    let area_names = crate::area_line::AreaNames::open(cfg.dat_root.as_ref());
     let mut sysmes_resolver = treasure::SysMesResolver::new(cfg.dat_root.clone());
     let mut mes_basic_resolver = MesBasicResolver::new(cfg.dat_root.clone());
     let mut treasure_pool = treasure::TreasurePool::default();
@@ -711,6 +712,9 @@ async fn run_map_session(
     // vendor/server/src/map/packets/s2c/0x00a_login.cpp
     if self_pos_seeded {
         emit_stage(event_tx, Stage::InZone);
+        if let Some(line) = area_names.entry_line(current_zone_id, mog.in_myroom) {
+            let _ = event_tx.send(AgentEvent::ChatLine { line });
+        }
         let _ = event_tx.send(AgentEvent::Diagnostics {
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),

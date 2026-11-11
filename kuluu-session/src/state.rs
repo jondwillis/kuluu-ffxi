@@ -349,6 +349,9 @@ pub enum ChatChannel {
 
     /// One line of the server message the server sends at login (s2c 0x04D).
     ServerMessage,
+
+    /// The area line the client prints in the log on zone entry.
+    Area,
 }
 
 impl ChatChannel {

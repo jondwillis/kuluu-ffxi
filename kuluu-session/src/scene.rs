@@ -189,6 +189,7 @@ fn chat_channel_label(c: ChatChannel) -> &'static str {
         ChatChannel::Other => "chat",
         ChatChannel::Emote => "emote",
         ChatChannel::ServerMessage => "servmes",
+        ChatChannel::Area => "area",
     }
 }
 

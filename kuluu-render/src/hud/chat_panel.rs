@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use bevy::text::LineHeight;
 use bevy::ui::RelativeCursorPosition;
 use bevy::ui_widgets::Button;
-use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpanKind};
+use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpanKind, SceneSnapshot, Stage};
 
 use crate::graphics_settings::{ChatLayout, GraphicsSettings};
 use crate::hud::list_view::apply_wheel_delta;
@@ -41,6 +41,24 @@ const PANEL_CHROME_PX: f32 = 6.0;
 /// Row height before the first layout pass.
 const FALLBACK_ROW_PX: f32 = 16.0;
 
+/// One arrival in a zone: login, a zone change, or re-entry to the same zone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ZoneEntry {
+    generation: u64,
+    zone_id: u16,
+}
+
+impl ZoneEntry {
+    /// The entry `snapshot` is in. `None` until the player is in the zone,
+    /// because the generation changes when the previous zone is left.
+    pub fn current(snapshot: &SceneSnapshot) -> Option<Self> {
+        (snapshot.stage == Stage::InZone).then_some(Self {
+            generation: snapshot.zone_generation,
+            zone_id: snapshot.zone_id?,
+        })
+    }
+}
+
 /// Per-panel idle hide: lines add shown rows, and an idle panel drops its
 /// oldest row every [`ROW_HIDE_SECS`].
 #[derive(Component, Debug, Default, Clone, Copy)]
@@ -57,6 +75,8 @@ pub struct ChatPanelDecay {
     pub drawn_rows: f32,
     /// Bottom rows permitted to draw ink; other rows retain text for measurement.
     pub filled_rows: usize,
+    /// Zone entry this panel last opened for.
+    pub seen_zone_entry: Option<ZoneEntry>,
 }
 
 impl ChatPanelDecay {
@@ -73,6 +93,16 @@ impl ChatPanelDecay {
     pub fn hold(&mut self, cap: usize, now: f32) {
         self.shown_rows = cap;
         self.next_drop_secs = now + ROW_HIDE_SECS;
+    }
+
+    /// A zone entry opens the whole window once, as the reference does at
+    /// login and after a zone change
+    /// (artifacts/nameplate-size-20261110/reference-v34-chatzone).
+    pub fn zone_entered(&mut self, entry: ZoneEntry, cap: usize, now: f32) {
+        if self.seen_zone_entry != Some(entry) {
+            self.seen_zone_entry = Some(entry);
+            self.hold(cap, now);
+        }
     }
 
     /// Keeps the rows that show now and restarts the timer.
@@ -335,6 +365,9 @@ const ECHO_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 235);
 // Baseline reference server message glyph cores measure about (192,87,255)
 // (artifacts/nameplate-size-20261110/reference-v30-mh/12-up.png).
 const SERVER_MESSAGE_TEXT_COLOR: Color = Color::srgb_u8(192, 87, 255);
+// Baseline reference area line glyph cores measure (255,255,255)
+// (artifacts/nameplate-size-20261110/reference-v34-chatzone/61-z008.png).
+const AREA_LINE_TEXT_COLOR: Color = Color::WHITE;
 
 /// The event message that holds for input. Its newest matching log line ends
 /// with [`PROMPT_MARKER`]; the chat log is the marker's only owner. The event
@@ -640,6 +673,13 @@ pub fn update_chat_panel(
             decay.seen_toasts = state.local_toasts_pushed;
             decay.lines_arrived(arrived, cap, now);
         }
+        if let Some(entry) = ZoneEntry::current(&state.snapshot).filter(|_| {
+            panel
+                .kind
+                .accepts_in_layout(ChatChannel::Say, graphics.chat_layout)
+        }) {
+            decay.zone_entered(entry, cap, now);
+        }
         let interacted = rel_cursor.cursor_over() || scroll_offset != 0 || focused || chat_expanded;
         if interacted {
             decay.hold(cap, now);
@@ -839,7 +879,8 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
         ChatChannel::System
         | ChatChannel::Battle
         | ChatChannel::Echo
-        | ChatChannel::ServerMessage => text.to_string(),
+        | ChatChannel::ServerMessage
+        | ChatChannel::Area => text.to_string(),
 
         // Canned emotes arrive fully composed (empty sender); /em free text
         // arrives as (sender, body) and retail renders "Name body".
@@ -958,6 +999,7 @@ pub fn channel_color(c: ChatChannel) -> Color {
 
         ChatChannel::Echo => ECHO_TEXT_COLOR,
         ChatChannel::ServerMessage => SERVER_MESSAGE_TEXT_COLOR,
+        ChatChannel::Area => AREA_LINE_TEXT_COLOR,
     }
 }
 
@@ -2427,6 +2469,29 @@ mod tests {
         assert_eq!(decay.shown_rows, 2);
         run(&mut decay, 8, 10.0, 15.7);
         assert_eq!((decay.shown_rows, decay.drawn_rows), (0, 0.0));
+    }
+
+    #[test]
+    fn zone_entry_opens_the_whole_window_once_then_rows_idle_out() {
+        let mut decay = ChatPanelDecay::default();
+        let entry = |generation| {
+            ZoneEntry::current(&SceneSnapshot {
+                stage: Stage::InZone,
+                zone_id: Some(235),
+                zone_generation: generation,
+                ..Default::default()
+            })
+            .expect("in zone")
+        };
+        decay.zone_entered(entry(4), 10, 0.0);
+        run(&mut decay, 10, 0.0, 5.0);
+        assert_eq!(decay.shown_rows, 10, "an empty log still opens fully");
+        decay.zone_entered(entry(4), 10, 5.0);
+        run(&mut decay, 10, 5.0, 5.2);
+        assert_eq!(decay.shown_rows, 9, "the same entry does not hold again");
+        run(&mut decay, 10, 5.2, 30.0);
+        decay.zone_entered(entry(5), 10, 30.0);
+        assert_eq!(decay.shown_rows, 10);
     }
 
     #[test]

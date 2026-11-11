@@ -19,8 +19,18 @@ const ENTRY_LEN: usize = 12;
 /// DAT file id of the zone short-name table.
 pub const ZONE_SHORT_NAMES_FILE_ID: u32 = 66;
 
+/// DAT file id of the full area-name table (ROM/97/53.DAT). It has the
+/// short-name layout and indexing; an unnamed zone reads "none".
+pub const ZONE_NAMES_FILE_ID: u32 = 65;
+
 fn read_u32(b: &[u8], o: usize) -> Option<usize> {
     Some(u32::from_le_bytes(b.get(o..o + 4)?.try_into().ok()?) as usize)
+}
+
+/// Full area names indexed by zone id, read from the install at `root`.
+pub fn read_zone_names(root: &crate::archive::DatRoot) -> Option<Vec<String>> {
+    let location = root.resolve(ZONE_NAMES_FILE_ID).ok()?;
+    parse_zone_short_names(&std::fs::read(location.path_under(root)).ok()?)
 }
 
 /// Short names indexed by zone id. Index 0 is the table's "unknown" entry.
