@@ -468,6 +468,7 @@ async fn run_map_session(
     let mut chat_receipts = ChatReceiptScope::new(iteration == 1);
     let mut blue_magic_receipts = BlueMagicReceiptScope::new(iteration == 1);
     blue_magic_receipts.start(bootstrap.char_id, event_tx);
+    let mut vana_clock = ServerVanaClock::default();
     // Scoped owner of everything an event script's cues change; see
     // `CutsceneScope`. Declared with the session so every exit path out of it
     // — including the bootstrap flood — releases through the same object.
@@ -553,6 +554,7 @@ async fn run_map_session(
         &mut flood_zone_messages,
         &mut chat_receipts,
         &mut blue_magic_receipts,
+        &mut vana_clock,
     )
     .await;
     tracing::info!(
@@ -631,6 +633,7 @@ async fn run_map_session(
                 &mut flood_zone_messages,
                 &mut chat_receipts,
                 &mut blue_magic_receipts,
+                &mut vana_clock,
             )
             .await;
         };
@@ -762,6 +765,7 @@ async fn run_map_session(
         pending_key_items_seen,
         chat_receipts,
         blue_magic_receipts,
+        vana_clock,
     )
     .await
 }
@@ -832,6 +836,7 @@ async fn drain_zone_flood(
     flood_zone_messages: &mut Vec<(u16, Vec<u8>)>,
     chat_receipts: &mut ChatReceiptScope,
     blue_magic_receipts: &mut BlueMagicReceiptScope,
+    vana_clock: &mut ServerVanaClock,
 ) -> bool {
     let mut self_login_received = false;
     while std::time::Instant::now() < deadline {
@@ -894,6 +899,7 @@ async fn drain_zone_flood(
                         zoneline_spawn_fallback,
                         chat_receipts,
                         blue_magic_receipts,
+                        vana_clock,
                     );
                 }
                 // Post-send quiesce: the server's id only advances when it accepts one of our c2s
@@ -1051,6 +1057,7 @@ fn handle_sub_packet(
     zoneline_spawn_fallback: Option<Vec3>,
     chat_receipts: &mut ChatReceiptScope,
     blue_magic_receipts: &mut BlueMagicReceiptScope,
+    vana_clock: &mut ServerVanaClock,
 ) {
     use ffxi_proto::map::s2c;
     chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);
@@ -1162,6 +1169,7 @@ fn handle_sub_packet(
                 }
 
                 if let Some(game_time) = login.game_time {
+                    vana_clock.sync(game_time, std::time::Instant::now());
                     let _ = event_tx.send(AgentEvent::VanaTimeSynced { game_time });
                 }
 
@@ -1994,7 +2002,11 @@ fn handle_sub_packet(
                     });
                 }
             }
-            if let Some((icons, expiries)) = decode_miscdata_status_icons(sub.data) {
+            if let Some((icons, expiries)) = decode_miscdata_status_icons(
+                sub.data,
+                vana_clock.now(std::time::Instant::now()),
+                now_unix_secs(),
+            ) {
                 let _ = event_tx.send(AgentEvent::StatusIconsUpdated { icons, expiries });
             }
         }
@@ -2944,6 +2956,7 @@ async fn keepalive_loop(
     pending_key_items_seen: &mut key_items::PendingKeyItemsSeen,
     mut chat_receipts: ChatReceiptScope,
     mut blue_magic_receipts: BlueMagicReceiptScope,
+    mut vana_clock: ServerVanaClock,
 ) -> Result<MapOutcome> {
     let mut last_recv = std::time::Instant::now();
 
@@ -5576,6 +5589,7 @@ async fn keepalive_loop(
                                 None,
                                 &mut chat_receipts,
                                 &mut blue_magic_receipts,
+                                &mut vana_clock,
                             );
 
                             if sub.opcode == ffxi_proto::map::s2c::BATTLE2 {
@@ -7553,16 +7567,40 @@ fn now_unix_secs() -> u64 {
 
 use ffxi_vocab::vana_time::VANA_EPOCH_UNIX;
 
+/// The server's Vana'diel timestamp, anchored to the last 0x00A LOGIN GameTime.
+///
+/// The server clock can lead or lag the local wall clock by a long time.
+/// Status icon timestamps are relative to the server clock.
+#[derive(Default)]
+struct ServerVanaClock {
+    anchor: Option<(u32, std::time::Instant)>,
+}
+
+impl ServerVanaClock {
+    fn sync(&mut self, game_time: u32, at: std::time::Instant) {
+        self.anchor = Some((game_time, at));
+    }
+
+    /// Returns the wall-clock estimate before the first LOGIN.
+    fn now(&self, at: std::time::Instant) -> u32 {
+        match self.anchor {
+            Some((game_time, synced)) => {
+                game_time.wrapping_add(at.saturating_duration_since(synced).as_secs() as u32)
+            }
+            None => now_unix_secs().saturating_sub(VANA_EPOCH_UNIX) as u32,
+        }
+    }
+}
+
 // vendor/server/src/map/packets/s2c/0x063_miscdata_status_icons.cpp:
 // timestamp = (remaining_seconds + vanadiel_timestamp()) * 60, u32-wrapping;
 // 0x7FFFFFFF marks a no-timer (permanent) effect. Recover absolute Unix expiry,
 // returning 0 for permanent / already-expired / implausible values.
-fn status_icon_expiry_unix(timestamp: u32, now_unix: u64) -> u32 {
+fn status_icon_expiry_unix(timestamp: u32, vana_now: u32, now_unix: u64) -> u32 {
     const NO_TIMER: u32 = 0x7FFF_FFFF;
     if timestamp == 0 || timestamp == NO_TIMER {
         return 0;
     }
-    let vana_now = now_unix.saturating_sub(VANA_EPOCH_UNIX) as u32;
     let remaining = timestamp.wrapping_sub(vana_now.wrapping_mul(60)) / 60;
     if remaining == 0 || remaining > kuluu_snapshot::MAX_STATUS_TIMER_SECS {
         return 0;
@@ -7570,7 +7608,11 @@ fn status_icon_expiry_unix(timestamp: u32, now_unix: u64) -> u32 {
     (now_unix + remaining as u64) as u32
 }
 
-fn decode_miscdata_status_icons(data: &[u8]) -> Option<(Vec<u16>, Vec<u32>)> {
+fn decode_miscdata_status_icons(
+    data: &[u8],
+    vana_now: u32,
+    now_unix: u64,
+) -> Option<(Vec<u16>, Vec<u32>)> {
     const TYPE_OFFSET: usize = 0;
     const ICONS_OFFSET: usize = 4;
     const ICONS_COUNT: usize = 32;
@@ -7587,7 +7629,6 @@ fn decode_miscdata_status_icons(data: &[u8]) -> Option<(Vec<u16>, Vec<u32>)> {
     if kind != KIND_STATUS_ICONS {
         return None;
     }
-    let now_unix = now_unix_secs();
     let mut icons = Vec::new();
     let mut expiries = Vec::new();
     for i in 0..ICONS_COUNT {
@@ -7603,7 +7644,7 @@ fn decode_miscdata_status_icons(data: &[u8]) -> Option<(Vec<u16>, Vec<u32>)> {
             0
         };
         icons.push(icon);
-        expiries.push(status_icon_expiry_unix(timestamp, now_unix));
+        expiries.push(status_icon_expiry_unix(timestamp, vana_now, now_unix));
     }
     Some((icons, expiries))
 }

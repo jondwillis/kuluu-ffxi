@@ -260,6 +260,7 @@ fn sub_packet_events_for_actor(
         None,
         &mut ChatReceiptScope::new(false),
         &mut BlueMagicReceiptScope::new(false),
+        &mut super::ServerVanaClock::default(),
     );
     let mut out = Vec::new();
     while let Ok(ev) = rx.try_recv() {
@@ -3884,7 +3885,7 @@ fn miscdata_status_icons_drops_placeholder_slots() {
 
     data[8..10].copy_from_slice(&12u16.to_le_bytes());
 
-    let (icons, expiries) = decode_miscdata_status_icons(&data).expect("decoded");
+    let (icons, expiries) = decode_miscdata_status_icons(&data, 0, 0).expect("decoded");
     assert_eq!(icons, vec![33, 12]);
     assert_eq!(expiries.len(), icons.len());
 }
@@ -3895,10 +3896,28 @@ fn status_icon_expiry_recovers_remaining_seconds() {
     let vana_now = (now_unix - super::VANA_EPOCH_UNIX) as u32;
     let remaining = 300u32;
     let timestamp = vana_now.wrapping_add(remaining).wrapping_mul(60);
-    let expiry = super::status_icon_expiry_unix(timestamp, now_unix);
+    let expiry = super::status_icon_expiry_unix(timestamp, vana_now, now_unix);
     assert_eq!(expiry as u64, now_unix + remaining as u64);
-    assert_eq!(super::status_icon_expiry_unix(0x7FFF_FFFF, now_unix), 0);
-    assert_eq!(super::status_icon_expiry_unix(0, now_unix), 0);
+    assert_eq!(
+        super::status_icon_expiry_unix(0x7FFF_FFFF, vana_now, now_unix),
+        0
+    );
+    assert_eq!(super::status_icon_expiry_unix(0, vana_now, now_unix), 0);
+}
+
+#[test]
+fn status_icon_expiry_follows_a_server_clock_ahead_of_the_wall_clock() {
+    let now_unix = 1_794_418_548u64;
+    let synced = std::time::Instant::now();
+    let mut clock = super::ServerVanaClock::default();
+    clock.sync(784_610_905, synced);
+    let vana_now = clock.now(synced + std::time::Duration::from_secs(10));
+    assert_eq!(vana_now, 784_610_915);
+    let timestamp = vana_now.wrapping_add(45).wrapping_mul(60);
+    assert_eq!(
+        super::status_icon_expiry_unix(timestamp, vana_now, now_unix) as u64,
+        now_unix + 45
+    );
 }
 
 #[test]
@@ -3926,13 +3945,13 @@ fn miscdata_status_icons_rejects_wrong_type() {
     data[0..2].copy_from_slice(&0x0005u16.to_le_bytes());
 
     data[4..6].copy_from_slice(&33u16.to_le_bytes());
-    assert!(decode_miscdata_status_icons(&data).is_none());
+    assert!(decode_miscdata_status_icons(&data, 0, 0).is_none());
 }
 
 #[test]
 fn miscdata_status_icons_truncated_returns_none() {
     let data = vec![0u8; 10];
-    assert!(decode_miscdata_status_icons(&data).is_none());
+    assert!(decode_miscdata_status_icons(&data, 0, 0).is_none());
 }
 
 #[test]
@@ -4016,6 +4035,7 @@ fn shop_session_events_from(
             None,
             &mut ChatReceiptScope::new(false),
             &mut BlueMagicReceiptScope::new(false),
+            &mut super::ServerVanaClock::default(),
         );
     }
     let mut out = Vec::new();
@@ -6727,6 +6747,7 @@ fn feed_recast_packet(
         None,
         &mut ChatReceiptScope::new(false),
         &mut BlueMagicReceiptScope::new(false),
+        &mut super::ServerVanaClock::default(),
     );
 }
 
