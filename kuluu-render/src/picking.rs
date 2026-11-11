@@ -374,7 +374,8 @@ fn resolve_hit_entity_id(
     nameplate_q: &Query<&Nameplate>,
 ) -> Option<u32> {
     if let Some(w) = find_world_entity(hit, world_q, parent_q) {
-        return Some(w.id);
+        // A mount is scenery on its rider; a hit on it selects the rider.
+        return Some(crate::scene::mount_actor_rider(w.id).unwrap_or(w.id));
     }
     nameplate_q.get(hit).ok().map(|np| np.entity_id)
 }
@@ -535,6 +536,31 @@ mod tests {
     use bevy::camera::NormalizedRenderTarget;
     use bevy::ecs::system::RunSystemOnce;
     use bevy::picking::pointer::Location;
+
+    #[test]
+    fn a_hit_on_a_mount_actor_selects_its_rider() {
+        const RIDER: u32 = 7;
+        let mut world = World::new();
+        let mount = world
+            .spawn(WorldEntity {
+                id: crate::scene::mount_actor_id(RIDER),
+                act_index: 0x400,
+                kind: kuluu_snapshot::EntityKind::Pc,
+            })
+            .id();
+        let hitbox = world.spawn(ChildOf(mount)).id();
+        let resolved = world
+            .run_system_once(
+                move |world_q: Query<&WorldEntity>,
+                      parent_q: Query<&ChildOf>,
+                      nameplate_q: Query<&Nameplate>| {
+                    resolve_hit_entity_id(hitbox, &world_q, &parent_q, &nameplate_q)
+                },
+            )
+            .unwrap();
+        assert_eq!(resolved, Some(RIDER));
+        assert_eq!(choose_hovered_id([(RIDER, 1.0)], Some(RIDER)), Some(RIDER));
+    }
 
     #[test]
     fn nameplate_ray_uses_transformed_quad_bounds_and_world_distance() {

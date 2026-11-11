@@ -152,10 +152,7 @@ pub fn update_target_action_menu(
     };
 
     if matches!(&*mode, InputMode::TargetAction(state) if state.ctx.modern_mount)
-        && !matches!(
-            scene.snapshot.self_mount,
-            Some(kuluu_snapshot::Mount::Other { .. })
-        )
+        && scene.snapshot.self_mount.is_none()
     {
         *mode = InputMode::World;
     }
