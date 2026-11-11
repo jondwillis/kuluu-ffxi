@@ -15,7 +15,7 @@ use bevy::picking::Pickable;
 use bevy::prelude::*;
 
 use ffxi_dat::scheduler::Scheduler;
-use ffxi_event::{FourCc, SCHEDULER_FADE_DAT_ID, SCHEDULER_TAG_FADE_IN, SCHEDULER_TAG_FADE_OUT};
+use ffxi_event::{FourCc, SCHEDULER_FADE_DAT_ID, SCHEDULER_TAG_FADE_IN};
 use kuluu_snapshot::{CutsceneActor, CutsceneCue, ViewerEvent};
 
 use crate::hud_hide::{HudHidden, HudHideExempt};
@@ -27,9 +27,10 @@ use crate::vana_time::{ClockHoldOrigin, VanaClock};
 /// [`ffxi_dat::scheduler::ScreenColor::tint`] units.
 pub const SCREEN_TINT_IDENTITY: [f32; 4] = [1.0; 4];
 
-/// Under the zone-load overlay (`kuluu` `zone_transition`, `i32::MAX`), which is a
-/// loading screen rather than an in-scene effect and has to cover the cutscene fade too.
-const SCREEN_FADE_Z: i32 = i32::MAX - 1;
+/// Just above the scaled scene image (`graphics::render_scale`, `i32::MIN`) and
+/// under every HUD node. The fade colours the scene: the reference draws its
+/// chat log, party frame and event query window over an event's black screen.
+const SCREEN_FADE_Z: i32 = i32::MIN + 1;
 
 /// research/XIClient `CMoSchedulerTask::CMoSchedulerTask` — the 0x45 duration operand is a
 /// total-frame override: `speed_ratio = operand / total_frame`, except 0 (play as authored)
@@ -357,12 +358,41 @@ pub fn apply_screen_fade(
     }
 }
 
-pub fn apply_cutscene_hud_hide(mode: Res<CutsceneMode>, mut hidden: ResMut<HudHidden>) {
-    // Explicit HUD state wins over the camera-lock default.
+/// What an event does to the HUD before its script stages an explicit HUD
+/// state.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum EventHudDefault {
+    /// A camera lock hides the HUD.
+    #[default]
+    HiddenWhileCameraLocked,
+    /// The HUD stays. The reference kept its chat log and party frame through
+    /// an event that locked the camera and staged no HUD state.
+    Shown,
+}
+
+/// Selects [`EventHudDefault::Shown`].
+pub struct BaselineEventHudPlugin;
+
+impl Plugin for BaselineEventHudPlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(EventHudDefault::Shown);
+    }
+}
+
+pub fn apply_cutscene_hud_hide(
+    mode: Res<CutsceneMode>,
+    default: Option<Res<EventHudDefault>>,
+    mut hidden: ResMut<HudHidden>,
+) {
+    // Explicit HUD state wins over the default.
     // research/XiEvents/OpCodes/0x0068.md
     let cutscene = match mode.hud_event {
         Some(hide) => hide,
-        None => mode.camera_locked,
+        None => {
+            mode.camera_locked
+                && default.as_deref().copied().unwrap_or_default()
+                    == EventHudDefault::HiddenWhileCameraLocked
+        }
     };
     if hidden.cutscene != cutscene {
         hidden.cutscene = cutscene;
@@ -557,11 +587,6 @@ fn scaled(program: &FadeProgram, ratio: f32) -> FadeProgram {
     }
 }
 
-/// The tags whose routines the renderer drives the screen with. Both live in
-/// [`SCHEDULER_FADE_DAT_ID`] — XIClient's own zone fade starts the same two out of the same
-/// file (`GameManager::CliLocalTask`, `StartSchedulerFromFile(0x78B8, '0odf'/'0idf', ...)`).
-const FADE_TAGS: [FourCc; 2] = [SCHEDULER_TAG_FADE_OUT, SCHEDULER_TAG_FADE_IN];
-
 #[cfg(not(target_arch = "wasm32"))]
 pub fn load_fade_programs(root: Res<CutsceneFadeDatRoot>, mut programs: ResMut<FadePrograms>) {
     *programs = FadePrograms::default();
@@ -581,14 +606,14 @@ pub fn load_fade_programs(root: Res<CutsceneFadeDatRoot>, mut programs: ResMut<F
     }
 }
 
-/// The fade routines of an already-read [`SCHEDULER_FADE_DAT_ID`] body.
+/// Every routine of an already-read [`SCHEDULER_FADE_DAT_ID`] body that stages
+/// a screen colour. Events start more of them than the zone fade's `fdo0` and
+/// `fdi0`: the reference blacks the scene for an event that starts `fdo1` and
+/// clears it on `fdi2`.
 pub fn fade_programs_in(dat: &[u8]) -> Vec<(FourCc, FadeProgram)> {
     ffxi_dat::walk(dat)
         .flatten()
-        .filter(|chunk| {
-            chunk.kind == ffxi_dat::kind::ChunkKind::Scheduler as u8
-                && FADE_TAGS.contains(&chunk.name)
-        })
+        .filter(|chunk| chunk.kind == ffxi_dat::kind::ChunkKind::Scheduler as u8)
         .filter_map(|chunk| {
             let routine = Scheduler::parse(chunk.name, chunk.data).ok()?;
             let program = FadeProgram::from_scheduler(&routine, 1.0);
@@ -695,6 +720,7 @@ pub fn release_cutscene_control(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ffxi_event::SCHEDULER_TAG_FADE_OUT;
 
     use std::time::Duration;
 
@@ -1385,6 +1411,54 @@ mod tests {
         fade.start(programs.get(&SCHEDULER_TAG_FADE_IN).unwrap());
         fade.tick(FADE_FRAMES as f32 / ROUTINE_FPS);
         assert!(fade.is_clear(), "fdi0 ends clear");
+    }
+
+    /// The Bastok Markets storyline prompt (zone event 22) starts `fdo1` and
+    /// ends on `fdi2`.
+    #[test]
+    fn real_dat_loads_the_event_fade_routines() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let location = root.resolve(SCHEDULER_FADE_DAT_ID).expect("fade DAT");
+        let bytes = std::fs::read(location.path_under(&root)).expect("fade DAT body");
+        let programs: std::collections::HashMap<_, _> =
+            fade_programs_in(&bytes).into_iter().collect();
+        let mut fade = ScreenFade::default();
+        let out = programs.get(b"fdo1").expect("fdo1 stages a screen colour");
+        fade.start(out);
+        fade.tick(out.total_secs());
+        assert_eq!(fade.opacity(), 1.0, "fdo1 ends black");
+        let back = programs.get(b"fdi2").expect("fdi2 stages a screen colour");
+        fade.start(back);
+        fade.tick(back.total_secs());
+        assert!(fade.is_clear(), "fdi2 ends clear");
+    }
+
+    /// With the baseline default a camera lock leaves the HUD; an explicit
+    /// event HUD state still hides it.
+    #[test]
+    fn the_baseline_default_keeps_the_hud_under_a_camera_lock() {
+        let mut app = test_app();
+        app.add_plugins(BaselineEventHudPlugin);
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 22 });
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::CameraLock { lock: true },
+            },
+        );
+        step(&mut app, 1.0);
+        assert!(app.world().resource::<CutsceneMode>().camera_locked);
+        assert!(!app.world().resource::<HudHidden>().cutscene);
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::HudHide { hide: true },
+            },
+        );
+        step(&mut app, 1.0);
+        assert!(app.world().resource::<HudHidden>().cutscene);
     }
 
     /// kuluu-next-7m8.25: the composition the client builds, minus whichever

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.35",
+  "scope": "HUD, scene and dialog presentation during Bastok Markets zone event 22 ('Start Seekers of Adoulin?'), started mid-zone by GM command. Sequential baseline reference and native trials on one character.",
+  "identities": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_root": "build/reference-october",
+    "reference_profile": "baseline; effective settings in artifacts/nameplate-size-20261110/reference-v3-event22/effective-settings.json",
+    "game_version": "30261006_0",
+    "game_dll_sha256_prefix": "042884888eea4fad",
+    "native_source": "working tree recorded by the commit that adds this file",
+    "native_executable_sha256_prefix": "f05feb74a32befde",
+    "native_profiles": "--menu-profile baseline --graphics-profile minimal-ui, 1280x720 window, 2x capture",
+    "account_id": 1004,
+    "character_id": 7,
+    "zone_id": 235
+  },
+  "inputs": [
+    "Chat: !exec player:startEvent(22)",
+    "Wait 5 s",
+    "Enter on the focused choice 'Maybe later.'"
+  ],
+  "reference_observed": {
+    "scene": "Black from the event's first scheduler until its last; drawn again within 4 s of the choice. Distant NPCs return a few seconds later.",
+    "hud": "Chat log, party frame and network indicator stay drawn over the black scene. Compass and clock are not drawn until the scene returns.",
+    "dialog": "Message lines print in the chat log. The selection opens in the lower-left query window with focus on 'Maybe later.' and no speaker line.",
+    "frames": [
+      "reference-v3-event22/10-first.png",
+      "11-settled.png",
+      "12-later-1s.png",
+      "13-later-4s.png",
+      "14-later-9s.png"
+    ]
+  },
+  "native_before": {
+    "trial": "native-v4-blank-line and native-v6-blank-line",
+    "observed": "No black scene. Whole HUD hidden while the camera lock held. Selection in the centred panel with speaker line 'Shadecheck'.",
+    "cues": [
+      "Scheduler fdo1 (file 30904)",
+      "CameraLock true",
+      "LocalMode 32",
+      "ActorHide false",
+      "CameraLock false",
+      "Scheduler fdi2 (file 30904)"
+    ],
+    "causes": [
+      "Only fdo0 and fdi0 were loaded from the fade file.",
+      "A camera lock hid the HUD when the script staged no HUD state.",
+      "The fade overlay was stacked above the HUD."
+    ]
+  },
+  "native_after": {
+    "trial": "native-v8-event22",
+    "matched": [
+      "Black scene from the first scheduler to the last.",
+      "Chat log, party frame and network indicator drawn over the black scene.",
+      "Selection in the lower-left query window, same labels, focus on 'Maybe later.', no speaker line.",
+      "Message lines in the chat log."
+    ],
+    "different": [
+      "Compass and clock stay drawn during the event (kuluu-next-zdd.35 follow-up).",
+      "The native chat log shows fewer rows than the reference log."
+    ],
+    "unverified": [
+      "Which explicit HUD state cinematic events use in the reference.",
+      "Actor hiding and return timing after the event.",
+      "Fade timing in frames.",
+      "Other events that start further routines of the fade file."
+    ],
+    "frames": [
+      "native-v8-event22/01-ready.png",
+      "11-settled.png",
+      "12-later-1s.png",
+      "13-later-4s.png",
+      "14-later-9s.png"
+    ]
+  },
+  "cleanup": "Reference and native clients exited with code 0. Account 1004 offline. Character row restored by UPDATE.",
+  "artifacts_root": "artifacts/nameplate-size-20261110"
+}
