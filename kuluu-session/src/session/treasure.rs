@@ -59,17 +59,19 @@ impl SysMesResolver {
             .unwrap_or_else(|| item_name(item_id))
     }
 
-    /// A server system message composed from the game's own table, for an
-    /// id the vocabulary table lacks. The first parameter also fills the
-    /// item slot with the plural log name: the reference prints message 39
-    /// as "You don't have any bunches of gysahl greens."
+    /// A server system message composed from the game's own table, one chat
+    /// line per log line. `None` without the table or the entry.
+    ///
+    /// The first parameter also fills the item slot with the plural log
+    /// name: the reference prints message 39 as "You don't have any bunches
+    /// of gysahl greens." Text parameter 0 takes the local player's name, as
+    /// the reference prints for message 19; no other text parameter source
+    /// is observed.
     pub(super) fn system_message(
         &mut self,
         message: &ffxi_proto::decode::SystemMessage,
-    ) -> Option<ChatLine> {
-        if ffxi_vocab::msg_system::lookup(message.message_id).is_some() {
-            return None;
-        }
+        player_name: &str,
+    ) -> Option<Vec<ChatLine>> {
         let item = u16::try_from(message.para)
             .ok()
             .and_then(|id| self.plural_log_name(id));
@@ -77,20 +79,12 @@ impl SysMesResolver {
         params.numbers[0] = i64::from(message.para);
         params.numbers[1] = i64::from(message.para2);
         params.items[0] = item.as_deref();
+        params.strings[0] = Some(player_name);
         let line = self
             .table()?
             .message(usize::from(message.message_id), &params)?;
-        let mut lines = chat_lines(&line);
-        (lines.len() == 1).then(|| lines.remove(0))
-    }
-
-    /// The log mode of system message `message_id` in the game's table.
-    /// `None` when the table or the entry is unavailable.
-    pub(super) fn system_log_mode(&mut self, message_id: u16) -> Option<Option<u8>> {
-        let line = self
-            .table()?
-            .message(usize::from(message_id), &SysMesParams::default())?;
-        Some(line.log_mode)
+        let lines = chat_lines(&line);
+        (!lines.is_empty()).then_some(lines)
     }
 
     fn plural_log_name(&mut self, item_id: u16) -> Option<String> {
@@ -345,26 +339,70 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_system_message_outside_the_vocabulary_composes_from_the_game_table() {
+    fn a_system_message_composes_from_the_game_table() {
         const NO_ITEM_MESSAGE: u16 = 39;
         const GYSAHL_GREENS: u32 = 4545;
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        assert!(ffxi_vocab::msg_system::lookup(NO_ITEM_MESSAGE).is_none());
         let mut resolver = SysMesResolver::new(Some(std::sync::Arc::new(root)));
         let line = resolver
-            .system_message(&ffxi_proto::decode::SystemMessage {
-                para: GYSAHL_GREENS,
-                para2: 0,
-                message_id: NO_ITEM_MESSAGE,
-            })
-            .expect("entry 39 composes");
+            .system_message(
+                &ffxi_proto::decode::SystemMessage {
+                    para: GYSAHL_GREENS,
+                    para2: 0,
+                    message_id: NO_ITEM_MESSAGE,
+                },
+                "Shadecheck",
+            )
+            .expect("entry 39 composes")
+            .remove(0);
         assert_eq!(line.text, "You don't have any bunches of gysahl greens.");
         assert!(line
             .spans
             .iter()
             .any(|s| s.kind == ChatSpanKind::Item && s.text == "bunches of gysahl greens"));
+    }
+
+    /// Reference texts from reference-v32-sysmodes with parameters 1 and 2.
+    #[test]
+    fn reference_system_messages_compose_with_their_lines_and_modes() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut resolver = SysMesResolver::new(Some(std::sync::Arc::new(root)));
+        let mut compose = |message_id| {
+            resolver
+                .system_message(
+                    &ffxi_proto::decode::SystemMessage {
+                        para: 1,
+                        para2: 2,
+                        message_id,
+                    },
+                    "Shadecheck",
+                )
+                .expect("entry composes")
+        };
+        let texts = |lines: &[ChatLine]| -> Vec<String> {
+            lines.iter().map(|line| line.text.clone()).collect()
+        };
+        let logout = compose(7);
+        assert_eq!(
+            texts(&logout),
+            [
+                "Executing logout in 1 seconds.",
+                "Cancel healing to remain logged in."
+            ]
+        );
+        assert_eq!(
+            logout[0].channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(136)
+            }
+        );
+        assert_eq!(texts(&compose(19)), ["Shadecheck obtains 1 gil."]);
+        assert_eq!(texts(&compose(30)), ["Trade complete."]);
+        assert_eq!(texts(&compose(46)), ["I'll look after your items, kupo!"]);
     }
 
     fn line_with(text: &str, item: &str) -> SysMesLine {

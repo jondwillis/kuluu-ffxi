@@ -2252,24 +2252,28 @@ fn handle_sub_packet(
             if let Ok(m) = decode::SystemMessage::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
-                let mut line = sysmes
-                    .system_message(&m)
-                    .unwrap_or_else(|| build_system_message_line(m));
-                if let Some(log_mode) = sysmes.system_log_mode(m.message_id) {
-                    line.channel = ChatChannel::GameMessage { log_mode };
-                }
+                // The installed table is the authority; the vocabulary
+                // table only covers a missing install.
+                let lines = sysmes
+                    .system_message(&m, self_char_name)
+                    .unwrap_or_else(|| vec![build_system_message_line(m)]);
+                let text = lines
+                    .iter()
+                    .map(|line| line.text.as_str())
+                    .collect::<Vec<_>>()
+                    .join(" / ");
 
                 if m.message_id <= 4 {
                     tracing::info!(
                         msg_id = m.message_id,
-                        text = %line.text,
+                        text = %text,
                         "0x053 SYSTEMMES: server denied zone change",
                     );
                 } else if m.message_id == 7 || m.message_id == 35 {
                     tracing::info!(
                         msg_id = m.message_id,
                         seconds = m.para,
-                        text = %line.text,
+                        text = %text,
                         "0x053 SYSTEMMES: leavegame countdown tick",
                     );
 
@@ -2282,11 +2286,13 @@ fn handle_sub_packet(
                         msg_id = m.message_id,
                         para = m.para,
                         para2 = m.para2,
-                        text = %line.text,
+                        text = %text,
                         "0x053 SYSTEMMES",
                     );
                 }
-                let _ = event_tx.send(AgentEvent::ChatLine { line });
+                for line in lines {
+                    let _ = event_tx.send(AgentEvent::ChatLine { line });
+                }
             }
         }
         s2c::GROUP_TBL => {
