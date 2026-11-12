@@ -23,7 +23,7 @@ pub const MOG_MENU_ROWS: usize = 8;
 
 /// Help bar title and line of each observed row (14-down*.png). The Open Mog
 /// row has the longer help title.
-const ROW_HELP: [(&str, &str, &str); 7] = [
+const ROW_HELP: [(&str, &str, &str); 8] = [
     (
         "Storage",
         "Storage",
@@ -41,6 +41,11 @@ const ROW_HELP: [(&str, &str, &str); 7] = [
         "Open Mog",
         "Open Mog House",
         "Open your Mog House to party and alliance members.",
+    ),
+    (
+        "Close Mog",
+        "Close Mog House",
+        "Close your Mog House to visitors.",
     ),
     ("Remodel", "Remodel", "Change house style."),
 ];
@@ -125,7 +130,9 @@ pub fn spawn_mog_house_menu(mut commands: Commands) {
 
 /// The rows of the menu, with the rows the reference drew dim disabled.
 fn menu_rows(choices: &[String], cursor: Option<usize>, home_house: bool) -> MenuList {
-    let dim: &[&str] = if home_house {
+    // Layout is dim while the house is open, which the Close Mog label shows.
+    let open = choices.iter().any(|label| label == "Close Mog");
+    let dim: &[&str] = if home_house && !open {
         &HOME_DIM_ROWS
     } else {
         &AWAY_DIM_ROWS
@@ -198,6 +205,13 @@ mod tests {
         assert!(!list.rows[1].enabled);
         assert!(!menu_rows(&choices, None, false).focused);
         assert!(menu_rows(&choices, Some(1), true).rows[1].enabled);
+        let open: Vec<String> = ["Layout", "Close Mog", "Remodel"].map(String::from).into();
+        let enabled: Vec<bool> = menu_rows(&open, None, true)
+            .rows
+            .iter()
+            .map(|row| row.enabled)
+            .collect();
+        assert_eq!(enabled, [false, true, false]);
     }
 
     #[test]

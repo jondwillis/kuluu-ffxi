@@ -35,7 +35,7 @@ pub use codec::{
     build_subpacket_auc_lot_in, build_subpacket_auc_work_check, build_subpacket_bazaar_buy,
     build_subpacket_bazaar_exit, build_subpacket_bazaar_list, build_subpacket_buffcancel,
     build_subpacket_camp, build_subpacket_emote_list_req, build_subpacket_item_search,
-    build_subpacket_style_lock, build_subpacket_equip_inspect,
+    build_subpacket_style_lock, build_subpacket_house_open, build_subpacket_equip_inspect,
     build_subpacket_equip_set, build_subpacket_fishing, build_subpacket_item_move,
     build_subpacket_item_stack, build_subpacket_item_use, build_subpacket_motion,
     build_subpacket_myroom_job, build_subpacket_pbx, build_subpacket_reqlogout,
@@ -143,6 +143,8 @@ struct SelfMogState {
     job_info: Option<crate::state::JobInfoState>,
     /// Home nation from the last s2c 0x061.
     nation: Option<u8>,
+    /// The player opened the house to visitors in this zone visit.
+    house_open: bool,
     /// Per-container capacities from the last 0x01C ITEM_MAX, indexed by LSB
     /// CONTAINER_ID; gates which storage rows the Mog Menu offers.
     container_caps: Option<[u16; decode::ItemMax::CONTAINER_COUNT]>,
@@ -1182,6 +1184,7 @@ fn handle_sub_packet(
             }
             if let Ok(login) = decoded {
                 *current_zone_id = login.zone_no;
+                mog.house_open = false;
                 let head = login.pos_head;
 
                 // The retail shop table lives in GC_ZONE
@@ -3404,6 +3407,20 @@ async fn keepalive_loop(
                                 crate::local_menu::Advance::Frame(dialog) => {
                                     let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                                 }
+                                crate::local_menu::Advance::HouseOpen { open, frame } => {
+                                    let payload = build_subpacket_house_open(sub_seq, open);
+                                    sub_seq = sub_seq.wrapping_add(1);
+                                    if let Err(e) = map
+                                        .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                                        .await
+                                    {
+                                        tracing::warn!(error = %e, open, "house open send failed");
+                                    } else {
+                                        mog.house_open = open;
+                                    }
+                                    let _ = event_tx
+                                        .send(AgentEvent::EventDialog { dialog: frame });
+                                }
                                 crate::local_menu::Advance::Stub { notice, frame } => {
                                     let _ = event_tx.send(AgentEvent::ChatLine {
                                         line: ChatLine {
@@ -4986,10 +5003,10 @@ async fn keepalive_loop(
                                     },
                                 });
                             }
-                            local_menu.set_home_house(kuluu_snapshot::mog_house_is_home(
-                                Some(current_zone_id),
-                                mog.nation,
-                            ));
+                            local_menu.set_house(
+                                kuluu_snapshot::mog_house_is_home(Some(current_zone_id), mog.nation),
+                                mog.house_open,
+                            );
                             let dialog = local_menu
                                 .open_mog_menu(mog.job_info, mog.container_caps.as_ref().map(|c| c.as_slice()));
                             let _ = event_tx.send(AgentEvent::EventDialog { dialog });
@@ -5521,10 +5538,10 @@ async fn keepalive_loop(
                                 // Server events own the dialog surface; LSB also
                                 // blocks 0x05E/0x100 while InEvent.
                                 if dialog_session.active_end().is_none() {
-                                    local_menu.set_home_house(kuluu_snapshot::mog_house_is_home(
-                                        Some(current_zone_id),
-                                        mog.nation,
-                                    ));
+                                    local_menu.set_house(
+                                        kuluu_snapshot::mog_house_is_home(Some(current_zone_id), mog.nation),
+                                        mog.house_open,
+                                    );
                                     let dialog = local_menu
                                         .open_mog_menu(mog.job_info, mog.container_caps.as_ref().map(|c| c.as_slice()));
                                     let _ = event_tx.send(AgentEvent::EventDialog { dialog });

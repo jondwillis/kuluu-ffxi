@@ -7405,6 +7405,20 @@ fn style_lock_request_matches_the_observed_bytes() {
     }
 }
 
+/// The requests the reference sent for the Open Mog and Close Mog rows
+/// (docs/mog-house-services-observations.json).
+#[test]
+fn house_open_request_matches_the_observed_bytes() {
+    assert_eq!(
+        codec::build_subpacket_house_open(0x0063, true),
+        [0xcb, 0x04, 0x63, 0x00, 0x01, 0x00, 0x00, 0x00]
+    );
+    assert_eq!(
+        codec::build_subpacket_house_open(0x0083, false),
+        [0xcb, 0x04, 0x83, 0x00, 0x02, 0x00, 0x00, 0x00]
+    );
+}
+
 /// The request the reference sent for `/itemsearch "Onion Sword"`.
 #[test]
 fn item_search_request_matches_the_observed_bytes() {

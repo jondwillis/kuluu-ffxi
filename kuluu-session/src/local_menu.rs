@@ -45,6 +45,8 @@ pub const LAYOUT_ROW: &str = "Layout";
 /// The pinned reference draws this row as "Open Mog"
 /// (artifacts/nameplate-size-20261110/reference-v30-mh).
 pub const OPEN_MOG_HOUSE_ROW: &str = "Open Mog";
+/// The Open Mog row while the house is open to visitors.
+pub const CLOSE_MOG_HOUSE_ROW: &str = "Close Mog";
 pub const REMODEL_ROW: &str = "Remodel";
 pub const CANCEL_ROW: &str = "Cancel";
 
@@ -212,6 +214,8 @@ enum Action {
     Stub(&'static str),
     /// A row the reference draws dim: the menu stays as it is.
     Inert,
+    /// Open Mog or Close Mog: open or close the house to visitors.
+    ToggleHouse,
 }
 
 struct Menu {
@@ -239,6 +243,12 @@ pub enum Advance {
     /// menu open with `frame`.
     Stub {
         notice: &'static str,
+        frame: DialogState,
+    },
+    /// Open Mog or Close Mog picked: the session tells the server and shows
+    /// `frame`, the menu with the other label.
+    HouseOpen {
+        open: bool,
         frame: DialogState,
     },
     /// Receive/Send picked: the session opens the box (0x04D DeliOpen/PostOpen)
@@ -281,6 +291,8 @@ pub struct LocalMenuSession {
     container_caps: Option<Vec<u16>>,
     /// The Mog House is in a city of the player's home nation.
     home_house: bool,
+    /// The house is open to visitors.
+    house_open: bool,
     /// Snapshot behind the open box-content menu, so slot submenus can offer
     /// a Back row without re-querying the server.
     delivery: Option<(DeliveryBoxNo, [Option<DeliveryItem>; pbx::SLOT_COUNT])>,
@@ -396,13 +408,16 @@ impl LocalMenuSession {
     ) -> DialogState {
         self.job_info = job_info;
         self.container_caps = container_caps.map(<[u16]>::to_vec);
-        self.open_root(mog_menu(self.home_house))
+        self.open_root(mog_menu(self.home_house, self.house_open))
     }
 
     /// Records whether the Mog House is in a city of the player's home
-    /// nation. The next Mog Menu enables Layout and Open Mog only there.
-    pub fn set_home_house(&mut self, home_house: bool) {
+    /// nation, and whether it is open to visitors. The next Mog Menu enables
+    /// Layout and Open Mog only in a home nation house, and shows Close Mog
+    /// with a dim Layout row while the house is open.
+    pub fn set_house(&mut self, home_house: bool, house_open: bool) {
         self.home_house = home_house;
+        self.house_open = house_open;
     }
 
     /// The box-content menu, rendered once the 0x04D open flow settles: one row
@@ -680,6 +695,16 @@ impl LocalMenuSession {
                 frame: frame(self.levels.last().expect("menu still active")),
             },
             Action::Inert => Advance::Frame(frame(self.levels.last().expect("menu still active"))),
+            Action::ToggleHouse => {
+                self.house_open = !self.house_open;
+                let menu = mog_menu(self.home_house, self.house_open);
+                let dialog = frame(&menu);
+                *self.levels.last_mut().expect("menu still active") = menu;
+                Advance::HouseOpen {
+                    open: self.house_open,
+                    frame: dialog,
+                }
+            }
         }
     }
 
@@ -753,16 +778,26 @@ fn areas_menu(exit_bit: u8) -> Menu {
 
 /// The root has seven rows and no Cancel row in the pinned reference
 /// (artifacts/nameplate-size-20261110/reference-v30-mh). Escape closes it.
-fn mog_menu(home_house: bool) -> Menu {
+fn mog_menu(home_house: bool, house_open: bool) -> Menu {
     // The reference draws Layout and Open Mog dim outside the home nation and
     // Remodel dim in both observed houses
     // (docs/mog-house-row-availability-observations.json).
-    let home_only = |notice| {
-        if home_house {
-            Action::Stub(notice)
-        } else {
-            Action::Inert
-        }
+    // Layout is dim while the house is open to visitors
+    // (docs/mog-house-services-observations.json).
+    let layout = if home_house && !house_open {
+        Action::Stub("Layout is not available in this client yet.")
+    } else {
+        Action::Inert
+    };
+    let open_row = if house_open {
+        CLOSE_MOG_HOUSE_ROW
+    } else {
+        OPEN_MOG_HOUSE_ROW
+    };
+    let toggle = if home_house {
+        Action::ToggleHouse
+    } else {
+        Action::Inert
     };
     let rows = vec![
         (STORAGE_ROW.to_string(), Action::OpenStorageList),
@@ -772,14 +807,8 @@ fn mog_menu(home_house: bool) -> Menu {
             GARDENING_ROW.to_string(),
             Action::Stub("Gardening is not available in this client yet."),
         ),
-        (
-            LAYOUT_ROW.to_string(),
-            home_only("Layout is not available in this client yet."),
-        ),
-        (
-            OPEN_MOG_HOUSE_ROW.to_string(),
-            home_only("Open Mog is not available in this client yet."),
-        ),
+        (LAYOUT_ROW.to_string(), layout),
+        (open_row.to_string(), toggle),
         (REMODEL_ROW.to_string(), Action::Inert),
     ];
     Menu {
@@ -1111,17 +1140,21 @@ mod tests {
     fn layout_and_open_mog_answer_only_in_a_home_nation_house() {
         for home in [false, true] {
             let mut s = LocalMenuSession::new();
-            s.set_home_house(home);
+            s.set_house(home, false);
             let root = s.open_mog_menu(Some(job_info()), None);
-            for row in [LAYOUT_ROW, OPEN_MOG_HOUSE_ROW] {
-                match pick(&mut s, &root, row) {
-                    Advance::Stub { notice, frame } if home => {
-                        assert!(!notice.contains("kuluu"), "{notice}");
-                        assert_eq!(frame.choices, root.choices);
-                    }
-                    Advance::Frame(frame) if !home => assert_eq!(frame.choices, root.choices),
-                    other => panic!("{row} home={home}: {other:?}"),
+            match pick(&mut s, &root, LAYOUT_ROW) {
+                Advance::Stub { notice, frame } if home => {
+                    assert!(!notice.contains("kuluu"), "{notice}");
+                    assert_eq!(frame.choices, root.choices);
                 }
+                Advance::Frame(frame) if !home => assert_eq!(frame.choices, root.choices),
+                other => panic!("Layout home={home}: {other:?}"),
+            }
+            if !home {
+                assert!(matches!(
+                    pick(&mut s, &root, OPEN_MOG_HOUSE_ROW),
+                    Advance::Frame(frame) if frame.choices == root.choices
+                ));
             }
             assert!(matches!(
                 pick(&mut s, &root, REMODEL_ROW),
@@ -1132,6 +1165,34 @@ mod tests {
                 Advance::Stub { .. }
             ));
         }
+    }
+
+    #[test]
+    fn open_mog_toggles_the_label_and_dims_layout_while_open() {
+        let mut s = LocalMenuSession::new();
+        s.set_house(true, false);
+        let root = s.open_mog_menu(Some(job_info()), None);
+        let open = match pick(&mut s, &root, OPEN_MOG_HOUSE_ROW) {
+            Advance::HouseOpen { open: true, frame } => frame,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(open.choices[5], CLOSE_MOG_HOUSE_ROW);
+        assert_eq!(open.default_choice, None, "the cursor row is kept");
+        assert!(matches!(
+            pick(&mut s, &open, LAYOUT_ROW),
+            Advance::Frame(frame) if frame.choices == open.choices
+        ));
+        let closed = match pick(&mut s, &open, CLOSE_MOG_HOUSE_ROW) {
+            Advance::HouseOpen { open: false, frame } => frame,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(closed.choices, root.choices);
+
+        // A menu opened while the house is open starts with Close Mog.
+        let mut s = LocalMenuSession::new();
+        s.set_house(true, true);
+        let root = s.open_mog_menu(Some(job_info()), None);
+        assert_eq!(root.choices[5], CLOSE_MOG_HOUSE_ROW);
     }
 
     /// Every Cancel row is the same action as Esc: one level, not the world.

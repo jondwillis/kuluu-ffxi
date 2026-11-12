@@ -101,6 +101,11 @@ pub mod c2s {
     // (docs/action-shorthand-observations.json).
     pub const LOCK_STYLE: u16 = 0x053;
 
+    // Open or close the player's Mog House to visitors: one mode byte
+    // ([`super::myroom_open`]) and three zero bytes
+    // (docs/mog-house-services-observations.json).
+    pub const MYROOM_OPEN: u16 = 0x0CB;
+
     // GP_CLI_COMMAND_MYROOM_JOB, vendor/server/src/map/packets/c2s/0x100_myroom_job.h.
     // Mog House job change: MainJobIndex u8, SupportJobIndex u8 (0 = keep current).
     pub const MYROOM_JOB: u16 = 0x100;
@@ -449,6 +454,13 @@ pub mod item_search {
     pub const REQUEST_WORD: u32 = 1;
     /// Bytes for the name after the request word; the last stays zero.
     pub const NAME_LEN: usize = 64;
+}
+
+/// Mode byte of c2s 0x0CB MYROOM_OPEN, as the reference sent it for the Open
+/// Mog and Close Mog rows.
+pub mod myroom_open {
+    pub const OPEN: u8 = 1;
+    pub const CLOSE: u8 = 2;
 }
 
 /// Mode byte of c2s 0x053 LOCK_STYLE, as the reference sent it for

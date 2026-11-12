@@ -508,6 +508,19 @@ pub fn build_subpacket_item_search(sync: u16, name: &str) -> Vec<u8> {
     buf
 }
 
+/// c2s 0x0CB: open or close the player's Mog House to visitors.
+pub fn build_subpacket_house_open(sync: u16, open: bool) -> Vec<u8> {
+    use ffxi_proto::map::{c2s::MYROOM_OPEN, myroom_open};
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(MYROOM_OPEN, 2, sync));
+    buf[4] = if open {
+        myroom_open::OPEN
+    } else {
+        myroom_open::CLOSE
+    };
+    buf
+}
+
 /// c2s 0x053 with no items: the form `/lockstyle` sends.
 pub fn build_subpacket_style_lock(sync: u16, mode: crate::state::StyleLockMode) -> Vec<u8> {
     use ffxi_proto::map::{c2s::LOCK_STYLE, style_lock::BODY_LEN};

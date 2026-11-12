@@ -1,0 +1,83 @@
+{
+  "bead": "kuluu-next-smjg.5",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game": "30261006_0",
+    "profile": "baseline, 1280x720, sound off",
+    "date": "2026-11-12",
+    "trials": "reference-v87-mog-rows and reference-v88-mog-rows2 in artifacts/nameplate-size-20261110",
+    "scenario": "Shadecheck (nation San d'Oria) in the own Mog House in Northern San d'Oria. The house flag was staged by UPDATE and restored. Commands, Mog House, then one key per step. A passive listener recorded packets; a frame was taken after each key. The safes held no furnishing."
+  },
+  "mog_menu": {
+    "menu_name": "myroom",
+    "rows": [
+      "Storage",
+      "Delivery Box",
+      "Change Jobs",
+      "Gardening",
+      "Layout",
+      "Open Mog",
+      "Remodel"
+    ],
+    "dim": "Remodel. Enter on it changes nothing and sends nothing.",
+    "cursor": "The menu reopens on the row it was closed on."
+  },
+  "open_mog": {
+    "help": [
+      "Open Mog House",
+      "Open your Mog House to party and alliance members."
+    ],
+    "enter": "Sends c2s 0x0CB, 8 bytes with the header; the body is 01 00 00 00. The server answers with s2c 0x067. The row label becomes Close Mog and the Layout row becomes dim. The menu stays open on the same row.",
+    "close_help": [
+      "Close Mog House",
+      "Close your Mog House to visitors."
+    ],
+    "enter_on_close_mog": "Sends c2s 0x0CB with the body 02 00 00 00. The label returns to Open Mog and Layout is bright again.",
+    "enter_on_dim_layout": "Nothing changes and nothing is sent.",
+    "help_title": "The title is longer than its box and scrolls."
+  },
+  "layout": {
+    "enter": "The camera moves to a view from above the room, looking down; the player is not drawn. The Mog menu and the Commands menu close. A menu (rmlo1) opens above the chat log: Layout, Remove All, Back. The log gets the line 'Moogle : You can place new furnishings by selecting \"Layout,\" kupo!' (mode 141) each time.",
+    "help": {
+      "Layout": [
+        "Layout",
+        "Place a piece of furniture in your Mog House."
+      ],
+      "Remove All": [
+        "Layout",
+        "Clear away all furnishings from this floor of your Mog House."
+      ],
+      "Back": [
+        "Layout",
+        "Quit rearranging the furniture."
+      ]
+    },
+    "enter_on_layout": "A chooser (bankmenu) opens at the upper right: Mog Safe, Mog Safe 2, with the help 'Mog Safe | Select furnishing from your Mog Safe.' Right does nothing. Escape returns to rmlo1.",
+    "enter_on_back": "Sends c2s 0x0FA, 16 bytes with the header, with a zero body. The camera returns and the Mog menu opens on Layout with the help 'Layout | Rearrange the furniture in your Mog House.'",
+    "escape": "Escape from rmlo1 leaves the view from above with no menu and the help 'Layout | Select furniture to place in your room.' A second Escape sends the same 0x0FA and returns to the Mog menu on Layout."
+  },
+  "gardening": {
+    "enter": "The same chooser opens at the upper right: Mog Safe, Mog Safe 2. Help: 'Mog Safe | Select furnishing from your Mog Safe.' and 'Safe 2 | Select furnishing from your Mog Safe 2.' The Mog menu is not drawn while it is open. Escape returns to the Mog menu."
+  },
+  "unobserved": [
+    "Enter on a safe in the Gardening chooser or in the Layout chooser.",
+    "Remove All.",
+    "Placing, moving or removing a furnishing, and planting.",
+    "The meaning of the fields of s2c 0x067 and of the 0x0FA body when furniture moved.",
+    "Whether a visitor changes the Open Mog state."
+  ],
+  "side_effects": "After these trials the character has the server variable HQuest[moghouseExpo]oNation. It was not checked before the trials.",
+  "native": {
+    "trial": "native-v219-mog-rows, 2026-11-12, Minimum graphics, baseline menu profile, the same staged house",
+    "matched": [
+      "Layout and Open Mog are bright; Remodel is dim and Enter on it changes nothing.",
+      "Enter on Open Mog shows Close Mog with a dim Layout row and the Close Mog House help; Enter on the dim Layout row changes nothing; Enter on Close Mog restores the rows. The cursor stays on the row.",
+      "The request bytes for open and close are pinned by a test against the observed packets."
+    ],
+    "open": [
+      "Gardening and Layout print a notice line; their chooser, menu, camera and the 0x0FA request are not implemented.",
+      "The help title does not scroll."
+    ]
+  }
+}
