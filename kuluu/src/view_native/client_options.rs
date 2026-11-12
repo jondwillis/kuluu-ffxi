@@ -1,0 +1,905 @@
+//! Client option commands such as `/autotarget`, `/names` and `/timestamp`.
+//!
+//! The plugin registers the commands, keeps [`ClientOptions`] and answers
+//! each command with the line the reference prints. An option that another
+//! plugin consumes stays in that plugin's resource, and this one binds to it:
+//! a missing consumer leaves the command able to set and report its option.
+//! Observed forms and lines: docs/option-command-observations.json.
+
+use bevy::ecs::system::SystemParam;
+use bevy::prelude::*;
+use kuluu_render::audio::AudioMuteState;
+use kuluu_render::hud::status_ribbon::StatusTimerDisplay;
+use kuluu_render::nameplate_billboard::OverheadNames;
+use kuluu_render::snapshot::ChatTimestamp;
+use kuluu_render::SceneState;
+
+use super::auto_target::AutoAttack;
+use super::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
+use super::command_surface::{system_message, CommandFeedback, MessageResource};
+
+/// An option with two states. `true` is the state the command's `on` selects.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Switch {
+    AutoTarget,
+    AreaEffect,
+    /// `on` stops the cursor from selecting other players' pets.
+    IgnorePets,
+    /// `on` stops the cursor from selecting other players' alter egos.
+    IgnoreAlterEgos,
+    /// `on` stops other players' alter egos from being drawn.
+    HideAlterEgos,
+    /// Alter ego emotes linked to the player's.
+    AlterEgoEmotes,
+    PartyStatusIcons,
+    StatusTimers,
+    TargetEffects,
+    FurnishingCameraCollision,
+    YellFilter,
+    AssistJFilter,
+    AssistEFilter,
+    BlockHelp,
+    /// `on` plays battle music only for the player's own battles.
+    BattleMusicSelfOnly,
+    BellSounds,
+    MuteBgm,
+    MuteSfx,
+    Names,
+    JobMasteryDisplay,
+}
+
+impl Switch {
+    const ALL: [Switch; 20] = [
+        Switch::AutoTarget,
+        Switch::AreaEffect,
+        Switch::IgnorePets,
+        Switch::IgnoreAlterEgos,
+        Switch::HideAlterEgos,
+        Switch::AlterEgoEmotes,
+        Switch::PartyStatusIcons,
+        Switch::StatusTimers,
+        Switch::TargetEffects,
+        Switch::FurnishingCameraCollision,
+        Switch::YellFilter,
+        Switch::AssistJFilter,
+        Switch::AssistEFilter,
+        Switch::BlockHelp,
+        Switch::BattleMusicSelfOnly,
+        Switch::BellSounds,
+        Switch::MuteBgm,
+        Switch::MuteSfx,
+        Switch::Names,
+        Switch::JobMasteryDisplay,
+    ];
+
+    /// The state the reference reported before any command changed it.
+    fn initial(self) -> bool {
+        matches!(
+            self,
+            Switch::AutoTarget
+                | Switch::AreaEffect
+                | Switch::AlterEgoEmotes
+                | Switch::PartyStatusIcons
+                | Switch::StatusTimers
+                | Switch::TargetEffects
+                | Switch::FurnishingCameraCollision
+                | Switch::Names
+                | Switch::JobMasteryDisplay
+        )
+    }
+
+    fn grammar(self) -> Grammar {
+        use Act::{Refuse, Report, Set, Toggle};
+        let notices = |off: u16, on: u16| {
+            Some([
+                (MessageResource::Notices, off),
+                (MessageResource::Notices, on),
+            ])
+        };
+        let (bare, word, state, set) = match self {
+            Switch::AutoTarget => (
+                Report,
+                Refuse,
+                Some([
+                    (MessageResource::System, system_message::AUTO_TARGET_OFF),
+                    (MessageResource::System, system_message::AUTO_TARGET_ON),
+                ]),
+                None,
+            ),
+            Switch::AreaEffect => (Toggle, Toggle, notices(298, 297), None),
+            Switch::IgnorePets => (Report, Report, notices(233, 232), notices(235, 234)),
+            Switch::IgnoreAlterEgos => (Report, Report, notices(268, 267), notices(270, 269)),
+            Switch::HideAlterEgos => (Report, Report, notices(272, 271), notices(274, 273)),
+            Switch::AlterEgoEmotes => (Report, Report, notices(332, 331), None),
+            Switch::PartyStatusIcons => (Toggle, Toggle, notices(313, 312), None),
+            Switch::StatusTimers => (Toggle, Toggle, notices(317, 316), None),
+            Switch::TargetEffects => (Toggle, Toggle, notices(311, 310), None),
+            Switch::FurnishingCameraCollision => {
+                (Report, Report, notices(304, 303), notices(302, 301))
+            }
+            Switch::YellFilter => (Toggle, Toggle, notices(250, 249), None),
+            Switch::AssistJFilter => (Toggle, Toggle, notices(340, 339), None),
+            Switch::AssistEFilter => (Toggle, Toggle, notices(342, 341), None),
+            Switch::BlockHelp => (Toggle, Toggle, notices(248, 247), None),
+            Switch::BattleMusicSelfOnly => (Toggle, Toggle, notices(243, 242), None),
+            Switch::BellSounds => (Toggle, Toggle, notices(245, 244), None),
+            Switch::MuteBgm => (Toggle, Report, notices(328, 327), None),
+            Switch::MuteSfx => (Toggle, Report, notices(330, 329), None),
+            Switch::Names => (Toggle, Toggle, None, None),
+            Switch::JobMasteryDisplay => (Set(true), Set(true), notices(324, 323), None),
+        };
+        Grammar {
+            bare,
+            word,
+            state,
+            set,
+            only_on_change: self == Switch::JobMasteryDisplay,
+        }
+    }
+}
+
+/// What one form of a switch command does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Act {
+    Report,
+    Toggle,
+    Set(bool),
+    /// The two-line command error.
+    Refuse,
+}
+
+/// A table entry by resource and index.
+type Entry = (MessageResource, u16);
+
+/// How the reference answers the forms of one switch command. `on` and `off`
+/// always set.
+struct Grammar {
+    /// The command alone.
+    bare: Act,
+    /// A first word that is neither `on` nor `off`.
+    word: Act,
+    /// The line for each state, off then on. A command without lines is
+    /// silent in every form.
+    state: Option<[Entry; 2]>,
+    /// The line `off` and `on` print, where it differs from the state line.
+    set: Option<[Entry; 2]>,
+    /// A form that leaves the state as it was prints nothing.
+    only_on_change: bool,
+}
+
+/// What a typed option command addresses.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OptionCommand {
+    Switch(Switch),
+    Timestamp,
+    /// `/groundtargetst`: the step of a ground-target cursor.
+    SubtargetStep,
+    LayoutControl,
+}
+
+/// One typed option command: its first argument word and the whole line.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OptionRequest {
+    pub command: OptionCommand,
+    pub word: Option<String>,
+    /// The line as typed, which a command error echoes.
+    pub line: String,
+}
+
+/// A request the dispatcher accepted this frame.
+#[derive(Message, Debug, Clone)]
+pub struct OptionCommandIssued(pub OptionRequest);
+
+/// The reference clamps a typed increment to this range.
+const SUBTARGET_STEP_RANGE: std::ops::RangeInclusive<u32> = 1..=100;
+/// "Subtarget movement increment has been set to %d."
+const SUBTARGET_STEP_SET: u16 = 318;
+/// "Current subtarget movement increment: %d."
+const SUBTARGET_STEP_REPORT: u16 = 319;
+/// "Layout control style is currently set to type 1."
+const LAYOUT_CONTROL_TYPE_1: u16 = 307;
+const TIMESTAMP_OFF: u16 = 290;
+const TIMESTAMP_MINUTES: u16 = 291;
+const TIMESTAMP_SECONDS: u16 = 292;
+
+/// Option state the commands own. A switch that a present consumer resource
+/// holds is read from and written to that resource instead.
+#[derive(Resource, Debug, Clone, PartialEq, Eq)]
+pub struct ClientOptions {
+    switches: [bool; Switch::ALL.len()],
+    timestamp: ChatTimestamp,
+    subtarget_step: u32,
+}
+
+impl Default for ClientOptions {
+    fn default() -> Self {
+        Self {
+            switches: Switch::ALL.map(Switch::initial),
+            timestamp: ChatTimestamp::Off,
+            subtarget_step: 10,
+        }
+    }
+}
+
+impl ClientOptions {
+    pub fn get(&self, switch: Switch) -> bool {
+        self.switches[switch as usize]
+    }
+
+    pub fn subtarget_step(&self) -> u32 {
+        self.subtarget_step
+    }
+}
+
+/// The resources of the plugins that consume an option.
+#[derive(SystemParam)]
+pub struct OptionConsumers<'w> {
+    audio: Option<ResMut<'w, AudioMuteState>>,
+    status_timers: Option<ResMut<'w, StatusTimerDisplay>>,
+    auto_attack: Option<ResMut<'w, AutoAttack>>,
+    names: Option<ResMut<'w, OverheadNames>>,
+    scene: Option<ResMut<'w, SceneState>>,
+}
+
+impl OptionConsumers<'_> {
+    fn slot(&mut self, switch: Switch) -> Option<&mut bool> {
+        // `bypass_change_detection` keeps a read from marking the consumer
+        // changed; `write` marks it when the value moves.
+        match switch {
+            Switch::MuteBgm => self
+                .audio
+                .as_mut()
+                .map(|audio| &mut audio.bypass_change_detection().bgm),
+            Switch::MuteSfx => self
+                .audio
+                .as_mut()
+                .map(|audio| &mut audio.bypass_change_detection().sfx),
+            Switch::StatusTimers => self
+                .status_timers
+                .as_mut()
+                .map(|timers| &mut timers.bypass_change_detection().0),
+            Switch::AutoTarget => self
+                .auto_attack
+                .as_mut()
+                .map(|auto| &mut auto.bypass_change_detection().enabled),
+            Switch::Names => self
+                .names
+                .as_mut()
+                .map(|names| &mut names.bypass_change_detection().shown),
+            _ => None,
+        }
+    }
+
+    fn mark_changed(&mut self, switch: Switch) {
+        match switch {
+            Switch::MuteBgm | Switch::MuteSfx => {
+                if let Some(audio) = self.audio.as_mut() {
+                    audio.set_changed();
+                }
+            }
+            Switch::StatusTimers => {
+                if let Some(timers) = self.status_timers.as_mut() {
+                    timers.set_changed();
+                }
+            }
+            Switch::AutoTarget => {
+                if let Some(auto) = self.auto_attack.as_mut() {
+                    auto.set_changed();
+                }
+            }
+            Switch::Names => {
+                if let Some(names) = self.names.as_mut() {
+                    names.set_changed();
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn read(&mut self, options: &ClientOptions, switch: Switch) -> bool {
+        self.slot(switch)
+            .map_or_else(|| options.get(switch), |slot| *slot)
+    }
+
+    fn write(&mut self, options: &mut ClientOptions, switch: Switch, value: bool) {
+        options.switches[switch as usize] = value;
+        let moved = self
+            .slot(switch)
+            .is_some_and(|slot| std::mem::replace(slot, value) != value);
+        if moved {
+            self.mark_changed(switch);
+        }
+    }
+
+    fn timestamp(&self, options: &ClientOptions) -> ChatTimestamp {
+        self.scene
+            .as_ref()
+            .map_or(options.timestamp, |scene| scene.chat_timestamp)
+    }
+
+    fn set_timestamp(&mut self, options: &mut ClientOptions, mode: ChatTimestamp) {
+        options.timestamp = mode;
+        if let Some(scene) = self.scene.as_mut() {
+            if scene.chat_timestamp != mode {
+                scene.chat_timestamp = mode;
+            }
+        }
+    }
+}
+
+/// The state a switch form leaves and the line it prints.
+fn answer_switch(switch: Switch, current: bool, request: &OptionRequest) -> (bool, CommandFeedback) {
+    let grammar = switch.grammar();
+    let act = match request.word.as_deref() {
+        None => grammar.bare,
+        Some("on") => Act::Set(true),
+        Some("off") => Act::Set(false),
+        Some(_) => grammar.word,
+    };
+    let (next, lines) = match act {
+        Act::Refuse => {
+            return (
+                current,
+                CommandFeedback::CommandError {
+                    echo: request.line.clone(),
+                },
+            )
+        }
+        Act::Report => (current, grammar.state),
+        Act::Toggle => (!current, grammar.state),
+        Act::Set(value) => (value, grammar.set.or(grammar.state)),
+    };
+    let feedback = match lines {
+        Some(lines) if !(grammar.only_on_change && next == current) => {
+            let (resource, index) = lines[usize::from(next)];
+            CommandFeedback::game_message(resource, index)
+        }
+        _ => CommandFeedback::Silent,
+    };
+    (next, feedback)
+}
+
+/// Every form but `off` steps the mode; `on` from seconds turns stamps off.
+fn answer_timestamp(current: ChatTimestamp, word: Option<&str>) -> (ChatTimestamp, CommandFeedback) {
+    let next = match word {
+        Some("off") => ChatTimestamp::Off,
+        _ => current.next(),
+    };
+    let index = match next {
+        ChatTimestamp::Off => TIMESTAMP_OFF,
+        ChatTimestamp::Minutes => TIMESTAMP_MINUTES,
+        ChatTimestamp::Seconds => TIMESTAMP_SECONDS,
+    };
+    (
+        next,
+        CommandFeedback::game_message(MessageResource::Notices, index),
+    )
+}
+
+/// A word that is not a number sets the smallest increment, as `0` does.
+fn answer_subtarget_step(current: u32, word: Option<&str>) -> (u32, CommandFeedback) {
+    let Some(word) = word else {
+        return (
+            current,
+            CommandFeedback::numbered_message(
+                MessageResource::Notices,
+                SUBTARGET_STEP_REPORT,
+                current,
+            ),
+        );
+    };
+    let next = word
+        .parse::<u32>()
+        .unwrap_or(0)
+        .clamp(*SUBTARGET_STEP_RANGE.start(), *SUBTARGET_STEP_RANGE.end());
+    (
+        next,
+        CommandFeedback::numbered_message(MessageResource::Notices, SUBTARGET_STEP_SET, next),
+    )
+}
+
+fn answer_option_commands(
+    mut issued: MessageReader<OptionCommandIssued>,
+    mut options: ResMut<ClientOptions>,
+    mut consumers: OptionConsumers,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
+) {
+    for OptionCommandIssued(request) in issued.read() {
+        let line = match request.command {
+            OptionCommand::Switch(switch) => {
+                let current = consumers.read(&options, switch);
+                let (next, line) = answer_switch(switch, current, request);
+                if next != current {
+                    consumers.write(&mut options, switch, next);
+                }
+                line
+            }
+            OptionCommand::Timestamp => {
+                let current = consumers.timestamp(&options);
+                let (next, line) = answer_timestamp(current, request.word.as_deref());
+                consumers.set_timestamp(&mut options, next);
+                line
+            }
+            OptionCommand::SubtargetStep => {
+                let (next, line) =
+                    answer_subtarget_step(options.subtarget_step, request.word.as_deref());
+                options.subtarget_step = next;
+                line
+            }
+            // Every form reported type 1 outside the Mog House; the forms
+            // that select a type there are unobserved.
+            OptionCommand::LayoutControl => {
+                CommandFeedback::game_message(MessageResource::Notices, LAYOUT_CONTROL_TYPE_1)
+            }
+        };
+        feedback.write(CommandFeedbackEmitted(line));
+    }
+}
+
+/// Answers option commands in the frame they were typed.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct OptionCommandSet;
+
+/// Owns the option commands and [`ClientOptions`]. Without it the words are
+/// unclaimed and each consumer keeps its own default.
+pub struct OptionCommandsPlugin;
+
+impl Plugin for OptionCommandsPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_message::<OptionCommandIssued>()
+            .add_message::<CommandFeedbackEmitted>()
+            .init_resource::<ClientOptions>()
+            .init_resource::<super::slash_commands::SlashCommandRegistry>()
+            .add_systems(
+                Update,
+                answer_option_commands
+                    .in_set(OptionCommandSet)
+                    .before(CommandFeedbackSet),
+            );
+        app.world_mut()
+            .resource_mut::<super::slash_commands::SlashCommandRegistry>()
+            .register("Options", super::slash_commands::OPTION_COMMANDS)
+            .unwrap_or_else(|e| panic!("OptionCommandsPlugin: {e}"));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn request(command: OptionCommand, line: &str) -> OptionRequest {
+        OptionRequest {
+            command,
+            word: line.split_whitespace().nth(1).map(str::to_owned),
+            line: line.to_owned(),
+        }
+    }
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.add_plugins(OptionCommandsPlugin);
+        app
+    }
+
+    /// Sends one line and returns the feedback it produced.
+    fn send(app: &mut App, command: OptionCommand, line: &str) -> CommandFeedback {
+        app.world_mut()
+            .write_message(OptionCommandIssued(request(command, line)));
+        app.update();
+        let mut emitted: Vec<CommandFeedback> = app
+            .world_mut()
+            .resource_mut::<Messages<CommandFeedbackEmitted>>()
+            .drain()
+            .map(|CommandFeedbackEmitted(feedback)| feedback)
+            .collect();
+        assert_eq!(emitted.len(), 1, "{line}");
+        emitted.remove(0)
+    }
+
+    fn notice(index: u16) -> CommandFeedback {
+        CommandFeedback::game_message(MessageResource::Notices, index)
+    }
+
+    fn switch_lines(app: &mut App, switch: Switch, lines: &[&str]) -> Vec<CommandFeedback> {
+        lines
+            .iter()
+            .map(|line| send(app, OptionCommand::Switch(switch), line))
+            .collect()
+    }
+
+    /// The row order of the first reference trial: bare twice, on, bare,
+    /// off, bare, an unknown word, and `ON`.
+    const TRIAL_FORMS: [&str; 8] = ["", "", " on", "", " off", "", " zzz", " ON"];
+
+    fn trial(app: &mut App, switch: Switch, word: &str) -> Vec<CommandFeedback> {
+        let lines: Vec<String> = TRIAL_FORMS
+            .iter()
+            .map(|form| format!("/{word}{form}"))
+            .collect();
+        let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
+        switch_lines(app, switch, &lines)
+    }
+
+    #[test]
+    fn a_toggle_command_toggles_bare_and_for_an_unknown_word() {
+        let mut app = app();
+        let got = trial(&mut app, Switch::AreaEffect, "areaeffect");
+        let (off, on) = (notice(298), notice(297));
+        let want = [&off, &on, &on, &off, &off, &on, &off, &on];
+        assert_eq!(got.iter().collect::<Vec<_>>(), want);
+    }
+
+    #[test]
+    fn a_report_command_changes_only_for_on_and_off() {
+        let mut app = app();
+        let got = trial(&mut app, Switch::IgnorePets, "ignorepet");
+        let (able, unable) = (notice(233), notice(232));
+        let (disabled, enabled) = (notice(234), notice(235));
+        let want = [
+            &able, &able, &disabled, &unable, &enabled, &able, &able, &able,
+        ];
+        assert_eq!(got.iter().collect::<Vec<_>>(), want);
+    }
+
+    #[test]
+    fn autotarget_refuses_an_unknown_word_with_the_command_error() {
+        let mut app = app();
+        let got = trial(&mut app, Switch::AutoTarget, "autotarget");
+        let on = CommandFeedback::game_message(
+            MessageResource::System,
+            system_message::AUTO_TARGET_ON,
+        );
+        let off = CommandFeedback::game_message(
+            MessageResource::System,
+            system_message::AUTO_TARGET_OFF,
+        );
+        let error = |line: &str| CommandFeedback::CommandError { echo: line.into() };
+        let want = [
+            on.clone(),
+            on.clone(),
+            on.clone(),
+            on,
+            off.clone(),
+            off,
+            error("/autotarget zzz"),
+            error("/autotarget ON"),
+        ];
+        assert_eq!(got, want);
+    }
+
+    #[test]
+    fn a_mute_command_toggles_bare_and_reports_for_an_unknown_word() {
+        let mut app = app();
+        let got = trial(&mut app, Switch::MuteBgm, "mutebgm");
+        let (audible, muted) = (notice(328), notice(327));
+        let want = [
+            &muted, &audible, &muted, &audible, &audible, &muted, &muted, &muted,
+        ];
+        assert_eq!(got.iter().collect::<Vec<_>>(), want);
+    }
+
+    #[test]
+    fn names_is_silent_in_every_form() {
+        let mut app = app();
+        app.init_resource::<OverheadNames>();
+        let shown = |app: &App| app.world().resource::<OverheadNames>().shown;
+        for (line, want) in [
+            ("/names", false),
+            ("/names", true),
+            ("/names off", false),
+            ("/names", true),
+            ("/names on", true),
+            ("/names zzz", false),
+            ("/names on", true),
+        ] {
+            let got = send(&mut app, OptionCommand::Switch(Switch::Names), line);
+            assert_eq!(got, CommandFeedback::Silent, "{line}");
+            assert_eq!(shown(&app), want, "{line}");
+        }
+    }
+
+    #[test]
+    fn job_mastery_display_prints_only_when_its_state_changes() {
+        let mut app = app();
+        let got = trial(&mut app, Switch::JobMasteryDisplay, "jobmasterdisp");
+        let silent = CommandFeedback::Silent;
+        let (disabled, enabled) = (notice(324), notice(323));
+        let want = [
+            &silent, &silent, &silent, &silent, &disabled, &enabled, &silent, &silent,
+        ];
+        assert_eq!(got.iter().collect::<Vec<_>>(), want);
+    }
+
+    #[test]
+    fn timestamp_steps_for_every_form_but_off() {
+        let mut app = app();
+        app.init_resource::<SceneState>();
+        let (off, minutes, seconds) = (
+            notice(TIMESTAMP_OFF),
+            notice(TIMESTAMP_MINUTES),
+            notice(TIMESTAMP_SECONDS),
+        );
+        for (line, want, mode) in [
+            ("/timestamp", &minutes, ChatTimestamp::Minutes),
+            ("/timestamp", &seconds, ChatTimestamp::Seconds),
+            ("/timestamp on", &off, ChatTimestamp::Off),
+            ("/timestamp zzz", &minutes, ChatTimestamp::Minutes),
+            ("/timestamp on", &seconds, ChatTimestamp::Seconds),
+            ("/timestamp off", &off, ChatTimestamp::Off),
+            ("/timestamp off", &off, ChatTimestamp::Off),
+        ] {
+            assert_eq!(&send(&mut app, OptionCommand::Timestamp, line), want, "{line}");
+            assert_eq!(app.world().resource::<SceneState>().chat_timestamp, mode);
+        }
+    }
+
+    #[test]
+    fn the_subtarget_increment_clamps_and_a_word_sets_the_smallest() {
+        let mut app = app();
+        let numbered = |index, number| {
+            CommandFeedback::numbered_message(MessageResource::Notices, index, number)
+        };
+        for (line, want) in [
+            ("/groundtargetst", numbered(SUBTARGET_STEP_REPORT, 10)),
+            ("/groundtargetst 5", numbered(SUBTARGET_STEP_SET, 5)),
+            ("/groundtargetst", numbered(SUBTARGET_STEP_REPORT, 5)),
+            ("/groundtargetst zzz", numbered(SUBTARGET_STEP_SET, 1)),
+            ("/groundtargetst 0", numbered(SUBTARGET_STEP_SET, 1)),
+            ("/groundtargetst 999", numbered(SUBTARGET_STEP_SET, 100)),
+            ("/groundtargetst", numbered(SUBTARGET_STEP_REPORT, 100)),
+        ] {
+            assert_eq!(send(&mut app, OptionCommand::SubtargetStep, line), want, "{line}");
+        }
+    }
+
+    #[test]
+    fn a_consumer_resource_holds_its_switch_and_its_absence_keeps_the_command_working() {
+        let mut app = app();
+        // No consumer: the command still toggles and reports.
+        assert_eq!(
+            send(&mut app, OptionCommand::Switch(Switch::StatusTimers), "/statustimer"),
+            notice(317)
+        );
+        assert!(!app
+            .world()
+            .resource::<ClientOptions>()
+            .get(Switch::StatusTimers));
+
+        // A consumer that arrives with its own value is the state.
+        app.insert_resource(StatusTimerDisplay(true));
+        app.insert_resource(AudioMuteState::default());
+        app.insert_resource(AutoAttack::default());
+        assert_eq!(
+            send(&mut app, OptionCommand::Switch(Switch::StatusTimers), "/statustimer"),
+            notice(317)
+        );
+        assert!(!app.world().resource::<StatusTimerDisplay>().0);
+        send(&mut app, OptionCommand::Switch(Switch::MuteSfx), "/mutese on");
+        assert!(app.world().resource::<AudioMuteState>().sfx);
+        send(&mut app, OptionCommand::Switch(Switch::AutoTarget), "/autotarget off");
+        assert!(!app.world().resource::<AutoAttack>().enabled);
+    }
+
+    /// The first chat line of each entry a switch prints, read from a
+    /// qualified install when the test environment selects one. The indices
+    /// are build facts, so the wording is checked against the table itself.
+    #[test]
+    fn the_install_words_every_switch_line_as_observed() {
+        use crate::view_native::command_feedback::{chat_lines, FeedbackTables};
+        let Some(root) = ffxi_dat::archive::open_test_install().filter(|root| {
+            ffxi_dat::menu_text::MENU_TEXT_CLIENTS.contains(&root.profile().name())
+        }) else {
+            eprintln!("skipping: the test install is not a qualified build");
+            return;
+        };
+        let mut tables = FeedbackTables::default();
+        let mut text = |feedback: CommandFeedback| -> Vec<String> {
+            chat_lines(feedback, &mut tables, Some(&root))
+                .into_iter()
+                .map(|line| line.text)
+                .collect()
+        };
+        // Per switch: the state lines off then on, then the set lines.
+        let observed: [(Switch, [&str; 2], Option<[&str; 2]>); 19] = [
+            (Switch::AutoTarget, ["Auto-target: OFF. ", "Auto-target: ON. "], None),
+            (
+                Switch::AreaEffect,
+                ["Area of effect display off", "Area of effect display on"],
+                None,
+            ),
+            (
+                Switch::IgnorePets,
+                [
+                    "Currently able to target others' pets.",
+                    "Currently unable to target others' pets.",
+                ],
+                Some([
+                    "Ability to target others' pets has been enabled.",
+                    "Ability to target others' pets has been disabled.",
+                ]),
+            ),
+            (
+                Switch::IgnoreAlterEgos,
+                [
+                    "Targeting of other players' alter egos is currently enabled.",
+                    "Targeting of other players' alter egos is currently disabled.",
+                ],
+                Some([
+                    "Targeting of other players' alter egos has been enabled.",
+                    "Targeting of other players' alter egos has been disabled.",
+                ]),
+            ),
+            (
+                Switch::HideAlterEgos,
+                [
+                    "Display of other players' alter egos is currently enabled.",
+                    "Display of other players' alter egos is currently disabled.",
+                ],
+                Some([
+                    "Display of other players' alter egos has been enabled.",
+                    "Display of other players' alter egos has been disabled.",
+                ]),
+            ),
+            (
+                Switch::AlterEgoEmotes,
+                ["Alter ego emotions: not linked.", "Alter ego emotions: linked."],
+                None,
+            ),
+            (
+                Switch::PartyStatusIcons,
+                [
+                    "Party member status icons are disabled.",
+                    "Party member status icons are enabled.",
+                ],
+                None,
+            ),
+            (
+                Switch::StatusTimers,
+                [
+                    "Status icon timers are disabled.",
+                    "Status icon timers are enabled.",
+                ],
+                None,
+            ),
+            (
+                Switch::TargetEffects,
+                ["Visual effects are disabled.", "Visual effects are enabled."],
+                None,
+            ),
+            (
+                Switch::FurnishingCameraCollision,
+                [
+                    "Furnishing camera collision is currently off.",
+                    "Furnishing camera collision is currently on.",
+                ],
+                Some([
+                    "Furnishing camera collision has been turned off.",
+                    "Furnishing camera collision has been turned on.",
+                ]),
+            ),
+            (
+                Switch::YellFilter,
+                [
+                    "The /yell chat filter is currently disabled.",
+                    "The /yell chat filter is currently enabled.",
+                ],
+                None,
+            ),
+            (
+                Switch::AssistJFilter,
+                [
+                    "The /AssistJ chat filter is currently disabled.",
+                    "The /AssistJ chat filter is currently enabled.",
+                ],
+                None,
+            ),
+            (
+                Switch::AssistEFilter,
+                [
+                    "The /AssistE chat filter is currently disabled.",
+                    "The /AssistE chat filter is currently enabled.",
+                ],
+                None,
+            ),
+            (
+                Switch::BlockHelp,
+                [
+                    "The \"Call for Help\" command is no longer being blocked.",
+                    "The \"Call for Help\" command is currently being blocked.",
+                ],
+                None,
+            ),
+            (
+                Switch::BattleMusicSelfOnly,
+                [
+                    "Battle music will now play whenever any party member enters battle mode.",
+                    "Battle music will now play only when you yourself enter battle mode.",
+                ],
+                None,
+            ),
+            (
+                Switch::BellSounds,
+                ["Bell sounds have been disabled.", "Bell sounds have been enabled."],
+                None,
+            ),
+            (
+                Switch::MuteBgm,
+                ["Background music: audible.", "Background music: muted."],
+                None,
+            ),
+            (
+                Switch::MuteSfx,
+                ["Sound effects: audible.", "Sound effects: muted."],
+                None,
+            ),
+            (
+                Switch::JobMasteryDisplay,
+                ["Job mastery display (", "Job mastery display ("],
+                None,
+            ),
+        ];
+        for (switch, state, set) in observed {
+            let grammar = switch.grammar();
+            let entries = grammar.state.expect("a worded switch");
+            for (value, want) in state.iter().enumerate() {
+                let (resource, index) = entries[value];
+                let got = text(CommandFeedback::game_message(resource, index));
+                assert!(got[0].starts_with(want), "{switch:?} state {value}: {got:?}");
+            }
+            assert_eq!(set.is_some(), grammar.set.is_some(), "{switch:?}");
+            if let (Some(set), Some(entries)) = (set, grammar.set) {
+                for (value, want) in set.iter().enumerate() {
+                    let (resource, index) = entries[value];
+                    let got = text(CommandFeedback::game_message(resource, index));
+                    assert_eq!(got[0], *want, "{switch:?} set {value}");
+                }
+            }
+        }
+        assert_eq!(text(notice(324)), ["Job mastery display (\u{2605}) is disabled."]);
+        assert_eq!(text(notice(323)), ["Job mastery display (\u{2605}) is enabled."]);
+        // A line break in an entry starts a second chat line.
+        assert_eq!(
+            text(notice(232)),
+            [
+                "Currently unable to target others' pets.",
+                " (\"/ignorepet off\" to cancel)"
+            ]
+        );
+        assert_eq!(text(notice(TIMESTAMP_OFF)), ["Timestamp off"]);
+        assert_eq!(text(notice(TIMESTAMP_MINUTES)), ["Timestamp on (minutes)"]);
+        assert_eq!(text(notice(TIMESTAMP_SECONDS)), ["Timestamp on (seconds)"]);
+        assert_eq!(
+            text(notice(LAYOUT_CONTROL_TYPE_1)),
+            ["Layout control style is currently set to type 1."]
+        );
+        let numbered = |index, number| {
+            CommandFeedback::numbered_message(MessageResource::Notices, index, number)
+        };
+        assert_eq!(
+            text(numbered(SUBTARGET_STEP_SET, 5)),
+            ["Subtarget movement increment has been set to 5."]
+        );
+        assert_eq!(
+            text(numbered(SUBTARGET_STEP_REPORT, 100)),
+            ["Current subtarget movement increment: 100."]
+        );
+    }
+
+    #[test]
+    fn a_report_leaves_its_consumer_unchanged_for_change_detection() {
+        let mut app = app();
+        app.insert_resource(AudioMuteState::default());
+        app.update();
+        app.update();
+        let before = app
+            .world()
+            .resource_ref::<AudioMuteState>()
+            .last_changed();
+        send(&mut app, OptionCommand::Switch(Switch::MuteBgm), "/mutebgm zzz");
+        let after = app
+            .world()
+            .resource_ref::<AudioMuteState>()
+            .last_changed();
+        assert_eq!(before, after);
+    }
+}

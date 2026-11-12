@@ -177,6 +177,10 @@ pub enum MessageResource {
     /// mode; the reference printed every observed one in
     /// [`ERROR_MESSAGE_CHAT_MODE`].
     Errors,
+    /// The table of client notices, which holds the option command lines. Its
+    /// entries carry no chat mode; the reference printed every observed one
+    /// in [`NOTICE_MESSAGE_CHAT_MODE`].
+    Notices,
 }
 
 /// Entries of [`MessageResource::System`].
@@ -184,6 +188,10 @@ pub mod system_message {
     /// "There are no party members." The reference adds it to a party chat
     /// line sent outside a party (docs/command-sweep-20261111-b.json).
     pub const NO_PARTY_MEMBERS: u16 = 36;
+    /// "Auto-target: ON."
+    pub const AUTO_TARGET_ON: u16 = 127;
+    /// "Auto-target: OFF."
+    pub const AUTO_TARGET_OFF: u16 = 128;
 }
 
 /// Entries of [`MessageResource::Basic`] that word a refused engage.
@@ -212,6 +220,10 @@ pub const COMMAND_ERROR_CHAT_MODE: u8 = 157;
 /// The chat mode the reference printed each observed
 /// [`MessageResource::Errors`] line in.
 pub const ERROR_MESSAGE_CHAT_MODE: u8 = 123;
+/// The chat mode the reference printed each observed
+/// [`MessageResource::Notices`] line in
+/// (docs/option-command-observations.json).
+pub const NOTICE_MESSAGE_CHAT_MODE: u8 = 121;
 /// The second line of a command error. No decoded install table holds it.
 pub const COMMAND_ERROR_TEXT: &str = "...A command error occurred.";
 /// Precedes the typed line in the first line of a command error.
@@ -234,6 +246,8 @@ pub enum CommandFeedback {
         index: u16,
         /// Fills the entry's target-name slot.
         target_name: Option<String>,
+        /// Fills the entry's number slot.
+        number: Option<u32>,
     },
     /// Text Kuluu composes for its own commands.
     ExtensionText(String),
@@ -245,6 +259,17 @@ impl CommandFeedback {
             resource,
             index,
             target_name: None,
+            number: None,
+        }
+    }
+
+    /// An entry with a number slot, such as a set increment.
+    pub fn numbered_message(resource: MessageResource, index: u16, number: u32) -> Self {
+        CommandFeedback::GameMessage {
+            resource,
+            index,
+            target_name: None,
+            number: Some(number),
         }
     }
 }

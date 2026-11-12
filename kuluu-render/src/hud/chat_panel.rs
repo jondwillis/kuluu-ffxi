@@ -1009,7 +1009,21 @@ fn continuation_indent_px(channel: ChatChannel) -> f32 {
     }
 }
 
+/// The reference draws the arrival stamp in the colour of its option lines,
+/// whatever the line's channel (docs/option-command-observations.json).
+const STAMP_COLOR: Color = ECHO_TEXT_COLOR;
+
 fn line_runs(l: &ChatLine) -> Vec<(String, Color)> {
+    let runs = unstamped_line_runs(l);
+    if l.stamp.is_empty() {
+        return runs;
+    }
+    std::iter::once((format!("{} ", l.stamp), STAMP_COLOR))
+        .chain(runs)
+        .collect()
+}
+
+fn unstamped_line_runs(l: &ChatLine) -> Vec<(String, Color)> {
     let base = channel_color(l.channel);
     if l.spans.is_empty() {
         let formatted = format_chat_line(l.channel, &l.sender, &l.text);
@@ -1532,6 +1546,21 @@ mod tests {
         assert_eq!(continuation_indent_px(ChatChannel::Echo), 0.0);
     }
 
+    #[test]
+    fn a_stamped_line_draws_its_stamp_first_in_the_stamp_colour() {
+        let line = ChatLine {
+            channel: ChatChannel::Party,
+            sender: "Shadecheck".into(),
+            text: "hi".into(),
+            stamp: "[04:57]".into(),
+            ..Default::default()
+        };
+        let runs = segment_line(&line);
+        assert_eq!(runs[0], ("[04:57] ".to_string(), STAMP_COLOR));
+        let text: String = runs.into_iter().map(|(t, _)| t).collect();
+        assert_eq!(text, "[04:57] (Shadecheck) hi");
+    }
+
     use kuluu_snapshot::ChatSpan;
 
     fn configure_chat_layout_fixture(app: &mut App) {
@@ -1578,6 +1607,7 @@ mod tests {
             server_ts: 0,
             local_seq: 0,
             spans: vec![],
+            stamp: String::new(),
         };
         app.world_mut().resource_mut::<SceneState>().snapshot.chat = std::iter::once(line(
             "A fixed older message wraps across several text lines in this narrow chat panel and must remain measured while clipped."))
@@ -2229,6 +2259,7 @@ mod tests {
                     kind: ChatSpanKind::Text,
                 },
             ],
+            stamp: String::new(),
         }
     }
 
@@ -2276,6 +2307,7 @@ mod tests {
             server_ts: 0,
             local_seq: 0,
             spans: Vec::new(),
+            stamp: String::new(),
         };
         let segs = segment_line(&l);
         assert_eq!(segs.len(), 1);

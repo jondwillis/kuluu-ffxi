@@ -7,7 +7,7 @@
 //! docs/command-feedback-observations.json.
 
 use bevy::prelude::*;
-use ffxi_dat::menu_text::ERROR_MESSAGE_FILE_ID;
+use ffxi_dat::menu_text::{ERROR_MESSAGE_FILE_ID, NOTICE_MESSAGE_FILE_ID};
 use ffxi_dat::sysmes::{MesBasicDat, SpanKind, SysMesDat, SysMesLine, SysMesParams};
 use ffxi_dat::{DatRoot, MenuTextTable};
 use kuluu_render::SceneState;
@@ -15,7 +15,7 @@ use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpan, ChatSpanKind};
 
 use super::command_surface::{
     CommandFeedback, MessageResource, COMMAND_ERROR_CHAT_MODE, COMMAND_ERROR_ECHO_PREFIX,
-    COMMAND_ERROR_TEXT, ERROR_MESSAGE_CHAT_MODE,
+    COMMAND_ERROR_TEXT, ERROR_MESSAGE_CHAT_MODE, NOTICE_MESSAGE_CHAT_MODE,
 };
 use super::DatRootRes;
 
@@ -27,18 +27,23 @@ pub struct CommandFeedbackEmitted(pub CommandFeedback);
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct CommandFeedbackSet;
 
-/// The builds that hold the [`MessageResource::Errors`] table whose entry
-/// indices were observed; both carry the same file. Another build keeps those
-/// lines unprinted rather than risk a wrong entry.
-const ERROR_TABLE_CLIENTS: [&str; 2] = ["retail-2026-09", "retail-2026-10"];
-
 /// The install tables, each opened on first use. A miss is remembered, so an
-/// install without a table costs one attempt.
+/// install without a table costs one attempt. The two fixed-mode tables open
+/// only on a build whose entry indices were observed; another build keeps
+/// their lines unprinted rather than risk a wrong entry.
 #[derive(Resource, Default)]
 pub struct FeedbackTables {
     system: Option<Option<SysMesDat>>,
     basic: Option<Option<MesBasicDat>>,
     errors: Option<MenuTextTable>,
+    notices: Option<MenuTextTable>,
+}
+
+/// What fills the slots of one table entry.
+#[derive(Clone, Copy, Default)]
+struct MessageArgs<'a> {
+    target_name: Option<&'a str>,
+    number: Option<u32>,
 }
 
 impl FeedbackTables {
@@ -47,45 +52,70 @@ impl FeedbackTables {
         root: &DatRoot,
         resource: MessageResource,
         index: u16,
-        target_name: Option<&str>,
+        args: MessageArgs,
     ) -> Option<SysMesLine> {
         let params = SysMesParams {
-            target_name,
+            target_name: args.target_name,
             ..Default::default()
         };
-        let index = usize::from(index);
         match resource {
             MessageResource::System => self
                 .system
                 .get_or_insert_with(|| SysMesDat::open(root))
                 .as_ref()?
-                .message(index, &params),
+                .message(usize::from(index), &params),
             MessageResource::Basic => self
                 .basic
                 .get_or_insert_with(|| MesBasicDat::open(root))
                 .as_ref()?
-                .message(index, &params),
-            MessageResource::Errors => {
-                if !ERROR_TABLE_CLIENTS.contains(&root.profile().name()) {
-                    return None;
-                }
-                let text = self
-                    .errors
+                .message(usize::from(index), &params),
+            MessageResource::Errors => fixed_mode_line(
+                self.errors
                     .get_or_insert_with(|| {
                         MenuTextTable::open_from_root(root, ERROR_MESSAGE_FILE_ID)
                     })
-                    .get(index as u16)
-                    .filter(|text| !text.is_empty())?;
-                Some(SysMesLine {
-                    log_mode: Some(ERROR_MESSAGE_CHAT_MODE),
-                    lines: vec![vec![ffxi_dat::sysmes::Span {
-                        text: text.to_owned(),
-                        kind: SpanKind::Text,
-                    }]],
-                })
-            }
+                    .get(index)?,
+                ERROR_MESSAGE_CHAT_MODE,
+                args,
+            ),
+            MessageResource::Notices => fixed_mode_line(
+                self.notices
+                    .get_or_insert_with(|| {
+                        MenuTextTable::open_from_root(root, NOTICE_MESSAGE_FILE_ID)
+                    })
+                    .get(index)?,
+                NOTICE_MESSAGE_CHAT_MODE,
+                args,
+            ),
         }
     }
+}
+
+/// The number slot of a fixed-mode table entry.
+const NUMBER_SLOT: &str = "%d";
+
+/// One entry of a table whose entries carry no chat mode. A line break in the
+/// entry starts a new chat line.
+fn fixed_mode_line(text: &str, log_mode: u8, args: MessageArgs) -> Option<SysMesLine> {
+    if text.is_empty() {
+        return None;
+    }
+    let text = match args.number {
+        Some(number) => text.replacen(NUMBER_SLOT, &number.to_string(), 1),
+        None => text.to_owned(),
+    };
+    Some(SysMesLine {
+        log_mode: Some(log_mode),
+        lines: text
+            .split('\n')
+            .map(|line| {
+                vec![ffxi_dat::sysmes::Span {
+                    text: line.to_owned(),
+                    kind: SpanKind::Text,
+                }]
+            })
+            .collect(),
+    })
 }
 
 fn mode_line(log_mode: Option<u8>, text: String) -> ChatLine {
@@ -141,9 +171,13 @@ pub fn chat_lines(
             resource,
             index,
             target_name,
+            number,
         } => {
-            let line =
-                root.and_then(|root| tables.compose(root, resource, index, target_name.as_deref()));
+            let args = MessageArgs {
+                target_name: target_name.as_deref(),
+                number,
+            };
+            let line = root.and_then(|root| tables.compose(root, resource, index, args));
             if line.is_none() {
                 tracing::warn!(?resource, index, "command feedback: no install text");
             }
@@ -273,7 +307,9 @@ mod tests {
     #[test]
     fn the_install_tables_word_each_indexed_message_as_observed() {
         let Some(root) = ffxi_dat::archive::open_test_install()
-            .filter(|root| ERROR_TABLE_CLIENTS.contains(&root.profile().name()))
+            .filter(|root| {
+                ffxi_dat::menu_text::MENU_TEXT_CLIENTS.contains(&root.profile().name())
+            })
         else {
             eprintln!("skipping: the test install is not a qualified build");
             return;
@@ -285,6 +321,7 @@ mod tests {
                     resource,
                     index,
                     target_name: target_name.map(str::to_owned),
+                    number: None,
                 },
                 &mut tables,
                 Some(&root),

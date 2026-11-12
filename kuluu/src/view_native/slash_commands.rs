@@ -4,6 +4,7 @@ use kuluu_snapshot::{Entity as WireEntity, Vec3 as WireVec3};
 
 use kuluu_session::state::{ActionKind, AgentCommand, CheckKind, HealMode, ReqLogoutKind};
 
+use crate::view_native::client_options::{OptionCommand, OptionRequest, Switch};
 use crate::view_native::command_surface::{
     self, error_message, CommandFeedback, CommandSet, CommandSurface, MessageResource, Surface,
     EXTENSION_HELP_NAMES, EXTENSION_PREFIX, FIRST_PARTY_OWNER,
@@ -181,6 +182,56 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
         summary: "decline a party invitation",
         handler: |c| parse_party_response(c.rest, false),
     },
+];
+
+/// The first word after the command is the whole argument; the reference
+/// set ON for `/autotarget on zzz`.
+fn option_command(c: &SlashCtx, command: OptionCommand) -> SlashOutcome {
+    SlashOutcome::ClientOption(OptionRequest {
+        command,
+        word: c.rest.split_whitespace().next().map(str::to_owned),
+        line: c.line.to_owned(),
+    })
+}
+
+macro_rules! option_commands {
+    ($(($names:expr, $command:expr, $usage:literal, $summary:literal)),* $(,)?) => {
+        &[$(Command {
+            names: &$names,
+            set: CommandSet::Retail,
+            usage: $usage,
+            summary: $summary,
+            handler: |c| option_command(c, $command),
+        }),*]
+    };
+}
+
+/// Client option commands (docs/option-command-observations.json). Omitting
+/// the option commands plugin leaves these words unclaimed.
+pub(crate) const OPTION_COMMANDS: &[Command] = option_commands![
+    (["autotarget"], OptionCommand::Switch(Switch::AutoTarget), "[on|off]", "target the next attacker when the target falls"),
+    (["areaeffect"], OptionCommand::Switch(Switch::AreaEffect), "[on|off]", "show area-of-effect ranges"),
+    (["ignorepet"], OptionCommand::Switch(Switch::IgnorePets), "[on|off]", "skip other players' pets when targeting"),
+    (["ignoretrust", "ignorefaith"], OptionCommand::Switch(Switch::IgnoreAlterEgos), "[on|off]", "skip other players' alter egos when targeting"),
+    (["hidetrust", "hidefaith"], OptionCommand::Switch(Switch::HideAlterEgos), "[on|off]", "hide other players' alter egos"),
+    (["emotetrust", "emotefaith"], OptionCommand::Switch(Switch::AlterEgoEmotes), "[on|off]", "link alter ego emotes to your own"),
+    (["statusparty"], OptionCommand::Switch(Switch::PartyStatusIcons), "[on|off]", "show party members' status icons"),
+    (["statustimer"], OptionCommand::Switch(Switch::StatusTimers), "[on|off]", "show the countdown on status icons"),
+    (["targetcharaeffect"], OptionCommand::Switch(Switch::TargetEffects), "[on|off]", "show the target's visual effects"),
+    (["furcc"], OptionCommand::Switch(Switch::FurnishingCameraCollision), "[on|off]", "let furnishings block the camera"),
+    (["yellsw"], OptionCommand::Switch(Switch::YellFilter), "[on|off]", "filter /yell chat"),
+    (["assistjsw"], OptionCommand::Switch(Switch::AssistJFilter), "[on|off]", "filter /assistj chat"),
+    (["assistesw"], OptionCommand::Switch(Switch::AssistEFilter), "[on|off]", "filter /assiste chat"),
+    (["blockhelp"], OptionCommand::Switch(Switch::BlockHelp), "[on|off]", "block the Call for Help command"),
+    (["battlebgm"], OptionCommand::Switch(Switch::BattleMusicSelfOnly), "[on|off]", "play battle music only for your own battles"),
+    (["bellsw"], OptionCommand::Switch(Switch::BellSounds), "[on|off]", "play bell sounds"),
+    (["mutebgm"], OptionCommand::Switch(Switch::MuteBgm), "[on|off]", "mute background music"),
+    (["mutese"], OptionCommand::Switch(Switch::MuteSfx), "[on|off]", "mute sound effects"),
+    (["names"], OptionCommand::Switch(Switch::Names), "[on|off]", "show or hide overhead names"),
+    (["jobmasterdisp"], OptionCommand::Switch(Switch::JobMasteryDisplay), "[on|off]", "show the job mastery stars"),
+    (["timestamp"], OptionCommand::Timestamp, "[off]", "step chat timestamps: minutes, seconds, off"),
+    (["groundtargetst"], OptionCommand::SubtargetStep, "[1-100]", "set the ground-target cursor step"),
+    (["layoutctrl"], OptionCommand::LayoutControl, "", "report the layout control style"),
 ];
 
 pub(crate) const HELP_DESK_COMMANDS: &[Command] = &[
@@ -443,13 +494,6 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 },
             },
             // The install's command table has no such word, so it is Kuluu's.
-            Command {
-                names: &["autoattack"],
-                set: CommandSet::Core,
-                usage: "[on|off]",
-                summary: "auto-retarget a mob hitting self when the target dies",
-                handler: |c| parse_autoattack(c.rest),
-            },
             Command {
                 names: &["attackoff"],
                 set: CommandSet::Retail,
@@ -840,27 +884,6 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 usage: "[show|hide|toggle]",
                 summary: "toggle the Vana'diel clock widget (same state as the Current Time menu entry)",
                 handler: |c| parse_clock(c.rest),
-            },
-            Command {
-                names: &["statustimer"],
-                set: CommandSet::Retail,
-                usage: "[on|off]",
-                summary: "show or hide the countdown on status icons",
-                handler: |c| parse_status_timer(c.rest),
-            },
-            Command {
-                names: &["mutebgm"],
-                set: CommandSet::Retail,
-                usage: "[on|off]",
-                summary: "mute background music; survives logout",
-                handler: |c| parse_mute(c.rest, SoundOp::SetBgm),
-            },
-            Command {
-                names: &["mutese"],
-                set: CommandSet::Retail,
-                usage: "[on|off]",
-                summary: "mute sound effects; survives logout",
-                handler: |c| parse_mute(c.rest, SoundOp::SetSfx),
             },
         ],
     ),
@@ -1293,8 +1316,6 @@ pub enum SlashOutcome {
 
     SetNoClip(Option<bool>),
 
-    SetAutoAttack(Option<bool>),
-
     SetVanaClock(Option<bool>),
 
     /// `Some(scale)` sets the 3D render scale (0.25-2.0); `None` reports it.
@@ -1306,9 +1327,8 @@ pub enum SlashOutcome {
 
     SetMinimap(MinimapOp),
 
-    SetSound(SoundOp),
-    /// `/statustimer`: `None` toggles the Timer Display setting.
-    SetStatusTimer(Option<bool>),
+    /// A client option command, answered by the option commands plugin.
+    ClientOption(crate::view_native::client_options::OptionRequest),
 
     Overlay(OverlayOp),
 
@@ -1412,13 +1432,6 @@ pub enum OverlayOp {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SoundOp {
-    SetBgm(Option<bool>),
-
-    SetSfx(Option<bool>),
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SitToggle {
     Toggle,
 
@@ -1455,6 +1468,7 @@ pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
     let mut registry = SlashCommandRegistry::default();
     registry.register("Party", PARTY_COMMANDS).unwrap();
     registry.register("Help Desk", HELP_DESK_COMMANDS).unwrap();
+    registry.register("Options", OPTION_COMMANDS).unwrap();
     registry
 }
 
@@ -1866,18 +1880,6 @@ fn parse_reqlogout(rest: &str, shutdown: bool) -> SlashOutcome {
         ])
     } else {
         SlashOutcome::Command(AgentCommand::ReqLogout { kind })
-    }
-}
-
-fn parse_autoattack(rest: &str) -> SlashOutcome {
-    let arg = rest.trim().to_ascii_lowercase();
-    match arg.as_str() {
-        "" | "toggle" => SlashOutcome::SetAutoAttack(None),
-        "on" => SlashOutcome::SetAutoAttack(Some(true)),
-        "off" => SlashOutcome::SetAutoAttack(Some(false)),
-        other => extension_text(format!(
-            "//autoattack: usage `//autoattack [on|off]` (got `{other}`)"
-        )),
     }
 }
 
@@ -2776,31 +2778,6 @@ fn nearby_entities(
     scored.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
     scored.truncate(limit);
     scored
-}
-
-/// `/mutebgm` / `/mutese`. Bare toggles, matching the switch the Config menu
-/// shows; `on` is muted, the state the command is named for.
-fn parse_mute(rest: &str, op: fn(Option<bool>) -> SoundOp) -> SlashOutcome {
-    let muted = match rest.trim().to_ascii_lowercase().as_str() {
-        "" | "toggle" => None,
-        "on" | "mute" | "1" => Some(true),
-        "off" | "unmute" | "0" => Some(false),
-        other => {
-            return extension_text(format!("bad arg `{other}` (use on|off)"));
-        }
-    };
-    SlashOutcome::SetSound(op(muted))
-}
-
-/// `/statustimer [on|off]`. The bare command toggles
-/// (docs/feature-census-october-status-timer.json).
-fn parse_status_timer(rest: &str) -> SlashOutcome {
-    match rest.trim().to_ascii_lowercase().as_str() {
-        "" => SlashOutcome::SetStatusTimer(None),
-        "on" => SlashOutcome::SetStatusTimer(Some(true)),
-        "off" => SlashOutcome::SetStatusTimer(Some(false)),
-        other => extension_text(format!("bad arg `{other}` (use on|off)")),
-    }
 }
 
 fn parse_weather(rest: &str) -> SlashOutcome {
@@ -4947,6 +4924,7 @@ mod tests {
                 resource: MessageResource::Basic,
                 index: command_surface::basic_message::TOO_FAR_AWAY,
                 target_name: Some(name),
+                ..
             }) => name,
             other => panic!("expected the range rejection, got {other:?}"),
         }
@@ -4962,6 +4940,7 @@ mod tests {
                 resource: MessageResource::Basic,
                 index: command_surface::basic_message::ALREADY_CLAIMED,
                 target_name: None,
+                ..
             }) => {}
             other => panic!("expected the claim rejection, got {other:?}"),
         }
@@ -5573,6 +5552,7 @@ mod tests {
                         resource: MessageResource::Errors,
                         index: error_message::ONLY_DURING_BATTLE,
                         target_name: None,
+                        ..
                     })
                 ),
                 "{line}: {out:?}"
@@ -6116,9 +6096,6 @@ mod tests {
         ("?", "kuluu-next-1yjl.2"),
         ("clock", "kuluu-next-1yjl.2: /clock toggles a widget instead of printing the time"),
         ("bank", "kuluu-next-1yjl.2: /bank is a native gil-bank helper"),
-        ("statustimer", "kuluu-next-1yjl.4: option commands report state"),
-        ("mutebgm", "kuluu-next-1yjl.4"),
-        ("mutese", "kuluu-next-1yjl.4"),
         ("logout", "kuluu-next-vtci: logout prompt and status lines"),
         ("shutdown", "kuluu-next-vtci"),
     ];

@@ -25,6 +25,12 @@ pub const MENU_LABEL_FILE_ID: u32 = 55653;
 /// `docs/feature-census-system-messages.json`.
 pub const ERROR_MESSAGE_FILE_ID: u32 = 55646;
 
+/// VTABLE/FTABLE file id of the table of client notices, prompts and labels
+/// (`ROM/165/72.DAT` on the retail-2026-09 and retail-2026-10 installs). It
+/// holds the lines the option commands print, such as "Timestamp off"
+/// (`docs/option-command-observations.json`).
+pub const NOTICE_MESSAGE_FILE_ID: u32 = 55648;
+
 /// The first client whose entry indices were read from (artifacts/zdd92-currencies-20261030).
 pub const MENU_TEXT_CLIENT: &str = "retail-2026-09";
 
@@ -35,6 +41,9 @@ pub const MENU_TEXT_CLIENTS: &[&str] = &[MENU_TEXT_CLIENT, "retail-2026-10"];
 
 /// Shift-JIS full-width colon, used before quoted NPC names in some help.
 const SJIS_COLON: &str = "\u{81}F";
+
+/// Shift-JIS black star, the job mastery mark in the notices table.
+const SJIS_BLACK_STAR: &str = "\u{81}\u{9a}";
 
 /// Entry text by index; an empty string where an entry has no string field.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -84,7 +93,10 @@ pub fn parse_menu_text(dat_bytes: &[u8]) -> Result<MenuTextTable, KeyItemTextErr
         .into_iter()
         .map(|(start, len)| {
             let entry = body.get(start..start + len).ok_or_else(out_of_range)?;
-            Ok(text(entry, 0).unwrap_or_default().replace(SJIS_COLON, ":"))
+            Ok(text(entry, 0)
+                .unwrap_or_default()
+                .replace(SJIS_COLON, ":")
+                .replace(SJIS_BLACK_STAR, "\u{2605}"))
         })
         .collect::<Result<_, _>>()?;
     Ok(MenuTextTable { entries })

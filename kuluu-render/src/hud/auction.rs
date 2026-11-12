@@ -1014,6 +1014,7 @@ pub fn auction_chat_echo_system(
         text,
         server_ts: 0,
         local_seq: 0,
+        stamp: String::new(),
     };
     for i in start..total {
         let ev = &events.recent[(i - first_global) as usize];
@@ -1052,6 +1053,7 @@ pub fn auction_chat_echo_system(
                         text,
                         server_ts: 0,
                         local_seq: 0,
+                        stamp: String::new(),
                     },
                 });
             }

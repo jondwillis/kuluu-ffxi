@@ -6,6 +6,7 @@ pub mod bridge;
 pub mod camera_collision;
 mod camera_trace;
 pub mod collision_bvh;
+pub mod client_options;
 pub mod command_feedback;
 pub mod command_surface;
 pub mod cutscene_motion_done;
@@ -584,6 +585,14 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             command_feedback::CommandFeedbackSet
                 .after(text_input::text_input_system)
                 .before(kuluu_render::hud::chat_panel::update_chat_panel),
+        );
+    // The dispatcher writes these whether or not their plugins are selected.
+    app.add_message::<command_feedback::CommandFeedbackEmitted>()
+        .add_message::<client_options::OptionCommandIssued>();
+    app.add_plugins(client_options::OptionCommandsPlugin)
+        .configure_sets(
+            Update,
+            client_options::OptionCommandSet.after(text_input::text_input_system),
         );
     app.add_plugins((
         key_items::KeyItemsUiPlugin,

@@ -1,0 +1,2772 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-1yjl.4",
+ "scope": "Client option commands typed in chat: what each form prints and changes. Two reference trials on 2026-11-12, standing in Bastok Markets, no party.",
+ "reference": {
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+  "game_version": "30261006_0",
+  "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+  "profile": "baseline; 36 effective settings read back, all scene and post effects 0",
+  "window": [
+   1280,
+   720
+  ],
+  "character": "Shadecheck, Hume, Bastok Markets (235) beside Home Point #1, no party, no linkshell",
+  "input": "control adapter chat_send; chat lines from the adapter chat log with their mode numbers; frames from the adapter screenshot"
+ },
+ "tables": {
+  "notices": {
+   "file_id": 55648,
+   "path": "ROM/165/72.DAT",
+   "sha256_prefix": "4ef9975f8707f3737a2c",
+   "record_count": 348,
+   "note": "Byte-identical on the retail-2026-09 and retail-2026-10 installs. Holds the option lines below with other client notices, prompts and labels."
+  },
+  "system": {
+   "file_id": 7031,
+   "note": "Entries 127 and 128 are the Auto-target lines; 221 to 224 are the Blockaid lines."
+  }
+ },
+ "grammar": {
+  "words": "The argument is the first word after the command. \"on\" and \"off\" match in lower case only; \"ON\" is an unknown word.",
+  "report_or_set": {
+   "commands": [
+    "/ignorepet",
+    "/ignoretrust",
+    "/ignorefaith",
+    "/hidetrust",
+    "/hidefaith",
+    "/furcc",
+    "/emotetrust",
+    "/emotefaith"
+   ],
+   "bare": "prints the current state",
+   "on_off": "sets the state and prints a line",
+   "unknown_word": "prints the current state",
+   "notes": [
+    "/ignoretrust and /ignorefaith share one state; so do /hidetrust and /hidefaith, and /emotetrust and /emotefaith.",
+    "/ignorepet, /ignoretrust, /hidetrust and /furcc print a \"has been\" line for on and off. /emotetrust prints the state line.",
+    "\"on\" for an ignore or hide command disables targeting or display."
+   ]
+  },
+  "autotarget": {
+   "bare": "prints the state",
+   "on_off": "sets and prints the state line",
+   "unknown_word": "two-line command error",
+   "note": "\"/autotarget on zzz\" sets ON: only the first word counts."
+  },
+  "toggle": {
+   "commands": [
+    "/areaeffect",
+    "/statusparty",
+    "/statustimer",
+    "/targetcharaeffect",
+    "/yellsw",
+    "/assistjsw",
+    "/assistesw",
+    "/blockhelp",
+    "/battlebgm",
+    "/bellsw"
+   ],
+   "bare": "toggles and prints the new state",
+   "on_off": "sets and prints the state",
+   "unknown_word": "toggles and prints the new state"
+  },
+  "mute": {
+   "commands": [
+    "/mutebgm",
+    "/mutese"
+   ],
+   "bare": "toggles and prints the new state",
+   "on_off": "sets and prints the state; on is muted",
+   "unknown_word": "prints the current state"
+  },
+  "names": {
+   "bare": "toggles every overhead name, with its icons",
+   "on": "shows",
+   "off": "hides",
+   "unknown_word": "toggles",
+   "lines": "none in any form"
+  },
+  "jobmasterdisp": {
+   "off": "prints the disabled line when the display was enabled",
+   "any_other_form": "prints the enabled line when the display was disabled, otherwise nothing"
+  },
+  "timestamp": {
+   "off": "Timestamp off",
+   "any_other_form": "steps off, minutes, seconds, off; \"on\" from seconds printed \"Timestamp off\"",
+   "stamp": "Minutes \"[04:52] \", seconds \"[4:52:49] \", Earth local time, before the line in a pale yellow. Stamped: /echo text (mode 206), own /say (mode 1), own /party (mode 5). Not stamped: mode 121 option lines, the mode 157 command error, mode 123 refusals, the mode 140 /clock lines. A line keeps the stamp, or the lack of one, that it had when it was added."
+  },
+  "groundtargetst": {
+   "bare": "prints the current increment",
+   "number": "sets it, clamped to 1..100, and prints the set line",
+   "unknown_word": "sets 1"
+  },
+  "layoutctrl": {
+   "all_forms": "printed \"Layout control style is currently set to type 1.\" for bare, 1, 2, 3, on and an unknown word"
+  },
+  "blockaid": {
+   "bare_or_unknown_word": "alternated \"Blockaid is currently active.\" and \"Blockaid is currently inactive.\"",
+   "on": "\"Blockaid activated. ...\" in mode 123",
+   "off": "\"Blockaid canceled. ...\" in mode 121 once, and nothing once",
+   "note": "These are system-table lines, which the server selects. The exchange was not captured."
+  }
+ },
+ "first_state": {
+  "note": "The state each option had before its first command in the trial, read from the first rows.",
+  "auto_target": "ON",
+  "area_effect": "on",
+  "ignore_pets": "able to target",
+  "ignore_alter_egos": "targeting enabled",
+  "hide_alter_egos": "display enabled",
+  "alter_ego_emotes": "linked",
+  "party_status_icons": "enabled",
+  "status_timers": "enabled",
+  "target_effects": "enabled",
+  "furnishing_camera_collision": "on",
+  "yell_filter": "disabled",
+  "assist_j_filter": "disabled",
+  "assist_e_filter": "disabled",
+  "block_help": "not blocked",
+  "battle_music": "any party member",
+  "bell_sounds": "disabled",
+  "mute_bgm": "audible",
+  "mute_se": "audible",
+  "names": "shown",
+  "job_mastery_display": "enabled",
+  "timestamp": "off",
+  "subtarget_increment": 10,
+  "layout_control": "type 1"
+ },
+ "limits": [
+  "One trial per form. Party, battle, mounted and Mog House contexts are not covered; /layoutctrl and /furcc were not tried inside a Mog House.",
+  "Persistence across a relaunch was not observed: each reference launch owns new settings.",
+  "What each option changes was observed only for /names and /timestamp. No packets were captured.",
+  "Timestamp stamps were observed in the morning only; the hour form after noon is unobserved. Tell, shout, linkshell, emote, NPC and battle lines were not sent with stamps on.",
+  "Reference chat text keeps unprintable prefix and suffix bytes as the adapter returned them.",
+  "Server-held settings (chars.settings, chatfilters_1, chatfilters_2 and the char_flags row) read 0 before and after the first trial, which returned every option to its first state before logout."
+ ],
+ "trials": [
+  {
+   "name": "reference-v67-option-cmds",
+   "rows": [
+    {
+     "command": "/autotarget",
+     "lines": [
+      [
+       121,
+       "yAuto-target: ON. "
+      ]
+     ]
+    },
+    {
+     "command": "/autotarget",
+     "lines": [
+      [
+       121,
+       "yAuto-target: ON. "
+      ]
+     ]
+    },
+    {
+     "command": "/autotarget on",
+     "lines": [
+      [
+       121,
+       "yAuto-target: ON. "
+      ]
+     ]
+    },
+    {
+     "command": "/autotarget",
+     "lines": [
+      [
+       121,
+       "yAuto-target: ON. "
+      ]
+     ]
+    },
+    {
+     "command": "/autotarget off",
+     "lines": [
+      [
+       121,
+       "yAuto-target: OFF. "
+      ]
+     ]
+    },
+    {
+     "command": "/autotarget",
+     "lines": [
+      [
+       121,
+       "yAuto-target: OFF. "
+      ]
+     ]
+    },
+    {
+     "command": "/autotarget zzz",
+     "lines": [
+      [
+       157,
+       ">> /autotarget zzz"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/autotarget ON",
+     "lines": [
+      [
+       157,
+       ">> /autotarget ON"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/areaeffect",
+     "lines": [
+      [
+       121,
+       "Area of effect display off"
+      ]
+     ]
+    },
+    {
+     "command": "/areaeffect",
+     "lines": [
+      [
+       121,
+       "Area of effect display on"
+      ]
+     ]
+    },
+    {
+     "command": "/areaeffect on",
+     "lines": [
+      [
+       121,
+       "Area of effect display on"
+      ]
+     ]
+    },
+    {
+     "command": "/areaeffect",
+     "lines": [
+      [
+       121,
+       "Area of effect display off"
+      ]
+     ]
+    },
+    {
+     "command": "/areaeffect off",
+     "lines": [
+      [
+       121,
+       "Area of effect display off"
+      ]
+     ]
+    },
+    {
+     "command": "/areaeffect",
+     "lines": [
+      [
+       121,
+       "Area of effect display on"
+      ]
+     ]
+    },
+    {
+     "command": "/areaeffect zzz",
+     "lines": [
+      [
+       121,
+       "Area of effect display off"
+      ]
+     ]
+    },
+    {
+     "command": "/areaeffect ON",
+     "lines": [
+      [
+       121,
+       "Area of effect display on"
+      ]
+     ]
+    },
+    {
+     "command": "/ignorepet",
+     "lines": [
+      [
+       121,
+       "Currently able to target others' pets."
+      ]
+     ]
+    },
+    {
+     "command": "/ignorepet",
+     "lines": [
+      [
+       121,
+       "Currently able to target others' pets."
+      ]
+     ]
+    },
+    {
+     "command": "/ignorepet on",
+     "lines": [
+      [
+       121,
+       "Ability to target others' pets has been disabled.\n (\"/ignorepet off\" to cancel)"
+      ]
+     ]
+    },
+    {
+     "command": "/ignorepet",
+     "lines": [
+      [
+       121,
+       "Currently unable to target others' pets.\n (\"/ignorepet off\" to cancel)"
+      ]
+     ]
+    },
+    {
+     "command": "/ignorepet off",
+     "lines": [
+      [
+       121,
+       "Ability to target others' pets has been enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignorepet",
+     "lines": [
+      [
+       121,
+       "Currently able to target others' pets."
+      ]
+     ]
+    },
+    {
+     "command": "/ignorepet zzz",
+     "lines": [
+      [
+       121,
+       "Currently able to target others' pets."
+      ]
+     ]
+    },
+    {
+     "command": "/ignorepet ON",
+     "lines": [
+      [
+       121,
+       "Currently able to target others' pets."
+      ]
+     ]
+    },
+    {
+     "command": "/ignoretrust",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignoretrust",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignoretrust on",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos has been disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignoretrust",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignoretrust off",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos has been enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignoretrust",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignoretrust zzz",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignoretrust ON",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignorefaith",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignorefaith",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignorefaith on",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos has been disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignorefaith",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignorefaith off",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos has been enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignorefaith",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignorefaith zzz",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/ignorefaith ON",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidetrust",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidetrust",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidetrust on",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos has been disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidetrust",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidetrust off",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos has been enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidetrust",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidetrust zzz",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidetrust ON",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidefaith",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidefaith",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidefaith on",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos has been disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidefaith",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidefaith off",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos has been enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidefaith",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidefaith zzz",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidefaith ON",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/emotetrust",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotetrust",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotetrust on",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotetrust",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotetrust off",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: not linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotetrust",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: not linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotetrust zzz",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: not linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotetrust ON",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: not linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotefaith",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: not linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotefaith",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: not linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotefaith on",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotefaith",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotefaith off",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: not linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotefaith",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: not linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotefaith zzz",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: not linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotefaith ON",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: not linked."
+      ]
+     ]
+    },
+    {
+     "command": "/statusparty",
+     "lines": [
+      [
+       121,
+       "Party member status icons are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statusparty",
+     "lines": [
+      [
+       121,
+       "Party member status icons are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statusparty on",
+     "lines": [
+      [
+       121,
+       "Party member status icons are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statusparty",
+     "lines": [
+      [
+       121,
+       "Party member status icons are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statusparty off",
+     "lines": [
+      [
+       121,
+       "Party member status icons are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statusparty",
+     "lines": [
+      [
+       121,
+       "Party member status icons are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statusparty zzz",
+     "lines": [
+      [
+       121,
+       "Party member status icons are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statusparty ON",
+     "lines": [
+      [
+       121,
+       "Party member status icons are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statustimer",
+     "lines": [
+      [
+       121,
+       "Status icon timers are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statustimer",
+     "lines": [
+      [
+       121,
+       "Status icon timers are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statustimer on",
+     "lines": [
+      [
+       121,
+       "Status icon timers are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statustimer",
+     "lines": [
+      [
+       121,
+       "Status icon timers are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statustimer off",
+     "lines": [
+      [
+       121,
+       "Status icon timers are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statustimer",
+     "lines": [
+      [
+       121,
+       "Status icon timers are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statustimer zzz",
+     "lines": [
+      [
+       121,
+       "Status icon timers are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statustimer ON",
+     "lines": [
+      [
+       121,
+       "Status icon timers are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/targetcharaeffect",
+     "lines": [
+      [
+       121,
+       "Visual effects are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/targetcharaeffect",
+     "lines": [
+      [
+       121,
+       "Visual effects are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/targetcharaeffect on",
+     "lines": [
+      [
+       121,
+       "Visual effects are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/targetcharaeffect",
+     "lines": [
+      [
+       121,
+       "Visual effects are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/targetcharaeffect off",
+     "lines": [
+      [
+       121,
+       "Visual effects are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/targetcharaeffect",
+     "lines": [
+      [
+       121,
+       "Visual effects are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/targetcharaeffect zzz",
+     "lines": [
+      [
+       121,
+       "Visual effects are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/targetcharaeffect ON",
+     "lines": [
+      [
+       121,
+       "Visual effects are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/furcc",
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision is currently on."
+      ]
+     ]
+    },
+    {
+     "command": "/furcc",
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision is currently on."
+      ]
+     ]
+    },
+    {
+     "command": "/furcc on",
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision has been turned on."
+      ]
+     ]
+    },
+    {
+     "command": "/furcc",
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision is currently on."
+      ]
+     ]
+    },
+    {
+     "command": "/furcc off",
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision has been turned off."
+      ]
+     ]
+    },
+    {
+     "command": "/furcc",
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision is currently off."
+      ]
+     ]
+    },
+    {
+     "command": "/furcc zzz",
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision is currently off."
+      ]
+     ]
+    },
+    {
+     "command": "/furcc ON",
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision is currently off."
+      ]
+     ]
+    },
+    {
+     "command": "/yellsw",
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/yellsw",
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/yellsw on",
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/yellsw",
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/yellsw off",
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/yellsw",
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/yellsw zzz",
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/yellsw ON",
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistjsw",
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistjsw",
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistjsw on",
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistjsw",
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistjsw off",
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistjsw",
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistjsw zzz",
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistjsw ON",
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistesw",
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistesw",
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistesw on",
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistesw",
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistesw off",
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistesw",
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistesw zzz",
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistesw ON",
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/blockaid",
+     "lines": [
+      [
+       121,
+       "yBlockaid is currently active.\n(\"/blockaid off\" to cancel.)1"
+      ]
+     ]
+    },
+    {
+     "command": "/blockaid",
+     "lines": [
+      [
+       121,
+       "yBlockaid is currently inactive.1"
+      ]
+     ]
+    },
+    {
+     "command": "/blockaid on",
+     "lines": [
+      [
+       123,
+       "{Blockaid activated.\nMagical assistance, trades, party invites etc. from non-party/alliance characters will be blocked.\nThis effect will continue until changing areas, or executing the \"/blockaid off\" command.1"
+      ]
+     ]
+    },
+    {
+     "command": "/blockaid",
+     "lines": [
+      [
+       121,
+       "yBlockaid is currently inactive.1"
+      ]
+     ]
+    },
+    {
+     "command": "/blockaid off",
+     "lines": []
+    },
+    {
+     "command": "/blockaid",
+     "lines": [
+      [
+       121,
+       "yBlockaid is currently active.\n(\"/blockaid off\" to cancel.)1"
+      ]
+     ]
+    },
+    {
+     "command": "/blockaid zzz",
+     "lines": [
+      [
+       121,
+       "yBlockaid is currently inactive.1"
+      ]
+     ]
+    },
+    {
+     "command": "/blockaid ON",
+     "lines": [
+      [
+       121,
+       "yBlockaid is currently active.\n(\"/blockaid off\" to cancel.)1"
+      ]
+     ]
+    },
+    {
+     "command": "/blockhelp",
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is currently being blocked."
+      ]
+     ]
+    },
+    {
+     "command": "/blockhelp",
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is no longer being blocked."
+      ]
+     ]
+    },
+    {
+     "command": "/blockhelp on",
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is currently being blocked."
+      ]
+     ]
+    },
+    {
+     "command": "/blockhelp",
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is no longer being blocked."
+      ]
+     ]
+    },
+    {
+     "command": "/blockhelp off",
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is no longer being blocked."
+      ]
+     ]
+    },
+    {
+     "command": "/blockhelp",
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is currently being blocked."
+      ]
+     ]
+    },
+    {
+     "command": "/blockhelp zzz",
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is no longer being blocked."
+      ]
+     ]
+    },
+    {
+     "command": "/blockhelp ON",
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is currently being blocked."
+      ]
+     ]
+    },
+    {
+     "command": "/battlebgm",
+     "lines": [
+      [
+       121,
+       "Battle music will now play only when you yourself enter battle mode."
+      ]
+     ]
+    },
+    {
+     "command": "/battlebgm",
+     "lines": [
+      [
+       121,
+       "Battle music will now play whenever any party member enters battle mode."
+      ]
+     ]
+    },
+    {
+     "command": "/battlebgm on",
+     "lines": [
+      [
+       121,
+       "Battle music will now play only when you yourself enter battle mode."
+      ]
+     ]
+    },
+    {
+     "command": "/battlebgm",
+     "lines": [
+      [
+       121,
+       "Battle music will now play whenever any party member enters battle mode."
+      ]
+     ]
+    },
+    {
+     "command": "/battlebgm off",
+     "lines": [
+      [
+       121,
+       "Battle music will now play whenever any party member enters battle mode."
+      ]
+     ]
+    },
+    {
+     "command": "/battlebgm",
+     "lines": [
+      [
+       121,
+       "Battle music will now play only when you yourself enter battle mode."
+      ]
+     ]
+    },
+    {
+     "command": "/battlebgm zzz",
+     "lines": [
+      [
+       121,
+       "Battle music will now play whenever any party member enters battle mode."
+      ]
+     ]
+    },
+    {
+     "command": "/battlebgm ON",
+     "lines": [
+      [
+       121,
+       "Battle music will now play only when you yourself enter battle mode."
+      ]
+     ]
+    },
+    {
+     "command": "/bellsw",
+     "lines": [
+      [
+       121,
+       "Bell sounds have been enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/bellsw",
+     "lines": [
+      [
+       121,
+       "Bell sounds have been disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/bellsw on",
+     "lines": [
+      [
+       121,
+       "Bell sounds have been enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/bellsw",
+     "lines": [
+      [
+       121,
+       "Bell sounds have been disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/bellsw off",
+     "lines": [
+      [
+       121,
+       "Bell sounds have been disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/bellsw",
+     "lines": [
+      [
+       121,
+       "Bell sounds have been enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/bellsw zzz",
+     "lines": [
+      [
+       121,
+       "Bell sounds have been disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/bellsw ON",
+     "lines": [
+      [
+       121,
+       "Bell sounds have been enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/jobmasterdisp",
+     "lines": []
+    },
+    {
+     "command": "/jobmasterdisp",
+     "lines": []
+    },
+    {
+     "command": "/jobmasterdisp on",
+     "lines": []
+    },
+    {
+     "command": "/jobmasterdisp",
+     "lines": []
+    },
+    {
+     "command": "/jobmasterdisp off",
+     "lines": [
+      [
+       121,
+       "Job mastery display (★) is disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/jobmasterdisp",
+     "lines": [
+      [
+       121,
+       "Job mastery display (★) is enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/jobmasterdisp zzz",
+     "lines": []
+    },
+    {
+     "command": "/jobmasterdisp ON",
+     "lines": []
+    },
+    {
+     "command": "/mutebgm",
+     "lines": [
+      [
+       121,
+       "Background music: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm",
+     "lines": [
+      [
+       121,
+       "Background music: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm on",
+     "lines": [
+      [
+       121,
+       "Background music: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm",
+     "lines": [
+      [
+       121,
+       "Background music: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm off",
+     "lines": [
+      [
+       121,
+       "Background music: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm",
+     "lines": [
+      [
+       121,
+       "Background music: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm zzz",
+     "lines": [
+      [
+       121,
+       "Background music: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm ON",
+     "lines": [
+      [
+       121,
+       "Background music: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese",
+     "lines": [
+      [
+       121,
+       "Sound effects: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese",
+     "lines": [
+      [
+       121,
+       "Sound effects: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese on",
+     "lines": [
+      [
+       121,
+       "Sound effects: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese",
+     "lines": [
+      [
+       121,
+       "Sound effects: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese off",
+     "lines": [
+      [
+       121,
+       "Sound effects: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese",
+     "lines": [
+      [
+       121,
+       "Sound effects: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese zzz",
+     "lines": [
+      [
+       121,
+       "Sound effects: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese ON",
+     "lines": [
+      [
+       121,
+       "Sound effects: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/groundtargetst",
+     "lines": [
+      [
+       121,
+       "Current subtarget movement increment: 10."
+      ]
+     ]
+    },
+    {
+     "command": "/groundtargetst 5",
+     "lines": [
+      [
+       121,
+       "Subtarget movement increment has been set to 5."
+      ]
+     ]
+    },
+    {
+     "command": "/groundtargetst",
+     "lines": [
+      [
+       121,
+       "Current subtarget movement increment: 5."
+      ]
+     ]
+    },
+    {
+     "command": "/groundtargetst zzz",
+     "lines": [
+      [
+       121,
+       "Subtarget movement increment has been set to 1."
+      ]
+     ]
+    },
+    {
+     "command": "/groundtargetst 0",
+     "lines": [
+      [
+       121,
+       "Subtarget movement increment has been set to 1."
+      ]
+     ]
+    },
+    {
+     "command": "/groundtargetst",
+     "lines": [
+      [
+       121,
+       "Current subtarget movement increment: 1."
+      ]
+     ]
+    },
+    {
+     "command": "/groundtargetst 999",
+     "lines": [
+      [
+       121,
+       "Subtarget movement increment has been set to 100."
+      ]
+     ]
+    },
+    {
+     "command": "/groundtargetst",
+     "lines": [
+      [
+       121,
+       "Current subtarget movement increment: 100."
+      ]
+     ]
+    },
+    {
+     "command": "/groundtargetst 10",
+     "lines": [
+      [
+       121,
+       "Subtarget movement increment has been set to 10."
+      ]
+     ]
+    },
+    {
+     "command": "/groundtargetst",
+     "lines": [
+      [
+       121,
+       "Current subtarget movement increment: 10."
+      ]
+     ]
+    },
+    {
+     "command": "/layoutctrl",
+     "lines": [
+      [
+       121,
+       "Layout control style is currently set to type 1."
+      ]
+     ]
+    },
+    {
+     "command": "/layoutctrl 2",
+     "lines": [
+      [
+       121,
+       "Layout control style is currently set to type 1."
+      ]
+     ]
+    },
+    {
+     "command": "/layoutctrl",
+     "lines": [
+      [
+       121,
+       "Layout control style is currently set to type 1."
+      ]
+     ]
+    },
+    {
+     "command": "/layoutctrl 1",
+     "lines": [
+      [
+       121,
+       "Layout control style is currently set to type 1."
+      ]
+     ]
+    },
+    {
+     "command": "/layoutctrl",
+     "lines": [
+      [
+       121,
+       "Layout control style is currently set to type 1."
+      ]
+     ]
+    },
+    {
+     "command": "/layoutctrl on",
+     "lines": [
+      [
+       121,
+       "Layout control style is currently set to type 1."
+      ]
+     ]
+    },
+    {
+     "command": "/layoutctrl zzz",
+     "lines": [
+      [
+       121,
+       "Layout control style is currently set to type 1."
+      ]
+     ]
+    },
+    {
+     "command": "/layoutctrl 3",
+     "lines": [
+      [
+       121,
+       "Layout control style is currently set to type 1."
+      ]
+     ]
+    },
+    {
+     "command": "/layoutctrl",
+     "lines": [
+      [
+       121,
+       "Layout control style is currently set to type 1."
+      ]
+     ]
+    },
+    {
+     "command": "/names",
+     "lines": [],
+     "frame": "n00"
+    },
+    {
+     "command": "/names",
+     "lines": [],
+     "frame": "n01"
+    },
+    {
+     "command": "/names off",
+     "lines": [],
+     "frame": "n02"
+    },
+    {
+     "command": "/names",
+     "lines": [],
+     "frame": "n03"
+    },
+    {
+     "command": "/names on",
+     "lines": [],
+     "frame": "n04"
+    },
+    {
+     "command": "/names zzz",
+     "lines": [],
+     "frame": "n05"
+    },
+    {
+     "command": "/names on",
+     "lines": [],
+     "frame": "n06"
+    },
+    {
+     "command": "/timestamp",
+     "lines": [
+      [
+       121,
+       "Timestamp on (minutes)"
+      ]
+     ]
+    },
+    {
+     "command": "/echo ta",
+     "lines": [
+      [
+       206,
+       "ta"
+      ]
+     ],
+     "frame": "t01"
+    },
+    {
+     "command": "/timestamp",
+     "lines": [
+      [
+       121,
+       "Timestamp on (seconds)"
+      ]
+     ]
+    },
+    {
+     "command": "/echo tb",
+     "lines": [
+      [
+       206,
+       "tb"
+      ]
+     ],
+     "frame": "t03"
+    },
+    {
+     "command": "/timestamp",
+     "lines": [
+      [
+       121,
+       "Timestamp off"
+      ]
+     ]
+    },
+    {
+     "command": "/echo tc",
+     "lines": [
+      [
+       206,
+       "tc"
+      ]
+     ],
+     "frame": "t05"
+    },
+    {
+     "command": "/timestamp",
+     "lines": [
+      [
+       121,
+       "Timestamp on (minutes)"
+      ]
+     ]
+    },
+    {
+     "command": "/echo td",
+     "lines": [
+      [
+       206,
+       "td"
+      ]
+     ],
+     "frame": "t07"
+    },
+    {
+     "command": "/timestamp on",
+     "lines": [
+      [
+       121,
+       "Timestamp on (seconds)"
+      ]
+     ]
+    },
+    {
+     "command": "/echo te",
+     "lines": [
+      [
+       206,
+       "te"
+      ]
+     ],
+     "frame": "t09"
+    },
+    {
+     "command": "/timestamp off",
+     "lines": [
+      [
+       121,
+       "Timestamp off"
+      ]
+     ]
+    },
+    {
+     "command": "/echo tf",
+     "lines": [
+      [
+       206,
+       "tf"
+      ]
+     ],
+     "frame": "t11"
+    },
+    {
+     "command": "/timestamp zzz",
+     "lines": [
+      [
+       121,
+       "Timestamp on (minutes)"
+      ]
+     ]
+    },
+    {
+     "command": "/echo tg",
+     "lines": [
+      [
+       206,
+       "tg"
+      ]
+     ],
+     "frame": "t13"
+    },
+    {
+     "command": "/timestamp",
+     "lines": [
+      [
+       121,
+       "Timestamp on (seconds)"
+      ]
+     ]
+    },
+    {
+     "command": "/timestamp off",
+     "lines": [
+      [
+       121,
+       "Timestamp off"
+      ]
+     ]
+    }
+   ],
+   "second_step_rows": [
+    {
+     "command": "/timestamp on",
+     "lines": [
+      [
+       121,
+       "Timestamp on (minutes)"
+      ]
+     ]
+    },
+    {
+     "command": "/timestamp on",
+     "lines": [
+      [
+       121,
+       "Timestamp on (seconds)"
+      ]
+     ]
+    },
+    {
+     "command": "/timestamp off",
+     "lines": [
+      [
+       121,
+       "Timestamp off"
+      ]
+     ]
+    },
+    {
+     "command": "/timestamp off",
+     "lines": [
+      [
+       121,
+       "Timestamp off"
+      ]
+     ]
+    },
+    {
+     "command": "/timestamp minutes",
+     "lines": [
+      [
+       121,
+       "Timestamp on (minutes)"
+      ]
+     ]
+    },
+    {
+     "command": "/timestamp off",
+     "lines": [
+      [
+       121,
+       "Timestamp off"
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm off",
+     "lines": [
+      [
+       121,
+       "Background music: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm zzz",
+     "lines": [
+      [
+       121,
+       "Background music: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm zzz",
+     "lines": [
+      [
+       121,
+       "Background music: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm on",
+     "lines": [
+      [
+       121,
+       "Background music: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm zzz",
+     "lines": [
+      [
+       121,
+       "Background music: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm off",
+     "lines": [
+      [
+       121,
+       "Background music: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese off",
+     "lines": [
+      [
+       121,
+       "Sound effects: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese zzz",
+     "lines": [
+      [
+       121,
+       "Sound effects: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese on",
+     "lines": [
+      [
+       121,
+       "Sound effects: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese zzz",
+     "lines": [
+      [
+       121,
+       "Sound effects: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese off",
+     "lines": [
+      [
+       121,
+       "Sound effects: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/emotetrust on",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotetrust on",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: linked."
+      ]
+     ]
+    },
+    {
+     "command": "/emotetrust",
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: linked."
+      ]
+     ]
+    },
+    {
+     "command": "/autotarget on",
+     "lines": [
+      [
+       121,
+       "yAuto-target: ON. "
+      ]
+     ]
+    },
+    {
+     "command": "/autotarget  off",
+     "lines": [
+      [
+       121,
+       "yAuto-target: OFF. "
+      ]
+     ]
+    },
+    {
+     "command": "/autotarget on ",
+     "lines": [
+      [
+       121,
+       "yAuto-target: ON. "
+      ]
+     ]
+    },
+    {
+     "command": "/autotarget on zzz",
+     "lines": [
+      [
+       121,
+       "yAuto-target: ON. "
+      ]
+     ]
+    },
+    {
+     "command": "/autotarget",
+     "lines": [
+      [
+       121,
+       "yAuto-target: ON. "
+      ]
+     ]
+    },
+    {
+     "command": "/furcc on",
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision has been turned on."
+      ]
+     ]
+    },
+    {
+     "command": "/furcc",
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision is currently on."
+      ]
+     ]
+    },
+    {
+     "command": "/yellsw off",
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistjsw off",
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistesw off",
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/blockhelp off",
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is no longer being blocked."
+      ]
+     ]
+    },
+    {
+     "command": "/battlebgm off",
+     "lines": [
+      [
+       121,
+       "Battle music will now play whenever any party member enters battle mode."
+      ]
+     ]
+    },
+    {
+     "command": "/bellsw off",
+     "lines": [
+      [
+       121,
+       "Bell sounds have been disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/blockaid off",
+     "lines": [
+      [
+       121,
+       "yBlockaid canceled.\nMagical assistance, trades, party invites etc. from non-party/alliance characters will be allowed.1"
+      ]
+     ]
+    },
+    {
+     "command": "/jobmasterdisp",
+     "lines": []
+    },
+    {
+     "command": "/jobmasterdisp off",
+     "lines": [
+      [
+       121,
+       "Job mastery display (★) is disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/jobmasterdisp on",
+     "lines": [
+      [
+       121,
+       "Job mastery display (★) is enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/jobmasterdisp on",
+     "lines": []
+    },
+    {
+     "command": "/areaeffect on",
+     "lines": [
+      [
+       121,
+       "Area of effect display on"
+      ]
+     ]
+    },
+    {
+     "command": "/statusparty on",
+     "lines": [
+      [
+       121,
+       "Party member status icons are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statustimer on",
+     "lines": [
+      [
+       121,
+       "Status icon timers are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/targetcharaeffect on",
+     "lines": [
+      [
+       121,
+       "Visual effects are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/groundtargetst",
+     "lines": [
+      [
+       121,
+       "Current subtarget movement increment: 10."
+      ]
+     ]
+    },
+    {
+     "command": "/ignorepet",
+     "lines": [
+      [
+       121,
+       "Currently able to target others' pets."
+      ]
+     ]
+    },
+    {
+     "command": "/ignoretrust",
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidetrust",
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/layoutctrl",
+     "lines": [
+      [
+       121,
+       "Layout control style is currently set to type 1."
+      ]
+     ]
+    },
+    {
+     "command": "/echo end",
+     "lines": [
+      [
+       206,
+       "end"
+      ]
+     ],
+     "frame": "z-final"
+    }
+   ],
+   "frames": "n00 to n06 after each /names row; t01 to t13 after each /echo row"
+  },
+  {
+   "name": "reference-v68-timestamp",
+   "rows": [
+    {
+     "command": "/timestamp",
+     "lines": [
+      [
+       121,
+       "Timestamp on (minutes)"
+      ]
+     ]
+    },
+    {
+     "command": "/echo a",
+     "lines": [
+      [
+       206,
+       "a"
+      ]
+     ]
+    },
+    {
+     "command": "/furcc",
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision is currently on."
+      ]
+     ]
+    },
+    {
+     "command": "/item",
+     "lines": [
+      [
+       157,
+       ">> /item"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/say hello",
+     "lines": [
+      [
+       1,
+       "Shadecheck : hello"
+      ]
+     ]
+    },
+    {
+     "command": "/weaponskill",
+     "lines": [
+      [
+       123,
+       "You can only use that command during battle."
+      ]
+     ]
+    },
+    {
+     "command": "/party hi",
+     "lines": [
+      [
+       5,
+       "(Shadecheck) hi"
+      ],
+      [
+       123,
+       "{There are no party members.1"
+      ]
+     ]
+    },
+    {
+     "command": "/clock",
+     "lines": [
+      [
+       140,
+       "Vana'diel: 1516/9/9, Firesday, 19:02\n              Waning Crescent (19%)"
+      ],
+      [
+       140,
+       "Earth: 2026, Nov. 12 4:57:44"
+      ]
+     ]
+    },
+    {
+     "command": "/timestamp",
+     "lines": [
+      [
+       121,
+       "Timestamp on (seconds)"
+      ]
+     ]
+    },
+    {
+     "command": "/timestamp on",
+     "lines": [
+      [
+       121,
+       "Timestamp off"
+      ]
+     ]
+    },
+    {
+     "command": "/echo b",
+     "lines": [
+      [
+       206,
+       "b"
+      ]
+     ]
+    },
+    {
+     "command": "/furcc",
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision is currently on."
+      ]
+     ]
+    },
+    {
+     "command": "/timestamp",
+     "lines": [
+      [
+       121,
+       "Timestamp on (minutes)"
+      ]
+     ]
+    },
+    {
+     "command": "/timestamp on",
+     "lines": [
+      [
+       121,
+       "Timestamp on (seconds)"
+      ]
+     ]
+    },
+    {
+     "command": "/timestamp on",
+     "lines": [
+      [
+       121,
+       "Timestamp off"
+      ]
+     ]
+    },
+    {
+     "command": "/timestamp on",
+     "lines": [
+      [
+       121,
+       "Timestamp on (minutes)"
+      ]
+     ]
+    },
+    {
+     "command": "/timestamp off",
+     "lines": [
+      [
+       121,
+       "Timestamp off"
+      ]
+     ]
+    },
+    {
+     "command": "/echo c",
+     "lines": [
+      [
+       206,
+       "c"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "native_rerun": {
+  "date": "2026-11-12",
+  "source": "8009cbf plus the kuluu-next-1yjl.4 working tree (the commit that adds this entry)",
+  "settings": "baseline menu profile, minimal-ui graphics (Minimum, 30 FPS), 1280x720 window, game 30261006_0, Shadecheck in Bastok Markets, no party, no target",
+  "method": "Each line typed through the key-drive adapter in the reference row order; chat lines and overhead names read from captured frames.",
+  "matched": [
+   "/autotarget: the report, on, off and command-error rows.",
+   "Report-or-set rows of /ignorepet, /ignoretrust, /ignorefaith, /hidetrust, /hidefaith, /furcc, /emotetrust and /emotefaith, with both names of a pair sharing one state.",
+   "Toggle rows of /areaeffect, /statusparty, /statustimer, /targetcharaeffect, /yellsw, /assistjsw, /assistesw, /blockhelp, /battlebgm and /bellsw.",
+   "/mutebgm and /mutese: bare toggles and an unknown word reports.",
+   "/jobmasterdisp prints a line only when the state changes; the line shows the star.",
+   "/groundtargetst: the report, the set line, the clamp to 1 and 100, and 1 for a word.",
+   "/layoutctrl: the type 1 report for every form.",
+   "/names: no line; every overhead name and icon hides and returns in the same seven frames.",
+   "/timestamp: off, minutes, seconds, off; \"[HH:MM] \" and \"[H:MM:SS] \" stamps on echo, say and party lines only; a line keeps the stamp it arrived with."
+  ],
+  "not_compared": [
+   "Chat mode colours and the indent of a notice entry's second line.",
+   "/blockaid: Kuluu prints its unsupported line.",
+   "Persistence across a relaunch: Kuluu keeps the options for the session only.",
+   "Effects of options other than /names, /timestamp, /mutebgm, /mutese, /statustimer and /autotarget: Kuluu stores and reports them, and nothing reads them yet."
+  ]
+ }
+}

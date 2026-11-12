@@ -897,6 +897,7 @@ pub fn chat_to_wire(c: &ChatLine) -> wire::ChatLine {
         server_ts: c.server_ts,
 
         local_seq: 0,
+        stamp: String::new(),
     }
 }
 

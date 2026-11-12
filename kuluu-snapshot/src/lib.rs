@@ -843,6 +843,12 @@ pub struct ChatLine {
     /// concatenated span text equals `text`.
     #[serde(default)]
     pub spans: Vec<ChatSpan>,
+
+    /// Viewer-local arrival stamp such as `[04:52]`, drawn before the line.
+    /// Empty when the line arrived with chat timestamps off. The viewer sets
+    /// it, so it stays off the wire.
+    #[serde(skip)]
+    pub stamp: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -2606,6 +2612,7 @@ mod tests {
                 server_ts: 1_700_000_000,
                 local_seq: 0,
                 spans: Vec::new(),
+                stamp: String::new(),
             }],
             chat_base_seq: 0,
             treasure_pool: vec![],
@@ -2901,7 +2908,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 71;
+        const VERSION: u32 = 73;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

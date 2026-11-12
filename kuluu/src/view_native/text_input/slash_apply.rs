@@ -1,4 +1,5 @@
 use super::*;
+use crate::view_native::client_options::OptionCommandIssued;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
 use kuluu_render::ParityValue;
@@ -395,14 +396,6 @@ pub(super) fn apply_slash_outcome(
                 ),
             );
         }
-        SlashOutcome::SetAutoAttack(setting) => {
-            let next = setting.unwrap_or(!slash_writers.auto_attack.enabled);
-            slash_writers.auto_attack.enabled = next;
-            push_system_chat_line(
-                scene_state,
-                format!("//autoattack: {}", if next { "on" } else { "off" }),
-            );
-        }
         SlashOutcome::SetVanaClock(setting) => {
             let next = setting.unwrap_or(!slash_writers.vana_clock_visible.0);
             slash_writers.vana_clock_visible.0 = next;
@@ -708,32 +701,8 @@ pub(super) fn apply_slash_outcome(
             };
             push_system_chat_line(scene_state, chat);
         }
-        SlashOutcome::SetStatusTimer(target) => {
-            // A composition without the HUD status ribbon has no timer display to set.
-            if let Some(display) = slash_writers.status_timers.as_deref_mut() {
-                display.0 = target.unwrap_or(!display.0);
-                let state = if display.0 { "enabled" } else { "disabled" };
-                push_system_chat_line(scene_state, format!("Status icon timers are {state}."));
-            }
-        }
-        SlashOutcome::SetSound(op) => {
-            use crate::view_native::slash_commands::SoundOp;
-            let mute = &mut *slash_writers.audio_mute;
-
-            let apply = |cur: &mut bool, target: Option<bool>| {
-                *cur = target.unwrap_or(!*cur);
-            };
-            let chat = match op {
-                SoundOp::SetBgm(target) => {
-                    apply(&mut mute.bgm, target);
-                    format!("/mutebgm: {}", if mute.bgm { "on" } else { "off" })
-                }
-                SoundOp::SetSfx(target) => {
-                    apply(&mut mute.sfx, target);
-                    format!("/mutese: {}", if mute.sfx { "on" } else { "off" })
-                }
-            };
-            push_system_chat_line(scene_state, chat);
+        SlashOutcome::ClientOption(request) => {
+            slash_writers.option_commands.write(OptionCommandIssued(request));
         }
         SlashOutcome::SetDrawDistance(op) => {
             use crate::view_native::slash_commands::DrawDistanceOp;

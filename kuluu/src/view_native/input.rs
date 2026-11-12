@@ -855,6 +855,7 @@ pub fn handle_input_system(
                 text,
                 server_ts: 0,
                 local_seq: 0,
+                stamp: String::new(),
             });
         }
     }

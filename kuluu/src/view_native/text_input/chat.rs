@@ -22,6 +22,7 @@ impl Plugin for ChatInputPlugin {
                     .after(super::text_input_system)
                     .after(super::chat_availability::ChatAvailabilitySet)
                     .before(super::mouse_nav_dispatch_system)
+                    .before(crate::view_native::client_options::OptionCommandSet)
                     .before(crate::view_native::command_feedback::CommandFeedbackSet)
                     .run_if(in_state(AppPhase::InGame)),
             )
@@ -610,6 +611,45 @@ mod plugin_tests {
             assert!(emitted_feedback(&mut app).is_empty());
         }
         assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+    }
+
+    #[test]
+    fn names_hides_overhead_names_and_prints_nothing() {
+        use kuluu_render::nameplate_billboard::OverheadNames;
+        let (mut app, mut rx) = app(true);
+        app.init_resource::<OverheadNames>();
+        submit_line(&mut app, "/names");
+        assert!(!app.world().resource::<OverheadNames>().shown);
+        submit_line(&mut app, "/names on");
+        assert!(app.world().resource::<OverheadNames>().shown);
+        assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+        assert!(sent(&mut rx).is_empty());
+    }
+
+    #[test]
+    fn timestamp_stamps_the_talk_lines_that_follow_and_not_its_own_report() {
+        let (mut app, _rx) = app(true);
+        submit_line(&mut app, "/timestamp");
+        submit_line(&mut app, "/say hello");
+        submit_line(&mut app, "/item");
+        submit_line(&mut app, "/timestamp off");
+        submit_line(&mut app, "/say bye");
+        let scene = app.world().resource::<SceneState>();
+        let stamped: Vec<(&str, bool)> = scene
+            .local_toasts
+            .iter()
+            .map(|line| (line.text.as_str(), !line.stamp.is_empty()))
+            .collect();
+        // The option lines need the install's table, which this app lacks.
+        assert_eq!(
+            stamped,
+            [
+                ("hello", true),
+                (">> /item", false),
+                ("...A command error occurred.", false),
+                ("bye", false),
+            ]
+        );
     }
 
     #[test]

@@ -41,6 +41,7 @@ impl Rejection {
             resource: MessageResource::Basic,
             index,
             target_name,
+            number: None,
         }
     }
 }

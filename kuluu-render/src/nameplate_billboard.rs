@@ -330,6 +330,21 @@ pub struct RasterInputs<'w> {
     /// A running event's 0xB5 renames (event_dialog.rs); win over the
     /// record's name while set.
     pub name_overrides: Res<'w, crate::cutscene::EventNameOverrides>,
+    pub overhead_names: Option<Res<'w, OverheadNames>>,
+}
+
+/// The `/names` switch: whether any overhead name is drawn. The reference
+/// hides every name and its icons while it is off
+/// (docs/option-command-observations.json). Without the resource names show.
+#[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct OverheadNames {
+    pub shown: bool,
+}
+
+impl Default for OverheadNames {
+    fn default() -> Self {
+        Self { shown: true }
+    }
 }
 
 pub fn is_self_billboard(entity_id: u32, self_char_id: Option<u32>) -> bool {
@@ -507,8 +522,13 @@ pub fn update_nameplate_billboards_system(
     let mut visible_n = 0u32;
     let mut despawned = 0u32;
 
+    let names_shown = raster.overhead_names.as_deref().is_none_or(|names| names.shown);
     for (ui_entity, mut np, mut aspect, mut transform, mut vis, mat) in &mut billboards {
         total += 1;
+        if !names_shown {
+            *vis = Visibility::Hidden;
+            continue;
+        }
         let is_self = is_self_billboard(np.entity_id, self_char_id);
         if self_plate_hidden(is_self, *camera_mode) {
             hide_self += 1;
@@ -1966,6 +1986,16 @@ mod tests {
             Some(&Visibility::Visible)
         );
         assert!((app.world().get::<Transform>(plate).unwrap().translation.y - 2.6).abs() < 1e-5);
+        for shown in [false, true] {
+            app.insert_resource(OverheadNames { shown });
+            app.update();
+            let expected = if shown {
+                Visibility::Visible
+            } else {
+                Visibility::Hidden
+            };
+            assert_eq!(app.world().get::<Visibility>(plate), Some(&expected));
+        }
         let authoritative = *app.world().get::<Transform>(actor).unwrap();
         app.world_mut()
             .entity_mut(actor)

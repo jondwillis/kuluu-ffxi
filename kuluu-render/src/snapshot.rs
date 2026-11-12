@@ -26,6 +26,59 @@ pub fn resolve_self(party: &[PartyMember], self_char_id: Option<u32>) -> Option<
     party.first()
 }
 
+/// Whether a new chat line takes an arrival stamp. `/timestamp` steps it;
+/// the observed forms are in docs/option-command-observations.json.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ChatTimestamp {
+    #[default]
+    Off,
+    Minutes,
+    Seconds,
+}
+
+impl ChatTimestamp {
+    /// The reference steps off, minutes, seconds and back to off.
+    pub fn next(self) -> Self {
+        match self {
+            Self::Off => Self::Minutes,
+            Self::Minutes => Self::Seconds,
+            Self::Seconds => Self::Off,
+        }
+    }
+
+    /// The stamp a line on `channel` takes at `time`. The reference stamped
+    /// talk and echo lines and left option, error and clock lines bare. Its
+    /// minute form pads the hour; its second form does not.
+    pub fn stamp(self, channel: ChatChannel, time: chrono::NaiveTime) -> Option<String> {
+        use chrono::Timelike;
+        if !matches!(
+            channel,
+            ChatChannel::Say
+                | ChatChannel::Shout
+                | ChatChannel::Yell
+                | ChatChannel::Tell
+                | ChatChannel::Party
+                | ChatChannel::Linkshell
+                | ChatChannel::Echo
+        ) {
+            return None;
+        }
+        let (h, m, s) = (time.hour(), time.minute(), time.second());
+        match self {
+            Self::Off => None,
+            Self::Minutes => Some(format!("[{h:02}:{m:02}]")),
+            Self::Seconds => Some(format!("[{h}:{m:02}:{s:02}]")),
+        }
+    }
+
+    fn stamp_now(self, channel: ChatChannel) -> Option<String> {
+        if self == Self::Off {
+            return None;
+        }
+        self.stamp(channel, chrono::Local::now().time())
+    }
+}
+
 #[derive(Resource, Default)]
 pub struct SceneState {
     pub snapshot: SceneSnapshot,
@@ -33,6 +86,14 @@ pub struct SceneState {
     pub dirty: bool,
 
     pub local_toasts: Vec<ChatLine>,
+
+    /// Applies to lines as they arrive. A line already in the log keeps the
+    /// stamp, or the lack of one, that it arrived with.
+    pub chat_timestamp: ChatTimestamp,
+
+    /// Stamps of session lines by absolute history index. A replaced snapshot
+    /// carries the lines without them.
+    pub server_stamps: std::collections::BTreeMap<u64, String>,
 
     /// Session chat lines seen so far, in absolute history indices. Stamped onto
     /// each local toast as the point in the server stream it follows.
@@ -62,6 +123,7 @@ pub fn system_chat_line(text: String) -> ChatLine {
         text,
         server_ts: 0,
         local_seq: 0,
+        stamp: String::new(),
     }
 }
 
@@ -73,12 +135,16 @@ pub fn debug_chat_line(text: String) -> ChatLine {
         text,
         server_ts: 0,
         local_seq: 0,
+        stamp: String::new(),
     }
 }
 
 impl SceneState {
     pub fn push_local_toast(&mut self, mut line: ChatLine) {
         line.local_seq = self.server_chat_seen;
+        if let Some(stamp) = self.chat_timestamp.stamp_now(line.channel) {
+            line.stamp = stamp;
+        }
         self.local_toasts.push(line);
         self.local_toasts_pushed += 1;
         if self.local_toasts.len() > LOCAL_TOAST_CAP {
@@ -89,7 +155,26 @@ impl SceneState {
     }
 
     fn observe_server_chat(&mut self) {
-        self.server_chat_seen = self.snapshot.chat_base_seq + self.snapshot.chat.len() as u64;
+        let base = self.snapshot.chat_base_seq;
+        let total = base + self.snapshot.chat.len() as u64;
+        if total < self.server_chat_seen {
+            // The history restarted; its indices name other lines now.
+            self.server_stamps.clear();
+        } else if self.chat_timestamp != ChatTimestamp::Off || !self.server_stamps.is_empty() {
+            self.server_stamps = self.server_stamps.split_off(&base);
+            for (index, line) in self.snapshot.chat.iter_mut().enumerate() {
+                let seq = base + index as u64;
+                if seq >= self.server_chat_seen {
+                    if let Some(stamp) = self.chat_timestamp.stamp_now(line.channel) {
+                        self.server_stamps.insert(seq, stamp);
+                    }
+                }
+                if let Some(stamp) = self.server_stamps.get(&seq) {
+                    line.stamp.clone_from(stamp);
+                }
+            }
+        }
+        self.server_chat_seen = total;
     }
 }
 
@@ -385,6 +470,82 @@ mod tests {
     use super::*;
     use kuluu_snapshot::{ChatChannel, ChatLine, EntityKind, Position, Stage, Vec3};
 
+    fn on(channel: ChatChannel) -> ChatLine {
+        ChatLine {
+            channel,
+            text: "hello".into(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn the_minute_stamp_pads_the_hour_and_the_second_stamp_does_not() {
+        let time = chrono::NaiveTime::from_hms_opt(4, 52, 49).unwrap();
+        let stamp = |mode: ChatTimestamp, channel| mode.stamp(channel, time);
+        assert_eq!(
+            stamp(ChatTimestamp::Minutes, ChatChannel::Say).as_deref(),
+            Some("[04:52]")
+        );
+        assert_eq!(
+            stamp(ChatTimestamp::Seconds, ChatChannel::Party).as_deref(),
+            Some("[4:52:49]")
+        );
+        assert_eq!(stamp(ChatTimestamp::Off, ChatChannel::Echo), None);
+        let option_line = ChatChannel::GameMessage {
+            log_mode: Some(121),
+        };
+        assert_eq!(stamp(ChatTimestamp::Minutes, option_line), None);
+        assert_eq!(
+            ChatTimestamp::Off.next().next().next(),
+            ChatTimestamp::Off
+        );
+    }
+
+    #[test]
+    fn a_local_line_keeps_the_stamp_it_arrived_with() {
+        let mut state = SceneState {
+            chat_timestamp: ChatTimestamp::Minutes,
+            ..Default::default()
+        };
+        state.push_local_toast(on(ChatChannel::Say));
+        state.push_local_toast(on(ChatChannel::System));
+        state.chat_timestamp = ChatTimestamp::Off;
+        state.push_local_toast(on(ChatChannel::Say));
+        let stamped: Vec<bool> = state
+            .local_toasts
+            .iter()
+            .map(|line| !line.stamp.is_empty())
+            .collect();
+        assert_eq!(stamped, [true, false, false]);
+    }
+
+    #[test]
+    fn a_session_line_is_stamped_on_arrival_and_keeps_it_across_a_replaced_snapshot() {
+        let mut state = SceneState::default();
+        state.snapshot.chat = vec![on(ChatChannel::Say)];
+        state.observe_server_chat();
+        state.chat_timestamp = ChatTimestamp::Seconds;
+        state.snapshot.chat.push(on(ChatChannel::Party));
+        state.observe_server_chat();
+        assert!(state.snapshot.chat[0].stamp.is_empty());
+        let stamp = state.snapshot.chat[1].stamp.clone();
+        assert!(stamp.starts_with('[') && stamp.ends_with(']'), "{stamp}");
+
+        // The session republishes its lines without viewer-local stamps.
+        state.chat_timestamp = ChatTimestamp::Off;
+        state.snapshot.chat = vec![on(ChatChannel::Say), on(ChatChannel::Party)];
+        state.observe_server_chat();
+        assert!(state.snapshot.chat[0].stamp.is_empty());
+        assert_eq!(state.snapshot.chat[1].stamp, stamp);
+
+        // Eviction moves the base; the stamp follows its line.
+        state.snapshot.chat.remove(0);
+        state.snapshot.chat_base_seq = 1;
+        state.snapshot.chat[0].stamp.clear();
+        state.observe_server_chat();
+        assert_eq!(state.snapshot.chat[0].stamp, stamp);
+    }
+
     fn ent(id: u32, x: f32) -> Entity {
         Entity {
             id,
@@ -618,6 +779,7 @@ mod tests {
             text: text.into(),
             server_ts: 0,
             local_seq: 0,
+            stamp: String::new(),
         }
     }
 
@@ -694,6 +856,7 @@ mod tests {
                 text: format!("toast {i}"),
                 server_ts: 0,
                 local_seq: 0,
+                stamp: String::new(),
             });
         }
         assert_eq!(state.local_toasts.len(), LOCAL_TOAST_CAP);
@@ -712,6 +875,7 @@ mod tests {
             text: "hi".into(),
             server_ts: 0,
             local_seq: 0,
+            stamp: String::new(),
         };
         let delta = SceneDelta {
             chat_appended: vec![line; CHAT_HISTORY_CAP + 5],
@@ -754,6 +918,7 @@ mod tests {
                 text: "/sound on".into(),
                 server_ts: 0,
                 local_seq: 0,
+                stamp: String::new(),
             });
 
         let mut s = SceneSnapshot::default();
@@ -765,6 +930,7 @@ mod tests {
                 text: text.into(),
                 server_ts: 0,
                 local_seq: 0,
+                stamp: String::new(),
             });
         }
         app.world_mut().resource_mut::<TestSource>().next_snapshot = Some(Box::new(s));

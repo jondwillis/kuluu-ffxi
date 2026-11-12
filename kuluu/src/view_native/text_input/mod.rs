@@ -107,6 +107,7 @@ pub struct SlashWriters<'w, 's> {
     pub engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
     pub command_surface: Res<'w, crate::view_native::command_surface::CommandSurface>,
     pub feedback: MessageWriter<'w, crate::view_native::command_feedback::CommandFeedbackEmitted>,
+    pub option_commands: MessageWriter<'w, crate::view_native::client_options::OptionCommandIssued>,
     pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
     pub load_mmb: MessageWriter<'w, LoadMmbRequest>,
     pub load_mzb: MessageWriter<'w, LoadMzbRequest>,
@@ -132,7 +133,6 @@ pub struct SlashWriters<'w, 's> {
 
     pub hud_verbosity: ResMut<'w, kuluu_render::hud::HudVerbosity>,
 
-    pub status_timers: Option<ResMut<'w, kuluu_render::hud::status_ribbon::StatusTimerDisplay>>,
 
     pub hud_panels: ResMut<'w, kuluu_render::hud::HudPanels>,
 
@@ -165,7 +165,6 @@ pub struct SlashWriters<'w, 's> {
     /// (text_input_system is at the 16-param cap on unix).
     pub lock_on: ResMut<'w, kuluu_render::LockOn>,
 
-    pub auto_attack: ResMut<'w, crate::view_native::auto_target::AutoAttack>,
 
     pub status_page: ResMut<'w, kuluu_render::hud::status_panel::StatusPageOpen>,
 
@@ -1052,6 +1051,7 @@ fn echo_sent_chat(
         text,
         server_ts: 0,
         local_seq: 0,
+        stamp: String::new(),
     });
 }
 
@@ -1064,6 +1064,7 @@ fn push_local_tell_echo(scene_state: &mut SceneState, to: String, text: String) 
         text,
         server_ts: 0,
         local_seq: 0,
+        stamp: String::new(),
     });
 }
 
@@ -3026,6 +3027,7 @@ mod cs_input_lock_tests {
         app.insert_resource(kuluu_render::hud::auction::AuctionSellInventory::default());
         app.insert_resource(crate::view_native::command_surface::CommandSurface::default());
         app.add_plugins(crate::view_native::command_feedback::CommandFeedbackPlugin);
+        app.add_plugins(crate::view_native::client_options::OptionCommandsPlugin);
         app.insert_resource(crate::view_native::slash_commands::all_plugin_commands());
         app.insert_resource(kuluu_render::fishing_spot::FishingSpot::default());
         app.insert_resource(ActiveChatTab::default());
