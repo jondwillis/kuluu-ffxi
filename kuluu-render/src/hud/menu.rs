@@ -927,8 +927,6 @@ fn pane_width_for(kind: MenuKind) -> f32 {
     }
 }
 
-/// Room between the pane's rules and its first and last rows.
-const PANE_PADDING: style::Length = style::Length::points(4.0);
 
 /// The framed pane of the general menu. Its [`MenuList`] holds the rows
 /// `update_main_menu` wants drawn.
@@ -950,21 +948,14 @@ pub fn spawn_main_menu(mut commands: Commands) {
 }
 
 fn spawn_pane_column(parent: &mut ChildSpawnerCommands) {
-    let (mut node, fill, border) = crate::hud::chrome::menu_frame();
-    node.min_width = Val::Px(MENU_PANE_WIDTH);
-    node.padding = UiRect::vertical(PANE_PADDING.val());
-    node.row_gap = Val::ZERO;
+    let (list, mut node, fill, border) = menu_list::frame();
+    // The menu root shows and hides the pane.
+    node.display = Display::Flex;
     // The title stands above the frame; the margin keeps it clear of the
     // top row.
     node.margin = UiRect::top(style::space::TITLE_PROTRUSION.val());
     parent
-        .spawn((
-            MainMenuPane,
-            MenuList::default(),
-            node,
-            fill,
-            border,
-        ))
+        .spawn((MainMenuPane, list, node, fill, border))
         .with_children(|pane| {
             crate::hud::chrome::spawn_title_row(pane, |row| {
                 style::spawn_title(row, MainMenuTitle, "");

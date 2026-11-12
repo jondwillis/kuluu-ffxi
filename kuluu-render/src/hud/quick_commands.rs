@@ -18,7 +18,6 @@ use bevy::prelude::*;
 
 use super::catalogue_layout::{CatalogueChatAnchor, CataloguePanel};
 use super::catalogue_menu::Row;
-use super::chrome::menu_frame;
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::MenuRowSelection;
 use super::style;
@@ -30,7 +29,6 @@ pub(super) const PANES: usize = 2;
 pub(super) const PANE_ROWS: usize = 10;
 
 const PANE_GAP_PX: f32 = 2.0;
-const PANE_PADDING_PX: f32 = 4.0;
 
 /// One list of the panel, as its owner wants it drawn.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -114,12 +112,7 @@ pub(super) fn spawn_quick_commands(mut commands: Commands) {
         ))
         .with_children(|root| {
             for pane in 0..PANES {
-                let (mut node, fill, border) = menu_frame();
-                node.display = Display::None;
-                node.flex_direction = FlexDirection::Column;
-                node.min_width = style::space::PANEL_WIDTH.val();
-                node.padding = UiRect::vertical(Val::Px(PANE_PADDING_PX));
-                root.spawn((QuickPane(pane), MenuList::default(), node, fill, border))
+                root.spawn((QuickPane(pane), menu_list::frame()))
                     .with_children(|list| spawn_pane_rows(list, pane));
             }
         });
@@ -137,10 +130,7 @@ fn set_display(node: &mut Node, want: Display) {
     }
 }
 
-fn list_of(view: Option<&PaneView>) -> MenuList {
-    let Some(view) = view else {
-        return MenuList::default();
-    };
+fn list_of(view: &PaneView) -> MenuList {
     MenuList {
         question: view.question.clone(),
         rows: view
@@ -188,29 +178,8 @@ fn present(
         }
     }
     for (pane, mut node, mut list) in &mut pane_nodes {
-        let view = views[pane.0].as_ref();
-        set_display(
-            &mut node,
-            if view.is_some() {
-                Display::Flex
-            } else {
-                Display::None
-            },
-        );
-        let want = list_of(view);
-        if *list != want {
-            *list = want;
-        }
-        // A question and its answers need more room than a list.
-        let asks = view.is_some_and(|view| view.question.is_some());
-        let width = if asks {
-            style::space::PANEL_WIDTH.times(2.0).val()
-        } else {
-            style::space::PANEL_WIDTH.val()
-        };
-        if node.min_width != width {
-            node.min_width = width;
-        }
+        let want = views[pane.0].as_ref().map(list_of);
+        menu_list::present(&mut node, &mut list, want);
     }
     // Each drawn row answers the pointer with its provider row.
     for (entity, at, hit) in &rows {

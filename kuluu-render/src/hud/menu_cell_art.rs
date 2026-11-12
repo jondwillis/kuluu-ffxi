@@ -162,14 +162,16 @@ fn load_menu_cell_art(
     mut commands: Commands,
     atlas: Option<ResMut<UiElementAtlas>>,
     dat_root: Option<Res<UiElementDatRoot>>,
-    mut images: ResMut<Assets<Image>>,
+    images: Option<ResMut<Assets<Image>>>,
     mut additive: Option<ResMut<Assets<UiAdditiveMaterial>>>,
     layers: Query<(Entity, &MenuCellArt, &ChildOf), Without<MenuCellArtLoaded>>,
 ) {
     if layers.is_empty() {
         return;
     }
-    let (Some(mut atlas), Some(dat_root)) = (atlas, dat_root) else {
+    // A host without the game's art, such as a headless test, keeps the
+    // fallback cells.
+    let (Some(mut atlas), Some(dat_root), Some(mut images)) = (atlas, dat_root, images) else {
         return;
     };
     if dat_root.0.is_none() {
@@ -253,7 +255,7 @@ fn update_menu_pointer(
     time: Res<Time>,
     atlas: Option<ResMut<UiElementAtlas>>,
     dat_root: Option<Res<UiElementDatRoot>>,
-    mut images: ResMut<Assets<Image>>,
+    images: Option<ResMut<Assets<Image>>>,
     mut additive: Option<ResMut<Assets<UiAdditiveMaterial>>>,
     mut ready: ResMut<MenuPointerReady>,
     cells: Query<&MenuCellCursor>,
@@ -272,7 +274,8 @@ fn update_menu_pointer(
         ready.0 = !pointers.is_empty();
     }
     if pointers.is_empty() {
-        let (Some((anchor, _)), Some(mut atlas), Some(dat_root)) = (target, atlas, dat_root)
+        let (Some((anchor, _)), Some(mut atlas), Some(dat_root), Some(mut images)) =
+            (target, atlas, dat_root, images)
         else {
             return;
         };

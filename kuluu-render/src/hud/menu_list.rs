@@ -16,6 +16,7 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
+use super::chrome::{menu_frame, PanelChrome};
 use super::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
 use super::style::{self, theme, Length};
 
@@ -31,6 +32,8 @@ const NOTE_SIZE: Length = Length::points(10.0);
 const SIDEWAYS_MARK: &str = ">";
 /// Room between a question and its answers.
 const QUESTION_GAP: Length = Length::points(24.0);
+/// Room between a list frame's rules and its first and last rows.
+pub(super) const FRAME_PADDING: Length = Length::points(4.0);
 
 /// The rows of one menu list, as its owner wants them drawn.
 #[derive(Component, Clone, Debug, Default, PartialEq)]
@@ -89,6 +92,47 @@ impl Plugin for MenuListPlugin {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
         app.add_systems(Update, draw_menu_lists.in_set(MenuListSet));
+    }
+}
+
+/// The frame of a menu list, hidden until [`present`] shows it. The frame is
+/// one column wide at least, and a longer row widens it.
+pub(super) fn frame() -> (
+    MenuList,
+    Node,
+    BackgroundColor,
+    (BorderColor, PanelChrome),
+) {
+    let (mut node, fill, border) = menu_frame();
+    node.display = Display::None;
+    node.min_width = style::space::PANEL_WIDTH.val();
+    node.padding = UiRect::vertical(FRAME_PADDING.val());
+    (MenuList::default(), node, fill, border)
+}
+
+/// Shows `want` in a list frame, or hides the frame. A hidden list keeps no
+/// cursor, so the shared pointer cannot stay on it.
+pub(super) fn present(node: &mut Node, list: &mut MenuList, want: Option<MenuList>) {
+    set_display(
+        node,
+        if want.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        },
+    );
+    let want = want.unwrap_or_default();
+    // A question and its answers need more room than a list.
+    let width = if want.question.is_some() {
+        style::space::PANEL_WIDTH.times(2.0).val()
+    } else {
+        style::space::PANEL_WIDTH.val()
+    };
+    if node.min_width != width {
+        node.min_width = width;
+    }
+    if *list != want {
+        *list = want;
     }
 }
 

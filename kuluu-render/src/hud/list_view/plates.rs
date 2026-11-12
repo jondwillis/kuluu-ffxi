@@ -1,5 +1,11 @@
+use bevy::ecs::system::EntityCommands;
+use bevy::picking::hover::Hovered;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
+use bevy::ui_widgets::Button;
+
+use crate::hud::item_grid;
+use crate::hud::item_ui::{text_font, theme};
 
 use crate::ui_element_atlas::{UiAlphaMaterial, UiElementAtlas, UiElementDatRoot};
 
@@ -40,6 +46,102 @@ pub(crate) fn compact_slot_plate() -> (
     node.height = Val::Px(COMPACT_ICON_PX);
     node.align_self = AlignSelf::FlexStart;
     (CompactSlot, slot, node, background, border)
+}
+
+/// Text size of a compact row's name and value.
+const ROW_TEXT_PX: f32 = 13.0;
+
+/// Spawns one compact item row: the cursor bar, the slot plate with the item
+/// icon and its stack count, and the clipped name. Each bundle carries the
+/// owner's marks for the part it updates. The returned row takes further
+/// children, such as [`row_value`].
+pub(crate) fn spawn_compact_item_row<'a>(
+    list: &'a mut ChildSpawnerCommands,
+    placeholder: Handle<Image>,
+    row: impl Bundle,
+    bar: impl Bundle,
+    icon: impl Bundle,
+    count: impl Bundle,
+    name: impl Bundle,
+) -> EntityCommands<'a> {
+    let mut row = list.spawn((row, Button, Hovered::default(), compact_row_node()));
+    row.with_children(|row| {
+        row.spawn((bar, compact_row_bar()));
+        row.spawn(compact_slot_plate()).with_children(|plate| {
+            // The icon covers the whole slot, bevel included.
+            plate
+                .spawn((
+                    icon,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: Val::Px(-1.0),
+                        top: Val::Px(-2.0),
+                        width: Val::Px(COMPACT_ICON_PX),
+                        height: Val::Px(COMPACT_ICON_PX),
+                        ..default()
+                    },
+                    ImageNode::new(placeholder),
+                ))
+                .with_children(|icon| {
+                    item_grid::spawn_stack_count(
+                        icon,
+                        (count, item_grid::CompactStackCount),
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: Val::Px(0.0),
+                            top: Val::Px(-2.0),
+                            display: Display::None,
+                            ..default()
+                        },
+                    );
+                });
+        });
+        row.spawn(super::row_label_clip()).with_children(|clip| {
+            clip.spawn((
+                name,
+                Text::new(""),
+                text_font(ROW_TEXT_PX),
+                TextColor(theme::TEXT),
+                super::row_label_layout(),
+            ));
+        });
+    });
+    row
+}
+
+/// A value at the right edge of a compact item row, such as a price.
+pub(crate) fn row_value(mark: impl Bundle) -> impl Bundle {
+    (
+        mark,
+        Text::new(""),
+        text_font(ROW_TEXT_PX),
+        TextColor(theme::TEXT),
+        TextLayout {
+            justify: Justify::Right,
+            linebreak: LineBreak::NoWrap,
+        },
+        Node {
+            flex_shrink: 0.0,
+            ..default()
+        },
+    )
+}
+
+/// Shows `handle` on a slot icon, or leaves the empty plate.
+pub(crate) fn set_slot_icon(node: &mut Node, image: &mut ImageNode, handle: Option<Handle<Image>>) {
+    let want = if handle.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if node.display != want {
+        node.display = want;
+    }
+    if let Some(handle) = handle {
+        if image.image != handle {
+            image.image = handle;
+        }
+    }
 }
 
 pub(super) fn load_plates(

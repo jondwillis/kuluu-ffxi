@@ -9,7 +9,6 @@
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use bevy::ui_widgets::Button;
 use kuluu_snapshot::{AhSaleView, SceneSnapshot};
 
 use crate::hud::bazaar_view::group_digits;
@@ -1183,8 +1182,6 @@ const DETAIL_ROWS: usize = 8;
 const DETAIL_ICON_PX: f32 = 32.0;
 const LIST_ICON_PX: f32 = 18.0;
 const LEFT_COL_W: f32 = 340.0;
-/// Room between a menu list's rules and its first and last rows.
-const LIST_PADDING: style::Length = style::Length::points(4.0);
 /// The cap line under the price, small enough to sit beside the Current Gil box.
 const SPINNER_CAP_TEXT_PX: f32 = 12.0;
 
@@ -1313,18 +1310,15 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
         });
 
     // The dock: the menu list in the right column.
-    let (mut n, bg, bd) = menu_frame();
-    n.min_width = style::space::PANEL_WIDTH.val();
-    n.padding = UiRect::vertical(LIST_PADDING.val());
+    let (list, mut n, bg, bd) = menu_list::frame();
     // The title stands above the frame.
     n.margin = UiRect::top(style::space::TITLE_PROTRUSION.val());
-    n.display = Display::None;
     commands
         .spawn((
             crate::components::InGameEntity,
             AhFrame(FrameId::Dock),
             HudPlace::at(HudRegion::RightMenus),
-            MenuList::default(),
+            list,
             n,
             bg,
             bd,
@@ -1344,17 +1338,14 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
 
     // The question and its answers stand on the chat log, as the reference
     // Sell/Cancel and Yes/No boxes do.
-    let (mut n, bg, bd) = menu_frame();
-    n.min_width = style::space::PANEL_WIDTH.val();
-    n.padding = UiRect::vertical(LIST_PADDING.val());
+    let (list, mut n, bg, bd) = menu_list::frame();
     n.margin = UiRect::bottom(style::space::GUTTER.val());
-    n.display = Display::None;
     commands
         .spawn((
             crate::components::InGameEntity,
             AhFrame(FrameId::Confirm),
             HudPlace::at(HudRegion::AboveChat),
-            MenuList::default(),
+            list,
             n,
             bg,
             bd,
@@ -1379,56 +1370,23 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color)
     ));
 }
 
-/// One row of the item list, in the Items window's row treatment. The list
-/// draws every row; a row without an item shows an empty slot.
+/// One row of the item list. The list draws every row; a row without an
+/// item shows an empty slot.
 fn spawn_list_row(p: &mut ChildSpawnerCommands, i: usize, placeholder: Handle<Image>) {
-    p.spawn((
+    list_view::spawn_compact_item_row(
+        p,
+        placeholder,
         AhHotRow {
             region: AhRegion::List,
             slot: i,
         },
-        Button,
-        Hovered::default(),
-        list_view::compact_row_node(),
-    ))
+        AhRowBar(i),
+        AhIcon(IconId::ListRow(i)),
+        (),
+        AhText(Role::ListRowText(i)),
+    )
     .with_children(|row| {
-        row.spawn((AhRowBar(i), list_view::compact_row_bar()));
-        row.spawn(list_view::compact_slot_plate())
-            .with_children(|plate| {
-                // The icon covers the whole slot, bevel included.
-                plate.spawn((
-                    AhIcon(IconId::ListRow(i)),
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: Val::Px(-1.0),
-                        top: Val::Px(-2.0),
-                        width: Val::Px(list_view::COMPACT_ICON_PX),
-                        height: Val::Px(list_view::COMPACT_ICON_PX),
-                        display: Display::None,
-                        ..default()
-                    },
-                    ImageNode::new(placeholder),
-                ));
-            });
-        row.spawn(list_view::row_label_clip()).with_children(|col| {
-            col.spawn((
-                AhText(Role::ListRowText(i)),
-                Text::new(""),
-                text_font(13.0),
-                TextColor(theme::TEXT),
-                list_view::row_label_layout(),
-            ));
-        });
-        row.spawn((
-            AhText(Role::ListRowCount(i)),
-            Text::new(""),
-            text_font(13.0),
-            TextColor(theme::TEXT),
-            Node {
-                flex_shrink: 0.0,
-                ..default()
-            },
-        ));
+        row.spawn(list_view::row_value(AhText(Role::ListRowCount(i))));
     });
 }
 
@@ -1746,10 +1704,7 @@ pub fn filtered_listings(
 
 /// The dock's rows. A tab of the open catalogue keeps the cursor colour
 /// without the pointer.
-fn dock_list(dock: Option<&DockView>) -> MenuList {
-    let Some(dock) = dock else {
-        return MenuList::default();
-    };
+fn dock_list(dock: &DockView) -> MenuList {
     MenuList {
         question: None,
         rows: dock.rows.iter().map(MenuListRow::new).collect(),
@@ -1758,10 +1713,7 @@ fn dock_list(dock: Option<&DockView>) -> MenuList {
     }
 }
 
-fn confirm_list(confirm: Option<&ConfirmModel>) -> MenuList {
-    let Some(confirm) = confirm else {
-        return MenuList::default();
-    };
+fn confirm_list(confirm: &ConfirmModel) -> MenuList {
     MenuList {
         question: (!confirm.text.is_empty()).then(|| confirm.text.clone()),
         rows: confirm.labels.into_iter().map(MenuListRow::new).collect(),
@@ -1832,13 +1784,20 @@ fn update_auction_screen(
         .then(|| frame_model(&screen, &state.snapshot, &inv));
     for (tag, mut node, list) in frame_q.iter_mut() {
         let model = model.as_ref();
+        if let Some(mut list) = list {
+            let want = model.and_then(|model| match tag.0 {
+                FrameId::Dock => model.dock.as_ref().map(dock_list),
+                _ => model.confirm.as_ref().map(confirm_list),
+            });
+            menu_list::present(&mut node, &mut list, want);
+            continue;
+        }
         let visible = model.is_some_and(|model| match tag.0 {
-            FrameId::Dock => model.dock.is_some(),
             FrameId::List => model.list.visible,
             FrameId::Hist => model.hist.is_some(),
             FrameId::Detail => model.detail.is_some(),
             FrameId::GilBox | FrameId::SpinnerBox => model.price.is_some(),
-            FrameId::Confirm => model.confirm.is_some(),
+            FrameId::Dock | FrameId::Confirm => false,
         });
         let want = if visible {
             Display::Flex
@@ -1847,25 +1806,6 @@ fn update_auction_screen(
         };
         if node.display != want {
             node.display = want;
-        }
-        let Some(mut list) = list else {
-            continue;
-        };
-        let want = match tag.0 {
-            FrameId::Dock => dock_list(model.and_then(|model| model.dock.as_ref())),
-            _ => confirm_list(model.and_then(|model| model.confirm.as_ref())),
-        };
-        // A question and its answers need more room than a list.
-        let width = if want.question.is_some() {
-            style::space::PANEL_WIDTH.times(2.0).val()
-        } else {
-            style::space::PANEL_WIDTH.val()
-        };
-        if node.min_width != width {
-            node.min_width = width;
-        }
-        if *list != want {
-            *list = want;
         }
     }
     let Some(model) = model else {
@@ -1931,19 +1871,7 @@ fn update_auction_screen(
             IconId::HistItem => model.hist.as_ref().and_then(|h| h.header_item),
         };
         let handle = item_no.and_then(|no| icon_cache.ensure(no, &dat_root, &mut images));
-        match handle {
-            Some(h) => {
-                image.image = h;
-                if node.display != Display::Flex {
-                    node.display = Display::Flex;
-                }
-            }
-            None => {
-                if node.display != Display::None {
-                    node.display = Display::None;
-                }
-            }
-        }
+        list_view::set_slot_icon(&mut node, &mut image, handle);
     }
 }
 
@@ -2140,40 +2068,37 @@ mod tests {
             cursor: None,
             active_tab: Some(1),
         };
-        let list = dock_list(Some(&dock));
+        let list = dock_list(&dock);
         assert_eq!(list.cursor, Some(1));
         assert!(!list.focused);
         assert_eq!(list.rows.len(), 2);
 
-        let focused = dock_list(Some(&DockView {
+        let focused = dock_list(&DockView {
             cursor: Some(0),
             ..dock
-        }));
+        });
         assert_eq!(focused.cursor, Some(0));
         assert!(focused.focused);
-        // A closed dock leaves no cursor for the shared pointer to follow.
-        assert_eq!(dock_list(None), MenuList::default());
     }
 
     #[test]
     fn a_confirm_with_text_asks_a_question_and_one_without_is_a_plain_list() {
-        let asking = confirm_list(Some(&ConfirmModel {
+        let asking = confirm_list(&ConfirmModel {
             text: "Pay the fee?".into(),
             cursor: YesNo::No,
             labels: YES_NO_LABELS,
-        }));
+        });
         assert_eq!(asking.question.as_deref(), Some("Pay the fee?"));
         assert_eq!(asking.cursor, Some(1));
         assert!(asking.focused);
 
-        let plain = confirm_list(Some(&ConfirmModel {
+        let plain = confirm_list(&ConfirmModel {
             text: String::new(),
             cursor: YesNo::Yes,
             labels: ["Sell", "Cancel"],
-        }));
+        });
         assert_eq!(plain.question, None);
         assert_eq!(plain.cursor, Some(0));
-        assert_eq!(confirm_list(None), MenuList::default());
     }
 
     #[test]

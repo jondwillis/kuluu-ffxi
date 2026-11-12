@@ -3,7 +3,10 @@
 //! a scrollbar that reports where in the list the page sits.
 
 mod plates;
-pub(crate) use plates::{compact_row_bar, compact_row_node, compact_slot_plate, COMPACT_ICON_PX};
+pub(crate) use plates::{
+    compact_row_bar, compact_row_node, compact_slot_plate, row_value, set_slot_icon,
+    spawn_compact_item_row, COMPACT_ICON_PX,
+};
 
 use bevy::prelude::*;
 
