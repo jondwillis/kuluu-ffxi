@@ -849,17 +849,16 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
-        InputMode::Shop => {
-            let (title, hint) = crate::hud::shop::help_bar_content(&shop_screen, &scene.snapshot);
-            (
-                Some(BarContent {
+        InputMode::Shop => (
+            crate::hud::shop::help_bar_content(&shop_screen, &scene.snapshot).map(
+                |(title, hint)| BarContent {
                     title,
                     counter: None,
                     hint,
-                }),
-                false,
-            )
-        }
+                },
+            ),
+            false,
+        ),
         InputMode::Auction => {
             let (title, hint) = crate::hud::auction::help_bar_content(
                 &auction_screen,

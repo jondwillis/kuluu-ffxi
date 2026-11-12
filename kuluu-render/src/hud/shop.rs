@@ -18,7 +18,6 @@ use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui::RelativeCursorPosition;
-use bevy::ui_widgets::Button;
 use kuluu_snapshot::{SceneSnapshot, ShopItem, ShopSale};
 
 use crate::hud::bazaar_view::{group_digits, item_name};
@@ -28,7 +27,10 @@ use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, set_icon, text_font, theme, transparent_placeholder};
-use crate::hud::list_view::{self, row_color, ListViewport, LIST_ROWS, ROW_ICON_PX};
+use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::list_view::{self, row_color, ListViewport, LIST_ROWS};
+use crate::hud::menu_list::{self, MenuList, MenuListRow};
+use crate::hud::style;
 use crate::snapshot::SceneState;
 
 /// `ShopNo` in c2s 0x083 SHOP_BUY. The retail client never sets it and the
@@ -195,8 +197,7 @@ pub struct PendingBuy {
 }
 
 impl ShopScreenState {
-    /// Fresh state for a newly opened shop: the Buy/Sell picker has the cursor,
-    /// with the wares already listed behind it.
+    /// Fresh state for a newly opened shop: the Buy/Sell picker has the cursor.
     pub fn opened() -> Self {
         Self::default()
     }
@@ -380,27 +381,22 @@ pub fn sale_prompt(item_name: &str, quantity: u32, total_gil: u32) -> String {
 }
 
 /// Help-bar title and hint for the current focus.
-pub fn help_bar_content(state: &ShopScreenState, _snap: &SceneSnapshot) -> (String, String) {
-    let title = match state.focus {
-        ShopFocus::Menu => SHOP_TITLE,
-        _ => state.mode.label(),
+/// The help bar's title and line, or `None` while the Buy/Sell picker has
+/// focus: the reference shows no help bar there.
+pub fn help_bar_content(state: &ShopScreenState, _snap: &SceneSnapshot) -> Option<(String, String)> {
+    let (title, hint) = match state.focus {
+        ShopFocus::Menu => return None,
+        // The line stays behind the Buy/Cancel and Sell/Cancel lists.
+        ShopFocus::List | ShopFocus::Confirm => (
+            SHOP_TITLE,
+            match state.mode {
+                ShopMode::Buy => HELP_BUY,
+                ShopMode::Sell => HELP_SELL,
+            },
+        ),
+        ShopFocus::Quantity => (state.mode.label(), HELP_QUANTITY),
     };
-    let hint = match state.focus {
-        ShopFocus::Menu => match state.menu_mode() {
-            ShopMode::Buy => HELP_BUY,
-            ShopMode::Sell => HELP_SELL,
-        },
-        ShopFocus::List => match state.mode {
-            ShopMode::Buy => HELP_SELECT_WARE,
-            ShopMode::Sell => HELP_SELECT_OWN_ITEM,
-        },
-        ShopFocus::Quantity => HELP_QUANTITY,
-        // Retail dims or blanks the help bar while a modal Yes/No dialog has
-        // focus (.agents/skills/retail-observe/references/auction-house.md);
-        // the question itself is on the confirm box, not up here.
-        ShopFocus::Confirm => "",
-    };
-    (title.to_string(), hint.to_string())
+    Some((title.to_string(), hint.to_string()))
 }
 
 /// The priced yes/no line for whichever side is confirming, or `None` while a
@@ -436,9 +432,7 @@ pub fn confirmed_sale<'a>(
 
 const SHOP_TITLE: &str = "Shop";
 const HELP_BUY: &str = "Purchase merchandise.";
-const HELP_SELL: &str = "Sell your items.";
-const HELP_SELECT_WARE: &str = "Select an item to purchase.";
-const HELP_SELECT_OWN_ITEM: &str = "Select an item to sell.";
+const HELP_SELL: &str = "Sell merchandise.";
 const HELP_QUANTITY: &str = "Select a quantity.";
 const APPRAISING: &str = "Appraising...";
 
@@ -449,23 +443,14 @@ pub struct ShopPanel;
 enum ShopTextRole {
     RowName(usize),
     RowPrice(usize),
-    /// Marks exactly one row: the one the cursor is on while the picker has
-    /// focus, and the side being browsed once the list takes over.
-    MenuRow(usize),
-    MenuTitle,
     /// Retail swaps the Current Gil box for the quantity picker while a stack
-    /// is being sized; the priced step labels what the figure under it is, so
-    /// it is not misread as the player's purse. The picker under the label
-    /// carries the cap, so the label does not repeat it.
+    /// is being sized. The picker under the label carries the cap, so the
+    /// label does not repeat it.
     GilLabel,
-    /// A sell total exists only once the server answers; until then the label
-    /// above already promises a figure for this sale, so the purse under it
-    /// would read as that figure.
+    /// The purse, or the worth of the stack being sized. A sell figure exists
+    /// only once the server answers.
     GilValue,
-    ConfirmChoice(bool),
     QuantityColumn(SpinnerSlot),
-    /// The per-unit price is not repeated here: it is on the row, where retail
-    /// leaves it once the appraisal lands.
     DetailName,
     DetailBody,
 }
@@ -476,6 +461,10 @@ pub(crate) struct ShopText(ShopTextRole);
 #[derive(Component, Clone, Copy)]
 pub(crate) struct ShopRowIcon(usize);
 
+/// The cursor bar of list row `n`.
+#[derive(Component, Clone, Copy)]
+pub(crate) struct ShopRowBar(usize);
+
 #[derive(Component)]
 pub(crate) struct ShopDetailIcon;
 
@@ -484,31 +473,41 @@ pub(crate) struct ShopDetailIcon;
 #[derive(Component)]
 pub(crate) struct ShopListBox;
 
+/// The Current Gil box, which also holds the quantity picker.
+#[derive(Component)]
+pub(crate) struct ShopGilBox;
+
+/// A menu list of the shop: the Buy/Sell picker or the Buy/Cancel and
+/// Sell/Cancel answers.
+#[derive(Component, Clone, Copy)]
+pub(crate) struct ShopList(ShopRegion);
+
 #[derive(Component)]
 pub(crate) struct ShopScrollTrack;
 
 #[derive(Component)]
 pub(crate) struct ShopScrollThumb;
 
-const PANEL_WIDTH_PX: f32 = 360.0;
-const PRICE_COL_PX: f32 = 110.0;
+const LIST_WIDTH_PX: f32 = 270.0;
 const GIL_BOX_PX: f32 = 116.0;
-const DOCK_WIDTH_PX: f32 = 96.0;
+const DETAIL_WIDTH_PX: f32 = 300.0;
+const FRAME_GAP_PX: f32 = 6.0;
 /// Detail body lines, matching the rows `item_detail::detail_rows` composes.
 const DETAIL_LINES: usize = 4;
+/// Slot of the Buy or Sell answer in the confirm list; Cancel follows it.
+pub const CONFIRM_YES_SLOT: usize = 0;
 
 pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);
 
+    // The ware list, with the gil box and the item detail under it.
     commands
         .spawn((
             crate::components::InGameEntity,
             ShopPanel,
+            HudPlace::at(HudRegion::LeftStack),
             Node {
-                position_type: PositionType::Absolute,
-                top: Val::Percent(20.0),
-                left: Val::Percent(28.0),
-                row_gap: Val::Px(6.0),
+                row_gap: Val::Px(FRAME_GAP_PX),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
                 display: Display::None,
@@ -517,114 +516,52 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
             GlobalZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(|root| {
-            root.spawn(Node {
-                flex_direction: FlexDirection::Row,
-                align_items: AlignItems::FlexStart,
-                column_gap: Val::Px(6.0),
-                ..default()
-            })
-            .with_children(|top| {
-                let (mut n, bg, bd) = menu_frame();
-                n.width = Val::Px(PANEL_WIDTH_PX);
-                n.flex_direction = FlexDirection::Row;
-                n.column_gap = Val::Px(4.0);
-                top.spawn((n, bg, bd, ShopListBox, RelativeCursorPosition::default()))
-                    .with_children(|p| {
-                        p.spawn(Node {
-                            flex_direction: FlexDirection::Column,
-                            flex_grow: 1.0,
-                            min_width: Val::Px(0.0),
-                            ..default()
-                        })
-                        .with_children(|list| {
-                            for i in 0..LIST_ROWS {
-                                list.spawn((
-                                    ShopHotRow {
-                                        region: ShopRegion::List,
-                                        slot: i,
-                                    },
-                                    Button,
-                                    Hovered::default(),
-                                    list_view::row_node(),
-                                ))
-                                .with_children(|row| {
-                                    row.spawn((
-                                        ShopRowIcon(i),
-                                        Node {
-                                            width: Val::Px(ROW_ICON_PX),
-                                            height: Val::Px(ROW_ICON_PX),
-                                            flex_shrink: 0.0,
-                                            ..default()
-                                        },
-                                        ImageNode::new(placeholder.clone()),
-                                        BackgroundColor(theme::CELL_BG),
-                                    ));
-                                    row.spawn(list_view::row_label_clip()).with_children(|col| {
-                                        col.spawn((
-                                            ShopText(ShopTextRole::RowName(i)),
-                                            Text::new(""),
-                                            text_font(13.0),
-                                            TextColor(theme::TEXT),
-                                            list_view::row_label_layout(),
-                                        ));
-                                    });
-                                    row.spawn((
-                                        ShopText(ShopTextRole::RowPrice(i)),
-                                        Text::new(""),
-                                        text_font(13.0),
-                                        TextColor(theme::TEXT),
-                                        TextLayout {
-                                            justify: Justify::Right,
-                                            linebreak: LineBreak::NoWrap,
-                                        },
-                                        Node {
-                                            width: Val::Px(PRICE_COL_PX),
-                                            flex_shrink: 0.0,
-                                            ..default()
-                                        },
-                                    ));
-                                });
-                            }
-                        });
-                        list_view::spawn_scrollbar(p, ShopScrollTrack, ShopScrollThumb);
+            let (mut n, bg, bd) = menu_frame();
+            n.width = Val::Px(LIST_WIDTH_PX);
+            n.flex_direction = FlexDirection::Row;
+            n.column_gap = Val::Px(4.0);
+            root.spawn((n, bg, bd, ShopListBox, RelativeCursorPosition::default()))
+                .with_children(|p| {
+                    p.spawn(Node {
+                        flex_direction: FlexDirection::Column,
+                        flex_grow: 1.0,
+                        min_width: Val::Px(0.0),
+                        ..default()
+                    })
+                    .with_children(|list| {
+                        for i in 0..LIST_ROWS {
+                            list_view::spawn_compact_item_row(
+                                list,
+                                placeholder.clone(),
+                                ShopHotRow {
+                                    region: ShopRegion::List,
+                                    slot: i,
+                                },
+                                ShopRowBar(i),
+                                ShopRowIcon(i),
+                                (),
+                                ShopText(ShopTextRole::RowName(i)),
+                            )
+                            .with_children(|row| {
+                                row.spawn(list_view::row_value(ShopText(
+                                    ShopTextRole::RowPrice(i),
+                                )));
+                            });
+                        }
                     });
-
-                let (mut n, bg, bd) = menu_frame();
-                n.width = Val::Px(DOCK_WIDTH_PX);
-                top.spawn((n, bg, bd)).with_children(|dock| {
-                    dock.spawn((
-                        ShopText(ShopTextRole::MenuTitle),
-                        Text::new(SHOP_TITLE),
-                        text_font(13.0),
-                        TextColor(theme::TITLE),
-                    ));
-                    for i in 0..ShopMode::ROWS.len() {
-                        dock.spawn((
-                            ShopText(ShopTextRole::MenuRow(i)),
-                            Button,
-                            Hovered::default(),
-                            ShopHotRow {
-                                region: ShopRegion::Menu,
-                                slot: i,
-                            },
-                            Text::new(""),
-                            text_font(13.0),
-                            TextColor(theme::TEXT),
-                        ));
-                    }
+                    list_view::spawn_scrollbar(p, ShopScrollTrack, ShopScrollThumb);
                 });
-            });
 
             root.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
-                column_gap: Val::Px(6.0),
+                column_gap: Val::Px(FRAME_GAP_PX),
                 ..default()
             })
             .with_children(|under| {
                 let (mut n, bg, bd) = menu_frame();
                 n.width = Val::Px(GIL_BOX_PX);
-                under.spawn((n, bg, bd)).with_children(|g| {
+                under.spawn((ShopGilBox, n, bg, bd)).with_children(|g| {
                     g.spawn((
                         ShopText(ShopTextRole::GilLabel),
                         Text::new(""),
@@ -640,24 +577,10 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                     digit_spinner::spawn_row(g, digit_spinner::slots(), |s| {
                         ShopText(ShopTextRole::QuantityColumn(s))
                     });
-                    for (slot, yes) in [true, false].into_iter().enumerate() {
-                        g.spawn((
-                            ShopText(ShopTextRole::ConfirmChoice(yes)),
-                            Button,
-                            Hovered::default(),
-                            ShopHotRow {
-                                region: ShopRegion::Confirm,
-                                slot,
-                            },
-                            Text::new(""),
-                            text_font(13.0),
-                            TextColor(theme::TEXT),
-                        ));
-                    }
                 });
 
                 let (mut n, bg, bd) = menu_frame();
-                n.width = Val::Px(PANEL_WIDTH_PX - GIL_BOX_PX - 6.0);
+                n.width = Val::Px(DETAIL_WIDTH_PX);
                 n.flex_direction = FlexDirection::Row;
                 n.column_gap = Val::Px(6.0);
                 under.spawn((n, bg, bd)).with_children(|d| {
@@ -698,10 +621,83 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                 });
             });
         });
+
+    // The picker and the answers stand on the chat log, one at a time.
+    for (region, slots) in [
+        (ShopRegion::Menu, ShopMode::ROWS.len()),
+        (ShopRegion::Confirm, 2),
+    ] {
+        let (list, mut n, bg, bd) = menu_list::frame();
+        n.margin = UiRect::bottom(style::space::GUTTER.val());
+        commands
+            .spawn((
+                crate::components::InGameEntity,
+                ShopList(region),
+                HudPlace::at(HudRegion::AboveChat),
+                list,
+                n,
+                bg,
+                bd,
+                GlobalZIndex(item_ui::WINDOW_Z),
+            ))
+            .with_children(|p| {
+                menu_list::spawn_slots(p, slots, |row, slot| {
+                    row.insert(ShopHotRow { region, slot });
+                });
+            });
+    }
 }
 
-#[allow(clippy::type_complexity)]
-pub(crate) fn update_shop_panel_system(
+/// The Buy/Sell picker, drawn only while it has focus. A side with an empty
+/// list is dim, because choosing it returns to the picker.
+fn picker_list(screen: &ShopScreenState, snap: &SceneSnapshot) -> Option<MenuList> {
+    matches!(screen.focus, ShopFocus::Menu).then(|| MenuList {
+        question: None,
+        rows: ShopMode::ROWS
+            .iter()
+            .map(|mode| MenuListRow {
+                enabled: !rows_for(*mode, snap).is_empty(),
+                ..MenuListRow::new(mode.label())
+            })
+            .collect(),
+        cursor: Some(screen.menu_cursor),
+        focused: true,
+    })
+}
+
+/// The Buy/Cancel or Sell/Cancel answers. One item at the price on its row
+/// needs no question. A stack states its total, and a sale that the server
+/// has not priced yet says so.
+fn confirm_list(screen: &ShopScreenState, snap: &SceneSnapshot) -> Option<MenuList> {
+    if !matches!(screen.focus, ShopFocus::Confirm) {
+        return None;
+    }
+    let quantity = match screen.mode {
+        ShopMode::Buy => screen.pending_buy.map(|buy| buy.quantity),
+        ShopMode::Sell => confirmed_sale(screen, snap).map(|sale| sale.count),
+    };
+    let question = match quantity {
+        Some(1) => None,
+        Some(_) => confirm_line(screen, snap),
+        None => Some(APPRAISING.to_string()),
+    };
+    Some(MenuList {
+        question,
+        rows: vec![
+            MenuListRow::new(screen.mode.label()),
+            MenuListRow::new("Cancel"),
+        ],
+        cursor: Some(if screen.confirm_yes {
+            CONFIRM_YES_SLOT
+        } else {
+            CONFIRM_YES_SLOT + 1
+        }),
+        focused: true,
+    })
+}
+
+#[allow(clippy::type_complexity, clippy::too_many_arguments)]
+pub(super) fn update_shop_panel_system(
     state: Res<SceneState>,
     screen: Res<ShopScreenState>,
     dat_root: Res<ItemDatRoot>,
@@ -714,9 +710,16 @@ pub(crate) fn update_shop_panel_system(
             With<ShopPanel>,
             Without<ShopText>,
             Without<ShopRowIcon>,
-            Without<ShopDetailIcon>,
+            Without<ShopList>,
+            Without<ShopGilBox>,
         ),
     >,
+    mut lists: Query<
+        (&ShopList, &mut Node, &mut MenuList),
+        (Without<ShopRowIcon>, Without<ShopGilBox>),
+    >,
+    mut gil_box: Query<&mut Node, (With<ShopGilBox>, Without<ShopRowIcon>)>,
+    mut bars: Query<(&ShopRowBar, &mut Visibility)>,
     mut text_q: Query<
         (
             &ShopText,
@@ -726,21 +729,44 @@ pub(crate) fn update_shop_panel_system(
         ),
         Without<ShopRowIcon>,
     >,
-    mut icon_q: Query<(&ShopRowIcon, &mut ImageNode), Without<ShopDetailIcon>>,
+    mut icon_q: Query<(&ShopRowIcon, &mut Node, &mut ImageNode), Without<ShopDetailIcon>>,
     mut detail_icon_q: Query<&mut ImageNode, With<ShopDetailIcon>>,
 ) {
     let Ok(mut panel) = panel_q.single_mut() else {
         return;
     };
     let snap: &SceneSnapshot = &state.snapshot;
-    if snap.shop.is_none() || screen.dismissed {
-        if panel.display != Display::None {
-            panel.display = Display::None;
+    let open = shop_open(&state, &screen);
+    for (list, mut node, mut drawn) in &mut lists {
+        let want = open
+            .then(|| match list.0 {
+                ShopRegion::Confirm => confirm_list(&screen, snap),
+                _ => picker_list(&screen, snap),
+            })
+            .flatten();
+        menu_list::present(&mut node, &mut drawn, want);
+    }
+    // The picker stands alone: the list opens once a side is chosen.
+    let list_active = open && !matches!(screen.focus, ShopFocus::Menu);
+    let display = |shown: bool| {
+        if shown {
+            Display::Flex
+        } else {
+            Display::None
         }
+    };
+    if panel.display != display(list_active) {
+        panel.display = display(list_active);
+    }
+    if !list_active {
         return;
     }
-    if panel.display != Display::Flex {
-        panel.display = Display::Flex;
+    // The answers take the place of the purse.
+    let purse = display(!matches!(screen.focus, ShopFocus::Confirm));
+    for mut node in &mut gil_box {
+        if node.display != purse {
+            node.display = purse;
+        }
     }
 
     let rows = rows_for(screen.mode, snap);
@@ -750,7 +776,20 @@ pub(crate) fn update_shop_panel_system(
         .start
         .min(ListViewport::max_start(rows.len()));
     let focused = rows.get(screen.cursor).copied();
-    let list_active = !matches!(screen.focus, ShopFocus::Menu);
+    // A list behind the quantity picker or the answers keeps its cursor
+    // row's colour and loses the bar and the pointer.
+    let list_focused = matches!(screen.focus, ShopFocus::List);
+    for (bar, mut visibility) in &mut bars {
+        let on_cursor = start + bar.0 == screen.cursor && screen.cursor < rows.len();
+        let want = if list_focused && on_cursor {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
 
     let (detail_name, detail_rows) = item_ui::focus_detail(
         focused.map(|r| r.item_no),
@@ -771,44 +810,20 @@ pub(crate) fn update_shop_panel_system(
             ShopTextRole::RowName(i) => match rows.get(start + i) {
                 Some(row) => (
                     row_label(row, screen.mode),
-                    row_color(
-                        list_active && start + i == screen.cursor,
-                        affordable(row, gil),
-                    ),
+                    row_color(start + i == screen.cursor, affordable(row, gil)),
                 ),
                 None => (String::new(), theme::TEXT),
             },
             ShopTextRole::RowPrice(i) => match rows.get(start + i) {
                 Some(row) => (
                     row_price(row, &screen),
-                    row_color(
-                        list_active && start + i == screen.cursor,
-                        affordable(row, gil),
-                    ),
+                    row_color(start + i == screen.cursor, affordable(row, gil)),
                 ),
                 None => (String::new(), theme::TEXT),
             },
-            ShopTextRole::MenuTitle => (SHOP_TITLE.to_string(), theme::TITLE),
-            ShopTextRole::MenuRow(i) => {
-                let mode = ShopMode::ROWS[i];
-                let marked = if list_active {
-                    screen.mode == mode
-                } else {
-                    screen.menu_cursor == i
-                };
-                (
-                    format!("{}{}", item_ui::cursor_prefix(marked), mode.label()),
-                    match (marked, list_active) {
-                        (true, false) => theme::CURSOR,
-                        (true, true) => theme::TITLE,
-                        (false, _) => theme::TEXT,
-                    },
-                )
-            }
-            ShopTextRole::GilLabel => match (screen.quantity.as_ref(), screen.focus) {
-                (Some(_), _) => ("Quantity".to_string(), theme::TITLE),
-                (None, ShopFocus::Confirm) => (confirm_total_label(screen.mode), theme::MUTED),
-                (None, _) => ("Current Gil".to_string(), theme::MUTED),
+            ShopTextRole::GilLabel => match screen.quantity.as_ref() {
+                Some(_) => ("Quantity".to_string(), theme::TITLE),
+                None => ("Current Gil".to_string(), theme::MUTED),
             },
             ShopTextRole::GilValue => match running_total(&screen, snap, focused.as_ref()) {
                 Some(total) => (
@@ -819,21 +834,10 @@ pub(crate) fn update_shop_panel_system(
                         theme::DANGER
                     },
                 ),
-                None if !matches!(screen.focus, ShopFocus::List | ShopFocus::Menu) => {
+                None if matches!(screen.focus, ShopFocus::Quantity) => {
                     (APPRAISING.to_string(), theme::MUTED)
                 }
                 None => (format!("{} G", group_digits(gil)), theme::TEXT),
-            },
-            ShopTextRole::ConfirmChoice(yes) => match screen.focus {
-                ShopFocus::Confirm => (
-                    format!(
-                        "{}{}",
-                        item_ui::cursor_prefix(screen.confirm_yes == yes),
-                        if yes { screen.mode.label() } else { "Cancel" }
-                    ),
-                    row_color(screen.confirm_yes == yes, true),
-                ),
-                _ => (String::new(), theme::TEXT),
             },
             ShopTextRole::QuantityColumn(slot) => {
                 let (label, tint, bg) = screen
@@ -846,13 +850,9 @@ pub(crate) fn update_shop_panel_system(
                 }
                 (label, tint)
             }
-            ShopTextRole::DetailName => match (screen.focus, focused) {
-                (ShopFocus::Confirm, _) => match confirm_line(&screen, snap) {
-                    Some(line) => (line, theme::CURSOR),
-                    None => (APPRAISING.to_string(), theme::MUTED),
-                },
-                (_, Some(_)) => (detail_name.clone(), theme::TITLE),
-                (_, None) => (empty_list_prompt(screen.mode).to_string(), theme::MUTED),
+            ShopTextRole::DetailName => match focused {
+                Some(_) => (detail_name.clone(), theme::TITLE),
+                None => (empty_list_prompt(screen.mode).to_string(), theme::MUTED),
             },
             ShopTextRole::DetailBody => {
                 let body = detail_rows
@@ -872,11 +872,11 @@ pub(crate) fn update_shop_panel_system(
         }
     }
 
-    for (icon, mut image) in icon_q.iter_mut() {
+    for (icon, mut node, mut image) in icon_q.iter_mut() {
         let handle = rows
             .get(start + icon.0)
             .and_then(|r| icon_cache.ensure(r.item_no, &dat_root, &mut images));
-        set_icon(&mut image, handle);
+        list_view::set_slot_icon(&mut node, &mut image, handle);
     }
     if let Ok(mut image) = detail_icon_q.single_mut() {
         let handle = focused.and_then(|r| icon_cache.ensure(r.item_no, &dat_root, &mut images));
@@ -959,9 +959,6 @@ pub(crate) fn shop_mouse_hover_system(
         }
     }
 }
-
-/// Slot of the Yes row in the confirm box; the client spawns Yes first.
-pub const CONFIRM_YES_SLOT: usize = 0;
 
 pub(crate) fn shop_mouse_click_system(
     state: Res<SceneState>,
@@ -1047,14 +1044,6 @@ fn running_total(
     }
 }
 
-/// What the gil box is showing while a transaction is priced.
-fn confirm_total_label(mode: ShopMode) -> String {
-    match mode {
-        ShopMode::Buy => "Total Cost".to_string(),
-        ShopMode::Sell => "You Receive".to_string(),
-    }
-}
-
 fn empty_list_prompt(mode: ShopMode) -> &'static str {
     match mode {
         ShopMode::Buy => "Nothing for sale.",
@@ -1127,7 +1116,7 @@ mod tests {
     }
 
     #[test]
-    fn confirmation_renders_only_the_selected_answer_yellow() {
+    fn the_answers_draw_as_a_menu_list_with_the_pointer_on_the_selected_one() {
         let mut app = App::new();
         app.init_resource::<Assets<Image>>()
             .init_resource::<ItemDatRoot>()
@@ -1144,42 +1133,35 @@ mod tests {
                 ..Default::default()
             })
             .add_systems(Startup, spawn_shop_panel)
-            .add_systems(Update, update_shop_panel_system);
+            .add_systems(
+                Update,
+                update_shop_panel_system.before(menu_list::MenuListSet),
+            );
+        menu_list::probe::add_draw(&mut app);
         for (mode, action) in [(ShopMode::Buy, "Buy"), (ShopMode::Sell, "Sell")] {
             for selected in [true, false] {
                 let mut screen = app.world_mut().resource_mut::<ShopScreenState>();
                 screen.mode = mode;
                 screen.confirm_yes = selected;
                 app.update();
-                let mut query = app.world_mut().query::<(&ShopText, &TextColor, &Text)>();
-                let answers: Vec<_> = query
-                    .iter(app.world())
-                    .filter_map(|(tag, tint, text)| {
-                        if let ShopTextRole::ConfirmChoice(yes) = tag.0 {
-                            Some((yes, tint.0, text.0.clone()))
-                        } else {
-                            None
-                        }
-                    })
-                    .collect();
-                assert_eq!(answers.len(), 2);
-                for (yes, color, text) in answers {
-                    assert_eq!(
-                        color,
-                        if yes == selected {
-                            theme::CURSOR
-                        } else {
-                            theme::TEXT
-                        }
-                    );
-                    assert_eq!(
-                        text,
-                        format!(
-                            "{}{}",
-                            item_ui::cursor_prefix(yes == selected),
-                            if yes { action } else { "Cancel" }
-                        )
-                    );
+                let mut lists = app.world_mut().query::<(Entity, &ShopList, &Node)>();
+                let (mut answers, mut picker_shown) = (None, false);
+                for (entity, list, node) in lists.iter(app.world()) {
+                    match list.0 {
+                        ShopRegion::Confirm => answers = Some(entity),
+                        _ => picker_shown = node.display != Display::None,
+                    }
+                }
+                assert!(!picker_shown, "the picker is not drawn behind the answers");
+                let shown = menu_list::probe::shown(app.world(), answers.expect("answers"));
+                let cursor = if selected { 0 } else { 1 };
+                assert_eq!(
+                    shown.iter().map(|row| row.label.as_str()).collect::<Vec<_>>(),
+                    [action, "Cancel"]
+                );
+                for row in &shown {
+                    assert_eq!(row.pointer, row.slot == cursor);
+                    assert_eq!(row.color != theme::TEXT, row.slot == cursor);
                 }
             }
         }
@@ -1591,18 +1573,15 @@ mod tests {
         }
     }
 
-    /// Retail dims or blanks the help bar while a modal Yes/No owns focus; the
-    /// question belongs on the confirm box, not in two places at once.
     #[test]
-    fn the_help_bar_hint_clears_behind_the_confirm_box() {
+    fn the_help_bar_line_stays_behind_the_answers() {
         let snap = SceneSnapshot::default();
         let mut s = ShopScreenState::opened();
         s.enter_list();
-        assert_eq!(help_bar_content(&s, &snap).1, HELP_SELECT_WARE);
+        let listed = help_bar_content(&s, &snap);
+        assert_eq!(listed, Some((SHOP_TITLE.into(), HELP_BUY.into())));
         s.enter_confirm();
-        let (title, hint) = help_bar_content(&s, &snap);
-        assert_eq!(title, "Buy", "the bar still says where you are");
-        assert!(hint.is_empty());
+        assert_eq!(help_bar_content(&s, &snap), listed);
     }
 
     /// The gil box's label and its figure have to agree: while a sell quote is
@@ -1652,19 +1631,85 @@ mod tests {
     }
 
     #[test]
-    fn help_bar_tracks_the_focus() {
+    fn the_picker_has_no_help_bar_and_each_list_names_its_side() {
         let snap = SceneSnapshot::default();
         let mut s = ShopScreenState::opened();
-        assert_eq!(
-            help_bar_content(&s, &snap),
-            (SHOP_TITLE.into(), HELP_BUY.into())
-        );
+        assert_eq!(help_bar_content(&s, &snap), None);
         s.move_menu_cursor(1);
-        assert_eq!(help_bar_content(&s, &snap).1, HELP_SELL);
+        assert_eq!(help_bar_content(&s, &snap), None);
         s.enter_list();
         assert_eq!(
             help_bar_content(&s, &snap),
-            ("Sell".into(), HELP_SELECT_OWN_ITEM.into())
+            Some((SHOP_TITLE.into(), HELP_SELL.into()))
         );
+    }
+
+    #[test]
+    fn the_picker_list_is_drawn_only_while_it_has_focus() {
+        let mut s = ShopScreenState::opened();
+        s.move_menu_cursor(1);
+        let snap = SceneSnapshot {
+            shop: Some(shop_with(&[(0, 4148, 328)])),
+            ..Default::default()
+        };
+        let picker = picker_list(&s, &snap).expect("the picker has focus");
+        assert_eq!(
+            picker.rows.iter().map(|row| row.label.as_str()).collect::<Vec<_>>(),
+            ["Buy", "Sell"]
+        );
+        assert_eq!(picker.cursor, Some(1));
+        assert!(picker.focused);
+        assert!(picker.rows[0].enabled);
+        assert!(!picker.rows[1].enabled, "nothing to sell");
+        s.focus = ShopFocus::List;
+        assert_eq!(picker_list(&s, &snap), None);
+    }
+
+    #[test]
+    fn one_item_needs_no_question_and_a_stack_states_its_total() {
+        let snap = SceneSnapshot::default();
+        let mut s = ShopScreenState::opened();
+        s.enter_list();
+        assert_eq!(confirm_list(&s, &snap), None);
+        s.pending_buy = Some(PendingBuy {
+            shop_index: 0,
+            item_no: 4148,
+            quantity: 1,
+            total_gil: 328,
+        });
+        s.enter_confirm();
+        let one = confirm_list(&s, &snap).expect("the answers have focus");
+        assert_eq!(one.question, None);
+        assert_eq!(
+            one.rows.iter().map(|row| row.label.as_str()).collect::<Vec<_>>(),
+            ["Buy", "Cancel"]
+        );
+        assert_eq!(one.cursor, Some(CONFIRM_YES_SLOT + 1), "opens on Cancel");
+
+        s.pending_buy = Some(PendingBuy {
+            shop_index: 0,
+            item_no: 4148,
+            quantity: 12,
+            total_gil: 3936,
+        });
+        let stack = confirm_list(&s, &snap).expect("the answers have focus");
+        assert_eq!(stack.question, confirm_line(&s, &snap));
+        assert!(stack.question.is_some());
+    }
+
+    #[test]
+    fn a_sale_the_server_has_not_priced_says_so() {
+        let snap = SceneSnapshot {
+            shop: Some(shop_with(&[])),
+            ..Default::default()
+        };
+        let state = ShopScreenState {
+            mode: ShopMode::Sell,
+            focus: ShopFocus::Confirm,
+            ..Default::default()
+        };
+        let list = confirm_list(&state, &snap).expect("the answers have focus");
+        assert_eq!(list.question.as_deref(), Some(APPRAISING));
+        assert_eq!(list.rows[0].label, "Sell");
     }
 }

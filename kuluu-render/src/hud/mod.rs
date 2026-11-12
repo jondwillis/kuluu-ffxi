@@ -407,7 +407,7 @@ impl Plugin for HudPlugin {
                 dialog::update_dialog_options_system,
                 (
                     shop::record_shop_appraisals,
-                    shop::update_shop_panel_system,
+                    shop::update_shop_panel_system.before(menu_list::MenuListSet),
                     shop::update_shop_scrollbar,
                     shop::shop_mouse_hover_system,
                     shop::shop_mouse_click_system,
