@@ -1,0 +1,147 @@
+{
+ "purpose": "Paired re-trial of the 21 slash-command rows that named only the epic kuluu-next-1yjl.",
+ "identity": {
+  "date": "2026-11-12",
+  "reference_commit": "feca21f0",
+  "game": "30261006_0",
+  "reference_profile": "baseline, 1280x720, sound off",
+  "reference_trial": "ref-ep1",
+  "native_binary_sha256": "d848f0e2f8f5c43c6bdccb0c9b110fe05de1016ed1af90ba51c16d8cf13619ee",
+  "native_trial": "nat-ep1",
+  "zone": "Northern San d'Oria (231), outdoors, no party or linkshell"
+ },
+ "rows": [
+  {
+   "command": "/assistj",
+   "both": "'>> /assistj' then '...A command error occurred.'",
+   "status": "matched"
+  },
+  {
+   "command": "/assiste",
+   "both": "'>> /assiste' then '...A command error occurred.'",
+   "status": "matched"
+  },
+  {
+   "command": "/befriend",
+   "both": "'>> /befriend' then '...A command error occurred.'",
+   "status": "matched"
+  },
+  {
+   "command": "/wardrobe2",
+   "both": "two-pane window, title M.Ward. 2 0/80",
+   "status": "matched"
+  },
+  {
+   "command": "/wardrobe3",
+   "both": "two-pane window, title M.Ward. 3 0/80",
+   "status": "matched"
+  },
+  {
+   "command": "/wardrobe4",
+   "both": "two-pane window, title M.Ward. 4 0/80",
+   "status": "matched"
+  },
+  {
+   "command": "/wardrobe5",
+   "both": "two-pane window, title M.Ward. 5 0/80",
+   "status": "matched"
+  },
+  {
+   "command": "/wardrobe6",
+   "both": "two-pane window, title M.Ward. 6 0/80",
+   "status": "matched"
+  },
+  {
+   "command": "/wardrobe7",
+   "both": "two-pane window, title M.Ward. 7 0/80",
+   "status": "matched"
+  },
+  {
+   "command": "/layout",
+   "both": "'>> /layout' then '...A command error occurred.'",
+   "status": "matched"
+  },
+  {
+   "command": "/remodel",
+   "both": "'>> /remodel' then '...A command error occurred.'",
+   "status": "matched"
+  },
+  {
+   "command": "/garden",
+   "both": "'>> /garden' then '...A command error occurred.'",
+   "status": "matched"
+  },
+  {
+   "command": "/ae",
+   "both": "'>> /ae' then '...A command error occurred.'",
+   "status": "matched"
+  },
+  {
+   "command": "/aj",
+   "both": "'>> /aj' then '...A command error occurred.'",
+   "status": "matched"
+  },
+  {
+   "command": "/keyitem",
+   "reference": "opens evitem, no chat line",
+   "native": "prints '/keyitem: not supported yet'",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.22"
+  },
+  {
+   "command": "/quest",
+   "reference": "opens quest00, no chat line",
+   "native": "prints '/quest: not supported yet'",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.22"
+  },
+  {
+   "command": "/mission",
+   "reference": "opens miss00, no chat line",
+   "native": "prints '/mission: not supported yet'",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.22"
+  },
+  {
+   "command": "/regionmap",
+   "reference": "opens cnqframe, no chat line",
+   "native": "prints '/regionmap: not supported yet'",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.22"
+  },
+  {
+   "command": "/besiegemap",
+   "reference": "opens cnqframe, no chat line",
+   "native": "prints '/besiegemap: not supported yet'",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.22"
+  },
+  {
+   "command": "/campaignmap",
+   "reference": "opens cnqframe, no chat line",
+   "native": "prints '/campaignmap: not supported yet'",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.22"
+  },
+  {
+   "command": "/colonizationmap",
+   "reference": "opens cnqframe, no chat line",
+   "native": "prints '/colonizationmap: not supported yet'",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.22"
+  }
+ ],
+ "differences": [
+  {
+   "scenario": "Chat log rows after the sequence",
+   "reference": "only the last command's two lines are drawn",
+   "native": "six lines are drawn",
+   "bead": "kuluu-next-cgwc"
+  }
+ ],
+ "limits": [
+  "No-argument outdoor case only.",
+  "Refusal rows compare text; lettering weight and colour differ slightly.",
+  "The map commands were not compared beyond the menu id."
+ ]
+}

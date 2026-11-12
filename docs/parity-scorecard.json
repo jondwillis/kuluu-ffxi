@@ -29,16 +29,16 @@
   {
    "family": "slash-commands",
    "scenario": "/assistj with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/assiste with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
@@ -92,9 +92,9 @@
   {
    "family": "slash-commands",
    "scenario": "/befriend with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
@@ -387,22 +387,22 @@
    "family": "slash-commands",
    "scenario": "/keyitem with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "bead": "kuluu-next-1yjl.22",
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/quest with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "bead": "kuluu-next-1yjl.22",
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/mission with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "bead": "kuluu-next-1yjl.22",
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
@@ -415,29 +415,29 @@
    "family": "slash-commands",
    "scenario": "/regionmap with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "bead": "kuluu-next-1yjl.22",
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/besiegemap with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "bead": "kuluu-next-1yjl.22",
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/campaignmap with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "bead": "kuluu-next-1yjl.22",
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/colonizationmap with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "bead": "kuluu-next-1yjl.22",
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
@@ -694,44 +694,44 @@
   {
    "family": "slash-commands",
    "scenario": "/wardrobe2 with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/wardrobe3 with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/wardrobe4 with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/wardrobe5 with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/wardrobe6 with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/wardrobe7 with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
@@ -764,23 +764,23 @@
   {
    "family": "slash-commands",
    "scenario": "/layout with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/remodel with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/garden with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
@@ -1863,9 +1863,9 @@
   {
    "family": "slash-commands",
    "scenario": "/ae, outdoors, no party or linkshell",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111-b.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
@@ -1877,9 +1877,9 @@
   {
    "family": "slash-commands",
    "scenario": "/aj, outdoors, no party or linkshell",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl",
-   "evidence": "docs/command-sweep-20261111-b.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/epic-command-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
@@ -2965,6 +2965,13 @@
    "status": "missing",
    "bead": "kuluu-next-f6s0.21.1",
    "evidence": "docs/roe-observations.json"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log rows drawn after a sequence of refused commands",
+   "status": "different",
+   "bead": "kuluu-next-cgwc",
+   "evidence": "docs/epic-command-retrial-20261112.json"
   }
  ]
 }
