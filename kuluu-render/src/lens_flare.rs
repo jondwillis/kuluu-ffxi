@@ -1,6 +1,6 @@
 use bevy::asset::{embedded_asset, AssetServer};
 use bevy::camera::MainPassResolutionOverride;
-use bevy::core_pipeline::{upscaling::upscaling, Core3d, Core3dSystems};
+use bevy::core_pipeline::Core3d;
 use bevy::prelude::*;
 use bevy::render::render_asset::RenderAssets;
 use bevy::render::render_resource::{
@@ -18,6 +18,7 @@ use bevy::render::texture::GpuImage;
 use bevy::render::view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewTarget};
 use bevy::render::{Extract, RenderApp, RenderStartup};
 
+use crate::processed_frame_order::{configure_processed_frame_order, ProcessedFramePass};
 use crate::sun_moon::VanaSky;
 
 // Max lf0x flare elements packed into the uniform chain. The longest retail chain measured
@@ -478,6 +479,7 @@ fn draw_lens_flare(
 
     // Flip only once every input is ready: after the flip the destination must be written.
     let post_process = target.post_process_write();
+    crate::nameplate_final_pass::note_main_texture_flip();
     let bgl = if multisampled_depth {
         &gpu.msaa_bgl
     } else {
@@ -533,12 +535,9 @@ impl Plugin for LensFlarePlugin {
                 .add_systems(RenderStartup, init_lens_flare_pass_gpu)
                 .add_systems(
                     Core3d,
-                    draw_lens_flare
-                        .after(Core3dSystems::PostProcess)
-                        .before(bevy::ui_render::ui_pass)
-                        .before(crate::byte_space_ui::ByteSpaceUiPassSet)
-                        .before(upscaling),
+                    draw_lens_flare.in_set(ProcessedFramePass::LensFlare),
                 );
+            configure_processed_frame_order(render_app);
         }
     }
 }

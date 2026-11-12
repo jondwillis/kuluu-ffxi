@@ -88,6 +88,7 @@ pub mod nameplate;
 pub mod nameplate_billboard;
 pub mod nameplate_color;
 pub mod nameplate_final_pass;
+pub mod processed_frame_order;
 pub mod nameplate_icons;
 pub mod nameplate_marker;
 pub mod nameplate_overlay;

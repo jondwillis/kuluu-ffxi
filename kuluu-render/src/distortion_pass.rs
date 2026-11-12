@@ -11,7 +11,7 @@
 //! the original footprint, and it stays put while the bound alpha track fades coverage in and out.
 //!
 //! Scheduled in Core3d AFTER `Core3dSystems::PostProcess` (bloom/DOF/fog/TAA/tonemapping done) and
-//! before upscaling writes the window — the same bounds as [`crate::nameplate_final_pass`]. It is a
+//! before upscaling writes the window, in its place in [`crate::processed_frame_order`]. It is a
 //! strict no-op unless a distortion field is alive ([`ActiveDistortion`]). While any field is alive,
 //! one exact copy of the processed frame is taken first (fields write main; their displaced samples
 //! must come from untouched pixels), then every live fan draws in one pass.
@@ -25,7 +25,7 @@
 use bevy::platform::time::Instant;
 
 use bevy::asset::{embedded_asset, AssetServer};
-use bevy::core_pipeline::{upscaling::upscaling, Core3d, Core3dSystems};
+use bevy::core_pipeline::Core3d;
 use bevy::mesh::VertexBufferLayout;
 use bevy::prelude::*;
 use bevy::render::render_resource::{
@@ -42,6 +42,8 @@ use bevy::render::render_resource::{
 use bevy::render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery};
 use bevy::render::view::{ExtractedView, ViewTarget};
 use bevy::render::{Extract, RenderApp, RenderStartup};
+
+use crate::processed_frame_order::ProcessedFramePass;
 
 /// The element's built-in local footprint: its center and the four axis endpoints, in the element's
 /// own units before the authored scale. Retail has no other geometry for this element type — that is
@@ -788,12 +790,9 @@ impl Plugin for DistortionPassPlugin {
                 .add_systems(RenderStartup, init_distortion_pass_gpu)
                 .add_systems(
                     Core3d,
-                    draw_distortion_fields
-                        .after(Core3dSystems::PostProcess)
-                        .before(bevy::ui_render::ui_pass)
-                        .before(crate::byte_space_ui::ByteSpaceUiPassSet)
-                        .before(upscaling),
+                    draw_distortion_fields.in_set(ProcessedFramePass::Distortion),
                 );
+            crate::processed_frame_order::configure_processed_frame_order(render_app);
         }
     }
 }

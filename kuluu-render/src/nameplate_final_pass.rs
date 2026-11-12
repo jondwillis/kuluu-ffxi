@@ -15,7 +15,7 @@
 //! texture instead: scheduled in the Core3d sub-schedule AFTER all of
 //! `Core3dSystems::PostProcess` (bloom/DOF/fog/TAA/tonemapping are done —
 //! "ignore the effects" is structural, not opt-in) and BEFORE `upscaling`
-//! writes the window. Scene depth survives from the main pass
+//! writes the window, at the end of [`crate::processed_frame_order`]. Scene depth survives from the main pass
 //! (`StoreOp::Load`, no re-clear), so walls still occlude plates; plate
 //! entities keep their layer-4 marker + unit-quad mesh (core_3d skips them —
 //! the operator camera's render layers exclude 4); and
@@ -44,9 +44,7 @@ use std::sync::Mutex;
 
 use bevy::asset::{embedded_asset, AssetServer, Handle};
 use bevy::camera::MainPassResolutionOverride;
-use bevy::core_pipeline::{
-    core_3d::CORE_3D_DEPTH_FORMAT, upscaling::upscaling, Core3d, Core3dSystems,
-};
+use bevy::core_pipeline::{core_3d::CORE_3D_DEPTH_FORMAT, Core3d};
 use bevy::image::Image;
 use bevy::math::{FloatOrd, Mat4, Vec2, Vec3};
 use bevy::mesh::VertexBufferLayout;
@@ -76,6 +74,7 @@ use bevy::render::{
 
 use crate::camera::OperatorCamera;
 use crate::nameplate_billboard::NameplateBillboard;
+use crate::processed_frame_order::ProcessedFramePass;
 
 /// Per-plate uniform. Byte layout must match nameplate_final.wesl `PlateUniform`:
 /// model mat4 @ 0 (64 B), fade alpha f32 @ 64, padded to [`PLATE_UNIFORM_SIZE`].
@@ -504,6 +503,12 @@ pub struct NameplateFrameSnap {
     pub operator_cam: bool,
     /// The draw stage reached the operator view this tick.
     pub reached_draw: bool,
+    /// Times another pass flipped the operator view's main texture this
+    /// tick, counted when that pass ran.
+    pub main_flips: u32,
+    /// The value of `main_flips` when the plate pass ran. Nonzero means a
+    /// flipping pass ran first on the CPU this tick.
+    pub main_flips_before_draw: u32,
     /// Farthest plate (first in blend order) clip position. ndc xy inside
     /// [-1, 1] with w > 0 = on screen and in front of the camera.
     pub far_ndc_x: f32,
@@ -544,6 +549,8 @@ impl Default for NameplateFrameSnap {
             samples: 0,
             operator_cam: false,
             reached_draw: false,
+            main_flips: 0,
+            main_flips_before_draw: 0,
             far_ndc_x: 0.0,
             far_ndc_y: 0.0,
             far_w: 0.0,
@@ -565,6 +572,21 @@ pub struct NameplatePassDebug {
     pub frame: u64,
     pub cur: NameplateFrameSnap,
     pub prev: NameplateFrameSnap,
+    /// Completed ticks in which plates were drawn.
+    pub drawn_ticks: u64,
+    /// Of those, ticks in which a pass flipped the main texture.
+    pub flip_ticks: u64,
+    /// Of those, ticks in which the flip ran before the plate pass.
+    pub flip_first_ticks: u64,
+}
+
+/// Called by a pass on the operator view when it flips the view's main
+/// texture, so the debug record can tell which pass ran first.
+pub fn note_main_texture_flip() {
+    let mut dbg = NAMEPLATE_PASS_DEBUG
+        .lock()
+        .unwrap_or_else(|p| p.into_inner());
+    dbg.cur.main_flips += 1;
 }
 
 /// All-zero snapshot (the pass has not produced a tick yet) — const so the
@@ -584,6 +606,8 @@ const NAMEPLATE_SNAP_ZERO: NameplateFrameSnap = NameplateFrameSnap {
     samples: 0,
     operator_cam: false,
     reached_draw: false,
+    main_flips: 0,
+    main_flips_before_draw: 0,
     far_ndc_x: 0.0,
     far_ndc_y: 0.0,
     far_w: 0.0,
@@ -596,6 +620,9 @@ const NAMEPLATE_SNAP_ZERO: NameplateFrameSnap = NameplateFrameSnap {
     bb_despawned: 0,
 };
 
+/// Ticks between two debug log lines of the pass order counters.
+const PASS_ORDER_LOG_TICKS: u64 = 120;
+
 /// Render-thread owned; read by the main-world HUD update — a Mutex, not
 /// atomics, so the snapshot stays one readable struct. Not held across a
 /// system boundary.
@@ -603,6 +630,9 @@ pub static NAMEPLATE_PASS_DEBUG: Mutex<NameplatePassDebug> = Mutex::new(Nameplat
     frame: 0,
     cur: NAMEPLATE_SNAP_ZERO,
     prev: NAMEPLATE_SNAP_ZERO,
+    drawn_ticks: 0,
+    flip_ticks: 0,
+    flip_first_ticks: 0,
 });
 
 /// ExtractSchedule (render sub-app): snapshot the main-world billboards — pose,
@@ -635,6 +665,20 @@ fn extract_nameplates(
             .unwrap_or_else(|p| p.into_inner());
         dbg.prev = dbg.cur;
         dbg.frame += 1;
+        if dbg.prev.draws > 0 {
+            dbg.drawn_ticks += 1;
+            dbg.flip_ticks += u64::from(dbg.prev.main_flips > 0);
+            dbg.flip_first_ticks += u64::from(dbg.prev.main_flips_before_draw > 0);
+        }
+        if dbg.frame.is_multiple_of(PASS_ORDER_LOG_TICKS) {
+            tracing::debug!(
+                ticks = dbg.frame,
+                drawn = dbg.drawn_ticks,
+                flipped = dbg.flip_ticks,
+                flipped_first = dbg.flip_first_ticks,
+                "nameplate pass order"
+            );
+        }
         dbg.cur = NameplateFrameSnap::default();
         dbg.cur.operator_cam = data.operator_cam.is_some();
     }
@@ -1022,6 +1066,7 @@ fn draw_nameplate_final_pass(
             .lock()
             .unwrap_or_else(|p| p.into_inner());
         dbg.cur.reached_draw = true;
+        dbg.cur.main_flips_before_draw = dbg.cur.main_flips;
         dbg.cur.samples = samples;
     }
 
@@ -1134,16 +1179,12 @@ fn init_nameplate_pass_gpu(
 /// pipeline compile failure, ...) hits bevy's default handler and quits the
 /// app with full detail — failures have to crash loudly, not get swallowed.
 ///
-/// The draw system orders after every post effect (bloom/DOF/fog/TAA/tonemapping
-/// all live in or before the PostProcess set — verified against bevy 0.19
-/// sources) and before upscaling writes the window, per-camera (once per
-/// Camera3d, gated to the operator inside). It also orders before `ui_pass`:
-/// bevy's UI composite is scheduled `.after(Core3dSystems::PostProcess).before(upscaling)`
-/// — the exact same bounds as the draw system (bevy_ui_render 0.19,
-/// render_pass::ui_pass). With no explicit edge between them the two ran in
-/// arbitrary order and plates could land on top of the HUD. Ordering before
-/// ui_pass composites the UI over the plates, so nameplates do not overwrite
-/// menus/HUD.
+/// The draw system is the last member of
+/// [`crate::processed_frame_order::ProcessedFramePass`]: after every post
+/// effect and after the passes that flip or rewrite the processed frame,
+/// before the interface passes and before upscaling writes the window. It
+/// runs once per Camera3d and is gated to the operator inside. The interface
+/// composites over the plates, so nameplates do not overwrite menus or HUD.
 pub struct NameplateFinalPassPlugin;
 
 impl Plugin for NameplateFinalPassPlugin {
@@ -1161,12 +1202,9 @@ impl Plugin for NameplateFinalPassPlugin {
                 )
                 .add_systems(
                     Core3d,
-                    draw_nameplate_final_pass
-                        .after(Core3dSystems::PostProcess)
-                        .before(bevy::ui_render::ui_pass)
-                        .before(crate::byte_space_ui::ByteSpaceUiPassSet)
-                        .before(upscaling),
+                    draw_nameplate_final_pass.in_set(ProcessedFramePass::Nameplates),
                 );
+            crate::processed_frame_order::configure_processed_frame_order(render_app);
         }
     }
 }
