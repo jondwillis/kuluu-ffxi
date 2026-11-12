@@ -3892,6 +3892,12 @@ fn examine_message_renders_checker_name() {
         .expect("Examine decodes");
     assert_eq!(line.text, "Daisy examines you.");
     assert_eq!(line.sender, "Daisy");
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(208)
+        }
+    );
 }
 
 #[test]
@@ -4364,14 +4370,22 @@ fn hex(bytes: &[u8]) -> String {
 /// (docs/option-command-observations.json).
 #[test]
 fn option_packets_equal_the_reference_bytes() {
-    assert_eq!(
-        hex(&codec::build_subpacket_auto_target(0x0062, false)),
-        "dc0a620000400000000000000000000001000000"
-    );
-    assert_eq!(
-        hex(&codec::build_subpacket_auto_target(0x006b, true)),
-        "dc0a6b0000400000000000000000000002000000"
-    );
+    use crate::state::ConfigFlag;
+    for (flag, raise, sync, want) in [
+        (ConfigFlag::NoAutoTarget, true, 0x0062, "dc0a620000400000000000000000000001000000"),
+        (ConfigFlag::NoAutoTarget, false, 0x006b, "dc0a6b0000400000000000000000000002000000"),
+        (ConfigFlag::Anonymous, true, 0x001d, "dc0a1d0004000000000000000000000001000000"),
+        (ConfigFlag::Anonymous, false, 0x0028, "dc0a280004000000000000000000000002000000"),
+        (ConfigFlag::HideHeadgear, true, 0x006f, "dc0a6f0000000008000000000000000001000000"),
+        (ConfigFlag::Away, true, 0x00af, "dc0aaf0002000000000000000000000001000000"),
+        (ConfigFlag::Away, false, 0x00cb, "dc0acb0002000000000000000000000002000000"),
+        (ConfigFlag::Mentor, true, 0x0103, "dc0a030100000002000000000000000001000000"),
+    ] {
+        assert_eq!(
+            hex(&codec::build_subpacket_config_flags(sync, flag.bits(), raise)),
+            want
+        );
+    }
     assert_eq!(
         hex(&codec::build_subpacket_job_mastery_display(0x00b5, false)),
         "1b05b50000000000"
@@ -4389,6 +4403,26 @@ fn option_packets_equal_the_reference_bytes() {
         let packet = build_subpacket_action(sync, 7, 0x0400, &kind, false).unwrap();
         assert_eq!(hex(&packet), want);
     }
+}
+
+/// The search comment packets of the reference trial, sync and session time
+/// included (docs/social-status-observations.json).
+#[test]
+fn search_comment_packets_equal_the_reference_bytes() {
+    let tail = "0000000013def56a57494e01ff0f0000ff0f000073000000";
+    let empty = codec::build_subpacket_search_comment(0x0100, &Default::default(), 0x6af5_de13);
+    assert_eq!(hex(&empty), format!("e04c0001{}{tail}", "00".repeat(124)));
+
+    let lines = [
+        "The quick brown fox jumps over the lazy ".to_owned(),
+        String::new(),
+        "ccc".to_owned(),
+    ];
+    let packet = codec::build_subpacket_search_comment(0x0100, &lines, 0x6af5_de13);
+    let mut text = format!("{:<40}{:<40}{:<43}", lines[0], "", "ccc").into_bytes();
+    text.push(0);
+    assert_eq!(hex(&packet), format!("e04c0001{}{tail}", hex(&text)));
+    assert_eq!(packet.len(), 152);
 }
 
 #[test]

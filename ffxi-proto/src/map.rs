@@ -126,9 +126,14 @@ pub mod c2s {
 
     pub const REQ_LOGOUT: u16 = 0x0E7;
 
-    // Sent by the pinned reference for `/autotarget off` and `on`
-    // (docs/option-command-observations.json).
+    // Raises or lowers flags of the character's config word. Sent by the
+    // pinned reference for `/autotarget`, `/anon`, `/away` and their kin
+    // (docs/social-status-observations.json).
     pub const CONFIG_FLAGS: u16 = 0x0DC;
+
+    // Registers the search comment. Sent by the pinned reference for
+    // `/seacomup` (docs/social-status-observations.json).
+    pub const SEARCH_COMMENT: u16 = 0x0E0;
 
     // Sent by the pinned reference for `/jobmasterdisp off` and `on`
     // (docs/option-command-observations.json).
@@ -586,6 +591,11 @@ pub mod s2c {
     pub const MISCDATA: u16 = 0x063;
 
     pub const SYSTEMMES: u16 = 0x053;
+
+    // The character's whole config word, sent at zone entry and after each
+    // c2s CONFIG_FLAGS (docs/social-status-observations.json). The same
+    // packet carries the linkshell bypass field read in `self_chat`.
+    pub const CONFIG_FLAGS: u16 = 0x0B4;
 
     // GP_SERV_COMMAND_EVENTUCOFF, vendor/server/src/map/packets/s2c/0x052_eventucoff.h.
     // Mode 4 (Fishing) releases the fishing event lock — sent on a rejected cast or at the

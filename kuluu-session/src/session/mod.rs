@@ -29,7 +29,8 @@ use spell_recasts::{ReceivedSpellRecasts, SpellMetadata};
 pub(crate) use codec::*;
 pub use codec::{
     build_subpacket_action, build_subpacket_auc_ask_commit, build_subpacket_auc_bid,
-    build_subpacket_auto_target, build_subpacket_job_mastery_display,
+    build_subpacket_config_flags, build_subpacket_job_mastery_display,
+    build_subpacket_search_comment,
     build_subpacket_auc_info, build_subpacket_auc_lot_cancel, build_subpacket_auc_lot_check,
     build_subpacket_auc_lot_in, build_subpacket_auc_work_check, build_subpacket_bazaar_buy,
     build_subpacket_bazaar_exit, build_subpacket_bazaar_list, build_subpacket_buffcancel,
@@ -1595,6 +1596,8 @@ fn handle_sub_packet(
                             hp_pct: None,
                             allegiance: None,
                             new_character: None,
+                            anonymous: None,
+                            away: None,
                         });
                     }
                 }
@@ -1631,6 +1634,8 @@ fn handle_sub_packet(
                         hp_pct: Some(pet.hp_pct),
                         allegiance: None,
                         new_character: None,
+                        anonymous: None,
+                        away: None,
                     });
                 }
             }
@@ -1843,6 +1848,8 @@ fn handle_sub_packet(
                         hp_pct: None,
                         allegiance: Some(cs.allegiance),
                         new_character: Some(cs.new_character),
+                        anonymous: Some(cs.anonymous),
+                        away: Some(cs.away),
                     });
                 }
             }
@@ -2148,17 +2155,24 @@ fn handle_sub_packet(
                         server_ts: 0,
                     },
                 });
-            } else if let Ok(text) =
-                std::str::from_utf8(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
-            {
-                let line = ChatLine {
-                    spans: Vec::new(),
-                    channel: ChatChannel::System,
-                    sender: "<server>".into(),
-                    text: text.trim_end_matches('\0').to_string(),
-                    server_ts: 0,
+            } else if let Some(lines) = std_message_number(sub.data).and_then(|message_id| {
+                // The reference printed messages 260 and 261 as the installed
+                // system-table entries of the same number.
+                let message = decode::SystemMessage {
+                    para: 0,
+                    para2: 0,
+                    message_id,
                 };
-                let _ = event_tx.send(AgentEvent::ChatLine { line });
+                sysmes.system_message(&message, self_char_name)
+            }) {
+                for line in lines {
+                    let _ = event_tx.send(AgentEvent::ChatLine { line });
+                }
+            } else {
+                tracing::debug!(
+                    message = ?std_message_number(sub.data),
+                    "s2c 0x009 message without an installed entry"
+                );
             }
         }
         s2c::EQUIP_INSPECT => match decode::EquipInspect::decode(sub.data) {
@@ -2187,6 +2201,15 @@ fn handle_sub_packet(
         },
         s2c::INSPECT_MESSAGE => match decode::InspectMessage::decode(sub.data) {
             Ok(m) => {
+                tracing::debug!(name = %m.name, own = m.own, "s2c 0x0CA inspect message");
+                // The server also sends the player's own message at zone
+                // entry, and the reference prints no title line for it.
+                if let Some(line) = (!m.own)
+                    .then(|| sysmes.title_line(&m.name, m.title))
+                    .flatten()
+                {
+                    let _ = event_tx.send(AgentEvent::ChatLine { line });
+                }
                 let _ = event_tx.send(AgentEvent::CheckMessageReceived {
                     name: m.name,
                     message: m.message,
@@ -3073,6 +3096,17 @@ async fn keepalive_loop(
         std::collections::BTreeMap::new();
 
     let mut is_healing = false;
+
+    // The character's config word as s2c 0x0B4 last reported it. A toggle
+    // command reads it.
+    let mut config_flags: u32 = 0;
+    let mut search_comment: [String; 3] = Default::default();
+    // The comment as last sent. The reference sent an unchanged comment
+    // again only while it was empty.
+    let mut search_comment_sent: Option<[String; 3]> = None;
+    let session_started_unix = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| since.as_secs() as u32);
 
     let mut last_keepalive_pos: Vec3 = self_pos.pos;
 
@@ -4020,14 +4054,43 @@ async fn keepalive_loop(
                             });
                         }
                     }
-                    Some(AgentCommand::SetAutoTarget { enabled }) => {
-                        let payload = build_subpacket_auto_target(sub_seq, enabled);
+                    Some(AgentCommand::SetConfigFlag { flag, change }) => {
+                        let raise = change.raises(flag, config_flags);
+                        let payload = build_subpacket_config_flags(sub_seq, flag.bits(), raise);
                         sub_seq = sub_seq.wrapping_add(1);
                         if let Err(e) = map
                             .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
                             .await
                         {
-                            tracing::warn!(error = %e, enabled, "auto-target send failed");
+                            tracing::warn!(error = %e, ?flag, raise, "config flag send failed");
+                        }
+                    }
+                    Some(AgentCommand::SetSearchCommentLine { line, text }) => {
+                        if let Some(slot) = search_comment.get_mut(usize::from(line)) {
+                            *slot = text
+                                .chars()
+                                .filter(char::is_ascii)
+                                .take(codec::SEARCH_COMMENT_LINE_LEN)
+                                .collect();
+                        }
+                    }
+                    Some(AgentCommand::RegisterSearchComment) => {
+                        let empty = search_comment.iter().all(String::is_empty);
+                        if empty || search_comment_sent.as_ref() != Some(&search_comment) {
+                            let payload = build_subpacket_search_comment(
+                                sub_seq,
+                                &search_comment,
+                                session_started_unix,
+                            );
+                            sub_seq = sub_seq.wrapping_add(1);
+                            if let Err(e) = map
+                                .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                                .await
+                            {
+                                tracing::warn!(error = %e, "search comment send failed");
+                            } else {
+                                search_comment_sent = Some(search_comment.clone());
+                            }
                         }
                     }
                     Some(AgentCommand::SetJobMasteryDisplay { shown }) => {
@@ -5743,6 +5806,12 @@ async fn keepalive_loop(
                                 }
                             }
 
+                            if sub.opcode == ffxi_proto::map::s2c::CONFIG_FLAGS {
+                                if let Some(word) = sub.data.get(0..4) {
+                                    config_flags = u32::from_le_bytes(word.try_into().unwrap());
+                                }
+                            }
+
                             if sub.opcode == ffxi_proto::map::s2c::CHAR_PC {
                                 if let Ok(head) = decode::PosHead::decode(sub.data) {
                                     let send_flag = sub.data.get(6).copied().unwrap_or(0);
@@ -6910,15 +6979,20 @@ fn decode_party_invitation(data: &[u8]) -> Option<String> {
     (!name.is_empty()).then_some(name)
 }
 
-/// Party-related MsgStd texts carried by s2c 0x009
-/// (vendor/server/src/map/enums/msg_std.h).
-fn std_message_party_text(data: &[u8]) -> Option<&'static str> {
+/// The message number of an s2c 0x009 body.
+fn std_message_number(data: &[u8]) -> Option<u16> {
     const MES_NO_OFFSET: usize = 6;
-    let mes_no = u16::from_le_bytes(
+    Some(u16::from_le_bytes(
         data.get(MES_NO_OFFSET..MES_NO_OFFSET + 2)?
             .try_into()
             .ok()?,
-    );
+    ))
+}
+
+/// Party-related MsgStd texts carried by s2c 0x009
+/// (vendor/server/src/map/enums/msg_std.h).
+fn std_message_party_text(data: &[u8]) -> Option<&'static str> {
+    let mes_no = std_message_number(data)?;
     Some(match mes_no {
         11 => "Your invitation was declined.",
         12 => "That person is a party member.",
@@ -6950,6 +7024,7 @@ fn party_invite_target(
 // vendor/server/src/map/enums/msg_std.h MsgStd Examine — "<name> examines you.", sent to
 // the checked PC via 0x009 (vendor/server/src/map/packets/c2s/0x0dd_equip_inspect.cpp GP_CLI_COMMAND_EQUIP_INSPECT::process).
 const MSG_STD_EXAMINE: u16 = 89;
+const EXAMINE_LOG_MODE: u8 = 208;
 
 // s2c 0x009 GP_SERV_COMMAND_MESSAGE body: UniqueNo u32 @0, ActIndex u16 @4,
 // MesNo u16 @6, Attr u8 @8 (vendor/server/src/map/packets/s2c/0x009_message.h GP_SERV_COMMAND_MESSAGE UniqueNo).
@@ -6975,7 +7050,11 @@ fn decode_std_message_examine(
     let name = name_for_id(unique_no, name_cache);
     Some(ChatLine {
         spans: Vec::new(),
-        channel: ChatChannel::System,
+        // The installed system entry of this number selects log mode 208,
+        // the colour the reference drew the line in.
+        channel: ChatChannel::GameMessage {
+            log_mode: Some(EXAMINE_LOG_MODE),
+        },
         sender: name.clone(),
         text: format!("{name} examines you."),
         server_ts: 0,

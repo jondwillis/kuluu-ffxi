@@ -59,6 +59,7 @@ pub mod vtable;
 pub mod weather;
 pub mod zone_dat;
 pub mod zone_interaction;
+pub mod xistring;
 pub mod zone_short_names;
 
 pub use archive::{discover_overlays, excode_client_at, DatLocation, DatRoot};

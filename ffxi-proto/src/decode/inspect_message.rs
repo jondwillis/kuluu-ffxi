@@ -14,6 +14,9 @@ pub struct InspectMessage {
     /// `DesignationNo` — the target's equipped title id (`profile.title`).
     pub title: u32,
     pub bazaar: bool,
+    /// `MyFlag`. Clear in the answers the pinned reference received for a
+    /// check on another player (docs/social-status-observations.json).
+    pub own: bool,
     pub race: u8,
 }
 
@@ -29,6 +32,7 @@ impl InspectMessage {
     // `uint8 BazaarFlag:1; uint8 MyFlag:1; uint8 Race:6` — little-endian
     // bitfields allocate from the low bit (0x0ca_inspect_message.h GP_SERV_COMMAND_INSPECT_MESSAGE).
     const BAZAAR_FLAG: u8 = 1 << 0;
+    const OWN_FLAG: u8 = 1 << 1;
     const RACE_SHIFT: u32 = 2;
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
@@ -47,6 +51,7 @@ impl InspectMessage {
                     .unwrap(),
             ),
             bazaar: flags & Self::BAZAAR_FLAG != 0,
+            own: flags & Self::OWN_FLAG != 0,
             race: flags >> Self::RACE_SHIFT,
         })
     }
@@ -81,6 +86,19 @@ mod tests {
         assert_eq!(m.name, "Aliya");
         assert_eq!(m.title, 315);
         assert!(m.bazaar);
+        assert!(m.own);
+        assert_eq!(m.race, 1);
+    }
+
+    #[test]
+    fn the_reference_check_answer_is_not_the_players_own() {
+        // Flags, name and title as the pinned reference received them for a
+        // check on Shadenative (docs/social-status-observations.json).
+        let m = InspectMessage::decode(&body("", "Shadenative", 0xCE, 0x05)).expect("decode");
+        assert_eq!(m.name, "Shadenative");
+        assert_eq!(m.title, 0xCE);
+        assert!(m.bazaar);
+        assert!(!m.own);
         assert_eq!(m.race, 1);
     }
 

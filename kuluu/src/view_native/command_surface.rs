@@ -188,6 +188,12 @@ pub mod system_message {
     /// "There are no party members." The reference adds it to a party chat
     /// line sent outside a party (docs/command-sweep-20261111-b.json).
     pub const NO_PARTY_MEMBERS: u16 = 36;
+    /// "Your Friend List online status has been changed to "Online.""
+    pub const FRIEND_LIST_ONLINE: u16 = 118;
+    /// The same line for "Away."
+    pub const FRIEND_LIST_AWAY: u16 = 119;
+    /// The same line for "Invisible."
+    pub const FRIEND_LIST_INVISIBLE: u16 = 121;
     /// "Auto-target: ON."
     pub const AUTO_TARGET_ON: u16 = 127;
     /// "Auto-target: OFF."

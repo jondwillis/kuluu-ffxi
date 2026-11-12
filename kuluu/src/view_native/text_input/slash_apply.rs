@@ -120,6 +120,13 @@ pub(super) fn apply_slash_outcome(
                 receipt.attack_on_submitted = attack_on;
             }
         }
+        SlashOutcome::CommandWithFeedback { command, feedback } => {
+            if let Err(e) = cmd_tx.try_send(command) {
+                push_system_chat_line(scene_state, format!("command dropped (channel issue): {e}"));
+            } else {
+                slash_writers.feedback.write(CommandFeedbackEmitted(feedback));
+            }
+        }
         SlashOutcome::Commands(cmds) => {
             for cmd in cmds {
                 if let Some(toast) = reqlogout_ack_text(&cmd) {

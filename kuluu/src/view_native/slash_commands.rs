@@ -2,11 +2,14 @@ use bevy::prelude::{App, Plugin, Resource};
 use kuluu_render::Preset;
 use kuluu_snapshot::{Entity as WireEntity, Vec3 as WireVec3};
 
-use kuluu_session::state::{ActionKind, AgentCommand, CheckKind, HealMode, ReqLogoutKind};
+use kuluu_session::state::{
+    ActionKind, AgentCommand, CheckKind, ConfigFlag, FlagChange, HealMode, ReqLogoutKind,
+};
 
 use crate::view_native::client_options::{OptionCommand, OptionRequest, Switch};
 use crate::view_native::command_surface::{
-    self, error_message, CommandFeedback, CommandSet, CommandSurface, MessageResource, Surface,
+    self, error_message, system_message, CommandFeedback, CommandSet, CommandSurface,
+    MessageResource, Surface,
     EXTENSION_HELP_NAMES, EXTENSION_PREFIX, FIRST_PARTY_OWNER,
 };
 
@@ -233,6 +236,139 @@ pub(crate) const OPTION_COMMANDS: &[Command] = option_commands![
     (["groundtargetst"], OptionCommand::SubtargetStep, "[1-100]", "set the ground-target cursor step"),
     (["layoutctrl"], OptionCommand::LayoutControl, "", "report the layout control style"),
 ];
+
+/// A command that raises, lowers or toggles one config flag. The reference
+/// toggled for the command alone and sent nothing for a word other than `on`
+/// or `off` (docs/social-status-observations.json).
+fn config_flag_switch(c: &SlashCtx, flag: ConfigFlag, on: FlagChange, off: FlagChange) -> SlashOutcome {
+    let change = match c.rest.split_whitespace().next() {
+        None => FlagChange::Toggle,
+        Some("on") => on,
+        Some("off") => off,
+        Some(_) => return SILENT,
+    };
+    SlashOutcome::Command(AgentCommand::SetConfigFlag { flag, change })
+}
+
+/// A Friend List status command. Every form sends the away flag and prints
+/// the client's own line, whatever the flag was.
+fn friend_list_status(change: FlagChange, line: u16) -> SlashOutcome {
+    SlashOutcome::CommandWithFeedback {
+        command: AgentCommand::SetConfigFlag {
+            flag: ConfigFlag::Away,
+            change,
+        },
+        feedback: CommandFeedback::game_message(MessageResource::System, line),
+    }
+}
+
+/// `/seacom <1-3> [text]` sets or clears one line of the search comment and
+/// prints nothing. The reference answered a missing, zero or non-numeric
+/// line with the command error and a 4 with nothing.
+fn search_comment_line(c: &SlashCtx) -> SlashOutcome {
+    let rest = c.rest.trim_start();
+    let (word, text) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
+    match word.parse::<u8>() {
+        Ok(line @ 1..=3) => SlashOutcome::Command(AgentCommand::SetSearchCommentLine {
+            line: line - 1,
+            text: text.trim_start().to_owned(),
+        }),
+        Ok(0) | Err(_) => command_error(c),
+        Ok(_) => SILENT,
+    }
+}
+
+/// Commands that change how other players see the character, and the search
+/// comment commands (docs/social-status-observations.json). The server prints
+/// the `/anonymous` and `/displayhead` lines when the flag changes.
+pub(crate) const SOCIAL_STATUS_COMMANDS: &[Command] = &[
+    Command {
+        names: &["anonymous"],
+        set: CommandSet::Retail,
+        usage: "[on|off]",
+        summary: "hide your job and level from other players",
+        handler: |c| config_flag_switch(c, ConfigFlag::Anonymous, FlagChange::Raise, FlagChange::Lower),
+    },
+    Command {
+        names: &["displayhead"],
+        set: CommandSet::Retail,
+        usage: "[on|off]",
+        summary: "show or hide your headgear",
+        handler: |c| config_flag_switch(c, ConfigFlag::HideHeadgear, FlagChange::Lower, FlagChange::Raise),
+    },
+    Command {
+        names: &["mentor"],
+        set: CommandSet::Retail,
+        usage: "[on|off]",
+        summary: "show or hide your mentor status",
+        handler: |c| config_flag_switch(c, ConfigFlag::Mentor, FlagChange::Raise, FlagChange::Lower),
+    },
+    Command {
+        names: &["online"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "set your Friend List status to Online",
+        handler: |_| friend_list_status(FlagChange::Lower, system_message::FRIEND_LIST_ONLINE),
+    },
+    Command {
+        names: &["away"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "set your Friend List status to Away",
+        handler: |_| friend_list_status(FlagChange::Raise, system_message::FRIEND_LIST_AWAY),
+    },
+    Command {
+        names: &["hide"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "set your Friend List status to Invisible",
+        handler: |_| friend_list_status(FlagChange::Lower, system_message::FRIEND_LIST_INVISIBLE),
+    },
+    Command {
+        names: &["seacom"],
+        set: CommandSet::Retail,
+        usage: "<1-3> [text]",
+        summary: "set one line of your search comment",
+        handler: search_comment_line,
+    },
+    Command {
+        names: &["seacomup"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "register your search comment",
+        handler: |c| {
+            if !c.rest.trim().is_empty() {
+                return command_error(c);
+            }
+            SlashOutcome::CommandWithFeedback {
+                command: AgentCommand::RegisterSearchComment,
+                feedback: CommandFeedback::game_message(
+                    MessageResource::Notices,
+                    SEARCH_COMMENT_REGISTERED,
+                ),
+            }
+        },
+    },
+];
+
+/// "Registration successful."
+const SEARCH_COMMENT_REGISTERED: u16 = 225;
+
+/// Owns the social status and search comment words: registers
+/// [`SOCIAL_STATUS_COMMANDS`] with the shared dispatcher. The session holds
+/// the flag word and the comment; omitting the plugin leaves the words
+/// unclaimed.
+pub struct SocialStatusPlugin;
+
+impl Plugin for SocialStatusPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Social status", SOCIAL_STATUS_COMMANDS)
+            .unwrap_or_else(|e| panic!("SocialStatusPlugin: {e}"));
+    }
+}
 
 pub(crate) const HELP_DESK_COMMANDS: &[Command] = &[
     Command {
@@ -1260,6 +1396,11 @@ pub enum SlashOutcome {
     },
     Command(AgentCommand),
     Commands(Vec<AgentCommand>),
+    /// A command whose line the client prints itself as it sends.
+    CommandWithFeedback {
+        command: AgentCommand,
+        feedback: CommandFeedback,
+    },
 
     FishingAttempt(kuluu_render::fishing_spot::FishingGate),
 
@@ -1496,6 +1637,9 @@ pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
     registry.register("Party", PARTY_COMMANDS).unwrap();
     registry.register("Help Desk", HELP_DESK_COMMANDS).unwrap();
     registry.register("Options", OPTION_COMMANDS).unwrap();
+    registry
+        .register("Social status", SOCIAL_STATUS_COMMANDS)
+        .unwrap();
     registry
 }
 
@@ -3797,6 +3941,136 @@ mod tests {
             SlashOutcome::Command(AgentCommand::PartyRespond { accept: true })
         ));
         assert!(render_help_with(&test_surface(), registry, Surface::Retail).contains("[Party]"));
+    }
+
+    fn flag(flag: ConfigFlag, change: FlagChange) -> AgentCommand {
+        AgentCommand::SetConfigFlag { flag, change }
+    }
+
+    /// The forms of docs/social-status-observations.json. `None` is a form
+    /// that sent nothing and printed nothing.
+    #[test]
+    fn social_status_forms_send_what_the_reference_sent() {
+        use ConfigFlag::{Anonymous, HideHeadgear, Mentor};
+        use FlagChange::{Lower, Raise, Toggle};
+        let mut app = App::new();
+        app.add_plugins(SocialStatusPlugin);
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        let rows: [(&str, Option<AgentCommand>); 13] = [
+            ("/anonymous", Some(flag(Anonymous, Toggle))),
+            ("/anonymous on", Some(flag(Anonymous, Raise))),
+            ("/anonymous off", Some(flag(Anonymous, Lower))),
+            ("/anonymous zzz", None),
+            ("/displayhead", Some(flag(HideHeadgear, Toggle))),
+            ("/displayhead on", Some(flag(HideHeadgear, Lower))),
+            ("/displayhead off", Some(flag(HideHeadgear, Raise))),
+            ("/displayhead zzz", None),
+            ("/mentor", Some(flag(Mentor, Toggle))),
+            ("/mentor on", Some(flag(Mentor, Raise))),
+            ("/mentor off", Some(flag(Mentor, Lower))),
+            ("/mentor zzz", None),
+            ("/seacom 4 ddd", None),
+        ];
+        for (line, want) in rows {
+            let got = parse_with_registry(line, registry);
+            match want {
+                Some(want) => assert!(
+                    matches!(&got, SlashOutcome::Command(command) if format!("{command:?}") == format!("{want:?}")),
+                    "{line}"
+                ),
+                None => assert!(
+                    matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                    "{line}"
+                ),
+            }
+        }
+    }
+
+    #[test]
+    fn friend_list_status_forms_send_the_away_flag_and_print_their_line() {
+        let mut app = App::new();
+        app.add_plugins(SocialStatusPlugin);
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        for (line, change, entry) in [
+            ("/away", FlagChange::Raise, system_message::FRIEND_LIST_AWAY),
+            ("/away zzz", FlagChange::Raise, system_message::FRIEND_LIST_AWAY),
+            ("/online", FlagChange::Lower, system_message::FRIEND_LIST_ONLINE),
+            ("/hide", FlagChange::Lower, system_message::FRIEND_LIST_INVISIBLE),
+        ] {
+            let SlashOutcome::CommandWithFeedback { command, feedback } =
+                parse_with_registry(line, registry)
+            else {
+                panic!("{line}");
+            };
+            assert!(
+                matches!(
+                    command,
+                    AgentCommand::SetConfigFlag { flag: ConfigFlag::Away, change: got } if got == change
+                ),
+                "{line}"
+            );
+            assert_eq!(
+                feedback,
+                CommandFeedback::game_message(MessageResource::System, entry),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn search_comment_forms_follow_the_reference() {
+        let mut app = App::new();
+        app.add_plugins(SocialStatusPlugin);
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        for (line, want_line, want_text) in [
+            ("/seacom 1 aaa", 0, "aaa"),
+            ("/seacom 3 two words", 2, "two words"),
+            ("/seacom 2", 1, ""),
+        ] {
+            assert!(
+                matches!(
+                    parse_with_registry(line, registry),
+                    SlashOutcome::Command(AgentCommand::SetSearchCommentLine { line: got, text })
+                        if got == want_line && text == want_text
+                ),
+                "{line}"
+            );
+        }
+        for line in ["/seacom", "/seacom hello there", "/seacom 0 zzz", "/seacomup zzz"] {
+            assert!(
+                matches!(
+                    parse_with_registry(line, registry),
+                    SlashOutcome::Feedback(CommandFeedback::CommandError { echo }) if echo == line
+                ),
+                "{line}"
+            );
+        }
+        assert!(matches!(
+            parse_with_registry("/seacomup", registry),
+            SlashOutcome::CommandWithFeedback {
+                command: AgentCommand::RegisterSearchComment,
+                feedback: CommandFeedback::GameMessage {
+                    resource: MessageResource::Notices,
+                    index: SEARCH_COMMENT_REGISTERED,
+                    ..
+                },
+            }
+        ));
+    }
+
+    /// Omitting SocialStatusPlugin leaves its words unclaimed.
+    #[test]
+    fn social_status_input_is_owned_by_its_plugin() {
+        let without = SlashCommandRegistry::default();
+        for line in ["/anonymous", "/away", "/seacomup"] {
+            assert!(
+                !matches!(
+                    parse_with_registry(line, &without),
+                    SlashOutcome::Command(_) | SlashOutcome::CommandWithFeedback { .. }
+                ),
+                "{line} must not submit without the social status plugin"
+            );
+        }
     }
 
     /// A second owner for the same party words is rejected.

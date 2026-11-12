@@ -42,6 +42,12 @@ pub struct CharStatus {
     /// (research/XIClient/src/XIClient/source/Game/Net/Packets/s2c/0x037.cpp
     /// `Field38Flags.BIT_3`).
     pub new_character: bool,
+    /// Bit 5 of the flags word at body 0x24. The pinned reference's packets
+    /// carried it while `/anon` was on
+    /// (docs/social-status-observations.json).
+    pub anonymous: bool,
+    /// Bit 7 of the same word, carried while `/away` was on.
+    pub away: bool,
 }
 
 impl CharStatus {
@@ -54,6 +60,8 @@ impl CharStatus {
     /// `flags0_t.hpp : 8` at bits 16..24 (vendor/server/src/map/packets/char_status.cpp flags0_t).
     pub(crate) const HPP_SHIFT: u32 = 16;
     pub(crate) const HPP_MASK: u32 = 0xFF;
+    pub(crate) const ANONYMOUS_BIT: u32 = 1 << 5;
+    pub(crate) const AWAY_BIT: u32 = 1 << 7;
     pub(crate) const SPEED_OFFSET: usize = 0x28;
     pub(crate) const SERVER_STATUS_OFFSET: usize = 0x2C;
     pub(crate) const DEAD_COUNTER1_OFFSET: usize = 0x38;
@@ -110,6 +118,8 @@ impl CharStatus {
             allegiance: ((rd(Self::FLAGS2_OFFSET) >> Self::BALLISTA_FLG_SHIFT)
                 & Self::BALLISTA_FLG_MASK) as u8,
             new_character: body[Self::FLAGS3_OFFSET] & Self::NEW_CHARACTER_BIT != 0,
+            anonymous: flags0 & Self::ANONYMOUS_BIT != 0,
+            away: flags0 & Self::AWAY_BIT != 0,
         })
     }
 
@@ -643,6 +653,8 @@ mod char_status_tests {
                 mount_id: 0,
                 allegiance: 0,
                 new_character: false,
+                anonymous: false,
+                away: false,
             }
             .seconds_until_homepoint()
         };
@@ -651,6 +663,29 @@ mod char_status_tests {
         // At/below the 6-min padding floor, saturate at 0 instead of wrapping.
         assert_eq!(secs(60 * 360), 0);
         assert_eq!(secs(0), 0);
+    }
+
+    /// Bodies of the 0x037 packets the pinned reference received after
+    /// `/anon on`, `/away` and `/online` (docs/social-status-observations.json).
+    #[test]
+    fn char_status_reads_the_observed_anonymous_and_away_flags() {
+        let body = |flags_byte: &str| -> Vec<u8> {
+            let hex = format!(
+                "{}07000000{flags_byte}0964003200640000000000000020000801000020a00300ed7ac52e\
+                 0000000000000000000000000000000000000000100400007b000000",
+                "ff".repeat(32)
+            );
+            (0..hex.len())
+                .step_by(2)
+                .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+                .collect()
+        };
+        for (flags_byte, anonymous, away) in [("20", true, false), ("80", false, true), ("00", false, false)] {
+            let cs = CharStatus::decode(&body(flags_byte)).unwrap();
+            assert_eq!((cs.anonymous, cs.away), (anonymous, away), "{flags_byte}");
+            assert_eq!(cs.unique_no, 7);
+            assert_eq!(cs.hpp, 100);
+        }
     }
 
     #[test]

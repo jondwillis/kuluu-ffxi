@@ -480,6 +480,10 @@ fn role_value(
     }
 }
 
+/// The job field of a check on a target whose jobs are hidden or not yet
+/// received.
+pub const UNKNOWN_JOB_RIBBON: &str = "?  ?  ?";
+
 /// `Lv.75 Black Mage / Lv.37 White Mage` — the `Lv.N Job` form is recorded in
 /// .agents/skills/retail-observe/references/vanilla-menu-spec.md
 /// ("`/check` on a player → wares + gear"); the ` / Lv.M Sub` half and its
@@ -494,9 +498,10 @@ pub fn job_ribbon(check: Option<&kuluu_snapshot::CheckResult>) -> String {
                 sub => format!("{main} / Lv.{} {}", c.sub_job_lv, job_name(sub)),
             }
         }
-        // Zeroed jobs are what /anon looks like on the wire
-        // (0x0c9_equip_inspect_general.cpp gates the whole block on isAnon).
-        _ => "Lv.? —".to_string(),
+        // An anonymous target answers with zeroed jobs, and the reference
+        // then fills the field with three spaced question marks
+        // (docs/social-status-observations.json).
+        _ => UNKNOWN_JOB_RIBBON.to_string(),
     }
 }
 
@@ -602,7 +607,7 @@ mod tests {
             master_lv: 0,
             linkshell: String::new(),
         };
-        assert_eq!(job_ribbon(Some(&anon)), "Lv.? —");
-        assert_eq!(job_ribbon(None), "Lv.? —");
+        assert_eq!(job_ribbon(Some(&anon)), UNKNOWN_JOB_RIBBON);
+        assert_eq!(job_ribbon(None), UNKNOWN_JOB_RIBBON);
     }
 }

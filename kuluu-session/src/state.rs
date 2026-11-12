@@ -2237,6 +2237,8 @@ impl SessionState {
                 hp_pct,
                 allegiance,
                 new_character,
+                anonymous,
+                away,
             } => {
                 let idx = match (id, act_index) {
                     (Some(wire_id), _) => self.entity_index.get(wire_id).copied(),
@@ -2279,6 +2281,20 @@ impl SessionState {
                         if existing.char_flags.as_ref().map(|f| f.new_character) != Some(*n) {
                             let flags = existing.char_flags.get_or_insert_with(Default::default);
                             flags.new_character = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = anonymous {
+                        if existing.char_flags.as_ref().map(|f| f.anonymous) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.anonymous = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = away {
+                        if existing.char_flags.as_ref().map(|f| f.away) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.away = *n;
                             changed = true;
                         }
                     }
@@ -3509,6 +3525,14 @@ pub enum AgentEvent {
         /// the self counterpart of 0x0D's flag.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         new_character: Option<bool>,
+        /// Self anonymous flag out of 0x037, the self counterpart of 0x0D's
+        /// flag.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        anonymous: Option<bool>,
+        /// Self away flag out of 0x037; it selects the away mark on the
+        /// player's own nameplate.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        away: Option<bool>,
     },
     ChatLine {
         line: ChatLine,
@@ -4711,11 +4735,22 @@ pub enum AgentCommand {
         slot: u8,
     },
 
-    /// Tell the server the `/autotarget` state (c2s 0x0DC). The server holds
-    /// the state with the character.
-    SetAutoTarget {
-        enabled: bool,
+    /// Raise, lower or toggle one flag of the character's config word
+    /// (c2s 0x0DC). The server holds the word and reports it in s2c 0x0B4.
+    SetConfigFlag {
+        flag: ConfigFlag,
+        change: FlagChange,
     },
+
+    /// Set one line (0 to 2) of the search comment the session keeps. Nothing
+    /// leaves the client until `RegisterSearchComment`.
+    SetSearchCommentLine {
+        line: u8,
+        text: String,
+    },
+
+    /// Send the search comment (c2s 0x0E0).
+    RegisterSearchComment,
 
     /// Tell the server the `/jobmasterdisp` state (c2s 0x11B).
     SetJobMasteryDisplay {
@@ -4748,6 +4783,53 @@ impl AgentCommand {
             .iter()
             .find(|(_, v)| !v.is_finite())
             .map(|(name, _)| *name)
+    }
+}
+
+/// A flag of the character's config word, as the pinned reference exchanged
+/// it (docs/social-status-observations.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ConfigFlag {
+    Away,
+    Anonymous,
+    /// Raised while `/autotarget` is off.
+    NoAutoTarget,
+    Mentor,
+    /// Raised while `/displayhead` hides the headgear.
+    HideHeadgear,
+}
+
+impl ConfigFlag {
+    pub fn bits(self) -> u32 {
+        match self {
+            ConfigFlag::Away => 0x0000_0002,
+            ConfigFlag::Anonymous => 0x0000_0004,
+            ConfigFlag::NoAutoTarget => 0x0000_4000,
+            ConfigFlag::Mentor => 0x0200_0000,
+            ConfigFlag::HideHeadgear => 0x0800_0000,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FlagChange {
+    Raise,
+    Lower,
+    /// Raise a flag the server last reported down, and lower one it
+    /// reported up.
+    Toggle,
+}
+
+impl FlagChange {
+    /// Whether the change raises the flag, given the server's last word.
+    pub fn raises(self, flag: ConfigFlag, word: u32) -> bool {
+        match self {
+            FlagChange::Raise => true,
+            FlagChange::Lower => false,
+            FlagChange::Toggle => word & flag.bits() == 0,
+        }
     }
 }
 

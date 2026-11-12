@@ -1230,6 +1230,8 @@ fn entity_patched_by_id_sets_name_on_existing_entity() {
         hp_pct: None,
         allegiance: None,
         new_character: None,
+        anonymous: None,
+        away: None,
     });
     assert_eq!(s.entities[0].name.as_deref(), Some("Mihli Aliapoh"));
     assert_eq!(s.entities[0].kind, EntityKind::Pet);
@@ -1252,6 +1254,8 @@ fn entity_patched_by_act_index_resolves_when_id_unknown() {
         hp_pct: Some(75),
         allegiance: None,
         new_character: None,
+        anonymous: None,
+        away: None,
     });
     assert_eq!(s.entities[0].name.as_deref(), Some("Crab Familiar"));
     assert_eq!(s.entities[0].kind, EntityKind::Pet);
@@ -1278,6 +1282,8 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         hp_pct: None,
         allegiance: Some(9),
         new_character: None,
+        anonymous: None,
+        away: None,
     });
     assert!(changed);
     let flags = s.entities[0].char_flags.expect("materialized by the patch");
@@ -1292,6 +1298,8 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
             hp_pct: None,
             allegiance: Some(9),
             new_character: None,
+            anonymous: None,
+            away: None,
         }),
         "a repeat of the same value is a no-op fold"
     );
@@ -1304,12 +1312,43 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         hp_pct: None,
         allegiance: Some(3),
         new_character: None,
+        anonymous: None,
+        away: None,
     });
     let flags = s.entities[0].char_flags.expect("still materialized");
     assert_eq!(
         flags.allegiance, 3,
         "a later value updates in place without zeroing the other flags"
     );
+}
+
+/// The self status packet is the only carrier of the player's own away and
+/// anonymous flags.
+#[test]
+fn entity_patched_away_and_anonymous_reach_the_self_flags() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: make_test_entity(1, None, EntityKind::Pc),
+        pos_present: true,
+    });
+    let patch = |anonymous, away| AgentEvent::EntityPatched {
+        id: Some(1),
+        act_index: None,
+        name: None,
+        kind: None,
+        hp_pct: None,
+        allegiance: None,
+        new_character: None,
+        anonymous: Some(anonymous),
+        away: Some(away),
+    };
+    assert!(s.apply_event(&patch(false, true)));
+    let flags = s.entities[0].char_flags.expect("materialized by the patch");
+    assert!(flags.away && !flags.anonymous);
+    assert!(!s.apply_event(&patch(false, true)), "a repeat is a no-op fold");
+    assert!(s.apply_event(&patch(true, false)));
+    let flags = s.entities[0].char_flags.unwrap();
+    assert!(flags.anonymous && !flags.away);
 }
 
 #[test]
@@ -1327,6 +1366,8 @@ fn entity_patched_new_character_sets_and_clears_the_self_marker() {
         hp_pct: None,
         allegiance: Some(1),
         new_character: Some(new_character),
+        anonymous: None,
+        away: None,
     };
 
     assert!(s.apply_event(&patch(true)));
@@ -1399,6 +1440,8 @@ fn entity_patched_for_unknown_entity_is_dropped() {
         hp_pct: None,
         allegiance: None,
         new_character: None,
+        anonymous: None,
+        away: None,
     });
     assert!(s.entities.is_empty());
 }
@@ -2627,7 +2670,9 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::OpenBazaar { .. } => (),
         AgentCommand::BuyBazaarItem { .. } => (),
         AgentCommand::CloseBazaar { .. } => (),
-        AgentCommand::SetAutoTarget { .. } => (),
+        AgentCommand::SetConfigFlag { .. } => (),
+        AgentCommand::SetSearchCommentLine { .. } => (),
+        AgentCommand::RegisterSearchComment => (),
         AgentCommand::SetJobMasteryDisplay { .. } => (),
         AgentCommand::Heal { .. } => (),
         AgentCommand::Fish { .. } => (),
@@ -5111,4 +5156,16 @@ fn blue_receipt_event_and_snapshot_keep_atomic_sources_separate() {
     assert!(snapshot.self_chat_sources.is_none());
     assert!(snapshot.received_clistatus_jobs.is_none());
     assert!(!snapshot.ability_recasts_received);
+}
+
+/// A toggle follows the word the server last reported, as the reference's
+/// bare `/anon` and `/mentor` did (docs/social-status-observations.json).
+#[test]
+fn a_flag_toggle_raises_a_lowered_flag_and_lowers_a_raised_one() {
+    let flag = ConfigFlag::Anonymous;
+    assert!(FlagChange::Toggle.raises(flag, 0));
+    assert!(FlagChange::Toggle.raises(flag, ConfigFlag::Away.bits()));
+    assert!(!FlagChange::Toggle.raises(flag, flag.bits() | ConfigFlag::Away.bits()));
+    assert!(FlagChange::Raise.raises(flag, flag.bits()));
+    assert!(!FlagChange::Lower.raises(flag, 0));
 }

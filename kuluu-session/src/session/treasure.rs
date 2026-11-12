@@ -20,6 +20,38 @@ pub(super) struct SysMesResolver {
     root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,
     table: Option<Option<SysMesDat>>,
     items: Option<Option<ffxi_dat::item_dat::ItemTable>>,
+    titles: Option<Option<TitleText>>,
+}
+
+/// The install's title line format and its title names.
+struct TitleText {
+    format: String,
+    names: ffxi_dat::menu_text::MenuTextTable,
+}
+
+impl TitleText {
+    /// `None` unless the format entry has a field for the name and one for
+    /// the title, so an install with other entry numbers prints no line.
+    fn open(root: &ffxi_dat::DatRoot) -> Option<Self> {
+        use ffxi_dat::xistring::{format_text, XiStringTable, FORMAT_TEXT_FILE_ID};
+        let format = XiStringTable::open(root, FORMAT_TEXT_FILE_ID)?.text(format_text::TITLE_LINE)?;
+        let names = ffxi_dat::menu_text::MenuTextTable::open_from_root(
+            root,
+            ffxi_dat::menu_text::TITLE_NAME_FILE_ID,
+        );
+        (format.matches("%s").count() == 2 && !names.is_empty()).then_some(Self { format, names })
+    }
+
+    fn line(&self, name: &str, title: u32) -> Option<ChatLine> {
+        let title = self.names.get(u16::try_from(title).ok()?)?;
+        (!title.is_empty()).then(|| {
+            ChatLine::plain(
+                ChatChannel::GameMessage { log_mode: None },
+                "",
+                ffxi_dat::xistring::fill_text_fields(&self.format, &[name, title]),
+            )
+        })
+    }
 }
 
 impl SysMesResolver {
@@ -28,7 +60,21 @@ impl SysMesResolver {
             root,
             table: None,
             items: None,
+            titles: None,
         }
+    }
+
+    /// The line an examiner's log gains for a checked player, such as
+    /// "Daisy's title: New Adventurer". The reference printed it for every
+    /// answered check, anonymous target or not
+    /// (docs/social-status-observations.json). `None` without the install's
+    /// tables or a name for the title.
+    pub(super) fn title_line(&mut self, name: &str, title: u32) -> Option<ChatLine> {
+        let root = self.root.as_ref();
+        self.titles
+            .get_or_insert_with(|| root.and_then(|r| TitleText::open(r)))
+            .as_ref()?
+            .line(name, title)
     }
 
     fn table(&mut self) -> Option<&SysMesDat> {
@@ -337,6 +383,36 @@ fn entry_to_state(e: TrophyEntryKind) -> TreasureEntry {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_title_line_fills_the_format_with_the_name_and_title() {
+        let text = TitleText {
+            format: "%s's title: %s".into(),
+            names: ffxi_dat::menu_text::MenuTextTable::from_entries(vec![
+                "N/A".into(),
+                String::new(),
+                "New Adventurer".into(),
+            ]),
+        };
+        let line = text.line("Daisy", 2).unwrap();
+        assert_eq!(line.text, "Daisy's title: New Adventurer");
+        assert_eq!(line.channel, ChatChannel::GameMessage { log_mode: None });
+        assert!(text.line("Daisy", 1).is_none());
+        assert!(text.line("Daisy", 3).is_none());
+    }
+
+    #[test]
+    fn the_install_prints_the_reference_title_line() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        if root.profile().name() != "retail-2026-10" {
+            return;
+        }
+        let mut resolver = SysMesResolver::new(Some(std::sync::Arc::new(root)));
+        let line = resolver.title_line("Shadenative", 0xCE).unwrap();
+        assert_eq!(line.text, "Shadenative's title: New Adventurer");
+    }
 
     #[test]
     fn a_system_message_composes_from_the_game_table() {

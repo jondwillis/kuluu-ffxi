@@ -577,7 +577,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     // The dispatcher's plugin command groups; party input is selectable
     // (kuluu-next-5te.2) and present in every native profile.
     app.init_resource::<slash_commands::SlashCommandRegistry>()
-        .add_plugins(slash_commands::PartyInteractionPlugin);
+        .add_plugins(slash_commands::PartyInteractionPlugin)
+        .add_plugins(slash_commands::SocialStatusPlugin);
     // Feedback is presented in the frame its command ran, before the chat
     // panel reads the log.
     app.add_plugins(command_feedback::CommandFeedbackPlugin)

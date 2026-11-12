@@ -1,0 +1,1947 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-1yjl.5",
+ "scope": "Commands that change how other players see the character, and the search comment commands: what each form prints and sends. Two reference trials on 2026-11-12, standing in Bastok Markets, no party.",
+ "reference": {
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+  "game_version": "30261006_0",
+  "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+  "profile": "baseline; 36 effective settings read back, all scene and post effects 0",
+  "window": [
+   1280,
+   720
+  ],
+  "character": "Shadecheck, Hume, Bastok Markets (235) beside Home Point #1, no party, no linkshell",
+  "input": "control adapter chat_send; chat lines from the adapter chat log with their mode numbers; frames from the adapter screenshot"
+ },
+ "method": "Each line was sent through the control adapter. A passive packet_out and packet_in listener in the adapter's Lua host recorded the packets after each line and changed none. Server-held fields were read from the trial server's character and session rows after each line.",
+ "config_flags": {
+  "packet": "c2s 0x0DC, 20 bytes: a flag word at offset 4, eight zero bytes, then 1 to raise the flags or 2 to lower them. /mentor on once carried 01 00 02 00 in the last four bytes.",
+  "answer": "s2c 0x0B4 with the character's whole flag word at offset 4. The server sends it after each 0x0DC and in the first datagram of a zone entry.",
+  "flags": {
+   "away": "0x00000002",
+   "anonymous": "0x00000004",
+   "no auto-target": "0x00004000",
+   "mentor": "0x02000000",
+   "headgear hidden": "0x08000000"
+  },
+  "server_field": "chars.settings held the same word: 4 after /anon on, 2 after /away, 134217728 after /displayhead off."
+ },
+ "grammar": {
+  "/anon /anonymous": {
+   "bare": "toggles",
+   "on": "raises the flag",
+   "off": "lowers the flag",
+   "other_word": "sends nothing and prints nothing",
+   "line": "The server answers a change with s2c 0x053 entry 175 \"Your character information is now hidden.\" or 176 \"...now shown.\". A set form that changes nothing still sends the packet and prints nothing."
+  },
+  "/displayhead": {
+   "bare": "toggles",
+   "on": "lowers the hidden flag",
+   "off": "raises the hidden flag",
+   "other_word": "sends nothing and prints nothing",
+   "line": "The server answers a change with s2c 0x009 message 261 \"Your headgear is now hidden.\" or 260 \"...now visible.\". A set form that changes nothing still sends the packet and prints nothing."
+  },
+  "/away": "Every form raises the away flag and the client prints system entry 119 \"Your Friend List online status has been changed to \\\"Away.\\\"\" itself, also when the flag was up.",
+  "/online": "Every form lowers the away flag and prints system entry 118 (\"Online.\").",
+  "/hide /invisible": "Every form lowers the away flag and prints system entry 121 (\"Invisible.\"). The packet equals the /online packet.",
+  "/mentor": {
+   "bare": "toggles from the flag the server last reported; the server kept the flag down for this character, so each bare form raised it",
+   "on": "raises",
+   "off": "lowers",
+   "other_word": "sends nothing",
+   "line": "none in any form"
+  },
+  "/seacom": {
+   "bare, a first word that is not a number, or 0": "the two-line command error",
+   "1, 2 or 3 then text": "sets that line of the comment to the first 40 characters; no text clears the line; prints nothing and sends nothing",
+   "4": "prints nothing; the next /seacomup sent no packet"
+  },
+  "/seacomup": {
+   "bare": "prints notice entry 225 \"Registration successful.\" and sends the comment",
+   "any word": "the two-line command error"
+  }
+ },
+ "search_comment_packet": {
+  "packet": "c2s 0x0E0, 152 bytes. Offset 4: 123 text bytes then a zero byte. The three lines start at 0, 40 and 80 and the text is padded with spaces; an empty comment is all zero bytes. Offset 128: four zero bytes. Offset 132: a Unix time that stayed the same through a session and differed between the two sessions. Offset 136: 57 49 4e 01. Offsets 140 and 144: ff 0f 00 00 each. Offset 148: 0x73.",
+  "sent_when": "Each /seacomup after a line changed, and each /seacomup while the comment was empty. A /seacomup after /seacom 4 or after a command error, with a comment already registered, printed the line and sent nothing.",
+  "server_field": "accounts_sessions.seacom_type read 115 with the 123-byte text while a comment was registered, and 0 with no text after an empty one."
+ },
+ "seen_on_self": "After /away the player's own overhead icon changed from the new-adventurer mark to the away mark, and back after /online. While /anon was on the player's own name was drawn blue (paired trial). /displayhead changed nothing in the frame; the character wore no headgear.",
+ "limits": [
+  "The two-client view covers /anon and /away only, between two level 1 characters.",
+  "The character has no mentor status and wears no headgear.",
+  "Upper-case words, a set form sent twice for /mentor, and /seacom line numbers above 4 were not tried.",
+  "Which moment the time in the search comment packet marks is unobserved; the comment type and the two ff 0f words were not varied.",
+  "Whether the comment text survives a relaunch is unobserved."
+ ],
+ "trials": [
+  {
+   "name": "reference-v72-social",
+   "note": "Packet rows are [sequence in the listener, outgoing, id, bytes as hex]. Incoming packets other than 0x009, 0x053, 0x0B4 and a summary of 0x037 are left out.",
+   "rows": [
+    {
+     "held_start": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/anon",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour character information is now hidden."
+      ]
+     ],
+     "packets": [
+      [
+       1,
+       true,
+       220,
+       "dc0a1d0004000000000000000000000001000000"
+      ],
+      [
+       2,
+       false,
+       83,
+       "53081d000000000000000000af000000"
+      ],
+      [
+       3,
+       false,
+       180,
+       "b40c1d000400000000000000000000000000000002000000"
+      ],
+      [
+       4,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 2009"
+      ],
+      [
+       7,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 2009"
+      ]
+     ],
+     "held": [
+      "4\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/anon",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour character information is now shown."
+      ]
+     ],
+     "packets": [
+      [
+       8,
+       true,
+       220,
+       "dc0a280004000000000000000000000002000000"
+      ],
+      [
+       9,
+       false,
+       83,
+       "530828000000000000000000b0000000"
+      ],
+      [
+       10,
+       false,
+       180,
+       "b40c28000000000000000000000000000000000002000000"
+      ],
+      [
+       11,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ],
+      [
+       14,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/anon on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour character information is now hidden."
+      ]
+     ],
+     "packets": [
+      [
+       15,
+       true,
+       220,
+       "dc0a300004000000000000000000000001000000"
+      ],
+      [
+       16,
+       false,
+       83,
+       "530830000000000000000000af000000"
+      ],
+      [
+       17,
+       false,
+       180,
+       "b40c30000400000000000000000000000000000002000000"
+      ],
+      [
+       18,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 2009"
+      ],
+      [
+       21,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 2009"
+      ]
+     ],
+     "held": [
+      "4\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/anon",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour character information is now shown."
+      ]
+     ],
+     "packets": [
+      [
+       22,
+       true,
+       220,
+       "dc0a390004000000000000000000000002000000"
+      ],
+      [
+       23,
+       false,
+       83,
+       "530839000000000000000000b0000000"
+      ],
+      [
+       24,
+       false,
+       180,
+       "b40c39000000000000000000000000000000000002000000"
+      ],
+      [
+       25,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ],
+      [
+       28,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/anon off",
+     "ok": true,
+     "lines": [],
+     "packets": [
+      [
+       29,
+       true,
+       220,
+       "dc0a430004000000000000000000000002000000"
+      ],
+      [
+       30,
+       false,
+       180,
+       "b40c43000000000000000000000000000000000002000000"
+      ],
+      [
+       31,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/anon zzz",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/anon off",
+     "ok": true,
+     "lines": [],
+     "packets": [
+      [
+       32,
+       true,
+       220,
+       "dc0a540004000000000000000000000002000000"
+      ],
+      [
+       33,
+       false,
+       180,
+       "b40c54000000000000000000000000000000000002000000"
+      ],
+      [
+       34,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/anonymous on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour character information is now hidden."
+      ]
+     ],
+     "packets": [
+      [
+       35,
+       true,
+       220,
+       "dc0a5d0004000000000000000000000001000000"
+      ],
+      [
+       36,
+       false,
+       83,
+       "53085d000000000000000000af000000"
+      ],
+      [
+       37,
+       false,
+       180,
+       "b40c5d000400000000000000000000000000000002000000"
+      ],
+      [
+       38,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 2009"
+      ],
+      [
+       41,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 2009"
+      ]
+     ],
+     "held": [
+      "4\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/anonymous off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour character information is now shown."
+      ]
+     ],
+     "packets": [
+      [
+       42,
+       true,
+       220,
+       "dc0a660004000000000000000000000002000000"
+      ],
+      [
+       43,
+       false,
+       83,
+       "530866000000000000000000b0000000"
+      ],
+      [
+       44,
+       false,
+       180,
+       "b40c66000000000000000000000000000000000002000000"
+      ],
+      [
+       45,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ],
+      [
+       48,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/displayhead",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour headgear is now hidden."
+      ]
+     ],
+     "frame": "h0",
+     "packets": [
+      [
+       49,
+       true,
+       220,
+       "dc0a6f0000000008000000000000000001000000"
+      ],
+      [
+       50,
+       false,
+       9,
+       "09086f00000000000000050100000000"
+      ],
+      [
+       51,
+       false,
+       180,
+       "b40c6f000000000800000000000000000000000002000000"
+      ],
+      [
+       52,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ],
+      [
+       55,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "134217728\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/displayhead",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour headgear is now visible."
+      ]
+     ],
+     "frame": "h1",
+     "packets": [
+      [
+       56,
+       true,
+       220,
+       "dc0a790000000008000000000000000002000000"
+      ],
+      [
+       57,
+       false,
+       9,
+       "09087900000000000000040100000000"
+      ],
+      [
+       58,
+       false,
+       180,
+       "b40c79000000000000000000000000000000000002000000"
+      ],
+      [
+       59,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ],
+      [
+       62,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/displayhead on",
+     "ok": true,
+     "lines": [],
+     "packets": [
+      [
+       63,
+       true,
+       220,
+       "dc0a800000000008000000000000000002000000"
+      ],
+      [
+       64,
+       false,
+       180,
+       "b40c80000000000000000000000000000000000002000000"
+      ],
+      [
+       65,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/displayhead on",
+     "ok": true,
+     "lines": [],
+     "packets": [
+      [
+       66,
+       true,
+       220,
+       "dc0a890000000008000000000000000002000000"
+      ],
+      [
+       67,
+       false,
+       180,
+       "b40c89000000000000000000000000000000000002000000"
+      ],
+      [
+       68,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/displayhead off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour headgear is now hidden."
+      ]
+     ],
+     "packets": [
+      [
+       69,
+       true,
+       220,
+       "dc0a920000000008000000000000000001000000"
+      ],
+      [
+       70,
+       false,
+       9,
+       "09089200000000000000050100000000"
+      ],
+      [
+       71,
+       false,
+       180,
+       "b40c92000000000800000000000000000000000002000000"
+      ],
+      [
+       72,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ],
+      [
+       75,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "134217728\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/displayhead zzz",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "134217728\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/displayhead on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour headgear is now visible."
+      ]
+     ],
+     "packets": [
+      [
+       76,
+       true,
+       220,
+       "dc0aa50000000008000000000000000002000000"
+      ],
+      [
+       77,
+       false,
+       9,
+       "0908a500000000000000040100000000"
+      ],
+      [
+       78,
+       false,
+       180,
+       "b40ca5000000000000000000000000000000000002000000"
+      ],
+      [
+       79,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ],
+      [
+       82,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/away",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour Friend List online status has been changed to \"Away.\"1"
+      ]
+     ],
+     "frame": "s0",
+     "packets": [
+      [
+       83,
+       true,
+       220,
+       "dc0aaf0002000000000000000000000001000000"
+      ],
+      [
+       84,
+       false,
+       180,
+       "b40caf000200000000000000000000000000000002000000"
+      ],
+      [
+       85,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 8009"
+      ],
+      [
+       88,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 8009"
+      ]
+     ],
+     "held": [
+      "2\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/away",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour Friend List online status has been changed to \"Away.\"1"
+      ]
+     ],
+     "packets": [
+      [
+       89,
+       true,
+       220,
+       "dc0ab90002000000000000000000000001000000"
+      ],
+      [
+       90,
+       false,
+       180,
+       "b40cb9000200000000000000000000000000000002000000"
+      ],
+      [
+       91,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 8009"
+      ]
+     ],
+     "held": [
+      "2\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/away zzz",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour Friend List online status has been changed to \"Away.\"1"
+      ]
+     ],
+     "packets": [
+      [
+       92,
+       true,
+       220,
+       "dc0ac20002000000000000000000000001000000"
+      ],
+      [
+       93,
+       false,
+       180,
+       "b40cc2000200000000000000000000000000000002000000"
+      ],
+      [
+       94,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 8009"
+      ]
+     ],
+     "held": [
+      "2\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/hide",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour Friend List online status has been changed to \"Invisible.\"1"
+      ]
+     ],
+     "packets": [
+      [
+       95,
+       true,
+       220,
+       "dc0acb0002000000000000000000000002000000"
+      ],
+      [
+       96,
+       false,
+       180,
+       "b40ccb000000000000000000000000000000000002000000"
+      ],
+      [
+       97,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ],
+      [
+       100,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/hide",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour Friend List online status has been changed to \"Invisible.\"1"
+      ]
+     ],
+     "packets": [
+      [
+       101,
+       true,
+       220,
+       "dc0ad40002000000000000000000000002000000"
+      ],
+      [
+       102,
+       false,
+       180,
+       "b40cd4000000000000000000000000000000000002000000"
+      ],
+      [
+       103,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/invisible",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour Friend List online status has been changed to \"Invisible.\"1"
+      ]
+     ],
+     "packets": [
+      [
+       104,
+       true,
+       220,
+       "dc0ade0002000000000000000000000002000000"
+      ],
+      [
+       105,
+       false,
+       180,
+       "b40cde000000000000000000000000000000000002000000"
+      ],
+      [
+       106,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/online",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour Friend List online status has been changed to \"Online.\"1"
+      ]
+     ],
+     "packets": [
+      [
+       107,
+       true,
+       220,
+       "dc0ae70002000000000000000000000002000000"
+      ],
+      [
+       108,
+       false,
+       180,
+       "b40ce7000000000000000000000000000000000002000000"
+      ],
+      [
+       109,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/online",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour Friend List online status has been changed to \"Online.\"1"
+      ]
+     ],
+     "packets": [
+      [
+       110,
+       true,
+       220,
+       "dc0aef0002000000000000000000000002000000"
+      ],
+      [
+       111,
+       false,
+       180,
+       "b40cef000000000000000000000000000000000002000000"
+      ],
+      [
+       112,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/online zzz",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yYour Friend List online status has been changed to \"Online.\"1"
+      ]
+     ],
+     "packets": [
+      [
+       113,
+       true,
+       220,
+       "dc0af90002000000000000000000000002000000"
+      ],
+      [
+       114,
+       false,
+       180,
+       "b40cf9000000000000000000000000000000000002000000"
+      ],
+      [
+       115,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/mentor",
+     "ok": true,
+     "lines": [],
+     "packets": [
+      [
+       116,
+       true,
+       220,
+       "dc0a030100000002000000000000000001000000"
+      ],
+      [
+       117,
+       false,
+       180,
+       "b40c03010000000000000000000000000000000002000000"
+      ],
+      [
+       118,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/mentor",
+     "ok": true,
+     "lines": [],
+     "packets": [
+      [
+       119,
+       true,
+       220,
+       "dc0a0c0100000002000000000000000001000000"
+      ],
+      [
+       120,
+       false,
+       180,
+       "b40c0c010000000000000000000000000000000002000000"
+      ],
+      [
+       121,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/mentor on",
+     "ok": true,
+     "lines": [],
+     "packets": [
+      [
+       122,
+       true,
+       220,
+       "dc0a150100000002000000000000000001000200"
+      ],
+      [
+       123,
+       false,
+       180,
+       "b40c15010000000000000000000000000000000002000000"
+      ],
+      [
+       124,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/mentor off",
+     "ok": true,
+     "lines": [],
+     "packets": [
+      [
+       125,
+       true,
+       220,
+       "dc0a1e0100000002000000000000000002000000"
+      ],
+      [
+       126,
+       false,
+       180,
+       "b40c1e010000000000000000000000000000000002000000"
+      ],
+      [
+       127,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/mentor zzz",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/mentor off",
+     "ok": true,
+     "lines": [],
+     "packets": [
+      [
+       128,
+       true,
+       220,
+       "dc0a300100000002000000000000000002000000"
+      ],
+      [
+       129,
+       false,
+       180,
+       "b40c30010000000000000000000000000000000002000000"
+      ],
+      [
+       130,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/seacom",
+     "ok": true,
+     "lines": [
+      [
+       157,
+       ">> /seacom"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/seacom hello there",
+     "ok": true,
+     "lines": [
+      [
+       157,
+       ">> /seacom hello there"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/seacomup",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Registration successful."
+      ]
+     ],
+     "packets": [
+      [
+       131,
+       true,
+       224,
+       "e04c4b01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000072dcf56a57494e01ff0f0000ff0f000073000000"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/seacomup zzz",
+     "ok": true,
+     "lines": [
+      [
+       157,
+       ">> /seacomup zzz"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/seacom 1 second text",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/seacomup",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Registration successful."
+      ]
+     ],
+     "packets": [
+      [
+       132,
+       true,
+       224,
+       "e04c63017365636f6e64207465787420202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020000000000072dcf56a57494e01ff0f0000ff0f000073000000"
+      ],
+      [
+       133,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t7365636F6E64207465787420202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacomdel",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t7365636F6E64207465787420202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacomclr",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t7365636F6E64207465787420202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacomup off",
+     "ok": true,
+     "lines": [
+      [
+       157,
+       ">> /seacomup off"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t7365636F6E64207465787420202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/sea",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Search result: Only one person found in this area."
+      ]
+     ],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t7365636F6E64207465787420202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/search",
+     "ok": true,
+     "lines": [
+      [
+       123,
+       "You must close the currently open window to use that command."
+      ]
+     ],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t7365636F6E64207465787420202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/echo end",
+     "ok": true,
+     "lines": [
+      [
+       206,
+       "end"
+      ]
+     ],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t7365636F6E64207465787420202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "held_end": [
+      "0\t0\t1\t2",
+      "115\t7365636F6E64207465787420202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reference-v73-seacom",
+   "rows": [
+    {
+     "held_start": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/seacomup",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Registration successful."
+      ]
+     ],
+     "packets": [
+      [
+       1,
+       true,
+       224,
+       "e04cae05000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013def56a57494e01ff0f0000ff0f000073000000"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/seacom 2 bbb",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "0\tNULL"
+     ]
+    },
+    {
+     "command": "/seacomup",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Registration successful."
+      ]
+     ],
+     "packets": [
+      [
+       2,
+       true,
+       224,
+       "e04cc005202020202020202020202020202020202020202020202020202020202020202020202020202020206262622020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020000000000013def56a57494e01ff0f0000ff0f000073000000"
+      ],
+      [
+       3,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t202020202020202020202020202020202020202020202020202020202020202020202020202020206262622020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacom 3 ccc",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t202020202020202020202020202020202020202020202020202020202020202020202020202020206262622020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacomup",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Registration successful."
+      ]
+     ],
+     "packets": [
+      [
+       4,
+       true,
+       224,
+       "e04cd205202020202020202020202020202020202020202020202020202020202020202020202020202020206262622020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020000000000013def56a57494e01ff0f0000ff0f000073000000"
+      ],
+      [
+       5,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t202020202020202020202020202020202020202020202020202020202020202020202020202020206262622020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacom 1 aaa",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t202020202020202020202020202020202020202020202020202020202020202020202020202020206262622020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacomup",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Registration successful."
+      ]
+     ],
+     "packets": [
+      [
+       6,
+       true,
+       224,
+       "e04ce405616161202020202020202020202020202020202020202020202020202020202020202020202020206262622020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020000000000013def56a57494e01ff0f0000ff0f000073000000"
+      ],
+      [
+       7,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t616161202020202020202020202020202020202020202020202020202020202020202020202020206262622020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacom 4 ddd",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t616161202020202020202020202020202020202020202020202020202020202020202020202020206262622020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacomup",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Registration successful."
+      ]
+     ],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t616161202020202020202020202020202020202020202020202020202020202020202020202020206262622020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacom 0 zzz",
+     "ok": true,
+     "lines": [
+      [
+       157,
+       ">> /seacom 0 zzz"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t616161202020202020202020202020202020202020202020202020202020202020202020202020206262622020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacomup",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Registration successful."
+      ]
+     ],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t616161202020202020202020202020202020202020202020202020202020202020202020202020206262622020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacom 2",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t616161202020202020202020202020202020202020202020202020202020202020202020202020206262622020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacomup",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Registration successful."
+      ]
+     ],
+     "packets": [
+      [
+       8,
+       true,
+       224,
+       "e04c1a06616161202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020000000000013def56a57494e01ff0f0000ff0f000073000000"
+      ],
+      [
+       9,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t616161202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacom 1 The quick brown fox jumps over the lazy dog near the bank today",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t616161202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacomup",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Registration successful."
+      ]
+     ],
+     "packets": [
+      [
+       10,
+       true,
+       224,
+       "e04c2b0654686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a79202020202020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020000000000013def56a57494e01ff0f0000ff0f000073000000"
+      ],
+      [
+       11,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t54686520717569636B2062726F776E20666F78206A756D7073206F76657220746865206C617A79202020202020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacom x yyy",
+     "ok": true,
+     "lines": [
+      [
+       157,
+       ">> /seacom x yyy"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t54686520717569636B2062726F776E20666F78206A756D7073206F76657220746865206C617A79202020202020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacom 1",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t54686520717569636B2062726F776E20666F78206A756D7073206F76657220746865206C617A79202020202020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacom 2",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t54686520717569636B2062726F776E20666F78206A756D7073206F76657220746865206C617A79202020202020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacom 3",
+     "ok": true,
+     "lines": [],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "115\t54686520717569636B2062726F776E20666F78206A756D7073206F76657220746865206C617A79202020202020202020202020202020202020202020202020202020202020202020202020202020202063636320202020202020202020202020202020202020202020202020202020202020202020202020202020"
+     ]
+    },
+    {
+     "command": "/seacomup",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Registration successful."
+      ]
+     ],
+     "packets": [
+      [
+       12,
+       true,
+       224,
+       "e04c5606000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013def56a57494e01ff0f0000ff0f000073000000"
+      ],
+      [
+       13,
+       false,
+       55,
+       "flag bytes at packet offset 0x28: 0009"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0"
+     ]
+    },
+    {
+     "command": "/seacom on",
+     "ok": true,
+     "lines": [
+      [
+       157,
+       ">> /seacom on"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "0"
+     ]
+    },
+    {
+     "command": "/seacom off",
+     "ok": true,
+     "lines": [
+      [
+       157,
+       ">> /seacom off"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "0"
+     ]
+    },
+    {
+     "command": "/seacom clear",
+     "ok": true,
+     "lines": [
+      [
+       157,
+       ">> /seacom clear"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ],
+     "packets": [],
+     "held": [
+      "0\t0\t1\t2",
+      "0"
+     ]
+    },
+    {
+     "command": "/seacomup",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Registration successful."
+      ]
+     ],
+     "packets": [
+      [
+       14,
+       true,
+       224,
+       "e04c7a06000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013def56a57494e01ff0f0000ff0f000073000000"
+      ]
+     ],
+     "held": [
+      "0\t0\t1\t2",
+      "0"
+     ]
+    },
+    {
+     "held_end": [
+      "0\t0\t1\t2",
+      "0"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reference-v74-pair-social",
+   "note": "Paired with native-v190-pair-social. Both exit 0, both character rows restored, chars.settings 0 for both at the end.",
+   "rows": [
+    {
+     "who": "reference",
+     "command": "/check Shadenative",
+     "lines": [
+      [
+       0,
+       "Shadenative's title: New Adventurer"
+      ]
+     ],
+     "packets": [
+      "c2s 0x0DD 08 00 00 00 00 04 00 00 00 00 00 00",
+      "s2c 0x0CA",
+      "s2c 0x0C9 kind 3",
+      "s2c 0x0C9 kind 1, jobs 01 00 01 00 01 00"
+     ]
+    },
+    {
+     "who": "native",
+     "command": "/check Shadecheck",
+     "reference_lines": [
+      [
+       208,
+       "Shadenative examines you."
+      ]
+     ],
+     "packets": [
+      "s2c 0x009 message 89 with the name"
+     ]
+    },
+    {
+     "who": "native",
+     "command": "/anon on",
+     "reference_received": "s2c 0x00D byte 0x1D = 0x92"
+    },
+    {
+     "who": "reference",
+     "command": "/check Shadenative",
+     "lines": [
+      [
+       0,
+       "Shadenative's title: New Adventurer"
+      ]
+     ],
+     "packets": [
+      "c2s 0x0DD",
+      "s2c 0x0CA",
+      "s2c 0x0C9 kind 3",
+      "s2c 0x0C9 kind 1, jobs all zero"
+     ]
+    },
+    {
+     "who": "native",
+     "command": "/away",
+     "reference_received": "s2c 0x00D byte 0x1D = 0xD2"
+    },
+    {
+     "who": "native",
+     "command": "/anon off",
+     "reference_received": "s2c 0x00D byte 0x1D = 0xC2"
+    },
+    {
+     "who": "native",
+     "command": "/online",
+     "reference_received": "s2c 0x00D byte 0x1D = 0x82"
+    },
+    {
+     "who": "reference",
+     "command": "/anon on, /away, /anon off, /online",
+     "note": "The same packets and lines as the single-client trial."
+    }
+   ]
+  }
+ ],
+ "native_rerun": {
+  "date": "2026-11-12",
+  "source": "c3aa9b9 plus the kuluu-next-1yjl.5 working tree (the commit that adds this entry)",
+  "settings": "baseline menu profile, minimal-ui graphics (Minimum, 30 FPS), 1280x720 window, game 30261006_0, Shadecheck in Bastok Markets, no party",
+  "method": "Each line of the two reference trials typed through the key-drive adapter in the same order; chat lines read from captured frames; the trial server's chars.settings and session comment read after each line.",
+  "matched": [
+   "/anon, /anonymous, /displayhead, /away, /hide, /invisible, /online and /mentor: the same lines in the same order, and the same chars.settings value after every row.",
+   "/seacom and /seacomup: the same command errors and registration lines, and the same registered comment text and type after every row.",
+   "The config flag, Blockaid and search comment packets equal the reference bytes in unit tests."
+  ],
+  "failed": [],
+  "not_compared": [
+   "/displayhead and /mentor between two clients: the characters wear no headgear and have no mentor status.",
+   "The search comment as another client reads it.",
+   "Chat colours other than the title and examine lines."
+  ],
+  "corrected_after_a_failed_row": [
+   "The player's own overhead mark stayed the new-adventurer mark after /away. The session now reads the away and anonymous bits of s2c 0x037; the paired rerun shows the away mark and the blue name on the player's own plate.",
+   "A check printed no title line, an anonymous target's job field read 'Lv.? —', and the examine line took the system colour. The paired rerun shows the reference's title line, three question marks and the log mode 208 colour.",
+   "With the title line added, the player's own s2c 0x0CA at zone entry printed a title line the reference does not print. The line now skips a message whose own bit is set; a native login shows the reference's four lines."
+  ],
+  "paired": {
+   "trials": "reference-v75-pair-social with native-v191-pair-social (rerun of reference-v74 with native-v190), then native-v192-login-title",
+   "matched": [
+    "Both directions: the other client's plate turns blue for /anon, takes the away mark for /away, shows both together and clears each alone. Each client's own plate shows the same.",
+    "chars.settings read 4, 6, 2, 0 for the character that sent the lines, in both clients.",
+    "/check on the other player: the bar shows the name and 'Lv.1 Warrior', or question marks for an anonymous target; the log gains the title line; the checked client prints the examine line in the same colour.",
+    "Both exit 0, both character rows restored, chars.settings 0 at the end."
+   ],
+   "different": [
+    "The check window: the reference puts the equipment grid at the top left under the bar, starts the cursor on View Wares and shows an empty help panel above the log. The native client centres the grid, starts on the main weapon and shows its help under the grid."
+   ]
+  }
+ },
+ "seen_by_another_client": {
+  "trial": "reference-v74-pair-social with native-v190-pair-social",
+  "setup": "Shadecheck in the reference and Shadenative in the native client stood about 2.7 yalms apart in Bastok Markets. Both are level 1 Warriors with the new-adventurer mark, no headgear and no party. Each sent /anon on, /away, /anon off, /online in turn; both clients captured a frame after every line.",
+  "nameplate": [
+   "Anonymous: the other client drew the name blue. The mark did not change.",
+   "Away: the other client drew the away mark in place of the new-adventurer mark.",
+   "Both flags: blue name and away mark. Lowering each flag undid its own change."
+  ],
+  "packet": "s2c 0x00D with update mask 0x04 followed each change. Its byte at body offset 0x1D read 0x82 with no flag, 0x92 anonymous, 0xC2 away, 0xD2 both.",
+  "check": {
+   "request": "c2s 0x0DD, 12 bytes: target id, target index, then zero.",
+   "window": "The top bar showed the target's name and 'Lv.1 Warrior'. With the target anonymous the job field showed three widely spaced question marks. The equipment grid was the same in both cases; the job bytes of the second s2c 0x0C9 were zero for the anonymous target.",
+   "examiner_line": "Log mode 0, white: \"Shadenative's title: New Adventurer\". Printed with and without /anon. The text is entry 51 of XISTRING table 55649 (\"%s's title: %s\") with the name and title number (0xCE) of s2c 0x0CA; title names are d_msg table 55704.",
+   "examined_line": "System entry 89, log mode 208: \"Shadenative examines you.\" The name came with s2c 0x009.",
+   "unobserved": [
+    "A target with a bazaar comment, a title of 0, a subjob or a linkshell.",
+    "The window's cursor start and placement were seen but are outside this record."
+   ]
+  }
+ }
+}

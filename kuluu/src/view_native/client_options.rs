@@ -19,7 +19,7 @@ use kuluu_render::snapshot::ChatTimestamp;
 use kuluu_render::SceneState;
 use serde::{Deserialize, Serialize};
 
-use kuluu_session::state::AgentCommand;
+use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange};
 
 use super::auto_target::AutoAttack;
 use super::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
@@ -125,7 +125,14 @@ impl Switch {
     /// changed nothing was not captured.
     fn server_command(self, value: bool) -> Option<AgentCommand> {
         match self {
-            Switch::AutoTarget => Some(AgentCommand::SetAutoTarget { enabled: value }),
+            Switch::AutoTarget => Some(AgentCommand::SetConfigFlag {
+                flag: ConfigFlag::NoAutoTarget,
+                change: if value {
+                    FlagChange::Lower
+                } else {
+                    FlagChange::Raise
+                },
+            }),
             Switch::JobMasteryDisplay => Some(AgentCommand::SetJobMasteryDisplay { shown: value }),
             _ => None,
         }
@@ -707,7 +714,10 @@ mod tests {
             matches!(
                 sent[..],
                 [
-                    AgentCommand::SetAutoTarget { enabled: false },
+                    AgentCommand::SetConfigFlag {
+                        flag: ConfigFlag::NoAutoTarget,
+                        change: FlagChange::Raise,
+                    },
                     AgentCommand::SetJobMasteryDisplay { shown: false },
                     AgentCommand::SetJobMasteryDisplay { shown: true },
                 ]

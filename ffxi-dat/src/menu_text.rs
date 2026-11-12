@@ -31,6 +31,11 @@ pub const ERROR_MESSAGE_FILE_ID: u32 = 55646;
 /// (`docs/option-command-observations.json`).
 pub const NOTICE_MESSAGE_FILE_ID: u32 = 55648;
 
+/// VTABLE/FTABLE file id of the title names (`ROM/180/78.DAT` on the
+/// retail-2026-10 install), indexed by title number: entry 206 reads
+/// "New Adventurer" (docs/social-status-observations.json).
+pub const TITLE_NAME_FILE_ID: u32 = 55704;
+
 /// The first client whose entry indices were read from (artifacts/zdd92-currencies-20261030).
 pub const MENU_TEXT_CLIENT: &str = "retail-2026-09";
 

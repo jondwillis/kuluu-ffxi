@@ -1,0 +1,185 @@
+//! `XISTRING` tables: short client strings addressed by entry number.
+//!
+//! Layout, as read from the install: a 0x38-byte header that opens with
+//! `XISTRING` and holds the entry count at 0x24, the index size at 0x28 and
+//! the string-data size at 0x2C; then one 12-byte index entry per string,
+//! `{u32 offset, u16 length, u16 flags, u32 zero}`; then the string data.
+//! Offsets count from the start of the string data and lengths include the
+//! zero byte that ends each string.
+
+const MAGIC: &[u8; 8] = b"XISTRING";
+const HEADER_LEN: usize = 0x38;
+const ENTRY_COUNT_OFFSET: usize = 0x24;
+const INDEX_SIZE_OFFSET: usize = 0x28;
+const ENTRY_LEN: usize = 12;
+
+/// DAT file id of the client's format strings (`ROM/165/73.DAT` on the
+/// retail-2026-10 install), such as `%s's title: %s`.
+pub const FORMAT_TEXT_FILE_ID: u32 = 55649;
+
+/// Entries of [`FORMAT_TEXT_FILE_ID`] on the retail-2026-10 install.
+pub mod format_text {
+    /// `%s's title: %s`: the line an examiner's log gains for a checked
+    /// player (docs/social-status-observations.json).
+    pub const TITLE_LINE: usize = 51;
+}
+
+fn read_u32(b: &[u8], o: usize) -> Option<usize> {
+    Some(u32::from_le_bytes(b.get(o..o + 4)?.try_into().ok()?) as usize)
+}
+
+fn read_u16(b: &[u8], o: usize) -> Option<usize> {
+    Some(usize::from(u16::from_le_bytes(
+        b.get(o..o + 2)?.try_into().ok()?,
+    )))
+}
+
+/// The strings of one table, without their ending zero byte.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct XiStringTable {
+    entries: Vec<Vec<u8>>,
+}
+
+impl XiStringTable {
+    /// `None` for another file kind or an index that leaves the file.
+    pub fn parse(bytes: &[u8]) -> Option<Self> {
+        if bytes.get(..MAGIC.len())? != MAGIC {
+            return None;
+        }
+        let count = read_u32(bytes, ENTRY_COUNT_OFFSET)?;
+        let index_size = read_u32(bytes, INDEX_SIZE_OFFSET)?;
+        if count.checked_mul(ENTRY_LEN)? > index_size {
+            return None;
+        }
+        let data = bytes.get(HEADER_LEN.checked_add(index_size)?..)?;
+        let entries = (0..count)
+            .map(|i| {
+                let e = HEADER_LEN + i * ENTRY_LEN;
+                let offset = read_u32(bytes, e)?;
+                let len = read_u16(bytes, e + 4)?;
+                let raw = data.get(offset..offset.checked_add(len)?)?;
+                let end = raw.iter().position(|&b| b == 0).unwrap_or(raw.len());
+                Some(raw[..end].to_vec())
+            })
+            .collect::<Option<_>>()?;
+        Some(Self { entries })
+    }
+
+    /// The table with file id `file_id` in the install at `root`.
+    pub fn open(root: &crate::archive::DatRoot, file_id: u32) -> Option<Self> {
+        let location = root.resolve(file_id).ok()?;
+        Self::parse(&std::fs::read(location.path_under(root)).ok()?)
+    }
+
+    pub fn len(&self) -> usize {
+        self.entries.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
+    pub fn raw(&self, index: usize) -> Option<&[u8]> {
+        self.entries.get(index).map(Vec::as_slice)
+    }
+
+    /// The entry with each byte read as one character. Entries that carry
+    /// substitution codes or two-byte characters need [`Self::raw`].
+    pub fn text(&self, index: usize) -> Option<String> {
+        Some(self.raw(index)?.iter().map(|&b| b as char).collect())
+    }
+
+    /// Every entry as [`Self::text`] reads it, in entry order.
+    pub fn texts(&self) -> Vec<String> {
+        (0..self.len()).filter_map(|i| self.text(i)).collect()
+    }
+}
+
+/// Fills the `%s` fields of a format entry in order. A field without a value
+/// stays in the text.
+pub fn fill_text_fields(format: &str, values: &[&str]) -> String {
+    let mut out = String::with_capacity(format.len());
+    let mut values = values.iter();
+    let mut rest = format;
+    while let Some(at) = rest.find("%s") {
+        out.push_str(&rest[..at]);
+        match values.next() {
+            Some(value) => out.push_str(value),
+            None => out.push_str("%s"),
+        }
+        rest = &rest[at + 2..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// A table in the install's layout, for tests in this crate.
+#[cfg(test)]
+pub(crate) fn test_table(strings: &[&str]) -> Vec<u8> {
+    let mut data = Vec::new();
+    let mut index = Vec::new();
+    for s in strings {
+        index.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        index.extend_from_slice(&(s.len() as u16 + 1).to_le_bytes());
+        index.extend_from_slice(&[0; 6]);
+        data.extend_from_slice(s.as_bytes());
+        data.push(0);
+    }
+    let mut b = vec![0u8; HEADER_LEN];
+    b[..8].copy_from_slice(MAGIC);
+    b[ENTRY_COUNT_OFFSET..ENTRY_COUNT_OFFSET + 4]
+        .copy_from_slice(&(strings.len() as u32).to_le_bytes());
+    b[INDEX_SIZE_OFFSET..INDEX_SIZE_OFFSET + 4].copy_from_slice(&(index.len() as u32).to_le_bytes());
+    b.extend_from_slice(&index);
+    b.extend_from_slice(&data);
+    b
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn entries_are_read_in_index_order() {
+        let table = XiStringTable::parse(&test_table(&["first", "", "third one"])).unwrap();
+        assert_eq!(table.texts(), ["first", "", "third one"]);
+        assert_eq!(table.raw(2), Some(&b"third one"[..]));
+        assert_eq!(table.text(3), None);
+    }
+
+    #[test]
+    fn other_files_and_broken_indices_are_rejected() {
+        assert!(XiStringTable::parse(b"NOTATABLE").is_none());
+        let mut cut = test_table(&["first", "second"]);
+        cut.truncate(cut.len() - 3);
+        assert!(XiStringTable::parse(&cut).is_none());
+        let mut short_index = test_table(&["first", "second"]);
+        short_index[INDEX_SIZE_OFFSET] = ENTRY_LEN as u8;
+        assert!(XiStringTable::parse(&short_index).is_none());
+    }
+
+    #[test]
+    fn fields_fill_in_order() {
+        assert_eq!(
+            fill_text_fields("%s's title: %s", &["Daisy", "New Adventurer"]),
+            "Daisy's title: New Adventurer"
+        );
+        assert_eq!(fill_text_fields("%s and %s", &["one"]), "one and %s");
+        assert_eq!(fill_text_fields("plain", &["unused"]), "plain");
+    }
+
+    #[test]
+    fn the_install_holds_the_title_line() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        if root.profile().name() != "retail-2026-10" {
+            return;
+        }
+        let table = XiStringTable::open(&root, FORMAT_TEXT_FILE_ID).expect("format text table");
+        assert_eq!(
+            table.text(format_text::TITLE_LINE).as_deref(),
+            Some("%s's title: %s")
+        );
+    }
+}

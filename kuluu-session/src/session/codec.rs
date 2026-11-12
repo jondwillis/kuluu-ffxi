@@ -406,23 +406,61 @@ pub fn build_subpacket_reqlogout(sync: u16, mode: u16, kind: u16) -> Vec<u8> {
     buf
 }
 
-/// The flag the reference raised in c2s 0x0DC for `/autotarget off` and
-/// lowered for `/autotarget on`.
-const CONFIG_FLAG_NO_AUTO_TARGET: u32 = 0x4000;
-
-/// c2s 0x0DC as the reference sent it for `/autotarget`: a flag word, eight
-/// zero bytes, then 1 to raise the flags or 2 to lower them
-/// (docs/option-command-observations.json). Other flags are unobserved.
-pub fn build_subpacket_auto_target(sync: u16, enabled: bool) -> Vec<u8> {
+/// c2s 0x0DC as the reference sent it: a flag word, eight zero bytes, then 1
+/// to raise the flags or 2 to lower them (docs/social-status-observations.json).
+pub fn build_subpacket_config_flags(sync: u16, flags: u32, raise: bool) -> Vec<u8> {
     let mut buf = vec![0u8; 20];
     buf[0..4].copy_from_slice(&build_subpacket_header(
         ffxi_proto::map::c2s::CONFIG_FLAGS,
         5,
         sync,
     ));
-    buf[4..8].copy_from_slice(&CONFIG_FLAG_NO_AUTO_TARGET.to_le_bytes());
-    let operation: u32 = if enabled { 2 } else { 1 };
+    buf[4..8].copy_from_slice(&flags.to_le_bytes());
+    let operation: u32 = if raise { 1 } else { 2 };
     buf[16..20].copy_from_slice(&operation.to_le_bytes());
+    buf
+}
+
+/// Characters in one line of the search comment.
+pub const SEARCH_COMMENT_LINE_LEN: usize = 40;
+/// Text bytes in the search comment packet, before its zero byte.
+const SEARCH_COMMENT_TEXT_LEN: usize = 123;
+
+/// c2s 0x0E0 as the reference sent it for `/seacomup`
+/// (docs/social-status-observations.json). The three lines start at 0, 40 and
+/// 80 of a space-padded text; an empty comment is all zero bytes. The tail
+/// holds a time that stayed constant through a reference session and four
+/// values that never varied; which moment the time marks is unobserved, so
+/// the caller passes the time its own session began.
+pub fn build_subpacket_search_comment(
+    sync: u16,
+    lines: &[String; 3],
+    session_started_unix: u32,
+) -> Vec<u8> {
+    let mut buf = vec![0u8; 152];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::SEARCH_COMMENT,
+        38,
+        sync,
+    ));
+    if lines.iter().any(|line| !line.is_empty()) {
+        let text = &mut buf[4..4 + SEARCH_COMMENT_TEXT_LEN];
+        text.fill(b' ');
+        for (index, line) in lines.iter().enumerate() {
+            let start = index * SEARCH_COMMENT_LINE_LEN;
+            for (slot, byte) in text[start..start + SEARCH_COMMENT_LINE_LEN]
+                .iter_mut()
+                .zip(line.bytes())
+            {
+                *slot = byte;
+            }
+        }
+    }
+    buf[132..136].copy_from_slice(&session_started_unix.to_le_bytes());
+    buf[136..140].copy_from_slice(b"WIN\x01");
+    buf[140..144].copy_from_slice(&0x0fff_u32.to_le_bytes());
+    buf[144..148].copy_from_slice(&0x0fff_u32.to_le_bytes());
+    buf[148..152].copy_from_slice(&0x73_u32.to_le_bytes());
     buf
 }
 
