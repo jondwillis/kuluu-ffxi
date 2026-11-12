@@ -1,0 +1,73 @@
+{
+  "bead": "kuluu-next-zdd.32.27",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game": "30261006_0",
+    "profile": "baseline, 1280x720, sound off",
+    "date": "2026-11-12",
+    "scenario": "Shadecheck (WAR, no spells) in Bastok Markets. F1 selects the local player and Enter opens the action menu (menu name playermo): Chat, Magic, Abilities, Trust, Items, Trade, Check. One key per step; the open menu name and a frame were recorded after each key."
+  },
+  "observed": [
+    {
+      "start": "playermo, cursor on Chat",
+      "keys": "Left, Left",
+      "result": "playermo stays open with the cursor on Chat."
+    },
+    {
+      "start": "playermo, cursor on Chat",
+      "keys": "Right",
+      "result": "The chat-mode list (chatctrl) opens to the right of playermo. playermo stays drawn."
+    },
+    {
+      "start": "chatctrl",
+      "keys": "Left",
+      "result": "chatctrl closes. playermo has the cursor on Chat."
+    },
+    {
+      "start": "chatctrl",
+      "keys": "Escape",
+      "result": "The same as Left."
+    },
+    {
+      "start": "playermo, cursor on Magic",
+      "keys": "Right",
+      "result": "The magic-type list (magselec) opens to the right: White Magic, Black Magic, Songs, Ninjutsu, Summoning, Blue Magic, Geomancy."
+    },
+    {
+      "start": "magselec, cursor on the first or the second row",
+      "keys": "Left",
+      "result": "magselec closes. playermo has the cursor on Magic."
+    },
+    {
+      "start": "magselec",
+      "keys": "Enter on White Magic",
+      "result": "The spell window (magic) opens. Left and Right keep it open. Escape returns to playermo, not to magselec."
+    },
+    {
+      "start": "playermo, cursor on Abilities, Trust or Items",
+      "keys": "Right, Left",
+      "result": "Nothing opens and nothing closes."
+    },
+    {
+      "start": "playermo, cursor on Abilities",
+      "keys": "Enter",
+      "result": "The ability-type list (abiselec) replaces playermo. Left keeps it open. Escape returns to playermo."
+    }
+  ],
+  "rule": "A list that Right opens beside its parent closes on Left with the result of Escape. Left does not close a root list or a list that replaced its parent.",
+  "unobserved": [
+    "The action menu on another player or an enemy. No such target was present; Enter on the nearest NPC starts its event instead.",
+    "Side lists opened from the main menu."
+  ],
+  "native_rerun": {
+    "trial": "native-v216-side-left",
+    "date": "2026-11-12",
+    "settings": "Minimum graphics, 30 FPS, baseline menu profile, hidden window",
+    "result": "The same key groups give the same open and closed state after every key. Left closes the chat-mode list and the magic-type list and puts the cursor on the parent row. Left changes nothing on the root list, on the ability-type list and in the spell window.",
+    "differences": [
+      "The native ability-type list has no title tab.",
+      "The compass shows above the shorter native lists (kuluu-next-zdd.32.28)."
+    ]
+  }
+}

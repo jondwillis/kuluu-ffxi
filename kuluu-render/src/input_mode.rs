@@ -584,6 +584,9 @@ pub struct MenuStack {
     pub commands: Option<crate::hud::commands_context::CommandsContext>,
     pub world_commands_caller: Option<WorldCommandsCaller>,
     pub levels: Vec<MenuLevel>,
+    /// Depth and kind of each level that Right opened beside its parent list.
+    /// The kind makes a mark void when other code replaces that level.
+    side_levels: Vec<(usize, MenuKind)>,
     pub active_pane: Pane,
     pub equipment_container: u8,
     /// Item-list row remembered until Equipment closes.
@@ -627,6 +630,7 @@ impl MenuStack {
                 kind: MenuKind::Root,
                 cursor: 0,
             }],
+            side_levels: Vec::new(),
             active_pane: Pane::Right,
             equipment_container: 0,
             equipment_cursor: 0,
@@ -731,8 +735,25 @@ impl MenuStack {
         } else {
             0
         };
+        let depth = self.levels.len();
+        self.side_levels.retain(|(marked, _)| *marked < depth);
         self.levels.push(MenuLevel { kind, cursor });
         self.active_pane = Pane::Right;
+    }
+
+    /// Opens `kind` beside the current list, as Right does on a row with a
+    /// side list. Left on that level goes back, as Cancel does.
+    pub fn push_side(&mut self, kind: MenuKind) {
+        self.push(kind);
+        self.side_levels.push((self.levels.len() - 1, kind));
+    }
+
+    /// True when the current level was opened by [`Self::push_side`].
+    pub fn current_is_side(&self) -> bool {
+        self.current().is_some_and(|level| {
+            self.side_levels
+                .contains(&(self.levels.len() - 1, level.kind))
+        })
     }
 
     pub fn pop(&mut self) -> bool {
@@ -752,6 +773,8 @@ impl MenuStack {
                 }
             }
             self.levels.pop();
+            let depth = self.levels.len();
+            self.side_levels.retain(|(marked, _)| *marked < depth);
             self.active_pane = Pane::Right;
             true
         } else {
@@ -1026,6 +1049,38 @@ mod tests {
         assert_eq!(history.len(), CHAT_HISTORY_MAX);
         assert_eq!(history.get(0).map(str::to_string), lines.last().cloned());
         assert_eq!(history.get(CHAT_HISTORY_MAX), None);
+    }
+}
+
+#[cfg(test)]
+mod side_level_tests {
+    use super::*;
+
+    #[test]
+    fn a_side_mark_ends_with_its_level() {
+        let mut stack = MenuStack::root();
+        assert!(!stack.current_is_side());
+        stack.push_side(MenuKind::Equipment);
+        assert!(stack.current_is_side());
+        stack.push(MenuKind::EquipInventory);
+        assert!(!stack.current_is_side());
+        stack.pop();
+        assert!(stack.current_is_side());
+        stack.pop();
+        stack.push(MenuKind::Equipment);
+        assert!(!stack.current_is_side());
+    }
+
+    #[test]
+    fn a_side_mark_does_not_pass_to_a_level_put_in_its_place() {
+        let mut stack = MenuStack::root();
+        stack.push_side(MenuKind::Equipment);
+        stack.levels.pop();
+        stack.levels.push(MenuLevel {
+            kind: MenuKind::EquipInventory,
+            cursor: 0,
+        });
+        assert!(!stack.current_is_side());
     }
 }
 

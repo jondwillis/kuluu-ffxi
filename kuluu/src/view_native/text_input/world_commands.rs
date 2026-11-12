@@ -806,7 +806,7 @@ fn effects(
                     .is_some()
                 {
                     stack.world_commands_caller = Some(WorldCommandsCaller::ChatModes);
-                    stack.push(MenuKind::Provided {
+                    stack.push_side(MenuKind::Provided {
                         route: MenuRoute::WorldCommands,
                         page: CHAT_MODES,
                     });
@@ -822,7 +822,7 @@ fn effects(
                     .is_some()
                 {
                     stack.world_commands_caller = Some(WorldCommandsCaller::MagicCategories);
-                    stack.push(MenuKind::Provided {
+                    stack.push_side(MenuKind::Provided {
                         route: MenuRoute::Magic,
                         page: MAGIC_CATEGORIES,
                     });
@@ -2115,6 +2115,50 @@ mod tests {
             .snapshot
             .job_abilities_known = vec![raw];
         app.update();
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
+    fn canonical_left_closes_the_chat_and_magic_side_lists_and_keeps_the_root() {
+        use kuluu_render::hud::world_commands::{CHAT_MODES, MAGIC_CATEGORIES};
+        let root = Some(MenuKind::Provided {
+            route: MenuRoute::WorldCommands,
+            page: MenuPageId::ROOT,
+        });
+        let cursor = |app: &App| match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => stack.current().map(|level| level.cursor),
+            _ => None,
+        };
+        let (mut app, mut rx) = canonical_chat_app();
+        install_prepared_fixture(&mut app);
+        install_family_data(&mut app);
+        open_commands(&mut app);
+        ordinary_key(&mut app, Key::ArrowLeft);
+        assert_eq!(current_kind(&app), root);
+
+        ordinary_key(&mut app, Key::ArrowRight);
+        assert_eq!(
+            current_kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::WorldCommands,
+                page: CHAT_MODES
+            })
+        );
+        ordinary_key(&mut app, Key::ArrowLeft);
+        assert_eq!((current_kind(&app), cursor(&app)), (root, Some(0)));
+
+        ordinary_key(&mut app, Key::ArrowDown);
+        ordinary_key(&mut app, Key::ArrowRight);
+        assert_eq!(
+            current_kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: MAGIC_CATEGORIES
+            })
+        );
+        ordinary_key(&mut app, Key::ArrowDown);
+        ordinary_key(&mut app, Key::ArrowLeft);
+        assert_eq!((current_kind(&app), cursor(&app)), (root, Some(1)));
+        assert!(rx.try_recv().is_err());
     }
     fn current_kind(app: &App) -> Option<MenuKind> {
         match app.world().resource::<InputMode>() {

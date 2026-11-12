@@ -228,7 +228,8 @@ fn navigate(
     let MenuKind::Provided { route, page } = level.kind else {
         return result;
     };
-    if matches!(input, NavigationInput::Cancel) {
+    let side_back = matches!(input, NavigationInput::Left) && stack.current_is_side();
+    if side_back || matches!(input, NavigationInput::Cancel) {
         result.close = !stack.pop();
         return result;
     }
@@ -966,6 +967,41 @@ pub(super) mod tests {
             page: MenuPageId::ROOT,
         });
         (providers, stack)
+    }
+
+    #[test]
+    fn left_goes_back_only_from_a_level_opened_to_the_side() {
+        let child = MenuKind::Provided {
+            route: ROUTE,
+            page: MenuPageId(1),
+        };
+        let root = MenuKind::Provided {
+            route: ROUTE,
+            page: MenuPageId::ROOT,
+        };
+
+        let (providers, mut stack) = fixture();
+        stack.current_mut().unwrap().cursor = 2;
+        let result = navigate(&providers, &mut stack, NavigationInput::Left);
+        assert_eq!(result, NavigationResult::default());
+        assert_eq!(stack.current().unwrap().kind, root);
+        assert_eq!(stack.current().unwrap().cursor, 2);
+
+        stack.push_side(child);
+        stack.current_mut().unwrap().cursor = 1;
+        assert!(stack.current_is_side());
+        let result = navigate(&providers, &mut stack, NavigationInput::Left);
+        assert_eq!(result, NavigationResult::default());
+        assert_eq!(stack.current().unwrap().kind, root);
+        assert_eq!(stack.current().unwrap().cursor, 2);
+        assert!(!stack.current_is_side());
+
+        // A level that replaced its parent keeps Left for its own use.
+        stack.push(child);
+        stack.current_mut().unwrap().cursor = 1;
+        navigate(&providers, &mut stack, NavigationInput::Left);
+        assert_eq!(stack.current().unwrap().kind, child);
+        assert_eq!(stack.current().unwrap().cursor, 1);
     }
 
     #[test]
