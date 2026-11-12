@@ -2979,6 +2979,34 @@
    "status": "different",
    "bead": "kuluu-next-qpfa",
    "evidence": "User recording 2026-11-12 13:09 of survey trial nat-pt1; measurement in the Bead"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Left on an expanded action-menu submenu goes back one level",
+   "status": "different",
+   "bead": "kuluu-next-zdd.32.27",
+   "evidence": "Reference trial ref-qa1 and user report, 2026-11-12 (Bead description)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Compass and clock hidden while the action menu is open",
+   "status": "different",
+   "bead": "kuluu-next-zdd.32.28",
+   "evidence": "Reference trial ref-qa1 and user report, 2026-11-12 (Bead description)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Action menu Items opens the usable-items list",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.32.29",
+   "evidence": "Reference trial ref-qa1 and user report, 2026-11-12 (Bead description)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Weather icon placement near the compass",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.32.28",
+   "evidence": "Reference trial ref-qa1 and user report, 2026-11-12 (Bead description)"
   }
  ]
 }
