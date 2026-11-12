@@ -1,0 +1,132 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-1yjl.11",
+ "scope": "Action shorthand commands typed with arguments from the outdoor world: chat lines, status, and the packets each line sends and receives.",
+ "reference": {
+  "commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+  "game": "30261006_0",
+  "profile": "baseline, effective settings read back after zone entry",
+  "window": [
+   1280,
+   720
+  ],
+  "character": "Shadecheck, level 1 Warrior, no support job, no pet, no Trust, no mount key item, no equipment set; inventory: four starting armour pieces and an Onion Sword",
+  "zone": "Bastok Markets",
+  "trials": "reference-v81-shorthand, reference-v82-shorthand2, reference-v83-shorthand3",
+  "method": "Lines sent through the control adapter's chat_send. A passive packet_out/packet_in listener in the adapter's Lua host recorded packets; position (0x015 out) and entity updates (0x00D, 0x00E in) were left out. Packet times are the Lua host's os.clock."
+ },
+ "lines": {
+  "command_error": "Two lines, chat mode 157: '>> ' plus the typed line, then '...A command error occurred.'",
+  "modes": "157 command error; 123 system refusal; 121 system information; 0 plain."
+ },
+ "rows": [
+  {
+   "words": [
+    "/ninjutsu",
+    "/song",
+    "/magic"
+   ],
+   "observed": "Command error and no packet for an unknown name, for a spell the character has not learned ('Utsusemi: Ichi', 'Valor Minuet', 'Cure'), with or without <me>.",
+   "unobserved": "A learned spell; a learned spell of the other category; a learned spell the current job cannot cast."
+  },
+  {
+   "words": [
+    "/pet",
+    "/bstpet",
+    "/monsterskill"
+   ],
+   "observed": "Command error and no packet for every form with no pet: unknown name, 'Fight' <t>, 'Stay' <me>, '/bstpet 1', '/bstpet 1 <me>', 'Foot Kick' <t>.",
+   "unobserved": "Any form with a pet out or as a Monstrosity character."
+  },
+  {
+   "words": [
+    "/mount"
+   ],
+   "observed": "Unknown name: command error, no packet. 'Raptor', 'raptor' and 'chocobo' each send the action request 0x01A with category 0x1A on the player (id and index of self) and the mount number as the parameter (chocobo 0, raptor 1). The client does not check the key item. The server answered 0x029 and the log printed 'That action cannot be used in this area.' (mode 123).",
+   "unobserved": "A zone that allows mounts; /dismount."
+  },
+  {
+   "words": [
+    "/itemsearch"
+   ],
+   "observed": "Sends 0x02C: u32 1, then the name. Only the first argument is sent; quotation marks join words; later arguments are ignored. The server answers 0x049: u32 item number (0 when no item has that name) and the name. The match ignores letter case ('onion sword' and 'Onion Sword' both give 16534). Item 0, or an item the character does not hold: 'No instances of that item were found.' (mode 123). An item held: 'Instances of onion swords were found in the following systems:' (mode 0, plural log name) and then 'Inventory' (mode 121). Bare: command error.",
+   "unobserved": "An item held in two or more containers (one line each or one joined line); a stack; equipped items."
+  },
+  {
+   "words": [
+    "/translate"
+   ],
+   "observed": "Sends 0x02B: bytes 01 01 00 00, then the first argument. The server answers 0x047: u16 item number, bytes 01 01, the name. Unknown: 'The item <typed name> does not exist. (E)⇒(E)' (mode 121). Known: '{Onion Sword} has been added to your Auto-Translate dictionary.' (mode 121, the item's display name in the Auto-Translate brackets). Bare: command error.",
+   "unobserved": "Language arguments; key items; the entry appearing in the Auto-Translate menu."
+  },
+  {
+   "words": [
+    "/lockstyle",
+    "/lockstyleset"
+   ],
+   "observed": "'/lockstyle' and '/lockstyle zzz' send 0x053 with mode 2 (query); '/lockstyle on' and bare '/lockstyleset' send mode 4; '/lockstyle off' sends mode 0. Mode is the byte at body offset 1 (packet offset 5); body offset 0 is 0. The server answers 0x009 with the status line: 'Style lock mode is disabled.' / 'Style lock mode is enabled.' for a query, 'Style lock mode enabled.' / 'Style lock mode disabled.' for a change (mode 121), and on a change also 0x051 and 0x067. '/lockstyle off' when already off sends the request and prints nothing. '/lockstyle off' about 7 s after an enable printed 'You must wait longer before repeating that action.' (mode 123) and sent nothing. '/lockstyleset zzz', 0, 1 and 101: command error, no packet (no saved set).",
+   "unobserved": "A saved equipment set; the length of the wait; whether a query is also rate limited."
+  },
+  {
+   "words": [
+    "/equipset"
+   ],
+   "observed": "Command error and no packet for bare, zzz, 0, 1, 101 and '1 echo' (no saved set).",
+   "unobserved": "A saved equipment set."
+  },
+  {
+   "words": [
+    "/returntrust",
+    "/returnfaith"
+   ],
+   "observed": "Bare, an unknown name and a Trust name that is not in the party: command error. 'all' with no Trust out: no line and no packet.",
+   "unobserved": "Any form with a Trust in the party."
+  },
+  {
+   "words": [
+    "/macro"
+   ],
+   "observed": "Bare, 'zzz', 'book' and 'book 0': command error. 'book 1', 'book 2', 'book 41', 'set 1', 'set 2', 'set 11': no line and no packet.",
+   "unobserved": "The palette after each form; whether 41 and 11 are clamped or ignored."
+  },
+  {
+   "words": [
+    "/jump"
+   ],
+   "observed": "Sends 0x11D with the player's id and index; the server answers 0x11E and the character jumps once (about 0.6 s). No line. Arguments are ignored. Three requests within 5 s each sent a packet. Seated on a chair: 'You cannot perform that action while sitting.' (mode 123), no packet.",
+   "unobserved": "With a target; while resting, mounted or engaged."
+  },
+  {
+   "words": [
+    "/sitchair"
+   ],
+   "observed": "Standing: sends 0x113 with u32 0 and u32 chair number; status becomes 63 about 0.7 s later. The camera pulls back, a chair fades in and the character sits within about 2.2 s; the nameplate is hidden while seated. The chair number is the argument; bare, 'zzz' and 99 send 0. Seated: any form sends 0x113 with u32 0 and the argument's chair number again, the character stands up (rising at about 2 s, chair gone by about 3 s, nameplate back at about 3.6 s), and 3.7 to 4.1 s after the line the client sends 0x113 with u32 2 and chair 0; status then returns to 0. One of eight seated trials sent the mode 2 packet twice (0.8 s and 4.5 s after the line). No line in any case.",
+   "unobserved": "Chairs 1 to 10 with their key items (chairs 1 and 2 were sent but the server showed the same chair); moving while seated; other characters' view."
+  }
+ ],
+ "state_after": "Style lock off (chars.isstylelocked 0); character row restored after each trial.",
+ "native_before": "Kuluu at commit 02a8dd9: each word in this file prints the command error when bare and '<line>: not supported yet' with arguments. '/magic <spell>' sends the cast request without checking that the spell is learned. None of the requests 0x02B, 0x02C, 0x053 (client to server), 0x113 or 0x11D exists in the session crate.",
+ "install_tables": {
+  "mount_names": "File id 55681 (ROM/351/84.DAT), 39 fixed entries indexed by mount number: 0 Chocobo, 1 Raptor, 2 Tiger and so on.",
+  "system_messages": "File id 7031 (ROM/27/76.DAT): 267 to 270 are the four style lock lines; 284 is 'Instances of <item> were found in the following systems:'; 285 is 'No instances of that item were found.'; the container lines are 276 Inventory, 277 Mog Safe, 278 Storage, 279 Mog Locker, 280 Mog Satchel, 281 Mog Sack, 282 Mog Case, 283 Mog Wardrobe, 292 Mog Safe 2, 303 to 305 Mog Wardrobe 2 to 4, 319 to 322 Mog Wardrobe 5 to 8, 323 Recycle Bin.",
+  "not_found": "The two /translate lines are in neither table and not in the error or notice tables."
+ },
+ "native_rerun": {
+  "build": "The commit that adds this section; Minimum graphics, 30 FPS, UI Scale 1.0, Shadecheck at the same spot.",
+  "trial": "native-v208-shorthand",
+  "method": "Each line typed through the key driver in groups; chat lines read from a frame after each group.",
+  "matched": [
+   "/ninjutsu, /song and /magic with a spell that is not learned, /pet, /bstpet, /monsterskill, /equipset, /lockstyleset with a number, /returntrust with a name, and the refused /macro forms: the two command error lines.",
+   "/mount Zzzqq: command error. /mount \"Raptor\", raptor and chocobo: the server's 'That action cannot be used in this area.'",
+   "/returntrust all, /returnfaith all and /macro book|set N: no line.",
+   "/lockstyle, /lockstyle on, /lockstyle off, bare /lockstyleset and /lockstyle zzz: the four status lines in the reference order and colour; /lockstyle off when already off prints nothing."
+  ],
+  "different": [
+   "The reference refused '/lockstyle off' about 7 s after an enable with 'You must wait longer before repeating that action.' Kuluu sends each request; the length of the wait is unobserved.",
+   "/macro book|set N turns no palette in Kuluu, which has none.",
+   "/itemsearch, /translate, /jump and /sitchair are not implemented."
+  ],
+  "unverified": "Request bytes were not captured natively for /mount; the server's answer shows that the request arrived. The style lock request bytes are pinned by a session test."
+ }
+}

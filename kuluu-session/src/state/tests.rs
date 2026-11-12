@@ -2675,6 +2675,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::RegisterSearchComment => (),
         AgentCommand::SetJobMasteryDisplay { .. } => (),
         AgentCommand::Heal { .. } => (),
+        AgentCommand::StyleLock { .. } => (),
         AgentCommand::Fish { .. } => (),
         AgentCommand::FishingInput { .. } => (),
         AgentCommand::FishingRequest { .. } => (),

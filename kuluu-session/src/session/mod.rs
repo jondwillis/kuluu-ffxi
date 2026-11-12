@@ -34,7 +34,7 @@ pub use codec::{
     build_subpacket_auc_info, build_subpacket_auc_lot_cancel, build_subpacket_auc_lot_check,
     build_subpacket_auc_lot_in, build_subpacket_auc_work_check, build_subpacket_bazaar_buy,
     build_subpacket_bazaar_exit, build_subpacket_bazaar_list, build_subpacket_buffcancel,
-    build_subpacket_camp, build_subpacket_emote_list_req, build_subpacket_equip_inspect,
+    build_subpacket_camp, build_subpacket_emote_list_req, build_subpacket_style_lock, build_subpacket_equip_inspect,
     build_subpacket_equip_set, build_subpacket_fishing, build_subpacket_item_move,
     build_subpacket_item_stack, build_subpacket_item_use, build_subpacket_motion,
     build_subpacket_myroom_job, build_subpacket_pbx, build_subpacket_reqlogout,
@@ -4423,6 +4423,19 @@ async fn keepalive_loop(
                             tracing::warn!(error = %e, page, "currencies request send failed");
                             let _ = event_tx.send(AgentEvent::Error {
                                 message: format!("currencies request send: {e}"),
+                            });
+                        }
+                    }
+                    Some(AgentCommand::StyleLock { mode }) => {
+                        let payload = build_subpacket_style_lock(sub_seq, mode);
+                        sub_seq = sub_seq.wrapping_add(1);
+                        if let Err(e) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(error = %e, mode = ?mode, "style lock send failed");
+                            let _ = event_tx.send(AgentEvent::Error {
+                                message: format!("style lock send: {e}"),
                             });
                         }
                     }

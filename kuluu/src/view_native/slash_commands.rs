@@ -4,6 +4,7 @@ use kuluu_snapshot::{Entity as WireEntity, Vec3 as WireVec3};
 
 use kuluu_session::state::{
     ActionKind, AgentCommand, CheckKind, ConfigFlag, FlagChange, HealMode, ReqLogoutKind,
+    StyleLockMode,
 };
 
 use crate::view_native::client_options::{OptionCommand, OptionRequest, Switch};
@@ -103,6 +104,16 @@ struct SlashCtx<'a> {
     battle_target: Option<u32>,
     /// The player's own pet by act_index, retail's `<pet>`.
     self_pet_targid: Option<u16>,
+    facts: SlashFacts<'a>,
+}
+
+/// What a handler reads about the player and the install beyond the scene.
+/// The default knows nothing, and a handler then refuses nothing on these
+/// grounds.
+#[derive(Clone, Copy, Default)]
+pub struct SlashFacts<'a> {
+    /// Spells the player has learned. `None` until the server's list arrives.
+    pub spells_known: Option<&'a [u16]>,
 }
 
 pub(crate) struct Command {
@@ -431,6 +442,198 @@ impl Plugin for StorageCommandsPlugin {
             .resource_mut::<SlashCommandRegistry>()
             .register("Storage", STORAGE_COMMANDS)
             .unwrap_or_else(|e| panic!("StorageCommandsPlugin: {e}"));
+    }
+}
+
+/// Short forms of actions and of the player's saved sets
+/// (docs/action-shorthand-observations.json).
+pub(crate) const ACTION_SHORTHAND_COMMANDS: &[Command] = &[
+    Command {
+        names: &["ninjutsu"],
+        set: CommandSet::Retail,
+        usage: "<spell> [target]",
+        summary: "cast a Ninjutsu spell",
+        handler: parse_cast,
+    },
+    Command {
+        names: &["song"],
+        set: CommandSet::Retail,
+        usage: "<spell> [target]",
+        summary: "sing a song",
+        handler: parse_cast,
+    },
+    Command {
+        names: &["pet"],
+        set: CommandSet::Retail,
+        usage: "<command> [target]",
+        summary: "pet command",
+        handler: pet_command,
+    },
+    Command {
+        names: &["bstpet"],
+        set: CommandSet::Retail,
+        usage: "<number> [target]",
+        summary: "pet ability by number",
+        handler: pet_command,
+    },
+    Command {
+        names: &["monsterskill"],
+        set: CommandSet::Retail,
+        usage: "<skill> [target]",
+        summary: "monster skill",
+        // Kuluu has no Monstrosity form, and the reference refuses every
+        // form for a player who is not a monster.
+        handler: command_error,
+    },
+    Command {
+        names: &["mount"],
+        set: CommandSet::Retail,
+        usage: "<name>",
+        summary: "call a mount",
+        handler: parse_mount,
+    },
+    Command {
+        names: &["equipset"],
+        set: CommandSet::Retail,
+        usage: "<number>",
+        summary: "wear an equipment set",
+        // Kuluu keeps no equipment sets, and the reference refuses the
+        // number of a set that holds nothing.
+        handler: command_error,
+    },
+    Command {
+        names: &["lockstyleset"],
+        set: CommandSet::Retail,
+        usage: "[number]",
+        summary: "lock your style to an equipment set",
+        handler: |c| {
+            if c.rest.is_empty() {
+                style_lock(StyleLockMode::On)
+            } else {
+                // No equipment set exists to take the style from.
+                command_error(c)
+            }
+        },
+    },
+    Command {
+        names: &["lockstyle"],
+        set: CommandSet::Retail,
+        usage: "[on|off]",
+        summary: "lock your style",
+        handler: |c| {
+            style_lock(match c.rest {
+                "on" => StyleLockMode::On,
+                "off" => StyleLockMode::Off,
+                _ => StyleLockMode::Query,
+            })
+        },
+    },
+    Command {
+        names: &["returntrust"],
+        set: CommandSet::Retail,
+        usage: "all|<name>",
+        summary: "dismiss a Trust",
+        handler: return_trust,
+    },
+    Command {
+        names: &["returnfaith"],
+        set: CommandSet::Retail,
+        usage: "all|<name>",
+        summary: "dismiss a Trust",
+        handler: return_trust,
+    },
+    Command {
+        names: &["macro"],
+        set: CommandSet::Retail,
+        usage: "book|set <number>",
+        summary: "choose a macro book or set",
+        handler: macro_palette,
+    },
+];
+
+/// Owns the action shorthand words: registers
+/// [`ACTION_SHORTHAND_COMMANDS`] with the shared dispatcher. The requests are
+/// the ones the menus send, so the plugin adds no second sender. With this
+/// plugin omitted the words are unclaimed.
+pub struct ActionShorthandPlugin;
+
+impl Plugin for ActionShorthandPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Action shorthand", ACTION_SHORTHAND_COMMANDS)
+            .unwrap_or_else(|e| panic!("ActionShorthandPlugin: {e}"));
+    }
+}
+
+/// With no pet the reference refuses every form. The forms it accepts with a
+/// pet out are unobserved.
+fn pet_command(c: &SlashCtx) -> SlashOutcome {
+    if c.self_pet_targid.is_none() {
+        command_error(c)
+    } else {
+        unsupported(c)
+    }
+}
+
+/// The name selects the mount by its place in the install's table. The
+/// reference sends the request without checking that the player owns the
+/// mount; the server answers.
+fn parse_mount(c: &SlashCtx) -> SlashOutcome {
+    let args = split_command_args(c.rest);
+    let mount_id = args.first().and_then(|name| c.surface.mount_number(name));
+    let (Some(mount_id), Some(target_id), Some(target_index)) = (
+        mount_id,
+        c.self_char_id,
+        c.self_char_id
+            .and_then(|id| c.entities.iter().find(|e| e.id == id))
+            .map(|e| e.act_index),
+    ) else {
+        return command_error(c);
+    };
+    SlashOutcome::Command(AgentCommand::Action {
+        target_id,
+        target_index,
+        kind: ActionKind::Mount { mount_id },
+    })
+}
+
+fn style_lock(mode: StyleLockMode) -> SlashOutcome {
+    SlashOutcome::Command(AgentCommand::StyleLock { mode })
+}
+
+/// `all` with no Trust out does nothing, and a name that is not in the party
+/// is refused. The forms that dismiss a Trust are unobserved.
+fn return_trust(c: &SlashCtx) -> SlashOutcome {
+    let args = split_command_args(c.rest);
+    let others = || c.party.iter().filter(|m| Some(m.id) != c.self_char_id);
+    match args.first().map(String::as_str) {
+        None => command_error(c),
+        Some("all") if others().next().is_none() => SILENT,
+        Some(name)
+            if name != "all"
+                && !others().any(|m| {
+                    m.name
+                        .as_deref()
+                        .is_some_and(|n| n.eq_ignore_ascii_case(name))
+                }) =>
+        {
+            command_error(c)
+        }
+        Some(_) => unsupported(c),
+    }
+}
+
+/// `book N` and `set N` print nothing in the reference for N of 1 or more.
+/// Kuluu has no macro palette to turn, so the accepted forms do nothing.
+fn macro_palette(c: &SlashCtx) -> SlashOutcome {
+    let args = split_command_args(c.rest);
+    match (args.first().map(String::as_str), args.get(1)) {
+        (Some("book" | "set"), Some(number)) if number.parse::<u32>().is_ok_and(|n| n >= 1) => {
+            SILENT
+        }
+        _ => command_error(c),
     }
 }
 
@@ -1709,6 +1912,9 @@ pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
         .unwrap();
     registry.register("Storage", STORAGE_COMMANDS).unwrap();
     registry
+        .register("Action shorthand", ACTION_SHORTHAND_COMMANDS)
+        .unwrap();
+    registry
 }
 
 #[cfg(test)]
@@ -1739,6 +1945,7 @@ pub fn parse_slash(
         fishing,
         battle_target,
         self_pet_targid,
+        SlashFacts::default(),
     )
 }
 
@@ -1756,6 +1963,7 @@ pub fn parse_slash_with(
     fishing: kuluu_render::fishing_spot::FishingGate,
     battle_target: Option<u32>,
     self_pet_targid: Option<u16>,
+    facts: SlashFacts,
 ) -> SlashOutcome {
     let Some(typed) = command_surface::classify(buffer) else {
         return SILENT;
@@ -1781,6 +1989,7 @@ pub fn parse_slash_with(
         fishing,
         battle_target,
         self_pet_targid,
+        facts,
     };
 
     match typed.surface {
@@ -1845,25 +2054,15 @@ const BARE_COMMAND_ERRORS: &[&str] = &[
     "assiste",
     "volunteer",
     "translate",
-    "macro",
     "befriend",
     "itemsearch",
-    "monsterskill",
-    "mount",
-    "ninjutsu",
-    "song",
-    "pet",
-    "bstpet",
     "recast",
-    "returnfaith",
-    "returntrust",
     "mailbox",
     "layout",
     "remodel",
     "garden",
     "focustarget",
     "seacom",
-    "equipset",
     "deliverybox",
     "localsettings",
     "sendpost",
@@ -2497,6 +2696,13 @@ fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
     else {
         return command_error(ctx);
     };
+    // The reference refuses a spell the player has not learned as it refuses
+    // an unknown name, and sends nothing.
+    if ctx.facts.spells_known.is_some_and(|known| {
+        !u16::try_from(spell_id).is_ok_and(|id| known.contains(&id))
+    }) {
+        return command_error(ctx);
+    }
     let ((target_id, target_index), used) = match resolve_command_target(&args[1..], ctx) {
         Ok(TargetArg::Resolved(pair, used)) => (pair, used),
         // A self-only spell typed with no target fires at the player without
@@ -3895,6 +4101,19 @@ mod tests {
             (&["jobemote"], 0x00ec),
             (&["?"], 0x0103),
             (&["recast"], 0x002e),
+            // The numbers of the rows below only keep the groups apart.
+            (&["ninjutsu", "nin"], 0x0201),
+            (&["song", "so"], 0x0202),
+            (&["pet"], 0x0203),
+            (&["bstpet"], 0x0204),
+            (&["monsterskill", "ms"], 0x0205),
+            (&["mount"], 0x0206),
+            (&["equipset"], 0x0207),
+            (&["lockstyleset"], 0x0208),
+            (&["lockstyle"], 0x0209),
+            (&["returntrust", "retr"], 0x020a),
+            (&["returnfaith", "refa"], 0x020b),
+            (&["macro"], 0x020c),
         ];
         let entries = rows
             .iter()
@@ -3906,7 +4125,9 @@ mod tests {
                 })
             })
             .collect();
-        CommandSurface::new(CommandTable::from_entries(entries))
+        CommandSurface::new(CommandTable::from_entries(entries)).with_mount_names(
+            ffxi_dat::MenuTextTable::from_entries(vec!["Chocobo".into(), "Raptor".into()]),
+        )
     }
 
     #[test]
@@ -3940,6 +4161,7 @@ mod tests {
                     kuluu_render::fishing_spot::FishingGate::Ready,
                     None,
                     None,
+                    SlashFacts::default(),
                 )
             };
             assert!(matches!(
@@ -3992,6 +4214,7 @@ mod tests {
             kuluu_render::fishing_spot::FishingGate::Ready,
             None,
             None,
+            SlashFacts::default(),
         )
     }
 
@@ -4185,6 +4408,151 @@ mod tests {
         // The reference opened nothing for the upper-case word.
         let upper = parse_slash_t("/BANK", &empty_entities(), origin(), None, None);
         assert!(is_silent(&upper), "{upper:?}");
+    }
+
+    fn parse_knowing(line: &str, spells_known: Option<&[u16]>) -> SlashOutcome {
+        let entities = vec![ent(1, "Self", EntityKind::Pc, 0.0, 0.0)];
+        parse_slash_with(
+            line,
+            &all_plugin_commands(),
+            &test_surface(),
+            &entities,
+            origin(),
+            None,
+            None,
+            Some(1),
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            SlashFacts { spells_known },
+        )
+    }
+
+    /// The reference printed the command error for a spell the player had
+    /// not learned, under each of the three words, and sent nothing.
+    #[test]
+    fn a_spell_that_is_not_learned_is_a_command_error() {
+        let cure = ffxi_vocab::spell_names::id_for("Cure").unwrap();
+        for word in ["magic", "ninjutsu", "song"] {
+            let line = format!("/{word} \"Cure\" <me>");
+            let refused = parse_knowing(&line, Some(&[]));
+            assert!(is_command_error(&refused, &line), "{line}: {refused:?}");
+            for known in [Some(&[cure][..]), None] {
+                let cast = parse_knowing(&line, known);
+                assert!(
+                    matches!(
+                        cast,
+                        SlashOutcome::Command(AgentCommand::Action {
+                            target_id: 1,
+                            kind: ActionKind::CastMagic { spell_id, .. },
+                            ..
+                        }) if spell_id == u32::from(cure)
+                    ),
+                    "{line} with {known:?}: {cast:?}"
+                );
+            }
+            let unknown = format!("/{word} Zzzqq");
+            assert!(is_command_error(&parse_knowing(&unknown, None), &unknown));
+        }
+    }
+
+    /// Rows of docs/action-shorthand-observations.json for a player with no
+    /// pet, no Trust and no saved set.
+    #[test]
+    fn shorthand_words_refuse_as_the_reference_does() {
+        for line in [
+            "/pet",
+            "/pet Zzzqq",
+            "/pet \"Fight\" <t>",
+            "/bstpet 1",
+            "/bstpet 1 <me>",
+            "/monsterskill",
+            "/monsterskill \"Foot Kick\" <t>",
+            "/mount",
+            "/mount Zzzqq",
+            "/equipset",
+            "/equipset 1",
+            "/equipset 1 echo",
+            "/lockstyleset zzz",
+            "/lockstyleset 1",
+            "/returntrust",
+            "/returntrust Zzzqq",
+            "/returnfaith Shantotto",
+            "/macro",
+            "/macro zzz",
+            "/macro book",
+            "/macro book 0",
+        ] {
+            let out = parse_knowing(line, None);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        }
+        for line in [
+            "/returntrust all",
+            "/returnfaith all",
+            "/macro book 1",
+            "/macro book 41",
+            "/macro set 2",
+            "/macro set 11",
+        ] {
+            let out = parse_knowing(line, None);
+            assert!(is_silent(&out), "{line}: {out:?}");
+        }
+    }
+
+    /// `/mount` sends the mount number of the named entry at the player.
+    #[test]
+    fn mount_names_select_the_mount_number() {
+        for (line, number) in [
+            ("/mount chocobo", 0),
+            ("/mount \"Raptor\"", 1),
+            ("/mount raptor", 1),
+        ] {
+            let out = parse_knowing(line, None);
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Command(AgentCommand::Action {
+                        target_id: 1,
+                        kind: ActionKind::Mount { mount_id },
+                        ..
+                    }) if mount_id == number
+                ),
+                "{line}: {out:?}"
+            );
+        }
+    }
+
+    /// `/lockstyle` asks, `on` and `off` change, and the bare set word is
+    /// `on`. Any other argument asks.
+    #[test]
+    fn style_lock_words_send_their_modes() {
+        for (line, expected) in [
+            ("/lockstyle", StyleLockMode::Query),
+            ("/lockstyle zzz", StyleLockMode::Query),
+            ("/lockstyle on", StyleLockMode::On),
+            ("/lockstyle off", StyleLockMode::Off),
+            ("/lockstyleset", StyleLockMode::On),
+        ] {
+            let out = parse_knowing(line, None);
+            assert!(
+                matches!(out, SlashOutcome::Command(AgentCommand::StyleLock { mode }) if mode == expected),
+                "{line}: {out:?}"
+            );
+        }
+    }
+
+    /// Omitting ActionShorthandPlugin leaves its words unclaimed.
+    #[test]
+    fn shorthand_input_is_owned_by_its_plugin() {
+        let without = SlashCommandRegistry::default();
+        for line in ["/mount chocobo", "/lockstyle", "/macro book 1"] {
+            let out = parse_with_registry(line, &without);
+            assert!(
+                !matches!(out, SlashOutcome::Command(_)) && !is_silent(&out),
+                "{line} must stay unclaimed without the shorthand plugin: {out:?}"
+            );
+        }
     }
 
     /// Omitting StorageCommandsPlugin leaves its words unclaimed.

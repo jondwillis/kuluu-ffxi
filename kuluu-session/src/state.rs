@@ -4624,6 +4624,12 @@ pub enum AgentCommand {
         mode: HealMode,
     },
 
+    /// Ask about the style lock or change it (c2s 0x053). The server answers
+    /// with the status line.
+    StyleLock {
+        mode: StyleLockMode,
+    },
+
     /// Invite a character by name to the party (c2s 0x06E). The name resolves
     /// to a character id from known entities and party members; an unknown
     /// name sends nothing, as on the reference (kuluu-next-5te.1).
@@ -4886,6 +4892,24 @@ impl HealMode {
             HealMode::Toggle => 0,
             HealMode::On => 1,
             HealMode::Off => 2,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StyleLockMode {
+    Off,
+    Query,
+    On,
+}
+
+impl StyleLockMode {
+    pub fn as_u8(self) -> u8 {
+        match self {
+            StyleLockMode::Off => ffxi_proto::map::style_lock::OFF,
+            StyleLockMode::Query => ffxi_proto::map::style_lock::QUERY,
+            StyleLockMode::On => ffxi_proto::map::style_lock::ON,
         }
     }
 }

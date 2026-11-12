@@ -90,6 +90,12 @@ pub mod c2s {
 
     pub const EQUIP_SET: u16 = 0x050;
 
+    // Style lock request: an item count byte, a mode byte
+    // ([`super::style_lock`]), then the item list, 136 bytes with the header.
+    // The reference sends a zero count for /lockstyle
+    // (docs/action-shorthand-observations.json).
+    pub const LOCK_STYLE: u16 = 0x053;
+
     // GP_CLI_COMMAND_MYROOM_JOB, vendor/server/src/map/packets/c2s/0x100_myroom_job.h.
     // Mog House job change: MainJobIndex u8, SupportJobIndex u8 (0 = keep current).
     pub const MYROOM_JOB: u16 = 0x100;
@@ -430,6 +436,16 @@ pub mod eventucoff_mode {
     pub const EVENT_RECV_PENDING: u32 = 1;
     pub const CANCEL_EVENT: u32 = 2;
     pub const FISHING: u32 = 4;
+}
+
+/// Mode byte of c2s 0x053 LOCK_STYLE, as the reference sent it for
+/// `/lockstyle off`, `/lockstyle` and `/lockstyle on`.
+pub mod style_lock {
+    pub const OFF: u8 = 0;
+    pub const QUERY: u8 = 2;
+    pub const ON: u8 = 4;
+    /// Bytes after the header.
+    pub const BODY_LEN: usize = 132;
 }
 
 /// Emote wire vocabulary shared by c2s 0x05D MOTION and s2c 0x05A MOTIONMES.

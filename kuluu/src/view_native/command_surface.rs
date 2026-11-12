@@ -104,6 +104,8 @@ impl EnabledSets {
 pub struct CommandSurface {
     table: CommandTable,
     pub enabled: EnabledSets,
+    /// The install's mount names by mount number, the vocabulary of `/mount`.
+    mount_names: ffxi_dat::MenuTextTable,
 }
 
 impl CommandSurface {
@@ -111,7 +113,22 @@ impl CommandSurface {
         Self {
             table,
             enabled: EnabledSets::default(),
+            mount_names: ffxi_dat::MenuTextTable::default(),
         }
+    }
+
+    pub fn with_mount_names(mut self, names: ffxi_dat::MenuTextTable) -> Self {
+        self.mount_names = names;
+        self
+    }
+
+    /// The number of the mount with this name, without regard to letter case.
+    pub fn mount_number(&self, name: &str) -> Option<u32> {
+        (0..self.mount_names.len() as u32).find(|&i| {
+            self.mount_names
+                .get(i as u16)
+                .is_some_and(|n| !n.is_empty() && n.eq_ignore_ascii_case(name))
+        })
     }
 
     /// Read from the install beside `dat_root`. An install whose table could
@@ -127,7 +144,16 @@ impl CommandSurface {
                  form only"
             );
         }
-        Self::new(table)
+        Self::new(table).with_mount_names(
+            dat_root
+                .map(|root| {
+                    ffxi_dat::MenuTextTable::open_from_root(
+                        root,
+                        ffxi_dat::menu_text::MOUNT_NAME_FILE_ID,
+                    )
+                })
+                .unwrap_or_default(),
+        )
     }
 
     /// False when the table could not be read, which is the only state in

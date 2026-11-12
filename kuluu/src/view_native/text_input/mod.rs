@@ -904,6 +904,12 @@ fn apply_chat_action(
                         _ => None,
                     },
                     scene_state.snapshot.self_pet_targid,
+                    crate::view_native::slash_commands::SlashFacts {
+                        spells_known: scene_state
+                            .snapshot
+                            .spells_known_received
+                            .then_some(&scene_state.snapshot.spells_known[..]),
+                    },
                 );
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 

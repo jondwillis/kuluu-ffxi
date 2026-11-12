@@ -36,6 +36,12 @@ pub const NOTICE_MESSAGE_FILE_ID: u32 = 55648;
 /// "New Adventurer" (docs/social-status-observations.json).
 pub const TITLE_NAME_FILE_ID: u32 = 55704;
 
+/// VTABLE/FTABLE file id of the mount names (`ROM/351/84.DAT` on the
+/// retail-2026-10 install), indexed by mount number: entry 0 reads "Chocobo"
+/// and entry 1 "Raptor", the numbers the reference sent for those names
+/// (docs/action-shorthand-observations.json).
+pub const MOUNT_NAME_FILE_ID: u32 = 55681;
+
 /// The first client whose entry indices were read from (artifacts/zdd92-currencies-20261030).
 pub const MENU_TEXT_CLIENT: &str = "retail-2026-09";
 

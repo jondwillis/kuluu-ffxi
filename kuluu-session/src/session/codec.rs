@@ -489,6 +489,19 @@ pub fn build_subpacket_camp(sync: u16, mode: HealMode) -> Vec<u8> {
     buf
 }
 
+/// c2s 0x053 with no items: the form `/lockstyle` sends.
+pub fn build_subpacket_style_lock(sync: u16, mode: crate::state::StyleLockMode) -> Vec<u8> {
+    use ffxi_proto::map::{c2s::LOCK_STYLE, style_lock::BODY_LEN};
+    let mut buf = vec![0u8; 4 + BODY_LEN];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        LOCK_STYLE,
+        ((4 + BODY_LEN) / 4) as u16,
+        sync,
+    ));
+    buf[5] = mode.as_u8();
+    buf
+}
+
 pub fn build_subpacket_item_use(
     sync: u16,
     unique_no: u32,
