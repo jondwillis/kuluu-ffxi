@@ -1,8 +1,32 @@
 use super::*;
-use kuluu_render::hud::action_model::{TargetActionId, TargetKindLite};
-use kuluu_render::hud::menu_help_bar::{EngagedActionMenuHelp, MenuHelpContentSet};
-use kuluu_render::hud::target_action_menu::{self, TargetActionMenu, TargetActionPointerSet};
-use kuluu_render::input_mode::{EngagedActionMenuToken, TargetActionState};
+use kuluu_render::hud::commands_context::{CommandsContext, CommandsTargetKind};
+use kuluu_render::hud::menu_help_bar::MenuHelpContentSet;
+use kuluu_render::hud::menu_navigation::{MenuPageId, MenuProviders, MenuRoute};
+use kuluu_render::hud::world_commands::{command_rows, WorldCommand};
+use kuluu_render::input_mode::EngagedActionMenuToken;
+
+const ROOT: MenuKind = MenuKind::Provided {
+    route: MenuRoute::WorldCommands,
+    page: MenuPageId::ROOT,
+};
+
+/// The Commands list alone, with no page open over it.
+fn at_root(stack: &MenuStack) -> bool {
+    stack.levels.len() == 1 && stack.current().is_some_and(|level| level.kind == ROOT)
+}
+
+fn token_of(stack: &MenuStack) -> Option<EngagedActionMenuToken> {
+    stack.commands.and_then(|context| context.engaged_menu)
+}
+
+/// The menu `mode` shows, or the one a target pick returns to.
+fn stack_of(mode: &mut InputMode) -> Option<&mut MenuStack> {
+    match mode {
+        InputMode::Menu(stack) => Some(stack),
+        InputMode::SubTarget(state) => stack_of(&mut state.return_to),
+        _ => None,
+    }
+}
 
 pub struct EngagedActionMenuPlugin;
 
@@ -15,7 +39,6 @@ pub enum EngagedActionMenuSet {
 impl Plugin for EngagedActionMenuPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<EngagedActionMenuOwner>()
-            .init_resource::<EngagedActionMenuHelp>()
             .configure_sets(
                 Update,
                 EngagedActionMenuSet::Reconcile
@@ -25,16 +48,9 @@ impl Plugin for EngagedActionMenuPlugin {
             )
             .configure_sets(
                 Update,
-                TargetActionPointerSet
-                    .after(super::text_input_system)
-                    .before(super::mouse_nav_dispatch_system),
-            )
-            .configure_sets(
-                Update,
                 EngagedActionMenuSet::Finalize
                     .after(super::mouse_nav_dispatch_system)
                     .after(crate::view_native::input::dispatch_target_change_system)
-                    .before(target_action_menu::update_target_action_menu)
                     .before(MenuHelpContentSet),
             )
             .add_systems(Update, reconcile.in_set(EngagedActionMenuSet::Reconcile))
@@ -122,22 +138,19 @@ impl EngagedActionMenuOwner {
         });
     }
 
+    /// Keeps the list open after Attack is sent from it. The list becomes
+    /// the engaged list when the server accepts the fight.
     pub(super) fn retain_attack(
         &mut self,
-        state: &mut TargetActionState,
+        context: &mut CommandsContext,
         scene: &SceneState,
         target: &kuluu_snapshot::Entity,
     ) -> bool {
-        let Some(self_id) = scene.snapshot.self_char_id.filter(|id| *id != 0) else {
-            return false;
-        };
         if !self.ready
             || scene.snapshot.stage != kuluu_snapshot::Stage::InZone
             || scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
-            || state.ctx.engaged
-            || state.ctx.target_kind != TargetKindLite::Mob
-            || state.sub.is_some()
-            || state.dismount_confirm
+            || context.engaged
+            || context.target_kind != CommandsTargetKind::Mob
         {
             return false;
         }
@@ -146,11 +159,11 @@ impl EngagedActionMenuOwner {
             .checked_add(1)
             .expect("menu token exhausted");
         let token = EngagedActionMenuToken(self.next_token);
-        state.engaged_menu = Some(token);
+        context.engaged_menu = Some(token);
         self.pending = None;
         self.active = Some(OwnedContext {
             token,
-            self_id,
+            self_id: context.entry.self_id,
             target_id: target.id,
             target_index: target.act_index,
             zone_generation: scene.snapshot.zone_generation,
@@ -159,22 +172,20 @@ impl EngagedActionMenuOwner {
         true
     }
 
+    fn owns(&self, stack: &MenuStack) -> Option<OwnedContext> {
+        self.active
+            .filter(|owned| self.ready && at_root(stack) && token_of(stack) == Some(owned.token))
+    }
+
+    /// The chat keys leave the kept list for the editor.
     pub(super) fn chat_handoff(
         &mut self,
-        state: &mut TargetActionState,
+        stack: &mut MenuStack,
         key: &Key,
         key_code: KeyCode,
         bindings: &Bindings,
     ) -> Option<InputMode> {
-        if !self.ready
-            || !self
-                .active
-                .is_some_and(|owned| state.engaged_menu == Some(owned.token))
-            || state.sub.is_some()
-            || state.dismount_confirm
-        {
-            return None;
-        }
+        self.owns(stack)?;
         let buffer = if bindings.matches_logical(Action::OpenChat, key) {
             ChatBuffer::empty()
         } else if bindings.matches_keycode(Action::OpenChatCommand, key_code) {
@@ -184,29 +195,26 @@ impl EngagedActionMenuOwner {
             return None;
         };
         self.active = None;
-        state.engaged_menu = None;
+        if let Some(context) = stack.commands.as_mut() {
+            context.engaged_menu = None;
+        }
         Some(InputMode::Chat(buffer))
     }
 
-    pub(super) fn retains_cancel(&self, state: &TargetActionState) -> bool {
-        self.ready
-            && self
-                .active
-                .is_some_and(|owned| owned.accepted && state.engaged_menu == Some(owned.token))
-            && state.sub.is_none()
-            && !state.dismount_confirm
+    /// Cancel does not close the list while the fight it was kept for lasts.
+    pub(super) fn retains_cancel(&self, stack: &MenuStack) -> bool {
+        self.owns(stack).is_some_and(|owned| owned.accepted)
     }
 }
 
 #[derive(SystemParam)]
-struct Lifecycle<'w, 's> {
+struct Lifecycle<'w> {
     owner: Option<ResMut<'w, EngagedActionMenuOwner>>,
     mode: Option<ResMut<'w, InputMode>>,
     scene: Option<Res<'w, SceneState>>,
     target: Option<Res<'w, Target>>,
     trade: Option<Res<'w, kuluu_render::hud::trade::TradeState>>,
-    panes: Query<'w, 's, (), With<TargetActionMenu>>,
-    help: ResMut<'w, EngagedActionMenuHelp>,
+    providers: Option<Res<'w, MenuProviders>>,
 }
 
 fn context_valid(scene: &SceneState, target: Option<&Target>, owned: OwnedContext) -> bool {
@@ -241,10 +249,14 @@ fn revoke_pending_for_editor(
     }
 }
 
-impl Lifecycle<'_, '_> {
+impl Lifecycle<'_> {
     fn update(&mut self) {
-        self.help.0 = None;
-        let ready = self.panes.iter().take(2).count() == 1
+        // The kept list is a Commands list, so it needs the Commands page.
+        let ready = self.providers.as_ref().is_some_and(|providers| {
+            providers
+                .projection(MenuRoute::WorldCommands, MenuPageId::ROOT)
+                .is_some()
+        })
             && self.scene.is_some()
             && self.target.is_some()
             && self.mode.is_some();
@@ -288,25 +300,21 @@ impl Lifecycle<'_, '_> {
                 .is_some_and(|scene| accepted(scene, owned))
             {
                 let scene = self.scene.as_deref().unwrap();
-                let ctx = kuluu_render::hud::action_model::context_for_target(
+                let context = CommandsContext::observe(
+                    &scene.snapshot,
                     Some(owned.target_id),
-                    &scene.snapshot.entities,
-                    scene.snapshot.self_pos.pos,
-                    Some(owned.self_id),
                     false,
-                    kuluu_render::hud::menu::any_usable_item(&scene.snapshot),
                     pending.can_fish,
-                    matches!(
-                        scene.snapshot.self_mount,
-                        Some(kuluu_snapshot::Mount::Other { .. })
-                    ),
                 );
-                let mut state = TargetActionState::open(ctx);
-                state.engaged_menu = Some(owned.token);
-                *mode = InputMode::TargetAction(state);
                 let owner = self.owner.as_deref_mut().unwrap();
                 owner.pending = None;
-                owner.active = Some(owned);
+                if let Some(context) = context {
+                    *mode = InputMode::Menu(MenuStack::commands(CommandsContext {
+                        engaged_menu: Some(owned.token),
+                        ..context
+                    }));
+                    owner.active = Some(owned);
+                }
             } else if matching_progress {
                 self.owner
                     .as_deref_mut()
@@ -319,66 +327,58 @@ impl Lifecycle<'_, '_> {
         }
         let active = self.owner.as_ref().and_then(|owner| owner.active);
         let Some(owned) = active else {
-            // A removed capability cannot leave its retained context active.
-            if let InputMode::TargetAction(state) = mode {
-                if state.engaged_menu.is_some() {
-                    state.engaged_menu = None;
-                    if state.sub.is_none() && !state.dismount_confirm && !trade_open {
+            // A list that outlives its owner is not kept open.
+            if let InputMode::Menu(stack) = mode {
+                if token_of(stack).is_some() {
+                    if let Some(context) = stack.commands.as_mut() {
+                        context.engaged_menu = None;
+                    }
+                    if at_root(stack) && !trade_open {
                         *mode = InputMode::World;
                     }
                 }
             }
             return;
         };
-        let matching_root = matches!(&*mode, InputMode::TargetAction(state)
-            if state.engaged_menu == Some(owned.token)
-                && state.sub.is_none() && !state.dismount_confirm);
-        if !matching_root || trade_open {
-            if let InputMode::TargetAction(state) = mode {
-                state.engaged_menu = None;
+        // A page opened from the list, or a target pick, keeps the ownership.
+        let held = stack_of(mode).is_some_and(|stack| token_of(stack) == Some(owned.token));
+        if !held || trade_open {
+            if let Some(context) = stack_of(mode).and_then(|stack| stack.commands.as_mut()) {
+                context.engaged_menu = None;
             }
             self.owner.as_deref_mut().unwrap().active = None;
             return;
         }
         let valid = ready
-            && self.scene.as_ref().is_some_and(|scene| {
-                scene.snapshot.stage == kuluu_snapshot::Stage::InZone
-                    && scene.snapshot.self_char_id == Some(owned.self_id)
-                    && scene.snapshot.zone_generation == owned.zone_generation
-                    && scene.snapshot.entities.iter().any(|entity| {
-                        entity.id == owned.target_id
-                            && entity.act_index == owned.target_index
-                            && entity.kind == kuluu_snapshot::EntityKind::Mob
-                            && entity.is_targetable()
-                    })
-            })
             && self
-                .target
+                .scene
                 .as_ref()
-                .is_some_and(|target| target.id == Some(owned.target_id));
-        let accepted = self.scene.as_ref().is_some_and(|scene| {
-            scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
-                && matches!(scene.snapshot.current_goal,
-                    Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. })
-                        if target_id == owned.target_id)
-        });
+                .is_some_and(|scene| context_valid(scene, self.target.as_deref(), owned));
+        let accepted = self
+            .scene
+            .as_ref()
+            .is_some_and(|scene| accepted(scene, owned));
         // Pending Idle may precede acceptance or follow refusal; neither case reopens a context.
         if !valid || (owned.accepted && !accepted) {
-            *mode = InputMode::World;
+            // A target pick ends on its own; its return list closes afterwards.
+            if matches!(mode, InputMode::Menu(_)) {
+                *mode = InputMode::World;
+            }
             self.owner.as_deref_mut().unwrap().active = None;
             return;
         }
-        let InputMode::TargetAction(state) = mode else {
-            unreachable!();
-        };
         if accepted && !owned.accepted {
-            state.ctx.engaged = true;
-            let entries = kuluu_render::hud::overlay::RETAIL.resolve_target_actions(&state.ctx);
-            if let Some(cursor) = entries
-                .iter()
-                .position(|entry| entry.id == TargetActionId::SwitchTarget)
-            {
-                state.cursor = cursor;
+            if let Some(stack) = stack_of(mode) {
+                if let Some(context) = stack.commands.as_mut() {
+                    context.engaged = true;
+                    // The engaged list opens on Switch Target.
+                    let cursor = command_rows(context)
+                        .iter()
+                        .position(|row| row.command == WorldCommand::SwitchTarget);
+                    if let (Some(cursor), Some(root)) = (cursor, stack.levels.first_mut()) {
+                        root.cursor = cursor;
+                    }
+                }
             }
             self.owner
                 .as_deref_mut()
@@ -388,7 +388,6 @@ impl Lifecycle<'_, '_> {
                 .unwrap()
                 .accepted = true;
         }
-        self.help.0 = Some(owned.token);
     }
 }
 
@@ -402,184 +401,85 @@ fn finalize(mut lifecycle: Lifecycle) {
 
 #[cfg(test)]
 mod tests {
+    use super::super::world_commands::fixture::*;
     use super::*;
-    use kuluu_render::hud::menu_help_bar::{MenuHelpHint, MenuHelpTitle};
-    use kuluu_render::hud::target_action_menu::{TargetActionActivated, TargetActionRow};
+    use kuluu_render::hud::world_commands::WorldCommandsPresentationAvailable;
     use tokio::sync::mpsc::Receiver;
+    use WorldCommand as C;
 
-    const MOB: u32 = 7;
+    const ENGAGED_ROWS: [C; 7] = [
+        C::SwitchTarget,
+        C::Magic,
+        C::Abilities,
+        C::Trust,
+        C::Items,
+        C::Disengage,
+        C::Check,
+    ];
 
-    fn mob() -> kuluu_snapshot::Entity {
-        kuluu_snapshot::Entity {
-            id: MOB,
-            act_index: 48,
-            kind: kuluu_snapshot::EntityKind::Mob,
-            name: Some("Wild Rabbit".into()),
-            pos: kuluu_snapshot::Vec3 {
-                x: 1.0,
-                y: 0.0,
-                z: 0.0,
-            },
-            heading: 0,
-            hp_pct: Some(100),
-            bt_target_id: 0,
-            face_target: 0,
-            position_update: None,
-            claim_id: 0,
-            speed: 0,
-            speed_base: 0,
-            look: None,
-            animation: 0,
-            animationsub: 0,
-            mount: None,
-            status: 0,
-            char_flags: Default::default(),
-            monstrosity: false,
-            name_vis: None,
-        }
+    fn owner(app: &App) -> &EngagedActionMenuOwner {
+        app.world().resource::<EngagedActionMenuOwner>()
     }
 
-    fn fixture(enabled: bool, panes: usize) -> (App, Receiver<AgentCommand>) {
-        let (tx, rx) = tokio::sync::mpsc::channel(16);
-        let mut app = super::super::cs_input_lock_tests::gate_app(tx);
-        app.add_message::<bevy::picking::events::PointerPress>()
-            .add_message::<kuluu_render::hud::menu::MenuRowActivated>()
-            .add_message::<kuluu_render::hud::menu_navigation::MenuProviderHovered>()
-            .add_message::<kuluu_render::hud::quick_action::QuickActionActivated>()
-            .add_message::<TargetActionActivated>()
-            .add_message::<kuluu_render::hud::item_detail::InventorySortRequested>()
-            .init_resource::<kuluu_render::hud::overlay::ActiveOverlay>()
-            .add_systems(
-                Startup,
-                kuluu_render::hud::menu_help_bar::spawn_menu_help_bar,
-            )
-            .add_systems(
-                Update,
-                (
-                    super::super::mouse_nav_dispatch_system.after(super::super::text_input_system),
-                    target_action_menu::update_target_action_menu,
-                    target_action_menu::target_action_mouse_hover_system
-                        .in_set(TargetActionPointerSet),
-                    target_action_menu::target_action_mouse_click_system
-                        .in_set(TargetActionPointerSet)
-                        .after(target_action_menu::target_action_mouse_hover_system),
-                    kuluu_render::hud::menu_help_bar::update_menu_help_bar
-                        .in_set(MenuHelpContentSet),
-                ),
-            );
-        if enabled {
-            app.add_plugins(EngagedActionMenuPlugin);
+    fn context(app: &App) -> CommandsContext {
+        stack(app)
+            .and_then(|stack| stack.commands)
+            .expect("the Commands list is open")
+    }
+
+    fn cursor(app: &App) -> usize {
+        stack(app).unwrap().current().unwrap().cursor
+    }
+
+    fn in_world(app: &App) -> bool {
+        matches!(*app.world().resource::<InputMode>(), InputMode::World)
+    }
+
+    fn accept(app: &mut App) {
+        engage(app, MOB);
+        app.update();
+    }
+
+    fn mob_mut(app: &mut App) -> Mut<'_, SceneState> {
+        app.world_mut().resource_mut::<SceneState>()
+    }
+
+    fn set_mob(app: &mut App, change: impl FnOnce(&mut kuluu_snapshot::Entity)) {
+        let mut scene = mob_mut(app);
+        let mob = scene
+            .snapshot
+            .entities
+            .iter_mut()
+            .find(|entity| entity.id == MOB)
+            .unwrap();
+        change(mob);
+    }
+
+    fn lose_route(app: &mut App) {
+        app.world_mut()
+            .remove_resource::<WorldCommandsPresentationAvailable>();
+    }
+
+    /// In the world with the enemy selected, as `/attack on` needs.
+    fn slash_app(enabled: bool, route: bool) -> (App, Receiver<AgentCommand>) {
+        let (mut app, rx) = commands_app_with(enabled);
+        if !route {
+            lose_route(&mut app);
         }
-        let ctx = kuluu_render::hud::action_model::TargetActionContext {
-            has_target: true,
-            target_kind: TargetKindLite::Mob,
-            in_range: true,
-            usable_items_available: true,
-            ..default()
-        };
-        app.insert_resource(InputMode::TargetAction(TargetActionState::open(ctx)));
         app.world_mut().resource_mut::<Target>().id = Some(MOB);
-        {
-            let mut scene = app.world_mut().resource_mut::<SceneState>();
-            scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
-            scene.snapshot.self_char_id = Some(3);
-            scene.snapshot.zone_id = Some(100);
-            scene.snapshot.zone_generation = 9;
-            scene.snapshot.entities = vec![mob()];
-        }
-        for _ in 0..panes {
-            app.world_mut().spawn((TargetActionMenu, Node::default()));
-        }
-        for slot in 0..7 {
-            app.world_mut().spawn((
-                TargetActionRow { slot },
-                bevy::picking::hover::Hovered::default(),
-                Node::default(),
-                Text::default(),
-                TextColor::default(),
-            ));
-        }
         app.update();
         (app, rx)
     }
 
-    fn write_key(app: &mut App, logical_key: Key) {
-        let key_code = match &logical_key {
-            Key::Space => KeyCode::Space,
-            Key::Escape => KeyCode::Escape,
-            Key::ArrowDown => KeyCode::ArrowDown,
-            Key::Character(text) if text == "/" => KeyCode::Slash,
-            Key::Character(text) if text == "x" => KeyCode::KeyX,
-            _ => KeyCode::Enter,
-        };
-        app.world_mut()
-            .resource_mut::<Messages<KeyboardInput>>()
-            .write(KeyboardInput {
-                key_code,
-                logical_key,
-                state: ButtonState::Pressed,
-                text: None,
-                repeat: false,
-                window: Entity::PLACEHOLDER,
-            });
-    }
-
-    fn key(app: &mut App, logical_key: Key) {
-        write_key(app, logical_key);
-        app.update();
-    }
-
-    fn state(app: &App) -> &TargetActionState {
-        let InputMode::TargetAction(state) = app.world().resource::<InputMode>() else {
-            panic!("expected retained target-action context");
-        };
-        state
-    }
-
-    fn accept(app: &mut App) {
-        {
-            let mut scene = app.world_mut().resource_mut::<SceneState>();
-            scene.snapshot.self_server_status = ffxi_proto::decode::animation::ATTACK;
-            scene.snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
-                target_id: MOB,
-                attack_issued: true,
-            });
-        }
-        app.update();
-    }
-
-    fn help(app: &mut App) -> (String, String) {
-        let world = app.world_mut();
-        let title = world
-            .query_filtered::<&Text, With<MenuHelpTitle>>()
-            .single(world)
-            .unwrap()
-            .0
-            .clone();
-        let hint = world
-            .query_filtered::<&Text, With<MenuHelpHint>>()
-            .single(world)
-            .unwrap()
-            .0
-            .clone();
-        (title, hint)
-    }
-
-    fn slash_fixture(enabled: bool, panes: usize) -> (App, Receiver<AgentCommand>) {
-        use crate::view_native::AppPhase;
-        let (mut app, rx) = fixture(enabled, panes);
-        app.add_plugins(bevy::state::app::StatesPlugin)
-            .init_state::<AppPhase>()
-            .add_plugins(super::super::ChatInputPlugin);
-        app.world_mut()
-            .resource_mut::<NextState<AppPhase>>()
-            .set(AppPhase::InGame);
-        app.insert_resource(InputMode::World);
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .current_goal = Some(kuluu_snapshot::ReactorGoal::Idle);
-        app.update();
+    /// The list on the enemy with Attack sent from it.
+    fn attacked_app() -> (App, Receiver<AgentCommand>) {
+        let (mut app, mut rx) = commands_app();
+        open_on(&mut app, Some(MOB));
+        choose(&mut app, C::Attack);
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Engage { target_id: MOB }
+        );
         (app, rx)
     }
 
@@ -595,8 +495,8 @@ mod tests {
     }
 
     #[test]
-    fn world_editor_attack_on_sends_once_then_accepts_existing_menu_and_escape_owner() {
-        let (mut app, mut rx) = slash_fixture(true, 1);
+    fn world_editor_attack_on_sends_once_then_opens_the_engaged_list_and_escape_keeps_it() {
+        let (mut app, mut rx) = slash_app(true, true);
         key(&mut app, Key::Space);
         let InputMode::Chat(buffer) = app.world().resource::<InputMode>() else {
             panic!("world chat opener");
@@ -609,45 +509,36 @@ mod tests {
             AgentCommand::Engage { target_id: MOB }
         );
         assert!(rx.try_recv().is_err());
-        assert!(matches!(
-            *app.world().resource::<InputMode>(),
-            InputMode::World
-        ));
-        assert!(
-            app.world()
-                .resource::<EngagedActionMenuOwner>()
-                .pending
-                .is_some()
-        );
+        assert!(in_world(&app));
+        assert!(owner(&app).pending.is_some());
         app.update();
         assert!(
-            app.world()
-                .resource::<EngagedActionMenuOwner>()
-                .pending
-                .is_some(),
+            owner(&app).pending.is_some(),
             "initial Idle is not a refusal receipt"
         );
         accept(&mut app);
-        assert!(state(&app).ctx.engaged);
-        let entries = kuluu_render::hud::overlay::RETAIL.resolve_target_actions(&state(&app).ctx);
-        assert_eq!(entries[state(&app).cursor].id, TargetActionId::SwitchTarget);
-        assert_eq!(
-            help(&mut app),
-            ("Commands".into(), "Select a target to auto-attack.".into())
-        );
-        let token = state(&app).engaged_menu;
+        assert!(context(&app).engaged);
+        assert_eq!(listed(&app), ENGAGED_ROWS);
+        assert_eq!(listed(&app)[cursor(&app)], C::SwitchTarget);
+        let token = context(&app).engaged_menu;
+        assert!(token.is_some());
         key(&mut app, Key::Escape);
-        assert_eq!(state(&app).engaged_menu, token);
-        assert!(state(&app).ctx.engaged);
+        assert_eq!(context(&app).engaged_menu, token);
+        assert!(context(&app).engaged);
         assert!(
             rx.try_recv().is_err(),
             "acceptance and Escape must not dispatch"
         );
+        // The end of the fight closes the list.
+        disengage(&mut app);
+        app.update();
+        assert!(in_world(&app));
+        assert!(owner(&app).active.is_none());
     }
 
     #[test]
     fn authoritative_attack_without_matching_goal_does_not_accept_pending_context() {
-        let (mut app, mut rx) = slash_fixture(true, 1);
+        let (mut app, mut rx) = slash_app(true, true);
         submit_attack_on(&mut app, true);
         assert_eq!(
             rx.try_recv().unwrap(),
@@ -658,10 +549,7 @@ mod tests {
             .snapshot
             .self_server_status = ffxi_proto::decode::animation::ATTACK;
         app.update();
-        assert!(matches!(
-            *app.world().resource::<InputMode>(),
-            InputMode::World
-        ));
+        assert!(in_world(&app));
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot
@@ -670,24 +558,16 @@ mod tests {
             attack_issued: true,
         });
         app.update();
-        assert!(
-            app.world()
-                .resource::<EngagedActionMenuOwner>()
-                .pending
-                .is_none()
-        );
+        assert!(owner(&app).pending.is_none());
         accept(&mut app);
-        assert!(matches!(
-            *app.world().resource::<InputMode>(),
-            InputMode::World
-        ));
+        assert!(in_world(&app));
         assert!(rx.try_recv().is_err());
     }
 
     #[test]
     fn other_attack_grammar_keeps_world_handoff_without_context_intent() {
-        for line in ["/attack", "/attack Wild Rabbit"] {
-            let (mut app, mut rx) = slash_fixture(true, 1);
+        for line in ["/attack", "/attack e7"] {
+            let (mut app, mut rx) = slash_app(true, true);
             let mut buffer = ChatBuffer::from_world();
             buffer.insert_text(line);
             app.insert_resource(InputMode::Chat(buffer));
@@ -696,48 +576,33 @@ mod tests {
                 rx.try_recv().unwrap(),
                 AgentCommand::Engage { target_id: MOB }
             );
-            assert!(
-                app.world()
-                    .resource::<EngagedActionMenuOwner>()
-                    .pending
-                    .is_none()
-            );
+            assert!(owner(&app).pending.is_none());
             accept(&mut app);
-            assert!(matches!(
-                *app.world().resource::<InputMode>(),
-                InputMode::World
-            ));
+            assert!(in_world(&app));
             assert!(rx.try_recv().is_err());
         }
     }
 
     #[test]
     fn unknown_editor_origin_or_missing_owner_never_acquires_slash_context() {
-        for (enabled, panes, world) in [
-            (true, 1, false),
-            (false, 1, true),
-            (true, 0, true),
-            (true, 2, true),
+        for (enabled, route, world) in [
+            (true, true, false),
+            (false, true, true),
+            (true, false, true),
         ] {
-            let (mut app, mut rx) = slash_fixture(enabled, panes);
+            let (mut app, mut rx) = slash_app(enabled, route);
             submit_attack_on(&mut app, world);
             assert_eq!(
                 rx.try_recv().unwrap(),
                 AgentCommand::Engage { target_id: MOB }
             );
             accept(&mut app);
-            assert!(matches!(
-                *app.world().resource::<InputMode>(),
-                InputMode::World
-            ));
+            assert!(in_world(&app), "{enabled} {route} {world}");
             assert!(rx.try_recv().is_err());
         }
-        let (mut app, mut rx) = slash_fixture(true, 1);
+        let (mut app, mut rx) = slash_app(true, true);
         accept(&mut app);
-        assert!(matches!(
-            *app.world().resource::<InputMode>(),
-            InputMode::World
-        ));
+        assert!(in_world(&app));
         assert!(
             rx.try_recv().is_err(),
             "unsolicited status/goal cannot create an owner"
@@ -747,36 +612,19 @@ mod tests {
     #[test]
     fn refusal_and_full_or_closed_channels_never_arm_pending_context() {
         for failure in ["range", "full", "closed"] {
-            let (mut app, mut rx) = slash_fixture(true, 1);
+            let (mut app, mut rx) = slash_app(true, true);
             match failure {
-                "range" => {
-                    app.world_mut()
-                        .resource_mut::<SceneState>()
-                        .snapshot
-                        .entities[0]
-                        .pos
-                        .x = 40.0
-                }
+                "range" => set_mob(&mut app, |mob| mob.pos.x = 40.0),
                 "full" => {
                     let tx = &app.world().resource::<CommandTx>().0;
-                    for _ in 0..16 {
-                        tx.try_send(AgentCommand::Cancel).unwrap();
-                    }
+                    while tx.try_send(AgentCommand::Cancel).is_ok() {}
                 }
                 "closed" => rx.close(),
                 _ => unreachable!(),
             }
             submit_attack_on(&mut app, true);
-            assert!(
-                app.world()
-                    .resource::<EngagedActionMenuOwner>()
-                    .pending
-                    .is_none()
-            );
-            assert!(matches!(
-                *app.world().resource::<InputMode>(),
-                InputMode::World
-            ));
+            assert!(owner(&app).pending.is_none());
+            assert!(in_world(&app));
             while let Ok(command) = rx.try_recv() {
                 assert_eq!(command, AgentCommand::Cancel);
             }
@@ -784,12 +632,12 @@ mod tests {
     }
 
     #[test]
-    fn pending_context_is_revoked_by_modal_identity_target_and_provider_loss() {
+    fn pending_context_is_revoked_by_modal_identity_target_and_route_loss() {
         for invalidation in [
-            "chat", "menu", "trade", "self", "index", "zone", "target", "entity", "pane", "scene",
+            "chat", "menu", "trade", "self", "index", "zone", "target", "entity", "route", "scene",
             "stage",
         ] {
-            let (mut app, mut rx) = slash_fixture(true, 1);
+            let (mut app, mut rx) = slash_app(true, true);
             submit_attack_on(&mut app, true);
             assert_eq!(
                 rx.try_recv().unwrap(),
@@ -808,45 +656,17 @@ mod tests {
                         ..default()
                     });
                 }
-                "self" => {
-                    app.world_mut()
-                        .resource_mut::<SceneState>()
-                        .snapshot
-                        .self_char_id = Some(4)
-                }
-                "index" => {
-                    app.world_mut()
-                        .resource_mut::<SceneState>()
-                        .snapshot
-                        .entities[0]
-                        .act_index += 1
-                }
-                "zone" => {
-                    app.world_mut()
-                        .resource_mut::<SceneState>()
-                        .snapshot
-                        .zone_generation += 1
-                }
+                "self" => mob_mut(&mut app).snapshot.self_char_id = Some(4),
+                "index" => set_mob(&mut app, |mob| mob.act_index += 1),
+                "zone" => mob_mut(&mut app).snapshot.zone_generation += 1,
                 "target" => app.world_mut().resource_mut::<Target>().id = None,
-                "entity" => app
-                    .world_mut()
-                    .resource_mut::<SceneState>()
-                    .snapshot
-                    .entities
-                    .clear(),
-                "pane" => {
-                    let mut query = app
-                        .world_mut()
-                        .query_filtered::<Entity, With<TargetActionMenu>>();
-                    let entity = query.single(app.world()).unwrap();
-                    app.world_mut().entity_mut(entity).despawn();
-                }
+                "entity" => mob_mut(&mut app).snapshot.entities.clear(),
+                "route" => lose_route(&mut app),
                 "scene" => {
                     app.world_mut().remove_resource::<SceneState>();
                 }
                 "stage" => {
-                    app.world_mut().resource_mut::<SceneState>().snapshot.stage =
-                        kuluu_snapshot::Stage::Disconnected
+                    mob_mut(&mut app).snapshot.stage = kuluu_snapshot::Stage::Disconnected
                 }
                 _ => unreachable!(),
             }
@@ -855,21 +675,16 @@ mod tests {
                 app.world_mut().run_system_once(finalize).unwrap();
             } else {
                 app.update();
+                app.update();
             }
-            assert!(
-                app.world()
-                    .resource::<EngagedActionMenuOwner>()
-                    .pending
-                    .is_none(),
-                "{invalidation}"
-            );
+            assert!(owner(&app).pending.is_none(), "{invalidation}");
             if invalidation != "scene" {
                 accept(&mut app);
             }
             assert!(
                 !matches!(
-                    *app.world().resource::<InputMode>(),
-                    InputMode::TargetAction(_)
+                    &*app.world().resource::<InputMode>(),
+                    InputMode::Menu(stack) if stack.commands.is_some()
                 ),
                 "{invalidation}"
             );
@@ -904,45 +719,29 @@ mod tests {
             },
         ] {
             for progressed in [false, true] {
-                let (mut app, mut rx) = slash_fixture(true, 1);
+                let (mut app, mut rx) = slash_app(true, true);
                 submit_attack_on(&mut app, true);
                 assert_eq!(
                     rx.try_recv().unwrap(),
                     AgentCommand::Engage { target_id: MOB }
                 );
                 if progressed {
-                    app.world_mut()
-                        .resource_mut::<SceneState>()
-                        .snapshot
-                        .current_goal = Some(kuluu_snapshot::ReactorGoal::Engaging {
-                        target_id: MOB,
-                        attack_issued: false,
-                    });
+                    mob_mut(&mut app).snapshot.current_goal =
+                        Some(kuluu_snapshot::ReactorGoal::Engaging {
+                            target_id: MOB,
+                            attack_issued: false,
+                        });
                     app.update();
                 }
-                assert!(
-                    app.world()
-                        .resource::<EngagedActionMenuOwner>()
-                        .pending
-                        .is_some()
-                );
-                app.world_mut()
-                    .resource_mut::<SceneState>()
-                    .snapshot
-                    .current_goal = Some(goal.clone());
+                assert!(owner(&app).pending.is_some());
+                mob_mut(&mut app).snapshot.current_goal = Some(goal.clone());
                 app.update();
                 assert!(
-                    app.world()
-                        .resource::<EngagedActionMenuOwner>()
-                        .pending
-                        .is_none(),
+                    owner(&app).pending.is_none(),
                     "{goal:?} after progress={progressed}"
                 );
                 accept(&mut app);
-                assert!(matches!(
-                    *app.world().resource::<InputMode>(),
-                    InputMode::World
-                ));
+                assert!(in_world(&app));
                 assert!(rx.try_recv().is_err());
             }
         }
@@ -951,71 +750,43 @@ mod tests {
     #[test]
     fn initial_none_and_idle_preserve_pending_until_matching_acceptance() {
         for goal in [None, Some(kuluu_snapshot::ReactorGoal::Idle)] {
-            let (mut app, mut rx) = slash_fixture(true, 1);
-            app.world_mut()
-                .resource_mut::<SceneState>()
-                .snapshot
-                .current_goal = goal;
+            let (mut app, mut rx) = slash_app(true, true);
+            mob_mut(&mut app).snapshot.current_goal = goal;
             submit_attack_on(&mut app, true);
             assert_eq!(
                 rx.try_recv().unwrap(),
                 AgentCommand::Engage { target_id: MOB }
             );
             app.update();
-            assert!(
-                app.world()
-                    .resource::<EngagedActionMenuOwner>()
-                    .pending
-                    .is_some()
-            );
+            assert!(owner(&app).pending.is_some());
             accept(&mut app);
-            assert!(state(&app).ctx.engaged);
+            assert!(context(&app).engaged);
             assert!(rx.try_recv().is_err());
         }
     }
 
     #[test]
     fn observed_matching_goal_termination_revokes_pending_without_a_timeout() {
-        let (mut app, mut rx) = slash_fixture(true, 1);
+        let (mut app, mut rx) = slash_app(true, true);
         submit_attack_on(&mut app, true);
         rx.try_recv().unwrap();
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .current_goal = Some(kuluu_snapshot::ReactorGoal::Engaging {
+        mob_mut(&mut app).snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Engaging {
             target_id: MOB,
             attack_issued: false,
         });
         app.update();
-        assert!(
-            app.world()
-                .resource::<EngagedActionMenuOwner>()
-                .pending
-                .unwrap()
-                .progressed
-        );
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .current_goal = Some(kuluu_snapshot::ReactorGoal::Idle);
+        assert!(owner(&app).pending.unwrap().progressed);
+        mob_mut(&mut app).snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Idle);
         app.update();
-        assert!(
-            app.world()
-                .resource::<EngagedActionMenuOwner>()
-                .pending
-                .is_none()
-        );
+        assert!(owner(&app).pending.is_none());
         accept(&mut app);
-        assert!(matches!(
-            *app.world().resource::<InputMode>(),
-            InputMode::World
-        ));
+        assert!(in_world(&app));
         assert!(rx.try_recv().is_err());
     }
 
     #[test]
     fn intervening_unknown_editor_submission_cannot_reuse_old_pending_ownership() {
-        let (mut app, mut rx) = slash_fixture(true, 1);
+        let (mut app, mut rx) = slash_app(true, true);
         submit_attack_on(&mut app, true);
         rx.try_recv().unwrap();
         let mut buffer = ChatBuffer::with_prefix("/attack on");
@@ -1026,237 +797,150 @@ mod tests {
             rx.try_recv().unwrap(),
             AgentCommand::Engage { target_id: MOB }
         );
-        assert!(
-            app.world()
-                .resource::<EngagedActionMenuOwner>()
-                .pending
-                .is_none()
-        );
+        assert!(owner(&app).pending.is_none());
         accept(&mut app);
-        assert!(matches!(
-            *app.world().resource::<InputMode>(),
-            InputMode::World
-        ));
+        assert!(in_world(&app));
         assert!(rx.try_recv().is_err());
     }
 
     #[test]
-    fn keyboard_and_pointer_preserve_one_context_and_submit_once() {
-        for pointer in [false, true] {
-            let (mut app, mut rx) = fixture(true, 1);
-            if pointer {
-                use bevy::camera::NormalizedRenderTarget;
-                use bevy::picking::{
-                    backend::HitData,
-                    events::{Pointer, PointerPress},
-                    pointer::{Location, PointerButton, PointerId},
-                };
-                let world = app.world_mut();
-                let row = world
-                    .query::<(Entity, &TargetActionRow)>()
-                    .iter(world)
-                    .find(|(_, row)| row.slot == 0)
-                    .unwrap()
-                    .0;
-                let label = world.spawn(ChildOf(row)).id();
-                world
-                    .resource_mut::<Messages<PointerPress>>()
-                    .write(PointerPress {
-                        entity: label,
-                        pointer: Pointer::new(
-                            PointerId::Mouse,
-                            Location {
-                                target: NormalizedRenderTarget::None {
-                                    width: 1,
-                                    height: 1,
-                                },
-                                position: Vec2::ZERO,
-                            },
-                        ),
-                        button: PointerButton::Primary,
-                        hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
-                        count: 1,
-                    });
-                app.update();
-            } else {
-                key(&mut app, Key::Enter);
-            }
-            assert_eq!(
-                rx.try_recv().unwrap(),
-                AgentCommand::Engage { target_id: MOB }
-            );
-            assert!(rx.try_recv().is_err());
-            let token = state(&app)
-                .engaged_menu
-                .expect("successful send owns the context");
-            assert!(!state(&app).ctx.engaged);
-            assert_eq!(
-                help(&mut app),
-                ("Commands".into(), "Start auto-attack.".into())
-            );
-            app.update();
-            assert_eq!(state(&app).engaged_menu, Some(token));
-            app.world_mut()
-                .resource_mut::<SceneState>()
-                .snapshot
-                .current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
-                target_id: MOB,
+    fn attack_from_the_list_keeps_it_and_acceptance_makes_it_the_engaged_list() {
+        let (mut app, mut rx) = attacked_app();
+        assert!(rx.try_recv().is_err());
+        let token = context(&app)
+            .engaged_menu
+            .expect("a sent Attack keeps the list");
+        assert!(!context(&app).engaged);
+        assert_eq!(listed(&app)[cursor(&app)], C::Attack);
+        app.update();
+        assert_eq!(context(&app).engaged_menu, Some(token));
+        mob_mut(&mut app).snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+            target_id: MOB,
+            attack_issued: true,
+        });
+        app.update();
+        assert!(!context(&app).engaged, "local goal alone cannot accept");
+        {
+            let mut scene = mob_mut(&mut app);
+            scene.snapshot.self_server_status = ffxi_proto::decode::animation::ATTACK;
+            scene.snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+                target_id: MOB + 1,
                 attack_issued: true,
             });
-            app.update();
-            assert!(!state(&app).ctx.engaged, "local goal alone cannot accept");
-            {
-                let mut scene = app.world_mut().resource_mut::<SceneState>();
-                scene.snapshot.self_server_status = 1;
-                scene.snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
-                    target_id: MOB + 1,
-                    attack_issued: true,
-                });
-            }
-            app.update();
-            assert!(
-                !state(&app).ctx.engaged,
-                "a different battle target cannot accept"
-            );
-            accept(&mut app);
-            assert_eq!(state(&app).engaged_menu, Some(token));
-            let entries =
-                kuluu_render::hud::overlay::RETAIL.resolve_target_actions(&state(&app).ctx);
-            assert_eq!(
-                entries.iter().map(|entry| entry.id).collect::<Vec<_>>(),
-                [
-                    TargetActionId::SwitchTarget,
-                    TargetActionId::Magic,
-                    TargetActionId::Abilities,
-                    TargetActionId::Items,
-                    TargetActionId::Disengage,
-                    TargetActionId::Check,
-                ]
-            );
-            assert_eq!(entries[state(&app).cursor].id, TargetActionId::SwitchTarget);
-            assert_eq!(
-                help(&mut app),
-                ("Commands".into(), "Select a target to auto-attack.".into())
-            );
-            key(&mut app, Key::Escape);
-            assert_eq!(state(&app).engaged_menu, Some(token));
-            assert_eq!(app.world().resource::<Target>().id, Some(MOB));
-            assert_eq!(
-                app.world()
-                    .resource::<SceneState>()
-                    .snapshot
-                    .self_server_status,
-                1
-            );
-            assert!(
-                rx.try_recv().is_err(),
-                "acceptance and Escape dispatch nothing"
-            );
-            key(&mut app, Key::ArrowDown);
-            app.update();
-            assert_eq!(
-                state(&app).cursor,
-                1,
-                "acceptance must not reset the cursor every frame"
-            );
-            assert!(app.world().resource::<EngagedActionMenuHelp>().0.is_some());
         }
+        app.update();
+        assert!(
+            !context(&app).engaged,
+            "a different battle target cannot accept"
+        );
+        accept(&mut app);
+        assert_eq!(context(&app).engaged_menu, Some(token));
+        assert_eq!(listed(&app), ENGAGED_ROWS);
+        assert_eq!(listed(&app)[cursor(&app)], C::SwitchTarget);
+        key(&mut app, Key::Escape);
+        assert_eq!(context(&app).engaged_menu, Some(token));
+        assert_eq!(app.world().resource::<Target>().id, Some(MOB));
+        assert!(
+            rx.try_recv().is_err(),
+            "acceptance and Escape dispatch nothing"
+        );
+        key(&mut app, Key::ArrowDown);
+        app.update();
+        assert_eq!(
+            cursor(&app),
+            1,
+            "acceptance must not reset the cursor every frame"
+        );
     }
 
     #[test]
-    fn omitted_or_missing_presenter_preserves_legacy_return() {
-        for (enabled, panes) in [(false, 1), (true, 0), (true, 2)] {
-            let (mut app, mut rx) = fixture(enabled, panes);
-            key(&mut app, Key::Enter);
-            assert!(matches!(
-                *app.world().resource::<InputMode>(),
-                InputMode::World
+    fn a_target_pick_from_the_kept_list_returns_to_it() {
+        let (mut app, mut rx) = attacked_app();
+        mob_mut(&mut app)
+            .snapshot
+            .entities
+            .push(super::super::sub_target_pick_tests::ent(
+                11,
+                kuluu_snapshot::EntityKind::Mob,
+                3.0,
             ));
-            assert_eq!(
-                rx.try_recv().unwrap(),
-                AgentCommand::Engage { target_id: MOB }
-            );
-            assert!(rx.try_recv().is_err());
-        }
+        accept(&mut app);
+        let token = context(&app).engaged_menu;
+        choose(&mut app, C::SwitchTarget);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::SubTarget(_)
+        ));
+        app.update();
+        assert!(owner(&app).active.is_some());
+        key(&mut app, Key::Escape);
+        assert_eq!(context(&app).engaged_menu, token);
+        key(&mut app, Key::Escape);
+        assert_eq!(context(&app).engaged_menu, token, "the list is still kept");
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn without_the_owner_attack_closes_the_list() {
+        let (mut app, mut rx) = commands_app_with(false);
+        open_on(&mut app, Some(MOB));
+        choose(&mut app, C::Attack);
+        assert!(in_world(&app));
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Engage { target_id: MOB }
+        );
+        assert!(rx.try_recv().is_err());
     }
 
     #[test]
     fn pending_escape_cancels_without_later_reopening() {
-        let (mut app, mut rx) = fixture(true, 1);
+        let (mut app, mut rx) = commands_app();
+        open_on(&mut app, Some(MOB));
         key(&mut app, Key::Escape);
-        assert!(matches!(
-            *app.world().resource::<InputMode>(),
-            InputMode::World
-        ));
+        assert!(in_world(&app));
         assert!(rx.try_recv().is_err());
-        let ctx = kuluu_render::hud::action_model::context_for_target(
-            Some(MOB),
-            &app.world().resource::<SceneState>().snapshot.entities,
-            Default::default(),
-            Some(3),
-            false,
-            true,
-            false,
-            false,
-        );
-        app.insert_resource(InputMode::TargetAction(TargetActionState::open(ctx)));
-        key(&mut app, Key::Enter);
+        open_on(&mut app, Some(MOB));
+        choose(&mut app, C::Attack);
         assert_eq!(
             rx.try_recv().unwrap(),
             AgentCommand::Engage { target_id: MOB }
         );
         app.update();
         assert!(
-            !state(&app).ctx.engaged,
+            !context(&app).engaged,
             "unchanged Idle keeps the pending context"
         );
         key(&mut app, Key::Escape);
         accept(&mut app);
-        assert!(matches!(
-            *app.world().resource::<InputMode>(),
-            InputMode::World
-        ));
-        assert!(
-            app.world()
-                .resource::<EngagedActionMenuOwner>()
-                .active
-                .is_none()
-        );
-        assert!(app.world().resource::<EngagedActionMenuHelp>().0.is_none());
+        assert!(in_world(&app));
+        assert!(owner(&app).active.is_none());
         assert!(rx.try_recv().is_err());
     }
 
     #[test]
-    fn rejected_or_failed_send_never_retains() {
-        for channel_failure in [false, true] {
-            let (mut app, mut rx) = fixture(true, 1);
-            if channel_failure {
-                rx.close();
-            } else {
-                app.world_mut()
-                    .resource_mut::<SceneState>()
-                    .snapshot
-                    .entities[0]
-                    .pos
-                    .x = 100.0;
-            }
-            key(&mut app, Key::Enter);
-            assert!(matches!(
-                *app.world().resource::<InputMode>(),
-                InputMode::World
-            ));
-            assert!(
-                app.world()
-                    .resource::<EngagedActionMenuOwner>()
-                    .active
-                    .is_none()
-            );
-            assert!(rx.try_recv().is_err());
-        }
+    fn refused_or_failed_send_never_retains() {
+        // Out of reach the list stays open, as it does in the reference.
+        let (mut app, mut rx) = commands_app();
+        set_mob(&mut app, |mob| mob.pos.x = 100.0);
+        open_on(&mut app, Some(MOB));
+        choose(&mut app, C::Attack);
+        assert_eq!(listed(&app)[cursor(&app)], C::Attack);
+        assert!(context(&app).engaged_menu.is_none());
+        assert!(owner(&app).active.is_none());
+        assert!(rx.try_recv().is_err());
+        // A command that cannot be queued closes it.
+        let (mut app, mut rx) = commands_app();
+        open_on(&mut app, Some(MOB));
+        rx.close();
+        choose(&mut app, C::Attack);
+        assert!(in_world(&app));
+        assert!(owner(&app).active.is_none());
+        assert!(rx.try_recv().is_err());
     }
 
     #[test]
-    fn context_loss_cleans_only_owned_modes() {
+    fn context_loss_closes_the_kept_list() {
         for cause in [
             "target",
             "entity",
@@ -1264,68 +948,31 @@ mod tests {
             "zone",
             "self",
             "session",
-            "pane",
-            "duplicate-pane",
+            "route",
             "capability",
             "ended",
             "chat",
         ] {
-            let (mut app, mut rx) = fixture(true, 1);
-            key(&mut app, Key::Enter);
-            assert!(rx.try_recv().is_ok());
+            let (mut app, mut rx) = attacked_app();
             accept(&mut app);
-            let stale = state(&app).clone();
+            let stale = stack(&app).unwrap().clone();
             match cause {
                 "target" => app.world_mut().resource_mut::<Target>().id = None,
-                "entity" => app
-                    .world_mut()
-                    .resource_mut::<SceneState>()
+                "entity" => mob_mut(&mut app)
                     .snapshot
                     .entities
-                    .clear(),
-                "index" => {
-                    app.world_mut()
-                        .resource_mut::<SceneState>()
-                        .snapshot
-                        .entities[0]
-                        .act_index += 1
-                }
-                "zone" => {
-                    app.world_mut()
-                        .resource_mut::<SceneState>()
-                        .snapshot
-                        .zone_generation += 1
-                }
-                "self" => {
-                    app.world_mut()
-                        .resource_mut::<SceneState>()
-                        .snapshot
-                        .self_char_id = Some(4)
-                }
+                    .retain(|entity| entity.id != MOB),
+                "index" => set_mob(&mut app, |mob| mob.act_index += 1),
+                "zone" => mob_mut(&mut app).snapshot.zone_generation += 1,
+                "self" => mob_mut(&mut app).snapshot.self_char_id = Some(4),
                 "session" => {
-                    app.world_mut().resource_mut::<SceneState>().snapshot.stage =
-                        kuluu_snapshot::Stage::Disconnected
+                    mob_mut(&mut app).snapshot.stage = kuluu_snapshot::Stage::Disconnected
                 }
-                "pane" => {
-                    let world = app.world_mut();
-                    let pane = world
-                        .query_filtered::<Entity, With<TargetActionMenu>>()
-                        .single(world)
-                        .unwrap();
-                    world.despawn(pane);
-                }
-                "duplicate-pane" => {
-                    app.world_mut().spawn((TargetActionMenu, Node::default()));
-                }
+                "route" => lose_route(&mut app),
                 "capability" => {
                     app.world_mut().remove_resource::<EngagedActionMenuOwner>();
                 }
-                "ended" => {
-                    app.world_mut()
-                        .resource_mut::<SceneState>()
-                        .snapshot
-                        .self_server_status = 0
-                }
+                "ended" => mob_mut(&mut app).snapshot.self_server_status = 0,
                 "chat" => {
                     app.insert_resource(InputMode::Chat(ChatBuffer::empty()));
                 }
@@ -1337,63 +984,34 @@ mod tests {
                     *app.world().resource::<InputMode>(),
                     InputMode::Chat(_)
                 ));
-                app.insert_resource(InputMode::TargetAction(stale));
+                app.insert_resource(InputMode::Menu(stale));
                 app.update();
             }
-            assert!(matches!(
-                *app.world().resource::<InputMode>(),
-                InputMode::World
-            ));
-            assert!(app.world().resource::<EngagedActionMenuHelp>().0.is_none());
+            assert!(in_world(&app), "{cause}");
             assert!(rx.try_recv().is_err());
         }
     }
 
     #[test]
     fn trade_overlay_revokes_ownership_without_closing_its_context() {
-        let (mut app, mut rx) = fixture(true, 1);
-        key(&mut app, Key::Enter);
-        assert!(rx.try_recv().is_ok());
+        let (mut app, mut rx) = attacked_app();
         accept(&mut app);
         app.insert_resource(kuluu_render::hud::trade::TradeState {
             open: true,
             ..default()
         });
         app.update();
-        assert!(matches!(
-            *app.world().resource::<InputMode>(),
-            InputMode::TargetAction(_)
-        ));
-        assert!(state(&app).engaged_menu.is_none());
-        assert!(
-            app.world()
-                .resource::<EngagedActionMenuOwner>()
-                .active
-                .is_none()
-        );
-        assert!(app.world().resource::<EngagedActionMenuHelp>().0.is_none());
+        assert!(context(&app).engaged_menu.is_none());
+        assert!(owner(&app).active.is_none());
         assert!(rx.try_recv().is_err());
     }
 
     #[test]
     fn owned_chat_openers_use_the_full_editor_handoff_without_sending() {
-        use crate::view_native::AppPhase;
         for accepted in [false, true] {
             for slash in [false, true] {
                 for same_frame_text in [false, true] {
-                    let (mut app, mut rx) = fixture(true, 1);
-                    app.add_plugins(bevy::state::app::StatesPlugin)
-                        .init_state::<AppPhase>()
-                        .add_plugins(super::super::ChatInputPlugin);
-                    app.world_mut()
-                        .resource_mut::<NextState<AppPhase>>()
-                        .set(AppPhase::InGame);
-                    app.update();
-                    key(&mut app, Key::Enter);
-                    assert_eq!(
-                        rx.try_recv().unwrap(),
-                        AgentCommand::Engage { target_id: MOB }
-                    );
+                    let (mut app, mut rx) = attacked_app();
                     if accepted {
                         accept(&mut app);
                     }
@@ -1423,13 +1041,7 @@ mod tests {
                         buffer.text, expected,
                         "accepted={accepted}, slash={slash}, same_frame={same_frame_text}"
                     );
-                    assert!(
-                        app.world()
-                            .resource::<EngagedActionMenuOwner>()
-                            .active
-                            .is_none()
-                    );
-                    assert!(app.world().resource::<EngagedActionMenuHelp>().0.is_none());
+                    assert!(owner(&app).active.is_none());
                     assert!(
                         rx.try_recv().is_err(),
                         "opening and editing chat must not send"
@@ -1438,15 +1050,9 @@ mod tests {
                     if !expected.is_empty() {
                         key(&mut app, Key::Escape);
                     }
-                    assert!(matches!(
-                        *app.world().resource::<InputMode>(),
-                        InputMode::World
-                    ));
+                    assert!(in_world(&app));
                     accept(&mut app);
-                    assert!(
-                        matches!(*app.world().resource::<InputMode>(), InputMode::World),
-                        "chat exit must not reopen Commands"
-                    );
+                    assert!(in_world(&app), "chat exit must not reopen Commands");
                     assert!(rx.try_recv().is_err());
                 }
             }
@@ -1455,28 +1061,15 @@ mod tests {
 
     #[test]
     fn chat_handoff_does_not_change_unowned_or_modal_contexts() {
-        use kuluu_render::input_mode::{SubAction, SubActionStack};
-        for branch in ["unowned", "submenu", "dismount", "trade"] {
-            let (mut app, mut rx) = fixture(true, 1);
+        for branch in ["unowned", "page", "trade"] {
+            let (mut app, mut rx) = commands_app();
+            open_on(&mut app, Some(MOB));
             if branch != "unowned" {
-                key(&mut app, Key::Enter);
+                choose(&mut app, C::Attack);
                 assert!(rx.try_recv().is_ok());
             }
             match branch {
-                "submenu" => {
-                    let mut mode = app.world_mut().resource_mut::<InputMode>();
-                    let InputMode::TargetAction(state) = &mut *mode else {
-                        unreachable!()
-                    };
-                    state.sub = Some(SubActionStack::with(SubAction::Items));
-                }
-                "dismount" => {
-                    let mut mode = app.world_mut().resource_mut::<InputMode>();
-                    let InputMode::TargetAction(state) = &mut *mode else {
-                        unreachable!()
-                    };
-                    state.dismount_confirm = true;
-                }
+                "page" => choose(&mut app, C::Items),
                 "trade" => {
                     app.insert_resource(kuluu_render::hud::trade::TradeState {
                         open: true,
@@ -1490,7 +1083,7 @@ mod tests {
                 assert!(
                     matches!(
                         *app.world().resource::<InputMode>(),
-                        InputMode::TargetAction(_)
+                        InputMode::Menu(_)
                     ),
                     "{branch}"
                 );
@@ -1504,21 +1097,29 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(EngagedActionMenuPlugin);
         app.update();
-        assert!(!app.world().resource::<EngagedActionMenuOwner>().ready);
+        assert!(!owner(&app).ready);
         app.insert_resource(InputMode::Chat(ChatBuffer::empty()));
-        app.world_mut().spawn((TargetActionMenu, Node::default()));
         app.update();
         assert!(matches!(
             *app.world().resource::<InputMode>(),
             InputMode::Chat(_)
         ));
-        assert!(app.world().resource::<EngagedActionMenuHelp>().0.is_none());
         let token = EngagedActionMenuToken(1);
-        let retained = TargetActionState {
+        let kept = CommandsContext {
+            entry: kuluu_render::input_mode::WorldCommandsEntry {
+                self_id: 3,
+                zone_generation: 9,
+            },
+            target: Some(MOB),
+            target_kind: CommandsTargetKind::Mob,
+            in_range: true,
+            engaged: false,
+            can_fish: false,
+            mounted: false,
+            chocobo: false,
             engaged_menu: Some(token),
-            ..default()
         };
-        app.insert_resource(InputMode::TargetAction(retained));
+        app.insert_resource(InputMode::Menu(MenuStack::commands(kept)));
         app.world_mut()
             .resource_mut::<EngagedActionMenuOwner>()
             .active = Some(OwnedContext {
@@ -1530,15 +1131,7 @@ mod tests {
             accepted: false,
         });
         app.update();
-        assert!(matches!(
-            *app.world().resource::<InputMode>(),
-            InputMode::World
-        ));
-        assert!(
-            app.world()
-                .resource::<EngagedActionMenuOwner>()
-                .active
-                .is_none()
-        );
+        assert!(in_world(&app));
+        assert!(owner(&app).active.is_none());
     }
 }

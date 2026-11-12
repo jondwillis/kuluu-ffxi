@@ -1,4 +1,3 @@
-pub mod action_model;
 pub mod auction;
 pub mod bazaar_view;
 #[cfg(test)]
@@ -17,6 +16,7 @@ pub mod combat_vitals;
 pub mod combat_vitals_driver;
 pub mod combat_vitals_presentation;
 pub mod command_menu;
+pub mod commands_context;
 pub mod compass;
 pub mod death_prompt;
 pub mod delivery;
@@ -71,7 +71,6 @@ pub mod stage_bar;
 pub mod status_panel;
 pub mod status_ribbon;
 pub mod style;
-pub mod target_action_menu;
 pub mod target_panel;
 pub mod trade;
 pub mod treasure_pool;
@@ -371,7 +370,6 @@ impl Plugin for HudPlugin {
         app.init_resource::<auction::AuctionScreenState>();
         app.init_resource::<auction::AuctionSellInventory>();
 
-        app.add_message::<target_action_menu::TargetActionActivated>();
         app.add_plugins(quick_commands::QuickCommandsPanelPlugin);
         app.init_resource::<target_panel::SwingPulse>();
 
@@ -476,12 +474,6 @@ impl Plugin for HudPlugin {
         app.add_systems(
             Update,
             (
-                target_action_menu::update_target_action_menu,
-                target_action_menu::target_action_mouse_hover_system
-                    .in_set(target_action_menu::TargetActionPointerSet),
-                target_action_menu::target_action_mouse_click_system
-                    .in_set(target_action_menu::TargetActionPointerSet)
-                    .after(target_action_menu::target_action_mouse_hover_system),
                 item_screen::update_item_screen_layout,
                 item_screen::update_item_screen.after(menu::refresh_dynamic_menu_rows),
                 item_screen::update_item_scrollbar.after(item_screen::update_item_screen),

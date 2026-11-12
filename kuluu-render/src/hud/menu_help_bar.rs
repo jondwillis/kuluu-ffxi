@@ -22,10 +22,6 @@ use crate::hud::menu::{self, DynamicMenu, DynamicMenuAction};
 use crate::hud::style::{self, theme};
 use crate::input_mode::{InputMode, MenuKind, PassiveCursorFocus};
 
-/// A native lifetime owner authorizes help only for this retained context.
-#[derive(Resource, Default)]
-pub struct EngagedActionMenuHelp(pub Option<crate::input_mode::EngagedActionMenuToken>);
-
 #[derive(Component)]
 pub struct MenuHelpBar;
 
@@ -801,7 +797,7 @@ pub fn update_menu_help_bar(
         ),
         // The player pane is titled like the Items window, with its bag fill
         // (zdd10-player-trade a/10); the NPC pane reads "Trade" (17f frame 15).
-        InputMode::TargetAction(_) if sources.trade.as_ref().is_some_and(|t| t.open) => (
+        InputMode::Trade if sources.trade.as_ref().is_some_and(|t| t.open) => (
             Some(BarContent {
                 title: if sources.trade.as_ref().is_some_and(|t| t.player) {
                     "Items".to_string()
@@ -819,10 +815,6 @@ pub fn update_menu_help_bar(
                     .map_or("", |t| crate::hud::trade::help_hint(t))
                     .to_string(),
             }),
-            false,
-        ),
-        InputMode::TargetAction(state) => (
-            retained_action_help(state, sources.engaged_action.as_deref()),
             false,
         ),
         InputMode::SubTarget(st)
@@ -1041,7 +1033,6 @@ pub struct HelpBarViews<'w, 's> {
 pub struct HelpSources<'w> {
     providers: Option<Res<'w, super::menu_navigation::MenuProviders>>,
     provider_input: Option<Res<'w, super::menu_navigation::ProviderMenuInputAvailable>>,
-    engaged_action: Option<Res<'w, EngagedActionMenuHelp>>,
     currency_text: Option<Res<'w, crate::hud::currencies::CurrencyText>>,
     trade: Option<Res<'w, crate::hud::trade::TradeState>>,
     macro_bar: Option<Res<'w, crate::hud::macro_bar::MacroBarHelp>>,
@@ -1063,28 +1054,6 @@ impl HelpSources<'_> {
             .as_ref()?
             .viewed_zone_name(live_zone, self.zone_names.as_ref()?)
     }
-}
-
-fn retained_action_help(
-    state: &crate::input_mode::TargetActionState,
-    source: Option<&EngagedActionMenuHelp>,
-) -> Option<BarContent> {
-    let token = source?.0?;
-    if state.engaged_menu != Some(token) || state.sub.is_some() || state.dismount_confirm {
-        return None;
-    }
-    use crate::hud::action_model::TargetActionId;
-    let entries = crate::hud::overlay::RETAIL.resolve_target_actions(&state.ctx);
-    let hint = match (state.ctx.engaged, entries.get(state.cursor)?.id) {
-        (false, TargetActionId::Attack) => "Start auto-attack.",
-        (true, TargetActionId::SwitchTarget) => "Select a target to auto-attack.",
-        _ => return None,
-    };
-    Some(BarContent {
-        title: "Commands".into(),
-        counter: None,
-        hint: hint.into(),
-    })
 }
 
 fn catalogue_spell_target_help(
@@ -1727,45 +1696,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn retained_action_help_requires_matching_ownership_and_known_selection() {
-        use crate::hud::action_model::{TargetActionContext, TargetKindLite};
-        use crate::input_mode::{
-            EngagedActionMenuToken, SubAction, SubActionStack, TargetActionState,
-        };
-        let mut state = TargetActionState::open(TargetActionContext {
-            has_target: true,
-            target_kind: TargetKindLite::Mob,
-            ..Default::default()
-        });
-        let token = EngagedActionMenuToken(7);
-        let source = EngagedActionMenuHelp(Some(token));
-        assert!(retained_action_help(&state, Some(&source)).is_none());
-        state.engaged_menu = Some(token);
-        assert!(retained_action_help(&state, None).is_none());
-        assert!(retained_action_help(
-            &state,
-            Some(&EngagedActionMenuHelp(Some(EngagedActionMenuToken(8))))
-        )
-        .is_none());
-        let pending = retained_action_help(&state, Some(&source)).unwrap();
-        assert_eq!(pending.title, "Commands");
-        assert_eq!(pending.hint, "Start auto-attack.");
-        assert_eq!(pending.counter, None);
-        state.ctx.engaged = true;
-        let accepted = retained_action_help(&state, Some(&source)).unwrap();
-        assert_eq!(accepted.title, "Commands");
-        assert_eq!(accepted.hint, "Select a target to auto-attack.");
-        assert_eq!(accepted.counter, None);
-        state.cursor = 1;
-        assert!(retained_action_help(&state, Some(&source)).is_none());
-        state.cursor = 0;
-        state.dismount_confirm = true;
-        assert!(retained_action_help(&state, Some(&source)).is_none());
-        state.dismount_confirm = false;
-        state.sub = Some(SubActionStack::with(SubAction::Items));
-        assert!(retained_action_help(&state, Some(&source)).is_none());
-    }
     #[test]
     fn owned_spell_picker_help_uses_the_current_qualified_row_only() {
         use super::super::menu_navigation::{

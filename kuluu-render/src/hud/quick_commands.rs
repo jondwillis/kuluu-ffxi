@@ -1,16 +1,16 @@
 //! The quick Commands panel.
 //!
 //! One panel draws the Commands list in every context: no target, a selected
-//! target, engaged and mounted. It also draws the child lists that open beside
-//! it. The arrangement follows the reference (docs/quick-commands-observations.json):
+//! target, engaged and mounted. It also draws the lists that open beside it or
+//! in its place. The arrangement follows the reference
+//! (docs/quick-commands-observations.json):
 //! the panel sits at the left margin on the chat log's top edge, rows are 16 px
 //! apart, the focused label is orange with the side pointer, and a child list
 //! opens to the right of its parent. The frame is the shared menu frame and the
 //! labels are font text; the reference's caption bitmaps are not used.
 //!
-//! The panel owns no menu state. `world_commands` and `target_action_menu`
-//! each describe their open lists as [`PaneView`]s, and those modules keep
-//! navigation and activation.
+//! The panel owns no menu state. `world_commands` describes the open lists
+//! as [`PaneView`]s; shared menu navigation owns the cursor and activation.
 
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -22,7 +22,6 @@ use super::chrome::menu_frame;
 use super::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
 use super::menu_navigation::MenuRowSelection;
 use super::style::{self, theme};
-use super::target_action_menu::{TargetActionMenu, TargetActionRow};
 use crate::InputMode;
 
 /// A parent list and one child list.
@@ -60,8 +59,7 @@ pub(super) struct RowView {
     pub note: Option<String>,
     pub enabled: bool,
     pub sideways: bool,
-    /// The provider row a press or hover addresses. Rows of the legacy list
-    /// are addressed by slot.
+    /// The provider row a press or hover addresses.
     pub selection: Option<ProviderHit>,
 }
 
@@ -104,21 +102,17 @@ impl Plugin for QuickCommandsPanelPlugin {
         }
         app.add_systems(
             Update,
-            present
-                .after(super::menu_navigation::MenuNavigationSet::Presentation)
-                .after(super::target_action_menu::update_target_action_menu),
+            present.after(super::menu_navigation::MenuNavigationSet::Presentation),
         );
     }
 }
 
-/// The panel, hidden until a list is open. It carries [`TargetActionMenu`]
-/// because the engaged menu checks that exactly one Commands pane exists.
+/// The panel, hidden until a list is open.
 pub(super) fn spawn_quick_commands(mut commands: Commands) {
     commands
         .spawn((
             crate::components::InGameEntity,
             QuickCommandsRoot,
-            TargetActionMenu,
             // The panel must not take the chat space its place comes from.
             CataloguePanel,
             Pickable::IGNORE,
@@ -160,7 +154,7 @@ fn spawn_pane_rows(list: &mut ChildSpawnerCommands, pane: usize) {
         TextLayout::no_wrap(),
     ));
     for slot in 0..PANE_ROWS {
-        let mut row = list.spawn((
+        list.spawn((
             QuickRow { pane, slot },
             Button,
             Hovered::default(),
@@ -177,12 +171,8 @@ fn spawn_pane_rows(list: &mut ChildSpawnerCommands, pane: usize) {
                 ),
                 ..default()
             },
-        ));
-        // The legacy list addresses its rows by slot, in the first pane only.
-        if pane == 0 {
-            row.insert(TargetActionRow { slot });
-        }
-        row.with_children(|row| {
+        ))
+        .with_children(|row| {
             // The pointer hangs from the label's left edge.
             row.spawn((MenuCellCursor::Hidden, Node::default()))
                 .with_children(|cell| {
@@ -222,24 +212,6 @@ fn spawn_pane_rows(list: &mut ChildSpawnerCommands, pane: usize) {
     }
 }
 
-/// The lists to draw for the current input mode: provider pages first, then
-/// the legacy target list.
-fn panes(
-    mode: &InputMode,
-    providers: Option<&super::menu_navigation::MenuProviders>,
-    overlay: Option<&super::overlay::ActiveOverlay>,
-    scene: Option<&crate::snapshot::SceneState>,
-    trade_open: bool,
-) -> [Option<PaneView>; PANES] {
-    if let Some(panes) = super::world_commands::panes(mode, providers) {
-        return panes;
-    }
-    let legacy = (!trade_open)
-        .then(|| super::target_action_menu::pane(mode, overlay?, scene?))
-        .flatten();
-    [legacy, None]
-}
-
 fn label_color(view: &PaneView, slot: usize, row: &RowView) -> Color {
     if !row.enabled {
         theme::FAINT
@@ -267,9 +239,6 @@ fn present(
     mut commands: Commands,
     mode: Option<Res<InputMode>>,
     providers: Option<Res<super::menu_navigation::MenuProviders>>,
-    overlay: Option<Res<super::overlay::ActiveOverlay>>,
-    scene: Option<Res<crate::snapshot::SceneState>>,
-    trade: Option<Res<super::trade::TradeState>>,
     anchor: Option<Res<CatalogueChatAnchor>>,
     mut root: Query<
         &mut Node,
@@ -299,15 +268,10 @@ fn present(
     let Ok(mut root) = root.single_mut() else {
         return;
     };
-    let views = mode.as_deref().map_or_else(Default::default, |mode| {
-        panes(
-            mode,
-            providers.as_deref(),
-            overlay.as_deref(),
-            scene.as_deref(),
-            trade.is_some_and(|trade| trade.open),
-        )
-    });
+    let views: [Option<PaneView>; PANES] = mode
+        .as_deref()
+        .and_then(|mode| super::world_commands::panes(mode, providers.as_deref()))
+        .unwrap_or_default();
     let open = views.iter().any(Option::is_some);
     set_display(
         &mut root,
@@ -425,53 +389,144 @@ fn hide_pointer(children: &Children, cells: &mut Query<(&mut MenuCellCursor, &Ch
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::hud::action_model::{TargetActionContext, TargetKindLite};
-    use crate::input_mode::TargetActionState;
+    use crate::hud::commands_context::{CommandsContext, CommandsTargetKind};
+    use crate::hud::menu_navigation::{
+        MenuActionId, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
+        MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuSurface, MenuVerticalPolicy,
+    };
+    use crate::hud::world_commands::{command_rows, DismountAnswer, DISMOUNT_CONFIRM};
+    use crate::{MenuKind, MenuStack};
+
+    const OWNER: MenuProviderId = MenuProviderId("fixture-commands");
+
+    fn context(target_kind: CommandsTargetKind) -> CommandsContext {
+        CommandsContext {
+            entry: crate::input_mode::WorldCommandsEntry {
+                self_id: 3,
+                zone_generation: 7,
+            },
+            target: (target_kind != CommandsTargetKind::None).then_some(9),
+            target_kind,
+            in_range: true,
+            engaged: false,
+            can_fish: false,
+            mounted: false,
+            chocobo: false,
+            engaged_menu: None,
+        }
+    }
 
     fn app() -> App {
         let mut app = App::new();
         app.init_resource::<InputMode>()
-            .init_resource::<super::super::overlay::ActiveOverlay>()
-            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<MenuProviders>()
             .add_systems(Startup, spawn_quick_commands)
             .add_systems(Update, present);
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .register(MenuRoute::WorldCommands, OWNER)
+            .unwrap();
         app.update();
         app
     }
 
-    fn shown_labels(app: &mut App, pane: usize) -> Vec<(String, Color)> {
+    fn publish(app: &mut App, page: MenuPageId, title: &str, rows: Vec<MenuProviderRow>) {
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .publish_presented(
+                MenuRoute::WorldCommands,
+                OWNER,
+                page,
+                MenuPageContent {
+                    title: title.into(),
+                    rows,
+                    vertical: MenuVerticalPolicy::Wrap,
+                    presentation: MenuPresentation {
+                        surface: MenuSurface::FeatureOwned,
+                        ..default()
+                    },
+                },
+            )
+            .unwrap();
+    }
+
+    /// Publishes the rows of `context` and opens the list on it.
+    fn open(app: &mut App, context: CommandsContext) {
+        let rows = command_rows(&context)
+            .into_iter()
+            .map(|row| MenuProviderRow {
+                id: row.command.id(),
+                label: row.command.label().into(),
+                help: String::new(),
+                enabled: row.enabled,
+                action: MenuRowAction::Domain(MenuActionId(row.command.id().0)),
+            })
+            .collect();
+        publish(app, MenuPageId::ROOT, "Commands", rows);
+        app.insert_resource(InputMode::Menu(MenuStack::commands(context)));
+        // The second frame applies the row components the first one queued.
+        app.update();
+        app.update();
+    }
+
+    struct Shown {
+        label: String,
+        color: Color,
+        note: Option<String>,
+        /// The slot and provider row a press on the row addresses.
+        hit: Option<(usize, crate::hud::menu_navigation::MenuRowId)>,
+    }
+
+    fn shown(app: &mut App, pane: usize) -> Vec<Shown> {
         let mut rows = app
             .world_mut()
-            .query::<(&QuickRow, &Node, &Children)>()
+            .query::<(&QuickRow, &Node, &Children, Option<&Row>)>()
             .iter(app.world())
-            .filter(|(row, node, _)| row.pane == pane && node.display != Display::None)
-            .map(|(row, _, children)| (row.slot, children.to_vec()))
+            .filter(|(row, node, _, _)| row.pane == pane && node.display != Display::None)
+            .map(|(row, _, children, hit)| {
+                (
+                    row.slot,
+                    children.to_vec(),
+                    hit.map(|hit| (hit.slot, hit.selection.row)),
+                )
+            })
             .collect::<Vec<_>>();
-        rows.sort_by_key(|(slot, _)| *slot);
+        rows.sort_by_key(|(slot, _, _)| *slot);
+        let world = app.world();
+        let part = |entity: Entity, want: fn(&QuickRowPart) -> bool| {
+            world.get::<QuickRowPart>(entity).is_some_and(want)
+        };
         rows.into_iter()
-            .map(|(_, children)| {
+            .map(|(_, children, hit)| {
                 let cell = children
-                    .into_iter()
-                    .find(|child| app.world().get::<MenuCellCursor>(*child).is_some())
+                    .iter()
+                    .copied()
+                    .find(|child| world.get::<MenuCellCursor>(*child).is_some())
                     .unwrap();
-                let label = app
-                    .world()
+                let label = world
                     .get::<Children>(cell)
                     .unwrap()
                     .iter()
-                    .find(|child| {
-                        matches!(
-                            app.world().get::<QuickRowPart>(*child),
-                            Some(QuickRowPart::Label)
-                        )
-                    })
+                    .find(|child| part(*child, |part| matches!(part, QuickRowPart::Label)))
                     .unwrap();
-                (
-                    app.world().get::<Text>(label).unwrap().0.clone(),
-                    app.world().get::<TextColor>(label).unwrap().0,
-                )
+                let note = children
+                    .iter()
+                    .copied()
+                    .find(|child| part(*child, |part| matches!(part, QuickRowPart::Note)))
+                    .filter(|note| world.get::<Node>(*note).unwrap().display != Display::None)
+                    .map(|note| world.get::<Text>(note).unwrap().0.clone());
+                Shown {
+                    label: world.get::<Text>(label).unwrap().0.clone(),
+                    color: world.get::<TextColor>(label).unwrap().0,
+                    note,
+                    hit,
+                }
             })
             .collect()
+    }
+
+    fn labels(app: &mut App, pane: usize) -> Vec<String> {
+        shown(app, pane).into_iter().map(|row| row.label).collect()
     }
 
     fn pointers(app: &mut App) -> usize {
@@ -490,68 +545,119 @@ mod tests {
             .display
     }
 
-    /// The engaged menu needs exactly one Commands pane, in every mode.
     #[test]
     fn one_panel_exists_and_hides_in_the_world() {
         let mut app = app();
-        assert_eq!(
-            app.world_mut()
-                .query_filtered::<(), With<TargetActionMenu>>()
-                .iter(app.world())
-                .count(),
-            1
-        );
         assert_eq!(root_display(&mut app), Display::None);
         assert_eq!(pointers(&mut app), 0);
     }
 
     #[test]
-    fn a_selected_target_draws_its_rows_in_the_same_panel() {
+    fn every_context_draws_its_rows_in_the_one_panel() {
+        use CommandsTargetKind as Kind;
         let mut app = app();
-        let mut state = TargetActionState::open(TargetActionContext {
-            has_target: true,
-            target_kind: TargetKindLite::SelfPc,
-            in_range: true,
-            usable_items_available: true,
-            ..default()
-        });
-        state.cursor = 1;
-        app.insert_resource(InputMode::TargetAction(state));
-        app.update();
-        assert_eq!(root_display(&mut app), Display::Flex);
-        let rows = shown_labels(&mut app, 0);
-        assert!(rows.len() > 1);
-        assert_eq!(rows[1].1, FOCUS_TINT);
-        assert_eq!(rows[0].1, theme::TEXT);
-        assert_eq!(pointers(&mut app), 1);
-        assert!(shown_labels(&mut app, 1).is_empty());
-
+        let engaged = CommandsContext {
+            engaged: true,
+            ..context(Kind::Mob)
+        };
+        for context in [
+            context(Kind::None),
+            context(Kind::SelfPc),
+            context(Kind::Mob),
+            engaged,
+        ] {
+            open(&mut app, context);
+            assert_eq!(root_display(&mut app), Display::Flex);
+            let want: Vec<String> = command_rows(&context)
+                .iter()
+                .map(|row| row.command.label().to_owned())
+                .collect();
+            let rows = shown(&mut app, 0);
+            assert_eq!(
+                rows.iter().map(|row| row.label.clone()).collect::<Vec<_>>(),
+                want
+            );
+            assert_eq!(rows[0].color, FOCUS_TINT);
+            assert_eq!(rows[1].color, theme::TEXT);
+            assert_eq!(pointers(&mut app), 1);
+            assert!(shown(&mut app, 1).is_empty());
+            // Each drawn row answers the pointer with its own provider row.
+            for (slot, (row, command)) in rows.iter().zip(command_rows(&context)).enumerate() {
+                assert_eq!(row.hit, Some((slot, command.command.id())));
+            }
+        }
+        // `single` in `root_display` proves that no second panel was spawned.
         app.insert_resource(InputMode::World);
         app.update();
         assert_eq!(root_display(&mut app), Display::None);
         assert_eq!(pointers(&mut app), 0);
     }
 
-    /// The open trade pane replaces the target list instead of stacking on it.
     #[test]
-    fn an_open_trade_pane_hides_the_target_list() {
+    fn a_row_out_of_reach_is_faint_and_says_why() {
         let mut app = app();
-        app.insert_resource(super::super::trade::TradeState::open(7))
-            .insert_resource(InputMode::TargetAction(TargetActionState::open(
-                TargetActionContext {
-                    has_target: true,
-                    target_kind: TargetKindLite::Pc,
-                    in_range: true,
-                    ..default()
-                },
-            )));
-        app.update();
-        assert_eq!(root_display(&mut app), Display::None);
+        open(
+            &mut app,
+            CommandsContext {
+                in_range: false,
+                ..context(CommandsTargetKind::Pc)
+            },
+        );
+        let rows = shown(&mut app, 0);
+        let trade = rows.iter().find(|row| row.label == "Trade").unwrap();
+        assert_eq!(trade.color, theme::FAINT);
+        assert_eq!(trade.note.as_deref(), Some("Target out of range."));
+        let check = rows.iter().find(|row| row.label == "Check").unwrap();
+        assert_eq!(check.color, theme::TEXT);
+        assert_eq!(check.note, None);
+    }
 
-        app.world_mut()
-            .resource_mut::<super::super::trade::TradeState>()
-            .reset();
+    #[test]
+    fn the_dismount_question_takes_the_place_of_the_list() {
+        let mut app = app();
+        let mounted = CommandsContext {
+            mounted: true,
+            ..context(CommandsTargetKind::None)
+        };
+        open(&mut app, mounted);
+        assert_eq!(labels(&mut app, 0), ["Chat", "Dismount"]);
+        publish(
+            &mut app,
+            DISMOUNT_CONFIRM,
+            "Dismount",
+            DismountAnswer::ALL
+                .into_iter()
+                .map(|answer| MenuProviderRow {
+                    id: answer.id(),
+                    label: answer.label().into(),
+                    help: String::new(),
+                    enabled: true,
+                    action: MenuRowAction::Domain(MenuActionId(answer.id().0)),
+                })
+                .collect(),
+        );
+        let mut stack = MenuStack::commands(mounted);
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::WorldCommands,
+            page: DISMOUNT_CONFIRM,
+        });
+        stack.current_mut().unwrap().cursor = DismountAnswer::No as usize;
+        app.insert_resource(InputMode::Menu(stack));
         app.update();
-        assert_eq!(root_display(&mut app), Display::Flex);
+        let rows = shown(&mut app, 0);
+        assert_eq!(
+            rows.iter().map(|row| row.label.as_str()).collect::<Vec<_>>(),
+            ["Yes", "No"]
+        );
+        assert_eq!(rows[1].color, FOCUS_TINT);
+        assert_eq!(pointers(&mut app), 1);
+        let header = app
+            .world_mut()
+            .query::<(&QuickHeader, &Node, &Text)>()
+            .iter(app.world())
+            .find(|(header, node, _)| header.0 == 0 && node.display != Display::None)
+            .map(|(_, _, text)| text.0.clone());
+        assert_eq!(header.as_deref(), Some("Dismount"));
+        assert!(shown(&mut app, 1).is_empty());
     }
 }

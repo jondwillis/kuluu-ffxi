@@ -69,10 +69,7 @@ pub use trade::TradeUiPlugin;
 pub(super) mod chat_availability;
 pub mod world_commands;
 mod target_action;
-use target_action::{
-    answer_dismount_confirm, confirm_target_action_at_cursor, handle_target_action_key,
-    handle_world_key,
-};
+use target_action::handle_world_key;
 
 /// The one key map for every amount the game asks for — auction price, shop and
 /// bazaar quantity, delivery quantity and gil. Up/Down step the active digit,
@@ -323,7 +320,6 @@ pub(crate) fn text_input_system(
     );
 
     let target_changed = target.is_changed();
-    let trade_open = slash_writers.trade_state.as_ref().is_some_and(|t| t.open);
 
     if let InputMode::SubTarget(st) = &mut *mode {
         let main_target_gone = matches!(
@@ -386,28 +382,16 @@ pub(crate) fn text_input_system(
                     );
                     continue;
                 }
-                let self_char_id = scene_state.snapshot.self_char_id;
-                let usable_items = kuluu_render::hud::menu::any_usable_item(&scene_state.snapshot);
                 let can_fish = slash_writers.fishing_spot.0.is_ready();
-                let modern_mount = scene_state.snapshot.self_mount.is_some();
                 if let Some(next) = handle_world_key(
                     &ev.logical_key,
                     &bindings,
                     current_target,
-                    &entities,
-                    self_pos,
-                    self_char_id,
                     target_changed,
                     engaged,
-                    usable_items,
                     can_fish,
-                    modern_mount,
                     &cmd_tx.0,
-                    &mut scene_state,
-                    &mut slash_writers.check_target,
-                    slash_writers.trade_requests.as_deref_mut(),
-                    &mut slash_writers.lock_on,
-                    slash_writers.engaged_menu.as_deref_mut(),
+                    &scene_state,
                 ) {
                     *mode = next;
                 }
@@ -422,6 +406,21 @@ pub(crate) fn text_input_system(
                         .is_some_and(|l| matches!(l.kind, MenuKind::MacroEdit { .. }))
                 {
                     continue;
+                }
+                // A list kept open through a fight gives the chat keys to the
+                // editor and ignores cancel.
+                if let Some(owner) = slash_writers.engaged_menu.as_deref_mut() {
+                    if let Some(next) =
+                        owner.chat_handoff(stack, &ev.logical_key, ev.key_code, &bindings)
+                    {
+                        *mode = next;
+                        continue;
+                    }
+                    if bindings.matches_logical(Action::NavCancel, &ev.logical_key)
+                        && owner.retains_cancel(stack)
+                    {
+                        continue;
+                    }
                 }
                 let chat_opener = slash_writers.provider_menu.chat_opener_candidate(&ev.logical_key, &bindings, stack);
                 if let Some(next) = slash_writers.provider_menu.key(
@@ -517,25 +516,7 @@ pub(crate) fn text_input_system(
                 }
             }
             // TradeUiPlugin's trade_key_system owns the open pane.
-            InputMode::TargetAction(_) if trade_open => {}
-            InputMode::TargetAction(state) => {
-                if let Some(next) = handle_target_action_key(
-                    &ev.logical_key,
-                    ev.key_code,
-                    &bindings,
-                    state,
-                    &mut scene_state,
-                    current_target,
-                    &entities,
-                    &cmd_tx.0,
-                    &mut slash_writers.check_target,
-                    slash_writers.trade_requests.as_deref_mut(),
-                    &mut slash_writers.lock_on,
-                    slash_writers.engaged_menu.as_deref_mut(),
-                ) {
-                    *mode = next;
-                }
-            }
+            InputMode::Trade => {}
             // TradeUiPlugin's trade_key_system owns Trade's target pick.
             InputMode::SubTarget(state)
                 if matches!(
@@ -767,22 +748,6 @@ fn root_trade_request(
 pub(crate) type TradeRequests<'a> =
     Option<&'a mut Messages<kuluu_render::hud::trade::TradeRequest>>;
 
-fn chat_buffer_for_mode(
-    mode_idx: usize,
-    target_ent: Option<&kuluu_snapshot::Entity>,
-) -> ChatBuffer {
-    match mode_idx {
-        1 => match target_ent.and_then(|e| e.name.as_deref()) {
-            Some(name) => ChatBuffer::with_prefix(&format!("/tell {name} ")),
-            None => ChatBuffer::empty(),
-        },
-        2 => ChatBuffer::with_prefix("/p "),
-        3 => ChatBuffer::with_prefix("/l "),
-        5 => ChatBuffer::with_prefix("/sh "),
-        _ => ChatBuffer::empty(),
-    }
-}
-
 enum ChatAction {
     Stay,
     Submit,
@@ -883,7 +848,11 @@ fn apply_chat_action(
                 _ => None,
             };
             *mode = checkpoint
-                .filter(|checkpoint| current_target.is_none() && slash_writers.provider_menu.chat_return_valid(checkpoint, &scene_state.snapshot))
+                .filter(|checkpoint| {
+                    // The list returns only while its own target is selected.
+                    current_target == checkpoint.stack.commands.and_then(|context| context.target)
+                        && slash_writers.provider_menu.chat_return_valid(checkpoint, &scene_state.snapshot)
+                })
                 .map_or(InputMode::World, |checkpoint| InputMode::Menu(checkpoint.stack));
         }
         ChatAction::Submit => {
@@ -1208,24 +1177,6 @@ fn gather_sub_target_entities(
 /// refusal line. "Switch Target" picks a *different* mob: parking the cursor
 /// on the main target would make the first confirm a no-op, so the picker
 /// starts on the nearest valid candidate other than it.
-/// True when `current_target` satisfies the action's validTarget flags. The
-/// target-action menu still dispatches directly on a valid target; the main
-/// menus always confirm through the cursor and do not call this.
-fn selected_target_valid(
-    action: kuluu_render::input_mode::SubTargetAction,
-    current_target: Option<u32>,
-    scene_state: &SceneState,
-) -> bool {
-    use kuluu_render::sub_target;
-    let Some(tid) = current_target else {
-        return false;
-    };
-    let flags = sub_target::action_flags(action);
-    gather_sub_target_entities(scene_state)
-        .iter()
-        .any(|e| e.id == tid && sub_target::entity_valid(flags, e))
-}
-
 pub(super) fn open_sub_target(
     action: kuluu_render::input_mode::SubTargetAction,
     current_target: Option<u32>,
@@ -1820,8 +1771,6 @@ pub struct MouseNavEvents<'w, 's> {
     pub provider_hover:
         MessageReader<'w, 's, kuluu_render::hud::menu_navigation::MenuProviderHovered>,
     pub quick_action: MessageReader<'w, 's, kuluu_render::hud::quick_action::QuickActionActivated>,
-    pub target_action:
-        MessageReader<'w, 's, kuluu_render::hud::target_action_menu::TargetActionActivated>,
     pub sort_req: MessageReader<'w, 's, kuluu_render::hud::item_detail::InventorySortRequested>,
 }
 
@@ -1836,9 +1785,6 @@ pub fn mouse_nav_dispatch_system(
     mut scene_state: ResMut<SceneState>,
     mut menu_writers: MenuConfirmWriters,
     dynamic_menu: Res<kuluu_render::hud::menu::DynamicMenu>,
-    mut check_target: ResMut<kuluu_render::hud::check_view::CheckTarget>,
-    mut trade_requests: Option<ResMut<Messages<kuluu_render::hud::trade::TradeRequest>>>,
-    mut lock_on: ResMut<kuluu_render::LockOn>,
 ) {
     let entities = scene_state.snapshot.entities.clone();
     let current_target = target.id;
@@ -1900,42 +1846,6 @@ pub fn mouse_nav_dispatch_system(
                 current_target,
                 &entities,
                 &cmd_tx.0,
-            ) {
-                *mode = next;
-            }
-        }
-    }
-
-    for ev in events.target_action.read() {
-        if let InputMode::TargetAction(state) = &mut *mode {
-            let entries = kuluu_render::hud::overlay::RETAIL.resolve_target_actions(&state.ctx);
-            if state.dismount_confirm {
-                // The pane shows Yes/No, not the rows: slot 0 is Yes.
-                if let Some(next) = answer_dismount_confirm(
-                    state,
-                    &entries,
-                    ev.slot == 0,
-                    &mut scene_state,
-                    &entities,
-                    &cmd_tx.0,
-                ) {
-                    *mode = next;
-                }
-                continue;
-            }
-            state.cursor = ev.slot;
-
-            if let Some(next) = confirm_target_action_at_cursor(
-                state,
-                &entries,
-                &mut scene_state,
-                current_target,
-                &entities,
-                &cmd_tx.0,
-                &mut check_target,
-                trade_requests.as_deref_mut(),
-                &mut lock_on,
-                menu_writers.engaged_menu.as_deref_mut(),
             ) {
                 *mode = next;
             }
@@ -3164,6 +3074,12 @@ mod cs_input_lock_tests {
                 .resource_mut::<NextState<AppPhase>>()
                 .set(AppPhase::InGame);
             *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+            {
+                // The confirm key opens Commands only for a player in a zone.
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+                scene.snapshot.self_char_id = Some(3);
+            }
             app.world_mut()
                 .resource_mut::<SceneState>()
                 .snapshot
@@ -3215,13 +3131,13 @@ mod cs_input_lock_tests {
                 press(&mut app, Key::Enter);
                 app.update();
                 assert!(matches!(
-                    *app.world().resource::<InputMode>(),
-                    InputMode::TargetAction(_)
+                    &*app.world().resource::<InputMode>(),
+                    InputMode::Menu(stack) if stack.commands.is_some()
                 ));
             } else {
                 assert!(matches!(
-                    *app.world().resource::<InputMode>(),
-                    InputMode::TargetAction(_)
+                    &*app.world().resource::<InputMode>(),
+                    InputMode::Menu(stack) if stack.commands.is_some()
                 ));
                 assert!(!commands
                     .iter()

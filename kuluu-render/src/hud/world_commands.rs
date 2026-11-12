@@ -2,6 +2,7 @@
 //! Shared navigation owns every row interaction.
 
 use super::catalogue_menu::{self, CataloguePageContext};
+use super::commands_context::{CommandsContext, CommandsTargetKind};
 use super::menu_navigation::*;
 use super::quick_commands::{PaneView, ProviderHit, RowView, PANES, PANE_ROWS};
 use crate::catalogue_text::WorldCommandsHelp;
@@ -69,6 +70,8 @@ impl WorldChatMode {
     }
 }
 
+/// A row of the Commands list. Chat to Items are the list with no target;
+/// the others depend on what the list was opened on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WorldCommand {
     Chat,
@@ -76,9 +79,35 @@ pub enum WorldCommand {
     Abilities,
     Trust,
     Items,
+    Attack,
+    SwitchTarget,
+    Disengage,
+    Trade,
+    Check,
+    Open,
+    Fish,
+    Dig,
+    Dismount,
 }
 impl WorldCommand {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 14] = [
+        Self::Chat,
+        Self::Magic,
+        Self::Abilities,
+        Self::Trust,
+        Self::Items,
+        Self::Attack,
+        Self::SwitchTarget,
+        Self::Disengage,
+        Self::Trade,
+        Self::Check,
+        Self::Open,
+        Self::Fish,
+        Self::Dig,
+        Self::Dismount,
+    ];
+    /// The list with no target.
+    pub const UNTARGETED: [Self; 5] = [
         Self::Chat,
         Self::Magic,
         Self::Abilities,
@@ -98,15 +127,151 @@ impl WorldCommand {
             Self::Abilities => "Abilities",
             Self::Trust => "Trust",
             Self::Items => "Items",
+            Self::Attack => "Attack",
+            Self::SwitchTarget => "Switch Target",
+            Self::Disengage => "Disengage",
+            Self::Trade => "Trade",
+            Self::Check => "Check",
+            Self::Open => "Open",
+            Self::Fish => "Fish",
+            Self::Dig => "Dig",
+            Self::Dismount => "Dismount",
         }
     }
-    pub fn help(self) -> WorldCommandsHelp {
-        match self {
+    /// The help line for the row in `context`. Open has none.
+    pub fn help(self, context: &CommandsContext) -> Option<WorldCommandsHelp> {
+        use CommandsTargetKind as Kind;
+        let player = matches!(context.target_kind, Kind::SelfPc | Kind::Pc);
+        Some(match self {
+            Self::Chat if player => WorldCommandsHelp::ChatTell,
             Self::Chat => WorldCommandsHelp::Chat,
             Self::Magic => WorldCommandsHelp::Magic,
             Self::Abilities => WorldCommandsHelp::Abilities,
             Self::Trust => WorldCommandsHelp::Trust,
             Self::Items => WorldCommandsHelp::Items,
+            Self::Attack => WorldCommandsHelp::Attack,
+            Self::SwitchTarget => WorldCommandsHelp::SwitchTarget,
+            Self::Disengage => WorldCommandsHelp::Disengage,
+            Self::Trade => WorldCommandsHelp::Trade,
+            Self::Check if player => WorldCommandsHelp::CheckEquipment,
+            Self::Check => WorldCommandsHelp::CheckStrength,
+            Self::Open => return None,
+            Self::Fish => WorldCommandsHelp::Fish,
+            Self::Dig => WorldCommandsHelp::Dig,
+            Self::Dismount => WorldCommandsHelp::Dismount,
+        })
+    }
+    /// Right on the row opens a list beside Commands.
+    pub fn opens_sideways(self) -> bool {
+        matches!(self, Self::Chat | Self::Magic)
+    }
+}
+
+/// A row as the list shows it in one context.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CommandRow {
+    pub command: WorldCommand,
+    pub enabled: bool,
+    /// Why the row is disabled.
+    pub note: Option<&'static str>,
+}
+
+const OUT_OF_RANGE: &str = "Target out of range.";
+
+/// The Commands rows for `context`, in list order. An NPC has none: confirm
+/// talks to it.
+///
+/// docs/quick-commands-observations.json records the reference lists. The
+/// lists for another player, a door, a mount and fishing are not observed
+/// there and keep the rows this client had.
+pub fn command_rows(context: &CommandsContext) -> Vec<CommandRow> {
+    use CommandsTargetKind as Kind;
+    use WorldCommand as C;
+    let row = |command| CommandRow {
+        command,
+        enabled: true,
+        note: None,
+    };
+    let reached = |command| CommandRow {
+        command,
+        enabled: context.in_range,
+        note: (!context.in_range).then_some(OUT_OF_RANGE),
+    };
+    let own = matches!(context.target_kind, Kind::SelfPc) || context.target.is_none();
+    if context.mounted && own {
+        let mut rows = vec![row(C::Chat)];
+        if context.chocobo {
+            rows.push(row(C::Dig));
+        }
+        rows.push(row(C::Dismount));
+        return rows;
+    }
+    let mut rows: Vec<CommandRow> = match context.target_kind {
+        Kind::Npc => return Vec::new(),
+        Kind::Door => return vec![reached(C::Open)],
+        Kind::None => C::UNTARGETED.map(row).to_vec(),
+        Kind::SelfPc => {
+            let mut rows = C::UNTARGETED.map(row).to_vec();
+            rows.extend([row(C::Trade), row(C::Check)]);
+            rows
+        }
+        Kind::Pc => {
+            let mut rows = C::UNTARGETED.map(row).to_vec();
+            rows.extend([reached(C::Trade), row(C::Check)]);
+            rows
+        }
+        Kind::Mob if context.engaged => [
+            C::SwitchTarget,
+            C::Magic,
+            C::Abilities,
+            C::Trust,
+            C::Items,
+            C::Disengage,
+            C::Check,
+        ]
+        .map(row)
+        .to_vec(),
+        Kind::Mob => [
+            C::Attack,
+            C::Magic,
+            C::Abilities,
+            C::Trust,
+            C::Items,
+            C::Check,
+        ]
+        .map(row)
+        .to_vec(),
+    };
+    if context.can_fish {
+        let at = rows
+            .iter()
+            .position(|row| row.command == C::Check)
+            .unwrap_or(rows.len());
+        rows.insert(at, row(C::Fish));
+    }
+    rows
+}
+
+/// The Dismount confirmation page of the Commands route.
+pub const DISMOUNT_CONFIRM: MenuPageId = MenuPageId(2);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DismountAnswer {
+    Yes,
+    No,
+}
+impl DismountAnswer {
+    pub const ALL: [Self; 2] = [Self::Yes, Self::No];
+    pub fn id(self) -> MenuRowId {
+        MenuRowId(201 + self as u64)
+    }
+    pub fn from_id(id: MenuRowId) -> Option<Self> {
+        Self::ALL.into_iter().find(|answer| answer.id() == id)
+    }
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Yes => "Yes",
+            Self::No => "No",
         }
     }
 }
@@ -152,7 +317,13 @@ const ROOT: MenuKind = MenuKind::Provided {
     page: MenuPageId::ROOT,
 };
 
-fn pane(projection: &MenuProjection, cursor: usize, focused: bool, sideways: &[MenuRowId]) -> PaneView {
+fn pane(
+    projection: &MenuProjection,
+    cursor: usize,
+    focused: bool,
+    sideways: &[MenuRowId],
+    notes: &[(MenuRowId, &'static str)],
+) -> PaneView {
     PaneView {
         header: None,
         rows: projection
@@ -162,7 +333,10 @@ fn pane(projection: &MenuProjection, cursor: usize, focused: bool, sideways: &[M
             .enumerate()
             .map(|(slot, row)| RowView {
                 label: row.label.clone(),
-                note: None,
+                note: notes
+                    .iter()
+                    .find(|(id, _)| *id == row.id)
+                    .map(|(_, note)| (*note).into()),
                 enabled: row.enabled,
                 sideways: sideways.contains(&row.id),
                 selection: Some(ProviderHit {
@@ -182,8 +356,8 @@ fn pane(projection: &MenuProjection, cursor: usize, focused: bool, sideways: &[M
 
 /// The Commands pages the quick Commands panel draws for `mode`: Commands
 /// alone, Commands with its chat modes or magic categories to the right, or
-/// the ability categories in its place. `None` when another surface owns the
-/// current page.
+/// the ability categories or the Dismount confirmation in its place. `None`
+/// when another surface owns the current page.
 pub(super) fn panes(
     mode: &InputMode,
     providers: Option<&MenuProviders>,
@@ -201,12 +375,17 @@ pub(super) fn panes(
     let parent = |focused: bool| {
         let level = stack.levels.iter().find(|level| level.kind == ROOT)?;
         let projection = owned(MenuRoute::WorldCommands, MenuPageId::ROOT)?;
-        Some(pane(
-            projection,
-            level.cursor,
-            focused,
-            &[WorldCommand::Chat.id(), WorldCommand::Magic.id()],
-        ))
+        let rows = stack.commands.as_ref().map(command_rows).unwrap_or_default();
+        let sideways: Vec<_> = WorldCommand::ALL
+            .into_iter()
+            .filter(|command| command.opens_sideways())
+            .map(WorldCommand::id)
+            .collect();
+        let notes: Vec<_> = rows
+            .iter()
+            .filter_map(|row| Some((row.command.id(), row.note?)))
+            .collect();
+        Some(pane(projection, level.cursor, focused, &sideways, &notes))
     };
     match current.kind {
         kind if kind == ROOT => Some([Some(parent(true)?), None]),
@@ -217,8 +396,23 @@ pub(super) fn panes(
             let child = owned(MenuRoute::WorldCommands, CHAT_MODES)?;
             Some([
                 Some(parent(false)?),
-                Some(pane(child, current.cursor, true, &[WorldChatMode::Tell.id()])),
+                Some(pane(
+                    child,
+                    current.cursor,
+                    true,
+                    &[WorldChatMode::Tell.id()],
+                    &[],
+                )),
             ])
+        }
+        MenuKind::Provided {
+            route: MenuRoute::WorldCommands,
+            page: DISMOUNT_CONFIRM,
+        } => {
+            let confirm = owned(MenuRoute::WorldCommands, DISMOUNT_CONFIRM)?;
+            let mut view = pane(confirm, current.cursor, true, &[], &[]);
+            view.header = Some(confirm.title.clone());
+            Some([Some(view), None])
         }
         MenuKind::Provided {
             route: MenuRoute::Magic,
@@ -227,7 +421,7 @@ pub(super) fn panes(
             let child = owned(MenuRoute::Magic, MAGIC_CATEGORIES)?;
             Some([
                 Some(parent(false)?),
-                Some(pane(child, current.cursor, true, &[])),
+                Some(pane(child, current.cursor, true, &[], &[])),
             ])
         }
         MenuKind::Provided {
@@ -235,7 +429,7 @@ pub(super) fn panes(
             page: ABILITY_CATEGORIES,
         } => {
             let child = owned(MenuRoute::Abilities, ABILITY_CATEGORIES)?;
-            Some([Some(pane(child, current.cursor, true, &[])), None])
+            Some([Some(pane(child, current.cursor, true, &[], &[])), None])
         }
         _ => None,
     }
@@ -245,21 +439,135 @@ pub(super) fn panes(
 mod tests {
     use super::*;
 
+    fn context(target_kind: CommandsTargetKind) -> CommandsContext {
+        CommandsContext {
+            entry: crate::input_mode::WorldCommandsEntry {
+                self_id: 3,
+                zone_generation: 7,
+            },
+            target: (target_kind != CommandsTargetKind::None).then_some(9),
+            target_kind,
+            in_range: true,
+            engaged: false,
+            can_fish: false,
+            mounted: false,
+            chocobo: false,
+            engaged_menu: None,
+        }
+    }
+
+    fn commands_of(context: &CommandsContext) -> Vec<WorldCommand> {
+        command_rows(context).iter().map(|row| row.command).collect()
+    }
+
     #[test]
-    fn ordinary_context_rows_have_distinct_stable_ids_and_descriptor_help() {
-        let rows = WorldCommand::ALL.map(|row| (row.id(), row.label(), row.help()));
-        assert_eq!(
-            rows,
-            [
-                (MenuRowId(1), "Chat", WorldCommandsHelp::Chat),
-                (MenuRowId(2), "Magic", WorldCommandsHelp::Magic),
-                (MenuRowId(3), "Abilities", WorldCommandsHelp::Abilities),
-                (MenuRowId(4), "Trust", WorldCommandsHelp::Trust),
-                (MenuRowId(5), "Items", WorldCommandsHelp::Items),
-            ]
-        );
+    fn rows_have_distinct_stable_ids() {
+        let ids: Vec<_> = WorldCommand::ALL.iter().map(|row| row.id().0).collect();
+        assert_eq!(ids, (1..=14).collect::<Vec<_>>());
+        assert_eq!(WorldCommand::from_id(MenuRowId(1)), Some(WorldCommand::Chat));
+        assert_eq!(WorldCommand::from_id(MenuRowId(5)), Some(WorldCommand::Items));
         assert!(WorldCommand::from_id(MenuRowId(0)).is_none());
-        assert!(WorldCommand::from_id(MenuRowId(6)).is_none());
+        assert!(WorldCommand::from_id(MenuRowId(15)).is_none());
+    }
+
+    /// The lists docs/quick-commands-observations.json records.
+    #[test]
+    fn the_observed_contexts_list_the_reference_rows_in_order() {
+        use CommandsTargetKind as Kind;
+        use WorldCommand as C;
+        let base = [C::Chat, C::Magic, C::Abilities, C::Trust, C::Items];
+        assert_eq!(commands_of(&context(Kind::None)), base);
+        assert_eq!(
+            commands_of(&context(Kind::SelfPc)),
+            [base.as_slice(), &[C::Trade, C::Check]].concat()
+        );
+        assert_eq!(
+            commands_of(&context(Kind::Mob)),
+            [C::Attack, C::Magic, C::Abilities, C::Trust, C::Items, C::Check]
+        );
+    }
+
+    #[test]
+    fn help_follows_the_target() {
+        use CommandsTargetKind as Kind;
+        let help = |command: WorldCommand, kind| command.help(&context(kind));
+        assert_eq!(
+            help(WorldCommand::Chat, Kind::None),
+            Some(WorldCommandsHelp::Chat)
+        );
+        assert_eq!(
+            help(WorldCommand::Chat, Kind::SelfPc),
+            Some(WorldCommandsHelp::ChatTell)
+        );
+        assert_eq!(
+            help(WorldCommand::Check, Kind::SelfPc),
+            Some(WorldCommandsHelp::CheckEquipment)
+        );
+        assert_eq!(
+            help(WorldCommand::Check, Kind::Mob),
+            Some(WorldCommandsHelp::CheckStrength)
+        );
+        assert_eq!(help(WorldCommand::Open, Kind::Door), None);
+    }
+
+    #[test]
+    fn rows_that_need_reach_are_disabled_with_a_note_out_of_range() {
+        use CommandsTargetKind as Kind;
+        let mut far = context(Kind::Pc);
+        far.in_range = false;
+        let rows = command_rows(&far);
+        let trade = rows
+            .iter()
+            .find(|row| row.command == WorldCommand::Trade)
+            .unwrap();
+        assert!(!trade.enabled);
+        assert_eq!(trade.note, Some(OUT_OF_RANGE));
+        assert!(rows
+            .iter()
+            .filter(|row| row.command != WorldCommand::Trade)
+            .all(|row| row.enabled && row.note.is_none()));
+
+        let mut door = context(Kind::Door);
+        door.in_range = false;
+        assert_eq!(
+            command_rows(&door),
+            [CommandRow {
+                command: WorldCommand::Open,
+                enabled: false,
+                note: Some(OUT_OF_RANGE),
+            }]
+        );
+        assert!(command_rows(&context(Kind::Npc)).is_empty());
+    }
+
+    #[test]
+    fn a_mount_replaces_the_own_list_only() {
+        use CommandsTargetKind as Kind;
+        use WorldCommand as C;
+        let mut mounted = context(Kind::None);
+        mounted.mounted = true;
+        assert_eq!(commands_of(&mounted), [C::Chat, C::Dismount]);
+        mounted.chocobo = true;
+        assert_eq!(commands_of(&mounted), [C::Chat, C::Dig, C::Dismount]);
+        let mut on_self = context(Kind::SelfPc);
+        on_self.mounted = true;
+        assert_eq!(commands_of(&on_self), [C::Chat, C::Dismount]);
+        let mut on_mob = context(Kind::Mob);
+        on_mob.mounted = true;
+        assert_eq!(commands_of(&on_mob)[0], C::Attack);
+    }
+
+    #[test]
+    fn fishing_adds_its_row_before_check_or_last() {
+        use CommandsTargetKind as Kind;
+        use WorldCommand as C;
+        let mut open_water = context(Kind::None);
+        open_water.can_fish = true;
+        assert_eq!(commands_of(&open_water).last(), Some(&C::Fish));
+        let mut on_self = context(Kind::SelfPc);
+        on_self.can_fish = true;
+        let rows = commands_of(&on_self);
+        assert_eq!(&rows[rows.len() - 2..], [C::Fish, C::Check]);
     }
 
     const OWNER: MenuProviderId = MenuProviderId("fixture");
@@ -302,7 +610,7 @@ mod tests {
     }
 
     fn commands(providers: &mut MenuProviders, surface: MenuSurface) {
-        let rows = WorldCommand::ALL.map(|row| (row.id(), row.label()));
+        let rows = WorldCommand::UNTARGETED.map(|row| (row.id(), row.label()));
         publish(
             providers,
             MenuRoute::WorldCommands,

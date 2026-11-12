@@ -1576,76 +1576,6 @@ pub fn item_action_rows(
     rows
 }
 
-pub fn ability_group_rows(
-    snap: &kuluu_snapshot::SceneSnapshot,
-    group: crate::hud::action_model::AbilityGroup,
-) -> Vec<DynamicMenuRow> {
-    use crate::hud::action_model::AbilityGroup as G;
-    let mut rows: Vec<DynamicMenuRow> = match group {
-        G::JobAbilities => snap
-            .job_abilities_known
-            .iter()
-            .filter_map(|&id| {
-                ffxi_vocab::ability_names::lookup(id).map(|name| DynamicMenuRow {
-                    label: name.to_string(),
-                    action: DynamicMenuAction::JobAbility { ability_id: id },
-                })
-            })
-            .collect(),
-        G::WeaponSkill => snap
-            .weaponskills_known
-            .iter()
-            .filter_map(|&id| {
-                ffxi_vocab::weapon_skill_names::lookup(id).map(|name| DynamicMenuRow {
-                    label: name.to_string(),
-                    action: DynamicMenuAction::Weaponskill { skill_id: id },
-                })
-            })
-            .collect(),
-        G::PetCommand => snap
-            .pet_abilities_known
-            .iter()
-            .filter_map(|&id| {
-                ffxi_vocab::ability_names::lookup(id).map(|name| DynamicMenuRow {
-                    label: name.to_string(),
-                    action: DynamicMenuAction::PetAbility { ability_id: id },
-                })
-            })
-            .collect(),
-        G::RangedAttack => vec![DynamicMenuRow {
-            label: "Ranged Attack".to_string(),
-            action: DynamicMenuAction::RangedAttack,
-        }],
-        // Retail's mounted commands are exactly these two — no other 0x01A
-        // action id is gated on being mounted
-        // (GP_CLI_COMMAND_ACTION_ACTIONID,
-        // vendor/server/src/map/packets/c2s/0x01a_action.h). They only
-        // exist while riding, which is also when this group has anything in it.
-        G::Mount if snap.self_mount.is_some() => vec![
-            DynamicMenuRow {
-                label: "Dismount".to_string(),
-                action: DynamicMenuAction::Dismount,
-            },
-            DynamicMenuRow {
-                label: "Dig".to_string(),
-                action: DynamicMenuAction::ChocoboDig,
-            },
-        ],
-        G::Mount => Vec::new(),
-    };
-    rows.sort_by(|a, b| a.label.cmp(&b.label));
-    rows
-}
-
-pub fn ability_group_empty_hint(group: crate::hud::action_model::AbilityGroup) -> &'static str {
-    use crate::hud::action_model::AbilityGroup as G;
-    match group {
-        G::RangedAttack => "You cannot use that command here.",
-        G::Mount => "You must be mounted to use that command.",
-        _ => "No abilities available.",
-    }
-}
-
 /// The generic column can show its retained root while a feature owns input and help.
 struct PaneView {
     kind: MenuKind,
@@ -2229,46 +2159,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn weapon_skill_group_uses_skill_names_and_preserves_learned_ids() {
-        use crate::hud::action_model::AbilityGroup;
-        let snap = kuluu_snapshot::SceneSnapshot {
-            weaponskills_known: vec![32, u16::MAX, 16, 1],
-            job_abilities_known: vec![16],
-            ..Default::default()
-        };
-        assert_eq!(
-            ability_group_rows(&snap, AbilityGroup::WeaponSkill),
-            vec![
-                DynamicMenuRow {
-                    label: "Combo".into(),
-                    action: DynamicMenuAction::Weaponskill { skill_id: 1 },
-                },
-                DynamicMenuRow {
-                    label: "Fast Blade".into(),
-                    action: DynamicMenuAction::Weaponskill { skill_id: 32 },
-                },
-                DynamicMenuRow {
-                    label: "Wasp Sting".into(),
-                    action: DynamicMenuAction::Weaponskill { skill_id: 16 },
-                },
-            ]
-        );
-        assert_eq!(
-            ability_group_rows(&snap, AbilityGroup::JobAbilities),
-            vec![DynamicMenuRow {
-                label: "Mighty Strikes".into(),
-                action: DynamicMenuAction::JobAbility { ability_id: 16 },
-            }]
-        );
-        assert_eq!(snap.weaponskills_known, [32, u16::MAX, 16, 1]);
-        let unknown = kuluu_snapshot::SceneSnapshot {
-            weaponskills_known: vec![u16::MAX],
-            ..Default::default()
-        };
-        assert!(ability_group_rows(&unknown, AbilityGroup::WeaponSkill).is_empty());
-    }
-
-    #[test]
     fn flat_abilities_use_skill_names_without_changing_job_abilities_or_membership() {
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Abilities);
@@ -2359,7 +2249,7 @@ mod tests {
         // Guard for kuluu-t815: expiries are absolute seconds on the
         // recast_now_unix() clock, so a consumer passing that same clock as
         // `now` must read back the stamped duration (to within one tick).
-        // The gate (text_input) and display (target_action_menu) both do; a
+        // The gate (text_input) and the menu display both do; a
         // consumer on any other clock (e.g. VanaClock) would drift by the
         // client/server skew this test cannot see — keep them on this helper.
         const REMAINING_SECS: u32 = 45;

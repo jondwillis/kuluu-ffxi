@@ -500,7 +500,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
 
     // World-click targeting must not run during the launcher / character-select
     // phases: a UI-button click there resolves to an empty world hit and would
-    // open the no-target action menu, which then leaks into the game on zone-in.
+    // open the Commands list, which then leaks into the game on zone-in.
     app.insert_resource(kuluu_render::WorldPickingEnabled(false));
     app.add_systems(
         OnEnter(AppPhase::InGame),

@@ -42,7 +42,7 @@ fn action_max_range(action: crate::input_mode::SubTargetAction) -> f32 {
         // (entity_valid's cap) is the only range the picker has.
         S::PickSub => crate::sub_target::SUB_TARGET_RANGE,
         // The reference arrow was blue on Elesca (3.8) and red on a door (40.6).
-        S::Trade { .. } => crate::hud::action_model::NPC_INTERACT_YALMS,
+        S::Trade { .. } => crate::hud::commands_context::NPC_INTERACT_YALMS,
     }
 }
 

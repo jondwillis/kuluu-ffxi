@@ -10,7 +10,7 @@ use kuluu_snapshot::EntityKind;
 
 use crate::camera::CameraMode;
 use crate::components::{IsSelf, Nameplate, WorldEntity};
-use crate::input_mode::{InputMode, TargetActionState};
+use crate::input_mode::InputMode;
 use crate::scene::{BakedActor, Target};
 
 #[derive(Resource, Debug, Default, Clone, Copy)]
@@ -29,7 +29,7 @@ pub struct PickingPlugin;
 /// Gate for world-click targeting. When false, `click_to_target_system`
 /// ignores pointer clicks so UI clicks outside the game world (launcher /
 /// character-select buttons) can't leak into world targeting and spuriously
-/// open the target-action menu. Defaults true for the launcher-less wasm
+/// open the Commands list. Defaults true for the launcher-less wasm
 /// viewer; the native client toggles it per `AppPhase::InGame`.
 #[derive(Resource, Debug, Clone, Copy)]
 pub struct WorldPickingEnabled(pub bool);
@@ -428,7 +428,6 @@ pub fn click_to_target_system(
     q_nameplate: Query<&Nameplate>,
     pointer: Res<crate::mouse::MousePointer>,
     scene: Res<crate::snapshot::SceneState>,
-    table: Res<crate::entity_table::EntityTable>,
     enabled: Res<WorldPickingEnabled>,
     lock_on: Res<crate::lock_on::LockOn>,
     fishing_spot: Res<crate::fishing_spot::FishingSpot>,
@@ -499,35 +498,20 @@ pub fn click_to_target_system(
         ClickResolution::Set(id) => target.id = Some(id),
         ClickResolution::Clear => target.id = None,
         ClickResolution::OpenContextMenu => {
-            use crate::hud::action_model;
+            use crate::hud::commands_context::CommandsContext;
             let engaged = matches!(
                 scene.snapshot.current_goal,
                 Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
             );
-            let ctx = action_model::context_for_target(
+            let context = CommandsContext::observe(
+                &scene.snapshot,
                 target.id,
-                &scene.snapshot.entities,
-                scene.snapshot.self_pos.pos,
-                table.self_id(),
                 engaged,
-                crate::hud::menu::any_usable_item(&scene.snapshot),
                 fishing_spot.0.is_ready(),
-                scene.snapshot.self_mount.is_some(),
             );
-            let ctx = action_model::TargetActionContext {
-                chocobo_mount: scene.snapshot.self_mount.is_some_and(|m| m.is_chocobo()),
-                ..ctx
-            };
-            if !action_model::build_target_action_entries(&ctx, &crate::hud::overlay::RETAIL)
-                .is_empty()
-            {
-                let mut state = TargetActionState::open(ctx);
-                state.witness_world_entry(
-                    target.id,
-                    table.self_id(),
-                    scene.snapshot.zone_generation,
-                );
-                *input_mode = InputMode::TargetAction(state);
+            // The Commands session closes a list that has no rows.
+            if let Some(context) = context {
+                *input_mode = InputMode::Menu(crate::MenuStack::commands(context));
             }
         }
     }
@@ -637,6 +621,8 @@ mod tests {
         world.insert_resource(crate::mouse::MousePointer::default());
         let mut scene = crate::snapshot::SceneState::default();
         scene.snapshot.self_char_id = Some(7);
+        // Commands opens only for a player in a zone.
+        scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
         world.insert_resource(scene);
         let mut table = crate::entity_table::EntityTable::default();
         table.set_self_id(Some(7));
@@ -752,7 +738,7 @@ mod tests {
             world.run_system_once(click_to_target_system).unwrap();
             assert!(matches!(
                 world.resource::<InputMode>(),
-                InputMode::TargetAction(_)
+                InputMode::Menu(stack) if stack.commands.is_some()
             ));
         }
     }
@@ -815,7 +801,7 @@ mod tests {
                     world.run_system_once(click_to_target_system).unwrap();
                     assert!(matches!(
                         world.resource::<InputMode>(),
-                        InputMode::TargetAction(_)
+                        InputMode::Menu(stack) if stack.commands.is_some()
                     ));
                 }
             }

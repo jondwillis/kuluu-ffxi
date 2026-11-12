@@ -8,7 +8,7 @@ use bevy::prelude::*;
 use bevy::text::{LetterSpacing, LineHeight};
 
 /// Menus draw above the chat stack (which owns the lower-left quadrant), matching
-/// the other pop-up windows (target-action / quick-action at 20, trade at 25).
+/// the other pop-up windows (quick Commands and quick-action at 20, trade at 25).
 pub const WINDOW_Z: i32 = 20;
 
 /// The baseline HUD grid (kuluu-next-q7y.3). The reference lays every panel on
@@ -453,7 +453,7 @@ pub mod theme {
 
 /// The row prefix marking the cursor in every list menu — "> " on the selected
 /// row, two spaces otherwise — so the items, main-menu, quick-action and
-/// target-action lists all indent identically.
+/// Commands lists all indent identically.
 pub fn cursor_prefix(is_cursor: bool) -> &'static str {
     if is_cursor {
         "> "

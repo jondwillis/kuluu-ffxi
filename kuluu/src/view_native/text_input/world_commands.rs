@@ -1,13 +1,17 @@
-//! Handoff from existing untargeted World openers into the shared menu coordinator.
+//! The quick Commands list on the shared menu coordinator: its session, its
+//! rows for each context, and what the rows do.
 
 use super::chat_availability::SelfChatAvailability;
+use super::engaged_action_menu::EngagedActionMenuOwner;
 use super::provider_menu::ProviderMenuAction;
 use super::*;
 use bevy::ecs::system::SystemParam;
+use kuluu_render::hud::commands_context::{CommandsContext, CommandsTargetKind};
 use kuluu_render::hud::menu_navigation::*;
 use kuluu_render::hud::world_commands::{
-    WorldChatMode, WorldCommand, WorldCommandsSurface, WorldCommandsPresentationAvailable,
-    WorldCommandsRight, ABILITY_CATEGORIES, MAGIC_ALL, MAGIC_CATEGORIES, MAGIC_TRUST,
+    command_rows, DismountAnswer, WorldChatMode, WorldCommand, WorldCommandsPresentationAvailable,
+    WorldCommandsRight, WorldCommandsSurface, ABILITY_CATEGORIES, CHAT_MODES, DISMOUNT_CONFIRM,
+    MAGIC_ALL, MAGIC_CATEGORIES, MAGIC_TRUST,
 };
 use kuluu_render::input_mode::{
     ChatComposeChannel, CommandsChatReturn, DefaultChatMode, WorldCommandsCaller,
@@ -16,6 +20,11 @@ use kuluu_render::input_mode::{
 
 const OWNER: MenuProviderId = MenuProviderId("world-commands");
 
+const ROOT: MenuKind = MenuKind::Provided {
+    route: MenuRoute::WorldCommands,
+    page: MenuPageId::ROOT,
+};
+
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum WorldCommandsSet {
     Effects,
@@ -23,14 +32,12 @@ pub enum WorldCommandsSet {
 
 #[derive(Resource, Default)]
 struct State {
+    /// The actor, zone and text generation the pages were published for.
     context: Option<(u32, u64, u64)>,
-    session: Option<Session>,
+    /// What the open list was opened on. The rows are published for it.
+    session: Option<CommandsContext>,
     chat_context: Option<((u32, u64, u64), u64)>,
     chat_available: Option<[bool; 3]>,
-}
-struct Session {
-    entry: WorldCommandsEntry,
-    legacy: kuluu_render::input_mode::TargetActionState,
 }
 
 #[derive(SystemParam)]
@@ -61,8 +68,7 @@ impl Plugin for WorldCommandsPlugin {
                 Update,
                 WorldCommandsSet::Effects
                     .in_set(provider_menu::NativeProviderMenuSet::Effects)
-                    .after(super::engaged_action_menu::EngagedActionMenuSet::Finalize)
-                    .before(kuluu_render::hud::target_action_menu::update_target_action_menu),
+                    .after(super::engaged_action_menu::EngagedActionMenuSet::Finalize),
             )
             .add_systems(
                 Update,
@@ -72,7 +78,9 @@ impl Plugin for WorldCommandsPlugin {
             )
             .add_systems(
                 Update,
-                (handoff, effects, publish)
+                // A new list retires its page, so the rows are published
+                // again before the effects resolve against them.
+                (session, publish, effects, session, publish)
                     .chain()
                     .in_set(WorldCommandsSet::Effects)
                     .run_if(in_state(crate::view_native::AppPhase::InGame)),
@@ -80,30 +88,28 @@ impl Plugin for WorldCommandsPlugin {
             .add_systems(OnExit(crate::view_native::AppPhase::InGame), reset);
     }
 }
+
 fn has_parent(stack: &MenuStack) -> bool {
-    stack.levels.iter().any(|level| {
-        level.kind
-            == MenuKind::Provided {
-                route: MenuRoute::WorldCommands,
-                page: MenuPageId::ROOT,
-            }
-    })
+    stack.levels.iter().any(|level| level.kind == ROOT)
 }
-fn owns(mode: &InputMode) -> bool {
+/// The Commands stack `mode` holds: the open menu, or the one a target pick or
+/// a chat draft returns to.
+fn owned_stack(mode: &InputMode) -> Option<&MenuStack> {
     match mode {
-        InputMode::Menu(stack) => has_parent(stack),
-        InputMode::SubTarget(state) => owns(&state.return_to),
+        InputMode::Menu(stack) => Some(stack).filter(|stack| has_parent(stack)),
+        InputMode::SubTarget(state) => owned_stack(&state.return_to),
         InputMode::Chat(buffer) => buffer
             .commands_return
             .as_ref()
-            .is_some_and(|checkpoint| has_parent(&checkpoint.stack)),
-        _ => false,
+            .map(|checkpoint| &checkpoint.stack)
+            .filter(|stack| has_parent(stack)),
+        _ => None,
     }
 }
 fn revoke_owned(mode: &mut InputMode) {
     if let InputMode::Chat(buffer) = mode {
         buffer.commands_return = None;
-    } else if owns(mode) {
+    } else if owned_stack(mode).is_some() {
         *mode = InputMode::World;
     }
 }
@@ -120,6 +126,18 @@ fn reset(
     }
     *state = State::default();
 }
+
+fn surface_of(surface: &WorldCommandsSurface) -> MenuPresentation {
+    MenuPresentation {
+        surface: if surface.ready() {
+            MenuSurface::FeatureOwned
+        } else {
+            MenuSurface::Generic
+        },
+        ..default()
+    }
+}
+
 fn publish(
     mut providers: Option<ResMut<MenuProviders>>,
     scene: Option<Res<SceneState>>,
@@ -134,25 +152,17 @@ fn publish(
     let Some(providers) = providers.as_deref_mut() else {
         return;
     };
-    let source = scene
-        .as_deref()
-        .filter(|scene| scene.snapshot.stage == kuluu_snapshot::Stage::InZone)
-        .and_then(|scene| {
-            scene
-                .snapshot
-                .self_char_id
-                .filter(|id| *id != 0)
-                .map(|id| (id, scene.snapshot.zone_generation))
-        });
-    let help = text.as_deref().and_then(|text| {
-        WorldCommand::ALL
-            .into_iter()
-            .map(|row| text.world_commands_help(row.help()).map(str::to_owned))
-            .collect::<Result<Vec<_>, _>>()
-            .ok()
+    // With no list open the page holds the rows for no target.
+    let context = state.session.or_else(|| {
+        CommandsContext::observe(&scene.as_deref()?.snapshot, None, false, false).map(|context| {
+            CommandsContext {
+                mounted: false,
+                chocobo: false,
+                ..context
+            }
+        })
     });
-    let Some(((self_id, zone), help)) = source
-        .zip(help)
+    let Some(context) = context
         .filter(|_| presenter.is_some() && input.is_some() && capabilities.installed(providers))
     else {
         providers.clear_route(MenuRoute::WorldCommands);
@@ -166,24 +176,32 @@ fn publish(
     if providers.owner(MenuRoute::WorldCommands) != Some(OWNER) {
         return;
     }
-    let context = (
+    let (self_id, zone) = (context.entry.self_id, context.entry.zone_generation);
+    let identity = (
         self_id,
         zone,
         text.as_ref().map_or(0, |text| text.generation()),
     );
-    if state.context != Some(context) {
+    if state.context != Some(identity) {
         providers.clear_route(MenuRoute::WorldCommands);
-        state.context = Some(context);
+        state.context = Some(identity);
     }
-    let rows = WorldCommand::ALL
+    // A missing or unqualified text resource leaves the help line empty; the
+    // list itself does not depend on it.
+    let help = |help| {
+        text.as_deref()
+            .and_then(|text| text.world_commands_help(help).ok())
+            .unwrap_or_default()
+            .to_owned()
+    };
+    let rows = command_rows(&context)
         .into_iter()
-        .zip(help)
-        .map(|(row, help)| MenuProviderRow {
-            id: row.id(),
-            label: row.label().into(),
-            help,
-            enabled: true,
-            action: MenuRowAction::Domain(MenuActionId(row.id().0)),
+        .map(|row| MenuProviderRow {
+            id: row.command.id(),
+            label: row.command.label().into(),
+            help: row.command.help(&context).map(help).unwrap_or_default(),
+            enabled: row.enabled,
+            action: MenuRowAction::Domain(MenuActionId(row.command.id().0)),
         })
         .collect();
     providers
@@ -195,17 +213,37 @@ fn publish(
                 title: "Commands".into(),
                 rows,
                 vertical: MenuVerticalPolicy::Wrap,
-                presentation: MenuPresentation {
-                    surface: if surface.ready() {
-                        MenuSurface::FeatureOwned
-                    } else {
-                        MenuSurface::Generic
-                    },
-                    ..default()
-                },
+                presentation: surface_of(&surface),
             },
         )
-        .expect("World Commands has one owner and five distinct rows");
+        .expect("Commands has one owner and distinct rows");
+    if context.mounted {
+        let question = help(kuluu_render::catalogue_text::WorldCommandsHelp::DismountConfirm);
+        providers
+            .publish_presented(
+                MenuRoute::WorldCommands,
+                OWNER,
+                DISMOUNT_CONFIRM,
+                MenuPageContent {
+                    title: "Dismount".into(),
+                    rows: DismountAnswer::ALL
+                        .into_iter()
+                        .map(|answer| MenuProviderRow {
+                            id: answer.id(),
+                            label: answer.label().into(),
+                            help: question.clone(),
+                            enabled: true,
+                            action: MenuRowAction::Domain(MenuActionId(answer.id().0)),
+                        })
+                        .collect(),
+                    vertical: MenuVerticalPolicy::Wrap,
+                    presentation: surface_of(&surface),
+                },
+            )
+            .expect("the Dismount answers are distinct");
+    } else {
+        providers.clear_page(MenuRoute::WorldCommands, DISMOUNT_CONFIRM);
+    }
     let chat = availability.as_deref().and_then(|source| {
         let identity = source.identity()?;
         if identity.0 != self_id || identity.1 != zone {
@@ -217,19 +255,13 @@ fn publish(
         ))
     });
     let Some((chat_context, chat_available)) = chat else {
-        providers.clear_page(
-            MenuRoute::WorldCommands,
-            kuluu_render::hud::world_commands::CHAT_MODES,
-        );
+        providers.clear_page(MenuRoute::WorldCommands, CHAT_MODES);
         state.chat_context = None;
         state.chat_available = None;
         return;
     };
     if state.chat_context != Some(chat_context) {
-        providers.clear_page(
-            MenuRoute::WorldCommands,
-            kuluu_render::hud::world_commands::CHAT_MODES,
-        );
+        providers.clear_page(MenuRoute::WorldCommands, CHAT_MODES);
         state.chat_context = Some(chat_context);
     }
     state.chat_available = Some(chat_available);
@@ -277,24 +309,21 @@ fn publish(
         .publish_presented(
             MenuRoute::WorldCommands,
             OWNER,
-            kuluu_render::hud::world_commands::CHAT_MODES,
+            CHAT_MODES,
             MenuPageContent {
                 title: "Chat".into(),
                 rows,
                 vertical: MenuVerticalPolicy::Wrap,
-                presentation: MenuPresentation {
-                    surface: if surface.ready() {
-                        MenuSurface::FeatureOwned
-                    } else {
-                        MenuSurface::Generic
-                    },
-                    ..default()
-                },
+                presentation: surface_of(&surface),
             },
         )
         .expect("chat mode rows have unique semantic identities");
 }
-fn handoff(
+
+/// Keeps the open list's context in step with the world. The list closes when
+/// its actor, zone, target, mount or fight is gone, when it has no rows, and
+/// when the route cannot serve it.
+fn session(
     mut state: ResMut<State>,
     mut mode: ResMut<InputMode>,
     scene: Res<SceneState>,
@@ -302,7 +331,6 @@ fn handoff(
     mut providers: Option<ResMut<MenuProviders>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
     presenter: Option<Res<WorldCommandsPresentationAvailable>>,
-    trade: Option<Res<kuluu_render::hud::trade::TradeState>>,
     capabilities: RequiredCapabilities,
 ) {
     let valid = |entry: WorldCommandsEntry| {
@@ -331,82 +359,250 @@ fn handoff(
             buffer.commands_return = None;
         }
     }
-    if let Some(session) = &state.session {
-        if !valid(session.entry)
-            || trade.as_ref().is_some_and(|trade| trade.open)
-            || (target.id.is_some() && !matches!(*mode, InputMode::SubTarget(_)))
-        {
-            revoke_owned(&mut mode);
-            state.session = None;
-        } else if owns(&mode) && !ready {
-            if matches!(*mode, InputMode::Chat(_)) {
-                revoke_owned(&mut mode);
-            } else {
-                let mut legacy = session.legacy.clone();
-                legacy.world_commands_entry = None;
-                *mode = InputMode::TargetAction(legacy);
-            }
-            state.session = None;
-        } else if !owns(&mode) {
-            state.session = None;
+    let Some(stack) = owned_stack(&mode) else {
+        state.session = None;
+        return;
+    };
+    // A target pick moves the target on purpose; the list it returns to keeps
+    // the one it opened on.
+    let picking = matches!(*mode, InputMode::SubTarget(_));
+    let fighting = scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
+        || matches!(
+            scene.snapshot.current_goal,
+            Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
+        );
+    let keep = stack.commands.filter(|context| {
+        valid(context.entry)
+            && ready
+            && (picking || target.id == context.target)
+            && context
+                .target
+                .is_none_or(|id| scene.snapshot.entities.iter().any(|e| e.id == id))
+            && (!context.mounted || scene.snapshot.self_mount.is_some())
+            && (!context.engaged || fighting)
+            && !command_rows(context).is_empty()
+    });
+    let Some(context) = keep else {
+        revoke_owned(&mut mode);
+        state.session = None;
+        return;
+    };
+    if state.session.is_none() {
+        // A new list retires the row events of the previous one.
+        if let Some(providers) = providers.as_deref_mut() {
+            providers.clear_route(MenuRoute::WorldCommands);
+            providers.clear_route(MenuRoute::Magic);
+            providers.clear_route(MenuRoute::Abilities);
         }
     }
-    let InputMode::TargetAction(legacy) = &mut *mode else {
-        return;
-    };
-    let Some(entry) = legacy.world_commands_entry.take() else {
-        return;
-    };
-    if !valid(entry)
-        || !ready
-        || target.id.is_some()
-        || legacy.ctx.has_target
-        || legacy.ctx.engaged
-        || legacy.ctx.modern_mount
-        || legacy.ctx.can_fish
-        || legacy.sub.is_some()
-        || legacy.dismount_confirm
-        || trade.as_ref().is_some_and(|trade| trade.open)
-    {
-        return;
-    }
-    state.session = Some(Session {
-        entry,
-        legacy: legacy.clone(),
-    });
-    if let Some(providers) = providers.as_deref_mut() {
-        providers.clear_route(MenuRoute::WorldCommands);
-        providers.clear_route(MenuRoute::Magic);
-        providers.clear_route(MenuRoute::Abilities);
-    }
-    *mode = InputMode::Menu(MenuStack::direct(MenuKind::Provided {
-        route: MenuRoute::WorldCommands,
-        page: MenuPageId::ROOT,
-    }));
+    state.session = Some(context);
 }
+
+#[derive(SystemParam)]
+struct CommandEffects<'w> {
+    cmd_tx: Res<'w, CommandTx>,
+    check_target: ResMut<'w, kuluu_render::hud::check_view::CheckTarget>,
+    trade_requests: Option<ResMut<'w, Messages<kuluu_render::hud::trade::TradeRequest>>>,
+    lock_on: ResMut<'w, kuluu_render::LockOn>,
+    engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
+    bag: Option<ResMut<'w, kuluu_render::hud::item_screen::ItemScreenContainer>>,
+    default_chat: Option<ResMut<'w, DefaultChatMode>>,
+    availability: Option<Res<'w, SelfChatAvailability>>,
+    key_handoff: Option<ResMut<'w, super::chat::ChatKeyHandoff>>,
+}
+
+fn send(cmd_tx: &CommandTx, scene: &mut SceneState, label: &str, command: AgentCommand) -> bool {
+    match cmd_tx.0.try_send(command) {
+        Ok(()) => true,
+        Err(err) => {
+            push_system_chat_line(scene, format!("[menu] {label} dispatch dropped: {err}"));
+            false
+        }
+    }
+}
+
+/// Mount actions act on the sender; the server ignores the target fields.
+fn send_self_action(cmd_tx: &CommandTx, scene: &mut SceneState, label: &str, kind: ActionKind) {
+    let self_id = scene.snapshot.self_char_id.unwrap_or(0);
+    let self_index = scene
+        .snapshot
+        .entities
+        .iter()
+        .find(|e| e.id == self_id)
+        .map_or(0, |e| e.act_index);
+    send(
+        cmd_tx,
+        scene,
+        label,
+        AgentCommand::Action {
+            target_id: self_id,
+            target_index: self_index,
+            kind,
+        },
+    );
+}
+
+/// Runs a row that acts on the list's target or on the player. `None` leaves
+/// the list open.
+fn run_context_command(
+    command: WorldCommand,
+    stack: &mut MenuStack,
+    scene: &mut SceneState,
+    writers: &mut CommandEffects,
+) -> Option<InputMode> {
+    let context = stack.commands?;
+    let target = context
+        .target
+        .and_then(|id| scene.snapshot.entities.iter().find(|e| e.id == id))
+        .cloned();
+    match command {
+        WorldCommand::Attack => {
+            let target = target?;
+            // The server refuses these too; the local line saves the round
+            // trip. The list stays open, as it does in the reference.
+            if let Some(line) = crate::view_native::engage::rejection_line(
+                &target,
+                scene.snapshot.self_pos.pos,
+                scene.snapshot.self_char_id,
+                &scene.snapshot.party,
+            ) {
+                push_system_chat_line(scene, line);
+                return None;
+            }
+            let sent = send(
+                &writers.cmd_tx,
+                scene,
+                "Attack",
+                AgentCommand::Engage {
+                    target_id: target.id,
+                },
+            );
+            let retained = sent
+                && writers
+                    .engaged_menu
+                    .as_deref_mut()
+                    .zip(stack.commands.as_mut())
+                    .is_some_and(|(owner, context)| owner.retain_attack(context, scene, &target));
+            (!retained).then_some(InputMode::World)
+        }
+        WorldCommand::SwitchTarget => {
+            // Confirming the pick asks the server to move the battle target.
+            let return_to = InputMode::Menu(stack.clone());
+            open_sub_target(
+                kuluu_render::input_mode::SubTargetAction::PickSub,
+                context.target,
+                scene,
+                return_to,
+            )
+        }
+        WorldCommand::Disengage => {
+            // Disengage releases the camera lock, like the lock toggle.
+            writers.lock_on.target_id = None;
+            send(&writers.cmd_tx, scene, "Disengage", AgentCommand::Cancel);
+            Some(InputMode::World)
+        }
+        WorldCommand::Check => {
+            let target = target?;
+            send(
+                &writers.cmd_tx,
+                scene,
+                "Check",
+                AgentCommand::CheckTarget {
+                    target_id: target.id,
+                    target_index: target.act_index,
+                    kind: CheckKind::Check,
+                },
+            );
+            if matches!(
+                context.target_kind,
+                CommandsTargetKind::Pc | CommandsTargetKind::SelfPc
+            ) {
+                writers.check_target.open(
+                    target.id,
+                    kuluu_render::hud::check_view::wares_enabled(&scene.snapshot, target.id),
+                );
+                Some(InputMode::Check)
+            } else {
+                Some(InputMode::World)
+            }
+        }
+        WorldCommand::Trade => {
+            let target = target?;
+            match writers.trade_requests.as_deref_mut() {
+                // TradeUiPlugin answers the request and takes the mode.
+                Some(requests) => {
+                    requests.write(kuluu_render::hud::trade::TradeRequest::Commands {
+                        target_id: target.id,
+                    });
+                    None
+                }
+                None => {
+                    push_system_chat_line(scene, "[menu] Trade is not available".into());
+                    Some(InputMode::World)
+                }
+            }
+        }
+        WorldCommand::Open => {
+            let target = target?;
+            // A door is an NPC to the server; its own script asks to confirm.
+            send(
+                &writers.cmd_tx,
+                scene,
+                "Open",
+                AgentCommand::Action {
+                    target_id: target.id,
+                    target_index: target.act_index,
+                    kind: ActionKind::Talk,
+                },
+            );
+            Some(InputMode::World)
+        }
+        WorldCommand::Fish => {
+            send(&writers.cmd_tx, scene, "Fish", AgentCommand::Fish);
+            Some(InputMode::World)
+        }
+        WorldCommand::Dig => {
+            send_self_action(&writers.cmd_tx, scene, "Dig", ActionKind::ChocoboDig);
+            Some(InputMode::World)
+        }
+        WorldCommand::Dismount => {
+            stack.world_commands_caller = None;
+            stack.push(MenuKind::Provided {
+                route: MenuRoute::WorldCommands,
+                page: DISMOUNT_CONFIRM,
+            });
+            // The confirmation opens on No.
+            stack.current_mut()?.cursor = DismountAnswer::No as usize;
+            None
+        }
+        WorldCommand::Chat
+        | WorldCommand::Magic
+        | WorldCommand::Abilities
+        | WorldCommand::Trust
+        | WorldCommand::Items => None,
+    }
+}
+
 fn effects(
     mut actions: MessageReader<ProviderMenuAction>,
     mut right: MessageReader<WorldCommandsRight>,
     providers: Option<Res<MenuProviders>>,
     mut mode: ResMut<InputMode>,
     state: Res<State>,
-    scene: Res<SceneState>,
+    mut scene: ResMut<SceneState>,
     target: Res<Target>,
-    mut bag: Option<ResMut<kuluu_render::hud::item_screen::ItemScreenContainer>>,
-    mut default_chat: Option<ResMut<DefaultChatMode>>,
-    availability: Option<Res<SelfChatAvailability>>,
-    mut key_handoff: Option<ResMut<super::chat::ChatKeyHandoff>>,
+    mut writers: CommandEffects,
 ) {
     let Some(providers) = providers.as_deref() else {
         return;
     };
-    let Some(session) = &state.session else {
+    let Some(session) = state.session else {
         return;
     };
     if scene.snapshot.self_char_id != Some(session.entry.self_id)
         || scene.snapshot.zone_generation != session.entry.zone_generation
         || scene.snapshot.stage != kuluu_snapshot::Stage::InZone
-        || target.id.is_some()
+        || target.id != session.target
     {
         return;
     }
@@ -440,8 +636,26 @@ fn effects(
         if row.action != MenuRowAction::Domain(MenuActionId(row.id.0)) {
             continue;
         }
-        if selection.projection.page == kuluu_render::hud::world_commands::CHAT_MODES {
-            let Some(default_chat) = default_chat.as_deref_mut() else {
+        if selection.projection.page == DISMOUNT_CONFIRM {
+            match DismountAnswer::from_id(row.id) {
+                Some(DismountAnswer::Yes) => {
+                    send_self_action(
+                        &writers.cmd_tx,
+                        &mut scene,
+                        "Dismount",
+                        ActionKind::Dismount,
+                    );
+                    *mode = InputMode::World;
+                }
+                Some(DismountAnswer::No) => {
+                    stack.pop();
+                }
+                None => {}
+            }
+            continue;
+        }
+        if selection.projection.page == CHAT_MODES {
+            let Some(default_chat) = writers.default_chat.as_deref_mut() else {
                 continue;
             };
             let Some(chat_mode) = WorldChatMode::from_id(row.id) else {
@@ -453,7 +667,8 @@ fn effects(
                 WorldChatMode::Shout => Some(ChatComposeChannel::Shout),
                 WorldChatMode::Tell => None,
                 WorldChatMode::Linkshell1
-                    if availability
+                    if writers
+                        .availability
                         .as_deref()
                         .and_then(|source| source.linkshell(0))
                         == Some(true) =>
@@ -461,7 +676,8 @@ fn effects(
                     Some(ChatComposeChannel::Linkshell1)
                 }
                 WorldChatMode::Linkshell2
-                    if availability
+                    if writers
+                        .availability
                         .as_deref()
                         .and_then(|source| source.linkshell(1))
                         == Some(true) =>
@@ -494,7 +710,7 @@ fn effects(
             let mut buffer = ChatBuffer::empty();
             buffer.channel = Some(default_chat.0);
             buffer.commands_return = Some(checkpoint);
-            if let Some(handoff) = key_handoff.as_deref_mut() {
+            if let Some(handoff) = writers.key_handoff.as_deref_mut() {
                 handoff.commit(selection, session.entry, &mut buffer);
             }
             *mode = InputMode::Chat(buffer);
@@ -506,35 +722,51 @@ fn effects(
         let Some(command) = WorldCommand::from_id(row.id) else {
             continue;
         };
-        if sideways && command != WorldCommand::Magic && command != WorldCommand::Chat {
+        if sideways && !command.opens_sideways() {
             continue;
         }
         match command {
             WorldCommand::Chat if !sideways => {
-                let Some(default_chat) = default_chat.as_deref() else {
+                let Some(default_chat) = writers.default_chat.as_deref() else {
                     continue;
                 };
-                let mut buffer = ChatBuffer::empty();
-                buffer.channel = Some(default_chat.0);
-                if let Some(handoff) = key_handoff.as_deref_mut() {
+                // With a player selected the row reads tell mode in the
+                // reference; the draft starts as a tell to that player.
+                let told = matches!(
+                    session.target_kind,
+                    CommandsTargetKind::Pc | CommandsTargetKind::SelfPc
+                )
+                .then(|| {
+                    let id = session.target?;
+                    let entity = scene.snapshot.entities.iter().find(|e| e.id == id)?;
+                    entity.name.clone()
+                })
+                .flatten();
+                let mut buffer = match told {
+                    Some(name) => ChatBuffer::with_prefix(&format!("/tell {name} ")),
+                    None => {
+                        let mut buffer = ChatBuffer::empty();
+                        buffer.channel = Some(default_chat.0);
+                        buffer
+                    }
+                };
+                if let Some(handoff) = writers.key_handoff.as_deref_mut() {
                     handoff.commit(selection, session.entry, &mut buffer);
                 }
                 *mode = InputMode::Chat(buffer);
             }
-            WorldCommand::Chat if sideways => {
+            WorldCommand::Chat => {
                 if providers
-                    .projection(
-                        MenuRoute::WorldCommands,
-                        kuluu_render::hud::world_commands::CHAT_MODES,
-                    )
+                    .projection(MenuRoute::WorldCommands, CHAT_MODES)
                     .is_some()
                 {
                     stack.world_commands_caller = Some(WorldCommandsCaller::ChatModes);
                     stack.push(MenuKind::Provided {
                         route: MenuRoute::WorldCommands,
-                        page: kuluu_render::hud::world_commands::CHAT_MODES,
+                        page: CHAT_MODES,
                     });
-                    stack.current_mut().unwrap().cursor = default_chat
+                    stack.current_mut().unwrap().cursor = writers
+                        .default_chat
                         .as_deref()
                         .map_or(0, |mode| WorldChatMode::for_channel(mode.0) as usize);
                 }
@@ -578,23 +810,213 @@ fn effects(
                 }
             }
             WorldCommand::Items => {
-                if let Some(bag) = bag.as_deref_mut() {
+                if let Some(bag) = writers.bag.as_deref_mut() {
                     bag.0 = ffxi_proto::map::container::LOC_INVENTORY;
                     stack.world_commands_caller = Some(WorldCommandsCaller::Items);
                     stack.push(MenuKind::Items);
                 }
             }
-            _ => {}
+            _ => {
+                if let Some(next) = run_context_command(command, stack, &mut scene, &mut writers) {
+                    *mode = next;
+                }
+            }
         }
+    }
+}
+
+/// A Commands app without game data: the real key, menu and effect systems,
+/// with fixture owners for the Magic and Abilities routes.
+#[cfg(test)]
+pub(super) mod fixture {
+    use super::*;
+    use tokio::sync::mpsc::Receiver;
+
+    pub const SELF: u32 = 3;
+    pub const PLAYER: u32 = 4;
+    pub const MOB: u32 = 7;
+    pub const FAR_MOB: u32 = 8;
+    pub const DOOR: u32 = 9;
+    pub const ZONE_GENERATION: u64 = 7;
+
+    pub fn commands_app() -> (App, Receiver<AgentCommand>) {
+        commands_app_with(true)
+    }
+
+    /// `engaged_owner` adds the plugin that keeps the list open through a fight.
+    pub fn commands_app_with(engaged_owner: bool) -> (App, Receiver<AgentCommand>) {
+        use kuluu_snapshot::EntityKind;
+        let (tx, rx) = tokio::sync::mpsc::channel(8);
+        let mut app = super::super::cs_input_lock_tests::gate_app(tx);
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<crate::view_native::AppPhase>()
+            .init_resource::<Assets<Image>>()
+            .add_plugins((
+                kuluu_render::hud::menu_navigation::MenuNavigationPlugin,
+                super::super::provider_menu::NativeProviderMenuInputPlugin,
+                super::super::chat_availability::ChatAvailabilityPlugin,
+                kuluu_render::hud::world_commands::WorldCommandsPresentationPlugin,
+                WorldCommandsPlugin,
+                super::super::chat::ChatInputPlugin,
+            ))
+            .add_message::<kuluu_render::hud::quick_action::QuickActionActivated>()
+            .add_message::<kuluu_render::hud::item_detail::InventorySortRequested>()
+            .add_message::<kuluu_render::hud::trade::TradeRequest>()
+            .add_systems(
+                Update,
+                super::super::mouse_nav_dispatch_system
+                    .after(super::super::text_input_system)
+                    .in_set(super::super::provider_menu::NativeProviderMenuSet::Dispatch),
+            );
+        if engaged_owner {
+            app.add_plugins(super::super::engaged_action_menu::EngagedActionMenuPlugin);
+        }
+        {
+            let mut providers = app.world_mut().resource_mut::<MenuProviders>();
+            providers
+                .register(MenuRoute::Magic, MenuProviderId("fixture-magic"))
+                .unwrap();
+            providers
+                .register(MenuRoute::Abilities, MenuProviderId("fixture-abilities"))
+                .unwrap();
+        }
+        {
+            let ent = super::super::sub_target_pick_tests::ent;
+            let mut door = ent(DOOR, EntityKind::Npc, 2.0);
+            door.look = Some(kuluu_snapshot::EntityLook::Door {
+                size: 0,
+                door_id: None,
+            });
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            scene.snapshot.self_char_id = Some(SELF);
+            scene.snapshot.zone_generation = ZONE_GENERATION;
+            scene.snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Idle);
+            scene.snapshot.entities = vec![
+                ent(SELF, EntityKind::Pc, 0.0),
+                ent(PLAYER, EntityKind::Pc, 2.0),
+                ent(MOB, EntityKind::Mob, 2.0),
+                ent(FAR_MOB, EntityKind::Mob, 40.0),
+                door,
+            ];
+        }
+        app.insert_resource(InputMode::World);
+        app.world_mut()
+            .resource_mut::<NextState<crate::view_native::AppPhase>>()
+            .set(crate::view_native::AppPhase::InGame);
+        app.update();
+        app.update();
+        (app, rx)
+    }
+
+    pub fn key(app: &mut App, logical_key: Key) {
+        write_key(app, logical_key);
+        app.update();
+    }
+
+    pub fn write_key(app: &mut App, logical_key: Key) {
+        let key_code = match &logical_key {
+            Key::Space => KeyCode::Space,
+            Key::Escape => KeyCode::Escape,
+            Key::ArrowDown => KeyCode::ArrowDown,
+            Key::ArrowUp => KeyCode::ArrowUp,
+            Key::Character(text) if text == "/" => KeyCode::Slash,
+            Key::Character(text) if text == "x" => KeyCode::KeyX,
+            _ => KeyCode::Enter,
+        };
+        app.world_mut()
+            .resource_mut::<Messages<KeyboardInput>>()
+            .write(KeyboardInput {
+                key_code,
+                logical_key,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+    }
+
+    /// Selects `target`, then opens the list with the confirm key.
+    pub fn open_on(app: &mut App, target: Option<u32>) {
+        app.insert_resource(InputMode::World);
+        app.world_mut().resource_mut::<Target>().id = target;
+        app.update();
+        key(app, Key::Enter);
+    }
+
+    /// Opens the list on `target` as a click on it in the world does.
+    pub fn open_clicked(app: &mut App, target: u32) {
+        app.world_mut().resource_mut::<Target>().id = Some(target);
+        let context = CommandsContext::observe(
+            &app.world().resource::<SceneState>().snapshot,
+            Some(target),
+            false,
+            false,
+        )
+        .expect("the player is in a zone");
+        app.insert_resource(InputMode::Menu(MenuStack::commands(context)));
+        app.update();
+    }
+
+    pub fn stack(app: &App) -> Option<&MenuStack> {
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => Some(stack),
+            _ => None,
+        }
+    }
+
+    /// The published Commands rows while the list is open.
+    pub fn listed(app: &App) -> Vec<WorldCommand> {
+        if stack(app).is_none_or(|stack| stack.commands.is_none()) {
+            return Vec::new();
+        }
+        app.world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::WorldCommands, MenuPageId::ROOT)
+            .map(|page| {
+                page.rows
+                    .iter()
+                    .filter_map(|row| WorldCommand::from_id(row.id))
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// Moves the cursor to `command` and confirms it.
+    pub fn choose(app: &mut App, command: WorldCommand) {
+        let at = listed(app)
+            .iter()
+            .position(|row| *row == command)
+            .expect("the list has the row");
+        let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() else {
+            panic!("the list is open");
+        };
+        stack.current_mut().unwrap().cursor = at;
+        key(app, Key::Enter);
+    }
+
+    pub fn engage(app: &mut App, target_id: u32) {
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.self_server_status = ffxi_proto::decode::animation::ATTACK;
+        scene.snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+            target_id,
+            attack_issued: true,
+        });
+    }
+
+    pub fn disengage(app: &mut App) {
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.self_server_status = 0;
+        scene.snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Idle);
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::fixture::*;
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
-    use kuluu_render::hud::action_model::TargetActionContext;
-    use kuluu_render::input_mode::TargetActionState;
+    use WorldCommand as C;
 
     fn route(providers: &mut MenuProviders) -> MenuProjectionKey {
         if providers.owner(MenuRoute::WorldCommands).is_none() {
@@ -607,7 +1029,7 @@ mod tests {
                 MenuPageId::ROOT,
                 MenuVerticalPolicy::Wrap,
                 "Commands".into(),
-                WorldCommand::ALL
+                WorldCommand::UNTARGETED
                     .into_iter()
                     .map(|row| MenuProviderRow {
                         id: row.id(),
@@ -621,6 +1043,7 @@ mod tests {
             .unwrap()
     }
 
+    /// The session system's inputs, with the untargeted list open.
     fn world() -> World {
         let mut world = World::new();
         world.init_resource::<State>();
@@ -648,26 +1071,27 @@ mod tests {
             scene.snapshot.zone_generation = 7;
         }
         route(&mut world.resource_mut::<MenuProviders>());
-        let mut legacy = TargetActionState::open(TargetActionContext::default());
-        legacy.witness_world_entry(None, Some(3), 7);
-        world.insert_resource(InputMode::TargetAction(legacy));
+        let context = CommandsContext::observe(
+            &world.resource::<SceneState>().snapshot,
+            None,
+            false,
+            false,
+        )
+        .unwrap();
+        world.insert_resource(InputMode::Menu(MenuStack::commands(context)));
         world
     }
 
     #[test]
-    fn opener_witness_handoffs_once_and_retires_previous_row_events() {
+    fn a_new_list_retires_the_row_events_of_the_previous_one() {
         let mut world = world();
         let old = world
             .resource::<MenuProviders>()
             .projection(MenuRoute::WorldCommands, MenuPageId::ROOT)
             .unwrap()
             .key;
-        world.run_system_once(handoff).unwrap();
-        let InputMode::Menu(stack) = world.resource::<InputMode>() else {
-            panic!("shared menu");
-        };
-        assert_eq!(stack.current().unwrap().cursor, 0);
-        assert_eq!(stack.levels.len(), 1);
+        world.run_system_once(session).unwrap();
+        assert!(world.resource::<State>().session.is_some());
         let new = route(&mut world.resource_mut::<MenuProviders>());
         assert_ne!(old, new);
         assert!(world
@@ -677,47 +1101,348 @@ mod tests {
                 row: WorldCommand::Chat.id()
             })
             .is_err());
-        world.run_system_once(handoff).unwrap();
+        // The open list keeps its rows on later frames.
+        world.run_system_once(session).unwrap();
+        assert_eq!(
+            route(&mut world.resource_mut::<MenuProviders>()),
+            new,
+            "an open list is not retired"
+        );
         assert!(matches!(world.resource::<InputMode>(), InputMode::Menu(_)));
     }
 
     #[test]
-    fn omitted_presenter_retains_legacy_and_cannot_reuse_the_witness() {
+    fn actor_loss_closes_only_the_commands_list() {
         let mut world = world();
-        world.remove_resource::<WorldCommandsPresentationAvailable>();
-        world.run_system_once(handoff).unwrap();
-        let InputMode::TargetAction(legacy) = world.resource::<InputMode>() else {
-            panic!("legacy context");
-        };
-        assert!(legacy.world_commands_entry.is_none());
-        world.insert_resource(WorldCommandsPresentationAvailable);
-        world.run_system_once(handoff).unwrap();
-        assert!(matches!(
-            world.resource::<InputMode>(),
-            InputMode::TargetAction(_)
-        ));
-    }
-
-    #[test]
-    fn actor_loss_closes_only_owned_context() {
-        let mut world = world();
-        world.run_system_once(handoff).unwrap();
+        world.run_system_once(session).unwrap();
         route(&mut world.resource_mut::<MenuProviders>());
         world.resource_mut::<SceneState>().snapshot.zone_generation += 1;
-        world.run_system_once(handoff).unwrap();
+        world.run_system_once(session).unwrap();
         assert!(matches!(world.resource::<InputMode>(), InputMode::World));
+        assert!(world.resource::<State>().session.is_none());
         *world.resource_mut::<InputMode>() = InputMode::Chat(ChatBuffer::with_prefix("unrelated"));
-        world.run_system_once(handoff).unwrap();
+        world.run_system_once(session).unwrap();
         let InputMode::Chat(buffer) = world.resource::<InputMode>() else {
             panic!("unrelated editor");
         };
         assert_eq!(buffer.text, "unrelated");
     }
+
+    #[test]
+    fn a_missing_capability_closes_the_list_and_keeps_the_root_menu() {
+        for missing in 0..8 {
+            let mut world = world();
+            match missing {
+                0 => {
+                    world
+                        .resource_mut::<MenuProviders>()
+                        .unregister(MenuRoute::Magic, MenuProviderId("fixture-magic"))
+                        .unwrap();
+                }
+                1 => {
+                    world
+                        .resource_mut::<MenuProviders>()
+                        .unregister(MenuRoute::Abilities, MenuProviderId("fixture-abilities"))
+                        .unwrap();
+                }
+                2 => {
+                    world.remove_resource::<DefaultChatMode>();
+                }
+                3 => {
+                    world.remove_resource::<kuluu_render::hud::item_screen::ItemScreenContainer>();
+                }
+                4 => {
+                    world.remove_resource::<kuluu_render::hud::item_screen::ItemListViewport>();
+                }
+                5 => {
+                    world.remove_resource::<kuluu_render::hud::item_detail::ItemMenuFocus>();
+                }
+                6 => {
+                    world.remove_resource::<WorldCommandsPresentationAvailable>();
+                }
+                _ => {
+                    world.remove_resource::<ProviderMenuInputAvailable>();
+                }
+            }
+            world.run_system_once(session).unwrap();
+            assert!(
+                matches!(world.resource::<InputMode>(), InputMode::World),
+                "capability {missing}"
+            );
+            *world.resource_mut::<InputMode>() = InputMode::Menu(MenuStack::root());
+            world.run_system_once(session).unwrap();
+            assert!(
+                matches!(world.resource::<InputMode>(), InputMode::Menu(stack) if stack.current().unwrap().kind == MenuKind::Root)
+            );
+        }
+    }
+
+    #[test]
+    fn each_context_lists_its_rows_without_the_help_text_resource() {
+        let (mut app, mut rx) = commands_app();
+        let own = [C::Chat, C::Magic, C::Abilities, C::Trust, C::Items];
+        open_on(&mut app, None);
+        assert_eq!(listed(&app), own);
+        open_on(&mut app, Some(SELF));
+        assert_eq!(
+            listed(&app),
+            [C::Chat, C::Magic, C::Abilities, C::Trust, C::Items, C::Trade, C::Check]
+        );
+        open_on(&mut app, Some(MOB));
+        assert_eq!(
+            listed(&app),
+            [C::Attack, C::Magic, C::Abilities, C::Trust, C::Items, C::Check]
+        );
+        engage(&mut app, MOB);
+        open_on(&mut app, Some(MOB));
+        assert_eq!(
+            listed(&app),
+            [C::SwitchTarget, C::Magic, C::Abilities, C::Trust, C::Items, C::Disengage, C::Check]
+        );
+        disengage(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_mount = Some(kuluu_snapshot::Mount::Chocobo {
+            colour: Default::default(),
+        });
+        open_on(&mut app, None);
+        assert_eq!(listed(&app), [C::Chat, C::Dig, C::Dismount]);
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::WorldCommands, DISMOUNT_CONFIRM)
+            .is_some());
+        assert!(rx.try_recv().is_err(), "opening a list sends nothing");
+    }
+
+    #[test]
+    fn the_list_closes_when_its_target_mount_or_fight_is_gone() {
+        let (mut app, _rx) = commands_app();
+        // The target changes.
+        open_on(&mut app, Some(MOB));
+        app.world_mut().resource_mut::<Target>().id = Some(FAR_MOB);
+        app.update();
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        // The target leaves the scene and the selection clears.
+        open_on(&mut app, Some(MOB));
+        app.world_mut().resource_mut::<Target>().id = None;
+        app.update();
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        // The mount ends.
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_mount = Some(kuluu_snapshot::Mount::Other { mount_id: 2 });
+        open_on(&mut app, None);
+        assert_eq!(listed(&app), [C::Chat, C::Dismount]);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_mount = None;
+        app.update();
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        // The fight ends under a list that was opened in it.
+        engage(&mut app, MOB);
+        open_on(&mut app, Some(MOB));
+        assert_eq!(listed(&app)[0], C::SwitchTarget);
+        disengage(&mut app);
+        app.update();
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+    }
+
+    #[test]
+    fn attack_out_of_reach_keeps_the_list_and_sends_nothing() {
+        let (mut app, mut rx) = commands_app();
+        open_on(&mut app, Some(FAR_MOB));
+        choose(&mut app, C::Attack);
+        assert!(rx.try_recv().is_err());
+        assert_eq!(listed(&app)[0], C::Attack);
+        assert_eq!(stack(&app).unwrap().current().unwrap().cursor, 0);
+    }
+
+    #[test]
+    fn check_examines_a_player_and_estimates_an_enemy() {
+        let (mut app, mut rx) = commands_app();
+        open_on(&mut app, Some(PLAYER));
+        choose(&mut app, C::Check);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::CheckTarget {
+                target_id: PLAYER,
+                kind: CheckKind::Check,
+                ..
+            })
+        ));
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::Check));
+        open_on(&mut app, Some(MOB));
+        choose(&mut app, C::Check);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::CheckTarget { target_id: MOB, .. })
+        ));
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn disengage_cancels_the_fight_and_closes_the_list() {
+        let (mut app, mut rx) = commands_app();
+        engage(&mut app, MOB);
+        app.world_mut().resource_mut::<kuluu_render::LockOn>().target_id = Some(MOB);
+        open_on(&mut app, Some(MOB));
+        choose(&mut app, C::Disengage);
+        assert!(matches!(rx.try_recv(), Ok(AgentCommand::Cancel)));
+        assert!(rx.try_recv().is_err());
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        assert_eq!(app.world().resource::<kuluu_render::LockOn>().target_id, None);
+    }
+
+    #[test]
+    fn switch_target_picks_another_enemy_and_cancel_returns_to_the_list() {
+        let (mut app, mut rx) = commands_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .push(super::super::sub_target_pick_tests::ent(
+                11,
+                kuluu_snapshot::EntityKind::Mob,
+                3.0,
+            ));
+        engage(&mut app, MOB);
+        open_on(&mut app, Some(MOB));
+        choose(&mut app, C::SwitchTarget);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::SubTarget(_)
+        ));
+        key(&mut app, Key::Escape);
+        assert_eq!(listed(&app)[0], C::SwitchTarget);
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn dismount_asks_first_and_opens_on_no() {
+        let (mut app, mut rx) = commands_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_mount = Some(kuluu_snapshot::Mount::Chocobo {
+            colour: Default::default(),
+        });
+        let confirm = MenuKind::Provided {
+            route: MenuRoute::WorldCommands,
+            page: DISMOUNT_CONFIRM,
+        };
+        open_on(&mut app, None);
+        choose(&mut app, C::Dismount);
+        let level = stack(&app).unwrap().current().unwrap();
+        assert_eq!((level.kind, level.cursor), (confirm, DismountAnswer::No as usize));
+        // No returns to the list on Dismount.
+        key(&mut app, Key::Enter);
+        let level = stack(&app).unwrap().current().unwrap();
+        assert_eq!((level.kind, level.cursor), (ROOT, 2));
+        assert!(rx.try_recv().is_err());
+        // Yes dismounts and closes the list.
+        key(&mut app, Key::Enter);
+        assert_eq!(stack(&app).unwrap().current().unwrap().kind, confirm);
+        key(&mut app, Key::ArrowUp);
+        key(&mut app, Key::Enter);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::Action {
+                target_id: SELF,
+                kind: ActionKind::Dismount,
+                ..
+            })
+        ));
+        assert!(rx.try_recv().is_err());
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+    }
+
+    #[test]
+    fn dig_and_open_act_once_and_close_the_list() {
+        let (mut app, mut rx) = commands_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_mount = Some(kuluu_snapshot::Mount::Chocobo {
+            colour: Default::default(),
+        });
+        open_on(&mut app, None);
+        choose(&mut app, C::Dig);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::Action {
+                target_id: SELF,
+                kind: ActionKind::ChocoboDig,
+                ..
+            })
+        ));
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_mount = None;
+        // Confirm talks to a door in reach; a world click opens its list.
+        open_clicked(&mut app, DOOR);
+        assert_eq!(listed(&app), [C::Open]);
+        choose(&mut app, C::Open);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::Action {
+                target_id: DOOR,
+                kind: ActionKind::Talk,
+                ..
+            })
+        ));
+        assert!(rx.try_recv().is_err());
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+    }
+
+    #[test]
+    fn chat_with_a_player_selected_starts_a_tell_to_that_player() {
+        let (mut app, mut rx) = commands_app();
+        open_on(&mut app, Some(PLAYER));
+        choose(&mut app, C::Chat);
+        let InputMode::Chat(buffer) = app.world().resource::<InputMode>() else {
+            panic!("the chat editor");
+        };
+        assert_eq!(buffer.text, format!("/tell e{PLAYER} "));
+        open_on(&mut app, Some(MOB));
+        assert!(!listed(&app).contains(&C::Chat));
+        open_on(&mut app, None);
+        choose(&mut app, C::Chat);
+        let InputMode::Chat(buffer) = app.world().resource::<InputMode>() else {
+            panic!("the chat editor");
+        };
+        assert!(buffer.text.is_empty());
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn trade_asks_the_trade_owner_for_the_selected_player() {
+        use kuluu_render::hud::trade::TradeRequest;
+        let (mut app, mut rx) = commands_app();
+        open_on(&mut app, Some(PLAYER));
+        choose(&mut app, C::Trade);
+        let requests = app.world().resource::<Messages<TradeRequest>>();
+        let sent: Vec<_> = requests.iter_current_update_messages().collect();
+        assert!(matches!(
+            sent[..],
+            [TradeRequest::Commands { target_id: PLAYER }]
+        ));
+        // The trade owner takes the mode; without it the list stays.
+        assert_eq!(listed(&app).len(), 7);
+        assert!(rx.try_recv().is_err());
+    }
+
     #[test]
     fn owned_chat_draft_survives_checkpoint_source_provider_and_actor_loss() {
         for loss in 0..8 {
             let mut world = world();
-            world.run_system_once(handoff).unwrap();
+            world.run_system_once(session).unwrap();
             let root_key = route(&mut world.resource_mut::<MenuProviders>());
             let source = world
                 .resource_mut::<MenuProviders>()
@@ -790,7 +1515,7 @@ mod tests {
                     world.remove_resource::<kuluu_render::hud::item_screen::ItemScreenContainer>();
                 }
             }
-            world.run_system_once(handoff).unwrap();
+            world.run_system_once(session).unwrap();
             let InputMode::Chat(buffer) = world.resource::<InputMode>() else {
                 panic!("the chat owner retains the editor");
             };
@@ -841,7 +1566,6 @@ mod tests {
                 super::super::chat::ChatInputPlugin,
             ))
             .add_message::<kuluu_render::hud::quick_action::QuickActionActivated>()
-            .add_message::<kuluu_render::hud::target_action_menu::TargetActionActivated>()
             .add_message::<kuluu_render::hud::item_detail::InventorySortRequested>()
             .add_systems(
                 Update,
@@ -896,10 +1620,7 @@ mod tests {
         app.update();
     }
     fn open_commands(app: &mut App) {
-        let mut legacy = TargetActionState::open(TargetActionContext::default());
-        legacy.witness_world_entry(None, Some(3), 7);
-        app.insert_resource(InputMode::TargetAction(legacy));
-        app.update();
+        open_on(app, None);
         assert!(
             matches!(app.world().resource::<InputMode>(), InputMode::Menu(stack) if stack.current().is_some_and(|level| level.kind == MenuKind::Provided { route: MenuRoute::WorldCommands, page: MenuPageId::ROOT }))
         );
@@ -1185,56 +1906,12 @@ mod tests {
         app.update();
     }
     #[test]
-    fn omitted_required_capability_keeps_legacy_and_unrelated_root_contexts() {
-        for missing in 0..6 {
-            let mut world = world();
-            match missing {
-                0 => {
-                    world
-                        .resource_mut::<MenuProviders>()
-                        .unregister(MenuRoute::Magic, MenuProviderId("fixture-magic"))
-                        .unwrap();
-                }
-                1 => {
-                    world
-                        .resource_mut::<MenuProviders>()
-                        .unregister(MenuRoute::Abilities, MenuProviderId("fixture-abilities"))
-                        .unwrap();
-                }
-                2 => {
-                    world.remove_resource::<DefaultChatMode>();
-                }
-                3 => {
-                    world.remove_resource::<kuluu_render::hud::item_screen::ItemScreenContainer>();
-                }
-                4 => {
-                    world.remove_resource::<kuluu_render::hud::item_screen::ItemListViewport>();
-                }
-                _ => {
-                    world.remove_resource::<kuluu_render::hud::item_detail::ItemMenuFocus>();
-                }
-            }
-            world.run_system_once(handoff).unwrap();
-            assert!(
-                matches!(world.resource::<InputMode>(), InputMode::TargetAction(state) if state.world_commands_entry.is_none())
-            );
-            *world.resource_mut::<InputMode>() = InputMode::Menu(MenuStack::root());
-            world.run_system_once(handoff).unwrap();
-            assert!(
-                matches!(world.resource::<InputMode>(), InputMode::Menu(stack) if stack.current().unwrap().kind == MenuKind::Root)
-            );
-        }
-    }
-    #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue text"]
-    fn canonical_missing_family_owners_prevent_takeover_but_unready_owned_sources_do_not_fallback()
+    fn canonical_missing_family_owners_keep_the_list_closed_but_unready_owned_sources_do_not()
     {
         for (magic, abilities) in [(false, true), (true, false), (true, true)] {
             let (mut app, mut rx) = canonical_chat_app_with_families(magic, abilities);
-            let mut legacy = TargetActionState::open(TargetActionContext::default());
-            legacy.witness_world_entry(None, Some(3), 7);
-            app.insert_resource(InputMode::TargetAction(legacy));
-            app.update();
+            open_on(&mut app, None);
             if magic && abilities {
                 assert!(
                     matches!(app.world().resource::<InputMode>(), InputMode::Menu(stack) if stack.current().unwrap().kind == MenuKind::Provided { route: MenuRoute::WorldCommands, page: MenuPageId::ROOT })
@@ -1250,9 +1927,10 @@ mod tests {
                     matches!(app.world().resource::<InputMode>(), InputMode::Menu(stack) if stack.current().unwrap().kind == MenuKind::Provided { route: MenuRoute::WorldCommands, page: MenuPageId::ROOT })
                 );
             } else {
-                assert!(
-                    matches!(app.world().resource::<InputMode>(), InputMode::TargetAction(state) if state.world_commands_entry.is_none())
-                );
+                assert!(matches!(
+                    app.world().resource::<InputMode>(),
+                    InputMode::World
+                ));
                 assert!(app
                     .world()
                     .resource::<MenuProviders>()

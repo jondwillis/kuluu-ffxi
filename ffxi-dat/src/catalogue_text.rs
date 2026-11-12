@@ -64,23 +64,66 @@ impl CatalogueCategoryHelp {
     }
 }
 
-/// Descriptor help identifiers for the observed ordinary World Commands context.
+/// Help lines of the quick Commands list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum WorldCommandsHelp {
     Chat,
+    /// Chat with a player selected.
+    ChatTell,
     Magic,
     Abilities,
     Trust,
     Items,
+    Attack,
+    SwitchTarget,
+    Disengage,
+    Trade,
+    /// Check on a player.
+    CheckEquipment,
+    /// Check on an enemy.
+    CheckStrength,
+    Fish,
+    Dig,
+    Dismount,
+    DismountConfirm,
 }
 impl WorldCommandsHelp {
+    pub const ALL: [Self; 16] = [
+        Self::Chat,
+        Self::ChatTell,
+        Self::Magic,
+        Self::Abilities,
+        Self::Trust,
+        Self::Items,
+        Self::Attack,
+        Self::SwitchTarget,
+        Self::Disengage,
+        Self::Trade,
+        Self::CheckEquipment,
+        Self::CheckStrength,
+        Self::Fish,
+        Self::Dig,
+        Self::Dismount,
+        Self::DismountConfirm,
+    ];
     fn index(self) -> u16 {
         match self {
             Self::Chat => 105,
+            Self::ChatTell => 23,
             Self::Magic => 360,
             Self::Abilities => 359,
             Self::Trust => 718,
             Self::Items => 26,
+            Self::Attack => 31,
+            Self::SwitchTarget => 37,
+            Self::Disengage => 32,
+            Self::Trade => 38,
+            Self::CheckEquipment => 29,
+            Self::CheckStrength => 30,
+            Self::Fish => 34,
+            Self::Dig => 35,
+            Self::Dismount => 36,
+            Self::DismountConfirm => 77,
         }
     }
 }

@@ -58,10 +58,10 @@ Feature input also has dedicated owners, including `TradeUiPlugin` and `MacroInp
 | --- | --- | --- | --- |
 | 1 / 1 | Status | Partial: Profile, Job Levels, Combat/Craft Skills, Currencies, and Play Time paths exist; advanced cases remain open | `status_panel.rs`; `zdd.9` |
 | 1 / 2 | Equipment | Implemented equipment grid, slot selection, equippable list | `equipment_screen.rs`, `item_ui.rs`; `7m8.26` |
-| 1 / 3 | Magic | Flat spell list and dispatch exist; fresh paired evidence shows the eight-category reference selector is missing | `menu.rs`, `action_model.rs`; `zdd.29`, `7m8.13` |
+| 1 / 3 | Magic | Flat spell list and dispatch exist; fresh paired evidence shows the eight-category reference selector is missing | `menu.rs`; `zdd.29`, `7m8.13` |
 | 1 / 4 | Items | Implemented inventory, item context, quantity, use, move, and drop surfaces | `item_screen.rs`, `item_detail.rs`; `7m8.26` |
 | 1 / 5 | Synthesis | Verified inert; reference opens empty crystal selector and History | `zdd.23.3` |
-| 1 / 6 | Abilities | Action paths exist; native root combines actions instead of the six reference categories, including Job Traits | `action_model.rs`, `menu.rs`; `zdd.29`, `7m8.13` |
+| 1 / 6 | Abilities | Action paths exist; native root combines actions instead of the six reference categories, including Job Traits | `menu.rs`; `zdd.29`, `7m8.13` |
 | 1 / 7 | Party | Partial: observed submenu rows and help; rows are inert | `menu.rs`; `zdd.6`, `5te`, `5te.2` |
 | 1 / 8 | Trade | NPC and player trade paths exist; recorded player exchanges matched bounded reference scenarios | `trade.rs`, native `TradeUiPlugin`; `zdd.21`, `1s7` |
 | 1 / 9 | Search | Criteria shell exists; editors/queries are missing. Reference Name/Job/Level contracts include retained forms, empty results, and direct Job submission | `menu.rs`; `zdd.7` |
@@ -77,7 +77,7 @@ Feature input also has dedicated owners, including `TradeUiPlugin` and `MacroInp
 | 2 / 7 | Config | Original category shell exists; Advanced opens native settings; enhanced composition adds Graphics inside Config | `menu.rs`, `command_menu.rs`; `rmo`, `7m8.14`, `7m8.16` |
 | 2 / 8 | Help Desk | Verified inert; reference opens Q&A and informational Primer | `zdd.23.3` |
 | 2 / 9 | Current Time | Implemented local time lines and clock toggle; matched activation trial remains open | `vana_clock.rs`, native dispatch |
-| 2 / 10 | Communication | Partial: Emote List only; remaining reference branches unobserved | `menu.rs`, `action_model.rs` |
+| 2 / 10 | Communication | Partial: Emote List only; remaining reference branches unobserved | `menu.rs` |
 | 2 / 11 | Shut Down | Implemented session request and optional enhanced countdown | `logout_countdown.rs`; `7m8.29` |
 | 2 / 12 | Log Out | Implemented session request and optional enhanced countdown | session bridge; `7m8.29` |
 
@@ -108,7 +108,7 @@ Do not count a visible row as a working capability.
 | Surface | Native owner | Coverage and architecture tracking |
 | --- | --- | --- |
 | Untargeted quick actions | `quick_action.rs` | Magic, Abilities, Items, Macros. The Macros quick action is unsupported. Presentation remains centrally installed. |
-| Target action menu | `target_action_menu.rs`, `action_model.rs` | Context-dependent actions and submenus, dismount confirmation, scrolling. `7m8.13` owns targeting extraction. |
+| Quick Commands list | `quick_commands.rs`, `world_commands.rs`, `commands_context.rs`; native `WorldCommandsPlugin`, `EngagedActionMenuPlugin` | One list for no target, a selected target, a fight, and a mount, with the Dismount confirmation. Rows per context are in `docs/quick-commands-observations.json`. `zdd.32.25`. |
 | Passive/subtarget cursor | `input_mode.rs`, native targeting input | Owns pending action and return context; cancellation and target loss require matched cases. `7m8.12/.13`. |
 | NPC dialog and choice grids | `dialog.rs`, native dialog input | Text, choices, grid cells, quantity, modal suppression. `7m8.4`, `8ig`; cutscene coordination in `7m8.25`. |
 | Vendor shop | `shop.rs`, native `ShopUiPlugin` | Buy/sell and quantities exist. The prompt labels and Cancel defaults were corrected and paired-verified in `zdd.25`. Appraisal stages, picker retention, row visibility, layout, and broader acceptance remain open in `7m8.33` and `7m8.9.10`. |

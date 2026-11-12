@@ -656,5 +656,111 @@
       "reference-self-cure/effective-settings.json": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642",
       "reference-self-cure/cleanup.json": "b4bb9efcd132802217ce2b060a9bbb892dccbd3321f4431246fcc9f429bb4dad"
     }
+  },
+  "target_contexts": {
+    "bead": "kuluu-next-zdd.32.25",
+    "fixture": "Shadecheck WAR1, baseline profile, 1280x720, pinned reference feca21f, game DLL 042884888eea, 2026-11-11. Self target in Bastok Markets; enemy contexts in South Gustaberg beside a Huge Hornet and a Ding Bats.",
+    "reproduction": {
+      "self": "F1 selects the player. Enter opens the list. Down seven times visits every row and wraps to Chat.",
+      "enemy": "/targetnpc selects the enemy. Enter opens the list. Down visits every row.",
+      "engaged": "With the enemy 2.5 yalms away, Enter then Enter confirms Attack. The list is read 3 s later, then Down visits every row. /attack off ends the fight."
+    },
+    "menu": "Every context opens the same playermo list in the same place as the list with no target: left margin, bottom edge on the chat log's top edge. The panel grows upward with its row count and moves up when the chat log grows.",
+    "rows": {
+      "self": [
+        "Chat",
+        "Magic",
+        "Abilities",
+        "Trust",
+        "Items",
+        "Trade",
+        "Check"
+      ],
+      "enemy": [
+        "Attack",
+        "Magic",
+        "Abilities",
+        "Trust",
+        "Items",
+        "Check"
+      ],
+      "engaged": [
+        "Switch Target",
+        "Magic",
+        "Abilities",
+        "Trust",
+        "Items",
+        "Disengage",
+        "Check"
+      ]
+    },
+    "sideways_marks": {
+      "self": [
+        "Chat",
+        "Magic"
+      ],
+      "enemy": [
+        "Magic"
+      ],
+      "engaged": [
+        "Magic",
+        "Disengage"
+      ]
+    },
+    "help": {
+      "title": "Commands",
+      "self": {
+        "Chat": "Chat in \"tell\" mode. Press right directional button to change chat modes.",
+        "Magic": "Use magic. Press right directional button to list spells and songs by type.",
+        "Abilities": "Display abilities and skills listed by type.",
+        "Trust": "Display a list of Trust magic.",
+        "Items": "Use an item.",
+        "Trade": "Trade with target.",
+        "Check": "Examine target's equipment."
+      },
+      "enemy": {
+        "Attack": "Start auto-attack.",
+        "Check": "Estimate target's relative strength."
+      },
+      "engaged": {
+        "Switch Target": "Select a target to auto-attack.",
+        "Disengage": "Cancel auto-attack.",
+        "Check": "Estimate target's relative strength."
+      }
+    },
+    "interaction": {
+      "cursor": "Each list opens on its first row. Down wraps from the last row to the first.",
+      "escape": "With self or an idle enemy selected, one Escape closes the list and the target stays selected.",
+      "attack_in_reach": "Confirming Attack starts the fight and the list stays open. It then shows the engaged rows with the cursor on Switch Target.",
+      "attack_out_of_reach": "Confirming Attack on an enemy 30 yalms away leaves the list open on Attack and the player idle.",
+      "engaged_escape": "Escape leaves the engaged list open.",
+      "disengage": "After /attack off the list is closed."
+    },
+    "unobserved": [
+      "The lists for another player, an NPC, a door, a mount and fishing.",
+      "The list that Right opens from Disengage.",
+      "What Trade and Check do on self, and what Chat does with a player selected.",
+      "Disabled rows and their appearance.",
+      "Reopening the list by Enter while engaged, separate from the list that stays open after Attack."
+    ],
+    "evidence": {
+      "artifacts/nameplate-size-20261110/reference-v38-cmds/identity.json": "8639ac9bc4257ed8387c1ab8ccc23ad34dd8688147aa8d703661d71fb93eac62",
+      "artifacts/nameplate-size-20261110/reference-v38-cmds/effective-settings.json": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642",
+      "artifacts/nameplate-size-20261110/reference-v38-cmds/r02-self-row0.png": "01900814e491f78e2037d923a2f313bb773db6f50f6704fc60b6d869c3912cda",
+      "artifacts/nameplate-size-20261110/reference-v38-cmds/r02-self-row5.png": "f7ecd08b4524de56dd6483c4050e6144926b4f7390b16cfb322fe2a998d6ed4c",
+      "artifacts/nameplate-size-20261110/reference-v38-cmds/r02-self-row6.png": "70d75cf2a34869773294aa3109feb8a7dbc93d9ac8b5b8c347656a0d188958da",
+      "artifacts/nameplate-size-20261110/reference-v41-cmds-mob/identity.json": "53258063846aef804858abb60ddaa8be18e472acef1f0aec6779cfb1181ba406",
+      "artifacts/nameplate-size-20261110/reference-v41-cmds-mob/effective-settings.json": "f4414c9a25771afc76e27827d83bd5ea694da68a754da9ef6d065bdd3ba044c6",
+      "artifacts/nameplate-size-20261110/reference-v41-cmds-mob/r04-mob-row0.png": "50e99ec1d09fa151559a970dcf4c819684b2c1e7ecf3e50f6bce6dff8dd6a48b",
+      "artifacts/nameplate-size-20261110/reference-v41-cmds-mob/r04-mob-row5.png": "5a82111295329c0ba8f5ceeb104c3fb8cd7b3a832a8010c3833704db122afb66",
+      "artifacts/nameplate-size-20261110/reference-v41-cmds-mob/r05-engaged-auto.png": "6a2daa443438cb09060e71bac16c2e4f25542890cfa9790a19197297ef87b7b4",
+      "artifacts/nameplate-size-20261110/reference-v42-cmds-engaged/identity.json": "227cfc6bb7f62d0025a6ef4f3d25c9deb07a30489d83a0a3562e6d1fd9b51c7a",
+      "artifacts/nameplate-size-20261110/reference-v42-cmds-engaged/effective-settings.json": "a0df46e0f3df3de6069b6a12ce0adf9ccf662dd36595352f3e1754d0c8a6c82c",
+      "artifacts/nameplate-size-20261110/reference-v42-cmds-engaged/r05-engaged-auto.png": "ba8fb7831bd8d98dee73663478482a04f2e562ff5566dd9ba80f26d6fedbd327",
+      "artifacts/nameplate-size-20261110/reference-v42-cmds-engaged/r06-engaged-row5.png": "310f53c73da5c8c1b09f117586ee90241592edf90de668ca3412036d6cf0a94f",
+      "artifacts/nameplate-size-20261110/reference-v42-cmds-engaged/r06-engaged-row6.png": "afd443b1958dbe039024b918b029b68476cea74d58ed5973bde108e0586911f3",
+      "artifacts/nameplate-size-20261110/reference-v42-cmds-engaged/r07-engaged-after-escape.png": "d1be0cac9df8d9d185898f2ac6b68f558dad3ae41af701aa698fa4835b448edf",
+      "artifacts/nameplate-size-20261110/reference-v42-cmds-engaged/r08-disengaged.png": "5f037c186ba27cd5ae64720816994a35eb36dac73e8c6ad977e7005ff3eec22e"
+    }
   }
 }

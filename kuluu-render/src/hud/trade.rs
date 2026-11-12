@@ -170,14 +170,15 @@ fn cell_count(item_no: u16, count: u32) -> String {
     }
 }
 
-/// A request to start a Trade. Menu and target-action dispatch write it;
-/// `TradeUiPlugin` answers with the range check, target selection, or the pane.
+/// A request to start a Trade. The main menu and the quick Commands list
+/// write it; `TradeUiPlugin` answers with the range check, target selection,
+/// or the pane.
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TradeRequest {
     /// Root Command menu Trade, returning to `return_root_cursor`.
     Root { return_root_cursor: usize },
-    /// The target-action menu's Trade row on `target_id`.
-    TargetAction { target_id: u32 },
+    /// The quick Commands list's Trade row on `target_id`.
+    Commands { target_id: u32 },
 }
 
 /// The Trade pane's state and drawing. `spawn_schedule` is where the HUD spawns
@@ -418,7 +419,7 @@ pub const TRADE_PICK_HINT: &str = "Select target to trade with.";
 /// The open and stay-open range for the pane; LSB's 0x036 accepts 6.0 too.
 pub fn within_trade_range(me: kuluu_snapshot::Vec3, other: kuluu_snapshot::Vec3) -> bool {
     let (dx, dy, dz) = (other.x - me.x, other.y - me.y, other.z - me.z);
-    let r = crate::hud::action_model::NPC_INTERACT_YALMS;
+    let r = crate::hud::commands_context::NPC_INTERACT_YALMS;
     dx * dx + dy * dy + dz * dz <= r * r
 }
 
@@ -461,7 +462,7 @@ pub fn close_trade_on_lifecycle_loss(
     if trade.player {
         if zoned {
             trade.reset();
-            if matches!(*mode, crate::input_mode::InputMode::TargetAction(_)) {
+            if matches!(*mode, crate::input_mode::InputMode::Trade) {
                 *mode = crate::input_mode::InputMode::World;
             }
         }
@@ -474,14 +475,14 @@ pub fn close_trade_on_lifecycle_loss(
         .find(|e| e.id == trade.target_id);
     let Some(target) = target.filter(|_| !zoned) else {
         trade.reset();
-        if matches!(*mode, crate::input_mode::InputMode::TargetAction(_)) {
+        if matches!(*mode, crate::input_mode::InputMode::Trade) {
             *mode = crate::input_mode::InputMode::World;
         }
         return;
     };
     if !within_trade_range(state.snapshot.self_pos.pos, target.pos) {
         let next = close_to_return_mode(&mut trade);
-        if matches!(*mode, crate::input_mode::InputMode::TargetAction(_)) {
+        if matches!(*mode, crate::input_mode::InputMode::Trade) {
             *mode = next;
         }
         state.push_local_toast(crate::snapshot::system_chat_line(TRADE_OUT_OF_RANGE.into()));
@@ -1765,7 +1766,7 @@ mod tests {
         });
         app.insert_resource(scene)
             .insert_resource(TradeState::open(target_id))
-            .insert_resource(InputMode::TargetAction(Default::default()))
+            .insert_resource(InputMode::Trade)
             .add_systems(Update, close_trade_on_lifecycle_loss);
         app.update();
         app

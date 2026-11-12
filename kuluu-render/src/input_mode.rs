@@ -13,7 +13,9 @@ pub enum InputMode {
 
     QuickAction(QuickActionState),
 
-    TargetAction(TargetActionState),
+    /// The trade pane is open and owns the keys. Its state lives in
+    /// `hud::trade::TradeState`.
+    Trade,
 
     Dialog(DialogCursor),
 
@@ -577,6 +579,9 @@ impl MenuKind {
 
 #[derive(Debug, Clone, Default)]
 pub struct MenuStack {
+    /// What the quick Commands list was opened on. Only a stack that starts at
+    /// the Commands page has it.
+    pub commands: Option<crate::hud::commands_context::CommandsContext>,
     pub world_commands_caller: Option<WorldCommandsCaller>,
     pub levels: Vec<MenuLevel>,
     pub active_pane: Pane,
@@ -603,8 +608,20 @@ impl MenuStack {
         }
     }
 
+    /// Opens the quick Commands list on `context`.
+    pub fn commands(context: crate::hud::commands_context::CommandsContext) -> Self {
+        Self {
+            commands: Some(context),
+            ..Self::direct(MenuKind::Provided {
+                route: crate::hud::menu_navigation::MenuRoute::WorldCommands,
+                page: crate::hud::menu_navigation::MenuPageId::ROOT,
+            })
+        }
+    }
+
     pub fn root() -> Self {
         Self {
+            commands: None,
             world_commands_caller: None,
             levels: vec![MenuLevel {
                 kind: MenuKind::Root,
@@ -839,7 +856,7 @@ impl PassiveCursorState {
     }
 }
 
-/// Identifies one target-action context retained by the optional native lifetime owner.
+/// Identifies one Commands list that the optional engaged-menu owner keeps open.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EngagedActionMenuToken(pub u64);
 
@@ -859,96 +876,6 @@ pub enum WorldCommandsCaller {
 pub struct WorldCommandsEntry {
     pub self_id: u32,
     pub zone_generation: u64,
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct TargetActionState {
-    pub world_commands_entry: Option<WorldCommandsEntry>,
-    pub engaged_menu: Option<EngagedActionMenuToken>,
-    pub cursor: usize,
-    pub ctx: crate::hud::action_model::TargetActionContext,
-    pub sub: Option<SubActionStack>,
-
-    pub chat_mode_idx: usize,
-
-    pub abilities_group_idx: usize,
-
-    pub dismount_confirm: bool,
-}
-
-impl TargetActionState {
-    // FFXiMain.dll retail-2026-09 VA 0x10210ECB selects row 2; VA 0x10211398 accepts only row 1.
-    pub const DISMOUNT_NO_ROW: usize = 1;
-
-    pub fn witness_world_entry(&mut self, target: Option<u32>, self_id: Option<u32>, zone_generation: u64) {
-        if target.is_none() && !self.ctx.has_target
-            && self.ctx.target_kind == crate::hud::action_model::TargetKindLite::None
-            && !self.ctx.engaged && !self.ctx.modern_mount && !self.ctx.can_fish
-        {
-            self.world_commands_entry = self_id.filter(|id| *id != 0).map(|self_id| WorldCommandsEntry { self_id, zone_generation });
-        }
-    }
-    pub fn confirm_dismount(&mut self) {
-        self.dismount_confirm = true;
-        self.cursor = Self::DISMOUNT_NO_ROW;
-    }
-
-    pub fn open(ctx: crate::hud::action_model::TargetActionContext) -> Self {
-        Self {
-            world_commands_entry: None,
-            engaged_menu: None,
-            cursor: 0,
-            ctx,
-            sub: None,
-            chat_mode_idx: 0,
-            abilities_group_idx: 0,
-            dismount_confirm: false,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SubAction {
-    MagicCategory(crate::hud::overlay::SpellCategory),
-
-    AbilitiesGroup(crate::hud::action_model::AbilityGroup),
-
-    Items,
-
-    ChatCompose,
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct SubActionStack {
-    pub frames: Vec<SubAction>,
-    pub cursor: usize,
-}
-
-impl SubActionStack {
-    pub fn with(frame: SubAction) -> Self {
-        Self {
-            frames: vec![frame],
-            cursor: 0,
-        }
-    }
-
-    pub fn current(&self) -> Option<SubAction> {
-        self.frames.last().copied()
-    }
-
-    pub fn push(&mut self, frame: SubAction) {
-        self.frames.push(frame);
-        self.cursor = 0;
-    }
-
-    pub fn pop(&mut self) -> bool {
-        if self.frames.pop().is_some() {
-            self.cursor = 0;
-            !self.frames.is_empty()
-        } else {
-            false
-        }
-    }
 }
 
 #[cfg(test)]

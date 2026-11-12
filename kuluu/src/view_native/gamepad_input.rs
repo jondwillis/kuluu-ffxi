@@ -17,7 +17,7 @@ use kuluu_render::{Action, Bindings, InputMode, PadAction, PadBindings};
 /// in-game systems each pick a different one of the pair, a mirrored press
 /// can still read as `just_pressed` on the *other* entity on the very first
 /// in-game frame after a screen transition (e.g. login's character-select
-/// confirm bleeding into an in-game target-action confirm). Latching to the
+/// confirm bleeding into an in-game Commands confirm). Latching to the
 /// first-ever-connected entity and holding it across screens closes that gap.
 /// Disconnecting it hands control to the earliest-connected pad still present.
 #[derive(Resource, Default)]

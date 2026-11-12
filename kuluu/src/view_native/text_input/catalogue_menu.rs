@@ -3287,7 +3287,6 @@ mod tests {
         app.add_plugins((MagicMenuPlugin, AbilityMenuPlugin))
             .add_message::<kuluu_render::hud::menu::MenuRowActivated>()
             .add_message::<kuluu_render::hud::quick_action::QuickActionActivated>()
-            .add_message::<kuluu_render::hud::target_action_menu::TargetActionActivated>()
             .add_message::<kuluu_render::hud::item_detail::InventorySortRequested>()
             .add_systems(
                 Update,
@@ -4157,7 +4156,6 @@ mod tests {
         app.add_plugins((MagicMenuPlugin, AbilityMenuPlugin))
             .add_message::<MenuRowActivated>()
             .add_message::<kuluu_render::hud::quick_action::QuickActionActivated>()
-            .add_message::<kuluu_render::hud::target_action_menu::TargetActionActivated>()
             .add_message::<kuluu_render::hud::item_detail::InventorySortRequested>()
             .add_systems(
                 Update,
@@ -4356,7 +4354,6 @@ mod tests {
         app.add_plugins((MagicMenuPlugin, AbilityMenuPlugin))
             .add_message::<MenuRowActivated>()
             .add_message::<kuluu_render::hud::quick_action::QuickActionActivated>()
-            .add_message::<kuluu_render::hud::target_action_menu::TargetActionActivated>()
             .add_message::<kuluu_render::hud::item_detail::InventorySortRequested>()
             .add_systems(
                 Update,

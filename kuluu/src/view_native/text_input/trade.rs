@@ -1,4 +1,4 @@
-//! Trade (17f): the pane's keys, the root and target-action requests, the
+//! Trade (17f): the pane's keys, the root and Commands requests, the
 //! target pick, NPC submission, and player trade (kuluu-next-zdd.21).
 //! kuluu-render's `TradePanelPlugin` draws the pane and closes it on zone
 //! change, target loss, or range loss.
@@ -8,7 +8,7 @@ use super::*;
 use kuluu_render::hud::trade::{TradePanelPlugin, TradeRequest, TradeState, TRADE_OUT_OF_RANGE};
 
 /// The Trade owner. Without it the root Trade row keeps its menu stub and the
-/// target-action Trade row reports that Trade is not available.
+/// Commands list's Trade row reports that Trade is not available.
 pub struct TradeUiPlugin;
 
 impl Plugin for TradeUiPlugin {
@@ -196,7 +196,7 @@ pub(super) fn player_trade_sync_system(
                 .return_root_cursor
                 .unwrap_or_else(|| root_trade_row(dynamic.as_deref()));
             *trade = TradeState::open_player(partner.id, row);
-            *mode = InputMode::TargetAction(Default::default());
+            *mode = InputMode::Trade;
             flow.slot_seq = player_trade.slot_seq.wrapping_sub(1);
         }
     }
@@ -251,7 +251,7 @@ pub(super) fn trade_key_system(
         let entities = scene_state.snapshot.entities.clone();
         let self_pos = scene_state.snapshot.self_pos.pos;
         let next = match &mut *mode {
-            InputMode::TargetAction(_) if trade.open => handle_trade_key(
+            InputMode::Trade if trade.open => handle_trade_key(
                 &ev.logical_key,
                 &bindings,
                 &mut trade,
@@ -320,25 +320,28 @@ pub(super) fn trade_request_system(
                     *mode = next;
                 }
             }
-            // The pane opens over the target-action menu, as before. A player
-            // target gets a request instead; the menu closes (unobserved).
-            TradeRequest::TargetAction { target_id } => {
-                if !matches!(*mode, InputMode::TargetAction(_)) {
-                    continue;
-                }
+            // A request to another player closes the list. Trade with the
+            // player's own character is not observed and does nothing.
+            TradeRequest::Commands { target_id } => {
+                let listed = matches!(
+                    &*mode,
+                    InputMode::Menu(stack)
+                        if stack.commands.is_some_and(|context| context.target == Some(target_id))
+                );
                 let player = scene_state
                     .snapshot
                     .entities
                     .iter()
-                    .find(|e| e.id == target_id && e.kind == kuluu_snapshot::EntityKind::Pc)
+                    .find(|e| {
+                        e.id == target_id
+                            && e.kind == kuluu_snapshot::EntityKind::Pc
+                            && Some(e.id) != scene_state.snapshot.self_char_id
+                    })
                     .cloned();
-                match player {
-                    Some(player) => {
-                        let row = root_trade_row(dynamic.as_deref());
-                        request_player_trade(&player, row, &mut scene_state, &cmd_tx.0, &mut flow);
-                        *mode = InputMode::World;
-                    }
-                    None => *trade = TradeState::open(target_id),
+                if let (true, Some(player)) = (listed, player) {
+                    let row = root_trade_row(dynamic.as_deref());
+                    request_player_trade(&player, row, &mut scene_state, &cmd_tx.0, &mut flow);
+                    *mode = InputMode::World;
                 }
             }
         }
@@ -392,7 +395,7 @@ pub(super) fn answer_root_trade(
         return_root_cursor: Some(return_root_cursor),
         ..TradeState::open(target.id)
     };
-    Some(InputMode::TargetAction(Default::default()))
+    Some(InputMode::Trade)
 }
 
 /// Root Trade's target pick (zdd12-subtarget-20261030): Tab cycles while the
@@ -468,7 +471,7 @@ pub(super) fn handle_trade_pick_key(
         return_root_cursor: Some(return_root_cursor),
         ..kuluu_render::hud::trade::TradeState::open(ent.id)
     };
-    Some(InputMode::TargetAction(Default::default()))
+    Some(InputMode::Trade)
 }
 
 pub(super) const TRADE_SUBMIT_NOT_QUEUED: &str =
@@ -858,7 +861,7 @@ mod tests {
         );
         assert!(matches!(
             app.world().resource::<InputMode>(),
-            InputMode::TargetAction(_)
+            InputMode::Trade
         ));
     }
 
@@ -992,7 +995,7 @@ mod tests {
 
     fn npc_offer_pane(cmd_tx: tokio::sync::mpsc::Sender<AgentCommand>) -> App {
         let mut app = trade_app(cmd_tx);
-        app.insert_resource(InputMode::TargetAction(Default::default()));
+        app.insert_resource(InputMode::Trade);
         let mut npc = npc_at(0x0100_0001, 3.97);
         npc.act_index = 0x45;
         app.world_mut()
@@ -1069,7 +1072,7 @@ mod tests {
     fn open_pane(focus: TradeFocus, gil: u32) -> App {
         let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
         let mut app = trade_app(cmd_tx);
-        app.insert_resource(InputMode::TargetAction(Default::default()));
+        app.insert_resource(InputMode::Trade);
         app.insert_resource(TradeState {
             open: true,
             target_id: 0x0100_0001,
@@ -1136,7 +1139,7 @@ mod tests {
     #[test]
     fn root_trade_opens_the_pane_for_an_in_range_target() {
         let (next, trade, toasts) = confirm_root_trade(Some(9), &[npc_at(9, 4.67)]);
-        assert!(matches!(next, Some(InputMode::TargetAction(_))));
+        assert!(matches!(next, Some(InputMode::Trade)));
         assert!(trade.open);
         assert_eq!((trade.target_id, trade.focus), (9, TradeFocus::Slot(0)));
         assert!(trade.return_root_cursor.is_some());
@@ -1247,7 +1250,7 @@ mod tests {
     fn in_range_pick_targets_and_opens_the_pane() {
         let mut st = pick_state(9);
         let (next, target, trade, toasts) = pick(Key::Enter, &mut st, vec![npc_at(9, 3.8)]);
-        assert!(matches!(next, Some(InputMode::TargetAction(_))));
+        assert!(matches!(next, Some(InputMode::Trade)));
         assert_eq!(target.id, Some(9));
         assert!(trade.open);
         assert_eq!((trade.target_id, trade.return_root_cursor), (9, Some(7)));
@@ -1355,7 +1358,7 @@ mod tests {
         );
         assert!(matches!(
             app.world().resource::<InputMode>(),
-            InputMode::TargetAction(_)
+            InputMode::Trade
         ));
     }
 
@@ -1380,7 +1383,7 @@ mod tests {
             .is_none());
         assert!(!matches!(
             app.world().resource::<InputMode>(),
-            InputMode::TargetAction(_)
+            InputMode::Trade
         ));
         let toasts: Vec<_> = app
             .world()
@@ -1395,23 +1398,76 @@ mod tests {
         );
     }
 
-    /// The target-action menu's Trade row opens the pane over that menu.
+    fn commands_on(target: u32) -> InputMode {
+        let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
+        snapshot.stage = kuluu_snapshot::Stage::InZone;
+        snapshot.self_char_id = Some(1);
+        snapshot.entities = vec![
+            partner(),
+            sub_target_pick_tests::ent(1, kuluu_snapshot::EntityKind::Pc, 0.0),
+        ];
+        let context = kuluu_render::hud::commands_context::CommandsContext::observe(
+            &snapshot,
+            Some(target),
+            false,
+            false,
+        )
+        .expect("the player is in a zone");
+        InputMode::Menu(MenuStack::commands(context))
+    }
+
+    /// Trade in the Commands list asks the selected player and closes the list.
     #[test]
-    fn target_action_request_opens_the_pane() {
-        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
-        let mut app = trade_app(cmd_tx);
-        app.insert_resource(InputMode::TargetAction(Default::default()));
+    fn a_commands_request_asks_the_player_and_closes_the_list() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        app.insert_resource(commands_on(PARTNER));
         app.world_mut()
             .resource_mut::<Messages<TradeRequest>>()
-            .write(TradeRequest::TargetAction { target_id: 9 });
+            .write(TradeRequest::Commands { target_id: PARTNER });
         app.update();
 
-        let trade = app.world().resource::<TradeState>();
-        assert!(trade.open);
-        assert_eq!(trade.target_id, 9);
+        assert!(matches!(
+            cmd_rx.try_recv(),
+            Ok(AgentCommand::TradeRequest {
+                target_id: PARTNER,
+                target_index: 0x403,
+            })
+        ));
+        assert!(!app.world().resource::<TradeState>().open);
         assert!(matches!(
             app.world().resource::<InputMode>(),
-            InputMode::TargetAction(_)
+            InputMode::World
         ));
+    }
+
+    /// A request for a target the list was not opened on, or for the player's
+    /// own character, sends nothing and leaves the list open.
+    #[test]
+    fn a_commands_request_for_another_target_or_for_self_does_nothing() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_char_id = Some(1);
+            scene
+                .snapshot
+                .entities
+                .push(sub_target_pick_tests::ent(1, kuluu_snapshot::EntityKind::Pc, 0.0));
+        }
+        for (listed, requested) in [(1, PARTNER), (1, 1)] {
+            app.insert_resource(commands_on(listed));
+            app.world_mut()
+                .resource_mut::<Messages<TradeRequest>>()
+                .write(TradeRequest::Commands {
+                    target_id: requested,
+                });
+            app.update();
+            assert!(cmd_rx.try_recv().is_err());
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::Menu(_)
+            ));
+        }
     }
 }

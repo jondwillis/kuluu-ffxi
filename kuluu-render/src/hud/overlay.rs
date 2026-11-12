@@ -1,7 +1,5 @@
 use bevy::prelude::Resource;
 
-use super::action_model::{ActionEntry, TargetActionContext, TargetActionId};
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MenuEntryId {
     Magic,
@@ -12,42 +10,6 @@ pub enum MenuEntryId {
     Party,
     Search,
     Config,
-
-    TargetAttack,
-    TargetSwitchTarget,
-    TargetChat,
-    TargetMagic,
-    TargetAbilities,
-    TargetTrust,
-    TargetItems,
-    TargetTrade,
-    TargetDisengage,
-    TargetCheck,
-    TargetOpen,
-    TargetFish,
-    TargetDig,
-    TargetDismount,
-}
-
-impl MenuEntryId {
-    pub fn from_target_action(id: TargetActionId) -> Self {
-        match id {
-            TargetActionId::Attack => MenuEntryId::TargetAttack,
-            TargetActionId::SwitchTarget => MenuEntryId::TargetSwitchTarget,
-            TargetActionId::Chat => MenuEntryId::TargetChat,
-            TargetActionId::Magic => MenuEntryId::TargetMagic,
-            TargetActionId::Abilities => MenuEntryId::TargetAbilities,
-            TargetActionId::Trust => MenuEntryId::TargetTrust,
-            TargetActionId::Items => MenuEntryId::TargetItems,
-            TargetActionId::Trade => MenuEntryId::TargetTrade,
-            TargetActionId::Disengage => MenuEntryId::TargetDisengage,
-            TargetActionId::Check => MenuEntryId::TargetCheck,
-            TargetActionId::Open => MenuEntryId::TargetOpen,
-            TargetActionId::Fish => MenuEntryId::TargetFish,
-            TargetActionId::Dig => MenuEntryId::TargetDig,
-            TargetActionId::Dismount => MenuEntryId::TargetDismount,
-        }
-    }
 }
 
 pub const RETAIL_COMMANDS: &[MenuEntryId] = &[
@@ -144,15 +106,6 @@ impl ClientOverlay {
             out.sort_by_key(|id| self.order_of(*id));
         }
         out
-    }
-
-    pub fn resolve_target_actions(&self, ctx: &TargetActionContext) -> Vec<ActionEntry> {
-        let mut entries = super::action_model::build_target_action_entries(ctx, self);
-        if !self.menu.entries.is_empty() {
-            entries.retain(|e| self.is_visible(MenuEntryId::from_target_action(e.id)));
-            entries.sort_by_key(|e| self.order_of(MenuEntryId::from_target_action(e.id)));
-        }
-        entries
     }
 
     pub fn category_of(&self, _spell_id: u16) -> Option<SpellCategory> {

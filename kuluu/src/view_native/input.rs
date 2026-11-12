@@ -905,7 +905,7 @@ pub fn dispatch_target_change_system(
         InputMode::World
             | InputMode::Menu(_)
             | InputMode::QuickAction(_)
-            | InputMode::TargetAction(_)
+            | InputMode::Trade
             | InputMode::PassiveCursor(_)
     ) {
         return;
@@ -1202,7 +1202,7 @@ pub fn dispatch_movement_system(
         *mode,
         InputMode::Menu(_)
             | InputMode::QuickAction(_)
-            | InputMode::TargetAction(_)
+            | InputMode::Trade
             | InputMode::PassiveCursor(_)
     );
 

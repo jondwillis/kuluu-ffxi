@@ -1030,8 +1030,7 @@ impl InputModeKind {
             crate::InputMode::Chat(_) => Self::Chat,
             crate::InputMode::Menu(_) => Self::Menu,
             crate::InputMode::QuickAction(_) => Self::QuickAction,
-
-            crate::InputMode::TargetAction(_) => Self::QuickAction,
+            crate::InputMode::Trade => Self::QuickAction,
             crate::InputMode::SubTarget(_) => Self::QuickAction,
             crate::InputMode::Dialog(_) => Self::Dialog,
             crate::InputMode::DeliveryBox => Self::Dialog,

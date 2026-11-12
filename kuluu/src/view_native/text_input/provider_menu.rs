@@ -1600,6 +1600,9 @@ pub(super) mod tests {
         for context_change in [false, true] {
             let (providers, stack) = fixture();
             let mut app = dispatch_app(providers, stack);
+            // The confirm key opens Commands only for a player in a zone.
+            app.world_mut().resource_mut::<SceneState>().snapshot.stage =
+                kuluu_snapshot::Stage::InZone;
             if context_change {
                 app.world_mut()
                     .resource_mut::<SceneState>()
@@ -1648,7 +1651,7 @@ pub(super) mod tests {
             app.update();
             assert!(matches!(
                 app.world().resource::<InputMode>(),
-                InputMode::TargetAction(_)
+                InputMode::Menu(stack) if stack.commands.is_some()
             ));
         }
     }
