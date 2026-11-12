@@ -2972,6 +2972,13 @@
    "status": "different",
    "bead": "kuluu-next-cgwc",
    "evidence": "docs/epic-command-retrial-20261112.json"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Nameplates drawn in every frame while standing still",
+   "status": "different",
+   "bead": "kuluu-next-qpfa",
+   "evidence": "User recording 2026-11-12 13:09 of survey trial nat-pt1; measurement in the Bead"
   }
  ]
 }
