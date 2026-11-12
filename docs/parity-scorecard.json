@@ -1854,13 +1854,6 @@
    "evidence": "none"
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Help Desk: each row activated",
-   "status": "unverified",
-   "bead": "kuluu-next-1gsb",
-   "evidence": "none"
-  },
-  {
    "family": "slash-commands",
    "scenario": "/acmd, outdoors, no party or linkshell",
    "status": "missing",
@@ -2607,6 +2600,55 @@
    "scenario": "Support job change and equipment sets",
    "status": "unverified",
    "bead": "kuluu-next-v3fs",
+   "evidence": "none"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: per-row help lines",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: Q&A row with no keyword",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: Adventuring Primer browser",
+   "status": "missing",
+   "bead": "kuluu-next-p67v",
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: Mentor Search",
+   "status": "missing",
+   "bead": "kuluu-next-p67v",
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: support request list",
+   "status": "missing",
+   "bead": "kuluu-next-p67v",
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: mentor settings",
+   "status": "missing",
+   "bead": "kuluu-next-p67v",
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: Q&A keyword search",
+   "status": "unverified",
+   "bead": "kuluu-next-1gsb",
    "evidence": "none"
   }
  ]
