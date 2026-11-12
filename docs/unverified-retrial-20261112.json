@@ -10,7 +10,11 @@
   "ref-l99",
   "nat-l99",
   "ref-ab1",
-  "nat-ab1"
+  "nat-ab1",
+  "ref-fd1",
+  "nat-fd1",
+  "ref-fd2",
+  "nat-fd2"
  ],
  "reference_commit": "feca21f0",
  "game": "30261006_0",
@@ -184,6 +188,20 @@
    "native": "left edge, smaller, upright count",
    "status": "different",
    "bead": "kuluu-next-6iaa"
+  },
+  {
+   "scenario": "/attack <t> on a Tunnel Worm",
+   "reference": "engaged; battle menu (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check); HP/MP/TP gauge panel; red Target frame with 'Locked'; 'Unable to see the Tunnel Worm.'",
+   "native": "no change, self status 0, no line",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.16"
+  },
+  {
+   "scenario": "/targetbnpc",
+   "reference": "no target at 18 yalms and beside the worm",
+   "native": "selects the worm",
+   "status": "different",
+   "bead": "kuluu-next-nhp9"
   }
  ],
  "not_observed": [
@@ -195,6 +213,7 @@
  "fixture_changes": [
   "Both survey characters registered Home Point #2 in Northern San d'Oria; the first-registration lines will not repeat for them.",
   "Both survey characters are now White Mage level 99 (char_stats.mlvl, char_jobs.whm and genkai set to 99 by UPDATE; previous values 1, 1 and 50 saved in the artifacts directory). The Rhapsodies prompt appears at each login.",
-  "Correction: the Rhapsodies prompt did not repeat on the next login."
+  "Correction: the Rhapsodies prompt did not repeat on the next login.",
+  "Both survey characters now stand in West Ronfaure (I-7) beside a Tunnel Worm spawn."
  ]
 }

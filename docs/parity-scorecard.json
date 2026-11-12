@@ -3238,6 +3238,27 @@
    "status": "different",
    "bead": "kuluu-next-6iaa",
    "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Battle action menu rows after engaging",
+   "status": "missing",
+   "bead": "kuluu-next-bb9t",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target panel frame and Locked label while engaged",
+   "status": "different",
+   "bead": "kuluu-next-8gw8",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "/targetbnpc selects the nearest monster",
+   "status": "different",
+   "bead": "kuluu-next-nhp9",
+   "evidence": "docs/unverified-retrial-20261112.json"
   }
  ]
 }
