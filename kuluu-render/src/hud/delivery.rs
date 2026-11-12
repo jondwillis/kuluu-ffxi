@@ -528,6 +528,9 @@ pub fn first_free_slot(d: &DeliveryBoxState) -> Option<usize> {
 // ---------------------------------------------------------------------------
 
 use crate::hud::chrome::menu_frame;
+use crate::hud::exchange_panes::{
+    self, def_node, pane, BUTTON_PX, CELL_PX, DETAIL_PANE, GIL_FIELD_BG, GRID_PANE, LOWER_PANE,
+};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, transparent_placeholder};
 use crate::hud::menu_cell_art::{
@@ -602,8 +605,8 @@ impl BtnId {
     /// the grid's buttons, `stringdl` and `post2` for the lower pane's.
     fn origin(self) -> (f32, f32) {
         match self {
-            BtnId::Send => (143.0, 22.0),
-            BtnId::Cancel => (143.0, 56.0),
+            BtnId::Send => exchange_panes::OK_ORIGIN,
+            BtnId::Cancel => exchange_panes::CANCEL_ORIGIN,
             BtnId::RecipientOk | BtnId::Drop => (96.0, 56.0),
             BtnId::Exit | BtnId::Reject => (132.0, 56.0),
             BtnId::Take => (60.0, 56.0),
@@ -665,58 +668,12 @@ pub(crate) struct DeliveryRowBar(usize);
 
 const DETAIL_ROWS: usize = 8;
 
-// Pane rectangles at 1280x720 from the install's menu definitions: the grid
-// `delivery` and `post1`, the lower pane `stringdl` and `post2`, `money`,
-// and `iteminfo`. The list pane and the x origin of `iteminfo` are measured
-// in artifacts/nameplate-size-20261110/reference-v36-dbox d00-open.
-const GRID_PANE: (f32, f32, f32, f32) = (16.0, 48.0, 182.0, 94.0);
-const LOWER_PANE: (f32, f32, f32, f32) = (16.0, 144.0, 182.0, 94.0);
-const LIST_PANE: (f32, f32, f32, f32) = (200.0, 48.0, 182.0, 190.0);
-const GIL_PANE: (f32, f32, f32, f32) = (16.0, 240.0, 112.0, 56.0);
-const DETAIL_PANE: (f32, f32, f32, f32) = (130.0, 240.0, 366.0, 56.0);
 /// The staging counter and the send confirmation have no observed reference
 /// place yet; they sit under the panes.
 const EXTRAS_ORIGIN: (f32, f32) = (16.0, 300.0);
-const CELL_PX: f32 = 32.0;
-const CELL_PITCH_PX: f32 = 34.0;
-const CELL_ORIGIN: (f32, f32) = (7.0, 22.0);
-const BUTTON_PX: f32 = 34.0;
-const GIL_FIELD: (f32, f32, f32, f32) = (76.0, 7.0, 84.0, 16.0);
 const RECIPIENT_FIELD: (f32, f32, f32, f32) = (20.0, 26.0, 144.0, 24.0);
 const RECIPIENT_LABEL: (f32, f32) = (10.0, 7.0);
-const COIN_PX: f32 = 14.0;
-const GIL_FIELD_BG: Color = Color::srgba(0.62, 0.30, 0.40, 0.9);
 const RECIPIENT_FIELD_BG: Color = Color::srgba(0.0, 0.02, 0.35, 0.9);
-
-/// A child node at a menu definition's position. The definition counts from
-/// the frame's outer edge, and the frame's 1 px border moves children in.
-fn def_node(x: f32, y: f32, width: f32, height: f32) -> Node {
-    Node {
-        position_type: PositionType::Absolute,
-        left: Val::Px(x - 1.0),
-        top: Val::Px(y - 1.0),
-        width: Val::Px(width),
-        height: Val::Px(height),
-        ..default()
-    }
-}
-
-fn pane(
-    (x, y, width, height): (f32, f32, f32, f32),
-) -> (
-    Node,
-    BackgroundColor,
-    (BorderColor, crate::hud::chrome::PanelChrome),
-) {
-    let (mut node, fill, border) = menu_frame();
-    node.position_type = PositionType::Absolute;
-    node.left = Val::Px(x);
-    node.top = Val::Px(y);
-    node.width = Val::Px(width);
-    node.min_height = Val::Px(height);
-    node.padding = UiRect::ZERO;
-    (node, fill, border)
-}
 
 pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);
@@ -740,18 +697,11 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                 }
                 spawn_button(grid, BtnId::Send);
                 spawn_button(grid, BtnId::Cancel);
-                let (x, y, width, height) = GIL_FIELD;
                 grid.spawn((
                     DeliveryFrame(FrameId::GilField),
                     MenuCellFocus(false),
                     MenuCellCursor::Hidden,
-                    Node {
-                        border: UiRect::all(Val::Px(1.0)),
-                        justify_content: JustifyContent::FlexEnd,
-                        align_items: AlignItems::Center,
-                        padding: UiRect::right(Val::Px(4.0)),
-                        ..def_node(x, y, width, height)
-                    },
+                    exchange_panes::gil_amount_node(),
                     BorderColor::all(theme::CELL_EDGE),
                     BackgroundColor(GIL_FIELD_BG),
                 ))
@@ -759,14 +709,7 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                     menu_cell_art::spawn_art_layer(field, MenuCellArt::GilField);
                     spawn_text(field, Role::StagedGil, 12.0, theme::TEXT);
                 });
-                grid.spawn((
-                    crate::hud::gil_panel::GilCoin,
-                    Node {
-                        display: Display::None,
-                        ..def_node(x + width + 2.0, y + 1.0, COIN_PX, COIN_PX)
-                    },
-                    ImageNode::default(),
-                ));
+                exchange_panes::spawn_gil_unit(grid);
             });
 
             root.spawn(pane(LOWER_PANE)).with_children(|lower| {
@@ -818,23 +761,13 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                 }
             });
 
-            let (mut node, fill, border) = pane(LIST_PANE);
-            node.padding = UiRect::new(Val::Px(3.0), Val::Px(3.0), Val::Px(5.0), Val::Px(0.0));
-            node.row_gap = Val::Px(0.0);
-            root.spawn((node, fill, border)).with_children(|list| {
+            root.spawn(exchange_panes::list_pane()).with_children(|list| {
                 for i in 0..LIST_ROWS {
                     spawn_inv_row(list, i, placeholder.clone());
                 }
             });
 
-            let (x, y, width, height) = GIL_PANE;
-            root.spawn(Node {
-                position_type: PositionType::Absolute,
-                left: Val::Px(x),
-                top: Val::Px(y),
-                ..default()
-            })
-            .with_children(|gil| crate::hud::gil_panel::spawn_current_gil(gil, width, height));
+            exchange_panes::spawn_gil_pane(root);
 
             let (mut node, fill, border) = pane(DETAIL_PANE);
             node.flex_direction = FlexDirection::Row;
@@ -937,8 +870,7 @@ fn spawn_row_hidden(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: 
 
 /// A grid slot: the cell art, then the item icon and its stack count over it.
 fn spawn_slot_cell(p: &mut ChildSpawnerCommands, slot: usize, placeholder: Handle<Image>) {
-    let x = CELL_ORIGIN.0 + CELL_PITCH_PX * col_of(slot) as f32;
-    let y = CELL_ORIGIN.1 + CELL_PITCH_PX * row_of(slot) as f32;
+    let (x, y) = exchange_panes::slot_origin(slot);
     p.spawn((
         DeliveryFrame(FrameId::Cell(slot)),
         MenuCellFocus(false),

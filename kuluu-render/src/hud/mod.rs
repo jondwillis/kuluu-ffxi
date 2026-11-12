@@ -38,6 +38,7 @@ pub mod item_screen;
 pub mod item_ui;
 pub mod key_item_detail;
 pub mod list_view;
+mod exchange_panes;
 mod menu_cell_art;
 #[cfg(feature = "enhanced-shutdown-counter")]
 pub mod logout_countdown;
