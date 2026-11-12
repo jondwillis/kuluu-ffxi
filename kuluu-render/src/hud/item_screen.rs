@@ -11,7 +11,6 @@ use crate::hud::chrome::menu_frame;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_detail::{self, ItemMenuFocus, SortOptionId, SortOptions, SORT_OPTIONS};
-use crate::hud::item_grid;
 use crate::hud::item_ui::{self, cursor_prefix, text_font, theme};
 use crate::hud::list_view;
 use crate::hud::menu::{self, DynamicMenuRow, MenuRowActivated};
@@ -24,7 +23,6 @@ const DETAIL_ROWS: usize = 10;
 /// The label colour of the item Manual move picked (zdd19-items frame 15).
 const PICKED: Color = Color::srgb(1.0, 0.55, 0.40);
 
-use crate::hud::list_view::COMPACT_ICON_PX;
 
 const DETAIL_ICON_PX: f32 = 32.0;
 
@@ -578,59 +576,15 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
             // The reference draws all ten rows, empty slots included
             // (artifacts/kuluu-swr-alpha-20261101/c1.png).
             for i in 0..ITEM_LIST_ROWS {
-                list.spawn((
+                list_view::spawn_compact_item_row(
+                    list,
+                    placeholder.clone(),
                     ItemListRow(i),
-                    Button,
-                    Hovered::default(),
-                    list_view::compact_row_node(),
-                ))
-                .with_children(|row| {
-                    row.spawn((ItemRowBar(i), list_view::compact_row_bar()));
-                    row.spawn(list_view::compact_slot_plate())
-                        .with_children(|plate| {
-                            // The icon covers the whole slot, bevel included.
-                            plate
-                                .spawn((
-                                    ItemIcon(IconSlot::ListRow(i)),
-                                    Node {
-                                        position_type: PositionType::Absolute,
-                                        left: Val::Px(-1.0),
-                                        top: Val::Px(-2.0),
-                                        width: Val::Px(COMPACT_ICON_PX),
-                                        height: Val::Px(COMPACT_ICON_PX),
-                                        display: Display::None,
-                                        ..default()
-                                    },
-                                    ImageNode::new(placeholder.clone()),
-                                ))
-                                .with_children(|icon| {
-                                    let placement = Node {
-                                        position_type: PositionType::Absolute,
-                                        left: Val::Px(0.0),
-                                        top: Val::Px(-2.0),
-                                        display: Display::None,
-                                        ..default()
-                                    };
-                                    item_grid::spawn_stack_count(
-                                        icon,
-                                        (
-                                            ItemText(ItemRole::ListBadge(i)),
-                                            item_grid::CompactStackCount,
-                                        ),
-                                        placement,
-                                    );
-                                });
-                        });
-                    row.spawn(list_view::row_label_clip()).with_children(|col| {
-                        col.spawn((
-                            ItemText(ItemRole::ListRowText(i)),
-                            Text::new(""),
-                            text_font(13.0),
-                            TextColor(theme::TEXT),
-                            list_view::row_label_layout(),
-                        ));
-                    });
-                });
+                    ItemRowBar(i),
+                    ItemIcon(IconSlot::ListRow(i)),
+                    ItemText(ItemRole::ListBadge(i)),
+                    ItemText(ItemRole::ListRowText(i)),
+                );
             }
         });
         // The scrollbar overlays the frame edge, leaving the label column its full width.

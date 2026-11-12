@@ -286,61 +286,19 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             ))
             .with_children(|list| {
                 for slot in 0..list_view::LIST_ROWS {
-                    list.spawn((
+                    list_view::spawn_compact_item_row(
+                        list,
+                        placeholder.clone(),
                         StorageRow {
                             pane,
                             slot,
                             selection: None,
                         },
-                        Button,
-                        Hovered::default(),
-                        list_view::compact_row_node(),
-                    ))
-                    .with_children(|row| {
-                        row.spawn((RowBar { pane, slot }, list_view::compact_row_bar()));
-                        row.spawn(list_view::compact_slot_plate())
-                            .with_children(|plate| {
-                                plate
-                                    .spawn((
-                                        RowIcon { pane, slot },
-                                        Node {
-                                            position_type: PositionType::Absolute,
-                                            left: Val::Px(-1.0),
-                                            top: Val::Px(-2.0),
-                                            width: Val::Px(list_view::COMPACT_ICON_PX),
-                                            height: Val::Px(list_view::COMPACT_ICON_PX),
-                                            ..default()
-                                        },
-                                        ImageNode::new(placeholder.clone()),
-                                    ))
-                                    .with_children(|icon| {
-                                        super::item_grid::spawn_stack_count(
-                                            icon,
-                                            (
-                                                RowCount { pane, slot },
-                                                super::item_grid::CompactStackCount,
-                                            ),
-                                            Node {
-                                                position_type: PositionType::Absolute,
-                                                left: Val::Px(0.0),
-                                                top: Val::Px(-2.0),
-                                                display: Display::None,
-                                                ..default()
-                                            },
-                                        );
-                                    });
-                            });
-                        row.spawn(list_view::row_label_clip())
-                            .with_children(|label| {
-                                label.spawn((
-                                    RowLabel { pane, slot },
-                                    Text::new(""),
-                                    text_font(13.0),
-                                    TextColor(theme::TEXT),
-                                    list_view::row_label_layout(),
-                                ));
-                            });
-                    });
+                        RowBar { pane, slot },
+                        RowIcon { pane, slot },
+                        RowCount { pane, slot },
+                        RowLabel { pane, slot },
+                    );
                 }
             });
     }
