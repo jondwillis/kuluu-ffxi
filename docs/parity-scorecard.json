@@ -2377,6 +2377,55 @@
    "status": "different",
    "bead": "kuluu-next-vtci",
    "evidence": "Paired frames, survey trials ref-j1 and nat-j1, 2026-11-11 (kuluu-next-vtci)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Items: action rows for an equipment piece",
+   "status": "different",
+   "bead": "kuluu-next-ziwc",
+   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11 (kuluu-next-ziwc)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Items: list, detail card and help text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Job Traits list",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11 (kuluu-next-zdd.29 comment)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Job Abilities list and recast box",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11 (kuluu-next-zdd.29 comment)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Weapon Skills empty list",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11 (kuluu-next-zdd.29 comment)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Map > Wide Scan",
+   "status": "unverified",
+   "bead": "kuluu-next-eww3.6",
+   "evidence": "none"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Search > Area results",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.7",
+   "evidence": "none"
   }
  ]
 }
