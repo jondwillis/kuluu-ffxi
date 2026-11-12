@@ -71,8 +71,8 @@
  },
  "seen_on_self": "After /away the player's own overhead icon changed from the new-adventurer mark to the away mark, and back after /online. While /anon was on the player's own name was drawn blue (paired trial). /displayhead changed nothing in the frame; the character wore no headgear.",
  "limits": [
-  "The two-client view covers /anon and /away only, between two level 1 characters.",
-  "The character has no mentor status and wears no headgear.",
+  "The two-client view covers /anon, /away and /displayhead, between two level 1 characters on the trial server.",
+  "The characters have no mentor status. /mentor sent its packet and the server kept the flag down.",
   "Upper-case words, a set form sent twice for /mentor, and /seacom line numbers above 4 were not tried.",
   "Which moment the time in the search comment packet marks is unobserved; the comment type and the two ff 0f words were not varied.",
   "Whether the comment text survives a relaunch is unobserved."
@@ -1902,7 +1902,7 @@
   ],
   "failed": [],
   "not_compared": [
-   "/displayhead and /mentor between two clients: the characters wear no headgear and have no mentor status.",
+   "/mentor between two clients: the characters have no mentor status.",
    "The search comment as another client reads it.",
    "Chat colours other than the title and examine lines."
   ],
@@ -1912,12 +1912,13 @@
    "With the title line added, the player's own s2c 0x0CA at zone entry printed a title line the reference does not print. The line now skips a message whose own bit is set; a native login shows the reference's four lines."
   ],
   "paired": {
-   "trials": "reference-v75-pair-social with native-v191-pair-social (rerun of reference-v74 with native-v190), then native-v192-login-title",
+   "trials": "reference-v75-pair-social with native-v191-pair-social (rerun of reference-v74 with native-v190), then native-v192-login-title; headgear pairs reference-v76-head-a with native-v193-head-a and reference-v77-head-b with native-v194-head-b",
    "matched": [
     "Both directions: the other client's plate turns blue for /anon, takes the away mark for /away, shows both together and clears each alone. Each client's own plate shows the same.",
     "chars.settings read 4, 6, 2, 0 for the character that sent the lines, in both clients.",
     "/check on the other player: the bar shows the name and 'Lv.1 Warrior', or question marks for an anonymous target; the log gains the title line; the checked client prints the examine line in the same colour.",
-    "Both exit 0, both character rows restored, chars.settings 0 at the end."
+    "Both exit 0, both character rows restored, chars.settings 0 at the end.",
+    "/displayhead with a worn Bronze Cap: the wearer's own model hides and shows the cap with the same lines; the watcher keeps seeing the cap (see headgear)."
    ],
    "different": [
     "The check window: the reference puts the equipment grid at the top left under the bar, starts the cursor on View Wares and shows an empty help panel above the log. The native client centres the grid, starts on the main weapon and shows its help under the grid."
@@ -1943,5 +1944,12 @@
     "The window's cursor start and placement were seen but are outside this record."
    ]
   }
+ },
+ "headgear": {
+  "trials": "reference-v76-head-a with native-v193-head-a (the reference wears the item), reference-v77-head-b with native-v194-head-b (the native client wears it)",
+  "setup": "Shadecheck received one Bronze Cap (12448) through the trial server's GM !additem and wore it. The wearer sent /displayhead, /displayhead, /displayhead off, /displayhead on. The item was taken off and deleted afterwards; the character's inventory, equipment, look and settings rows equal their state before the trials.",
+  "wearer": "The reference hid the cap on its own model while the flag was raised and showed it again when lowered. The server answered each change with s2c 0x051 whose head model read 0 while hidden and 0x100F while shown, s2c 0x009 message 261 or 260, and s2c 0x0B4.",
+  "watcher": "The reference kept drawing the other player's cap through every change. It received s2c 0x00D with update mask 0x04 and the same bytes for hidden and shown; no look data came with it. Whether a retail server sends more is unobserved.",
+  "native": "The native client matched both roles: its own cap hid and returned with the same four lines, and the watched player's cap stayed drawn. chars.settings read 134217728 while hidden and 0 while shown in both clients."
  }
 }
