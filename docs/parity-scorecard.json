@@ -1,0 +1,1877 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-obdg.1",
+ "method": "One row per player-visible behaviour. matched needs a paired trial on the baseline profile. parity = matched / in-scope rows; excluded rows are out of scope. coverage = non-matched in-scope rows that name an open Bead / non-matched in-scope rows.",
+ "limits": [
+  "Seeded from one survey session; most rows rest on one trial.",
+  "Slash-command rows cover the no-argument outdoor case only; emote rows compare chat text, not motion.",
+  "Rows are not weighted by player frequency.",
+  "Families absent from this file are unsurveyed, not matched; the row set is not a complete feature list.",
+  "Reference chat text in the sweep lost a leading letter and a space to control-byte stripping; emote rows compare text with spaces removed.",
+  "The /cry row is counted as matched: the reference adapter text lacks the apostrophe, which is treated as the same stripping artefact."
+ ],
+ "identity": {
+  "reference_commit": "feca21f0",
+  "game": "30261006_0",
+  "reference_profile": "baseline",
+  "native_commit": "82ddb9c plus uncommitted HUD edits from another session",
+  "date": "2026-11-11"
+ },
+ "rows": [
+  {
+   "family": "slash-commands",
+   "scenario": "/ver with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/assistj with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/assiste with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/chatmode with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/nominate with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/vote with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/volunteer with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/random with no argument, outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/translate with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/macro with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/befriend with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/attack with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.16",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/attackoff with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/target with no argument, outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/targetpc with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.10",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/targetnpc with no argument, outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/targetbnpc with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.10",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/targetopp with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.10",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/assist with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/item with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/itemsearch with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equip with no argument, outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/magic with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/weaponskill with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/monsterskill with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mount with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ninjutsu with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/song with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/jobability with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/pet with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bstpet with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/recast with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/returnfaith with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/returntrust with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/heal with no argument, outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sit with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sitchair with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/jump with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/fish with no argument, outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dig with no argument, outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/help with no argument, outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dismount with no argument, outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/shoot with no argument, outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/check with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.5",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/checkname with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/checkparam with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/search with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/friendlist with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/blacklist with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mutelist with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/playtime with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/clock with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.2",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/keyitem with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/quest with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mission with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/map with no argument, outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/regionmap with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/besiegemap with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/campaignmap with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/colonizationmap with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/supportdesk with no argument, outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/partycmd with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/alliancecmd with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/join with no argument, outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/decline with no argument, outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/automove with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.10",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/follow with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/lockon with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.10",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/invite with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/autogroup with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/recruit with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/recruitlist with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/partyrequestcmd with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/anonymous with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/displayhead with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/hidefaith with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/hidetrust with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/emotefaith with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/emotetrust with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/autotarget with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/online with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/away with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/hide with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/names with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ignorepet with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ignorefaith with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ignoretrust with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/areaeffect with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/partyinfo with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bank with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.2",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/locker with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.8",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/storage with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.8",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/satchel with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.8",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sack with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.8",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/case with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.8",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.8",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe2 with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe3 with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe4 with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe5 with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe6 with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe7 with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wardrobe8 with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.8",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/recycle with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.8",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bank2 with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.8",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mailbox with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.8",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/layout with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/remodel with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/garden with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/furcc with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/layoutctrl with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/statusparty with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/focustarget with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.10",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/statustimer with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/groundtargetst with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/targetcharaeffect with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/jobmasterdisp with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/quarry with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.14",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/scout with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.14",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sprint with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.14",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/seacom with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/seacomup with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/yellsw with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/assistjsw with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/assistesw with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mentor with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/blockaid with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/blockhelp with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/battlebgm with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bellsw with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mutebgm with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mutese with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/lockstyle with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/lockstyleset with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/lastsynth with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equipset with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/timestamp with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/guide with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.9",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/primer with no argument, outdoors",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.9",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bell with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/point with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bow with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/salute with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/kneel with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/laugh with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/cry with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/no with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/nod with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/wave with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/goodbye with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/welcome with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/joy with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/cheer with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/clap with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/praise with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/smile with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/poke with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/slap with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/stagger with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sigh with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/comfort with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/surprised with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/amazed with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/stare with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/blush with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/angry with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/disgusted with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/muted with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/doze with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/panic with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/grin with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dance with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dance1 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dance2 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dance3 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dance4 with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/think with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/fume with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/doubt with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sulk with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/psych with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/huh with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/shocked with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/hurray with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/toss with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/aim with no argument, outdoors",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/jobemote with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111.json"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Status",
+   "status": "different",
+   "bead": "kuluu-next-6cdn",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Equipment",
+   "status": "unverified",
+   "bead": "kuluu-next-eww3.6",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Magic",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.29",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Items",
+   "status": "unverified",
+   "bead": "kuluu-next-eww3.6",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Synthesis",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Abilities",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.29",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Party",
+   "status": "different",
+   "bead": "kuluu-next-zdd.6",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Trade",
+   "status": "unverified",
+   "bead": "kuluu-next-1fs",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Search",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.7",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Region Info",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.6",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Map",
+   "status": "unverified",
+   "bead": "kuluu-next-eww3.6",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Missions",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Quests",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Key Items",
+   "status": "unverified",
+   "bead": "kuluu-next-7m8.30.4.1",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row View House",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.27",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Bazaar",
+   "status": "missing",
+   "bead": "kuluu-next-rutj",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Macros",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Config",
+   "status": "different",
+   "bead": "kuluu-next-vxne",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Help Desk",
+   "status": "unverified",
+   "bead": "kuluu-next-1gsb",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Current Time",
+   "status": "different",
+   "bead": "kuluu-next-y4cz",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Communication",
+   "status": "different",
+   "bead": "kuluu-next-gw6l",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Shut Down",
+   "status": "unverified",
+   "bead": "kuluu-next-s2wv",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu row Log Out",
+   "status": "unverified",
+   "bead": "kuluu-next-s2wv",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "config",
+   "scenario": "Config page Gameplay opens with reference fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.1",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "config",
+   "scenario": "Config page Chat Filters opens with reference fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "config",
+   "scenario": "Config page Font Colors opens with reference fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "config",
+   "scenario": "Config page Windows opens with reference fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "config",
+   "scenario": "Config page Log opens with reference fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "config",
+   "scenario": "Config page Misc. opens with reference fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "config",
+   "scenario": "Config page Misc. 2 opens with reference fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "config",
+   "scenario": "Config page Misc. 3 opens with reference fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "config",
+   "scenario": "Config page Misc. 4 opens with reference fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "config",
+   "scenario": "Config page Effects opens with reference fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "config",
+   "scenario": "Config page Mouse/Cam. opens with reference fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "config",
+   "scenario": "Config page Global opens with reference fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "config",
+   "scenario": "Config category list rows and help text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "party-menu",
+   "scenario": "Party submenu rows",
+   "status": "different",
+   "bead": "kuluu-next-zdd.6",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "party-menu",
+   "scenario": "Seek Party toggles the seek flag",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.6",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List window",
+   "status": "different",
+   "bead": "kuluu-next-9c7g",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List row",
+   "status": "missing",
+   "bead": "kuluu-next-gw6l",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "combat",
+   "scenario": "Tab selects the nearest actor",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "combat",
+   "scenario": "Engage out of range, then auto-attack in range",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "combat",
+   "scenario": "Hit, miss, skill-rise, defeat and EXP line text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "combat",
+   "scenario": "Lock-on forward input steers to target",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "combat",
+   "scenario": "/heal rests and stands",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "combat",
+   "scenario": "/attack <t> with a selected target",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.16",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "combat",
+   "scenario": "Combat log colours by message class",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "combat",
+   "scenario": "Skill-name case in skill-rise lines",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target panel rows while engaged",
+   "status": "different",
+   "bead": "kuluu-next-8gw8",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "combat",
+   "scenario": "Mob action menu presentation and rows",
+   "status": "different",
+   "bead": "kuluu-next-eww3.4",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "combat",
+   "scenario": "Lock-on camera distance and pitch",
+   "status": "unverified",
+   "bead": "kuluu-next-wws.1",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill use and result",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.29.1",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "combat",
+   "scenario": "Loot and treasure pool",
+   "status": "unverified",
+   "bead": "kuluu-next-6asw",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "combat",
+   "scenario": "Player defeat and return",
+   "status": "unverified",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "chat",
+   "scenario": "Say line colour and format",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "chat",
+   "scenario": "Tell, shout, party, emote colours",
+   "status": "different",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "chat",
+   "scenario": "Incoming tell format",
+   "status": "different",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC dialogue line text and continue marker",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "npc",
+   "scenario": "HUD elements hidden during dialogue",
+   "status": "different",
+   "bead": "kuluu-next-yv5j",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "npc",
+   "scenario": "One dialogue line shown at a time",
+   "status": "different",
+   "bead": "kuluu-next-yv5j",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target highlight on selection",
+   "status": "different",
+   "bead": "kuluu-next-zft9",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Escape from action menu keeps target",
+   "status": "different",
+   "bead": "kuluu-next-pso6",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/check <t> on a player",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.16",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Nameplates stay visible with menus open",
+   "status": "different",
+   "bead": "kuluu-next-079e",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Travel menus",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Records of Eminence and Unity",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.21",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Ranged attacks and pet commands",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Merit, job point and master level menus",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.23",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Mog House services",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Job-specific interfaces",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Level Sync, alliance, treasure pool",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Instanced content reachability",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Linkshell with a pearl",
+   "status": "unverified",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Job change and equipment sets",
+   "status": "unverified",
+   "bead": "kuluu-next-v3fs",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Audio events",
+   "status": "unverified",
+   "bead": "kuluu-next-zm81",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Skillchain, burst, level-up",
+   "status": "unverified",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Help Desk rows",
+   "status": "unverified",
+   "bead": "kuluu-next-1gsb",
+   "evidence": "none"
+  }
+ ]
+}
