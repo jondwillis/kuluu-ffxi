@@ -62,6 +62,46 @@
    "native": "no panel",
    "status": "missing",
    "bead": "kuluu-next-2mo6"
+  },
+  {
+   "scenario": "First person with another character at the camera",
+   "reference": "head drawn see-through",
+   "native": "head drawn solid",
+   "status": "different",
+   "bead": "kuluu-next-uz2z"
+  },
+  {
+   "scenario": "Zoom keys and first-person round trip",
+   "reference": "'.' in, ',' out to a far limit; distance restored after V, V",
+   "native": "zoom-out limit looks much shorter; camera closer after V, V",
+   "status": "unverified (single frames, unmatched poses)",
+   "bead": "kuluu-next-wws.1"
+  },
+  {
+   "scenario": "F7 to F12 from no target",
+   "reference": "F7 own character; F8 and F10 the NPC Anieuvansand; F9, F11, F12 nothing visible",
+   "native": "no key selects anything",
+   "status": "missing",
+   "bead": "kuluu-next-m3lx"
+  },
+  {
+   "scenario": "F, then Enter",
+   "reference": "'Log Window' title and help; ten rows; Enter: full-screen log with tab strip",
+   "native": "ten rows with outline, no title or help; Enter: about 24 rows, no tabs",
+   "status": "different",
+   "bead": "kuluu-next-0v2r"
+  },
+  {
+   "scenario": "H from the world state",
+   "reference": "character kneels; H again stands",
+   "native": "same",
+   "status": "matched"
+  },
+  {
+   "scenario": "Space from the world state",
+   "reference": "no menu state change",
+   "native": "opens the chat line 'Say>'",
+   "status": "lead only; the reference frame was not checked for a chat line"
   }
  ],
  "not_observed": [

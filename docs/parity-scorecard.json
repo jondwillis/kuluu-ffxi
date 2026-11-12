@@ -3035,6 +3035,48 @@
    "status": "missing",
    "bead": "kuluu-next-2mo6",
    "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "First person: an actor standing at the camera is drawn see-through",
+   "status": "different",
+   "bead": "kuluu-next-uz2z",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Third-person zoom-out limit and distance after a first-person round trip",
+   "status": "unverified",
+   "bead": "kuluu-next-wws.1",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "targeting",
+   "scenario": "F7, F8 and F10 select a target from no target",
+   "status": "missing",
+   "bead": "kuluu-next-m3lx",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "chat",
+   "scenario": "F opens Log Window mode with title and help line",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "chat",
+   "scenario": "Enter in Log Window mode opens the full-screen log with a tab strip",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "chat",
+   "scenario": "H toggles healing (kneel) from the world state",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json"
   }
  ]
 }
