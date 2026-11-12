@@ -45,9 +45,11 @@ const ROW_HELP: [(&str, &str, &str); 7] = [
     ("Remodel", "Remodel", "Change house style."),
 ];
 
-/// Rows the reference drew dim for a level 1 character in its own Bastok
-/// house. The conditions that enable them are not observed.
-const DIM_ROWS: [&str; 3] = ["Layout", "Open Mog", "Remodel"];
+/// Rows the reference drew dim in a house outside the player's home nation.
+/// In a home nation house only Remodel was dim
+/// (docs/mog-house-row-availability-observations.json).
+const AWAY_DIM_ROWS: [&str; 3] = ["Layout", "Open Mog", "Remodel"];
+const HOME_DIM_ROWS: [&str; 1] = ["Remodel"];
 
 /// Help bar content for the focused Mog House menu row: title and line.
 #[derive(Resource, Debug, Default, PartialEq)]
@@ -122,14 +124,19 @@ pub fn spawn_mog_house_menu(mut commands: Commands) {
 }
 
 /// The rows of the menu, with the rows the reference drew dim disabled.
-fn menu_rows(choices: &[String], cursor: Option<usize>) -> MenuList {
+fn menu_rows(choices: &[String], cursor: Option<usize>, home_house: bool) -> MenuList {
+    let dim: &[&str] = if home_house {
+        &HOME_DIM_ROWS
+    } else {
+        &AWAY_DIM_ROWS
+    };
     MenuList {
         question: None,
         rows: choices
             .iter()
             .take(MOG_MENU_ROWS)
             .map(|label| MenuListRow {
-                enabled: !DIM_ROWS.contains(&label.as_str()),
+                enabled: !dim.contains(&label.as_str()),
                 ..MenuListRow::new(label.as_str())
             })
             .collect(),
@@ -165,7 +172,7 @@ fn update_mog_house_menu(
     };
     let choices: &[String] = frame.map(|dialog| dialog.choices.as_slice()).unwrap_or(&[]);
     for (mut node, mut list) in &mut windows {
-        let want = frame.map(|_| menu_rows(choices, cursor));
+        let want = frame.map(|_| menu_rows(choices, cursor, snap.mog_house_in_home_nation()));
         menu_list::present(&mut node, &mut list, want);
     }
 
@@ -184,18 +191,19 @@ mod tests {
     #[test]
     fn the_cursor_row_has_focus_and_the_dim_rows_are_disabled() {
         let choices: Vec<String> = ["Storage", "Layout"].map(String::from).into();
-        let list = menu_rows(&choices, Some(1));
+        let list = menu_rows(&choices, Some(1), false);
         assert_eq!(list.cursor, Some(1));
         assert!(list.focused);
         assert!(list.rows[0].enabled);
         assert!(!list.rows[1].enabled);
-        assert!(!menu_rows(&choices, None).focused);
+        assert!(!menu_rows(&choices, None, false).focused);
+        assert!(menu_rows(&choices, Some(1), true).rows[1].enabled);
     }
 
     #[test]
     fn a_frame_longer_than_the_slots_is_clipped() {
         let choices = vec!["Storage".to_string(); MOG_MENU_ROWS + 2];
-        assert_eq!(menu_rows(&choices, None).rows.len(), MOG_MENU_ROWS);
+        assert_eq!(menu_rows(&choices, None, false).rows.len(), MOG_MENU_ROWS);
     }
 
     #[test]

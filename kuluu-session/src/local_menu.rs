@@ -210,6 +210,8 @@ enum Action {
         quantity: u32,
     },
     Stub(&'static str),
+    /// A row the reference draws dim: the menu stays as it is.
+    Inert,
 }
 
 struct Menu {
@@ -277,6 +279,8 @@ pub struct LocalMenuSession {
     suspended: bool,
     job_info: Option<JobInfoState>,
     container_caps: Option<Vec<u16>>,
+    /// The Mog House is in a city of the player's home nation.
+    home_house: bool,
     /// Snapshot behind the open box-content menu, so slot submenus can offer
     /// a Back row without re-querying the server.
     delivery: Option<(DeliveryBoxNo, [Option<DeliveryItem>; pbx::SLOT_COUNT])>,
@@ -392,7 +396,13 @@ impl LocalMenuSession {
     ) -> DialogState {
         self.job_info = job_info;
         self.container_caps = container_caps.map(<[u16]>::to_vec);
-        self.open_root(mog_menu())
+        self.open_root(mog_menu(self.home_house))
+    }
+
+    /// Records whether the Mog House is in a city of the player's home
+    /// nation. The next Mog Menu enables Layout and Open Mog only there.
+    pub fn set_home_house(&mut self, home_house: bool) {
+        self.home_house = home_house;
     }
 
     /// The box-content menu, rendered once the 0x04D open flow settles: one row
@@ -669,6 +679,7 @@ impl LocalMenuSession {
                 notice,
                 frame: frame(self.levels.last().expect("menu still active")),
             },
+            Action::Inert => Advance::Frame(frame(self.levels.last().expect("menu still active"))),
         }
     }
 
@@ -742,29 +753,34 @@ fn areas_menu(exit_bit: u8) -> Menu {
 
 /// The root has seven rows and no Cancel row in the pinned reference
 /// (artifacts/nameplate-size-20261110/reference-v30-mh). Escape closes it.
-fn mog_menu() -> Menu {
+fn mog_menu(home_house: bool) -> Menu {
+    // The reference draws Layout and Open Mog dim outside the home nation and
+    // Remodel dim in both observed houses
+    // (docs/mog-house-row-availability-observations.json).
+    let home_only = |notice| {
+        if home_house {
+            Action::Stub(notice)
+        } else {
+            Action::Inert
+        }
+    };
     let rows = vec![
         (STORAGE_ROW.to_string(), Action::OpenStorageList),
         (DELIVERY_BOX_ROW.to_string(), Action::OpenDeliveryBox),
         (CHANGE_JOBS_ROW.to_string(), Action::OpenJobType),
         (
             GARDENING_ROW.to_string(),
-            Action::Stub("Gardening is not yet implemented — tracked as kuluu-jdwl."),
+            Action::Stub("Gardening is not available in this client yet."),
         ),
-        // Retail disables Layout/Open Mog House in a rent-a-room (non-home-nation
-        // MH); once implemented, gate them on that rule rather than stubbing.
         (
             LAYOUT_ROW.to_string(),
-            Action::Stub("Layout is not yet implemented — tracked as kuluu-6a0."),
+            home_only("Layout is not available in this client yet."),
         ),
         (
             OPEN_MOG_HOUSE_ROW.to_string(),
-            Action::Stub("Open Mog House is not yet implemented — tracked as kuluu-6a0."),
+            home_only("Open Mog is not available in this client yet."),
         ),
-        (
-            REMODEL_ROW.to_string(),
-            Action::Stub("Remodel is not yet implemented — tracked as kuluu-6a0."),
-        ),
+        (REMODEL_ROW.to_string(), Action::Inert),
     ];
     Menu {
         npc_id: MOG_MENU_ID,
@@ -1089,6 +1105,33 @@ mod tests {
         let back = s.pop().expect("storage backs out to the root");
         assert_eq!(back.choices, root.choices);
         assert!(s.pop().is_none(), "back at the root");
+    }
+
+    #[test]
+    fn layout_and_open_mog_answer_only_in_a_home_nation_house() {
+        for home in [false, true] {
+            let mut s = LocalMenuSession::new();
+            s.set_home_house(home);
+            let root = s.open_mog_menu(Some(job_info()), None);
+            for row in [LAYOUT_ROW, OPEN_MOG_HOUSE_ROW] {
+                match pick(&mut s, &root, row) {
+                    Advance::Stub { notice, frame } if home => {
+                        assert!(!notice.contains("kuluu"), "{notice}");
+                        assert_eq!(frame.choices, root.choices);
+                    }
+                    Advance::Frame(frame) if !home => assert_eq!(frame.choices, root.choices),
+                    other => panic!("{row} home={home}: {other:?}"),
+                }
+            }
+            assert!(matches!(
+                pick(&mut s, &root, REMODEL_ROW),
+                Advance::Frame(frame) if frame.choices == root.choices
+            ));
+            assert!(matches!(
+                pick(&mut s, &root, GARDENING_ROW),
+                Advance::Stub { .. }
+            ));
+        }
     }
 
     /// Every Cancel row is the same action as Esc: one level, not the world.

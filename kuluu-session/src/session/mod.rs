@@ -141,6 +141,8 @@ struct SelfMogState {
     in_myroom: bool,
     mh_2f_unlocked: Option<bool>,
     job_info: Option<crate::state::JobInfoState>,
+    /// Home nation from the last s2c 0x061.
+    nation: Option<u8>,
     /// Per-container capacities from the last 0x01C ITEM_MAX, indexed by LSB
     /// CONTAINER_ID; gates which storage rows the Mog Menu offers.
     container_caps: Option<[u16; decode::ItemMax::CONTAINER_COUNT]>,
@@ -1991,6 +1993,7 @@ fn handle_sub_packet(
                         main_job: cs.mjob_no,
                     });
                 }
+                mog.nation = Some(cs.nation);
                 let _ = event_tx.send(AgentEvent::CharStatsUpdated {
                     stats: crate::state::CharStatsRaw {
                         hp_max: cs.hp_max,
@@ -4983,6 +4986,10 @@ async fn keepalive_loop(
                                     },
                                 });
                             }
+                            local_menu.set_home_house(kuluu_snapshot::mog_house_is_home(
+                                Some(current_zone_id),
+                                mog.nation,
+                            ));
                             let dialog = local_menu
                                 .open_mog_menu(mog.job_info, mog.container_caps.as_ref().map(|c| c.as_slice()));
                             let _ = event_tx.send(AgentEvent::EventDialog { dialog });
@@ -5514,6 +5521,10 @@ async fn keepalive_loop(
                                 // Server events own the dialog surface; LSB also
                                 // blocks 0x05E/0x100 while InEvent.
                                 if dialog_session.active_end().is_none() {
+                                    local_menu.set_home_house(kuluu_snapshot::mog_house_is_home(
+                                        Some(current_zone_id),
+                                        mog.nation,
+                                    ));
                                     let dialog = local_menu
                                         .open_mog_menu(mog.job_info, mog.container_caps.as_ref().map(|c| c.as_slice()));
                                     let _ = event_tx.send(AgentEvent::EventDialog { dialog });

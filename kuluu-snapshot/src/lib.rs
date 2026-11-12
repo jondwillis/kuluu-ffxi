@@ -1488,11 +1488,35 @@ impl SceneSnapshot {
         self.myroom.is_some()
     }
 
+    /// Inside a Mog House in a city of the player's home nation. The Layout
+    /// and Open Mog rows are available only there
+    /// (docs/mog-house-row-availability-observations.json).
+    pub fn mog_house_in_home_nation(&self) -> bool {
+        self.self_in_mog_house()
+            && mog_house_is_home(self.zone_id, self.stats.as_ref().map(|stats| stats.nation))
+    }
+
     /// Inside a Mog House that belongs to another character. An unknown
     /// owner counts as the player's own.
     pub fn self_in_another_mog_house(&self) -> bool {
         self.self_in_mog_house() && self.mh_guest == Some(true)
     }
+}
+
+/// The nation of a starting city zone: 0 San d'Oria, 1 Bastok, 2 Windurst.
+pub fn city_nation(zone_id: u16) -> Option<u8> {
+    match zone_id {
+        230..=233 => Some(0),
+        234..=237 => Some(1),
+        238..=242 => Some(2),
+        _ => None,
+    }
+}
+
+/// True when `zone_id` is a city of `nation`. An unknown zone or nation is
+/// not home.
+pub fn mog_house_is_home(zone_id: Option<u16>, nation: Option<u8>) -> bool {
+    nation.is_some() && zone_id.and_then(city_nation) == nation
 }
 
 /// s2c 0x00A myroom cluster; `model` is an interior model id, not a zone id —
@@ -2933,6 +2957,17 @@ mod tests {
                 assert_eq!(bytes, TRANSPORT_POSTCARD);
             }
         }
+    }
+
+    #[test]
+    fn a_mog_house_is_home_only_in_a_city_of_the_home_nation() {
+        assert!(mog_house_is_home(Some(231), Some(0)));
+        assert!(mog_house_is_home(Some(235), Some(1)));
+        assert!(mog_house_is_home(Some(241), Some(2)));
+        assert!(!mog_house_is_home(Some(235), Some(0)));
+        assert!(!mog_house_is_home(Some(245), Some(0)), "Jeuno");
+        assert!(!mog_house_is_home(Some(231), None));
+        assert!(!mog_house_is_home(None, Some(0)));
     }
 
     #[test]

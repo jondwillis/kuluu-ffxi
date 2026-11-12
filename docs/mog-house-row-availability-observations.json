@@ -1,0 +1,32 @@
+{
+  "bead": "kuluu-next-smjg.5",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game": "30261006_0",
+    "profile": "baseline, 1280x720"
+  },
+  "observed": [
+    {
+      "trial": "reference-v30-mh in artifacts/nameplate-size-20261110 (2026-11-10)",
+      "character": "Shadecheck, level 1 Warrior, nation San d'Oria (the reference Profile page reads Nation: San d'Oria in trial reference-v86-status)",
+      "house": "own Mog House entered from Bastok Markets",
+      "rows": "Storage, Delivery Box, Change Jobs and Gardening are bright. Layout, Open Mog and Remodel are dim."
+    },
+    {
+      "trial": "ref-q2 in artifacts/parity-survey-20261111 (2026-11-11)",
+      "character": "Surveyref, nation San d'Oria",
+      "house": "own Mog House in Northern San d'Oria",
+      "rows": "Layout and Open Mog are bright and answer Enter. Remodel is dim."
+    }
+  ],
+  "rule": "Layout and Open Mog are available in a Mog House in a city of the player's home nation. Remodel was dim in both houses.",
+  "uncertain": [
+    "The rule is the simplest one that fits two houses of two characters of one nation. Level, rank and house ownership were not varied.",
+    "The conditions that enable Remodel are not observed.",
+    "Enter on a dim row was not driven in these trials. The native client keeps the menu as it is and prints nothing."
+  ],
+  "native": {
+    "home_house": "The zone is a city of the nation in the self stat block (s2c 0x061).",
+    "not_implemented": "Gardening, Layout and Open Mog print one plain notice line when they are available. Their windows are tracked in kuluu-next-smjg.5."
+  }
+}
