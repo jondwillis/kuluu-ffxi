@@ -34,7 +34,8 @@ pub use codec::{
     build_subpacket_auc_info, build_subpacket_auc_lot_cancel, build_subpacket_auc_lot_check,
     build_subpacket_auc_lot_in, build_subpacket_auc_work_check, build_subpacket_bazaar_buy,
     build_subpacket_bazaar_exit, build_subpacket_bazaar_list, build_subpacket_buffcancel,
-    build_subpacket_camp, build_subpacket_emote_list_req, build_subpacket_style_lock, build_subpacket_equip_inspect,
+    build_subpacket_camp, build_subpacket_emote_list_req, build_subpacket_item_search,
+    build_subpacket_style_lock, build_subpacket_equip_inspect,
     build_subpacket_equip_set, build_subpacket_fishing, build_subpacket_item_move,
     build_subpacket_item_stack, build_subpacket_item_use, build_subpacket_motion,
     build_subpacket_myroom_job, build_subpacket_pbx, build_subpacket_reqlogout,
@@ -130,7 +131,7 @@ pub enum CharSelection {
 
 /// Self Mog House / job state the send loop needs synchronously for the local
 /// menus (the folded `SessionState` lives in another task).
-#[derive(Debug, Default, Clone, Copy)]
+#[derive(Debug, Default, Clone)]
 struct SelfMogState {
     myroom: Option<crate::state::MyRoomInfo>,
     mog_zone_flag: bool,
@@ -143,6 +144,9 @@ struct SelfMogState {
     /// Per-container capacities from the last 0x01C ITEM_MAX, indexed by LSB
     /// CONTAINER_ID; gates which storage rows the Mog Menu offers.
     container_caps: Option<[u16; decode::ItemMax::CONTAINER_COUNT]>,
+    /// The item number in each occupied slot, by (container, slot), from
+    /// s2c 0x01F and 0x020. The item search answer reads it.
+    held_items: std::collections::BTreeMap<(u8, u8), u16>,
     /// Cutscene embedded in the last 0x00A LOGIN ([`decode::ZoneInEvent`]);
     /// consumed by the keepalive loop, which must answer it with 0x05B.
     zone_in_event: Option<decode::ZoneInEvent>,
@@ -150,6 +154,94 @@ struct SelfMogState {
     /// 0x055; the c2s 0x064 mark-seen reply must carry the table's full
     /// updated LookItemFlag bitset.
     key_item_tables: [KeyItemTableFlags; decode::ScenarioItem::TABLE_COUNT],
+}
+
+impl SelfMogState {
+    fn hold(&mut self, container: u8, slot: u8, item: u16) {
+        if item == 0 {
+            self.held_items.remove(&(container, slot));
+        } else {
+            self.held_items.insert((container, slot), item);
+        }
+    }
+
+    /// The containers with one or more of the item, in container order.
+    /// Slot 0 of the inventory is the gil record, which is not an item.
+    fn containers_holding(&self, item: u16) -> Vec<u8> {
+        let mut containers: Vec<u8> = self
+            .held_items
+            .iter()
+            .filter(|(&(container, slot), &held)| {
+                held == item && item != 0 && (container, slot) != (0, 0)
+            })
+            .map(|(&(container, _), _)| container)
+            .collect();
+        containers.dedup();
+        containers
+    }
+}
+
+/// System table entry of the item search line for a container. The
+/// temporary items have no entry.
+fn item_search_container_message(container: u8) -> Option<u16> {
+    use ffxi_proto::map::container::*;
+    Some(match container {
+        LOC_INVENTORY => 276,
+        LOC_MOGSAFE => 277,
+        LOC_STORAGE => 278,
+        LOC_MOGLOCKER => 279,
+        LOC_MOGSATCHEL => 280,
+        LOC_MOGSACK => 281,
+        LOC_MOGCASE => 282,
+        LOC_WARDROBE => 283,
+        LOC_MOGSAFE2 => 292,
+        LOC_WARDROBE2..=LOC_WARDROBE4 => 303 + u16::from(container - LOC_WARDROBE2),
+        LOC_WARDROBE5..=LOC_WARDROBE8 => 319 + u16::from(container - LOC_WARDROBE5),
+        LOC_RECYCLEBIN => 323,
+        _ => return None,
+    })
+}
+
+/// "Instances of <item> were found in the following systems:"
+const ITEM_SEARCH_FOUND_MESSAGE: u16 = 284;
+/// "No instances of that item were found."
+const ITEM_SEARCH_NONE_MESSAGE: u16 = 285;
+
+/// The lines the reference printed for an item search answer: the refusal
+/// for no item or an item the player does not hold, else the heading and the
+/// container's line (docs/action-shorthand-observations.json). An item in
+/// two or more containers is unobserved; each container takes one line here,
+/// in container order.
+fn item_search_lines(
+    sysmes: &mut treasure::SysMesResolver,
+    containers: &[u8],
+    item: u16,
+    player_name: &str,
+) -> Vec<ChatLine> {
+    let mut message = |message_id: u16, para: u32| {
+        sysmes
+            .system_message(
+                &decode::SystemMessage {
+                    para,
+                    para2: 0,
+                    message_id,
+                },
+                player_name,
+            )
+            .unwrap_or_default()
+    };
+    let entries: Vec<u16> = containers
+        .iter()
+        .filter_map(|&c| item_search_container_message(c))
+        .collect();
+    if entries.is_empty() {
+        return message(ITEM_SEARCH_NONE_MESSAGE, 0);
+    }
+    let mut lines = message(ITEM_SEARCH_FOUND_MESSAGE, u32::from(item));
+    for entry in entries {
+        lines.extend(message(entry, 0));
+    }
+    lines
 }
 
 /// The open NPC shop window. The shop has no close packet (research/XiPackets
@@ -2427,6 +2519,9 @@ fn handle_sub_packet(
                         server_ts: 0,
                     },
                 });
+                if n.quantity == 0 {
+                    mog.hold(n.category, n.index, 0);
+                }
                 let _ = event_tx.send(AgentEvent::InventoryUpdated {
                     container: n.category,
                     update: InventoryUpdate::QuantityChanged {
@@ -2453,6 +2548,7 @@ fn handle_sub_packet(
                         server_ts: 0,
                     },
                 });
+                mog.hold(l.category, l.index, l.item_no);
                 let _ = event_tx.send(AgentEvent::InventoryUpdated {
                     container: l.category,
                     update: InventoryUpdate::SlotChanged {
@@ -2494,6 +2590,7 @@ fn handle_sub_packet(
                         server_ts: 0,
                     },
                 });
+                mog.hold(a.category, a.index, a.item_no);
                 let ci = a.charge_info();
                 let _ = event_tx.send(AgentEvent::InventoryUpdated {
                     container: a.category,
@@ -2512,6 +2609,18 @@ fn handle_sub_packet(
                         },
                     },
                 });
+            }
+        }
+        s2c::ITEM_SEARCH_RESULT => {
+            let item = sub
+                .data
+                .get(..4)
+                .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+                .and_then(|id| u16::try_from(id).ok())
+                .unwrap_or(0);
+            for line in item_search_lines(sysmes, &mog.containers_holding(item), item, self_char_name)
+            {
+                let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
         }
         s2c::EQUIP_CLEAR => {
@@ -4423,6 +4532,19 @@ async fn keepalive_loop(
                             tracing::warn!(error = %e, page, "currencies request send failed");
                             let _ = event_tx.send(AgentEvent::Error {
                                 message: format!("currencies request send: {e}"),
+                            });
+                        }
+                    }
+                    Some(AgentCommand::ItemSearch { name }) => {
+                        let payload = build_subpacket_item_search(sub_seq, &name);
+                        sub_seq = sub_seq.wrapping_add(1);
+                        if let Err(e) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(error = %e, "item search send failed");
+                            let _ = event_tx.send(AgentEvent::Error {
+                                message: format!("item search send: {e}"),
                             });
                         }
                     }

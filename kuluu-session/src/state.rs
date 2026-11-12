@@ -4624,6 +4624,12 @@ pub enum AgentCommand {
         mode: HealMode,
     },
 
+    /// Ask the server for the item with this name (c2s 0x02C). The answer
+    /// prints where the player holds that item.
+    ItemSearch {
+        name: String,
+    },
+
     /// Ask about the style lock or change it (c2s 0x053). The server answers
     /// with the status line.
     StyleLock {

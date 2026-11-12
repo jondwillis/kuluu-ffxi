@@ -90,6 +90,11 @@ pub mod c2s {
 
     pub const EQUIP_SET: u16 = 0x050;
 
+    // Item search: u32 1, then the typed name, 72 bytes with the header. The
+    // server answers s2c 0x049 with the item number of that name
+    // (docs/action-shorthand-observations.json).
+    pub const ITEM_SEARCH: u16 = 0x02C;
+
     // Style lock request: an item count byte, a mode byte
     // ([`super::style_lock`]), then the item list, 136 bytes with the header.
     // The reference sends a zero count for /lockstyle
@@ -438,6 +443,14 @@ pub mod eventucoff_mode {
     pub const FISHING: u32 = 4;
 }
 
+/// c2s 0x02C ITEM_SEARCH body.
+pub mod item_search {
+    /// The first body word in every request the reference sent.
+    pub const REQUEST_WORD: u32 = 1;
+    /// Bytes for the name after the request word; the last stays zero.
+    pub const NAME_LEN: usize = 64;
+}
+
 /// Mode byte of c2s 0x053 LOCK_STYLE, as the reference sent it for
 /// `/lockstyle off`, `/lockstyle` and `/lockstyle on`.
 pub mod style_lock {
@@ -570,6 +583,9 @@ pub mod s2c {
     pub const ITEM_NUM: u16 = 0x01E;
 
     pub const ITEM_LIST: u16 = 0x01F;
+    // Answer to c2s 0x02C: u32 item number (0 for no such name), then the
+    // name as sent.
+    pub const ITEM_SEARCH_RESULT: u16 = 0x049;
 
     pub const ITEM_ATTR: u16 = 0x020;
 

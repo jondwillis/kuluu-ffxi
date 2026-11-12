@@ -114,19 +114,21 @@
  },
  "native_rerun": {
   "build": "The commit that adds this section; Minimum graphics, 30 FPS, UI Scale 1.0, Shadecheck at the same spot.",
-  "trial": "native-v208-shorthand",
+  "trial": "native-v208-shorthand, native-v209-itemsearch",
   "method": "Each line typed through the key driver in groups; chat lines read from a frame after each group.",
   "matched": [
    "/ninjutsu, /song and /magic with a spell that is not learned, /pet, /bstpet, /monsterskill, /equipset, /lockstyleset with a number, /returntrust with a name, and the refused /macro forms: the two command error lines.",
    "/mount Zzzqq: command error. /mount \"Raptor\", raptor and chocobo: the server's 'That action cannot be used in this area.'",
    "/returntrust all, /returnfaith all and /macro book|set N: no line.",
-   "/lockstyle, /lockstyle on, /lockstyle off, bare /lockstyleset and /lockstyle zzz: the four status lines in the reference order and colour; /lockstyle off when already off prints nothing."
+   "/lockstyle, /lockstyle on, /lockstyle off, bare /lockstyleset and /lockstyle zzz: the four status lines in the reference order and colour; /lockstyle off when already off prints nothing.",
+   "/itemsearch: the refusal for an unknown name and for an item not held, the heading with the plural item name and the Inventory line for a held item in either letter case, the first argument only, and the command error when bare."
   ],
   "different": [
    "The reference refused '/lockstyle off' about 7 s after an enable with 'You must wait longer before repeating that action.' Kuluu sends each request; the length of the wait is unobserved.",
    "/macro book|set N turns no palette in Kuluu, which has none.",
-   "/itemsearch, /translate, /jump and /sitchair are not implemented."
+   "/translate, /jump and /sitchair are not implemented.",
+   "/itemsearch with an item in two or more containers prints one line for each container in container order; the reference form is unobserved."
   ],
-  "unverified": "Request bytes were not captured natively for /mount; the server's answer shows that the request arrived. The style lock request bytes are pinned by a session test."
+  "unverified": "Request bytes were not captured natively for /mount; the server's answer shows that the request arrived. The style lock and item search request bytes are pinned by session tests."
  }
 }

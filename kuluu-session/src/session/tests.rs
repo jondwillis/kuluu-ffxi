@@ -7404,3 +7404,36 @@ fn style_lock_request_matches_the_observed_bytes() {
         assert_eq!(buf, want, "{mode:?}");
     }
 }
+
+/// The request the reference sent for `/itemsearch "Onion Sword"`.
+#[test]
+fn item_search_request_matches_the_observed_bytes() {
+    let buf = codec::build_subpacket_item_search(0x0027, "Onion Sword");
+    let mut want = vec![0u8; 72];
+    want[..8].copy_from_slice(&[0x2c, 0x24, 0x27, 0x00, 0x01, 0x00, 0x00, 0x00]);
+    want[8..19].copy_from_slice(b"Onion Sword");
+    assert_eq!(buf, want);
+}
+
+/// A held item is found in each container that holds it; gil, an empty
+/// slot and item 0 are not.
+#[test]
+fn item_search_reads_the_held_items() {
+    let mut mog = SelfMogState::default();
+    mog.hold(0, 0, 65535);
+    mog.hold(0, 5, 16534);
+    mog.hold(0, 6, 16534);
+    mog.hold(8, 1, 16534);
+    mog.hold(1, 1, 4096);
+    assert_eq!(mog.containers_holding(16534), vec![0, 8]);
+    assert_eq!(mog.containers_holding(65535), Vec::<u8>::new());
+    assert_eq!(mog.containers_holding(0), Vec::<u8>::new());
+    mog.hold(8, 1, 0);
+    assert_eq!(mog.containers_holding(16534), vec![0]);
+    assert_eq!(item_search_container_message(0), Some(276));
+    assert_eq!(item_search_container_message(3), None);
+    assert_eq!(item_search_container_message(9), Some(292));
+    assert_eq!(item_search_container_message(12), Some(305));
+    assert_eq!(item_search_container_message(16), Some(322));
+    assert_eq!(item_search_container_message(17), Some(323));
+}

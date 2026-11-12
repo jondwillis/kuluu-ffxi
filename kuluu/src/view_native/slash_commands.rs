@@ -493,6 +493,18 @@ pub(crate) const ACTION_SHORTHAND_COMMANDS: &[Command] = &[
         handler: parse_mount,
     },
     Command {
+        names: &["itemsearch"],
+        set: CommandSet::Retail,
+        usage: "<item>",
+        summary: "list where you hold an item",
+        // Quotation marks join the words of a name; the reference sent the
+        // first argument and ignored the rest.
+        handler: |c| match split_command_args(c.rest).into_iter().next() {
+            Some(name) => SlashOutcome::Command(AgentCommand::ItemSearch { name }),
+            None => command_error(c),
+        },
+    },
+    Command {
         names: &["equipset"],
         set: CommandSet::Retail,
         usage: "<number>",
@@ -2055,7 +2067,6 @@ const BARE_COMMAND_ERRORS: &[&str] = &[
     "volunteer",
     "translate",
     "befriend",
-    "itemsearch",
     "recast",
     "mailbox",
     "layout",
@@ -4114,6 +4125,7 @@ mod tests {
             (&["returntrust", "retr"], 0x020a),
             (&["returnfaith", "refa"], 0x020b),
             (&["macro"], 0x020c),
+            (&["itemsearch"], 0x020d),
         ];
         let entries = rows
             .iter()
@@ -4540,6 +4552,24 @@ mod tests {
                 "{line}: {out:?}"
             );
         }
+    }
+
+    /// `/itemsearch` sends the first argument; quotation marks join words.
+    #[test]
+    fn item_search_sends_the_first_argument() {
+        for (line, expected) in [
+            ("/itemsearch \"Onion Sword\"", "Onion Sword"),
+            ("/itemsearch onion sword", "onion"),
+            ("/itemsearch \"Onion Sword\" zzz", "Onion Sword"),
+        ] {
+            let out = parse_knowing(line, None);
+            assert!(
+                matches!(&out, SlashOutcome::Command(AgentCommand::ItemSearch { name }) if name == expected),
+                "{line}: {out:?}"
+            );
+        }
+        let bare = parse_knowing("/itemsearch", None);
+        assert!(is_command_error(&bare, "/itemsearch"), "{bare:?}");
     }
 
     /// Omitting ActionShorthandPlugin leaves its words unclaimed.

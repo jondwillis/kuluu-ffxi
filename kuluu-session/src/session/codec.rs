@@ -489,6 +489,25 @@ pub fn build_subpacket_camp(sync: u16, mode: HealMode) -> Vec<u8> {
     buf
 }
 
+/// c2s 0x02C: the request word, then as much of the name as fits.
+pub fn build_subpacket_item_search(sync: u16, name: &str) -> Vec<u8> {
+    use ffxi_proto::map::{
+        c2s::ITEM_SEARCH,
+        item_search::{NAME_LEN, REQUEST_WORD},
+    };
+    let mut buf = vec![0u8; 8 + NAME_LEN];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ITEM_SEARCH,
+        ((8 + NAME_LEN) / 4) as u16,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&REQUEST_WORD.to_le_bytes());
+    let bytes = name.as_bytes();
+    let len = bytes.len().min(NAME_LEN - 1);
+    buf[8..8 + len].copy_from_slice(&bytes[..len]);
+    buf
+}
+
 /// c2s 0x053 with no items: the form `/lockstyle` sends.
 pub fn build_subpacket_style_lock(sync: u16, mode: crate::state::StyleLockMode) -> Vec<u8> {
     use ffxi_proto::map::{c2s::LOCK_STYLE, style_lock::BODY_LEN};
