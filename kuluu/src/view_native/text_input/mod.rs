@@ -106,6 +106,7 @@ pub struct SlashWriters<'w, 's> {
     pub provider_menu: ProviderMenuBridge<'w>,
     pub engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
     pub command_surface: Res<'w, crate::view_native::command_surface::CommandSurface>,
+    pub feedback: MessageWriter<'w, crate::view_native::command_feedback::CommandFeedbackEmitted>,
     pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
     pub load_mmb: MessageWriter<'w, LoadMmbRequest>,
     pub load_mzb: MessageWriter<'w, LoadMzbRequest>,
@@ -908,7 +909,7 @@ fn apply_chat_action(
 
                 match &outcome {
                     SlashOutcome::Command(AgentCommand::Chat { kind, text }) => {
-                        push_local_chat_line(scene_state, *kind, text.clone());
+                        echo_sent_chat(scene_state, &mut slash_writers.feedback, *kind, text.clone());
                     }
 
                     SlashOutcome::Command(AgentCommand::Tell { to, text }) => {
@@ -918,7 +919,7 @@ fn apply_chat_action(
                 }
 
                 let mode_override = match &outcome {
-                    SlashOutcome::OpenMenu(MenuKind::Map) => {
+                    SlashOutcome::OpenMap => {
                         Some(InputMode::Menu(MenuStack::direct(MenuKind::Map)))
                     }
                     SlashOutcome::OpenProviderDirect { route, page } => {
@@ -926,11 +927,6 @@ fn apply_chat_action(
                             route: *route,
                             page: *page,
                         })
-                    }
-                    SlashOutcome::OpenMenu(kind) => {
-                        let mut stack = MenuStack::root();
-                        stack.push(*kind);
-                        Some(InputMode::Menu(stack))
                     }
                     SlashOutcome::OpenSubTarget { action, narrow } => open_sub_target_narrowed(
                         *action,
@@ -991,7 +987,7 @@ fn apply_chat_action(
                 tracing::debug!(text = %trimmed, "chat submit: selected channel");
 
                 let kind = plain_kind.expect("nonempty ordinary chat is qualified before consuming editor text");
-                push_local_chat_line(scene_state, kind, trimmed.to_string());
+                echo_sent_chat(scene_state, &mut slash_writers.feedback, kind, trimmed.to_string());
                 let send_result = cmd_tx.try_send(AgentCommand::Chat {
                     kind,
                     text: trimmed.to_string(),
@@ -1018,8 +1014,23 @@ pub(super) fn push_system_chat_line(scene_state: &mut SceneState, text: String) 
     scene_state.push_local_toast(system_chat_line(text));
 }
 
-fn push_local_chat_line(scene_state: &mut SceneState, kind: u8, text: String) {
+/// Adds the player's own sent line to the chat log. The reference follows a
+/// party line sent outside a party with the no-members message
+/// (docs/command-sweep-20261111-b.json).
+fn echo_sent_chat(
+    scene_state: &mut SceneState,
+    feedback: &mut MessageWriter<crate::view_native::command_feedback::CommandFeedbackEmitted>,
+    kind: u8,
+    text: String,
+) {
+    use crate::view_native::command_surface::{system_message, CommandFeedback, MessageResource};
     use kuluu_snapshot::{ChatChannel, ChatLine};
+    // A roster of one is the solo player.
+    if kind == 4 && scene_state.snapshot.party.len() <= 1 {
+        feedback.write(crate::view_native::command_feedback::CommandFeedbackEmitted(
+            CommandFeedback::game_message(MessageResource::System, system_message::NO_PARTY_MEMBERS),
+        ));
+    }
     let channel = match kind {
         0 => ChatChannel::Say,
         1 => ChatChannel::Shout,
@@ -3014,6 +3025,7 @@ mod cs_input_lock_tests {
         app.insert_resource(kuluu_render::hud::auction::AuctionScreenState::default());
         app.insert_resource(kuluu_render::hud::auction::AuctionSellInventory::default());
         app.insert_resource(crate::view_native::command_surface::CommandSurface::default());
+        app.add_plugins(crate::view_native::command_feedback::CommandFeedbackPlugin);
         app.insert_resource(crate::view_native::slash_commands::all_plugin_commands());
         app.insert_resource(kuluu_render::fishing_spot::FishingSpot::default());
         app.insert_resource(ActiveChatTab::default());

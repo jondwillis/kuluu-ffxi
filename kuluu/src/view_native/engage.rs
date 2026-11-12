@@ -7,6 +7,8 @@
 
 use kuluu_snapshot::{Entity, PartyMember, Vec3};
 
+use crate::view_native::command_surface::{basic_message, CommandFeedback, MessageResource};
+
 /// The server's engage range: Engage takes the target only while
 /// `distance < 30`, else MsgBasic::TooFarAway.
 pub const ENGAGE_RANGE: f32 = 30.0;
@@ -20,27 +22,60 @@ pub fn in_engage_range(target_pos: Vec3, self_pos: Vec3) -> bool {
     (dx * dx + dy * dy + dz * dz).sqrt() < ENGAGE_RANGE
 }
 
-/// The server's rejection line for an engage it would refuse, or None when
-/// the client sees no reason to withhold the command. Range is checked first,
-/// mirroring the server's Engage order (the claim lands on the first swing).
-/// GCD is not checked: the client has no authoritative swing-time state, and
-/// the server's MsgBasic::WaitLonger (94) already routes to the main log.
+/// Why the client withholds an engage the server would refuse.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rejection {
+    TooFar,
+    Claimed,
+}
+
+impl Rejection {
+    /// The entry of the install's battle message table that words this
+    /// refusal, as feedback for a typed `/attack`.
+    pub fn feedback(self, target: &Entity) -> CommandFeedback {
+        let (index, target_name) = match self {
+            Rejection::TooFar => (basic_message::TOO_FAR_AWAY, target.name.clone()),
+            Rejection::Claimed => (basic_message::ALREADY_CLAIMED, None),
+        };
+        CommandFeedback::GameMessage {
+            resource: MessageResource::Basic,
+            index,
+            target_name,
+        }
+    }
+}
+
+/// The reason the server would refuse an engage, or None when the client sees
+/// no reason to withhold the command. Range is checked first, mirroring the
+/// server's Engage order (the claim lands on the first swing). GCD is not
+/// checked: the client has no authoritative swing-time state, and the
+/// server's MsgBasic::WaitLonger (94) already routes to the main log.
+pub fn rejection(
+    target: &Entity,
+    self_pos: Vec3,
+    self_char_id: Option<u32>,
+    party: &[PartyMember],
+) -> Option<Rejection> {
+    if !in_engage_range(target.pos, self_pos) {
+        return Some(Rejection::TooFar);
+    }
+    claimed_by_other(target, self_char_id, party).then_some(Rejection::Claimed)
+}
+
+/// [`rejection`] worded for callers that print a plain line.
 pub fn rejection_line(
     target: &Entity,
     self_pos: Vec3,
     self_char_id: Option<u32>,
     party: &[PartyMember],
 ) -> Option<String> {
-    if !in_engage_range(target.pos, self_pos) {
-        return Some(format!(
+    Some(match rejection(target, self_pos, self_char_id, party)? {
+        Rejection::TooFar => format!(
             "{} is too far away.",
             target.name.as_deref().unwrap_or("your target")
-        ));
-    }
-    if claimed_by_other(target, self_char_id, party) {
-        return Some("Cannot attack. Your target is already claimed.".into());
-    }
-    None
+        ),
+        Rejection::Claimed => "Cannot attack. Your target is already claimed.".into(),
+    })
 }
 
 /// The server's IsMobOwner rule mirrored locally: unclaimed, self, or an

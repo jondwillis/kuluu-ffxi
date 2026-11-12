@@ -19,6 +19,12 @@ pub const MENU_HELP_FILE_ID: u32 = 55651;
 /// retail-2026-09 install): Currencies row labels among others.
 pub const MENU_LABEL_FILE_ID: u32 = 55653;
 
+/// VTABLE/FTABLE file id of the table of command and action refusals
+/// (`ROM/165/70.DAT` on the retail-2026-09 and retail-2026-10 installs),
+/// such as "You cannot use that command while healing." Its census is
+/// `docs/feature-census-system-messages.json`.
+pub const ERROR_MESSAGE_FILE_ID: u32 = 55646;
+
 /// The first client whose entry indices were read from (artifacts/zdd92-currencies-20261030).
 pub const MENU_TEXT_CLIENT: &str = "retail-2026-09";
 

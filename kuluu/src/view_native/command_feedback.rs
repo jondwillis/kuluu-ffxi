@@ -1,0 +1,339 @@
+//! Presents [`CommandFeedback`] in the chat log.
+//!
+//! Command handlers say what the player is told as a semantic value; this
+//! plugin alone turns that value into chat lines. It owns the install message
+//! tables the lines come from, and the chat mode each line takes. Observed
+//! wording and modes: docs/command-sweep-20261111.json and
+//! docs/command-feedback-observations.json.
+
+use bevy::prelude::*;
+use ffxi_dat::menu_text::ERROR_MESSAGE_FILE_ID;
+use ffxi_dat::sysmes::{MesBasicDat, SpanKind, SysMesDat, SysMesLine, SysMesParams};
+use ffxi_dat::{DatRoot, MenuTextTable};
+use kuluu_render::SceneState;
+use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpan, ChatSpanKind};
+
+use super::command_surface::{
+    CommandFeedback, MessageResource, COMMAND_ERROR_CHAT_MODE, COMMAND_ERROR_ECHO_PREFIX,
+    COMMAND_ERROR_TEXT, ERROR_MESSAGE_CHAT_MODE,
+};
+use super::DatRootRes;
+
+/// Feedback a command produced this frame, in the order it was produced.
+#[derive(Message, Debug, Clone)]
+pub struct CommandFeedbackEmitted(pub CommandFeedback);
+
+/// The presenter. Order command dispatch before it and chat layout after it.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct CommandFeedbackSet;
+
+/// The builds that hold the [`MessageResource::Errors`] table whose entry
+/// indices were observed; both carry the same file. Another build keeps those
+/// lines unprinted rather than risk a wrong entry.
+const ERROR_TABLE_CLIENTS: [&str; 2] = ["retail-2026-09", "retail-2026-10"];
+
+/// The install tables, each opened on first use. A miss is remembered, so an
+/// install without a table costs one attempt.
+#[derive(Resource, Default)]
+pub struct FeedbackTables {
+    system: Option<Option<SysMesDat>>,
+    basic: Option<Option<MesBasicDat>>,
+    errors: Option<MenuTextTable>,
+}
+
+impl FeedbackTables {
+    fn compose(
+        &mut self,
+        root: &DatRoot,
+        resource: MessageResource,
+        index: u16,
+        target_name: Option<&str>,
+    ) -> Option<SysMesLine> {
+        let params = SysMesParams {
+            target_name,
+            ..Default::default()
+        };
+        let index = usize::from(index);
+        match resource {
+            MessageResource::System => self
+                .system
+                .get_or_insert_with(|| SysMesDat::open(root))
+                .as_ref()?
+                .message(index, &params),
+            MessageResource::Basic => self
+                .basic
+                .get_or_insert_with(|| MesBasicDat::open(root))
+                .as_ref()?
+                .message(index, &params),
+            MessageResource::Errors => {
+                if !ERROR_TABLE_CLIENTS.contains(&root.profile().name()) {
+                    return None;
+                }
+                let text = self
+                    .errors
+                    .get_or_insert_with(|| {
+                        MenuTextTable::open_from_root(root, ERROR_MESSAGE_FILE_ID)
+                    })
+                    .get(index as u16)
+                    .filter(|text| !text.is_empty())?;
+                Some(SysMesLine {
+                    log_mode: Some(ERROR_MESSAGE_CHAT_MODE),
+                    lines: vec![vec![ffxi_dat::sysmes::Span {
+                        text: text.to_owned(),
+                        kind: SpanKind::Text,
+                    }]],
+                })
+            }
+        }
+    }
+}
+
+fn mode_line(log_mode: Option<u8>, text: String) -> ChatLine {
+    ChatLine {
+        channel: ChatChannel::GameMessage { log_mode },
+        text,
+        ..Default::default()
+    }
+}
+
+fn table_lines(line: SysMesLine) -> Vec<ChatLine> {
+    let channel = ChatChannel::GameMessage {
+        log_mode: line.log_mode,
+    };
+    line.lines
+        .into_iter()
+        .map(|spans| ChatLine {
+            channel,
+            text: spans.iter().map(|s| s.text.as_str()).collect(),
+            spans: spans
+                .into_iter()
+                .map(|s| ChatSpan {
+                    text: s.text,
+                    kind: match s.kind {
+                        SpanKind::Text => ChatSpanKind::Text,
+                        SpanKind::Item => ChatSpanKind::Item,
+                        SpanKind::KeyItem => ChatSpanKind::KeyItem,
+                    },
+                })
+                .collect(),
+            ..Default::default()
+        })
+        .collect()
+}
+
+/// The chat lines one feedback value prints. A game message whose table or
+/// entry the install does not supply prints nothing.
+pub fn chat_lines(
+    feedback: CommandFeedback,
+    tables: &mut FeedbackTables,
+    root: Option<&DatRoot>,
+) -> Vec<ChatLine> {
+    match feedback {
+        CommandFeedback::Silent => Vec::new(),
+        CommandFeedback::CommandError { echo } => vec![
+            mode_line(
+                Some(COMMAND_ERROR_CHAT_MODE),
+                format!("{COMMAND_ERROR_ECHO_PREFIX}{echo}"),
+            ),
+            mode_line(Some(COMMAND_ERROR_CHAT_MODE), COMMAND_ERROR_TEXT.into()),
+        ],
+        CommandFeedback::GameMessage {
+            resource,
+            index,
+            target_name,
+        } => {
+            let line =
+                root.and_then(|root| tables.compose(root, resource, index, target_name.as_deref()));
+            if line.is_none() {
+                tracing::warn!(?resource, index, "command feedback: no install text");
+            }
+            line.map(table_lines).unwrap_or_default()
+        }
+        CommandFeedback::ExtensionText(text) => text
+            .split('\n')
+            .map(|line| kuluu_render::snapshot::system_chat_line(line.to_owned()))
+            .collect(),
+    }
+}
+
+fn present_command_feedback(
+    mut emitted: MessageReader<CommandFeedbackEmitted>,
+    mut tables: ResMut<FeedbackTables>,
+    dat_root: Option<Res<DatRootRes>>,
+    mut scene_state: ResMut<SceneState>,
+) {
+    // A reloaded install replaces the tables.
+    if dat_root.as_ref().is_some_and(|root| root.is_changed()) {
+        *tables = FeedbackTables::default();
+    }
+    let root = dat_root.as_ref().and_then(|root| root.0.as_deref());
+    for CommandFeedbackEmitted(feedback) in emitted.read() {
+        for line in chat_lines(feedback.clone(), &mut tables, root) {
+            scene_state.push_local_toast(line);
+        }
+    }
+}
+
+/// Owns command feedback presentation. Without it, commands still act and
+/// their feedback is dropped.
+pub struct CommandFeedbackPlugin;
+
+impl Plugin for CommandFeedbackPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_message::<CommandFeedbackEmitted>()
+            .init_resource::<FeedbackTables>()
+            .add_systems(
+                Update,
+                present_command_feedback
+                    .in_set(CommandFeedbackSet)
+                    .run_if(resource_exists::<SceneState>),
+            );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::view_native::command_surface::{basic_message, error_message};
+
+    fn texts(lines: &[ChatLine]) -> Vec<(Option<u8>, &str)> {
+        lines
+            .iter()
+            .map(|line| {
+                let mode = match line.channel {
+                    ChatChannel::GameMessage { log_mode } => log_mode,
+                    _ => None,
+                };
+                (mode, line.text.as_str())
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_command_error_echoes_the_typed_line_then_states_the_error() {
+        let lines = chat_lines(
+            CommandFeedback::CommandError {
+                echo: "/item  Zzzqq  <me>".into(),
+            },
+            &mut FeedbackTables::default(),
+            None,
+        );
+        assert_eq!(
+            texts(&lines),
+            [
+                (Some(157), ">> /item  Zzzqq  <me>"),
+                (Some(157), "...A command error occurred."),
+            ]
+        );
+    }
+
+    #[test]
+    fn silence_prints_nothing_and_extension_text_is_a_system_line_per_row() {
+        let mut tables = FeedbackTables::default();
+        assert!(chat_lines(CommandFeedback::Silent, &mut tables, None).is_empty());
+        let lines = chat_lines(
+            CommandFeedback::ExtensionText("one\ntwo".into()),
+            &mut tables,
+            None,
+        );
+        assert_eq!(lines.len(), 2);
+        assert!(lines.iter().all(|l| l.channel == ChatChannel::System));
+        assert_eq!(lines[1].text, "two");
+    }
+
+    #[test]
+    fn a_game_message_without_an_install_prints_nothing() {
+        let lines = chat_lines(
+            CommandFeedback::game_message(MessageResource::Errors, error_message::WHILE_SITTING),
+            &mut FeedbackTables::default(),
+            None,
+        );
+        assert!(lines.is_empty());
+    }
+
+    #[test]
+    fn the_presenter_writes_emitted_feedback_to_the_chat_log_in_order() {
+        let mut app = App::new();
+        app.insert_resource(SceneState::default())
+            .add_plugins(CommandFeedbackPlugin);
+        app.world_mut()
+            .write_message(CommandFeedbackEmitted(CommandFeedback::CommandError {
+                echo: "/tell".into(),
+            }));
+        app.world_mut()
+            .write_message(CommandFeedbackEmitted(CommandFeedback::Silent));
+        app.update();
+        let scene = app.world().resource::<SceneState>();
+        let got: Vec<&str> = scene.local_toasts.iter().map(|l| l.text.as_str()).collect();
+        assert_eq!(got, [">> /tell", "...A command error occurred."]);
+    }
+
+    /// Reads a qualified install when the test environment selects one. The
+    /// indices are build facts, so the wording is checked against the table.
+    #[test]
+    fn the_install_tables_word_each_indexed_message_as_observed() {
+        let Some(root) = ffxi_dat::archive::open_test_install()
+            .filter(|root| ERROR_TABLE_CLIENTS.contains(&root.profile().name()))
+        else {
+            eprintln!("skipping: the test install is not a qualified build");
+            return;
+        };
+        let mut tables = FeedbackTables::default();
+        let mut line = |resource, index, target_name: Option<&str>| {
+            let lines = chat_lines(
+                CommandFeedback::GameMessage {
+                    resource,
+                    index,
+                    target_name: target_name.map(str::to_owned),
+                },
+                &mut tables,
+                Some(&root),
+            );
+            lines
+                .iter()
+                .map(|l| {
+                    let mode = match l.channel {
+                        ChatChannel::GameMessage { log_mode } => log_mode,
+                        _ => None,
+                    };
+                    (mode, l.text.clone())
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            line(MessageResource::Errors, error_message::WHILE_HEALING, None),
+            [(
+                Some(123),
+                "You cannot use that command while healing.".to_owned()
+            )]
+        );
+        assert_eq!(
+            line(
+                MessageResource::Errors,
+                error_message::ONLY_DURING_BATTLE,
+                None
+            ),
+            [(
+                Some(123),
+                "You can only use that command during battle.".to_owned()
+            )]
+        );
+        assert_eq!(
+            line(MessageResource::Errors, error_message::WHILE_SITTING, None),
+            [(
+                Some(123),
+                "You cannot perform that action while sitting.".to_owned()
+            )]
+        );
+        let too_far = line(
+            MessageResource::Basic,
+            basic_message::TOO_FAR_AWAY,
+            Some("Bao Bat"),
+        );
+        assert_eq!(too_far.len(), 1);
+        assert!(too_far[0].1.ends_with("Bao Bat is too far away."), "{too_far:?}");
+        let claimed = line(MessageResource::Basic, basic_message::ALREADY_CLAIMED, None);
+        let claimed: Vec<&str> = claimed.iter().map(|(_, text)| text.as_str()).collect();
+        assert_eq!(claimed, ["Cannot attack.", "Your target is already claimed."]);
+    }
+}

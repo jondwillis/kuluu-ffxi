@@ -1,4 +1,6 @@
 use super::*;
+use crate::view_native::command_feedback::CommandFeedbackEmitted;
+use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
 use kuluu_render::ParityValue;
 
 #[derive(Default)]
@@ -63,7 +65,7 @@ pub(super) fn apply_slash_outcome(
                     return SlashApplyReceipt { chat_retained: true, ..default() };
                 }
             };
-            push_local_chat_line(scene_state, kind, text.clone());
+            echo_sent_chat(scene_state, &mut slash_writers.feedback, kind, text.clone());
             SlashOutcome::Command(AgentCommand::Chat { kind, text })
         }
         outcome => outcome,
@@ -89,6 +91,15 @@ pub(super) fn apply_slash_outcome(
             } else if let Err(err) = cmd_tx.try_send(AgentCommand::Fish) {
                 push_system_chat_line(scene_state, format!("command dropped (channel issue): {err}"));
             }
+        }
+        // The reference refuses to rest from a sit and stays seated.
+        SlashOutcome::Command(AgentCommand::Heal { .. })
+            if slash_writers.rest_stance.kind == kuluu_render::combat_stance::RestKind::Sit =>
+        {
+            slash_writers.feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::WHILE_SITTING,
+            )));
         }
         SlashOutcome::Command(cmd) => {
             if let Some(toast) = reqlogout_ack_text(&cmd) {
@@ -133,10 +144,8 @@ pub(super) fn apply_slash_outcome(
                 .exit_now
                 .write(crate::view_native::logout_flow::ExitNowRequested);
         }
-        SlashOutcome::SystemMessage(text) => {
-            for line in text.split('\n') {
-                push_system_chat_line(scene_state, line.to_string());
-            }
+        SlashOutcome::Feedback(feedback) => {
+            slash_writers.feedback.write(CommandFeedbackEmitted(feedback));
         }
         // An empty /echo is unobserved in the reference; it prints nothing.
         SlashOutcome::Echo(text) if text.is_empty() => {}
@@ -154,28 +163,23 @@ pub(super) fn apply_slash_outcome(
         SlashOutcome::SetSitStance(toggle) => {
             use crate::view_native::slash_commands::SitToggle;
             use kuluu_render::combat_stance::RestKind;
-            let next = match toggle {
+            // The reference refuses to sit from a rest and keeps resting. A
+            // sit or a stand prints nothing.
+            if slash_writers.rest_stance.kind == RestKind::Heal {
+                slash_writers.feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+                    MessageResource::Errors,
+                    error_message::WHILE_HEALING,
+                )));
+                return receipt;
+            }
+            slash_writers.rest_stance.kind = match toggle {
                 SitToggle::On => RestKind::Sit,
                 SitToggle::Off => RestKind::None,
                 SitToggle::Toggle => match slash_writers.rest_stance.kind {
                     RestKind::Sit => RestKind::None,
-
-                    RestKind::Heal => {
-                        let _ = cmd_tx.try_send(AgentCommand::Heal {
-                            mode: kuluu_session::state::HealMode::Off,
-                        });
-                        RestKind::Sit
-                    }
-                    RestKind::None => RestKind::Sit,
+                    RestKind::Heal | RestKind::None => RestKind::Sit,
                 },
             };
-            slash_writers.rest_stance.kind = next;
-            let label = match next {
-                RestKind::Sit => "sitting",
-                RestKind::Heal => "healing",
-                RestKind::None => "standing",
-            };
-            push_system_chat_line(scene_state, format!("/sit: {label}"));
         }
         SlashOutcome::ToggleNavmesh(setting) => {
             let next = setting.unwrap_or(!navmesh_visible.0);
@@ -396,7 +400,7 @@ pub(super) fn apply_slash_outcome(
             slash_writers.auto_attack.enabled = next;
             push_system_chat_line(
                 scene_state,
-                format!("/autoattack: {}", if next { "on" } else { "off" }),
+                format!("//autoattack: {}", if next { "on" } else { "off" }),
             );
         }
         SlashOutcome::SetVanaClock(setting) => {
@@ -829,70 +833,7 @@ pub(super) fn apply_slash_outcome(
                 }
             }
         }
-        SlashOutcome::OpenProviderDirect { .. }
-        | SlashOutcome::OpenMenu(kuluu_render::MenuKind::Map) => {}
-        SlashOutcome::OpenMenu(kind) => {
-            let label: std::borrow::Cow<'static, str> = match kind {
-                kuluu_render::MenuKind::Provided { route, .. } => route.root_label().into(),
-                kuluu_render::MenuKind::Magic => "Magic".into(),
-                kuluu_render::MenuKind::Abilities => "Abilities".into(),
-                kuluu_render::MenuKind::Items => "Items".into(),
-                kuluu_render::MenuKind::KeyItemCategories => "Key Items".into(),
-                kuluu_render::MenuKind::Party => "Party".into(),
-                kuluu_render::MenuKind::Search => "Search".into(),
-                kuluu_render::MenuKind::Macros => "Macros".into(),
-                kuluu_render::MenuKind::ConfigCategories => "Config".into(),
-                kuluu_render::MenuKind::Currencies { page } => format!("Currencies({page})").into(),
-                kuluu_render::MenuKind::MacroBooks { page } => format!("MacroBooks({page})").into(),
-                kuluu_render::MenuKind::MacroBookOptions { book } => {
-                    format!("MacroBookOptions({book})").into()
-                }
-                kuluu_render::MenuKind::MacroEditor { book, set } => {
-                    format!("MacroEditor({book}, {set})").into()
-                }
-                kuluu_render::MenuKind::MacroEdit { book, set, slot } => {
-                    format!("MacroEdit({book}, {set}, {slot})").into()
-                }
-                kuluu_render::MenuKind::EquipSets { page } => format!("EquipSets({page})").into(),
-                kuluu_render::MenuKind::EquipSetOptions { set } => {
-                    format!("EquipSetOptions({set})").into()
-                }
-                kuluu_render::MenuKind::KeyItems { section } => {
-                    format!("KeyItems({section:?})").into()
-                }
-                kuluu_render::MenuKind::UsableItems => "Items (usable)".into(),
-                kuluu_render::MenuKind::EquipmentStorage => "Storage Options".into(),
-                kuluu_render::MenuKind::Equipment | kuluu_render::MenuKind::EquipInventory => {
-                    "Equipment".into()
-                }
-                kuluu_render::MenuKind::Root => "Root".into(),
-                kuluu_render::MenuKind::Config => "Config".into(),
-                kuluu_render::MenuKind::Controls => "Controls".into(),
-                kuluu_render::MenuKind::Debug => "Debug".into(),
-                kuluu_render::MenuKind::Graphics => "Graphics".into(),
-                kuluu_render::MenuKind::GraphicsDlss => "DLSS Config".into(),
-                kuluu_render::MenuKind::Status => "Status".into(),
-
-                kuluu_render::MenuKind::Communication => "Communication".into(),
-                kuluu_render::MenuKind::EmoteList => "Emote List".into(),
-
-                kuluu_render::MenuKind::ItemAction { item_no, .. } => {
-                    format!("ItemAction({item_no})").into()
-                }
-                kuluu_render::MenuKind::ItemDropConfirm { item_no, .. } => {
-                    format!("ItemDropConfirm({item_no})").into()
-                }
-                kuluu_render::MenuKind::KeyItemExamine { id } => {
-                    format!("KeyItemExamine({id})").into()
-                }
-                kuluu_render::MenuKind::KeyItemDetail { id } => {
-                    format!("KeyItemDetail({id})").into()
-                }
-                kuluu_render::MenuKind::EquipSlot(slot) => format!("EquipSlot({slot})").into(),
-                kuluu_render::MenuKind::Map => "Map".into(),
-            };
-            push_system_chat_line(scene_state, format!("[menu] opened {label}"));
-        }
+        SlashOutcome::OpenProviderDirect { .. } | SlashOutcome::OpenMap => {}
         SlashOutcome::OpenSubTarget { .. } => {
             // The caller's mode override opens the sub-target cursor; there is
             // no command to apply until it is confirmed.

@@ -22,6 +22,7 @@ impl Plugin for ChatInputPlugin {
                     .after(super::text_input_system)
                     .after(super::chat_availability::ChatAvailabilitySet)
                     .before(super::mouse_nav_dispatch_system)
+                    .before(crate::view_native::command_feedback::CommandFeedbackSet)
                     .run_if(in_state(AppPhase::InGame)),
             )
             .add_systems(OnExit(AppPhase::InGame), release_chat_input);
@@ -269,6 +270,10 @@ fn release_chat_input(
 #[cfg(test)]
 mod plugin_tests {
     use super::*;
+    use crate::view_native::command_feedback::CommandFeedbackEmitted;
+    use crate::view_native::command_surface::{
+        error_message, system_message, CommandFeedback, MessageResource,
+    };
     use crate::view_native::AppPhase;
 
     fn app(with_plugin: bool) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
@@ -546,6 +551,106 @@ mod plugin_tests {
             assert_eq!(compose_kind(Channel::Unity, Some(facade), &current), Ok(33));
             assert_eq!(compose_kind(Channel::Shout, Some(facade), &current), Ok(1));
         }
+    }
+
+    fn submit_line(app: &mut App, line: &str) {
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Chat(ChatBuffer::with_prefix(line));
+        write(app, Key::Enter);
+        app.update();
+    }
+
+    fn emitted_feedback(app: &mut App) -> Vec<CommandFeedback> {
+        app.world_mut()
+            .resource_mut::<Messages<CommandFeedbackEmitted>>()
+            .drain()
+            .map(|CommandFeedbackEmitted(feedback)| feedback)
+            .collect()
+    }
+
+    #[test]
+    fn rest_from_a_sit_is_refused_and_the_character_stays_seated() {
+        use kuluu_render::combat_stance::{RestKind, RestStance};
+        let (mut app, mut rx) = app(true);
+        app.world_mut().resource_mut::<RestStance>().kind = RestKind::Sit;
+        submit_line(&mut app, "/heal");
+        assert_eq!(
+            emitted_feedback(&mut app),
+            [CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::WHILE_SITTING
+            )]
+        );
+        assert!(sent(&mut rx).is_empty());
+        assert_eq!(app.world().resource::<RestStance>().kind, RestKind::Sit);
+    }
+
+    #[test]
+    fn sit_while_resting_is_refused_and_the_character_keeps_resting() {
+        use kuluu_render::combat_stance::{RestKind, RestStance};
+        let (mut app, mut rx) = app(true);
+        app.world_mut().resource_mut::<RestStance>().kind = RestKind::Heal;
+        submit_line(&mut app, "/sit");
+        assert_eq!(
+            emitted_feedback(&mut app),
+            [CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::WHILE_HEALING
+            )]
+        );
+        assert!(sent(&mut rx).is_empty());
+        assert_eq!(app.world().resource::<RestStance>().kind, RestKind::Heal);
+    }
+
+    #[test]
+    fn sit_and_stand_add_no_chat_line() {
+        let (mut app, _rx) = app(true);
+        for _ in 0..2 {
+            submit_line(&mut app, "/sit");
+            assert!(emitted_feedback(&mut app).is_empty());
+        }
+        assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+    }
+
+    #[test]
+    fn party_chat_outside_a_party_sends_the_line_and_adds_the_no_members_message() {
+        let (mut app, mut rx) = app(true);
+        submit_line(&mut app, "/party hello");
+        assert!(matches!(
+            sent(&mut rx).as_slice(),
+            [AgentCommand::Chat { kind: 4, text }] if text == "hello"
+        ));
+        assert_eq!(
+            emitted_feedback(&mut app),
+            [CommandFeedback::game_message(
+                MessageResource::System,
+                system_message::NO_PARTY_MEMBERS
+            )]
+        );
+
+        let member = |id| kuluu_snapshot::PartyMember {
+            id,
+            act_index: 0,
+            name: None,
+            hp: 1,
+            mp: 0,
+            tp: 0,
+            hp_pct: 100,
+            mp_pct: 100,
+            zone_no: 231,
+            main_job: 1,
+            main_job_lv: 1,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no: 0,
+            in_mog_house: false,
+        };
+        app.world_mut().resource_mut::<SceneState>().snapshot.party = vec![member(3), member(4)];
+        submit_line(&mut app, "/party hello");
+        assert_eq!(sent(&mut rx).len(), 1);
+        assert!(emitted_feedback(&mut app).is_empty());
     }
 
     fn map_app() -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
@@ -891,20 +996,18 @@ mod plugin_tests {
         assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
     }
 
+    /// The reference refuses a bare `/equip` in chat and opens no menu.
     #[test]
-    fn non_map_menu_command_keeps_its_existing_parent_and_feedback() {
+    fn equip_without_arguments_prints_the_command_error_and_opens_no_menu() {
         let (mut app, mut rx) = map_app();
         type_menu_command(&mut app, "equip");
-        assert_eq!(menu_kinds(&app), [MenuKind::Root, MenuKind::Equipment]);
-        assert_eq!(
-            app.world()
-                .resource::<SceneState>()
-                .local_toasts
-                .last()
-                .unwrap()
-                .text,
-            "[menu] opened Equipment"
-        );
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        let scene = app.world().resource::<SceneState>();
+        let lines: Vec<&str> = scene.local_toasts.iter().map(|l| l.text.as_str()).collect();
+        assert_eq!(lines, [">> /equip", "...A command error occurred."]);
         assert!(sent(&mut rx).is_empty());
     }
 

@@ -152,12 +152,11 @@ impl CommandTable {
         self.entries.is_empty()
     }
 
-    /// Case-insensitive, matching how the client accepts `/Say`.
+    /// Exact match. The reference does nothing for `/Say hello` or `/Item`
+    /// (docs/command-feedback-observations.json), so a name's case is part of
+    /// the name.
     pub fn id_for(&self, name: &str) -> Option<u16> {
-        self.entries
-            .iter()
-            .find(|c| c.name.eq_ignore_ascii_case(name))
-            .map(|c| c.id)
+        self.entries.iter().find(|c| c.name == name).map(|c| c.id)
     }
 
     /// The long form of a command: its first row. `/attack` precedes `/a`,
@@ -810,11 +809,7 @@ mod tests {
         let table = dll.commands();
         assert_eq!(table.len(), 2);
         assert_eq!(table.id_for("attack"), Some(0x1d));
-        assert_eq!(
-            table.id_for("ATTACK"),
-            Some(0x1d),
-            "the client accepts /Say"
-        );
+        assert_eq!(table.id_for("ATTACK"), None, "names are case-sensitive");
         assert_eq!(table.id_for("nosuchcommand"), None);
         assert_eq!(table.canonical(0x1d), Some("attack"));
         assert_eq!(

@@ -1,0 +1,880 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-1yjl.1",
+ "scope": "Reference chat feedback for slash commands with invalid arguments, unknown words, upper-case words and aliases. Two trials, one line per command. It extends docs/command-sweep-20261111.json, which covers commands without arguments.",
+ "reference": {
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+  "game_version": "30261006_0",
+  "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+  "profile": "baseline; 36 effective settings read back, all scene and post effects 0",
+  "window": [
+   1280,
+   720
+  ],
+  "character": "Shadecheck, Hume, Bastok Markets (235) beside Home Point #1, no party, no linkshell",
+  "input": "control adapter chat_send; chat lines from the adapter chat log with their mode numbers"
+ },
+ "findings": [
+  "A command the client cannot use prints two lines in chat mode 157: \">> \" followed by the line exactly as typed, then \"...A command error occurred.\". The echo keeps the alias, inner spaces and a trailing space.",
+  "A word that is not a command prints nothing and does nothing. Upper-case spellings of real commands (/Item, /Say hello, /SAY hello, /Wave) behave the same way, so command words are case-sensitive.",
+  "/attack, /target and /assist with a name that matches no actor print nothing. /check, /follow and /shoot with such a name print the command error.",
+  "/sit, /heal, /wave, /targetnpc and /map ignore an unrecognized argument and act as if it were absent. /mutebgm, /mutese and /statustimer report the unchanged state. /clock prints the clock lines.",
+  "/join, /decline, /partycmd and /dismount print nothing for an unrecognized argument with no invitation, party or mount.",
+  "/echo, and /bell without a note, print nothing. Empty /say, /party, /shout, /linkshell, /tell and /emote print the command error.",
+  "/equip with one word prints the command error. /equip main Zzzqq, with an item the character does not own, prints nothing.",
+  "/weaponskill outside battle prints \"You can only use that command during battle.\" in mode 123, with or without a skill name.",
+  "/heal while sitting prints \"You cannot perform that action while sitting.\" in mode 123 and does not rest.",
+  "/attack with an NPC selected prints \"You cannot attack that target.\" in mode 141. /assist and /check with an NPC selected print nothing."
+ ],
+ "limits": [
+  "The first trial sat down at \"/sit zzz\"; every later row of that trial ran while sitting (player_status 47). The second trial repeated the targeting rows while standing.",
+  "One trial per command line. Battle, party, mounted and Mog House contexts are not covered.",
+  "Reference chat text keeps unprintable prefix and suffix bytes as the adapter returned them.",
+  "/magic Cure was sent by a character that does not know the spell; a known spell without a target was not sent.",
+  "The first trial did not quit within the launcher bound after /shutdown from the sitting state. The launcher ended its own process and the character row was restored by UPDATE afterwards."
+ ],
+ "trials": [
+  {
+   "name": "first list (mostly sitting after the /sit row)",
+   "rows": [
+    {
+     "command": "/nosuchword",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/nosuchword arg",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/Item",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/item Zzzqq",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /item Zzzqq"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/magic Zzzqq",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /magic Zzzqq"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/magic Zzzqq <me>",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /magic Zzzqq <me>"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/magic Cure",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /magic Cure"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/jobability Zzzqq",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /jobability Zzzqq"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/jobability Zzzqq <me>",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /jobability Zzzqq <me>"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/weaponskill Zzzqq",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       123,
+       "You can only use that command during battle."
+      ]
+     ]
+    },
+    {
+     "command": "/shoot Zzzqq",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /shoot Zzzqq"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/shoot <t>",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /shoot <t>"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/equip zzz",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /equip zzz"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/equip main Zzzqq",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/map zzz",
+     "target": null,
+     "player_status": 0,
+     "menu": "map0",
+     "lines": [
+      [
+       121,
+       "You do not possess a map of Bastok Markets."
+      ]
+     ]
+    },
+    {
+     "command": "/sit zzz",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/attack Zzzqq",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/attack on",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/attack off",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/target Zzzqq",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/assist Zzzqq",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/check Zzzqq",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /check Zzzqq"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/check <t>",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /check <t>"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/follow Zzzqq",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /follow Zzzqq"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/jobemote zzz",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /jobemote zzz"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/bell",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/bell zzz",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /bell zzz"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/wave zzz",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       7,
+       "hadecheckwaves.1"
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm zzz",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       121,
+       "Background music: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese zzz",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       121,
+       "Sound effects: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/statustimer zzz",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       121,
+       "Status icon timers are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/clock zzz",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       140,
+       "Vana'diel: 1516/9/8, Darksday, 20:57\n              Waning Crescent (21%)"
+      ],
+      [
+       140,
+       "Earth: 2026, Nov. 12 4:04:42"
+      ]
+     ]
+    },
+    {
+     "command": "/join zzz",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/decline zzz",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/partycmd zzz",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/partycmd add",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/dismount zzz",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/targetnpc zzz",
+     "target": "Home Point #1",
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/tell",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /tell"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/tell Zzzqq",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /tell Zzzqq"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/emote",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /emote"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/echo",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/targetnpc",
+     "target": "Home Point #1",
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/attack",
+     "target": "Home Point #1",
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/targetnpc",
+     "target": "Home Point #1",
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/attackoff",
+     "target": "Home Point #1",
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/targetnpc",
+     "target": "Home Point #1",
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/assist",
+     "target": "Home Point #1",
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/targetnpc",
+     "target": "Home Point #1",
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/checkname",
+     "target": "Home Point #1",
+     "player_status": 47,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/linkshell",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /linkshell"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/party",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /party"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/shout",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /shout"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/say",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /say"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/heal zzz",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       123,
+       "You cannot perform that action while sitting."
+      ]
+     ]
+    },
+    {
+     "command": "/heal off",
+     "target": null,
+     "player_status": 47,
+     "menu": null,
+     "lines": [
+      [
+       123,
+       "You cannot perform that action while sitting."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "second list (standing)",
+   "rows": [
+    {
+     "command": "/attack Zzzqq",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/attack on",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/attack off",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/target Zzzqq",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/assist Zzzqq",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/Say hello",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/SAY hello",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/Wave",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/ma Zzzqq",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /ma Zzzqq"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/item  Zzzqq  <me> ",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /item  Zzzqq  <me> "
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/t",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /t"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/c",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       157,
+       ">> /c"
+      ],
+      [
+       157,
+       "...A command error occurred."
+      ]
+     ]
+    },
+    {
+     "command": "/targetnpc",
+     "target": "Home Point #1",
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/attack",
+     "target": "Home Point #1",
+     "player_status": 0,
+     "menu": null,
+     "lines": [
+      [
+       141,
+       "杭ou cannot attack that target.1"
+      ]
+     ]
+    },
+    {
+     "command": "/targetnpc",
+     "target": "Home Point #1",
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/assist",
+     "target": "Home Point #1",
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/targetnpc",
+     "target": "Home Point #1",
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/check",
+     "target": "Home Point #1",
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/heal zzz",
+     "target": null,
+     "player_status": 33,
+     "menu": null,
+     "lines": []
+    },
+    {
+     "command": "/heal off",
+     "target": null,
+     "player_status": 0,
+     "menu": null,
+     "lines": []
+    }
+   ]
+  }
+ ],
+ "native_rerun": {
+  "date": "2026-11-12",
+  "source": "c815e9f plus the kuluu-next-1yjl.1 working tree (the commit that adds this entry)",
+  "settings": "baseline menu profile, minimal-ui graphics (Minimum, 30 FPS), 1280x720 window, game 30261006_0, Shadecheck in Bastok Markets, no party, no target",
+  "method": "Each line typed through the key-drive adapter; chat lines read from captured frames.",
+  "matched": [
+   "The 34 bare command-error rows of docs/command-sweep-20261111.json each print \">> <line>\" then \"...A command error occurred.\".",
+   "Argument rows print the same two lines: /item Zzzqq, /magic Zzzqq <me>, /jobability Zzzqq, /shoot Zzzqq, /equip zzz, /check Zzzqq, /check <t>, /follow Zzzqq, /jobemote zzz, /bell zzz, /tell, /tell Zzzqq, /emote, /say, /party, /shout, /linkshell, and \"/ma  Zzzqq  <me>\" with its spacing kept.",
+   "No line: /nosuchword, /Item, /Say hello, /attack, /attack Zzzqq, /assist, /target Zzzqq, /join zzz, /decline zzz, /partycmd zzz, /dismount zzz, /echo, /bell, /sit (sit and stand), /map zzz (opens the map).",
+   "/weaponskill and /weaponskill Zzzqq: \"You can only use that command during battle.\"",
+   "/party hello: \"(Shadecheck) hello\" then \"There are no party members.\"",
+   "/heal while sitting: \"You cannot perform that action while sitting.\"; /sit while resting: \"You cannot use that command while healing.\""
+  ],
+  "not_compared": [
+   "Chat mode colours.",
+   "/equip main Zzzqq: Kuluu has no typed equip form yet and prints its unsupported line.",
+   "/item takes a container and a slot in Kuluu, not an item name."
+  ]
+ }
+}

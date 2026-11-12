@@ -6,6 +6,7 @@ pub mod bridge;
 pub mod camera_collision;
 mod camera_trace;
 pub mod collision_bvh;
+pub mod command_feedback;
 pub mod command_surface;
 pub mod cutscene_motion_done;
 pub mod debug_heights;
@@ -575,6 +576,15 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     // (kuluu-next-5te.2) and present in every native profile.
     app.init_resource::<slash_commands::SlashCommandRegistry>()
         .add_plugins(slash_commands::PartyInteractionPlugin);
+    // Feedback is presented in the frame its command ran, before the chat
+    // panel reads the log.
+    app.add_plugins(command_feedback::CommandFeedbackPlugin)
+        .configure_sets(
+            Update,
+            command_feedback::CommandFeedbackSet
+                .after(text_input::text_input_system)
+                .before(kuluu_render::hud::chat_panel::update_chat_panel),
+        );
     app.add_plugins((
         key_items::KeyItemsUiPlugin,
         currencies::CurrenciesUiPlugin,

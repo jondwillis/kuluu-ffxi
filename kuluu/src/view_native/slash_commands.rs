@@ -1,12 +1,12 @@
 use bevy::prelude::{App, Plugin, Resource};
-use kuluu_render::{MenuKind, Preset};
+use kuluu_render::Preset;
 use kuluu_snapshot::{Entity as WireEntity, Vec3 as WireVec3};
 
 use kuluu_session::state::{ActionKind, AgentCommand, CheckKind, HealMode, ReqLogoutKind};
 
 use crate::view_native::command_surface::{
-    self, CommandSet, CommandSurface, Surface, EXTENSION_HELP_NAMES, EXTENSION_PREFIX,
-    FIRST_PARTY_OWNER,
+    self, error_message, CommandFeedback, CommandSet, CommandSurface, MessageResource, Surface,
+    EXTENSION_HELP_NAMES, EXTENSION_PREFIX, FIRST_PARTY_OWNER,
 };
 
 const MAX_ZONE_ID: u16 = 600;
@@ -79,6 +79,8 @@ const UNRESOLVED_TARGET_TOKENS: &[&str] =
     &["<ft>", "<ht>", "<r>", "<scan>", "<lastst>", "<focust>"];
 
 struct SlashCtx<'a> {
+    /// The submitted line, which a command error echoes as typed.
+    line: &'a str,
     cmd: &'a str,
     surface: &'a CommandSurface,
     registry: &'a SlashCommandRegistry,
@@ -223,7 +225,7 @@ fn cycle_npc(c: &SlashCtx, reverse: bool) -> SlashOutcome {
         reverse,
     ) {
         Some(id) => SlashOutcome::SetTarget(Some(id)),
-        None => SlashOutcome::SystemMessage(format!("/{}: no NPC nearby", c.cmd)),
+        None => SILENT,
     }
 }
 
@@ -231,7 +233,7 @@ fn cycle_npc(c: &SlashCtx, reverse: bool) -> SlashOutcome {
 fn target_by_name(c: &SlashCtx) -> SlashOutcome {
     let name = c.rest.trim();
     if name.is_empty() {
-        return SlashOutcome::SystemMessage(format!(
+        return extension_text(format!(
             "{EXTENSION_PREFIX}{cmd}: usage: {EXTENSION_PREFIX}{cmd} <name>",
             cmd = c.cmd
         ));
@@ -252,14 +254,32 @@ fn target_by_name(c: &SlashCtx) -> SlashOutcome {
     match nearest {
         Some(e) => SlashOutcome::SetTarget(Some(e.id)),
         None => {
-            SlashOutcome::SystemMessage(format!("{EXTENSION_PREFIX}{}: no {name} in sight", c.cmd))
+            extension_text(format!("{EXTENSION_PREFIX}{}: no {name} in sight", c.cmd))
         }
     }
 }
 
-fn unknown_command(cmd: &str) -> SlashOutcome {
-    SlashOutcome::SystemMessage(format!("unknown command: /{cmd}"))
+fn extension_text(text: String) -> SlashOutcome {
+    SlashOutcome::Feedback(CommandFeedback::ExtensionText(text))
 }
+
+/// The reference prints nothing and does nothing.
+const SILENT: SlashOutcome = SlashOutcome::Feedback(CommandFeedback::Silent);
+
+/// The reference's refusal of a line it cannot use.
+fn command_error(c: &SlashCtx) -> SlashOutcome {
+    SlashOutcome::Feedback(CommandFeedback::CommandError {
+        echo: c.line.to_owned(),
+    })
+}
+
+/// A retail command Kuluu answers only in part. The line names the gap until
+/// the missing form exists.
+fn unsupported(c: &SlashCtx) -> SlashOutcome {
+    extension_text(format!("/{}: {UNSUPPORTED_SUFFIX}", c.cmd))
+}
+
+const UNSUPPORTED_SUFFIX: &str = "not supported yet";
 
 const COMMANDS: &[(&str, &[Command])] = &[
     (
@@ -271,7 +291,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 usage: "",
                 summary: "list the retail commands this client answers",
                 handler: |c| {
-                    SlashOutcome::SystemMessage(render_help_with(c.surface, c.registry, Surface::Retail))
+                    extension_text(render_help_with(c.surface, c.registry, Surface::Retail))
                 },
             },
             Command {
@@ -280,7 +300,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 usage: "",
                 summary: "list Kuluu's own commands",
                 handler: |c| {
-                    SlashOutcome::SystemMessage(render_help_with(c.surface, c.registry, Surface::Extension))
+                    extension_text(render_help_with(c.surface, c.registry, Surface::Extension))
                 },
             },
         ],
@@ -304,7 +324,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
 
                         distance: 0.0,
                     }),
-                    None => SlashOutcome::SystemMessage("/follow: no target".into()),
+                    None => command_error(c),
                 },
             },
             Command {
@@ -375,7 +395,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 usage: "",
                 summary: "print self position and zone id",
                 handler: |c| {
-                    SlashOutcome::SystemMessage(format!(
+                    extension_text(format!(
                         "self_pos: x={:.2} y={:.2} z={:.2}  zone={}",
                         c.self_pos.x,
                         c.self_pos.y,
@@ -403,15 +423,15 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 ) {
                     Some((id, _idx)) => {
                         let Some(ent) = c.entities.iter().find(|e| e.id == id) else {
-                            return SlashOutcome::SystemMessage(format!("/{}: no target", c.cmd));
+                            return SILENT;
                         };
-                        if let Some(line) = crate::view_native::engage::rejection_line(
+                        if let Some(rejection) = crate::view_native::engage::rejection(
                             ent,
                             c.self_pos,
                             c.self_char_id,
                             c.party,
                         ) {
-                            return SlashOutcome::SystemMessage(line);
+                            return SlashOutcome::Feedback(rejection.feedback(ent));
                         }
                         if c.rest == "on" {
                             SlashOutcome::AttackOnCurrentTarget { target_id: id }
@@ -419,12 +439,13 @@ const COMMANDS: &[(&str, &[Command])] = &[
                             SlashOutcome::Command(AgentCommand::Engage { target_id: id })
                         }
                     }
-                    None => SlashOutcome::SystemMessage(format!("/{}: no target", c.cmd)),
+                    None => SILENT,
                 },
             },
+            // The install's command table has no such word, so it is Kuluu's.
             Command {
                 names: &["autoattack"],
-                set: CommandSet::Retail,
+                set: CommandSet::Core,
                 usage: "[on|off]",
                 summary: "auto-retarget a mob hitting self when the target dies",
                 handler: |c| parse_autoattack(c.rest),
@@ -441,11 +462,9 @@ const COMMANDS: &[(&str, &[Command])] = &[
                             target_index: ent.act_index,
                             kind: ActionKind::AttackOff,
                         }),
-                        None => {
-                            SlashOutcome::SystemMessage(format!("/{}: target not in zone", c.cmd))
-                        }
+                        None => SILENT,
                     },
-                    None => SlashOutcome::SystemMessage(format!("/{}: no target", c.cmd)),
+                    None => SILENT,
                 },
             },
             Command {
@@ -484,7 +503,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
                         target_index: idx,
                         kind: ActionKind::Assist,
                     }),
-                    None => SlashOutcome::SystemMessage("/assist: no target".into()),
+                    None => SILENT,
                 },
             },
             Command {
@@ -498,10 +517,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
                     } else {
                         match resolve_name(c.rest, c.entities, c.self_pos) {
                             Some(ent) => SlashOutcome::SetTarget(Some(ent.id)),
-                            None => SlashOutcome::SystemMessage(format!(
-                                "/target: no entity '{}'",
-                                c.rest
-                            )),
+                            None => SILENT,
                         }
                     }
                 },
@@ -537,7 +553,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
                         false,
                     ) {
                         Some(id) => SlashOutcome::SetTarget(Some(id)),
-                        None => SlashOutcome::SystemMessage("/targetenemy: no enemy nearby".into()),
+                        None => SILENT,
                     }
                 },
             },
@@ -568,7 +584,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
                             _ => CheckKind::Check,
                         },
                     }),
-                    None => SlashOutcome::SystemMessage(format!("/{}: no target", c.cmd)),
+                    None => command_error(c),
                 },
             },
             Command {
@@ -609,18 +625,14 @@ const COMMANDS: &[(&str, &[Command])] = &[
             Command {
                 names: &["equip"],
                 set: CommandSet::Retail,
-                usage: "[slot item]",
-                summary: "no-arg form opens Equipment menu; <slot> <item> equips directly (Stage 4)",
-
+                usage: "<slot> <item>",
+                summary: "equip an item by name (not built yet)",
+                // The reference refuses fewer than two words and opens no menu.
                 handler: |c| {
-                    if c.rest.is_empty() {
-                        SlashOutcome::OpenMenu(MenuKind::Equipment)
-                    } else if c.cmd == "equip" {
-                        SlashOutcome::SystemMessage(
-                            "/equip <slot> <item>: not yet wired (Stage 4); /equip with no args opens the Equipment menu".into(),
-                        )
+                    if split_command_args(c.rest).len() < 2 {
+                        command_error(c)
                     } else {
-                        unknown_command(c.cmd)
+                        unsupported(c)
                     }
                 },
             },
@@ -656,49 +668,49 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 set: CommandSet::Retail,
                 usage: "<text>",
                 summary: "say (local chat)",
-                handler: |c| chat_or_empty(c.rest, 0, "/s"),
+                handler: |c| chat_or_error(c, 0),
             },
             Command {
                 names: &["party"],
                 set: CommandSet::Retail,
                 usage: "<text>",
                 summary: "party chat",
-                handler: |c| chat_or_empty(c.rest, 4, "/p"),
+                handler: |c| chat_or_error(c, 4),
             },
             Command {
                 names: &["shout"],
                 set: CommandSet::Retail,
                 usage: "<text>",
                 summary: "shout chat",
-                handler: |c| chat_or_empty(c.rest, 1, "/sh"),
+                handler: |c| chat_or_error(c, 1),
             },
             Command {
                 names: &["linkshell"],
                 set: CommandSet::Retail,
                 usage: "<text>",
                 summary: "linkshell chat",
-                handler: |c| chat_channel_or_empty(c.rest, kuluu_render::input_mode::ChatComposeChannel::Linkshell1, "/l"),
+                handler: |c| chat_channel_or_error(c, kuluu_render::input_mode::ChatComposeChannel::Linkshell1),
             },
             Command {
                 names: &["linkshell2"],
                 set: CommandSet::Retail,
                 usage: "<text>",
                 summary: "second linkshell chat",
-                handler: |c| chat_channel_or_empty(c.rest, kuluu_render::input_mode::ChatComposeChannel::Linkshell2, "/l2"),
+                handler: |c| chat_channel_or_error(c, kuluu_render::input_mode::ChatComposeChannel::Linkshell2),
             },
             Command {
                 names: &["unity"],
                 set: CommandSet::Retail,
                 usage: "<text>",
                 summary: "unity chat",
-                handler: |c| chat_channel_or_empty(c.rest, kuluu_render::input_mode::ChatComposeChannel::Unity, "/u"),
+                handler: |c| chat_channel_or_error(c, kuluu_render::input_mode::ChatComposeChannel::Unity),
             },
             Command {
                 names: &["tell"],
                 set: CommandSet::Retail,
                 usage: "<name> <text>",
                 summary: "tell another player",
-                handler: |c| parse_tell(c.rest),
+                handler: parse_tell,
             },
         ],
     ),
@@ -710,21 +722,21 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 set: CommandSet::Retail,
                 usage: "<text>",
                 summary: "free-form custom emote text (zone chat channel 8)",
-                handler: |c| chat_or_empty(c.rest, ffxi_proto::map::chat_kind::EMOTION, "/emote"),
+                handler: |c| chat_or_error(c, ffxi_proto::map::chat_kind::EMOTION),
             },
             Command {
                 names: &["jobemote"],
                 set: CommandSet::Retail,
-                usage: "[war|mnk|...] [motion|text]",
-                summary: "job gesture (defaults to current main job; needs its JOB_GESTURE key item)",
-                handler: |c| parse_jobemote(c.rest, c),
+                usage: "<war|mnk|...> [motion|text]",
+                summary: "job gesture (needs its JOB_GESTURE key item)",
+                handler: parse_jobemote,
             },
             Command {
                 names: &["bell"],
                 set: CommandSet::Retail,
                 usage: "<c4..c6|6..30> [motion|text]",
                 summary: "ring an equipped bell at a note (two octaves from c4)",
-                handler: |c| parse_bell(c.rest, c),
+                handler: parse_bell,
             },
             Command {
                 names: &["emotelist"],
@@ -811,13 +823,8 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 set: CommandSet::Retail,
                 usage: "",
                 summary: "open the full-screen Map + Widescan menu",
-                handler: |c| {
-                    if c.rest.is_empty() {
-                        SlashOutcome::OpenMenu(MenuKind::Map)
-                    } else {
-                        unknown_command(c.cmd)
-                    }
-                },
+                // The reference opens the map whatever follows the word.
+                handler: |_| SlashOutcome::OpenMap,
             },
             #[cfg(debug_assertions)]
             Command {
@@ -1011,7 +1018,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
                     } else {
                         match c.rest.parse::<usize>() {
                             Ok(n) if n > 0 => SlashOutcome::CopyToasts { n },
-                            _ => SlashOutcome::SystemMessage(format!(
+                            _ => extension_text(format!(
                                 "/copy: expected a positive integer, got `{}`",
                                 c.rest
                             )),
@@ -1026,7 +1033,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 summary: "audition a BGM track id (synthetic 0x05F slot 0)",
                 handler: |c| match c.rest.parse::<u16>() {
                     Ok(id) => SlashOutcome::PlayBgm { track_id: id },
-                    Err(_) => SlashOutcome::SystemMessage("/bgm <track_id>".into()),
+                    Err(_) => extension_text("/bgm <track_id>".into()),
                 },
             },
             Command {
@@ -1036,7 +1043,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 summary: "fire a one-shot SE by numeric id",
                 handler: |c| match c.rest.parse::<u32>() {
                     Ok(id) => SlashOutcome::PlaySfx { se_id: id },
-                    Err(_) => SlashOutcome::SystemMessage("/sfx <se_id>".into()),
+                    Err(_) => extension_text("/sfx <se_id>".into()),
                 },
             },
             Command {
@@ -1209,7 +1216,8 @@ pub enum SlashOutcome {
     SetTarget(Option<u32>),
 
     Quit,
-    SystemMessage(String),
+    /// What the command prints. A command can also act and print nothing.
+    Feedback(CommandFeedback),
     /// A `/echo` line for the local chat log; no command leaves the client.
     Echo(String),
     PlayBgm {
@@ -1226,7 +1234,8 @@ pub enum SlashOutcome {
 
     ApplyKeybinds(KeybindUpdate),
 
-    OpenMenu(MenuKind),
+    /// The Map window, opened with no parent menu.
+    OpenMap,
 
     /// Silent parentless provider entry; the host bridge validates current ownership and page readiness.
     OpenProviderDirect {
@@ -1496,7 +1505,7 @@ pub fn parse_slash_with(
     self_pet_targid: Option<u16>,
 ) -> SlashOutcome {
     let Some(typed) = command_surface::classify(buffer) else {
-        return SlashOutcome::SystemMessage("empty command".into());
+        return SILENT;
     };
 
     let word = match typed.surface {
@@ -1505,6 +1514,7 @@ pub fn parse_slash_with(
     };
 
     let ctx = SlashCtx {
+        line: buffer,
         cmd: &word,
         surface,
         registry,
@@ -1544,15 +1554,17 @@ fn parse_party_command(rest: &str) -> SlashOutcome {
             }
         }
     }
-    SlashOutcome::SystemMessage("/partycmd: usage: /partycmd add <name> | leave | breakup".into())
+    // The reference prints nothing for a form it does not act on.
+    SILENT
 }
 
 fn parse_party_response(rest: &str, accept: bool) -> SlashOutcome {
+    // With a trailing word the reference printed nothing; whether it answers
+    // a pending invitation then is unobserved, so nothing is sent.
     if rest.trim().is_empty() {
         SlashOutcome::Command(AgentCommand::PartyRespond { accept })
     } else {
-        let command = if accept { "join" } else { "decline" };
-        SlashOutcome::SystemMessage(format!("/{command}: usage: /{command}"))
+        SILENT
     }
 }
 
@@ -1569,25 +1581,60 @@ fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Slas
     if let Some(outcome) = canned_emote(surface, word, ctx) {
         return outcome;
     }
-    retail_miss(surface, ctx.registry, word)
+    retail_miss(surface, ctx)
 }
 
-/// A `/word` no handler claimed. Saying which of the three reasons it was is
-/// the difference between "this client has no such command", "Kuluu has not
-/// built it yet" and "you wanted the extension surface".
-fn retail_miss(
-    surface: &CommandSurface,
-    registry: &SlashCommandRegistry,
-    word: &str,
-) -> SlashOutcome {
+/// Retail commands without a handler that the reference refuses when typed
+/// with no argument (docs/command-sweep-20261111.json). Remove a name when its
+/// command gains a handler.
+const BARE_COMMAND_ERRORS: &[&str] = &[
+    "assistj",
+    "assiste",
+    "volunteer",
+    "translate",
+    "macro",
+    "befriend",
+    "itemsearch",
+    "monsterskill",
+    "mount",
+    "ninjutsu",
+    "song",
+    "pet",
+    "bstpet",
+    "recast",
+    "returnfaith",
+    "returntrust",
+    "satchel",
+    "mailbox",
+    "layout",
+    "remodel",
+    "garden",
+    "focustarget",
+    "seacom",
+    "equipset",
+    "deliverybox",
+    "localsettings",
+    "sendpost",
+];
+
+/// A `/word` no handler claimed. The reference prints nothing for a word it
+/// does not know (docs/command-feedback-observations.json). Kuluu adds two
+/// lines of its own: one for a retail command it has not built, and one that
+/// points at the extension surface while the set owning the word is enabled.
+fn retail_miss(surface: &CommandSurface, ctx: &SlashCtx) -> SlashOutcome {
+    let word = ctx.cmd;
     if surface.id_for(word).is_some() {
-        return SlashOutcome::SystemMessage(format!("/{word}: not supported yet"));
+        return if ctx.rest.is_empty() && BARE_COMMAND_ERRORS.contains(&word) {
+            command_error(ctx)
+        } else {
+            unsupported(ctx)
+        };
     }
-    match commands(registry).find(|c| !c.set.is_retail() && c.names.contains(&word)) {
-        Some(_) => SlashOutcome::SystemMessage(format!(
+    match commands(ctx.registry).find(|c| !c.set.is_retail() && c.names.contains(&word)) {
+        Some(command) if surface.enabled.is_enabled(command.set) => extension_text(format!(
             "unknown command: /{word} -- did you mean {EXTENSION_PREFIX}{word}?"
         )),
-        None => unknown_command(word),
+        _ => SILENT,
     }
 }
 
@@ -1598,17 +1645,17 @@ fn dispatch_extension(
     ctx: &SlashCtx,
 ) -> SlashOutcome {
     if let Some(owner) = owner.filter(|o| !o.eq_ignore_ascii_case(FIRST_PARTY_OWNER)) {
-        return SlashOutcome::SystemMessage(format!("{EXTENSION_PREFIX}{owner}: no such owner"));
+        return extension_text(format!("{EXTENSION_PREFIX}{owner}: no such owner"));
     }
     match commands(ctx.registry).find(|c| !c.set.is_retail() && c.names.contains(&word)) {
         Some(command) if is_extension_help(command) || surface.enabled.is_enabled(command.set) => {
             (command.handler)(ctx)
         }
-        Some(command) => SlashOutcome::SystemMessage(format!(
+        Some(command) => extension_text(format!(
             "{EXTENSION_PREFIX}{word}: the {} command set is off",
             command.set.word()
         )),
-        None => SlashOutcome::SystemMessage(format!("unknown command: {EXTENSION_PREFIX}{word}")),
+        None => extension_text(format!("unknown command: {EXTENSION_PREFIX}{word}")),
     }
 }
 
@@ -1632,13 +1679,10 @@ fn parse_emote_mode(arg: &str) -> Option<u8> {
     }
 }
 
+/// The reference waves for `/wave zzz`, so a word that is not a mode counts
+/// as no word (docs/command-feedback-observations.json).
 fn emote_outcome(ctx: &SlashCtx, emote_id: u8, mode_arg: &str, param: u16) -> SlashOutcome {
-    let Some(mode) = parse_emote_mode(mode_arg) else {
-        return SlashOutcome::SystemMessage(format!(
-            "/{}: expected `motion` or `text`, got `{mode_arg}`",
-            ctx.cmd
-        ));
-    };
+    let mode = parse_emote_mode(mode_arg).unwrap_or(ffxi_proto::map::emote::mode::ALL);
     let (target_id, target_index) = emote_target(ctx);
     SlashOutcome::Command(AgentCommand::Emote {
         emote_id,
@@ -1665,29 +1709,25 @@ fn parse_canned_emote(cmd: &str, rest: &str, ctx: &SlashCtx) -> Option<SlashOutc
 /// differently still lands: `/nod` and `/yes` are both emote 7, but the enum
 /// only calls it `Yes`.
 fn canned_emote(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Option<SlashOutcome> {
+    // The scraped names match in any case; retail words do not.
+    if word.bytes().any(|b| b.is_ascii_uppercase()) {
+        return None;
+    }
     std::iter::once(word)
         .chain(surface.alias_group(word))
         .find_map(|name| parse_canned_emote(name, ctx.rest, ctx))
 }
 
-fn parse_jobemote(rest: &str, ctx: &SlashCtx) -> SlashOutcome {
+/// The reference refuses `/jobemote` without a job word, and with a word
+/// that names no job.
+fn parse_jobemote(ctx: &SlashCtx) -> SlashOutcome {
     use ffxi_proto::map::emote;
-    let mut parts = rest.split_whitespace();
+    let mut parts = ctx.rest.split_whitespace();
     let job_arg = parts.next().unwrap_or("");
     let mode_arg = parts.next().unwrap_or("");
-    let job_id = if job_arg.is_empty() {
-        ctx.self_char_id
-            .and_then(|id| ctx.party.iter().find(|m| m.id == id))
-            .map(|m| m.main_job as u16)
-            .unwrap_or(0)
-    } else {
-        resolve_job_id(job_arg).unwrap_or(0)
+    let Some(job_id) = resolve_job_id(job_arg) else {
+        return command_error(ctx);
     };
-    if job_id == 0 {
-        return SlashOutcome::SystemMessage(format!(
-            "/jobemote: unknown job `{job_arg}` (use WAR/MNK/... or omit for main job)"
-        ));
-    }
     emote_outcome(
         ctx,
         emote::JOB,
@@ -1706,17 +1746,17 @@ fn resolve_job_id(arg: &str) -> Option<u16> {
     })
 }
 
-fn parse_bell(rest: &str, ctx: &SlashCtx) -> SlashOutcome {
+/// The reference prints nothing for `/bell` alone and refuses a word that is
+/// not a note.
+fn parse_bell(ctx: &SlashCtx) -> SlashOutcome {
     use ffxi_proto::map::emote;
-    let mut parts = rest.split_whitespace();
-    let note_arg = parts.next().unwrap_or("");
+    let mut parts = ctx.rest.split_whitespace();
+    let Some(note_arg) = parts.next() else {
+        return SILENT;
+    };
     let mode_arg = parts.next().unwrap_or("");
     let Some(param) = parse_bell_note(note_arg) else {
-        return SlashOutcome::SystemMessage(format!(
-            "/bell: bad note `{note_arg}` (c4..c6, e.g. c4 d#4 eb5, or {}..{})",
-            emote::BELL_NOTE_MIN,
-            emote::BELL_NOTE_MAX
-        ));
+        return command_error(ctx);
     };
     emote_outcome(ctx, emote::BELL, mode_arg, param)
 }
@@ -1770,28 +1810,28 @@ fn parse_bell_note(arg: &str) -> Option<u16> {
 
 pub use kuluu_render::snapshot::system_chat_line;
 
-fn chat_or_empty(rest: &str, kind: u8, label: &str) -> SlashOutcome {
-    if rest.is_empty() {
-        SlashOutcome::SystemMessage(format!("{label}: empty message"))
+/// A chat command with no text is a command error in the reference.
+fn chat_or_error(c: &SlashCtx, kind: u8) -> SlashOutcome {
+    if c.rest.is_empty() {
+        command_error(c)
     } else {
         SlashOutcome::Command(AgentCommand::Chat {
             kind,
-            text: rest.to_string(),
+            text: c.rest.to_string(),
         })
     }
 }
 
-fn chat_channel_or_empty(
-    rest: &str,
+fn chat_channel_or_error(
+    c: &SlashCtx,
     channel: kuluu_render::input_mode::ChatComposeChannel,
-    label: &str,
 ) -> SlashOutcome {
-    if rest.is_empty() {
-        SlashOutcome::SystemMessage(format!("{label}: empty message"))
+    if c.rest.is_empty() {
+        command_error(c)
     } else {
         SlashOutcome::SendChatChannel {
             channel,
-            text: rest.into(),
+            text: c.rest.into(),
         }
     }
 }
@@ -1807,7 +1847,7 @@ fn parse_reqlogout(rest: &str, shutdown: bool) -> SlashOutcome {
         ("on", true) => ReqLogoutKind::ShutdownOn,
         ("off", true) => ReqLogoutKind::ShutdownOff,
         (other, _) => {
-            return SlashOutcome::SystemMessage(format!(
+            return extension_text(format!(
                 "{label}: usage `{label} [on|off]` (got `{other}`)"
             ));
         }
@@ -1835,40 +1875,30 @@ fn parse_autoattack(rest: &str) -> SlashOutcome {
         "" | "toggle" => SlashOutcome::SetAutoAttack(None),
         "on" => SlashOutcome::SetAutoAttack(Some(true)),
         "off" => SlashOutcome::SetAutoAttack(Some(false)),
-        other => SlashOutcome::SystemMessage(format!(
-            "/autoattack: usage `/autoattack [on|off]` (got `{other}`)"
+        other => extension_text(format!(
+            "//autoattack: usage `//autoattack [on|off]` (got `{other}`)"
         )),
     }
 }
 
+/// The reference sits for `/sit zzz`: an unrecognized word toggles.
 fn parse_sit(rest: &str) -> SlashOutcome {
-    let arg = rest.trim().to_ascii_lowercase();
-    let toggle = match arg.as_str() {
-        "" | "toggle" => SitToggle::Toggle,
+    SlashOutcome::SetSitStance(match rest.trim() {
         "on" => SitToggle::On,
         "off" => SitToggle::Off,
-        other => {
-            return SlashOutcome::SystemMessage(format!(
-                "/sit: usage `/sit [on|off]` (got `{other}`)"
-            ));
-        }
-    };
-    SlashOutcome::SetSitStance(toggle)
+        _ => SitToggle::Toggle,
+    })
 }
 
+/// The reference rests for `/heal zzz`: an unrecognized word toggles.
 fn parse_heal(rest: &str) -> SlashOutcome {
-    let arg = rest.trim().to_ascii_lowercase();
-    let mode = match arg.as_str() {
-        "" | "toggle" => HealMode::Toggle,
-        "on" => HealMode::On,
-        "off" => HealMode::Off,
-        other => {
-            return SlashOutcome::SystemMessage(format!(
-                "/heal: usage `/heal [on|off]` (got `{other}`)"
-            ));
-        }
-    };
-    SlashOutcome::Command(AgentCommand::Heal { mode })
+    SlashOutcome::Command(AgentCommand::Heal {
+        mode: match rest.trim() {
+            "on" => HealMode::On,
+            "off" => HealMode::Off,
+            _ => HealMode::Toggle,
+        },
+    })
 }
 
 fn parse_pathto(
@@ -1882,7 +1912,7 @@ fn parse_pathto(
     let cmd_label = if force { "/pathtoforce" } else { "/pathto" };
     let trimmed = rest.trim();
     if trimmed.is_empty() {
-        return SlashOutcome::SystemMessage(format!(
+        return extension_text(format!(
             "{cmd_label}: usage `{cmd_label} <x> <y> [z]` | `{cmd_label} <name>` | `{cmd_label} target`"
         ));
     }
@@ -1900,7 +1930,7 @@ fn parse_pathto(
             z: pos.z,
             force,
         }),
-        Err(msg) => SlashOutcome::SystemMessage(msg),
+        Err(msg) => extension_text(msg),
     }
 }
 
@@ -1913,7 +1943,7 @@ fn parse_warp(
 ) -> SlashOutcome {
     let trimmed = rest.trim();
     if trimmed.is_empty() {
-        return SlashOutcome::SystemMessage(
+        return extension_text(
             "/warp: usage `/warp <x> <y> [z]` | `/warp <name>` | `/warp target`".into(),
         );
     }
@@ -1931,7 +1961,7 @@ fn parse_warp(
             z: pos.z,
             heading: self_heading(entities, self_pos),
         }),
-        Err(msg) => SlashOutcome::SystemMessage(msg),
+        Err(msg) => extension_text(msg),
     }
 }
 
@@ -2033,7 +2063,7 @@ fn parse_raw(
                 target_index: idx,
                 kind: ActionKind::Attack,
             }),
-            None => SlashOutcome::SystemMessage("/raw attack: no target".into()),
+            None => extension_text("/raw attack: no target".into()),
         },
         "attackoff" => match current_target {
             Some(id) => match entities.iter().find(|e| e.id == id) {
@@ -2042,12 +2072,12 @@ fn parse_raw(
                     target_index: ent.act_index,
                     kind: ActionKind::AttackOff,
                 }),
-                None => SlashOutcome::SystemMessage("/raw attackoff: target not in zone".into()),
+                None => extension_text("/raw attackoff: target not in zone".into()),
             },
-            None => SlashOutcome::SystemMessage("/raw attackoff: no target".into()),
+            None => extension_text("/raw attackoff: no target".into()),
         },
-        "" => SlashOutcome::SystemMessage("/raw: usage `/raw attack|attackoff [target]`".into()),
-        other => SlashOutcome::SystemMessage(format!("/raw: unknown subcommand `{other}`")),
+        "" => extension_text("/raw: usage `/raw attack|attackoff [target]`".into()),
+        other => extension_text(format!("/raw: unknown subcommand `{other}`")),
     }
 }
 
@@ -2217,14 +2247,15 @@ fn parse_ground_target(args: &[String]) -> Result<[f32; 3], String> {
     }
 }
 
+/// Every form the reference could not use printed the command error: no
+/// spell, an unknown spell, and a target word that resolves to nobody.
 fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
-    let cmd = ctx.cmd;
     let args = split_command_args(ctx.rest);
-    let Some(name) = args.first() else {
-        return SlashOutcome::SystemMessage(format!("/{cmd}: usage `/{cmd} <spell> [target]`"));
-    };
-    let Some(spell_id) = action_id(name, ffxi_vocab::spell_names::id_for) else {
-        return SlashOutcome::SystemMessage(format!("/{cmd}: unknown spell `{name}`"));
+    let Some(spell_id) = args
+        .first()
+        .and_then(|name| action_id(name, ffxi_vocab::spell_names::id_for))
+    else {
+        return command_error(ctx);
     };
     let ((target_id, target_index), used) = match resolve_command_target(&args[1..], ctx) {
         Ok(TargetArg::Resolved(pair, used)) => (pair, used),
@@ -2238,11 +2269,9 @@ fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
             .and_then(ffxi_vocab::valid_target::spell)
             .is_some_and(|f| f.is_self_only()) =>
         {
-            let pair = resolve_target_token(SELF_TARGET_TOKEN, ctx)
-                .map_err(|msg| SlashOutcome::SystemMessage(format!("/{cmd}: {msg}")));
-            match pair {
+            match resolve_target_token(SELF_TARGET_TOKEN, ctx) {
                 Ok(pair) => (pair, 0),
-                Err(out) => return out,
+                Err(_) => return command_error(ctx),
             }
         }
         Ok(TargetArg::Picker { narrow, .. }) => {
@@ -2253,11 +2282,10 @@ fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
                 narrow,
             };
         }
-        Err(msg) => return SlashOutcome::SystemMessage(format!("/{cmd}: {msg}")),
+        Err(_) => return command_error(ctx),
     };
-    let coords = match parse_ground_target(&args[1 + used..]) {
-        Ok(c) => c,
-        Err(msg) => return SlashOutcome::SystemMessage(format!("/{cmd}: {msg}")),
+    let Ok(coords) = parse_ground_target(&args[1 + used..]) else {
+        return command_error(ctx);
     };
     SlashOutcome::Command(AgentCommand::Action {
         target_id,
@@ -2271,14 +2299,31 @@ fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
     })
 }
 
+/// Engaged by the reactor's goal, or by the battle target the server last
+/// reported for the player.
+fn in_battle(c: &SlashCtx) -> bool {
+    c.battle_target.is_some()
+        || c.self_char_id
+            .and_then(|id| c.entities.iter().find(|e| e.id == id))
+            .is_some_and(|e| e.bt_target_id != 0)
+}
+
+/// Outside battle the reference answers every form, named skill or not,
+/// with one refusal. The forms it refuses during battle are unobserved; they
+/// take the command error the other action commands print.
 fn parse_weaponskill(ctx: &SlashCtx) -> SlashOutcome {
-    let cmd = ctx.cmd;
+    if !in_battle(ctx) {
+        return SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::ONLY_DURING_BATTLE,
+        ));
+    }
     let args = split_command_args(ctx.rest);
-    let Some(name) = args.first() else {
-        return SlashOutcome::SystemMessage(format!("/{cmd}: usage `/{cmd} <skill> [target]`"));
-    };
-    let Some(skill_id) = action_id(name, ffxi_vocab::weapon_skill_names::id_for) else {
-        return SlashOutcome::SystemMessage(format!("/{cmd}: unknown weapon skill `{name}`"));
+    let Some(skill_id) = args
+        .first()
+        .and_then(|name| action_id(name, ffxi_vocab::weapon_skill_names::id_for))
+    else {
+        return command_error(ctx);
     };
     let ((target_id, target_index), _) = match resolve_command_target(&args[1..], ctx) {
         Ok(TargetArg::Resolved(pair, _)) => (pair, 0),
@@ -2290,7 +2335,7 @@ fn parse_weaponskill(ctx: &SlashCtx) -> SlashOutcome {
                 narrow,
             };
         }
-        Err(msg) => return SlashOutcome::SystemMessage(format!("/{cmd}: {msg}")),
+        Err(_) => return command_error(ctx),
     };
     SlashOutcome::Command(AgentCommand::Action {
         target_id,
@@ -2302,8 +2347,11 @@ fn parse_weaponskill(ctx: &SlashCtx) -> SlashOutcome {
 /// `/ra [target]` -- ranged attack (the Shoot action). Takes no id, only a
 /// target (defaults to the current target).
 fn parse_ranged_attack(ctx: &SlashCtx) -> SlashOutcome {
-    let cmd = ctx.cmd;
     let args = split_command_args(ctx.rest);
+    // The reference refuses a bare `/shoot` with nothing selected.
+    if args.is_empty() && ctx.current_target.is_none() {
+        return command_error(ctx);
+    }
     let ((target_id, target_index), _) = match resolve_command_target(&args, ctx) {
         Ok(TargetArg::Resolved(pair, _)) => (pair, 0),
         Ok(TargetArg::Picker { narrow, .. }) => {
@@ -2312,7 +2360,7 @@ fn parse_ranged_attack(ctx: &SlashCtx) -> SlashOutcome {
                 narrow,
             };
         }
-        Err(msg) => return SlashOutcome::SystemMessage(format!("/{cmd}: {msg}")),
+        Err(_) => return command_error(ctx),
     };
     SlashOutcome::Command(AgentCommand::Action {
         target_id,
@@ -2322,13 +2370,12 @@ fn parse_ranged_attack(ctx: &SlashCtx) -> SlashOutcome {
 }
 
 fn parse_job_ability(ctx: &SlashCtx) -> SlashOutcome {
-    let cmd = ctx.cmd;
     let args = split_command_args(ctx.rest);
-    let Some(name) = args.first() else {
-        return SlashOutcome::SystemMessage(format!("/{cmd}: usage `/{cmd} <ability> [target]`"));
-    };
-    let Some(ability_id) = action_id(name, ffxi_vocab::ability_names::id_for) else {
-        return SlashOutcome::SystemMessage(format!("/{cmd}: unknown ability `{name}`"));
+    let Some(ability_id) = args
+        .first()
+        .and_then(|name| action_id(name, ffxi_vocab::ability_names::id_for))
+    else {
+        return command_error(ctx);
     };
     let ((target_id, target_index), _) = match resolve_command_target(&args[1..], ctx) {
         Ok(TargetArg::Resolved(pair, _)) => (pair, 0),
@@ -2343,11 +2390,9 @@ fn parse_job_ability(ctx: &SlashCtx) -> SlashOutcome {
             .and_then(ffxi_vocab::valid_target::ability)
             .is_some_and(|f| f.is_self_only()) =>
         {
-            let pair = resolve_target_token(SELF_TARGET_TOKEN, ctx)
-                .map_err(|msg| SlashOutcome::SystemMessage(format!("/{cmd}: {msg}")));
-            match pair {
+            match resolve_target_token(SELF_TARGET_TOKEN, ctx) {
                 Ok(pair) => (pair, 0),
-                Err(out) => return out,
+                Err(_) => return command_error(ctx),
             }
         }
         Ok(TargetArg::Picker { narrow, .. }) => {
@@ -2358,7 +2403,7 @@ fn parse_job_ability(ctx: &SlashCtx) -> SlashOutcome {
                 narrow,
             };
         }
-        Err(msg) => return SlashOutcome::SystemMessage(format!("/{cmd}: {msg}")),
+        Err(_) => return command_error(ctx),
     };
     SlashOutcome::Command(AgentCommand::Action {
         target_id,
@@ -2367,30 +2412,19 @@ fn parse_job_ability(ctx: &SlashCtx) -> SlashOutcome {
     })
 }
 
+/// Kuluu's `/item` takes a container and a slot, not the item name the
+/// reference takes. Every form it cannot use prints the command error, as the
+/// reference does for an item the character does not hold.
 fn parse_use_item(ctx: &SlashCtx) -> SlashOutcome {
-    let cmd = ctx.cmd;
     let parts = split_command_args(ctx.rest);
-    if parts.len() < 2 {
-        return SlashOutcome::SystemMessage(format!(
-            "/{cmd}: usage `/{cmd} <container> <slot> [item_no] [target]`"
-        ));
-    }
-    let container: u8 = match parts[0].parse() {
-        Ok(n) => n,
-        Err(_) => {
-            return SlashOutcome::SystemMessage(format!("/{cmd}: bad container `{}`", parts[0]));
-        }
+    let (Some(Ok(container)), Some(Ok(slot))) = (
+        parts.first().map(|s| s.parse::<u8>()),
+        parts.get(1).map(|s| s.parse::<u8>()),
+    ) else {
+        return command_error(ctx);
     };
-    let slot: u8 = match parts[1].parse() {
-        Ok(n) => n,
-        Err(_) => return SlashOutcome::SystemMessage(format!("/{cmd}: bad slot `{}`", parts[1])),
-    };
-    let item_no: u32 = match parts.get(2) {
-        Some(s) => match s.parse() {
-            Ok(n) => n,
-            Err(_) => return SlashOutcome::SystemMessage(format!("/{cmd}: bad item_no `{s}`")),
-        },
-        None => 0,
+    let Ok(item_no) = parts.get(2).map_or(Ok(0), |s| s.parse::<u32>()) else {
+        return command_error(ctx);
     };
     let ((target_id, target_index), _) =
         match resolve_command_target(&parts[3.min(parts.len())..], ctx) {
@@ -2405,7 +2439,7 @@ fn parse_use_item(ctx: &SlashCtx) -> SlashOutcome {
                     narrow,
                 };
             }
-            Err(msg) => return SlashOutcome::SystemMessage(format!("/{cmd}: {msg}")),
+            Err(_) => return command_error(ctx),
         };
     SlashOutcome::Command(AgentCommand::UseItem {
         container,
@@ -2419,20 +2453,20 @@ fn parse_use_item(ctx: &SlashCtx) -> SlashOutcome {
 fn parse_bank(rest: &str) -> SlashOutcome {
     let parts: Vec<&str> = rest.split_ascii_whitespace().collect();
     if parts.len() != 2 {
-        return SlashOutcome::SystemMessage(
+        return extension_text(
             "/bank: usage `/bank <threshold> <mog_house_zoneline>`".into(),
         );
     }
     let threshold: u8 = match parts[0].parse() {
         Ok(n) => n,
         Err(_) => {
-            return SlashOutcome::SystemMessage(format!("/bank: bad threshold `{}`", parts[0]));
+            return extension_text(format!("/bank: bad threshold `{}`", parts[0]));
         }
     };
     let mog_house_zoneline: u32 = match parts[1].parse() {
         Ok(n) => n,
         Err(_) => {
-            return SlashOutcome::SystemMessage(format!(
+            return extension_text(format!(
                 "/bank: bad mog_house_zoneline `{}`",
                 parts[1]
             ));
@@ -2450,7 +2484,7 @@ fn parse_agent(rest: &str) -> SlashOutcome {
         "pause" => SlashOutcome::AgentControl(AgentControlOp::Pause),
         "resume" | "unpause" => SlashOutcome::AgentControl(AgentControlOp::Resume),
         "status" | "" => SlashOutcome::AgentControl(AgentControlOp::Status),
-        other => SlashOutcome::SystemMessage(format!(
+        other => extension_text(format!(
             "/agent: unknown subcommand `{other}` (use pause|resume|status)"
         )),
     }
@@ -2463,7 +2497,7 @@ fn parse_endcutscene(rest: &str) -> SlashOutcome {
     }
     match trimmed.parse::<u16>() {
         Ok(n) => SlashOutcome::EndCutscene { event_num: Some(n) },
-        Err(_) => SlashOutcome::SystemMessage(format!(
+        Err(_) => extension_text(format!(
             "/endcutscene: bad CSID `{trimmed}` (expected u16)"
         )),
     }
@@ -2480,11 +2514,11 @@ fn parse_overlay(rest: &str) -> SlashOutcome {
         // A path is taken verbatim: overlay directories routinely contain
         // spaces, so splitting further would break more than it parsed.
         "add" if !arg.is_empty() => OverlayOp::Add(std::path::PathBuf::from(arg)),
-        "add" => return SlashOutcome::SystemMessage("/overlay add: usage `add <dir>`".into()),
+        "add" => return extension_text("/overlay add: usage `add <dir>`".into()),
         "remove" | "rm" => match arg.parse::<usize>() {
             Ok(n) if n >= 1 => OverlayOp::Remove(n),
             _ => {
-                return SlashOutcome::SystemMessage(format!(
+                return extension_text(format!(
                     "/overlay remove: want a 1-based index, got `{arg}`"
                 ))
             }
@@ -2492,7 +2526,7 @@ fn parse_overlay(rest: &str) -> SlashOutcome {
         "clear" | "off" => OverlayOp::Clear,
         "reset" | "auto" => OverlayOp::Reset,
         other => {
-            return SlashOutcome::SystemMessage(format!(
+            return extension_text(format!(
                 "/overlay: unknown `{other}` -- try list|add <dir>|remove <n>|clear|reset"
             ))
         }
@@ -2504,7 +2538,7 @@ fn parse_actordiag(rest: &str) -> SlashOutcome {
     match rest.trim().to_ascii_lowercase().as_str() {
         "" | "self" => SlashOutcome::ActorDiag { use_target: false },
         "t" | "target" => SlashOutcome::ActorDiag { use_target: true },
-        other => SlashOutcome::SystemMessage(format!(
+        other => extension_text(format!(
             "/actordiag: unknown `{other}` -- usage: /actordiag [target]"
         )),
     }
@@ -2513,21 +2547,21 @@ fn parse_actordiag(rest: &str) -> SlashOutcome {
 fn parse_zone_change(rest: &str) -> SlashOutcome {
     let trimmed = rest.trim();
     if trimmed.is_empty() {
-        return SlashOutcome::SystemMessage("/zonechange: usage `/zonechange <line_id>`".into());
+        return extension_text("/zonechange: usage `/zonechange <line_id>`".into());
     }
     match trimmed.parse::<u32>() {
         Ok(line_id) => SlashOutcome::Command(AgentCommand::RequestZoneChange { line_id }),
-        Err(_) => SlashOutcome::SystemMessage(format!("/zonechange: bad line_id `{trimmed}`")),
+        Err(_) => extension_text(format!("/zonechange: bad line_id `{trimmed}`")),
     }
 }
 
 fn parse_zones(zone_id: Option<u16>) -> SlashOutcome {
     let Some(z) = zone_id else {
-        return SlashOutcome::SystemMessage("/zones: not in a zone yet".into());
+        return extension_text("/zones: not in a zone yet".into());
     };
     let lines = ffxi_zone::zone_lines_for(z);
     if lines.is_empty() {
-        return SlashOutcome::SystemMessage(format!(
+        return extension_text(format!(
             "/zones: no zone-lines from zone {z} (instance / GM zone?)"
         ));
     }
@@ -2542,7 +2576,7 @@ fn parse_zones(zone_id: Option<u16>) -> SlashOutcome {
             to_name, line.to_zone, line.from_pos[0], line.from_pos[1], line.from_pos[2],
         ));
     }
-    SlashOutcome::SystemMessage(msg)
+    extension_text(msg)
 }
 
 fn parse_debug(
@@ -2555,9 +2589,9 @@ fn parse_debug(
     let lower = trimmed.to_ascii_lowercase();
     match lower.as_str() {
         "heights" | "h" => SlashOutcome::DebugHeights,
-        "" => SlashOutcome::SystemMessage(render_debug_nearby(entities, self_pos, current_target)),
+        "" => extension_text(render_debug_nearby(entities, self_pos, current_target)),
 
-        _ => SlashOutcome::SystemMessage(render_debug_entity(trimmed, entities, self_pos)),
+        _ => extension_text(render_debug_entity(trimmed, entities, self_pos)),
     }
 }
 
@@ -2752,7 +2786,7 @@ fn parse_mute(rest: &str, op: fn(Option<bool>) -> SoundOp) -> SlashOutcome {
         "on" | "mute" | "1" => Some(true),
         "off" | "unmute" | "0" => Some(false),
         other => {
-            return SlashOutcome::SystemMessage(format!("bad arg `{other}` (use on|off)"));
+            return extension_text(format!("bad arg `{other}` (use on|off)"));
         }
     };
     SlashOutcome::SetSound(op(muted))
@@ -2765,7 +2799,7 @@ fn parse_status_timer(rest: &str) -> SlashOutcome {
         "" => SlashOutcome::SetStatusTimer(None),
         "on" => SlashOutcome::SetStatusTimer(Some(true)),
         "off" => SlashOutcome::SetStatusTimer(Some(false)),
-        other => SlashOutcome::SystemMessage(format!("bad arg `{other}` (use on|off)")),
+        other => extension_text(format!("bad arg `{other}` (use on|off)")),
     }
 }
 
@@ -2773,7 +2807,7 @@ fn parse_weather(rest: &str) -> SlashOutcome {
     use kuluu_snapshot::Weather;
     let arg = rest.trim();
     if arg.is_empty() {
-        return SlashOutcome::SystemMessage(
+        return extension_text(
             "/weather: usage `/weather <id|name>` -- 0..=19, or names like \
              none, sunshine, clouds, fog, rain, snow, thunderstorms, sand_storm, \
              auroras, gloom, darkness (see vendor/server/data/enums/weather.yaml)"
@@ -2782,7 +2816,7 @@ fn parse_weather(rest: &str) -> SlashOutcome {
     }
     if let Ok(n) = arg.parse::<u16>() {
         if n > 19 {
-            return SlashOutcome::SystemMessage(format!("/weather: id {n} out of range (0..=19)"));
+            return extension_text(format!("/weather: id {n} out of range (0..=19)"));
         }
         return SlashOutcome::SetWeatherClient(Weather::from_lsb(n));
     }
@@ -2820,7 +2854,7 @@ fn parse_weather(rest: &str) -> SlashOutcome {
         }) {
             Some(n) => Weather::from_lsb(n),
             None => {
-                return SlashOutcome::SystemMessage(format!(
+                return extension_text(format!(
                     "/weather: unknown weather `{arg}` (try a number 0..=19, a name like \
                      `rain`, or a DAT tag like `clod`)"
                 ));
@@ -2846,7 +2880,7 @@ fn parse_zoneline(rest: &str) -> SlashOutcome {
         "pillar" | "column" | "on" => ZoneLineOp::Set(ZoneLineDisplay::Pillar),
         "gate" | "box" | "footprint" => ZoneLineOp::Set(ZoneLineDisplay::Gate),
         other => {
-            return SlashOutcome::SystemMessage(format!(
+            return extension_text(format!(
                 "/zoneline: unknown mode `{other}` (use off | pillar | gate | toggle)"
             ));
         }
@@ -2890,13 +2924,13 @@ fn parse_lights(rest: &str) -> SlashOutcome {
         },
         "shadowed" | "shadows" => match arg.parse::<u32>() {
             Ok(v) => SlashOutcome::SetLights(LightsOp::Shadowed(v)),
-            Err(_) => SlashOutcome::SystemMessage(format!("/lights shadowed: bad value `{arg}`")),
+            Err(_) => extension_text(format!("/lights shadowed: bad value `{arg}`")),
         },
         "flicker" => match toggle(arg) {
             Ok(v) => SlashOutcome::SetLights(LightsOp::Flicker(v)),
-            Err(()) => SlashOutcome::SystemMessage(format!("/lights flicker: bad value `{arg}`")),
+            Err(()) => extension_text(format!("/lights flicker: bad value `{arg}`")),
         },
-        other => SlashOutcome::SystemMessage(format!(
+        other => extension_text(format!(
             "/lights: unknown `{other}` (use on|off|shadowed N|flicker on|off)"
         )),
     }
@@ -2909,7 +2943,7 @@ fn parse_devhud(rest: &str) -> SlashOutcome {
         "on" | "true" | "1" => Some(true),
         "off" | "false" | "0" => Some(false),
         other => {
-            return SlashOutcome::SystemMessage(format!(
+            return extension_text(format!(
                 "/devhud: bad arg `{other}` (use on|off|toggle)"
             ));
         }
@@ -2924,7 +2958,7 @@ fn parse_debugchat(rest: &str) -> SlashOutcome {
         "on" | "true" | "1" => Some(true),
         "off" | "false" | "0" => Some(false),
         other => {
-            return SlashOutcome::SystemMessage(format!(
+            return extension_text(format!(
                 "/debugchat: bad arg `{other}` (use on|off|toggle)"
             ));
         }
@@ -2939,7 +2973,7 @@ fn parse_noclip(rest: &str) -> SlashOutcome {
         "on" | "true" | "1" => Some(true),
         "off" | "false" | "0" => Some(false),
         other => {
-            return SlashOutcome::SystemMessage(format!(
+            return extension_text(format!(
                 "/noclip: bad arg `{other}` (use on|off|toggle)"
             ));
         }
@@ -2954,7 +2988,7 @@ fn parse_netstat(rest: &str) -> SlashOutcome {
         "on" | "true" | "1" => Some(true),
         "off" | "false" | "0" => Some(false),
         other => {
-            return SlashOutcome::SystemMessage(format!(
+            return extension_text(format!(
                 "/netstat: bad arg `{other}` (use on|off|toggle)"
             ));
         }
@@ -2969,7 +3003,7 @@ fn parse_clock(rest: &str) -> SlashOutcome {
         "on" | "show" => Some(true),
         "off" | "hide" => Some(false),
         other => {
-            return SlashOutcome::SystemMessage(format!(
+            return extension_text(format!(
                 "/clock: bad arg `{other}` (use show|hide|toggle)"
             ));
         }
@@ -2992,13 +3026,13 @@ fn parse_renderscale(rest: &str) -> SlashOutcome {
             if (0.25..=2.0).contains(&v) {
                 SlashOutcome::SetRenderScale(Some(v))
             } else {
-                SlashOutcome::SystemMessage(format!(
+                extension_text(format!(
                     "/renderscale: {:.0}% out of range (25-200%)",
                     v * 100.0
                 ))
             }
         }
-        _ => SlashOutcome::SystemMessage(format!(
+        _ => extension_text(format!(
             "/renderscale: bad value `{a}` (e.g. 75, 75%, 0.75, 1.0, 200)"
         )),
     }
@@ -3018,7 +3052,7 @@ fn parse_minimap(rest: &str) -> SlashOutcome {
             "retail" => MinimapOp::ModeRetail,
             "auto" | "" => MinimapOp::ModeAuto,
             other => {
-                return SlashOutcome::SystemMessage(format!(
+                return extension_text(format!(
                     "/minimap mode: bad arg `{other}` (use top|retail|auto)"
                 ));
             }
@@ -3026,7 +3060,7 @@ fn parse_minimap(rest: &str) -> SlashOutcome {
         "cull" => match arg.parse::<f32>() {
             Ok(v) if v.is_finite() && v >= 0.0 => MinimapOp::SetCull(v),
             _ => {
-                return SlashOutcome::SystemMessage(format!(
+                return extension_text(format!(
                     "/minimap cull: bad value `{arg}` (expected non-negative number)"
                 ));
             }
@@ -3037,21 +3071,21 @@ fn parse_minimap(rest: &str) -> SlashOutcome {
             "fit" | "max" | "zone" => MinimapOp::ZoomFit,
             "reset" | "default" => MinimapOp::ZoomReset,
             "" => {
-                return SlashOutcome::SystemMessage(
+                return extension_text(
                     "/minimap zoom: missing arg (in|out|fit|reset|<radius>)".to_string(),
                 );
             }
             num => match num.parse::<f32>() {
                 Ok(v) if v.is_finite() && v > 0.0 => MinimapOp::ZoomSet(v),
                 _ => {
-                    return SlashOutcome::SystemMessage(format!(
+                    return extension_text(format!(
                         "/minimap zoom: bad arg `{num}` (expected in|out|fit|reset|<radius>)"
                     ));
                 }
             },
         },
         other => {
-            return SlashOutcome::SystemMessage(format!(
+            return extension_text(format!(
                 "/minimap: unknown sub `{other}` (use show|hide|toggle|mode|cull|zoom)"
             ));
         }
@@ -3072,7 +3106,7 @@ fn parse_zonegeom(rest: &str) -> SlashOutcome {
             "mmb" => Some(CameraCollisionSource::Mmb),
             "both" => Some(CameraCollisionSource::Both),
             other => {
-                return SlashOutcome::SystemMessage(format!(
+                return extension_text(format!(
                     "/zonegeom source: bad arg `{other}` (use mzb|mmb|both|toggle)"
                 ));
             }
@@ -3087,7 +3121,7 @@ fn parse_zonegeom(rest: &str) -> SlashOutcome {
         "all" | "on" | "true" | "1" => Some(ZoneGeomMode::All),
         "camera" | "cam" => Some(ZoneGeomMode::Camera),
         other => {
-            return SlashOutcome::SystemMessage(format!(
+            return extension_text(format!(
                 "/zonegeom: bad arg `{other}` (use off|collision|all|camera|source|toggle)"
             ));
         }
@@ -3105,7 +3139,7 @@ fn parse_drawdistance(rest: &str) -> SlashOutcome {
     let value: f32 = match value_str.parse() {
         Ok(v) if v > 0.0 => v,
         _ => {
-            return SlashOutcome::SystemMessage(format!(
+            return extension_text(format!(
                 "/drawdistance: bad value `{value_str}` (expected positive number)"
             ));
         }
@@ -3113,7 +3147,7 @@ fn parse_drawdistance(rest: &str) -> SlashOutcome {
     match sub.as_str() {
         "setworld" | "world" => SlashOutcome::SetDrawDistance(DrawDistanceOp::SetWorld(value)),
         "setmob" | "mob" => SlashOutcome::SetDrawDistance(DrawDistanceOp::SetMob(value)),
-        other => SlashOutcome::SystemMessage(format!(
+        other => extension_text(format!(
             "/drawdistance: unknown sub `{other}` (use setworld | setmob)"
         )),
     }
@@ -3125,7 +3159,7 @@ fn parse_capture(rest: &str) -> SlashOutcome {
         None | Some("toggle") => SlashOutcome::SetCaptureMode(None),
         Some("on") | Some("1") | Some("true") => SlashOutcome::SetCaptureMode(Some(true)),
         Some("off") | Some("0") | Some("false") => SlashOutcome::SetCaptureMode(Some(false)),
-        Some(other) => SlashOutcome::SystemMessage(format!(
+        Some(other) => extension_text(format!(
             "/capture: unknown arg `{other}` (use `on`, `off`, or `toggle`)"
         )),
     }
@@ -3145,7 +3179,7 @@ fn parse_screenshot(rest: &str) -> SlashOutcome {
 fn parse_fps(rest: &str) -> SlashOutcome {
     let mut parts = rest.split_whitespace();
     let Some(arg) = parts.next() else {
-        return SlashOutcome::SystemMessage(
+        return extension_text(
             "/fps: usage `/fps <max>` (0 or `off` disables the cap)".into(),
         );
     };
@@ -3155,7 +3189,7 @@ fn parse_fps(rest: &str) -> SlashOutcome {
     match arg.parse::<u32>() {
         Ok(0) => SlashOutcome::SetTargetFps(None),
         Ok(n) => SlashOutcome::SetTargetFps(Some(n)),
-        Err(_) => SlashOutcome::SystemMessage(format!(
+        Err(_) => extension_text(format!(
             "/fps: `{arg}` is not a number (use `/fps <max>` or `/fps off`)"
         )),
     }
@@ -3178,7 +3212,7 @@ fn parse_look(
     };
 
     let Some(ent) = ent else {
-        return SlashOutcome::SystemMessage(if rest.is_empty() {
+        return extension_text(if rest.is_empty() {
             "/look: no target".into()
         } else {
             format!("/look: no entity '{rest}'")
@@ -3212,7 +3246,7 @@ fn parse_look(
         Some(EntityLook::Door { size, .. }) => format!("look: DOOR (size={size})"),
         Some(EntityLook::Transport { size, .. }) => format!("look: TRANSPORT (size={size})"),
     };
-    SlashOutcome::SystemMessage(format!("/look [{name}] {body}"))
+    extension_text(format!("/look [{name}] {body}"))
 }
 
 fn parse_load_mmb(rest: &str, self_pos: WireVec3) -> SlashOutcome {
@@ -3220,20 +3254,20 @@ fn parse_load_mmb(rest: &str, self_pos: WireVec3) -> SlashOutcome {
     let file_str = parts.next().unwrap_or("");
     let chunk_str = parts.next().unwrap_or("");
     if file_str.is_empty() || chunk_str.is_empty() {
-        return SlashOutcome::SystemMessage(
+        return extension_text(
             "/load_mmb: usage `/load_mmb <file_id> <chunk_idx>`".into(),
         );
     }
     let file_id: u32 = match file_str.parse() {
         Ok(n) => n,
         Err(_) => {
-            return SlashOutcome::SystemMessage(format!("/load_mmb: bad file_id `{file_str}`"));
+            return extension_text(format!("/load_mmb: bad file_id `{file_str}`"));
         }
     };
     let chunk_idx: usize = match chunk_str.parse() {
         Ok(n) => n,
         Err(_) => {
-            return SlashOutcome::SystemMessage(format!("/load_mmb: bad chunk_idx `{chunk_str}`"));
+            return extension_text(format!("/load_mmb: bad chunk_idx `{chunk_str}`"));
         }
     };
     SlashOutcome::LoadMmb {
@@ -3250,14 +3284,14 @@ fn parse_load_mmb_on(rest: &str) -> SlashOutcome {
     let file_str = parts.next().unwrap_or("");
     let chunk_str = parts.next().unwrap_or("");
     if entity_str.is_empty() || file_str.is_empty() || chunk_str.is_empty() {
-        return SlashOutcome::SystemMessage(
+        return extension_text(
             "/load_mmb_on: usage `/load_mmb_on <entity_id> <file_id> <chunk_idx>`".into(),
         );
     }
     let entity_id: u32 = match entity_str.parse() {
         Ok(n) => n,
         Err(_) => {
-            return SlashOutcome::SystemMessage(format!(
+            return extension_text(format!(
                 "/load_mmb_on: bad entity_id `{entity_str}`"
             ));
         }
@@ -3265,13 +3299,13 @@ fn parse_load_mmb_on(rest: &str) -> SlashOutcome {
     let file_id: u32 = match file_str.parse() {
         Ok(n) => n,
         Err(_) => {
-            return SlashOutcome::SystemMessage(format!("/load_mmb_on: bad file_id `{file_str}`"));
+            return extension_text(format!("/load_mmb_on: bad file_id `{file_str}`"));
         }
     };
     let chunk_idx: usize = match chunk_str.parse() {
         Ok(n) => n,
         Err(_) => {
-            return SlashOutcome::SystemMessage(format!(
+            return extension_text(format!(
                 "/load_mmb_on: bad chunk_idx `{chunk_str}`"
             ));
         }
@@ -3293,14 +3327,14 @@ fn parse_load_mzb(rest: &str, self_pos: WireVec3) -> SlashOutcome {
     let mut parts = rest.split_whitespace();
     let file_str = parts.next().unwrap_or("");
     if file_str.is_empty() {
-        return SlashOutcome::SystemMessage(
+        return extension_text(
             "/load_mzb: usage `/load_mzb <file_id> [chunk_idx]`".into(),
         );
     }
     let file_id: u32 = match file_str.parse() {
         Ok(n) => n,
         Err(_) => {
-            return SlashOutcome::SystemMessage(format!("/load_mzb: bad file_id `{file_str}`"));
+            return extension_text(format!("/load_mzb: bad file_id `{file_str}`"));
         }
     };
     let chunk_idx = match parts.next() {
@@ -3308,7 +3342,7 @@ fn parse_load_mzb(rest: &str, self_pos: WireVec3) -> SlashOutcome {
         Some(s) => match s.parse::<usize>() {
             Ok(n) => Some(n),
             Err(_) => {
-                return SlashOutcome::SystemMessage(format!("/load_mzb: bad chunk_idx `{s}`"));
+                return extension_text(format!("/load_mzb: bad chunk_idx `{s}`"));
             }
         },
     };
@@ -3335,7 +3369,7 @@ fn parse_sub_area(rest: &str, self_pos: WireVec3) -> SlashOutcome {
         _ => match parse_u32_auto_radix(arg) {
             Some(id) => SubAreaOp::Load(id),
             None => {
-                return SlashOutcome::SystemMessage(format!(
+                return extension_text(format!(
                     "/subarea: bad sub-area id `{arg}` -- usage `/subarea [<sub_area_id>|here]`"
                 ))
             }
@@ -3359,7 +3393,7 @@ fn parse_navmesh(rest: &str) -> SlashOutcome {
         "" => SlashOutcome::ToggleNavmesh(None),
         "on" => SlashOutcome::ToggleNavmesh(Some(true)),
         "off" => SlashOutcome::ToggleNavmesh(Some(false)),
-        other => SlashOutcome::SystemMessage(format!(
+        other => extension_text(format!(
             "/navmesh: usage `/navmesh [on|off]` (got `{other}`)"
         )),
     }
@@ -3370,30 +3404,31 @@ fn parse_keybinds(rest: &str) -> SlashOutcome {
     let verb = parts.next().unwrap_or("").trim().to_ascii_lowercase();
     let arg = parts.next().unwrap_or("").trim();
     match verb.as_str() {
-        "" => SlashOutcome::SystemMessage(
+        "" => extension_text(
             "/keybinds: usage `/keybinds preset <compact1|compact2|standard> | list | reset`"
                 .into(),
         ),
         "preset" => match Preset::from_slug(arg) {
             Some(preset) => SlashOutcome::ApplyKeybinds(KeybindUpdate::Preset(preset)),
-            None => SlashOutcome::SystemMessage(format!(
+            None => extension_text(format!(
                 "/keybinds: unknown preset `{arg}` -- try compact1, compact2, or standard"
             )),
         },
         "list" => SlashOutcome::ApplyKeybinds(KeybindUpdate::List),
         "reset" => SlashOutcome::ApplyKeybinds(KeybindUpdate::Reset),
-        other => SlashOutcome::SystemMessage(format!(
+        other => extension_text(format!(
             "/keybinds: unknown verb `{other}` -- try preset, list, or reset"
         )),
     }
 }
 
-fn parse_tell(rest: &str) -> SlashOutcome {
-    let mut parts = rest.splitn(2, char::is_whitespace);
+/// The reference refuses `/tell` without a name and without text.
+fn parse_tell(c: &SlashCtx) -> SlashOutcome {
+    let mut parts = c.rest.splitn(2, char::is_whitespace);
     let to = parts.next().unwrap_or("").trim();
     let text = parts.next().unwrap_or("").trim();
     if to.is_empty() || text.is_empty() {
-        SlashOutcome::SystemMessage("/t: usage `/t Name message`".into())
+        command_error(c)
     } else {
         SlashOutcome::Command(AgentCommand::Tell {
             to: to.to_string(),
@@ -3556,8 +3591,19 @@ mod tests {
                 None,
                 None
             ),
-            SlashOutcome::SystemMessage(_)
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
         ));
+    }
+
+    fn is_silent(out: &SlashOutcome) -> bool {
+        matches!(out, SlashOutcome::Feedback(CommandFeedback::Silent))
+    }
+
+    fn is_command_error(out: &SlashOutcome, line: &str) -> bool {
+        matches!(
+            out,
+            SlashOutcome::Feedback(CommandFeedback::CommandError { echo }) if echo == line
+        )
     }
 
     fn origin() -> WireVec3 {
@@ -3676,7 +3722,7 @@ mod tests {
             ));
             assert!(matches!(
                 parse(&SlashCommandRegistry::default()),
-                SlashOutcome::SystemMessage(_)
+                SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
             ));
         }
     }
@@ -3803,10 +3849,7 @@ mod tests {
             "/decline One",
         ] {
             assert!(
-                matches!(
-                    parse_slash_t(input, &[], origin(), None, None),
-                    SlashOutcome::SystemMessage(_)
-                ),
+                is_silent(&parse_slash_t(input, &[], origin(), None, None)),
                 "{input}"
             );
         }
@@ -3873,11 +3916,11 @@ mod tests {
     fn targetname_reports_misses() {
         let entities = vec![ent(1, "Goblin", EntityKind::Mob, 3.0, 0.0)];
         match parse_slash_t("//targetname Mairee", &entities, origin(), None, None) {
-            SlashOutcome::SystemMessage(msg) => assert!(msg.contains("no Mairee"), "{msg}"),
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(msg)) => assert!(msg.contains("no Mairee"), "{msg}"),
             other => panic!("expected a system message, got {other:?}"),
         }
         match parse_slash_t("//targetname", &entities, origin(), None, None) {
-            SlashOutcome::SystemMessage(msg) => assert!(msg.contains("usage"), "{msg}"),
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(msg)) => assert!(msg.contains("usage"), "{msg}"),
             other => panic!("expected a usage message, got {other:?}"),
         }
     }
@@ -3964,17 +4007,20 @@ mod tests {
     }
 
     #[test]
-    fn empty_command_is_system_message() {
-        let out = parse_slash_t("/", &empty_entities(), origin(), None, None);
-        assert!(matches!(out, SlashOutcome::SystemMessage(_)));
+    fn a_bare_slash_and_an_unknown_word_print_nothing() {
+        for line in ["/", "/blarg", "/blarg with words"] {
+            let out = parse_slash_t(line, &empty_entities(), origin(), None, None);
+            assert!(is_silent(&out), "{line}: {out:?}");
+        }
     }
 
+    /// The reference does nothing for `/Say hello`, `/SAY hello`, `/Item` and
+    /// `/Wave`, so a capital letter makes an unknown word.
     #[test]
-    fn unknown_command_is_system_message() {
-        let out = parse_slash_t("/blarg", &empty_entities(), origin(), None, None);
-        match out {
-            SlashOutcome::SystemMessage(s) => assert!(s.contains("/blarg")),
-            _ => panic!("expected SystemMessage"),
+    fn a_retail_word_in_another_case_is_an_unknown_word() {
+        for line in ["/Say hello", "/SAY hello", "/Item", "/Wave", "/Attack"] {
+            let out = parse_slash_t(line, &empty_entities(), origin(), Some(7), None);
+            assert!(is_silent(&out), "{line}: {out:?}");
         }
     }
 
@@ -3984,15 +4030,18 @@ mod tests {
             assert!(
                 matches!(
                     parse_slash_t(slash, &empty_entities(), origin(), None, None),
-                    SlashOutcome::OpenMenu(MenuKind::Map)
+                    SlashOutcome::OpenMap
                 ),
                 "{slash} should open the Map menu"
             );
         }
-        assert!(matches!(
-            parse_slash_t("/map foo", &empty_entities(), origin(), None, None),
-            SlashOutcome::SystemMessage(_)
-        ));
+        assert!(
+            matches!(
+                parse_slash_t("/map foo", &empty_entities(), origin(), None, None),
+                SlashOutcome::OpenMap
+            ),
+            "the reference opens the map whatever follows the word"
+        );
     }
 
     #[cfg(debug_assertions)]
@@ -4043,9 +4092,10 @@ mod tests {
                     matches!(outcome, SlashOutcome::SendChatChannel { channel, text } if channel == expected && text == "body")
                 );
                 for suffix in ["", "   "] {
-                    assert!(matches!(
-                        parse_slash_t(&format!("/{alias}{suffix}"), &[], origin(), None, None),
-                        SlashOutcome::SystemMessage(_)
+                    let line = format!("/{alias}{suffix}");
+                    assert!(is_command_error(
+                        &parse_slash_t(&line, &[], origin(), None, None),
+                        &line
                     ));
                 }
             }
@@ -4071,9 +4121,11 @@ mod tests {
     }
 
     #[test]
-    fn party_chat_empty_text_is_system_message() {
-        let out = parse_slash_t("/party", &empty_entities(), origin(), None, None);
-        assert!(matches!(out, SlashOutcome::SystemMessage(_)));
+    fn chat_commands_without_text_are_command_errors() {
+        for line in ["/party", "/p", "/say", "/shout", "/emote"] {
+            let out = parse_slash_t(line, &empty_entities(), origin(), None, None);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        }
     }
 
     #[test]
@@ -4093,8 +4145,10 @@ mod tests {
             other => panic!("expected Tell, got {other:?}"),
         }
 
-        let out = parse_slash_t("/tell Bob", &empty_entities(), origin(), None, None);
-        assert!(matches!(out, SlashOutcome::SystemMessage(_)));
+        for line in ["/tell", "/t", "/tell Bob"] {
+            let out = parse_slash_t(line, &empty_entities(), origin(), None, None);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        }
     }
 
     #[test]
@@ -4127,7 +4181,7 @@ mod tests {
             None,
         );
         match out {
-            SlashOutcome::SystemMessage(s) => {
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
                 assert!(s.contains("target:"), "no target line: {s}");
                 assert!(s.contains("NearMob"), "target name not in output: {s}");
                 assert!(s.contains("nearby"), "nearby header missing: {s}");
@@ -4153,7 +4207,7 @@ mod tests {
             None,
         );
         match out {
-            SlashOutcome::SystemMessage(s) => {
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
                 assert!(s.contains("Goblin"), "name missing: {s}");
                 assert!(s.contains("id=202"), "id missing: {s}");
                 assert!(s.contains("42%"), "hp missing: {s}");
@@ -4196,9 +4250,11 @@ mod tests {
     }
 
     #[test]
-    fn follow_no_name_no_target_is_system_message() {
-        let out = parse_slash_t("/follow", &empty_entities(), origin(), None, None);
-        assert!(matches!(out, SlashOutcome::SystemMessage(_)));
+    fn follow_without_anyone_to_follow_is_a_command_error() {
+        for line in ["/follow", "/follow Zzzqq"] {
+            let out = parse_slash_t(line, &empty_entities(), origin(), None, None);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        }
     }
 
     #[test]
@@ -4300,7 +4356,7 @@ mod tests {
             assert!(
                 matches!(
                     parse_slash_t(s, &empty_entities(), origin(), None, None),
-                    SlashOutcome::SystemMessage(_)
+                    SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
                 ),
                 "expected SystemMessage for {s}"
             );
@@ -4324,10 +4380,10 @@ mod tests {
         assert_eq!(id, 3);
     }
     #[test]
-    fn sit_rejects_unknown_arg() {
+    fn sit_treats_an_unrecognized_word_as_no_word() {
         match parse_slash_t("/sit bogus", &empty_entities(), origin(), None, None) {
-            SlashOutcome::SystemMessage(s) => assert!(s.contains("/sit:"), "{s}"),
-            other => panic!("expected SystemMessage, got {other:?}"),
+            SlashOutcome::SetSitStance(t) => assert_eq!(t, SitToggle::Toggle),
+            other => panic!("expected SetSitStance(Toggle), got {other:?}"),
         }
     }
 
@@ -4365,14 +4421,16 @@ mod tests {
     }
 
     #[test]
-    fn heal_rejects_unknown_arg() {
+    fn heal_treats_an_unrecognized_word_as_no_word() {
         for s in ["/heal please", "/heal 1", "/heal nope"] {
             assert!(
                 matches!(
                     parse_slash_t(s, &empty_entities(), origin(), None, None),
-                    SlashOutcome::SystemMessage(_)
+                    SlashOutcome::Command(AgentCommand::Heal {
+                        mode: HealMode::Toggle
+                    })
                 ),
-                "expected SystemMessage for {s}"
+                "{s}"
             );
         }
     }
@@ -4450,7 +4508,7 @@ mod tests {
             assert!(
                 matches!(
                     parse_slash_t(s, &empty_entities(), origin(), None, None),
-                    SlashOutcome::SystemMessage(_)
+                    SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
                 ),
                 "expected SystemMessage for {s}",
             );
@@ -4478,7 +4536,7 @@ mod tests {
             assert!(
                 matches!(
                     parse_slash_t(s, &empty_entities(), origin(), None, None),
-                    SlashOutcome::SystemMessage(_)
+                    SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
                 ),
                 "expected SystemMessage for {s}",
             );
@@ -4525,7 +4583,7 @@ mod tests {
             assert!(
                 matches!(
                     parse_slash_t(s, &empty_entities(), origin(), None, None),
-                    SlashOutcome::SystemMessage(_)
+                    SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
                 ),
                 "expected SystemMessage for {s}",
             );
@@ -4572,7 +4630,7 @@ mod tests {
             assert!(
                 matches!(
                     parse_slash_t(s, &empty_entities(), origin(), None, None),
-                    SlashOutcome::SystemMessage(_)
+                    SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
                 ),
                 "expected SystemMessage for {s}",
             );
@@ -4603,7 +4661,7 @@ mod tests {
             assert!(
                 matches!(
                     parse_slash_t(s, &empty_entities(), origin(), None, None),
-                    SlashOutcome::SystemMessage(_)
+                    SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
                 ),
                 "expected SystemMessage for {s}"
             );
@@ -4651,7 +4709,7 @@ mod tests {
             assert!(
                 matches!(
                     parse_slash_t(s, &empty_entities(), origin(), None, None),
-                    SlashOutcome::SystemMessage(_)
+                    SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
                 ),
                 "expected SystemMessage for {s}"
             );
@@ -4771,7 +4829,7 @@ mod tests {
             assert!(
                 matches!(
                     parse_slash_t(s, &empty_entities(), origin(), None, None),
-                    SlashOutcome::SystemMessage(_)
+                    SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
                 ),
                 "expected SystemMessage for {s}"
             );
@@ -4814,10 +4872,13 @@ mod tests {
             parse_slash_t("/attack on", &entities, origin(), Some(42), None),
             SlashOutcome::AttackOnCurrentTarget { target_id: 42 }
         ));
-        assert!(matches!(
-            parse_slash_t("/attack on", &entities, origin(), None, None),
-            SlashOutcome::SystemMessage(message) if message == "/attack: no target"
-        ));
+        assert!(is_silent(&parse_slash_t(
+            "/attack on",
+            &entities,
+            origin(),
+            None,
+            None
+        )));
     }
 
     #[test]
@@ -4853,10 +4914,10 @@ mod tests {
             ent(42, "Bao Bat", EntityKind::Mob, 40.0, 0.0),
             ent(7, "on", EntityKind::Mob, 1.0, 0.0),
         ];
-        assert!(matches!(
-            parse_slash_t("/attack on", &entities, origin(), Some(42), None),
-            SlashOutcome::SystemMessage(message) if message == "Bao Bat is too far away."
-        ));
+        assert_eq!(
+            too_far_target(parse_slash_t("/attack on", &entities, origin(), Some(42), None)),
+            "Bao Bat"
+        );
     }
 
     #[test]
@@ -4873,8 +4934,20 @@ mod tests {
     #[test]
     fn attack_out_of_engage_range_stays_local() {
         let entities = vec![ent(42, "Bao Bat", EntityKind::Mob, 40.0, 0.0)];
-        match parse_slash_t("/attack", &entities, origin(), Some(42), None) {
-            SlashOutcome::SystemMessage(msg) => assert_eq!(msg, "Bao Bat is too far away."),
+        assert_eq!(
+            too_far_target(parse_slash_t("/attack", &entities, origin(), Some(42), None)),
+            "Bao Bat"
+        );
+    }
+
+    /// The target named by the battle table's too-far entry.
+    fn too_far_target(out: SlashOutcome) -> String {
+        match out {
+            SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                resource: MessageResource::Basic,
+                index: command_surface::basic_message::TOO_FAR_AWAY,
+                target_name: Some(name),
+            }) => name,
             other => panic!("expected the range rejection, got {other:?}"),
         }
     }
@@ -4885,9 +4958,11 @@ mod tests {
         e.claim_id = 0x0100_0002;
         let entities = vec![e];
         match parse_slash_t("/attack", &entities, origin(), Some(42), None) {
-            SlashOutcome::SystemMessage(msg) => {
-                assert_eq!(msg, "Cannot attack. Your target is already claimed.")
-            }
+            SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                resource: MessageResource::Basic,
+                index: command_surface::basic_message::ALREADY_CLAIMED,
+                target_name: None,
+            }) => {}
             other => panic!("expected the claim rejection, got {other:?}"),
         }
     }
@@ -4966,9 +5041,31 @@ mod tests {
     }
 
     #[test]
-    fn check_no_target_is_system_message() {
-        let out = parse_slash_t("/check", &empty_entities(), origin(), None, None);
-        assert!(matches!(out, SlashOutcome::SystemMessage(_)));
+    fn check_without_anyone_to_check_is_a_command_error() {
+        for line in ["/check", "/c", "/checkname", "/checkparam", "/check Zzzqq"] {
+            let out = parse_slash_t(line, &empty_entities(), origin(), None, None);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        }
+    }
+
+    /// The reference prints nothing for these with nobody selected, and for a
+    /// name that matches no actor.
+    #[test]
+    fn targeting_commands_without_a_target_print_nothing() {
+        for line in [
+            "/attack",
+            "/attack Zzzqq",
+            "/attack off",
+            "/attackoff",
+            "/assist",
+            "/assist Zzzqq",
+            "/target Zzzqq",
+            "/targetnpc",
+            "/targetbnpc",
+        ] {
+            let out = parse_slash_t(line, &empty_entities(), origin(), None, None);
+            assert!(is_silent(&out), "{line}: {out:?}");
+        }
     }
     #[test]
     fn engage_dispatches_reactor_goal() {
@@ -5086,15 +5183,17 @@ mod tests {
                     format!("//warp {x} {y} {z}"),
                     format!("//pathto {x} {y} {z}"),
                     format!("//pathtoforce {x} {y} {z}"),
-                    format!("/magic 257 99 7 {x} {y} {z}"),
                 ] {
                     match parse_slash_t(&line, &empty_entities(), origin(), None, None) {
-                        SlashOutcome::SystemMessage(msg) => {
+                        SlashOutcome::Feedback(CommandFeedback::ExtensionText(msg)) => {
                             assert!(msg.contains("finite"), "{line}: {msg}")
                         }
                         other => panic!("{line}: expected rejection, got {other:?}"),
                     }
                 }
+                let line = format!("/magic 257 99 7 {x} {y} {z}");
+                let out = parse_slash_t(&line, &empty_entities(), origin(), None, None);
+                assert!(is_command_error(&out, &line), "{line}: {out:?}");
             }
             match parse_slash_t(
                 &format!("//warp {bad} 2"),
@@ -5103,7 +5202,7 @@ mod tests {
                 None,
                 None,
             ) {
-                SlashOutcome::SystemMessage(msg) => assert!(msg.contains("finite"), "{msg}"),
+                SlashOutcome::Feedback(CommandFeedback::ExtensionText(msg)) => assert!(msg.contains("finite"), "{msg}"),
                 other => panic!("two-axis {bad}: expected rejection, got {other:?}"),
             }
         }
@@ -5128,7 +5227,7 @@ mod tests {
     #[test]
     fn weaponskill_basic() {
         let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
-        match parse_slash_t("/weaponskill 16 7", &entities, origin(), Some(7), None) {
+        match parse_slash_as("/weaponskill 16 7", &entities, Some(7), None, &[], Some(7), None) {
             SlashOutcome::Command(AgentCommand::Action {
                 kind: ActionKind::Weaponskill { skill_id },
                 target_id,
@@ -5259,8 +5358,8 @@ mod tests {
             .0,
             strikes
         );
-        assert!(matches!(
-            parse_slash_as(
+        assert!(is_command_error(
+            &parse_slash_as(
                 "/ja Mighty Strikes",
                 &entities,
                 None,
@@ -5269,7 +5368,7 @@ mod tests {
                 None,
                 None
             ),
-            SlashOutcome::SystemMessage(_)
+            "/ja Mighty Strikes"
         ));
     }
 
@@ -5325,8 +5424,8 @@ mod tests {
                 other => panic!("{token}: expected CastMagic, got {other:?}"),
             }
         }
-        assert!(matches!(
-            parse_slash_as(
+        assert!(is_command_error(
+            &parse_slash_as(
                 "/ma Cure <p5>",
                 &empty_entities(),
                 None,
@@ -5335,7 +5434,7 @@ mod tests {
                 None,
                 None
             ),
-            SlashOutcome::SystemMessage(_)
+            "/ma Cure <p5>"
         ));
     }
 
@@ -5416,12 +5515,8 @@ mod tests {
             }
             other => panic!("expected CastMagic, got {other:?}"),
         }
-        let not_engaged =
-            match parse_slash_as("/ma Dia <bt>", &entities, Some(7), None, &[], None, None) {
-                SlashOutcome::SystemMessage(m) => m,
-                other => panic!("expected a message, got {other:?}"),
-            };
-        assert!(not_engaged.contains("not engaged"), "{not_engaged}");
+        let not_engaged = parse_slash_as("/ma Dia <bt>", &entities, Some(7), None, &[], None, None);
+        assert!(is_command_error(&not_engaged, "/ma Dia <bt>"), "{not_engaged:?}");
     }
 
     #[test]
@@ -5449,45 +5544,40 @@ mod tests {
             }
             other => panic!("expected CastMagic, got {other:?}"),
         }
-        let no_pet = match parse_slash_as("/ma Cure <pet>", &entities, None, None, &[], None, None)
-        {
-            SlashOutcome::SystemMessage(m) => m,
-            other => panic!("expected a message, got {other:?}"),
-        };
-        assert!(no_pet.contains("no pet"), "{no_pet}");
+        let no_pet = parse_slash_as("/ma Cure <pet>", &entities, None, None, &[], None, None);
+        assert!(is_command_error(&no_pet, "/ma Cure <pet>"), "{no_pet:?}");
     }
 
-    /// A token the client has but Kuluu cannot answer yet must not read as a
-    /// typo, and neither may silently target something else.
+    /// A token Kuluu cannot answer, and a token no client has, are both lines
+    /// the command cannot use. Neither may silently target something else.
     #[test]
-    fn unresolved_and_unknown_target_tokens_report_differently() {
+    fn unresolved_and_unknown_target_tokens_are_command_errors() {
         let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
-        let unresolved = match parse_slash_as(
-            "/ws \"Fast Blade\" <ft>",
-            &entities,
-            Some(7),
-            None,
-            &[],
-            None,
-            None,
-        ) {
-            SlashOutcome::SystemMessage(m) => m,
-            other => panic!("expected a message, got {other:?}"),
-        };
-        assert!(unresolved.contains("not supported yet"), "{unresolved}");
-        let unknown = match parse_slash_as(
-            "/ws \"Fast Blade\" <nope>",
-            &entities,
-            Some(7),
-            None,
-            &[],
-            None,
-            None,
-        ) {
-            SlashOutcome::SystemMessage(m) => m,
-            other => panic!("expected a message, got {other:?}"),
-        };
-        assert!(unknown.contains("unknown target token"), "{unknown}");
+        for line in ["/ws \"Fast Blade\" <ft>", "/ws \"Fast Blade\" <nope>"] {
+            let out = parse_slash_as(line, &entities, Some(7), None, &[], Some(7), None);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        }
+    }
+
+    /// The reference answers `/weaponskill` and `/weaponskill Zzzqq` outside
+    /// battle with the same refusal from the install's error table.
+    #[test]
+    fn weaponskill_outside_battle_is_refused_whatever_follows() {
+        let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
+        for line in ["/weaponskill", "/ws Zzzqq", "/ws \"Fast Blade\" <t>"] {
+            let out = parse_slash_as(line, &entities, Some(7), None, &[], None, None);
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                        resource: MessageResource::Errors,
+                        index: error_message::ONLY_DURING_BATTLE,
+                        target_name: None,
+                    })
+                ),
+                "{line}: {out:?}"
+            );
+        }
     }
 
     /// /ws takes a skill name and the current-target token. A monster-only TP
@@ -5504,7 +5594,7 @@ mod tests {
             Some(7),
             None,
             &[],
-            None,
+            Some(7),
             None,
         ) {
             SlashOutcome::Command(AgentCommand::Action {
@@ -5517,17 +5607,17 @@ mod tests {
             }
             other => panic!("expected Weaponskill, got {other:?}"),
         }
-        assert!(matches!(
-            parse_slash_as(
+        assert!(is_command_error(
+            &parse_slash_as(
                 "/ws \"Uppercut\" <t>",
                 &entities,
                 Some(7),
                 None,
                 &[],
-                None,
+                Some(7),
                 None
             ),
-            SlashOutcome::SystemMessage(_)
+            "/ws \"Uppercut\" <t>"
         ));
     }
 
@@ -5630,7 +5720,7 @@ mod tests {
             None,
             Some(231),
         ) {
-            SlashOutcome::SystemMessage(msg) => assert!(msg.to_lowercase().contains("bad csid")),
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(msg)) => assert!(msg.to_lowercase().contains("bad csid")),
             other => panic!("expected SystemMessage, got {other:?}"),
         }
     }
@@ -5664,7 +5754,7 @@ mod tests {
 
     #[test]
     fn bank_parses_threshold_and_zoneline() {
-        if let SlashOutcome::SystemMessage(_) = parse_slash_t(
+        if let SlashOutcome::Feedback(CommandFeedback::ExtensionText(_)) = parse_slash_t(
             "/bank 60 0xDEADBEEF",
             &empty_entities(),
             origin(),
@@ -5723,7 +5813,7 @@ mod tests {
             None,
             None,
         ) {
-            SlashOutcome::SystemMessage(s) => assert!(s.contains("wat")),
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => assert!(s.contains("wat")),
             other => panic!("expected SystemMessage, got {other:?}"),
         }
     }
@@ -5732,7 +5822,7 @@ mod tests {
         for slash in ["/help", "/?", "/h"] {
             let out = parse_slash_t(slash, &empty_entities(), origin(), None, None);
             match out {
-                SlashOutcome::SystemMessage(s) => {
+                SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
                     assert!(s.starts_with("=== Retail commands"), "{slash}: {s}");
                     assert!(s.contains("/follow"), "{slash} missing /follow");
                     assert!(s.contains("/help"), "{slash} missing /help self-reference");
@@ -5839,7 +5929,7 @@ mod tests {
             None,
         );
         match out {
-            SlashOutcome::SystemMessage(s) => {
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
                 assert!(s.starts_with("=== Kuluu commands"), "{s}")
             }
             other => panic!("\u{002F}\u{002F}? did not answer: {other:?}"),
@@ -5861,7 +5951,7 @@ mod tests {
             SlashOutcome::Quit
         ));
         match parse_slash_t("/exit", &empty_entities(), origin(), None, None) {
-            SlashOutcome::SystemMessage(s) => assert!(
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => assert!(
                 s.contains(&format!("{EXTENSION_PREFIX}exit")),
                 "expected a did-you-mean: {s}"
             ),
@@ -5876,7 +5966,7 @@ mod tests {
                 for name in cmd.names {
                     let slash = format!("{}{name}", cmd.prefix());
                     let out = parse_slash_t(&slash, &empty_entities(), origin(), None, None);
-                    if let SlashOutcome::SystemMessage(ref s) = out {
+                    if let SlashOutcome::Feedback(CommandFeedback::ExtensionText(ref s)) = out {
                         assert!(
                             !s.starts_with("unknown command:"),
                             "registered `{slash}` dispatched to the unknown-command fallthrough"
@@ -5915,7 +6005,7 @@ mod tests {
                         continue;
                     }
                     match parse_slash_t(&wrong, &empty_entities(), origin(), None, None) {
-                        SlashOutcome::SystemMessage(s) => assert!(
+                        SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => assert!(
                             s.starts_with("unknown command:"),
                             "`{wrong}` answered on the wrong surface: {s}"
                         ),
@@ -5931,7 +6021,7 @@ mod tests {
     #[test]
     fn a_moved_command_says_where_it_went() {
         match parse_slash_t("/pathto target", &empty_entities(), origin(), None, None) {
-            SlashOutcome::SystemMessage(s) => {
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
                 assert!(
                     s.contains("\u{002F}\u{002F}pathto"),
                     "no forwarding hint: {s}"
@@ -5941,35 +6031,185 @@ mod tests {
         }
     }
 
-    /// A retail command with no handler reads differently from a word that is
-    /// not a command at all, so a player can tell "not built yet" from "no
-    /// such command".
+    /// A retail command with no handler says so when it is given something
+    /// to do. A word that is no command prints nothing, as in the reference.
     #[test]
-    fn a_retail_command_kuluu_lacks_is_not_reported_as_unknown() {
+    fn a_retail_command_kuluu_lacks_says_so_and_an_unknown_word_does_not() {
         match parse_slash_t("/recast Cure", &empty_entities(), origin(), None, None) {
-            SlashOutcome::SystemMessage(s) => {
-                assert!(s.contains("not supported yet"), "{s}");
-                assert!(!s.starts_with("unknown command:"), "{s}");
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
+                assert_eq!(s, "/recast: not supported yet");
             }
             other => panic!("expected a not-supported message, got {other:?}"),
         }
-        match parse_slash_t("/blargh", &empty_entities(), origin(), None, None) {
-            SlashOutcome::SystemMessage(s) => assert!(s.starts_with("unknown command:"), "{s}"),
-            other => panic!("expected unknown-command, got {other:?}"),
+        let unknown = parse_slash_t("/blargh", &empty_entities(), origin(), None, None);
+        assert!(is_silent(&unknown), "{unknown:?}");
+    }
+
+    /// Each row is one line of docs/command-sweep-20261111.json or
+    /// docs/command-feedback-observations.json: a command that needs an
+    /// argument or a target, sent without one.
+    #[test]
+    fn a_retail_command_missing_its_argument_is_a_command_error() {
+        for line in [
+            "/item",
+            "/equip",
+            "/equip zzz",
+            "/magic",
+            "/magic Zzzqq",
+            "/magic Zzzqq <me>",
+            "/jobability",
+            "/jobability Zzzqq",
+            "/shoot",
+            "/shoot Zzzqq",
+            "/shoot <t>",
+            "/check",
+            "/check <t>",
+            "/checkname",
+            "/checkparam",
+            "/follow",
+            "/jobemote",
+            "/bell zzz",
+            "/say",
+            "/party",
+            "/shout",
+            "/linkshell",
+            "/tell",
+            "/tell Zzzqq",
+            "/emote",
+        ] {
+            let out = parse_slash_t(line, &empty_entities(), origin(), None, None);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
         }
+    }
+
+    /// The same sources: a command with nothing to act on that the reference
+    /// answers with no line at all.
+    #[test]
+    fn a_retail_command_with_nothing_to_act_on_prints_nothing() {
+        for line in [
+            "/attack",
+            "/attack on",
+            "/attackoff",
+            "/assist",
+            "/target Zzzqq",
+            "/targetnpc",
+            "/targetbnpc",
+            "/partycmd",
+            "/pcmd",
+            "/partycmd add",
+            "/join zzz",
+            "/decline zzz",
+            "/bell",
+            "/nosuchword",
+            "/me tests the list.",
+            "/yl hello",
+        ] {
+            let out = parse_slash_t(line, &empty_entities(), origin(), None, None);
+            assert!(is_silent(&out), "{line}: {out:?}");
+        }
+    }
+
+    /// Retail commands whose own lines are the subject of other open work.
+    /// Remove a name when its command prints only what the reference prints.
+    const NATIVE_TEXT_EXEMPTIONS: &[(&str, &str)] = &[
+        ("help", "kuluu-next-1yjl.2: /help lists commands instead of calling for help"),
+        ("?", "kuluu-next-1yjl.2"),
+        ("clock", "kuluu-next-1yjl.2: /clock toggles a widget instead of printing the time"),
+        ("bank", "kuluu-next-1yjl.2: /bank is a native gil-bank helper"),
+        ("statustimer", "kuluu-next-1yjl.4: option commands report state"),
+        ("mutebgm", "kuluu-next-1yjl.4"),
+        ("mutese", "kuluu-next-1yjl.4"),
+        ("logout", "kuluu-next-vtci: logout prompt and status lines"),
+        ("shutdown", "kuluu-next-vtci"),
+    ];
+
+    /// The baseline profile answers the retail set only, so a retail handler
+    /// that composes its own English prints a line the reference never does.
+    /// The one line allowed names a form Kuluu has not built.
+    #[test]
+    fn no_retail_handler_returns_text_of_its_own() {
+        let registry = all_plugin_commands();
+        let entities = vec![
+            ent(1, "Self", EntityKind::Pc, 0.0, 0.0),
+            ent(7, "Mob", EntityKind::Mob, 1.0, 0.0),
+        ];
+        let probes = [
+            "", "zzz", "zzz qqq", "on", "off", "toggle", "<t>", "<me>", "<nope>", "1 2", "Cure",
+            "Cure <t>", "\"Fast Blade\" <t>", "add", "war bogus", "c4 bogus", "1 2 3 4 5 6 7",
+        ];
+        let contexts = [(None, None), (Some(7), Some(7))];
+        let mut checked = 0;
+        for command in commands(&registry).filter(|c| c.set.is_retail()) {
+            for name in command.names {
+                if NATIVE_TEXT_EXEMPTIONS.iter().any(|(exempt, _)| exempt == name) {
+                    continue;
+                }
+                for probe in probes {
+                    for (target, battle) in contexts {
+                        let line = format!("/{name} {probe}");
+                        let out = parse_slash(
+                            line.trim_end(),
+                            &test_surface(),
+                            &entities,
+                            origin(),
+                            target,
+                            None,
+                            Some(1),
+                            &[],
+                            kuluu_render::fishing_spot::FishingGate::Ready,
+                            battle,
+                            None,
+                        );
+                        checked += 1;
+                        if let SlashOutcome::Feedback(CommandFeedback::ExtensionText(text)) = &out {
+                            assert!(
+                                text.ends_with(UNSUPPORTED_SUFFIX),
+                                "`{line}` printed native text: {text}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        assert!(checked > 500, "the retail set was not exercised ({checked})");
+    }
+
+    /// An exemption that names no retail command hides nothing and should go.
+    #[test]
+    fn every_native_text_exemption_names_a_retail_command() {
+        let registry = all_plugin_commands();
+        for (name, reason) in NATIVE_TEXT_EXEMPTIONS {
+            assert!(
+                commands(&registry).any(|c| c.set.is_retail() && c.names.contains(name)),
+                "`/{name}` ({reason}) is not a retail command"
+            );
+        }
+    }
+
+    /// The reference refuses these with no argument, so Kuluu prints the
+    /// same refusal before it can do what the command does.
+    #[test]
+    fn a_bare_retail_command_kuluu_lacks_prints_the_reference_refusal() {
+        let out = parse_slash_t("/recast", &empty_entities(), origin(), None, None);
+        assert!(is_command_error(&out, "/recast"), "{out:?}");
     }
 
     /// Aliases come from the install's table, so a command answers to every
     /// spelling the client accepts without Kuluu listing any of them.
     #[test]
     fn an_install_alias_reaches_the_canonical_handler() {
+        let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
         for (alias, long) in [
             ("/a", "/attack"),
             ("/ws 1", "/weaponskill 1"),
             ("/c", "/check"),
         ] {
-            let by_alias = parse_slash_t(alias, &empty_entities(), origin(), Some(7), None);
-            let by_long = parse_slash_t(long, &empty_entities(), origin(), Some(7), None);
+            let by_alias = parse_slash_t(alias, &entities, origin(), Some(7), None);
+            let by_long = parse_slash_t(long, &entities, origin(), Some(7), None);
+            assert!(
+                !matches!(by_long, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                "`{long}` reached no handler"
+            );
             assert_eq!(
                 format!("{by_alias:?}"),
                 format!("{by_long:?}"),
@@ -6039,10 +6279,7 @@ mod tests {
             None,
             None,
         );
-        assert!(
-            matches!(aliased, SlashOutcome::SystemMessage(ref s) if s.starts_with("unknown command:")),
-            "{aliased:?}"
-        );
+        assert!(is_silent(&aliased), "{aliased:?}");
     }
 
     #[test]
@@ -6063,7 +6300,7 @@ mod tests {
             None,
         );
         match out {
-            SlashOutcome::SystemMessage(s) => {
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
                 assert!(s.contains("dev"), "{s}");
                 assert!(!s.starts_with("unknown command:"), "{s}");
             }
@@ -6108,10 +6345,15 @@ mod tests {
         assert_eq!(mode, mode::MOTION);
         assert_eq!(tid, None, "no selection -> untargeted");
 
-        assert!(matches!(
-            parse_slash_t("/wave sideways", &[], WireVec3::default(), None, None),
-            SlashOutcome::SystemMessage(_)
+        // The reference waves for `/wave zzz`.
+        let (id, mode, ..) = expect_emote(parse_slash_t(
+            "/wave sideways",
+            &[],
+            WireVec3::default(),
+            None,
+            None,
         ));
+        assert_eq!((id, mode), (8, mode::ALL));
         // /kneel is the emote, not a sit alias.
         let (id, ..) = expect_emote(parse_slash_t(
             "/kneel",
@@ -6122,10 +6364,13 @@ mod tests {
         ));
         assert_eq!(id, 3);
         // HELM emotes are server-initiated only.
-        assert!(matches!(
-            parse_slash_t("/logging", &[], WireVec3::default(), None, None),
-            SlashOutcome::SystemMessage(_)
-        ));
+        assert!(is_silent(&parse_slash_t(
+            "/logging",
+            &[],
+            WireVec3::default(),
+            None,
+            None
+        )));
     }
 
     #[test]
@@ -6148,10 +6393,10 @@ mod tests {
             None,
         ));
         assert_eq!(param, emote::JOB_PARAM_BASE + 21, "RUN(22) -> 0x34");
-        assert!(matches!(
-            parse_slash_t("/jobemote xyz", &[], WireVec3::default(), None, None),
-            SlashOutcome::SystemMessage(_)
-        ));
+        for line in ["/jobemote xyz", "/jobemote"] {
+            let out = parse_slash_t(line, &[], WireVec3::default(), None, None);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        }
     }
 
     #[test]
@@ -6241,7 +6486,7 @@ mod tests {
     fn overlay_rejects_bad_input_instead_of_guessing() {
         for bad in ["add", "remove", "remove 0", "remove x", "wat"] {
             assert!(
-                matches!(parse_overlay(bad), SlashOutcome::SystemMessage(_)),
+                matches!(parse_overlay(bad), SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))),
                 "`/overlay {bad}` must explain itself, not act"
             );
         }
@@ -6263,7 +6508,7 @@ mod tests {
         }
         assert!(matches!(
             parse_actordiag("wat"),
-            SlashOutcome::SystemMessage(_)
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
         ));
     }
 
@@ -6275,11 +6520,11 @@ mod tests {
         ));
         assert!(matches!(
             parse_lights("shadowed lots"),
-            SlashOutcome::SystemMessage(_)
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
         ));
         assert!(matches!(
             parse_lights("threshold 1.2"),
-            SlashOutcome::SystemMessage(_)
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
         ));
     }
 
@@ -6360,7 +6605,20 @@ mod tests {
             }),
         ];
         for (slash, pred) in &cases {
-            let out = parse_slash_t(slash, &entities, pos, cur, None);
+            // Engaged, so the weapon skill passes its battle gate.
+            let out = parse_slash(
+                slash,
+                &test_surface(),
+                &entities,
+                pos,
+                cur,
+                None,
+                None,
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                cur,
+                None,
+            );
             match out {
                 SlashOutcome::Command(ref cmd) => assert!(
                     pred(cmd),

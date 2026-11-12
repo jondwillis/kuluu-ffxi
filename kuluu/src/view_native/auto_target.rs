@@ -1,4 +1,4 @@
-//! /autoattack: when the main target dies, re-engage a mob that is hitting
+//! `//autoattack`: when the main target dies, re-engage a mob that is hitting
 //! self.
 
 use bevy::prelude::{Local, Res, Resource};
@@ -9,7 +9,7 @@ use kuluu_snapshot::{Entity, EntityKind, PartyMember, Vec3};
 use super::engage::{claimed_by_other, claimed_by_party, in_engage_range};
 use super::input::CommandTx;
 
-/// The /autoattack toggle. ON by default. The server has its own after-kill
+/// The `//autoattack` toggle. ON by default. The server has its own after-kill
 /// retarget (vendor/server/src/map/ai/states/attack_state.cpp
 /// CAttackState::UpdateTarget) that picks from the mobs attacking the player;
 /// this path covers the same trigger client-side and applies the party-claim

@@ -166,6 +166,89 @@ impl CommandSurface {
     }
 }
 
+/// An install message table a [`CommandFeedback::GameMessage`] indexes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MessageResource {
+    /// The system-message table: each entry carries its own chat mode.
+    System,
+    /// The battle message table: each entry carries its own chat mode.
+    Basic,
+    /// The table of command and action refusals. Its entries carry no chat
+    /// mode; the reference printed every observed one in
+    /// [`ERROR_MESSAGE_CHAT_MODE`].
+    Errors,
+}
+
+/// Entries of [`MessageResource::System`].
+pub mod system_message {
+    /// "There are no party members." The reference adds it to a party chat
+    /// line sent outside a party (docs/command-sweep-20261111-b.json).
+    pub const NO_PARTY_MEMBERS: u16 = 36;
+}
+
+/// Entries of [`MessageResource::Basic`] that word a refused engage.
+pub mod basic_message {
+    /// "Cannot attack. Your target is already claimed."
+    pub const ALREADY_CLAIMED: u16 = 12;
+    /// "<target> is too far away."
+    pub const TOO_FAR_AWAY: u16 = 78;
+}
+
+/// Entries of [`MessageResource::Errors`] on the 2026-09 and 2026-10 retail
+/// builds. The reference printed each for the state its name gives
+/// (docs/command-feedback-observations.json, docs/command-sweep-20261111.json).
+pub mod error_message {
+    /// "You cannot use that command while healing."
+    pub const WHILE_HEALING: u16 = 81;
+    /// "You can only use that command during battle."
+    pub const ONLY_DURING_BATTLE: u16 = 82;
+    /// "You cannot perform that action while sitting."
+    pub const WHILE_SITTING: u16 = 160;
+}
+
+/// The chat mode of both command error lines
+/// (docs/command-feedback-observations.json).
+pub const COMMAND_ERROR_CHAT_MODE: u8 = 157;
+/// The chat mode the reference printed each observed
+/// [`MessageResource::Errors`] line in.
+pub const ERROR_MESSAGE_CHAT_MODE: u8 = 123;
+/// The second line of a command error. No decoded install table holds it.
+pub const COMMAND_ERROR_TEXT: &str = "...A command error occurred.";
+/// Precedes the typed line in the first line of a command error.
+pub const COMMAND_ERROR_ECHO_PREFIX: &str = ">> ";
+
+/// What a command tells the player, apart from what it does. A handler in the
+/// retail set returns only the first three variants, so a baseline profile
+/// prints nothing the reference does not.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CommandFeedback {
+    /// The reference prints nothing: an unknown word, or a command with no
+    /// target or pending state to act on.
+    Silent,
+    /// The reference's two-line refusal of a command it cannot use. `echo` is
+    /// the line exactly as typed, alias and spacing included.
+    CommandError { echo: String },
+    /// One entry of an install message table.
+    GameMessage {
+        resource: MessageResource,
+        index: u16,
+        /// Fills the entry's target-name slot.
+        target_name: Option<String>,
+    },
+    /// Text Kuluu composes for its own commands.
+    ExtensionText(String),
+}
+
+impl CommandFeedback {
+    pub fn game_message(resource: MessageResource, index: u16) -> Self {
+        CommandFeedback::GameMessage {
+            resource,
+            index,
+            target_name: None,
+        }
+    }
+}
+
 /// Which surface a typed line is aimed at.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Surface {
@@ -179,7 +262,9 @@ pub struct Typed<'a> {
     pub surface: Surface,
     /// Present only on the extension surface, from the `//owner:name` form.
     pub owner: Option<&'a str>,
-    /// Lowercased, so `/Say` and `/say` are one command as in retail.
+    /// As typed on the retail surface, where the reference treats `/Say` as
+    /// an unknown word (docs/command-feedback-observations.json). Lowercased
+    /// on the extension surface, which Kuluu owns.
     pub word: String,
     pub rest: &'a str,
 }
@@ -211,7 +296,7 @@ fn classify_retail(trimmed: &str) -> Option<Typed<'_>> {
     (!word.is_empty()).then(|| Typed {
         surface: Surface::Retail,
         owner: None,
-        word: word.to_ascii_lowercase(),
+        word: word.to_owned(),
         rest,
     })
 }
@@ -246,8 +331,8 @@ mod tests {
         );
         assert_eq!(
             word_of("/Say hello world"),
-            Some((Surface::Retail, None, "say".into(), "hello world".into())),
-            "retail accepts /Say"
+            Some((Surface::Retail, None, "Say".into(), "hello world".into())),
+            "the retail surface keeps the typed case"
         );
     }
 
