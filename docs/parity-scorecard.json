@@ -2853,6 +2853,20 @@
    "status": "unverified",
    "bead": "kuluu-next-7m8.9.18",
    "evidence": "none"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Mouse hover over an actor shows no card on the baseline",
+   "status": "different",
+   "bead": "kuluu-next-erhs",
+   "evidence": "User report with native screenshot, 2026-11-12 (kuluu-next-erhs)"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Nameplate lettering drawn from owned scalable art at about 0.9:1",
+   "status": "different",
+   "bead": "kuluu-next-zqlo.1",
+   "evidence": "User report with native screenshot, 2026-11-12 (kuluu-next-zqlo.1)"
   }
  ]
 }
