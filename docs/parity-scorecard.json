@@ -2304,9 +2304,9 @@
   {
    "family": "party",
    "scenario": "Pending invitation icon and inviter feedback line",
-   "status": "unverified",
-   "bead": "kuluu-next-8nu9",
-   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-i1 and nat-i1, 2026-11-11 (kuluu-next-18or and kuluu-next-8nu9 comments)"
   },
   {
    "family": "party",
@@ -2317,7 +2317,7 @@
   },
   {
    "family": "trade",
-   "scenario": "Incoming trade offer is shown to the player",
+   "scenario": "Incoming trade offer prints 'X wishes to trade with you.'",
    "status": "missing",
    "bead": "kuluu-next-18or",
    "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)"
@@ -2345,10 +2345,31 @@
   },
   {
    "family": "trade",
-   "scenario": "Item and gil placement, confirmation and completion",
+   "scenario": "Empty trade: confirmation highlight and completion line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-i1 and nat-i1, 2026-11-11 (kuluu-next-18or and kuluu-next-8nu9 comments)"
+  },
+  {
+   "family": "trade",
+   "scenario": "Menu state after a completed trade",
+   "status": "different",
+   "bead": "kuluu-next-18or",
+   "evidence": "Paired frames, survey trials ref-i1 and nat-i1, 2026-11-11 (kuluu-next-18or and kuluu-next-8nu9 comments)"
+  },
+  {
+   "family": "trade",
+   "scenario": "Item and gil placement in a trade",
    "status": "unverified",
    "bead": "kuluu-next-18or",
-   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)"
+   "evidence": "none"
+  },
+  {
+   "family": "party",
+   "scenario": "Invitation line colour",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "Paired frames, survey trials ref-i1 and nat-i1, 2026-11-11 (kuluu-next-18or and kuluu-next-8nu9 comments)"
   }
  ]
 }
