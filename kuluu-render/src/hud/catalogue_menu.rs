@@ -3013,7 +3013,7 @@ pub(super) mod tests {
                 1208.0, 688.0,
             ))),
             super::super::panel_column::ColumnOverhang {
-                top: style::TITLE_PROTRUSION_PX,
+                top: style::space::TITLE_PROTRUSION.pt(),
             },
             Visibility::Inherited,
             InheritedVisibility::VISIBLE,
@@ -4432,7 +4432,7 @@ pub(super) mod tests {
             let world = app.world_mut();
             let mut q = world.query::<(Entity, &Surface)>();
             let (entity, surface) = q.single(world).unwrap();
-            assert_eq!(surface.self_top, Some(672.0 - style::TITLE_PROTRUSION_PX));
+            assert_eq!(surface.self_top, Some(672.0 - style::space::TITLE_PROTRUSION.pt()));
             entity
         };
         {
@@ -4460,9 +4460,9 @@ pub(super) mod tests {
             let mut q = world.query::<(Entity, &Surface)>();
             let (entity, surface) = q.single(world).unwrap();
             assert_ne!(entity, first);
-            assert_eq!(surface.self_top, Some(664.0 - style::TITLE_PROTRUSION_PX));
+            assert_eq!(surface.self_top, Some(664.0 - style::space::TITLE_PROTRUSION.pt()));
         }
-        let expected = 664.0 - style::TITLE_PROTRUSION_PX;
+        let expected = 664.0 - style::space::TITLE_PROTRUSION.pt();
         let pane_top = expected - COUNTER_PANE_HEIGHT - 2.0;
         let assert_counter = |app: &mut App, top: Option<f32>| {
             let world = app.world_mut();
@@ -4533,7 +4533,7 @@ pub(super) mod tests {
             .spawn((
                 super::super::party_frame::PartyFrameRoot { party_no: 0 },
                 super::super::panel_column::ColumnOverhang {
-                    top: style::TITLE_PROTRUSION_PX,
+                    top: style::space::TITLE_PROTRUSION.pt(),
                 },
                 Node::default(),
                 ComputedNode {
@@ -4593,7 +4593,7 @@ pub(super) mod tests {
         app.world_mut()
             .entity_mut(solo)
             .insert(super::super::panel_column::ColumnOverhang {
-                top: style::TITLE_PROTRUSION_PX,
+                top: style::space::TITLE_PROTRUSION.pt(),
             });
         app.update();
         assert_counter(&mut app, Some(expected));
@@ -4615,7 +4615,7 @@ pub(super) mod tests {
             2416.0, 1376.0,
         )));
         let overhang = super::super::panel_column::ColumnOverhang {
-            top: style::TITLE_PROTRUSION_PX,
+            top: style::space::TITLE_PROTRUSION.pt(),
         };
         for scale in [0.0, -1.0, f32::NAN, f32::INFINITY] {
             let computed = ComputedNode {

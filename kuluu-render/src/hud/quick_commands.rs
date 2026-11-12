@@ -122,7 +122,7 @@ pub(super) fn spawn_quick_commands(mut commands: Commands) {
             Pickable::IGNORE,
             Node {
                 position_type: PositionType::Absolute,
-                left: Val::Px(style::HUD_MARGIN_PX),
+                left: style::space::MARGIN.val(),
                 bottom: Val::Px(0.0),
                 display: Display::None,
                 align_items: AlignItems::FlexEnd,
@@ -136,7 +136,7 @@ pub(super) fn spawn_quick_commands(mut commands: Commands) {
                 let (mut node, fill, border) = menu_frame();
                 node.display = Display::None;
                 node.flex_direction = FlexDirection::Column;
-                node.min_width = Val::Px(style::PANEL_WIDTH_PX);
+                node.min_width = style::space::PANEL_WIDTH.val();
                 node.padding = UiRect::vertical(Val::Px(PANE_PADDING_PX));
                 root.spawn((QuickPane(pane), node, fill, border))
                     .with_children(|list| spawn_pane_rows(list, pane));
@@ -308,7 +308,7 @@ fn present(
                 FlexWrap::Wrap,
                 JustifyContent::Center,
                 Val::Px(QUESTION_GAP_PX),
-                Val::Px(style::PANEL_WIDTH_PX * 2.0),
+                style::space::PANEL_WIDTH.times(2.0).val(),
             )
         } else {
             (
@@ -316,7 +316,7 @@ fn present(
                 FlexWrap::NoWrap,
                 JustifyContent::FlexStart,
                 Val::ZERO,
-                Val::Px(style::PANEL_WIDTH_PX),
+                style::space::PANEL_WIDTH.val(),
             )
         };
         if node.flex_direction != direction {

@@ -175,7 +175,7 @@ pub struct BottomLeftStack;
 #[derive(Component)]
 pub struct ChatTools;
 
-pub const BOTTOM_LEFT_INSET_PX: f32 = style::HUD_BOTTOM_PX;
+pub const BOTTOM_LEFT_INSET_PX: f32 = style::space::BOTTOM.pt();
 pub const BOTTOM_LEFT_ROW_GAP_PX: f32 = 4.0;
 
 pub fn spawn_bottom_left_stack(
@@ -191,7 +191,7 @@ pub fn spawn_bottom_left_stack(
                 position_type: PositionType::Absolute,
 
                 bottom: Val::Px(BOTTOM_LEFT_INSET_PX),
-                left: Val::Px(style::HUD_MARGIN_PX),
+                left: style::space::MARGIN.val(),
                 width: Val::Percent(50.0),
 
                 height: Val::Auto,
@@ -292,6 +292,8 @@ pub struct HudPlugin;
 
 impl Plugin for HudPlugin {
     fn build(&self, app: &mut App) {
+        // The HUD scale resolves against this root size.
+        app.insert_resource(bevy::text::RemSize(style::ROOT_SIZE));
         app.init_resource::<HudVerbosity>();
         app.init_resource::<HudPanels>();
         // Rare/Alt/Ex art on the item detail cards (kuluu-next-zdd.14.3).

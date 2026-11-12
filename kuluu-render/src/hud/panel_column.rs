@@ -75,7 +75,7 @@ pub fn layout_panel_column_system(
         }
     }
 
-    let mut bottom = style::PANEL_COLUMN_BOTTOM_PX;
+    let mut bottom = style::space::PANEL_COLUMN_BOTTOM.pt();
     for (i, (_, _, node, _, overhang)) in stack.iter_mut().enumerate() {
         if node.display == Display::None {
             continue;
@@ -85,7 +85,7 @@ pub fn layout_panel_column_system(
             node.bottom = want;
         }
         let overhang = overhang.map_or(0.0, |o| o.top.max(0.0));
-        bottom += heights[i] + overhang + style::PANEL_COLUMN_GAP_PX;
+        bottom += heights[i] + overhang + style::space::PANEL_COLUMN_GAP.pt();
     }
 }
 
@@ -119,7 +119,7 @@ mod tests {
 
     fn spawn_panel(app: &mut App, slot: ColumnPanel, height: f32, display: Display) -> Entity {
         let computed = ComputedNode {
-            size: Vec2::new(style::PANEL_WIDTH_PX, height),
+            size: Vec2::new(style::space::PANEL_WIDTH.pt(), height),
             inverse_scale_factor: 1.0,
             ..default()
         };
@@ -147,8 +147,8 @@ mod tests {
         let target = spawn_panel(&mut app, ColumnPanel::TARGET, 60.0, Display::Flex);
         app.update();
 
-        let gap = style::PANEL_COLUMN_GAP_PX;
-        let base = style::PANEL_COLUMN_BOTTOM_PX;
+        let gap = style::space::PANEL_COLUMN_GAP.pt();
+        let base = style::space::PANEL_COLUMN_BOTTOM.pt();
         assert_eq!(bottom_of(&app, self_hud), Val::Px(base));
         assert_eq!(bottom_of(&app, roster), Val::Px(base + 90.0 + gap));
         assert_eq!(
@@ -167,10 +167,10 @@ mod tests {
         let target = spawn_panel(&mut app, ColumnPanel::TARGET, 60.0, Display::Flex);
         app.update();
 
-        let base = style::PANEL_COLUMN_BOTTOM_PX;
+        let base = style::space::PANEL_COLUMN_BOTTOM.pt();
         assert_eq!(
             bottom_of(&app, target),
-            Val::Px(base + 90.0 + 10.5 + style::PANEL_COLUMN_GAP_PX),
+            Val::Px(base + 90.0 + 10.5 + style::space::PANEL_COLUMN_GAP.pt()),
             "a title drawn above the self panel must not reach the target panel"
         );
     }
@@ -185,7 +185,9 @@ mod tests {
 
         assert_eq!(
             bottom_of(&app, target),
-            Val::Px(style::PANEL_COLUMN_BOTTOM_PX + 90.0 + style::PANEL_COLUMN_GAP_PX),
+            Val::Px(
+                style::space::PANEL_COLUMN_BOTTOM.pt() + 90.0 + style::space::PANEL_COLUMN_GAP.pt()
+            ),
             "a hidden roster must not reserve its height"
         );
     }

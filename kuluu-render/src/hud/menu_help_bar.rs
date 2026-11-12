@@ -234,7 +234,6 @@ const PANE_SWITCH_HINT: &str = "- : page";
 const BAZAAR_TITLE: &str = "Bazaar";
 const BAZAAR_HINT: &str = "Purchase merchandise.";
 
-pub const BAR_HEIGHT: f32 = style::HUD_TOP_ROW_HEIGHT_PX;
 /// Retail frames the active menu title in its own boxed segment, flush left.
 pub const TITLE_BOX_W: f32 = 113.0;
 
@@ -254,12 +253,13 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
             crate::hud::chrome::PanelChrome::HELP_BAR,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(style::HUD_MARGIN_PX),
-                left: Val::Px(style::HUD_MARGIN_PX),
-                right: Val::Px(
-                    style::PANEL_COLUMN_RIGHT_PX + style::PANEL_WIDTH_PX + style::HUD_GUTTER_PX,
-                ),
-                height: Val::Px(BAR_HEIGHT),
+                top: style::space::MARGIN.val(),
+                left: style::space::MARGIN.val(),
+                right: style::space::PANEL_COLUMN_RIGHT
+                    .plus(style::space::PANEL_WIDTH)
+                    .plus(style::space::GUTTER)
+                    .val(),
+                height: style::space::TOP_ROW.val(),
                 border: UiRect::all(Val::Px(1.0)),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Stretch,
@@ -361,9 +361,9 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
             // Captions share the panel-title outline, including over transparent scenes.
             p.spawn(Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(-style::TITLE_RULE_OFFSET_PX),
+                top: (-style::space::TITLE_RULE_OFFSET).val(),
                 right: Val::Px(0.0),
-                width: Val::Px(style::PANEL_WIDTH_PX),
+                width: style::space::PANEL_WIDTH.val(),
                 justify_content: JustifyContent::Center,
                 ..default()
             })

@@ -288,8 +288,8 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
             Node {
                 position_type: PositionType::Absolute,
                 top: Val::Px(48.0),
-                left: Val::Px(crate::hud::style::HUD_MARGIN_PX),
-                right: Val::Px(crate::hud::style::HUD_MARGIN_PX),
+                left: crate::hud::style::space::MARGIN.val(),
+                right: crate::hud::style::space::MARGIN.val(),
                 max_width: Val::Px(STATUS_WIDTH + PANE_WIDTH * 2.0),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,

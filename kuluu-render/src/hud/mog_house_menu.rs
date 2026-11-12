@@ -25,7 +25,7 @@ pub const MOG_MENU_ROWS: usize = 8;
 
 /// The window spans x 16..128 and y 432..552 with seven rows, and its bottom
 /// edge sits three rows above the chat log's top rule (13-enter.png).
-const WINDOW_LEFT_PX: f32 = style::HUD_MARGIN_PX;
+const WINDOW_LEFT_PX: f32 = style::space::MARGIN.pt();
 const PAD_PX: f32 = 4.0;
 const ROW_PITCH_PX: f32 = 16.0;
 const CHAT_GAP_PX: f32 = 0.0;
@@ -113,7 +113,7 @@ pub fn spawn_mog_house_menu(mut commands: Commands) {
     let (mut node, fill, border) = style::window_frame();
     node.position_type = PositionType::Absolute;
     node.left = Val::Px(WINDOW_LEFT_PX);
-    node.width = Val::Px(style::PANEL_WIDTH_PX);
+    node.width = style::space::PANEL_WIDTH.val();
     node.padding = UiRect::all(Val::Px(PAD_PX));
     node.flex_direction = FlexDirection::Column;
     node.display = Display::None;

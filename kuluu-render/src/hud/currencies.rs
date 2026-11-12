@@ -114,8 +114,8 @@ struct CurrencyBullet;
 pub fn spawn_currency_panel(mut commands: Commands) {
     let (mut node, bg, border) = style::window_frame();
     node.position_type = PositionType::Absolute;
-    node.top = Val::Px(style::HUD_TOP_ROW_BOTTOM_PX);
-    node.left = Val::Px(style::HUD_MARGIN_PX);
+    node.top = style::space::BELOW_TOP_ROW.val();
+    node.left = style::space::MARGIN.val();
     node.flex_direction = FlexDirection::Column;
     node.row_gap = Val::Px(4.0);
     node.display = Display::None;

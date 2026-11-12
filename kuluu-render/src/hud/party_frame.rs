@@ -88,10 +88,10 @@ const L2_MP_OVERLAP: f32 = 2.0;
 
 const NAME_PX: f32 = 12.0;
 const JOB_PX: f32 = 10.0;
-const TITLE_PX: f32 = style::text_size::TITLE;
+const TITLE_PX: f32 = style::text_size::TITLE.pt();
 /// The title straddles the top border; this much of its line box sits above
 /// the frame and is reserved by the panel column.
-const TITLE_OVERHANG_PX: f32 = style::TITLE_RULE_OFFSET_PX;
+const TITLE_OVERHANG_PX: f32 = style::space::TITLE_RULE_OFFSET.pt();
 /// L1 name line top, in name-font ems above the row's padding box. The
 /// reference name sits on the HP bar and touches only its top edge
 /// (docs/hud-reference-baseline.md); the earlier 0.45 em overlapped half the
@@ -498,14 +498,14 @@ pub fn spawn_party_frames(mut commands: Commands) {
                 ColumnPanel::ROSTER,
                 crate::hud::chrome::PanelChrome::TITLED,
                 ColumnOverhang {
-                    top: style::TITLE_PROTRUSION_PX,
+                    top: style::space::TITLE_PROTRUSION.pt(),
                 },
                 Node {
                     position_type: PositionType::Absolute,
-                    bottom: Val::Px(style::PANEL_COLUMN_BOTTOM_PX),
-                    right: Val::Px(style::PANEL_COLUMN_RIGHT_PX),
+                    bottom: style::space::PANEL_COLUMN_BOTTOM.val(),
+                    right: style::space::PANEL_COLUMN_RIGHT.val(),
                     // One column width with the target panel (kuluu-next-q7y.3).
-                    width: Val::Px(style::PANEL_WIDTH_PX),
+                    width: style::space::PANEL_WIDTH.val(),
                     flex_direction: FlexDirection::Column,
                     padding,
                     border: UiRect::all(Val::Px(1.0)),
@@ -616,7 +616,7 @@ fn spawn_ui_settings_panel(mut commands: Commands) {
             Node {
                 position_type: PositionType::Absolute,
                 top: Val::Px(48.0),
-                left: Val::Px(style::PANEL_COLUMN_RIGHT_PX),
+                left: style::space::PANEL_COLUMN_RIGHT.val(),
                 width: Val::Px(230.0),
                 flex_direction: FlexDirection::Column,
                 row_gap: Val::Px(1.0),
@@ -1246,10 +1246,10 @@ fn reference_name(name: &str, max_chars: usize) -> String {
 /// monospaced.
 fn reference_name_budget(value: &str, scale: f32) -> usize {
     let advance = |size: f32| size * scale * style::MONO_ADVANCE_EM;
-    let content = style::PANEL_WIDTH_PX - 2.0 - 2.0 * REF_PAD_X;
-    let value_w = value.chars().count() as f32 * advance(style::text_size::VALUE);
+    let content = style::space::PANEL_WIDTH.pt() - 2.0 - 2.0 * REF_PAD_X;
+    let value_w = value.chars().count() as f32 * advance(style::text_size::VALUE.pt());
     let room = content - REF_MP_COLUMN * scale - value_w - REF_NAME_VALUE_GAP_PX;
-    (room / advance(style::text_size::NAME)).floor().max(4.0) as usize
+    (room / advance(style::text_size::NAME.pt())).floor().max(4.0) as usize
 }
 
 /// Primary reference row: name and HP above the HP bar, then MP beside its gauge.
@@ -1324,7 +1324,7 @@ fn spawn_row_ref(
                     &name_label,
                     reference_name_budget(&hp_value_text(m, s.hp_display_mode), sc),
                 ),
-                style::text_size::NAME * sc,
+                style::text_size::NAME.pt() * sc,
                 name_color,
             );
             line.spawn(Node {
@@ -1344,7 +1344,7 @@ fn spawn_row_ref(
                     },
                     RefRowText::Hp,
                     &value,
-                    style::text_size::VALUE * sc,
+                    style::text_size::VALUE.pt() * sc,
                     if s.hp_ramp_colors {
                         Color::WHITE
                     } else {
@@ -1361,7 +1361,7 @@ fn spawn_row_ref(
                 Node::default(),
                 RefRowText::Zone,
                 &format!("({zone})"),
-                style::text_size::NAME * sc,
+                style::text_size::NAME.pt() * sc,
                 theme::TEXT,
             );
             return;
@@ -1439,7 +1439,7 @@ fn spawn_row_ref(
             },
             RefRowText::Mp,
             &m.mp.to_string(),
-            style::text_size::VALUE * sc,
+            style::text_size::VALUE.pt() * sc,
             theme::TEXT,
         );
         if s.show_tp {
@@ -1453,7 +1453,7 @@ fn spawn_row_ref(
                 },
                 RefRowText::Tp,
                 &m.tp.to_string(),
-                style::text_size::VALUE * sc,
+                style::text_size::VALUE.pt() * sc,
                 if m.tp >= 1000 { TP_FULL } else { theme::TEXT },
             );
         }
@@ -2238,7 +2238,7 @@ mod tests {
             .iter(world)
             .map(|o| o.top)
             .collect();
-        assert_eq!(overhangs, vec![style::TITLE_PROTRUSION_PX; 3]);
+        assert_eq!(overhangs, vec![style::space::TITLE_PROTRUSION.pt(); 3]);
         let titles: Vec<Entity> = world
             .query_filtered::<&ChildOf, With<PartyTitle>>()
             .iter(world)
@@ -2248,7 +2248,7 @@ mod tests {
         for title in titles {
             let holder = world.get::<ChildOf>(title).unwrap().parent();
             let node = world.get::<Node>(holder).unwrap();
-            assert_eq!(node.top, Val::Px(-style::TITLE_RULE_OFFSET_PX));
+            assert_eq!(node.top, (-style::space::TITLE_RULE_OFFSET).val());
             assert_eq!(node.justify_content, JustifyContent::Center);
             let strokes = world
                 .get::<Children>(title)
@@ -2442,13 +2442,13 @@ mod tests {
     #[test]
     fn reference_name_and_value_fit_the_panel_without_touching() {
         let advance = |size: f32| size * style::MONO_ADVANCE_EM;
-        let content = style::PANEL_WIDTH_PX - 2.0 - 2.0 * REF_PAD_X;
+        let content = style::space::PANEL_WIDTH.pt() - 2.0 - 2.0 * REF_PAD_X;
         for value in ["0", "34", "1234", "9999/9999"] {
             for name in ["Launchtwo", "Abcdefghijklmnop"] {
                 let shown = reference_name(name, reference_name_budget(value, 1.0));
-                let used = shown.chars().count() as f32 * advance(style::text_size::NAME)
+                let used = shown.chars().count() as f32 * advance(style::text_size::NAME.pt())
                     + REF_NAME_VALUE_GAP_PX
-                    + value.chars().count() as f32 * advance(style::text_size::VALUE)
+                    + value.chars().count() as f32 * advance(style::text_size::VALUE.pt())
                     + REF_MP_COLUMN;
                 assert!(
                     used <= content || shown.chars().count() <= 4,

@@ -433,8 +433,8 @@ pub struct StatusPageCell {
 pub fn spawn_status_page_panel(mut commands: Commands) {
     let (mut node, bg, border) = style::window_frame();
     node.position_type = PositionType::Absolute;
-    node.top = Val::Px(style::HUD_TOP_ROW_BOTTOM_PX);
-    node.left = Val::Px(style::HUD_MARGIN_PX + super::menu_help_bar::TITLE_BOX_W);
+    node.top = style::space::BELOW_TOP_ROW.val();
+    node.left = Val::Px(style::space::MARGIN.pt() + super::menu_help_bar::TITLE_BOX_W);
     node.flex_direction = FlexDirection::Column;
     node.display = Display::None;
     commands

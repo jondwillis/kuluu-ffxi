@@ -340,13 +340,13 @@ pub fn spawn_target_panel(mut commands: Commands) {
             crate::hud::panel_column::ColumnPanel::TARGET,
             crate::hud::chrome::PanelChrome::TITLED,
             crate::hud::panel_column::ColumnOverhang {
-                top: style::TITLE_PROTRUSION_PX,
+                top: style::space::TITLE_PROTRUSION.pt(),
             },
             Node {
                 position_type: PositionType::Absolute,
 
-                right: Val::Px(style::PANEL_COLUMN_RIGHT_PX),
-                width: Val::Px(style::PANEL_WIDTH_PX),
+                right: style::space::PANEL_COLUMN_RIGHT.val(),
+                width: style::space::PANEL_WIDTH.val(),
                 min_height: Val::Px(42.0),
                 padding: UiRect {
                     left: Val::Px(4.0),

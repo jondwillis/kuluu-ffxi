@@ -16,7 +16,7 @@ use crate::snapshot::SceneState;
 const LEFT_PX: f32 = 85.0;
 const TOP_PX: f32 = 342.0;
 const LINE_PX: f32 = 16.0;
-const TEXT_PX: f32 = style::text_size::BODY;
+const TEXT_PX: f32 = style::text_size::BODY.pt();
 
 /// Draws message frames as unboxed text while the HUD is hidden. Add it with
 /// the baseline event presentation; without it the centred panel draws them.

@@ -269,7 +269,7 @@ fn spawn_death_prompt(mut commands: Commands) {
     let (mut node, bg, chrome) = crate::hud::chrome::menu_frame();
     node.position_type = PositionType::Absolute;
     node.top = Val::Px(KO_BOX_TOP_PX);
-    node.left = Val::Px(style::HUD_MARGIN_PX);
+    node.left = style::space::MARGIN.val();
     node.width = Val::Px(KO_BOX_SIZE.x);
     node.height = Val::Px(KO_BOX_SIZE.y);
     node.display = Display::None;

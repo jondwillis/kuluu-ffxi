@@ -41,7 +41,7 @@ pub const QUERY_VISIBLE_ROWS: usize = 3;
 // reference-v1/11-advance.png: the body spans x 16..=381, with its top rule
 // on row 545 and its bottom rule on row 630, five rows above the chat log's
 // top rule. A two-row selection keeps this height (22-set-enter.png).
-const WINDOW_LEFT_PX: f32 = style::HUD_MARGIN_PX;
+const WINDOW_LEFT_PX: f32 = style::space::MARGIN.pt();
 const WINDOW_SIZE: Vec2 = Vec2::new(366.0, 87.0);
 /// Rows between the window's box and the chat log's box. The window follows
 /// the log's top edge as the log grows.
@@ -50,7 +50,7 @@ const CHAT_GAP_PX: f32 = 2.0;
 const BORDER_PX: f32 = 1.0;
 
 /// Line box of the title and the rows, the chat log's size and pitch.
-const TEXT_PX: f32 = style::text_size::BODY;
+const TEXT_PX: f32 = style::text_size::BODY.pt();
 const LINE_PX: f32 = 16.0;
 /// Top-left of the title's line box from the window's outer corner.
 const TITLE_AT: Vec2 = Vec2::new(6.0, 7.0);

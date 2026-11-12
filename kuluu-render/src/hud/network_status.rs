@@ -242,10 +242,10 @@ fn spawn_network_status(mut commands: Commands) {
                 position_type: PositionType::Absolute,
                 // Right column, top row: the reference frames Network beside
                 // Help with one gutter between them (kuluu-next-q7y.3).
-                top: Val::Px(style::HUD_MARGIN_PX),
-                right: Val::Px(style::PANEL_COLUMN_RIGHT_PX),
-                width: Val::Px(style::PANEL_WIDTH_PX),
-                height: Val::Px(style::HUD_TOP_ROW_HEIGHT_PX),
+                top: style::space::MARGIN.val(),
+                right: style::space::PANEL_COLUMN_RIGHT.val(),
+                width: style::space::PANEL_WIDTH.val(),
+                height: style::space::TOP_ROW.val(),
                 padding: UiRect::axes(Val::Px(2.0), Val::Px(0.0)),
                 overflow: Overflow::clip(),
                 border: UiRect::all(Val::Px(1.0)),
@@ -642,15 +642,18 @@ mod tests {
             .single(world)
             .unwrap()
             .clone();
-        assert_eq!(net.top, Val::Px(style::HUD_MARGIN_PX));
+        assert_eq!(net.top, style::space::MARGIN.val());
         assert_eq!(help.top, net.top);
         assert_eq!(help.height, net.height);
-        assert_eq!(help.left, Val::Px(style::HUD_MARGIN_PX));
-        assert_eq!(net.right, Val::Px(style::PANEL_COLUMN_RIGHT_PX));
-        assert_eq!(net.width, Val::Px(style::PANEL_WIDTH_PX));
+        assert_eq!(help.left, style::space::MARGIN.val());
+        assert_eq!(net.right, style::space::PANEL_COLUMN_RIGHT.val());
+        assert_eq!(net.width, style::space::PANEL_WIDTH.val());
         assert_eq!(
             help.right,
-            Val::Px(style::PANEL_COLUMN_RIGHT_PX + style::PANEL_WIDTH_PX + style::HUD_GUTTER_PX),
+            style::space::PANEL_COLUMN_RIGHT
+                .plus(style::space::PANEL_WIDTH)
+                .plus(style::space::GUTTER)
+                .val(),
             "the help bar stops one gutter short of the network panel"
         );
     }

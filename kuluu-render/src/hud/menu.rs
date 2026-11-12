@@ -915,7 +915,9 @@ fn pane_width_for(kind: MenuKind) -> f32 {
     match kind {
         // The reference Commands list sits in the right column (kuluu-next-q7y.5);
         // Party replaces it in the same column (kuluu-next-yxy).
-        kind if is_root_column(kind) || kind == MenuKind::EquipmentStorage => style::PANEL_WIDTH_PX,
+        kind if is_root_column(kind) || kind == MenuKind::EquipmentStorage => {
+            style::space::PANEL_WIDTH.pt()
+        }
         MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss => GRAPHICS_PANE_WIDTH,
         // Retail pre-wraps key-item descriptions at about 32 columns and the
         // examine prompt carries the full in-text name; 220px clipped both.
@@ -934,7 +936,7 @@ fn pane_style_for(kind: MenuKind) -> (UiRect, f32) {
         MenuKind::EquipmentStorage => (UiRect::axes(Val::Px(4.0), Val::Px(4.0)), 10.0),
         kind if is_root_column(kind) => (
             UiRect::axes(Val::Px(4.0), Val::Px(4.0)),
-            style::text_size::VALUE,
+            style::text_size::VALUE.pt(),
         ),
         _ => (style::window_frame().0.padding, MENU_TEXT_PX),
     }
@@ -964,8 +966,8 @@ pub fn spawn_main_menu(mut commands: Commands) {
             MainMenu,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(crate::hud::style::HUD_TOP_ROW_BOTTOM_PX),
-                right: Val::Px(crate::hud::style::PANEL_COLUMN_RIGHT_PX),
+                top: crate::hud::style::space::BELOW_TOP_ROW.val(),
+                right: crate::hud::style::space::PANEL_COLUMN_RIGHT.val(),
                 display: Display::None,
                 ..default()
             },
@@ -2690,7 +2692,7 @@ mod tests {
                 .next()
                 .expect("pane exists")
         };
-        assert_eq!(pane_width(&mut app), Val::Px(style::PANEL_WIDTH_PX));
+        assert_eq!(pane_width(&mut app), Val::Px(style::space::PANEL_WIDTH.pt()));
 
         // Push Graphics on top: the pane retargets to the wide width.
         let mut stack = MenuStack::root();
@@ -2702,7 +2704,7 @@ mod tests {
         // Back on the root, it narrows to the column again.
         app.insert_resource(InputMode::Menu(MenuStack::root()));
         app.update();
-        assert_eq!(pane_width(&mut app), Val::Px(style::PANEL_WIDTH_PX));
+        assert_eq!(pane_width(&mut app), Val::Px(style::space::PANEL_WIDTH.pt()));
 
         // Rows and title must never wrap: a wrapped row breaks the
         // DYNAMIC_VISIBLE_ROWS viewport math.

@@ -71,7 +71,7 @@ fn spawn_chat_mode_label(mut commands: Commands) {
 fn holder_origin(right: f32, top: f32) -> (f32, f32) {
     (
         (right - CENTRE_INSET_PX - HOLDER_WIDTH_PX / 2.0).round(),
-        (top - style::TITLE_RULE_OFFSET_PX + DROP_PX).round(),
+        (top - style::space::TITLE_RULE_OFFSET.pt() + DROP_PX).round(),
     )
 }
 
@@ -136,7 +136,7 @@ mod tests {
     fn the_label_centre_sits_at_the_reference_inset_on_the_top_border() {
         let (left, top) = holder_origin(1150.0, 539.0);
         assert_eq!(left + HOLDER_WIDTH_PX / 2.0, 1094.0);
-        assert_eq!(top, 539.0 - style::TITLE_RULE_OFFSET_PX + DROP_PX);
+        assert_eq!(top, 539.0 - style::space::TITLE_RULE_OFFSET.pt() + DROP_PX);
     }
 
     #[test]

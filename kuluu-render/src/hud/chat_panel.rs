@@ -998,7 +998,7 @@ pub fn segment_line(l: &ChatLine) -> Vec<(String, Color)> {
 /// for a break inside the message and for a wrapped line: two cells
 /// (docs/dialog-symbol-observations.json;
 /// artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png).
-const CONTINUATION_INDENT_PX: f32 = 2.0 * style::text_size::BODY * style::MONO_ADVANCE_EM;
+const CONTINUATION_INDENT_PX: f32 = 2.0 * style::text_size::BODY.pt() * style::MONO_ADVANCE_EM;
 
 /// Later-line indent for a message on `channel`. The reference starts a
 /// wrapped `/echo` line at the left edge.
@@ -1307,11 +1307,11 @@ fn available_chat_region(
         .min(bottom);
     // The stack starts at the left margin and stops one gutter short of the
     // right column or the right margin (style.rs HUD grid, kuluu-next-q7y.3).
-    let left = style::HUD_MARGIN_PX.min(viewport.x);
-    let widths = std::iter::once((viewport.x - style::HUD_MARGIN_PX).max(left)).chain(
+    let left = style::space::MARGIN.pt().min(viewport.x);
+    let widths = std::iter::once((viewport.x - style::space::MARGIN.pt()).max(left)).chain(
         obstacles
             .iter()
-            .map(|rect| (rect.min.x - style::HUD_GUTTER_PX).clamp(left, viewport.x)),
+            .map(|rect| (rect.min.x - style::space::GUTTER.pt()).clamp(left, viewport.x)),
     );
     widths
         .map(|width| {
@@ -2178,10 +2178,10 @@ mod tests {
         let clear = available_chat_region(viewport, 220.0, 0.0, &[]);
         let party = Rect::from_corners(Vec2::new(1600.0, 800.0), Vec2::new(1912.0, 1072.0));
         let region = available_chat_region(viewport, 220.0, 0.0, &[party]);
-        assert_eq!(region.max.x, party.min.x - style::HUD_GUTTER_PX);
+        assert_eq!(region.max.x, party.min.x - style::space::GUTTER.pt());
         assert_eq!(region.height(), clear.height());
-        assert_eq!(region.min.x, style::HUD_MARGIN_PX);
-        assert_eq!(clear.width(), viewport.x - 2.0 * style::HUD_MARGIN_PX);
+        assert_eq!(region.min.x, style::space::MARGIN.pt());
+        assert_eq!(clear.width(), viewport.x - 2.0 * style::space::MARGIN.pt());
     }
 
     #[test]
@@ -2189,7 +2189,7 @@ mod tests {
         let viewport = Vec2::new(1920.0, 1080.0);
         let menu = Rect::from_corners(Vec2::new(1200.0, 48.0), Vec2::new(1912.0, 700.0));
         let compact = available_chat_region(viewport, 220.0, 0.0, &[menu]);
-        assert_eq!(compact.width(), viewport.x - 2.0 * style::HUD_MARGIN_PX);
+        assert_eq!(compact.width(), viewport.x - 2.0 * style::space::MARGIN.pt());
         let expanded = available_chat_region(viewport, 700.0, 100.0, &[menu]);
         assert!(expanded.max.x <= menu.min.x || expanded.min.y >= menu.max.y);
         assert!(expanded.height() > 100.0);

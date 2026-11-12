@@ -5,46 +5,96 @@
 //! module was folded into `theme` and removed.
 
 use bevy::prelude::*;
-use bevy::text::{LetterSpacing, LineHeight};
+use bevy::text::{FontSize, LetterSpacing, LineHeight};
 
 /// Menus draw above the chat stack (which owns the lower-left quadrant), matching
 /// the other pop-up windows (quick Commands and quick-action at 20, trade at 25).
 pub const WINDOW_Z: i32 = 20;
 
-/// The baseline HUD grid (kuluu-next-q7y.3). The reference lays every panel on
-/// one grid: a left column (chat, help bar) and a right column (target, party,
-/// network, commands), separated by a narrow gutter and inset from the
+/// One rem of the HUD scale, in logical pixels at UI Scale 1.0. It equals
+/// Bevy's default, so text without an explicit size keeps its size. The HUD
+/// sets `RemSize` from it once. The UI Scale setting stays on `UiScale`, which
+/// scales rem and pixel lengths alike.
+pub const ROOT_SIZE: f32 = bevy::text::DEFAULT_REM_SIZE_PX;
+
+/// A length on the HUD scale. One point is one logical pixel at UI Scale 1.0.
+///
+/// Layout takes [`Length::val`] and text takes the length itself (see
+/// [`text_font`]); both resolve against `RemSize`. Code that computes
+/// positions from measured node sizes takes [`Length::pt`], which has the
+/// unit of those sizes.
+#[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
+pub struct Length(f32);
+
+impl Length {
+    pub const fn points(points: f32) -> Self {
+        Self(points)
+    }
+    pub const fn pt(self) -> f32 {
+        self.0
+    }
+    pub const fn val(self) -> Val {
+        Val::Rem(self.0 / ROOT_SIZE)
+    }
+    pub const fn plus(self, other: Self) -> Self {
+        Self(self.0 + other.0)
+    }
+    pub const fn times(self, factor: f32) -> Self {
+        Self(self.0 * factor)
+    }
+}
+
+impl std::ops::Neg for Length {
+    type Output = Self;
+    fn neg(self) -> Self {
+        Self(-self.0)
+    }
+}
+
+impl From<Length> for bevy::text::FontSize {
+    fn from(length: Length) -> Self {
+        Self::Rem(length.0 / ROOT_SIZE)
+    }
+}
+
+/// Spacing and sizes of the baseline HUD grid. The reference lays every panel
+/// on one grid: a left column (chat, help bar) and a right column (target,
+/// party, network, commands), separated by a narrow gutter and inset from the
 /// viewport edges by one margin (docs/hud-reference-baseline.md). Panels take
 /// their anchors from here instead of tuning insets independently.
-pub const HUD_MARGIN_PX: f32 = 16.0;
-pub const HUD_GUTTER_PX: f32 = 2.0;
-/// Shared bottom edge of the chat stack and the right column. The reference
-/// draws chat input inside the chat frame, so both end 17 px above the
-/// viewport bottom (bottom rule at row 702 of 720).
-pub const HUD_BOTTOM_PX: f32 = 17.0;
-/// Top row: the menu help bar and the network panel share this height, as the
-/// reference Help and Network frames do (rows 16 to 44 at 1:1 UI pixels).
-pub const HUD_TOP_ROW_HEIGHT_PX: f32 = 29.0;
-/// First free row below the top row, for windows anchored under it.
-pub const HUD_TOP_ROW_BOTTOM_PX: f32 = HUD_MARGIN_PX + HUD_TOP_ROW_HEIGHT_PX + HUD_GUTTER_PX;
+pub mod space {
+    use super::{text_size, Length};
 
-/// Retail stacks the self, target, and party panels in one right-hand column, so
-/// their width, inset, and gap are a shared contract, not independent tunings.
-/// `hud::panel_column` owns the stacking; panels never position themselves
-/// relative to each other.
-/// Reference right-column width at 1:1 UI pixels (kuluu-next-q7y.5).
-pub const PANEL_WIDTH_PX: f32 = 112.0;
-pub const PANEL_COLUMN_RIGHT_PX: f32 = HUD_MARGIN_PX;
-pub const PANEL_COLUMN_BOTTOM_PX: f32 = HUD_BOTTOM_PX;
-/// Gap between stacked panels, after any declared title protrusion. With
-/// the protrusion this leaves the reference 4 px between stacked rules.
-pub const PANEL_COLUMN_GAP_PX: f32 = 1.0;
+    pub const MARGIN: Length = Length::points(16.0);
+    pub const GUTTER: Length = Length::points(2.0);
+    /// Shared bottom edge of the chat stack and the right column. The
+    /// reference draws chat input inside the chat frame, so both end 17
+    /// points above the viewport bottom (bottom rule at row 702 of 720).
+    pub const BOTTOM: Length = Length::points(17.0);
+    /// Height of the top row: the menu help bar and the network panel share
+    /// it, as the reference Help and Network frames do (rows 16 to 44).
+    pub const TOP_ROW: Length = Length::points(29.0);
+    /// First free row below the top row, for windows anchored under it.
+    pub const BELOW_TOP_ROW: Length = MARGIN.plus(TOP_ROW).plus(GUTTER);
 
-/// Panel titles sit centered on the top rule (kuluu-next-q7y.5). A title
-/// node starts this far above the frame, which centers its glyphs on the rule.
-pub const TITLE_RULE_OFFSET_PX: f32 = text_size::TITLE * 0.6;
-/// Title glyph height above the rule. Stacked panels reserve this much.
-pub const TITLE_PROTRUSION_PX: f32 = text_size::TITLE * 0.35;
+    /// Retail stacks the self, target, and party panels in one right-hand
+    /// column, so their width, inset, and gap are a shared contract, not
+    /// independent tunings. `hud::panel_column` owns the stacking; panels
+    /// never position themselves relative to each other.
+    pub const PANEL_WIDTH: Length = Length::points(112.0);
+    pub const PANEL_COLUMN_RIGHT: Length = MARGIN;
+    pub const PANEL_COLUMN_BOTTOM: Length = BOTTOM;
+    /// Gap between stacked panels, after any declared title protrusion. With
+    /// the protrusion this leaves the reference 4 points between stacked
+    /// rules.
+    pub const PANEL_COLUMN_GAP: Length = Length::points(1.0);
+
+    /// Panel titles sit centered on the top rule. A title node starts this
+    /// far above the frame, which centers its glyphs on the rule.
+    pub const TITLE_RULE_OFFSET: Length = text_size::TITLE.times(0.6);
+    /// Title glyph height above the rule. Stacked panels reserve this much.
+    pub const TITLE_PROTRUSION: Length = text_size::TITLE.times(0.35);
+}
 
 /// Dark stroke around HUD status text. The reference outlines its status
 /// glyphs; panel titles straddle the top rule over the scene and names sit on
@@ -77,9 +127,10 @@ pub fn spawn_outlined(
     container: Node,
     main: impl Bundle,
     text: &str,
-    size: f32,
+    size: impl Into<FontSize>,
     color: Color,
 ) {
+    let size = size.into();
     parent.spawn(container).with_children(|outlined| {
         spawn_outline_layers(
             outlined,
@@ -100,7 +151,7 @@ pub fn spawn_outlined_wrapped(
     container: Node,
     main: impl Bundle,
     text: &str,
-    size: f32,
+    size: impl Into<FontSize>,
     color: Color,
 ) {
     spawn_outlined_wrapped_with_line_height(
@@ -120,10 +171,11 @@ pub fn spawn_outlined_wrapped_with_line_height(
     mut container: Node,
     main: impl Bundle,
     text: &str,
-    size: f32,
+    size: impl Into<FontSize>,
     color: Color,
     line_height: LineHeight,
 ) {
+    let size = size.into();
     container.width = Val::Percent(100.0);
     container.min_width = Val::Px(0.0);
     container.max_width = Val::Percent(100.0);
@@ -148,10 +200,11 @@ pub fn spawn_outlined_entity_name(
     mut container: Node,
     main: impl Bundle,
     text: &str,
-    size: f32,
+    size: impl Into<FontSize>,
     color: Color,
     line_height: LineHeight,
 ) {
+    let size = size.into();
     container.width = Val::Percent(100.0);
     container.min_width = Val::Px(0.0);
     container.max_width = Val::Percent(100.0);
@@ -198,7 +251,7 @@ fn spawn_outline_layers(
     outlined: &mut ChildSpawnerCommands,
     main: impl Bundle,
     text: &str,
-    size: f32,
+    size: FontSize,
     color: Color,
     line_height: Option<LineHeight>,
     spacing: OutlineSpacing,
@@ -257,7 +310,7 @@ fn spawn_outline_layers(
 pub fn title_holder() -> Node {
     Node {
         position_type: PositionType::Absolute,
-        top: Val::Px(-TITLE_RULE_OFFSET_PX),
+        top: (-space::TITLE_RULE_OFFSET).val(),
         left: Val::Px(0.0),
         right: Val::Px(0.0),
         justify_content: JustifyContent::Center,
@@ -312,7 +365,7 @@ pub mod bar {
     pub const MP_TRACK: Color = Color::srgb(65.0 / 255.0, 66.0 / 255.0, 99.0 / 255.0);
     pub const CAP_LEFT: Color = Color::srgb(107.0 / 255.0, 91.0 / 255.0, 58.0 / 255.0);
     pub const CAP_RIGHT: Color = Color::srgb(149.0 / 255.0, 179.0 / 255.0, 90.0 / 255.0);
-    pub const CAP_WIDTH_PX: f32 = 3.0;
+    pub const CAP_WIDTH: super::Length = super::Length::points(3.0);
 
     /// Reference HP fill and track shading, one color per bar row (top to
     /// bottom) of the 6-row bar, ending in a lighter edge row (fight2
@@ -399,7 +452,7 @@ pub fn spawn_bar_caps(track: &mut ChildSpawnerCommands, scale: f32) {
                 right: if left { Val::Auto } else { Val::Px(0.0) },
                 top: Val::Px(0.0),
                 bottom: Val::Px(0.0),
-                width: Val::Px(bar::CAP_WIDTH_PX * scale),
+                width: bar::CAP_WIDTH.times(scale).val(),
                 border_radius: BorderRadius::MAX,
                 ..default()
             },
@@ -412,16 +465,18 @@ pub fn spawn_bar_caps(track: &mut ChildSpawnerCommands, scale: f32) {
 /// (docs/hud-reference-baseline.md, kuluu-next-q7y.5). Panels use these roles
 /// instead of picking sizes independently.
 pub mod text_size {
+    use super::Length;
+
     /// Panel titles on the top rule ("Solo", "Target", "Help").
-    pub const TITLE: f32 = 10.0;
+    pub const TITLE: Length = Length::points(10.0);
     /// Character names in status panels.
-    pub const NAME: f32 = 13.0;
+    pub const NAME: Length = Length::points(13.0);
     /// HP, MP, and TP values.
-    pub const VALUE: f32 = 12.0;
+    pub const VALUE: Length = Length::points(12.0);
     /// Secondary labels and readouts.
-    pub const SMALL: f32 = 9.0;
-    /// Chat log and chat input lines (16 px reference pitch).
-    pub const BODY: f32 = 13.0;
+    pub const SMALL: Length = Length::points(9.0);
+    /// Chat log and chat input lines (16 point reference pitch).
+    pub const BODY: Length = Length::points(13.0);
 }
 
 /// Our "blue" window theme: a translucent navy frame with a light steel-blue
@@ -462,7 +517,8 @@ pub fn cursor_prefix(is_cursor: bool) -> &'static str {
     }
 }
 
-pub fn text_font(size: f32) -> TextFont {
+/// The HUD font at `size`: a [`Length`] of the scale, or logical pixels.
+pub fn text_font(size: impl Into<FontSize>) -> TextFont {
     TextFont {
         font_size: size.into(),
         ..default()
@@ -523,6 +579,37 @@ mod tests {
             .iter()
             .all(|(text, height)| text.as_str() == "Veridical Conflux"
                 && **height == LineHeight::Px(12.0)));
+    }
+
+    #[test]
+    fn a_length_resolves_to_its_points_at_the_root_size() {
+        let at = |val: Val, root: f32| {
+            let (em, rem) = (bevy::text::EmSize::default(), bevy::text::RemSize(root));
+            val.resolve(1.0, 0.0, Vec2::ZERO, em, rem).unwrap()
+        };
+        let resolve = |val: Val| at(val, ROOT_SIZE);
+        for length in [
+            space::MARGIN,
+            space::GUTTER,
+            space::BOTTOM,
+            space::TOP_ROW,
+            space::PANEL_WIDTH,
+            space::PANEL_COLUMN_GAP,
+            space::TITLE_RULE_OFFSET,
+            space::TITLE_PROTRUSION,
+            text_size::TITLE,
+            text_size::BODY,
+        ] {
+            assert!((resolve(length.val()) - length.pt()).abs() < 1e-4, "{length:?}");
+            let FontSize::Rem(rem) = FontSize::from(length) else {
+                panic!("a scale length is a rem font size");
+            };
+            assert!((rem * ROOT_SIZE - length.pt()).abs() < 1e-4, "{length:?}");
+        }
+        assert_eq!(space::BELOW_TOP_ROW.pt(), 47.0);
+        assert_eq!((-space::MARGIN).val(), Val::Rem(-16.0 / ROOT_SIZE));
+        // A larger root size scales every length with it.
+        assert!((at(space::MARGIN.val(), 2.0 * ROOT_SIZE) - 32.0).abs() < 1e-4);
     }
 
     #[test]
