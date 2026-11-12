@@ -609,10 +609,8 @@ fn spawn_ui_settings_panel(mut commands: Commands) {
         .spawn((
             crate::components::InGameEntity,
             UiSettingsPanel,
+            HudPlace::at(HudRegion::LeftStack),
             Node {
-                position_type: PositionType::Absolute,
-                top: Val::Px(48.0),
-                left: style::space::PANEL_COLUMN_RIGHT.val(),
                 width: Val::Px(230.0),
                 flex_direction: FlexDirection::Column,
                 row_gap: Val::Px(1.0),
