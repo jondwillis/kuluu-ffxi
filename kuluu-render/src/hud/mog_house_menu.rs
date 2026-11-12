@@ -1,32 +1,25 @@
 //! Baseline presentation of the Mog House root menu, from the pinned
-//! reference at 1280x720 (artifacts/nameplate-size-20261110/reference-v30-mh,
-//! kuluu-next-zdd.28).
+//! reference at 1280x720 (kuluu-next-zdd.28).
 //!
 //! The reference draws every row at once in a Commands-width column at the
 //! lower left, above the chat log, with no title. The help bar names the
 //! focused row. Input stays with the dialog input owner; this module reads the
-//! snapshot frame and the `InputMode::Dialog` cursor and writes presentation
-//! only. Submenus of the Mog House menu keep their generic owners.
+//! snapshot frame and the `InputMode::Dialog` cursor and writes the shared
+//! menu list only. Submenus of the Mog House menu keep their generic owners.
 
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
-use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use bevy::ui_widgets::Button;
 
-use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::dialog::{mog_house_menu_frame, DialogChoiceButton, MogHouseMenuOwned};
-use crate::hud::style::{self, theme};
+use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
+use crate::hud::style;
 use crate::hud_hide::HudHidden;
 use crate::input_mode::InputMode;
 use crate::snapshot::SceneState;
 
 /// Row slots. The observed root has seven rows; a longer frame is clipped.
 pub const MOG_MENU_ROWS: usize = 8;
-
-/// The reference window starts at the left margin with the column width, and
-/// its bottom edge sits three rows above the chat log's top rule.
-const PAD_PX: f32 = 4.0;
-const ROW_PITCH_PX: f32 = 16.0;
 
 /// Help bar title and line of each observed row (14-down*.png). The Open Mog
 /// row has the longer help title.
@@ -82,6 +75,9 @@ impl MogHouseMenuPresentationPlugin {
 
 impl Plugin for MogHouseMenuPresentationPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
         app.init_resource::<MogHouseMenuOwned>()
             .init_resource::<MogHouseMenuHelp>()
             .add_systems(self.spawn_schedule, spawn_mog_house_menu)
@@ -89,6 +85,7 @@ impl Plugin for MogHouseMenuPresentationPlugin {
                 Update,
                 update_mog_house_menu
                     .in_set(MogHouseMenuPresentationSet)
+                    .before(MenuListSet)
                     .before(crate::hud::menu_help_bar::update_menu_help_bar),
             );
     }
@@ -102,62 +99,43 @@ pub struct MogHouseMenuRow {
     pub slot: usize,
 }
 
-fn window_height(rows: usize) -> f32 {
-    2.0 * PAD_PX + rows as f32 * ROW_PITCH_PX
-}
-
 pub fn spawn_mog_house_menu(mut commands: Commands) {
-    let (mut node, fill, border) = style::window_frame();
-    node.width = style::space::PANEL_WIDTH.val();
-    node.padding = UiRect::all(Val::Px(PAD_PX));
-    node.flex_direction = FlexDirection::Column;
-    node.display = Display::None;
     commands
         .spawn((
             crate::components::InGameEntity,
             MogHouseMenuWindow,
             // The window stands on the chat log and follows its top edge.
             HudPlace::at(HudRegion::AboveChat),
-            crate::hud::chrome::PanelChrome::PLAIN,
-            node,
-            fill,
-            border,
+            menu_list::frame(),
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|window| {
-            for slot in 0..MOG_MENU_ROWS {
-                window.spawn((
+            menu_list::spawn_slots(window, MOG_MENU_ROWS, |row, slot| {
+                row.insert((
                     MogHouseMenuRow { slot },
                     DialogChoiceButton {
                         choice: slot as u32,
                     },
-                    Button,
-                    Hovered::default(),
-                    Node {
-                        height: Val::Px(ROW_PITCH_PX),
-                        display: Display::None,
-                        ..default()
-                    },
-                    Text::new(""),
-                    TextLayout::no_wrap(),
-                    style::text_font(style::text_size::VALUE),
-                    TextColor(theme::TEXT),
                 ));
-            }
+            });
         });
 }
 
-/// The row text and colour, in the Commands column's cursor style.
-fn row_view(label: &str, focused: bool) -> (String, Color) {
-    let marker = if focused { ">" } else { " " };
-    let color = if DIM_ROWS.contains(&label) {
-        theme::MUTED
-    } else if focused {
-        theme::CURSOR
-    } else {
-        theme::TEXT
-    };
-    (format!("{marker}{label}"), color)
+/// The rows of the menu, with the rows the reference drew dim disabled.
+fn menu_rows(choices: &[String], cursor: Option<usize>) -> MenuList {
+    MenuList {
+        question: None,
+        rows: choices
+            .iter()
+            .take(MOG_MENU_ROWS)
+            .map(|label| MenuListRow {
+                enabled: !DIM_ROWS.contains(&label.as_str()),
+                ..MenuListRow::new(label.as_str())
+            })
+            .collect(),
+        cursor,
+        focused: cursor.is_some(),
+    }
 }
 
 fn row_help(label: &str) -> (String, String) {
@@ -174,8 +152,7 @@ fn update_mog_house_menu(
     owned: Res<MogHouseMenuOwned>,
     hud_hidden: Option<Res<HudHidden>>,
     mut help: ResMut<MogHouseMenuHelp>,
-    mut windows: Query<&mut Node, (With<MogHouseMenuWindow>, Without<MogHouseMenuRow>)>,
-    mut rows: Query<(&MogHouseMenuRow, &mut Node, &mut Text, &mut TextColor)>,
+    mut windows: Query<(&mut Node, &mut MenuList), With<MogHouseMenuWindow>>,
 ) {
     let snap = &state.snapshot;
     let hidden = hud_hidden.as_deref().is_some_and(HudHidden::any);
@@ -187,40 +164,9 @@ fn update_mog_house_menu(
         _ => None,
     };
     let choices: &[String] = frame.map(|dialog| dialog.choices.as_slice()).unwrap_or(&[]);
-    let shown = choices.len().min(MOG_MENU_ROWS);
-
-    for mut window in &mut windows {
-        let (display, height) = if frame.is_some() {
-            (Display::Flex, Val::Px(window_height(shown)))
-        } else {
-            (Display::None, window.height)
-        };
-        if window.display != display {
-            window.display = display;
-        }
-        if window.height != height {
-            window.height = height;
-        }
-    }
-    for (row, mut node, mut text, mut color) in &mut rows {
-        let label = choices.get(row.slot).filter(|_| row.slot < shown);
-        let display = if label.is_some() {
-            Display::Flex
-        } else {
-            Display::None
-        };
-        if node.display != display {
-            node.display = display;
-        }
-        let (want, want_color) = label
-            .map(|label| row_view(label, cursor == Some(row.slot)))
-            .unwrap_or_default();
-        if text.as_str() != want {
-            **text = want;
-        }
-        if label.is_some() && color.0 != want_color {
-            color.0 = want_color;
-        }
+    for (mut node, mut list) in &mut windows {
+        let want = frame.map(|_| menu_rows(choices, cursor));
+        menu_list::present(&mut node, &mut list, want);
     }
 
     let want_help = cursor
@@ -236,10 +182,20 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_focused_row_takes_the_cursor_marker_and_dim_rows_stay_dim() {
-        assert_eq!(row_view("Storage", true), (">Storage".into(), theme::CURSOR));
-        assert_eq!(row_view("Storage", false), (" Storage".into(), theme::TEXT));
-        assert_eq!(row_view("Layout", true), (">Layout".into(), theme::MUTED));
+    fn the_cursor_row_has_focus_and_the_dim_rows_are_disabled() {
+        let choices: Vec<String> = ["Storage", "Layout"].map(String::from).into();
+        let list = menu_rows(&choices, Some(1));
+        assert_eq!(list.cursor, Some(1));
+        assert!(list.focused);
+        assert!(list.rows[0].enabled);
+        assert!(!list.rows[1].enabled);
+        assert!(!menu_rows(&choices, None).focused);
+    }
+
+    #[test]
+    fn a_frame_longer_than_the_slots_is_clipped() {
+        let choices = vec!["Storage".to_string(); MOG_MENU_ROWS + 2];
+        assert_eq!(menu_rows(&choices, None).rows.len(), MOG_MENU_ROWS);
     }
 
     #[test]
@@ -252,10 +208,5 @@ mod tests {
             )
         );
         assert_eq!(row_help("Unknown"), ("Unknown".into(), String::new()));
-    }
-
-    #[test]
-    fn seven_rows_give_the_observed_window_height() {
-        assert_eq!(window_height(7), 120.0);
     }
 }
