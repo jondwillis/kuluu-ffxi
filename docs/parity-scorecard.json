@@ -2727,6 +2727,55 @@
    "status": "unverified",
    "bead": "kuluu-next-f6s0.23",
    "evidence": "none"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment: slot grid, stats column, Attack and Defense",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment: slot item list for an equipped slot",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment: detail card and scrolling help on hover",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment: unequip and re-equip a body piece",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment: Storage Options list",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment: items the job cannot equip shown dim",
+   "status": "different",
+   "bead": "kuluu-next-sh9s",
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Chat log visible with the Equipment window open",
+   "status": "different",
+   "bead": "kuluu-next-smjg.6",
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)"
   }
  ]
 }
