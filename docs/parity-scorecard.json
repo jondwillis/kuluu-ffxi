@@ -3077,6 +3077,41 @@
    "status": "matched",
    "bead": null,
    "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Ctrl+E, Ctrl+I and Ctrl+M open Equipment, Items and Magic",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Ctrl+B, Ctrl+J and Ctrl+W open ability lists",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Ctrl+L, P, Q, R, S, T, U, X open the chat line in a chat mode",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Ctrl+F, Ctrl+H and Ctrl+V: log window, heal and first person",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Ctrl+D, G, Y and the letters with no visible effect",
+   "status": "unverified",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "docs/unverified-retrial-20261112.json"
   }
  ]
 }

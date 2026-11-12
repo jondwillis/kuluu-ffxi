@@ -102,6 +102,25 @@
    "reference": "no menu state change",
    "native": "opens the chat line 'Say>'",
    "status": "lead only; the reference frame was not checked for a chat line"
+  },
+  {
+   "scenario": "Ctrl+A to Ctrl+Z from the world state (reference only)",
+   "reference": {
+    "ability": "B J W",
+    "equip": "E",
+    "inventor": "I",
+    "magic": "M",
+    "logwindo": "F",
+    "chat line": "L /linkshell, P /party, Q /assiste, R /tell, S /say, T /tell, U /unity, X /linkshell2",
+    "kneel": "H",
+    "first person": "V",
+    "target": "Y",
+    "log display": "D G",
+    "no visible change": "A C K N O Z"
+   },
+   "native": "not driven; presets bind no Ctrl+letter action (source reading)",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq"
   }
  ],
  "not_observed": [
