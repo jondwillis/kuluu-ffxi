@@ -2415,10 +2415,10 @@
   },
   {
    "family": "menus-level-2",
-   "scenario": "Map > Wide Scan",
-   "status": "unverified",
-   "bead": "kuluu-next-eww3.6",
-   "evidence": "none"
+   "scenario": "Map > Wide Scan list and dots",
+   "status": "different",
+   "bead": "kuluu-next-8nzq",
+   "evidence": "Separately driven frames, survey trials ref-m1 and nat-m1, 2026-11-11 (kuluu-next-8nzq)"
   },
   {
    "family": "menus-level-2",
@@ -2440,6 +2440,13 @@
    "status": "different",
    "bead": "kuluu-next-z9kp",
    "evidence": "Separately driven frames, survey trials ref-l1 and nat-l1, 2026-11-11 (kuluu-next-z9kp)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Map > Change Map list",
+   "status": "different",
+   "bead": "kuluu-next-7m8.20.1",
+   "evidence": "Separately driven frames, survey trials ref-m1 and nat-m1, 2026-11-11 (kuluu-next-7m8.20.1 comment)"
   }
  ]
 }
