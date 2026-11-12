@@ -1486,15 +1486,15 @@
    "family": "root-menu",
    "scenario": "Root menu row Shut Down",
    "status": "unverified",
-   "bead": "kuluu-next-s2wv",
+   "bead": "kuluu-next-vtci",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
   },
   {
    "family": "root-menu",
-   "scenario": "Root menu row Log Out",
-   "status": "unverified",
-   "bead": "kuluu-next-s2wv",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "scenario": "Root menu row Log Out: confirm prompt",
+   "status": "different",
+   "bead": "kuluu-next-vtci",
+   "evidence": "Paired frames, survey trials ref-j1 and nat-j1, 2026-11-11 (kuluu-next-vtci)"
   },
   {
    "family": "config",
@@ -2370,6 +2370,13 @@
    "status": "different",
    "bead": "kuluu-next-ynvc",
    "evidence": "Paired frames, survey trials ref-i1 and nat-i1, 2026-11-11 (kuluu-next-18or and kuluu-next-8nu9 comments)"
+  },
+  {
+   "family": "session",
+   "scenario": "/logout countdown lines and kneel",
+   "status": "different",
+   "bead": "kuluu-next-vtci",
+   "evidence": "Paired frames, survey trials ref-j1 and nat-j1, 2026-11-11 (kuluu-next-vtci)"
   }
  ]
 }
