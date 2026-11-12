@@ -2,7 +2,9 @@
  "date": "2026-11-12",
  "trials": [
   "ref-uv1",
-  "nat-uv1"
+  "nat-uv1",
+  "ref-hp1",
+  "nat-hp1"
  ],
  "reference_commit": "feca21f0",
  "game": "30261006_0",
@@ -121,6 +123,27 @@
    "native": "not driven; presets bind no Ctrl+letter action (source reading)",
    "status": "missing",
    "bead": "kuluu-next-6vlq"
+  },
+  {
+   "scenario": "Home Point #2, first visit",
+   "reference": "registration lines; 'What will you do?' four rows; region list: none / favorites / Next page.",
+   "native": "same lines and root rows; region list also shows Current region. and region rows",
+   "status": "different",
+   "bead": "kuluu-next-vmkd"
+  },
+  {
+   "scenario": "Tab from no target",
+   "reference": "Surveynat, Maloquedil, Anilla, Matildie, Antonian, Elesca, Home Point #2",
+   "native": "Surveyref, Home Point #2, Surveyref",
+   "status": "different",
+   "bead": "kuluu-next-nhp9"
+  },
+  {
+   "scenario": "/targetnpc",
+   "reference": "Trisvain",
+   "native": "Home Point #2",
+   "status": "different",
+   "bead": "kuluu-next-nhp9"
   }
  ],
  "not_observed": [
@@ -128,5 +151,8 @@
   "Search with conditions and the more… control",
   "set Options rows other than Edit",
   "Enter on dim Merit/Job/Alter Ego rows in the reference"
+ ],
+ "fixture_changes": [
+  "Both survey characters registered Home Point #2 in Northern San d'Oria; the first-registration lines will not repeat for them."
  ]
 }

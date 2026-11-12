@@ -1785,7 +1785,7 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Travel menus",
+   "scenario": "Survival Guide and Waypoint menus",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.20",
    "evidence": "none"
@@ -3118,6 +3118,48 @@
    "scenario": "Alt+letter shortcuts open the same menus and chat modes as Ctrl+letter",
    "status": "missing",
    "bead": "kuluu-next-6vlq",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: registration lines, help paragraph and the four root options",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: region list rows for a character with one crystal",
+   "status": "different",
+   "bead": "kuluu-next-vmkd",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: favorites, set home point, other settings and teleport",
+   "status": "unverified",
+   "bead": "kuluu-next-vmkd",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Tab cycle set and order after the first press",
+   "status": "different",
+   "bead": "kuluu-next-nhp9",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/targetnpc selects the same NPC",
+   "status": "different",
+   "bead": "kuluu-next-nhp9",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point crystal drawn see-through with a glow",
+   "status": "different",
+   "bead": "kuluu-next-g625",
    "evidence": "docs/unverified-retrial-20261112.json"
   }
  ]
