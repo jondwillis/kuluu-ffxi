@@ -485,7 +485,7 @@ mod tests {
                 app.add_systems(Startup, hud::menu::spawn_main_menu);
             }),
             ("status", |app| {
-                app.add_systems(Startup, hud::status_panel::spawn_status_panel);
+                app.add_plugins(hud::status_sidebar::StatusSidebarPlugin::new(Startup));
             }),
             ("dialog", |app| {
                 app.add_systems(Startup, hud::dialog::spawn_dialog_panel);

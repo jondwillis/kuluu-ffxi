@@ -64,10 +64,7 @@ type ItalicLabels = Or<(
     With<super::vana_clock::VanaClockLabel>,
     With<menu_help_bar::MenuHelpCounter>,
     With<menu_help_bar::MenuHelpCaption>,
-    With<status_panel::StatusHeaderRow>,
-    With<status_panel::StatusVitalsRow>,
-    With<status_panel::StatusItemLevelRow>,
-    With<status_panel::StatusAttrRow>,
+    With<super::status_sidebar::StatusSidebarText>,
     With<gil_panel::GilText>,
 )>;
 

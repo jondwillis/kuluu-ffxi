@@ -177,11 +177,20 @@ pub struct CliStatus {
     pub mjob_lv: u8,
     pub sjob_no: u8,
     pub sjob_lv: u8,
+    /// Experience points in the current level, and the points that level needs.
+    pub exp_now: u16,
+    pub exp_next: u16,
     pub bp_base: [u16; Self::BP_COUNT],
     pub bp_adj: [i16; Self::BP_COUNT],
     pub attack: u16,
     pub defense: u16,
     pub def_elem: [i16; Self::DEF_ELEM_COUNT],
+    /// Rank in the home nation.
+    pub rank: u16,
+    /// 0 San d'Oria, 1 Bastok, 2 Windurst.
+    pub nation: u8,
+    /// Superior equipment level.
+    pub su_lv: u8,
     pub ilvl: u8,
 }
 
@@ -193,11 +202,16 @@ impl CliStatus {
     const MJOB_LV_OFFSET: usize = 9;
     const SJOB_NO_OFFSET: usize = 10;
     const SJOB_LV_OFFSET: usize = 11;
+    const EXP_NOW_OFFSET: usize = 12;
+    const EXP_NEXT_OFFSET: usize = 14;
     const BP_BASE_OFFSET: usize = 16;
     const BP_ADJ_OFFSET: usize = 30;
     const ATTACK_OFFSET: usize = 44;
     const DEFENSE_OFFSET: usize = 46;
     const DEF_ELEM_OFFSET: usize = 48;
+    const RANK_OFFSET: usize = 66;
+    const NATION_OFFSET: usize = 76;
+    const SU_LV_OFFSET: usize = 78;
     const ILVL_OFFSET: usize = 81;
     const NEEDED: usize = Self::ILVL_OFFSET + 1;
 
@@ -230,11 +244,16 @@ impl CliStatus {
             mjob_lv: body[Self::MJOB_LV_OFFSET],
             sjob_no: body[Self::SJOB_NO_OFFSET],
             sjob_lv: body[Self::SJOB_LV_OFFSET],
+            exp_now: rd16(Self::EXP_NOW_OFFSET),
+            exp_next: rd16(Self::EXP_NEXT_OFFSET),
             bp_base,
             bp_adj,
             attack: rd16(Self::ATTACK_OFFSET),
             defense: rd16(Self::DEFENSE_OFFSET),
             def_elem,
+            rank: rd16(Self::RANK_OFFSET),
+            nation: body[Self::NATION_OFFSET],
+            su_lv: body[Self::SU_LV_OFFSET],
             ilvl: body[Self::ILVL_OFFSET],
         })
     }
@@ -452,6 +471,11 @@ mod cli_status_tests {
         buf[9] = 75; // mjob_lv
         buf[10] = 4; // sjob_no (BLM)
         buf[11] = 37; // sjob_lv
+        buf[12..14].copy_from_slice(&40_000u16.to_le_bytes()); // exp_now
+        buf[14..16].copy_from_slice(&44_500u16.to_le_bytes()); // exp_next
+        buf[66..68].copy_from_slice(&6u16.to_le_bytes()); // rank
+        buf[76] = 2; // nation
+        buf[78] = 3; // su_lv
         for i in 0..7 {
             buf[16 + i * 2..18 + i * 2].copy_from_slice(&((10 + i as u16) * 5).to_le_bytes());
             buf[30 + i * 2..32 + i * 2].copy_from_slice(&((i as i16 + 1) * 7).to_le_bytes());
@@ -468,6 +492,8 @@ mod cli_status_tests {
         assert_eq!(cs.mjob_lv, 75);
         assert_eq!(cs.sjob_no, 4);
         assert_eq!(cs.sjob_lv, 37);
+        assert_eq!((cs.exp_now, cs.exp_next), (40_000, 44_500));
+        assert_eq!((cs.rank, cs.nation, cs.su_lv), (6, 2, 3));
         assert_eq!(cs.bp_base[0], 50, "STR base");
         assert_eq!(cs.bp_base[6], 80, "CHR base");
         assert_eq!(cs.bp_adj[0], 7, "STR gear delta");

@@ -1,0 +1,107 @@
+{
+  "bead": "kuluu-next-9fba",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game": "30261006_0",
+    "profile": "baseline, 1280x720",
+    "trials": "ref-s1 (2026-11-11, Status rows and pages) and ref-aa1 (2026-11-12, Commands cursor), both in artifacts/parity-survey-20261111, character Surveyref, level 2 Monk, Northern San d'Oria",
+    "note": "Observed by the survey session. This file records the specification that the native change follows."
+  },
+  "sidebar": {
+    "visible": "While the Status list is open: on every Status row and on every Status page. It is absent when the Commands list alone is open.",
+    "place": "Upper left corner. Its top is level with the help bar; the help bar starts to its right. A page opens to its right, under the help bar. The Status list stays in the right column.",
+    "first_box": [
+      "Title tab: Status",
+      "Surveyref",
+      "Lv 2 Monk",
+      "(blank line)",
+      "ILv   ---/ Su 0",
+      "HP    52/52",
+      "MP    0/0",
+      "TP    0",
+      "STR 7",
+      "DEX 7",
+      "VIT 8",
+      "AGI 5",
+      "INT 5",
+      "MND 6",
+      "CHR 6"
+    ],
+    "second_box": [
+      "Level 2",
+      "EXP",
+      "280 (right aligned)",
+      "NEXT Level",
+      "750 (right aligned)",
+      "a thin bar filled in proportion to EXP"
+    ],
+    "values": "Labels are left aligned and values right aligned in one column. Without an item level the value reads ---. The Su value was 0."
+  },
+  "pages": {
+    "profile": "Enter on Profile opens the Profile page right of the sidebar; the help bar reads 'Title: New Adventurer'. Escape closes the page; the Status list stays open with the cursor on Profile and the help bar shows the row help again.",
+    "job_levels_combat_craft": "The same: Enter opens the page right of the sidebar, Escape closes only the page.",
+    "currencies": "Enter opens the currency list; Escape returns to the Status list."
+  },
+  "commands_cursor": {
+    "page_1": [
+      "Status",
+      "Equipment",
+      "Magic",
+      "Items",
+      "Synthesis",
+      "Abilities",
+      "Party",
+      "Trade",
+      "Search",
+      "Linkshell",
+      "Region Info",
+      "Map"
+    ],
+    "page_2": [
+      "Missions",
+      "Quests",
+      "Key Items",
+      "View House",
+      "Bazaar",
+      "Macros",
+      "Config",
+      "Help Desk",
+      "Current Time",
+      "Communication",
+      "Shut Down",
+      "Log Out"
+    ],
+    "rules": [
+      "A new session opens with the cursor on Status.",
+      "The cursor row index is remembered when the menu closes, also after Escape from a child window.",
+      "Left and Right change the page and keep the row index: Synthesis, row 5 of page 1, becomes Bazaar, row 5 of page 2.",
+      "Reopening shows page 1 at the remembered row index, also when the menu was closed from page 2.",
+      "Escape leaves one level at a time."
+    ]
+  },
+  "unobserved": [
+    "Sidebar values with an item level, a support job, or stat bonuses.",
+    "Whether the remembered row survives a zone change or a logout to the lobby."
+  ],
+  "native_intent": {
+    "data": "EXP, EXP to the next level and the Su level come from the self stat block (s2c 0x061), which the client already decodes for the attributes.",
+    "differences": "The native sidebar stands under the top bar, not beside it. It uses the HUD text face and panel frame, not the client letter cells."
+  },
+  "paired_trial": {
+    "date": "2026-11-12",
+    "reference": "reference-v86-status (pin feca21f0, binary 3aaa1b5c, game 30261006_0, baseline 1280x720, sound off)",
+    "native": "native-v218-status (Minimum graphics, 30 FPS, baseline menu profile)",
+    "character": "Shadecheck, level 1 Warrior, Bastok Markets",
+    "steps": "Open Commands, Status, then Enter and Escape on Profile, Job Levels, Combat Skl., Craft Skl. and Currencies; then three close and reopen sequences of the Commands menu.",
+    "matched": [
+      "Sidebar rows and values: ILv ---/ Su 0, HP 34/34, MP 0/0, TP 0, STR 8, DEX 7, VIT 6, AGI 7, INT 5, MND 5, CHR 6, Level 1, EXP 0, NEXT Level 500.",
+      "Each page opens right of the sidebar and Escape closes only the page.",
+      "Currencies hides the sidebar and Escape returns to the Status list.",
+      "Reopen after a close on row 5 of page 1, on row 3 of page 2, and after a Search child: the cursor is on Synthesis, Magic and Search in both clients."
+    ],
+    "differences": [
+      "The native sidebar stands under the top bar and its rows are taller.",
+      "The native Profile page lists the nation and the rank only, and the help bar keeps the row help where the reference shows the title (kuluu-next-6cdn)."
+    ]
+  }
+}

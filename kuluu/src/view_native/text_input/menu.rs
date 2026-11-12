@@ -1274,12 +1274,9 @@ pub(super) fn handle_menu_key(
         }
         if matches!(kind, MenuKind::Status) {
             use kuluu_render::hud::status_panel::StatusPageOpen;
-            // Escape closes only the Job Levels panel (frames 12-13); the skill
-            // panels follow it (unobserved, kuluu-next-zdd.9.1).
-            if matches!(
-                std::mem::take(status_page),
-                StatusPageOpen::JobLevels | StatusPageOpen::CombatSkills | StatusPageOpen::CraftSkills
-            ) {
+            // Escape closes only the open page; the Status list keeps the
+            // cursor (docs/status-sidebar-observations.json).
+            if std::mem::take(status_page) != StatusPageOpen::None {
                 return None;
             }
         }
@@ -2033,6 +2030,26 @@ mod menu_key_tests {
         key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
         assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
         assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
+    }
+
+    #[test]
+    fn escape_from_the_profile_page_returns_to_the_status_list() {
+        use kuluu_render::hud::status_panel::StatusPageOpen;
+        let mut harness = Harness::new();
+        let mut world = marker_world();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        let mut key = |harness: &mut Harness, stack: &mut MenuStack, k: Key, code: KeyCode| {
+            harness.key(&k, code, stack, world.resource_mut::<MapMarkers>());
+        };
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(harness.status_page, StatusPageOpen::Profile);
+        key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(harness.status_page, StatusPageOpen::None);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
     }
 
     /// kuluu-next-zdd.9.1 (zdd9 frames 02-03, 12-13): Combat Skl. and Craft

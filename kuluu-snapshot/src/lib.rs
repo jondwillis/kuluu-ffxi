@@ -148,7 +148,8 @@ pub use self_chat::*;
 // v72: ChatChannel::ZoneMessage - speakerless zone dialog lines with their log mode.
 // v73: ChatChannel::ZoneMessage becomes GameMessage and also carries system messages.
 // v74: SceneSnapshot.mh_guest - the Mog House belongs to another character.
-pub const PROTOCOL_VERSION: u32 = 74;
+// v75: CharStats carries exp, exp_next, su_level, nation and rank from the self stat block.
+pub const PROTOCOL_VERSION: u32 = 75;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1584,6 +1585,20 @@ pub struct CharStats {
     pub bonus: [i16; 7],
     #[serde(default)]
     pub resist: [i16; 8],
+    /// Experience points in the current level, and the points that level needs.
+    #[serde(default)]
+    pub exp: u16,
+    #[serde(default)]
+    pub exp_next: u16,
+    /// Superior equipment level.
+    #[serde(default)]
+    pub su_level: u8,
+    /// Home nation: 0 San d'Oria, 1 Bastok, 2 Windurst.
+    #[serde(default)]
+    pub nation: u8,
+    /// Rank in the home nation.
+    #[serde(default)]
+    pub rank: u16,
 }
 
 /// Mirror of `kuluu`'s browsed-bazaar model (s2c 0x105 rows keyed by the
@@ -2922,7 +2937,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 74;
+        const VERSION: u32 = 75;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

@@ -1,0 +1,445 @@
+//! The Status sidebar: the player's name, job, vitals, attributes and
+//! experience. The reference shows it at the upper left while the Status list
+//! has the cursor, with every Status page to its right
+//! (docs/status-sidebar-observations.json).
+
+use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
+use bevy::prelude::*;
+
+use super::layout::{HudPlace, HudRegion};
+use super::status_panel::PRIMARY_ATTRS;
+use super::style::{self, bar, space, theme};
+use crate::input_mode::{InputMode, MenuKind};
+use crate::snapshot::SceneState;
+
+/// ILv, HP, MP and TP, then the seven attributes.
+const VALUE_LINES: usize = 4 + PRIMARY_ATTRS.len();
+const VITAL_LABELS: [&str; 4] = ["ILv", "HP", "MP", "TP"];
+/// Text size that fits the longest line, the item level line, in the panel
+/// width with room between label and value.
+const TEXT_SIZE: style::Length = style::Length::points(11.0);
+
+/// Shows the sidebar while the Status list is the current menu level.
+pub struct StatusSidebarPlugin {
+    spawn_schedule: InternedScheduleLabel,
+}
+
+impl StatusSidebarPlugin {
+    /// `schedule` spawns the sidebar; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for StatusSidebarPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(self.spawn_schedule, spawn_status_sidebar)
+            .add_systems(Update, update_status_sidebar);
+    }
+}
+
+/// What the sidebar shows, as text.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StatusSidebarModel {
+    pub name: String,
+    pub job: String,
+    /// Label and value of each line under the job line.
+    pub lines: [(&'static str, String); VALUE_LINES],
+    pub level: String,
+    pub exp: String,
+    pub next: String,
+    /// Share of the experience bar that is full, from 0 to 1.
+    pub exp_fill: f32,
+}
+
+/// "Lv 2 Monk", or both jobs in short form when a support job is set. The
+/// support job form is not observed in the reference.
+pub(crate) fn job_line(me: Option<&kuluu_snapshot::PartyMember>) -> String {
+    let Some(me) = me else {
+        return "Lv —".to_string();
+    };
+    let main = super::status_panel::job_abbrev(me.main_job);
+    if me.sub_job != 0 {
+        format!(
+            "{main}{} / {}{}",
+            me.main_job_lv,
+            super::status_panel::job_abbrev(me.sub_job),
+            me.sub_job_lv
+        )
+    } else {
+        format!(
+            "Lv {} {}",
+            me.main_job_lv,
+            ffxi_vocab::job_names::lookup(me.main_job.into()).unwrap_or(&main)
+        )
+    }
+}
+
+pub fn status_sidebar_model(snap: &kuluu_snapshot::SceneSnapshot) -> StatusSidebarModel {
+    let me = crate::snapshot::resolve_self(&snap.party, snap.self_char_id);
+    let stats = snap.stats.as_ref();
+    let name = me
+        .and_then(|me| me.name.clone())
+        .or_else(|| snap.char_name.clone())
+        .unwrap_or_else(|| "—".to_string());
+    let of_max = |now: Option<u32>, max: Option<u32>| match (now, max) {
+        (Some(now), Some(max)) => format!("{now}/{max}"),
+        (Some(now), None) => now.to_string(),
+        _ => "—".to_string(),
+    };
+    let item_level = match stats.map(|stats| stats.item_level) {
+        Some(level) if level > 0 => level.to_string(),
+        _ => "---".to_string(),
+    };
+    let su_level = stats.map_or(0, |stats| stats.su_level);
+    let mut lines: [(&'static str, String); VALUE_LINES] = Default::default();
+    lines[0] = ("ILv", format!("{item_level}/ Su {su_level}"));
+    lines[1] = (
+        "HP",
+        of_max(me.map(|me| me.hp), stats.map(|stats| stats.hp_max)),
+    );
+    lines[2] = (
+        "MP",
+        of_max(me.map(|me| me.mp), stats.map(|stats| stats.mp_max)),
+    );
+    lines[3] = (
+        "TP",
+        me.map_or_else(|| "—".to_string(), |me| me.tp.to_string()),
+    );
+    for (index, label) in PRIMARY_ATTRS.iter().enumerate() {
+        let value = match stats {
+            Some(stats) => {
+                let base = [
+                    stats.str_, stats.dex, stats.vit, stats.agi, stats.int_, stats.mnd, stats.chr,
+                ][index];
+                match stats.bonus[index] {
+                    0 => base.to_string(),
+                    bonus => format!("{base} {bonus:+}"),
+                }
+            }
+            None => "—".to_string(),
+        };
+        lines[VITAL_LABELS.len() + index] = (label, value);
+    }
+    let (exp, next) = stats.map_or((0, 0), |stats| (stats.exp, stats.exp_next));
+    StatusSidebarModel {
+        name,
+        job: job_line(me),
+        lines,
+        level: me.map_or_else(
+            || "Level —".to_string(),
+            |me| format!("Level {}", me.main_job_lv),
+        ),
+        exp: stats.map_or_else(|| "—".to_string(), |_| exp.to_string()),
+        next: stats.map_or_else(|| "—".to_string(), |_| next.to_string()),
+        exp_fill: if next == 0 {
+            0.0
+        } else {
+            (f32::from(exp) / f32::from(next)).clamp(0.0, 1.0)
+        },
+    }
+}
+
+/// True when the Status list is the current menu level. A list that opens
+/// over Status, such as Currencies, hides the sidebar.
+pub fn status_list_is_current(mode: &InputMode) -> bool {
+    matches!(mode, InputMode::Menu(stack)
+        if stack.current().is_some_and(|level| level.kind == MenuKind::Status))
+}
+
+#[derive(Component)]
+pub struct StatusSidebar;
+
+/// One text of the sidebar. The typography plugin gives it the HUD value face.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StatusSidebarText {
+    Name,
+    Job,
+    Label(usize),
+    Value(usize),
+    Level,
+    ExpLabel,
+    Exp,
+    NextLabel,
+    Next,
+}
+
+#[derive(Component)]
+struct ExpFill;
+
+fn text(parent: &mut ChildSpawnerCommands, role: StatusSidebarText, initial: &str) {
+    parent.spawn((
+        role,
+        Text::new(initial),
+        style::text_font(TEXT_SIZE),
+        TextColor(theme::TEXT),
+        style::text_outline(),
+    ));
+}
+
+fn line(justify: JustifyContent) -> Node {
+    Node {
+        justify_content: justify,
+        align_self: AlignSelf::Stretch,
+        ..default()
+    }
+}
+
+fn spawn_status_sidebar(mut commands: Commands) {
+    let frame = || {
+        let (mut node, fill, border) = style::window_frame();
+        node.width = space::PANEL_WIDTH.val();
+        node.row_gap = Val::ZERO;
+        (
+            node,
+            fill,
+            border,
+            super::chrome::PanelChrome::PLAIN,
+            GlobalZIndex(style::WINDOW_Z),
+        )
+    };
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            StatusSidebar,
+            // Before the Status page panel in the same row.
+            HudPlace::at(HudRegion::LeftStack).order(-1),
+            Node {
+                flex_direction: FlexDirection::Column,
+                row_gap: space::GUTTER.val(),
+                display: Display::None,
+                ..default()
+            },
+        ))
+        .with_children(|sidebar| {
+            sidebar.spawn(frame()).with_children(|panel| {
+                super::chrome::spawn_title_row(panel, |row| {
+                    style::spawn_title(row, (), "Status");
+                });
+                text(panel, StatusSidebarText::Name, "");
+                text(panel, StatusSidebarText::Job, "");
+                // The reference leaves one empty line above the item level.
+                panel.spawn(Node {
+                    height: TEXT_SIZE.val(),
+                    ..default()
+                });
+                for index in 0..VALUE_LINES {
+                    panel.spawn(line(JustifyContent::SpaceBetween)).with_children(|row| {
+                        text(row, StatusSidebarText::Label(index), "");
+                        text(row, StatusSidebarText::Value(index), "");
+                    });
+                }
+            });
+            sidebar.spawn(frame()).with_children(|panel| {
+                text(panel, StatusSidebarText::Level, "");
+                text(panel, StatusSidebarText::ExpLabel, "EXP");
+                panel.spawn(line(JustifyContent::FlexEnd)).with_children(|row| {
+                    text(row, StatusSidebarText::Exp, "");
+                });
+                text(panel, StatusSidebarText::NextLabel, "NEXT Level");
+                panel.spawn(line(JustifyContent::FlexEnd)).with_children(|row| {
+                    text(row, StatusSidebarText::Next, "");
+                });
+                panel
+                    .spawn((
+                        Node {
+                            align_self: AlignSelf::Stretch,
+                            height: space::GUTTER.times(2.0).val(),
+                            margin: UiRect::top(space::GUTTER.val()),
+                            ..default()
+                        },
+                        BackgroundColor(bar::MP_TRACK),
+                    ))
+                    .with_child((
+                        ExpFill,
+                        Node {
+                            width: Val::Percent(0.0),
+                            height: Val::Percent(100.0),
+                            ..default()
+                        },
+                        BackgroundColor(bar::HP_FILL),
+                    ));
+            });
+        });
+}
+
+fn update_status_sidebar(
+    mode: Option<Res<InputMode>>,
+    state: Res<SceneState>,
+    mut sidebar: Query<&mut Node, (With<StatusSidebar>, Without<ExpFill>)>,
+    mut texts: Query<(&StatusSidebarText, &mut Text)>,
+    mut fill: Query<&mut Node, (With<ExpFill>, Without<StatusSidebar>)>,
+) {
+    let Ok(mut node) = sidebar.single_mut() else {
+        return;
+    };
+    let display = if mode.is_some_and(|mode| status_list_is_current(&mode)) {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if node.display != display {
+        node.display = display;
+    }
+    if display == Display::None {
+        return;
+    }
+    let model = status_sidebar_model(&state.snapshot);
+    for (role, mut text) in &mut texts {
+        let want = match *role {
+            StatusSidebarText::Name => model.name.as_str(),
+            StatusSidebarText::Job => model.job.as_str(),
+            StatusSidebarText::Label(index) => model.lines[index].0,
+            StatusSidebarText::Value(index) => model.lines[index].1.as_str(),
+            StatusSidebarText::Level => model.level.as_str(),
+            StatusSidebarText::Exp => model.exp.as_str(),
+            StatusSidebarText::Next => model.next.as_str(),
+            StatusSidebarText::ExpLabel | StatusSidebarText::NextLabel => continue,
+        };
+        if **text != want {
+            **text = want.to_string();
+        }
+    }
+    if let Ok(mut fill) = fill.single_mut() {
+        let width = Val::Percent(model.exp_fill * 100.0);
+        if fill.width != width {
+            fill.width = width;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::input_mode::MenuStack;
+
+    fn snapshot() -> kuluu_snapshot::SceneSnapshot {
+        kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(7),
+            party: vec![kuluu_snapshot::PartyMember {
+                id: 7,
+                act_index: 0,
+                name: Some("Surveyref".into()),
+                hp: 52,
+                mp: 0,
+                tp: 0,
+                hp_pct: 100,
+                mp_pct: 0,
+                zone_no: 0,
+                main_job: 2,
+                main_job_lv: 2,
+                sub_job: 0,
+                sub_job_lv: 0,
+                is_party_leader: false,
+                is_alliance_leader: false,
+                party_no: 0,
+                in_mog_house: false,
+            }],
+            stats: Some(kuluu_snapshot::CharStats {
+                str_: 7,
+                dex: 7,
+                vit: 8,
+                agi: 5,
+                int_: 5,
+                mnd: 6,
+                chr: 6,
+                hp_max: 52,
+                exp: 280,
+                exp_next: 750,
+                ..Default::default()
+            }),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn the_model_reads_as_the_reference_sidebar() {
+        let model = status_sidebar_model(&snapshot());
+        assert_eq!(model.name, "Surveyref");
+        assert_eq!(model.job, "Lv 2 Monk");
+        let lines: Vec<_> = model
+            .lines
+            .iter()
+            .map(|(label, value)| format!("{label} {value}"))
+            .collect();
+        assert_eq!(
+            lines,
+            [
+                "ILv ---/ Su 0",
+                "HP 52/52",
+                "MP 0/0",
+                "TP 0",
+                "STR 7",
+                "DEX 7",
+                "VIT 8",
+                "AGI 5",
+                "INT 5",
+                "MND 6",
+                "CHR 6"
+            ]
+        );
+        assert_eq!(
+            (
+                model.level.as_str(),
+                model.exp.as_str(),
+                model.next.as_str()
+            ),
+            ("Level 2", "280", "750")
+        );
+        assert!((model.exp_fill - 280.0 / 750.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn missing_stats_show_dashes_and_an_empty_bar() {
+        let mut snap = snapshot();
+        snap.stats = None;
+        let model = status_sidebar_model(&snap);
+        assert_eq!(model.lines[0].1, "---/ Su 0");
+        assert_eq!(model.lines[1].1, "52");
+        assert_eq!(model.lines[4].1, "—");
+        assert_eq!((model.exp.as_str(), model.exp_fill), ("—", 0.0));
+    }
+
+    fn sidebar_display(app: &mut App) -> Display {
+        app.world_mut()
+            .query_filtered::<&Node, With<StatusSidebar>>()
+            .single(app.world())
+            .unwrap()
+            .display
+    }
+
+    #[test]
+    fn the_sidebar_shows_only_while_the_status_list_is_current() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .insert_resource(InputMode::World)
+            .add_plugins(StatusSidebarPlugin::new(Startup));
+        app.world_mut().resource_mut::<SceneState>().snapshot = snapshot();
+        app.update();
+        assert_eq!(sidebar_display(&mut app), Display::None);
+
+        let mut stack = MenuStack::root();
+        app.insert_resource(InputMode::Menu(stack.clone()));
+        app.update();
+        assert_eq!(sidebar_display(&mut app), Display::None, "Commands list");
+
+        stack.push(MenuKind::Status);
+        app.insert_resource(InputMode::Menu(stack.clone()));
+        app.update();
+        assert_eq!(sidebar_display(&mut app), Display::Flex);
+        let exp = app
+            .world_mut()
+            .query::<(&StatusSidebarText, &Text)>()
+            .iter(app.world())
+            .find(|(role, _)| **role == StatusSidebarText::Exp)
+            .map(|(_, text)| text.0.clone());
+        assert_eq!(exp.as_deref(), Some("280"));
+
+        stack.push(MenuKind::Currencies { page: 1 });
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        assert_eq!(sidebar_display(&mut app), Display::None, "Currencies");
+    }
+}

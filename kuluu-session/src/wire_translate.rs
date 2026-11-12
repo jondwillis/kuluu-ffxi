@@ -339,6 +339,11 @@ fn char_stats_to_wire(c: crate::state::CharStatsRaw) -> wire::CharStats {
         defense: c.defense,
         bonus: c.bonus,
         resist: c.resist,
+        exp: c.exp,
+        exp_next: c.exp_next,
+        su_level: c.su_level,
+        nation: c.nation,
+        rank: c.rank,
     }
 }
 

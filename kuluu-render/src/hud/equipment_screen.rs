@@ -1275,26 +1275,7 @@ fn equipment_storage_rows(
         .collect()
 }
 
-fn job_line(me: Option<&kuluu_snapshot::PartyMember>) -> String {
-    let Some(me) = me else {
-        return "Lv —".to_string();
-    };
-    let main = status_panel::job_abbrev(me.main_job);
-    if me.sub_job != 0 {
-        format!(
-            "{main}{} / {}{}",
-            me.main_job_lv,
-            status_panel::job_abbrev(me.sub_job),
-            me.sub_job_lv
-        )
-    } else {
-        format!(
-            "Lv {} {}",
-            me.main_job_lv,
-            ffxi_vocab::job_names::lookup(me.main_job.into()).unwrap_or(&main)
-        )
-    }
-}
+use super::status_sidebar::job_line;
 
 #[cfg(test)]
 mod tests {

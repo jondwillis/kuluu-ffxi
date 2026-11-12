@@ -70,6 +70,7 @@ pub mod self_fishing;
 pub mod shop;
 pub mod stage_bar;
 pub mod status_panel;
+pub mod status_sidebar;
 pub mod status_ribbon;
 pub mod style;
 pub mod target_panel;
@@ -485,7 +486,6 @@ impl Plugin for HudPlugin {
                 check_view::update_check_view,
                 bazaar_view::update_bazaar_view,
                 bazaar_view::update_bazaar_scrollbar.after(bazaar_view::update_bazaar_view),
-                status_panel::update_status_panel,
                 status_panel::update_status_page_panel,
                 status_panel::close_status_page_outside_status,
             ),
@@ -572,6 +572,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     app.add_plugins(equipment_screen::EquipmentUiPlugin::new(schedule.clone()));
     app.add_plugins(menu_help_bar::MenuHelpBarPlugin::new(schedule.clone()));
     app.add_plugins(chat_mode_label::ChatModeLabelPlugin::new(schedule.clone()));
+    app.add_plugins(status_sidebar::StatusSidebarPlugin::new(schedule.clone()));
     app.add_plugins(network_status::NetworkStatusPlugin::new(schedule.clone()));
     app.add_plugins(death_prompt::DeathPresentationPlugin::new(schedule.clone()));
     app.add_plugins(delivery::DeliveryPresentationPlugin::new(schedule.clone()));
@@ -610,7 +611,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             item_screen::spawn_item_screen,
             check_view::spawn_check_view,
             bazaar_view::spawn_bazaar_view,
-            status_panel::spawn_status_panel,
             status_panel::spawn_status_page_panel,
             currencies::spawn_currency_panel,
             shop::spawn_shop_panel,

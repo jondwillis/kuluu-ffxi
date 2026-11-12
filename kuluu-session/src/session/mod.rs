@@ -2001,6 +2001,11 @@ fn handle_sub_packet(
                         defense: cs.defense,
                         resist: cs.def_elem,
                         ilvl: cs.ilvl,
+                        exp: cs.exp_now,
+                        exp_next: cs.exp_next,
+                        su_level: cs.su_lv,
+                        nation: cs.nation,
+                        rank: cs.rank,
                     },
                 });
             }

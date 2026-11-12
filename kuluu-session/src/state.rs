@@ -412,6 +412,11 @@ pub struct CharStatsRaw {
     pub defense: u16,
     pub resist: [i16; 8],
     pub ilvl: u8,
+    pub exp: u16,
+    pub exp_next: u16,
+    pub su_level: u8,
+    pub nation: u8,
+    pub rank: u16,
 }
 
 /// s2c 0x00A myroom cluster; present only while inside a Mog House. `model`

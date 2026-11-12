@@ -112,74 +112,7 @@ pub fn status_entry_count() -> usize {
     STATUS_ENTRIES.len()
 }
 
-const PANEL_WIDTH_PX: f32 = 280.0;
-
-#[derive(Component)]
-pub struct StatusPanel;
-
-#[derive(Component)]
-pub struct StatusHeaderRow;
-
-#[derive(Component)]
-pub struct StatusVitalsRow;
-
-#[derive(Component)]
-pub struct StatusItemLevelRow;
-
-#[derive(Component)]
-pub struct StatusAttrRow {
-    pub attr_index: usize,
-}
-
 pub const PRIMARY_ATTRS: &[&str] = &["STR", "DEX", "VIT", "AGI", "INT", "MND", "CHR"];
-
-pub fn spawn_status_panel(mut commands: Commands) {
-    commands
-        .spawn((
-            crate::components::InGameEntity,
-            StatusPanel,
-            crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::LeftStack),
-            Node {
-                width: Val::Px(PANEL_WIDTH_PX),
-                padding: UiRect::axes(Val::Px(10.0), Val::Px(8.0)),
-                border: UiRect::all(Val::Px(1.0)),
-                flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(2.0),
-                display: Display::None,
-                ..default()
-            },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
-        ))
-        .with_children(|p| {
-            p.spawn((
-                StatusHeaderRow,
-                Text::new(""),
-                style::text_font(14.0),
-                TextColor(theme::TITLE),
-            ));
-            p.spawn((
-                StatusVitalsRow,
-                Text::new(""),
-                style::text_font(13.0),
-                TextColor(theme::TEXT),
-            ));
-            p.spawn((
-                StatusItemLevelRow,
-                Text::new(""),
-                style::text_font(13.0),
-                TextColor(theme::MUTED),
-            ));
-            for attr_index in 0..PRIMARY_ATTRS.len() {
-                p.spawn((
-                    StatusAttrRow { attr_index },
-                    Text::new(""),
-                    style::text_font(13.0),
-                    TextColor(theme::TEXT),
-                ));
-            }
-        });
-}
 
 /// The Status page shown beside the Status list, if any.
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -214,133 +147,6 @@ pub fn close_status_page_outside_status(
     }
 }
 
-pub fn update_status_panel(
-    open: Res<StatusPageOpen>,
-    state: Res<SceneState>,
-    mut panel_q: Query<&mut Node, With<StatusPanel>>,
-    mut header_q: Query<
-        &mut Text,
-        (
-            With<StatusHeaderRow>,
-            Without<StatusVitalsRow>,
-            Without<StatusItemLevelRow>,
-            Without<StatusAttrRow>,
-        ),
-    >,
-    mut vitals_q: Query<
-        &mut Text,
-        (
-            With<StatusVitalsRow>,
-            Without<StatusHeaderRow>,
-            Without<StatusItemLevelRow>,
-            Without<StatusAttrRow>,
-        ),
-    >,
-    mut ilvl_q: Query<
-        &mut Text,
-        (
-            With<StatusItemLevelRow>,
-            Without<StatusHeaderRow>,
-            Without<StatusVitalsRow>,
-            Without<StatusAttrRow>,
-        ),
-    >,
-    mut attr_q: Query<
-        (&StatusAttrRow, &mut Text),
-        (
-            Without<StatusHeaderRow>,
-            Without<StatusVitalsRow>,
-            Without<StatusItemLevelRow>,
-        ),
-    >,
-) {
-    let Ok(mut panel_node) = panel_q.single_mut() else {
-        return;
-    };
-    if *open != StatusPageOpen::Profile {
-        if panel_node.display != Display::None {
-            panel_node.display = Display::None;
-        }
-        return;
-    }
-    if panel_node.display == Display::None {
-        panel_node.display = Display::Flex;
-    }
-
-    let snap = &state.snapshot;
-    let me = crate::snapshot::resolve_self(&snap.party, snap.self_char_id);
-
-    if let Ok(mut text) = header_q.single_mut() {
-        let want = profile_header(snap, me);
-        if **text != want {
-            **text = want;
-        }
-    }
-
-    if let Ok(mut text) = vitals_q.single_mut() {
-        let want = match me {
-            Some(m) => format!("HP {}   MP {}   TP {}", m.hp, m.mp, m.tp),
-            None => "HP —   MP —   TP —".to_string(),
-        };
-        if **text != want {
-            **text = want;
-        }
-    }
-
-    if let Ok(mut text) = ilvl_q.single_mut() {
-        let want = match snap.stats.as_ref().filter(|s| s.item_level > 0) {
-            Some(s) => format!("Item Level: {}", s.item_level),
-            None => "Item Level: —".to_string(),
-        };
-        if **text != want {
-            **text = want;
-        }
-    }
-
-    for (row, mut text) in attr_q.iter_mut() {
-        let Some(name) = PRIMARY_ATTRS.get(row.attr_index) else {
-            continue;
-        };
-        let want = match snap.stats.as_ref() {
-            Some(s) => {
-                let base = attr_value(s, row.attr_index).unwrap_or(0);
-                let bonus = s.bonus.get(row.attr_index).copied().unwrap_or(0);
-                if bonus != 0 {
-                    format!("{name:<4}{base:>4} {bonus:+}")
-                } else {
-                    format!("{name:<4}{base:>4}")
-                }
-            }
-            None => format!("{name:<4}   —"),
-        };
-        if **text != want {
-            **text = want;
-        }
-    }
-}
-
-fn profile_header(
-    snap: &kuluu_snapshot::SceneSnapshot,
-    me: Option<&kuluu_snapshot::PartyMember>,
-) -> String {
-    let name = me
-        .and_then(|m| m.name.clone())
-        .or_else(|| snap.char_name.clone())
-        .unwrap_or_else(|| "—".to_string());
-    match me {
-        Some(m) => {
-            let main = job_abbrev(m.main_job);
-            if m.sub_job != 0 {
-                let sub = job_abbrev(m.sub_job);
-                format!("{name}  {main}{} / {sub}{}", m.main_job_lv, m.sub_job_lv)
-            } else {
-                format!("{name}  {main}{}", m.main_job_lv)
-            }
-        }
-        None => name,
-    }
-}
-
 pub(crate) fn job_abbrev(job_id: u8) -> String {
     if job_id == 0 {
         return "---".to_string();
@@ -350,19 +156,6 @@ pub(crate) fn job_abbrev(job_id: u8) -> String {
         Some(code) => code.to_string(),
         None => format!("J{job_id}"),
     }
-}
-
-fn attr_value(stats: &kuluu_snapshot::CharStats, attr_index: usize) -> Option<u16> {
-    Some(match attr_index {
-        0 => stats.str_,
-        1 => stats.dex,
-        2 => stats.vit,
-        3 => stats.agi,
-        4 => stats.int_,
-        5 => stats.mnd,
-        6 => stats.chr,
-        _ => return None,
-    })
 }
 
 pub fn play_time_chat_line(snap: &kuluu_snapshot::SceneSnapshot) -> String {
@@ -551,6 +344,7 @@ pub struct StatusPageGrid {
 
 const PAIR_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [110.0, 24.0, 110.0, 24.0];
 const CRAFT_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [100.0, 0.0, 110.0, 40.0];
+const PROFILE_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [70.0, 110.0, 0.0, 0.0];
 
 fn pair_rows(pairs: Vec<(String, String, bool)>) -> Vec<[(String, bool); STATUS_PAGE_SLOTS]> {
     pairs
@@ -572,7 +366,34 @@ pub fn status_page_grid(
     overlay: &ActiveOverlay,
 ) -> Option<StatusPageGrid> {
     match open {
-        StatusPageOpen::None | StatusPageOpen::Profile => None,
+        StatusPageOpen::None => None,
+        // Nation and rank only. The reference page also lists the race, the
+        // home point, rank points and more (kuluu-next-6cdn).
+        StatusPageOpen::Profile => Some(StatusPageGrid {
+            title: "Profile",
+            widths: PROFILE_WIDTHS,
+            rows: snap
+                .stats
+                .as_ref()
+                .map(|stats| {
+                    let nation = ["San d'Oria", "Bastok", "Windurst"]
+                        .get(usize::from(stats.nation))
+                        .copied()
+                        .unwrap_or("—");
+                    [("Nation:", nation.to_string()), ("Rank:", stats.rank.to_string())]
+                        .into_iter()
+                        .map(|(label, value)| {
+                            [
+                                (label.to_string(), false),
+                                (value, false),
+                                Default::default(),
+                                Default::default(),
+                            ]
+                        })
+                        .collect()
+                })
+                .unwrap_or_default(),
+        }),
         StatusPageOpen::JobLevels => Some(StatusPageGrid {
             title: "Job Levels",
             widths: PAIR_WIDTHS,
