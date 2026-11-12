@@ -1,0 +1,140 @@
+{
+ "purpose": "Paired re-trial of every slash-command row that was not matched on 2026-11-12, after kuluu-next-1yjl.1, .4, .5 and .8 closed.",
+ "identity": {
+  "date": "2026-11-12",
+  "reference_commit": "feca21f0",
+  "game": "30261006_0",
+  "reference_profile": "baseline, 1280x720, sound off",
+  "reference_trial": "ref-pt1",
+  "native_binary_sha256": "d848f0e2f8f5c43c6bdccb0c9b110fe05de1016ed1af90ba51c16d8cf13619ee",
+  "native_trial": "nat-pt1",
+  "zone": "Northern San d'Oria (231), outdoors, no party or linkshell"
+ },
+ "method": "99 commands typed in both clients; state read after 1.5 s; last chat lines compared from frames. The user typed in the native client during part of the run; rows whose frames show interleaved text were not scored.",
+ "now_matched": [
+  {
+   "command": "/volunteer",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.12"
+  },
+  {
+   "command": "/translate",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/macro",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/item",
+   "previous_status": "different",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/itemsearch",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/magic",
+   "previous_status": "different",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/weaponskill",
+   "previous_status": "different",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/monsterskill",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/mount",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/ninjutsu",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/song",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/jobability",
+   "previous_status": "different",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/pet",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/bstpet",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/recast",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.6"
+  },
+  {
+   "command": "/returnfaith",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/returntrust",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/focustarget",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.10"
+  },
+  {
+   "command": "/yellsw",
+   "previous_status": "different",
+   "previous_bead": "kuluu-next-1yjl.20"
+  },
+  {
+   "command": "/assistjsw",
+   "previous_status": "different",
+   "previous_bead": "kuluu-next-1yjl.20"
+  },
+  {
+   "command": "/assistesw",
+   "previous_status": "different",
+   "previous_bead": "kuluu-next-1yjl.20"
+  },
+  {
+   "command": "/equipset",
+   "previous_status": "missing",
+   "previous_bead": "kuluu-next-1yjl.11"
+  },
+  {
+   "command": "/unity hello",
+   "previous_status": "different",
+   "previous_bead": "kuluu-next-1yjl.18"
+  }
+ ],
+ "still_unmatched": "76 commands keep their rows and Beads. Native still prints '<word>: not supported yet' for most of them; the reference opens a window for 20 (search, friend list, blacklist, lists, maps, guide) and prints its own line for the rest.",
+ "not_scored": [
+  "/attack (frames ambiguous)",
+  "/sh hello and /shout hello (same text; colour differs, kuluu-next-iaz9)"
+ ],
+ "limits": [
+  "No-argument outdoor case only.",
+  "Text compared; lettering weight and colour differ slightly."
+ ]
+}
