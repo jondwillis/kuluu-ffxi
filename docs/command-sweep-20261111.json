@@ -1,0 +1,3612 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-27cp",
+ "scope": "Paired slash-command sweep. Each command was sent once without arguments from the outdoor world. It records chat feedback and the opened menu. It does not cover arguments, targets, battle, party or Mog House contexts.",
+ "reference": {
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+  "game_version": "30261006_0",
+  "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "profile": "baseline; 36 effective settings read back and equal to the launcher baseline",
+  "window": [
+   1280,
+   720
+  ],
+  "character": "Surveyref, Hume MNK1, Northern San d'Oria (231)",
+  "input": "control adapter chat_send; chat lines from the adapter chat log with their mode numbers"
+ },
+ "native": {
+  "source_commit": "82ddb9c9fe840696423c88ef785b2bfce6baff8b plus uncommitted HUD edits of another session",
+  "binary_sha256": "f6f28ea75c7bb3a04c568ca1e10901ddc6464b64d5fb6df6cea80ee14cd93d29",
+  "menu_profile": "baseline",
+  "graphics": "saved profile with an empty private HOME",
+  "window": [
+   1280,
+   720
+  ],
+  "character": "Surveynat, Hume MNK1, same position",
+  "input": "key-drive text followed by Enter; chat read from inspected frames because local lines do not reach the agent event stream"
+ },
+ "limits": [
+  "The reference entered /heal at that command and stayed resting until the sweep ended. Later reference lines such as \"You cannot use that command while healing.\" describe the resting state.",
+  "Toggle commands changed reference options once; the first reported value is the default plus one toggle where the command toggles.",
+  "Native text for commands without a native handler is the uniform line shown; four of six frame sheets were read in full and all showed it.",
+  "Both characters stood on the same spot, so each client also received the other client's emotes.",
+  "Reference chat text keeps unprintable prefix and suffix bytes as the adapter returned them."
+ ],
+ "rows": [
+  {
+   "command": "/ver",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      191,
+      "version 30261006_0"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/ver: not supported yet"
+   },
+   "frames": "a000.png"
+  },
+  {
+   "command": "/assistj",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /assistj"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/assistj: not supported yet"
+   },
+   "frames": "a001.png"
+  },
+  {
+   "command": "/assiste",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /assiste"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/assiste: not supported yet"
+   },
+   "frames": "a002.png"
+  },
+  {
+   "command": "/chatmode",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      "(chatmode : /say )"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/chatmode: not supported yet"
+   },
+   "frames": "a003.png"
+  },
+  {
+   "command": "/nominate",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      9,
+      ""
+     ],
+     [
+      9,
+      "\turveyrefs proposal to all (cast vote with command: \"/vote ?\"): "
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/nominate: not supported yet"
+   },
+   "frames": "a004.png"
+  },
+  {
+   "command": "/vote",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      123,
+      "{You can only choose from the  choices given."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/vote: not supported yet"
+   },
+   "frames": "a005.png"
+  },
+  {
+   "command": "/volunteer",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /volunteer"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/volunteer: not supported yet"
+   },
+   "frames": "a006.png"
+  },
+  {
+   "command": "/random",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      121,
+      "yDice roll! Surveyref rolls 69!1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<control bytes>string2 Surveynat string3 <n>"
+   },
+   "frames": "a007.png"
+  },
+  {
+   "command": "/translate",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /translate"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/translate: not supported yet"
+   },
+   "frames": "a008.png"
+  },
+  {
+   "command": "/macro",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /macro"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/macro: not supported yet"
+   },
+   "frames": "a009.png"
+  },
+  {
+   "command": "/befriend",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /befriend"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/befriend: not supported yet"
+   },
+   "frames": "a010.png"
+  },
+  {
+   "command": "/attack",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/attack: no target"
+   },
+   "frames": "a011.png"
+  },
+  {
+   "command": "/attackoff",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/attackoff: no target"
+   },
+   "frames": "a012.png"
+  },
+  {
+   "command": "/target",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "(no new line)"
+   },
+   "frames": "a013.png"
+  },
+  {
+   "command": "/targetpc",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/targetpc: not supported yet"
+   },
+   "frames": "a014.png"
+  },
+  {
+   "command": "/targetnpc",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "(selects nearest NPC; no line)"
+   },
+   "frames": "a015.png"
+  },
+  {
+   "command": "/targetbnpc",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/targetenemy: no enemy nearby"
+   },
+   "frames": "a016.png"
+  },
+  {
+   "command": "/targetopp",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/targetopp: not supported yet"
+   },
+   "frames": "a017.png"
+  },
+  {
+   "command": "/assist",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/assist: no target"
+   },
+   "frames": "a018.png"
+  },
+  {
+   "command": "/item",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /item"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/item: usage `/item <container> <slot> [item_no] [target]`"
+   },
+   "frames": "a019.png"
+  },
+  {
+   "command": "/itemsearch",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /itemsearch"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/itemsearch: not supported yet"
+   },
+   "frames": "a020.png"
+  },
+  {
+   "command": "/equip",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /equip"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "menu",
+    "chat": "[menu] opened Equipment"
+   },
+   "frames": "a021.png"
+  },
+  {
+   "command": "/magic",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /magic"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/magic: usage `/magic <spell> [target]`"
+   },
+   "frames": "a022.png"
+  },
+  {
+   "command": "/weaponskill",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      123,
+      "You can only use that command during battle."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/weaponskill: usage `/weaponskill <skill> [target]`"
+   },
+   "frames": "a023.png"
+  },
+  {
+   "command": "/monsterskill",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /monsterskill"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/monsterskill: not supported yet"
+   },
+   "frames": "a024.png"
+  },
+  {
+   "command": "/mount",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /mount"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/mount: not supported yet"
+   },
+   "frames": "a025.png"
+  },
+  {
+   "command": "/ninjutsu",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /ninjutsu"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/ninjutsu: not supported yet"
+   },
+   "frames": "a026.png"
+  },
+  {
+   "command": "/song",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /song"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/song: not supported yet"
+   },
+   "frames": "a027.png"
+  },
+  {
+   "command": "/jobability",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /jobability"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/jobability: usage `/jobability <ability> [target]`"
+   },
+   "frames": "a028.png"
+  },
+  {
+   "command": "/pet",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /pet"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/pet: not supported yet"
+   },
+   "frames": "a029.png"
+  },
+  {
+   "command": "/bstpet",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /bstpet"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/bstpet: not supported yet"
+   },
+   "frames": "a030.png"
+  },
+  {
+   "command": "/recast",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /recast"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/recast: not supported yet"
+   },
+   "frames": "a031.png"
+  },
+  {
+   "command": "/returnfaith",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /returnfaith"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/returnfaith: not supported yet"
+   },
+   "frames": "a032.png"
+  },
+  {
+   "command": "/returntrust",
+   "reference": {
+    "menu": null,
+    "player_status": 0,
+    "lines": [
+     [
+      157,
+      ">> /returntrust"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/returntrust: not supported yet"
+   },
+   "frames": "a033.png"
+  },
+  {
+   "command": "/heal",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "(kneels; no line)"
+   },
+   "frames": "a034.png"
+  },
+  {
+   "command": "/sit",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      123,
+      "You cannot use that command while healing."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/sit: sitting"
+   },
+   "frames": "a035.png"
+  },
+  {
+   "command": "/sitchair",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      123,
+      "You cannot use that command while healing."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/sitchair: not supported yet"
+   },
+   "frames": "a036.png"
+  },
+  {
+   "command": "/jump",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      123,
+      "You cannot use that command while healing."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/jump: not supported yet"
+   },
+   "frames": "a037.png"
+  },
+  {
+   "command": "/fish",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      123,
+      "You cannot use that command while healing."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "You cannot fish here."
+   },
+   "frames": "a038.png"
+  },
+  {
+   "command": "/dig",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "(no new line)"
+   },
+   "frames": "a039.png"
+  },
+  {
+   "command": "/help",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      122,
+      "You cannot call for help at this time.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "native command listing (Help Desk, party commands, // extensions)"
+   },
+   "frames": "a040.png"
+  },
+  {
+   "command": "/dismount",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "(no new line)"
+   },
+   "frames": "a041.png"
+  },
+  {
+   "command": "/shoot",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      157,
+      ">> /shoot"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "Unable to see any qualified targets."
+   },
+   "frames": "a042.png"
+  },
+  {
+   "command": "/check",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      157,
+      ">> /check"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/check: no target"
+   },
+   "frames": "a043.png"
+  },
+  {
+   "command": "/checkname",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      157,
+      ">> /checkname"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/checkname: no target"
+   },
+   "frames": "a044.png"
+  },
+  {
+   "command": "/checkparam",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      157,
+      ">> /checkparam"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/checkparam: no target"
+   },
+   "frames": "a045.png"
+  },
+  {
+   "command": "/search",
+   "reference": {
+    "menu": "scresult",
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Search result: 2 people found in this area."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/search: not supported yet"
+   },
+   "frames": "a046.png"
+  },
+  {
+   "command": "/friendlist",
+   "reference": {
+    "menu": "friend",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/friendlist: not supported yet"
+   },
+   "frames": "a047.png"
+  },
+  {
+   "command": "/blacklist",
+   "reference": {
+    "menu": "blklist",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/blacklist: not supported yet"
+   },
+   "frames": "a048.png"
+  },
+  {
+   "command": "/mutelist",
+   "reference": {
+    "menu": "scresult",
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Search result: 0 people found in all known areas."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/mutelist: not supported yet"
+   },
+   "frames": "a049.png"
+  },
+  {
+   "command": "/playtime",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      139,
+      "Total time played is: 2 days, 0 hours, 21 minutes and 13 seconds."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/playtime: not supported yet"
+   },
+   "frames": "a050.png"
+  },
+  {
+   "command": "/clock",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      140,
+      "Vana'diel: 1516/8/28, Lightningday, 1:01\n              Last Quarter Moon (45%)"
+     ],
+     [
+      140,
+      "Earth: 2026, Nov. 11 17:40:52"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/clock: hidden (toggles the clock HUD)"
+   },
+   "frames": "a051.png"
+  },
+  {
+   "command": "/keyitem",
+   "reference": {
+    "menu": "evitem",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/keyitem: not supported yet"
+   },
+   "frames": "a052.png"
+  },
+  {
+   "command": "/quest",
+   "reference": {
+    "menu": "quest00",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/quest: not supported yet"
+   },
+   "frames": "a053.png"
+  },
+  {
+   "command": "/mission",
+   "reference": {
+    "menu": "miss00",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/mission: not supported yet"
+   },
+   "frames": "a054.png"
+  },
+  {
+   "command": "/map",
+   "reference": {
+    "menu": "map0",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "menu",
+    "chat": "opens Map"
+   },
+   "frames": "a055.png"
+  },
+  {
+   "command": "/regionmap",
+   "reference": {
+    "menu": "cnqframe",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/regionmap: not supported yet"
+   },
+   "frames": "a056.png"
+  },
+  {
+   "command": "/besiegemap",
+   "reference": {
+    "menu": "cnqframe",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/besiegemap: not supported yet"
+   },
+   "frames": "a057.png"
+  },
+  {
+   "command": "/campaignmap",
+   "reference": {
+    "menu": "cnqframe",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/campaignmap: not supported yet"
+   },
+   "frames": "a058.png"
+  },
+  {
+   "command": "/colonizationmap",
+   "reference": {
+    "menu": "cnqframe",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/colonizationmap: not supported yet"
+   },
+   "frames": "a059.png"
+  },
+  {
+   "command": "/supportdesk",
+   "reference": {
+    "menu": "faqsub",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "menu",
+    "chat": "opens Help Desk"
+   },
+   "frames": "a060.png"
+  },
+  {
+   "command": "/partycmd",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/partycmd: usage: /partycmd add <name> | leave | breakup"
+   },
+   "frames": "a061.png"
+  },
+  {
+   "command": "/alliancecmd",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/alliancecmd: not supported yet"
+   },
+   "frames": "a062.png"
+  },
+  {
+   "command": "/join",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "(no new line)"
+   },
+   "frames": "a063.png"
+  },
+  {
+   "command": "/decline",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "(no new line)"
+   },
+   "frames": "a064.png"
+  },
+  {
+   "command": "/automove",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/automove: not supported yet"
+   },
+   "frames": "a065.png"
+  },
+  {
+   "command": "/follow",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      157,
+      ">> /follow"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/follow: no target"
+   },
+   "frames": "a066.png"
+  },
+  {
+   "command": "/lockon",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/lockon: not supported yet"
+   },
+   "frames": "a067.png"
+  },
+  {
+   "command": "/invite",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/invite: not supported yet"
+   },
+   "frames": "a068.png"
+  },
+  {
+   "command": "/autogroup",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/autogroup: not supported yet"
+   },
+   "frames": "a069.png"
+  },
+  {
+   "command": "/recruit",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/recruit: not supported yet"
+   },
+   "frames": "a070.png"
+  },
+  {
+   "command": "/recruitlist",
+   "reference": {
+    "menu": "scresult",
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Search result: 0 people found in all known areas."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/recruitlist: not supported yet"
+   },
+   "frames": "a071.png"
+  },
+  {
+   "command": "/partyrequestcmd",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/partyrequestcmd: not supported yet"
+   },
+   "frames": "a072.png"
+  },
+  {
+   "command": "/anonymous",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "yYour character information is now hidden."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/anonymous: not supported yet"
+   },
+   "frames": "a073.png"
+  },
+  {
+   "command": "/displayhead",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "yYour headgear is now hidden."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/displayhead: not supported yet"
+   },
+   "frames": "a074.png"
+  },
+  {
+   "command": "/hidefaith",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Display of other players' alter egos is currently enabled."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/hidefaith: not supported yet"
+   },
+   "frames": "a075.png"
+  },
+  {
+   "command": "/hidetrust",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Display of other players' alter egos is currently enabled."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/hidetrust: not supported yet"
+   },
+   "frames": "a076.png"
+  },
+  {
+   "command": "/emotefaith",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Alter ego emotions: linked."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/emotefaith: not supported yet"
+   },
+   "frames": "a077.png"
+  },
+  {
+   "command": "/emotetrust",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Alter ego emotions: linked."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/emotetrust: not supported yet"
+   },
+   "frames": "a078.png"
+  },
+  {
+   "command": "/autotarget",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "yAuto-target: ON. "
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/autotarget: not supported yet"
+   },
+   "frames": "a079.png"
+  },
+  {
+   "command": "/online",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "yYour Friend List online status has been changed to \"Online.\"1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/online: not supported yet"
+   },
+   "frames": "a080.png"
+  },
+  {
+   "command": "/away",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "yYour Friend List online status has been changed to \"Away.\"1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/away: not supported yet"
+   },
+   "frames": "a081.png"
+  },
+  {
+   "command": "/hide",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "yYour Friend List online status has been changed to \"Invisible.\"1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/hide: not supported yet"
+   },
+   "frames": "a082.png"
+  },
+  {
+   "command": "/names",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/names: not supported yet"
+   },
+   "frames": "a083.png"
+  },
+  {
+   "command": "/ignorepet",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Currently able to target others' pets."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/ignorepet: not supported yet"
+   },
+   "frames": "a084.png"
+  },
+  {
+   "command": "/ignorefaith",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Targeting of other players' alter egos is currently enabled."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/ignorefaith: not supported yet"
+   },
+   "frames": "a085.png"
+  },
+  {
+   "command": "/ignoretrust",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Targeting of other players' alter egos is currently enabled."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/ignoretrust: not supported yet"
+   },
+   "frames": "a086.png"
+  },
+  {
+   "command": "/areaeffect",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Area of effect display off"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/areaeffect: not supported yet"
+   },
+   "frames": "a087.png"
+  },
+  {
+   "command": "/partyinfo",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/partyinfo: not supported yet"
+   },
+   "frames": "a088.png"
+  },
+  {
+   "command": "/bank",
+   "reference": {
+    "menu": "inventor",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/bank: usage `/bank <threshold> <mog_house_zoneline>`"
+   },
+   "frames": "a089.png"
+  },
+  {
+   "command": "/locker",
+   "reference": {
+    "menu": "inventor",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/locker: not supported yet"
+   },
+   "frames": "a090.png"
+  },
+  {
+   "command": "/storage",
+   "reference": {
+    "menu": "inventor",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/storage: not supported yet"
+   },
+   "frames": "a091.png"
+  },
+  {
+   "command": "/satchel",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      157,
+      ">> /satchel"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/satchel: not supported yet"
+   },
+   "frames": "a092.png"
+  },
+  {
+   "command": "/sack",
+   "reference": {
+    "menu": "bank",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/sack: not supported yet"
+   },
+   "frames": "a093.png"
+  },
+  {
+   "command": "/case",
+   "reference": {
+    "menu": "bank",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/case: not supported yet"
+   },
+   "frames": "a094.png"
+  },
+  {
+   "command": "/wardrobe",
+   "reference": {
+    "menu": "bank",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/wardrobe: not supported yet"
+   },
+   "frames": "a095.png"
+  },
+  {
+   "command": "/wardrobe2",
+   "reference": {
+    "menu": "bank",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/wardrobe2: not supported yet"
+   },
+   "frames": "a096.png"
+  },
+  {
+   "command": "/wardrobe3",
+   "reference": {
+    "menu": "bank",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/wardrobe3: not supported yet"
+   },
+   "frames": "a097.png"
+  },
+  {
+   "command": "/wardrobe4",
+   "reference": {
+    "menu": "bank",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/wardrobe4: not supported yet"
+   },
+   "frames": "a098.png"
+  },
+  {
+   "command": "/wardrobe5",
+   "reference": {
+    "menu": "bank",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/wardrobe5: not supported yet"
+   },
+   "frames": "a099.png"
+  },
+  {
+   "command": "/wardrobe6",
+   "reference": {
+    "menu": "bank",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/wardrobe6: not supported yet"
+   },
+   "frames": "a100.png"
+  },
+  {
+   "command": "/wardrobe7",
+   "reference": {
+    "menu": "bank",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/wardrobe7: not supported yet"
+   },
+   "frames": "a101.png"
+  },
+  {
+   "command": "/wardrobe8",
+   "reference": {
+    "menu": "bank",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/wardrobe8: not supported yet"
+   },
+   "frames": "a102.png"
+  },
+  {
+   "command": "/recycle",
+   "reference": {
+    "menu": "bank",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/recycle: not supported yet"
+   },
+   "frames": "a103.png"
+  },
+  {
+   "command": "/bank2",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      123,
+      "That cannot be used right now."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/bank2: not supported yet"
+   },
+   "frames": "a104.png"
+  },
+  {
+   "command": "/mailbox",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      157,
+      ">> /mailbox"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/mailbox: not supported yet"
+   },
+   "frames": "a105.png"
+  },
+  {
+   "command": "/layout",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      157,
+      ">> /layout"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/layout: not supported yet"
+   },
+   "frames": "a106.png"
+  },
+  {
+   "command": "/remodel",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      157,
+      ">> /remodel"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/remodel: not supported yet"
+   },
+   "frames": "a107.png"
+  },
+  {
+   "command": "/garden",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      157,
+      ">> /garden"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/garden: not supported yet"
+   },
+   "frames": "a108.png"
+  },
+  {
+   "command": "/furcc",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Furnishing camera collision is currently on."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/furcc: not supported yet"
+   },
+   "frames": "a109.png"
+  },
+  {
+   "command": "/layoutctrl",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Layout control style is currently set to type 1."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/layoutctrl: not supported yet"
+   },
+   "frames": "a110.png"
+  },
+  {
+   "command": "/statusparty",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Party member status icons are disabled."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/statusparty: not supported yet"
+   },
+   "frames": "a111.png"
+  },
+  {
+   "command": "/focustarget",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      157,
+      ">> /focustarget"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/focustarget: not supported yet"
+   },
+   "frames": "a112.png"
+  },
+  {
+   "command": "/statustimer",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Status icon timers are disabled."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/statustimer: not supported yet"
+   },
+   "frames": "a113.png"
+  },
+  {
+   "command": "/groundtargetst",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Current subtarget movement increment: 10."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/groundtargetst: not supported yet"
+   },
+   "frames": "a114.png"
+  },
+  {
+   "command": "/targetcharaeffect",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Visual effects are disabled."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/targetcharaeffect: not supported yet"
+   },
+   "frames": "a115.png"
+  },
+  {
+   "command": "/jobmasterdisp",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/jobmasterdisp: not supported yet"
+   },
+   "frames": "a116.png"
+  },
+  {
+   "command": "/quarry",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      123,
+      "You can only perform that action when participating in Conflict."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/quarry: not supported yet"
+   },
+   "frames": "a117.png"
+  },
+  {
+   "command": "/scout",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      123,
+      "You can only perform that action when participating in Conflict."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/scout: not supported yet"
+   },
+   "frames": "a118.png"
+  },
+  {
+   "command": "/sprint",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      123,
+      "You can only perform that action when participating in Conflict."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/sprint: not supported yet"
+   },
+   "frames": "a119.png"
+  },
+  {
+   "command": "/seacom",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      157,
+      ">> /seacom"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/seacom: not supported yet"
+   },
+   "frames": "a120.png"
+  },
+  {
+   "command": "/seacomup",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Registration successful."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/seacomup: not supported yet"
+   },
+   "frames": "a121.png"
+  },
+  {
+   "command": "/yellsw",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "The /yell chat filter is currently enabled."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/yellsw: not supported yet"
+   },
+   "frames": "a122.png"
+  },
+  {
+   "command": "/assistjsw",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "The /AssistJ chat filter is currently enabled."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/assistjsw: not supported yet"
+   },
+   "frames": "a123.png"
+  },
+  {
+   "command": "/assistesw",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "The /AssistE chat filter is currently enabled."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/assistesw: not supported yet"
+   },
+   "frames": "a124.png"
+  },
+  {
+   "command": "/mentor",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/mentor: not supported yet"
+   },
+   "frames": "a125.png"
+  },
+  {
+   "command": "/blockaid",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "yBlockaid is currently active.\n(\"/blockaid off\" to cancel.)1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/blockaid: not supported yet"
+   },
+   "frames": "a126.png"
+  },
+  {
+   "command": "/blockhelp",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "The \"Call for Help\" command is currently being blocked."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/blockhelp: not supported yet"
+   },
+   "frames": "a127.png"
+  },
+  {
+   "command": "/battlebgm",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Battle music will now play only when you yourself enter battle mode."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/battlebgm: not supported yet"
+   },
+   "frames": "a128.png"
+  },
+  {
+   "command": "/bellsw",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Bell sounds have been enabled."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/bellsw: not supported yet"
+   },
+   "frames": "a129.png"
+  },
+  {
+   "command": "/mutebgm",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Background music: muted."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/mutebgm: off"
+   },
+   "frames": "a130.png"
+  },
+  {
+   "command": "/mutese",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Sound effects: muted."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/mutese: off"
+   },
+   "frames": "a131.png"
+  },
+  {
+   "command": "/lockstyle",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "yStyle lock mode is disabled."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/lockstyle: not supported yet"
+   },
+   "frames": "a132.png"
+  },
+  {
+   "command": "/lockstyleset",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "yStyle lock mode enabled."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/lockstyleset: not supported yet"
+   },
+   "frames": "a133.png"
+  },
+  {
+   "command": "/lastsynth",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      123,
+      "You cannot perform this action because no synthesis history exists."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/lastsynth: not supported yet"
+   },
+   "frames": "a134.png"
+  },
+  {
+   "command": "/equipset",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      157,
+      ">> /equipset"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/equipset: not supported yet"
+   },
+   "frames": "a135.png"
+  },
+  {
+   "command": "/timestamp",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Timestamp on (minutes)"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/timestamp: not supported yet"
+   },
+   "frames": "a136.png"
+  },
+  {
+   "command": "/guide",
+   "reference": {
+    "menu": "guide00",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/guide: not supported yet"
+   },
+   "frames": "a137.png"
+  },
+  {
+   "command": "/primer",
+   "reference": {
+    "menu": "guide00",
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/primer: not supported yet"
+   },
+   "frames": "a138.png"
+  },
+  {
+   "command": "/bell",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/bell: bad note `` (c4..c6, e.g. c4 d#4 eb5, or 6..30)"
+   },
+   "frames": "a139.png"
+  },
+  {
+   "command": "/point",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatpoints northwest.1"
+     ],
+     [
+      7,
+      "urveyrefpoints northwest.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat points.",
+     "Surveyref points."
+    ]
+   },
+   "frames": "e000.png"
+  },
+  {
+   "command": "/bow",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatbows.1"
+     ],
+     [
+      7,
+      "urveyrefbows.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat bows.",
+     "Surveyref bows."
+    ]
+   },
+   "frames": "e001.png"
+  },
+  {
+   "command": "/salute",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatsalutes.1"
+     ],
+     [
+      7,
+      "urveyrefsalutes.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat salutes.",
+     "Surveyref salutes."
+    ]
+   },
+   "frames": "e002.png"
+  },
+  {
+   "command": "/kneel",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatkneels respectfully.1"
+     ],
+     [
+      7,
+      "urveyrefkneels respectfully.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat kneels respectfully.",
+     "Surveyref kneels respectfully."
+    ]
+   },
+   "frames": "e003.png"
+  },
+  {
+   "command": "/laugh",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      7,
+      "urveyrefshakes with laughter!1"
+     ],
+     [
+      15,
+      "urveynatshakes with laughter!1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveyref shakes with laughter!",
+     "Surveynat shakes with laughter!"
+    ]
+   },
+   "frames": "e004.png"
+  },
+  {
+   "command": "/cry",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynats eyes brim over with tears.1"
+     ],
+     [
+      7,
+      "urveyrefs eyes brim over with tears.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat's eyes brim over with tears.",
+     "Surveyref's eyes brim over with tears."
+    ]
+   },
+   "frames": "e005.png"
+  },
+  {
+   "command": "/no",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatshakes his head.1"
+     ],
+     [
+      7,
+      "urveyrefshakes his head.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat shakes his head.",
+     "Surveyref shakes his head."
+    ]
+   },
+   "frames": "e006.png"
+  },
+  {
+   "command": "/nod",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatnods.1"
+     ],
+     [
+      7,
+      "urveyrefnods.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat nods.",
+     "Surveyref nods."
+    ]
+   },
+   "frames": "e007.png"
+  },
+  {
+   "command": "/wave",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatwaves.1"
+     ],
+     [
+      7,
+      "urveyrefwaves.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat waves.",
+     "Surveyref waves."
+    ]
+   },
+   "frames": "e008.png"
+  },
+  {
+   "command": "/goodbye",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      7,
+      "urveyrefwaves goodbye.1"
+     ],
+     [
+      15,
+      "urveynatwaves goodbye.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveyref waves goodbye.",
+     "Surveynat waves goodbye."
+    ]
+   },
+   "frames": "e009.png"
+  },
+  {
+   "command": "/welcome",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatmotions in welcome.1"
+     ],
+     [
+      7,
+      "urveyrefmotions in welcome.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat motions in welcome.",
+     "Surveyref motions in welcome."
+    ]
+   },
+   "frames": "e010.png"
+  },
+  {
+   "command": "/joy",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatmotions joyfully.1"
+     ],
+     [
+      7,
+      "urveyrefmotions joyfully.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat motions joyfully.",
+     "Surveyref motions joyfully."
+    ]
+   },
+   "frames": "e011.png"
+  },
+  {
+   "command": "/cheer",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatcheers!1"
+     ],
+     [
+      7,
+      "urveyrefcheers!1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat cheers!",
+     "Surveyref cheers!"
+    ]
+   },
+   "frames": "e012.png"
+  },
+  {
+   "command": "/clap",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatclaps his hands.1"
+     ],
+     [
+      7,
+      "urveyrefclaps his hands.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat claps his hands.",
+     "Surveyref claps his hands."
+    ]
+   },
+   "frames": "e013.png"
+  },
+  {
+   "command": "/praise",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatapplauds.1"
+     ],
+     [
+      7,
+      "urveyrefapplauds.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat applauds.",
+     "Surveyref applauds."
+    ]
+   },
+   "frames": "e014.png"
+  },
+  {
+   "command": "/smile",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatsmiles warmly.1"
+     ],
+     [
+      7,
+      "urveyrefsmiles warmly.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat smiles warmly.",
+     "Surveyref smiles warmly."
+    ]
+   },
+   "frames": "e015.png"
+  },
+  {
+   "command": "/poke",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatpokes.1"
+     ],
+     [
+      7,
+      "urveyrefpokes.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat pokes.",
+     "Surveyref pokes."
+    ]
+   },
+   "frames": "e016.png"
+  },
+  {
+   "command": "/slap",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatslaps his own face.1"
+     ],
+     [
+      7,
+      "urveyrefslaps his own face.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat slaps his own face.",
+     "Surveyref slaps his own face."
+    ]
+   },
+   "frames": "e017.png"
+  },
+  {
+   "command": "/stagger",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatcan't help himself and staggers.1"
+     ],
+     [
+      7,
+      "urveyrefcan't help himself and staggers.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat can't help himself and staggers.",
+     "Surveyref can't help himself and staggers."
+    ]
+   },
+   "frames": "e018.png"
+  },
+  {
+   "command": "/sigh",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatsighs dejectedly.1"
+     ],
+     [
+      7,
+      "urveyrefsighs dejectedly.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat sighs dejectedly.",
+     "Surveyref sighs dejectedly."
+    ]
+   },
+   "frames": "e019.png"
+  },
+  {
+   "command": "/comfort",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      7,
+      "urveyrefseems to want to cheer someone up, badly!1"
+     ],
+     [
+      15,
+      "urveynatseems to want to cheer someone up, badly!1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveyref seems to want to cheer someone up, badly!",
+     "Surveynat seems to want to cheer someone up, badly!"
+    ]
+   },
+   "frames": "e020.png"
+  },
+  {
+   "command": "/surprised",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatlooks surprised!1"
+     ],
+     [
+      7,
+      "urveyreflooks surprised!1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat looks surprised!",
+     "Surveyref looks surprised!"
+    ]
+   },
+   "frames": "e021.png"
+  },
+  {
+   "command": "/amazed",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      7,
+      "urveyreflooks amazed but curious.1"
+     ],
+     [
+      15,
+      "urveynatlooks amazed but curious.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveyref looks amazed but curious.",
+     "Surveynat looks amazed but curious."
+    ]
+   },
+   "frames": "e022.png"
+  },
+  {
+   "command": "/stare",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatstares blankly.1"
+     ],
+     [
+      7,
+      "urveyrefstares blankly.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat stares blankly.",
+     "Surveyref stares blankly."
+    ]
+   },
+   "frames": "e023.png"
+  },
+  {
+   "command": "/blush",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatblushes in embarrassment.1"
+     ],
+     [
+      7,
+      "urveyrefblushes in embarrassment.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat blushes in embarrassment.",
+     "Surveyref blushes in embarrassment."
+    ]
+   },
+   "frames": "e024.png"
+  },
+  {
+   "command": "/angry",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatlooks angry.1"
+     ],
+     [
+      7,
+      "urveyreflooks angry.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat looks angry.",
+     "Surveyref looks angry."
+    ]
+   },
+   "frames": "e025.png"
+  },
+  {
+   "command": "/disgusted",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatlooks disgusted.1"
+     ],
+     [
+      7,
+      "urveyreflooks disgusted.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat looks disgusted.",
+     "Surveyref looks disgusted."
+    ]
+   },
+   "frames": "e026.png"
+  },
+  {
+   "command": "/muted",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatis as quiet as if he had a Silence spell cast on him.1"
+     ],
+     [
+      7,
+      "urveyrefis as quiet as if he had a Silence spell cast on him.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat is as quiet as if he had a Silence spell cast on him.",
+     "Surveyref is as quiet as if he had a Silence spell cast on him."
+    ]
+   },
+   "frames": "e027.png"
+  },
+  {
+   "command": "/doze",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatdozes off quietly.1"
+     ],
+     [
+      7,
+      "urveyrefdozes off quietly.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat dozes off quietly.",
+     "Surveyref dozes off quietly."
+    ]
+   },
+   "frames": "e028.png"
+  },
+  {
+   "command": "/panic",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatpanics!1"
+     ],
+     [
+      7,
+      "urveyrefpanics!1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat panics!",
+     "Surveyref panics!"
+    ]
+   },
+   "frames": "e029.png"
+  },
+  {
+   "command": "/grin",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatis grinning to himself...1"
+     ],
+     [
+      7,
+      "urveyrefis grinning to himself...1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat is grinning to himself...",
+     "Surveyref is grinning to himself..."
+    ]
+   },
+   "frames": "e030.png"
+  },
+  {
+   "command": "/dance",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      7,
+      "urveyrefdances happily.1"
+     ],
+     [
+      15,
+      "urveynatdances happily.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveyref dances happily.",
+     "Surveynat dances happily."
+    ]
+   },
+   "frames": "e031.png"
+  },
+  {
+   "command": "/dance1",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      7,
+      "urveyrefperforms a passionate samba.1"
+     ],
+     [
+      15,
+      "urveynatperforms a passionate samba.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveyref performs a passionate samba.",
+     "Surveynat performs a passionate samba."
+    ]
+   },
+   "frames": "e032.png"
+  },
+  {
+   "command": "/dance2",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatperforms an elegant waltz.1"
+     ],
+     [
+      7,
+      "urveyrefperforms an elegant waltz.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat performs an elegant waltz.",
+     "Surveyref performs an elegant waltz."
+    ]
+   },
+   "frames": "e033.png"
+  },
+  {
+   "command": "/dance3",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatperforms an intricate jig.1"
+     ],
+     [
+      7,
+      "urveyrefperforms an intricate jig.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat performs an intricate jig.",
+     "Surveyref performs an intricate jig."
+    ]
+   },
+   "frames": "e034.png"
+  },
+  {
+   "command": "/dance4",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatperforms a lively jig.1"
+     ],
+     [
+      7,
+      "urveyrefperforms a lively jig.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat performs a lively jig.",
+     "Surveyref performs a lively jig."
+    ]
+   },
+   "frames": "e035.png"
+  },
+  {
+   "command": "/think",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatseems lost in thought.1"
+     ],
+     [
+      7,
+      "urveyrefseems lost in thought.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat seems lost in thought.",
+     "Surveyref seems lost in thought."
+    ]
+   },
+   "frames": "e036.png"
+  },
+  {
+   "command": "/fume",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatfumes.1"
+     ],
+     [
+      7,
+      "urveyreffumes.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat fumes.",
+     "Surveyref fumes."
+    ]
+   },
+   "frames": "e037.png"
+  },
+  {
+   "command": "/doubt",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatlooks doubtful.1"
+     ],
+     [
+      7,
+      "urveyreflooks doubtful.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat looks doubtful.",
+     "Surveyref looks doubtful."
+    ]
+   },
+   "frames": "e038.png"
+  },
+  {
+   "command": "/sulk",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatsulks.1"
+     ],
+     [
+      7,
+      "urveyrefsulks.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat sulks.",
+     "Surveyref sulks."
+    ]
+   },
+   "frames": "e039.png"
+  },
+  {
+   "command": "/psych",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatpsychs up!1"
+     ],
+     [
+      7,
+      "urveyrefpsychs up!1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat psychs up!",
+     "Surveyref psychs up!"
+    ]
+   },
+   "frames": "e040.png"
+  },
+  {
+   "command": "/huh",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatgives up, confused.1"
+     ],
+     [
+      7,
+      "urveyrefgives up, confused.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat gives up, confused.",
+     "Surveyref gives up, confused."
+    ]
+   },
+   "frames": "e041.png"
+  },
+  {
+   "command": "/shocked",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      7,
+      "urveyreflooks shocked!1"
+     ],
+     [
+      15,
+      "urveynatlooks shocked!1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveyref looks shocked!",
+     "Surveynat looks shocked!"
+    ]
+   },
+   "frames": "e042.png"
+  },
+  {
+   "command": "/hurray",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynatgives a triumphant cry!1"
+     ],
+     [
+      7,
+      "urveyrefgives a triumphant cry!1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat gives a triumphant cry!",
+     "Surveyref gives a triumphant cry!"
+    ]
+   },
+   "frames": "e043.png"
+  },
+  {
+   "command": "/toss",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      15,
+      "urveynattosses something.1"
+     ],
+     [
+      7,
+      "urveyreftosses something.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat tosses something.",
+     "Surveyref tosses something."
+    ]
+   },
+   "frames": "e044.png"
+  },
+  {
+   "command": "/aim",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      121,
+      "Failed to execute command."
+     ],
+     [
+      121,
+      "Failed to execute command."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat readies his weapon.",
+     "Surveyref readies his weapon."
+    ]
+   },
+   "frames": "e045.png"
+  },
+  {
+   "command": "/jobemote",
+   "reference": {
+    "menu": null,
+    "player_status": 33,
+    "lines": [
+     [
+      157,
+      ">> /jobemote"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ],
+     [
+      15,
+      "urveynatsummons his full inner strength.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": [
+     "Surveynat summons his full inner strength."
+    ]
+   },
+   "frames": "e046.png"
+  }
+ ]
+}
