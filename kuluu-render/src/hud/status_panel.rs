@@ -138,10 +138,8 @@ pub fn spawn_status_panel(mut commands: Commands) {
         .spawn((
             crate::components::InGameEntity,
             StatusPanel,
+            crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::LeftStack),
             Node {
-                position_type: PositionType::Absolute,
-                top: Val::Px(48.0),
-                left: Val::Px(8.0),
                 width: Val::Px(PANEL_WIDTH_PX),
                 padding: UiRect::axes(Val::Px(10.0), Val::Px(8.0)),
                 border: UiRect::all(Val::Px(1.0)),
@@ -432,15 +430,14 @@ pub struct StatusPageCell {
 /// text segment, beside the Status list (vgn 07; zdd9 03, 13).
 pub fn spawn_status_page_panel(mut commands: Commands) {
     let (mut node, bg, border) = style::window_frame();
-    node.position_type = PositionType::Absolute;
-    node.top = style::space::BELOW_TOP_ROW.val();
-    node.left = Val::Px(style::space::MARGIN.pt() + super::menu_help_bar::TITLE_BOX_W);
     node.flex_direction = FlexDirection::Column;
     node.display = Display::None;
     commands
         .spawn((
             crate::components::InGameEntity,
             StatusPagePanel,
+            // Beside the Status window.
+            crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::LeftStack).order(1),
             crate::hud::chrome::PanelChrome::PLAIN,
             node,
             bg,

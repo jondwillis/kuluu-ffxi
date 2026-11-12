@@ -302,7 +302,9 @@ fn sync_list_cursor(
         let focused = bars.iter().any(|(bar_row, shown)| {
             bar_row.parent() == row.parent() && *shown != Visibility::Hidden
         });
-        if focused && target.is_none() {
+        // A slot in a closed window has no laid-out size; it holds no pointer.
+        let laid_out = computed.size().cmpgt(Vec2::ZERO).all();
+        if focused && laid_out && target.is_none() {
             let top_left = transform.translation - computed.size() / 2.0;
             target = Some(top_left * computed.inverse_scale_factor());
         }
@@ -602,7 +604,7 @@ mod tests {
                 bar.3 = Visibility::Inherited;
             }
             world.spawn((bar, ChildOf(row)));
-            let slot = world.spawn((slot_plate(), ChildOf(row))).id();
+            let slot = world.spawn((slot_plate(), laid_out(), ChildOf(row))).id();
             let icon = world
                 .spawn((
                     ImageNode {
@@ -645,7 +647,7 @@ mod tests {
         let mut bar = row_bar();
         bar.3 = Visibility::Inherited;
         world.spawn((bar, ChildOf(row)));
-        let slot = world.spawn((slot_plate(), ChildOf(row))).id();
+        let slot = world.spawn((slot_plate(), laid_out(), ChildOf(row))).id();
         let pointer = world
             .spawn((ListPointer, Node::default(), Visibility::Hidden))
             .id();
@@ -658,6 +660,32 @@ mod tests {
             world.get::<BackgroundColor>(slot).unwrap().0,
             SLOT_FOCUS_FACE
         );
+    }
+
+    /// A closed window keeps its last cursor row. Its slots have no layout,
+    /// so the pointer must not show at the window's origin.
+    #[test]
+    fn a_slot_without_layout_holds_no_pointer() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.insert_resource(Time::<()>::default());
+        let row = world.spawn(row_node()).id();
+        let mut bar = row_bar();
+        bar.3 = Visibility::Inherited;
+        world.spawn((bar, ChildOf(row)));
+        world.spawn((slot_plate(), ChildOf(row)));
+        let pointer = world
+            .spawn((ListPointer, Node::default(), Visibility::Inherited))
+            .id();
+        world.run_system_once(sync_list_cursor).unwrap();
+        assert_eq!(world.get::<Visibility>(pointer), Some(&Visibility::Hidden));
+    }
+
+    fn laid_out() -> ComputedNode {
+        ComputedNode {
+            size: Vec2::splat(16.0),
+            ..default()
+        }
     }
 
     #[test]

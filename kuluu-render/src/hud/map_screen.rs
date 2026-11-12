@@ -5,6 +5,7 @@ use kuluu_snapshot::SceneSnapshot;
 
 use crate::components::{InGameEntity, IsSelf, WorldEntity};
 use crate::entity_table::EntityTable;
+use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::style::{self, theme};
 use crate::hud::zone_flash::ZoneNameResolver;
 use crate::hud_hide::HudHideExempt;
@@ -26,24 +27,25 @@ const MAP_IMAGE_ALPHA: f32 = 0.50;
 /// Black scrim between the scene and the map image.
 const MAP_BACKDROP_ALPHA: f32 = 0.88;
 
-/// Top-right command/submode panel geometry.
+/// Width of the command and submode panel.
 const PANEL_WIDTH_PX: f32 = 190.0;
-const PANEL_TOP_PX: f32 = 48.0;
-const PANEL_RIGHT_PX: f32 = 8.0;
-
-/// The grid cell readout sits under the help bar, which carries the map title.
-const GRID_LABEL_TOP_PX: f32 = 47.0;
-const GRID_LABEL_LEFT_PX: f32 = 18.0;
 
 /// Retail anchors the Wide Scan roster on the left screen edge; the other
 /// submodes keep the panel top-right (vanilla reference, kuluu-lf42).
-const PANEL_LEFT_PX: f32 = 8.0;
+fn panel_region(mode: MapSubMode) -> HudRegion {
+    if mode == MapSubMode::WideScan {
+        HudRegion::LeftStack
+    } else {
+        HudRegion::RightMenus
+    }
+}
 
 /// Retail's list box is a fixed-size frame; a content-sized panel jumps in
 /// height whenever the scroll window slides past rows that wrap to two lines
 /// (kuluu-xavp). The command submenu stays content-sized like retail's small
 /// button stack.
-const PANEL_LIST_HEIGHT_PCT: f32 = 55.0;
+/// The height is a share of the window height.
+const PANEL_LIST_HEIGHT_VH: f32 = 55.0;
 
 /// Rows in the reusable panel pool — sized for the wide-scan roster and the
 /// Change Map zone list, which are the longest submode lists.
@@ -715,10 +717,8 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             // the map while the HUD stays hidden.
             MapScreenRoot,
             HudHideExempt,
+            HudPlace::at(HudRegion::Window),
             Node {
-                position_type: PositionType::Absolute,
-                top: Val::Px(0.0),
-                left: Val::Px(0.0),
                 width: Val::Percent(100.0),
                 height: Val::Percent(100.0),
                 display: Display::None,
@@ -903,8 +903,9 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             root.spawn((
                 Node {
                     position_type: PositionType::Absolute,
-                    top: Val::Px(GRID_LABEL_TOP_PX),
-                    left: Val::Px(GRID_LABEL_LEFT_PX),
+                    // Under the help bar, which carries the map title.
+                    top: style::space::BELOW_TOP_ROW.val(),
+                    left: style::space::MARGIN.plus(style::space::GUTTER).val(),
                     ..default()
                 },
             ))
@@ -920,9 +921,6 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
 
     // Top-right command / submode panel, above the map.
     let (mut n, bg, bd) = style::window_frame();
-    n.position_type = PositionType::Absolute;
-    n.top = Val::Px(PANEL_TOP_PX);
-    n.right = Val::Px(PANEL_RIGHT_PX);
     n.width = Val::Px(PANEL_WIDTH_PX);
     n.overflow = Overflow::clip_y();
     n.display = Display::None;
@@ -933,6 +931,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             // event-opened window, not the HUD that 0x67 hides
             // (research/XiEvents/OpCodes/0x0067.md).
             MapPanelRoot,
+            HudPlace::at(panel_region(MapSubMode::default())),
             HudHideExempt,
             n,
             bg,
@@ -1439,7 +1438,7 @@ pub(crate) fn update_map_panel(
     map_markers: Res<MapMarkers>,
     catalog: Res<ChangeMapCatalog>,
     resolver: Option<Res<ZoneNameResolver>>,
-    mut panel_root_q: Query<&mut Node, (With<MapPanelRoot>, Without<MapPanelRow>)>,
+    mut panel_root_q: Query<(&mut Node, &mut HudPlace), (With<MapPanelRoot>, Without<MapPanelRow>)>,
     mut title_q: Query<
         &mut Text,
         (
@@ -1458,27 +1457,20 @@ pub(crate) fn update_map_panel(
     >,
 ) {
     let open = map_open(&mode);
-    if let Ok(mut node) = panel_root_q.single_mut() {
+    if let Ok((mut node, mut place)) = panel_root_q.single_mut() {
         let want = if open { Display::Flex } else { Display::None };
         if node.display != want {
             node.display = want;
         }
-        let (left, right) = if map_state.mode == MapSubMode::WideScan {
-            (Val::Px(PANEL_LEFT_PX), Val::Auto)
-        } else {
-            (Val::Auto, Val::Px(PANEL_RIGHT_PX))
-        };
-        if node.left != left {
-            node.left = left;
-        }
-        if node.right != right {
-            node.right = right;
+        let region = panel_region(map_state.mode);
+        if place.region != region {
+            place.region = region;
         }
         // The ten marker slots never scroll, so that list is content-sized too.
         let height = if matches!(map_state.mode, MapSubMode::Command | MapSubMode::Markers) {
             Val::Auto
         } else {
-            Val::Percent(PANEL_LIST_HEIGHT_PCT)
+            Val::Vh(PANEL_LIST_HEIGHT_VH)
         };
         if node.height != height {
             node.height = height;

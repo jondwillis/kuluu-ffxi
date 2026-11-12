@@ -42,7 +42,7 @@ use bevy::winit::WinitPlugin;
 use kuluu_snapshot::{ChatChannel, ChatLine, PartyMember, SceneSnapshot};
 
 use crate::hud::{
-    chat_input, chat_panel, menu, menu_help_bar, network_status, panel_column, party_frame,
+    chat_input, chat_panel, layout, menu, menu_help_bar, network_status, party_frame,
     target_panel,
 };
 use crate::input_mode::{ChatBuffer, InputMode, MenuStack};
@@ -521,6 +521,7 @@ fn capture_reference_scenarios() {
             ),
         )
         .init_resource::<crate::audio::AudioMuteState>()
+        .add_plugins(layout::HudLayoutPlugin::new(Startup))
         .add_plugins(network_status::NetworkStatusPlugin::new(Startup))
         .add_systems(
             Startup,
@@ -547,7 +548,6 @@ fn capture_reference_scenarios() {
                 chat_panel::apply_chat_layout,
                 crate::hud::chrome::apply_panel_chrome,
                 crate::hud::style::sync_title_strokes,
-                panel_column::layout_panel_column_system,
             )
                 .chain(),
         )

@@ -8,6 +8,7 @@ use bevy::ui_widgets::Button;
 use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpanKind, SceneSnapshot, Stage};
 
 use crate::graphics_settings::{ChatLayout, GraphicsSettings};
+use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::apply_wheel_delta;
 use crate::hud::style::{self, theme};
 use crate::input_mode::{InputMode, PassiveCursorFocus};
@@ -72,9 +73,7 @@ impl Plugin for ChatPanelPlugin {
                         .after(chat_tab_click_system)
                         .before(update_chat_tab_visuals_system),
                     update_chat_tab_visuals_system,
-                    apply_chat_layout
-                        .after(super::panel_column::layout_panel_column_system)
-                        .before(update_chat_panel),
+                    apply_chat_layout.before(update_chat_panel),
                     update_chat_panel,
                 ),
             );
@@ -1188,13 +1187,13 @@ pub fn apply_chat_layout(
             &ComputedNode,
             &UiGlobalTransform,
             Option<&InheritedVisibility>,
+            &HudPlace,
         ),
         (
-            Or<(
-                With<super::panel_column::ColumnPanel>,
-                With<super::menu::MainMenu>,
-            )>,
             Without<super::catalogue_layout::CataloguePanel>,
+            Without<super::BottomLeftStack>,
+            Without<ChatPanelGroup>,
+            Without<ChatTabBar>,
         ),
     >,
     tools: Query<&ComputedNode, With<super::ChatTools>>,
@@ -1207,8 +1206,6 @@ pub fn apply_chat_layout(
                 With<ChatPanelGroup>,
                 With<ChatTabBar>,
             )>,
-            Without<super::panel_column::ColumnPanel>,
-            Without<super::menu::MainMenu>,
         ),
     >,
 ) {
@@ -1218,8 +1215,12 @@ pub fn apply_chat_layout(
     let viewport = Vec2::new(window.width(), window.height()) / ui_scale.0;
     let obstacles: Vec<Rect> = obstacles
         .iter()
-        .filter_map(|(node, computed, transform, visibility)| {
-            if node.display == Display::None
+        .filter_map(|(node, computed, transform, visibility, place)| {
+            // The chat stack gives way to the surfaces of the right column.
+            if !matches!(
+                place.region,
+                HudRegion::RightColumn | HudRegion::RightMenus
+            ) || node.display == Display::None
                 || visibility.is_some_and(|v| !v.get())
                 || computed.size().min_element() <= 0.0
             {

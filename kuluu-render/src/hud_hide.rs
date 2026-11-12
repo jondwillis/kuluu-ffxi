@@ -2,6 +2,8 @@ use std::collections::HashMap;
 
 use bevy::prelude::*;
 
+use crate::hud::layout::{HudLayoutNode, HudPlace};
+
 /// Two independent HUD suppressors, OR-ed by [`apply_hud_hidden`]: the player's
 /// own screenshot toggle must survive a cutscene taking and giving back the HUD.
 #[derive(Resource, Default)]
@@ -22,12 +24,19 @@ pub struct HudHideExempt;
 #[derive(Resource, Default)]
 pub struct HudHideStash(HashMap<Entity, Visibility>);
 
-pub type HudRootFilter = (With<Node>, Without<ChildOf>, Without<HudHideExempt>);
+/// A HUD surface is a root node or a node placed in a layout region. The
+/// layout nodes stay visible, so an exempt surface below them stays visible.
+pub type HudSurfaceFilter = (
+    With<Node>,
+    Or<(Without<ChildOf>, With<HudPlace>)>,
+    Without<HudLayoutNode>,
+    Without<HudHideExempt>,
+);
 
 pub fn apply_hud_hidden(
     hidden: Res<HudHidden>,
     mut stash: ResMut<HudHideStash>,
-    mut roots: Query<(Entity, &mut Visibility), HudRootFilter>,
+    mut roots: Query<(Entity, &mut Visibility), HudSurfaceFilter>,
 ) {
     if hidden.any() {
         for (entity, mut vis) in roots.iter_mut() {
@@ -106,6 +115,40 @@ mod tests {
         assert_eq!(vis(&app, exempt), Visibility::Inherited);
         assert_eq!(vis(&app, root), Visibility::Hidden);
         assert_eq!(vis(&app, child), Visibility::Inherited);
+    }
+
+    #[test]
+    fn a_placed_surface_hides_and_an_exempt_one_beside_it_stays() {
+        use crate::hud::layout::{HudLayoutPlugin, HudRegion};
+
+        let mut app = test_app();
+        app.add_plugins(HudLayoutPlugin::new(Startup));
+        let place = HudPlace::at(HudRegion::LeftStack);
+        let panel = app
+            .world_mut()
+            .spawn((Node::default(), Visibility::Inherited, place))
+            .id();
+        let exempt = app
+            .world_mut()
+            .spawn((Node::default(), Visibility::Inherited, place, HudHideExempt))
+            .id();
+        app.update();
+        assert!(app.world().get::<ChildOf>(panel).is_some());
+
+        app.world_mut().resource_mut::<HudHidden>().manual = true;
+        app.update();
+        assert_eq!(vis(&app, panel), Visibility::Hidden);
+        assert_eq!(vis(&app, exempt), Visibility::Inherited);
+        let world = app.world_mut();
+        let layout_hidden = world
+            .query_filtered::<&Visibility, With<HudLayoutNode>>()
+            .iter(world)
+            .any(|visibility| *visibility == Visibility::Hidden);
+        assert!(!layout_hidden, "a hidden region would hide the exempt surface");
+
+        app.world_mut().resource_mut::<HudHidden>().manual = false;
+        app.update();
+        assert_eq!(vis(&app, panel), Visibility::Inherited);
     }
 
     #[test]

@@ -255,12 +255,8 @@ pub fn spawn_status_ribbon(mut commands: Commands, mut images: ResMut<Assets<Ima
         .spawn((
             crate::components::InGameEntity,
             StatusRibbon,
+            crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::StatusIcons),
             Node {
-                position_type: PositionType::Absolute,
-
-                // Below the top row so chips never overlap the help bar.
-                top: crate::hud::style::space::BELOW_TOP_ROW.val(),
-                left: crate::hud::style::space::MARGIN.val(),
                 width: Val::Px(row_width),
                 flex_direction: FlexDirection::Row,
                 flex_wrap: FlexWrap::Wrap,

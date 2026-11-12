@@ -33,8 +33,12 @@ impl Length {
     pub const fn pt(self) -> f32 {
         self.0
     }
+    /// The length in rem, for APIs that take a rem count, such as grid tracks.
+    pub const fn rem(self) -> f32 {
+        self.0 / ROOT_SIZE
+    }
     pub const fn val(self) -> Val {
-        Val::Rem(self.0 / ROOT_SIZE)
+        Val::Rem(self.rem())
     }
     pub const fn plus(self, other: Self) -> Self {
         Self(self.0 + other.0)
@@ -60,8 +64,8 @@ impl From<Length> for bevy::text::FontSize {
 /// Spacing and sizes of the baseline HUD grid. The reference lays every panel
 /// on one grid: a left column (chat, help bar) and a right column (target,
 /// party, network, commands), separated by a narrow gutter and inset from the
-/// viewport edges by one margin (docs/hud-reference-baseline.md). Panels take
-/// their anchors from here instead of tuning insets independently.
+/// viewport edges by one margin (docs/hud-reference-baseline.md).
+/// `hud::layout` builds the grid from these lengths.
 pub mod space {
     use super::{text_size, Length};
 
@@ -74,25 +78,26 @@ pub mod space {
     /// Height of the top row: the menu help bar and the network panel share
     /// it, as the reference Help and Network frames do (rows 16 to 44).
     pub const TOP_ROW: Length = Length::points(29.0);
-    /// First free row below the top row, for windows anchored under it.
+    /// First free row below the top row. A surface outside the grid regions
+    /// anchors under the row with it.
     pub const BELOW_TOP_ROW: Length = MARGIN.plus(TOP_ROW).plus(GUTTER);
 
     /// Retail stacks the self, target, and party panels in one right-hand
     /// column, so their width, inset, and gap are a shared contract, not
-    /// independent tunings. `hud::panel_column` owns the stacking; panels
-    /// never position themselves relative to each other.
+    /// independent tunings. The right-column regions of `hud::layout` stack
+    /// them; panels never position themselves relative to each other.
     pub const PANEL_WIDTH: Length = Length::points(112.0);
     pub const PANEL_COLUMN_RIGHT: Length = MARGIN;
-    pub const PANEL_COLUMN_BOTTOM: Length = BOTTOM;
-    /// Gap between stacked panels, after any declared title protrusion. With
-    /// the protrusion this leaves the reference 4 points between stacked
-    /// rules.
+    /// Gap between stacked panels, after the title protrusion that a titled
+    /// panel keeps as its top margin. With the protrusion this leaves the
+    /// reference 4 points between stacked rules.
     pub const PANEL_COLUMN_GAP: Length = Length::points(1.0);
 
     /// Panel titles sit centered on the top rule. A title node starts this
     /// far above the frame, which centers its glyphs on the rule.
     pub const TITLE_RULE_OFFSET: Length = text_size::TITLE.times(0.6);
-    /// Title glyph height above the rule. Stacked panels reserve this much.
+    /// Title glyph height above the rule. A titled panel in a stack takes
+    /// this much top margin.
     pub const TITLE_PROTRUSION: Length = text_size::TITLE.times(0.35);
 }
 

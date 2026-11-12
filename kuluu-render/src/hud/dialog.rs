@@ -149,15 +149,8 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
             // 0x0067.md). The panel must survive apply_hud_hidden with it.
             HudHideExempt,
             DialogPanel,
+            crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::Centre),
             Node {
-                position_type: PositionType::Absolute,
-
-                top: Val::Percent(40.0),
-                left: Val::Percent(50.0),
-                margin: UiRect {
-                    left: Val::Px(-PANEL_WIDTH_PX / 2.0),
-                    ..default()
-                },
                 width: Val::Px(PANEL_WIDTH_PX),
                 padding: UiRect::axes(Val::Px(10.0), Val::Px(8.0)),
                 border: UiRect::all(Val::Px(1.0)),

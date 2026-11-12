@@ -13,7 +13,7 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
-use crate::hud::chat_panel::ChatPanel;
+use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::dialog::{mog_house_menu_frame, DialogChoiceButton, MogHouseMenuOwned};
 use crate::hud::style::{self, theme};
 use crate::hud_hide::HudHidden;
@@ -23,12 +23,10 @@ use crate::snapshot::SceneState;
 /// Row slots. The observed root has seven rows; a longer frame is clipped.
 pub const MOG_MENU_ROWS: usize = 8;
 
-/// The window spans x 16..128 and y 432..552 with seven rows, and its bottom
-/// edge sits three rows above the chat log's top rule (13-enter.png).
-const WINDOW_LEFT_PX: f32 = style::space::MARGIN.pt();
+/// The reference window starts at the left margin with the column width, and
+/// its bottom edge sits three rows above the chat log's top rule.
 const PAD_PX: f32 = 4.0;
 const ROW_PITCH_PX: f32 = 16.0;
-const CHAT_GAP_PX: f32 = 0.0;
 
 /// Help bar title and line of each observed row (14-down*.png). The Open Mog
 /// row has the longer help title.
@@ -89,8 +87,7 @@ impl Plugin for MogHouseMenuPresentationPlugin {
             .add_systems(self.spawn_schedule, spawn_mog_house_menu)
             .add_systems(
                 Update,
-                (update_mog_house_menu, place_mog_house_menu)
-                    .chain()
+                update_mog_house_menu
                     .in_set(MogHouseMenuPresentationSet)
                     .before(crate::hud::menu_help_bar::update_menu_help_bar),
             );
@@ -111,8 +108,6 @@ fn window_height(rows: usize) -> f32 {
 
 pub fn spawn_mog_house_menu(mut commands: Commands) {
     let (mut node, fill, border) = style::window_frame();
-    node.position_type = PositionType::Absolute;
-    node.left = Val::Px(WINDOW_LEFT_PX);
     node.width = style::space::PANEL_WIDTH.val();
     node.padding = UiRect::all(Val::Px(PAD_PX));
     node.flex_direction = FlexDirection::Column;
@@ -121,6 +116,8 @@ pub fn spawn_mog_house_menu(mut commands: Commands) {
         .spawn((
             crate::components::InGameEntity,
             MogHouseMenuWindow,
+            // The window stands on the chat log and follows its top edge.
+            HudPlace::at(HudRegion::AboveChat),
             crate::hud::chrome::PanelChrome::PLAIN,
             node,
             fill,
@@ -231,36 +228,6 @@ fn update_mog_house_menu(
         .map(|label| row_help(label));
     if help.0 != want_help {
         help.0 = want_help;
-    }
-}
-
-/// Keeps the window's bottom edge on the chat log's top edge. It reads the
-/// log's last layout, so the window follows a growing log one frame late.
-fn place_mog_house_menu(
-    panels: Query<
-        (&Node, &ComputedNode, &UiGlobalTransform),
-        (With<ChatPanel>, Without<MogHouseMenuWindow>),
-    >,
-    mut windows: Query<&mut Node, With<MogHouseMenuWindow>>,
-) {
-    let chat_top = panels
-        .iter()
-        .filter(|(node, _, _)| node.display != Display::None)
-        .map(|(_, computed, transform)| {
-            (transform.translation.y - computed.size().y / 2.0) * computed.inverse_scale_factor()
-        })
-        .reduce(f32::min);
-    let Some(chat_top) = chat_top else {
-        return;
-    };
-    for mut window in &mut windows {
-        let Val::Px(height) = window.height else {
-            continue;
-        };
-        let top = Val::Px((chat_top - CHAT_GAP_PX - height).round());
-        if window.top != top {
-            window.top = top;
-        }
     }
 }
 

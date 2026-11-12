@@ -1,0 +1,815 @@
+//! The HUD root grid and its regions.
+//!
+//! One full-window grid holds every region. A HUD surface names its region
+//! with [`HudPlace`]; this plugin makes the surface a child of that region.
+//! A surface does not position itself against the window, and it does not
+//! measure another surface to avoid it.
+//!
+//! ```text
+//! +--------------------------------------+-----------+
+//! | TopBar (help bar ............. then network)     |
+//! +--------------------------------------+-----------+
+//! | LeftStack, StatusIcons (from top)    | RightMenus |
+//! |                                      | (from top) |
+//! |              Centre                  |            |
+//! |                                      | RightColumn|
+//! | LowerLeft (from bottom)              | (from bot) |
+//! +--------------------------------------+-----------+
+//! ```
+//!
+//! `Window` covers the whole window, margins included. `AboveChat` is a line
+//! inside `LowerLeft`, on the top edge of the chat log.
+
+use bevy::ecs::schedule::ScheduleLabel;
+use bevy::prelude::*;
+
+use crate::hud::style::space;
+
+/// A region of the HUD grid.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum HudRegion {
+    /// The whole window without margins, for full-window surfaces such as the
+    /// map.
+    Window,
+    /// Top row. The help bar fills it and the network panel ends it.
+    TopBar,
+    /// Left cell, from the top, under the windows: the status icons.
+    StatusIcons,
+    /// Left cell, from the top: windows side by side in a row.
+    LeftStack,
+    /// Left cell, from the bottom: the chat log, then the compass and clock.
+    LowerLeft,
+    /// The top edge of the chat log. A window here stands on the log and
+    /// covers the compass and clock, which keep their place above the log.
+    AboveChat,
+    /// Right column, from the top: command menus. A wide menu grows to the
+    /// left.
+    RightMenus,
+    /// Right column, from the bottom: the target and party panels.
+    RightColumn,
+    /// Middle of the window: dialogs and prompts.
+    Centre,
+}
+
+impl HudRegion {
+    pub const ALL: [Self; 9] = [
+        Self::Window,
+        Self::TopBar,
+        Self::StatusIcons,
+        Self::LeftStack,
+        Self::LowerLeft,
+        Self::AboveChat,
+        Self::RightMenus,
+        Self::RightColumn,
+        Self::Centre,
+    ];
+
+    /// Order of the chat log in [`Self::LowerLeft`].
+    pub const CHAT_ORDER: i8 = 0;
+    /// Order of the surfaces above [`Self::AboveChat`] in [`Self::LowerLeft`].
+    pub const OVER_CHAT_ORDER: i8 = 2;
+
+    /// The region that holds this region, when it is not the grid.
+    const fn parent(self) -> Option<Self> {
+        match self {
+            Self::AboveChat => Some(Self::LowerLeft),
+            _ => None,
+        }
+    }
+
+    fn node(self) -> Node {
+        let cell = |row: i16, column: i16| Node {
+            grid_row: GridPlacement::start(row),
+            grid_column: GridPlacement::start(column),
+            ..default()
+        };
+        match self {
+            Self::Window => Node {
+                position_type: PositionType::Absolute,
+                left: Val::ZERO,
+                right: Val::ZERO,
+                top: Val::ZERO,
+                bottom: Val::ZERO,
+                ..default()
+            },
+            Self::TopBar => Node {
+                grid_row: GridPlacement::start(1),
+                grid_column: GridPlacement::start_span(1, 2),
+                justify_content: JustifyContent::FlexEnd,
+                column_gap: space::GUTTER.val(),
+                ..default()
+            },
+            Self::StatusIcons => Node {
+                align_self: AlignSelf::Start,
+                justify_self: JustifySelf::Start,
+                ..cell(2, 1)
+            },
+            Self::LeftStack => Node {
+                align_self: AlignSelf::Start,
+                align_items: AlignItems::FlexStart,
+                column_gap: space::GUTTER.val(),
+                ..cell(2, 1)
+            },
+            Self::LowerLeft => Node {
+                align_self: AlignSelf::End,
+                flex_direction: FlexDirection::ColumnReverse,
+                align_items: AlignItems::FlexStart,
+                ..cell(2, 1)
+            },
+            // A line without height: its surfaces end on it and rise above it.
+            Self::AboveChat => Node {
+                height: Val::ZERO,
+                align_self: AlignSelf::Stretch,
+                align_items: AlignItems::FlexEnd,
+                column_gap: space::GUTTER.val(),
+                ..default()
+            },
+            Self::RightMenus => Node {
+                align_self: AlignSelf::Start,
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::FlexEnd,
+                row_gap: space::GUTTER.val(),
+                ..cell(2, 2)
+            },
+            Self::RightColumn => Node {
+                align_self: AlignSelf::End,
+                flex_direction: FlexDirection::Column,
+                row_gap: space::PANEL_COLUMN_GAP.val(),
+                ..cell(2, 2)
+            },
+            Self::Centre => Node {
+                grid_row: GridPlacement::start_span(1, 2),
+                grid_column: GridPlacement::start_span(1, 2),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                ..default()
+            },
+        }
+    }
+}
+
+/// The region of a HUD surface and its place among the surfaces there.
+///
+/// Surfaces of one region follow ascending `order` along the region's main
+/// axis; equal orders keep their spawn order. Without [`HudLayoutPlugin`] the
+/// surface stays a root node.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HudPlace {
+    pub region: HudRegion,
+    pub order: i8,
+}
+
+impl HudPlace {
+    pub const fn at(region: HudRegion) -> Self {
+        Self { region, order: 0 }
+    }
+
+    pub const fn order(mut self, order: i8) -> Self {
+        self.order = order;
+        self
+    }
+}
+
+/// The root grid and its regions. These nodes are structure only: they draw
+/// nothing, take no pointer input and stay visible when the HUD hides, so
+/// that each surface keeps its own visibility.
+#[derive(Component, Clone, Copy, Debug, Default)]
+pub struct HudLayoutNode;
+
+/// Spawns the grid in `schedule` and places surfaces each frame.
+pub struct HudLayoutPlugin<L: ScheduleLabel + Clone> {
+    schedule: L,
+}
+
+impl<L: ScheduleLabel + Clone> HudLayoutPlugin<L> {
+    /// `schedule` spawns the grid; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: L) -> Self {
+        Self { schedule }
+    }
+}
+
+impl<L: ScheduleLabel + Clone> Plugin for HudLayoutPlugin<L> {
+    fn build(&self, app: &mut App) {
+        app.add_systems(self.schedule.clone(), spawn_hud_layout)
+            .add_systems(
+                Update,
+                (place_surfaces, order_surfaces)
+                    .chain()
+                    .in_set(HudLayoutSet),
+            );
+    }
+}
+
+/// Placement of surfaces into regions.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct HudLayoutSet;
+
+fn spawn_hud_layout(mut commands: Commands) {
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            HudLayoutNode,
+            Pickable::IGNORE,
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::ZERO,
+                top: Val::ZERO,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                display: Display::Grid,
+                grid_template_columns: vec![
+                    GridTrack::flex(1.0),
+                    GridTrack::rem(space::PANEL_WIDTH.rem()),
+                ],
+                grid_template_rows: vec![
+                    GridTrack::rem(space::TOP_ROW.rem()),
+                    GridTrack::flex(1.0),
+                ],
+                column_gap: space::GUTTER.val(),
+                row_gap: space::GUTTER.val(),
+                padding: UiRect {
+                    left: space::MARGIN.val(),
+                    right: space::PANEL_COLUMN_RIGHT.val(),
+                    top: space::MARGIN.val(),
+                    bottom: space::BOTTOM.val(),
+                },
+                ..default()
+            },
+        ))
+        .with_children(|root| {
+            for region in HudRegion::ALL.into_iter().filter(|r| r.parent().is_none()) {
+                root.spawn((region, HudLayoutNode, Pickable::IGNORE, region.node()))
+                    .with_children(|outer| {
+                        for inner in HudRegion::ALL
+                            .into_iter()
+                            .filter(|r| r.parent() == Some(region))
+                        {
+                            outer.spawn((
+                                inner,
+                                HudLayoutNode,
+                                Pickable::IGNORE,
+                                inner.node(),
+                                HudPlace::at(region).order(1),
+                            ));
+                        }
+                    });
+            }
+        });
+}
+
+/// Makes each root surface a child of its region, and moves a surface whose
+/// place names another region. A surface under a parent that is not a region
+/// stays there.
+///
+/// A root node orders itself among all roots with its own z index. The
+/// surface keeps that order as a stacking root of its own, so placement
+/// changes no draw order.
+fn place_surfaces(
+    mut commands: Commands,
+    surfaces: Query<
+        (Entity, &HudPlace, Has<GlobalZIndex>, Option<&ChildOf>),
+        Or<(Without<ChildOf>, Changed<HudPlace>)>,
+    >,
+    regions: Query<(Entity, &HudRegion), With<HudLayoutNode>>,
+) {
+    for (surface, place, stacking_root, parent) in &surfaces {
+        let Some((region, _)) = regions.iter().find(|(_, region)| **region == place.region)
+        else {
+            continue;
+        };
+        if parent.is_some_and(|parent| {
+            parent.parent() == region || !regions.contains(parent.parent())
+        }) {
+            continue;
+        }
+        let mut surface = commands.entity(surface);
+        surface.insert(ChildOf(region));
+        if !stacking_root {
+            surface.insert(GlobalZIndex(0));
+        }
+    }
+}
+
+fn order_surfaces(
+    mut regions: Query<&mut Children, (With<HudRegion>, Changed<Children>)>,
+    places: Query<&HudPlace>,
+) {
+    let order = |surface: &Entity| places.get(*surface).map_or(0, |place| place.order);
+    for mut children in &mut regions {
+        // A write marks the list changed, so an ordered list stays untouched.
+        if !children.is_sorted_by_key(order) {
+            children.sort_by_key(order);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.add_plugins(HudLayoutPlugin::new(Startup));
+        app
+    }
+
+    fn region(app: &mut App, wanted: HudRegion) -> Entity {
+        let world = app.world_mut();
+        world
+            .query::<(Entity, &HudRegion)>()
+            .iter(world)
+            .find(|(_, region)| **region == wanted)
+            .map(|(entity, _)| entity)
+            .expect("region exists")
+    }
+
+    #[test]
+    fn a_surface_becomes_a_child_of_its_region() {
+        let mut app = app();
+        let surface = app
+            .world_mut()
+            .spawn((Node::default(), HudPlace::at(HudRegion::LowerLeft)))
+            .id();
+        app.update();
+
+        let lower_left = region(&mut app, HudRegion::LowerLeft);
+        assert_eq!(
+            app.world().get::<ChildOf>(surface).map(ChildOf::parent),
+            Some(lower_left)
+        );
+        assert_eq!(
+            app.world().get::<GlobalZIndex>(surface),
+            Some(&GlobalZIndex(0)),
+            "the surface keeps a root's z order"
+        );
+    }
+
+    #[test]
+    fn a_surface_keeps_its_own_global_z_index() {
+        let mut app = app();
+        let surface = app
+            .world_mut()
+            .spawn((
+                Node::default(),
+                GlobalZIndex(20),
+                HudPlace::at(HudRegion::TopBar),
+            ))
+            .id();
+        app.update();
+        assert_eq!(
+            app.world().get::<GlobalZIndex>(surface),
+            Some(&GlobalZIndex(20))
+        );
+    }
+
+    #[test]
+    fn surfaces_of_a_region_follow_their_order() {
+        let mut app = app();
+        let place = HudPlace::at(HudRegion::RightColumn);
+        let last = app.world_mut().spawn((Node::default(), place.order(2))).id();
+        let first = app.world_mut().spawn((Node::default(), place)).id();
+        let middle_a = app.world_mut().spawn((Node::default(), place.order(1))).id();
+        let middle_b = app.world_mut().spawn((Node::default(), place.order(1))).id();
+        app.update();
+        app.update();
+
+        let column = region(&mut app, HudRegion::RightColumn);
+        let children: Vec<Entity> = app
+            .world()
+            .get::<Children>(column)
+            .expect("surfaces placed")
+            .iter()
+            .collect();
+        assert_eq!(children, vec![first, middle_a, middle_b, last]);
+    }
+
+    #[test]
+    fn an_ordered_region_is_not_written_again() {
+        let mut app = app();
+        app.world_mut()
+            .spawn((Node::default(), HudPlace::at(HudRegion::RightColumn)));
+        app.update();
+        app.update();
+        let column = region(&mut app, HudRegion::RightColumn);
+        let before = app
+            .world()
+            .entity(column)
+            .get_ref::<Children>()
+            .expect("children")
+            .last_changed();
+        app.update();
+        let after = app
+            .world()
+            .entity(column)
+            .get_ref::<Children>()
+            .expect("children")
+            .last_changed();
+        assert_eq!(before, after);
+    }
+
+    #[test]
+    fn a_surface_moves_when_its_place_names_another_region() {
+        let mut app = app();
+        let surface = app
+            .world_mut()
+            .spawn((Node::default(), HudPlace::at(HudRegion::RightMenus)))
+            .id();
+        app.update();
+        app.world_mut()
+            .get_mut::<HudPlace>(surface)
+            .expect("place")
+            .region = HudRegion::LeftStack;
+        app.update();
+        let left_stack = region(&mut app, HudRegion::LeftStack);
+        assert_eq!(
+            app.world().get::<ChildOf>(surface).map(ChildOf::parent),
+            Some(left_stack)
+        );
+    }
+
+    #[test]
+    fn a_surface_under_another_parent_stays_there() {
+        let mut app = app();
+        let parent = app.world_mut().spawn(Node::default()).id();
+        let surface = app
+            .world_mut()
+            .spawn((
+                Node::default(),
+                HudPlace::at(HudRegion::Centre),
+                ChildOf(parent),
+            ))
+            .id();
+        app.update();
+        assert_eq!(
+            app.world().get::<ChildOf>(surface).map(ChildOf::parent),
+            Some(parent)
+        );
+    }
+
+    #[test]
+    fn a_surface_without_the_grid_stays_a_root() {
+        let mut app = App::new();
+        app.add_systems(Update, (place_surfaces, order_surfaces).chain());
+        let surface = app
+            .world_mut()
+            .spawn((Node::default(), HudPlace::at(HudRegion::Centre)))
+            .id();
+        app.update();
+        assert!(app.world().get::<ChildOf>(surface).is_none());
+    }
+
+    /// Each feature spawns alone into the grid. Without one feature, the
+    /// regions and the surfaces of the other features stay in place.
+    #[test]
+    fn omitting_a_feature_leaves_the_regions_and_the_other_features() {
+        use crate::hud;
+
+        let features: [(&str, fn(&mut App)); 8] = [
+            ("help bar", |app| {
+                app.add_systems(Startup, hud::menu_help_bar::spawn_menu_help_bar);
+            }),
+            ("network", |app| {
+                app.add_plugins(hud::network_status::NetworkStatusPlugin::new(Startup));
+            }),
+            ("chat stack", |app| {
+                app.add_systems(Startup, hud::spawn_bottom_left_stack);
+            }),
+            ("target", |app| {
+                app.add_systems(Startup, hud::target_panel::spawn_target_panel);
+            }),
+            ("party", |app| {
+                app.add_systems(Startup, hud::party_frame::spawn_party_frames);
+            }),
+            ("menu", |app| {
+                app.add_systems(Startup, hud::menu::spawn_main_menu);
+            }),
+            ("status", |app| {
+                app.add_systems(Startup, hud::status_panel::spawn_status_panel);
+            }),
+            ("dialog", |app| {
+                app.add_systems(Startup, hud::dialog::spawn_dialog_panel);
+            }),
+        ];
+        let feature_app = || {
+            let mut app = app();
+            app.init_resource::<Assets<Image>>()
+                .init_resource::<Time>()
+                .init_resource::<crate::snapshot::SceneState>();
+            app
+        };
+        // Surfaces per region with the given feature left out.
+        let placed = |omitted: Option<usize>| {
+            let mut app = feature_app();
+            for (index, (_, add)) in features.iter().enumerate() {
+                if Some(index) != omitted {
+                    add(&mut app);
+                }
+            }
+            app.update();
+            app.update();
+            let world = app.world_mut();
+            assert_eq!(
+                world.query::<&HudRegion>().iter(world).count(),
+                HudRegion::ALL.len()
+            );
+            let mut counts = std::collections::BTreeMap::new();
+            let mut surfaces =
+                world.query_filtered::<(&HudPlace, &ChildOf), Without<HudLayoutNode>>();
+            for (place, parent) in surfaces.iter(world) {
+                assert_eq!(
+                    world.get::<HudRegion>(parent.parent()),
+                    Some(&place.region),
+                    "each surface is a child of its region"
+                );
+                *counts.entry(format!("{:?}", place.region)).or_insert(0usize) += 1;
+            }
+            let roots = world
+                .query_filtered::<(), (With<HudPlace>, Without<ChildOf>)>()
+                .iter(world)
+                .count();
+            assert_eq!(roots, 0, "no surface stays outside the grid");
+            counts
+        };
+        let total = |counts: &std::collections::BTreeMap<String, usize>| -> usize {
+            counts.values().sum()
+        };
+
+        let all = placed(None);
+        for (index, (name, _)) in features.iter().enumerate() {
+            let without = placed(Some(index));
+            assert!(total(&without) < total(&all), "{name} places a surface");
+            for (region, count) in &without {
+                assert!(count <= &all[region], "{name} is independent of {region}");
+            }
+            let lost: usize = all
+                .iter()
+                .map(|(region, count)| count - without.get(region).copied().unwrap_or(0))
+                .sum();
+            let alone = {
+                let mut app = feature_app();
+                (features[index].1)(&mut app);
+                app.update();
+                app.update();
+                let world = app.world_mut();
+                world
+                    .query_filtered::<(), (With<HudPlace>, Without<HudLayoutNode>)>()
+                    .iter(world)
+                    .count()
+            };
+            assert_eq!(lost, alone, "only the surfaces of {name} are gone");
+        }
+    }
+
+    /// An app that runs the Bevy UI layout on a 1280 by 720 target without a
+    /// window.
+    fn laid_out_app(ui_scale: f32) -> App {
+        use bevy::app::{HierarchyPropagatePlugin, PropagateSet, TaskPoolPlugin};
+        use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
+        use bevy::ui::update::propagate_ui_target_cameras;
+        use bevy::ui::ui_surface::UiSurface;
+        use bevy::ui::{
+            sync_font_size_to_em_size, ui_layout_system, ComputedUiRenderTargetInfo,
+            ComputedUiTargetCamera,
+        };
+
+        let mut app = app();
+        app.add_plugins(TaskPoolPlugin::default())
+            .add_plugins(HierarchyPropagatePlugin::<ComputedUiTargetCamera>::new(PostUpdate))
+            .add_plugins(HierarchyPropagatePlugin::<ComputedUiRenderTargetInfo>::new(PostUpdate))
+            .insert_resource(UiScale(ui_scale))
+            .insert_resource(bevy::text::RemSize(crate::hud::style::ROOT_SIZE))
+            .init_resource::<UiSurface>()
+            .init_resource::<bevy::text::TextPipeline>()
+            .init_resource::<bevy::text::FontCx>()
+            .init_resource::<bevy::text::ScaleCx>()
+            .add_systems(
+                PostUpdate,
+                (
+                    ApplyDeferred,
+                    propagate_ui_target_cameras,
+                    sync_font_size_to_em_size,
+                    ui_layout_system,
+                )
+                    .chain(),
+            )
+            .configure_sets(
+                PostUpdate,
+                (
+                    PropagateSet::<ComputedUiTargetCamera>::default(),
+                    PropagateSet::<ComputedUiRenderTargetInfo>::default(),
+                )
+                    .after(propagate_ui_target_cameras)
+                    .before(ui_layout_system),
+            );
+        let size = UVec2::new(1280, 720);
+        app.world_mut().spawn((
+            Camera2d,
+            Camera {
+                computed: ComputedCameraValues {
+                    target_info: Some(RenderTargetInfo {
+                        physical_size: size,
+                        scale_factor: 1.0,
+                    }),
+                    ..default()
+                },
+                viewport: Some(Viewport {
+                    physical_size: size,
+                    ..default()
+                }),
+                ..default()
+            },
+        ));
+        app
+    }
+
+    fn panel(app: &mut App, place: HudPlace, width: f32, height: f32) -> Entity {
+        app.world_mut()
+            .spawn((
+                place,
+                Node {
+                    width: Val::Px(width),
+                    height: Val::Px(height),
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+            ))
+            .id()
+    }
+
+    /// The laid-out rectangle in target pixels.
+    fn rect(app: &App, entity: Entity) -> Rect {
+        let computed = app.world().get::<ComputedNode>(entity).expect("laid out");
+        let transform = app
+            .world()
+            .get::<UiGlobalTransform>(entity)
+            .expect("laid out");
+        Rect::from_center_size(transform.translation, computed.size())
+    }
+
+    fn settle(app: &mut App) {
+        for _ in 0..3 {
+            app.update();
+        }
+    }
+
+    #[test]
+    fn the_regions_keep_the_grid_margins() {
+        let mut app = laid_out_app(1.0);
+        settle(&mut app);
+        let top_bar = region(&mut app, HudRegion::TopBar);
+        let right = region(&mut app, HudRegion::RightColumn);
+        let lower_left = region(&mut app, HudRegion::LowerLeft);
+        let window = region(&mut app, HudRegion::Window);
+
+        let margin = space::MARGIN.pt();
+        let top_bar = rect(&app, top_bar);
+        assert_eq!(top_bar.min, Vec2::splat(margin));
+        assert_eq!(top_bar.max, Vec2::new(1280.0 - margin, margin + space::TOP_ROW.pt()));
+        let right = rect(&app, right);
+        assert_eq!(right.max, Vec2::new(1280.0 - margin, 720.0 - space::BOTTOM.pt()));
+        assert_eq!(right.width(), space::PANEL_WIDTH.pt());
+        let lower_left = rect(&app, lower_left);
+        assert_eq!(lower_left.min.x, margin);
+        assert_eq!(lower_left.max.y, 720.0 - space::BOTTOM.pt());
+        assert_eq!(
+            lower_left.max.x,
+            right.min.x - space::GUTTER.pt(),
+            "the left cell stops one gutter short of the right column"
+        );
+        assert_eq!(rect(&app, window), Rect::new(0.0, 0.0, 1280.0, 720.0));
+    }
+
+    #[test]
+    fn two_left_stack_windows_sit_side_by_side() {
+        let mut app = laid_out_app(1.0);
+        let place = HudPlace::at(HudRegion::LeftStack);
+        let first = panel(&mut app, place, 200.0, 120.0);
+        let second = panel(&mut app, place.order(1), 150.0, 80.0);
+        settle(&mut app);
+
+        let (first, second) = (rect(&app, first), rect(&app, second));
+        let top = space::BELOW_TOP_ROW.pt();
+        assert_eq!(first.min, Vec2::new(space::MARGIN.pt(), top));
+        assert_eq!(second.min, Vec2::new(first.max.x + space::GUTTER.pt(), top));
+        assert!(first.intersect(second).is_empty());
+    }
+
+    #[test]
+    fn right_column_panels_stack_up_from_the_bottom() {
+        let mut app = laid_out_app(1.0);
+        let place = HudPlace::at(HudRegion::RightColumn);
+        let party = panel(&mut app, place.order(1), 0.0, 40.0);
+        let target = panel(&mut app, place, 0.0, 30.0);
+        let menu = panel(&mut app, HudPlace::at(HudRegion::RightMenus), 300.0, 200.0);
+        for entity in [party, target] {
+            app.world_mut().get_mut::<Node>(entity).expect("node").width = Val::Auto;
+        }
+        settle(&mut app);
+
+        let target_panel = target;
+        let (party, target, menu) = (rect(&app, party), rect(&app, target), rect(&app, menu));
+        let right = 1280.0 - space::PANEL_COLUMN_RIGHT.pt();
+        assert_eq!(party.max, Vec2::new(right, 720.0 - space::BOTTOM.pt()));
+        assert_eq!(party.width(), space::PANEL_WIDTH.pt(), "panels take the column width");
+        assert_eq!(target.max.y, party.min.y - space::PANEL_COLUMN_GAP.pt());
+        assert_eq!(menu.max.x, right, "a wide menu grows to the left");
+        assert_eq!(menu.min.y, space::BELOW_TOP_ROW.pt());
+
+        // A hidden panel leaves no gap.
+        let hidden = panel(&mut app, place.order(1), 0.0, 50.0);
+        app.world_mut().get_mut::<Node>(hidden).expect("node").display = Display::None;
+        settle(&mut app);
+        assert_eq!(
+            rect(&app, target_panel).max.y,
+            party.min.y - space::PANEL_COLUMN_GAP.pt()
+        );
+    }
+
+    #[test]
+    fn the_top_bar_gives_the_help_bar_the_room_before_the_network_panel() {
+        let mut app = laid_out_app(1.0);
+        let place = HudPlace::at(HudRegion::TopBar);
+        let network = panel(&mut app, place.order(1), space::PANEL_WIDTH.pt(), 0.0);
+        let help = app
+            .world_mut()
+            .spawn((
+                place,
+                Node {
+                    flex_grow: 1.0,
+                    ..default()
+                },
+            ))
+            .id();
+        app.world_mut().get_mut::<Node>(network).expect("node").height = Val::Auto;
+        settle(&mut app);
+
+        let (help_rect, network_rect) = (rect(&app, help), rect(&app, network));
+        assert_eq!(help_rect.min, Vec2::splat(space::MARGIN.pt()));
+        assert_eq!(help_rect.height(), space::TOP_ROW.pt());
+        assert_eq!(network_rect.min.x, help_rect.max.x + space::GUTTER.pt());
+        assert_eq!(network_rect.max.x, 1280.0 - space::PANEL_COLUMN_RIGHT.pt());
+
+        // Without the help bar the network panel keeps its place.
+        app.world_mut().get_mut::<Node>(help).expect("node").display = Display::None;
+        settle(&mut app);
+        assert_eq!(rect(&app, network), network_rect);
+    }
+
+    #[test]
+    fn a_window_above_the_chat_stands_on_the_log_and_covers_the_tools() {
+        let mut app = laid_out_app(1.0);
+        let lower_left = HudPlace::at(HudRegion::LowerLeft);
+        let chat = panel(&mut app, lower_left.order(HudRegion::CHAT_ORDER), 600.0, 100.0);
+        let tools = panel(
+            &mut app,
+            lower_left.order(HudRegion::OVER_CHAT_ORDER),
+            80.0,
+            60.0,
+        );
+        let window = panel(&mut app, HudPlace::at(HudRegion::AboveChat), 300.0, 90.0);
+        settle(&mut app);
+
+        let (chat, tools, window) = (rect(&app, chat), rect(&app, tools), rect(&app, window));
+        assert_eq!(chat.max.y, 720.0 - space::BOTTOM.pt());
+        assert_eq!(tools.max.y, chat.min.y, "the tools keep their place");
+        assert_eq!(window.max.y, chat.min.y);
+        assert_eq!(window.min.x, space::MARGIN.pt());
+        assert!(!window.intersect(tools).is_empty());
+    }
+
+    #[test]
+    fn ui_scale_scales_the_grid() {
+        let mut app = laid_out_app(1.5);
+        let panel = panel(&mut app, HudPlace::at(HudRegion::LeftStack), 100.0, 40.0);
+        settle(&mut app);
+        let rect = rect(&app, panel);
+        // Layout rounds to whole target pixels.
+        let wanted = Vec2::new(space::MARGIN.pt(), space::BELOW_TOP_ROW.pt()) * 1.5;
+        assert!((rect.min - wanted).abs().max_element() <= 0.5, "{rect:?}");
+        assert_eq!(rect.size(), Vec2::new(150.0, 60.0));
+    }
+
+    #[test]
+    fn every_region_is_a_child_of_one_grid() {
+        let mut app = app();
+        app.update();
+        let world = app.world_mut();
+        let parents: std::collections::HashSet<Entity> = world
+            .query::<(&HudRegion, &ChildOf)>()
+            .iter(world)
+            .filter(|(region, _)| region.parent().is_none())
+            .map(|(_, parent)| parent.parent())
+            .collect();
+        assert_eq!(parents.len(), 1);
+        assert_eq!(
+            world.query::<&HudRegion>().iter(world).count(),
+            HudRegion::ALL.len()
+        );
+        let root = *parents.iter().next().expect("one grid");
+        assert_eq!(
+            world.get::<Node>(root).map(|node| node.display),
+            Some(Display::Grid)
+        );
+    }
+}

@@ -22,7 +22,7 @@ use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 
-use crate::hud::panel_column::{ColumnOverhang, ColumnPanel};
+use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::status_panel::job_abbrev;
 use crate::hud::style::{self, theme};
 use crate::hud::HudPanels;
@@ -495,17 +495,13 @@ pub fn spawn_party_frames(mut commands: Commands) {
                 PartyFrameRoot { party_no },
                 // Above the full-screen map, as on the reference.
                 GlobalZIndex(style::WINDOW_Z - 1),
-                ColumnPanel::ROSTER,
+                // Below the target panel. The player's own party is last.
+                HudPlace::at(HudRegion::RightColumn).order(3 - party_no as i8),
                 crate::hud::chrome::PanelChrome::TITLED,
-                ColumnOverhang {
-                    top: style::space::TITLE_PROTRUSION.pt(),
-                },
                 Node {
-                    position_type: PositionType::Absolute,
-                    bottom: style::space::PANEL_COLUMN_BOTTOM.val(),
-                    right: style::space::PANEL_COLUMN_RIGHT.val(),
-                    // One column width with the target panel (kuluu-next-q7y.3).
-                    width: style::space::PANEL_WIDTH.val(),
+                    // The title stands above the frame; the margin keeps it
+                    // clear of the panel above.
+                    margin: UiRect::top(style::space::TITLE_PROTRUSION.val()),
                     flex_direction: FlexDirection::Column,
                     padding,
                     border: UiRect::all(Val::Px(1.0)),
@@ -2228,17 +2224,17 @@ mod tests {
     }
 
     #[test]
-    fn party_title_overhang_is_declared_to_the_column() {
+    fn a_party_title_keeps_clear_of_the_panel_above() {
         let mut app = App::new();
         app.add_systems(Startup, spawn_party_frames);
         app.update();
         let world = app.world_mut();
-        let overhangs: Vec<f32> = world
-            .query_filtered::<&ColumnOverhang, With<PartyFrameRoot>>()
+        let margins: Vec<Val> = world
+            .query_filtered::<&Node, With<PartyFrameRoot>>()
             .iter(world)
-            .map(|o| o.top)
+            .map(|node| node.margin.top)
             .collect();
-        assert_eq!(overhangs, vec![style::space::TITLE_PROTRUSION.pt(); 3]);
+        assert_eq!(margins, vec![style::space::TITLE_PROTRUSION.val(); 3]);
         let titles: Vec<Entity> = world
             .query_filtered::<&ChildOf, With<PartyTitle>>()
             .iter(world)

@@ -1,5 +1,6 @@
 use bevy::prelude::*;
 
+use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::style::{self, theme};
 use crate::snapshot::SceneState;
 
@@ -238,14 +239,11 @@ fn spawn_network_status(mut commands: Commands) {
             crate::components::InGameEntity,
             NetworkStatusPanel,
             crate::hud::chrome::PanelChrome::FOLLOWS_HELP_BAR,
+            // The reference frames Network beside Help, at the end of the row.
+            HudPlace::at(HudRegion::TopBar).order(1),
             Node {
-                position_type: PositionType::Absolute,
-                // Right column, top row: the reference frames Network beside
-                // Help with one gutter between them (kuluu-next-q7y.3).
-                top: style::space::MARGIN.val(),
-                right: style::space::PANEL_COLUMN_RIGHT.val(),
                 width: style::space::PANEL_WIDTH.val(),
-                height: style::space::TOP_ROW.val(),
+                flex_shrink: 0.0,
                 padding: UiRect::axes(Val::Px(2.0), Val::Px(0.0)),
                 overflow: Overflow::clip(),
                 border: UiRect::all(Val::Px(1.0)),
@@ -617,12 +615,14 @@ mod tests {
         }
     }
 
-    /// Help and Network share the top row on one grid: same top and height,
-    /// Network in the right column, and one gutter between them
-    /// (docs/hud-reference-baseline.md, kuluu-next-q7y.3).
+    /// Help and Network share the top row: the help bar fills it and Network
+    /// ends it at the column width (docs/hud-reference-baseline.md).
     #[test]
     fn help_bar_and_network_share_the_top_row_without_overlap() {
+        use crate::hud::layout::{HudLayoutPlugin, HudPlace, HudRegion};
+
         let mut app = App::new();
+        app.add_plugins(HudLayoutPlugin::new(Startup));
         app.add_systems(
             Startup,
             (
@@ -631,30 +631,33 @@ mod tests {
             ),
         );
         app.update();
+        app.update();
         let world = app.world_mut();
-        let net = world
-            .query_filtered::<&Node, With<NetworkStatusPanel>>()
+        let (net, net_node) = world
+            .query_filtered::<(Entity, &Node), With<NetworkStatusPanel>>()
             .single(world)
-            .unwrap()
-            .clone();
-        let help = world
-            .query_filtered::<&Node, With<crate::hud::menu_help_bar::MenuHelpBar>>()
+            .map(|(entity, node)| (entity, node.clone()))
+            .unwrap();
+        let (help, help_node) = world
+            .query_filtered::<(Entity, &Node), With<crate::hud::menu_help_bar::MenuHelpBar>>()
             .single(world)
-            .unwrap()
-            .clone();
-        assert_eq!(net.top, style::space::MARGIN.val());
-        assert_eq!(help.top, net.top);
-        assert_eq!(help.height, net.height);
-        assert_eq!(help.left, style::space::MARGIN.val());
-        assert_eq!(net.right, style::space::PANEL_COLUMN_RIGHT.val());
-        assert_eq!(net.width, style::space::PANEL_WIDTH.val());
+            .map(|(entity, node)| (entity, node.clone()))
+            .unwrap();
+        let (top_bar, row) = world
+            .query::<(Entity, &HudRegion, &Children)>()
+            .iter(world)
+            .find(|(_, region, _)| **region == HudRegion::TopBar)
+            .map(|(entity, _, children)| (entity, children.iter().collect::<Vec<_>>()))
+            .expect("top bar has surfaces");
+        assert_eq!(row, vec![help, net], "the help bar comes first");
+        assert_eq!(world.get::<HudPlace>(net).map(|p| p.region), Some(HudRegion::TopBar));
+        assert_eq!(help_node.flex_grow, 1.0, "the help bar fills the row");
+        assert_eq!(net_node.width, style::space::PANEL_WIDTH.val());
+        assert_eq!(net_node.flex_shrink, 0.0);
         assert_eq!(
-            help.right,
-            style::space::PANEL_COLUMN_RIGHT
-                .plus(style::space::PANEL_WIDTH)
-                .plus(style::space::GUTTER)
-                .val(),
-            "the help bar stops one gutter short of the network panel"
+            world.get::<Node>(top_bar).map(|node| node.column_gap),
+            Some(style::space::GUTTER.val()),
+            "one gutter separates them"
         );
     }
 }

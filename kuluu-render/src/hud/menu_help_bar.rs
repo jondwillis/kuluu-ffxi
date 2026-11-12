@@ -18,6 +18,7 @@ use crate::catalogue_panel_gate::CataloguePanelRequest;
 pub use marquee::MenuHelpScrollSet;
 
 use crate::hud::item_detail::{ItemMenuFocus, SortOptionId};
+use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu::{self, DynamicMenu, DynamicMenuAction};
 use crate::hud::style::{self, theme};
 use crate::input_mode::{InputMode, MenuKind, PassiveCursorFocus};
@@ -251,15 +252,11 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
             crate::components::InGameEntity,
             MenuHelpBar,
             crate::hud::chrome::PanelChrome::HELP_BAR,
+            HudPlace::at(HudRegion::TopBar),
             Node {
-                position_type: PositionType::Absolute,
-                top: style::space::MARGIN.val(),
-                left: style::space::MARGIN.val(),
-                right: style::space::PANEL_COLUMN_RIGHT
-                    .plus(style::space::PANEL_WIDTH)
-                    .plus(style::space::GUTTER)
-                    .val(),
-                height: style::space::TOP_ROW.val(),
+                // The bar takes the row that the network panel leaves.
+                flex_grow: 1.0,
+                min_width: Val::ZERO,
                 border: UiRect::all(Val::Px(1.0)),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Stretch,

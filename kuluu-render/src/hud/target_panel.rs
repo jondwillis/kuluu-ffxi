@@ -2,6 +2,7 @@ use bevy::prelude::*;
 use bevy::text::LineHeight;
 use kuluu_snapshot::{Entity as WireEntity, EntityKind, ReactorGoal};
 
+use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::style::{self, theme};
 use crate::lock_on::LockOn;
 use crate::scene::Target;
@@ -337,16 +338,12 @@ pub fn spawn_target_panel(mut commands: Commands) {
         .spawn((
             crate::components::InGameEntity,
             TargetPanel,
-            crate::hud::panel_column::ColumnPanel::TARGET,
+            HudPlace::at(HudRegion::RightColumn),
             crate::hud::chrome::PanelChrome::TITLED,
-            crate::hud::panel_column::ColumnOverhang {
-                top: style::space::TITLE_PROTRUSION.pt(),
-            },
             Node {
-                position_type: PositionType::Absolute,
-
-                right: style::space::PANEL_COLUMN_RIGHT.val(),
-                width: style::space::PANEL_WIDTH.val(),
+                // The title stands above the frame; the margin keeps it clear
+                // of the panel above.
+                margin: UiRect::top(style::space::TITLE_PROTRUSION.val()),
                 min_height: Val::Px(42.0),
                 padding: UiRect {
                     left: Val::Px(4.0),

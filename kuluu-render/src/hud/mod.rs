@@ -37,6 +37,7 @@ pub mod item_meta;
 pub mod item_screen;
 pub mod item_ui;
 pub mod key_item_detail;
+pub mod layout;
 pub mod list_view;
 mod exchange_panes;
 mod menu_cell_art;
@@ -56,7 +57,6 @@ pub mod menu_navigation;
 pub mod mesh_debug;
 pub mod network_status;
 pub mod overlay;
-pub mod panel_column;
 pub mod preparation_gauge;
 pub mod preparation_lifecycle;
 pub mod quick_action;
@@ -187,11 +187,8 @@ pub fn spawn_bottom_left_stack(
         .spawn((
             crate::components::InGameEntity,
             BottomLeftStack,
+            layout::HudPlace::at(layout::HudRegion::LowerLeft),
             Node {
-                position_type: PositionType::Absolute,
-
-                bottom: Val::Px(BOTTOM_LEFT_INSET_PX),
-                left: style::space::MARGIN.val(),
                 width: Val::Percent(50.0),
 
                 height: Val::Auto,
@@ -207,56 +204,63 @@ pub fn spawn_bottom_left_stack(
             chat_input::spawn_chat_input_as_child(p);
             chat_panel::spawn_chat_panels_as_children(p);
             chat_panel::spawn_chat_tab_bar_as_child(p);
+        });
 
-            p.spawn((
-                ChatTools,
-                Node {
-                    flex_direction: FlexDirection::Row,
-                    align_items: AlignItems::FlexStart,
-                    column_gap: Val::Px(4.0),
-                    ..default()
-                },
-            ))
-            .with_children(|row| {
-                row.spawn(Node {
-                    flex_direction: FlexDirection::Column,
-                    align_items: AlignItems::FlexStart,
-                    row_gap: Val::Px(4.0),
-                    ..default()
-                })
-                .with_children(|col| {
-                    #[cfg(not(target_arch = "wasm32"))]
-                    crate::minimap::spawn_minimap_as_child(col, &mut images);
+    // The tools stand on the chat log. A window on the log's top edge covers
+    // them, so they are a surface of their own.
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            ChatTools,
+            layout::HudPlace::at(layout::HudRegion::LowerLeft)
+                .order(layout::HudRegion::OVER_CHAT_ORDER),
+            Node {
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::FlexStart,
+                column_gap: Val::Px(4.0),
+                margin: UiRect::bottom(Val::Px(BOTTOM_LEFT_ROW_GAP_PX)),
+                ..default()
+            },
+        ))
+        .with_children(|row| {
+            row.spawn(Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::FlexStart,
+                row_gap: Val::Px(4.0),
+                ..default()
+            })
+            .with_children(|col| {
+                #[cfg(not(target_arch = "wasm32"))]
+                crate::minimap::spawn_minimap_as_child(col, &mut images);
 
-                    item_screen::spawn_item_detail_card_as_child(col, icon_placeholder);
+                item_screen::spawn_item_detail_card_as_child(col, icon_placeholder);
 
-                    col.spawn((
-                        item_screen::CompassClockCluster,
-                        Node {
-                            flex_direction: FlexDirection::Column,
-                            align_items: AlignItems::FlexStart,
-                            row_gap: Val::Px(4.0),
+                col.spawn((
+                    item_screen::CompassClockCluster,
+                    Node {
+                        flex_direction: FlexDirection::Column,
+                        align_items: AlignItems::FlexStart,
+                        row_gap: Val::Px(4.0),
+                        ..default()
+                    },
+                ))
+                .with_children(|cluster| {
+                    compass::spawn_compass_as_child(cluster);
+
+                    cluster
+                        .spawn(Node {
+                            flex_direction: FlexDirection::Row,
+                            align_items: AlignItems::Center,
+                            column_gap: Val::Px(4.0),
                             ..default()
-                        },
-                    ))
-                    .with_children(|cluster| {
-                        compass::spawn_compass_as_child(cluster);
-
-                        cluster
-                            .spawn(Node {
-                                flex_direction: FlexDirection::Row,
-                                align_items: AlignItems::Center,
-                                column_gap: Val::Px(4.0),
-                                ..default()
-                            })
-                            .with_children(|under| {
-                                vana_clock::spawn_vana_clock_as_child(under);
-                                weather_icon::spawn_weather_icon_as_child(under);
-                            });
-                    });
+                        })
+                        .with_children(|under| {
+                            vana_clock::spawn_vana_clock_as_child(under);
+                            weather_icon::spawn_weather_icon_as_child(under);
+                        });
                 });
-
             });
+
         });
 }
 
@@ -455,12 +459,6 @@ impl Plugin for HudPlugin {
             menu::refresh_dynamic_menu_rows.before(menu::update_main_menu),
         );
 
-        app.add_systems(
-            Update,
-            panel_column::layout_panel_column_system
-                .after(target_panel::update_target_panel_system),
-        );
-
         app.add_systems(Update, treasure_pool::update_treasure_pool);
 
         app.init_resource::<currencies::CurrencyViewport>()
@@ -566,6 +564,7 @@ impl Plugin for HudPlugin {
 /// tuple above sits at that limit, so the remaining spawners go in separate
 /// calls.
 pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut App, schedule: L) {
+    app.add_plugins(layout::HudLayoutPlugin::new(schedule.clone()));
     app.add_plugins(equipment_screen::EquipmentUiPlugin::new(schedule.clone()));
     app.add_plugins(menu_help_bar::MenuHelpBarPlugin::new(schedule.clone()));
     app.add_plugins(chat_mode_label::ChatModeLabelPlugin::new(schedule.clone()));

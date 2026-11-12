@@ -401,11 +401,8 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
             crate::components::InGameEntity,
             ItemWindowRoot,
             Pickable::IGNORE,
+            crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::LeftStack),
             Node {
-                position_type: PositionType::Absolute,
-                top: Val::Px(48.0),
-                left: Val::Px(16.0),
-                right: Val::Px(16.0),
                 align_items: AlignItems::FlexStart,
                 flex_direction: FlexDirection::Column,
                 row_gap: Val::Px(6.0),
@@ -423,10 +420,8 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
         .spawn((
             crate::components::InGameEntity,
             ItemOptionsRoot,
+            crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::RightMenus),
             Node {
-                position_type: PositionType::Absolute,
-                top: Val::Px(48.0),
-                right: Val::Px(8.0),
                 display: Display::None,
                 ..default()
             },

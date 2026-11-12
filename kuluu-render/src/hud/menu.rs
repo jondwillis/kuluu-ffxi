@@ -964,10 +964,8 @@ pub fn spawn_main_menu(mut commands: Commands) {
         .spawn((
             crate::components::InGameEntity,
             MainMenu,
+            crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::RightMenus),
             Node {
-                position_type: PositionType::Absolute,
-                top: crate::hud::style::space::BELOW_TOP_ROW.val(),
-                right: crate::hud::style::space::PANEL_COLUMN_RIGHT.val(),
                 display: Display::None,
                 ..default()
             },

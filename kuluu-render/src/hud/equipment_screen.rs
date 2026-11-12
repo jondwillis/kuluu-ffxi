@@ -285,11 +285,8 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
             crate::components::InGameEntity,
             EquipScreenRoot,
             GlobalZIndex(super::style::WINDOW_Z),
+            crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::LeftStack),
             Node {
-                position_type: PositionType::Absolute,
-                top: Val::Px(48.0),
-                left: crate::hud::style::space::MARGIN.val(),
-                right: crate::hud::style::space::MARGIN.val(),
                 max_width: Val::Px(STATUS_WIDTH + PANE_WIDTH * 2.0),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,

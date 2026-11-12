@@ -1290,12 +1290,12 @@ fn spell_row_color(selected: bool, dim: bool, manual_moving: bool) -> Color {
     }
 }
 
-// Party A owns the local actor's window. Geometry is completed physical layout; overhang is logical.
+// Party A owns the local actor's window. Geometry is completed physical layout.
+// The result is the top of the title, which stands above the frame.
 fn self_window_top(
     node: &Node,
     computed: &ComputedNode,
     transform: &UiGlobalTransform,
-    overhang: &super::panel_column::ColumnOverhang,
     visibility: &Visibility,
     inherited: &InheritedVisibility,
 ) -> Option<f32> {
@@ -1310,11 +1310,10 @@ fn self_window_top(
         || !size.is_finite()
         || !size.cmpgt(Vec2::ZERO).all()
         || !center.is_finite()
-        || !overhang.top.is_finite()
     {
         return None;
     }
-    let top = (center.y - size.y * 0.5) * scale - overhang.top.max(0.0);
+    let top = (center.y - size.y * 0.5) * scale - style::space::TITLE_PROTRUSION.pt();
     top.is_finite().then_some(top)
 }
 
@@ -1337,7 +1336,6 @@ fn paint(
             &Node,
             &ComputedNode,
             &UiGlobalTransform,
-            &super::panel_column::ColumnOverhang,
             &Visibility,
             &InheritedVisibility,
         ),
@@ -1385,11 +1383,11 @@ fn paint(
         None
     } else {
         let mut candidates = self_panels.iter().filter_map(
-            |(root, node, computed, transform, overhang, visibility, inherited)| {
+            |(root, node, computed, transform, visibility, inherited)| {
                 if root.party_no != 0 {
                     return None;
                 }
-                self_window_top(node, computed, transform, overhang, visibility, inherited)
+                self_window_top(node, computed, transform, visibility, inherited)
             },
         );
         let first = candidates.next();
@@ -3012,9 +3010,6 @@ pub(super) mod tests {
             UiGlobalTransform::from(bevy::math::Affine2::from_translation(Vec2::new(
                 1208.0, 688.0,
             ))),
-            super::super::panel_column::ColumnOverhang {
-                top: style::space::TITLE_PROTRUSION.pt(),
-            },
             Visibility::Inherited,
             InheritedVisibility::VISIBLE,
         ));
@@ -4439,7 +4434,7 @@ pub(super) mod tests {
             let world = app.world_mut();
             let mut q = world.query_filtered::<(
                 &Node,
-                Option<&super::super::panel_column::ColumnPanel>,
+                Option<&super::super::layout::HudPlace>,
                 Option<&super::super::menu::MainMenu>,
             ), With<CataloguePanel>>();
             assert!(q
@@ -4532,9 +4527,6 @@ pub(super) mod tests {
             .world_mut()
             .spawn((
                 super::super::party_frame::PartyFrameRoot { party_no: 0 },
-                super::super::panel_column::ColumnOverhang {
-                    top: style::space::TITLE_PROTRUSION.pt(),
-                },
                 Node::default(),
                 ComputedNode {
                     size: Vec2::new(112.0, 32.0),
@@ -4586,18 +4578,6 @@ pub(super) mod tests {
             );
         }
         app.world_mut()
-            .entity_mut(solo)
-            .remove::<super::super::panel_column::ColumnOverhang>();
-        app.update();
-        assert_counter(&mut app, None);
-        app.world_mut()
-            .entity_mut(solo)
-            .insert(super::super::panel_column::ColumnOverhang {
-                top: style::space::TITLE_PROTRUSION.pt(),
-            });
-        app.update();
-        assert_counter(&mut app, Some(expected));
-        app.world_mut()
             .resource_mut::<CatalogueChatAnchor>()
             .geometry = None;
         app.update();
@@ -4614,9 +4594,6 @@ pub(super) mod tests {
         let transform = UiGlobalTransform::from(bevy::math::Affine2::from_translation(Vec2::new(
             2416.0, 1376.0,
         )));
-        let overhang = super::super::panel_column::ColumnOverhang {
-            top: style::space::TITLE_PROTRUSION.pt(),
-        };
         for scale in [0.0, -1.0, f32::NAN, f32::INFINITY] {
             let computed = ComputedNode {
                 size: Vec2::new(224.0, 64.0),
@@ -4627,7 +4604,6 @@ pub(super) mod tests {
                 &node,
                 &computed,
                 &transform,
-                &overhang,
                 &Visibility::Inherited,
                 &InheritedVisibility::VISIBLE
             )
@@ -4643,7 +4619,6 @@ pub(super) mod tests {
                 &node,
                 &computed,
                 &transform,
-                &overhang,
                 &Visibility::Inherited,
                 &InheritedVisibility::VISIBLE
             )

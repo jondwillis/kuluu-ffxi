@@ -20,7 +20,8 @@ use bevy::text::LineHeight;
 use bevy::ui_widgets::Button;
 use kuluu_snapshot::DialogState;
 
-use crate::hud::chat_panel::{ChatPanel, ChatPromptLine, HeldChatLine};
+use crate::hud::chat_panel::{ChatPromptLine, HeldChatLine};
+use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::dialog::{
     chat_and_query_frame, mog_house_menu_frame, CentredDialogScope, DialogChoiceButton,
     MogHouseMenuOwned,
@@ -37,14 +38,11 @@ use crate::ui_element_atlas::{
 /// Row slots the selection window draws. A longer selection scrolls.
 pub const QUERY_VISIBLE_ROWS: usize = 3;
 
-// The selection window in reference pixels at 1280x720, measured from
-// reference-v1/11-advance.png: the body spans x 16..=381, with its top rule
-// on row 545 and its bottom rule on row 630, five rows above the chat log's
-// top rule. A two-row selection keeps this height (22-set-enter.png).
-const WINDOW_LEFT_PX: f32 = style::space::MARGIN.pt();
+// The selection window in reference pixels at 1280x720. The reference body
+// starts at the left margin, and its bottom rule is five rows above the chat
+// log's top rule. A two-row selection keeps this height.
 const WINDOW_SIZE: Vec2 = Vec2::new(366.0, 87.0);
-/// Rows between the window's box and the chat log's box. The window follows
-/// the log's top edge as the log grows.
+/// Rows between the window's box and the chat log's box.
 const CHAT_GAP_PX: f32 = 2.0;
 /// The window frame's edge; absolute children are placed inside it.
 const BORDER_PX: f32 = 1.0;
@@ -102,7 +100,6 @@ impl Plugin for BaselineEventDialogPlugin {
                     publish_prompt_line.before(crate::hud::chat_panel::update_chat_panel),
                     load_event_query_pointer,
                     update_event_query_window,
-                    place_event_query_window,
                     animate_event_query_pointer,
                 )
                     .chain()
@@ -219,10 +216,9 @@ fn line_text(text_px: f32) -> impl Bundle {
 
 pub fn spawn_event_query_window(mut commands: Commands) {
     let (mut node, fill, chrome) = crate::hud::chrome::menu_frame();
-    node.position_type = PositionType::Absolute;
-    node.left = Val::Px(WINDOW_LEFT_PX);
     node.width = Val::Px(WINDOW_SIZE.x);
     node.height = Val::Px(WINDOW_SIZE.y);
+    node.margin = UiRect::bottom(Val::Px(CHAT_GAP_PX));
     node.padding = UiRect::ZERO;
     node.flex_direction = FlexDirection::Row;
     node.justify_content = JustifyContent::FlexEnd;
@@ -231,6 +227,8 @@ pub fn spawn_event_query_window(mut commands: Commands) {
         .spawn((
             crate::components::InGameEntity,
             EventQueryWindow,
+            // The window stands on the chat log and follows its top edge.
+            HudPlace::at(HudRegion::AboveChat),
             node,
             fill,
             chrome,
@@ -469,33 +467,6 @@ fn update_event_query_window(
             dialog.choices.len(),
             QUERY_VISIBLE_ROWS,
         );
-    }
-}
-
-/// Keeps the window's bottom edge [`CHAT_GAP_PX`] above the chat log. It reads
-/// the log's last layout, so the window follows a growing log one frame late.
-fn place_event_query_window(
-    panels: Query<
-        (&Node, &ComputedNode, &UiGlobalTransform),
-        (With<ChatPanel>, Without<EventQueryWindow>),
-    >,
-    mut windows: Query<&mut Node, With<EventQueryWindow>>,
-) {
-    let chat_top = panels
-        .iter()
-        .filter(|(node, _, _)| node.display != Display::None)
-        .map(|(_, computed, transform)| {
-            (transform.translation.y - computed.size().y / 2.0) * computed.inverse_scale_factor()
-        })
-        .reduce(f32::min);
-    let Some(chat_top) = chat_top else {
-        return;
-    };
-    let top = Val::Px((chat_top - CHAT_GAP_PX - WINDOW_SIZE.y).round());
-    for mut window in &mut windows {
-        if window.top != top {
-            window.top = top;
-        }
     }
 }
 
@@ -954,7 +925,7 @@ mod tests {
         let shown = |app: &mut App| -> usize {
             let world = app.world_mut();
             world
-                .query::<(&ChatPanel, &chat_panel::ChatPanelDecay)>()
+                .query::<(&chat_panel::ChatPanel, &chat_panel::ChatPanelDecay)>()
                 .iter(world)
                 .find(|(panel, _)| panel.kind == chat_panel::ChatKind::Social)
                 .map(|(_, decay)| decay.shown_rows)
