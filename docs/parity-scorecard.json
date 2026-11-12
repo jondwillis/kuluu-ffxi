@@ -2983,9 +2983,9 @@
   {
    "family": "menus-level-2",
    "scenario": "Left on an expanded action-menu submenu goes back one level",
-   "status": "different",
-   "bead": "kuluu-next-zdd.32.27",
-   "evidence": "Reference trial ref-qa1 and user report, 2026-11-12 (Bead description)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Implementer paired trial reference-v85 and native-v216 (kuluu-next-zdd.32.27 close record, commit 24053c4); not re-run by the survey"
   },
   {
    "family": "menus-level-2",
