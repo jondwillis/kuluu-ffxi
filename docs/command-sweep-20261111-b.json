@@ -1,0 +1,1147 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-1yjl.15",
+ "scope": "Second paired slash-command sweep: 59 names found by a string scan of the October game binary and absent from docs/command-sweep-20261111.json, with a short text argument for chat commands. Outdoors, no target, no party, no linkshell.",
+ "reference": {
+  "commit": "feca21f0",
+  "game": "30261006_0",
+  "profile": "baseline",
+  "character": "Surveyref"
+ },
+ "native": {
+  "commit": "82ddb9c plus uncommitted edits from another session",
+  "menu_profile": "baseline",
+  "character": "Surveynat"
+ },
+ "limits": [
+  "One trial per command. /invisible and /playlog were sent twice.",
+  "Native chat text was read from frame strips, three lines per frame; reference text is the adapter chat log with stripped control bytes.",
+  "Reference /invisible set the Invisible status both times; /online restored it. /scu registered an empty search comment and /propose opened a poll on the reference character.",
+  "Excluded: /logout, /shutdown, /pol, /sd, /wait, /tell, /anon.",
+  "Frames are in the ignored artifacts/parity-survey-20261111 trial directories ref-f1 and nat-f1."
+ ],
+ "rows": [
+  {
+   "command": "/acmd",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "frames": "b000.png"
+  },
+  {
+   "command": "/ae",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      157,
+      ">> /ae"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "frames": "b001.png"
+  },
+  {
+   "command": "/ag",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "frames": "b002.png"
+  },
+  {
+   "command": "/aj",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      157,
+      ">> /aj"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "frames": "b003.png"
+  },
+  {
+   "command": "/aoe",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      121,
+      "Area of effect display off"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "frames": "b004.png"
+  },
+  {
+   "command": "/blist",
+   "reference": {
+    "menu": "blklist",
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "frames": "b005.png"
+  },
+  {
+   "command": "/bmap",
+   "reference": {
+    "menu": "cnqframe",
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.6",
+   "frames": "b006.png"
+  },
+  {
+   "command": "/breakli",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "frames": "b007.png"
+  },
+  {
+   "command": "/breaklinkpearl",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "frames": "b008.png"
+  },
+  {
+   "command": "/breaklinkshell",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "frames": "b009.png"
+  },
+  {
+   "command": "/cm",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      157,
+      "(chatmode : /say )"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "frames": "b010.png"
+  },
+  {
+   "command": "/cmap",
+   "reference": {
+    "menu": "cnqframe",
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.6",
+   "frames": "b011.png"
+  },
+  {
+   "command": "/colmap",
+   "reference": {
+    "menu": "cnqframe",
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.6",
+   "frames": "b012.png"
+  },
+  {
+   "command": "/deliverybox",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      157,
+      ">> /deliverybox"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.8",
+   "frames": "b013.png"
+  },
+  {
+   "command": "/echo survey line",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      206,
+      "survey line"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "same text or same first-level window"
+   },
+   "status": "matched",
+   "bead": null,
+   "frames": "b014.png"
+  },
+  {
+   "command": "/em tests the list.",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      7,
+      "Surveyref tests the list."
+     ],
+     [
+      15,
+      "urveynattests the list.\n"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "same text or same first-level window"
+   },
+   "status": "matched",
+   "bead": null,
+   "frames": "b015.png"
+  },
+  {
+   "command": "/emote tests the list.",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      7,
+      "Surveyref tests the list."
+     ],
+     [
+      15,
+      "urveynattests the list.\n"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "same text or same first-level window"
+   },
+   "status": "matched",
+   "bead": null,
+   "frames": "b016.png"
+  },
+  {
+   "command": "/flist",
+   "reference": {
+    "menu": "friend",
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "frames": "b017.png"
+  },
+  {
+   "command": "/helpdesk",
+   "reference": {
+    "menu": "faqsub",
+    "lines": []
+   },
+   "native": {
+    "input_mode": "menu",
+    "chat": "same text or same first-level window"
+   },
+   "status": "matched",
+   "bead": null,
+   "frames": "b018.png"
+  },
+  {
+   "command": "/inv",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "frames": "b019.png"
+  },
+  {
+   "command": "/invisible",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      121,
+      "yYour Friend List online status has been changed to \"Invisible.\"1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "frames": "b020.png"
+  },
+  {
+   "command": "/invisible",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      121,
+      "yYour Friend List online status has been changed to \"Invisible.\"1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "frames": "b021.png"
+  },
+  {
+   "command": "/l2 hello",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      213,
+      "[2]<Surveyref> hello"
+     ],
+     [
+      123,
+      "{You do not have a linkshell item equipped.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "chat",
+    "chat": "text stays in the chat input"
+   },
+   "status": "different",
+   "bead": "kuluu-next-1yjl.17",
+   "frames": "b022.png"
+  },
+  {
+   "command": "/linkshell hello",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      6,
+      "[1]<Surveyref> hello"
+     ],
+     [
+      123,
+      "{You do not have a linkshell item equipped.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "chat",
+    "chat": "text stays in the chat input"
+   },
+   "status": "different",
+   "bead": "kuluu-next-1yjl.17",
+   "frames": "b023.png"
+  },
+  {
+   "command": "/linkshell2 hello",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      213,
+      "[2]<Surveyref> hello"
+     ],
+     [
+      123,
+      "{You do not have a linkshell item equipped.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "chat",
+    "chat": "text stays in the chat input"
+   },
+   "status": "different",
+   "bead": "kuluu-next-1yjl.17",
+   "frames": "b024.png"
+  },
+  {
+   "command": "/linkshell2mes",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      123,
+      "No linkshell items equipped."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "frames": "b025.png"
+  },
+  {
+   "command": "/linkshellmes",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      123,
+      "No linkshell items equipped."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "frames": "b026.png"
+  },
+  {
+   "command": "/localsettings",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      157,
+      ">> /localsettings"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "frames": "b027.png"
+  },
+  {
+   "command": "/ls2mes",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      123,
+      "No linkshell items equipped."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "frames": "b028.png"
+  },
+  {
+   "command": "/lsmes",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      123,
+      "No linkshell items equipped."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "frames": "b029.png"
+  },
+  {
+   "command": "/makeli",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "frames": "b030.png"
+  },
+  {
+   "command": "/makeli2",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "frames": "b031.png"
+  },
+  {
+   "command": "/makelinkpearl",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "frames": "b032.png"
+  },
+  {
+   "command": "/makelinkpearl2",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "frames": "b033.png"
+  },
+  {
+   "command": "/makelinkshell",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "frames": "b034.png"
+  },
+  {
+   "command": "/makelinkshell2",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "frames": "b035.png"
+  },
+  {
+   "command": "/me tests the list.",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "unknown command line; reference prints nothing"
+   },
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "frames": "b036.png"
+  },
+  {
+   "command": "/message",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "unknown command line; reference prints nothing"
+   },
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "frames": "b037.png"
+  },
+  {
+   "command": "/mlist",
+   "reference": {
+    "menu": "scresult",
+    "lines": [
+     [
+      121,
+      "Search result: 0 people found in all known areas."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "frames": "b038.png"
+  },
+  {
+   "command": "/party hello",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      5,
+      "(Surveyref) hello"
+     ],
+     [
+      123,
+      "{There are no party members.1"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "(Surveynat) hello; no 'There are no party members.' line"
+   },
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "frames": "b039.png"
+  },
+  {
+   "command": "/pcmd",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/partycmd usage line; reference prints nothing"
+   },
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "frames": "b040.png"
+  },
+  {
+   "command": "/playlog",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      139,
+      "Total time played is: 2 days, 1 hour, 10 minutes and 14 seconds."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "frames": "b041.png"
+  },
+  {
+   "command": "/playlog",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      139,
+      "Total time played is: 2 days, 1 hour, 10 minutes and 17 seconds."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "frames": "b042.png"
+  },
+  {
+   "command": "/prcmd",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "frames": "b043.png"
+  },
+  {
+   "command": "/propose",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      9,
+      ""
+     ],
+     [
+      9,
+      "\turveyrefs proposal to all (cast vote with command: \"/vote ?\"): "
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "frames": "b044.png"
+  },
+  {
+   "command": "/rec",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "frames": "b045.png"
+  },
+  {
+   "command": "/rlist",
+   "reference": {
+    "menu": "scresult",
+    "lines": [
+     [
+      121,
+      "Search result: 0 people found in all known areas."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "frames": "b046.png"
+  },
+  {
+   "command": "/rmap",
+   "reference": {
+    "menu": "cnqframe",
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.6",
+   "frames": "b047.png"
+  },
+  {
+   "command": "/say hello",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      1,
+      "Surveyref : hello"
+     ],
+     [
+      9,
+      "urveynat: hello\n"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "same text or same first-level window"
+   },
+   "status": "matched",
+   "bead": null,
+   "frames": "b048.png"
+  },
+  {
+   "command": "/sc",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      157,
+      ">> /sc"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "frames": "b049.png"
+  },
+  {
+   "command": "/scu",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      121,
+      "Registration successful."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "frames": "b050.png"
+  },
+  {
+   "command": "/sea",
+   "reference": {
+    "menu": "scresult",
+    "lines": [
+     [
+      121,
+      "Search result: 2 people found in this area."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7",
+   "frames": "b051.png"
+  },
+  {
+   "command": "/sendpost",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      157,
+      ">> /sendpost"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.8",
+   "frames": "b052.png"
+  },
+  {
+   "command": "/servmes",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      200,
+      "<<< Welcome to Nameless! >>>"
+     ],
+     [
+      200,
+      "Please visit https://github.com/LandSandBoat/server for the latest information on the project.\n"
+     ],
+     [
+      200,
+      "Thank you, and we hope you enjoy sailing the sands!"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "frames": "b053.png"
+  },
+  {
+   "command": "/sh hello",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      2,
+      "Surveyref : hello"
+     ],
+     [
+      10,
+      "urveynat: hello\n"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "sent and received; shout colour differs"
+   },
+   "status": "different",
+   "bead": "kuluu-next-iaz9",
+   "frames": "b054.png"
+  },
+  {
+   "command": "/shout hello",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      2,
+      "Surveyref : hello"
+     ],
+     [
+      10,
+      "urveynat: hello\n"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "sent and received; shout colour differs"
+   },
+   "status": "different",
+   "bead": "kuluu-next-iaz9",
+   "frames": "b055.png"
+  },
+  {
+   "command": "/smes",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      200,
+      "<<< Welcome to Nameless! >>>"
+     ],
+     [
+      200,
+      "Please visit https://github.com/LandSandBoat/server for the latest information on the project.\n"
+     ],
+     [
+      200,
+      "Thank you, and we hope you enjoy sailing the sands!"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "frames": "b056.png"
+  },
+  {
+   "command": "/unity hello",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      211,
+      "{Surveyref} hello"
+     ],
+     [
+      123,
+      "{You are not participating in Unity chat."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "eight box glyphs"
+   },
+   "status": "different",
+   "bead": "kuluu-next-1yjl.18",
+   "frames": "b057.png"
+  },
+  {
+   "command": "/vol",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      157,
+      ">> /vol"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "<alias target>: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "frames": "b058.png"
+  },
+  {
+   "command": "/yell hello",
+   "reference": {
+    "menu": null,
+    "lines": [
+     [
+      3,
+      "Surveyref[NSandOria]: hello"
+     ]
+    ]
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "/yell: not supported yet"
+   },
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.19",
+   "frames": "b059.png"
+  },
+  {
+   "command": "/yl hello",
+   "reference": {
+    "menu": null,
+    "lines": []
+   },
+   "native": {
+    "input_mode": "world",
+    "chat": "unknown command line; reference prints nothing"
+   },
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "frames": "b060.png"
+  }
+ ]
+}

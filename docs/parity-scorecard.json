@@ -1873,6 +1873,419 @@
    "status": "unverified",
    "bead": "kuluu-next-1gsb",
    "evidence": "none"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/acmd, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ae, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ag, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/aj, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/aoe, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/blist, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bmap, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.6",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/breakli, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/breaklinkpearl, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/breaklinkshell, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/cm, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/cmap, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.6",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/colmap, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.6",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/deliverybox, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.8",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/echo survey line, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/em tests the list., outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/emote tests the list., outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/flist, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/helpdesk, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/inv, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/invisible, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/l2 hello, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.17",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/linkshell hello, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.17",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/linkshell2 hello, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.17",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/linkshell2mes, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/linkshellmes, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/localsettings, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ls2mes, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/lsmes, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/makeli, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/makeli2, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/makelinkpearl, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/makelinkpearl2, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/makelinkshell, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/makelinkshell2, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/me tests the list., outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/message, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mlist, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/party hello, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/pcmd, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/playlog, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/prcmd, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/propose, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/rec, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/rlist, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/rmap, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.6",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/say hello, outdoors, no party or linkshell",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sc, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/scu, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.5",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sea, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sendpost, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.8",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/servmes, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/sh hello, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/shout hello, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/smes, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/unity hello, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.18",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/vol, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/yell hello, outdoors, no party or linkshell",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.19",
+   "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/yl hello, outdoors, no party or linkshell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/command-sweep-20261111-b.json"
   }
  ]
 }
