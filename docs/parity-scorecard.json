@@ -2471,10 +2471,31 @@
   },
   {
    "family": "combat",
-   "scenario": "Level-up line and effect",
+   "scenario": "Level-up line text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-n1 and nat-o1, 2026-11-11 (kuluu-next-f6s0.19 comments)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Level-up effect and colour of the line",
    "status": "unverified",
    "bead": "kuluu-next-ewrr",
    "evidence": "none"
+  },
+  {
+   "family": "combat",
+   "scenario": "Too-far-away line text",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "Survey trials ref-n1 and nat-o1, 2026-11-11 (kuluu-next-f6s0.19 comments)"
+  },
+  {
+   "family": "combat",
+   "scenario": "HUD panels while engaged: self gauge",
+   "status": "different",
+   "bead": "kuluu-next-gs5u",
+   "evidence": "Survey trials ref-n1 and nat-o1, 2026-11-11 (kuluu-next-f6s0.19 comments) (kuluu-next-gs5u)"
   }
  ]
 }
