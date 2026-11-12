@@ -2776,6 +2776,55 @@
    "status": "different",
    "bead": "kuluu-next-smjg.6",
    "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: menu rows and help",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: book list and book Options rows",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: set Options and editor structure",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: default macro names and bodies",
+   "status": "missing",
+   "bead": "kuluu-next-w53c",
+   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: help title shows the hovered macro name",
+   "status": "different",
+   "bead": "kuluu-next-w53c",
+   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: book list stays drawn beside Options",
+   "status": "different",
+   "bead": "kuluu-next-w53c",
+   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: Edit Equip. Set",
+   "status": "unverified",
+   "bead": "kuluu-next-v3fs",
+   "evidence": "none"
   }
  ]
 }
