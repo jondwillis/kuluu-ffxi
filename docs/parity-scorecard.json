@@ -2426,6 +2426,20 @@
    "status": "unverified",
    "bead": "kuluu-next-zdd.7",
    "evidence": "none"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Map title text",
+   "status": "different",
+   "bead": "kuluu-next-z9kp",
+   "evidence": "Separately driven frames, survey trials ref-l1 and nat-l1, 2026-11-11 (kuluu-next-z9kp)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Map > Markers list and slot menu",
+   "status": "different",
+   "bead": "kuluu-next-z9kp",
+   "evidence": "Separately driven frames, survey trials ref-l1 and nat-l1, 2026-11-11 (kuluu-next-z9kp)"
   }
  ]
 }
