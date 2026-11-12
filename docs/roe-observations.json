@@ -1,0 +1,71 @@
+{
+ "purpose": "Reference observations of the Quests window and its Records of Eminence branch.",
+ "identity": {
+  "date": "2026-11-12",
+  "reference_commit": "feca21f0",
+  "game": "30261006_0",
+  "reference_profile": "baseline, 1280x720, sound off",
+  "trial": "ref-roe1",
+  "server": "local LSB trial server",
+  "character": "level 1 White Mage, San d'Oria, Northern San d'Oria"
+ },
+ "native": {
+  "binary_sha256": "d848f0e2f8f5c43c6bdccb0c9b110fe05de1016ed1af90ba51c16d8cf13619ee",
+  "trial": "nat-roe1",
+  "result": "Quests row is dim; help text reads 'This command is not available yet.'"
+ },
+ "observations": [
+  {
+   "step": "Commands page 2 > Quests",
+   "menu": "quest00",
+   "result": "Rows Current, Completed; heading Records of Eminence; rows Current 0/30, Objective List, Vana'Bout (dim); Plaudits 0, Sparks 0, Deeds 0, Unity Accolades 0, Number Completed 0."
+  },
+  {
+   "step": "Quests > Current",
+   "menu": "quest01",
+   "result": "Header 'San d'Oria: Current Quests' between Left and Right arrows; one row 'Father and Son'."
+  },
+  {
+   "step": "Quests > Completed",
+   "result": "Header 'San d'Oria: Completed Quests'; text 'No completed quests.'"
+  },
+  {
+   "step": "Records of Eminence > Current",
+   "result": "Title bar RoE; header 'Current 0/30'; text 'No current objectives.'"
+  },
+  {
+   "step": "Objective List",
+   "result": "Rows Tutorial, Other. Tutorial > Basics > 'First Step Forward' with a progress bar."
+  },
+  {
+   "step": "Enter on First Step Forward",
+   "menu": "comyn",
+   "result": "Detail: name, description, 'Number Required: 0/1', 'Rewards:', '(Not Repeatable)', '100 Spa. 300 EXP'. Prompt 'Set objective?' Yes/No, cursor on Yes."
+  },
+  {
+   "step": "Yes",
+   "result": "Chat mode 121 'You have undertaken First Step Forward.'; detail stays; Quests root shows Current 1/30; Current lists the objective with a 0/1 bar."
+  },
+  {
+   "step": "Enter on the current objective, then Yes",
+   "result": "Prompt 'Remove objective?', cursor on No. Yes removes it with no chat line; list reads 'No current objectives.'; count 0/30."
+  },
+  {
+   "step": "Escape",
+   "result": "Returns one level at each depth."
+  }
+ ],
+ "fixture": "One objective was set and removed on the reference character; state after the trial is 0/30.",
+ "unobserved": [
+  "Other categories",
+  "progress, completion and reward claim",
+  "timed objectives",
+  "Unity and Vana'Bout",
+  "Left/Right paging of quest areas and RoE pages",
+  "native behaviour below the dim Quests row"
+ ],
+ "beads": {
+  "records_of_eminence": "kuluu-next-f6s0.21.1",
+  "quests_window": "kuluu-next-zdd.26"
+ }
+}

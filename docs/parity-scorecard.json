@@ -1792,7 +1792,7 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Records of Eminence and Unity",
+   "scenario": "Records of Eminence progress, completion, rewards and Unity",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.21",
    "evidence": "none"
@@ -2909,6 +2909,62 @@
    "status": "different",
    "bead": "kuluu-next-zdd.27.16",
    "evidence": "docs/storage-retrial-20261112.json"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests window root: Current, Completed and the Records of Eminence block",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "docs/roe-observations.json"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests > Current list for the home area",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "docs/roe-observations.json"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests > Completed list for the home area",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "docs/roe-observations.json"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence > Current list with count",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/roe-observations.json"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence > Objective List categories down to objectives",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/roe-observations.json"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence objective detail text, requirement and rewards",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/roe-observations.json"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Set objective prompt, default Yes, chat line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/roe-observations.json"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Remove objective prompt, default No",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/roe-observations.json"
   }
  ]
 }
