@@ -833,6 +833,33 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 },
             },
             Command {
+                names: &["blockaid"],
+                set: CommandSet::Retail,
+                usage: "[on|off]",
+                summary: "block aid from outside the party, or report the block",
+                handler: |c| {
+                    // The reference sent 1 for `on`, 0 for `off` and 2 for
+                    // every other form; the server answers with the line.
+                    let status_id = match c.rest.split_whitespace().next() {
+                        Some("on") => 1,
+                        Some("off") => 0,
+                        _ => 2,
+                    };
+                    let self_id = c.self_char_id.unwrap_or(0);
+                    let self_index = c
+                        .entities
+                        .iter()
+                        .find(|e| e.id == self_id)
+                        .map(|e| e.act_index)
+                        .unwrap_or(0);
+                    SlashOutcome::Command(AgentCommand::Action {
+                        target_id: self_id,
+                        target_index: self_index,
+                        kind: ActionKind::Blockaid { status_id },
+                    })
+                },
+            },
+            Command {
                 names: &["endevent", "endevt", "clearevent", "clearevt"],
                 set: CommandSet::Dev,
                 usage: "",
@@ -3955,6 +3982,47 @@ mod tests {
                 kind: ActionKind::Dismount,
             })
         ));
+    }
+
+    /// The numbers the reference sent: 1 for `on`, 0 for `off` and 2 for the
+    /// command alone or another word, `ON` included.
+    #[test]
+    fn blockaid_sends_the_observed_number_at_self() {
+        let mut me = ent(42, "Me", EntityKind::Pc, 0.0, 0.0);
+        me.act_index = 7;
+        let entities = vec![me];
+        for (line, want) in [
+            ("/blockaid", 2),
+            ("/blockaid on", 1),
+            ("/blockaid off", 0),
+            ("/blockaid zzz", 2),
+            ("/blockaid ON", 2),
+        ] {
+            let outcome = parse_slash(
+                line,
+                &test_surface(),
+                &entities,
+                origin(),
+                None,
+                None,
+                Some(42),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+            );
+            assert!(
+                matches!(
+                    outcome,
+                    SlashOutcome::Command(AgentCommand::Action {
+                        target_id: 42,
+                        target_index: 7,
+                        kind: ActionKind::Blockaid { status_id },
+                    }) if status_id == want
+                ),
+                "{line}"
+            );
+        }
     }
 
     #[test]

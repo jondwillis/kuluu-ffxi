@@ -126,6 +126,14 @@ pub mod c2s {
 
     pub const REQ_LOGOUT: u16 = 0x0E7;
 
+    // Sent by the pinned reference for `/autotarget off` and `on`
+    // (docs/option-command-observations.json).
+    pub const CONFIG_FLAGS: u16 = 0x0DC;
+
+    // Sent by the pinned reference for `/jobmasterdisp off` and `on`
+    // (docs/option-command-observations.json).
+    pub const JOB_MASTERY_DISPLAY: u16 = 0x11B;
+
     // vendor/server/src/map/packets/c2s/0x0eb_reqsubmapnum.h GP_CLI_COMMAND_REQSUBMAPNUM.
     pub const REQSUBMAPNUM: u16 = super::event_query_wire::C2S_REQSUBMAPNUM;
 

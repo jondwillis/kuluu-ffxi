@@ -4710,6 +4710,17 @@ pub enum AgentCommand {
     AhCancelSale {
         slot: u8,
     },
+
+    /// Tell the server the `/autotarget` state (c2s 0x0DC). The server holds
+    /// the state with the character.
+    SetAutoTarget {
+        enabled: bool,
+    },
+
+    /// Tell the server the `/jobmasterdisp` state (c2s 0x11B).
+    SetJobMasteryDisplay {
+        shown: bool,
+    },
 }
 
 impl AgentCommand {

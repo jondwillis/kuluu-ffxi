@@ -406,6 +406,44 @@ pub fn build_subpacket_reqlogout(sync: u16, mode: u16, kind: u16) -> Vec<u8> {
     buf
 }
 
+/// The flag the reference raised in c2s 0x0DC for `/autotarget off` and
+/// lowered for `/autotarget on`.
+const CONFIG_FLAG_NO_AUTO_TARGET: u32 = 0x4000;
+
+/// c2s 0x0DC as the reference sent it for `/autotarget`: a flag word, eight
+/// zero bytes, then 1 to raise the flags or 2 to lower them
+/// (docs/option-command-observations.json). Other flags are unobserved.
+pub fn build_subpacket_auto_target(sync: u16, enabled: bool) -> Vec<u8> {
+    let mut buf = vec![0u8; 20];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::CONFIG_FLAGS,
+        5,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&CONFIG_FLAG_NO_AUTO_TARGET.to_le_bytes());
+    let operation: u32 = if enabled { 2 } else { 1 };
+    buf[16..20].copy_from_slice(&operation.to_le_bytes());
+    buf
+}
+
+/// c2s 0x11B as the reference sent it for `/jobmasterdisp`: `01 00 01 00` to
+/// show the stars and four zero bytes to hide them
+/// (docs/option-command-observations.json). The role of the third byte is
+/// unobserved; both forms are copied whole.
+pub fn build_subpacket_job_mastery_display(sync: u16, shown: bool) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::JOB_MASTERY_DISPLAY,
+        2,
+        sync,
+    ));
+    if shown {
+        buf[4] = 1;
+        buf[6] = 1;
+    }
+    buf
+}
+
 pub fn build_subpacket_camp(sync: u16, mode: HealMode) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(CAMP, 2, sync));

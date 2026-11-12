@@ -4,7 +4,11 @@
 //! each command with the line the reference prints. An option that another
 //! plugin consumes stays in that plugin's resource, and this one binds to it:
 //! a missing consumer leaves the command able to set and report its option.
+//! A changed switch that the server holds is sent to the session. The option
+//! store plugin keeps the options the reference kept across a relaunch.
 //! Observed forms and lines: docs/option-command-observations.json.
+
+use std::collections::BTreeMap;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
@@ -13,10 +17,14 @@ use kuluu_render::hud::status_ribbon::StatusTimerDisplay;
 use kuluu_render::nameplate_billboard::OverheadNames;
 use kuluu_render::snapshot::ChatTimestamp;
 use kuluu_render::SceneState;
+use serde::{Deserialize, Serialize};
+
+use kuluu_session::state::AgentCommand;
 
 use super::auto_target::AutoAttack;
 use super::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use super::command_surface::{system_message, CommandFeedback, MessageResource};
+use super::input::CommandTx;
 
 /// An option with two states. `true` is the state the command's `on` selects.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -86,6 +94,41 @@ impl Switch {
                 | Switch::Names
                 | Switch::JobMasteryDisplay
         )
+    }
+
+    /// The switch's name in the options file. `None` for a switch the
+    /// reference did not keep across a relaunch.
+    fn saved_key(self) -> Option<&'static str> {
+        Some(match self {
+            Switch::AutoTarget => "auto_target",
+            Switch::AreaEffect => "area_effect",
+            Switch::IgnorePets => "ignore_pets",
+            Switch::IgnoreAlterEgos => "ignore_alter_egos",
+            Switch::HideAlterEgos => "hide_alter_egos",
+            Switch::AlterEgoEmotes => "alter_ego_emotes",
+            Switch::PartyStatusIcons => "party_status_icons",
+            Switch::StatusTimers => "status_timers",
+            Switch::TargetEffects => "target_effects",
+            Switch::FurnishingCameraCollision => "furnishing_camera_collision",
+            Switch::YellFilter => "yell_filter",
+            Switch::AssistJFilter => "assist_j_filter",
+            Switch::AssistEFilter => "assist_e_filter",
+            Switch::BattleMusicSelfOnly => "battle_music_self_only",
+            Switch::BellSounds => "bell_sounds",
+            Switch::JobMasteryDisplay => "job_mastery_display",
+            Switch::BlockHelp | Switch::MuteBgm | Switch::MuteSfx | Switch::Names => return None,
+        })
+    }
+
+    /// The command that tells the server a new state. The reference sent a
+    /// packet for these switches when a command changed them; a form that
+    /// changed nothing was not captured.
+    fn server_command(self, value: bool) -> Option<AgentCommand> {
+        match self {
+            Switch::AutoTarget => Some(AgentCommand::SetAutoTarget { enabled: value }),
+            Switch::JobMasteryDisplay => Some(AgentCommand::SetJobMasteryDisplay { shown: value }),
+            _ => None,
+        }
     }
 
     fn grammar(self) -> Grammar {
@@ -231,6 +274,41 @@ impl ClientOptions {
     }
 }
 
+/// The options the reference kept across a relaunch, as the options file
+/// holds them. A switch without a key has its first state.
+#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
+#[serde(default)]
+pub struct SavedOptions {
+    pub switches: BTreeMap<String, bool>,
+    pub timestamp: ChatTimestamp,
+    pub subtarget_step: Option<u32>,
+}
+
+/// The state of the kept options at one moment, cheap to compare each frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct KeptOptions {
+    /// By switch; a switch that is not kept reads `false`.
+    switches: [bool; Switch::ALL.len()],
+    timestamp: ChatTimestamp,
+    subtarget_step: u32,
+}
+
+impl KeptOptions {
+    pub fn to_saved(self) -> SavedOptions {
+        SavedOptions {
+            switches: Switch::ALL
+                .into_iter()
+                .filter_map(|switch| {
+                    let key = switch.saved_key()?;
+                    Some((key.to_owned(), self.switches[switch as usize]))
+                })
+                .collect(),
+            timestamp: self.timestamp,
+            subtarget_step: Some(self.subtarget_step),
+        }
+    }
+}
+
 /// The resources of the plugins that consume an option.
 #[derive(SystemParam)]
 pub struct OptionConsumers<'w> {
@@ -309,6 +387,40 @@ impl OptionConsumers<'_> {
         if moved {
             self.mark_changed(switch);
         }
+    }
+
+    /// The character the session identified, which owns the saved options.
+    pub fn char_id(&self) -> Option<u32> {
+        self.scene.as_ref()?.snapshot.self_char_id
+    }
+
+    /// The kept options as the commands would report them now.
+    pub fn kept(&mut self, options: &ClientOptions) -> KeptOptions {
+        KeptOptions {
+            switches: Switch::ALL.map(|switch| {
+                switch.saved_key().is_some() && self.read(options, switch)
+            }),
+            timestamp: self.timestamp(options),
+            subtarget_step: options.subtarget_step,
+        }
+    }
+
+    /// Puts every kept option in its saved state, or its first state where
+    /// `saved` has none. Options the reference did not keep stay as they are.
+    pub fn restore(&mut self, options: &mut ClientOptions, saved: &SavedOptions) {
+        for switch in Switch::ALL {
+            let Some(key) = switch.saved_key() else {
+                continue;
+            };
+            let value = saved.switches.get(key).copied().unwrap_or(switch.initial());
+            self.write(options, switch, value);
+        }
+        self.set_timestamp(options, saved.timestamp);
+        options.subtarget_step = saved
+            .subtarget_step
+            .map_or(ClientOptions::default().subtarget_step, |step| {
+                step.clamp(*SUBTARGET_STEP_RANGE.start(), *SUBTARGET_STEP_RANGE.end())
+            });
     }
 
     fn timestamp(&self, options: &ClientOptions) -> ChatTimestamp {
@@ -402,6 +514,7 @@ fn answer_option_commands(
     mut issued: MessageReader<OptionCommandIssued>,
     mut options: ResMut<ClientOptions>,
     mut consumers: OptionConsumers,
+    cmd_tx: Option<Res<CommandTx>>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     for OptionCommandIssued(request) in issued.read() {
@@ -411,6 +524,9 @@ fn answer_option_commands(
                 let (next, line) = answer_switch(switch, current, request);
                 if next != current {
                     consumers.write(&mut options, switch, next);
+                    if let (Some(command), Some(tx)) = (switch.server_command(next), &cmd_tx) {
+                        let _ = tx.0.try_send(command);
+                    }
                 }
                 line
             }
@@ -565,6 +681,39 @@ mod tests {
             error("/autotarget ON"),
         ];
         assert_eq!(got, want);
+    }
+
+    #[test]
+    fn a_changed_server_held_switch_tells_the_server_and_a_report_does_not() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut app = app();
+        app.insert_resource(CommandTx(tx));
+        switch_lines(
+            &mut app,
+            Switch::AutoTarget,
+            &["/autotarget", "/autotarget off", "/autotarget"],
+        );
+        switch_lines(
+            &mut app,
+            Switch::JobMasteryDisplay,
+            &["/jobmasterdisp off", "/jobmasterdisp on"],
+        );
+        switch_lines(&mut app, Switch::IgnorePets, &["/ignorepet on"]);
+        let mut sent = Vec::new();
+        while let Ok(command) = rx.try_recv() {
+            sent.push(command);
+        }
+        assert!(
+            matches!(
+                sent[..],
+                [
+                    AgentCommand::SetAutoTarget { enabled: false },
+                    AgentCommand::SetJobMasteryDisplay { shown: false },
+                    AgentCommand::SetJobMasteryDisplay { shown: true },
+                ]
+            ),
+            "{sent:?}"
+        );
     }
 
     #[test]

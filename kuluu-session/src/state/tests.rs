@@ -2627,6 +2627,8 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::OpenBazaar { .. } => (),
         AgentCommand::BuyBazaarItem { .. } => (),
         AgentCommand::CloseBazaar { .. } => (),
+        AgentCommand::SetAutoTarget { .. } => (),
+        AgentCommand::SetJobMasteryDisplay { .. } => (),
         AgentCommand::Heal { .. } => (),
         AgentCommand::Fish { .. } => (),
         AgentCommand::FishingInput { .. } => (),

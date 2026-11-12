@@ -28,7 +28,8 @@ pub fn resolve_self(party: &[PartyMember], self_char_id: Option<u32>) -> Option<
 
 /// Whether a new chat line takes an arrival stamp. `/timestamp` steps it;
 /// the observed forms are in docs/option-command-observations.json.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ChatTimestamp {
     #[default]
     Off,

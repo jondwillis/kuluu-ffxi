@@ -29,6 +29,7 @@ use spell_recasts::{ReceivedSpellRecasts, SpellMetadata};
 pub(crate) use codec::*;
 pub use codec::{
     build_subpacket_action, build_subpacket_auc_ask_commit, build_subpacket_auc_bid,
+    build_subpacket_auto_target, build_subpacket_job_mastery_display,
     build_subpacket_auc_info, build_subpacket_auc_lot_cancel, build_subpacket_auc_lot_check,
     build_subpacket_auc_lot_in, build_subpacket_auc_work_check, build_subpacket_bazaar_buy,
     build_subpacket_bazaar_exit, build_subpacket_bazaar_list, build_subpacket_buffcancel,
@@ -4017,6 +4018,26 @@ async fn keepalive_loop(
                             let _ = event_tx.send(AgentEvent::Error {
                                 message: format!("bazaar buy send: {e}"),
                             });
+                        }
+                    }
+                    Some(AgentCommand::SetAutoTarget { enabled }) => {
+                        let payload = build_subpacket_auto_target(sub_seq, enabled);
+                        sub_seq = sub_seq.wrapping_add(1);
+                        if let Err(e) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(error = %e, enabled, "auto-target send failed");
+                        }
+                    }
+                    Some(AgentCommand::SetJobMasteryDisplay { shown }) => {
+                        let payload = build_subpacket_job_mastery_display(sub_seq, shown);
+                        sub_seq = sub_seq.wrapping_add(1);
+                        if let Err(e) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(error = %e, shown, "job mastery display send failed");
                         }
                     }
                     Some(AgentCommand::CloseBazaar) => {

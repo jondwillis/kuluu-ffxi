@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "bead": "kuluu-next-1yjl.4",
- "scope": "Client option commands typed in chat: what each form prints and changes. Two reference trials on 2026-11-12, standing in Bastok Markets, no party.",
+ "scope": "Client option commands typed in chat: what each form prints, changes and sends, and which options a relaunch keeps. Five reference trials on 2026-11-12, standing in Bastok Markets, no party.",
  "reference": {
   "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
   "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
@@ -111,7 +111,7 @@
    "bare_or_unknown_word": "alternated \"Blockaid is currently active.\" and \"Blockaid is currently inactive.\"",
    "on": "\"Blockaid activated. ...\" in mode 123",
    "off": "\"Blockaid canceled. ...\" in mode 121 once, and nothing once",
-   "note": "These are system-table lines, which the server selects. The exchange was not captured."
+   "note": "These are system-table lines, which the server selects. See packets."
   }
  },
  "first_state": {
@@ -142,11 +142,10 @@
  },
  "limits": [
   "One trial per form. Party, battle, mounted and Mog House contexts are not covered; /layoutctrl and /furcc were not tried inside a Mog House.",
-  "Persistence across a relaunch was not observed: each reference launch owns new settings.",
-  "What each option changes was observed only for /names and /timestamp. No packets were captured.",
   "Timestamp stamps were observed in the morning only; the hour form after noon is unobserved. Tell, shout, linkshell, emote, NPC and battle lines were not sent with stamps on.",
   "Reference chat text keeps unprintable prefix and suffix bytes as the adapter returned them.",
-  "Server-held settings (chars.settings, chatfilters_1, chatfilters_2 and the char_flags row) read 0 before and after the first trial, which returned every option to its first state before logout."
+  "Server-held settings (chars.settings, chatfilters_1, chatfilters_2 and the char_flags row) read 0 before and after the first trial, which returned every option to its first state before logout.",
+  "What each option changes in the world was observed only for /names and /timestamp."
  ],
  "trials": [
   {
@@ -2744,11 +2743,1558 @@
      ]
     }
    ]
+  },
+  {
+   "name": "reference-v69-persist-a",
+   "rows": [
+    {
+     "command": "/autotarget off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yAuto-target: OFF. "
+      ]
+     ]
+    },
+    {
+     "command": "/areaeffect off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Area of effect display off"
+      ]
+     ]
+    },
+    {
+     "command": "/ignorepet on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Ability to target others' pets has been disabled.\n (\"/ignorepet off\" to cancel)"
+      ]
+     ]
+    },
+    {
+     "command": "/ignoretrust on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos has been disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidetrust on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos has been disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/emotetrust off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: not linked."
+      ]
+     ]
+    },
+    {
+     "command": "/statusparty off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Party member status icons are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statustimer off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Status icon timers are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/targetcharaeffect off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Visual effects are disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/furcc off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision has been turned off."
+      ]
+     ]
+    },
+    {
+     "command": "/yellsw on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistjsw on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistesw on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/blockhelp on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is currently being blocked."
+      ]
+     ]
+    },
+    {
+     "command": "/battlebgm on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Battle music will now play only when you yourself enter battle mode."
+      ]
+     ]
+    },
+    {
+     "command": "/bellsw on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Bell sounds have been enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Background music: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Sound effects: muted."
+      ]
+     ]
+    },
+    {
+     "command": "/jobmasterdisp off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Job mastery display (★) is disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/groundtargetst 25",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Subtarget movement increment has been set to 25."
+      ]
+     ]
+    },
+    {
+     "command": "/timestamp",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Timestamp on (minutes)"
+      ]
+     ]
+    },
+    {
+     "command": "/echo pa",
+     "ok": true,
+     "lines": [
+      [
+       206,
+       "pa"
+      ]
+     ]
+    },
+    {
+     "command": "/names off",
+     "ok": true,
+     "lines": [],
+     "frame": "a-names"
+    }
+   ]
+  },
+  {
+   "name": "reference-v70-persist-b",
+   "rows": [
+    {
+     "held_at_start": [
+      "16384\t0\t1638400",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/echo pb",
+     "ok": true,
+     "lines": [
+      [
+       206,
+       "pb"
+      ]
+     ],
+     "frame": "b-first"
+    },
+    {
+     "command": "/autotarget",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yAuto-target: OFF. "
+      ]
+     ]
+    },
+    {
+     "command": "/ignorepet",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Currently unable to target others' pets.\n (\"/ignorepet off\" to cancel)"
+      ]
+     ]
+    },
+    {
+     "command": "/ignoretrust",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/hidetrust",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/emotetrust",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: not linked."
+      ]
+     ]
+    },
+    {
+     "command": "/furcc",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision is currently off."
+      ]
+     ]
+    },
+    {
+     "command": "/mutebgm zzz",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Background music: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/mutese zzz",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Sound effects: audible."
+      ]
+     ]
+    },
+    {
+     "command": "/groundtargetst",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Current subtarget movement increment: 25."
+      ]
+     ]
+    },
+    {
+     "command": "/jobmasterdisp on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Job mastery display (★) is enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/areaeffect",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Area of effect display on"
+      ]
+     ]
+    },
+    {
+     "command": "/statusparty",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Party member status icons are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/statustimer",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Status icon timers are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/targetcharaeffect",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Visual effects are enabled."
+      ]
+     ]
+    },
+    {
+     "command": "/yellsw",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistjsw",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/assistesw",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/blockhelp",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is currently being blocked."
+      ]
+     ]
+    },
+    {
+     "command": "/battlebgm",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Battle music will now play whenever any party member enters battle mode."
+      ]
+     ]
+    },
+    {
+     "command": "/bellsw",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Bell sounds have been disabled."
+      ]
+     ]
+    },
+    {
+     "command": "/names on",
+     "ok": true,
+     "lines": [],
+     "frame": "b-names"
+    },
+    {
+     "held_after_readback": [
+      "16384\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/yellsw on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently enabled."
+      ]
+     ],
+     "held": [
+      "16384\t0\t65536",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/yellsw off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently disabled."
+      ]
+     ],
+     "held": [
+      "16384\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/assistjsw on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently enabled."
+      ]
+     ],
+     "held": [
+      "16384\t0\t524288",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/assistjsw off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently disabled."
+      ]
+     ],
+     "held": [
+      "16384\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/assistesw on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently enabled."
+      ]
+     ],
+     "held": [
+      "16384\t0\t1048576",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/assistesw off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently disabled."
+      ]
+     ],
+     "held": [
+      "16384\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/blockhelp on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is currently being blocked."
+      ]
+     ],
+     "held": [
+      "16384\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/blockhelp off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is no longer being blocked."
+      ]
+     ],
+     "held": [
+      "16384\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/autotarget off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yAuto-target: OFF. "
+      ]
+     ],
+     "held": [
+      "16384\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/autotarget on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yAuto-target: ON. "
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/ignorepet off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Ability to target others' pets has been enabled."
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/ignoretrust off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos has been enabled."
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/hidetrust off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos has been enabled."
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/emotetrust on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: linked."
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/furcc on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision has been turned on."
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/mutebgm off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Background music: audible."
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/mutese off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Sound effects: audible."
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/groundtargetst 10",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Subtarget movement increment has been set to 10."
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/jobmasterdisp on",
+     "ok": true,
+     "lines": [],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/timestamp off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Timestamp off"
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/areaeffect on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Area of effect display on"
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/statusparty on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Party member status icons are enabled."
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/statustimer on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Status icon timers are enabled."
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/targetcharaeffect on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Visual effects are enabled."
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/battlebgm off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Battle music will now play whenever any party member enters battle mode."
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    },
+    {
+     "command": "/bellsw off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Bell sounds have been disabled."
+      ]
+     ],
+     "held": [
+      "0\t0\t0",
+      "7\t0\t0\t0\t0\t0"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reference-v71-option-packets",
+   "note": "Packet rows are [sequence in the listener, outgoing, id, bytes as hex]. Incoming packets other than 0x053 and 0x0B4 are left out; 0x037 and 0x067 followed each 0x0DC and 0x11B.",
+   "rows": [
+    {
+     "install": {
+      "lua": true,
+      "ok": true
+     }
+    },
+    {
+     "idle_6s_packet_ids": []
+    },
+    {
+     "command": "/blockaid",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yBlockaid is currently active.\n(\"/blockaid off\" to cancel.)1"
+      ]
+     ],
+     "packets": [
+      [
+       1,
+       true,
+       26,
+       "1a0e2600070000000004180002000000000000000000000000000000"
+      ],
+      [
+       2,
+       false,
+       83,
+       "530826000000000000000000df000000"
+      ]
+     ]
+    },
+    {
+     "command": "/blockaid on",
+     "ok": true,
+     "lines": [],
+     "packets": [
+      [
+       3,
+       true,
+       26,
+       "1a0e2f00070000000004180001000000000000000000000000000000"
+      ]
+     ]
+    },
+    {
+     "command": "/blockaid",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yBlockaid is currently inactive.1"
+      ]
+     ],
+     "packets": [
+      [
+       4,
+       true,
+       26,
+       "1a0e3700070000000004180002000000000000000000000000000000"
+      ],
+      [
+       5,
+       false,
+       83,
+       "530837000000000000000000e0000000"
+      ]
+     ]
+    },
+    {
+     "command": "/blockaid off",
+     "ok": true,
+     "lines": [],
+     "packets": [
+      [
+       6,
+       true,
+       26,
+       "1a0e4000070000000004180000000000000000000000000000000000"
+      ]
+     ]
+    },
+    {
+     "command": "/blockaid",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yBlockaid is currently active.\n(\"/blockaid off\" to cancel.)1"
+      ]
+     ],
+     "packets": [
+      [
+       7,
+       true,
+       26,
+       "1a0e4900070000000004180002000000000000000000000000000000"
+      ],
+      [
+       8,
+       false,
+       83,
+       "530849000000000000000000df000000"
+      ]
+     ]
+    },
+    {
+     "command": "/blockaid zzz",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yBlockaid is currently inactive.1"
+      ]
+     ],
+     "packets": [
+      [
+       9,
+       true,
+       26,
+       "1a0e5100070000000004180002000000000000000000000000000000"
+      ],
+      [
+       10,
+       false,
+       83,
+       "530851000000000000000000e0000000"
+      ]
+     ]
+    },
+    {
+     "command": "/blockaid off",
+     "ok": true,
+     "lines": [],
+     "packets": [
+      [
+       11,
+       true,
+       26,
+       "1a0e5a00070000000004180000000000000000000000000000000000"
+      ]
+     ]
+    },
+    {
+     "command": "/autotarget off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yAuto-target: OFF. "
+      ]
+     ],
+     "packets": [
+      [
+       12,
+       true,
+       220,
+       "dc0a620000400000000000000000000001000000"
+      ],
+      [
+       13,
+       false,
+       180,
+       "b40c62000040000000000000000000000000000002000000"
+      ]
+     ]
+    },
+    {
+     "command": "/autotarget on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "yAuto-target: ON. "
+      ]
+     ],
+     "packets": [
+      [
+       18,
+       true,
+       220,
+       "dc0a6b0000400000000000000000000002000000"
+      ],
+      [
+       19,
+       false,
+       180,
+       "b40c6b000000000000000000000000000000000002000000"
+      ]
+     ]
+    },
+    {
+     "command": "/yellsw on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently enabled."
+      ]
+     ],
+     "packets": [
+      [
+       24,
+       true,
+       219,
+       "db147300000000000000000000000000000001000000000000000000000000000000000000000000"
+      ],
+      [
+       25,
+       false,
+       180,
+       "b40c73000000000000000000000001000000000002000000"
+      ]
+     ]
+    },
+    {
+     "command": "/yellsw off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /yell chat filter is currently disabled."
+      ]
+     ],
+     "packets": [
+      [
+       27,
+       true,
+       219,
+       "db147a00000000000000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      [
+       28,
+       false,
+       180,
+       "b40c7a000000000000000000000000000000000002000000"
+      ]
+     ]
+    },
+    {
+     "command": "/assistjsw on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently enabled."
+      ]
+     ],
+     "packets": [
+      [
+       30,
+       true,
+       219,
+       "db148200000000000000000000000000000008000000000000000000000000000000000000000000"
+      ],
+      [
+       31,
+       false,
+       180,
+       "b40c82000000000000000000000008000000000002000000"
+      ]
+     ]
+    },
+    {
+     "command": "/assistjsw off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /AssistJ chat filter is currently disabled."
+      ]
+     ],
+     "packets": [
+      [
+       33,
+       true,
+       219,
+       "db148a00000000000000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      [
+       34,
+       false,
+       180,
+       "b40c8a000000000000000000000000000000000002000000"
+      ]
+     ]
+    },
+    {
+     "command": "/assistesw on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently enabled."
+      ]
+     ],
+     "packets": [
+      [
+       36,
+       true,
+       219,
+       "db149300000000000000000000000000000010000000000000000000000000000000000000000000"
+      ],
+      [
+       37,
+       false,
+       180,
+       "b40c93000000000000000000000010000000000002000000"
+      ]
+     ]
+    },
+    {
+     "command": "/assistesw off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The /AssistE chat filter is currently disabled."
+      ]
+     ],
+     "packets": [
+      [
+       39,
+       true,
+       219,
+       "db149c00000000000000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      [
+       40,
+       false,
+       180,
+       "b40c9c000000000000000000000000000000000002000000"
+      ]
+     ]
+    },
+    {
+     "command": "/blockhelp on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is currently being blocked."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/blockhelp off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "The \"Call for Help\" command is no longer being blocked."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/jobmasterdisp off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Job mastery display (★) is disabled."
+      ]
+     ],
+     "packets": [
+      [
+       42,
+       true,
+       283,
+       "1b05b50000000000"
+      ]
+     ]
+    },
+    {
+     "command": "/jobmasterdisp on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Job mastery display (★) is enabled."
+      ]
+     ],
+     "packets": [
+      [
+       45,
+       true,
+       283,
+       "1b05c00001000100"
+      ]
+     ]
+    },
+    {
+     "command": "/ignorepet on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Ability to target others' pets has been disabled.\n (\"/ignorepet off\" to cancel)"
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/ignorepet off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Ability to target others' pets has been enabled."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/ignoretrust on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos has been disabled."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/ignoretrust off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Targeting of other players' alter egos has been enabled."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/hidetrust on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos has been disabled."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/hidetrust off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Display of other players' alter egos has been enabled."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/emotetrust off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: not linked."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/emotetrust on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Alter ego emotions: linked."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/battlebgm on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Battle music will now play only when you yourself enter battle mode."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/battlebgm off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Battle music will now play whenever any party member enters battle mode."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/bellsw on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Bell sounds have been enabled."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/bellsw off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Bell sounds have been disabled."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/areaeffect off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Area of effect display off"
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/areaeffect on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Area of effect display on"
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/statusparty off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Party member status icons are disabled."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/statusparty on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Party member status icons are enabled."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/statustimer off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Status icon timers are disabled."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/statustimer on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Status icon timers are enabled."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/targetcharaeffect off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Visual effects are disabled."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/targetcharaeffect on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Visual effects are enabled."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/furcc off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision has been turned off."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/furcc on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Furnishing camera collision has been turned on."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/mutebgm on",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Background music: muted."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/mutebgm off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Background music: audible."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/names off",
+     "ok": true,
+     "lines": [],
+     "packets": []
+    },
+    {
+     "command": "/names on",
+     "ok": true,
+     "lines": [],
+     "packets": []
+    },
+    {
+     "command": "/timestamp",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Timestamp on (minutes)"
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/timestamp off",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Timestamp off"
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/groundtargetst 25",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Subtarget movement increment has been set to 25."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "command": "/groundtargetst 10",
+     "ok": true,
+     "lines": [
+      [
+       121,
+       "Subtarget movement increment has been set to 10."
+      ]
+     ],
+     "packets": []
+    },
+    {
+     "idle_10s_after_packet_ids": []
+    }
+   ]
   }
  ],
  "native_rerun": {
   "date": "2026-11-12",
-  "source": "8009cbf plus the kuluu-next-1yjl.4 working tree (the commit that adds this entry)",
+  "source": "8009cbf plus the kuluu-next-1yjl.4 working tree for the command rows (commit 96e6b7a); 96e6b7a plus the working tree for the relaunch, /blockaid and server-held rows (the commit that adds them)",
   "settings": "baseline menu profile, minimal-ui graphics (Minimum, 30 FPS), 1280x720 window, game 30261006_0, Shadecheck in Bastok Markets, no party, no target",
   "method": "Each line typed through the key-drive adapter in the reference row order; chat lines and overhead names read from captured frames.",
   "matched": [
@@ -2760,13 +4306,119 @@
    "/groundtargetst: the report, the set line, the clamp to 1 and 100, and 1 for a word.",
    "/layoutctrl: the type 1 report for every form.",
    "/names: no line; every overhead name and icon hides and returns in the same seven frames.",
-   "/timestamp: off, minutes, seconds, off; \"[HH:MM] \" and \"[H:MM:SS] \" stamps on echo, say and party lines only; a line keeps the stamp it arrived with."
+   "/timestamp: off, minutes, seconds, off; \"[HH:MM] \" and \"[H:MM:SS] \" stamps on echo, say and party lines only; a line keeps the stamp it arrived with.",
+   "/blockaid: the seven rows of the packet trial print the same report lines in the same order, and on and off print nothing.",
+   "Relaunch on the same settings directory: every kept option reads back as the reference rows do, the first /echo takes the minute stamp, names are drawn, and /blockhelp starts unblocked.",
+   "/autotarget off sets the trial server's chars.settings to 16384 and /autotarget on returns it to 0, as in the reference.",
+   "The /autotarget, /jobmasterdisp and /blockaid packets equal the reference bytes in unit tests."
   ],
   "not_compared": [
    "Chat mode colours and the indent of a notice entry's second line.",
-   "/blockaid: Kuluu prints its unsupported line.",
-   "Persistence across a relaunch: Kuluu keeps the options for the session only.",
+   "Chat filter packets: Kuluu keeps /yellsw, /assistjsw and /assistesw in its file and does not send them.",
+   "/mutebgm and /mutese across a relaunch: Kuluu keeps audio mutes in its audio settings; the reference forgot them.",
    "Effects of options other than /names, /timestamp, /mutebgm, /mutese, /statustimer and /autotarget: Kuluu stores and reports them, and nothing reads them yet."
+  ]
+ },
+ "persistence": {
+  "method": "The first launch set every option away from its first state and shut down. The second launch ran on a copy of the first launch's USER directory with the same account and read each option back: report forms, then the state a toggle form left, then frames for /names and /timestamp.",
+  "kept": [
+   "/autotarget",
+   "/areaeffect",
+   "/ignorepet",
+   "/ignoretrust",
+   "/hidetrust",
+   "/emotetrust",
+   "/statusparty",
+   "/statustimer",
+   "/targetcharaeffect",
+   "/furcc",
+   "/yellsw",
+   "/assistjsw",
+   "/assistesw",
+   "/battlebgm",
+   "/bellsw",
+   "/jobmasterdisp",
+   "/groundtargetst",
+   "/timestamp"
+  ],
+  "not_kept": [
+   "/mutebgm",
+   "/mutese",
+   "/blockhelp",
+   "/names"
+  ],
+  "storage": "The client wrote its files below USER/<character id>/, which include timestamp.dat and cnf.dat. Which file holds each option was not separated.",
+  "server_held": {
+   "note": "Read from the trial server's character row after each command. The packets were not captured.",
+   "/autotarget off": "chars.settings 0 -> 16384; /autotarget on returns it to 0",
+   "/yellsw on": "chars.chatfilters_2 bit 65536; off clears it",
+   "/assistjsw on": "chars.chatfilters_2 bit 524288; off clears it",
+   "/assistesw on": "chars.chatfilters_2 bit 1048576; off clears it",
+   "unchanged_by": [
+    "/blockhelp",
+    "/ignorepet",
+    "/ignoretrust",
+    "/hidetrust",
+    "/emotetrust",
+    "/furcc",
+    "/mutebgm",
+    "/mutese",
+    "/groundtargetst",
+    "/jobmasterdisp",
+    "/timestamp",
+    "/areaeffect",
+    "/statusparty",
+    "/statustimer",
+    "/targetcharaeffect",
+    "/battlebgm",
+    "/bellsw"
+   ]
+  },
+  "limits": [
+   "One relaunch. A second character, a second machine and a relaunch without the USER files were not tried, so client-held and server-held copies of /autotarget and the chat filters were not separated."
+  ]
+ },
+ "packets": {
+  "method": "A passive packet_out and packet_in listener in the control adapter's Lua host recorded each packet after one command. Outgoing 0x015 and incoming 0x00D and 0x00E were left out. The listener changed no packet.",
+  "/blockaid": {
+   "sent": "0x01A to the player's own id and index, action 0x18, with a number: 1 for on, 0 for off, 2 for the command alone or any other word.",
+   "answer": "0x053 with a system-table entry: 223 \"Blockaid is currently active.\" or 224 \"Blockaid is currently inactive.\" for number 2. On and off were answered once in the first trial and not at all here.",
+   "note": "The trial server alternated the two report lines for number 2. That is the server's choice; the client prints the entry it receives."
+  },
+  "/autotarget": {
+   "sent": "0x0DC, 20 bytes: flag word 0x4000, eight zero bytes, then 1 for off (raise the flag) or 2 for on (lower it).",
+   "answer": "0x0B4 with the flag word at offset 4, then 0x037 and 0x067."
+  },
+  "/yellsw /assistjsw /assistesw": {
+   "sent": "0x0DB, 40 bytes: the filter word at offset 16 holds 0x10000, 0x80000 or 0x100000 for on and 0 for off. Every other byte was zero for this character.",
+   "answer": "0x0B4 with the same bits at offset 12, then 0x037.",
+   "note": "The packet carries a whole state. Its other fields were zero and are unobserved."
+  },
+  "/jobmasterdisp": {
+   "sent": "0x11B, 8 bytes: 01 00 01 00 for on, 00 00 00 00 for off.",
+   "answer": "0x037 and 0x067."
+  },
+  "no_packet": [
+   "/blockhelp",
+   "/ignorepet",
+   "/ignoretrust",
+   "/hidetrust",
+   "/emotetrust",
+   "/battlebgm",
+   "/bellsw",
+   "/areaeffect",
+   "/statusparty",
+   "/statustimer",
+   "/targetcharaeffect",
+   "/furcc",
+   "/mutebgm",
+   "/names",
+   "/timestamp",
+   "/groundtargetst"
+  ],
+  "limits": [
+   "Each form was sent once, and only forms that changed the state. A set form that leaves the state as it is was not captured.",
+   "What the client sends at login for a kept option was not captured."
   ]
  }
 }

@@ -4356,6 +4356,41 @@ fn event_decoders_reject_short_bodies() {
     assert!(decode_event_0x034(&[0u8; 47]).is_none());
 }
 
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// The packets the pinned reference sent for these commands, sync included
+/// (docs/option-command-observations.json).
+#[test]
+fn option_packets_equal_the_reference_bytes() {
+    assert_eq!(
+        hex(&codec::build_subpacket_auto_target(0x0062, false)),
+        "dc0a620000400000000000000000000001000000"
+    );
+    assert_eq!(
+        hex(&codec::build_subpacket_auto_target(0x006b, true)),
+        "dc0a6b0000400000000000000000000002000000"
+    );
+    assert_eq!(
+        hex(&codec::build_subpacket_job_mastery_display(0x00b5, false)),
+        "1b05b50000000000"
+    );
+    assert_eq!(
+        hex(&codec::build_subpacket_job_mastery_display(0x00c0, true)),
+        "1b05c00001000100"
+    );
+    for (status_id, sync, want) in [
+        (2, 0x0026, "1a0e2600070000000004180002000000000000000000000000000000"),
+        (1, 0x002f, "1a0e2f00070000000004180001000000000000000000000000000000"),
+        (0, 0x0040, "1a0e4000070000000004180000000000000000000000000000000000"),
+    ] {
+        let kind = crate::state::ActionKind::Blockaid { status_id };
+        let packet = build_subpacket_action(sync, 7, 0x0400, &kind, false).unwrap();
+        assert_eq!(hex(&packet), want);
+    }
+}
+
 #[test]
 fn camp_packet_layout_matches_server_struct() {
     for (mode, want) in [

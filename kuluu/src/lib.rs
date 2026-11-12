@@ -19,6 +19,8 @@ pub mod macro_store;
 #[cfg(feature = "native-window")]
 pub mod marker_store;
 #[cfg(feature = "native-window")]
+pub mod option_store;
+#[cfg(feature = "native-window")]
 pub mod overlay_store;
 #[cfg(feature = "native-window")]
 pub mod padbinds_store;
