@@ -2,11 +2,12 @@
 //!
 //! One panel draws the Commands list in every context: no target, a selected
 //! target, engaged and mounted. It also draws the lists that open beside it or
-//! in its place. The arrangement follows the reference
+//! in its place, and the Dismount question. The arrangement follows the reference
 //! (docs/quick-commands-observations.json):
 //! the panel sits at the left margin on the chat log's top edge, rows are 16 px
 //! apart, the focused label is orange with the side pointer, and a child list
-//! opens to the right of its parent. The frame is the shared menu frame and the
+//! opens to the right of its parent. A question opens there too, with its
+//! answers side by side. The frame is the shared menu frame and the
 //! labels are font text; the reference's caption bitmaps are not used.
 //!
 //! The panel owns no menu state. `world_commands` describes the open lists
@@ -37,14 +38,17 @@ const ROW_END_PX: f32 = 6.0;
 const PANE_PADDING_PX: f32 = 4.0;
 const LABEL_PX: f32 = 12.0;
 const NOTE_PX: f32 = 10.0;
+/// Room between a question and its answers.
+const QUESTION_GAP_PX: f32 = 24.0;
 /// Marks a row that opens a list with the right key.
 const SIDEWAYS_MARK: &str = ">";
 
 /// One list of the panel, as its owner wants it drawn.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(super) struct PaneView {
-    /// A line over the rows that names what the rows belong to.
-    pub header: Option<String>,
+    /// A question the rows answer. The answers then lie side by side under
+    /// it.
+    pub question: Option<String>,
     pub rows: Vec<RowView>,
     pub cursor: usize,
     /// The list that takes input. A parent list keeps its cursor colour and
@@ -77,7 +81,7 @@ struct QuickCommandsRoot;
 struct QuickPane(usize);
 
 #[derive(Component)]
-struct QuickHeader(usize);
+struct QuickQuestion(usize);
 
 #[derive(Component, Clone, Copy)]
 struct QuickRow {
@@ -142,16 +146,19 @@ pub(super) fn spawn_quick_commands(mut commands: Commands) {
 
 fn spawn_pane_rows(list: &mut ChildSpawnerCommands, pane: usize) {
     list.spawn((
-        QuickHeader(pane),
+        QuickQuestion(pane),
         Node {
             display: Display::None,
+            // The full width puts the answers on the next line.
+            width: Val::Percent(100.0),
             margin: UiRect::horizontal(Val::Px(ROW_END_PX)),
             ..default()
         },
         Text::new(""),
-        style::text_font(NOTE_PX),
-        TextColor(theme::TITLE),
+        style::text_font(LABEL_PX),
+        TextColor(theme::TEXT),
         TextLayout::no_wrap(),
+        style::text_outline(),
     ));
     for slot in 0..PANE_ROWS {
         list.spawn((
@@ -245,17 +252,17 @@ fn present(
         (
             With<QuickCommandsRoot>,
             Without<QuickPane>,
-            Without<QuickHeader>,
+            Without<QuickQuestion>,
             Without<QuickRow>,
             Without<QuickRowPart>,
         ),
     >,
     mut pane_nodes: Query<
         (&QuickPane, &mut Node),
-        (Without<QuickHeader>, Without<QuickRow>, Without<QuickRowPart>),
+        (Without<QuickQuestion>, Without<QuickRow>, Without<QuickRowPart>),
     >,
-    mut headers: Query<
-        (&QuickHeader, &mut Node, &mut Text),
+    mut questions: Query<
+        (&QuickQuestion, &mut Node, &mut Text),
         (Without<QuickRow>, Without<QuickRowPart>),
     >,
     mut rows: Query<
@@ -285,14 +292,49 @@ fn present(
         }
     }
     for (pane, mut node) in &mut pane_nodes {
-        let shown = views[pane.0].is_some();
-        set_display(&mut node, if shown { Display::Flex } else { Display::None });
+        let view = views[pane.0].as_ref();
+        set_display(
+            &mut node,
+            if view.is_some() {
+                Display::Flex
+            } else {
+                Display::None
+            },
+        );
+        let asks = view.is_some_and(|view| view.question.is_some());
+        let (direction, wrap, justify, gap, width) = if asks {
+            (
+                FlexDirection::Row,
+                FlexWrap::Wrap,
+                JustifyContent::Center,
+                Val::Px(QUESTION_GAP_PX),
+                Val::Px(style::PANEL_WIDTH_PX * 2.0),
+            )
+        } else {
+            (
+                FlexDirection::Column,
+                FlexWrap::NoWrap,
+                JustifyContent::FlexStart,
+                Val::ZERO,
+                Val::Px(style::PANEL_WIDTH_PX),
+            )
+        };
+        if node.flex_direction != direction {
+            node.flex_direction = direction;
+            node.flex_wrap = wrap;
+            node.justify_content = justify;
+            node.row_gap = gap;
+            node.min_width = width;
+        }
     }
-    for (header, mut node, mut text) in &mut headers {
-        match views[header.0].as_ref().and_then(|view| view.header.as_deref()) {
-            Some(title) => {
+    for (question, mut node, mut text) in &mut questions {
+        match views[question.0]
+            .as_ref()
+            .and_then(|view| view.question.as_deref())
+        {
+            Some(asked) => {
                 set_display(&mut node, Display::Flex);
-                set_text(&mut text, title);
+                set_text(&mut text, asked);
             }
             None => set_display(&mut node, Display::None),
         }
@@ -613,7 +655,7 @@ mod tests {
     }
 
     #[test]
-    fn the_dismount_question_takes_the_place_of_the_list() {
+    fn the_dismount_question_opens_beside_the_kept_list() {
         let mut app = app();
         let mounted = CommandsContext {
             mounted: true,
@@ -624,7 +666,7 @@ mod tests {
         publish(
             &mut app,
             DISMOUNT_CONFIRM,
-            "Dismount",
+            "",
             DismountAnswer::ALL
                 .into_iter()
                 .map(|answer| MenuProviderRow {
@@ -637,6 +679,7 @@ mod tests {
                 .collect(),
         );
         let mut stack = MenuStack::commands(mounted);
+        stack.current_mut().unwrap().cursor = 1;
         stack.push(MenuKind::Provided {
             route: MenuRoute::WorldCommands,
             page: DISMOUNT_CONFIRM,
@@ -644,20 +687,39 @@ mod tests {
         stack.current_mut().unwrap().cursor = DismountAnswer::No as usize;
         app.insert_resource(InputMode::Menu(stack));
         app.update();
-        let rows = shown(&mut app, 0);
-        assert_eq!(
-            rows.iter().map(|row| row.label.as_str()).collect::<Vec<_>>(),
-            ["Yes", "No"]
-        );
-        assert_eq!(rows[1].color, FOCUS_TINT);
+        // The list keeps its cursor colour and gives the pointer away.
+        let list = shown(&mut app, 0);
+        assert_eq!(labels(&mut app, 0), ["Chat", "Dismount"]);
+        assert_eq!(list[1].color, FOCUS_TINT);
+        let answers = shown(&mut app, 1);
+        assert_eq!(labels(&mut app, 1), ["Yes", "No"]);
+        assert_eq!(answers[1].color, FOCUS_TINT);
         assert_eq!(pointers(&mut app), 1);
-        let header = app
+        let asked: Vec<_> = app
             .world_mut()
-            .query::<(&QuickHeader, &Node, &Text)>()
+            .query::<(&QuickQuestion, &Node, &Text)>()
             .iter(app.world())
-            .find(|(header, node, _)| header.0 == 0 && node.display != Display::None)
-            .map(|(_, _, text)| text.0.clone());
-        assert_eq!(header.as_deref(), Some("Dismount"));
-        assert!(shown(&mut app, 1).is_empty());
+            .filter(|(_, node, _)| node.display != Display::None)
+            .map(|(question, _, text)| (question.0, text.0.clone()))
+            .collect();
+        assert_eq!(asked, [(1, DismountAnswer::QUESTION.to_owned())]);
+        let directions: Vec<_> = app
+            .world_mut()
+            .query::<(&QuickPane, &Node)>()
+            .iter(app.world())
+            .map(|(pane, node)| (pane.0, node.flex_direction))
+            .collect();
+        assert!(directions.contains(&(0, FlexDirection::Column)));
+        assert!(directions.contains(&(1, FlexDirection::Row)));
+        // The second pane is a list again for the next child.
+        app.insert_resource(InputMode::Menu(MenuStack::commands(mounted)));
+        app.update();
+        let pane = app
+            .world_mut()
+            .query::<(&QuickPane, &Node)>()
+            .iter(app.world())
+            .find(|(pane, _)| pane.0 == 1)
+            .map(|(_, node)| (node.flex_direction, node.display));
+        assert_eq!(pane, Some((FlexDirection::Column, Display::None)));
     }
 }

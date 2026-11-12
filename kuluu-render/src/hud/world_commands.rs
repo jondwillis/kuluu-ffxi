@@ -149,6 +149,7 @@ impl WorldCommand {
             Self::Abilities => WorldCommandsHelp::Abilities,
             Self::Trust => WorldCommandsHelp::Trust,
             Self::Items => WorldCommandsHelp::Items,
+            Self::Attack if context.mounted => WorldCommandsHelp::AttackMounted,
             Self::Attack => WorldCommandsHelp::Attack,
             Self::SwitchTarget => WorldCommandsHelp::SwitchTarget,
             Self::Disengage => WorldCommandsHelp::Disengage,
@@ -182,8 +183,9 @@ const OUT_OF_RANGE: &str = "Target out of range.";
 /// talks to it.
 ///
 /// docs/quick-commands-observations.json records the reference lists. The
-/// lists for another player, a door, a mount and fishing are not observed
-/// there and keep the rows this client had.
+/// lists for another player, a door and fishing are not observed there and
+/// keep the rows this client had. The same holds for a rider with a target
+/// other than the rider or an enemy.
 pub fn command_rows(context: &CommandsContext) -> Vec<CommandRow> {
     use CommandsTargetKind as Kind;
     use WorldCommand as C;
@@ -197,14 +199,23 @@ pub fn command_rows(context: &CommandsContext) -> Vec<CommandRow> {
         enabled: context.in_range,
         note: (!context.in_range).then_some(OUT_OF_RANGE),
     };
-    let own = matches!(context.target_kind, Kind::SelfPc) || context.target.is_none();
-    if context.mounted && own {
-        let mut rows = vec![row(C::Chat)];
-        if context.chocobo {
-            rows.push(row(C::Dig));
+    if context.mounted {
+        // The reference lists Dig on a chocobo in an open field and not in a
+        // town or a dungeon. The rule behind that is not known, so Dig is
+        // listed on every chocobo.
+        let dig = context.chocobo.then(|| row(C::Dig));
+        let riding = |first, last| {
+            [Some(row(first)), dig, Some(row(last))]
+                .into_iter()
+                .flatten()
+                .collect()
+        };
+        match context.target_kind {
+            Kind::SelfPc => return riding(C::Chat, C::Dismount),
+            Kind::None if context.target.is_none() => return riding(C::Chat, C::Dismount),
+            Kind::Mob if !context.engaged => return riding(C::Attack, C::Check),
+            _ => {}
         }
-        rows.push(row(C::Dismount));
-        return rows;
     }
     let mut rows: Vec<CommandRow> = match context.target_kind {
         Kind::Npc => return Vec::new(),
@@ -262,6 +273,7 @@ pub enum DismountAnswer {
 }
 impl DismountAnswer {
     pub const ALL: [Self; 2] = [Self::Yes, Self::No];
+    pub const QUESTION: &str = "Dismount?";
     pub fn id(self) -> MenuRowId {
         MenuRowId(201 + self as u64)
     }
@@ -325,7 +337,7 @@ fn pane(
     notes: &[(MenuRowId, &'static str)],
 ) -> PaneView {
     PaneView {
-        header: None,
+        question: None,
         rows: projection
             .rows
             .iter()
@@ -355,8 +367,8 @@ fn pane(
 }
 
 /// The Commands pages the quick Commands panel draws for `mode`: Commands
-/// alone, Commands with its chat modes or magic categories to the right, or
-/// the ability categories or the Dismount confirmation in its place. `None`
+/// alone, Commands with its chat modes, its magic categories or the Dismount
+/// question to the right, or the ability categories in its place. `None`
 /// when another surface owns the current page.
 pub(super) fn panes(
     mode: &InputMode,
@@ -411,8 +423,8 @@ pub(super) fn panes(
         } => {
             let confirm = owned(MenuRoute::WorldCommands, DISMOUNT_CONFIRM)?;
             let mut view = pane(confirm, current.cursor, true, &[], &[]);
-            view.header = Some(confirm.title.clone());
-            Some([Some(view), None])
+            view.question = Some(DismountAnswer::QUESTION.into());
+            Some([Some(parent(false)?), Some(view)])
         }
         MenuKind::Provided {
             route: MenuRoute::Magic,
@@ -541,20 +553,39 @@ mod tests {
     }
 
     #[test]
-    fn a_mount_replaces_the_own_list_only() {
+    fn a_rider_has_short_lists_for_self_and_for_an_enemy() {
         use CommandsTargetKind as Kind;
         use WorldCommand as C;
-        let mut mounted = context(Kind::None);
-        mounted.mounted = true;
-        assert_eq!(commands_of(&mounted), [C::Chat, C::Dismount]);
-        mounted.chocobo = true;
-        assert_eq!(commands_of(&mounted), [C::Chat, C::Dig, C::Dismount]);
-        let mut on_self = context(Kind::SelfPc);
-        on_self.mounted = true;
-        assert_eq!(commands_of(&on_self), [C::Chat, C::Dismount]);
-        let mut on_mob = context(Kind::Mob);
-        on_mob.mounted = true;
-        assert_eq!(commands_of(&on_mob)[0], C::Attack);
+        let riding = |kind, chocobo| CommandsContext {
+            mounted: true,
+            chocobo,
+            ..context(kind)
+        };
+        for kind in [Kind::None, Kind::SelfPc] {
+            assert_eq!(commands_of(&riding(kind, false)), [C::Chat, C::Dismount]);
+            assert_eq!(
+                commands_of(&riding(kind, true)),
+                [C::Chat, C::Dig, C::Dismount]
+            );
+        }
+        assert_eq!(commands_of(&riding(Kind::Mob, false)), [C::Attack, C::Check]);
+        assert_eq!(
+            commands_of(&riding(Kind::Mob, true)),
+            [C::Attack, C::Dig, C::Check]
+        );
+        assert_eq!(
+            C::Attack.help(&riding(Kind::Mob, true)),
+            Some(WorldCommandsHelp::AttackMounted)
+        );
+        assert_eq!(
+            C::Attack.help(&context(Kind::Mob)),
+            Some(WorldCommandsHelp::Attack)
+        );
+        // Unobserved targets keep the rows they have on foot.
+        assert_eq!(
+            commands_of(&riding(Kind::Pc, true)),
+            commands_of(&context(Kind::Pc))
+        );
     }
 
     #[test]

@@ -135,6 +135,8 @@ pub struct ProviderMenuBridge<'w> {
 enum NavigationInput {
     Up,
     Down,
+    Left,
+    Right,
     Cancel,
     Confirm,
     Hover(MenuRowSelection),
@@ -234,15 +236,22 @@ fn navigate(
         return result;
     };
     match input {
-        NavigationInput::Up | NavigationInput::Down => {
+        NavigationInput::Up
+        | NavigationInput::Down
+        | NavigationInput::Left
+        | NavigationInput::Right => {
             let count = projection.rows.len();
-            if count > 0 {
+            let side_by_side = projection.vertical == MenuVerticalPolicy::SideBySide;
+            let along = side_by_side
+                == matches!(input, NavigationInput::Left | NavigationInput::Right);
+            if count > 0 && along {
                 let cursor = level.cursor.min(count - 1);
-                let next = match (input, projection.vertical) {
-                    (NavigationInput::Up, MenuVerticalPolicy::Wrap) => (cursor + count - 1) % count,
-                    (NavigationInput::Down, MenuVerticalPolicy::Wrap) => (cursor + 1) % count,
-                    (NavigationInput::Up, MenuVerticalPolicy::Clamp) => cursor.saturating_sub(1),
-                    _ => (cursor + 1).min(count - 1),
+                let back = matches!(input, NavigationInput::Up | NavigationInput::Left);
+                let next = match (back, projection.vertical) {
+                    (true, MenuVerticalPolicy::Clamp) => cursor.saturating_sub(1),
+                    (false, MenuVerticalPolicy::Clamp) => (cursor + 1).min(count - 1),
+                    (true, _) => (cursor + count - 1) % count,
+                    (false, _) => (cursor + 1) % count,
                 };
                 if let Some(level) = stack.current_mut() {
                     level.cursor = next;
@@ -554,6 +563,10 @@ impl ProviderMenuBridge<'_> {
             NavigationInput::Up
         } else if bindings.matches_logical(Action::NavDown, key) {
             NavigationInput::Down
+        } else if bindings.matches_logical(Action::NavLeft, key) {
+            NavigationInput::Left
+        } else if bindings.matches_logical(Action::NavRight, key) {
+            NavigationInput::Right
         } else if bindings.matches_logical(Action::NavCancel, key) {
             NavigationInput::Cancel
         } else if bindings.matches_logical(Action::NavConfirm, key) {

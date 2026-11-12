@@ -106,6 +106,18 @@ fn owned_stack(mode: &InputMode) -> Option<&MenuStack> {
         _ => None,
     }
 }
+fn owned_stack_mut(mode: &mut InputMode) -> Option<&mut MenuStack> {
+    match mode {
+        InputMode::Menu(stack) => Some(stack).filter(|stack| has_parent(stack)),
+        InputMode::SubTarget(state) => owned_stack_mut(&mut state.return_to),
+        InputMode::Chat(buffer) => buffer
+            .commands_return
+            .as_mut()
+            .map(|checkpoint| &mut checkpoint.stack)
+            .filter(|stack| has_parent(stack)),
+        _ => None,
+    }
+}
 fn revoke_owned(mode: &mut InputMode) {
     if let InputMode::Chat(buffer) = mode {
         buffer.commands_return = None;
@@ -218,25 +230,36 @@ fn publish(
         )
         .expect("Commands has one owner and distinct rows");
     if context.mounted {
-        let question = help(kuluu_render::catalogue_text::WorldCommandsHelp::DismountConfirm);
+        // The panel draws the question beside the list and the help bar
+        // stays empty, as in the reference. The generic menu has only its
+        // title to ask with.
+        let side_by_side = surface.ready();
         providers
             .publish_presented(
                 MenuRoute::WorldCommands,
                 OWNER,
                 DISMOUNT_CONFIRM,
                 MenuPageContent {
-                    title: "Dismount".into(),
+                    title: if side_by_side {
+                        String::new()
+                    } else {
+                        DismountAnswer::QUESTION.into()
+                    },
                     rows: DismountAnswer::ALL
                         .into_iter()
                         .map(|answer| MenuProviderRow {
                             id: answer.id(),
                             label: answer.label().into(),
-                            help: question.clone(),
+                            help: String::new(),
                             enabled: true,
                             action: MenuRowAction::Domain(MenuActionId(answer.id().0)),
                         })
                         .collect(),
-                    vertical: MenuVerticalPolicy::Wrap,
+                    vertical: if side_by_side {
+                        MenuVerticalPolicy::SideBySide
+                    } else {
+                        MenuVerticalPolicy::Wrap
+                    },
                     presentation: surface_of(&surface),
                 },
             )
@@ -320,9 +343,9 @@ fn publish(
         .expect("chat mode rows have unique semantic identities");
 }
 
-/// Keeps the open list's context in step with the world. The list closes when
-/// its actor, zone, target, mount or fight is gone, when it has no rows, and
-/// when the route cannot serve it.
+/// Keeps the open list's context in step with the world. Its rows follow the
+/// mount. The list closes when its actor, zone, target or fight is gone, when
+/// it has no rows, and when the route cannot serve it.
 fn session(
     mut state: ResMut<State>,
     mut mode: ResMut<InputMode>,
@@ -359,6 +382,28 @@ fn session(
             buffer.commands_return = None;
         }
     }
+    let mount = scene.snapshot.self_mount;
+    let riding = (mount.is_some(), mount.is_some_and(|mount| mount.is_chocobo()));
+    let stale = owned_stack(&mode)
+        .and_then(|stack| stack.commands)
+        .is_some_and(|context| (context.mounted, context.chocobo) != riding);
+    if let Some(stack) = owned_stack_mut(&mut mode).filter(|_| stale) {
+        if let Some(context) = stack.commands.as_mut() {
+            (context.mounted, context.chocobo) = riding;
+            let last = command_rows(context).len().saturating_sub(1);
+            // The question was about the mount state that changed.
+            stack.levels.retain(|level| {
+                level.kind
+                    != MenuKind::Provided {
+                        route: MenuRoute::WorldCommands,
+                        page: DISMOUNT_CONFIRM,
+                    }
+            });
+            if let Some(root) = stack.levels.iter_mut().find(|level| level.kind == ROOT) {
+                root.cursor = root.cursor.min(last);
+            }
+        }
+    }
     let Some(stack) = owned_stack(&mode) else {
         state.session = None;
         return;
@@ -378,7 +423,6 @@ fn session(
             && context
                 .target
                 .is_none_or(|id| scene.snapshot.entities.iter().any(|e| e.id == id))
-            && (!context.mounted || scene.snapshot.self_mount.is_some())
             && (!context.engaged || fighting)
             && !command_rows(context).is_empty()
     });
@@ -563,7 +607,7 @@ fn run_context_command(
         }
         WorldCommand::Dig => {
             send_self_action(&writers.cmd_tx, scene, "Dig", ActionKind::ChocoboDig);
-            Some(InputMode::World)
+            None
         }
         WorldCommand::Dismount => {
             stack.world_commands_caller = None;
@@ -645,7 +689,8 @@ fn effects(
                         "Dismount",
                         ActionKind::Dismount,
                     );
-                    *mode = InputMode::World;
+                    // The list stays; its rows change when the mount ends.
+                    stack.pop();
                 }
                 Some(DismountAnswer::No) => {
                     stack.pop();
@@ -1217,7 +1262,7 @@ mod tests {
     }
 
     #[test]
-    fn the_list_closes_when_its_target_mount_or_fight_is_gone() {
+    fn the_list_closes_when_its_target_or_fight_is_gone() {
         let (mut app, _rx) = commands_app();
         // The target changes.
         open_on(&mut app, Some(MOB));
@@ -1229,19 +1274,6 @@ mod tests {
         app.world_mut().resource_mut::<Target>().id = None;
         app.update();
         assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
-        // The mount ends.
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .self_mount = Some(kuluu_snapshot::Mount::Other { mount_id: 2 });
-        open_on(&mut app, None);
-        assert_eq!(listed(&app), [C::Chat, C::Dismount]);
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .self_mount = None;
-        app.update();
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
         // The fight ends under a list that was opened in it.
         engage(&mut app, MOB);
         open_on(&mut app, Some(MOB));
@@ -1249,6 +1281,54 @@ mod tests {
         disengage(&mut app);
         app.update();
         assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+    }
+
+    #[test]
+    fn a_mount_change_refreshes_the_open_list() {
+        let (mut app, _rx) = commands_app();
+        let mount = |app: &mut App, mount| {
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .self_mount = mount;
+            app.update();
+        };
+        let chocobo = Some(kuluu_snapshot::Mount::Chocobo {
+            colour: Default::default(),
+        });
+        mount(&mut app, chocobo);
+        open_on(&mut app, Some(SELF));
+        assert_eq!(listed(&app), [C::Chat, C::Dig, C::Dismount]);
+        key(&mut app, Key::ArrowUp);
+        // The mount ends under the question: the list stays on the same row.
+        key(&mut app, Key::Enter);
+        assert_eq!(stack(&app).unwrap().levels.len(), 2);
+        mount(&mut app, None);
+        assert_eq!(
+            listed(&app),
+            [C::Chat, C::Magic, C::Abilities, C::Trust, C::Items, C::Trade, C::Check]
+        );
+        let level = stack(&app).unwrap().current().unwrap();
+        assert_eq!((level.kind, level.cursor), (ROOT, 2));
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::WorldCommands, DISMOUNT_CONFIRM)
+            .is_none());
+        // A shorter list takes the cursor to its last row.
+        for _ in 0..3 {
+            key(&mut app, Key::ArrowUp);
+        }
+        assert_eq!(stack(&app).unwrap().current().unwrap().cursor, 6);
+        mount(&mut app, Some(kuluu_snapshot::Mount::Other { mount_id: 2 }));
+        assert_eq!(listed(&app), [C::Chat, C::Dismount]);
+        assert_eq!(stack(&app).unwrap().current().unwrap().cursor, 1);
+        // An enemy keeps its list through the dismount that Attack causes.
+        mount(&mut app, chocobo);
+        open_on(&mut app, Some(MOB));
+        assert_eq!(listed(&app), [C::Attack, C::Dig, C::Check]);
+        mount(&mut app, None);
+        assert_eq!(listed(&app)[..2], [C::Attack, C::Magic]);
     }
 
     #[test]
@@ -1344,10 +1424,22 @@ mod tests {
         let level = stack(&app).unwrap().current().unwrap();
         assert_eq!((level.kind, level.cursor), (ROOT, 2));
         assert!(rx.try_recv().is_err());
-        // Yes dismounts and closes the list.
+        // The answers lie side by side: Up and Down do nothing, Left and
+        // Right move and wrap.
         key(&mut app, Key::Enter);
         assert_eq!(stack(&app).unwrap().current().unwrap().kind, confirm);
-        key(&mut app, Key::ArrowUp);
+        let answer = |app: &App| stack(app).unwrap().current().unwrap().cursor;
+        for vertical in [Key::ArrowUp, Key::ArrowDown] {
+            key(&mut app, vertical);
+            assert_eq!(answer(&app), DismountAnswer::No as usize);
+        }
+        key(&mut app, Key::ArrowRight);
+        assert_eq!(answer(&app), DismountAnswer::Yes as usize);
+        key(&mut app, Key::ArrowLeft);
+        assert_eq!(answer(&app), DismountAnswer::No as usize);
+        key(&mut app, Key::ArrowLeft);
+        assert_eq!(answer(&app), DismountAnswer::Yes as usize);
+        // Yes dismounts once and returns to the list on Dismount.
         key(&mut app, Key::Enter);
         assert!(matches!(
             rx.try_recv(),
@@ -1358,11 +1450,12 @@ mod tests {
             })
         ));
         assert!(rx.try_recv().is_err());
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        let level = stack(&app).unwrap().current().unwrap();
+        assert_eq!((level.kind, level.cursor), (ROOT, 2));
     }
 
     #[test]
-    fn dig_and_open_act_once_and_close_the_list() {
+    fn dig_keeps_the_list_and_open_closes_it() {
         let (mut app, mut rx) = commands_app();
         app.world_mut()
             .resource_mut::<SceneState>()
@@ -1380,11 +1473,14 @@ mod tests {
                 ..
             })
         ));
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        assert!(rx.try_recv().is_err());
+        let level = stack(&app).unwrap().current().unwrap();
+        assert_eq!((level.kind, level.cursor), (ROOT, 1));
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot
             .self_mount = None;
+        app.insert_resource(InputMode::World);
         // Confirm talks to a door in reach; a world click opens its list.
         open_clicked(&mut app, DOOR);
         assert_eq!(listed(&app), [C::Open]);

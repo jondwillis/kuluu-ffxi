@@ -737,7 +737,7 @@
       "disengage": "After /attack off the list is closed."
     },
     "unobserved": [
-      "The lists for another player, an NPC, a door, a mount and fishing.",
+      "The lists for another player, an NPC, a door and fishing.",
       "The list that Right opens from Disengage.",
       "What Trade and Check do on self, and what Chat does with a player selected.",
       "Disabled rows and their appearance.",
@@ -761,6 +761,88 @@
       "artifacts/nameplate-size-20261110/reference-v42-cmds-engaged/r06-engaged-row6.png": "afd443b1958dbe039024b918b029b68476cea74d58ed5973bde108e0586911f3",
       "artifacts/nameplate-size-20261110/reference-v42-cmds-engaged/r07-engaged-after-escape.png": "d1be0cac9df8d9d185898f2ac6b68f558dad3ae41af701aa698fa4835b448edf",
       "artifacts/nameplate-size-20261110/reference-v42-cmds-engaged/r08-disengaged.png": "5f037c186ba27cd5ae64720816994a35eb36dac73e8c6ad977e7005ff3eec22e"
+    }
+  },
+  "mounted_contexts": {
+    "bead": "kuluu-next-zdd.32.24",
+    "fixture": "Shadecheck WAR1, baseline profile, 1280x720, pinned reference feca21f, game DLL 042884888eea, 2026-11-11. GM !mount 0 gives a chocobo (player status 5) and !mount 1 another mount (status 85). Zones: Bastok Markets 235, South Gustaberg 107, Gusgen Mines 196.",
+    "reproduction": {
+      "self": "F1 selects the player. Enter opens the list. Down visits every row and wraps.",
+      "enemy": "/targetnpc selects an enemy. Enter opens the list.",
+      "question": "Up from Chat reaches Dismount. Enter opens the question.",
+      "attack": "With the selected enemy 2.5 yalms away, Enter then Enter confirms Attack."
+    },
+    "rows": {
+      "chocobo_self_field": [
+        "Chat",
+        "Dig",
+        "Dismount"
+      ],
+      "chocobo_self_town_or_dungeon": [
+        "Chat",
+        "Dismount"
+      ],
+      "other_mount_self": [
+        "Chat",
+        "Dismount"
+      ],
+      "chocobo_enemy_field": [
+        "Attack",
+        "Dig",
+        "Check"
+      ],
+      "other_mount_enemy": [
+        "Attack",
+        "Check"
+      ]
+    },
+    "help": {
+      "title": "Commands",
+      "Chat": "Chat in \"tell\" mode. Press right directional button to change chat modes.",
+      "Dig": "Make your chocobo dig a hole.",
+      "Dismount": "Dismount.",
+      "Attack": "Dismount and attack.",
+      "Check": "Estimate target's relative strength."
+    },
+    "interaction": {
+      "cursor": "Each list opens on its first row. Down wraps.",
+      "no_target": "On foot and riding, Enter with no target selects the nearest target and opens no list.",
+      "dig": "Confirming Dig leaves the list open on Dig. Without greens the chat log shows \"You don't have any bunches of gysahl greens.\"",
+      "question": "Confirming Dismount keeps the list drawn with Dismount highlighted and without its pointer. A panel opens to its right: \"Dismount?\" at the top, Yes and No side by side below, the pointer on No. The help bar keeps its frame and shows no text.",
+      "question_keys": "Left and Right move between Yes and No and wrap. Up and Down do nothing.",
+      "question_no": "Escape and No return to the list on Dismount. The player still rides.",
+      "question_yes": "Yes returns to the list on Dismount at once. When the dismount lands the open list becomes the on-foot self list and the cursor keeps its row index (Abilities).",
+      "attack_in_reach": "Confirming Attack leaves the list open on Attack. The player dismounts and then fights; the list then shows the engaged rows with the cursor on Switch Target."
+    },
+    "unobserved": [
+      "Attack out of reach while riding.",
+      "Another player, an NPC or a door selected while riding.",
+      "The rule that removes Dig in a town and a dungeon. Only zones 107, 235 and 196 were seen.",
+      "A list that is open when the player mounts."
+    ],
+    "native_difference": "The native client lists Dig on every chocobo, because the zone rule is not established.",
+    "evidence": {
+      "artifacts/nameplate-size-20261110/reference-v43-mounted/identity.json": "2605d7dc86aa4d0718331b2758668a6ee39ef3f8e829bd84f3e5675f8db5c4a6",
+      "artifacts/nameplate-size-20261110/reference-v43-mounted/effective-settings.json": "3a04e0dd26d1a3bfb234acc931c95baeda4a07bafb64b4e177e1ab59243bb722",
+      "artifacts/nameplate-size-20261110/reference-v43-mounted/m03-chocobo-self-row0.png": "18b396b6f45d30de23f78a8b444132857a03800030cfd7b3e57b85624135aa05",
+      "artifacts/nameplate-size-20261110/reference-v43-mounted/m05-dismount-question.png": "0b3021f532a0554512ccee843ccaad76a5320a04e6377b430f0b1390fbd538d9",
+      "artifacts/nameplate-size-20261110/reference-v43-mounted/m09-mount1-self-row0.png": "d814a9c5a3755dc648feb09b0870e245f2f144c01fb80f8b6c0af0f2c5baecff",
+      "artifacts/nameplate-size-20261110/reference-v44-mounted-field/identity.json": "0ab88b6c59149463a0e5149703719a40559d5e26dd4624cca916455b46ee6acb",
+      "artifacts/nameplate-size-20261110/reference-v44-mounted-field/effective-settings.json": "dc5458f13c2244b01c87a283b65211a86cea73316a41fbbd6c042829f8ee6535",
+      "artifacts/nameplate-size-20261110/reference-v44-mounted-field/o1-chocobo-self-row1.png": "b5168e6329c5480f5cdaa4bf0483f3e0a26cd64a04321b2ff8026494782c17c7",
+      "artifacts/nameplate-size-20261110/reference-v44-mounted-field/o2-row1-enter-late.png": "d9b051dc54bacd09a07399c586c8faeea2327c0dd4774e0afff073455d7b9450",
+      "artifacts/nameplate-size-20261110/reference-v44-mounted-field/o3-chocobo-mob-row0.png": "17970fe3401618f54b2f26ed1f2dd1cf579616c805a2cbc703fedf96639b2357",
+      "artifacts/nameplate-size-20261110/reference-v44-mounted-field/o6-mount1-mob-row0.png": "9351b778781947ca829355a318cd4b79136b00376a2e959be21c79e4fbaf5521",
+      "artifacts/nameplate-size-20261110/reference-v44-mounted-field/d1-chocobo-self-row0.png": "348b007b8eafeadee065b2379896e0d4cced93b1eef4eeafd43c367ba05ca11c",
+      "artifacts/nameplate-size-20261110/reference-v45-mounted-acts/identity.json": "0ef16d62d7dc09c12b1ce93ad98aba54b22a1d2bc2492566a76604b0cf723c34",
+      "artifacts/nameplate-size-20261110/reference-v45-mounted-acts/effective-settings.json": "b64b6eb4608f1119572a35ce49452af7fcd1c57c0a7d9d3a7fe7632e4e92210a",
+      "artifacts/nameplate-size-20261110/reference-v45-mounted-acts/q1-question.png": "7d6db88c12060c6863026227bccd3a4bea92073677964851aa2a2ef6a980cf80",
+      "artifacts/nameplate-size-20261110/reference-v45-mounted-acts/q2-0-left.png": "cf6ad178b9425041abd778e28b8d6a3a2c16347b900e3a6812b09bf0c3bcaa6e",
+      "artifacts/nameplate-size-20261110/reference-v45-mounted-acts/q4-no-enter.png": "93684ed029bb1a4c61d1d736bef1de1ea448082609e681a9afd37b86b97fe193",
+      "artifacts/nameplate-size-20261110/reference-v45-mounted-acts/q7-yes-early.png": "d03a3cf711633e462a867393545635c0d89c53f02132b986282c5694059f5c8e",
+      "artifacts/nameplate-size-20261110/reference-v45-mounted-acts/q7-yes-late.png": "7ba515f6fad5d8266989f9ede6524eea00ed50a6cb57223f0a3dfe5c927bf0b4",
+      "artifacts/nameplate-size-20261110/reference-v45-mounted-acts/a2-attack-early.png": "102067d39b75a1e58115517f73efc59e90c4cd2985ca66e6ac9326a73b8e6d04",
+      "artifacts/nameplate-size-20261110/reference-v45-mounted-acts/a4-attack-late.png": "e7de2a41c35898125d3c0b5669ceaa2b8690f87ce27aa2985f92601b3a1b39a9"
     }
   }
 }

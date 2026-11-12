@@ -17,9 +17,10 @@ pub enum CommandsTargetKind {
     Door,
 }
 
-/// The state the Commands rows come from. It is taken when the list opens;
-/// afterwards only the engaged-menu owner changes it. The list closes when
-/// `entry` or `target` stops matching the world.
+/// The state the Commands rows come from. It is taken when the list opens.
+/// Afterwards the mount fields follow the world and the engaged-menu owner
+/// sets the fight fields. The list closes when `entry` or `target` stops
+/// matching the world.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CommandsContext {
     pub entry: WorldCommandsEntry,

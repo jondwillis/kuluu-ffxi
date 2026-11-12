@@ -75,6 +75,8 @@ pub enum WorldCommandsHelp {
     Trust,
     Items,
     Attack,
+    /// Attack while riding.
+    AttackMounted,
     SwitchTarget,
     Disengage,
     Trade,
@@ -85,7 +87,6 @@ pub enum WorldCommandsHelp {
     Fish,
     Dig,
     Dismount,
-    DismountConfirm,
 }
 impl WorldCommandsHelp {
     pub const ALL: [Self; 16] = [
@@ -96,6 +97,7 @@ impl WorldCommandsHelp {
         Self::Trust,
         Self::Items,
         Self::Attack,
+        Self::AttackMounted,
         Self::SwitchTarget,
         Self::Disengage,
         Self::Trade,
@@ -104,17 +106,19 @@ impl WorldCommandsHelp {
         Self::Fish,
         Self::Dig,
         Self::Dismount,
-        Self::DismountConfirm,
     ];
     fn index(self) -> u16 {
         match self {
             Self::Chat => 105,
             Self::ChatTell => 23,
             Self::Magic => 360,
-            Self::Abilities => 359,
+            // The reference shows this line on the row. The line at the row's
+            // descriptor id, 359, is "Use an ability."
+            Self::Abilities => 24,
             Self::Trust => 718,
             Self::Items => 26,
             Self::Attack => 31,
+            Self::AttackMounted => 39,
             Self::SwitchTarget => 37,
             Self::Disengage => 32,
             Self::Trade => 38,
@@ -123,7 +127,6 @@ impl WorldCommandsHelp {
             Self::Fish => 34,
             Self::Dig => 35,
             Self::Dismount => 36,
-            Self::DismountConfirm => 77,
         }
     }
 }
@@ -259,13 +262,13 @@ mod tests {
         bytes
     }
     #[test]
-    fn world_commands_help_uses_descriptor_ids_without_changing_category_lookup() {
+    fn world_commands_help_reads_its_own_rows_without_changing_category_lookup() {
         let help = indexed(
             719,
             &[
                 (105, "Chat"),
                 (360, "Magic"),
-                (359, "Abilities"),
+                (24, "Abilities"),
                 (718, "Trust"),
                 (26, "Items"),
                 (303, "White"),
