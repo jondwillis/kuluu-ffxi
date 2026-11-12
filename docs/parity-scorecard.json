@@ -1393,17 +1393,17 @@
   },
   {
    "family": "root-menu",
-   "scenario": "Root menu row Linkshell",
+   "scenario": "Root menu row Linkshell: window with no linkshell item",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "bead": "kuluu-next-mwmc.2",
+   "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)"
   },
   {
    "family": "root-menu",
-   "scenario": "Root menu row Region Info",
+   "scenario": "Root menu row Region Info: four-row list",
    "status": "missing",
    "bead": "kuluu-next-zdd.23.6",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)"
   },
   {
    "family": "root-menu",
@@ -2867,6 +2867,27 @@
    "status": "different",
    "bead": "kuluu-next-zqlo.1",
    "evidence": "User report with native screenshot, 2026-11-12 (kuluu-next-zqlo.1)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Region Info > Conquest map and points box",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.6",
+   "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Region Info > Besieged map and status panel",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.6",
+   "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Region Info > Campaign and Colonization",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.23.6",
+   "evidence": "none"
   }
  ]
 }
