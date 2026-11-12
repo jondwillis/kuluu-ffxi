@@ -2976,9 +2976,9 @@
   {
    "family": "targeting",
    "scenario": "Nameplates drawn in every frame while standing still",
-   "status": "unverified",
-   "bead": "kuluu-next-qpfa",
-   "evidence": "User recording 2026-11-12 13:09 of survey trial nat-pt1; measurement in the Bead"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey recording of trial nat-uv1 at a Vana'diel morning, 2026-11-12 (kuluu-next-qpfa comments)"
   },
   {
    "family": "menus-level-2",
