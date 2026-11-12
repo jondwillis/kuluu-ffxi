@@ -2650,6 +2650,83 @@
    "status": "unverified",
    "bead": "kuluu-next-1gsb",
    "evidence": "none"
+  },
+  {
+   "family": "status",
+   "scenario": "Status: 13 row labels, dim state and help lines",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)"
+  },
+  {
+   "family": "status",
+   "scenario": "Status sidebar while the menu is open",
+   "status": "missing",
+   "bead": "kuluu-next-9fba",
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)"
+  },
+  {
+   "family": "status",
+   "scenario": "Escape from a Status page returns to the Status list",
+   "status": "different",
+   "bead": "kuluu-next-9fba",
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Job Levels page",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Combat Skills page labels",
+   "status": "different",
+   "bead": "kuluu-next-0a68",
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Craft Skills page",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Currencies page and row help",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Currencies 2 page and row help",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Unity submenu and points box",
+   "status": "missing",
+   "bead": "kuluu-next-0a68",
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Play Time line",
+   "status": "different",
+   "bead": "kuluu-next-0a68",
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Magic Skills, merit, job point, alter ego pages",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.23",
+   "evidence": "none"
   }
  ]
 }
