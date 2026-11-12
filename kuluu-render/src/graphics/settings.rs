@@ -2202,7 +2202,7 @@ pub fn apply_anti_aliasing_system(
     settings: Res<GraphicsSettings>,
     mut commands: Commands,
     q_cam: Query<
-        (Entity, &Transform),
+        (Entity, &Transform, &Projection),
         (With<OperatorCamera>, With<crate::components::InGameEntity>),
     >,
     caps: Option<Res<MsaaCaps>>,
@@ -2241,10 +2241,15 @@ pub fn apply_anti_aliasing_system(
         return;
     }
 
-    let Ok((entity, transform)) = q_cam.single() else {
+    let Ok((entity, transform, projection)) = q_cam.single() else {
+        // `spawn_camera` builds the camera from these settings, so it starts
+        // with this key. Without the record, the first settings write in game
+        // respawns a camera that already matches.
+        *last_applied = Some(next);
         return;
     };
 
+    tracing::info!(was = ?*last_applied, now = ?next, "operator camera respawn");
     commands.entity(entity).despawn();
     let mut settings_for_respawn = settings.clone();
     let aa = if want_dlss {
@@ -2260,7 +2265,11 @@ pub fn apply_anti_aliasing_system(
         }
     };
     settings_for_respawn.anti_aliasing = aa;
-    crate::camera::build_operator_camera(&mut commands, &settings_for_respawn, Some(*transform));
+    crate::camera::build_operator_camera(
+        &mut commands,
+        &settings_for_respawn,
+        Some((*transform, projection.clone())),
+    );
     *last_applied = Some(next);
 }
 
@@ -2680,12 +2689,81 @@ mod tests {
             ))
             .id();
         app.update();
+        assert!(app.world().get_entity(game_camera).is_ok());
+        app.world_mut()
+            .resource_mut::<GraphicsSettings>()
+            .anti_aliasing = AaMode::Msaa4;
+        app.update();
         assert!(app.world().get_entity(game_camera).is_err());
         let mut cameras = app.world_mut().query_filtered::<
             Entity,
             (With<OperatorCamera>, With<crate::components::InGameEntity>),
         >();
         assert_eq!(cameras.iter(app.world()).count(), 1);
+    }
+
+    /// The camera that `spawn_camera` builds matches the settings, so a
+    /// settings write that leaves the anti-aliasing key alone keeps it. Each
+    /// menu key is such a write.
+    #[test]
+    fn a_camera_spawned_from_the_settings_is_not_respawned() {
+        let mut app = App::new();
+        app.init_resource::<GraphicsSettings>().add_systems(
+            Update,
+            apply_anti_aliasing_system.run_if(resource_changed::<GraphicsSettings>),
+        );
+        // The settings change before the game camera exists.
+        app.update();
+        let settings = app.world().resource::<GraphicsSettings>().clone();
+        crate::camera::build_operator_camera(&mut app.world_mut().commands(), &settings, None);
+        app.world_mut().flush();
+        let mut cameras = app.world_mut().query_filtered::<
+            Entity,
+            (With<OperatorCamera>, With<crate::components::InGameEntity>),
+        >();
+        let camera = cameras.single(app.world()).unwrap();
+        app.world_mut().resource_mut::<GraphicsSettings>().set_changed();
+        app.update();
+        assert_eq!(cameras.single(app.world()).unwrap(), camera);
+    }
+
+    #[test]
+    fn an_anti_aliasing_respawn_keeps_the_view() {
+        const ASPECT: f32 = 16.0 / 9.0;
+        const FOV: f32 = 0.5;
+        let mut app = App::new();
+        app.init_resource::<GraphicsSettings>()
+            .add_systems(Update, apply_anti_aliasing_system);
+        app.update();
+        let pose = Transform::from_xyz(1.0, 2.0, 3.0);
+        let before = app
+            .world_mut()
+            .spawn((
+                crate::components::InGameEntity,
+                OperatorCamera,
+                pose,
+                Projection::Perspective(PerspectiveProjection {
+                    aspect_ratio: ASPECT,
+                    fov: FOV,
+                    ..default()
+                }),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<GraphicsSettings>()
+            .anti_aliasing = AaMode::Msaa4;
+        app.update();
+        let mut cameras = app.world_mut().query_filtered::<
+            (Entity, &Transform, &Projection),
+            (With<OperatorCamera>, With<crate::components::InGameEntity>),
+        >();
+        let (after, transform, projection) = cameras.single(app.world()).unwrap();
+        assert_ne!(after, before);
+        assert_eq!(*transform, pose);
+        let Projection::Perspective(p) = projection else {
+            panic!("perspective projection expected")
+        };
+        assert_eq!((p.aspect_ratio, p.fov), (ASPECT, FOV));
     }
 
     /// Enough cycles to visit every slot of the longest value list.

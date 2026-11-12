@@ -695,11 +695,25 @@ pub fn spawn_camera(mut commands: Commands, settings: Res<GraphicsSettings>) {
 /// dlss_active(), not the raw mode: with the runtime unsupported (or on a
 /// default build, where this block does not compile at all) the camera comes
 /// up plain and the menu shows DLSS (N/A).
+///
+/// `restore_view` is the pose and projection of the camera this one replaces.
+/// A new projection has an aspect ratio of 1 until Bevy sizes it after
+/// `Update`, and systems that read it in that frame draw at the wrong width.
 pub fn build_operator_camera(
     commands: &mut Commands,
     settings: &GraphicsSettings,
-    restore_transform: Option<Transform>,
+    restore_view: Option<(Transform, Projection)>,
 ) {
+    let (transform, projection) = restore_view.unwrap_or_else(|| {
+        (
+            Transform::from_xyz(0.0, 12.0, 18.0).looking_at(Vec3::ZERO, Vec3::Y),
+            Projection::Perspective(PerspectiveProjection {
+                far: crate::skybox::CAMERA_FAR,
+                fov: settings.fov_deg.to_radians(),
+                ..default()
+            }),
+        )
+    });
     // Depth texture is allocated per (target, msaa) with the OR of every view's usage on
     // that target (bevy core_3d prepare_core_3d_depth_textures), and re-created when MSAA
     // toggles — so this flag follows the current sample count for free.
@@ -736,14 +750,8 @@ pub fn build_operator_camera(
             },
             ..Bloom::NATURAL
         },
-        Projection::Perspective(PerspectiveProjection {
-            far: crate::skybox::CAMERA_FAR,
-            fov: settings.fov_deg.to_radians(),
-            ..default()
-        }),
-        restore_transform.unwrap_or_else(|| {
-            Transform::from_xyz(0.0, 12.0, 18.0).looking_at(Vec3::ZERO, Vec3::Y)
-        }),
+        projection,
+        transform,
     ));
 
     if settings.volumetric_fog {
