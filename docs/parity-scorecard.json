@@ -1701,10 +1701,10 @@
   },
   {
    "family": "combat",
-   "scenario": "Loot and treasure pool",
-   "status": "unverified",
-   "bead": "kuluu-next-6asw",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "scenario": "Solo loot lines: find and obtain",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-n1 and nat-n1, 2026-11-11 (kuluu-next-f6s0.19 comment)"
   },
   {
    "family": "combat",
@@ -2408,10 +2408,10 @@
   },
   {
    "family": "menus-level-2",
-   "scenario": "Abilities > Weapon Skills empty list",
+   "scenario": "Abilities > Weapon Skills list, empty and with Combo",
    "status": "matched",
    "bead": null,
-   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11 (kuluu-next-zdd.29 comment)"
+   "evidence": "Survey trials ref-n1 and nat-n1, 2026-11-11 (kuluu-next-f6s0.19 comment)"
   },
   {
    "family": "menus-level-2",
@@ -2447,6 +2447,34 @@
    "status": "different",
    "bead": "kuluu-next-7m8.20.1",
    "evidence": "Separately driven frames, survey trials ref-m1 and nat-m1, 2026-11-11 (kuluu-next-7m8.20.1 comment)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Critical hit line text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-n1 and nat-n1, 2026-11-11 (kuluu-next-f6s0.19 comment)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure chest reveal after a kill",
+   "status": "unverified",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "none"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool lot and pass in a party",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "none"
+  },
+  {
+   "family": "combat",
+   "scenario": "Level-up line and effect",
+   "status": "unverified",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "none"
   }
  ]
 }
