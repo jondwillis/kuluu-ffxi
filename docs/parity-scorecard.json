@@ -71,8 +71,8 @@
   {
    "family": "slash-commands",
    "scenario": "/random with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.15",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.3",
    "evidence": "docs/command-sweep-20261111.json"
   },
   {
@@ -113,8 +113,8 @@
   {
    "family": "slash-commands",
    "scenario": "/target with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.15",
+   "status": "matched",
+   "bead": null,
    "evidence": "docs/command-sweep-20261111.json"
   },
   {
@@ -127,8 +127,8 @@
   {
    "family": "slash-commands",
    "scenario": "/targetnpc with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.15",
+   "status": "matched",
+   "bead": null,
    "evidence": "docs/command-sweep-20261111.json"
   },
   {
@@ -169,8 +169,8 @@
   {
    "family": "slash-commands",
    "scenario": "/equip with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.15",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
    "evidence": "docs/command-sweep-20261111.json"
   },
   {
@@ -260,8 +260,8 @@
   {
    "family": "slash-commands",
    "scenario": "/heal with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.15",
+   "status": "matched",
+   "bead": null,
    "evidence": "docs/command-sweep-20261111.json"
   },
   {
@@ -288,36 +288,36 @@
   {
    "family": "slash-commands",
    "scenario": "/fish with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.15",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Standing-state re-run, survey trials ref-h1 and nat-h1, 2026-11-11; artifacts sheet sweep-c (kuluu-next-27cp notes)"
   },
   {
    "family": "slash-commands",
    "scenario": "/dig with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.15",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Standing-state re-run, survey trials ref-h1 and nat-h1, 2026-11-11; artifacts sheet sweep-c (kuluu-next-27cp notes)"
   },
   {
    "family": "slash-commands",
    "scenario": "/help with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.15",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.2",
    "evidence": "docs/command-sweep-20261111.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/dismount with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.15",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Standing-state re-run, survey trials ref-h1 and nat-h1, 2026-11-11; artifacts sheet sweep-c (kuluu-next-27cp notes)"
   },
   {
    "family": "slash-commands",
    "scenario": "/shoot with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.15",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.1",
    "evidence": "docs/command-sweep-20261111.json"
   },
   {
@@ -407,8 +407,8 @@
   {
    "family": "slash-commands",
    "scenario": "/map with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.15",
+   "status": "matched",
+   "bead": null,
    "evidence": "docs/command-sweep-20261111.json"
   },
   {
@@ -442,8 +442,8 @@
   {
    "family": "slash-commands",
    "scenario": "/supportdesk with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.15",
+   "status": "matched",
+   "bead": null,
    "evidence": "docs/command-sweep-20261111.json"
   },
   {
@@ -463,15 +463,15 @@
   {
    "family": "slash-commands",
    "scenario": "/join with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.15",
+   "status": "matched",
+   "bead": null,
    "evidence": "docs/command-sweep-20261111.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/decline with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.15",
+   "status": "matched",
+   "bead": null,
    "evidence": "docs/command-sweep-20261111.json"
   },
   {
