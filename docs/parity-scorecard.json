@@ -1813,13 +1813,6 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Mog House services",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.24",
-   "evidence": "none"
-  },
-  {
-   "family": "unsurveyed",
    "scenario": "Job-specific interfaces",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.25",
@@ -1844,13 +1837,6 @@
    "scenario": "Linkshell with a pearl",
    "status": "unverified",
    "bead": "kuluu-next-ww3q",
-   "evidence": "none"
-  },
-  {
-   "family": "unsurveyed",
-   "scenario": "Job change and equipment sets",
-   "status": "unverified",
-   "bead": "kuluu-next-v3fs",
    "evidence": "none"
   },
   {
@@ -2496,6 +2482,132 @@
    "status": "different",
    "bead": "kuluu-next-gs5u",
    "evidence": "Survey trials ref-n1 and nat-o1, 2026-11-11 (kuluu-next-f6s0.19 comments) (kuluu-next-gs5u)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House menu: rows and help text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House row refused in another person's house",
+   "status": "different",
+   "bead": "kuluu-next-q9fn",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Storage chooser rows and help",
+   "status": "different",
+   "bead": "kuluu-next-smjg.1",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Safe transfer window",
+   "status": "different",
+   "bead": "kuluu-next-smjg.2",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Delivery Box chooser rows",
+   "status": "different",
+   "bead": "kuluu-next-smjg.3",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Delivery Box Receive window layout",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs chooser and job grid",
+   "status": "different",
+   "bead": "kuluu-next-smjg.4",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Job change result: job, equipment, HP",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Job change effect and Moogle line",
+   "status": "different",
+   "bead": "kuluu-next-smjg.4",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening chooser",
+   "status": "missing",
+   "bead": "kuluu-next-smjg.5",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout mode and menu",
+   "status": "missing",
+   "bead": "kuluu-next-smjg.5",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Open Mog and Close Mog toggle",
+   "status": "missing",
+   "bead": "kuluu-next-smjg.5",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Escape returns one level in Mog House windows",
+   "status": "different",
+   "bead": "kuluu-next-smjg.6",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Log, compass and clock visible with Mog House menus",
+   "status": "different",
+   "bead": "kuluu-next-smjg.6",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Area line on Mog House entry",
+   "status": "missing",
+   "bead": "kuluu-next-smjg.6",
+   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Item move to Mog Safe and back",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "none"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Furnishing placement, planting, Mog Locker, exit menu",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "none"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Support job change and equipment sets",
+   "status": "unverified",
+   "bead": "kuluu-next-v3fs",
+   "evidence": "none"
   }
  ]
 }
