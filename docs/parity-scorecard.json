@@ -652,44 +652,44 @@
   {
    "family": "slash-commands",
    "scenario": "/locker with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.8",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/storage with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.8",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/satchel with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.8",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/sack with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.8",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/case with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.8",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/wardrobe with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.8",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
@@ -736,30 +736,30 @@
   {
    "family": "slash-commands",
    "scenario": "/wardrobe8 with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.8",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/recycle with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.8",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/bank2 with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.8",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/mailbox with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.8",
-   "evidence": "docs/command-sweep-20261111.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
@@ -1947,9 +1947,9 @@
   {
    "family": "slash-commands",
    "scenario": "/deliverybox, outdoors, no party or linkshell",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.8",
-   "evidence": "docs/command-sweep-20261111-b.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
@@ -2206,9 +2206,9 @@
   {
    "family": "slash-commands",
    "scenario": "/sendpost, outdoors, no party or linkshell",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.8",
-   "evidence": "docs/command-sweep-20261111-b.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
@@ -2895,6 +2895,20 @@
    "status": "different",
    "bead": "kuluu-next-9fba",
    "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-9fba)"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bank with no argument, outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/storage-retrial-20261112.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Compass and clock hidden while a storage command window is open",
+   "status": "different",
+   "bead": "kuluu-next-zdd.27.16",
+   "evidence": "docs/storage-retrial-20261112.json"
   }
  ]
 }

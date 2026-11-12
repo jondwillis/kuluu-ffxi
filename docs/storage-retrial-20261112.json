@@ -1,0 +1,100 @@
+{
+ "purpose": "Independent paired re-trial of the storage and delivery slash commands after kuluu-next-1yjl.8 closed.",
+ "identity": {
+  "date": "2026-11-12",
+  "reference_commit": "feca21f0",
+  "game": "30261006_0",
+  "reference_profile": "baseline, 1280x720, sound off",
+  "reference_trial": "ref-st1",
+  "native_binary_sha256": "d848f0e2f8f5c43c6bdccb0c9b110fe05de1016ed1af90ba51c16d8cf13619ee",
+  "native_source": "working tree that became 02a8dd9",
+  "native_trial": "nat-st1",
+  "zone": "Northern San d'Oria (231), outdoors",
+  "characters": "level 1 White Mage on separate accounts; inventories differ by one item"
+ },
+ "method": "Each command typed with no argument in both clients; frame after 1.6 s; Right; Escape. Compared: window kind, title, count, focus after Right, help line, refusal text, state after one Escape.",
+ "rows": [
+  {
+   "command": "/bank",
+   "observed_in_both": "read-only window, title Mog Safe 0/50",
+   "status": "matched"
+  },
+  {
+   "command": "/locker",
+   "observed_in_both": "read-only window, title Locker 0/0",
+   "status": "matched"
+  },
+  {
+   "command": "/storage",
+   "observed_in_both": "read-only window, title Storage 0/0",
+   "status": "matched"
+  },
+  {
+   "command": "/satchel",
+   "observed_in_both": "command error line",
+   "status": "matched"
+  },
+  {
+   "command": "/sack",
+   "observed_in_both": "two-pane window, Mog Sack 0/0, Options Sort",
+   "status": "matched"
+  },
+  {
+   "command": "/case",
+   "observed_in_both": "two-pane window",
+   "status": "matched"
+  },
+  {
+   "command": "/wardrobe",
+   "observed_in_both": "two-pane window; Right: Items, help Move an item to your Mog Wardrobe.",
+   "status": "matched"
+  },
+  {
+   "command": "/wardrobe8",
+   "observed_in_both": "two-pane window",
+   "status": "matched"
+  },
+  {
+   "command": "/recycle",
+   "observed_in_both": "two-pane window, Recycling Bin 0/10; Right: Items, no help line",
+   "status": "matched"
+  },
+  {
+   "command": "/bank2",
+   "observed_in_both": "That cannot be used right now.",
+   "status": "matched"
+  },
+  {
+   "command": "/mailbox",
+   "observed_in_both": "command error line",
+   "status": "matched"
+  },
+  {
+   "command": "/deliverybox",
+   "observed_in_both": "command error line",
+   "status": "matched"
+  },
+  {
+   "command": "/sendpost",
+   "observed_in_both": "command error line",
+   "status": "matched"
+  }
+ ],
+ "differences": [
+  {
+   "scenario": "Compass and clock while a storage window is open",
+   "reference": "hidden with the chat log",
+   "native": "chat log hidden, compass and clock visible",
+   "bead": "kuluu-next-zdd.27.16"
+  }
+ ],
+ "known_elsewhere": [
+  "The Recycling Bin title scrolls in the reference and is static in native (noted on kuluu-next-zdd.27).",
+  "Refusal line colour and lettering weight differ slightly; text is identical."
+ ],
+ "unverified": [
+  "Characters with a Satchel, Mog Safe 2 or a Locker lease",
+  "Enter, Options, sorting and transfers",
+  "The same commands inside a Mog House in this trial"
+ ]
+}
