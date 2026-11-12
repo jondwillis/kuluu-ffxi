@@ -339,7 +339,7 @@ pub fn spawn_target_panel(mut commands: Commands) {
             crate::components::InGameEntity,
             TargetPanel,
             HudPlace::at(HudRegion::RightColumn),
-            crate::hud::chrome::PanelChrome::TITLED,
+            crate::hud::chrome::PanelChrome::PLAIN,
             Node {
                 // The title stands above the frame; the margin keeps it clear
                 // of the panel above.
@@ -376,7 +376,7 @@ pub fn spawn_target_panel(mut commands: Commands) {
                     ..default()
                 },
             ));
-            p.spawn(style::title_holder()).with_children(|holder| {
+            crate::hud::chrome::spawn_title_row(p, |holder| {
                 style::spawn_outlined(
                     holder,
                     Node::default(),

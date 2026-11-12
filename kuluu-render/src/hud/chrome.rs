@@ -1,7 +1,7 @@
 //! Panel chrome owner (kuluu-next-q7y.6).
 //!
 //! The reference draws HUD panels without side borders: a fading light rule
-//! along the top (broken behind a centered title), a light violet rule along
+//! along the top (which stops at a centered title), a light violet rule along
 //! the bottom, and a translucent navy fill that darkens downward under 2 px
 //! scanlines (docs/hud-reference-baseline.md). The box chrome (1 px frame on
 //! every side, flat fill) stays available as the explicit "Panel chrome"
@@ -19,7 +19,7 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 use crate::hud::menu_help_bar::MenuHelpBar;
 use crate::hud::party_frame::PartyFrameSettings;
-use crate::hud::style::theme;
+use crate::hud::style::{space, theme, Length};
 use crate::ui_element_atlas::{UiAdditiveMaterial, UiAlphaMaterial};
 
 /// Measured reference fill: about half opaque under the top rule, near
@@ -46,15 +46,16 @@ const UNFOCUSED_FILL_BOTTOM: Color = Color::srgb(49.0 / 255.0, 48.0 / 255.0, 89.
 const SCANLINE: [u8; 4] = [17, 0, 53, 128];
 const TOP_RULE: Color = Color::srgb(196.0 / 255.0, 196.0 / 255.0, 200.0 / 255.0);
 const BOTTOM_RULE: Color = Color::srgb(206.0 / 255.0, 206.0 / 255.0, 247.0 / 255.0);
-/// Share of the top rule left open behind a centered title. The reference
-/// Solo rule breaks for 34 of 112 px.
-const TITLE_GAP: f32 = 0.30;
+/// Room between a title and the top rule on each side. The reference Solo
+/// rule breaks for 34 of 112 px; this room gives the native Solo title about
+/// the same break.
+const TITLE_RULE_GAP: Length = Length::points(5.0);
+/// Rule thickness in UI pixels.
+const RULE_HEIGHT: f32 = 2.0;
 
 /// Chrome for one HUD panel root.
 #[derive(Component, Clone, Copy, Debug)]
 pub struct PanelChrome {
-    /// Break the top rule behind a centered title.
-    pub title_gap: bool,
     /// Draw no chrome while the menu help bar is hidden, as the reference
     /// network readout does.
     pub follows_help_bar: bool,
@@ -67,7 +68,6 @@ pub struct PanelChrome {
 
 impl PanelChrome {
     pub const PLAIN: Self = Self {
-        title_gap: false,
         follows_help_bar: false,
         scanline_shift: SCANLINE_SHIFT,
         fill: &[(FILL_TOP, 0.0), (FILL_BOTTOM, FILL_OPAQUE_AT_PERCENT)],
@@ -96,10 +96,6 @@ impl PanelChrome {
     /// period starts one row later than on other panels.
     pub const HELP_BAR: Self = Self {
         scanline_shift: 0.0,
-        ..Self::PLAIN
-    };
-    pub const TITLED: Self = Self {
-        title_gap: true,
         ..Self::PLAIN
     };
     pub const FOLLOWS_HELP_BAR: Self = Self {
@@ -212,29 +208,76 @@ fn desired(chrome: &PanelChrome, settings: &PartyFrameSettings, help_visible: bo
     }
 }
 
-fn rule(color: Color, gap: bool) -> BackgroundGradient {
+fn rule(color: Color) -> BackgroundGradient {
     let clear = color.with_alpha(0.0);
-    let stops = if gap {
-        let half = (1.0 - TITLE_GAP) / 2.0 * 100.0;
-        vec![
-            ColorStop::percent(clear, 0.0),
-            ColorStop::percent(color, 12.0),
-            ColorStop::percent(color, half - 4.0),
-            ColorStop::percent(clear, half),
-            ColorStop::percent(clear, 100.0 - half),
-            ColorStop::percent(color, 100.0 - half + 4.0),
-            ColorStop::percent(color, 88.0),
-            ColorStop::percent(clear, 100.0),
-        ]
-    } else {
-        vec![
-            ColorStop::percent(clear, 0.0),
-            ColorStop::percent(color, 4.0),
-            ColorStop::percent(color, 96.0),
-            ColorStop::percent(clear, 100.0),
-        ]
+    LinearGradient::to_right(vec![
+        ColorStop::percent(clear, 0.0),
+        ColorStop::percent(color, 4.0),
+        ColorStop::percent(color, 96.0),
+        ColorStop::percent(clear, 100.0),
+    ])
+    .into()
+}
+
+/// A panel title on the top rule. The row draws the rule on each side of the
+/// title, so the rule stops at the title whatever the title's length. The
+/// chrome then draws no top rule of its own.
+#[derive(Component)]
+pub struct TitleRow;
+
+/// One side of the top rule in a [`TitleRow`]. It shows under the reference
+/// chrome only.
+#[derive(Component)]
+pub struct TitleRule;
+
+/// Spawns a [`TitleRow`] in a panel that has [`PanelChrome`]. `title` spawns
+/// the title text, for example with `style::spawn_title`.
+pub fn spawn_title_row(
+    panel: &mut ChildSpawnerCommands,
+    title: impl FnOnce(&mut ChildSpawnerCommands),
+) {
+    // Each side is clear at both ends and solid between `from` and `to`
+    // percent of its length. The outer end has the longer fade.
+    let side = |margin: UiRect, from: f32, to: f32| {
+        let clear = TOP_RULE.with_alpha(0.0);
+        (
+            TitleRule,
+            Node {
+                flex_grow: 1.0,
+                flex_basis: Val::ZERO,
+                height: Val::Px(RULE_HEIGHT),
+                margin,
+                ..default()
+            },
+            BackgroundGradient::from(LinearGradient::to_right(vec![
+                ColorStop::percent(clear, 0.0),
+                ColorStop::percent(TOP_RULE, from),
+                ColorStop::percent(TOP_RULE, to),
+                ColorStop::percent(clear, 100.0),
+            ])),
+        )
     };
-    LinearGradient::to_right(stops).into()
+    let gap = TITLE_RULE_GAP.val();
+    panel
+        .spawn((
+            TitleRow,
+            Pickable::IGNORE,
+            Node {
+                position_type: PositionType::Absolute,
+                top: (-space::TITLE_RULE_OFFSET).val(),
+                // The rule covers the panel's 1 px border, as the chrome
+                // layers do.
+                left: Val::Px(-1.0),
+                right: Val::Px(-1.0),
+                align_items: AlignItems::Center,
+                ..default()
+            },
+        ))
+        .with_children(|row| {
+            row.spawn(side(UiRect::right(gap), 35.0, 88.0));
+            title(row);
+            row.spawn(side(UiRect::left(gap), 12.0, 65.0));
+        });
 }
 
 /// Reference scanline period in UI pixels: two bright rows, two dark rows.
@@ -336,6 +379,8 @@ pub fn apply_panel_chrome(
         Option<&Children>,
     )>,
     layers: Query<(), With<ChromeLayer>>,
+    title_rows: Query<&Children, With<TitleRow>>,
+    title_rules: Query<(), With<TitleRule>>,
 ) {
     let help_visible = help.iter().any(|node| node.display != Display::None);
     for (entity, mut chrome, mut fill, mut border, children) in &mut panels {
@@ -344,9 +389,22 @@ pub fn apply_panel_chrome(
             continue;
         }
         chrome.applied = Some(want);
+        let mut titled = false;
         for child in children.into_iter().flatten() {
             if layers.contains(*child) {
                 commands.entity(*child).despawn();
+            }
+            // The title stays under every chrome. Its rule is reference
+            // chrome.
+            for rule in title_rows.get(*child).into_iter().flatten() {
+                if title_rules.contains(*rule) {
+                    titled = true;
+                    commands.entity(*rule).insert(if want == ChromeState::Reference {
+                        Visibility::Inherited
+                    } else {
+                        Visibility::Hidden
+                    });
+                }
             }
         }
         match want {
@@ -414,19 +472,6 @@ pub fn apply_panel_chrome(
                         ));
                     })
                     .id();
-                let top = commands
-                    .spawn((
-                        layer(Node {
-                            position_type: PositionType::Absolute,
-                            left: Val::Px(-1.0),
-                            right: Val::Px(-1.0),
-                            top: Val::Px(-1.0),
-                            height: Val::Px(2.0),
-                            ..default()
-                        }),
-                        rule(TOP_RULE, chrome.title_gap),
-                    ))
-                    .id();
                 let bottom = commands
                     .spawn((
                         layer(Node {
@@ -434,15 +479,31 @@ pub fn apply_panel_chrome(
                             left: Val::Px(-1.0),
                             right: Val::Px(-1.0),
                             bottom: Val::Px(-1.0),
-                            height: Val::Px(2.0),
+                            height: Val::Px(RULE_HEIGHT),
                             ..default()
                         }),
-                        rule(BOTTOM_RULE, false),
+                        rule(BOTTOM_RULE),
                     ))
                     .id();
-                commands
-                    .entity(entity)
-                    .insert_children(0, &[backing, scan, top, bottom]);
+                let mut added = vec![backing, scan, bottom];
+                // A title row draws the top rule around its title.
+                if !titled {
+                    let top = commands
+                        .spawn((
+                            layer(Node {
+                                position_type: PositionType::Absolute,
+                                left: Val::Px(-1.0),
+                                right: Val::Px(-1.0),
+                                top: Val::Px(-1.0),
+                                height: Val::Px(RULE_HEIGHT),
+                                ..default()
+                            }),
+                            rule(TOP_RULE),
+                        ))
+                        .id();
+                    added.insert(2, top);
+                }
+                commands.entity(entity).insert_children(0, &added);
             }
         }
     }
@@ -487,7 +548,7 @@ mod tests {
     #[test]
     fn reference_chrome_replaces_the_box_frame_with_rules_and_fill() {
         let mut app = app(PartyFrameSettings::default());
-        let panel = spawn_panel(&mut app, PanelChrome::TITLED);
+        let panel = spawn_panel(&mut app, PanelChrome::PLAIN);
         app.update();
         let world = app.world();
         assert_eq!(world.get::<BackgroundColor>(panel).unwrap().0, Color::NONE);
@@ -503,6 +564,76 @@ mod tests {
             4,
             "an unchanged state is not reapplied"
         );
+    }
+
+    fn spawn_titled_panel(app: &mut App) -> Entity {
+        let mut commands = app.world_mut().commands();
+        commands
+            .spawn((
+                PanelChrome::PLAIN,
+                Node::default(),
+                BackgroundColor(theme::FRAME_BG),
+                BorderColor::all(theme::FRAME_EDGE),
+            ))
+            .with_children(|panel| {
+                spawn_title_row(panel, |row| {
+                    row.spawn(Text::new("Solo"));
+                })
+            })
+            .id()
+    }
+
+    fn title_rules(app: &mut App) -> Vec<Visibility> {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Visibility, With<TitleRule>>()
+            .iter(world)
+            .copied()
+            .collect()
+    }
+
+    #[test]
+    fn a_title_row_draws_the_top_rule_on_both_sides_of_its_title() {
+        let mut app = app(PartyFrameSettings::default());
+        let panel = spawn_titled_panel(&mut app);
+        app.update();
+        assert_eq!(
+            layer_count(&mut app, panel),
+            3,
+            "fill, scanlines, bottom rule"
+        );
+        assert_eq!(title_rules(&mut app), [Visibility::Inherited; 2]);
+        let world = app.world_mut();
+        let row = world
+            .query_filtered::<&Children, With<TitleRow>>()
+            .single(world)
+            .unwrap();
+        let order: Vec<bool> = row
+            .iter()
+            .map(|child| world.get::<TitleRule>(child).is_some())
+            .collect();
+        assert_eq!(order, [true, false, true], "rule, title, rule");
+    }
+
+    #[test]
+    fn the_box_chrome_keeps_the_title_and_hides_its_rule() {
+        let mut app = app(PartyFrameSettings::default());
+        let panel = spawn_titled_panel(&mut app);
+        app.update();
+        app.world_mut()
+            .resource_mut::<PartyFrameSettings>()
+            .box_chrome = true;
+        app.update();
+        app.update();
+        assert_eq!(layer_count(&mut app, panel), 0);
+        assert_eq!(title_rules(&mut app), [Visibility::Hidden; 2]);
+        app.world_mut()
+            .resource_mut::<PartyFrameSettings>()
+            .box_chrome = false;
+        app.update();
+        app.update();
+        assert_eq!(layer_count(&mut app, panel), 3);
+        assert_eq!(title_rules(&mut app), [Visibility::Inherited; 2]);
     }
 
     #[test]

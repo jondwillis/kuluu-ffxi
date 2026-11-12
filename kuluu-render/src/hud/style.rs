@@ -311,19 +311,7 @@ fn spawn_outline_layers(
     }
 }
 
-/// Full-width, centered holder for a panel title on the top rule.
-pub fn title_holder() -> Node {
-    Node {
-        position_type: PositionType::Absolute,
-        top: (-space::TITLE_RULE_OFFSET).val(),
-        left: Val::Px(0.0),
-        right: Val::Px(0.0),
-        justify_content: JustifyContent::Center,
-        ..default()
-    }
-}
-
-/// Spawns an outlined panel title inside a [`title_holder`].
+/// Spawns an outlined panel title, for example in a `chrome::spawn_title_row`.
 pub fn spawn_title(holder: &mut ChildSpawnerCommands, marker: impl Bundle, text: &str) {
     spawn_outlined(
         holder,
@@ -637,7 +625,7 @@ mod tests {
         let mut app = App::new();
         app.add_systems(Startup, |mut commands: Commands| {
             commands
-                .spawn(title_holder())
+                .spawn(Node::default())
                 .with_children(|holder| spawn_title(holder, Title, "Solo"));
         })
         .add_systems(Update, sync_title_strokes);

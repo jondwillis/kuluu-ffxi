@@ -497,7 +497,7 @@ pub fn spawn_party_frames(mut commands: Commands) {
                 GlobalZIndex(style::WINDOW_Z - 1),
                 // Below the target panel. The player's own party is last.
                 HudPlace::at(HudRegion::RightColumn).order(3 - party_no as i8),
-                crate::hud::chrome::PanelChrome::TITLED,
+                crate::hud::chrome::PanelChrome::PLAIN,
                 Node {
                     // The title stands above the frame; the margin keeps it
                     // clear of the panel above.
@@ -518,7 +518,7 @@ pub fn spawn_party_frames(mut commands: Commands) {
                 BorderColor::all(theme::FRAME_EDGE),
             ))
             .with_children(|root| {
-                root.spawn(style::title_holder()).with_children(|holder| {
+                crate::hud::chrome::spawn_title_row(root, |holder| {
                     style::spawn_title(
                         holder,
                         PartyTitle { party_no },
@@ -2243,7 +2243,7 @@ mod tests {
             let holder = world.get::<ChildOf>(title).unwrap().parent();
             let node = world.get::<Node>(holder).unwrap();
             assert_eq!(node.top, (-style::space::TITLE_RULE_OFFSET).val());
-            assert_eq!(node.justify_content, JustifyContent::Center);
+            assert!(world.get::<crate::hud::chrome::TitleRow>(holder).is_some());
             let strokes = world
                 .get::<Children>(title)
                 .unwrap()
