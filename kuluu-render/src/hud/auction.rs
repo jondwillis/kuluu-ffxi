@@ -18,7 +18,10 @@ use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, transparent_placeholder};
-use crate::hud::style::{cursor_prefix, text_font, theme};
+use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::list_view;
+use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
+use crate::hud::style::{self, text_font, theme};
 use crate::snapshot::{EventLog, SceneState, ToastEvent};
 
 // ---------------------------------------------------------------------------
@@ -321,8 +324,6 @@ pub fn place_confirm_text(item: &str, price: u32) -> String {
 }
 
 pub const CONFIRM_YES: &str = "Yes";
-/// Confirm box bottom edge, as a percentage of the HUD height.
-const CONFIRM_BOTTOM_PCT: f32 = 21.4;
 pub const CONFIRM_NO: &str = "No";
 
 /// Top-level category help follows the observed "View weapons on auction."
@@ -580,6 +581,9 @@ impl AuctionPresentationPlugin {
 
 impl Plugin for AuctionPresentationPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
         app.init_resource::<AuctionScreenState>()
             .init_resource::<AuctionSellInventory>()
             .init_resource::<AuctionEventCursor>()
@@ -588,7 +592,9 @@ impl Plugin for AuctionPresentationPlugin {
             .add_systems(
                 Update,
                 (
-                    (rebuild_sell_inventory, update_auction_screen).chain(),
+                    (rebuild_sell_inventory, update_auction_screen)
+                        .chain()
+                        .before(MenuListSet),
                     auction_chat_echo_system,
                     auction_mouse_hover_system,
                     auction_mouse_click_system,
@@ -1097,8 +1103,6 @@ pub fn auction_chat_echo_system(
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Role {
-    DockTitle,
-    DockRow(usize),
     ListRowText(usize),
     ListRowCount(usize),
     ListEmpty,
@@ -1110,8 +1114,6 @@ enum Role {
     DetailRow(usize),
     GilLine,
     Spinner(SpinnerSlot),
-    ConfirmText,
-    ConfirmChoice(YesNo),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1125,7 +1127,6 @@ enum IconId {
 enum FrameId {
     Dock,
     List,
-    ListRow(usize),
     Hist,
     Detail,
     GilBox,
@@ -1137,8 +1138,17 @@ enum FrameId {
 #[derive(Component)]
 pub(crate) struct AhDetailBadges;
 
+/// The left stack of the auction window: list, price history, item detail
+/// and price entry. The dock and the question are separate surfaces.
 #[derive(Component)]
 pub struct AuctionScreenRoot;
+
+#[derive(Component)]
+struct AhDockTitle;
+
+/// The cursor bar of list row `n`.
+#[derive(Component)]
+struct AhRowBar(usize);
 
 #[derive(Component)]
 pub(crate) struct AhText(Role);
@@ -1173,198 +1183,190 @@ const DETAIL_ROWS: usize = 8;
 const DETAIL_ICON_PX: f32 = 32.0;
 const LIST_ICON_PX: f32 = 18.0;
 const LEFT_COL_W: f32 = 340.0;
-const DOCK_W: f32 = 200.0;
+/// Room between a menu list's rules and its first and last rows.
+const LIST_PADDING: style::Length = style::Length::points(4.0);
 /// The cap line under the price, small enough to sit beside the Current Gil box.
 const SPINNER_CAP_TEXT_PX: f32 = 12.0;
 
 pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);
 
+    // Left stack: list / history / detail / price entry.
     commands
         .spawn((
             crate::components::InGameEntity,
             AuctionScreenRoot,
+            HudPlace::at(HudRegion::LeftStack),
             Node {
-                position_type: PositionType::Absolute,
-                top: crate::hud::style::space::BELOW_TOP_ROW.val(),
-                left: crate::hud::style::space::MARGIN.val(),
-                right: crate::hud::style::space::MARGIN.val(),
-                bottom: crate::hud::style::space::BOTTOM.val(),
-                display: Display::None,
-                ..default()
-            },
-            GlobalZIndex(crate::hud::style::WINDOW_Z),
-        ))
-        .with_children(|root| {
-            // Left column: list / history / detail / price entry / confirm.
-            root.spawn(Node {
-                position_type: PositionType::Absolute,
-                top: Val::Px(0.0),
-                left: Val::Px(0.0),
                 width: Val::Px(LEFT_COL_W),
                 flex_direction: FlexDirection::Column,
                 row_gap: Val::Px(6.0),
+                display: Display::None,
+                ..default()
+            },
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|col| {
+            // Item list (catalog / sell / sales status).
+            let (n, bg, bd) = menu_frame();
+            col.spawn((AhFrame(FrameId::List), n, bg, bd))
+                .with_children(|p| {
+                    spawn_text(p, Role::ListEmpty, 13.0, theme::TEXT);
+                    for i in 0..CATALOG_ROWS {
+                        spawn_list_row(p, i, placeholder.clone());
+                    }
+                });
+
+            // Price-history table.
+            let (n, bg, bd) = menu_frame();
+            col.spawn((AhFrame(FrameId::Hist), n, bg, bd))
+                .with_children(|p| {
+                    spawn_text(p, Role::HistTitle, 14.0, theme::TITLE);
+                    p.spawn(Node {
+                        flex_direction: FlexDirection::Row,
+                        align_items: AlignItems::Center,
+                        column_gap: Val::Px(6.0),
+                        ..default()
+                    })
+                    .with_children(|h| {
+                        h.spawn((
+                            AhIcon(IconId::HistItem),
+                            Node {
+                                width: Val::Px(LIST_ICON_PX),
+                                height: Val::Px(LIST_ICON_PX),
+                                display: Display::None,
+                                ..default()
+                            },
+                            ImageNode::new(placeholder.clone()),
+                        ));
+                        spawn_text(h, Role::HistHeader, 13.0, theme::TITLE);
+                    });
+                    for i in 0..HISTORY_ROWS {
+                        p.spawn(Node {
+                            flex_direction: FlexDirection::Row,
+                            justify_content: JustifyContent::SpaceBetween,
+                            column_gap: Val::Px(8.0),
+                            ..default()
+                        })
+                        .with_children(|row| {
+                            spawn_text(row, Role::HistRow(i), 12.0, theme::TEXT);
+                            spawn_text(row, Role::HistRowPrice(i), 12.0, theme::TEXT);
+                        });
+                    }
+                });
+
+            // Item detail card.
+            let (n, bg, bd) = menu_frame();
+            col.spawn((AhFrame(FrameId::Detail), n, bg, bd))
+                .with_children(|p| {
+                    p.spawn(Node {
+                        flex_direction: FlexDirection::Row,
+                        align_items: AlignItems::Center,
+                        column_gap: Val::Px(6.0),
+                        ..default()
+                    })
+                    .with_children(|h| {
+                        h.spawn((
+                            AhIcon(IconId::Detail),
+                            Node {
+                                width: Val::Px(DETAIL_ICON_PX),
+                                height: Val::Px(DETAIL_ICON_PX),
+                                display: Display::None,
+                                ..default()
+                            },
+                            ImageNode::new(placeholder.clone()),
+                        ));
+                        spawn_text(h, Role::DetailName, 14.0, theme::TITLE);
+                        h.spawn((AhDetailBadges, DetailBadges::inline()));
+                    });
+                    for i in 0..DETAIL_ROWS {
+                        spawn_text(p, Role::DetailRow(i), 12.0, theme::TEXT);
+                    }
+                });
+
+            // Price entry bar: Current Gil box + digit spinner box.
+            col.spawn(Node {
+                flex_direction: FlexDirection::Row,
+                column_gap: Val::Px(6.0),
                 ..default()
             })
-            .with_children(|col| {
-                // Item list (catalog / sell / sales status).
+            .with_children(|bar| {
                 let (n, bg, bd) = menu_frame();
-                col.spawn((AhFrame(FrameId::List), n, bg, bd))
+                bar.spawn((AhFrame(FrameId::GilBox), n, bg, bd))
                     .with_children(|p| {
-                        spawn_text(p, Role::ListEmpty, 13.0, theme::TEXT);
-                        for i in 0..CATALOG_ROWS {
-                            spawn_list_row(p, i, placeholder.clone());
-                        }
+                        spawn_text(p, Role::GilLine, 13.0, theme::TEXT);
                     });
-
-                // Price-history table.
                 let (n, bg, bd) = menu_frame();
-                col.spawn((AhFrame(FrameId::Hist), n, bg, bd))
+                bar.spawn((AhFrame(FrameId::SpinnerBox), n, bg, bd))
                     .with_children(|p| {
-                        spawn_text(p, Role::HistTitle, 14.0, theme::TITLE);
-                        p.spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            align_items: AlignItems::Center,
-                            column_gap: Val::Px(6.0),
-                            ..default()
-                        })
-                        .with_children(|h| {
-                            h.spawn((
-                                AhIcon(IconId::HistItem),
-                                Node {
-                                    width: Val::Px(LIST_ICON_PX),
-                                    height: Val::Px(LIST_ICON_PX),
-                                    display: Display::None,
-                                    ..default()
-                                },
-                                ImageNode::new(placeholder.clone()),
-                            ));
-                            spawn_text(h, Role::HistHeader, 13.0, theme::TITLE);
+                        digit_spinner::spawn_row(p, digit_spinner::slots_without_cap(), |s| {
+                            AhText(Role::Spinner(s))
                         });
-                        for i in 0..HISTORY_ROWS {
-                            p.spawn(Node {
-                                flex_direction: FlexDirection::Row,
-                                justify_content: JustifyContent::SpaceBetween,
-                                column_gap: Val::Px(8.0),
-                                ..default()
-                            })
-                            .with_children(|row| {
-                                spawn_text(row, Role::HistRow(i), 12.0, theme::TEXT);
-                                spawn_text(row, Role::HistRowPrice(i), 12.0, theme::TEXT);
-                            });
-                        }
+                        spawn_text(
+                            p,
+                            Role::Spinner(SpinnerSlot::Cap),
+                            SPINNER_CAP_TEXT_PX,
+                            theme::MUTED,
+                        );
                     });
+            });
+        });
 
-                // Item detail card.
-                let (n, bg, bd) = menu_frame();
-                col.spawn((AhFrame(FrameId::Detail), n, bg, bd))
-                    .with_children(|p| {
-                        p.spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            align_items: AlignItems::Center,
-                            column_gap: Val::Px(6.0),
-                            ..default()
-                        })
-                        .with_children(|h| {
-                            h.spawn((
-                                AhIcon(IconId::Detail),
-                                Node {
-                                    width: Val::Px(DETAIL_ICON_PX),
-                                    height: Val::Px(DETAIL_ICON_PX),
-                                    display: Display::None,
-                                    ..default()
-                                },
-                                ImageNode::new(placeholder.clone()),
-                            ));
-                            spawn_text(h, Role::DetailName, 14.0, theme::TITLE);
-                            h.spawn((AhDetailBadges, DetailBadges::inline()));
-                        });
-                        for i in 0..DETAIL_ROWS {
-                            spawn_text(p, Role::DetailRow(i), 12.0, theme::TEXT);
-                        }
-                    });
-
-                // Price entry bar: Current Gil box + digit spinner box.
-                col.spawn(Node {
-                    flex_direction: FlexDirection::Row,
-                    column_gap: Val::Px(6.0),
-                    ..default()
-                })
-                .with_children(|bar| {
-                    let (n, bg, bd) = menu_frame();
-                    bar.spawn((AhFrame(FrameId::GilBox), n, bg, bd))
-                        .with_children(|p| {
-                            spawn_text(p, Role::GilLine, 13.0, theme::TEXT);
-                        });
-                    let (n, bg, bd) = menu_frame();
-                    bar.spawn((AhFrame(FrameId::SpinnerBox), n, bg, bd))
-                        .with_children(|p| {
-                            digit_spinner::spawn_row(p, digit_spinner::slots_without_cap(), |s| {
-                                AhText(Role::Spinner(s))
-                            });
-                            spawn_text(
-                                p,
-                                Role::Spinner(SpinnerSlot::Cap),
-                                SPINNER_CAP_TEXT_PX,
-                                theme::MUTED,
-                            );
-                        });
+    // The dock: the menu list in the right column.
+    let (mut n, bg, bd) = menu_frame();
+    n.min_width = style::space::PANEL_WIDTH.val();
+    n.padding = UiRect::vertical(LIST_PADDING.val());
+    // The title stands above the frame.
+    n.margin = UiRect::top(style::space::TITLE_PROTRUSION.val());
+    n.display = Display::None;
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            AhFrame(FrameId::Dock),
+            HudPlace::at(HudRegion::RightMenus),
+            MenuList::default(),
+            n,
+            bg,
+            bd,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|p| {
+            crate::hud::chrome::spawn_title_row(p, |row| {
+                style::spawn_title(row, AhDockTitle, "");
+            });
+            menu_list::spawn_slots(p, MAX_DOCK_ROWS, |row, slot| {
+                row.insert(AhHotRow {
+                    region: AhRegion::Dock,
+                    slot,
                 });
             });
+        });
 
-            // Right dock.
-            let (mut n, bg, bd) = menu_frame();
-            n.position_type = PositionType::Absolute;
-            n.top = Val::Px(0.0);
-            n.right = Val::Px(0.0);
-            n.width = Val::Px(DOCK_W);
-            root.spawn((AhFrame(FrameId::Dock), n, bg, bd))
-                .with_children(|p| {
-                    spawn_text(p, Role::DockTitle, 14.0, theme::TITLE);
-                    for i in 0..MAX_DOCK_ROWS {
-                        p.spawn((
-                            AhText(Role::DockRow(i)),
-                            AhHotRow {
-                                region: AhRegion::Dock,
-                                slot: i,
-                            },
-                            Button,
-                            Hovered::default(),
-                            Text::new(""),
-                            text_font(14.0),
-                            TextColor(theme::TEXT),
-                            BackgroundColor(Color::NONE),
-                        ));
-                    }
+    // The question and its answers stand on the chat log, as the reference
+    // Sell/Cancel and Yes/No boxes do.
+    let (mut n, bg, bd) = menu_frame();
+    n.min_width = style::space::PANEL_WIDTH.val();
+    n.padding = UiRect::vertical(LIST_PADDING.val());
+    n.margin = UiRect::bottom(style::space::GUTTER.val());
+    n.display = Display::None;
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            AhFrame(FrameId::Confirm),
+            HudPlace::at(HudRegion::AboveChat),
+            MenuList::default(),
+            n,
+            bg,
+            bd,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|p| {
+            menu_list::spawn_slots(p, YES_NO_LABELS.len(), |row, slot| {
+                row.insert(AhHotRow {
+                    region: AhRegion::Confirm,
+                    slot,
                 });
-
-            // Yes/No confirm (lower-left, retail's fee/placement dialogs). The
-            // reference box clears the chat log: its bottom edge sits about
-            // 21% of the screen height up (ah-sell-20261028 r13, kuluu-next-7c0).
-            let (mut n, bg, bd) = menu_frame();
-            n.position_type = PositionType::Absolute;
-            n.bottom = Val::Percent(CONFIRM_BOTTOM_PCT);
-            n.left = Val::Px(0.0);
-            n.min_width = Val::Px(280.0);
-            root.spawn((AhFrame(FrameId::Confirm), n, bg, bd))
-                .with_children(|p| {
-                    spawn_text(p, Role::ConfirmText, 14.0, theme::TEXT);
-                    for (slot, choice) in [YesNo::Yes, YesNo::No].into_iter().enumerate() {
-                        p.spawn((
-                            AhText(Role::ConfirmChoice(choice)),
-                            AhHotRow {
-                                region: AhRegion::Confirm,
-                                slot,
-                            },
-                            Button,
-                            Hovered::default(),
-                            Text::new(""),
-                            text_font(14.0),
-                            TextColor(theme::TEXT),
-                            BackgroundColor(Color::NONE),
-                        ));
-                    }
-                });
+            });
         });
 }
 
@@ -1377,50 +1379,55 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color)
     ));
 }
 
+/// One row of the item list, in the Items window's row treatment. The list
+/// draws every row; a row without an item shows an empty slot.
 fn spawn_list_row(p: &mut ChildSpawnerCommands, i: usize, placeholder: Handle<Image>) {
     p.spawn((
-        AhFrame(FrameId::ListRow(i)),
         AhHotRow {
             region: AhRegion::List,
             slot: i,
         },
         Button,
         Hovered::default(),
-        Node {
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            column_gap: Val::Px(4.0),
-            display: Display::None,
-            ..default()
-        },
-        BackgroundColor(Color::NONE),
+        list_view::compact_row_node(),
     ))
     .with_children(|row| {
-        row.spawn((
-            AhIcon(IconId::ListRow(i)),
-            Node {
-                width: Val::Px(LIST_ICON_PX),
-                height: Val::Px(LIST_ICON_PX),
-                display: Display::None,
-                ..default()
-            },
-            ImageNode::new(placeholder),
-        ));
-        row.spawn((
-            AhText(Role::ListRowText(i)),
-            Text::new(""),
-            text_font(13.0),
-            TextColor(theme::TEXT),
-            Node {
-                flex_grow: 1.0,
-                ..default()
-            },
-        ));
+        row.spawn((AhRowBar(i), list_view::compact_row_bar()));
+        row.spawn(list_view::compact_slot_plate())
+            .with_children(|plate| {
+                // The icon covers the whole slot, bevel included.
+                plate.spawn((
+                    AhIcon(IconId::ListRow(i)),
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: Val::Px(-1.0),
+                        top: Val::Px(-2.0),
+                        width: Val::Px(list_view::COMPACT_ICON_PX),
+                        height: Val::Px(list_view::COMPACT_ICON_PX),
+                        display: Display::None,
+                        ..default()
+                    },
+                    ImageNode::new(placeholder),
+                ));
+            });
+        row.spawn(list_view::row_label_clip()).with_children(|col| {
+            col.spawn((
+                AhText(Role::ListRowText(i)),
+                Text::new(""),
+                text_font(13.0),
+                TextColor(theme::TEXT),
+                list_view::row_label_layout(),
+            ));
+        });
         row.spawn((
             AhText(Role::ListRowCount(i)),
             Text::new(""),
             text_font(13.0),
             TextColor(theme::TEXT),
+            Node {
+                flex_shrink: 0.0,
+                ..default()
+            },
         ));
     });
 }
@@ -1438,6 +1445,9 @@ struct FrameModel {
 #[derive(Default)]
 struct ListModel {
     visible: bool,
+    /// The list has the input focus. A list behind a menu or a question keeps
+    /// its cursor row's colour and loses the bar and the pointer.
+    focused: bool,
     empty_text: String,
     rows: Vec<ListRowModel>,
 }
@@ -1448,6 +1458,9 @@ struct ListRowModel {
     count: String,
     is_cursor: bool,
     muted: bool,
+    /// A sale in progress. The reference draws its name green with and
+    /// without the cursor.
+    on_sale: bool,
 }
 
 struct HistModel {
@@ -1487,7 +1500,7 @@ fn frame_model(
 
     match &state.screen {
         AhScreen::Root { .. } | AhScreen::Category { .. } => {}
-        AhScreen::Catalog { cursor, .. } => {
+        AhScreen::Catalog { cursor, overlay } => {
             if busy_download {
                 return model;
             }
@@ -1495,6 +1508,7 @@ fn frame_model(
                 let listings = filtered_listings(state, snap);
                 let start = viewport_start(*cursor, listings.len(), CATALOG_ROWS);
                 model.list.visible = true;
+                model.list.focused = overlay.is_none();
                 model.list.rows = listings
                     .iter()
                     .enumerate()
@@ -1506,6 +1520,7 @@ fn frame_model(
                         count: stock_count(l).map(|n| format!("[{n}]")).unwrap_or_default(),
                         is_cursor: idx == *cursor,
                         muted: false,
+                        on_sale: false,
                     })
                     .collect();
                 model.detail = listings.get(*cursor).map(|l| l.item_id);
@@ -1549,6 +1564,7 @@ fn frame_model(
             let sel = sel.min(inv.rows.len().saturating_sub(1));
             let start = viewport_start(sel, inv.rows.len(), CATALOG_ROWS);
             model.list.visible = true;
+            model.list.focused = focused_list;
             model.list.empty_text = if inv.rows.is_empty() {
                 "(nothing sellable)".to_string()
             } else {
@@ -1564,8 +1580,9 @@ fn frame_model(
                     item_no: r.item_no,
                     text: crate::hud::menu::item_qty_label(&item_name(r.item_no), r.quantity),
                     count: String::new(),
-                    is_cursor: focused_list && idx == sel,
+                    is_cursor: idx == sel,
                     muted: false,
+                    on_sale: false,
                 })
                 .collect();
             model.detail = inv.rows.get(sel).map(|r| r.item_no);
@@ -1626,7 +1643,7 @@ fn frame_model(
                 SALES_STATUS_EMPTY.to_string()
             };
             if any {
-                let focused = matches!(&state.screen, AhScreen::SalesStatus { .. });
+                model.list.focused = matches!(&state.screen, AhScreen::SalesStatus { .. });
                 model.list.rows = slots
                     .iter()
                     .enumerate()
@@ -1638,15 +1655,17 @@ fn frame_model(
                                 s.quantity as u32,
                             ),
                             count: format!("{} G", group_digits(s.price)),
-                            is_cursor: focused && i == cursor,
+                            is_cursor: i == cursor,
                             muted: false,
+                            on_sale: true,
                         },
                         None => ListRowModel {
                             item_no: 0,
-                            text: "-".to_string(),
+                            text: String::new(),
                             count: String::new(),
-                            is_cursor: focused && i == cursor,
+                            is_cursor: i == cursor,
                             muted: true,
+                            on_sale: false,
                         },
                     })
                     .collect();
@@ -1725,8 +1744,37 @@ pub fn filtered_listings(
         .collect()
 }
 
-#[allow(clippy::type_complexity)]
-pub(crate) fn update_auction_screen(
+/// The dock's rows. A tab of the open catalogue keeps the cursor colour
+/// without the pointer.
+fn dock_list(dock: Option<&DockView>) -> MenuList {
+    let Some(dock) = dock else {
+        return MenuList::default();
+    };
+    MenuList {
+        question: None,
+        rows: dock.rows.iter().map(MenuListRow::new).collect(),
+        cursor: dock.cursor.or(dock.active_tab),
+        focused: dock.cursor.is_some(),
+    }
+}
+
+fn confirm_list(confirm: Option<&ConfirmModel>) -> MenuList {
+    let Some(confirm) = confirm else {
+        return MenuList::default();
+    };
+    MenuList {
+        question: (!confirm.text.is_empty()).then(|| confirm.text.clone()),
+        rows: confirm.labels.into_iter().map(MenuListRow::new).collect(),
+        cursor: Some(match confirm.cursor {
+            YesNo::Yes => 0,
+            YesNo::No => 1,
+        }),
+        focused: true,
+    }
+}
+
+#[allow(clippy::type_complexity, clippy::too_many_arguments)]
+fn update_auction_screen(
     state: Res<SceneState>,
     screen: Res<AuctionScreenState>,
     inv: Res<AuctionSellInventory>,
@@ -1760,25 +1808,70 @@ pub(crate) fn update_auction_screen(
         ),
     >,
     mut frame_q: Query<
-        (&AhFrame, &mut Node, &mut BackgroundColor),
+        (&AhFrame, &mut Node, Option<&mut MenuList>),
         (Without<AuctionScreenRoot>, Without<AhText>, Without<AhIcon>),
     >,
+    mut title_q: Query<&mut Text, (With<AhDockTitle>, Without<AhText>)>,
+    mut bars: Query<(&AhRowBar, &mut Visibility)>,
 ) {
     let Ok(mut root_node) = root_q.single_mut() else {
         return;
     };
-    if !screen.active {
-        if root_node.display != Display::None {
-            root_node.display = Display::None;
+    let want = if screen.active {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if root_node.display != want {
+        root_node.display = want;
+    }
+    // The dock and the question are surfaces of their own, so a closed
+    // window hides them and clears their pointers here.
+    let model = screen
+        .active
+        .then(|| frame_model(&screen, &state.snapshot, &inv));
+    for (tag, mut node, list) in frame_q.iter_mut() {
+        let model = model.as_ref();
+        let visible = model.is_some_and(|model| match tag.0 {
+            FrameId::Dock => model.dock.is_some(),
+            FrameId::List => model.list.visible,
+            FrameId::Hist => model.hist.is_some(),
+            FrameId::Detail => model.detail.is_some(),
+            FrameId::GilBox | FrameId::SpinnerBox => model.price.is_some(),
+            FrameId::Confirm => model.confirm.is_some(),
+        });
+        let want = if visible {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != want {
+            node.display = want;
         }
+        let Some(mut list) = list else {
+            continue;
+        };
+        let want = match tag.0 {
+            FrameId::Dock => dock_list(model.and_then(|model| model.dock.as_ref())),
+            _ => confirm_list(model.and_then(|model| model.confirm.as_ref())),
+        };
+        // A question and its answers need more room than a list.
+        let width = if want.question.is_some() {
+            style::space::PANEL_WIDTH.times(2.0).val()
+        } else {
+            style::space::PANEL_WIDTH.val()
+        };
+        if node.min_width != width {
+            node.min_width = width;
+        }
+        if *list != want {
+            *list = want;
+        }
+    }
+    let Some(model) = model else {
         return;
-    }
-    if root_node.display != Display::Flex {
-        root_node.display = Display::Flex;
-    }
-
+    };
     let snap = &state.snapshot;
-    let model = frame_model(&screen, snap, &inv);
 
     let (detail_name, detail_rows) =
         item_ui::focus_detail(model.detail, None, snap, &dat_root, &mut icon_cache);
@@ -1788,37 +1881,26 @@ pub(crate) fn update_auction_screen(
             badges.flags = flags;
         }
     }
-    let detail_visible = model.detail.is_some();
 
-    // Frames.
-    for (tag, mut node, mut bg) in frame_q.iter_mut() {
-        let visible = match tag.0 {
-            FrameId::Dock => model.dock.is_some(),
-            FrameId::List => model.list.visible,
-            FrameId::ListRow(i) => model.list.visible && i < model.list.rows.len(),
-            FrameId::Hist => model.hist.is_some(),
-            FrameId::Detail => detail_visible,
-            FrameId::GilBox | FrameId::SpinnerBox => model.price.is_some(),
-            FrameId::Confirm => model.confirm.is_some(),
-        };
-        let want = if visible {
-            Display::Flex
-        } else {
-            Display::None
-        };
-        if node.display != want {
-            node.display = want;
+    let dock_title = model
+        .dock
+        .as_ref()
+        .map(|dock| dock.title.as_str())
+        .unwrap_or_default();
+    for mut title in &mut title_q {
+        if title.0 != dock_title {
+            title.0 = dock_title.into();
         }
-        if let FrameId::ListRow(i) = tag.0 {
-            let is_cursor = model.list.rows.get(i).map(|r| r.is_cursor).unwrap_or(false);
-            let want_bg = if is_cursor {
-                theme::CURSOR_BG
-            } else {
-                Color::NONE
-            };
-            if bg.0 != want_bg {
-                bg.0 = want_bg;
-            }
+    }
+    for (bar, mut visibility) in &mut bars {
+        let on_cursor = model.list.rows.get(bar.0).is_some_and(|row| row.is_cursor);
+        let want = if model.list.focused && on_cursor {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
         }
     }
 
@@ -1873,41 +1955,9 @@ fn text_value(
 ) -> (String, Color, Color) {
     let plain = |s: String, c: Color| (s, c, Color::NONE);
     match role {
-        Role::DockTitle => plain(
-            model
-                .dock
-                .as_ref()
-                .map(|d| d.title.clone())
-                .unwrap_or_default(),
-            theme::TITLE,
-        ),
-        Role::DockRow(i) => {
-            let Some(dock) = model.dock.as_ref() else {
-                return plain(String::new(), theme::TEXT);
-            };
-            let Some(label) = dock.rows.get(i) else {
-                return plain(String::new(), theme::TEXT);
-            };
-            let is_cursor = dock.cursor == Some(i);
-            let is_tab = dock.active_tab == Some(i);
-            let color = if is_cursor || is_tab {
-                theme::CURSOR
-            } else {
-                theme::TEXT
-            };
-            plain(format!("{}{label}", cursor_prefix(is_cursor)), color)
-        }
         Role::ListRowText(i) => match model.list.rows.get(i) {
-            Some(r) => {
-                let color = if r.muted {
-                    theme::MUTED
-                } else if r.is_cursor {
-                    theme::CURSOR
-                } else {
-                    theme::TEXT
-                };
-                plain(format!("{}{}", cursor_prefix(r.is_cursor), r.text), color)
-            }
+            Some(r) if r.on_sale => plain(r.text.clone(), theme::GOOD),
+            Some(r) => plain(r.text.clone(), list_view::row_color(r.is_cursor, !r.muted)),
             None => plain(String::new(), theme::TEXT),
         },
         Role::ListRowCount(i) => match model.list.rows.get(i) {
@@ -1954,30 +2004,6 @@ fn text_value(
         Role::Spinner(slot) => match model.price.as_ref() {
             Some(p) => digit_spinner::slot_style(&p.spinner, slot, SpinnerUnit::Gil),
             None => (String::new(), theme::TEXT, Color::NONE),
-        },
-        Role::ConfirmText => plain(
-            model
-                .confirm
-                .as_ref()
-                .map(|c| c.text.clone())
-                .unwrap_or_default(),
-            theme::TEXT,
-        ),
-        Role::ConfirmChoice(choice) => match model.confirm.as_ref() {
-            Some(c) => {
-                let is_cursor = c.cursor == choice;
-                let label = match choice {
-                    YesNo::Yes => c.labels[0],
-                    YesNo::No => c.labels[1],
-                };
-                let color = if is_cursor {
-                    theme::CURSOR
-                } else {
-                    theme::TEXT
-                };
-                plain(format!("{}{label}", cursor_prefix(is_cursor)), color)
-            }
-            None => plain(String::new(), theme::TEXT),
         },
     }
 }
@@ -2105,6 +2131,50 @@ pub fn auction_mouse_click_system(
 mod tests {
     use super::*;
     use kuluu_snapshot::AhListingView;
+
+    #[test]
+    fn the_dock_keeps_the_open_tab_in_the_cursor_colour_without_the_pointer() {
+        let dock = DockView {
+            title: "Auction".into(),
+            rows: vec!["Bid".into(), "Sell".into()],
+            cursor: None,
+            active_tab: Some(1),
+        };
+        let list = dock_list(Some(&dock));
+        assert_eq!(list.cursor, Some(1));
+        assert!(!list.focused);
+        assert_eq!(list.rows.len(), 2);
+
+        let focused = dock_list(Some(&DockView {
+            cursor: Some(0),
+            ..dock
+        }));
+        assert_eq!(focused.cursor, Some(0));
+        assert!(focused.focused);
+        // A closed dock leaves no cursor for the shared pointer to follow.
+        assert_eq!(dock_list(None), MenuList::default());
+    }
+
+    #[test]
+    fn a_confirm_with_text_asks_a_question_and_one_without_is_a_plain_list() {
+        let asking = confirm_list(Some(&ConfirmModel {
+            text: "Pay the fee?".into(),
+            cursor: YesNo::No,
+            labels: YES_NO_LABELS,
+        }));
+        assert_eq!(asking.question.as_deref(), Some("Pay the fee?"));
+        assert_eq!(asking.cursor, Some(1));
+        assert!(asking.focused);
+
+        let plain = confirm_list(Some(&ConfirmModel {
+            text: String::new(),
+            cursor: YesNo::Yes,
+            labels: ["Sell", "Cancel"],
+        }));
+        assert_eq!(plain.question, None);
+        assert_eq!(plain.cursor, Some(0));
+        assert_eq!(confirm_list(None), MenuList::default());
+    }
 
     #[test]
     fn leaf_ids_match_the_lsb_category_doc() {
