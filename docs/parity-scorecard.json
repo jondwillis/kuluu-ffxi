@@ -2286,6 +2286,69 @@
    "status": "different",
    "bead": "kuluu-next-1yjl.1",
    "evidence": "docs/command-sweep-20261111-b.json"
+  },
+  {
+   "family": "party",
+   "scenario": "Invite by command and join: party forms in both clients",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)"
+  },
+  {
+   "family": "party",
+   "scenario": "Party panel rows: name text, leader mark, row height",
+   "status": "different",
+   "bead": "kuluu-next-8nu9",
+   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)"
+  },
+  {
+   "family": "party",
+   "scenario": "Pending invitation icon and inviter feedback line",
+   "status": "unverified",
+   "bead": "kuluu-next-8nu9",
+   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)"
+  },
+  {
+   "family": "party",
+   "scenario": "Leader disbands the party: both panels return to Solo",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)"
+  },
+  {
+   "family": "trade",
+   "scenario": "Incoming trade offer is shown to the player",
+   "status": "missing",
+   "bead": "kuluu-next-18or",
+   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade window layout: panes, slots, buttons, item list, gil",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)"
+  },
+  {
+   "family": "trade",
+   "scenario": "HUD elements hidden while the trade window is open",
+   "status": "different",
+   "bead": "kuluu-next-18or",
+   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)"
+  },
+  {
+   "family": "trade",
+   "scenario": "Input state after the other side cancels",
+   "status": "different",
+   "bead": "kuluu-next-18or",
+   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)"
+  },
+  {
+   "family": "trade",
+   "scenario": "Item and gil placement, confirmation and completion",
+   "status": "unverified",
+   "bead": "kuluu-next-18or",
+   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)"
   }
  ]
 }
