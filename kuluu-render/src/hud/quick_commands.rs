@@ -7,20 +7,19 @@
 //! the panel sits at the left margin on the chat log's top edge, rows are 16 px
 //! apart, the focused label is orange with the side pointer, and a child list
 //! opens to the right of its parent. A question opens there too, with its
-//! answers side by side. The frame is the shared menu frame and the
-//! labels are font text; the reference's caption bitmaps are not used.
+//! answers side by side. The frame is the shared menu frame and the rows are
+//! a shared [`menu_list`](super::menu_list); the reference's caption bitmaps
+//! are not used.
 //!
 //! The panel owns no menu state. `world_commands` describes the open lists
 //! as [`PaneView`]s; shared menu navigation owns the cursor and activation.
 
-use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use bevy::ui_widgets::Button;
 
 use super::catalogue_layout::{CatalogueChatAnchor, CataloguePanel};
 use super::catalogue_menu::Row;
 use super::chrome::menu_frame;
-use super::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
+use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::MenuRowSelection;
 use super::style::{self, theme};
 use crate::InputMode;
@@ -30,18 +29,10 @@ pub(super) const PANES: usize = 2;
 /// The game's `playermo` menu definition has ten rows.
 pub(super) const PANE_ROWS: usize = 10;
 
-const ROW_HEIGHT_PX: f32 = 16.0;
 const PANE_GAP_PX: f32 = 2.0;
-/// Room at each row's left for the side pointer.
-const POINTER_ROOM_PX: f32 = 20.0;
-const ROW_END_PX: f32 = 6.0;
 const PANE_PADDING_PX: f32 = 4.0;
-const LABEL_PX: f32 = 12.0;
-const NOTE_PX: f32 = 10.0;
 /// Room between a question and its answers.
 const QUESTION_GAP_PX: f32 = 24.0;
-/// Marks a row that opens a list with the right key.
-const SIDEWAYS_MARK: &str = ">";
 
 /// One list of the panel, as its owner wants it drawn.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -89,24 +80,19 @@ struct QuickRow {
     slot: usize,
 }
 
-#[derive(Component, Clone, Copy)]
-enum QuickRowPart {
-    Label,
-    Note,
-    Mark,
-}
-
 /// Spawns and updates the quick Commands panel.
 pub(super) struct QuickCommandsPanelPlugin;
 
 impl Plugin for QuickCommandsPanelPlugin {
     fn build(&self, app: &mut App) {
-        if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
-            app.add_plugins(menu_cell_art::MenuCellArtPlugin);
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
         }
         app.add_systems(
             Update,
-            present.after(super::menu_navigation::MenuNavigationSet::Presentation),
+            present
+                .after(super::menu_navigation::MenuNavigationSet::Presentation)
+                .before(MenuListSet),
         );
     }
 }
@@ -138,7 +124,7 @@ pub(super) fn spawn_quick_commands(mut commands: Commands) {
                 node.flex_direction = FlexDirection::Column;
                 node.min_width = style::space::PANEL_WIDTH.val();
                 node.padding = UiRect::vertical(Val::Px(PANE_PADDING_PX));
-                root.spawn((QuickPane(pane), node, fill, border))
+                root.spawn((QuickPane(pane), MenuList::default(), node, fill, border))
                     .with_children(|list| spawn_pane_rows(list, pane));
             }
         });
@@ -151,82 +137,18 @@ fn spawn_pane_rows(list: &mut ChildSpawnerCommands, pane: usize) {
             display: Display::None,
             // The full width puts the answers on the next line.
             width: Val::Percent(100.0),
-            margin: UiRect::horizontal(Val::Px(ROW_END_PX)),
+            margin: UiRect::horizontal(menu_list::ROW_END.val()),
             ..default()
         },
         Text::new(""),
-        style::text_font(LABEL_PX),
+        style::text_font(menu_list::LABEL_SIZE),
         TextColor(theme::TEXT),
         TextLayout::no_wrap(),
         style::text_outline(),
     ));
-    for slot in 0..PANE_ROWS {
-        list.spawn((
-            QuickRow { pane, slot },
-            Button,
-            Hovered::default(),
-            Node {
-                display: Display::None,
-                align_items: AlignItems::Center,
-                column_gap: Val::Px(ROW_END_PX),
-                height: Val::Px(ROW_HEIGHT_PX),
-                padding: UiRect::new(
-                    Val::Px(POINTER_ROOM_PX),
-                    Val::Px(ROW_END_PX),
-                    Val::ZERO,
-                    Val::ZERO,
-                ),
-                ..default()
-            },
-        ))
-        .with_children(|row| {
-            // The pointer hangs from the label's left edge.
-            row.spawn((MenuCellCursor::Hidden, Node::default()))
-                .with_children(|cell| {
-                    menu_cell_art::spawn_pointer_anchor(cell);
-                    cell.spawn((
-                        QuickRowPart::Label,
-                        Text::new(""),
-                        style::text_font(LABEL_PX),
-                        TextColor(theme::TEXT),
-                        TextLayout::no_wrap(),
-                        style::text_outline(),
-                    ));
-                });
-            row.spawn((
-                QuickRowPart::Note,
-                Node {
-                    display: Display::None,
-                    ..default()
-                },
-                Text::new(""),
-                style::text_font(NOTE_PX),
-                TextColor(theme::FAINT),
-                TextLayout::no_wrap(),
-            ));
-            row.spawn((
-                QuickRowPart::Mark,
-                Node {
-                    display: Display::None,
-                    margin: UiRect::left(Val::Auto),
-                    ..default()
-                },
-                Text::new(SIDEWAYS_MARK),
-                style::text_font(NOTE_PX),
-                TextColor(theme::MUTED),
-            ));
-        });
-    }
-}
-
-fn label_color(view: &PaneView, slot: usize, row: &RowView) -> Color {
-    if !row.enabled {
-        theme::FAINT
-    } else if slot == view.cursor {
-        FOCUS_TINT
-    } else {
-        theme::TEXT
-    }
+    menu_list::spawn_slots(list, PANE_ROWS, |row, slot| {
+        row.insert(QuickRow { pane, slot });
+    });
 }
 
 fn set_display(node: &mut Node, want: Display) {
@@ -241,7 +163,27 @@ fn set_text(text: &mut Text, want: &str) {
     }
 }
 
-#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn list_of(view: Option<&PaneView>) -> MenuList {
+    let Some(view) = view else {
+        return MenuList::default();
+    };
+    MenuList {
+        rows: view
+            .rows
+            .iter()
+            .map(|row| MenuListRow {
+                note: row.note.clone(),
+                enabled: row.enabled,
+                sideways: row.sideways,
+                ..MenuListRow::new(row.label.as_str())
+            })
+            .collect(),
+        cursor: Some(view.cursor),
+        focused: view.focused,
+    }
+}
+
+#[allow(clippy::type_complexity)]
 fn present(
     mut commands: Commands,
     mode: Option<Res<InputMode>>,
@@ -253,24 +195,11 @@ fn present(
             With<QuickCommandsRoot>,
             Without<QuickPane>,
             Without<QuickQuestion>,
-            Without<QuickRow>,
-            Without<QuickRowPart>,
         ),
     >,
-    mut pane_nodes: Query<
-        (&QuickPane, &mut Node),
-        (Without<QuickQuestion>, Without<QuickRow>, Without<QuickRowPart>),
-    >,
-    mut questions: Query<
-        (&QuickQuestion, &mut Node, &mut Text),
-        (Without<QuickRow>, Without<QuickRowPart>),
-    >,
-    mut rows: Query<
-        (Entity, &QuickRow, &mut Node, Option<&Row>, &Children),
-        Without<QuickRowPart>,
-    >,
-    mut cells: Query<(&mut MenuCellCursor, &Children)>,
-    mut parts: Query<(&QuickRowPart, &mut Node, &mut Text, &mut TextColor)>,
+    mut pane_nodes: Query<(&QuickPane, &mut Node, &mut MenuList), Without<QuickQuestion>>,
+    mut questions: Query<(&QuickQuestion, &mut Node, &mut Text)>,
+    rows: Query<(Entity, &QuickRow, Option<&Row>)>,
 ) {
     let Ok(mut root) = root.single_mut() else {
         return;
@@ -291,7 +220,7 @@ fn present(
             root.bottom = bottom;
         }
     }
-    for (pane, mut node) in &mut pane_nodes {
+    for (pane, mut node, mut list) in &mut pane_nodes {
         let view = views[pane.0].as_ref();
         set_display(
             &mut node,
@@ -301,6 +230,10 @@ fn present(
                 Display::None
             },
         );
+        let want = list_of(view);
+        if *list != want {
+            *list = want;
+        }
         let asks = view.is_some_and(|view| view.question.is_some());
         let (direction, wrap, justify, gap, width) = if asks {
             (
@@ -339,19 +272,12 @@ fn present(
             None => set_display(&mut node, Display::None),
         }
     }
-    for (entity, at, mut node, hit, children) in &mut rows {
-        let view = views[at.pane].as_ref();
-        let Some((view, row)) = view.and_then(|view| Some((view, view.rows.get(at.slot)?)))
-        else {
-            set_display(&mut node, Display::None);
-            if hit.is_some() {
-                commands.entity(entity).remove::<Row>();
-            }
-            hide_pointer(children, &mut cells);
-            continue;
-        };
-        set_display(&mut node, Display::Flex);
-        match (row.selection, hit) {
+    // Each drawn row answers the pointer with its provider row.
+    for (entity, at, hit) in &rows {
+        let want = views[at.pane]
+            .as_ref()
+            .and_then(|view| view.rows.get(at.slot)?.selection);
+        match (want, hit) {
             (Some(want), have)
                 if have.is_none_or(|have| {
                     have.selection != want.selection
@@ -371,66 +297,13 @@ fn present(
             }
             _ => {}
         }
-        let pointer = if view.focused && at.slot == view.cursor {
-            MenuCellCursor::Side
-        } else {
-            MenuCellCursor::Hidden
-        };
-        for &child in children {
-            if let Ok((mut cursor, cell_children)) = cells.get_mut(child) {
-                if *cursor != pointer {
-                    *cursor = pointer;
-                }
-                for &label in cell_children {
-                    if let Ok((QuickRowPart::Label, _, mut text, mut color)) = parts.get_mut(label)
-                    {
-                        set_text(&mut text, &row.label);
-                        let want = label_color(view, at.slot, row);
-                        if color.0 != want {
-                            color.0 = want;
-                        }
-                    }
-                }
-                continue;
-            }
-            let Ok((part, mut node, mut text, _)) = parts.get_mut(child) else {
-                continue;
-            };
-            match part {
-                QuickRowPart::Note => match row.note.as_deref() {
-                    Some(note) => {
-                        set_display(&mut node, Display::Flex);
-                        set_text(&mut text, note);
-                    }
-                    None => set_display(&mut node, Display::None),
-                },
-                QuickRowPart::Mark => set_display(
-                    &mut node,
-                    if row.sideways {
-                        Display::Flex
-                    } else {
-                        Display::None
-                    },
-                ),
-                QuickRowPart::Label => {}
-            }
-        }
-    }
-}
-
-fn hide_pointer(children: &Children, cells: &mut Query<(&mut MenuCellCursor, &Children)>) {
-    for &child in children {
-        if let Ok((mut cursor, _)) = cells.get_mut(child) {
-            if *cursor != MenuCellCursor::Hidden {
-                *cursor = MenuCellCursor::Hidden;
-            }
-        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::menu_cell_art::FOCUS_TINT;
     use crate::hud::commands_context::{CommandsContext, CommandsTargetKind};
     use crate::hud::menu_navigation::{
         MenuActionId, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
@@ -463,7 +336,8 @@ mod tests {
         app.init_resource::<InputMode>()
             .init_resource::<MenuProviders>()
             .add_systems(Startup, spawn_quick_commands)
-            .add_systems(Update, present);
+            .add_systems(Update, present.before(MenuListSet));
+        menu_list::probe::add_draw(&mut app);
         app.world_mut()
             .resource_mut::<MenuProviders>()
             .register(MenuRoute::WorldCommands, OWNER)
@@ -520,49 +394,23 @@ mod tests {
     }
 
     fn shown(app: &mut App, pane: usize) -> Vec<Shown> {
-        let mut rows = app
+        let list = app
             .world_mut()
-            .query::<(&QuickRow, &Node, &Children, Option<&Row>)>()
+            .query::<(Entity, &QuickPane)>()
             .iter(app.world())
-            .filter(|(row, node, _, _)| row.pane == pane && node.display != Display::None)
-            .map(|(row, _, children, hit)| {
-                (
-                    row.slot,
-                    children.to_vec(),
-                    hit.map(|hit| (hit.slot, hit.selection.row)),
-                )
-            })
-            .collect::<Vec<_>>();
-        rows.sort_by_key(|(slot, _, _)| *slot);
+            .find(|(_, at)| at.0 == pane)
+            .map(|(entity, _)| entity)
+            .unwrap();
         let world = app.world();
-        let part = |entity: Entity, want: fn(&QuickRowPart) -> bool| {
-            world.get::<QuickRowPart>(entity).is_some_and(want)
-        };
-        rows.into_iter()
-            .map(|(_, children, hit)| {
-                let cell = children
-                    .iter()
-                    .copied()
-                    .find(|child| world.get::<MenuCellCursor>(*child).is_some())
-                    .unwrap();
-                let label = world
-                    .get::<Children>(cell)
-                    .unwrap()
-                    .iter()
-                    .find(|child| part(*child, |part| matches!(part, QuickRowPart::Label)))
-                    .unwrap();
-                let note = children
-                    .iter()
-                    .copied()
-                    .find(|child| part(*child, |part| matches!(part, QuickRowPart::Note)))
-                    .filter(|note| world.get::<Node>(*note).unwrap().display != Display::None)
-                    .map(|note| world.get::<Text>(note).unwrap().0.clone());
-                Shown {
-                    label: world.get::<Text>(label).unwrap().0.clone(),
-                    color: world.get::<TextColor>(label).unwrap().0,
-                    note,
-                    hit,
-                }
+        menu_list::probe::shown(world, list)
+            .into_iter()
+            .map(|row| Shown {
+                label: row.label,
+                color: row.color,
+                note: row.note,
+                hit: world
+                    .get::<Row>(row.entity)
+                    .map(|hit| (hit.slot, hit.selection.row)),
             })
             .collect()
     }
@@ -572,6 +420,7 @@ mod tests {
     }
 
     fn pointers(app: &mut App) -> usize {
+        use crate::hud::menu_cell_art::MenuCellCursor;
         app.world_mut()
             .query::<&MenuCellCursor>()
             .iter(app.world())
