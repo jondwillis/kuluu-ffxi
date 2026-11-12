@@ -3112,6 +3112,13 @@
    "status": "unverified",
    "bead": "kuluu-next-6vlq",
    "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Alt+letter shortcuts open the same menus and chat modes as Ctrl+letter",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "docs/unverified-retrial-20261112.json"
   }
  ]
 }
