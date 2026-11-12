@@ -2661,16 +2661,16 @@
   {
    "family": "status",
    "scenario": "Status sidebar while the menu is open",
-   "status": "missing",
-   "bead": "kuluu-next-9fba",
-   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey"
   },
   {
    "family": "status",
    "scenario": "Escape from a Status page returns to the Status list",
-   "status": "different",
-   "bead": "kuluu-next-9fba",
-   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey"
   },
   {
    "family": "status",
@@ -2892,9 +2892,9 @@
   {
    "family": "root-menu",
    "scenario": "Commands cursor memory across close, reopen and page change",
-   "status": "different",
-   "bead": "kuluu-next-9fba",
-   "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-9fba)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey"
   },
   {
    "family": "slash-commands",
