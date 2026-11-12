@@ -2825,6 +2825,34 @@
    "status": "unverified",
    "bead": "kuluu-next-v3fs",
    "evidence": "none"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: school menu rows, dim state and help",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: spell list, help line, MP Cost and Next boxes, Options",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: spell refused inside the Mog House",
+   "status": "different",
+   "bead": "kuluu-next-8hwe",
+   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: self-cast gauge, result line and recast outdoors",
+   "status": "unverified",
+   "bead": "kuluu-next-7m8.9.18",
+   "evidence": "none"
   }
  ]
 }
