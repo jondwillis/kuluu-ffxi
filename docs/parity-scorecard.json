@@ -8,7 +8,8 @@
   "Rows are not weighted by player frequency.",
   "Families absent from this file are unsurveyed, not matched; the row set is not a complete feature list.",
   "Reference chat text in the sweep lost a leading letter and a space to control-byte stripping; emote rows compare text with spaces removed.",
-  "The /cry row is counted as matched: the reference adapter text lacks the apostrophe, which is treated as the same stripping artefact."
+  "The /cry row is counted as matched: the reference adapter text lacks the apostrophe, which is treated as the same stripping artefact.",
+  "Root-menu rows compare the first-level window only (rows, order, help text, placement); deeper branches are separate rows or unsurveyed."
  ],
  "identity": {
   "reference_commit": "feca21f0",
@@ -1336,24 +1337,24 @@
   },
   {
    "family": "root-menu",
-   "scenario": "Root menu row Equipment",
-   "status": "unverified",
-   "bead": "kuluu-next-eww3.6",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "scenario": "Root menu row Equipment: first-level window",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)"
   },
   {
    "family": "root-menu",
-   "scenario": "Root menu row Magic",
-   "status": "unverified",
-   "bead": "kuluu-next-zdd.29",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "scenario": "Root menu row Magic: first-level window",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)"
   },
   {
    "family": "root-menu",
-   "scenario": "Root menu row Items",
-   "status": "unverified",
-   "bead": "kuluu-next-eww3.6",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "scenario": "Root menu row Items: first-level window",
+   "status": "different",
+   "bead": "kuluu-next-eww3.4",
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)"
   },
   {
    "family": "root-menu",
@@ -1364,10 +1365,10 @@
   },
   {
    "family": "root-menu",
-   "scenario": "Root menu row Abilities",
-   "status": "unverified",
-   "bead": "kuluu-next-zdd.29",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "scenario": "Root menu row Abilities: first-level window",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)"
   },
   {
    "family": "root-menu",
@@ -1378,17 +1379,17 @@
   },
   {
    "family": "root-menu",
-   "scenario": "Root menu row Trade",
-   "status": "unverified",
+   "scenario": "Root menu row Trade: first-level window",
+   "status": "different",
    "bead": "kuluu-next-1fs",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)"
   },
   {
    "family": "root-menu",
-   "scenario": "Root menu row Search",
-   "status": "unverified",
-   "bead": "kuluu-next-zdd.7",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "scenario": "Root menu row Search: first-level window",
+   "status": "different",
+   "bead": "kuluu-next-eww3.4",
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)"
   },
   {
    "family": "root-menu",
@@ -1406,10 +1407,10 @@
   },
   {
    "family": "root-menu",
-   "scenario": "Root menu row Map",
-   "status": "unverified",
+   "scenario": "Root menu row Map: first-level window",
+   "status": "different",
    "bead": "kuluu-next-eww3.6",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)"
   },
   {
    "family": "root-menu",
@@ -1427,17 +1428,17 @@
   },
   {
    "family": "root-menu",
-   "scenario": "Root menu row Key Items",
-   "status": "unverified",
-   "bead": "kuluu-next-7m8.30.4.1",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "scenario": "Root menu row Key Items: first-level window",
+   "status": "different",
+   "bead": "kuluu-next-dzav",
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)"
   },
   {
    "family": "root-menu",
-   "scenario": "Root menu row View House",
-   "status": "unverified",
-   "bead": "kuluu-next-zdd.27",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "scenario": "Root menu row View House: first-level window",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)"
   },
   {
    "family": "root-menu",
@@ -1462,10 +1463,10 @@
   },
   {
    "family": "root-menu",
-   "scenario": "Root menu row Help Desk",
-   "status": "unverified",
-   "bead": "kuluu-next-1gsb",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "scenario": "Root menu row Help Desk: first-level window",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)"
   },
   {
    "family": "root-menu",
@@ -1868,7 +1869,7 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Help Desk rows",
+   "scenario": "Help Desk: each row activated",
    "status": "unverified",
    "bead": "kuluu-next-1gsb",
    "evidence": "none"
