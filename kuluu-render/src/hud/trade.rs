@@ -3,10 +3,7 @@ use kuluu_snapshot::SceneSnapshot;
 
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
-use crate::hud::exchange_panes::{
-    self, def_node, pane, pane_in, BUTTON_PX, CELL_PX, DETAIL_PANE, GIL_FIELD_BG, GRID_PANE,
-    LOWER_PANE,
-};
+use crate::hud::exchange_panes::{self, CELL_PX, GIL_FIELD_BG};
 use crate::hud::item_meta::{self, ItemDetail, ItemStatic};
 use crate::hud::menu_cell_art::{
     self, MenuCellArt, MenuCellArtLoaded, MenuCellCursor, MenuCellFocus,
@@ -65,13 +62,13 @@ pub struct TradeState {
     pub selector: Option<DigitSpinner>,
 
     /// Root Command menu row to reopen on Cancel when the pane came from root
-    /// Trade (17f); `None` when it came from the target command list.
+    /// Trade; `None` when it came from the target command list.
     pub return_root_cursor: Option<usize>,
 
     /// Inventory list cursor while an item is being chosen for the focused slot.
     pub picker: Option<usize>,
 
-    /// A player trade (zdd10-player-trade): names, the partner section, and
+    /// A player trade: names, the partner section, and
     /// server-driven slots. `false` is the NPC hand-over pane.
     pub player: bool,
 
@@ -87,8 +84,7 @@ impl TradeState {
     }
 
     /// Whether `focus` draws its focused art. It stays while the item list
-    /// or the price counter is open, though the pointer hides (reference
-    /// 17f frame 68 and r05-enter, kuluu-next-zdd.14.5, zdd.14.6).
+    /// or the price counter is open, though the pointer hides.
     pub fn shows_focused_art(&self, focus: TradeFocus) -> bool {
         focus == self.focus
     }
@@ -178,7 +174,7 @@ fn cell_count(item_no: u16, count: u32) -> String {
 /// `TradeUiPlugin` answers with the range check, target selection, or the pane.
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TradeRequest {
-    /// Root Command menu Trade, returning to `return_root_cursor` (17f).
+    /// Root Command menu Trade, returning to `return_root_cursor`.
     Root { return_root_cursor: usize },
     /// The target-action menu's Trade row on `target_id`.
     TargetAction { target_id: u32 },
@@ -214,7 +210,7 @@ pub fn focus_up(state: &mut TradeState) {
         TradeFocus::Gil => TradeFocus::Gil,
         TradeFocus::Slot(i) if i < TRADE_COLS => TradeFocus::Gil,
         TradeFocus::Slot(i) => TradeFocus::Slot(i - TRADE_COLS),
-        // zdd.14.4: OK Up reaches the gil field, as the `menu    trade` nav table says.
+        // OK Up reaches the gil field, as the `menu    trade` nav table says.
         TradeFocus::Ok => TradeFocus::Gil,
         TradeFocus::Cancel => TradeFocus::Ok,
     };
@@ -254,7 +250,7 @@ pub struct TradeItemRow {
     pub inv_slot: u8,
     pub item_no: u16,
     pub quantity: u32,
-    /// Locked rows (equipped or reserved) are dim and ignore Enter (17f frame 67).
+    /// Locked rows (equipped or reserved) are dim and ignore Enter.
     /// Rare/Ex items stay selectable: the reference listed Adventurer Cpn. bright.
     pub selectable: bool,
 }
@@ -276,7 +272,7 @@ pub fn is_placed(state: &TradeState, inv_slot: u8) -> bool {
     state.slots.iter().flatten().any(|s| s.inv_slot == inv_slot)
 }
 
-/// Enter on a slot opens the list (17f frames 64, 71): on the slot's item when
+/// Enter on a slot opens the list: on the slot's item when
 /// filled, otherwise on the first row.
 pub fn open_picker(state: &mut TradeState, rows: &[TradeItemRow]) {
     let TradeFocus::Slot(slot) = state.focus else {
@@ -301,7 +297,7 @@ pub fn picker_down(state: &mut TradeState, rows: &[TradeItemRow]) {
 }
 
 /// Enter in the list: a selectable row not already placed in another slot goes
-/// into the focused slot and focus returns to it (17f frame 70). Stack quantity
+/// into the focused slot and focus returns to it. Stack quantity
 /// entry is unobserved, so a stack is offered as one.
 pub fn picker_confirm(state: &mut TradeState, rows: &[TradeItemRow]) {
     let (Some(cursor), TradeFocus::Slot(slot)) = (state.picker, state.focus) else {
@@ -335,7 +331,7 @@ pub fn begin_gil_entry(state: &mut TradeState, snapshot_gil: u32) {
     state.selector = Some(DigitSpinner::new(snapshot_gil));
 }
 
-/// Gil counter Left/Right (17f): past the widest digit takes All, past the
+/// Gil counter Left/Right: past the widest digit takes All, past the
 /// ones digit resets to 0; otherwise they move the digit cursor.
 pub fn gil_left(spinner: &mut DigitSpinner) {
     if spinner.at_widest_place() {
@@ -404,7 +400,7 @@ pub fn focused_tooltip(
 pub const TRADE_OUT_OF_RANGE: &str = "Target out of range.";
 
 /// The own pane's name field, beside the gil bar: "Readability" reads
-/// "Readabil..." and "Cleanup" is whole (zdd10-player-trade a/10). The
+/// "Readabil..." and "Cleanup" is whole. The
 /// reference clips by width; nine characters is the native limit. The partner
 /// row has no bar and shows the whole name.
 pub fn pane_name(name: &str) -> String {
@@ -416,7 +412,7 @@ pub fn pane_name(name: &str) -> String {
     }
 }
 
-/// Help bar while root Trade picks its target (17f frame 05).
+/// Help bar while root Trade picks its target.
 pub const TRADE_PICK_HINT: &str = "Select target to trade with.";
 
 /// The open and stay-open range for the pane; LSB's 0x036 accepts 6.0 too.
@@ -427,7 +423,7 @@ pub fn within_trade_range(me: kuluu_snapshot::Vec3, other: kuluu_snapshot::Vec3)
 }
 
 /// Closes the pane and returns the mode to restore: the root on Trade when the
-/// pane came from root Trade (17f frame 80, zdd.10), otherwise the world.
+/// pane came from root Trade, otherwise the world.
 pub fn close_to_return_mode(state: &mut TradeState) -> crate::input_mode::InputMode {
     use crate::input_mode::{InputMode, MenuStack};
     let root_cursor = state.return_root_cursor;
@@ -446,7 +442,7 @@ pub fn close_to_return_mode(state: &mut TradeState) -> crate::input_mode::InputM
 
 /// Drops an open offer whose zone or counterpart is gone, so no stale pane
 /// outlives the session state it was built against. Leaving the open range
-/// closes it with the reference refusal line (17f frame 87).
+/// closes it with the reference refusal line.
 pub fn close_trade_on_lifecycle_loss(
     mut state: ResMut<SceneState>,
     mut trade: ResMut<TradeState>,
@@ -461,7 +457,7 @@ pub fn close_trade_on_lifecycle_loss(
         return;
     }
     // A player trade stays open while the partner is out of view; the server
-    // closes it when they log out (zdd10 a/74-75). Zoning still drops it.
+    // closes it when they log out. Zoning still drops it.
     if trade.player {
         if zoned {
             trade.reset();
@@ -509,14 +505,12 @@ pub(crate) struct TradeCellIcon(usize);
 pub(crate) struct TradeArtLoaded;
 
 /// The partner grid takes the own grid's cell art; its first cell always
-/// carries the focus tint, with no pointer, wherever the own cursor is
-/// (artifacts/zdd21-player-trade-20261031 ref/40-gil1.png,
-/// artifacts/kuluu-u5d-20261101 r08.png).
+/// carries the focus tint, with no pointer, wherever the own cursor is.
 const PARTNER_TINTED_SLOT: usize = 0;
 
 /// Menu DAT shape lists and groups the trade pane loads itself, read from
 /// the menu definitions `menu    trade` and `menu    moneyctr` in the
-/// install's English menu DAT (artifacts/zdd14-sprites-20261031): the gil
+/// install's English menu DAT: the gil
 /// field numctrl#0 with the counter's arrows. The cells, OK, Cancel and the
 /// pointers come from [`menu_cell_art`], the coin from the Current Gil box.
 const NUMCTRL: &str = "menu    numctrl ";
@@ -578,16 +572,7 @@ pub fn list_window_start(cursor: Option<usize>) -> usize {
     cursor.map_or(0, |c| c.saturating_sub(TRADE_LIST_ROWS - 1))
 }
 
-/// A trader's name in a grid pane, measured in
-/// artifacts/zdd21-player-trade-20261031 ref/10-pane.png: the text starts
-/// 5 px inside the frame and its capitals 6 px below the frame's top.
-const PANE_NAME: (f32, f32) = (5.0, 4.0);
-/// The own name stops before the gil field; the partner's runs further.
-const OWN_NAME_PX: f32 = 69.0;
-const PARTNER_NAME_PX: f32 = 110.0;
-/// The detail strip's item plate starts 8 px in and 11 px down (ref/20-list.png).
-const DETAIL_PADDING: UiRect = UiRect::new(Val::Px(8.0), Val::Px(8.0), Val::Px(11.0), Val::Px(8.0));
-/// `menu    moneyctr` (artifacts/zdd14-sprites-20261031/moneyctr-def.txt):
+/// `menu    moneyctr` in the install's English menu DAT:
 /// a 366x56 frame holding the rose field numctrl#0 and the arrows numctrl#2
 /// left, #1 right, #3 down and #4 up, each at its button origin.
 const MONEY_FRAME: Vec2 = Vec2::new(366.0, 56.0);
@@ -598,7 +583,7 @@ const MONEY_ART: [(usize, f32, f32); 5] = [
     (3, 60.0, 41.0),
     (4, 60.0, 6.0),
 ];
-/// Text origins measured in 17f frame 35: the digits end ~2 px inside the
+/// Text origins measured on the reference: the digits end ~2 px inside the
 /// field's right edge, `G` follows it, `0` the right arrow, and the cap
 /// line sits under `G > 0`.
 const MONEY_ALL: (f32, f32) = (2.0, 20.0);
@@ -608,10 +593,11 @@ const MONEY_ZERO: (f32, f32) = (150.0, 20.0);
 const MONEY_PLUS: (f32, f32) = (75.0, 2.0);
 const MONEY_MINUS: (f32, f32) = (75.0, 40.0);
 const MONEY_CAP: (f32, f32) = (128.0, 34.0);
-/// The place being stepped (17f frames 35-53): orange text, no cell fill.
+/// The place being stepped: orange text, no cell fill.
 const MONEY_ACTIVE: Color = Color::srgb(230.0 / 255.0, 159.0 / 255.0, 116.0 / 255.0);
 
 pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+    use crate::hud::chrome::{menu_frame, unfocused_menu_frame};
     use crate::hud::item_ui::transparent_placeholder;
     use crate::hud::list_view::{self, ROW_ICON_PX};
     let placeholder = transparent_placeholder(&mut images);
@@ -620,190 +606,202 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
         .spawn((
             crate::components::InGameEntity,
             TradePanel,
-            Node {
-                position_type: PositionType::Absolute,
-                top: Val::Px(0.0),
-                left: Val::Px(0.0),
-                display: Display::None,
-                ..default()
-            },
+            exchange_panes::root_node(),
             ZIndex(25),
         ))
         .with_children(|root| {
-            root.spawn(pane(GRID_PANE)).with_children(|grid| {
-                // The own name sits left of the gil field in the player pane
-                // (zdd10-player-trade a/10); the NPC pane has none (17f 15).
-                spawn_pane_name(grid, TradeRole::OwnName, OWN_NAME_PX);
-                for slot in 0..TRADE_SLOTS {
-                    spawn_cell(grid, TradeFocus::Slot(slot), Some(placeholder.clone()));
-                }
-                spawn_cell(grid, TradeFocus::Ok, None);
-                spawn_cell(grid, TradeFocus::Cancel, None);
-                spawn_cell(grid, TradeFocus::Gil, None);
-                exchange_panes::spawn_gil_unit(grid);
-            });
-            spawn_partner_box(root, &placeholder);
-
-            root.spawn(exchange_panes::list_pane()).with_children(|list| {
-                for i in 0..TRADE_LIST_ROWS {
-                    list.spawn(list_view::row_node()).with_children(|row| {
-                        row.spawn((TradeRowBar(i), list_view::row_bar()));
-                        row.spawn(list_view::slot_plate()).with_children(|plate| {
-                            plate.spawn((
-                                TradeRowIcon(i),
-                                Node {
-                                    position_type: PositionType::Absolute,
-                                    left: Val::Px(-1.0),
-                                    top: Val::Px(-2.0),
-                                    width: Val::Px(ROW_ICON_PX),
-                                    height: Val::Px(ROW_ICON_PX),
-                                    ..default()
+            exchange_panes::spawn_upper(
+                root,
+                |left| {
+                    left.spawn(exchange_panes::pane(menu_frame()))
+                        .with_children(|grid| {
+                            // The own name sits left of the gil field in the
+                            // player pane; the NPC pane has none.
+                            exchange_panes::spawn_gil_row(
+                                grid,
+                                |name| spawn_name(name, TradeRole::OwnName),
+                                |gil| spawn_cell(gil, TradeFocus::Gil, None),
+                            );
+                            exchange_panes::spawn_grid(
+                                grid,
+                                |slots| {
+                                    for slot in 0..TRADE_SLOTS {
+                                        spawn_cell(
+                                            slots,
+                                            TradeFocus::Slot(slot),
+                                            Some(placeholder.clone()),
+                                        );
+                                    }
                                 },
-                                ImageNode::new(placeholder.clone()),
-                            ));
-                        });
-                        row.spawn(list_view::row_label_clip()).with_children(|col| {
-                            col.spawn((
-                                TradeText(TradeRole::RowName(i)),
-                                Text::new(""),
-                                style::text_font(13.0),
-                                TextColor(theme::TEXT),
-                                list_view::row_label_layout(),
-                            ));
-                        });
-                    });
-                }
-            });
-
-            exchange_panes::spawn_gil_pane(root);
-
-            {
-                let (mut n, bg, bd) = pane(DETAIL_PANE);
-                n.padding = DETAIL_PADDING;
-                root.spawn((n, bg, bd)).with_children(|d| {
-                    d.spawn((
-                        TradeDetailCard,
-                        Node {
-                            flex_direction: FlexDirection::Row,
-                            column_gap: Val::Px(6.0),
-                            ..default()
-                        },
-                    ))
-                    .with_children(|card| {
-                        // The reference draws the plate with or without an item.
-                        let (slot, mut node, face, edge) = list_view::slot_plate();
-                        node.width = Val::Px(CELL_PX);
-                        node.height = Val::Px(CELL_PX);
-                        card.spawn((slot, node, face, edge)).with_children(|plate| {
-                            plate.spawn((
-                                TradeDetailIcon,
-                                Node {
-                                    position_type: PositionType::Absolute,
-                                    left: Val::Px(-1.0),
-                                    top: Val::Px(-2.0),
-                                    width: Val::Px(CELL_PX),
-                                    height: Val::Px(CELL_PX),
-                                    ..default()
+                                |buttons| {
+                                    spawn_cell(buttons, TradeFocus::Ok, None);
+                                    spawn_cell(buttons, TradeFocus::Cancel, None);
                                 },
-                                ImageNode::new(placeholder.clone()),
-                            ));
+                            );
                         });
-                        card.spawn(Node {
-                            flex_direction: FlexDirection::Column,
-                            ..default()
-                        })
-                        .with_children(|t| {
-                            t.spawn(Node {
-                                flex_direction: FlexDirection::Row,
-                                align_items: AlignItems::Center,
-                                column_gap: Val::Px(6.0),
-                                ..default()
-                            })
-                            .with_children(|head| {
-                                head.spawn((
-                                    TradeText(TradeRole::DetailName),
+                    // The reference draws the partner box as an unfocused
+                    // window. It stays hidden in an NPC trade.
+                    let (mut node, fill, border) =
+                        exchange_panes::lower_pane(unfocused_menu_frame());
+                    node.display = Display::None;
+                    left.spawn((TradePartnerBox, node, fill, border))
+                        .with_children(|lower| spawn_partner_box(lower, &placeholder));
+                },
+                |list| {
+                    for i in 0..TRADE_LIST_ROWS {
+                        list.spawn(list_view::row_node()).with_children(|row| {
+                            row.spawn((TradeRowBar(i), list_view::row_bar()));
+                            row.spawn(list_view::slot_plate()).with_children(|plate| {
+                                plate.spawn((
+                                    TradeRowIcon(i),
+                                    Node {
+                                        position_type: PositionType::Absolute,
+                                        left: Val::Px(-1.0),
+                                        top: Val::Px(-2.0),
+                                        width: Val::Px(ROW_ICON_PX),
+                                        height: Val::Px(ROW_ICON_PX),
+                                        ..default()
+                                    },
+                                    ImageNode::new(placeholder.clone()),
+                                ));
+                            });
+                            row.spawn(list_view::row_label_clip()).with_children(|col| {
+                                col.spawn((
+                                    TradeText(TradeRole::RowName(i)),
                                     Text::new(""),
                                     style::text_font(13.0),
-                                    TextColor(theme::TITLE),
+                                    TextColor(theme::TEXT),
+                                    list_view::row_label_layout(),
                                 ));
-                                head.spawn((TradeDetailBadges, DetailBadges::inline()));
                             });
-                            t.spawn((
-                                TradeText(TradeRole::DetailBody),
-                                Text::new(""),
-                                style::text_font(12.0),
-                                TextColor(theme::TEXT),
-                            ));
                         });
-                    });
-                    // The `menu    moneyctr` layout over the detail box's frame
-                    // (17f frame 35): arrow art from load_trade_art, text here.
-                    let mark = |s| TradeText(TradeRole::Spinner(s));
-                    let at = |x: f32, y: f32| Node {
-                        position_type: PositionType::Absolute,
-                        left: Val::Px(x),
-                        top: Val::Px(y),
+                    }
+                },
+            );
+
+            exchange_panes::spawn_under(root, |d| {
+                d.spawn((
+                    TradeDetailCard,
+                    Node {
+                        flex_direction: FlexDirection::Row,
+                        column_gap: Val::Px(6.0),
                         ..default()
-                    };
-                    let label = |layer: &mut ChildSpawnerCommands, (x, y): (f32, f32), text| {
-                        layer.spawn((
-                            at(x, y),
-                            Text::new(text),
-                            style::text_font(12.0),
-                            TextColor(theme::TEXT),
+                    },
+                ))
+                .with_children(|card| {
+                    // The reference draws the plate with or without an item.
+                    let (slot, mut node, face, edge) = list_view::slot_plate();
+                    node.width = Val::Px(CELL_PX);
+                    node.height = Val::Px(CELL_PX);
+                    card.spawn((slot, node, face, edge)).with_children(|plate| {
+                        plate.spawn((
+                            TradeDetailIcon,
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: Val::Px(-1.0),
+                                top: Val::Px(-2.0),
+                                width: Val::Px(CELL_PX),
+                                height: Val::Px(CELL_PX),
+                                ..default()
+                            },
+                            ImageNode::new(placeholder.clone()),
                         ));
-                    };
-                    let slot = |layer: &mut ChildSpawnerCommands, (x, y): (f32, f32), s| {
-                        layer.spawn((
-                            at(x, y),
-                            mark(s),
+                    });
+                    card.spawn(Node {
+                        flex_direction: FlexDirection::Column,
+                        ..default()
+                    })
+                    .with_children(|t| {
+                        t.spawn(Node {
+                            flex_direction: FlexDirection::Row,
+                            align_items: AlignItems::Center,
+                            column_gap: Val::Px(6.0),
+                            ..default()
+                        })
+                        .with_children(|head| {
+                            head.spawn((
+                                TradeText(TradeRole::DetailName),
+                                Text::new(""),
+                                style::text_font(13.0),
+                                TextColor(theme::TITLE),
+                            ));
+                            head.spawn((TradeDetailBadges, DetailBadges::inline()));
+                        });
+                        t.spawn((
+                            TradeText(TradeRole::DetailBody),
                             Text::new(""),
                             style::text_font(12.0),
                             TextColor(theme::TEXT),
                         ));
-                    };
-                    d.spawn((
-                        TradeSpinnerRow,
-                        TradeSpinnerArt,
-                        Node {
-                            display: Display::None,
-                            position_type: PositionType::Absolute,
-                            // Inside the 1 px border; the def counts from its outer edge.
-                            left: Val::Px(-1.0),
-                            top: Val::Px(-1.0),
-                            width: Val::Px(MONEY_FRAME.x),
-                            height: Val::Px(MONEY_FRAME.y),
-                            ..default()
-                        },
-                    ))
-                    .with_children(|layer| {
-                        slot(layer, MONEY_ALL, SpinnerSlot::All);
-                        let (x, y, w, h) = MONEY_DIGITS;
-                        layer
-                            .spawn(Node {
-                                width: Val::Px(w),
-                                height: Val::Px(h),
-                                justify_content: JustifyContent::FlexEnd,
-                                align_items: AlignItems::Center,
-                                ..at(x, y)
-                            })
-                            .with_children(|field| {
-                                digit_spinner::spawn_row(field, digit_spinner::cells(), mark);
-                            });
-                        label(layer, MONEY_UNIT, "G");
-                        label(layer, MONEY_ZERO, "0");
-                        label(layer, MONEY_PLUS, "+");
-                        label(layer, MONEY_MINUS, "\u{2013}");
-                        slot(layer, MONEY_CAP, SpinnerSlot::Cap);
                     });
                 });
-            }
+                // The `menu    moneyctr` layout over the detail box's frame:
+                // arrow art from load_trade_art, text here.
+                let mark = |s| TradeText(TradeRole::Spinner(s));
+                let at = |x: f32, y: f32| Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(x),
+                    top: Val::Px(y),
+                    ..default()
+                };
+                let label = |layer: &mut ChildSpawnerCommands, (x, y): (f32, f32), text| {
+                    layer.spawn((
+                        at(x, y),
+                        Text::new(text),
+                        style::text_font(12.0),
+                        TextColor(theme::TEXT),
+                    ));
+                };
+                let slot = |layer: &mut ChildSpawnerCommands, (x, y): (f32, f32), s| {
+                    layer.spawn((
+                        at(x, y),
+                        mark(s),
+                        Text::new(""),
+                        style::text_font(12.0),
+                        TextColor(theme::TEXT),
+                    ));
+                };
+                d.spawn((
+                    TradeSpinnerRow,
+                    TradeSpinnerArt,
+                    Node {
+                        display: Display::None,
+                        position_type: PositionType::Absolute,
+                        // Inside the 1 px border; the def counts from its outer edge.
+                        left: Val::Px(-1.0),
+                        top: Val::Px(-1.0),
+                        width: Val::Px(MONEY_FRAME.x),
+                        height: Val::Px(MONEY_FRAME.y),
+                        ..default()
+                    },
+                ))
+                .with_children(|layer| {
+                    slot(layer, MONEY_ALL, SpinnerSlot::All);
+                    let (x, y, w, h) = MONEY_DIGITS;
+                    layer
+                        .spawn(Node {
+                            width: Val::Px(w),
+                            height: Val::Px(h),
+                            justify_content: JustifyContent::FlexEnd,
+                            align_items: AlignItems::Center,
+                            ..at(x, y)
+                        })
+                        .with_children(|field| {
+                            digit_spinner::spawn_row(field, digit_spinner::cells(), mark);
+                        });
+                    label(layer, MONEY_UNIT, "G");
+                    label(layer, MONEY_ZERO, "0");
+                    label(layer, MONEY_PLUS, "+");
+                    label(layer, MONEY_MINUS, "\u{2013}");
+                    slot(layer, MONEY_CAP, SpinnerSlot::Cap);
+                });
+            });
         });
 }
 
 /// One moneyctr text slot. Unlike the shared spinner style, the stepped
 /// place is orange without a fill, edited places stay white, and `All` stays
-/// white at the full cap; the cap line reads `/10 G` (17f frames 35-53).
+/// white at the full cap; the cap line reads `/10 G`.
 fn money_slot(spin: &DigitSpinner, slot: SpinnerSlot) -> (String, Color) {
     let (text, _, _) = digit_spinner::slot_style(spin, slot, SpinnerUnit::Gil);
     match slot {
@@ -813,82 +811,72 @@ fn money_slot(spin: &DigitSpinner, slot: SpinnerSlot) -> (String, Color) {
     }
 }
 
-/// A trader's name at the top left of a grid pane, clipped at `width`.
-fn spawn_pane_name(pane: &mut ChildSpawnerCommands, role: TradeRole, width: f32) {
-    let (x, y) = PANE_NAME;
-    pane.spawn(Node {
-        width: Val::Px(width),
-        overflow: Overflow::clip(),
-        ..exchange_panes::def_at(x, y)
-    })
-    .with_children(|clip| {
-        clip.spawn((
-            TradeText(role),
-            Text::new(""),
-            style::text_font(11.0),
-            TextColor(theme::TEXT),
-            TextLayout::no_wrap(),
-        ));
-    });
+/// A trader's name in a grid pane's top row.
+fn spawn_name(p: &mut ChildSpawnerCommands, role: TradeRole) {
+    p.spawn((
+        TradeText(role),
+        Text::new(""),
+        style::text_font(11.0),
+        TextColor(theme::TEXT),
+        TextLayout::no_wrap(),
+    ));
 }
 
 /// The partner section: name and gil, then the partner's 2x4 cells, which
-/// never take the cursor (zdd10-player-trade a/71). It takes the lower
-/// pane's place with the grid pane's positions and no gil field art
-/// (artifacts/zdd21-player-trade-20261031 ref/10-pane.png).
-fn spawn_partner_box(p: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
-    // The reference draws the partner box as an unfocused window.
-    let (mut n, bg, bd) = pane_in(crate::hud::chrome::unfocused_menu_frame(), LOWER_PANE);
-    n.display = Display::None;
-    p.spawn((TradePartnerBox, n, bg, bd)).with_children(|b| {
-        // The partner row has no gil field, so the name runs up to the amount.
-        spawn_pane_name(b, TradeRole::PartnerName, PARTNER_NAME_PX);
-        b.spawn(exchange_panes::gil_amount_node())
-            .with_children(|gil| {
-                gil.spawn((
-                    TradeText(TradeRole::PartnerGil),
-                    Text::new(""),
-                    style::text_font(12.0),
-                    TextColor(theme::TEXT),
-                    TextLayout::no_wrap(),
-                ));
-            });
-        exchange_panes::spawn_gil_unit(b);
-        for i in 0..TRADE_SLOTS {
-            let (x, y) = exchange_panes::slot_origin(i);
-            b.spawn((
-                Node {
-                    border: UiRect::all(Val::Px(1.0)),
-                    justify_content: JustifyContent::Center,
-                    align_items: AlignItems::Center,
-                    ..def_node(x, y, CELL_PX, CELL_PX)
-                },
-                BorderColor::all(theme::CELL_EDGE),
-                BackgroundColor(theme::CELL_BG),
-                MenuCellFocus(i == PARTNER_TINTED_SLOT),
-            ))
-            .with_children(|c| {
-                menu_cell_art::spawn_art_layer(c, MenuCellArt::Slot);
-                c.spawn((
-                    TradePartnerIcon(i),
-                    Node {
-                        position_type: PositionType::Absolute,
-                        width: Val::Px(CELL_PX - 4.0),
-                        height: Val::Px(CELL_PX - 4.0),
-                        ..default()
-                    },
-                    ImageNode::new(placeholder.clone()),
-                ));
-                c.spawn((
-                    TradeText(TradeRole::PartnerCount(i)),
-                    Text::new(""),
-                    style::text_font(12.0),
-                    TextColor(theme::TEXT),
-                    count_node(),
-                ));
-            });
-        }
-    });
+/// never take the cursor. It has the own grid's arrangement without the gil
+/// field art and the buttons.
+fn spawn_partner_box(b: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
+    exchange_panes::spawn_gil_row(
+        b,
+        |name| spawn_name(name, TradeRole::PartnerName),
+        |gil| {
+            gil.spawn(exchange_panes::gil_amount_node())
+                .with_children(|amount| {
+                    amount.spawn((
+                        TradeText(TradeRole::PartnerGil),
+                        Text::new(""),
+                        style::text_font(12.0),
+                        TextColor(theme::TEXT),
+                        TextLayout::no_wrap(),
+                    ));
+                });
+        },
+    );
+    exchange_panes::spawn_grid(
+        b,
+        |slots| {
+            for i in 0..TRADE_SLOTS {
+                slots
+                    .spawn((
+                        exchange_panes::cell_node(),
+                        BorderColor::all(theme::CELL_EDGE),
+                        BackgroundColor(theme::CELL_BG),
+                        MenuCellFocus(i == PARTNER_TINTED_SLOT),
+                    ))
+                    .with_children(|c| {
+                        menu_cell_art::spawn_art_layer(c, MenuCellArt::Slot);
+                        c.spawn((
+                            TradePartnerIcon(i),
+                            Node {
+                                position_type: PositionType::Absolute,
+                                width: Val::Px(CELL_PX - 4.0),
+                                height: Val::Px(CELL_PX - 4.0),
+                                ..default()
+                            },
+                            ImageNode::new(placeholder.clone()),
+                        ));
+                        c.spawn((
+                            TradeText(TradeRole::PartnerCount(i)),
+                            Text::new(""),
+                            style::text_font(12.0),
+                            TextColor(theme::TEXT),
+                            count_node(),
+                        ));
+                    });
+            }
+        },
+        |_| {},
+    );
 }
 
 /// The name colour: orange while that player's OK lock holds (a/16, b/16).
@@ -913,23 +901,12 @@ fn player_name(snap: &SceneSnapshot, id: Option<u32>) -> String {
     name.unwrap_or_default()
 }
 
-/// A cell of the own grid pane at its `menu    trade` position.
+/// A cell of the own grid pane: a slot, a button or the gil field.
 fn spawn_cell(p: &mut ChildSpawnerCommands, focus: TradeFocus, icon: Option<Handle<Image>>) {
     let node = match focus {
         TradeFocus::Gil => exchange_panes::gil_amount_node(),
-        _ => {
-            let ((x, y), size) = match focus {
-                TradeFocus::Slot(slot) => (exchange_panes::slot_origin(slot), CELL_PX),
-                TradeFocus::Ok => (exchange_panes::OK_ORIGIN, BUTTON_PX),
-                _ => (exchange_panes::CANCEL_ORIGIN, BUTTON_PX),
-            };
-            Node {
-                border: UiRect::all(Val::Px(1.0)),
-                justify_content: JustifyContent::Center,
-                align_items: AlignItems::Center,
-                ..def_node(x, y, size, size)
-            }
-        }
+        TradeFocus::Slot(_) => exchange_panes::cell_node(),
+        TradeFocus::Ok | TradeFocus::Cancel => exchange_panes::button_node(),
     };
     p.spawn((
         TradeCell { focus },
@@ -961,7 +938,7 @@ fn spawn_cell(p: &mut ChildSpawnerCommands, focus: TradeFocus, icon: Option<Hand
                 ImageNode::new(handle),
             ));
         }
-        // The reference's OK/Cancel buttons carry small captions (17f frame 15).
+        // The reference's OK/Cancel buttons carry small captions.
         let size = match focus {
             TradeFocus::Ok | TradeFocus::Cancel => 10.0,
             _ => 12.0,
@@ -978,9 +955,7 @@ fn spawn_cell(p: &mut ChildSpawnerCommands, focus: TradeFocus, icon: Option<Hand
     });
 }
 
-/// An item count sits in the cell's lower right, its digit ending 4 px in
-/// from the focus frame's right edge and 3 px above its bottom
-/// (artifacts/zdd21-player-trade-20261031 ref/21-meat.png).
+/// An item count sits in the cell's lower right corner, over the art's edge.
 fn count_node() -> Node {
     Node {
         position_type: PositionType::Absolute,
@@ -1049,7 +1024,7 @@ pub(crate) fn load_trade_art(
 
 /// The pointer on a cell: the hand beside the gil field, the frame on a
 /// slot or button, and none while the item list or the amount counter has
-/// the cursor or the pane is closed (zdd.14.2).
+/// the cursor or the pane is closed.
 fn cell_cursor(trade: &TradeState, focus: TradeFocus) -> MenuCellCursor {
     if !trade.open || !trade.cursor_shown() || focus != trade.focus {
         MenuCellCursor::Hidden
@@ -1060,7 +1035,7 @@ fn cell_cursor(trade: &TradeState, focus: TradeFocus) -> MenuCellCursor {
     }
 }
 
-/// The help line while the pane is open (17f frames 15, 34, 64).
+/// The help line while the pane is open.
 pub fn help_hint(trade: &TradeState) -> &'static str {
     if trade.selector.is_some() {
         "Specify the price."
@@ -1137,7 +1112,7 @@ pub(crate) fn update_trade_window(
         }
         return;
     }
-    // The gil counter takes the detail box while a gil amount is being sized (17f 40).
+    // The gil counter takes the detail box while a gil amount is being sized.
     let spinning = trade.selector.is_some();
     let show = |on: bool| if on { Display::Flex } else { Display::None };
     if let Ok(mut card) = nodes.p1().single_mut() {
@@ -1259,7 +1234,7 @@ pub(crate) fn update_trade_window(
                     } else if !item.selectable {
                         theme::MUTED
                     } else {
-                        // The cursor row keeps its colour over the bar (17f frame 68).
+                        // The cursor row keeps its colour over the bar.
                         theme::TEXT
                     };
                     (name_of(item.item_no), color)
@@ -1448,7 +1423,7 @@ mod tests {
 
     #[test]
     fn money_counter_marks_the_stepped_place_orange() {
-        // 17f frame 41: `10` of a 10 gil cap, ones place stepped after editing tens.
+        // Observed: `10` of a 10 gil cap, ones place stepped after editing tens.
         let mut spin = DigitSpinner::new(10);
         spin.left();
         spin.up();
@@ -1560,7 +1535,7 @@ mod tests {
         assert_eq!(gil_confirm(&mut s), Some(1500));
     }
 
-    /// 17f frames 36-52 with 10 G: digit edits clamp to 0..10, Left past the
+    /// Observed with 10 G: digit edits clamp to 0..10, Left past the
     /// tens takes All, Right past the ones resets to 0.
     #[test]
     fn gil_counter_edges_match_the_reference() {
@@ -1602,7 +1577,7 @@ mod tests {
         ]
     }
 
-    /// 17f frames 64-74: Enter opens the list, a dim row is inert, a bright row
+    /// Observed: Enter opens the list, a dim row is inert, a bright row
     /// lands in the slot, Enter on the filled slot reopens on it, Escape keeps it.
     #[test]
     fn item_list_places_and_reopens_on_the_placed_item() {
@@ -1708,7 +1683,6 @@ mod tests {
         assert_eq!(s.focus, TradeFocus::Slot(1));
     }
 
-    /// zdd.14.4 (artifacts/zdd14-4-nav-20261101/04-ok-up.png).
     #[test]
     fn ok_up_moves_to_gil() {
         let mut s = TradeState::open(1);
@@ -1717,7 +1691,7 @@ mod tests {
         assert_eq!(s.focus, TradeFocus::Gil);
     }
 
-    /// 17f: Down from the gil field lands on OK, not on the first slot.
+    /// Down from the gil field lands on OK, not on the first slot.
     #[test]
     fn gil_down_moves_to_ok() {
         let mut s = TradeState::open(1);
@@ -1823,7 +1797,7 @@ mod tests {
         assert_closed_to_world(&app);
     }
 
-    /// 17f frame 87: walking out of range closes the pane with the refusal
+    /// Observed: walking out of range closes the pane with the refusal
     /// line and reopens the root on Trade.
     #[test]
     fn range_loss_closes_to_root_trade_with_the_refusal_line() {
@@ -1890,7 +1864,7 @@ mod tests {
         assert_eq!(s.focus, TradeFocus::Cancel);
     }
 
-    /// 17f frames 15, 34, 64: the help line follows the pane's sub-state.
+    /// Observed: the help line follows the pane's sub-state.
     #[test]
     fn help_hint_follows_the_pane_state() {
         let mut s = TradeState::open(1);

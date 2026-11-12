@@ -247,7 +247,7 @@ pub(super) fn handle_delivery_key(
         let from_recipient = screen.focus == DeliveryFocus::Recipient;
         delivery::focus_up(screen, &ctx);
         // The reference prints this on each entry into the grid while no
-        // recipient is set (reference-v36-dbox d01-up, d10-up).
+        // recipient is set.
         if from_recipient && !recipient_ok {
             push_system_chat_line(scene_state, delivery::CANCEL_DELIVERY_MODE_LINE.to_string());
         }
@@ -270,8 +270,8 @@ pub(super) fn handle_delivery_key(
     }
     // Esc unwinds one level: the item list to the slot it was entered from,
     // Take/Return to the grid, an armed dispatch to unarmed. The Send grid
-    // returns to the Recipient field, and the Recipient pane closes the box
-    // (reference-v36-dbox d06-escape, d20-escape). The Receive grid closes it.
+    // returns to the Recipient field, and the Recipient pane closes the box.
+    // The Receive grid closes it.
     if bindings.matches_logical(Action::NavCancel, key) {
         match screen.focus {
             DeliveryFocus::TakeBtn | DeliveryFocus::RejectBtn => screen.leave_parcel_actions(),
@@ -302,8 +302,7 @@ pub(super) fn handle_delivery_key(
             screen.recipient_buf = Some(d.recipient.clone().unwrap_or_default());
         }
         DeliveryFocus::Slot(i) if outgoing => match d.slots.get(i).and_then(|c| c.as_ref()) {
-            // With no recipient the reference shows no change
-            // (reference-v36-dbox d02-enter).
+            // With no recipient the reference shows no change.
             None if !recipient_ok => {}
             None => {
                 if inv.rows.is_empty() {
@@ -370,8 +369,7 @@ pub(super) fn handle_delivery_key(
                 }
             }
         }
-        // With no recipient the reference shows no change
-        // (reference-v36-dbox d16-enter).
+        // With no recipient the reference shows no change.
         DeliveryFocus::SendOk if !recipient_ok => {}
         DeliveryFocus::SendOk => {
             let staged: Vec<u8> = d
@@ -391,8 +389,8 @@ pub(super) fn handle_delivery_key(
                 }
             }
         }
-        // Observed with an empty name: OK returns the cursor to the field
-        // (reference-v36-dbox d19-enter). The named case is not observed.
+        // Observed with an empty name: OK returns the cursor to the field.
+        // The named case is not observed.
         DeliveryFocus::RecipientOk => screen.focus = DeliveryFocus::Recipient,
         // The grid's Cancel has no observed action.
         DeliveryFocus::GridCancel => {}
@@ -498,8 +496,7 @@ mod plugin_tests {
 
     /// Send box with no recipient: Up from the Recipient field enters the
     /// grid at slot 5 and prints the cancel-mode line; Escape returns to the
-    /// field without closing, and Escape there closes the box
-    /// (reference-v36-dbox).
+    /// field without closing, and Escape there closes the box.
     #[test]
     fn the_send_grid_is_entered_from_and_left_to_the_recipient_field() {
         use kuluu_render::hud::delivery::{DeliveryFocus, CANCEL_DELIVERY_MODE_LINE};

@@ -12,6 +12,7 @@ Use model judgment to decide whether each comment helps its reader.
 - Preserve licenses, safety arguments, build provenance, and unresolved verification caveats.
 - Document API use and behavior where callers need it. Rustdoc can require several sentences, examples, and error sections.
 - Prefer stable symbols or immutable permalinks over mutable line numbers.
+- Cite only files tracked in Git. Most of `artifacts/` is ignored; put durable observations in `docs/` and trial paths in Beads.
 - Keep durable observable specifications in repository documentation. Keep work status and investigation history in Beads.
 - Treat issue closure as a review opportunity, not an automatic reason to delete a comment.
 - Apply this policy to new and edited comments. Improve existing comments when their code is touched.

@@ -58,9 +58,8 @@ impl Default for DeliveryFocus {
 
 /// Help bar title and hint where the reference text is observed. Send box
 /// with no recipient: the Recipient pane, and the grid with its empty slots,
-/// OK and Cancel (artifacts/nameplate-size-20261110/reference-v36-dbox).
-/// Receive box: an empty slot
-/// (artifacts/input-acceptance-20261105/delivery/reference/05-incoming-open.png).
+/// OK and Cancel.
+/// Receive box: an empty slot.
 /// `None` for every other state.
 pub fn help_bar_content(
     state: &DeliveryScreenState,
@@ -104,7 +103,7 @@ const CANCEL_DELIVERY_HELP: (&str, &str) = (
 );
 
 /// The chat line the reference prints when the cursor enters the Send grid
-/// with no recipient (reference-v36-dbox d01-up).
+/// with no recipient.
 pub const CANCEL_DELIVERY_MODE_LINE: &str = "Entering cancel delivery mode.";
 
 /// Draws the delivery box window and projects the deliverable inventory.
@@ -296,7 +295,7 @@ fn col_of(slot: usize) -> usize {
 /// Move focus by the edges of the install's menu definitions `delivery`
 /// and `stringdl` (Send) and `post1` and `post2` (Receive). The gil field
 /// takes the cursor only with a confirmed recipient: with none, Up on the top
-/// row stays (reference-v36-dbox d11-up). The item list steps a row.
+/// row stays. The item list steps a row.
 pub fn focus_up(state: &mut DeliveryScreenState, ctx: &DeliveryCtx) {
     state.remember(ctx.box_no);
     let gil_or = |stay: DeliveryFocus| {
@@ -307,7 +306,7 @@ pub fn focus_up(state: &mut DeliveryScreenState, ctx: &DeliveryCtx) {
         }
     };
     state.focus = match state.focus {
-        // Slot 5, wherever the cursor left the grid (reference-v36-dbox d10-up).
+        // Slot 5, wherever the cursor left the grid.
         DeliveryFocus::Recipient => DeliveryFocus::Slot(GRID_COLS),
         DeliveryFocus::RecipientOk => DeliveryFocus::Recipient,
         DeliveryFocus::Exit if ctx.outgoing() => DeliveryFocus::Recipient,
@@ -332,7 +331,7 @@ fn step_list(
     DeliveryFocus::InvRow(row)
 }
 
-/// Move focus down. The bottom row stays (reference-v36-dbox d03-down); the
+/// Move focus down. The bottom row stays; the
 /// Recipient field steps to its OK button and the gil field to the grid's.
 pub fn focus_down(state: &mut DeliveryScreenState, ctx: &DeliveryCtx) {
     state.remember(ctx.box_no);
@@ -528,9 +527,7 @@ pub fn first_free_slot(d: &DeliveryBoxState) -> Option<usize> {
 // ---------------------------------------------------------------------------
 
 use crate::hud::chrome::menu_frame;
-use crate::hud::exchange_panes::{
-    self, def_node, pane, BUTTON_PX, CELL_PX, DETAIL_PANE, GIL_FIELD_BG, GRID_PANE, LOWER_PANE,
-};
+use crate::hud::exchange_panes::{self, CELL_PX, GIL_FIELD_BG};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, transparent_placeholder};
 use crate::hud::menu_cell_art::{
@@ -600,18 +597,6 @@ impl BtnId {
             BtnId::Reject => MenuCellArt::Return,
         }
     }
-
-    /// Frame-relative origin in the button's menu definition: `delivery` for
-    /// the grid's buttons, `stringdl` and `post2` for the lower pane's.
-    fn origin(self) -> (f32, f32) {
-        match self {
-            BtnId::Send => exchange_panes::OK_ORIGIN,
-            BtnId::Cancel => exchange_panes::CANCEL_ORIGIN,
-            BtnId::RecipientOk | BtnId::Drop => (96.0, 56.0),
-            BtnId::Exit | BtnId::Reject => (132.0, 56.0),
-            BtnId::Take => (60.0, 56.0),
-        }
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -668,11 +653,7 @@ pub(crate) struct DeliveryRowBar(usize);
 
 const DETAIL_ROWS: usize = 8;
 
-/// The staging counter and the send confirmation have no observed reference
-/// place yet; they sit under the panes.
-const EXTRAS_ORIGIN: (f32, f32) = (16.0, 300.0);
-const RECIPIENT_FIELD: (f32, f32, f32, f32) = (20.0, 26.0, 144.0, 24.0);
-const RECIPIENT_LABEL: (f32, f32) = (10.0, 7.0);
+const RECIPIENT_FIELD_HEIGHT_PX: f32 = 24.0;
 const RECIPIENT_FIELD_BG: Color = Color::srgba(0.0, 0.02, 0.35, 0.9);
 
 pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
@@ -682,166 +663,170 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
         .spawn((
             crate::components::InGameEntity,
             DeliveryScreenRoot,
-            Node {
-                position_type: PositionType::Absolute,
-                top: Val::Px(0.0),
-                left: Val::Px(0.0),
-                display: Display::None,
-                ..default()
-            },
+            exchange_panes::root_node(),
         ))
         .with_children(|root| {
-            root.spawn(pane(GRID_PANE)).with_children(|grid| {
-                for slot in 0..GRID_SLOTS {
-                    spawn_slot_cell(grid, slot, placeholder.clone());
-                }
-                spawn_button(grid, BtnId::Send);
-                spawn_button(grid, BtnId::Cancel);
-                grid.spawn((
-                    DeliveryFrame(FrameId::GilField),
-                    MenuCellFocus(false),
-                    MenuCellCursor::Hidden,
-                    exchange_panes::gil_amount_node(),
-                    BorderColor::all(theme::CELL_EDGE),
-                    BackgroundColor(GIL_FIELD_BG),
-                ))
-                .with_children(|field| {
-                    menu_cell_art::spawn_art_layer(field, MenuCellArt::GilField);
-                    spawn_text(field, Role::StagedGil, 12.0, theme::TEXT);
-                });
-                exchange_panes::spawn_gil_unit(grid);
-            });
+            exchange_panes::spawn_upper(
+                root,
+                |left| {
+                    left.spawn(exchange_panes::pane(menu_frame()))
+                        .with_children(|grid| {
+                            exchange_panes::spawn_gil_row(
+                                grid,
+                                |_| {},
+                                |gil| {
+                                    gil.spawn((
+                                        DeliveryFrame(FrameId::GilField),
+                                        MenuCellFocus(false),
+                                        MenuCellCursor::Hidden,
+                                        exchange_panes::gil_amount_node(),
+                                        BorderColor::all(theme::CELL_EDGE),
+                                        BackgroundColor(GIL_FIELD_BG),
+                                    ))
+                                    .with_children(|field| {
+                                        menu_cell_art::spawn_art_layer(
+                                            field,
+                                            MenuCellArt::GilField,
+                                        );
+                                        spawn_text(field, Role::StagedGil, 12.0, theme::TEXT);
+                                    });
+                                },
+                            );
+                            exchange_panes::spawn_grid(
+                                grid,
+                                |slots| {
+                                    for slot in 0..GRID_SLOTS {
+                                        spawn_slot_cell(slots, slot, placeholder.clone());
+                                    }
+                                },
+                                |buttons| {
+                                    spawn_button(buttons, BtnId::Send);
+                                    spawn_button(buttons, BtnId::Cancel);
+                                },
+                            );
+                        });
+                    left.spawn(exchange_panes::lower_pane(menu_frame()))
+                        .with_children(|lower| {
+                            spawn_row_hidden(lower, Role::RecipientLabel, 13.0, theme::TEXT);
+                            spawn_row_hidden(lower, Role::SenderLine, 13.0, theme::TEXT);
+                            lower
+                                .spawn((
+                                    DeliveryFrame(FrameId::RecipientField),
+                                    MenuCellCursor::Hidden,
+                                    Node {
+                                        height: Val::Px(RECIPIENT_FIELD_HEIGHT_PX),
+                                        border: UiRect::all(Val::Px(1.0)),
+                                        align_items: AlignItems::Center,
+                                        padding: UiRect::left(Val::Px(4.0)),
+                                        // Room at the left for the pointer.
+                                        margin: UiRect::horizontal(Val::Px(12.0)),
+                                        ..default()
+                                    },
+                                    BorderColor::all(theme::CELL_EDGE),
+                                    BackgroundColor(RECIPIENT_FIELD_BG),
+                                ))
+                                .with_children(|field| {
+                                    menu_cell_art::spawn_pointer_anchor(field);
+                                    // The name clips here, not on the field: the
+                                    // pointer hangs outside the field's left edge.
+                                    field
+                                        .spawn(list_view::row_label_clip())
+                                        .with_children(|clip| {
+                                            spawn_text(
+                                                clip,
+                                                Role::RecipientValue,
+                                                13.0,
+                                                theme::TEXT,
+                                            );
+                                        });
+                                });
+                            exchange_panes::spawn_button_row(lower, |buttons| {
+                                for id in [
+                                    BtnId::RecipientOk,
+                                    BtnId::Take,
+                                    BtnId::Drop,
+                                    BtnId::Exit,
+                                    BtnId::Reject,
+                                ] {
+                                    spawn_button(buttons, id);
+                                }
+                            });
+                        });
+                },
+                |list| {
+                    for i in 0..LIST_ROWS {
+                        spawn_inv_row(list, i, placeholder.clone());
+                    }
+                },
+            );
 
-            root.spawn(pane(LOWER_PANE)).with_children(|lower| {
-                let (x, y) = RECIPIENT_LABEL;
-                lower
+            exchange_panes::spawn_under(root, |detail| {
+                detail
                     .spawn(Node {
-                        position_type: PositionType::Absolute,
-                        left: Val::Px(x - 1.0),
-                        top: Val::Px(y - 1.0),
-                        flex_direction: FlexDirection::Column,
+                        flex_direction: FlexDirection::Row,
+                        column_gap: Val::Px(6.0),
                         ..default()
                     })
-                    .with_children(|labels| {
-                        spawn_row_hidden(labels, Role::RecipientLabel, 13.0, theme::TEXT);
-                        spawn_row_hidden(labels, Role::SenderLine, 13.0, theme::TEXT);
-                    });
-                let (x, y, width, height) = RECIPIENT_FIELD;
-                lower
-                    .spawn((
-                        DeliveryFrame(FrameId::RecipientField),
-                        MenuCellCursor::Hidden,
-                        Node {
-                            border: UiRect::all(Val::Px(1.0)),
-                            align_items: AlignItems::Center,
-                            padding: UiRect::left(Val::Px(4.0)),
-                            ..def_node(x, y, width, height)
-                        },
-                        BorderColor::all(theme::CELL_EDGE),
-                        BackgroundColor(RECIPIENT_FIELD_BG),
-                    ))
-                    .with_children(|field| {
-                        menu_cell_art::spawn_pointer_anchor(field);
-                        // The name clips here, not on the field: the pointer
-                        // hangs outside the field's left edge.
-                        field
-                            .spawn(list_view::row_label_clip())
-                            .with_children(|clip| {
-                                spawn_text(clip, Role::RecipientValue, 13.0, theme::TEXT);
+                    .with_children(|detail| {
+                        let (slot, mut node, face, edge) = list_view::slot_plate();
+                        node.width = Val::Px(CELL_PX);
+                        node.height = Val::Px(CELL_PX);
+                        detail
+                            .spawn((slot, node, face, edge))
+                            .with_children(|plate| {
+                                plate.spawn((
+                                    DeliveryIcon(IconId::Detail),
+                                    Node {
+                                        position_type: PositionType::Absolute,
+                                        left: Val::Px(-1.0),
+                                        top: Val::Px(-2.0),
+                                        width: Val::Px(CELL_PX),
+                                        height: Val::Px(CELL_PX),
+                                        display: Display::None,
+                                        ..default()
+                                    },
+                                    ImageNode::new(placeholder.clone()),
+                                ));
+                            });
+                        detail
+                            .spawn(Node {
+                                flex_direction: FlexDirection::Column,
+                                ..default()
+                            })
+                            .with_children(|card| {
+                                card.spawn(Node {
+                                    flex_direction: FlexDirection::Row,
+                                    align_items: AlignItems::Center,
+                                    column_gap: Val::Px(6.0),
+                                    ..default()
+                                })
+                                .with_children(|head| {
+                                    head.spawn((
+                                        DeliveryText(Role::DetailName),
+                                        Text::new(""),
+                                        text_font(13.0),
+                                        TextColor(theme::TITLE),
+                                    ));
+                                    head.spawn((DeliveryDetailBadges, DetailBadges::inline()));
+                                });
+                                for i in 0..DETAIL_ROWS {
+                                    spawn_row_hidden(card, Role::DetailRow(i), 12.0, theme::TEXT);
+                                }
                             });
                     });
-                for id in [
-                    BtnId::RecipientOk,
-                    BtnId::Exit,
-                    BtnId::Take,
-                    BtnId::Drop,
-                    BtnId::Reject,
-                ] {
-                    spawn_button(lower, id);
-                }
             });
 
-            root.spawn(exchange_panes::list_pane()).with_children(|list| {
-                for i in 0..LIST_ROWS {
-                    spawn_inv_row(list, i, placeholder.clone());
-                }
-            });
-
-            exchange_panes::spawn_gil_pane(root);
-
-            let (mut node, fill, border) = pane(DETAIL_PANE);
-            node.flex_direction = FlexDirection::Row;
-            node.column_gap = Val::Px(6.0);
-            node.padding = UiRect::new(Val::Px(8.0), Val::Px(8.0), Val::Px(11.0), Val::Px(8.0));
-            root.spawn((node, fill, border)).with_children(|detail| {
-                let (slot, mut node, face, edge) = list_view::slot_plate();
-                node.width = Val::Px(CELL_PX);
-                node.height = Val::Px(CELL_PX);
-                detail
-                    .spawn((slot, node, face, edge))
-                    .with_children(|plate| {
-                        plate.spawn((
-                            DeliveryIcon(IconId::Detail),
-                            Node {
-                                position_type: PositionType::Absolute,
-                                left: Val::Px(-1.0),
-                                top: Val::Px(-2.0),
-                                width: Val::Px(CELL_PX),
-                                height: Val::Px(CELL_PX),
-                                display: Display::None,
-                                ..default()
-                            },
-                            ImageNode::new(placeholder.clone()),
-                        ));
+            // The staging counter and the send confirmation have no observed
+            // reference place yet; they follow the panes.
+            let (mut n, bg, bd) = menu_frame();
+            n.display = Display::None;
+            root.spawn((DeliveryFrame(FrameId::SpinnerBox), n, bg, bd))
+                .with_children(|p| {
+                    digit_spinner::spawn_row(p, digit_spinner::slots(), |s| {
+                        DeliveryText(Role::Spinner(s))
                     });
-                detail
-                    .spawn(Node {
-                        flex_direction: FlexDirection::Column,
-                        ..default()
-                    })
-                    .with_children(|card| {
-                        card.spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            align_items: AlignItems::Center,
-                            column_gap: Val::Px(6.0),
-                            ..default()
-                        })
-                        .with_children(|head| {
-                            head.spawn((
-                                DeliveryText(Role::DetailName),
-                                Text::new(""),
-                                text_font(13.0),
-                                TextColor(theme::TITLE),
-                            ));
-                            head.spawn((DeliveryDetailBadges, DetailBadges::inline()));
-                        });
-                        for i in 0..DETAIL_ROWS {
-                            spawn_row_hidden(card, Role::DetailRow(i), 12.0, theme::TEXT);
-                        }
-                    });
-            });
-
-            let (x, y) = EXTRAS_ORIGIN;
-            root.spawn(Node {
-                position_type: PositionType::Absolute,
-                left: Val::Px(x),
-                top: Val::Px(y),
-                flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(4.0),
-                ..default()
-            })
-            .with_children(|extras| {
-                let (mut n, bg, bd) = menu_frame();
-                n.display = Display::None;
-                extras
-                    .spawn((DeliveryFrame(FrameId::SpinnerBox), n, bg, bd))
-                    .with_children(|p| {
-                        digit_spinner::spawn_row(p, digit_spinner::slots(), |s| {
-                            DeliveryText(Role::Spinner(s))
-                        });
-                    });
-                spawn_row_hidden(extras, Role::ConfirmPrompt, 13.0, theme::CURSOR);
-            });
+                });
+            spawn_row_hidden(root, Role::ConfirmPrompt, 13.0, theme::CURSOR);
         });
 }
 
@@ -870,17 +855,11 @@ fn spawn_row_hidden(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: 
 
 /// A grid slot: the cell art, then the item icon and its stack count over it.
 fn spawn_slot_cell(p: &mut ChildSpawnerCommands, slot: usize, placeholder: Handle<Image>) {
-    let (x, y) = exchange_panes::slot_origin(slot);
     p.spawn((
         DeliveryFrame(FrameId::Cell(slot)),
         MenuCellFocus(false),
         MenuCellCursor::Hidden,
-        Node {
-            border: UiRect::all(Val::Px(1.0)),
-            justify_content: JustifyContent::Center,
-            align_items: AlignItems::Center,
-            ..def_node(x, y, CELL_PX, CELL_PX)
-        },
+        exchange_panes::cell_node(),
         BorderColor::all(theme::CELL_EDGE),
         BackgroundColor(theme::CELL_BG),
     ))
@@ -911,17 +890,13 @@ fn spawn_slot_cell(p: &mut ChildSpawnerCommands, slot: usize, placeholder: Handl
 }
 
 fn spawn_button(p: &mut ChildSpawnerCommands, id: BtnId) {
-    let (x, y) = id.origin();
     p.spawn((
         DeliveryFrame(FrameId::Button(id)),
         MenuCellFocus(false),
         MenuCellCursor::Hidden,
         Node {
-            border: UiRect::all(Val::Px(1.0)),
-            justify_content: JustifyContent::Center,
-            align_items: AlignItems::Center,
             display: Display::None,
-            ..def_node(x, y, BUTTON_PX, BUTTON_PX)
+            ..exchange_panes::button_node()
         },
         BackgroundColor(theme::CELL_BG),
         BorderColor::all(theme::CELL_EDGE),
@@ -1024,8 +999,7 @@ fn recipient_value_text(d: &DeliveryBoxState, editing: Option<&String>) -> Strin
         return format!("{buf}_");
     }
     match &d.recipient_status {
-        // The reference leaves the field empty until a name is entered
-        // (reference-v36-dbox d00-open).
+        // The reference leaves the field empty until a name is entered.
         RecipientStatus::Unset => d.recipient.clone().unwrap_or_default(),
         RecipientStatus::Pending => "(checking...)".to_string(),
         RecipientStatus::Ok { .. } => d.recipient.clone().unwrap_or_default(),
@@ -1144,8 +1118,7 @@ pub(crate) fn update_delivery_screen(
             .and_then(|c| c.as_ref())
             .map(|it| it.item_no),
     };
-    // The reference leaves the strip empty with no item under the cursor
-    // (reference-v36-dbox d00-open).
+    // The reference leaves the strip empty with no item under the cursor.
     let (detail_name, detail_rows) = match focus_item {
         Some(_) => item_ui::focus_detail(focus_item, None, snap, &dat_root, &mut icon_cache),
         None => Default::default(),
@@ -1239,7 +1212,7 @@ pub(crate) fn update_delivery_screen(
 
     // While the cursor is in the Recipient pane, the Send grid keeps its
     // tint on the slot it remembers: slot 1 at open, then the slot Escape
-    // left (reference-v36-dbox d00-open, d06-escape).
+    // left.
     let resting_slot = (outgoing
         && matches!(
             focus,
@@ -1919,7 +1892,7 @@ mod tests {
     }
 
     /// The Recipient pane's edges in `stringdl`, and Up into the grid at
-    /// slot 5 (reference-v36-dbox d07-down to d10-up).
+    /// slot 5.
     #[test]
     fn the_recipient_pane_walks_its_buttons_and_enters_the_grid_at_slot_five() {
         let ctx = ctx_out(0, false);
@@ -1942,8 +1915,7 @@ mod tests {
         assert_eq!(s.focus, DeliveryFocus::Slot(4));
     }
 
-    /// The Send grid's edges with no recipient (reference-v35-dbox,
-    /// reference-v36-dbox): rows stop at the top and bottom, the last column
+    /// The Send grid's edges with no recipient: rows stop at the top and bottom, the last column
     /// reaches OK or Cancel, and the gil field takes no cursor.
     #[test]
     fn the_send_grid_reaches_ok_and_cancel_and_stops_at_its_rows() {
