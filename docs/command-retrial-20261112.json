@@ -1,0 +1,362 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-27cp",
+ "date": "2026-11-12",
+ "scope": "Re-trial of the scorecard slash-command rows owned by kuluu-next-1yjl.1, kuluu-next-1yjl.4 and kuluu-next-1yjl.5 after their closure. Commands were typed with the same text as in docs/command-sweep-20261111.json and docs/command-sweep-20261111-b.json, in one pass of 246 commands.",
+ "reference": {
+  "commit": "feca21f0",
+  "game": "30261006_0",
+  "profile": "baseline 1280x720",
+  "audio": "SDL_AUDIODRIVER=dummy; SDL audio did not open"
+ },
+ "native": {
+  "binary_sha256_prefix": "351b6bb7bf3ee720",
+  "source": "copy of target/debug/kuluu built 2026-11-12 08:39 from the shared working tree at or after c3aa9b9, with uncommitted edits of another session",
+  "menu_profile": "baseline"
+ },
+ "method": "Native feedback lines are local and are not in the agent event stream. Each row was judged by reading the chat region of both frames (contact sheets retrial-0 to retrial-3 in the ignored survey directory). Judged: line text only, not colour.",
+ "limits": [
+  "Characters were White Mage level 1, not Monk level 2 as in the first sweep.",
+  "The reference rested after /heal for part of the pass, as in the first sweep.",
+  "Rows of other Beads were not re-judged from frames in this pass; many still show the native line \"<command>: not supported yet\".",
+  "Line colour differs in places (reference white, native cream) and is tracked by kuluu-next-ynvc."
+ ],
+ "rows": [
+  {
+   "command": "/attackoff",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/assist",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/equip",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/sit",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/shoot",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/check",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/checkname",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/checkparam",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/follow",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/anonymous",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/displayhead",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/hidefaith",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/hidetrust",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/emotefaith",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/emotetrust",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/autotarget",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/online",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/away",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/hide",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/names",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/ignorepet",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/ignorefaith",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/ignoretrust",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/areaeffect",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/furcc",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/layoutctrl",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/statusparty",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/statustimer",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/groundtargetst",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/targetcharaeffect",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/jobmasterdisp",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/seacom",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/seacomup",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/yellsw",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20",
+   "note": "Reference reports the filter as currently disabled; native reports it as enabled."
+  },
+  {
+   "command": "/assistjsw",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20",
+   "note": "Reference reports the filter as currently disabled; native reports it as enabled."
+  },
+  {
+   "command": "/assistesw",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20",
+   "note": "Reference reports the filter as currently disabled; native reports it as enabled."
+  },
+  {
+   "command": "/mentor",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/blockaid",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/blockhelp",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/battlebgm",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/bellsw",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/mutebgm",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.20",
+   "note": "Reference printed muted and native printed audible after one toggle; the two launchers start with different audio settings, so the start states were not matched."
+  },
+  {
+   "command": "/mutese",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.20",
+   "note": "Reference printed muted and native printed audible after one toggle; the start states were not matched."
+  },
+  {
+   "command": "/timestamp",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/bell",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/aoe",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/invisible",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/localsettings",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/me tests the list.",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/message",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/party hello",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/pcmd",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/sc",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/scu",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/vol",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  },
+  {
+   "command": "/yl hello",
+   "status": "matched",
+   "bead": null,
+   "note": "The last log line, or the absence of a new line, is the same in both clients."
+  }
+ ]
+}
