@@ -3136,7 +3136,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Home Point: favorites, set home point, other settings and teleport",
+   "scenario": "Home Point: set home point, other settings and teleport",
    "status": "unverified",
    "bead": "kuluu-next-vmkd",
    "evidence": "docs/unverified-retrial-20261112.json"
@@ -3160,6 +3160,27 @@
    "scenario": "Home Point crystal drawn see-through with a glow",
    "status": "different",
    "bead": "kuluu-next-g625",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point favorites: row names",
+   "status": "different",
+   "bead": "kuluu-next-l2m0",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point favorites: destination map preview and input ownership",
+   "status": "different",
+   "bead": "kuluu-next-l2m0",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point second visit: help paragraph and root options without registration lines",
+   "status": "matched",
+   "bead": null,
    "evidence": "docs/unverified-retrial-20261112.json"
   }
  ]

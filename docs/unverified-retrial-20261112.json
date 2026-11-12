@@ -4,7 +4,9 @@
   "ref-uv1",
   "nat-uv1",
   "ref-hp1",
-  "nat-hp1"
+  "nat-hp1",
+  "ref-hp2",
+  "nat-hp2"
  ],
  "reference_commit": "feca21f0",
  "game": "30261006_0",
@@ -144,6 +146,13 @@
    "native": "Home Point #2",
    "status": "different",
    "bead": "kuluu-next-nhp9"
+  },
+  {
+   "scenario": "Home Point favorites, second visit",
+   "reference": "'None of these.' and nine 'Southern San d'Oria #1.' rows; see-through destination map on favorite rows only; Other settings: Select by region. / Select by expansion.",
+   "native": "rows '#{Num:17}.', '#{Num:18}.'; native Map window opens and stays, takes arrow keys; Commands menu open after the event",
+   "status": "different",
+   "bead": "kuluu-next-l2m0"
   }
  ],
  "not_observed": [
