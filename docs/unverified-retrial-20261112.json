@@ -6,7 +6,9 @@
   "ref-hp1",
   "nat-hp1",
   "ref-hp2",
-  "nat-hp2"
+  "nat-hp2",
+  "ref-l99",
+  "nat-l99"
  ],
  "reference_commit": "feca21f0",
  "game": "30261006_0",
@@ -153,6 +155,19 @@
    "native": "rows '#{Num:17}.', '#{Num:18}.'; native Map window opens and stays, takes arrow keys; Commands menu open after the event",
    "status": "different",
    "bead": "kuluu-next-l2m0"
+  },
+  {
+   "scenario": "Equipment sidebar at level 99",
+   "reference": "'Lv99 White Mage', 'ILv ---/ Su 0'",
+   "native": "'Lv 0 None', 'ILv —'",
+   "status": "different",
+   "bead": "kuluu-next-xfej"
+  },
+  {
+   "scenario": "Zone-in Rhapsodies prompt",
+   "reference": "prompt, cursor on Maybe later.; follow-up line",
+   "native": "same",
+   "status": "matched"
   }
  ],
  "not_observed": [
@@ -162,6 +177,7 @@
   "Enter on dim Merit/Job/Alter Ego rows in the reference"
  ],
  "fixture_changes": [
-  "Both survey characters registered Home Point #2 in Northern San d'Oria; the first-registration lines will not repeat for them."
+  "Both survey characters registered Home Point #2 in Northern San d'Oria; the first-registration lines will not repeat for them.",
+  "Both survey characters are now White Mage level 99 (char_stats.mlvl, char_jobs.whm and genkai set to 99 by UPDATE; previous values 1, 1 and 50 saved in the artifacts directory). The Rhapsodies prompt appears at each login."
  ]
 }

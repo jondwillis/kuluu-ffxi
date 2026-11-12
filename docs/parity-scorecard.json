@@ -3182,6 +3182,34 @@
    "status": "matched",
    "bead": null,
    "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment sidebar: job, level and item level lines",
+   "status": "different",
+   "bead": "kuluu-next-xfej",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment at level 99: grid, Attack, Defense, resist rows, gil",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zone-in prompt: Start Rhapsodies of Vana'diel? and Maybe later",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "status",
+   "scenario": "Dim Merit Points row at level 99 without unlocks: Enter does nothing",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json"
   }
  ]
 }
