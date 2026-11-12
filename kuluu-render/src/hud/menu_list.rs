@@ -5,7 +5,8 @@
 //! draws every list from it. The row treatment is therefore one contract:
 //! font labels at a fixed pitch, the focus colour and the side pointer on the
 //! cursor row, dim labels on disabled rows, and a mark on a row that opens a
-//! list sideways.
+//! list sideways. A list that asks a question shows it on the first line, with
+//! the answers side by side under it.
 //!
 //! A list owns no menu state and reads no input. Its owner keeps the cursor,
 //! and adds its own components to the rows for pointer hits.
@@ -28,10 +29,14 @@ pub(super) const LABEL_SIZE: Length = Length::points(12.0);
 const NOTE_SIZE: Length = Length::points(10.0);
 /// Marks a row that opens a list with the right key.
 const SIDEWAYS_MARK: &str = ">";
+/// Room between a question and its answers.
+const QUESTION_GAP: Length = Length::points(24.0);
 
 /// The rows of one menu list, as its owner wants them drawn.
 #[derive(Component, Clone, Debug, Default, PartialEq)]
 pub(super) struct MenuList {
+    /// A question the rows answer.
+    pub question: Option<String>,
     pub rows: Vec<MenuListRow>,
     /// The cursor row. It keeps the focus colour when the list has lost input
     /// to a list it opened.
@@ -66,6 +71,7 @@ pub(super) struct MenuListSlot(pub usize);
 
 #[derive(Component, Clone, Copy)]
 enum RowPart {
+    Question,
     Label,
     Note,
     Mark,
@@ -86,13 +92,28 @@ impl Plugin for MenuListPlugin {
     }
 }
 
-/// Spawns `slots` hidden rows under a list node. `mark` adds the owner's
-/// components to each row.
+/// Spawns the question line and `slots` hidden rows under a list node. `mark`
+/// adds the owner's components to each row.
 pub(super) fn spawn_slots(
     list: &mut ChildSpawnerCommands,
     slots: usize,
     mut mark: impl FnMut(&mut EntityCommands, usize),
 ) {
+    list.spawn((
+        RowPart::Question,
+        Node {
+            display: Display::None,
+            // The full width puts the answers on the next line.
+            width: Val::Percent(100.0),
+            margin: UiRect::horizontal(ROW_END.val()),
+            ..default()
+        },
+        Text::new(""),
+        style::text_font(LABEL_SIZE),
+        TextColor(theme::TEXT),
+        TextLayout::no_wrap(),
+        style::text_outline(),
+    ));
     for slot in 0..slots {
         let mut row = list.spawn((
             MenuListSlot(slot),
@@ -172,13 +193,53 @@ fn set_text(text: &mut Text, want: &str) {
 
 #[allow(clippy::type_complexity)]
 fn draw_menu_lists(
-    lists: Query<(&MenuList, &Children), Changed<MenuList>>,
-    mut slots: Query<(&MenuListSlot, &mut Node, &Children), Without<RowPart>>,
+    mut lists: Query<
+        (&MenuList, &mut Node, &Children),
+        (Changed<MenuList>, Without<MenuListSlot>, Without<RowPart>),
+    >,
+    mut slots: Query<(&MenuListSlot, &mut Node, &Children), (Without<RowPart>, Without<MenuList>)>,
     mut cells: Query<(&mut MenuCellCursor, &Children)>,
-    mut parts: Query<(&RowPart, &mut Node, &mut Text, &mut TextColor)>,
+    mut parts: Query<(&RowPart, &mut Node, &mut Text, &mut TextColor), Without<MenuList>>,
 ) {
-    for (list, list_children) in &lists {
+    for (list, mut list_node, list_children) in &mut lists {
+        let (direction, wrap, justify, gap) = if list.question.is_some() {
+            (
+                FlexDirection::Row,
+                FlexWrap::Wrap,
+                JustifyContent::Center,
+                QUESTION_GAP.val(),
+            )
+        } else {
+            (
+                FlexDirection::Column,
+                FlexWrap::NoWrap,
+                JustifyContent::FlexStart,
+                Val::ZERO,
+            )
+        };
+        let have = (
+            list_node.flex_direction,
+            list_node.flex_wrap,
+            list_node.justify_content,
+            list_node.row_gap,
+        );
+        if have != (direction, wrap, justify, gap) {
+            list_node.flex_direction = direction;
+            list_node.flex_wrap = wrap;
+            list_node.justify_content = justify;
+            list_node.row_gap = gap;
+        }
         for &slot_entity in list_children {
+            if let Ok((RowPart::Question, mut node, mut text, _)) = parts.get_mut(slot_entity) {
+                match list.question.as_deref() {
+                    Some(asked) => {
+                        set_display(&mut node, Display::Flex);
+                        set_text(&mut text, asked);
+                    }
+                    None => set_display(&mut node, Display::None),
+                }
+                continue;
+            }
             let Ok((slot, mut node, children)) = slots.get_mut(slot_entity) else {
                 continue;
             };
@@ -237,7 +298,7 @@ fn draw_menu_lists(
                             Display::None
                         },
                     ),
-                    RowPart::Label => {}
+                    RowPart::Label | RowPart::Question => {}
                 }
             }
         }
@@ -263,6 +324,16 @@ pub(super) mod probe {
     /// Draws lists without the pointer art, which needs image assets.
     pub fn add_draw(app: &mut App) {
         app.add_systems(Update, draw_menu_lists.in_set(MenuListSet));
+    }
+
+    /// The question the list on `list` shows.
+    pub fn question(world: &World, list: Entity) -> Option<String> {
+        world
+            .get::<Children>(list)?
+            .iter()
+            .find(|child| matches!(world.get::<RowPart>(*child), Some(RowPart::Question)))
+            .filter(|child| world.get::<Node>(*child).is_some_and(|n| n.display != Display::None))
+            .map(|child| world.get::<Text>(child).expect("question text").0.clone())
     }
 
     /// The visible rows of the list on `list`, in slot order.
@@ -342,6 +413,7 @@ mod tests {
             rows: rows(&["Status", "Equipment"]),
             cursor: Some(1),
             focused: true,
+            ..default()
         });
         let shown = shown(app.world(), list);
         assert_eq!(
@@ -362,6 +434,7 @@ mod tests {
             rows: rows(&["Chat", "Magic"]),
             cursor: Some(0),
             focused: false,
+            ..default()
         });
         let shown = shown(app.world(), list);
         assert_eq!(shown[0].color, FOCUS_TINT);
@@ -374,6 +447,7 @@ mod tests {
             rows: rows(&["Synthesis", "Map"]),
             cursor: Some(0),
             focused: true,
+            ..default()
         };
         list.rows[0].enabled = false;
         list.rows[0].note = Some("not yet".into());
@@ -394,11 +468,13 @@ mod tests {
             rows: rows(&["Yes", "No"]),
             cursor: Some(1),
             focused: true,
+            ..default()
         });
         *app.world_mut().get_mut::<MenuList>(list).expect("list") = MenuList {
             rows: rows(&["Yes"]),
             cursor: Some(0),
             focused: true,
+            ..default()
         };
         app.update();
         let shown = shown(app.world(), list);
@@ -411,5 +487,28 @@ mod tests {
             .filter(|cursor| **cursor == MenuCellCursor::Side)
             .count();
         assert_eq!(pointers, 1);
+    }
+
+    #[test]
+    fn a_question_puts_its_answers_side_by_side_and_a_plain_list_stacks_them() {
+        let (mut app, list) = app(MenuList {
+            question: Some("Dismount?".into()),
+            rows: rows(&["Yes", "No"]),
+            cursor: Some(1),
+            focused: true,
+        });
+        assert_eq!(probe::question(app.world(), list).as_deref(), Some("Dismount?"));
+        let node = app.world().get::<Node>(list).expect("list node");
+        assert_eq!(node.flex_direction, FlexDirection::Row);
+        assert_eq!(node.flex_wrap, FlexWrap::Wrap);
+        app.world_mut()
+            .get_mut::<MenuList>(list)
+            .expect("list")
+            .question = None;
+        app.update();
+        assert_eq!(probe::question(app.world(), list), None);
+        let node = app.world().get::<Node>(list).expect("list node");
+        assert_eq!(node.flex_direction, FlexDirection::Column);
+        assert_eq!(shown(app.world(), list).len(), 2);
     }
 }

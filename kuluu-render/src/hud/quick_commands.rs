@@ -21,7 +21,7 @@ use super::catalogue_menu::Row;
 use super::chrome::menu_frame;
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::MenuRowSelection;
-use super::style::{self, theme};
+use super::style;
 use crate::InputMode;
 
 /// A parent list and one child list.
@@ -31,8 +31,6 @@ pub(super) const PANE_ROWS: usize = 10;
 
 const PANE_GAP_PX: f32 = 2.0;
 const PANE_PADDING_PX: f32 = 4.0;
-/// Room between a question and its answers.
-const QUESTION_GAP_PX: f32 = 24.0;
 
 /// One list of the panel, as its owner wants it drawn.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -70,9 +68,6 @@ struct QuickCommandsRoot;
 
 #[derive(Component)]
 struct QuickPane(usize);
-
-#[derive(Component)]
-struct QuickQuestion(usize);
 
 #[derive(Component, Clone, Copy)]
 struct QuickRow {
@@ -131,21 +126,6 @@ pub(super) fn spawn_quick_commands(mut commands: Commands) {
 }
 
 fn spawn_pane_rows(list: &mut ChildSpawnerCommands, pane: usize) {
-    list.spawn((
-        QuickQuestion(pane),
-        Node {
-            display: Display::None,
-            // The full width puts the answers on the next line.
-            width: Val::Percent(100.0),
-            margin: UiRect::horizontal(menu_list::ROW_END.val()),
-            ..default()
-        },
-        Text::new(""),
-        style::text_font(menu_list::LABEL_SIZE),
-        TextColor(theme::TEXT),
-        TextLayout::no_wrap(),
-        style::text_outline(),
-    ));
     menu_list::spawn_slots(list, PANE_ROWS, |row, slot| {
         row.insert(QuickRow { pane, slot });
     });
@@ -157,17 +137,12 @@ fn set_display(node: &mut Node, want: Display) {
     }
 }
 
-fn set_text(text: &mut Text, want: &str) {
-    if text.0 != want {
-        text.0 = want.into();
-    }
-}
-
 fn list_of(view: Option<&PaneView>) -> MenuList {
     let Some(view) = view else {
         return MenuList::default();
     };
     MenuList {
+        question: view.question.clone(),
         rows: view
             .rows
             .iter()
@@ -189,16 +164,8 @@ fn present(
     mode: Option<Res<InputMode>>,
     providers: Option<Res<super::menu_navigation::MenuProviders>>,
     anchor: Option<Res<CatalogueChatAnchor>>,
-    mut root: Query<
-        &mut Node,
-        (
-            With<QuickCommandsRoot>,
-            Without<QuickPane>,
-            Without<QuickQuestion>,
-        ),
-    >,
-    mut pane_nodes: Query<(&QuickPane, &mut Node, &mut MenuList), Without<QuickQuestion>>,
-    mut questions: Query<(&QuickQuestion, &mut Node, &mut Text)>,
+    mut root: Query<&mut Node, (With<QuickCommandsRoot>, Without<QuickPane>)>,
+    mut pane_nodes: Query<(&QuickPane, &mut Node, &mut MenuList)>,
     rows: Query<(Entity, &QuickRow, Option<&Row>)>,
 ) {
     let Ok(mut root) = root.single_mut() else {
@@ -234,42 +201,15 @@ fn present(
         if *list != want {
             *list = want;
         }
+        // A question and its answers need more room than a list.
         let asks = view.is_some_and(|view| view.question.is_some());
-        let (direction, wrap, justify, gap, width) = if asks {
-            (
-                FlexDirection::Row,
-                FlexWrap::Wrap,
-                JustifyContent::Center,
-                Val::Px(QUESTION_GAP_PX),
-                style::space::PANEL_WIDTH.times(2.0).val(),
-            )
+        let width = if asks {
+            style::space::PANEL_WIDTH.times(2.0).val()
         } else {
-            (
-                FlexDirection::Column,
-                FlexWrap::NoWrap,
-                JustifyContent::FlexStart,
-                Val::ZERO,
-                style::space::PANEL_WIDTH.val(),
-            )
+            style::space::PANEL_WIDTH.val()
         };
-        if node.flex_direction != direction {
-            node.flex_direction = direction;
-            node.flex_wrap = wrap;
-            node.justify_content = justify;
-            node.row_gap = gap;
+        if node.min_width != width {
             node.min_width = width;
-        }
-    }
-    for (question, mut node, mut text) in &mut questions {
-        match views[question.0]
-            .as_ref()
-            .and_then(|view| view.question.as_deref())
-        {
-            Some(asked) => {
-                set_display(&mut node, Display::Flex);
-                set_text(&mut text, asked);
-            }
-            None => set_display(&mut node, Display::None),
         }
     }
     // Each drawn row answers the pointer with its provider row.
@@ -303,6 +243,7 @@ fn present(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::style::theme;
     use crate::hud::menu_cell_art::FOCUS_TINT;
     use crate::hud::commands_context::{CommandsContext, CommandsTargetKind};
     use crate::hud::menu_navigation::{
@@ -544,12 +485,17 @@ mod tests {
         assert_eq!(labels(&mut app, 1), ["Yes", "No"]);
         assert_eq!(answers[1].color, FOCUS_TINT);
         assert_eq!(pointers(&mut app), 1);
-        let asked: Vec<_> = app
+        let panes: Vec<(usize, Entity)> = app
             .world_mut()
-            .query::<(&QuickQuestion, &Node, &Text)>()
+            .query::<(&QuickPane, Entity)>()
             .iter(app.world())
-            .filter(|(_, node, _)| node.display != Display::None)
-            .map(|(question, _, text)| (question.0, text.0.clone()))
+            .map(|(pane, entity)| (pane.0, entity))
+            .collect();
+        let asked: Vec<_> = panes
+            .iter()
+            .filter_map(|(pane, entity)| {
+                Some((*pane, menu_list::probe::question(app.world(), *entity)?))
+            })
             .collect();
         assert_eq!(asked, [(1, DismountAnswer::QUESTION.to_owned())]);
         let directions: Vec<_> = app
