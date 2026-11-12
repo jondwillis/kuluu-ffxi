@@ -1,13 +1,12 @@
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use bevy::ui_widgets::Button;
 
 use crate::graphics_settings::{
     config_rows, dlss_config_rows, graphics_rows, GraphicsField, GraphicsSection, GraphicsSettings,
     MenuRow, CONFIG_SECTIONS, DLSS_CONFIG_SECTIONS, GRAPHICS_SECTIONS,
 };
-use crate::hud::style::{self, theme};
+use crate::hud::style;
 use crate::input_mode::{InputMode, MenuKind, MenuStack};
 
 pub const ROOT_LOG_OUT: &str = "Log Out";
@@ -22,6 +21,7 @@ pub use super::command_menu::{
     root_entries, root_entry_disabled, root_other_page_cursor, root_page_bounds,
 };
 use super::command_menu::{RootMenuModel, ROOT_ENTRIES};
+use super::menu_list::{self, MenuList, MenuListRow};
 use super::menu_navigation::{
     MenuPageId, MenuProjection, MenuProjectionKey, MenuProviderHovered, MenuProviderId, MenuRoute,
     MenuRowSelection, MenuSurface,
@@ -884,22 +884,21 @@ pub struct ProviderMenuRow {
     pub selection: Option<MenuRowSelection>,
 }
 
-/// The single Command-menu column width; the Map screen's wide-scan column
+/// The width of a general menu list; the Map screen's wide-scan column
 /// reuses it so the pane widths can't drift.
 pub const MENU_PANE_WIDTH: f32 = 220.0;
 
-/// Wider pane for the Graphics menu: its rows are `label:<16>[value]` pairs
-/// (longest: `> Texture Filtering:[Aniso 16x]`, 31 chars) that overflow the
-/// 220px command column at 14px and used to wrap, doubling row heights and
-/// pushing the pane past the window bottom.
+/// The least width of a settings list. Its rows are `label:<16>[value]`
+/// pairs, and the pane must not change width when a value does.
 pub const GRAPHICS_PANE_WIDTH: f32 = 320.0;
 
-/// Kinds drawn in the reference Commands column with its row metrics: the
-/// root list and the submenus that replace it (Party, Search, Macros).
+/// Kinds drawn in the reference Commands column: the root list and the
+/// submenus that replace it (Status, Party, Search, Macros).
 fn is_root_column(kind: MenuKind) -> bool {
     matches!(
         kind,
         MenuKind::Root
+            | MenuKind::Status
             | MenuKind::Party
             | MenuKind::Search
             | MenuKind::ConfigCategories
@@ -911,16 +910,15 @@ fn is_root_column(kind: MenuKind) -> bool {
     )
 }
 
+/// The least pane width of a menu kind. A longer label widens the pane.
 fn pane_width_for(kind: MenuKind) -> f32 {
     match kind {
-        // The reference Commands list sits in the right column (kuluu-next-q7y.5);
-        // Party replaces it in the same column (kuluu-next-yxy).
         kind if is_root_column(kind) || kind == MenuKind::EquipmentStorage => {
             style::space::PANEL_WIDTH.pt()
         }
         MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss => GRAPHICS_PANE_WIDTH,
         // Retail pre-wraps key-item descriptions at about 32 columns and the
-        // examine prompt carries the full in-text name; 220px clipped both.
+        // examine prompt carries the full in-text name.
         MenuKind::KeyItemCategories
         | MenuKind::KeyItems { .. }
         | MenuKind::KeyItemExamine { .. }
@@ -929,33 +927,11 @@ fn pane_width_for(kind: MenuKind) -> f32 {
     }
 }
 
-/// Pane padding and text size per menu kind. The root Commands list uses the
-/// reference column metrics; other menus keep the wider window frame.
-fn pane_style_for(kind: MenuKind) -> (UiRect, f32) {
-    match kind {
-        MenuKind::EquipmentStorage => (UiRect::axes(Val::Px(4.0), Val::Px(4.0)), 10.0),
-        kind if is_root_column(kind) => (
-            UiRect::axes(Val::Px(4.0), Val::Px(4.0)),
-            style::text_size::VALUE.pt(),
-        ),
-        _ => (style::window_frame().0.padding, MENU_TEXT_PX),
-    }
-}
+/// Room between the pane's rules and its first and last rows.
+const PANE_PADDING: style::Length = style::Length::points(4.0);
 
-const MENU_TEXT_PX: f32 = 14.0;
-
-/// Single-line rows: a wrapped row silently occupies two lines, which breaks
-/// the `DYNAMIC_VISIBLE_ROWS` viewport math (22 logical rows must be 22 drawn
-/// lines). Truncate instead of wrapping if a row ever outgrows its pane.
-fn text_nowrap() -> TextLayout {
-    TextLayout {
-        linebreak: LineBreak::NoWrap,
-        ..default()
-    }
-}
-
-/// Marker for the framed pane column so `update_main_menu` can retarget its
-/// width per menu kind.
+/// The framed pane of the general menu. Its [`MenuList`] holds the rows
+/// `update_main_menu` wants drawn.
 #[derive(Component)]
 pub struct MainMenuPane;
 
@@ -974,41 +950,34 @@ pub fn spawn_main_menu(mut commands: Commands) {
 }
 
 fn spawn_pane_column(parent: &mut ChildSpawnerCommands) {
-    let (mut node, bg, border) = style::window_frame();
-    node.width = Val::Px(MENU_PANE_WIDTH);
+    let (mut node, fill, border) = crate::hud::chrome::menu_frame();
+    node.min_width = Val::Px(MENU_PANE_WIDTH);
+    node.padding = UiRect::vertical(PANE_PADDING.val());
+    node.row_gap = Val::ZERO;
+    // The title stands above the frame; the margin keeps it clear of the
+    // top row.
+    node.margin = UiRect::top(style::space::TITLE_PROTRUSION.val());
     parent
         .spawn((
             MainMenuPane,
-            crate::hud::chrome::PanelChrome::PLAIN,
+            MenuList::default(),
             node,
-            bg,
+            fill,
             border,
         ))
-        .with_children(|c| {
-            c.spawn((
-                MainMenuTitle,
-                Text::new(""),
-                text_nowrap(),
-                style::text_font(MENU_TEXT_PX),
-                TextColor(theme::TITLE),
-            ));
-
-            for slot in 0..MAX_ENTRY_COUNT {
-                c.spawn((
+        .with_children(|pane| {
+            crate::hud::chrome::spawn_title_row(pane, |row| {
+                style::spawn_title(row, MainMenuTitle, "");
+            });
+            menu_list::spawn_slots(pane, MAX_ENTRY_COUNT, |row, slot| {
+                row.insert((
                     MainMenuRow { slot },
                     ProviderMenuRow {
                         slot,
                         selection: None,
                     },
-                    Button,
-                    Hovered::default(),
-                    Text::new(""),
-                    text_nowrap(),
-                    style::text_font(MENU_TEXT_PX),
-                    TextColor(theme::TEXT),
-                    BackgroundColor(Color::NONE),
                 ));
-            }
+            });
         });
 }
 
@@ -1633,8 +1602,10 @@ fn rendered_generic_view(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<Pan
         Some(view)
     }
 }
-#[allow(clippy::type_complexity)]
-pub fn update_main_menu(
+/// Writes the general menu's title, rows and row identities for the current
+/// menu level. The shared menu list draws the rows.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn update_main_menu(
     mode: Res<InputMode>,
     settings: Res<GraphicsSettings>,
     panels: Res<crate::hud::HudPanels>,
@@ -1645,252 +1616,168 @@ pub fn update_main_menu(
     scene: Res<crate::snapshot::SceneState>,
     dynamic: Res<DynamicMenu>,
     key_item_texts: Option<Res<super::key_item_detail::KeyItemDescriptions>>,
-    mut menu_q: Query<&mut Node, (With<MainMenu>, Without<MainMenuRow>, Without<MainMenuPane>)>,
-    mut pane_q: Query<&mut Node, (With<MainMenuPane>, Without<MainMenuRow>)>,
-    mut row_q: Query<
-        (
-            &MainMenuRow,
-            &mut ProviderMenuRow,
-            &mut Node,
-            &mut Text,
-            &mut TextColor,
-            &mut BackgroundColor,
-        ),
-        Without<MainMenuTitle>,
-    >,
-    mut title_q: Query<(&MainMenuTitle, &mut Text), Without<MainMenuRow>>,
-    mut pane_fonts: Query<&mut TextFont, Or<(With<MainMenuRow>, With<MainMenuTitle>)>>,
+    mut menu_q: Query<&mut Node, (With<MainMenu>, Without<MainMenuPane>)>,
+    mut pane_q: Query<(&mut Node, &mut MenuList), With<MainMenuPane>>,
+    mut row_q: Query<&mut ProviderMenuRow>,
+    mut title_q: Query<&mut Text, With<MainMenuTitle>>,
 ) {
     let Ok(mut node) = menu_q.single_mut() else {
         return;
     };
-
-    let hide = |node: &mut Node| {
+    let (stack, takes_input) = match &*mode {
+        InputMode::Menu(stack) => (Some(stack), true),
+        InputMode::Dialog(cursor) => (
+            cursor
+                .mog_house_origin
+                .as_ref()
+                .map(|origin| &*origin.parent),
+            false,
+        ),
+        _ => (None, false),
+    };
+    let Some((stack, view)) =
+        stack.and_then(|stack| Some((stack, rendered_generic_view(stack, &dynamic)?)))
+    else {
         if node.display != Display::None {
             node.display = Display::None;
         }
-    };
-
-    let stack = match &*mode {
-        InputMode::Menu(stack) => stack,
-        InputMode::Dialog(cursor) if cursor.mog_house_origin.is_some() => {
-            &cursor.mog_house_origin.as_ref().unwrap().parent
+        // A hidden list must not keep the pointer.
+        for (_, mut list) in &mut pane_q {
+            if *list != MenuList::default() {
+                *list = MenuList::default();
+            }
         }
-        _ => {
-            hide(&mut node);
-            return;
-        }
-    };
-    let view = rendered_generic_view(stack, &dynamic);
-    let Some(rendered_kind) = view.as_ref().map(|view| view.kind) else {
-        hide(&mut node);
         return;
     };
     if node.display != Display::Flex {
         node.display = Display::Flex;
     }
-    let want_width = Val::Px(pane_width_for(rendered_kind));
-    let (want_padding, want_text) = pane_style_for(rendered_kind);
-    for mut pane_node in pane_q.iter_mut() {
-        if pane_node.width != want_width {
-            pane_node.width = want_width;
-        }
-        if pane_node.padding != want_padding {
-            pane_node.padding = want_padding;
-        }
-    }
-    for mut font in pane_fonts.iter_mut() {
-        if font.font_size != want_text.into() {
-            font.font_size = want_text.into();
+    let want_width = Val::Px(pane_width_for(view.kind));
+    for (mut pane_node, _) in &mut pane_q {
+        if pane_node.min_width != want_width {
+            pane_node.min_width = want_width;
         }
     }
 
     let key_item_texts = key_item_texts.as_deref();
-    for (_, mut text) in title_q.iter_mut() {
-        let want = match view.as_ref() {
-            Some(PaneView {
-                kind: MenuKind::KeyItemExamine { id },
-                ..
-            }) => super::key_item_detail::key_item_examine_prompt(*id, key_item_texts),
-            Some(PaneView {
-                kind: MenuKind::KeyItems { section: Some(s) },
-                ..
-            }) => key_item_section_title(key_item_texts, Some(*s)),
-            // The reference header keeps the item's category on the detail.
-            Some(PaneView {
-                kind: MenuKind::KeyItemDetail { id },
-                ..
-            }) => key_item_section_title(
-                key_item_texts,
-                key_item_texts
-                    .and_then(|t| t.0.get(*id))
-                    .and_then(|t| t.section),
-            ),
-            Some(view) => root_aware_title(view, &dynamic),
-            None => String::new(),
-        };
-        if **text != want {
-            **text = want;
+    let want_title = match view.kind {
+        MenuKind::KeyItemExamine { id } => {
+            super::key_item_detail::key_item_examine_prompt(id, key_item_texts)
         }
-    }
-
-    let Some(view) = view else {
-        for (_, mut provider_row, mut row_node, _, _, _) in row_q.iter_mut() {
-            provider_row.selection = None;
-            hide(&mut row_node);
-        }
-        return;
+        MenuKind::KeyItems { section: Some(s) } => key_item_section_title(key_item_texts, Some(s)),
+        // The reference header keeps the item's category on the detail.
+        MenuKind::KeyItemDetail { id } => key_item_section_title(
+            key_item_texts,
+            key_item_texts
+                .and_then(|t| t.0.get(id))
+                .and_then(|t| t.section),
+        ),
+        _ => root_aware_title(&view, &dynamic),
     };
-
-    if let MenuKind::KeyItemDetail { id } = view.kind {
-        let lines = super::key_item_detail::key_item_detail_lines(id, key_item_texts);
-        render_key_item_detail(&lines, &mut row_q);
-        return;
+    for mut text in &mut title_q {
+        if **text != want_title {
+            (**text).clone_from(&want_title);
+        }
     }
 
-    let (total, viewport_start) =
-        resolve_viewport(view.kind, view.cursor, &dynamic, settings.dlss_supported);
-    let window = visible_window(view.kind, total);
-    let clock_debug_hold = vana_clock
-        .as_ref()
-        .is_some_and(|clock| clock.debug_hold_active());
-
-    for (row, mut provider_row, mut row_node, mut text, mut color, mut bg) in row_q.iter_mut() {
-        provider_row.selection = None;
-        let list_idx = viewport_start + row.slot;
-        if row.slot >= window || list_idx >= total {
-            hide(&mut row_node);
-            continue;
-        }
-        if row_node.display != Display::Flex {
-            row_node.display = Display::Flex;
-        }
-
-        if let Some(projection) = dynamic.provider_projection(view.kind) {
-            if let Some(row) = projection.rows.get(list_idx) {
-                provider_row.selection = Some(MenuRowSelection {
-                    projection: projection.key,
-                    row: row.id,
-                });
-            }
-        }
-        let label_owned: String = if view.kind == MenuKind::Root
-            || is_dynamic(view.kind)
-            || matches!(view.kind, MenuKind::Provided { .. })
-        {
-            entry_label(view.kind, list_idx, &dynamic).to_string()
-        } else {
-            entries_for(view.kind, settings.dlss_supported, &dynamic)
-                .get(list_idx)
-                .copied()
-                .unwrap_or("<unknown>")
-                .to_string()
-        };
+    // A retained parent list keeps its cursor colour and gives the pointer
+    // to the page drawn over it.
+    let focused = takes_input && stack.current().is_some_and(|level| level.kind == view.kind);
+    let mut want = MenuList {
+        focused,
+        ..default()
+    };
+    let mut selections: Vec<Option<MenuRowSelection>> = Vec::new();
+    if let MenuKind::KeyItemDetail { id } = view.kind {
+        // The detail has no cursor. The description lines align under the
+        // name, which follows a bullet.
+        want.rows = super::key_item_detail::key_item_detail_lines(id, key_item_texts)
+            .into_iter()
+            .take(DYNAMIC_VISIBLE_ROWS)
+            .enumerate()
+            .map(|(slot, line)| {
+                MenuListRow::new(if slot == 0 {
+                    line
+                } else {
+                    format!("  {line}")
+                })
+            })
+            .collect();
+    } else {
+        let (total, viewport_start) =
+            resolve_viewport(view.kind, view.cursor, &dynamic, settings.dlss_supported);
+        let window = visible_window(view.kind, total).min(MAX_ENTRY_COUNT);
+        let clock_debug_hold = vana_clock
+            .as_ref()
+            .is_some_and(|clock| clock.debug_hold_active());
         #[cfg(not(target_arch = "wasm32"))]
         let (sound_on, master_pct) = (!(audio_mute.bgm && audio_mute.sfx), audio_mute.master_pct());
         #[cfg(target_arch = "wasm32")]
         let (sound_on, master_pct) = (false, 0);
-        let body = format_row_body(
-            view.kind,
-            list_idx,
-            &label_owned,
-            &settings,
-            &panels,
-            net_status.0,
-            sound_on,
-            clock_debug_hold,
-            master_pct,
-            &scene.snapshot,
-        );
-
-        // The reference empty-category text has no cursor (frame 36).
+        let projection = dynamic.provider_projection(view.kind);
+        // The reference empty-category text has no cursor.
         let empty_key_items =
             matches!(view.kind, MenuKind::KeyItems { .. }) && dynamic.rows.is_empty();
-        let is_cursor = view.cursor == list_idx && !empty_key_items;
-        let disabled = (view.kind == MenuKind::Root && dynamic.root_entry_disabled_at(list_idx))
-            || dynamic
-                .provider_projection(view.kind)
-                .and_then(|projection| projection.rows.get(list_idx))
-                .is_some_and(|row| !row.enabled)
-            || (view.kind == MenuKind::Search && search_entry_dimmed(&label_owned))
-            || super::macro_menu::macro_entry_dimmed(view.kind, &label_owned)
-            || (view.kind == MenuKind::Status
-                && super::status_panel::STATUS_ENTRIES
+        for list_idx in (viewport_start..total).take(window) {
+            let provided = projection.and_then(|projection| projection.rows.get(list_idx));
+            selections.push(projection.zip(provided).map(|(projection, row)| {
+                MenuRowSelection {
+                    projection: projection.key,
+                    row: row.id,
+                }
+            }));
+            let label_owned: String = if view.kind == MenuKind::Root
+                || is_dynamic(view.kind)
+                || matches!(view.kind, MenuKind::Provided { .. })
+            {
+                entry_label(view.kind, list_idx, &dynamic).to_string()
+            } else {
+                entries_for(view.kind, settings.dlss_supported, &dynamic)
                     .get(list_idx)
-                    .is_some_and(|e| super::status_panel::status_entry_dimmed(e, &scene.snapshot)));
-        // The narrow root column has room for one cursor cell, so its longest
-        // label ("Communication") stays inside the pane (kuluu-next-q7y.12);
-        // "Edit Equip. Set" clipped its last letter with the gap
-        // (artifacts/awa-native-20261030 frame 03).
-        let gap = if matches!(view.kind, MenuKind::Root | MenuKind::Macros) {
-            ""
-        } else {
-            " "
-        };
-        let marker = if is_cursor { ">" } else { " " };
-        let (want, want_color, want_bg) = if disabled {
-            (format!("{marker}{gap}{body}"), theme::MUTED, Color::NONE)
-        } else if is_cursor {
-            (format!("{marker}{gap}{body}"), theme::CURSOR, Color::NONE)
-        } else {
-            (format!("{marker}{gap}{body}"), theme::TEXT, Color::NONE)
-        };
-        if **text != want {
-            **text = want;
-        }
-        if color.0 != want_color {
-            color.0 = want_color;
-        }
-        if bg.0 != want_bg {
-            bg.0 = want_bg;
+                    .copied()
+                    .unwrap_or("<unknown>")
+                    .to_string()
+            };
+            let disabled = (view.kind == MenuKind::Root
+                && dynamic.root_entry_disabled_at(list_idx))
+                || provided.is_some_and(|row| !row.enabled)
+                || (view.kind == MenuKind::Search && search_entry_dimmed(&label_owned))
+                || super::macro_menu::macro_entry_dimmed(view.kind, &label_owned)
+                || (view.kind == MenuKind::Status
+                    && super::status_panel::STATUS_ENTRIES
+                        .get(list_idx)
+                        .is_some_and(|e| {
+                            super::status_panel::status_entry_dimmed(e, &scene.snapshot)
+                        }));
+            if view.cursor == list_idx && !empty_key_items {
+                want.cursor = Some(list_idx - viewport_start);
+            }
+            want.rows.push(MenuListRow {
+                enabled: !disabled,
+                ..MenuListRow::new(format_row_body(
+                    view.kind,
+                    list_idx,
+                    &label_owned,
+                    &settings,
+                    &panels,
+                    net_status.0,
+                    sound_on,
+                    clock_debug_hold,
+                    master_pct,
+                    &scene.snapshot,
+                ))
+            });
         }
     }
-}
-
-/// The detail pane has no cursor: the bullet + name row starts at the marker
-/// column and the description rows align under the name.
-#[allow(clippy::type_complexity)]
-fn render_key_item_detail(
-    lines: &[String],
-    row_q: &mut Query<
-        (
-            &MainMenuRow,
-            &mut ProviderMenuRow,
-            &mut Node,
-            &mut Text,
-            &mut TextColor,
-            &mut BackgroundColor,
-        ),
-        Without<MainMenuTitle>,
-    >,
-) {
-    for (row, mut provider_row, mut row_node, mut text, mut color, mut bg) in row_q.iter_mut() {
-        provider_row.selection = None;
-        let Some(line) = lines
-            .get(row.slot)
-            .filter(|_| row.slot < DYNAMIC_VISIBLE_ROWS)
-        else {
-            if row_node.display != Display::None {
-                row_node.display = Display::None;
-            }
-            continue;
-        };
-        if row_node.display != Display::Flex {
-            row_node.display = Display::Flex;
+    for (_, mut list) in &mut pane_q {
+        if *list != want {
+            list.clone_from(&want);
         }
-        let want = if row.slot == 0 {
-            line.clone()
-        } else {
-            format!("  {line}")
-        };
-        if **text != want {
-            **text = want;
-        }
-        if color.0 != theme::TEXT {
-            color.0 = theme::TEXT;
-        }
-        if bg.0 != Color::NONE {
-            bg.0 = Color::NONE;
+    }
+    for mut row in &mut row_q {
+        let selection = selections.get(row.slot).copied().flatten();
+        if row.selection != selection {
+            row.selection = selection;
         }
     }
 }
@@ -2305,7 +2192,8 @@ mod tests {
         app.insert_resource(InputMode::Menu(stack));
 
         app.add_systems(Startup, spawn_main_menu);
-        app.add_systems(Update, update_main_menu);
+        app.add_systems(Update, update_main_menu.before(menu_list::MenuListSet));
+        menu_list::probe::add_draw(&mut app);
         app.update();
         app
     }
@@ -2318,15 +2206,30 @@ mod tests {
             .expect("title exists")
     }
 
+    fn shown_rows(app: &mut App) -> Vec<menu_list::probe::Shown> {
+        let pane = app
+            .world_mut()
+            .query_filtered::<Entity, With<MainMenuPane>>()
+            .single(app.world())
+            .expect("pane exists");
+        menu_list::probe::shown(app.world(), pane)
+    }
+
+    /// The drawn rows: slot and label.
     fn visible_rows(app: &mut App) -> Vec<(usize, String)> {
-        let mut q = app.world_mut().query::<(&MainMenuRow, &Text, &Node)>();
-        let mut rows: Vec<(usize, String)> = q
-            .iter(app.world())
-            .filter(|(_, _, node)| node.display != Display::None)
-            .map(|(row, text, _)| (row.slot, text.0.clone()))
-            .collect();
-        rows.sort_by_key(|(slot, _)| *slot);
-        rows
+        shown_rows(app)
+            .into_iter()
+            .map(|row| (row.slot, row.label))
+            .collect()
+    }
+
+    /// The label of the cursor row, and whether the pointer is on it.
+    fn cursor_row(app: &mut App) -> Option<(String, bool)> {
+        use crate::hud::menu_cell_art::FOCUS_TINT;
+        shown_rows(app)
+            .into_iter()
+            .find(|row| row.color == FOCUS_TINT)
+            .map(|row| (row.label, row.pointer))
     }
 
     fn install_feature_owned_projection(app: &mut App, retain_root_backdrop: bool) -> MenuKind {
@@ -2397,7 +2300,9 @@ mod tests {
         assert!(title_text(&mut app).contains("Commands"));
         assert!(title_text(&mut app).contains("2/2"));
         let labels = visible_rows(&mut app);
-        assert!(labels.iter().any(|(_, label)| label == ">Help Desk"));
+        assert!(labels.iter().any(|(_, label)| label == "Help Desk"));
+        // The retained list keeps its cursor colour without the pointer.
+        assert_eq!(cursor_row(&mut app), Some(("Help Desk".into(), false)));
         assert!(!labels.iter().any(|(_, label)| label.contains("Q&A")));
         let world = app.world_mut();
         assert!(world
@@ -2437,7 +2342,8 @@ mod tests {
         app.update();
         assert_eq!(main_menu_display(&mut app), Display::Flex);
         assert_eq!(title_text(&mut app), "Status");
-        assert_eq!(visible_rows(&mut app)[selected].1, "> Currencies");
+        assert_eq!(visible_rows(&mut app)[selected].1, "Currencies");
+        assert_eq!(cursor_row(&mut app), Some(("Currencies".into(), false)));
         let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
             unreachable!()
         };
@@ -2594,8 +2500,9 @@ mod tests {
         });
         app.update();
         let rows = visible_rows(&mut app);
-        assert_eq!(rows[6].1, ">Config");
-        assert_eq!(rows[11].1, " Log Out");
+        assert_eq!(rows[6].1, "Config");
+        assert_eq!(rows[11].1, "Log Out");
+        assert_eq!(cursor_row(&mut app), Some(("Config".into(), true)));
         assert!(!rows.iter().any(|(_, label)| label.contains("Graphics")));
         let dynamic = app.world().resource::<DynamicMenu>();
         let config = entries_for(MenuKind::ConfigCategories, false, dynamic);
@@ -2665,56 +2572,41 @@ mod tests {
                 .position(|entry| *entry == label)
                 .unwrap();
             let mut app = root_menu_app(cursor);
-            let mut query = app.world_mut().query::<(&Text, &TextColor, &Node)>();
+            // A disabled row is dim under the cursor and keeps the pointer.
             assert!(
-                query
-                    .iter(app.world())
-                    .any(|(text, color, node)| node.display != Display::None
-                        && text.0 == format!(">{label}")
-                        && color.0 == theme::MUTED),
+                shown_rows(&mut app).iter().any(|row| row.label == label
+                    && row.color == style::theme::FAINT
+                    && row.pointer),
                 "{label}"
             );
         }
     }
 
     #[test]
-    fn graphics_menu_widens_the_pane_and_rows_stay_single_line() {
-        // Regression: Graphics rows (`label:<16>[value]`) used to wrap inside
-        // the 220px command column, doubling row heights and pushing the pane
-        // past the window bottom.
+    fn each_menu_kind_sets_the_least_pane_width_and_a_long_label_can_widen_it() {
         let mut app = root_menu_app(0);
-        let pane_width = |app: &mut App| {
+        let pane = |app: &mut App| {
             let mut q = app.world_mut().query::<(&MainMenuPane, &Node)>();
             q.iter(app.world())
-                .map(|(_, node)| node.width)
+                .map(|(_, node)| (node.min_width, node.width))
                 .next()
                 .expect("pane exists")
         };
-        assert_eq!(pane_width(&mut app), Val::Px(style::space::PANEL_WIDTH.pt()));
+        let column = Val::Px(style::space::PANEL_WIDTH.pt());
+        // The width stays automatic, so the content can widen the pane.
+        assert_eq!(pane(&mut app), (column, Val::Auto));
 
-        // Push Graphics on top: the pane retargets to the wide width.
+        // The settings rows are `label:<16>[value]` pairs.
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Graphics);
         app.insert_resource(InputMode::Menu(stack));
         app.update();
-        assert_eq!(pane_width(&mut app), Val::Px(GRAPHICS_PANE_WIDTH));
+        assert_eq!(pane(&mut app), (Val::Px(GRAPHICS_PANE_WIDTH), Val::Auto));
 
-        // Back on the root, it narrows to the column again.
         app.insert_resource(InputMode::Menu(MenuStack::root()));
         app.update();
-        assert_eq!(pane_width(&mut app), Val::Px(style::space::PANEL_WIDTH.pt()));
+        assert_eq!(pane(&mut app), (column, Val::Auto));
 
-        // Rows and title must never wrap: a wrapped row breaks the
-        // DYNAMIC_VISIBLE_ROWS viewport math.
-        let mut q = app
-            .world_mut()
-            .query_filtered::<&TextLayout, With<MainMenuRow>>();
-        let mut count = 0;
-        for layout in q.iter(app.world()) {
-            assert_eq!(layout.linebreak, LineBreak::NoWrap);
-            count += 1;
-        }
-        assert_eq!(count, MAX_ENTRY_COUNT, "every row carries NoWrap");
         let mut q = app
             .world_mut()
             .query_filtered::<&TextLayout, With<MainMenuTitle>>();
@@ -2723,25 +2615,14 @@ mod tests {
             .all(|l| l.linebreak == LineBreak::NoWrap));
     }
 
-    /// Every root label, with its one-cell cursor, fits the root pane's text
-    /// area in both profiles, and the title uses only ASCII (kuluu-next-q7y.12).
+    /// The HUD font has no glyphs outside ASCII for the title.
     #[test]
-    fn root_labels_and_title_fit_the_reference_column() {
+    fn the_root_title_is_ascii_in_both_profiles() {
         use super::super::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
-        let (padding, text_px) = pane_style_for(MenuKind::Root);
-        let Val::Px(pad) = padding.left else {
-            panic!("px padding")
-        };
-        let room = pane_width_for(MenuKind::Root) - 2.0 * pad;
         for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
             let mut app = root_menu_app(0);
             app.add_plugins(CommandMenuModelPlugin { profile });
             app.update();
-            let dynamic = app.world().resource::<DynamicMenu>().clone();
-            for label in dynamic.root.entries() {
-                let width = (label.chars().count() + 1) as f32 * text_px * style::MONO_ADVANCE_EM;
-                assert!(width <= room, "{profile:?} {label}: {width} > {room}");
-            }
             let title = title_text(&mut app);
             assert!(title.is_ascii(), "{title}");
         }
@@ -2756,7 +2637,8 @@ mod tests {
         assert!(title_text(&mut app).contains("1/2"));
         let rows = visible_rows(&mut app);
         assert_eq!(rows.len(), ROOT_PAGE_1_LEN, "only page 1 rows: {rows:?}");
-        assert_eq!(rows[0].1, ">Status");
+        assert_eq!(rows[0].1, "Status");
+        assert_eq!(cursor_row(&mut app), Some(("Status".into(), true)));
         assert!(rows.iter().any(|(_, t)| t.contains("Map")));
         assert!(
             !rows.iter().any(|(_, t)| t.contains("Config")),

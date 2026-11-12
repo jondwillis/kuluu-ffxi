@@ -522,6 +522,7 @@ fn capture_reference_scenarios() {
         )
         .init_resource::<crate::audio::AudioMuteState>()
         .add_plugins(layout::HudLayoutPlugin::new(Startup))
+        .add_plugins(crate::hud::menu_list::MenuListPlugin)
         .add_plugins(network_status::NetworkStatusPlugin::new(Startup))
         .add_systems(
             Startup,

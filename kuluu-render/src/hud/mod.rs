@@ -377,6 +377,9 @@ impl Plugin for HudPlugin {
         app.init_resource::<auction::AuctionScreenState>();
         app.init_resource::<auction::AuctionSellInventory>();
 
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
         app.add_plugins(quick_commands::QuickCommandsPanelPlugin);
         app.init_resource::<target_panel::SwingPulse>();
 
@@ -392,7 +395,7 @@ impl Plugin for HudPlugin {
                 stage_bar::update_stage_bar,
                 diagnostics::update_diagnostics,
                 chat_input::update_chat_input,
-                menu::update_main_menu,
+                menu::update_main_menu.before(menu_list::MenuListSet),
                 quick_action::update_quick_action,
                 target_panel::update_target_panel_system,
                 (
