@@ -141,7 +141,9 @@ Inspect running containers before assuming these mappings still apply.
 The launcher forces 1280x720 windowed output and isolated runtime settings.
 It mutes audio by default. Pass `--sound` for normal audio.
 
-`FFXI_AUDIO=0` mutes SDL streams while preserving audio timing on native desktop hosts.
+The pinned app does not read `FFXI_AUDIO`; that variable alone leaves sound on.
+The launcher mutes with `SDL_AUDIODRIVER=dummy`: SDL takes the samples at the normal rate and plays nothing.
+Set the same variable for direct launches that must be silent.
 `FFXI_CONTROL=1` enables port 54300; larger values select another loopback port.
 `XI_CONTROL_PORT` must match the client's control port.
 Control starts on the first game frame, after authentication; it cannot operate the host sign-in form.

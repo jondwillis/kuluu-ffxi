@@ -229,6 +229,10 @@ def main():
                     registry={'path': str(registry), 'sha256': hashlib.sha256(registry.read_bytes()).hexdigest()})
     manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
     print(f'[run-reference] profile manifest: {manifest_path}', file=sys.stderr, flush=True)
+    if not args.sound:
+        # The pinned app does not read FFXI_AUDIO. Every stream it plays goes through SDL, whose
+        # dummy driver takes the samples at the normal rate and plays nothing.
+        os.environ['SDL_AUDIODRIVER'] = 'dummy'
     # Load the workspace adapter sources even when the app predates this patch.
     os.environ['FFXI_ADDONS_LUA'] = str(ref / 'host/addons/lua')
     exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
