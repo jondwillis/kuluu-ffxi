@@ -60,6 +60,7 @@ pub mod panel_column;
 pub mod preparation_gauge;
 pub mod preparation_lifecycle;
 pub mod quick_action;
+mod quick_commands;
 pub mod stair_debug;
 // (roster mockup deleted — real party/self HUD is party_frame.rs)
 pub mod currencies;
@@ -256,7 +257,6 @@ pub fn spawn_bottom_left_stack(
                     });
                 });
 
-                target_action_menu::spawn_target_action_menu_as_child(row);
             });
         });
 }
@@ -372,6 +372,7 @@ impl Plugin for HudPlugin {
         app.init_resource::<auction::AuctionSellInventory>();
 
         app.add_message::<target_action_menu::TargetActionActivated>();
+        app.add_plugins(quick_commands::QuickCommandsPanelPlugin);
         app.init_resource::<target_panel::SwingPulse>();
 
         app.add_message::<menu::MenuRowActivated>();
@@ -577,6 +578,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     app.add_plugins(network_status::NetworkStatusPlugin::new(schedule.clone()));
     app.add_plugins(death_prompt::DeathPresentationPlugin::new(schedule.clone()));
     app.add_plugins(delivery::DeliveryPresentationPlugin::new(schedule.clone()));
+    app.add_systems(schedule.clone(), quick_commands::spawn_quick_commands);
     app.add_plugins(auction::AuctionPresentationPlugin::new(schedule.clone()));
     app.add_systems(
         schedule.clone(),

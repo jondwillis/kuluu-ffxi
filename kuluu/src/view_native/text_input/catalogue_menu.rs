@@ -22,7 +22,7 @@ use kuluu_render::hud::menu_navigation::{
     MenuSurface, MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
 use kuluu_render::spell_catalog::OriginalSpellCatalog;
-use kuluu_render::hud::world_commands::WorldCommandsArtAccess;
+use kuluu_render::hud::world_commands::WorldCommandsSurface;
 use kuluu_snapshot::{SceneSnapshot, Stage};
 
 const MAGIC: MenuProviderId = MenuProviderId("native-root-magic");
@@ -597,7 +597,7 @@ fn publish_contextual_magic(
     catalog: &OriginalSpellCatalog,
     text: &OriginalCatalogueText,
     art: &CatalogueArtAccess,
-    world_art: &WorldCommandsArtAccess,
+    world_surface: &WorldCommandsSurface,
     order: &[u16],
     mode: Option<&InputMode>,
     providers: &mut MenuProviders,
@@ -694,13 +694,13 @@ fn publish_contextual_magic(
         publish_page(providers, MenuRoute::Magic, MAGIC, page, title, rows);
         models.magic.insert(page, model);
     }
-    publish_contextual_magic_categories(text, title, world_art, true, providers, models);
+    publish_contextual_magic_categories(text, title, world_surface, true, providers, models);
 }
 
 fn publish_contextual_magic_categories(
     text: &OriginalCatalogueText,
     title: &str,
-    world_art: &WorldCommandsArtAccess,
+    world_surface: &WorldCommandsSurface,
     prepared: bool,
     providers: &mut MenuProviders,
     models: &mut CatalogueModels,
@@ -739,7 +739,7 @@ fn publish_contextual_magic_categories(
                 vertical: MenuVerticalPolicy::Wrap,
                 presentation: MenuPresentation {
                     surface: if prepared
-                        && world_art.context_ready(CataloguePageContext::WorldMagicCategories)
+                        && world_surface.context_ready(CataloguePageContext::WorldMagicCategories)
                     {
                         MenuSurface::FeatureOwned
                     } else {
@@ -771,7 +771,7 @@ fn publish_magic(
     mut state: ResMut<MagicState>,
     mut memory: ResMut<CatalogueCategoryMemory>,
     art: CatalogueArtAccess,
-    world_art: WorldCommandsArtAccess,
+    world_surface: WorldCommandsSurface,
 ) {
     if providers.owner(MenuRoute::Magic).is_none() {
         providers
@@ -876,7 +876,7 @@ fn publish_magic(
         publish_contextual_magic_categories(
             catalogue_text,
             title,
-            &world_art,
+            &world_surface,
             false,
             &mut providers,
             &mut models,
@@ -1033,7 +1033,7 @@ fn publish_magic(
         catalog,
         catalogue_text,
         &art,
-        &world_art,
+        &world_surface,
         &state.order,
         mode.as_deref(),
         &mut providers,
@@ -1068,7 +1068,7 @@ fn qualified_sort_binding(bindings: &Bindings) -> bool {
 fn publish_contextual_ability_categories(
     title: &str,
     rows: Vec<MenuProviderRow>,
-    world_art: &WorldCommandsArtAccess,
+    world_surface: &WorldCommandsSurface,
     prepared: bool,
     providers: &mut MenuProviders,
     models: &mut CatalogueModels,
@@ -1084,7 +1084,7 @@ fn publish_contextual_ability_categories(
                 vertical: MenuVerticalPolicy::Wrap,
                 presentation: MenuPresentation {
                     surface: if prepared
-                        && world_art.context_ready(CataloguePageContext::WorldAbilityCategories)
+                        && world_surface.context_ready(CataloguePageContext::WorldAbilityCategories)
                     {
                         MenuSurface::FeatureOwned
                     } else {
@@ -1119,7 +1119,7 @@ fn publish_abilities(
     mut memory: ResMut<CatalogueCategoryMemory>,
     art: CatalogueArtAccess,
     bindings: Option<Res<Bindings>>,
-    world_art: WorldCommandsArtAccess,
+    world_surface: WorldCommandsSurface,
 ) {
     let qualified = scene
         .as_ref()
@@ -1211,7 +1211,7 @@ fn publish_abilities(
         publish_contextual_ability_categories(
             title,
             rows,
-            &world_art,
+            &world_surface,
             false,
             &mut providers,
             &mut models,
@@ -1381,7 +1381,7 @@ fn publish_abilities(
     publish_contextual_ability_categories(
         title,
         root.iter().skip(1).cloned().collect(),
-        &world_art,
+        &world_surface,
         true,
         &mut providers,
         &mut models,

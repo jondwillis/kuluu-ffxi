@@ -6,7 +6,7 @@ use super::*;
 use bevy::ecs::system::SystemParam;
 use kuluu_render::hud::menu_navigation::*;
 use kuluu_render::hud::world_commands::{
-    WorldChatMode, WorldCommand, WorldCommandsArtAccess, WorldCommandsPresentationAvailable,
+    WorldChatMode, WorldCommand, WorldCommandsSurface, WorldCommandsPresentationAvailable,
     WorldCommandsRight, ABILITY_CATEGORIES, MAGIC_ALL, MAGIC_CATEGORIES, MAGIC_TRUST,
 };
 use kuluu_render::input_mode::{
@@ -23,7 +23,7 @@ pub enum WorldCommandsSet {
 
 #[derive(Resource, Default)]
 struct State {
-    context: Option<(u32, u64, u64, Option<u64>)>,
+    context: Option<(u32, u64, u64)>,
     session: Option<Session>,
     chat_context: Option<((u32, u64, u64), u64)>,
     chat_available: Option<[bool; 3]>,
@@ -126,7 +126,7 @@ fn publish(
     text: Option<Res<kuluu_render::catalogue_text::OriginalCatalogueText>>,
     presenter: Option<Res<WorldCommandsPresentationAvailable>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
-    art: WorldCommandsArtAccess,
+    surface: WorldCommandsSurface,
     availability: Option<Res<SelfChatAvailability>>,
     capabilities: RequiredCapabilities,
     mut state: ResMut<State>,
@@ -170,7 +170,6 @@ fn publish(
         self_id,
         zone,
         text.as_ref().map_or(0, |text| text.generation()),
-        art.generation(),
     );
     if state.context != Some(context) {
         providers.clear_route(MenuRoute::WorldCommands);
@@ -197,7 +196,7 @@ fn publish(
                 rows,
                 vertical: MenuVerticalPolicy::Wrap,
                 presentation: MenuPresentation {
-                    surface: if art.ready() {
+                    surface: if surface.ready() {
                         MenuSurface::FeatureOwned
                     } else {
                         MenuSurface::Generic
@@ -284,7 +283,7 @@ fn publish(
                 rows,
                 vertical: MenuVerticalPolicy::Wrap,
                 presentation: MenuPresentation {
-                    surface: if chat_available == [false; 3] && art.chat_ready() {
+                    surface: if surface.ready() {
                         MenuSurface::FeatureOwned
                     } else {
                         MenuSurface::Generic
@@ -1081,7 +1080,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue text"]
-    fn canonical_positive_membership_uses_truthful_generic_rows_and_existing_composer_without_sending(
+    fn canonical_positive_membership_uses_truthful_rows_and_existing_composer_without_sending(
     ) {
         use kuluu_snapshot::{
             ChatItemMetadata, ChatLinkshellItem, ChatLinkshellReference, ChatSourceValue,
@@ -1122,7 +1121,7 @@ mod tests {
                 kuluu_render::hud::world_commands::CHAT_MODES,
             )
             .unwrap();
-        assert_eq!(page.presentation.surface, MenuSurface::Generic);
+        assert_eq!(page.presentation.surface, MenuSurface::FeatureOwned);
         assert_eq!(page.rows[3].label, "Linkshell 1  Native Shell");
         assert!(!page.rows[3].label.contains("No Linkshell"));
         for _ in 0..3 {
@@ -1184,139 +1183,6 @@ mod tests {
         ));
         app.update();
         app.update();
-    }
-    #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
-    fn canonical_selector_uses_completed_chat_anchor_and_one_complete_required_surface() {
-        use kuluu_render::catalogue_panel_gate::{
-            CataloguePanelImageDependencies, CataloguePanelRequest,
-        };
-        let (mut app, mut rx) = canonical_chat_app();
-        install_prepared_fixture(&mut app);
-        open_commands(&mut app);
-        ordinary_key(&mut app, Key::ArrowRight);
-        let world = app.world_mut();
-        let mut surfaces = world.query::<(
-            Entity,
-            &Node,
-            &CataloguePanelRequest,
-            &CataloguePanelImageDependencies,
-        )>();
-        let (surface, node, request, images) = surfaces.single(world).unwrap();
-        assert_eq!(
-            (node.left, node.top, node.width, node.height),
-            (Val::Px(16.0), Val::Px(496.0), Val::Px(112.0), Val::Px(88.0))
-        );
-        let required: std::collections::BTreeSet<_> =
-            request.required_quads.iter().copied().collect();
-        assert_eq!(required.len(), request.required_quads.len());
-        assert!(required.len() > 100);
-        assert_eq!(images.subtrees.len(), 6);
-        let pointer = images.subtrees[0];
-        let children = world.get::<Children>(surface).unwrap();
-        assert_eq!(
-            children
-                .iter()
-                .filter(
-                    |entity| world.get::<Node>(*entity).is_some_and(|node| node.left
-                        == Val::Px(114.0)
-                        && node.top == Val::Px(-32.0)
-                        && node.width == Val::Px(252.0)
-                        && node.height == Val::Px(120.0))
-                )
-                .count(),
-            1
-        );
-        let mut descendants = Vec::new();
-        let mut pending = vec![surface];
-        while let Some(entity) = pending.pop() {
-            if let Some(children) = world.get::<Children>(entity) {
-                pending.extend(children.iter());
-            }
-            if world
-                .get::<kuluu_render::byte_space_ui::ByteSpaceUiQuad>(entity)
-                .is_some()
-            {
-                descendants.push(entity);
-            }
-        }
-        assert_eq!(
-            descendants
-                .into_iter()
-                .collect::<std::collections::BTreeSet<_>>(),
-            required
-        );
-        assert!(world
-            .get::<ChildOf>(pointer)
-            .is_some_and(|parent| parent.parent() == surface));
-        assert!(rx.try_recv().is_err());
-    }
-    #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
-    fn canonical_required_art_image_loss_revokes_only_chat_return_and_restores_capability() {
-        let (mut app, mut rx) = canonical_chat_app();
-        install_prepared_fixture(&mut app);
-        open_commands(&mut app);
-        ordinary_key(&mut app, Key::ArrowRight);
-        ordinary_key(&mut app, Key::ArrowDown);
-        ordinary_key(&mut app, Key::ArrowDown);
-        ordinary_key(&mut app, Key::Enter);
-        ordinary_key(&mut app, Key::Character("preserved".into()));
-        let image_id = app
-            .world()
-            .resource::<kuluu_render::catalogue_art::CatalogueArt>()
-            .chat_caption(kuluu_render::catalogue_art::CatalogueChatCaption::Say)
-            .unwrap()
-            .parts()[0]
-            .prepared
-            .image
-            .id();
-        let image = app
-            .world_mut()
-            .resource_mut::<Assets<Image>>()
-            .remove(image_id)
-            .unwrap();
-        app.update();
-        let InputMode::Chat(buffer) = app.world().resource::<InputMode>() else {
-            panic!("sole editor owner");
-        };
-        assert_eq!(buffer.text, "preserved");
-        assert!(buffer.commands_return.is_none());
-        assert_eq!(
-            app.world()
-                .resource::<MenuProviders>()
-                .projection(
-                    MenuRoute::WorldCommands,
-                    kuluu_render::hud::world_commands::CHAT_MODES
-                )
-                .unwrap()
-                .presentation
-                .surface,
-            MenuSurface::Generic
-        );
-        app.world_mut()
-            .resource_mut::<Assets<Image>>()
-            .insert(image_id, image)
-            .unwrap();
-        app.update();
-        assert_eq!(
-            app.world()
-                .resource::<MenuProviders>()
-                .projection(
-                    MenuRoute::WorldCommands,
-                    kuluu_render::hud::world_commands::CHAT_MODES
-                )
-                .unwrap()
-                .presentation
-                .surface,
-            MenuSurface::FeatureOwned
-        );
-        let InputMode::Chat(buffer) = app.world().resource::<InputMode>() else {
-            panic!("no automatic modal reopening");
-        };
-        assert_eq!(buffer.text, "preserved");
-        assert!(buffer.commands_return.is_none());
-        assert!(rx.try_recv().is_err());
     }
     #[test]
     fn omitted_required_capability_keeps_legacy_and_unrelated_root_contexts() {
@@ -1648,110 +1514,6 @@ mod tests {
         assert!(rx.try_recv().is_err());
     }
     #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
-    fn canonical_resize_preserves_art_selection_and_relative_hit_geometry_then_recovers() {
-        use bevy::ui_widgets::Button;
-        use kuluu_render::catalogue_panel_gate::CataloguePanelRequest;
-        let (mut app, mut rx) = canonical_chat_app();
-        install_prepared_fixture(&mut app);
-        open_commands(&mut app);
-        ordinary_key(&mut app, Key::ArrowRight);
-        ordinary_key(&mut app, Key::ArrowDown);
-        ordinary_key(&mut app, Key::ArrowDown);
-        let inspect = |world: &mut World| {
-            let mut surfaces =
-                world.query_filtered::<(Entity, &Node), With<CataloguePanelRequest>>();
-            let (surface, node) = surfaces.single(world).unwrap();
-            let top = node.top;
-            let mut pending = vec![surface];
-            let mut ids = std::collections::BTreeSet::new();
-            let mut hit_tops = Vec::new();
-            while let Some(entity) = pending.pop() {
-                if let Some(children) = world.get::<Children>(entity) {
-                    pending.extend(children.iter());
-                }
-                if let Some(quad) =
-                    world.get::<kuluu_render::byte_space_ui::ByteSpaceUiQuad>(entity)
-                {
-                    ids.insert(quad.prepared.image.id());
-                }
-                if let Some(image) = world.get::<ImageNode>(entity) {
-                    ids.insert(image.image.id());
-                }
-                if world.get::<Button>(entity).is_some()
-                    && world
-                        .get::<Node>(entity)
-                        .is_some_and(|node| node.width == Val::Px(252.0))
-                {
-                    hit_tops.push(world.get::<Node>(entity).unwrap().top);
-                }
-            }
-            hit_tops.reverse();
-            (top, ids, hit_tops)
-        };
-        let baseline = inspect(app.world_mut());
-        assert_eq!(baseline.0, Val::Px(496.0));
-        assert_eq!(
-            baseline.2,
-            (0..7)
-                .map(|slot| Val::Px(4.0 + slot as f32 * 16.0))
-                .collect::<Vec<_>>()
-        );
-        {
-            let world = app.world_mut();
-            let mut windows =
-                world.query_filtered::<&mut Window, With<bevy::window::PrimaryWindow>>();
-            windows
-                .single_mut(world)
-                .unwrap()
-                .resolution
-                .set(1280.0, 800.0);
-            let mut panels = world.query_filtered::<&mut UiGlobalTransform, With<kuluu_render::hud::chat_panel::ChatPanel>>();
-            *panels.single_mut(world).unwrap() = UiGlobalTransform::from(
-                bevy::math::Affine2::from_translation(Vec2::new(570.0, 714.0)),
-            );
-        }
-        app.update();
-        app.update();
-        let resized = inspect(app.world_mut());
-        assert_eq!(resized.0, Val::Px(576.0));
-        assert_eq!(resized.1, baseline.1);
-        assert_eq!(resized.2, baseline.2);
-        assert!(
-            matches!(app.world().resource::<InputMode>(), InputMode::Menu(stack) if stack.current().unwrap().cursor == 2)
-        );
-        assert_eq!(
-            app.world()
-                .resource::<MenuProviders>()
-                .projection(
-                    MenuRoute::WorldCommands,
-                    kuluu_render::hud::world_commands::CHAT_MODES
-                )
-                .unwrap()
-                .presentation
-                .surface,
-            MenuSurface::FeatureOwned
-        );
-        {
-            let world = app.world_mut();
-            let mut windows =
-                world.query_filtered::<&mut Window, With<bevy::window::PrimaryWindow>>();
-            windows
-                .single_mut(world)
-                .unwrap()
-                .resolution
-                .set(1280.0, 720.0);
-            let mut panels = world.query_filtered::<&mut UiGlobalTransform, With<kuluu_render::hud::chat_panel::ChatPanel>>();
-            *panels.single_mut(world).unwrap() = UiGlobalTransform::from(
-                bevy::math::Affine2::from_translation(Vec2::new(570.0, 634.0)),
-            );
-        }
-        app.update();
-        app.update();
-        assert_eq!(inspect(app.world_mut()), baseline);
-        assert!(rx.try_recv().is_err());
-    }
-    #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue text"]
     fn canonical_deferred_chat_opener_preserves_same_frame_text_before_newer_keys_once() {
         let (mut app, mut rx) = canonical_chat_app();
@@ -1871,467 +1633,5 @@ mod tests {
         );
         assert!(rx.try_recv().is_err());
     }
-    #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
-    fn canonical_context_art_is_atomic_ordered_and_uses_all_animated_pointer_frames() {
-        use bevy::ui_widgets::Button;
-        use kuluu_render::byte_space_ui::{ByteSpaceUiBlend, ByteSpaceUiQuad};
-        use kuluu_render::catalogue_art::{
-            CatalogueArt, CatalogueBody, CatalogueBodyProfile, CatalogueBodyStyle,
-            CatalogueContextCaption,
-        };
-        use kuluu_render::catalogue_panel_gate::{
-            CataloguePanelImageDependencies, CataloguePanelRequest,
-        };
-        use kuluu_render::hud::world_commands::MAGIC_CATEGORIES;
-        let (mut app, mut rx) = canonical_chat_app();
-        install_prepared_fixture(&mut app);
-        install_family_data(&mut app);
-        app.insert_resource(Time::<()>::default());
-        open_commands(&mut app);
-        ordinary_key(&mut app, Key::ArrowDown);
-        ordinary_key(&mut app, Key::ArrowRight);
-        let magic_key = app
-            .world()
-            .resource::<MenuProviders>()
-            .projection(MenuRoute::Magic, MAGIC_CATEGORIES)
-            .unwrap()
-            .key;
-        let (surface, required, pointers) = {
-            let world = app.world_mut();
-            let mut query = world.query::<(
-                Entity,
-                &Node,
-                &CataloguePanelRequest,
-                &CataloguePanelImageDependencies,
-            )>();
-            let (entity, node, request, images) = query.single(world).unwrap();
-            assert_eq!(
-                (node.left, node.top, node.width, node.height),
-                (
-                    Val::Px(128.0),
-                    Val::Px(464.0),
-                    Val::Px(112.0),
-                    Val::Px(120.0)
-                )
-            );
-            assert_eq!(images.subtrees.len(), 6);
-            (
-                entity,
-                request.required_quads.clone(),
-                images.subtrees.clone(),
-            )
-        };
-        let art = app.world().resource::<CatalogueArt>();
-        let parent_parts = art
-            .body(
-                CatalogueBody::QuickCommands,
-                Some(CatalogueBodyStyle::Standard),
-                Some(CatalogueBodyProfile::NormalFramed),
-            )
-            .unwrap()
-            .parts()
-            .len()
-            + [
-                kuluu_render::catalogue_art::CatalogueCaption::Chat,
-                kuluu_render::catalogue_art::CatalogueCaption::Magic,
-                kuluu_render::catalogue_art::CatalogueCaption::Abilities,
-                kuluu_render::catalogue_art::CatalogueCaption::Trust,
-                kuluu_render::catalogue_art::CatalogueCaption::Items,
-            ]
-            .iter()
-            .map(|caption| art.quick_caption(*caption).unwrap().parts().len())
-            .sum::<usize>();
-        assert_eq!(required.len(), parent_parts + 23 + 132);
-        assert_eq!(
-            required
-                .iter()
-                .copied()
-                .collect::<std::collections::BTreeSet<_>>()
-                .len(),
-            required.len()
-        );
-        let world = app.world();
-        assert_eq!(
-            pointers
-                .iter()
-                .filter(|id| world.get::<Visibility>(**id) == Some(&Visibility::Inherited))
-                .count(),
-            1
-        );
-        let pointer = pointers[0];
-        let frame_node = world.get::<Node>(pointer).unwrap();
-        let image = world
-            .get::<Children>(pointer)
-            .unwrap()
-            .iter()
-            .next()
-            .unwrap();
-        let image_node = world.get::<Node>(image).unwrap();
-        let (Val::Px(x), Val::Px(y), Val::Px(ix), Val::Px(iy)) = (
-            frame_node.left,
-            frame_node.top,
-            image_node.left,
-            image_node.top,
-        ) else {
-            panic!("absolute pointer geometry");
-        };
-        assert_eq!(
-            Vec2::new(128.0 + x + ix, 464.0 + y + iy),
-            Vec2::new(117.0, 467.0)
-        );
-        app.world_mut()
-            .resource_mut::<Time>()
-            .advance_by(std::time::Duration::from_secs_f32(1.0 / 15.0));
-        app.update();
-        assert!(
-            app.world().get_entity(surface).is_ok(),
-            "animation preserves the surface and projections"
-        );
-        assert_eq!(
-            app.world().get::<Visibility>(pointers[0]),
-            Some(&Visibility::Hidden)
-        );
-        assert_eq!(
-            app.world().get::<Visibility>(pointers[1]),
-            Some(&Visibility::Inherited)
-        );
-        let image_id = app
-            .world()
-            .resource::<CatalogueArt>()
-            .context_caption(CatalogueContextCaption::WhiteMagic)
-            .unwrap()
-            .parts()[0]
-            .prepared
-            .image
-            .id();
-        let image = app
-            .world_mut()
-            .resource_mut::<Assets<Image>>()
-            .remove(image_id)
-            .unwrap();
-        app.update();
-        let missing = app
-            .world()
-            .resource::<MenuProviders>()
-            .projection(MenuRoute::Magic, MAGIC_CATEGORIES)
-            .unwrap();
-        assert_eq!(missing.presentation.surface, MenuSurface::Generic);
-        assert!(missing.rows.iter().all(|row| !row.enabled));
-        assert!(app
-            .world()
-            .resource::<MenuProviders>()
-            .projection(MenuRoute::Magic, MenuPageId::ROOT)
-            .is_none());
-        assert!(app
-            .world()
-            .resource::<MenuProviders>()
-            .projection(
-                MenuRoute::Magic,
-                kuluu_render::hud::world_commands::magic_category_page(
-                    kuluu_render::hud::catalogue_menu::MagicCategory::White
-                )
-            )
-            .is_none());
-        assert_ne!(missing.key, magic_key);
-        let providers = app.world().resource::<MenuProviders>();
-        let abilities = providers
-            .projection(MenuRoute::Abilities, ABILITY_CATEGORIES)
-            .unwrap();
-        assert_eq!(abilities.presentation.surface, MenuSurface::FeatureOwned);
-        assert!(providers
-            .projection(MenuRoute::Abilities, MenuPageId::ROOT)
-            .is_some());
-        app.world_mut()
-            .resource_mut::<Messages<kuluu_render::hud::menu::MenuRowActivated>>()
-            .write(kuluu_render::hud::menu::MenuRowActivated {
-                slot: 0,
-                provider: Some(MenuRowSelection {
-                    projection: magic_key,
-                    row: MenuRowId(1),
-                }),
-            });
-        app.update();
-        assert!(app.world().get_entity(surface).is_err());
-        assert_eq!(
-            current_kind(&app),
-            Some(MenuKind::Provided {
-                route: MenuRoute::Magic,
-                page: MAGIC_CATEGORIES
-            })
-        );
-        app.world_mut()
-            .resource_mut::<Assets<Image>>()
-            .insert(image_id, image)
-            .unwrap();
-        app.update();
-        assert_eq!(
-            app.world()
-                .resource::<MenuProviders>()
-                .projection(MenuRoute::Magic, MAGIC_CATEGORIES)
-                .unwrap()
-                .presentation
-                .surface,
-            MenuSurface::FeatureOwned
-        );
-        ordinary_key(&mut app, Key::Escape);
-        ordinary_key(&mut app, Key::ArrowDown);
-        ordinary_key(&mut app, Key::Enter);
-        let ability_key = app
-            .world()
-            .resource::<MenuProviders>()
-            .projection(MenuRoute::Abilities, ABILITY_CATEGORIES)
-            .unwrap()
-            .key;
-        let ability_image_id = app
-            .world()
-            .resource::<CatalogueArt>()
-            .context_caption(CatalogueContextCaption::JobAbilities)
-            .unwrap()
-            .parts()[0]
-            .prepared
-            .image
-            .id();
-        let ability_image = app
-            .world_mut()
-            .resource_mut::<Assets<Image>>()
-            .remove(ability_image_id)
-            .unwrap();
-        app.update();
-        let providers = app.world().resource::<MenuProviders>();
-        let affected = providers
-            .projection(MenuRoute::Abilities, ABILITY_CATEGORIES)
-            .unwrap();
-        assert_eq!(affected.presentation.surface, MenuSurface::Generic);
-        assert_ne!(affected.key, ability_key);
-        assert!(affected
-            .rows
-            .iter()
-            .filter(|row| matches!(row.action, MenuRowAction::OpenPage(_)))
-            .all(|row| !row.enabled));
-        assert!(providers
-            .projection(MenuRoute::Abilities, MenuPageId::ROOT)
-            .is_none());
-        assert_eq!(
-            providers
-                .projection(MenuRoute::Magic, MAGIC_CATEGORIES)
-                .unwrap()
-                .presentation
-                .surface,
-            MenuSurface::FeatureOwned
-        );
-        assert!(providers
-            .projection(MenuRoute::Magic, MenuPageId::ROOT)
-            .is_some());
-        app.world_mut()
-            .resource_mut::<Messages<kuluu_render::hud::menu::MenuRowActivated>>()
-            .write(kuluu_render::hud::menu::MenuRowActivated {
-                slot: 0,
-                provider: Some(MenuRowSelection {
-                    projection: ability_key,
-                    row: MenuRowId(1),
-                }),
-            });
-        app.update();
-        assert_eq!(
-            current_kind(&app),
-            Some(MenuKind::Provided {
-                route: MenuRoute::Abilities,
-                page: ABILITY_CATEGORIES
-            })
-        );
-        assert!(rx.try_recv().is_err());
-        app.world_mut()
-            .resource_mut::<Assets<Image>>()
-            .insert(ability_image_id, ability_image)
-            .unwrap();
-        app.update();
-        assert_eq!(
-            app.world()
-                .resource::<MenuProviders>()
-                .projection(MenuRoute::Abilities, ABILITY_CATEGORIES)
-                .unwrap()
-                .presentation
-                .surface,
-            MenuSurface::FeatureOwned
-        );
-        let world = app.world_mut();
-        let mut query = world.query::<(
-            Entity,
-            &Node,
-            &CataloguePanelRequest,
-            &CataloguePanelImageDependencies,
-        )>();
-        let (entity, node, request, images) = query.single(world).unwrap();
-        assert_eq!(
-            (node.left, node.top, node.width, node.height),
-            (Val::Px(16.0), Val::Px(494.0), Val::Px(112.0), Val::Px(90.0))
-        );
-        assert_eq!(request.required_quads.len(), 19 + 96 + 12);
-        assert_eq!(images.subtrees.len(), 6);
-        let hit_tops = world
-            .get::<Children>(entity)
-            .unwrap()
-            .iter()
-            .filter(|child| world.get::<Button>(*child).is_some())
-            .map(|child| world.get::<Node>(child).unwrap().top)
-            .collect::<Vec<_>>();
-        assert_eq!(
-            hit_tops,
-            [
-                Val::Px(4.0),
-                Val::Px(20.0),
-                Val::Px(36.0),
-                Val::Px(68.0),
-                Val::Px(52.0)
-            ]
-        );
-        let overlay = &request.required_quads[request.required_quads.len() - 12..];
-        assert!(overlay[..3]
-            .iter()
-            .all(|id| world.get::<ByteSpaceUiQuad>(*id).unwrap().blend
-                == ByteSpaceUiBlend::SourceAlphaReverseSubtract));
-        assert!(overlay[3..]
-            .iter()
-            .all(|id| world.get::<ByteSpaceUiQuad>(*id).unwrap().blend
-                == ByteSpaceUiBlend::SourceAlphaOver));
-        assert!(rx.try_recv().is_err());
-    }
 
-    #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
-    fn canonical_context_pointer_opens_one_child_and_presenter_loss_restores_generic() {
-        use bevy::camera::NormalizedRenderTarget;
-        use bevy::picking::backend::HitData;
-        use bevy::picking::events::{Pointer, PointerPress};
-        use bevy::picking::pointer::{Location, PointerButton, PointerId};
-        use bevy::ui_widgets::Button;
-        use kuluu_render::catalogue_panel_gate::CataloguePanelRequest;
-        use kuluu_render::hud::catalogue_menu::MagicCategory;
-        use kuluu_render::hud::world_commands::{
-            magic_category_page, WorldCommandsPresentationAvailable, MAGIC_CATEGORIES,
-        };
-        let (mut app, mut rx) = canonical_chat_app();
-        install_prepared_fixture(&mut app);
-        install_family_data(&mut app);
-        open_commands(&mut app);
-        ordinary_key(&mut app, Key::ArrowDown);
-        ordinary_key(&mut app, Key::ArrowRight);
-        let first = {
-            let world = app.world_mut();
-            let mut panels = world.query_filtered::<Entity, With<CataloguePanelRequest>>();
-            let panel = panels.single(world).unwrap();
-            world
-                .get::<Children>(panel)
-                .unwrap()
-                .iter()
-                .find(|id| world.get::<Button>(*id).is_some())
-                .unwrap()
-        };
-        app.world_mut()
-            .resource_mut::<Messages<PointerPress>>()
-            .write(PointerPress {
-                entity: first,
-                pointer: Pointer::new(
-                    PointerId::Mouse,
-                    Location {
-                        target: NormalizedRenderTarget::None {
-                            width: 1280,
-                            height: 720,
-                        },
-                        position: Vec2::ZERO,
-                    },
-                ),
-                button: PointerButton::Primary,
-                hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
-                count: 1,
-            });
-        app.update();
-        assert_eq!(
-            current_kind(&app),
-            Some(MenuKind::Provided {
-                route: MenuRoute::Magic,
-                page: magic_category_page(MagicCategory::White)
-            })
-        );
-        assert!(rx.try_recv().is_err());
-        assert!(!matches!(
-            app.world().resource::<InputMode>(),
-            InputMode::SubTarget(_)
-        ));
-        ordinary_key(&mut app, Key::Escape);
-        ordinary_key(&mut app, Key::ArrowRight);
-        let retained = app
-            .world()
-            .resource::<State>()
-            .session
-            .as_ref()
-            .unwrap()
-            .legacy
-            .clone();
-        app.world_mut()
-            .remove_resource::<WorldCommandsPresentationAvailable>();
-        app.update();
-        let providers = app.world().resource::<MenuProviders>();
-        assert!(providers
-            .projection(MenuRoute::WorldCommands, MenuPageId::ROOT)
-            .is_none());
-        for route in [MenuRoute::Magic, MenuRoute::Abilities] {
-            assert!(providers.projection(route, MenuPageId::ROOT).is_some());
-        }
-        for (route, page) in [
-            (MenuRoute::Magic, MAGIC_CATEGORIES),
-            (MenuRoute::Abilities, ABILITY_CATEGORIES),
-        ] {
-            assert_eq!(
-                providers
-                    .projection(route, page)
-                    .unwrap()
-                    .presentation
-                    .surface,
-                MenuSurface::Generic
-            );
-        }
-        let world = app.world_mut();
-        let mut panels = world.query_filtered::<Entity, With<CataloguePanelRequest>>();
-        assert_eq!(panels.iter(world).count(), 0);
-        let InputMode::TargetAction(legacy) = app.world().resource::<InputMode>() else {
-            panic!("presenter omission retains the legacy context");
-        };
-        assert!(legacy.world_commands_entry.is_none());
-        assert_eq!(legacy.cursor, retained.cursor);
-        assert_eq!(legacy.chat_mode_idx, retained.chat_mode_idx);
-        assert_eq!(legacy.abilities_group_idx, retained.abilities_group_idx);
-        assert_eq!(legacy.dismount_confirm, retained.dismount_confirm);
-        assert_eq!(legacy.ctx.has_target, retained.ctx.has_target);
-        assert_eq!(legacy.ctx.engaged, retained.ctx.engaged);
-        assert_eq!(legacy.ctx.target_kind, retained.ctx.target_kind);
-        app.world_mut()
-            .insert_resource(WorldCommandsPresentationAvailable);
-        app.update();
-        assert!(matches!(app.world().resource::<InputMode>(),
-            InputMode::TargetAction(legacy) if legacy.world_commands_entry.is_none()
-                && legacy.cursor == retained.cursor));
-        open_commands(&mut app);
-        ordinary_key(&mut app, Key::ArrowDown);
-        ordinary_key(&mut app, Key::ArrowRight);
-        assert_eq!(
-            app.world()
-                .resource::<MenuProviders>()
-                .projection(MenuRoute::Magic, MAGIC_CATEGORIES)
-                .unwrap()
-                .presentation
-                .surface,
-            MenuSurface::FeatureOwned
-        );
-        ordinary_key(&mut app, Key::Escape);
-        assert_eq!(
-            current_kind(&app),
-            Some(MenuKind::Provided {
-                route: MenuRoute::WorldCommands,
-                page: MenuPageId::ROOT
-            })
-        );
-        assert!(rx.try_recv().is_err());
-    }
 }
