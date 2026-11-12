@@ -1361,7 +1361,7 @@
    "scenario": "Root menu row Synthesis",
    "status": "missing",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.23.5)"
   },
   {
    "family": "root-menu",
@@ -1417,14 +1417,14 @@
    "scenario": "Root menu row Missions",
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.26)"
   },
   {
    "family": "root-menu",
    "scenario": "Root menu row Quests",
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.26)"
   },
   {
    "family": "root-menu",
@@ -1445,7 +1445,7 @@
    "scenario": "Root menu row Bazaar",
    "status": "missing",
    "bead": "kuluu-next-rutj",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-rutj)"
   },
   {
    "family": "root-menu",
@@ -2888,6 +2888,13 @@
    "status": "unverified",
    "bead": "kuluu-next-zdd.23.6",
    "evidence": "none"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Commands cursor memory across close, reopen and page change",
+   "status": "different",
+   "bead": "kuluu-next-9fba",
+   "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-9fba)"
   }
  ]
 }
