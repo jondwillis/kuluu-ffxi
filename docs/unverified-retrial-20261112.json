@@ -8,7 +8,9 @@
   "ref-hp2",
   "nat-hp2",
   "ref-l99",
-  "nat-l99"
+  "nat-l99",
+  "ref-ab1",
+  "nat-ab1"
  ],
  "reference_commit": "feca21f0",
  "game": "30261006_0",
@@ -168,6 +170,20 @@
    "reference": "prompt, cursor on Maybe later.; follow-up line",
    "native": "same",
    "status": "matched"
+  },
+  {
+   "scenario": "Abilities > Job Abil. at WHM 99",
+   "reference": "seven abilities, help, Options, recast box; target step; use line",
+   "native": "row dim, does not open; /ja command works",
+   "status": "missing",
+   "bead": "kuluu-next-n12g"
+  },
+  {
+   "scenario": "Status icon after Divine Seal",
+   "reference": "right of the menu-name box, larger, italic count",
+   "native": "left edge, smaller, upright count",
+   "status": "different",
+   "bead": "kuluu-next-6iaa"
   }
  ],
  "not_observed": [
@@ -178,6 +194,7 @@
  ],
  "fixture_changes": [
   "Both survey characters registered Home Point #2 in Northern San d'Oria; the first-registration lines will not repeat for them.",
-  "Both survey characters are now White Mage level 99 (char_stats.mlvl, char_jobs.whm and genkai set to 99 by UPDATE; previous values 1, 1 and 50 saved in the artifacts directory). The Rhapsodies prompt appears at each login."
+  "Both survey characters are now White Mage level 99 (char_stats.mlvl, char_jobs.whm and genkai set to 99 by UPDATE; previous values 1, 1 and 50 saved in the artifacts directory). The Rhapsodies prompt appears at each login.",
+  "Correction: the Rhapsodies prompt did not repeat on the next login."
  ]
 }

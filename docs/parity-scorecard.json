@@ -3210,6 +3210,34 @@
    "status": "matched",
    "bead": null,
    "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities: six rows and the Job Traits list with help",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Job Abil. list, Options and recast box",
+   "status": "missing",
+   "bead": "kuluu-next-n12g",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Job ability by command: use line and effect",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Status effect icon row position and size",
+   "status": "different",
+   "bead": "kuluu-next-6iaa",
+   "evidence": "docs/unverified-retrial-20261112.json"
   }
  ]
 }
