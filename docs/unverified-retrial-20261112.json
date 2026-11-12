@@ -1,0 +1,73 @@
+{
+ "date": "2026-11-12",
+ "trials": [
+  "ref-uv1",
+  "nat-uv1"
+ ],
+ "reference_commit": "feca21f0",
+ "game": "30261006_0",
+ "reference_profile": "baseline",
+ "native_binary_sha256": "c28b5f7b2bf7652f2f7fbda0193a4479385de2bb7dd6c0d80c041b7e444d1ef5",
+ "native_source": "tree at 2b13917 plus another session's uncommitted edits",
+ "zone": "Southern San d'Oria (I-7)",
+ "window": [
+  1280,
+  720
+ ],
+ "observations": [
+  {
+   "scenario": "/mutebgm, /mutese",
+   "reference": "Background music: muted./audible.; Sound effects: muted./audible.; toggles",
+   "native": "same lines, toggles; starts muted because the launcher mutes it",
+   "status": "matched"
+  },
+  {
+   "scenario": "Root menu row Shut Down",
+   "reference": "help 'Log out from FINAL FANTASY XI and PlayOnline.'; 'Shut down?' Yes/No, cursor on No; No returns to the menu",
+   "native": "help 'Shut down and exit the game.'; countdown starts at once with a native-only line",
+   "status": "different",
+   "bead": "kuluu-next-vtci"
+  },
+  {
+   "scenario": "Search > Area",
+   "reference": "area list with scopes and region counts; 'Search Results [2]' rows; 'Search result: 2 people found in this area.'",
+   "native": "'[menu] Area — not implemented'",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7"
+  },
+  {
+   "scenario": "Macros > Edit Equip. Set",
+   "reference": "Set001-Set020; Options beside the list; Edit opens a 16-slot grid with Remove piece. / Keep same piece. and fitting items",
+   "native": "list and Options rows match; Options replaces the list; Edit prints '[menu] Edit — not implemented'",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9"
+  },
+  {
+   "scenario": "Action menu Items (self target)",
+   "reference": "Items 1/7, usable items only, no Options panel",
+   "native": "full Items window 8/30 with Options panel",
+   "status": "different",
+   "bead": "kuluu-next-zdd.32.29"
+  },
+  {
+   "scenario": "Status > Profile",
+   "reference": "Title help line; Nation, Race, Home Point, Rank, Rank Points, Mastery Rank, Mentor, Monstrosity (Gladiator Rank, Prestige)",
+   "native": "attribute box only",
+   "status": "missing",
+   "bead": "kuluu-next-2mo6"
+  },
+  {
+   "scenario": "Status > Magic Skl.",
+   "reference": "Magic Skills panel: Divine, Healing, Enhancing, Enfeebling at 0",
+   "native": "no panel",
+   "status": "missing",
+   "bead": "kuluu-next-2mo6"
+  }
+ ],
+ "not_observed": [
+  "Shut down? Yes",
+  "Search with conditions and the more… control",
+  "set Options rows other than Edit",
+  "Enter on dim Merit/Job/Alter Ego rows in the reference"
+ ]
+}

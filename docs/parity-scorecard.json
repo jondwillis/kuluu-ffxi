@@ -932,16 +932,16 @@
   {
    "family": "slash-commands",
    "scenario": "/mutebgm with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.20",
-   "evidence": "docs/command-retrial-20261112.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
    "scenario": "/mutese with no argument, outdoors",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.20",
-   "evidence": "docs/command-retrial-20261112.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json"
   },
   {
    "family": "slash-commands",
@@ -1485,9 +1485,9 @@
   {
    "family": "root-menu",
    "scenario": "Root menu row Shut Down",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-vtci",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "evidence": "docs/unverified-retrial-20261112.json"
   },
   {
    "family": "root-menu",
@@ -2402,9 +2402,9 @@
   {
    "family": "menus-level-2",
    "scenario": "Search > Area results",
-   "status": "unverified",
+   "status": "missing",
    "bead": "kuluu-next-zdd.7",
-   "evidence": "none"
+   "evidence": "docs/unverified-retrial-20261112.json"
   },
   {
    "family": "menus-level-2",
@@ -2723,10 +2723,10 @@
   },
   {
    "family": "status",
-   "scenario": "Status > Magic Skills, merit, job point, alter ego pages",
+   "scenario": "Status > Merit, job point and alter ego pages",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.23",
-   "evidence": "none"
+   "evidence": "docs/unverified-retrial-20261112.json"
   },
   {
    "family": "menus-level-2",
@@ -2821,10 +2821,10 @@
   },
   {
    "family": "menus-level-2",
-   "scenario": "Macros: Edit Equip. Set",
-   "status": "unverified",
-   "bead": "kuluu-next-v3fs",
-   "evidence": "none"
+   "scenario": "Macros: Edit Equip. Set > Edit slot editor",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "docs/unverified-retrial-20261112.json"
   },
   {
    "family": "menus-level-2",
@@ -2976,7 +2976,7 @@
   {
    "family": "targeting",
    "scenario": "Nameplates drawn in every frame while standing still",
-   "status": "different",
+   "status": "unverified",
    "bead": "kuluu-next-qpfa",
    "evidence": "User recording 2026-11-12 13:09 of survey trial nat-pt1; measurement in the Bead"
   },
@@ -2997,9 +2997,9 @@
   {
    "family": "menus-level-2",
    "scenario": "Action menu Items opens the usable-items list",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-zdd.32.29",
-   "evidence": "Reference trial ref-qa1 and user report, 2026-11-12 (Bead description)"
+   "evidence": "docs/unverified-retrial-20261112.json"
   },
   {
    "family": "menus-level-2",
@@ -3007,6 +3007,34 @@
    "status": "unverified",
    "bead": "kuluu-next-zdd.32.28",
    "evidence": "Reference trial ref-qa1 and user report, 2026-11-12 (Bead description)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: Edit Equip. Set list, titles and Options rows",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: set list stays visible beside Options",
+   "status": "different",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Profile page",
+   "status": "missing",
+   "bead": "kuluu-next-2mo6",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Magic Skills page",
+   "status": "missing",
+   "bead": "kuluu-next-2mo6",
+   "evidence": "docs/unverified-retrial-20261112.json"
   }
  ]
 }
