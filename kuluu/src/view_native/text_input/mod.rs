@@ -108,6 +108,7 @@ pub struct SlashWriters<'w, 's> {
     pub command_surface: Res<'w, crate::view_native::command_surface::CommandSurface>,
     pub feedback: MessageWriter<'w, crate::view_native::command_feedback::CommandFeedbackEmitted>,
     pub option_commands: MessageWriter<'w, crate::view_native::client_options::OptionCommandIssued>,
+    pub storage_commands: MessageWriter<'w, crate::view_native::slash_commands::StorageCommandIssued>,
     pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
     pub load_mmb: MessageWriter<'w, LoadMmbRequest>,
     pub load_mzb: MessageWriter<'w, LoadMzbRequest>,
@@ -3028,6 +3029,7 @@ mod cs_input_lock_tests {
         app.insert_resource(crate::view_native::command_surface::CommandSurface::default());
         app.add_plugins(crate::view_native::command_feedback::CommandFeedbackPlugin);
         app.add_plugins(crate::view_native::client_options::OptionCommandsPlugin);
+        app.add_message::<crate::view_native::slash_commands::StorageCommandIssued>();
         app.insert_resource(crate::view_native::slash_commands::all_plugin_commands());
         app.insert_resource(kuluu_render::fishing_spot::FishingSpot::default());
         app.insert_resource(ActiveChatTab::default());

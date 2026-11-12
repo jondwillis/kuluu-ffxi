@@ -370,6 +370,70 @@ impl Plugin for SocialStatusPlugin {
     }
 }
 
+/// A typed storage container command. The storage window's owner decides
+/// whether the container opens or the command is refused.
+#[derive(bevy::prelude::Message, Debug, Clone, PartialEq, Eq)]
+pub struct StorageCommandIssued {
+    /// The server's number for the container.
+    pub container: u8,
+    /// The typed line, which a command error repeats.
+    pub line: String,
+}
+
+macro_rules! storage_commands {
+    ($(($name:literal, $container:ident, $summary:literal)),* $(,)?) => {
+        &[$(Command {
+            names: &[$name],
+            set: CommandSet::Retail,
+            usage: "",
+            summary: $summary,
+            // The reference ignores every argument: `/wardrobe 2` opens the
+            // first Mog Wardrobe.
+            handler: |c| SlashOutcome::OpenStorage(StorageCommandIssued {
+                container: ffxi_proto::map::container::$container,
+                line: c.line.to_owned(),
+            }),
+        }),*]
+    };
+}
+
+/// One command for each storage container
+/// (docs/storage-command-observations.json).
+pub(crate) const STORAGE_COMMANDS: &[Command] = storage_commands![
+    ("bank", LOC_MOGSAFE, "open your Mog Safe"),
+    ("bank2", LOC_MOGSAFE2, "open your Mog Safe 2"),
+    ("storage", LOC_STORAGE, "open your Storage"),
+    ("locker", LOC_MOGLOCKER, "open your Mog Locker"),
+    ("satchel", LOC_MOGSATCHEL, "open your Mog Satchel"),
+    ("sack", LOC_MOGSACK, "open your Mog Sack"),
+    ("case", LOC_MOGCASE, "open your Mog Case"),
+    ("wardrobe", LOC_WARDROBE, "open your Mog Wardrobe"),
+    ("wardrobe2", LOC_WARDROBE2, "open your Mog Wardrobe 2"),
+    ("wardrobe3", LOC_WARDROBE3, "open your Mog Wardrobe 3"),
+    ("wardrobe4", LOC_WARDROBE4, "open your Mog Wardrobe 4"),
+    ("wardrobe5", LOC_WARDROBE5, "open your Mog Wardrobe 5"),
+    ("wardrobe6", LOC_WARDROBE6, "open your Mog Wardrobe 6"),
+    ("wardrobe7", LOC_WARDROBE7, "open your Mog Wardrobe 7"),
+    ("wardrobe8", LOC_WARDROBE8, "open your Mog Wardrobe 8"),
+    ("recycle", LOC_RECYCLEBIN, "open your Recycling Bin"),
+];
+
+/// Owns the storage container words: registers [`STORAGE_COMMANDS`] with the
+/// shared dispatcher, which writes one [`StorageCommandIssued`] for each. The
+/// storage window's owner reads them; with no owner selected the words do
+/// nothing, and with this plugin omitted they are unclaimed.
+pub struct StorageCommandsPlugin;
+
+impl Plugin for StorageCommandsPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Storage", STORAGE_COMMANDS)
+            .unwrap_or_else(|e| panic!("StorageCommandsPlugin: {e}"));
+    }
+}
+
 pub(crate) const HELP_DESK_COMMANDS: &[Command] = &[
     Command {
         names: &["supportdesk"],
@@ -1012,10 +1076,10 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 handler: |c| parse_endcutscene(c.rest),
             },
             Command {
-                names: &["bank"],
-                set: CommandSet::Retail,
-                usage: "<subcommand>",
-                summary: "gil-bank operations",
+                names: &["bankwhenfull"],
+                set: CommandSet::Agent,
+                usage: "<threshold> <mog_house_zoneline>",
+                summary: "bank at the Mog House when the inventory fills",
                 handler: |c| parse_bank(c.rest),
             },
             Command {
@@ -1434,6 +1498,9 @@ pub enum SlashOutcome {
         page: kuluu_render::hud::menu_navigation::MenuPageId,
     },
 
+    /// A storage container command; the storage window's owner answers it.
+    OpenStorage(StorageCommandIssued),
+
     /// The action wants retail's sub-target cursor: `<st>` and its narrowed
     /// forms, or an action typed with no target argument.
     OpenSubTarget {
@@ -1640,6 +1707,7 @@ pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
     registry
         .register("Social status", SOCIAL_STATUS_COMMANDS)
         .unwrap();
+    registry.register("Storage", STORAGE_COMMANDS).unwrap();
     registry
 }
 
@@ -1789,7 +1857,6 @@ const BARE_COMMAND_ERRORS: &[&str] = &[
     "recast",
     "returnfaith",
     "returntrust",
-    "satchel",
     "mailbox",
     "layout",
     "remodel",
@@ -2627,20 +2694,23 @@ fn parse_bank(rest: &str) -> SlashOutcome {
     let parts: Vec<&str> = rest.split_ascii_whitespace().collect();
     if parts.len() != 2 {
         return extension_text(
-            "/bank: usage `/bank <threshold> <mog_house_zoneline>`".into(),
+            format!("{EXTENSION_PREFIX}bankwhenfull: usage `{EXTENSION_PREFIX}bankwhenfull <threshold> <mog_house_zoneline>`"),
         );
     }
     let threshold: u8 = match parts[0].parse() {
         Ok(n) => n,
         Err(_) => {
-            return extension_text(format!("/bank: bad threshold `{}`", parts[0]));
+            return extension_text(format!(
+                "{EXTENSION_PREFIX}bankwhenfull: bad threshold `{}`",
+                parts[0]
+            ));
         }
     };
     let mog_house_zoneline: u32 = match parts[1].parse() {
         Ok(n) => n,
         Err(_) => {
             return extension_text(format!(
-                "/bank: bad mog_house_zoneline `{}`",
+                "{EXTENSION_PREFIX}bankwhenfull: bad mog_house_zoneline `{}`",
                 parts[1]
             ));
         }
@@ -3804,6 +3874,17 @@ mod tests {
             (&["clock"], 0x003f),
             (&["map"], 0x004f),
             (&["bank"], 0x006c),
+            (&["locker"], 0x006d),
+            (&["storage"], 0x006e),
+            (&["satchel"], 0x006f),
+            (&["sack"], 0x0070),
+            (&["case"], 0x0071),
+            (&["wardrobe"], 0x0072),
+            (&["wardrobe2"], 0x0073),
+            (&["wardrobe8"], 0x0079),
+            (&["recycle"], 0x007a),
+            (&["bank2"], 0x007b),
+            (&["mailbox", "deliverybox"], 0x007c),
             (&["follow"], 0x005b),
             (&["nod", "yes"], 0x00a9),
             (&["goodbye", "farewell"], 0x00ab),
@@ -4071,6 +4152,61 @@ mod tests {
                 "{line} must not submit without the social status plugin"
             );
         }
+    }
+
+    /// Each storage word names its container and carries the typed line.
+    /// The reference opened the first Mog Wardrobe for `/wardrobe 2`.
+    #[test]
+    fn storage_words_name_their_containers_and_ignore_arguments() {
+        use ffxi_proto::map::container::*;
+        for (line, expected) in [
+            ("/bank", LOC_MOGSAFE),
+            ("/bank zzz", LOC_MOGSAFE),
+            ("/bank2", LOC_MOGSAFE2),
+            ("/storage", LOC_STORAGE),
+            ("/locker", LOC_MOGLOCKER),
+            ("/satchel", LOC_MOGSATCHEL),
+            ("/sack", LOC_MOGSACK),
+            ("/case", LOC_MOGCASE),
+            ("/wardrobe", LOC_WARDROBE),
+            ("/wardrobe 2", LOC_WARDROBE),
+            ("/wardrobe2", LOC_WARDROBE2),
+            ("/wardrobe8", LOC_WARDROBE8),
+            ("/recycle", LOC_RECYCLEBIN),
+        ] {
+            match parse_slash_t(line, &empty_entities(), origin(), None, None) {
+                SlashOutcome::OpenStorage(request) => {
+                    assert_eq!(request.container, expected, "{line}");
+                    assert_eq!(request.line, line);
+                }
+                other => panic!("{line}: {other:?}"),
+            }
+        }
+        // The reference opened nothing for the upper-case word.
+        let upper = parse_slash_t("/BANK", &empty_entities(), origin(), None, None);
+        assert!(is_silent(&upper), "{upper:?}");
+    }
+
+    /// Omitting StorageCommandsPlugin leaves its words unclaimed.
+    #[test]
+    fn storage_input_is_owned_by_its_plugin() {
+        let without = SlashCommandRegistry::default();
+        for line in ["/bank", "/sack", "/recycle"] {
+            assert!(
+                !matches!(
+                    parse_with_registry(line, &without),
+                    SlashOutcome::OpenStorage(_)
+                ),
+                "{line} must not open a container without the storage plugin"
+            );
+        }
+        let mut app = App::new();
+        app.add_plugins(StorageCommandsPlugin);
+        let with = app.world().resource::<SlashCommandRegistry>();
+        assert!(matches!(
+            parse_with_registry("/sack", with),
+            SlashOutcome::OpenStorage(_)
+        ));
     }
 
     /// A second owner for the same party words is rejected.
@@ -6077,13 +6213,19 @@ mod tests {
     #[test]
     fn bank_parses_threshold_and_zoneline() {
         if let SlashOutcome::Feedback(CommandFeedback::ExtensionText(_)) = parse_slash_t(
-            "/bank 60 0xDEADBEEF",
+            "\u{002F}\u{002F}bankwhenfull 60 0xDEADBEEF",
             &empty_entities(),
             origin(),
             None,
             None,
         ) {}
-        match parse_slash_t("/bank 60 12345", &empty_entities(), origin(), None, None) {
+        match parse_slash_t(
+            "\u{002F}\u{002F}bankwhenfull 60 12345",
+            &empty_entities(),
+            origin(),
+            None,
+            None,
+        ) {
             SlashOutcome::Command(AgentCommand::BankWhenFull {
                 threshold,
                 mog_house_zoneline,
@@ -6437,7 +6579,6 @@ mod tests {
         ("help", "kuluu-next-1yjl.2: /help lists commands instead of calling for help"),
         ("?", "kuluu-next-1yjl.2"),
         ("clock", "kuluu-next-1yjl.2: /clock toggles a widget instead of printing the time"),
-        ("bank", "kuluu-next-1yjl.2: /bank is a native gil-bank helper"),
         ("logout", "kuluu-next-vtci: logout prompt and status lines"),
         ("shutdown", "kuluu-next-vtci"),
     ];
@@ -6870,7 +7011,7 @@ mod tests {
             ("\u{002F}\u{002F}cancel", |c| {
                 matches!(c, AgentCommand::Cancel)
             }),
-            ("/bank 60 12345", |c| {
+            ("\u{002F}\u{002F}bankwhenfull 60 12345", |c| {
                 matches!(
                     c,
                     AgentCommand::BankWhenFull {

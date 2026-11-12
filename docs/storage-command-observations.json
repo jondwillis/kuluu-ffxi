@@ -1,0 +1,914 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-1yjl.8",
+ "scope": "Storage container commands typed in the outdoor world and inside a Mog House: which window each opens, its title and count, pane focus after Right and Left, where Escape leads, and what each refusal prints. No item was selected or moved.",
+ "reference": {
+  "pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "executable_sha256_prefix": "3aaa1b5c",
+  "game": "30261006_0",
+  "profile": "baseline, 36 settings read back",
+  "window": "1280x720",
+  "character": "Shadecheck, level 1 Warrior, Bastok Markets, five items in the inventory. Server capacities: inventory 30, Mog Safe 50, Storage 0, Locker 0, Satchel 0, Sack 0, Case 80, each Wardrobe 80. Mog Safe 2 not unlocked.",
+  "trial": "reference-v78-storage-cmds (outdoors), reference-v79-storage-mh (another character's Mog House), reference-v80-storage-mh-own (own Mog House)",
+  "method": "Each line sent through the control adapter's chat call; the menu name read from the client state after the line and after each key; frames captured after the line and after Right.",
+  "audio": "Trials v79 and v80 ran with SDL's dummy audio driver; v78 ran with sound, which the launcher did not mute at the time."
+ },
+ "windows": {
+  "read_only": "Menu 'inventor': one storage pane at the top left and the help bar with the title and count. No inventory pane and no Options. Right and Left change nothing. The item detail strip sits directly above the chat log while the log shows. An earlier selector-route frame with the log closed shows it at the lower screen margin.",
+  "two_pane": "Menu 'bank': the storage pane, the inventory pane beside it, Options (Sort: Auto, Manual, Switch) at the top right and the item detail strip under the panes. Right moves the focus to the inventory pane: the menu reads 'inventor', the title reads 'Items' with the inventory count, the first item is selected and its detail shows. Left returns to the storage pane.",
+  "escape": "One Escape closes the window and returns to the world from either pane.",
+  "titles": "The window title is the same whichever way the window opens: earlier selector-route frames show 'Locker' and 'M.Ward.' too. The install's menu title table (ROM/165/76.DAT) holds Mog Safe, Safe 2, Storage, Locker, Satchel, Mog Sack, Mog Case, M.Ward., M.Ward. 2 to 8 and Recycling Bin.",
+  "inventory_names": "With the inventory pane focused, a worn item's name is grey. For the Mog Sack (capacity 0) and the Recycling Bin every inventory name is grey, including an item that is not worn; for the Mog Case and each Mog Wardrobe (capacity 80) that item's name is white."
+ },
+ "commands": [
+  {
+   "command": "/bank",
+   "window": "read_only",
+   "title": "Mog Safe",
+   "count": "0/50"
+  },
+  {
+   "command": "/locker",
+   "window": "read_only",
+   "title": "Locker",
+   "count": "0/0"
+  },
+  {
+   "command": "/storage",
+   "window": "read_only",
+   "title": "Storage",
+   "count": "0/0"
+  },
+  {
+   "command": "/sack",
+   "window": "two_pane",
+   "title": "Mog Sack",
+   "count": "0/0",
+   "inventory_help": "Move an item to your Mog Sack."
+  },
+  {
+   "command": "/case",
+   "window": "two_pane",
+   "title": "Mog Case",
+   "count": "0/80",
+   "inventory_help": "Move an item to your Mog Case."
+  },
+  {
+   "command": "/wardrobe",
+   "window": "two_pane",
+   "title": "M.Ward.",
+   "count": "0/80",
+   "inventory_help": "Move an item to your Mog Wardrobe."
+  },
+  {
+   "command": "/wardrobe2 to /wardrobe8",
+   "window": "two_pane",
+   "title": "M.Ward. 2 to M.Ward. 8",
+   "count": "0/80",
+   "inventory_help": "Move an item to your Mog Wardrobe 2. (to 8.)"
+  },
+  {
+   "command": "/recycle",
+   "window": "two_pane",
+   "title": "Recycling Bin (the install's title text); it scrolls inside the title cell, and the frame showed 'g Bin  Recycl'.",
+   "count": "0/10",
+   "inventory_help": "(none)"
+  },
+  {
+   "command": "/satchel",
+   "lines": [
+    [
+     157,
+     ">> /satchel"
+    ],
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "note": "The character has no Mog Satchel."
+  },
+  {
+   "command": "/bank2",
+   "lines": [
+    [
+     123,
+     "That cannot be used right now."
+    ]
+   ],
+   "note": "Mog Safe 2 is not unlocked."
+  },
+  {
+   "command": "/mailbox",
+   "lines": [
+    [
+     157,
+     ">> /mailbox"
+    ],
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ]
+  }
+ ],
+ "arguments": "'/bank zzz' and '/sack zzz' opened the same windows as the bare commands. '/wardrobe 2' opened the first Mog Wardrobe.",
+ "while_a_window_is_open": "A second storage command sent through the adapter printed 'You must close the currently open window to use that command.' (log mode 123) and left the first window open. An unknown word sent the same way printed nothing.",
+ "upper_case": "'/BANK' opened nothing and printed nothing.",
+ "unobserved": [
+  "A character with a Mog Satchel, Mog Safe 2 or a Mog Locker lease.",
+  "Enter on an item, Options, sorting and transfers.",
+  "Whether a keyboard can type a command while a storage window is open.",
+  "An unlocked Mog Safe 2 in another character's Mog House; Kuluu refuses it there with the Mog Safe.",
+  "The container list (View House) inside another character's Mog House.",
+  "A full container of nonzero capacity: whether the inventory names turn grey.",
+  "Which side originates the Moogle line."
+ ],
+ "rows": [
+  {
+   "commands": [
+    "/bank"
+   ],
+   "menus": [
+    "inventor"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "inventor",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/bank zzz"
+   ],
+   "menus": [
+    "inventor"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "inventor",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/locker"
+   ],
+   "menus": [
+    "inventor"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "inventor",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/storage"
+   ],
+   "menus": [
+    "inventor"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "inventor",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/satchel"
+   ],
+   "menus": [
+    ""
+   ],
+   "lines": [
+    [
+     157,
+     ">> /satchel"
+    ],
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ]
+  },
+  {
+   "commands": [
+    "/sack"
+   ],
+   "menus": [
+    "bank"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/sack zzz"
+   ],
+   "menus": [
+    "bank"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/case"
+   ],
+   "menus": [
+    "bank"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/wardrobe"
+   ],
+   "menus": [
+    "bank"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/wardrobe 2"
+   ],
+   "menus": [
+    "bank"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/wardrobe2"
+   ],
+   "menus": [
+    "bank"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/wardrobe3"
+   ],
+   "menus": [
+    "bank"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/wardrobe4"
+   ],
+   "menus": [
+    "bank"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/wardrobe5"
+   ],
+   "menus": [
+    "bank"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/wardrobe6"
+   ],
+   "menus": [
+    "bank"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/wardrobe7"
+   ],
+   "menus": [
+    "bank"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/wardrobe8"
+   ],
+   "menus": [
+    "bank"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/recycle"
+   ],
+   "menus": [
+    "bank"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/bank2"
+   ],
+   "menus": [
+    ""
+   ],
+   "lines": [
+    [
+     123,
+     "That cannot be used right now."
+    ]
+   ]
+  },
+  {
+   "commands": [
+    "/mailbox"
+   ],
+   "menus": [
+    ""
+   ],
+   "lines": [
+    [
+     157,
+     ">> /mailbox"
+    ],
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ]
+  },
+  {
+   "commands": [
+    "/BANK"
+   ],
+   "menus": [
+    ""
+   ],
+   "lines": []
+  },
+  {
+   "commands": [
+    "/sack",
+    "/case"
+   ],
+   "menus": [
+    "bank",
+    "bank"
+   ],
+   "lines": [
+    [
+     123,
+     "You must close the currently open window to use that command."
+    ]
+   ],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/bank",
+    "/sack"
+   ],
+   "menus": [
+    "inventor",
+    "inventor"
+   ],
+   "lines": [
+    [
+     123,
+     "You must close the currently open window to use that command."
+    ]
+   ],
+   "right": "inventor",
+   "left": "inventor",
+   "escapes": [
+    ""
+   ]
+  },
+  {
+   "commands": [
+    "/case",
+    "/nosuchword"
+   ],
+   "menus": [
+    "bank",
+    "bank"
+   ],
+   "lines": [],
+   "right": "inventor",
+   "left": "bank",
+   "escapes": [
+    ""
+   ]
+  }
+ ],
+ "mog_house": {
+  "fixture": "Shadecheck logged in at the origin of the Bastok Mog House with chars.moghouse staged by UPDATE and restored after: 1 (another character's id) for v79, 7 (its own id) for v80. The reference names the first case 'another character's Mog House'.",
+  "another_characters": {
+   "/bank, /storage": "No window. Prints 'You cannot use that command inside another character's Mog House.' (log mode 123; errors table entry 188).",
+   "/bank2": "Prints 'That cannot be used right now.' Mog Safe 2 is not unlocked.",
+   "/locker": "Opens the read-only window and prints 'You do not currently have access to a Mog Locker.' (log mode 123; errors table entry 182). Outdoors the same command prints nothing.",
+   "/satchel": "Prints the command error.",
+   "/sack, /case, /wardrobe, /wardrobe2, /recycle": "Open the two-pane window as outdoors and print nothing.",
+   "/mailbox": "Prints the other-house line, then the command error."
+  },
+  "own": {
+   "/bank, /storage": "Open the two-pane window (Mog Safe 0/50, Storage 0/0). Right focuses the inventory: Items 5/30, help 'Move an item to your Mog Safe' with no full stop.",
+   "/sack, /case, /wardrobe, /wardrobe2": "Open the two-pane window.",
+   "moogle_line": "Each of /bank, /storage, /sack, /case, /wardrobe and /wardrobe2 also printed 'Moogle : I'll look after your items, kupo!' (log mode 141). /recycle and /locker printed no Moogle line. Whether the server or the client originates the line was not determined.",
+   "/recycle": "Opens the two-pane window and prints nothing.",
+   "/locker": "Opens the read-only window and prints the Mog Locker access line.",
+   "/bank2": "Prints 'That cannot be used right now.'",
+   "/satchel": "Prints the command error.",
+   "/mailbox": "Opens the Delivery Box window (menu 'post1', help 'Select an item from the delivery box.')."
+  },
+  "owner_signal": "The server's self CharSync (s2c 0x067, first body byte 0x02) carried 1 at body offset 0x1C in another character's Mog House and 0 in the character's own; the rest of the two zone entries differed only in time fields. Bodies read from two native logins with a temporary packet dump. The value outdoors was not read.",
+  "rows_another_characters": [
+   {
+    "commands": [
+     "/bank"
+    ],
+    "menus": [
+     ""
+    ],
+    "lines": [
+     [
+      123,
+      "You cannot use that command inside another character's Mog House."
+     ]
+    ]
+   },
+   {
+    "commands": [
+     "/bank2"
+    ],
+    "menus": [
+     ""
+    ],
+    "lines": [
+     [
+      123,
+      "That cannot be used right now."
+     ]
+    ]
+   },
+   {
+    "commands": [
+     "/storage"
+    ],
+    "menus": [
+     ""
+    ],
+    "lines": [
+     [
+      123,
+      "You cannot use that command inside another character's Mog House."
+     ]
+    ]
+   },
+   {
+    "commands": [
+     "/locker"
+    ],
+    "menus": [
+     "inventor"
+    ],
+    "lines": [
+     [
+      123,
+      "You do not currently have access to a Mog Locker."
+     ]
+    ],
+    "right": "inventor",
+    "left": "inventor",
+    "escapes": [
+     ""
+    ]
+   },
+   {
+    "commands": [
+     "/satchel"
+    ],
+    "menus": [
+     ""
+    ],
+    "lines": [
+     [
+      157,
+      ">> /satchel"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   {
+    "commands": [
+     "/sack"
+    ],
+    "menus": [
+     "bank"
+    ],
+    "lines": [],
+    "right": "inventor",
+    "left": "bank",
+    "escapes": [
+     ""
+    ]
+   },
+   {
+    "commands": [
+     "/case"
+    ],
+    "menus": [
+     "bank"
+    ],
+    "lines": [],
+    "right": "inventor",
+    "left": "bank",
+    "escapes": [
+     ""
+    ]
+   },
+   {
+    "commands": [
+     "/wardrobe"
+    ],
+    "menus": [
+     "bank"
+    ],
+    "lines": [],
+    "right": "inventor",
+    "left": "bank",
+    "escapes": [
+     ""
+    ]
+   },
+   {
+    "commands": [
+     "/wardrobe2"
+    ],
+    "menus": [
+     "bank"
+    ],
+    "lines": [],
+    "right": "inventor",
+    "left": "bank",
+    "escapes": [
+     ""
+    ]
+   },
+   {
+    "commands": [
+     "/recycle"
+    ],
+    "menus": [
+     "bank"
+    ],
+    "lines": [],
+    "right": "inventor",
+    "left": "bank",
+    "escapes": [
+     ""
+    ]
+   },
+   {
+    "commands": [
+     "/mailbox"
+    ],
+    "menus": [
+     ""
+    ],
+    "lines": [
+     [
+      123,
+      "You cannot use that command inside another character's Mog House."
+     ],
+     [
+      157,
+      ">> /mailbox"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   {
+    "commands": [
+     "/bank",
+     "/sack"
+    ],
+    "menus": [
+     "",
+     "bank"
+    ],
+    "lines": [
+     [
+      123,
+      "You cannot use that command inside another character's Mog House."
+     ]
+    ],
+    "right": "inventor",
+    "left": "bank",
+    "escapes": [
+     ""
+    ]
+   }
+  ],
+  "rows_own": [
+   {
+    "commands": [
+     "/bank"
+    ],
+    "menus": [
+     "bank"
+    ],
+    "lines": [
+     [
+      141,
+      "Moogle : 巧'll look after your items, kupo!1"
+     ]
+    ],
+    "right": "inventor",
+    "left": "bank",
+    "escapes": [
+     ""
+    ]
+   },
+   {
+    "commands": [
+     "/bank2"
+    ],
+    "menus": [
+     ""
+    ],
+    "lines": [
+     [
+      123,
+      "That cannot be used right now."
+     ]
+    ]
+   },
+   {
+    "commands": [
+     "/storage"
+    ],
+    "menus": [
+     "bank"
+    ],
+    "lines": [
+     [
+      141,
+      "Moogle : 巧'll look after your items, kupo!1"
+     ]
+    ],
+    "right": "inventor",
+    "left": "bank",
+    "escapes": [
+     ""
+    ]
+   },
+   {
+    "commands": [
+     "/locker"
+    ],
+    "menus": [
+     "inventor"
+    ],
+    "lines": [
+     [
+      123,
+      "You do not currently have access to a Mog Locker."
+     ]
+    ],
+    "right": "inventor",
+    "left": "inventor",
+    "escapes": [
+     ""
+    ]
+   },
+   {
+    "commands": [
+     "/satchel"
+    ],
+    "menus": [
+     ""
+    ],
+    "lines": [
+     [
+      157,
+      ">> /satchel"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   {
+    "commands": [
+     "/sack"
+    ],
+    "menus": [
+     "bank"
+    ],
+    "lines": [
+     [
+      141,
+      "Moogle : 巧'll look after your items, kupo!1"
+     ]
+    ],
+    "right": "inventor",
+    "left": "bank",
+    "escapes": [
+     ""
+    ]
+   },
+   {
+    "commands": [
+     "/case"
+    ],
+    "menus": [
+     "bank"
+    ],
+    "lines": [
+     [
+      141,
+      "Moogle : 巧'll look after your items, kupo!1"
+     ]
+    ],
+    "right": "inventor",
+    "left": "bank",
+    "escapes": [
+     ""
+    ]
+   },
+   {
+    "commands": [
+     "/wardrobe"
+    ],
+    "menus": [
+     "bank"
+    ],
+    "lines": [
+     [
+      141,
+      "Moogle : 巧'll look after your items, kupo!1"
+     ]
+    ],
+    "right": "inventor",
+    "left": "bank",
+    "escapes": [
+     ""
+    ]
+   },
+   {
+    "commands": [
+     "/wardrobe2"
+    ],
+    "menus": [
+     "bank"
+    ],
+    "lines": [
+     [
+      141,
+      "Moogle : 巧'll look after your items, kupo!1"
+     ]
+    ],
+    "right": "inventor",
+    "left": "bank",
+    "escapes": [
+     ""
+    ]
+   },
+   {
+    "commands": [
+     "/recycle"
+    ],
+    "menus": [
+     "bank"
+    ],
+    "lines": [],
+    "right": "inventor",
+    "left": "bank",
+    "escapes": [
+     ""
+    ]
+   },
+   {
+    "commands": [
+     "/mailbox"
+    ],
+    "menus": [
+     "post1"
+    ],
+    "lines": [],
+    "right": "post1",
+    "left": "post1",
+    "escapes": [
+     ""
+    ]
+   }
+  ]
+ },
+ "native_rerun": {
+  "build": "The commit that adds this section; Minimum graphics, 30 FPS, UI Scale 1.0, Shadecheck at the same spots.",
+  "trials": "native-v207-storage-cmds (outdoors), native-v205-storage-mh-guest, native-v206-storage-mh-own",
+  "method": "Each line typed through the key driver; the input mode read after the line and after each key; frames after the line, after Right and after Left.",
+  "matched": [
+   "Outdoors, every command: window kind, title, count, Right and Left focus, inventory help line, greyed names, one Escape to the world, and the three refusals.",
+   "Arguments ignored; '/BANK' opens nothing and prints nothing.",
+   "Another character's Mog House: /bank and /storage refused with the other-house line; /locker read-only with the access line; /sack, /case, /wardrobe, /wardrobe2 and /recycle two-pane.",
+   "Own Mog House: /bank and /storage two-pane with 'Move an item to your Mog Safe'; /locker read-only with the access line.",
+   "The read-only detail strip sits above the chat log."
+  ],
+  "different": [
+   "The Moogle line in the own Mog House is not printed (kuluu-next-zdd.27.8).",
+   "/mailbox: Kuluu prints only the command error in both houses. The reference opens the Delivery Box in the own house and prints the other-house line first in another character's.",
+   "The Recycling Bin title is drawn whole and does not scroll.",
+   "A command cannot be typed while a storage window is open, so the close-window line is reachable only from a macro or the driver; it was not compared."
+  ],
+  "before": "native-v198 and v201/v202 (before the Mog House work): /bank and /storage opened in another character's Mog House; the read-only detail strip was hidden behind the chat log; an unworn item was white for the Mog Sack and the Recycling Bin."
+ }
+}

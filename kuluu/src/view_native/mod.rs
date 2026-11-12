@@ -578,7 +578,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     // (kuluu-next-5te.2) and present in every native profile.
     app.init_resource::<slash_commands::SlashCommandRegistry>()
         .add_plugins(slash_commands::PartyInteractionPlugin)
-        .add_plugins(slash_commands::SocialStatusPlugin);
+        .add_plugins(slash_commands::SocialStatusPlugin)
+        .add_plugins(slash_commands::StorageCommandsPlugin);
     // Feedback is presented in the frame its command ran, before the chat
     // panel reads the log.
     app.add_plugins(command_feedback::CommandFeedbackPlugin)
@@ -590,7 +591,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         );
     // The dispatcher writes these whether or not their plugins are selected.
     app.add_message::<command_feedback::CommandFeedbackEmitted>()
-        .add_message::<client_options::OptionCommandIssued>();
+        .add_message::<client_options::OptionCommandIssued>()
+        .add_message::<slash_commands::StorageCommandIssued>();
     app.add_plugins(client_options::OptionCommandsPlugin)
         .configure_sets(
             Update,

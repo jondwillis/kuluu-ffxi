@@ -147,7 +147,8 @@ pub use self_chat::*;
 // v71: ChatChannel::Area - the client's area line at zone entry.
 // v72: ChatChannel::ZoneMessage - speakerless zone dialog lines with their log mode.
 // v73: ChatChannel::ZoneMessage becomes GameMessage and also carries system messages.
-pub const PROTOCOL_VERSION: u32 = 73;
+// v74: SceneSnapshot.mh_guest - the Mog House belongs to another character.
+pub const PROTOCOL_VERSION: u32 = 74;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1111,6 +1112,12 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub mh_2f_unlocked: Option<bool>,
 
+    /// Whether the Mog House the player stands in belongs to another
+    /// character, from the self CharSync. Unknown after context loss until a
+    /// fresh local actor update.
+    #[serde(default)]
+    pub mh_guest: Option<bool>,
+
     /// `SubMapNumber` from 0x00A LOGIN (`PChar->loc.boundary`): the sub-area
     /// interior the server has the character standing in at zone-in, which the
     /// renderer's sub-area latch seeds from. `None` until a login lands.
@@ -1478,6 +1485,12 @@ impl SceneSnapshot {
     /// vendor/server/src/map/packets/s2c/0x00a_login.cpp
     pub fn self_in_mog_house(&self) -> bool {
         self.myroom.is_some()
+    }
+
+    /// Inside a Mog House that belongs to another character. An unknown
+    /// owner counts as the player's own.
+    pub fn self_in_another_mog_house(&self) -> bool {
+        self.self_in_mog_house() && self.mh_guest == Some(true)
     }
 }
 
@@ -2696,6 +2709,7 @@ mod tests {
                 sub_map: 0,
             }),
             mh_2f_unlocked: None,
+            mh_guest: None,
             sub_area: None,
             voyage: None,
             emote_jobs: None,
@@ -2908,7 +2922,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 73;
+        const VERSION: u32 = 74;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3338,6 +3352,7 @@ mod tests {
             "self_casting",
             "myroom",
             "mh_2f_unlocked",
+            "mh_guest",
             "sub_area",
             "voyage",
             "emote_jobs",
@@ -3519,7 +3534,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these

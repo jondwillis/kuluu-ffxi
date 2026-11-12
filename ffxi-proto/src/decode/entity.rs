@@ -908,6 +908,11 @@ pub struct CharSync {
     /// Expansion bit0, consumed for the local actor's Safe2 selection.
     /// `None` when the packet does not carry the flag.
     pub mh_2f_unlocked: Option<bool>,
+    /// Whether the Mog House the player stands in belongs to another
+    /// character. The trial server sent 1 there and 0 in the player's own
+    /// (docs/storage-command-observations.json). `None` when the packet
+    /// does not carry the byte.
+    pub mog_house_guest: Option<bool>,
 }
 
 impl CharSync {
@@ -915,6 +920,7 @@ impl CharSync {
     pub(crate) const SIZE: usize = 8;
 
     pub(crate) const MH_2F_UNLOCKED_OFFSET: usize = 0x23;
+    pub(crate) const MOG_HOUSE_GUEST_OFFSET: usize = 0x1C;
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
         if body.len() < Self::SIZE {
@@ -924,6 +930,7 @@ impl CharSync {
             targid: u16::from_le_bytes(body[2..4].try_into().unwrap()),
             id: u32::from_le_bytes(body[4..8].try_into().unwrap()),
             mh_2f_unlocked: body.get(Self::MH_2F_UNLOCKED_OFFSET).map(|&b| b & 1 != 0),
+            mog_house_guest: body.get(Self::MOG_HOUSE_GUEST_OFFSET).map(|&b| b != 0),
         })
     }
 }
@@ -1877,6 +1884,29 @@ mod char_sync_tests {
             sync.mh_2f_unlocked, None,
             "minimal body does not reach the 2F byte"
         );
+    }
+
+    /// The two bodies the trial server sent Shadecheck at entry: inside
+    /// another character's Mog House, then inside its own.
+    #[test]
+    fn char_sync_reads_the_mog_house_guest_byte() {
+        let decode = |hex: &str| {
+            let body: Vec<u8> = (0..hex.len())
+                .step_by(2)
+                .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+                .collect();
+            CharSync::decode(&body).unwrap()
+        };
+        let guest =
+            decode("020900040700000000000000000000000000000000000000000000000100000000010000");
+        let own =
+            decode("020900040700000000000000000000000000000000000000000000000000000000010000");
+        assert_eq!((guest.id, guest.targid), (7, 0x0400));
+        assert_eq!(guest.mog_house_guest, Some(true));
+        assert_eq!(own.mog_house_guest, Some(false));
+        let mut short = vec![0u8; 8];
+        short[0] = CharSync::SUB_TYPE;
+        assert_eq!(CharSync::decode(&short).unwrap().mog_house_guest, None);
     }
 
     #[test]

@@ -12,6 +12,7 @@ use bevy::text::LineHeight;
 use bevy::ui_widgets::Button;
 use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 
+use super::catalogue_layout::{CatalogueChatAnchor, CatalogueLayoutPlugin};
 use super::chrome::menu_frame;
 use super::detail_badges::DetailBadges;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
@@ -88,10 +89,21 @@ pub enum StoragePane {
     Inventory,
 }
 
+/// How the storage window was reached. A typed container command opens the
+/// window alone: no container list beside it, and cancel returns to the world
+/// (docs/storage-command-observations.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum StorageOrigin {
+    #[default]
+    Selector,
+    Command,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StorageView {
     pub container: u8,
     pub caption: String,
+    pub origin: StorageOrigin,
     pub composition: StorageComposition,
     pub focused: StoragePane,
     pub storage: Vec<InventoryItem>,
@@ -105,6 +117,15 @@ pub struct StorageView {
 }
 
 impl StorageView {
+    /// Whether an inventory item can move into this container. The reference
+    /// greys every inventory name for a container of capacity 0 and for the
+    /// Recycling Bin (docs/storage-command-observations.json). A full
+    /// container of nonzero capacity was not observed.
+    fn accepts_items(&self) -> bool {
+        self.storage_capacity != 0
+            && self.container != ffxi_proto::map::container::LOC_RECYCLEBIN
+    }
+
     fn rows(&self, pane: StoragePane) -> (&[InventoryItem], usize, usize) {
         match pane {
             StoragePane::Storage => (&self.storage, self.storage_cursor, self.storage_start),
@@ -166,6 +187,9 @@ impl Plugin for ViewHousePresentationPlugin {
     fn build(&self, app: &mut App) {
         captions::install(app);
         pointer::install(app);
+        if !app.is_plugin_added::<CatalogueLayoutPlugin>() {
+            app.add_plugins(CatalogueLayoutPlugin);
+        }
         app.insert_resource(ViewHousePresentationAvailable)
             .init_resource::<ViewHouseScreen>()
             .init_resource::<ItemDatRoot>()
@@ -474,10 +498,21 @@ fn owned_projection<'a>(
         .then_some((projection, level.cursor))
 }
 
+/// Where the read-only window's detail strip rests: on the chat log while
+/// the log shows, else at the screen's lower margin. The reference draws it
+/// in both places (docs/storage-command-observations.json).
+fn read_only_detail_bottom(anchor: &CatalogueChatAnchor) -> f32 {
+    anchor
+        .geometry
+        .and_then(|chat| Some(chat.viewport.y - chat.exposed_top? + 2.0))
+        .unwrap_or(16.0)
+}
+
 fn update_surface(
     screen: Res<ViewHouseScreen>,
     mode: Option<Res<InputMode>>,
     dynamic: Option<Res<DynamicMenu>>,
+    chat: Res<CatalogueChatAnchor>,
     mut surfaces: Query<(&Surface, &mut Node), Without<ContainerRow>>,
     mut rows: Query<(&mut ContainerRow, &mut Node), Without<Surface>>,
     mut labels: Query<(&ContainerLabel, &mut Text, &mut TextColor, &mut TextFont)>,
@@ -493,14 +528,21 @@ fn update_surface(
             }
             Surface::Containers => {
                 projection.is_some()
-                    && view.is_none_or(|v| v.composition == StorageComposition::ReadOnly)
+                    && view.is_none_or(|v| {
+                        v.composition == StorageComposition::ReadOnly
+                            && v.origin == StorageOrigin::Selector
+                    })
             }
         };
         node.display = if show { Display::Flex } else { Display::None };
         if matches!(surface, Surface::Detail) {
             let bank = view.is_some_and(|v| v.composition == StorageComposition::Bank);
             node.top = if bank { Val::Px(240.0) } else { Val::Auto };
-            node.bottom = if bank { Val::Auto } else { Val::Px(16.0) };
+            node.bottom = if bank {
+                Val::Auto
+            } else {
+                Val::Px(read_only_detail_bottom(&chat))
+            };
         }
     }
     for (mut row, mut node) in &mut rows {
@@ -613,8 +655,11 @@ fn update_rows(
                     .unwrap_or_else(|| format!("Item #{}", item.item_no))
             })
             .unwrap_or_default();
+        let blocked = tag.pane == StoragePane::Inventory
+            && active.is_some_and(|view| !view.accepts_items());
         color.0 = if item.is_some_and(|item| {
-            item.unselectable
+            blocked
+                || item.unselectable
                 || (tag.pane == StoragePane::Inventory
                     && scene
                         .as_ref()
@@ -893,6 +938,7 @@ mod tests {
             active: Some(StorageView {
                 container: 1,
                 caption: "Mog Safe".into(),
+                origin: StorageOrigin::Selector,
                 composition: StorageComposition::ReadOnly,
                 focused: StoragePane::Storage,
                 storage: vec![item()],
@@ -1120,6 +1166,90 @@ mod tests {
                 let mut details = world.query_filtered::<&Text, With<DetailText>>();
                 assert!(details.iter(world).all(|text| text.0.is_empty()));
             }
+        }
+    }
+
+    /// A read-only window keeps the container list beside it only when the
+    /// list opened it.
+    #[test]
+    fn a_command_opened_window_draws_no_container_list() {
+        let mut app = presented_app(true);
+        let containers_shown = |app: &mut App| {
+            let world = app.world_mut();
+            let mut surfaces = world.query::<(&Surface, &Node)>();
+            surfaces.iter(world).any(|(surface, node)| {
+                matches!(surface, Surface::Containers) && node.display == Display::Flex
+            })
+        };
+        assert!(containers_shown(&mut app));
+        {
+            let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+            screen.active.as_mut().unwrap().origin = StorageOrigin::Command;
+            screen.revision += 1;
+        }
+        app.update();
+        assert!(!containers_shown(&mut app));
+    }
+
+    #[test]
+    fn the_read_only_detail_strip_rests_on_an_exposed_chat_log() {
+        use super::super::catalogue_layout::CatalogueChatGeometry;
+        let mut anchor = CatalogueChatAnchor::default();
+        assert_eq!(read_only_detail_bottom(&anchor), 16.0);
+        anchor.geometry = Some(CatalogueChatGeometry {
+            viewport: Vec2::new(1280.0, 720.0),
+            exposed_top: None,
+            collapsed_bottom: 704.0,
+        });
+        assert_eq!(read_only_detail_bottom(&anchor), 16.0);
+        anchor.geometry.as_mut().unwrap().exposed_top = Some(540.0);
+        assert_eq!(read_only_detail_bottom(&anchor), 182.0);
+    }
+
+    /// An inventory name is grey when the open container cannot take it.
+    #[test]
+    fn inventory_names_are_grey_for_a_container_that_takes_no_item() {
+        for (container, capacity, grey) in [
+            (6, 0, true),
+            (7, 80, false),
+            (ffxi_proto::map::container::LOC_RECYCLEBIN, 10, true),
+        ] {
+            let mut app = presented_app(true);
+            let carried = InventoryItem {
+                container: 0,
+                ..item()
+            };
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .containers
+                .push(kuluu_snapshot::ContainerView {
+                    id: 0,
+                    capacity: 30,
+                    items: vec![carried.clone()],
+                });
+            {
+                let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+                let view = screen.active.as_mut().unwrap();
+                view.container = container;
+                view.composition = StorageComposition::Bank;
+                view.storage = Vec::new();
+                view.storage_capacity = capacity;
+                view.inventory = vec![carried];
+                screen.revision += 1;
+            }
+            app.update();
+            let world = app.world_mut();
+            let mut labels = world.query::<(&RowLabel, &TextColor)>();
+            let (_, color) = labels
+                .iter(world)
+                .find(|(tag, _)| tag.pane == StoragePane::Inventory && tag.slot == 0)
+                .unwrap();
+            assert_eq!(
+                color.0,
+                if grey { theme::MUTED } else { theme::TEXT },
+                "container {container}"
+            );
         }
     }
 

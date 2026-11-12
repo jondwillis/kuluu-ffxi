@@ -2807,6 +2807,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::AbilityRecastsUpdated { .. } => (),
         AgentEvent::JobInfoUpdated { .. } => (),
         AgentEvent::MogHouse2fUnlockUpdated { .. } => (),
+        AgentEvent::MogHouseGuestUpdated { .. } => (),
         AgentEvent::StorageAccessUpdated { .. } => (),
         AgentEvent::TreasurePoolUpdated { .. } => (),
         AgentEvent::TreasurePoolCleared { .. } => (),

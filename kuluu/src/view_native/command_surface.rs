@@ -212,12 +212,20 @@ pub mod basic_message {
 /// builds. The reference printed each for the state its name gives
 /// (docs/command-feedback-observations.json, docs/command-sweep-20261111.json).
 pub mod error_message {
+    /// "You must close the currently open window to use that command."
+    pub const CLOSE_OPEN_WINDOW: u16 = 69;
     /// "You cannot use that command while healing."
     pub const WHILE_HEALING: u16 = 81;
     /// "You can only use that command during battle."
     pub const ONLY_DURING_BATTLE: u16 = 82;
     /// "You cannot perform that action while sitting."
     pub const WHILE_SITTING: u16 = 160;
+    /// "That cannot be used right now."
+    pub const CANNOT_USE_NOW: u16 = 168;
+    /// "You do not currently have access to a Mog Locker."
+    pub const NO_MOG_LOCKER_ACCESS: u16 = 182;
+    /// "You cannot use that command inside another character's Mog House."
+    pub const ANOTHER_MOG_HOUSE: u16 = 188;
 }
 
 /// The chat mode of both command error lines

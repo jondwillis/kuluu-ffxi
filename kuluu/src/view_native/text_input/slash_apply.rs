@@ -711,6 +711,9 @@ pub(super) fn apply_slash_outcome(
         SlashOutcome::ClientOption(request) => {
             slash_writers.option_commands.write(OptionCommandIssued(request));
         }
+        SlashOutcome::OpenStorage(request) => {
+            slash_writers.storage_commands.write(request);
+        }
         SlashOutcome::SetDrawDistance(op) => {
             use crate::view_native::slash_commands::DrawDistanceOp;
             match op {

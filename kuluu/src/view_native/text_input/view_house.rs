@@ -12,15 +12,18 @@ use kuluu_render::hud::menu_navigation::{
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
 use kuluu_render::hud::view_house::{
-    StorageComposition, StoragePane, StorageView, ViewHouseItemIdentity,
+    StorageComposition, StorageOrigin, StoragePane, StorageView, ViewHouseItemIdentity,
     ViewHousePresentationAvailable, ViewHouseRowHovered, ViewHouseRowPressed,
     ViewHouseRowSelection, ViewHouseScreen,
 };
 use kuluu_render::{Action, Bindings, InputMode, MenuKind, SceneState};
 use kuluu_snapshot::{InventoryItem, SceneSnapshot, Stage};
 
-use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction, ProviderMenuBridge};
 use super::{KeyEventStreams, WorldKeyClaims};
+use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
+use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+use crate::view_native::slash_commands::StorageCommandIssued;
 use crate::view_native::{input::handle_input_system, AppPhase};
 
 const OWNER: MenuProviderId = MenuProviderId("native-view-house");
@@ -30,27 +33,141 @@ const VISIBLE_ROWS: usize = 10;
 #[derive(Clone, Copy)]
 struct Container {
     id: u8,
+    /// The row in the container list.
     label: &'static str,
+    /// The storage window's title, which abbreviates some labels.
+    title: &'static str,
     help: &'static str,
+    /// The help line while the inventory pane has focus. The install's Mog
+    /// Safe sentence has no full stop.
+    move_help: &'static str,
 }
 
 const CONTAINERS: [Container; 15] = [
-    Container { id: 1, label: "Mog Safe", help: "View content of Mog Safe. Items can only be removed or stored when inside your Mog House or Rent-a-Room." },
-    Container { id: 9, label: "Mog Safe 2", help: "View content of Mog Safe. Items can only be removed or stored when inside your Mog House." },
-    Container { id: 2, label: "Storage", help: "View content of Storage. Items can only be removed or stored when inside your Mog House." },
-    Container { id: 4, label: "Mog Locker", help: "View content of Mog Locker. Items can only be removed or stored when inside your Mog House." },
-    Container { id: 5, label: "Mog Satchel", help: "Remove or store items in your Mog Satchel." },
-    Container { id: 6, label: "Mog Sack", help: "Remove or store items in your Mog Sack." },
-    Container { id: 7, label: "Mog Case", help: "Remove or store items in your Mog Case." },
-    Container { id: 8, label: "Mog Wardrobe", help: "Remove or store items in your Mog Wardrobe." },
-    Container { id: 10, label: "Mog Wardrobe 2", help: "Remove or store items in your second Mog Wardrobe." },
-    Container { id: 11, label: "Mog Wardrobe 3", help: "Remove or store items in your third Mog Wardrobe." },
-    Container { id: 12, label: "Mog Wardrobe 4", help: "Remove or store items in your fourth Mog Wardrobe." },
-    Container { id: 13, label: "Mog Wardrobe 5", help: "Remove or store items in your fifth Mog Wardrobe." },
-    Container { id: 14, label: "Mog Wardrobe 6", help: "Remove or store items in your sixth Mog Wardrobe." },
-    Container { id: 15, label: "Mog Wardrobe 7", help: "Remove or store items in your seventh Mog Wardrobe." },
-    Container { id: 16, label: "Mog Wardrobe 8", help: "Remove or store items in your eighth Mog Wardrobe." },
+    Container {
+        id: 1,
+        label: "Mog Safe",
+        title: "Mog Safe",
+        help: "View content of Mog Safe. Items can only be removed or stored when inside your Mog House or Rent-a-Room.",
+        move_help: "Move an item to your Mog Safe",
+    },
+    Container {
+        id: 9,
+        label: "Mog Safe 2",
+        title: "Safe 2",
+        help: "View content of Mog Safe. Items can only be removed or stored when inside your Mog House.",
+        move_help: "Move an item to your Mog Safe 2.",
+    },
+    Container {
+        id: 2,
+        label: "Storage",
+        title: "Storage",
+        help: "View content of Storage. Items can only be removed or stored when inside your Mog House.",
+        move_help: "Move an item to your Storage.",
+    },
+    Container {
+        id: 4,
+        label: "Mog Locker",
+        title: "Locker",
+        help: "View content of Mog Locker. Items can only be removed or stored when inside your Mog House.",
+        move_help: "Move an item to your Mog Locker.",
+    },
+    Container {
+        id: 5,
+        label: "Mog Satchel",
+        title: "Satchel",
+        help: "Remove or store items in your Mog Satchel.",
+        move_help: "Move an item to your Mog Satchel.",
+    },
+    Container {
+        id: 6,
+        label: "Mog Sack",
+        title: "Mog Sack",
+        help: "Remove or store items in your Mog Sack.",
+        move_help: "Move an item to your Mog Sack.",
+    },
+    Container {
+        id: 7,
+        label: "Mog Case",
+        title: "Mog Case",
+        help: "Remove or store items in your Mog Case.",
+        move_help: "Move an item to your Mog Case.",
+    },
+    Container {
+        id: 8,
+        label: "Mog Wardrobe",
+        title: "M.Ward.",
+        help: "Remove or store items in your Mog Wardrobe.",
+        move_help: "Move an item to your Mog Wardrobe.",
+    },
+    Container {
+        id: 10,
+        label: "Mog Wardrobe 2",
+        title: "M.Ward. 2",
+        help: "Remove or store items in your second Mog Wardrobe.",
+        move_help: "Move an item to your Mog Wardrobe 2.",
+    },
+    Container {
+        id: 11,
+        label: "Mog Wardrobe 3",
+        title: "M.Ward. 3",
+        help: "Remove or store items in your third Mog Wardrobe.",
+        move_help: "Move an item to your Mog Wardrobe 3.",
+    },
+    Container {
+        id: 12,
+        label: "Mog Wardrobe 4",
+        title: "M.Ward. 4",
+        help: "Remove or store items in your fourth Mog Wardrobe.",
+        move_help: "Move an item to your Mog Wardrobe 4.",
+    },
+    Container {
+        id: 13,
+        label: "Mog Wardrobe 5",
+        title: "M.Ward. 5",
+        help: "Remove or store items in your fifth Mog Wardrobe.",
+        move_help: "Move an item to your Mog Wardrobe 5.",
+    },
+    Container {
+        id: 14,
+        label: "Mog Wardrobe 6",
+        title: "M.Ward. 6",
+        help: "Remove or store items in your sixth Mog Wardrobe.",
+        move_help: "Move an item to your Mog Wardrobe 6.",
+    },
+    Container {
+        id: 15,
+        label: "Mog Wardrobe 7",
+        title: "M.Ward. 7",
+        help: "Remove or store items in your seventh Mog Wardrobe.",
+        move_help: "Move an item to your Mog Wardrobe 7.",
+    },
+    Container {
+        id: 16,
+        label: "Mog Wardrobe 8",
+        title: "M.Ward. 8",
+        help: "Remove or store items in your eighth Mog Wardrobe.",
+        move_help: "Move an item to your Mog Wardrobe 8.",
+    },
 ];
+
+/// The Recycling Bin has a command and no row in the container list. The
+/// reference shows no help line for its inventory pane.
+const RECYCLE_BIN: Container = Container {
+    id: ffxi_proto::map::container::LOC_RECYCLEBIN,
+    label: "Recycling Bin",
+    title: "Recycling Bin",
+    help: "",
+    move_help: "",
+};
+
+fn container(id: u8) -> Option<Container> {
+    CONTAINERS
+        .iter()
+        .chain(std::iter::once(&RECYCLE_BIN))
+        .find(|entry| entry.id == id)
+        .copied()
+}
 
 pub struct ViewHouseMenuPlugin;
 
@@ -71,6 +188,8 @@ impl Plugin for ViewHouseMenuPlugin {
             .init_resource::<ViewHouseRuntime>()
             .init_resource::<WorldKeyClaims>()
             .add_message::<ProviderMenuAction>()
+            .add_message::<StorageCommandIssued>()
+            .add_message::<CommandFeedbackEmitted>()
             .add_message::<ViewHouseRowHovered>()
             .add_message::<ViewHouseRowPressed>();
         app.world_mut()
@@ -90,6 +209,13 @@ impl Plugin for ViewHouseMenuPlugin {
             storage_keys
                 .after(handle_input_system)
                 .before(super::text_input_system)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(
+            Update,
+            open_from_command
+                .after(super::text_input_system)
+                .before(CommandFeedbackSet)
                 .run_if(in_state(AppPhase::InGame)),
         )
         .add_systems(
@@ -221,7 +347,8 @@ fn storage_view(
     });
     Some(StorageView {
         container: container.id,
-        caption: container.label.into(),
+        caption: container.title.into(),
+        origin: StorageOrigin::Selector,
         composition: composition(snapshot, container.id),
         focused: StoragePane::Storage,
         storage: items(snapshot, container.id)?,
@@ -255,7 +382,7 @@ fn clamp_start(cursor: usize, start: usize) -> usize {
 #[allow(clippy::too_many_arguments)]
 fn reconcile(
     scene: Res<SceneState>,
-    mode: Res<InputMode>,
+    mut mode: ResMut<InputMode>,
     root: Option<Res<ItemDatRoot>>,
     presenter: Option<Res<ViewHousePresentationAvailable>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
@@ -303,11 +430,14 @@ fn reconcile(
         return;
     }
     if let Some(previous) = screen.active.as_ref() {
-        let next = CONTAINERS
-            .iter()
-            .find(|entry| entry.id == previous.container)
-            .and_then(|container| storage_view(snapshot, *container, &sort.as_ref()?.order));
+        let next = container(previous.container)
+            .and_then(|container| storage_view(snapshot, container, &sort.as_ref()?.order));
+        // A command window has no container list to fall back to.
+        if next.is_none() && previous.origin == StorageOrigin::Command {
+            *mode = InputMode::World;
+        }
         let next = next.map(|mut next| {
+            next.origin = previous.origin;
             next.focused = if next.composition == StorageComposition::Bank {
                 previous.focused
             } else {
@@ -344,11 +474,14 @@ fn publish(
     let (title, counter, active_help) = active
         .map(|view| {
             if view.focused == StoragePane::Inventory {
-                let suffix = if view.container == 7 { "." } else { "" };
                 (
                     "Items".into(),
                     Some((view.inventory.len(), usize::from(view.inventory_capacity))),
-                    Some(format!("Move an item to your {}{suffix}", view.caption)),
+                    Some(
+                        container(view.container)
+                            .map(|entry| entry.move_help.to_owned())
+                            .unwrap_or_default(),
+                    ),
                 )
             } else {
                 (
@@ -438,6 +571,7 @@ fn open_container(
     mut runtime: ResMut<ViewHouseRuntime>,
     sort: Option<Res<SortOptions>>,
     mut screen: ResMut<ViewHouseScreen>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     for action in actions.read() {
         let Some(sort) = sort.as_ref() else { continue };
@@ -473,9 +607,120 @@ fn open_container(
         if let Some(view) = storage_view(&scene.snapshot, *container, &sort.order) {
             // Conservative native scope: only a successfully opened child updates retained container memory.
             runtime.remembered_container = Some(container.id);
+            if let Some(notice) = locker_notice(&scene.snapshot, container.id) {
+                feedback.write(CommandFeedbackEmitted(notice));
+            }
             screen.active = Some(view);
             bump(&mut screen);
         }
+    }
+}
+
+/// The line the reference prints as the Mog Locker opens inside a Mog House
+/// without a lease; the window still opens read-only. Outdoors it prints
+/// nothing (docs/storage-opening-feedback-observations.json).
+fn locker_notice(snapshot: &SceneSnapshot, container: u8) -> Option<CommandFeedback> {
+    let leased = snapshot
+        .storage_access
+        .as_ref()
+        .is_some_and(|facts| facts.locker_access);
+    (container == ffxi_proto::map::container::LOC_MOGLOCKER
+        && snapshot.self_in_mog_house()
+        && !leased)
+        .then(|| {
+            CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::NO_MOG_LOCKER_ACCESS,
+            )
+        })
+}
+
+/// What a container command prints instead of opening its window, when the
+/// character cannot use the container here.
+fn command_refusal(
+    snapshot: &SceneSnapshot,
+    container: Container,
+    line: &str,
+) -> Option<CommandFeedback> {
+    use ffxi_proto::map::container::{LOC_MOGSAFE, LOC_MOGSAFE2, LOC_MOGSATCHEL, LOC_STORAGE};
+    if !selectable(snapshot, container) {
+        return Some(match container.id {
+            LOC_MOGSATCHEL => CommandFeedback::CommandError {
+                echo: line.to_owned(),
+            },
+            LOC_MOGSAFE2 => CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::CANNOT_USE_NOW,
+            ),
+            _ => CommandFeedback::Silent,
+        });
+    }
+    // The reference refused the Mog Safe and Storage in another character's
+    // Mog House. An unlocked Mog Safe 2 was not observed there; it is refused
+    // with them.
+    (matches!(container.id, LOC_MOGSAFE | LOC_MOGSAFE2 | LOC_STORAGE)
+        && snapshot.self_in_another_mog_house())
+    .then(|| {
+        CommandFeedback::game_message(MessageResource::Errors, error_message::ANOTHER_MOG_HOUSE)
+    })
+}
+
+/// Answers a typed container command: opens the window alone, or prints the
+/// reference's refusal (docs/storage-command-observations.json). While any
+/// other mode holds the input it prints the close-window line, which the
+/// reference was observed to print with a storage window open.
+#[allow(clippy::too_many_arguments)]
+fn open_from_command(
+    mut issued: MessageReader<StorageCommandIssued>,
+    scene: Res<SceneState>,
+    sort: Option<Res<SortOptions>>,
+    bridge: ProviderMenuBridge,
+    runtime: Res<ViewHouseRuntime>,
+    mut mode: ResMut<InputMode>,
+    mut screen: ResMut<ViewHouseScreen>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
+) {
+    for request in issued.read() {
+        let Some(container) = container(request.container) else {
+            continue;
+        };
+        if !matches!(*mode, InputMode::World) {
+            feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::CLOSE_OPEN_WINDOW,
+            )));
+            continue;
+        }
+        let snapshot = &scene.snapshot;
+        let drawable = runtime.available && !runtime.suppress_keys && ready(snapshot);
+        if let Some(refusal) = command_refusal(snapshot, container, &request.line)
+            .filter(|_| drawable)
+        {
+            feedback.write(CommandFeedbackEmitted(refusal));
+            continue;
+        }
+        let opened = sort
+            .as_ref()
+            .filter(|_| drawable)
+            .and_then(|sort| storage_view(snapshot, container, &sort.order))
+            .zip(bridge.open_direct(MenuKind::Provided {
+                route: ROUTE,
+                page: MenuPageId::ROOT,
+            }));
+        let Some((mut view, next)) = opened else {
+            tracing::warn!(
+                container = container.id,
+                "storage command: the window cannot open yet"
+            );
+            continue;
+        };
+        if let Some(notice) = locker_notice(snapshot, container.id) {
+            feedback.write(CommandFeedbackEmitted(notice));
+        }
+        view.origin = StorageOrigin::Command;
+        *mode = next;
+        screen.active = Some(view);
+        bump(&mut screen);
     }
 }
 
@@ -519,7 +764,7 @@ fn navigate_storage(
 
 fn storage_keys(
     mut events: KeyEventStreams,
-    mode: Res<InputMode>,
+    mut mode: ResMut<InputMode>,
     bindings: Res<Bindings>,
     runtime: Res<ViewHouseRuntime>,
     cutscene: Option<Res<kuluu_render::cutscene::CutsceneMode>>,
@@ -547,6 +792,11 @@ fn storage_keys(
         if let Some(view) = screen.active.as_mut().filter(|_| active) {
             let before = view.clone();
             if navigate_storage(view, &key, &bindings) {
+                // A command window closes to the world; one opened from the
+                // container list returns to the list.
+                if view.origin == StorageOrigin::Command {
+                    *mode = InputMode::World;
+                }
                 screen.active = None;
                 bump(&mut screen);
             } else if screen.active.as_ref() != Some(&before) {
@@ -748,7 +998,9 @@ mod tests {
 
     fn retention_app() -> (App, std::path::PathBuf) {
         let (mut app, path) = policy_app(snapshot(false, true));
-        app.add_message::<ProviderMenuAction>().add_systems(
+        app.add_message::<ProviderMenuAction>()
+            .add_message::<CommandFeedbackEmitted>()
+            .add_systems(
             Update,
             (restore_container_selection, open_container, publish)
                 .chain()
@@ -807,6 +1059,310 @@ mod tests {
             route: ROUTE,
             page: MenuPageId::ROOT,
         });
+    }
+
+    /// A world-mode app with the command reader and the storage keys.
+    fn command_app(data: SceneSnapshot) -> (App, std::path::PathBuf) {
+        let (mut app, path) = policy_app(data);
+        app.insert_resource(InputMode::World)
+            .insert_resource(Bindings::default())
+            .init_resource::<WorldKeyClaims>()
+            .add_message::<KeyboardInput>()
+            .add_message::<crate::view_native::gamepad_input::PadKeyEvent>()
+            .add_message::<StorageCommandIssued>()
+            .add_message::<CommandFeedbackEmitted>()
+            .add_systems(
+                Update,
+                (storage_keys, open_from_command)
+                    .chain()
+                    .before(MenuNavigationSet::Providers),
+            );
+        // The first frame establishes availability and publishes the page.
+        app.update();
+        (app, path)
+    }
+
+    fn issue(app: &mut App, container: u8, line: &str) -> Vec<CommandFeedback> {
+        app.world_mut().write_message(StorageCommandIssued {
+            container,
+            line: line.into(),
+        });
+        app.update();
+        app.world_mut()
+            .resource_mut::<Messages<CommandFeedbackEmitted>>()
+            .drain()
+            .map(|emitted| emitted.0)
+            .collect()
+    }
+
+    fn press(app: &mut App, logical_key: Key, key_code: KeyCode) {
+        app.world_mut().write_message(KeyboardInput {
+            key_code,
+            logical_key,
+            state: bevy::input::ButtonState::Pressed,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+    }
+
+    fn help_line(app: &App) -> String {
+        app.world()
+            .resource::<MenuProviders>()
+            .projection(ROUTE, MenuPageId::ROOT)
+            .unwrap()
+            .rows[0]
+            .help
+            .clone()
+    }
+
+    #[test]
+    fn a_container_command_opens_the_window_alone_and_cancel_returns_to_the_world() {
+        let (mut app, path) = command_app(six_item_snapshot());
+        assert!(issue(&mut app, 6, "/sack").is_empty());
+        assert!(owns_mode(app.world().resource::<InputMode>()));
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        assert_eq!(stack.levels.len(), 1, "the window has no parent menu");
+        {
+            let view = app.world().resource::<ViewHouseScreen>().active.clone().unwrap();
+            assert_eq!(view.origin, StorageOrigin::Command);
+            assert_eq!(view.composition, StorageComposition::Bank);
+            assert_eq!(view.caption, "Mog Sack");
+        }
+        assert_eq!(
+            app.world().resource::<ViewHouseRuntime>().remembered_container,
+            None,
+            "a command leaves the container list's memory alone"
+        );
+        press(&mut app, Key::ArrowRight, KeyCode::ArrowRight);
+        assert_eq!(help_line(&app), "Move an item to your Mog Sack.");
+        assert_eq!(
+            app.world()
+                .resource::<ViewHouseScreen>()
+                .active
+                .as_ref()
+                .unwrap()
+                .origin,
+            StorageOrigin::Command,
+            "a refreshed view keeps its origin"
+        );
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn house_containers_open_read_only_outdoors_with_the_window_titles() {
+        for (container, title, count) in [
+            (1, "Mog Safe", (0, 50)),
+            (4, "Locker", (0, 0)),
+            (2, "Storage", (0, 0)),
+            (8, "M.Ward.", (0, 80)),
+            (10, "M.Ward. 2", (0, 80)),
+            (17, "Recycling Bin", (0, 80)),
+        ] {
+            let (mut app, path) = command_app(snapshot(false, false));
+            assert!(issue(&mut app, container, "/x").is_empty(), "{title}");
+            let view = app.world().resource::<ViewHouseScreen>().active.clone().unwrap();
+            assert_eq!(
+                view.composition,
+                if container <= 4 {
+                    StorageComposition::ReadOnly
+                } else {
+                    StorageComposition::Bank
+                },
+                "{title}"
+            );
+            let projection = app
+                .world()
+                .resource::<MenuProviders>()
+                .projection(ROUTE, MenuPageId::ROOT)
+                .unwrap();
+            assert_eq!(projection.title, title);
+            assert_eq!(projection.presentation.counter, Some(count), "{title}");
+            press(&mut app, Key::ArrowRight, KeyCode::ArrowRight);
+            if container == 17 {
+                assert_eq!(help_line(&app), "", "the Recycling Bin has no help line");
+            }
+            std::fs::remove_dir_all(path).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_missing_satchel_and_a_locked_second_safe_print_their_own_refusals() {
+        let (mut app, path) = command_app(snapshot(false, false));
+        assert_eq!(
+            issue(&mut app, 5, "/satchel"),
+            vec![CommandFeedback::CommandError {
+                echo: "/satchel".into()
+            }]
+        );
+        assert_eq!(
+            issue(&mut app, 9, "/bank2"),
+            vec![CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::CANNOT_USE_NOW
+            )]
+        );
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        std::fs::remove_dir_all(path).unwrap();
+
+        let (mut app, path) = command_app(snapshot(false, true));
+        assert!(issue(&mut app, 5, "/satchel").is_empty());
+        assert_eq!(
+            app.world()
+                .resource::<ViewHouseScreen>()
+                .active
+                .as_ref()
+                .unwrap()
+                .caption,
+            "Satchel"
+        );
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn a_second_command_with_a_window_open_prints_the_close_window_line() {
+        let (mut app, path) = command_app(snapshot(false, true));
+        assert!(issue(&mut app, 7, "/case").is_empty());
+        assert_eq!(
+            issue(&mut app, 6, "/sack"),
+            vec![CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::CLOSE_OPEN_WINDOW
+            )]
+        );
+        assert_eq!(
+            app.world()
+                .resource::<ViewHouseScreen>()
+                .active
+                .as_ref()
+                .unwrap()
+                .container,
+            7
+        );
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn another_characters_mog_house_refuses_the_house_containers() {
+        let mut data = snapshot(true, true);
+        data.mh_guest = Some(true);
+        let (mut app, path) = command_app(data);
+        let refusal = vec![CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::ANOTHER_MOG_HOUSE,
+        )];
+        for (container, line) in [(1, "/bank"), (2, "/storage"), (9, "/bank2")] {
+            assert_eq!(issue(&mut app, container, line), refusal, "{line}");
+            assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        }
+        assert!(issue(&mut app, 6, "/sack").is_empty());
+        assert_eq!(
+            app.world()
+                .resource::<ViewHouseScreen>()
+                .active
+                .as_ref()
+                .unwrap()
+                .composition,
+            StorageComposition::Bank
+        );
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn the_own_mog_house_opens_the_safe_for_transfers() {
+        let mut data = snapshot(true, false);
+        data.mh_guest = Some(false);
+        let (mut app, path) = command_app(data);
+        assert!(issue(&mut app, 1, "/bank").is_empty());
+        assert_eq!(
+            app.world()
+                .resource::<ViewHouseScreen>()
+                .active
+                .as_ref()
+                .unwrap()
+                .composition,
+            StorageComposition::Bank
+        );
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    /// The Locker opens in each case; only a Mog House without a lease adds
+    /// the access line.
+    #[test]
+    fn the_locker_without_a_lease_prints_its_notice_inside_a_mog_house_only() {
+        let notice = vec![CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::NO_MOG_LOCKER_ACCESS,
+        )];
+        for (inside, leased, expected) in [
+            (false, false, Vec::new()),
+            (true, false, notice.clone()),
+            (true, true, Vec::new()),
+        ] {
+            let (mut app, path) = command_app(snapshot(inside, leased));
+            assert_eq!(issue(&mut app, 4, "/locker"), expected, "{inside} {leased}");
+            let view = app.world().resource::<ViewHouseScreen>().active.clone().unwrap();
+            assert_eq!(
+                view.composition,
+                if leased {
+                    StorageComposition::Bank
+                } else {
+                    StorageComposition::ReadOnly
+                }
+            );
+            std::fs::remove_dir_all(path).unwrap();
+        }
+    }
+
+    /// The window cannot be drawn without its presenter, so nothing opens and
+    /// the input stays with the world.
+    #[test]
+    fn a_command_without_the_presenter_opens_nothing() {
+        let (mut app, path) = command_app(snapshot(false, true));
+        app.world_mut()
+            .remove_resource::<ViewHousePresentationAvailable>();
+        app.update();
+        assert!(issue(&mut app, 7, "/case").is_empty());
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    /// A command window that loses its container has no list to return to.
+    #[test]
+    fn a_command_window_whose_container_goes_away_returns_to_the_world() {
+        let (mut app, path) = command_app(snapshot(false, true));
+        assert!(issue(&mut app, 5, "/satchel").is_empty());
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .storage_access
+            .as_mut()
+            .unwrap()
+            .satchel_selectable = false;
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        std::fs::remove_dir_all(path).unwrap();
     }
 
     #[test]
@@ -1542,6 +2098,7 @@ mod tests {
                 })
                 .insert_resource(ViewHouseScreen::default())
                 .add_message::<ProviderMenuAction>()
+                .add_message::<CommandFeedbackEmitted>()
                 .add_systems(Update, open_container);
             app.world_mut().write_message(action);
             app.update();

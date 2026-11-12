@@ -721,6 +721,11 @@ pub struct SessionState {
     #[serde(default)]
     pub mh_2f_unlocked: Option<bool>,
 
+    /// Whether the Mog House belongs to another character, from the self
+    /// 0x067 CharSync; `None` until one lands.
+    #[serde(default)]
+    pub mh_guest: Option<bool>,
+
     #[serde(default)]
     pub storage_access: Option<kuluu_snapshot::StorageAccessFacts>,
 
@@ -1898,6 +1903,7 @@ impl SessionState {
                 // Legacy inventory caches retain their existing lifecycle.
                 self.storage_access = None;
                 self.mh_2f_unlocked = None;
+                self.mh_guest = None;
                 self.sub_area = None;
                 self.voyage = None;
 
@@ -2361,12 +2367,14 @@ impl SessionState {
                     || self.party_invite.is_some()
                     || self.storage_access.is_some()
                     || self.mh_2f_unlocked.is_some()
+                    || self.mh_guest.is_some()
                     || self.cs_mount_armed;
                 self.cs_mount_armed = false;
                 self.received_self_server_status = None;
                 self.self_vitals_ready = false;
                 self.storage_access = None;
                 self.mh_2f_unlocked = None;
+                self.mh_guest = None;
                 self.party_invite = None;
                 self.delivery_box = DeliveryBoxState::default();
                 self.stage = Stage::Disconnected;
@@ -3003,6 +3011,11 @@ impl SessionState {
                 self.mh_2f_unlocked = Some(*unlocked);
                 changed
             }
+            AgentEvent::MogHouseGuestUpdated { guest } => {
+                let changed = self.mh_guest != Some(*guest);
+                self.mh_guest = Some(*guest);
+                changed
+            }
             AgentEvent::StorageAccessUpdated { facts } => {
                 let changed = self.storage_access.as_ref() != Some(facts);
                 self.storage_access = Some(facts.clone());
@@ -3612,6 +3625,10 @@ pub enum AgentEvent {
 
     MogHouse2fUnlockUpdated {
         unlocked: bool,
+    },
+    /// The self CharSync said whether the Mog House is another character's.
+    MogHouseGuestUpdated {
+        guest: bool,
     },
     StorageAccessUpdated {
         facts: kuluu_snapshot::StorageAccessFacts,

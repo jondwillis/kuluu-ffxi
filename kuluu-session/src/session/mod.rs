@@ -1613,6 +1613,9 @@ fn handle_sub_packet(
                             mog.mh_2f_unlocked = Some(unlocked);
                             let _ = event_tx.send(AgentEvent::MogHouse2fUnlockUpdated { unlocked });
                         }
+                        if let Some(guest) = sync.mog_house_guest {
+                            let _ = event_tx.send(AgentEvent::MogHouseGuestUpdated { guest });
+                        }
                     }
                 }
             }
