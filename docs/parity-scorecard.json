@@ -4156,6 +4156,34 @@
    "status": "missing",
    "bead": "kuluu-next-kege",
    "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-kege)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Party member defeats my target: target, lock and engage are released",
+   "status": "different",
+   "bead": "kuluu-next-phx5",
+   "evidence": "Survey trials ref-sh8 and nat-sh8, 2026-11-12, November build (kuluu-next-phx5)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill by command: refusal lines (not engaged, not visible, too far)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh8 and nat-sh8, 2026-11-12, November build"
+  },
+  {
+   "family": "combat",
+   "scenario": "Another party member readies a weapon skill: log line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh8 and nat-sh8, 2026-11-12, November build"
+  },
+  {
+   "family": "party",
+   "scenario": "GM job change line and party panel after job change",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh8 and nat-sh8, 2026-11-12, November build"
   }
  ]
 }
