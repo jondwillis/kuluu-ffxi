@@ -3971,16 +3971,16 @@
   {
    "family": "delivery",
    "scenario": "Deliveries: type a recipient, send an item, receive it, return it",
-   "status": "unverified",
-   "bead": "kuluu-next-e4n2",
-   "evidence": "none"
+   "status": "different",
+   "bead": "kuluu-next-zdd.39",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.39)"
   },
   {
    "family": "delivery",
    "scenario": "Deliveries: pick up auction proceeds",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.28",
-   "evidence": "none"
+   "status": "different",
+   "bead": "kuluu-next-zdd.40",
+   "evidence": "Survey trials ref-sh13 and nat-sh12, 2026-11-12, November build (kuluu-next-zdd.40)"
   },
   {
    "family": "vendor",
@@ -4345,6 +4345,41 @@
    "status": "different",
    "bead": "kuluu-next-xfej",
    "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-xfej)"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries: recipient check and item send",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.39",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.39)"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries: send window item rows",
+   "status": "different",
+   "bead": "kuluu-next-zdd.39",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.39)"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box: receive a player parcel",
+   "status": "different",
+   "bead": "kuluu-next-zdd.40",
+   "evidence": "Survey trials ref-sh13 and nat-sh12, 2026-11-12, November build (kuluu-next-zdd.40)"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box: /deliverybox in the own Mog House",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.21",
+   "evidence": "Survey trials ref-sh13 and nat-sh12, 2026-11-12, November build (kuluu-next-1yjl.21)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House first-talk cutscene",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.48",
+   "evidence": "Survey trials ref-sh13 and nat-sh12, 2026-11-12, November build (kuluu-next-f6s0.18.48)"
   }
  ]
 }
