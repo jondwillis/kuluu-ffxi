@@ -3333,13 +3333,6 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Chocobo and mounts",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.30",
-   "evidence": "none"
-  },
-  {
-   "family": "unsurveyed",
    "scenario": "Airship and ferry travel",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.30",
@@ -3815,13 +3808,6 @@
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
   },
   {
-   "family": "zone",
-   "scenario": "Zone line walked on foot: fade, arrival position and music change",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.31",
-   "evidence": "none"
-  },
-  {
    "family": "map",
    "scenario": "Map: title, zone name, grid cell and side menu rows",
    "status": "matched",
@@ -3939,6 +3925,62 @@
    "status": "different",
    "bead": "kuluu-next-3bnz",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)"
+  },
+  {
+   "family": "transport",
+   "scenario": "Chocobo: mounted pose, status icon and /dismount",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build"
+  },
+  {
+   "family": "transport",
+   "scenario": "Chocobo: riding movement, rental dialogue, time limit and music",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "none"
+  },
+  {
+   "family": "zone",
+   "scenario": "Walked zone line: crossing place, arrival position and Area line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build"
+  },
+  {
+   "family": "zone",
+   "scenario": "Loading screen: Downloading data text style and start time",
+   "status": "different",
+   "bead": "kuluu-next-faa5",
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-faa5)"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone arrival: other players and NPCs fade in",
+   "status": "different",
+   "bead": "kuluu-next-faa5",
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-faa5)"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone change: music change and load duration",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "none"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night gate tunnel lamps: glow size, lamp glass and wall light pool",
+   "status": "different",
+   "bead": "kuluu-next-45l",
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-45l)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid: success line in the log",
+   "status": "missing",
+   "bead": "kuluu-next-mq8x",
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x)"
   }
  ]
 }
