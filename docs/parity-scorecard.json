@@ -4072,6 +4072,34 @@
    "status": "different",
    "bead": "kuluu-next-sir4",
    "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-sir4)"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Mage: Magic type list and empty Blue Magic browse list",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Mage: Set Spells row in Options",
+   "status": "missing",
+   "bead": "kuluu-next-xfr0",
+   "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build (kuluu-next-xfr0)"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Mage: Set Spells editor",
+   "status": "unverified",
+   "bead": "kuluu-next-xfr0",
+   "evidence": "none"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Options side box: frame, button rows and key hint",
+   "status": "different",
+   "bead": "kuluu-next-5wwh",
+   "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build (kuluu-next-5wwh)"
   }
  ]
 }
