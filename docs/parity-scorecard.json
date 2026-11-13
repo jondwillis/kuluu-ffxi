@@ -4527,6 +4527,20 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.30.1)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: registration lines, root menu and region menu",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh16 and nat-sh15, 2026-11-12, November build"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log wrap, indent and line count during events",
+   "status": "different",
+   "bead": "kuluu-next-zdd.43",
+   "evidence": "Survey trials ref-sh16 and nat-sh15, 2026-11-12, November build (kuluu-next-zdd.43)"
   }
  ]
 }
