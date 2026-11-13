@@ -3299,9 +3299,9 @@
   {
    "family": "unsurveyed",
    "scenario": "Gathering attempt",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.29",
-   "evidence": "none"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)"
   },
   {
    "family": "unsurveyed",
@@ -4188,9 +4188,9 @@
   {
    "family": "trade",
    "scenario": "Trade: stack quantity control",
-   "status": "unverified",
-   "bead": "kuluu-next-18or",
-   "evidence": "none"
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)"
   },
   {
    "family": "trade",
@@ -4464,6 +4464,48 @@
    "status": "matched",
    "bead": null,
    "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build"
+  },
+  {
+   "family": "craft",
+   "scenario": "Gathering: NPC trade window and result line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build"
+  },
+  {
+   "family": "craft",
+   "scenario": "Gathering: point effect and tool prop during the motion",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Gathering: hint line item name and target release",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade item list: Left/Right paging, stack counts and scroll bar",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)"
+  },
+  {
+   "family": "trade",
+   "scenario": "NPC trade: menus closed after OK",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Gathering: harvesting, mining and excavation",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29)"
   }
  ]
 }
