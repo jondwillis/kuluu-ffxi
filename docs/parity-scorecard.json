@@ -3305,7 +3305,7 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Airship and ferry travel",
+   "scenario": "Airship and ferry: full voyage, boarding NPCs and arrival",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.30",
    "evidence": "none"
@@ -4506,6 +4506,27 @@
    "status": "unverified",
    "bead": "kuluu-next-f6s0.29",
    "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29)"
+  },
+  {
+   "family": "transport",
+   "scenario": "Airship and ferry: on-board HUD and route chart",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.30.1)"
+  },
+  {
+   "family": "transport",
+   "scenario": "Airship and ferry: arrival camera",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.30.1)"
+  },
+  {
+   "family": "map",
+   "scenario": "Map title zone name punctuation",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.30.1)"
   }
  ]
 }
