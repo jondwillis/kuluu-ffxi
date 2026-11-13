@@ -3333,20 +3333,6 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Map menu and markers",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.30",
-   "evidence": "none"
-  },
-  {
-   "family": "unsurveyed",
-   "scenario": "Wide Scan",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.30",
-   "evidence": "none"
-  },
-  {
-   "family": "unsurveyed",
    "scenario": "Chocobo and mounts",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.30",
@@ -3362,13 +3348,6 @@
   {
    "family": "unsurveyed",
    "scenario": "Walk, run, auto-run and turn keys",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.31",
-   "evidence": "none"
-  },
-  {
-   "family": "unsurveyed",
-   "scenario": "Zone line crossing and arrival",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.31",
    "evidence": "none"
@@ -3792,6 +3771,125 @@
    "status": "unverified",
    "bead": "kuluu-next-3bnz",
    "evidence": "none"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone change by GM move: black screen with Downloading data text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone change: Area line in the log on arrival",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone arrival: Downloading data bar while the world streams",
+   "status": "missing",
+   "bead": "kuluu-next-faa5",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone arrival: self fade-in and staged NPC arrival",
+   "status": "different",
+   "bead": "kuluu-next-faa5",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone arrival: compass and Network state while streaming",
+   "status": "different",
+   "bead": "kuluu-next-faa5",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Being checked: examines you line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone line walked on foot: fade, arrival position and music change",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "none"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: title, zone name, grid cell and side menu rows",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: side menu skin and cursor",
+   "status": "different",
+   "bead": "kuluu-next-d5xd",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd)"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: own position marker",
+   "status": "different",
+   "bead": "kuluu-next-d5xd",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd)"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: log and nameplates hidden while open",
+   "status": "different",
+   "bead": "kuluu-next-d5xd",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd)"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan: creature list and map dots",
+   "status": "different",
+   "bead": "kuluu-next-8nzq",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-8nzq)"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: Markers add, edit and delete",
+   "status": "unverified",
+   "bead": "kuluu-next-7m8.20.1",
+   "evidence": "none"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: Change Map list and other floors",
+   "status": "unverified",
+   "bead": "kuluu-next-7m8.20.1",
+   "evidence": "none"
+  },
+  {
+   "family": "movement",
+   "scenario": "/sit pose seen by another player",
+   "status": "different",
+   "bead": "kuluu-next-p7xk",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-p7xk)"
+  },
+  {
+   "family": "movement",
+   "scenario": "/heal pose seen by another player",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "movement",
+   "scenario": "/sit and /heal own pose",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
   }
  ]
 }
