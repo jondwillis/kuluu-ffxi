@@ -16,7 +16,8 @@
   "game": "30261006_0",
   "reference_profile": "baseline",
   "native_commit": "82ddb9c plus uncommitted HUD edits from another session",
-  "date": "2026-11-11"
+  "date": "2026-11-11",
+  "note": "Rows scored before 2026-11-12 16:30 PST used reference feca21f0 and game 30261006_0. The baseline is now pin 4cb22de and game 30261102_0 (kuluu-next-g7j8); rows keep their October evidence until re-observed."
  },
  "rows": [
   {
