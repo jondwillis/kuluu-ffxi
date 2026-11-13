@@ -1,15 +1,15 @@
 {
  "schema_version": 1,
  "bead": "kuluu-next-obdg.1",
- "method": "One row per player-visible behaviour. matched needs a paired trial on the baseline profile. parity = matched / in-scope rows; excluded rows are out of scope. coverage = non-matched in-scope rows that name an open Bead / non-matched in-scope rows.",
+ "method": "One row per player-visible behaviour. Goal (user, 2026-11-12): every feature of the game has a row, and every row is matched. matched means that a paired trial on the baseline profile shows the native behaviour is about 0.9 similar to the reference: same content, order, wording, states and outcomes, with about 0.1 of room for remastered presentation (owned vector art, scalable layout, higher resolution). It does not mean identical pixels. The printed ratio matched / in-scope rows is progress toward all rows matched; 0.9 is not a pass mark for that ratio. excluded rows are out of scope. coverage = non-matched in-scope rows that name an open Bead / non-matched in-scope rows.",
  "limits": [
   "Seeded from one survey session; most rows rest on one trial.",
   "Slash-command rows cover the no-argument outdoor case only; emote rows compare chat text, not motion.",
   "Rows are not weighted by player frequency.",
-  "Families absent from this file are unsurveyed, not matched; the row set is not a complete feature list.",
   "Reference chat text in the sweep lost a leading letter and a space to control-byte stripping; emote rows compare text with spaces removed.",
   "The /cry row is counted as matched: the reference adapter text lacks the apostrophe, which is treated as the same stripping artefact.",
-  "Root-menu rows compare the first-level window only (rows, order, help text, placement); deeper branches are separate rows or unsurveyed."
+  "Root-menu rows compare the first-level window only (rows, order, help text, placement); deeper branches are separate rows or unsurveyed.",
+  "The row set is not a complete feature list. Completeness is tracked against the feature census (docs/feature-census.md, kuluu-next-f6s0); a census workflow with no row is unsurveyed, not matched, and counts against the goal."
  ],
  "identity": {
   "reference_commit": "feca21f0",
