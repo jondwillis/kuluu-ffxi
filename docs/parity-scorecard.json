@@ -2332,10 +2332,10 @@
   },
   {
    "family": "trade",
-   "scenario": "Item and gil placement in a trade",
-   "status": "unverified",
-   "bead": "kuluu-next-18or",
-   "evidence": "none"
+   "scenario": "Trade: single item placement, partner view, OK and server result",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh9 and nat-sh9, 2026-11-12, November build"
   },
   {
    "family": "party",
@@ -4184,6 +4184,27 @@
    "status": "matched",
    "bead": null,
    "evidence": "Survey trials ref-sh8 and nat-sh8, 2026-11-12, November build"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade: stack quantity control",
+   "status": "unverified",
+   "bead": "kuluu-next-18or",
+   "evidence": "none"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade: gil placement",
+   "status": "unverified",
+   "bead": "kuluu-next-18or",
+   "evidence": "none"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade: /trade <t> typed in the chat line",
+   "status": "unverified",
+   "bead": "kuluu-next-18or",
+   "evidence": "none"
   }
  ]
 }
