@@ -3494,7 +3494,7 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Vendor: regional merchant, standard non-guild shop, guild shop hours and stock limits",
+   "scenario": "Vendor: regional merchant, guild shop hours and stock limits",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.28",
    "evidence": "none (kuluu-next-f6s0.28)"
@@ -4058,6 +4058,20 @@
    "status": "unverified",
    "bead": "kuluu-next-f6s0.29",
    "evidence": "none; the trial server answers \"Fishing is currently disabled\""
+  },
+  {
+   "family": "vendor",
+   "scenario": "Non-guild shop: rows, prices and no rank column",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Non-guild shop: item name form",
+   "status": "different",
+   "bead": "kuluu-next-sir4",
+   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-sir4)"
   }
  ]
 }
