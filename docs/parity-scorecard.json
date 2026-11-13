@@ -3302,6 +3302,153 @@
    "status": "missing",
    "bead": "kuluu-next-ww3q",
    "evidence": "Trials ref-ls1 (pin 4cb22de, game 30261102_0) and nat-ls1, 2026-11-12 (kuluu-next-ww3q comments)"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Vendor buy and sell",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Auction House browse, bid and sell",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Bazaar set prices and browse",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Delivery send and receive",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Crystal synthesis",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Gathering attempt",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Fishing cast to catch",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Map menu and markers",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Wide Scan",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Chocobo and mounts",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Airship and ferry travel",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Walk, run, auto-run and turn keys",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Zone line crossing and arrival",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Doors and elevators",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Day, night and weather presentation",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Title, agreement and lobby menus",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.32",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Character list, creation and deletion",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.32",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Disconnect and reconnect messages",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.32",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Trust summon and companion combat",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Defeat, Raise and Home Point return",
+   "status": "unverified",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "none"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Regional activity, instance entry and PvP registration",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "none"
   }
  ]
 }
