@@ -2640,10 +2640,10 @@
   },
   {
    "family": "help-desk",
-   "scenario": "Help Desk: Q&A keyword search",
-   "status": "unverified",
-   "bead": "kuluu-next-1gsb",
-   "evidence": "none"
+   "scenario": "Help Desk: Q&A row dim and inert without the retail service",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh16 and nat-sh15, 2026-11-12, November build"
   },
   {
    "family": "status",
