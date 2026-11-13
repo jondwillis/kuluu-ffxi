@@ -3130,10 +3130,10 @@
   },
   {
    "family": "npc",
-   "scenario": "Home Point: set home point, other settings and teleport",
-   "status": "unverified",
-   "bead": "kuluu-next-vmkd",
-   "evidence": "docs/unverified-retrial-20261112.json"
+   "scenario": "Home Point: set home point",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh19 and nat-sh19, 2026-11-13, November build"
   },
   {
    "family": "targeting",
@@ -4597,6 +4597,20 @@
    "status": "different",
    "bead": "kuluu-next-vmkd",
    "evidence": "Survey trials ref-sh17 and nat-sh17, 2026-11-13, November build (kuluu-next-vmkd)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: teleport menus and map preview",
+   "status": "different",
+   "bead": "kuluu-next-zdd.45",
+   "evidence": "Survey trials ref-sh19 and nat-sh19, 2026-11-13, November build (kuluu-next-zdd.45)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: teleport effect and arrival",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.45",
+   "evidence": "Survey trials ref-sh19 and nat-sh19, 2026-11-13, November build (kuluu-next-zdd.45)"
   }
  ]
 }
