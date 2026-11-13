@@ -65,6 +65,7 @@ These corrections can proceed in the current session when their specification do
 Apply the remaining gate to reference-derived behavior, fidelity acceptance, and extractions that require a reference baseline.
 Apply it regardless of the Bead's wording.
 Read [verify](../verify/SKILL.md) and [client-plugins](../client-plugins/SKILL.md) before implementation.
+Observation-only work does not need them.
 Read-only inspection and isolated diagnostic probes may identify gaps; they do not establish reference behavior.
 
 1. Identify the affected observable behavior, scenarios, and required baseline dependencies.
@@ -179,7 +180,8 @@ Manual screenshot checks below apply when named launch automation is disabled.
 
 ## Observe and drive
 
-Reload the relevant skills after compaction or a subsystem switch; do not rely solely on an earlier summary.
+After compaction or a subsystem switch, reread only the section you are about to use.
+Do not rely solely on an earlier summary.
 
 Use MCP `game_state` for player, zone, menu, and target state; use `game_entities` for nearby loaded actors.
 Use documented `xi.*` getters through `game_lua` for additional fields after checking existing response coverage.
@@ -203,7 +205,9 @@ See [native probe selection](../verify/SKILL.md#choose-the-state-probe) for nati
 
 Prefer `game_state`, `game_screenshot`, and bounded `game_keys` calls over desktop focus and input.
 Inspect the screenshot before choosing a character or responding to a dialog.
-Observe again after each action; do not replay an unchecked sequence.
+Observe again after each action on a screen not yet observed in this session; do not replay an unchecked sequence.
+On an observed screen, send one bounded key batch and confirm the result with `game_state`.
+Save screenshots to files and inspect crops; inspect a full frame only when layout is the question.
 Use `game_release_keys` after interrupted holds. Use `game_quit` for normal shutdown in a zone.
 
 Observed on build 2026-09-03 with local account `cleanup1022`:
