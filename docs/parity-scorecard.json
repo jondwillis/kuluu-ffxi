@@ -3305,13 +3305,6 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Vendor buy and sell",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.28",
-   "evidence": "none"
-  },
-  {
-   "family": "unsurveyed",
    "scenario": "Auction House browse, bid and sell",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.28",
@@ -3449,6 +3442,153 @@
    "status": "unverified",
    "bead": "kuluu-next-f6s0.27",
    "evidence": "none"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor: Enter on the NPC opens the Buy/Sell menu with a greeting",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor: greeting line carries the NPC name prefix",
+   "status": "different",
+   "bead": "kuluu-next-fl0l",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fl0l)"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor: HUD groups hidden while the shop is open",
+   "status": "different",
+   "bead": "kuluu-next-fl0l",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fl0l)"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor: target released after leaving the shop",
+   "status": "different",
+   "bead": "kuluu-next-fl0l",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fl0l)"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor Buy list: item names and prices",
+   "status": "different",
+   "bead": "kuluu-next-sir4",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-sir4)"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor Buy list: guild rank column and rank-locked rows",
+   "status": "missing",
+   "bead": "kuluu-next-sir4",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-sir4)"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor Buy list: Enter on a rank-locked row does nothing",
+   "status": "different",
+   "bead": "kuluu-next-sir4",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-sir4)"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor: Current Gil box and item description box",
+   "status": "different",
+   "bead": "kuluu-next-sir4",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-sir4)"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor quantity control: keys, maximum and visuals",
+   "status": "different",
+   "bead": "kuluu-next-ckho",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-ckho)"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor Buy confirmation menu",
+   "status": "different",
+   "bead": "kuluu-next-ckho",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-ckho)"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor Sell confirmation menu: rows and Cancel default",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor Sell list: rows shown and dim rows",
+   "status": "different",
+   "bead": "kuluu-next-5s9k",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-5s9k)"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor Sell list: first Enter shows the price on the row",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor: buy and sell chat lines",
+   "status": "different",
+   "bead": "kuluu-next-pjdc",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-pjdc)"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor: gil and inventory result of one purchase and one sale",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor: Buy/Sell menu remembers the last row on reopen",
+   "status": "different",
+   "bead": "kuluu-next-5s9k",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-5s9k)"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Vendor: regional merchant, standard non-guild shop, guild shop hours and stock limits",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "none (kuluu-next-f6s0.28)"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night street lamps and distance haze in Northern San d'Oria",
+   "status": "different",
+   "bead": "kuluu-next-45l",
+   "evidence": "Survey trials ref-sh2 and nat-sh2, 2026-11-12, November build; user report the same day (kuluu-next-45l)"
+  },
+  {
+   "family": "status",
+   "scenario": "Solo and Target gauges: bar art, caps and MP colour",
+   "status": "different",
+   "bead": "kuluu-next-7m8.9.6.1",
+   "evidence": "Survey trials ref-sh2 and nat-sh2, 2026-11-12, November build; user report the same day (kuluu-next-7m8.9.6.1)"
+  },
+  {
+   "family": "status",
+   "scenario": "Player HP gauge aligned with the Target HP gauge",
+   "status": "different",
+   "bead": "kuluu-next-7m8.9.6.1",
+   "evidence": "Survey trials ref-sh2 and nat-sh2, 2026-11-12, November build; user report the same day (kuluu-next-7m8.9.6.1)"
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: title, text colour, size and S/R values",
+   "status": "different",
+   "bead": "kuluu-next-xgt2",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build; user report the same day (kuluu-next-xgt2)"
   }
  ]
 }
