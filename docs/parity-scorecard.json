@@ -3305,13 +3305,6 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Auction House browse, bid and sell",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.28",
-   "evidence": "none"
-  },
-  {
-   "family": "unsurveyed",
    "scenario": "Bazaar set prices and browse",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.28",
@@ -3589,6 +3582,153 @@
    "status": "different",
    "bead": "kuluu-next-xgt2",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build; user report the same day (kuluu-next-xgt2)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction root menu: Bid, Sell, Sales Status and help text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid: nine categories and Weapons type list",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid: help text on Food sub-categories",
+   "status": "different",
+   "bead": "kuluu-next-fnn6",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fnn6)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid item list: stack rows",
+   "status": "missing",
+   "bead": "kuluu-next-h71r",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-h71r)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid item list: item names",
+   "status": "different",
+   "bead": "kuluu-next-h71r",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-h71r)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction item menu: Price History, Bid, Sort rows",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction item menu: Bid dim state with no listing",
+   "status": "different",
+   "bead": "kuluu-next-g0ha",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-g0ha)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Price History: empty state",
+   "status": "different",
+   "bead": "kuluu-next-g0ha",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-g0ha)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction side menu frame titles",
+   "status": "different",
+   "bead": "kuluu-next-g0ha",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-g0ha)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sell list: rows shown and dim rows",
+   "status": "different",
+   "bead": "kuluu-next-psyi",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-psyi)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Price Set control: labels and arrows",
+   "status": "different",
+   "bead": "kuluu-next-fnn6",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fnn6)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sell and fee prompts: rows and default",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction listing question wording",
+   "status": "different",
+   "bead": "kuluu-next-fnn6",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fnn6)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction listing: fee, server row and chat lines after listing",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction fee chat line while the fee prompt is open",
+   "status": "different",
+   "bead": "kuluu-next-3ke",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3ke)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction: screen shown after a listing",
+   "status": "different",
+   "bead": "kuluu-next-fnn6",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fnn6)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sales Status: listed rows and price",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sales Status: stray count chat line",
+   "status": "different",
+   "bead": "kuluu-next-fnn6",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fnn6)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sales Status: Price History / Stop Sale menu",
+   "status": "missing",
+   "bead": "kuluu-next-dy6",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-dy6)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction: Escape returns one level at each step",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Auction: successful bid, failed bid, stop sale, sold-item delivery, Sort, Race filter, counter NPC entry",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "none"
   }
  ]
 }
