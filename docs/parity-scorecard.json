@@ -3809,10 +3809,10 @@
   },
   {
    "family": "map",
-   "scenario": "Map: Markers add, edit and delete",
-   "status": "unverified",
+   "scenario": "Map: Markers list and per-marker menu",
+   "status": "different",
    "bead": "kuluu-next-7m8.20.1",
-   "evidence": "none"
+   "evidence": "Survey trials ref-sh16 and nat-sh15, 2026-11-12, November build (kuluu-next-7m8.20.1)"
   },
   {
    "family": "map",
@@ -4541,6 +4541,13 @@
    "status": "different",
    "bead": "kuluu-next-zdd.43",
    "evidence": "Survey trials ref-sh16 and nat-sh15, 2026-11-12, November build (kuluu-next-zdd.43)"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: place, rename and delete a marker",
+   "status": "unverified",
+   "bead": "kuluu-next-7m8.20.1",
+   "evidence": "none"
   }
  ]
 }
