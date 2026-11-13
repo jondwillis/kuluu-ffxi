@@ -28,6 +28,10 @@ use kuluu_snapshot::{SceneSnapshot, Stage};
 const MAGIC: MenuProviderId = MenuProviderId("native-root-magic");
 const ABILITIES: MenuProviderId = MenuProviderId("native-root-abilities");
 const RANGED: u64 = u64::MAX;
+/// The line and chat-log message type the reference shows for Enter on an
+/// ability that is on its recast.
+const ABILITY_RECAST_REFUSAL: &str = "You must wait longer to use that ability.";
+const ABILITY_RECAST_LOG_MODE: u8 = 122;
 
 pub struct MagicMenuPlugin;
 pub struct AbilityMenuPlugin;
@@ -37,6 +41,9 @@ pub(super) struct CatalogueCategoryMemory {
     pub focus: Option<MenuRowSelection>,
     /// Child-page focus stores row identity; projection generations remain event-validation tokens.
     pub magic: std::collections::BTreeMap<MenuPageId, MenuRowId>,
+    /// The row each ability list was left on. The reference reopened the Job
+    /// Abil. list on the ability just used.
+    pub ability_rows: std::collections::BTreeMap<MenuPageId, MenuRowId>,
 }
 impl CatalogueCategoryMemory {
     fn clear_magic(&mut self) {
@@ -50,6 +57,7 @@ impl CatalogueCategoryMemory {
     }
     fn clear_abilities(&mut self) {
         self.abilities = 0;
+        self.ability_rows.clear();
         if self
             .focus
             .is_some_and(|focus| focus.projection.route == MenuRoute::Abilities)
@@ -1434,11 +1442,24 @@ fn open_action(
     if let (InputMode::SubTarget(state), InputMode::Menu(stack)) = (&mut next, mode) {
         let mut confirm = stack.clone();
         confirm.pop();
+        let confirm_to = match selection.projection.route {
+            MenuRoute::Magic => Some(confirm),
+            // After an ability the reference shows Commands on its Abilities
+            // row (docs/mighty-strikes-menu-observations.json). A list that
+            // was not opened from Commands closes instead.
+            MenuRoute::Abilities
+                if stack.levels.first().map(|level| level.kind) == Some(MenuKind::Root) =>
+            {
+                while confirm.levels.len() > 1 && confirm.pop() {}
+                Some(confirm)
+            }
+            _ => None,
+        };
         state.provider_origin = Some(kuluu_render::input_mode::ProviderTargetOrigin {
             selection,
             self_id: scene.snapshot.self_char_id?,
             zone_generation: scene.snapshot.zone_generation,
-            confirm_to: (selection.projection.route == MenuRoute::Magic).then_some(confirm),
+            confirm_to,
         });
     }
     Some(next)
@@ -2005,6 +2026,29 @@ fn ability_actions(
             }
         };
         if cmd.is_none() {
+            continue;
+        }
+        // The reference refuses an ability that is still on its recast: the
+        // list stays open and no target step starts
+        // (docs/mighty-strikes-menu-observations.json).
+        if matches!(
+            action,
+            kuluu_render::hud::menu::DynamicMenuAction::JobAbility { .. }
+                | kuluu_render::hud::menu::DynamicMenuAction::PetAbility { .. }
+        ) && kuluu_render::hud::menu::action_recast_remaining(
+            &scene.snapshot.ability_recasts,
+            &action,
+            kuluu_snapshot::recast_now_unix(),
+        )
+        .is_some()
+        {
+            scene.push_local_toast(kuluu_snapshot::ChatLine {
+                channel: kuluu_snapshot::ChatChannel::GameMessage {
+                    log_mode: Some(ABILITY_RECAST_LOG_MODE),
+                },
+                sender: String::new(),
+                ..kuluu_render::snapshot::system_chat_line(ABILITY_RECAST_REFUSAL.into())
+            });
             continue;
         }
         if let Some(next) = open_action(&mode, request.selection, action, target.id, &mut scene) {
@@ -3983,6 +4027,78 @@ mod tests {
         );
         assert!(rx.try_recv().is_err());
     }
+    /// The return to Commands, the remembered row and the recast refusal the
+    /// reference showed (docs/mighty-strikes-menu-observations.json).
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell and command assets"]
+    fn canonical_an_ability_returns_to_commands_and_refuses_while_on_recast() {
+        let (mut app, mut rx) = canonical_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .job_abilities_known = vec![18, 16];
+        app.update();
+        root(&mut app, "Abilities");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowDown);
+        let used = selection(&app).row;
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::SubTarget(_)
+        ));
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Action {
+                kind: ActionKind::JobAbility { .. },
+                ..
+            }
+        ));
+        assert_eq!(kind(&app), Some(MenuKind::Root));
+
+        let MenuRowAction::Domain(ability) = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Abilities, AbilityCategory::Job.page())
+            .unwrap()
+            .rows
+            .iter()
+            .find(|row| row.id == used)
+            .unwrap()
+            .action
+        else {
+            panic!("an ability row")
+        };
+        let recast = ffxi_vocab::recast::ability_recast_id(ability.0 as u16).unwrap();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .ability_recasts = vec![(recast, kuluu_snapshot::recast_now_unix() + 60)];
+        app.update();
+        // Abilities reopens on Job Abil., and the list on the ability used.
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        assert_eq!(selection(&app).row, used);
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::Menu(_)
+        ));
+        assert_eq!(
+            app.world()
+                .resource::<SceneState>()
+                .local_toasts
+                .last()
+                .unwrap()
+                .text,
+            ABILITY_RECAST_REFUSAL
+        );
+        assert!(rx.try_recv().is_err());
+    }
+
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell and command assets"]
     fn canonical_source_loss_stale_pointer_membership_and_provider_omission_are_qualified() {

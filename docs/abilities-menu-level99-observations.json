@@ -1,0 +1,79 @@
+{
+  "bead": "kuluu-next-n12g",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game": "30261006_0",
+    "profile": "baseline, 1280x720, sound off",
+    "date": "2026-11-12",
+    "trials": "reference-v89-abilities, reference-v90-abil-cursor, reference-v93-whm99 and native-v222-abilities, native-v226-whm99, native-v227-whm99 in artifacts/nameplate-size-20261110",
+    "scenario": "Shadecheck in Bastok Markets, no target, no pet. v89, v90 and v222: Warrior 1. v93 and v226: staged as White Mage 99 by UPDATE of char_stats (mjob, mlvl) and char_jobs (whm, genkai); the earlier values 1, 1, 1, 50 are recorded for restore."
+  },
+  "categories": {
+    "rows": [
+      "Job Traits",
+      "Job Abil.",
+      "Weapon Skl.",
+      "Ranged Atk.",
+      "Mount",
+      "Pet Command"
+    ],
+    "cursor": "Up from the first row goes to Pet Command and Down from Pet Command goes to Job Traits. Every row takes the cursor without a pet. Left and Right do nothing.",
+    "help": {
+      "Job Traits": "View bonuses and other traits of current jobs.",
+      "Job Abil.": "Activate special abilities of current jobs.",
+      "Mount": "Call forth your mount.",
+      "Pet Command": "Issue command to pet monster."
+    },
+    "empty_lists": "Warrior 1: Job Traits and Weapon Skl. show 'No abilities available.'; Mount shows 'No mounts available.'"
+  },
+  "white_mage_99": {
+    "job_traits": [
+      "Magic Def. Bonus",
+      "Auto Regen",
+      "Clear Mind",
+      "Divine Veil",
+      "Shield Def. Bonus",
+      "Divine Benison",
+      "Tranquil Heart"
+    ],
+    "job_abilities": [
+      "Benediction",
+      "Divine Seal",
+      "Afflatus Solace",
+      "Afflatus Misery",
+      "Divine Caress",
+      "Sacrosanctity",
+      "Asylum"
+    ],
+    "list": "The list stands at the lower left above the chat log. Each row has an icon. The help bar shows the selected ability's description. An Option box (Sort hint, Manual) is under the network panel; a Next box above the party panel shows the recast of the selected row as m:ss.",
+    "target_step": "Enter on an ability closes the list and the Option box. The help bar title is the ability name (it scrolls when long) and the line is 'Select target of ability.' The own character is the target.",
+    "use": "The second Enter uses the ability. The log gets '<name> uses Afflatus Solace.' (mode 101, white). Commands is shown with the cursor on Abilities and the help 'View job abilities, weapon skills, etc.' The own character stays the target.",
+    "reopen": "Enter opens the categories on Job Abil.; Enter opens the list on the ability that was used. Next shows its recast (0:52).",
+    "recast_refusal": "Enter on the ability while Next is above zero prints 'You must wait longer to use that ability.' (mode 122, the yellow of mode 141). The list stays open and no target step starts."
+  },
+  "native": {
+    "cause_of_the_dim_row": "One row icon that could not be prepared removed the whole page. Asylum's icon uses a material this client does not draw.",
+    "matched": [
+      "The Job Abil. row is enabled and lists the seven abilities; the Job Traits list matches.",
+      "Help lines of every row.",
+      "Target step title and line.",
+      "Return to Commands on Abilities with its help line; categories reopen on Job Abil.; the list reopens on the used ability with its recast.",
+      "The recast refusal line, its colour, and no target step.",
+      "The Option box has a frame and the title Option."
+    ],
+    "different": [
+      "Asylum has no icon.",
+      "The Sort hint shows the bound key of the active key preset (F) and not '+'; the Manual row is text and not a button.",
+      "The own character is not kept as the target after the ability.",
+      "The 'uses' line is yellow in the native log and white in the reference.",
+      "The native chat log hides idle rows while the list is open; the reference kept its rows (kuluu-next-cgwc, kuluu-next-zdd.36).",
+      "A long ability name is cut in the help title and does not scroll."
+    ],
+    "unverified": [
+      "Divine Seal itself; the trial used Afflatus Solace in both clients.",
+      "Lists of other jobs, Weapon Skl. and Pet Command with entries, and Mount with a mount."
+    ]
+  },
+  "side_effects": "reference-v91-whm99 was driven while a login message event was still running; Enter then opened Home Point #1 and registered it. The harness restored the home point field. The Rhapsodies login message has now been shown to this character."
+}

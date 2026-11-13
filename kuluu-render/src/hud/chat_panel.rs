@@ -431,7 +431,7 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         Some(10) => Color::srgb_u8(255, 184, 201),
         Some(121 | 127 | 136 | 138) => ECHO_TEXT_COLOR,
         Some(123) => Color::srgb_u8(255, 127, 177),
-        Some(141) => Color::srgb_u8(255, 255, 114),
+        Some(122 | 141) => Color::srgb_u8(255, 255, 114),
         Some(200) => SERVER_MESSAGE_TEXT_COLOR,
         Some(208) => Color::srgb_u8(224, 183, 255),
         Some(GAME_MESSAGE_FAINT_LOG_MODE) => Color::srgb_u8(220, 214, 222),

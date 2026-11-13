@@ -378,34 +378,53 @@ impl ProviderMenuBridge<'_> {
             }) {
                 memory.abilities = level.cursor;
             }
+            if let Some((page, cursor)) = stack.current().and_then(|level| match level.kind {
+                MenuKind::Provided {
+                    route: MenuRoute::Abilities,
+                    page,
+                } if page != MenuPageId::ROOT => Some((page, level.cursor)),
+                _ => None,
+            }) {
+                if let Some(row) = self
+                    .providers
+                    .as_deref()
+                    .and_then(|providers| providers.projection(MenuRoute::Abilities, page))
+                    .and_then(|projection| projection.rows.get(cursor))
+                {
+                    memory.ability_rows.insert(page, row.id);
+                }
+            }
         }
     }
 
-    fn restore_magic_child(&self, stack: &mut MenuStack, previous: Option<MenuKind>) {
+    fn restore_catalogue_child(&self, stack: &mut MenuStack, previous: Option<MenuKind>) {
         let Some(level) = stack.current_mut() else {
             return;
         };
         let MenuKind::Provided {
-            route: MenuRoute::Magic,
+            route: route @ (MenuRoute::Magic | MenuRoute::Abilities),
             page,
         } = level.kind
         else {
             return;
         };
-        if super::catalogue_menu::magic_sort_page(page).is_some()
+        if (route == MenuRoute::Magic && super::catalogue_menu::magic_sort_page(page).is_some())
             || page == MenuPageId::ROOT
             || Some(level.kind) == previous
         {
             return;
         }
-        let remembered = self
-            .catalogue_memory
-            .as_deref()
-            .and_then(|memory| memory.magic.get(&page));
+        let remembered = self.catalogue_memory.as_deref().and_then(|memory| {
+            if route == MenuRoute::Magic {
+                memory.magic.get(&page)
+            } else {
+                memory.ability_rows.get(&page)
+            }
+        });
         if let Some(index) = remembered.and_then(|id| {
             self.providers
                 .as_deref()
-                .and_then(|providers| providers.projection(MenuRoute::Magic, page))
+                .and_then(|providers| providers.projection(route, page))
                 .and_then(|projection| projection.rows.iter().position(|row| row.id == *id))
         }) {
             level.cursor = index;
@@ -583,7 +602,7 @@ impl ProviderMenuBridge<'_> {
             .filter(|_| self.available.is_some())
             .map(|providers| navigate(providers, stack, input))
             .unwrap_or_default();
-        self.restore_magic_child(stack, previous);
+        self.restore_catalogue_child(stack, previous);
         self.remember_catalogue(stack);
         self.emit(result.action);
         Some(result.close.then_some(InputMode::World))
@@ -609,7 +628,7 @@ impl ProviderMenuBridge<'_> {
                 self.available.as_deref(),
             ) {
                 let result = navigate(providers, stack, NavigationInput::Activate(selection));
-                self.restore_magic_child(stack, previous);
+                self.restore_catalogue_child(stack, previous);
                 self.remember_catalogue(stack);
                 self.emit(result.action);
                 if result.close {

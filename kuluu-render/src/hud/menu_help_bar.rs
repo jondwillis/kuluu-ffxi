@@ -378,7 +378,8 @@ fn root_entry_help(label: &str) -> &'static str {
 
     match label {
         "Magic" => "Cast magic.",
-        "Abilities" => "Use abilities.",
+        // docs/mighty-strikes-menu-observations.json, capture 07.
+        "Abilities" => "View job abilities, weapon skills, etc.",
         "Items" => "Use an item.",
         "Key Items" => "View list of key items. Key items cannot be traded or dropped.",
         "Equipment" => "Equip weapons and armor.",
@@ -816,11 +817,15 @@ pub fn update_menu_help_bar(
         ),
         InputMode::SubTarget(st)
             if st.provider_origin.as_ref().is_some_and(|origin| {
-                origin.selection.projection.route == super::menu_navigation::MenuRoute::Magic
+                matches!(
+                    origin.selection.projection.route,
+                    super::menu_navigation::MenuRoute::Magic
+                        | super::menu_navigation::MenuRoute::Abilities
+                )
             }) =>
         {
             (
-                catalogue_spell_target_help(
+                catalogue_target_help(
                     st,
                     sources.providers.as_deref(),
                     &scene.snapshot,
@@ -1052,7 +1057,11 @@ impl HelpSources<'_> {
     }
 }
 
-fn catalogue_spell_target_help(
+/// Help for the target step of a spell or a job ability picked from its list:
+/// the row's name and the line the reference shows
+/// (docs/mighty-strikes-menu-observations.json). Other actions have no
+/// observed line and get no help.
+fn catalogue_target_help(
     state: &crate::input_mode::SubTargetState,
     providers: Option<&super::menu_navigation::MenuProviders>,
     snapshot: &kuluu_snapshot::SceneSnapshot,
@@ -1060,17 +1069,23 @@ fn catalogue_spell_target_help(
 ) -> Option<BarContent> {
     use super::menu_navigation::{MenuActionId, MenuRoute, MenuRowAction};
     let origin = state.provider_origin.as_ref()?;
+    let (route, id, hint) = match state.action {
+        crate::input_mode::SubTargetAction::Spell(id) => {
+            (MenuRoute::Magic, id, "Select target of spell.")
+        }
+        crate::input_mode::SubTargetAction::Ability(id) => {
+            (MenuRoute::Abilities, id, "Select target of ability.")
+        }
+        _ => return None,
+    };
     if !input_available
-        || origin.selection.projection.route != MenuRoute::Magic
+        || origin.selection.projection.route != route
         || snapshot.stage != kuluu_snapshot::Stage::InZone
         || snapshot.self_char_id != Some(origin.self_id)
         || snapshot.zone_generation != origin.zone_generation
     {
         return None;
     }
-    let crate::input_mode::SubTargetAction::Spell(id) = state.action else {
-        return None;
-    };
     let row = providers?.resolve(origin.selection).ok()?;
     if row.action != MenuRowAction::Domain(MenuActionId(u64::from(id))) {
         return None;
@@ -1078,7 +1093,7 @@ fn catalogue_spell_target_help(
     Some(BarContent {
         title: row.label.clone(),
         counter: None,
-        hint: "Select target of spell.".into(),
+        hint: hint.into(),
     })
 }
 
@@ -1727,7 +1742,7 @@ mod tests {
             0,
             InputMode::World,
         );
-        assert!(catalogue_spell_target_help(&picker, Some(&providers), &snapshot, true).is_none());
+        assert!(catalogue_target_help(&picker, Some(&providers), &snapshot, true).is_none());
         picker.provider_origin = Some(crate::input_mode::ProviderTargetOrigin {
             selection: MenuRowSelection {
                 projection: key,
@@ -1738,22 +1753,77 @@ mod tests {
             confirm_to: None,
         });
         let content =
-            catalogue_spell_target_help(&picker, Some(&providers), &snapshot, true).unwrap();
+            catalogue_target_help(&picker, Some(&providers), &snapshot, true).unwrap();
         assert_eq!(content.title, "Cure");
         assert_eq!(content.hint, "Select target of spell.");
         assert_eq!(content.counter, None);
-        assert!(catalogue_spell_target_help(&picker, None, &snapshot, true).is_none());
-        assert!(catalogue_spell_target_help(&picker, Some(&providers), &snapshot, false).is_none());
+        assert!(catalogue_target_help(&picker, None, &snapshot, true).is_none());
+        assert!(catalogue_target_help(&picker, Some(&providers), &snapshot, false).is_none());
         let mut replaced = snapshot.clone();
         replaced.self_char_id = Some(8);
-        assert!(catalogue_spell_target_help(&picker, Some(&providers), &replaced, true).is_none());
+        assert!(catalogue_target_help(&picker, Some(&providers), &replaced, true).is_none());
 
         picker.action = crate::input_mode::SubTargetAction::Spell(2);
-        assert!(catalogue_spell_target_help(&picker, Some(&providers), &snapshot, true).is_none());
+        assert!(catalogue_target_help(&picker, Some(&providers), &snapshot, true).is_none());
         picker.action = crate::input_mode::SubTargetAction::Spell(1);
         providers.clear_page(MenuRoute::Magic, MenuPageId(1));
-        assert!(catalogue_spell_target_help(&picker, Some(&providers), &snapshot, true).is_none());
+        assert!(catalogue_target_help(&picker, Some(&providers), &snapshot, true).is_none());
     }
+    /// The reference shows the ability's name and this line in the target
+    /// step of Mighty Strikes (docs/mighty-strikes-menu-observations.json).
+    #[test]
+    fn a_job_ability_target_step_names_the_ability() {
+        use crate::hud::menu_navigation::{
+            MenuActionId, MenuPageId, MenuProviderId, MenuProviderRow, MenuProviders, MenuRoute,
+            MenuRowAction, MenuRowId, MenuRowSelection, MenuVerticalPolicy,
+        };
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            stage: kuluu_snapshot::Stage::InZone,
+            self_char_id: Some(7),
+            ..default()
+        };
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("ability-target-help-test");
+        providers.register(MenuRoute::Abilities, owner).unwrap();
+        let key = providers
+            .publish(
+                MenuRoute::Abilities,
+                owner,
+                MenuPageId(2),
+                MenuVerticalPolicy::Wrap,
+                "Abilities".into(),
+                vec![MenuProviderRow {
+                    id: MenuRowId(528),
+                    label: "Mighty Strikes".into(),
+                    help: "Turns all melee attacks into critical hits.".into(),
+                    enabled: true,
+                    action: MenuRowAction::Domain(MenuActionId(16)),
+                }],
+            )
+            .unwrap();
+        let mut picker = crate::input_mode::SubTargetState::open(
+            crate::input_mode::SubTargetAction::Ability(16),
+            0,
+            InputMode::World,
+        );
+        picker.provider_origin = Some(crate::input_mode::ProviderTargetOrigin {
+            selection: MenuRowSelection {
+                projection: key,
+                row: MenuRowId(528),
+            },
+            self_id: 7,
+            zone_generation: 0,
+            confirm_to: None,
+        });
+        let content = catalogue_target_help(&picker, Some(&providers), &snapshot, true).unwrap();
+        assert_eq!(content.title, "Mighty Strikes");
+        assert_eq!(content.hint, "Select target of ability.");
+
+        // A weapon skill has no observed line.
+        picker.action = crate::input_mode::SubTargetAction::WeaponSkill(16);
+        assert!(catalogue_target_help(&picker, Some(&providers), &snapshot, true).is_none());
+    }
+
     fn ordinary_help_fixture() -> App {
         let mut app = App::new();
         super::super::catalogue_menu::tests::synthetic_art(&mut app);

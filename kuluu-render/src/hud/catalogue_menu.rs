@@ -1165,17 +1165,33 @@ fn compatibility_options(
     parent
         .spawn((
             CataloguePanel,
+            // The reference draws this box with the menu window body.
+            crate::hud::chrome::PanelChrome::MENU,
+            BackgroundColor(style::theme::FRAME_BG),
             Node {
                 position_type: PositionType::Absolute,
                 right: Val::Px(16.0),
                 top: Val::Px(48.0),
                 width: Val::Px(112.0),
-                height: Val::Px(56.0),
+                // The hint row and one row for each control.
+                height: Val::Px(if model.options == CatalogueOptions::AutoManual {
+                    58.0
+                } else {
+                    42.0
+                }),
                 ..default()
             },
         ))
         .with_children(|panel| {
-            section_heading(panel, "Options", 20.0, -5.0, 92.0);
+            // The reference titles the box Option in the ability lists
+            // (docs/mighty-strikes-menu-observations.json). The Magic box
+            // title was not compared.
+            let title = if route == MenuRoute::Abilities {
+                "Option"
+            } else {
+                "Options"
+            };
+            section_heading(panel, title, 20.0, -5.0, 92.0);
             let mut hint = panel.spawn(Node {
                 position_type: PositionType::Absolute,
                 left: Val::Px(0.0),
