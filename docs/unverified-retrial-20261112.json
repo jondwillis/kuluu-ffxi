@@ -14,7 +14,9 @@
   "ref-fd1",
   "nat-fd1",
   "ref-fd2",
-  "nat-fd2"
+  "nat-fd2",
+  "ref-mg1",
+  "nat-mg1"
  ],
  "reference_commit": "feca21f0",
  "game": "30261006_0",
@@ -202,6 +204,13 @@
    "native": "selects the worm",
    "status": "different",
    "bead": "kuluu-next-nhp9"
+  },
+  {
+   "scenario": "Cure on self at WHM 99",
+   "reference": "list, target step, 'Casting Time' gauge with percent, three log lines",
+   "native": "same list, target step and lines; no gauge",
+   "status": "gauge different, rest matched",
+   "bead": "kuluu-next-7m8.9.18"
   }
  ],
  "not_observed": [
@@ -214,6 +223,7 @@
   "Both survey characters registered Home Point #2 in Northern San d'Oria; the first-registration lines will not repeat for them.",
   "Both survey characters are now White Mage level 99 (char_stats.mlvl, char_jobs.whm and genkai set to 99 by UPDATE; previous values 1, 1 and 50 saved in the artifacts directory). The Rhapsodies prompt appears at each login.",
   "Correction: the Rhapsodies prompt did not repeat on the next login.",
-  "Both survey characters now stand in West Ronfaure (I-7) beside a Tunnel Worm spawn."
+  "Both survey characters now stand in West Ronfaure (I-7) beside a Tunnel Worm spawn.",
+  "White magic spells 1-21, 23, 24, 28, 29, 43-59 inserted into char_spells for both survey characters (user allowed inserts on 2026-11-12)."
  ]
 }

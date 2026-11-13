@@ -2849,10 +2849,10 @@
   },
   {
    "family": "menus-level-2",
-   "scenario": "Magic: self-cast gauge, result line and recast outdoors",
-   "status": "unverified",
+   "scenario": "Magic: Casting Time gauge during a self-cast",
+   "status": "different",
    "bead": "kuluu-next-7m8.9.18",
-   "evidence": "none"
+   "evidence": "docs/unverified-retrial-20261112.json"
   },
   {
    "family": "targeting",
@@ -3258,6 +3258,20 @@
    "scenario": "/targetbnpc selects the nearest monster",
    "status": "different",
    "bead": "kuluu-next-nhp9",
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: White Magic list with learned spells and help line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: target step and cast, result lines for Cure on self",
+   "status": "matched",
+   "bead": null,
    "evidence": "docs/unverified-retrial-20261112.json"
   }
  ]
