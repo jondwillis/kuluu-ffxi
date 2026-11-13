@@ -1695,10 +1695,10 @@
   },
   {
    "family": "combat",
-   "scenario": "Weapon skill use and result",
-   "status": "unverified",
-   "bead": "kuluu-next-zdd.29.1",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "scenario": "Weapon skill by command: readies, uses and damage lines",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build"
   },
   {
    "family": "combat",
@@ -2439,7 +2439,7 @@
    "family": "combat",
    "scenario": "Treasure pool lot and pass in a party",
    "status": "unverified",
-   "bead": "kuluu-next-f6s0.26",
+   "bead": "kuluu-next-e8yk",
    "evidence": "none"
   },
   {
@@ -2452,9 +2452,9 @@
   {
    "family": "combat",
    "scenario": "Level-up effect and colour of the line",
-   "status": "unverified",
-   "bead": "kuluu-next-ewrr",
-   "evidence": "none"
+   "status": "different",
+   "bead": "kuluu-next-o9ra",
+   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)"
   },
   {
    "family": "combat",
@@ -4204,6 +4204,55 @@
    "scenario": "Trade: /trade <t> typed in the chat line",
    "status": "unverified",
    "bead": "kuluu-next-18or",
+   "evidence": "none"
+  },
+  {
+   "family": "combat",
+   "scenario": "Party loot: find line and pool marker on the Party panel",
+   "status": "different",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-e8yk)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool: always-visible item box in the baseline view",
+   "status": "different",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-e8yk)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Combat log line order around a killing weapon skill",
+   "status": "different",
+   "bead": "kuluu-next-o9ra",
+   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Monster ability use line (Sandspin)",
+   "status": "missing",
+   "bead": "kuluu-next-o9ra",
+   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Party EXP line names only the own character",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build"
+  },
+  {
+   "family": "party-menu",
+   "scenario": "Party Leader submenu rows in a party",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.6",
+   "evidence": "none"
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill: TP reset, skillchain window, use from the menu",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.29.1",
    "evidence": "none"
   }
  ]
