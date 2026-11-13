@@ -1,6 +1,7 @@
 # Reference patches
 
-These patches target reference commit `feca21f0ad3393a44d6b87f328949f805cecd60e`.
+These patches were written for reference commit `feca21f0ad3393a44d6b87f328949f805cecd60e`.
+Both pass `git apply --check` on the current pin `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`; their regressions were not re-run there.
 Apply them explicitly in an isolated checkout. They do not advance the pinned reference.
 
 ## Selected-draw target capture

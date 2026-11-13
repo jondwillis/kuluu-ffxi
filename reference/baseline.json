@@ -1,9 +1,9 @@
 {
-  "source_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
-  "game_version": "30261006_0",
-  "game_build": "2026-10-05",
-  "game": "build/game-installs/30261006_0",
-  "reference_root": "build/reference-october",
-  "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
-  "FFXi.dll": "760f8245173c85976ddf2b0828f90a11db6a2987e96982efc58df812dff5b2a4"
+  "source_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_version": "30261102_0",
+  "game_build": "2026-11-02",
+  "game": "build/game-installs/30261102_0",
+  "reference_root": "build/reference-november",
+  "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "FFXi.dll": "4174a494067c058d9190b73a0212deb934625838f625ac360b5784c43bd8ffd7"
 }
