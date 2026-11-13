@@ -24,12 +24,12 @@ use crate::hud::bazaar_view::{group_digits, item_name};
 use crate::hud::chrome::menu_frame;
 use crate::hud::delivery::current_gil;
 use crate::hud::detail_badges::DetailBadges;
-use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, set_icon, text_font, theme, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::{self, row_color, ListViewport, LIST_ROWS};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
+use crate::hud::stack_count::{self, StackCount, StackCountPart};
 use crate::hud::style;
 use crate::snapshot::SceneState;
 
@@ -74,7 +74,7 @@ pub enum ShopFocus {
     List,
     /// Sizing a stack before committing to it.
     Quantity,
-    /// The priced yes/no step.
+    /// The Buy/Cancel or Sell/Cancel answers.
     Confirm,
 }
 
@@ -90,6 +90,9 @@ pub struct ShopRow {
     pub price: u32,
     /// Held quantity for a sell row; 0 on a buy row, where stock is unlimited.
     pub quantity: u32,
+    /// False for a sell row that the shop does not take. The row is listed
+    /// in grey and Enter does nothing on it.
+    pub sellable: bool,
 }
 
 /// A price the server has quoted for one of the player's stacks (s2c 0x03D,
@@ -143,15 +146,13 @@ pub struct ShopScreenState {
     pub cursor: usize,
     /// First row the list is drawing.
     pub viewport: ListViewport,
-    /// Every price the server has quoted since the list opened. Retail leaves
-    /// an appraisal on its row for as long as the list is up, so walking the
-    /// stock prices it as you go.
+    /// Every price the server has quoted since the list opened. The reference
+    /// shows a quote on each row of that item while the list is up.
     pub appraised: Vec<Appraisal>,
-    pub quantity: Option<DigitSpinner>,
-    /// A buy the player has sized, awaiting the yes/no. Sell confirmations are
-    /// driven by `snapshot.shop.pending_sale` instead, because their price
-    /// comes from the server.
+    pub quantity: Option<StackCount>,
+    /// A buy the player has sized, awaiting the Buy or Cancel answer.
     pub pending_buy: Option<PendingBuy>,
+    /// A sale the player has sized: inventory slot, item and count.
     pub pending_sell: Option<(u8, u16, u32)>,
 
     /// The client has closed the window but the snapshot still carries the
@@ -258,18 +259,19 @@ impl ShopScreenState {
         match self
             .appraised
             .iter_mut()
-            .find(|a| a.item_index == quote.item_index && a.item_no == quote.item_no)
+            .find(|a| a.item_no == quote.item_no)
         {
             Some(existing) => *existing = quote,
             None => self.appraised.push(quote),
         }
     }
 
-    /// What the server said this row is worth per unit, if it has said.
+    /// What the server said one of this row's item is worth, if it has said.
+    /// One quote prices every stack of the item.
     pub fn appraised_price(&self, row: &ShopRow) -> Option<u32> {
         self.appraised
             .iter()
-            .find(|a| a.item_index == row.index && a.item_no == row.item_no)
+            .find(|a| a.item_no == row.item_no)
             .map(|a| a.unit_price)
     }
 
@@ -294,7 +296,7 @@ impl ShopScreenState {
         self.pending_buy = None;
     }
 
-    /// Open the priced yes/no step with the cursor on its default row.
+    /// Open the answers with the cursor on Cancel.
     pub fn enter_confirm(&mut self) {
         self.focus = ShopFocus::Confirm;
         self.confirm_yes = CONFIRM_DEFAULT_YES;
@@ -326,8 +328,10 @@ impl ShopScreenState {
 }
 
 /// The rows the active mode lists. Buy rows come straight from the shop's
-/// stock; sell rows are LOC_INVENTORY minus gil, locked slots, and anything
-/// the server would refuse to appraise (`@FLAG_NOSALE`).
+/// stock; sell rows are LOC_INVENTORY without gil. The reference lists gear
+/// that it does not take in grey (docs/shop-transaction-observations.json);
+/// here those are locked slots and items the server refuses to appraise
+/// (`@FLAG_NOSALE`).
 pub fn rows_for(mode: ShopMode, snap: &SceneSnapshot) -> Vec<ShopRow> {
     match mode {
         ShopMode::Buy => snap
@@ -339,17 +343,14 @@ pub fn rows_for(mode: ShopMode, snap: &SceneSnapshot) -> Vec<ShopRow> {
             .inventory_main()
             .iter()
             .filter(|it| {
-                it.index != 0
-                    && it.item_no != 0
-                    && it.item_no != ffxi_proto::map::GIL_ITEM_NO
-                    && !it.locked
-                    && ffxi_vocab::item_flags::sellable(it.item_no)
+                it.index != 0 && it.item_no != 0 && it.item_no != ffxi_proto::map::GIL_ITEM_NO
             })
             .map(|it| ShopRow {
                 index: it.index,
                 item_no: it.item_no,
                 price: 0,
                 quantity: it.quantity,
+                sellable: !it.locked && ffxi_vocab::item_flags::sellable(it.item_no),
             })
             .collect(),
     }
@@ -361,80 +362,32 @@ fn buy_row(item: &ShopItem) -> ShopRow {
         item_no: item.item_no,
         price: item.price,
         quantity: 0,
+        sellable: true,
     }
 }
 
 /// Retail's confirmation wording, e.g.
 /// `Purchase 12 crystals for 1,200 gil?`.
-pub fn purchase_prompt(item_name: &str, quantity: u32, total_gil: u32) -> String {
-    format!(
-        "Purchase {quantity} {item_name} for {} gil?",
-        group_digits(total_gil)
-    )
-}
-
-pub fn sale_prompt(item_name: &str, quantity: u32, total_gil: u32) -> String {
-    format!(
-        "Sell {quantity} {item_name} for {} gil?",
-        group_digits(total_gil)
-    )
-}
-
-/// Help-bar title and hint for the current focus.
 /// The help bar's title and line, or `None` while the Buy/Sell picker has
-/// focus: the reference shows no help bar there.
+/// focus: the reference shows no help bar there. The count control and the
+/// answers keep the list's title and line.
 pub fn help_bar_content(state: &ShopScreenState, _snap: &SceneSnapshot) -> Option<(String, String)> {
     let (title, hint) = match state.focus {
         ShopFocus::Menu => return None,
-        // The line stays behind the Buy/Cancel and Sell/Cancel lists.
-        ShopFocus::List | ShopFocus::Confirm => (
+        ShopFocus::List | ShopFocus::Quantity | ShopFocus::Confirm => (
             SHOP_TITLE,
             match state.mode {
                 ShopMode::Buy => HELP_BUY,
                 ShopMode::Sell => HELP_SELL,
             },
         ),
-        ShopFocus::Quantity => (state.mode.label(), HELP_QUANTITY),
     };
     Some((title.to_string(), hint.to_string()))
-}
-
-/// The priced yes/no line for whichever side is confirming, or `None` while a
-/// sell appraisal is still in flight.
-pub fn confirm_line(state: &ShopScreenState, snap: &SceneSnapshot) -> Option<String> {
-    match state.mode {
-        ShopMode::Buy => {
-            let buy = state.pending_buy?;
-            Some(purchase_prompt(
-                &item_name(buy.item_no, None),
-                buy.quantity,
-                buy.total_gil,
-            ))
-        }
-        ShopMode::Sell => {
-            let sale = confirmed_sale(state, snap)?;
-            Some(sale_prompt(
-                &item_name(sale.item_no, None),
-                sale.count,
-                sale.total_gil(),
-            ))
-        }
-    }
-}
-
-pub fn confirmed_sale<'a>(
-    state: &ShopScreenState,
-    snap: &'a SceneSnapshot,
-) -> Option<&'a kuluu_snapshot::ShopSale> {
-    let sale = snap.shop.as_ref()?.pending_sale.as_ref()?;
-    (state.pending_sell == Some((sale.item_index, sale.item_no, sale.count))).then_some(sale)
 }
 
 const SHOP_TITLE: &str = "Shop";
 const HELP_BUY: &str = "Purchase merchandise.";
 const HELP_SELL: &str = "Sell merchandise.";
-const HELP_QUANTITY: &str = "Select a quantity.";
-const APPRAISING: &str = "Appraising...";
 
 #[derive(Component)]
 pub struct ShopPanel;
@@ -443,14 +396,11 @@ pub struct ShopPanel;
 enum ShopTextRole {
     RowName(usize),
     RowPrice(usize),
-    /// Retail swaps the Current Gil box for the quantity picker while a stack
-    /// is being sized. The picker under the label carries the cap, so the
-    /// label does not repeat it.
+    /// The reference swaps the Current Gil label and figure for the count
+    /// control while a stack is sized.
     GilLabel,
-    /// The purse, or the worth of the stack being sized. A sell figure exists
-    /// only once the server answers.
     GilValue,
-    QuantityColumn(SpinnerSlot),
+    Count(StackCountPart),
     DetailName,
     DetailBody,
 }
@@ -574,9 +524,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                         text_font(13.0),
                         TextColor(theme::TEXT),
                     ));
-                    digit_spinner::spawn_row(g, digit_spinner::slots(), |s| {
-                        ShopText(ShopTextRole::QuantityColumn(s))
-                    });
+                    stack_count::spawn(g, |part| ShopText(ShopTextRole::Count(part)));
                 });
 
                 let (mut n, bg, bd) = menu_frame();
@@ -665,24 +613,14 @@ fn picker_list(screen: &ShopScreenState, snap: &SceneSnapshot) -> Option<MenuLis
     })
 }
 
-/// The Buy/Cancel or Sell/Cancel answers. One item at the price on its row
-/// needs no question. A stack states its total, and a sale that the server
-/// has not priced yet says so.
-fn confirm_list(screen: &ShopScreenState, snap: &SceneSnapshot) -> Option<MenuList> {
+/// The Buy/Cancel or Sell/Cancel answers. The reference asks no question
+/// and states no total.
+fn confirm_list(screen: &ShopScreenState) -> Option<MenuList> {
     if !matches!(screen.focus, ShopFocus::Confirm) {
         return None;
     }
-    let quantity = match screen.mode {
-        ShopMode::Buy => screen.pending_buy.map(|buy| buy.quantity),
-        ShopMode::Sell => confirmed_sale(screen, snap).map(|sale| sale.count),
-    };
-    let question = match quantity {
-        Some(1) => None,
-        Some(_) => confirm_line(screen, snap),
-        None => Some(APPRAISING.to_string()),
-    };
     Some(MenuList {
-        question,
+        question: None,
         rows: vec![
             MenuListRow::new(screen.mode.label()),
             MenuListRow::new("Cancel"),
@@ -740,7 +678,7 @@ pub(super) fn update_shop_panel_system(
     for (list, mut node, mut drawn) in &mut lists {
         let want = open
             .then(|| match list.0 {
-                ShopRegion::Confirm => confirm_list(&screen, snap),
+                ShopRegion::Confirm => confirm_list(&screen),
                 _ => picker_list(&screen, snap),
             })
             .flatten();
@@ -791,6 +729,19 @@ pub(super) fn update_shop_panel_system(
         }
     }
 
+    let table = icon_cache.table(&dat_root);
+    // The list shows the item's short name, such as "Eye Drops".
+    let row_name = |row: &ShopRow| {
+        let short = table
+            .as_ref()
+            .and_then(|t| crate::hud::item_detail::lookup_static(t, row.item_no))
+            .map(|item| item.name);
+        item_name(row.item_no, short)
+    };
+    let enabled = |row: &ShopRow| match screen.mode {
+        ShopMode::Buy => affordable(row, gil),
+        ShopMode::Sell => row.sellable,
+    };
     let (detail_name, detail_rows) = item_ui::focus_detail(
         focused.map(|r| r.item_no),
         None,
@@ -809,42 +760,28 @@ pub(super) fn update_shop_panel_system(
         let (want, want_color) = match tag.0 {
             ShopTextRole::RowName(i) => match rows.get(start + i) {
                 Some(row) => (
-                    row_label(row, screen.mode),
-                    row_color(start + i == screen.cursor, affordable(row, gil)),
+                    row_name(row),
+                    row_color(start + i == screen.cursor && enabled(row), enabled(row)),
                 ),
                 None => (String::new(), theme::TEXT),
             },
             ShopTextRole::RowPrice(i) => match rows.get(start + i) {
                 Some(row) => (
                     row_price(row, &screen),
-                    row_color(start + i == screen.cursor, affordable(row, gil)),
+                    row_color(start + i == screen.cursor && enabled(row), enabled(row)),
                 ),
                 None => (String::new(), theme::TEXT),
             },
-            ShopTextRole::GilLabel => match screen.quantity.as_ref() {
-                Some(_) => ("Quantity".to_string(), theme::TITLE),
+            ShopTextRole::GilLabel => match screen.quantity {
+                Some(_) => (String::new(), theme::MUTED),
                 None => ("Current Gil".to_string(), theme::MUTED),
             },
-            ShopTextRole::GilValue => match running_total(&screen, snap, focused.as_ref()) {
-                Some(total) => (
-                    format!("{} G?", group_digits(total)),
-                    if screen.mode == ShopMode::Sell || total <= gil {
-                        theme::CURSOR
-                    } else {
-                        theme::DANGER
-                    },
-                ),
-                None if matches!(screen.focus, ShopFocus::Quantity) => {
-                    (APPRAISING.to_string(), theme::MUTED)
-                }
+            ShopTextRole::GilValue => match screen.quantity {
+                Some(_) => (String::new(), theme::TEXT),
                 None => (format!("{} G", group_digits(gil)), theme::TEXT),
             },
-            ShopTextRole::QuantityColumn(slot) => {
-                let (label, tint, bg) = screen
-                    .quantity
-                    .as_ref()
-                    .map(|spinner| digit_spinner::slot_style(spinner, slot, SpinnerUnit::Count))
-                    .unwrap_or((String::new(), theme::TEXT, Color::NONE));
+            ShopTextRole::Count(part) => {
+                let (label, tint, bg) = stack_count::part_style(screen.quantity.as_ref(), part);
                 if let Some(mut background) = background {
                     background.0 = bg;
                 }
@@ -1020,30 +957,6 @@ pub fn sell_unit_price(screen: &ShopScreenState, row: Option<&ShopRow>) -> Optio
     screen.appraised_price(row?)
 }
 
-/// The gil figure the box is asking about: the priced confirm step, or the
-/// amount a stack being sized is worth so far.
-fn running_total(
-    screen: &ShopScreenState,
-    snap: &SceneSnapshot,
-    row: Option<&ShopRow>,
-) -> Option<u32> {
-    match screen.focus {
-        ShopFocus::Confirm => match screen.mode {
-            ShopMode::Buy => screen.pending_buy.map(|b| b.total_gil),
-            ShopMode::Sell => confirmed_sale(screen, snap).map(|sale| sale.total_gil()),
-        },
-        ShopFocus::Quantity => {
-            let picked = screen.quantity.as_ref()?.value;
-            let unit = match screen.mode {
-                ShopMode::Buy => row?.price,
-                ShopMode::Sell => sell_unit_price(screen, row)?,
-            };
-            Some(unit.saturating_mul(picked))
-        }
-        _ => None,
-    }
-}
-
 fn empty_list_prompt(mode: ShopMode) -> &'static str {
     match mode {
         ShopMode::Buy => "Nothing for sale.",
@@ -1051,14 +964,13 @@ fn empty_list_prompt(mode: ShopMode) -> &'static str {
     }
 }
 
-/// The sell side shows how many the player is holding, as the bag list does.
-fn row_label(row: &ShopRow, mode: ShopMode) -> String {
-    let name = item_name(row.item_no, None);
-    match mode {
-        ShopMode::Buy => name,
-        ShopMode::Sell if row.quantity > 1 => format!("{name} ({})", row.quantity),
-        ShopMode::Sell => name,
-    }
+/// The most of a buy row that one purchase can take: the item's stack size,
+/// or fewer when the purse does not cover a full stack. The reference offered
+/// 12 Antidotes at 328 gil with 5,000 gil, and 66 of a 75 gil item.
+pub fn buy_limit(row: &ShopRow, gil: u32) -> u32 {
+    let stack = ffxi_vocab::item_flags::stack_size(row.item_no) as u32;
+    let affordable = gil.checked_div(row.price).unwrap_or(stack);
+    stack.min(affordable).max(1)
 }
 
 /// A sell row starts blank — the server only reveals a price in the 0x03D
@@ -1168,40 +1080,6 @@ mod tests {
     }
 
     #[test]
-    fn confirmation_rejects_a_quote_for_another_stack_or_quantity() {
-        let state = ShopScreenState {
-            mode: ShopMode::Sell,
-            pending_sell: Some((2, 4096, 10)),
-            ..Default::default()
-        };
-        let mut snap = SceneSnapshot {
-            shop: Some(ShopState {
-                pending_sale: Some(ShopSale {
-                    item_index: 1,
-                    item_no: 4096,
-                    count: 12,
-                    unit_price: 20,
-                }),
-                ..Default::default()
-            }),
-            ..Default::default()
-        };
-        assert!(confirmed_sale(&state, &snap).is_none());
-        let sale = snap.shop.as_mut().unwrap().pending_sale.as_mut().unwrap();
-        sale.item_index = 2;
-        sale.count = 1;
-        assert!(confirmed_sale(&state, &snap).is_none());
-        snap.shop
-            .as_mut()
-            .unwrap()
-            .pending_sale
-            .as_mut()
-            .unwrap()
-            .count = 10;
-        assert!(confirmed_sale(&state, &snap).is_some());
-    }
-
-    #[test]
     fn buy_rows_come_from_the_shop_stock() {
         let snap = SceneSnapshot {
             shop: Some(shop_with(&[(0, 4096, 100), (1, 4097, 250)])),
@@ -1217,7 +1095,7 @@ mod tests {
     }
 
     #[test]
-    fn sell_rows_drop_gil_locked_and_nosale_items() {
+    fn sell_rows_list_locked_and_nosale_items_as_not_taken() {
         // item 7 (gold_bed) carries @FLAG_NOSALE in item_basic.sql; item 2
         // (simple_bed) does not.
         let snap = SceneSnapshot {
@@ -1236,11 +1114,10 @@ mod tests {
         };
         let rows = rows_for(ShopMode::Sell, &snap);
         assert_eq!(
-            rows.len(),
-            1,
-            "gil, NoSale and locked slots are not offered"
+            rows.iter().map(|r| (r.index, r.sellable)).collect::<Vec<_>>(),
+            [(1, true), (2, false), (3, false)],
+            "gil is not listed; NoSale and locked slots are listed and not taken"
         );
-        assert_eq!((rows[0].index, rows[0].item_no), (1, 2));
     }
 
     #[test]
@@ -1269,7 +1146,7 @@ mod tests {
     fn staging_a_buy_prices_it_and_moves_to_the_confirm_step() {
         let mut s = ShopScreenState {
             focus: ShopFocus::Quantity,
-            quantity: Some(DigitSpinner::item(12)),
+            quantity: Some(StackCount::new(12)),
             ..Default::default()
         };
         let row = ShopRow {
@@ -1277,6 +1154,7 @@ mod tests {
             item_no: 4096,
             price: 250,
             quantity: 0,
+            sellable: true,
         };
         let buy = s.stage_buy(&row, 4);
         assert_eq!((buy.shop_index, buy.quantity, buy.total_gil), (3, 4, 1000));
@@ -1345,112 +1223,22 @@ mod tests {
         assert_eq!((s.cursor, s.viewport.start), (3, 0));
     }
 
+    /// A quote stays on its item's rows while the list is up.
     #[test]
-    fn a_sell_quote_prices_the_focused_row_only() {
-        let row = ShopRow {
-            index: 8,
-            item_no: 16992,
-            price: 0,
-            quantity: 12,
-        };
-        let snap = SceneSnapshot {
-            shop: Some(ShopState {
-                pending_sale: Some(ShopSale {
-                    item_index: 8,
-                    item_no: 16992,
-                    unit_price: 10,
-                    count: 1,
-                }),
-                ..shop_with(&[])
-            }),
-            ..Default::default()
-        };
-        let mut sell = ShopScreenState {
-            mode: ShopMode::Sell,
-            focus: ShopFocus::Quantity,
-            quantity: Some(DigitSpinner::item(12)),
-            ..Default::default()
-        };
-        assert_eq!(
-            sell_unit_price(&sell, Some(&row)),
-            None,
-            "nothing is priced before the server answers"
-        );
-        sell.record_appraisal(quote(&snap));
-        assert_eq!(sell_unit_price(&sell, Some(&row)), Some(10));
-
-        let other = ShopRow { index: 9, ..row };
-        assert_eq!(
-            sell_unit_price(&sell, Some(&other)),
-            None,
-            "a quote for a different slot does not price this row"
-        );
-
-        let buy = ShopScreenState {
-            mode: ShopMode::Buy,
-            ..sell.clone()
-        };
-        assert_eq!(
-            sell_unit_price(&buy, Some(&row)),
-            None,
-            "the buy side prices off the listed price, not the quote"
-        );
-    }
-
-    #[test]
-    fn sizing_a_stack_shows_what_it_is_worth_so_far() {
-        let row = ShopRow {
-            index: 8,
-            item_no: 16992,
-            price: 0,
-            quantity: 12,
-        };
-        let snap = SceneSnapshot {
-            shop: Some(ShopState {
-                pending_sale: Some(ShopSale {
-                    item_index: 8,
-                    item_no: 16992,
-                    unit_price: 10,
-                    count: 1,
-                }),
-                ..shop_with(&[])
-            }),
-            ..Default::default()
-        };
-        let mut spin = DigitSpinner::item(12);
-        spin.set_all();
-        let mut s = ShopScreenState {
-            mode: ShopMode::Sell,
-            focus: ShopFocus::Quantity,
-            quantity: Some(spin),
-            ..Default::default()
-        };
-        s.record_appraisal(quote(&snap));
-        assert_eq!(running_total(&s, &snap, Some(&row)), Some(120));
-    }
-
-    fn quote(snap: &SceneSnapshot) -> &ShopSale {
-        snap.shop
-            .as_ref()
-            .and_then(|shop| shop.pending_sale.as_ref())
-            .expect("the fixture carries a quote")
-    }
-
-    /// Retail affixes a quote to the right of its row and leaves it there for as
-    /// long as the list is up, so the player can price a bagful by walking it.
-    #[test]
-    fn an_appraisal_stays_on_its_row_until_the_list_closes() {
+    fn an_appraisal_stays_on_its_item_until_the_list_closes() {
         let crystals = ShopRow {
             index: 8,
             item_no: 4096,
             price: 0,
             quantity: 12,
+            sellable: true,
         };
         let ore = ShopRow {
             index: 9,
             item_no: 640,
             price: 0,
             quantity: 3,
+            sellable: true,
         };
         let mut s = ShopScreenState::opened();
         s.mode = ShopMode::Sell;
@@ -1463,7 +1251,16 @@ mod tests {
             count: 1,
         });
         assert_eq!(row_price(&crystals, &s), "1,250 G");
-        assert_eq!(row_price(&ore, &s), "", "only the appraised row is priced");
+        let second_stack = ShopRow {
+            index: 11,
+            ..crystals
+        };
+        assert_eq!(
+            row_price(&second_stack, &s),
+            "1,250 G",
+            "one quote prices every stack of the item"
+        );
+        assert_eq!(row_price(&ore, &s), "", "another item is not priced");
 
         s.record_appraisal(&ShopSale {
             item_index: ore.index,
@@ -1488,7 +1285,7 @@ mod tests {
         assert_eq!(
             row_price(&crystals, &s),
             "1,300 G",
-            "re-pricing the same stack replaces its quote"
+            "a new quote for the item replaces the earlier one"
         );
 
         s.move_menu_cursor(1);
@@ -1511,47 +1308,6 @@ mod tests {
         s.clamp(0);
         assert_eq!(s.focus, ShopFocus::Menu);
         assert_eq!(s.cursor, 0);
-    }
-
-    #[test]
-    fn confirm_lines_read_from_the_side_that_owns_the_price() {
-        let buy_state = ShopScreenState {
-            mode: ShopMode::Buy,
-            focus: ShopFocus::Confirm,
-            pending_buy: Some(PendingBuy {
-                shop_index: 0,
-                item_no: 4096,
-                quantity: 3,
-                total_gil: 1_234,
-            }),
-            ..Default::default()
-        };
-        let snap = SceneSnapshot::default();
-        let line = confirm_line(&buy_state, &snap).expect("buy prompt");
-        assert!(line.starts_with("Purchase 3 "), "{line}");
-        assert!(line.ends_with("for 1,234 gil?"), "{line}");
-
-        let sell_snap = SceneSnapshot {
-            shop: Some(ShopState {
-                pending_sale: Some(ShopSale {
-                    item_index: 5,
-                    item_no: 4096,
-                    unit_price: 20,
-                    count: 6,
-                }),
-                ..shop_with(&[])
-            }),
-            ..Default::default()
-        };
-        let sell_state = ShopScreenState {
-            mode: ShopMode::Sell,
-            focus: ShopFocus::Confirm,
-            pending_sell: Some((5, 4096, 6)),
-            ..Default::default()
-        };
-        let line = confirm_line(&sell_state, &sell_snap).expect("sell prompt");
-        assert!(line.starts_with("Sell 6 "), "{line}");
-        assert!(line.ends_with("for 120 gil?"), "{line}");
     }
 
     #[test]
@@ -1580,55 +1336,38 @@ mod tests {
         s.enter_list();
         let listed = help_bar_content(&s, &snap);
         assert_eq!(listed, Some((SHOP_TITLE.into(), HELP_BUY.into())));
+        s.focus = ShopFocus::Quantity;
+        assert_eq!(help_bar_content(&s, &snap), listed);
         s.enter_confirm();
         assert_eq!(help_bar_content(&s, &snap), listed);
     }
 
-    /// The gil box's label and its figure have to agree: while a sell quote is
-    /// outstanding the label promises this sale's total, so the purse must not
-    /// sit under it.
     #[test]
-    fn an_unanswered_sale_shows_no_figure_rather_than_the_purse() {
-        let snap = SceneSnapshot {
-            shop: Some(shop_with(&[])),
-            containers: vec![ContainerView {
-                id: ffxi_proto::map::container::LOC_INVENTORY,
-                capacity: 30,
-                items: vec![inv_item(0, ffxi_proto::map::GIL_ITEM_NO, 921, false)],
-            }],
-            ..Default::default()
-        };
+    fn the_answers_ask_no_question() {
         let mut s = ShopScreenState::opened();
-        s.mode = ShopMode::Sell;
-
-        s.focus = ShopFocus::List;
-        assert_eq!(
-            running_total(&s, &snap, None),
-            None,
-            "the list shows the purse"
-        );
-
+        assert_eq!(confirm_list(&s), None);
+        s.enter_list();
         s.enter_confirm();
-        assert_eq!(
-            running_total(&s, &snap, None),
-            None,
-            "no quote yet, so no total to show"
-        );
+        let answers = confirm_list(&s).expect("the answers have focus");
+        assert_eq!(answers.question, None);
+        assert_eq!(answers.cursor, Some(CONFIRM_YES_SLOT + 1), "Cancel is the default");
     }
 
     #[test]
-    fn a_sell_confirm_with_no_appraisal_yet_says_so() {
-        let state = ShopScreenState {
-            mode: ShopMode::Sell,
-            focus: ShopFocus::Confirm,
-            ..Default::default()
+    fn a_purchase_is_limited_by_the_stack_and_by_the_purse() {
+        // Antidote: a stack of 12 at 328 gil.
+        let antidote = ShopRow {
+            index: 1,
+            item_no: 4148,
+            price: 328,
+            quantity: 0,
+            sellable: true,
         };
-        let snap = SceneSnapshot {
-            shop: Some(shop_with(&[])),
-            ..Default::default()
-        };
-        assert!(confirm_line(&state, &snap).is_none());
+        assert_eq!(buy_limit(&antidote, 5_000), 12, "the stack size");
+        assert_eq!(buy_limit(&antidote, 1_000), 3, "what the purse covers");
+        assert_eq!(buy_limit(&antidote, 10), 1, "never below one");
     }
+
 
     #[test]
     fn the_picker_has_no_help_bar_and_each_list_names_its_side() {
@@ -1663,53 +1402,5 @@ mod tests {
         assert!(!picker.rows[1].enabled, "nothing to sell");
         s.focus = ShopFocus::List;
         assert_eq!(picker_list(&s, &snap), None);
-    }
-
-    #[test]
-    fn one_item_needs_no_question_and_a_stack_states_its_total() {
-        let snap = SceneSnapshot::default();
-        let mut s = ShopScreenState::opened();
-        s.enter_list();
-        assert_eq!(confirm_list(&s, &snap), None);
-        s.pending_buy = Some(PendingBuy {
-            shop_index: 0,
-            item_no: 4148,
-            quantity: 1,
-            total_gil: 328,
-        });
-        s.enter_confirm();
-        let one = confirm_list(&s, &snap).expect("the answers have focus");
-        assert_eq!(one.question, None);
-        assert_eq!(
-            one.rows.iter().map(|row| row.label.as_str()).collect::<Vec<_>>(),
-            ["Buy", "Cancel"]
-        );
-        assert_eq!(one.cursor, Some(CONFIRM_YES_SLOT + 1), "opens on Cancel");
-
-        s.pending_buy = Some(PendingBuy {
-            shop_index: 0,
-            item_no: 4148,
-            quantity: 12,
-            total_gil: 3936,
-        });
-        let stack = confirm_list(&s, &snap).expect("the answers have focus");
-        assert_eq!(stack.question, confirm_line(&s, &snap));
-        assert!(stack.question.is_some());
-    }
-
-    #[test]
-    fn a_sale_the_server_has_not_priced_says_so() {
-        let snap = SceneSnapshot {
-            shop: Some(shop_with(&[])),
-            ..Default::default()
-        };
-        let state = ShopScreenState {
-            mode: ShopMode::Sell,
-            focus: ShopFocus::Confirm,
-            ..Default::default()
-        };
-        let list = confirm_list(&state, &snap).expect("the answers have focus");
-        assert_eq!(list.question.as_deref(), Some(APPRAISING));
-        assert_eq!(list.rows[0].label, "Sell");
     }
 }

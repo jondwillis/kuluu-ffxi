@@ -4586,8 +4586,13 @@ pub enum AgentCommand {
         item_index: u8,
     },
 
-    /// Confirm the pending sell appraisal (0x085 SHOP_SELL_SET).
-    ShopSellConfirm,
+    /// Sell `qty` of the item in inventory slot `item_index`: one 0x084
+    /// SHOP_SELL_REQ and the 0x085 SHOP_SELL_SET that completes it.
+    ShopSellConfirm {
+        qty: u32,
+        item_no: u16,
+        item_index: u8,
+    },
 
     /// Walk back from an appraised sale without completing it. Sends nothing:
     /// the server parks the item in its shop container on SHOP_SELL_REQ and

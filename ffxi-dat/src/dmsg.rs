@@ -750,6 +750,9 @@ pub(crate) struct InlineTag {
     /// comes last (observed: `01 09 29 82 81 80 80 82 80` = count param 1,
     /// item id param 0).
     pub(crate) param: u8,
+    /// The first parameter reference of a tag that carries two: the count of
+    /// a counted item kind.
+    pub(crate) count_param: Option<u8>,
     pub(crate) len: usize,
 }
 
@@ -778,16 +781,17 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         INLINE_KIND_ZONE => None,
         _ => None,
     };
-    let param = data
+    let mut refs = data
         .windows(2)
-        .rev()
-        .find(|w| w[0] == INLINE_TAG_PARAM_REF)
-        .map(|w| w[1] & !INLINE_TAG_PARAM_BASE)
-        .unwrap_or(0);
+        .filter(|w| w[0] == INLINE_TAG_PARAM_REF)
+        .map(|w| w[1] & !INLINE_TAG_PARAM_BASE);
+    let first = refs.next();
+    let last = refs.next_back();
     Some(InlineTag {
         marker,
         kind: bytes[at + 2],
-        param,
+        param: last.or(first).unwrap_or(0),
+        count_param: last.and(first),
         len,
     })
 }

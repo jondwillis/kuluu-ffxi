@@ -2,7 +2,7 @@ use super::*;
 
 use tokio::sync::mpsc::error::TrySendError;
 
-use kuluu_render::hud::digit_spinner::DigitSpinner;
+use kuluu_render::hud::stack_count::StackCount;
 use kuluu_render::hud::shop::{
     self, ShopFocus, ShopMode, ShopRegion, ShopRow, ShopRowActivated, ShopScreenState, SHOP_NO,
     VENDOR_RANGE_YALMS,
@@ -242,7 +242,7 @@ fn handle_shop_key(
             None
         }
         ShopFocus::Quantity => {
-            handle_quantity_key(key, bindings, screen, scene_state, cmd_tx, &rows);
+            handle_quantity_key(key, bindings, screen, &rows);
             None
         }
         ShopFocus::Confirm => {
@@ -316,10 +316,10 @@ fn handle_list_key(
     activate_row(screen, scene_state, cmd_tx, rows);
 }
 
-/// Answer the row the cursor is on: size the stack, or move a lone item
-/// outright. A sell row carries no price of its own, so the first confirm
-/// buys the quote: appraise a single unit and let the picker show what each
-/// one is worth before the player commits to a count.
+/// Answer the row the cursor is on. A sell row has no price until the server
+/// quotes it, so the first Enter on an item asks for the quote and stays on
+/// the list. After that, and for every buy row, Enter sizes a stack or takes
+/// a lone item to the answers (docs/shop-transaction-observations.json).
 fn activate_row(
     screen: &mut ShopScreenState,
     scene_state: &mut SceneState,
@@ -329,18 +329,21 @@ fn activate_row(
     let Some(row) = rows.get(screen.cursor).copied() else {
         return;
     };
-    match begin_quantity(screen.mode, &row) {
-        Some(spinner) => {
-            if matches!(screen.mode, ShopMode::Sell) {
-                clear_appraisal(scene_state);
-                if !request_appraisal(cmd_tx, scene_state, &row, 1) {
-                    return;
-                }
-            }
-            screen.quantity = Some(spinner);
+    if !row.sellable {
+        return;
+    }
+    if matches!(screen.mode, ShopMode::Sell) && screen.appraised_price(&row).is_none() {
+        clear_appraisal(scene_state);
+        request_appraisal(cmd_tx, scene_state, &row, 1);
+        return;
+    }
+    let gil = kuluu_render::hud::delivery::current_gil(&scene_state.snapshot);
+    match begin_quantity(screen.mode, &row, gil) {
+        Some(count) => {
+            screen.quantity = Some(count);
             screen.focus = ShopFocus::Quantity;
         }
-        None => commit_quantity(screen, scene_state, cmd_tx, &row, 1),
+        None => commit_quantity(screen, &row, 1),
     }
 }
 
@@ -371,36 +374,33 @@ fn handle_quantity_key(
     key: &Key,
     bindings: &Bindings,
     screen: &mut ShopScreenState,
-    scene_state: &mut SceneState,
-    cmd_tx: &Sender<AgentCommand>,
     rows: &[ShopRow],
 ) {
-    let Some(spinner) = screen.quantity.as_mut() else {
+    let Some(count) = screen.quantity.as_mut() else {
         screen.focus = ShopFocus::List;
         return;
     };
     if bindings.matches_logical(Action::NavConfirm, key) {
-        let quantity = spinner.value;
+        let quantity = count.value;
         match rows.get(screen.cursor).copied() {
-            Some(row) => commit_quantity(screen, scene_state, cmd_tx, &row, quantity),
+            Some(row) => commit_quantity(screen, &row, quantity),
             None => {
                 screen.quantity = None;
                 screen.focus = ShopFocus::List;
             }
         }
-        return;
-    }
-    if bindings.matches_logical(Action::NavCancel, key) {
-        if matches!(screen.mode, ShopMode::Sell)
-            && !submit(cmd_tx, scene_state, AgentCommand::ShopSellCancel)
-        {
-            return;
-        }
+    } else if bindings.matches_logical(Action::NavCancel, key) {
         screen.quantity = None;
         screen.focus = ShopFocus::List;
-        return;
+    } else if bindings.matches_logical(Action::NavUp, key) {
+        count.up();
+    } else if bindings.matches_logical(Action::NavDown, key) {
+        count.down();
+    } else if bindings.matches_logical(Action::NavLeft, key) {
+        count.all();
+    } else if bindings.matches_logical(Action::NavRight, key) {
+        count.one();
     }
-    spinner_nav(spinner, key, bindings);
 }
 
 /// Walk the confirm box. It is two rows, so either axis walks them — retail's
@@ -413,7 +413,7 @@ fn handle_confirm_key(
     cmd_tx: &Sender<AgentCommand>,
 ) {
     if bindings.matches_logical(Action::NavCancel, key) {
-        decline(screen, scene_state, cmd_tx);
+        decline(screen);
         return;
     }
     for action in [
@@ -432,104 +432,64 @@ fn handle_confirm_key(
     }
 }
 
-/// Confirming Cancel declines the transaction. Sell submission waits for the matching appraisal.
+/// Confirming Cancel declines the transaction.
 fn answer_confirm(
     screen: &mut ShopScreenState,
     scene_state: &mut SceneState,
     cmd_tx: &Sender<AgentCommand>,
 ) {
     if !screen.confirm_yes {
-        decline(screen, scene_state, cmd_tx);
+        decline(screen);
         return;
     }
-    match screen.mode {
-        ShopMode::Buy => {
-            let Some(buy) = screen.pending_buy else {
-                screen.focus = ShopFocus::List;
-                return;
-            };
-            let sent = submit(
-                cmd_tx,
-                scene_state,
-                AgentCommand::ShopBuy {
-                    shop_no: SHOP_NO,
-                    shop_index: buy.shop_index,
-                    qty: buy.quantity,
-                },
-            );
-            // Only an accepted purchase leaves the box; a retry repeats it once.
-            if sent {
-                screen.pending_buy = None;
-                screen.focus = ShopFocus::List;
-            }
-        }
+    let command = match screen.mode {
+        ShopMode::Buy => screen.pending_buy.map(|buy| AgentCommand::ShopBuy {
+            shop_no: SHOP_NO,
+            shop_index: buy.shop_index,
+            qty: buy.quantity,
+        }),
         ShopMode::Sell => {
-            if shop::confirmed_sale(screen, &scene_state.snapshot).is_none() {
-                return;
-            }
-            if submit(cmd_tx, scene_state, AgentCommand::ShopSellConfirm) {
-                screen.focus = ShopFocus::List;
-            }
+            screen
+                .pending_sell
+                .map(|(item_index, item_no, qty)| AgentCommand::ShopSellConfirm {
+                    qty,
+                    item_no,
+                    item_index,
+                })
         }
+    };
+    // Only an accepted command leaves the answers; a retry sends it once.
+    if command.is_none_or(|command| submit(cmd_tx, scene_state, command)) {
+        decline(screen);
     }
 }
 
-/// Decline the transaction; a sale must submit its cancellation before returning to the list.
-fn decline(
-    screen: &mut ShopScreenState,
-    scene_state: &mut SceneState,
-    cmd_tx: &Sender<AgentCommand>,
-) {
-    if matches!(screen.mode, ShopMode::Sell)
-        && !submit(cmd_tx, scene_state, AgentCommand::ShopSellCancel)
-    {
-        return;
-    }
+/// Leave the answers for the list. The reference returns to the list from the
+/// answers and from the count control, and sends nothing.
+fn decline(screen: &mut ShopScreenState) {
     screen.pending_buy = None;
+    screen.pending_sell = None;
     screen.focus = ShopFocus::List;
 }
 
-/// The quantity picker for a row, or `None` when there is only one to move —
-/// retail commits a lone item outright rather than asking for a count. Buy
-/// stacks are bounded by the item's stack size (LSB clamps anything larger:
-/// vendor/server/src/map/packets/c2s/0x083_shop_buy.cpp process); sell stacks
-/// by what the player is holding.
-fn begin_quantity(mode: ShopMode, row: &ShopRow) -> Option<DigitSpinner> {
-    let max = match mode {
-        ShopMode::Buy => ffxi_vocab::item_flags::stack_size(row.item_no) as u32,
-        ShopMode::Sell => row.quantity,
-    };
-    (max > 1).then(|| DigitSpinner::item(max))
+/// The count control for a row, or `None` when there is only one to move.
+/// A buy is bounded by [`shop::buy_limit`]; a sale by the stack held.
+fn begin_quantity(mode: ShopMode, row: &ShopRow, gil: u32) -> Option<StackCount> {
+    match mode {
+        ShopMode::Buy => (ffxi_vocab::item_flags::stack_size(row.item_no) > 1)
+            .then(|| StackCount::new(shop::buy_limit(row, gil))),
+        ShopMode::Sell => (row.quantity > 1).then(|| StackCount::new(row.quantity)),
+    }
 }
 
-/// Take the sized amount into the priced step. A buy prices itself from the
-/// listed unit price; a sell has to ask the server, so it sends the 0x084
-/// appraisal (vendor/server/src/map/packets/c2s/0x084_shop_sell_req.cpp) and
-/// waits for the 0x03D answer
-/// (vendor/server/src/map/packets/s2c/0x03d_shop_sell.cpp) to fill the prompt
-/// in. A sell re-prices at the chosen count: the quote shown while sizing was
-/// for one unit, and the confirm prompt states the whole sale.
-fn commit_quantity(
-    screen: &mut ShopScreenState,
-    scene_state: &mut SceneState,
-    cmd_tx: &Sender<AgentCommand>,
-    row: &ShopRow,
-    quantity: u32,
-) {
+/// Take the sized amount to the answers. Nothing is sent until the player
+/// picks Buy or Sell.
+fn commit_quantity(screen: &mut ShopScreenState, row: &ShopRow, quantity: u32) {
     match screen.mode {
         ShopMode::Buy => {
-            let buy = screen.stage_buy(row, quantity);
-            let name = kuluu_render::hud::bazaar_view::item_name(buy.item_no, None);
-            push_system_chat_line(
-                scene_state,
-                shop::purchase_prompt(&name, buy.quantity, buy.total_gil),
-            );
+            screen.stage_buy(row, quantity);
         }
         ShopMode::Sell => {
-            clear_appraisal(scene_state);
-            if !request_appraisal(cmd_tx, scene_state, row, quantity) {
-                return;
-            }
             screen.quantity = None;
             screen.pending_sell = Some((row.index, row.item_no, quantity));
             screen.enter_confirm();
@@ -546,20 +506,41 @@ mod tests {
         Vec3 { x, y, z }
     }
 
+    fn antidotes(index: u8, quantity: u32) -> ShopRow {
+        ShopRow {
+            index,
+            item_no: 4148,
+            quantity,
+            price: 0,
+            sellable: true,
+        }
+    }
+
+    fn sell_screen(cursor: usize) -> ShopScreenState {
+        ShopScreenState {
+            mode: ShopMode::Sell,
+            focus: ShopFocus::List,
+            cursor,
+            ..Default::default()
+        }
+    }
+
+    fn quote(screen: &mut ShopScreenState, row: &ShopRow, unit_price: u32) {
+        screen.record_appraisal(&kuluu_snapshot::ShopSale {
+            item_index: row.index,
+            item_no: row.item_no,
+            count: 1,
+            unit_price,
+        });
+    }
+
     #[test]
-    fn default_confirmation_cancels_and_explicit_action_submits_once() {
+    fn the_default_answer_sends_nothing_and_an_explicit_one_sends_once() {
         let bindings = Bindings::default();
         for mode in [ShopMode::Buy, ShopMode::Sell] {
             for select_transaction in [false, true] {
                 let (tx, mut rx) = tokio::sync::mpsc::channel(4);
                 let mut scene = shop_scene(231, Some(17723446));
-                scene.snapshot.shop.as_mut().unwrap().pending_sale =
-                    Some(kuluu_snapshot::ShopSale {
-                        item_index: 8,
-                        item_no: 17024,
-                        count: 1,
-                        unit_price: 17,
-                    });
                 let mut screen = ShopScreenState {
                     mode,
                     cursor: 3,
@@ -573,6 +554,7 @@ mod tests {
                             item_no: 17024,
                             quantity: 0,
                             price: 74,
+                            sellable: true,
                         },
                         1,
                     );
@@ -583,12 +565,7 @@ mod tests {
                 }
                 handle_confirm_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
                 match (mode, select_transaction) {
-                    (ShopMode::Buy, false) => {
-                        assert!(rx.try_recv().is_err(), "default Buy must cancel")
-                    }
-                    (ShopMode::Sell, false) => {
-                        assert!(matches!(rx.try_recv(), Ok(AgentCommand::ShopSellCancel)))
-                    }
+                    (_, false) => assert!(rx.try_recv().is_err(), "Cancel sends nothing"),
                     (ShopMode::Buy, true) => assert!(matches!(
                         rx.try_recv(),
                         Ok(AgentCommand::ShopBuy {
@@ -597,9 +574,14 @@ mod tests {
                             ..
                         })
                     )),
-                    (ShopMode::Sell, true) => {
-                        assert!(matches!(rx.try_recv(), Ok(AgentCommand::ShopSellConfirm)))
-                    }
+                    (ShopMode::Sell, true) => assert!(matches!(
+                        rx.try_recv(),
+                        Ok(AgentCommand::ShopSellConfirm {
+                            qty: 1,
+                            item_no: 17024,
+                            item_index: 8,
+                        })
+                    )),
                 }
                 assert!(
                     rx.try_recv().is_err(),
@@ -612,69 +594,140 @@ mod tests {
     }
 
     #[test]
-    fn second_stack_quantity_and_confirmation_use_its_slot() {
+    fn the_first_enter_on_a_sell_row_asks_for_its_price_and_stays_on_the_list() {
         let bindings = Bindings::default();
-        let rows = [
-            ShopRow {
-                index: 1,
-                item_no: 4096,
-                quantity: 12,
-                price: 0,
-            },
-            ShopRow {
-                index: 2,
-                item_no: 4096,
-                quantity: 10,
-                price: 0,
-            },
-        ];
-        let mut screen = ShopScreenState {
-            mode: ShopMode::Sell,
-            focus: ShopFocus::Quantity,
-            cursor: 1,
-            quantity: begin_quantity(ShopMode::Sell, &rows[1]),
-            ..Default::default()
-        };
-        let mut scene = SceneState {
-            snapshot: SceneSnapshot {
-                shop: Some(kuluu_snapshot::ShopState::default()),
-                ..Default::default()
-            },
-            ..Default::default()
-        };
-        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
-        for key in [Key::ArrowDown, Key::ArrowLeft, Key::ArrowLeft, Key::ArrowUp] {
-            handle_quantity_key(&key, &bindings, &mut screen, &mut scene, &tx, &rows);
-        }
-        assert_eq!(screen.quantity.as_ref().unwrap().value, rows[1].quantity);
-        handle_quantity_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx, &rows);
+        let rows = [antidotes(6, 1), antidotes(7, 2)];
+        let mut screen = sell_screen(0);
+        let mut scene = shop_scene(235, Some(0));
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+
+        handle_list_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx, &rows);
         assert!(matches!(
             rx.try_recv(),
             Ok(AgentCommand::ShopSellReq {
-                item_index: 2,
-                qty: 10,
-                ..
+                qty: 1,
+                item_no: 4148,
+                item_index: 6,
             })
         ));
+        assert_eq!(screen.focus, ShopFocus::List);
+
+        // The quote prices both stacks, so the second needs no request.
+        quote(&mut screen, &rows[0], 78);
+        screen.cursor = 1;
+        handle_list_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx, &rows);
+        assert!(rx.try_recv().is_err());
+        assert_eq!(screen.focus, ShopFocus::Quantity);
+        assert_eq!(screen.quantity, Some(StackCount::new(2)));
+
+        screen.focus = ShopFocus::List;
+        screen.quantity = None;
+        screen.cursor = 0;
+        handle_list_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx, &rows);
+        assert_eq!(screen.focus, ShopFocus::Confirm, "a lone item needs no count");
+        assert_eq!(screen.pending_sell, Some((6, 4148, 1)));
+    }
+
+    #[test]
+    fn enter_on_a_row_the_shop_does_not_take_does_nothing() {
+        let bindings = Bindings::default();
+        let rows = [ShopRow {
+            sellable: false,
+            ..antidotes(3, 1)
+        }];
+        let mut screen = sell_screen(0);
+        let mut scene = shop_scene(235, Some(0));
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        handle_list_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx, &rows);
+        assert!(rx.try_recv().is_err());
+        assert_eq!(screen.focus, ShopFocus::List);
+    }
+
+    #[test]
+    fn the_count_keys_set_the_sale_and_only_the_answer_sends_it() {
+        let bindings = Bindings::default();
+        let rows = [antidotes(6, 1), antidotes(7, 2)];
+        let mut screen = sell_screen(1);
+        quote(&mut screen, &rows[1], 78);
+        let mut scene = shop_scene(235, Some(0));
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+
+        handle_list_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx, &rows);
+        let value = |screen: &ShopScreenState| screen.quantity.map(|count| count.value);
+        for (key, want) in [
+            (Key::ArrowUp, 2),
+            (Key::ArrowUp, 2),
+            (Key::ArrowRight, 1),
+            (Key::ArrowDown, 1),
+            (Key::ArrowLeft, 2),
+        ] {
+            handle_quantity_key(&key, &bindings, &mut screen, &rows);
+            assert_eq!(value(&screen), Some(want), "{key:?}");
+        }
+        handle_quantity_key(&Key::Enter, &bindings, &mut screen, &rows);
+        assert_eq!(screen.focus, ShopFocus::Confirm);
+        assert!(rx.try_recv().is_err(), "sizing sends nothing");
+
         handle_confirm_key(&Key::ArrowUp, &bindings, &mut screen, &mut scene, &tx);
         handle_confirm_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::ShopSellConfirm {
+                qty: 2,
+                item_no: 4148,
+                item_index: 7,
+            })
+        ));
+        assert_eq!(screen.focus, ShopFocus::List);
+    }
+
+    #[test]
+    fn escape_returns_to_the_list_from_the_count_and_from_the_answers() {
+        let bindings = Bindings::default();
+        let rows = [antidotes(7, 2)];
+        let mut scene = shop_scene(235, Some(0));
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+
+        let mut screen = sell_screen(0);
+        screen.focus = ShopFocus::Quantity;
+        screen.quantity = Some(StackCount::new(2));
+        handle_quantity_key(&Key::Escape, &bindings, &mut screen, &rows);
+        assert_eq!((screen.focus, screen.quantity), (ShopFocus::List, None));
+
+        commit_quantity(&mut screen, &rows[0], 2);
+        handle_confirm_key(&Key::Escape, &bindings, &mut screen, &mut scene, &tx);
+        assert_eq!(screen.focus, ShopFocus::List);
+        assert_eq!(screen.pending_sell, None);
         assert!(rx.try_recv().is_err());
-        scene.snapshot.shop.as_mut().unwrap().pending_sale = Some(kuluu_snapshot::ShopSale {
-            item_index: 1,
-            item_no: rows[0].item_no,
-            count: rows[0].quantity,
-            unit_price: 20,
-        });
-        handle_confirm_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
-        assert!(rx.try_recv().is_err());
-        scene.snapshot.shop.as_mut().unwrap().pending_sale = Some(kuluu_snapshot::ShopSale {
-            item_index: rows[1].index,
-            item_no: rows[1].item_no,
-            count: rows[1].quantity,
-            unit_price: 20,
-        });
-        handle_confirm_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
-        assert!(matches!(rx.try_recv(), Ok(AgentCommand::ShopSellConfirm)));
+    }
+
+    #[test]
+    fn a_purchase_count_stops_at_what_the_purse_covers() {
+        let row = ShopRow {
+            index: 1,
+            item_no: 4148,
+            quantity: 0,
+            price: 328,
+            sellable: true,
+        };
+        assert_eq!(begin_quantity(ShopMode::Buy, &row, 5_000), Some(StackCount::new(12)));
+        assert_eq!(begin_quantity(ShopMode::Buy, &row, 700), Some(StackCount::new(2)));
+    }
+
+    /// A rejected sale keeps its answers; the retry sends it once.
+    #[test]
+    fn a_rejected_sale_keeps_its_answers() {
+        let bindings = Bindings::default();
+        let (tx, rx) = tokio::sync::mpsc::channel::<AgentCommand>(1);
+        drop(rx);
+        let mut scene = shop_scene(245, Some(0));
+        let mut screen = sell_screen(0);
+        commit_quantity(&mut screen, &antidotes(7, 2), 2);
+        screen.confirm_yes = true;
+        handle_shop_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
+        assert_eq!(screen.focus, ShopFocus::Confirm);
+        assert_eq!(screen.pending_sell, Some((7, 4148, 2)));
+        assert_eq!(notices(&scene), 1);
     }
 
     #[test]
@@ -900,6 +953,7 @@ mod tests {
             item_no: 4096,
             quantity: 1,
             price: 10,
+            sellable: true,
         };
         screen.pending_buy = Some(screen.stage_buy(&row, 2));
         screen.enter_confirm();
@@ -929,41 +983,6 @@ mod tests {
         );
     }
 
-    /// Sell appraisal, confirm, and cancel keep their step when rejected.
-    #[test]
-    fn rejected_sell_steps_keep_their_state() {
-        let bindings = Bindings::default();
-        let (tx, rx) = tokio::sync::mpsc::channel::<AgentCommand>(1);
-        drop(rx);
-        let row = ShopRow {
-            index: 2,
-            item_no: 4096,
-            quantity: 10,
-            price: 0,
-        };
-        let mut scene = shop_scene(245, Some(0));
-
-        let mut screen = ShopScreenState {
-            mode: ShopMode::Sell,
-            focus: ShopFocus::Quantity,
-            quantity: begin_quantity(ShopMode::Sell, &row),
-            ..Default::default()
-        };
-        commit_quantity(&mut screen, &mut scene, &tx, &row, 3);
-        assert!(
-            matches!(screen.focus, ShopFocus::Quantity),
-            "appraisal not sent"
-        );
-        assert!(screen.pending_sell.is_none());
-
-        screen.focus = ShopFocus::Confirm;
-        handle_shop_key(&Key::Escape, &bindings, &mut screen, &mut scene, &tx);
-        assert!(
-            matches!(screen.focus, ShopFocus::Confirm),
-            "cancel not sent"
-        );
-        assert_eq!(notices(&scene), 2);
-    }
 }
 
 #[cfg(test)]

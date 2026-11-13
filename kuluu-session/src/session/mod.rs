@@ -1806,6 +1806,23 @@ fn handle_sub_packet(
                 shop.publish(event_tx);
             }
         }
+        s2c::SHOP_BUY => {
+            // The reference prints the purchase line on this reply; the
+            // server sends no message packet for a purchase.
+            let lines = decode_shop_buy(sub.data).and_then(|(index, count)| {
+                let item_no = shop
+                    .open
+                    .as_ref()?
+                    .items
+                    .iter()
+                    .find(|item| u16::from(item.shop_index) == index)?
+                    .item_no;
+                sysmes.shop_buy_line(item_no, count)
+            });
+            for line in lines.into_iter().flatten() {
+                let _ = event_tx.send(AgentEvent::ChatLine { line });
+            }
+        }
         s2c::SHOP_OPEN => {
             if let Some(expected_items) = decode_shop_open(sub.data) {
                 shop.open = Some(ShopState {
@@ -2275,9 +2292,10 @@ fn handle_sub_packet(
             } else if let Some(lines) = std_message_number(sub.data).and_then(|message_id| {
                 // The reference printed messages 260 and 261 as the installed
                 // system-table entries of the same number.
+                let [para, para2] = std_message_params(sub.data);
                 let message = decode::SystemMessage {
-                    para: 0,
-                    para2: 0,
+                    para,
+                    para2,
                     message_id,
                 };
                 sysmes.system_message(&message, self_char_name)
@@ -4103,39 +4121,27 @@ async fn keepalive_loop(
                             });
                         }
                     }
-                    Some(AgentCommand::ShopSellConfirm) => {
+                    Some(AgentCommand::ShopSellConfirm {
+                        qty,
+                        item_no,
+                        item_index,
+                    }) => {
                         // SHOP_SELL_SET is validated against the *immediately*
                         // preceding c2s packet — `m_LastPacketType`, stamped per
                         // accepted packet in vendor/server/src/map/packet_system.cpp
-                        // ValidatedPacketHandler — so the 200ms tick's position
-                        // update between the appraisal and the confirm is enough
-                        // to get the sale refused. Retail re-sends the appraisal
-                        // every time for exactly this reason ("Even if the client
-                        // has already price checked an item in the same menu, it
-                        // will send both packets every time" — research/XiPackets
-                        // client 0x0085), so both ride one datagram, whose header
-                        // carries the last subpacket's sync.
-                        let Some(sale) = shop_session
-                            .open
-                            .as_ref()
-                            .and_then(|open| open.pending_sale.clone())
-                        else {
-                            tracing::warn!("sell confirm with no appraisal pending");
-                            continue;
-                        };
-                        let mut payload = build_subpacket_shop_sell_req(
-                            sub_seq,
-                            sale.count,
-                            sale.item_no,
-                            sale.item_index,
-                        );
+                        // ValidatedPacketHandler — so a position update between
+                        // the request and the confirm gets the sale refused. The
+                        // reference sent both packets together for a sale of two
+                        // (docs/shop-transaction-observations.json), so both ride
+                        // one datagram, whose header carries the last subpacket's
+                        // sync.
+                        let mut payload =
+                            build_subpacket_shop_sell_req(sub_seq, qty, item_no, item_index);
                         sub_seq = sub_seq.wrapping_add(1);
                         payload.extend_from_slice(&build_subpacket_shop_sell_set(sub_seq));
                         sub_seq = sub_seq.wrapping_add(1);
-                        // The server answers a completed sale with MESSAGE +
-                        // ITEM_SAME rather than another 0x03D
-                        // (vendor/server/src/map/packets/c2s/0x085_shop_sell_set.cpp
-                        // process), so the appraisal is retired here.
+                        // The sale ends the quote. The 0x03D that answers this
+                        // request then finds no pending request and is dropped.
                         shop_session.retire_appraisals();
                         shop_session.publish(&event_tx);
                         if let Err(e) = map
@@ -7206,6 +7212,36 @@ fn std_message_number(data: &[u8]) -> Option<u16> {
         data.get(MES_NO_OFFSET..MES_NO_OFFSET + 2)?
             .try_into()
             .ok()?,
+    ))
+}
+
+/// The first two numeric parameters of an s2c 0x009 body. The server writes
+/// them as text after the attribute byte: the sale reply carried
+/// "Para0 4148 Para1 2" (docs/shop-transaction-observations.json). A missing
+/// parameter is zero.
+fn std_message_params(data: &[u8]) -> [u32; 2] {
+    const TEXT_OFFSET: usize = 9;
+    let raw = data.get(TEXT_OFFSET..).unwrap_or_default();
+    let end = raw.iter().position(|b| *b == 0).unwrap_or(raw.len());
+    let text = std::str::from_utf8(&raw[..end]).unwrap_or_default();
+    let mut params = [0; 2];
+    let mut words = text.split_ascii_whitespace();
+    while let (Some(key), Some(value)) = (words.next(), words.next()) {
+        let slot = key.strip_prefix("Para").and_then(|n| n.parse::<usize>().ok());
+        if let (Some(slot), Ok(value)) = (slot, value.parse()) {
+            if let Some(param) = params.get_mut(slot) {
+                *param = value;
+            }
+        }
+    }
+    params
+}
+
+/// The shop row index and count of an s2c 0x03F purchase reply.
+fn decode_shop_buy(data: &[u8]) -> Option<(u16, u32)> {
+    Some((
+        u16::from_le_bytes(data.get(0..2)?.try_into().ok()?),
+        u32::from_le_bytes(data.get(4..8)?.try_into().ok()?),
     ))
 }
 

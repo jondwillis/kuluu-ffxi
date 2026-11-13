@@ -108,11 +108,12 @@ impl SysMesResolver {
     /// A server system message composed from the game's own table, one chat
     /// line per log line. `None` without the table or the entry.
     ///
-    /// The first parameter also fills the item slot with the plural log
-    /// name: the reference prints message 39 as "You don't have any bunches
-    /// of gysahl greens." Text parameter 0 takes the local player's name, as
-    /// the reference prints for message 19; no other text parameter source
-    /// is observed.
+    /// The first parameter also names the item slot. The entry's tag picks
+    /// the form: the reference prints message 39 as "You don't have any
+    /// bunches of gysahl greens." and message 232 as "You sell 2 antidotes to
+    /// the shop." Text parameter 0 takes the local player's name, as the
+    /// reference prints for message 19; no other text parameter source is
+    /// observed.
     pub(super) fn system_message(
         &mut self,
         message: &ffxi_proto::decode::SystemMessage,
@@ -120,11 +121,13 @@ impl SysMesResolver {
     ) -> Option<Vec<ChatLine>> {
         let item = u16::try_from(message.para)
             .ok()
-            .and_then(|id| self.plural_log_name(id));
+            .and_then(|id| self.item_forms(id));
         let mut params = SysMesParams::default();
         params.numbers[0] = i64::from(message.para);
         params.numbers[1] = i64::from(message.para2);
-        params.items[0] = item.as_deref();
+        if let Some(item) = &item {
+            item.fill(&mut params, 0);
+        }
         params.strings[0] = Some(player_name);
         let line = self
             .table()?
@@ -133,14 +136,48 @@ impl SysMesResolver {
         (!lines.is_empty()).then_some(lines)
     }
 
-    fn plural_log_name(&mut self, item_id: u16) -> Option<String> {
+    /// The line for a completed shop purchase of `count` of one item.
+    pub(super) fn shop_buy_line(&mut self, item_id: u16, count: u32) -> Option<Vec<ChatLine>> {
+        let item = self.item_forms(item_id);
+        let mut params = SysMesParams::default();
+        params.numbers[0] = i64::from(item_id);
+        params.numbers[1] = i64::from(count);
+        if let Some(item) = &item {
+            item.fill(&mut params, 0);
+        }
+        let line = self.table()?.message(sysmes::shop::BUY, &params)?;
+        let lines = chat_lines(&line);
+        (!lines.is_empty()).then_some(lines)
+    }
+
+    fn item_forms(&mut self, item_id: u16) -> Option<ItemForms> {
         let root = self.root.as_ref();
-        self.items
+        let table = self
+            .items
             .get_or_insert_with(|| root.map(|r| ffxi_dat::item_dat::ItemTable::open(r.root())))
-            .as_ref()
-            .and_then(|t| t.lookup(item_id))
-            .map(|i| i.log_name_plural)
-            .filter(|n| !n.is_empty())
+            .as_ref()?;
+        let item = table.lookup(item_id)?;
+        Some(ItemForms {
+            singular: item.log_name,
+            plural: item.log_name_plural,
+            article: table.log_article(item_id).map(|a| a.word()),
+        })
+    }
+}
+
+/// The log forms of one item name.
+struct ItemForms {
+    singular: String,
+    plural: String,
+    article: Option<&'static str>,
+}
+
+impl ItemForms {
+    fn fill<'a>(&'a self, params: &mut SysMesParams<'a>, slot: usize) {
+        let filled = |name: &'a String| (!name.is_empty()).then_some(name.as_str());
+        params.items[slot] = filled(&self.singular);
+        params.item_plurals[slot] = filled(&self.plural);
+        params.item_articles[slot] = self.article;
     }
 }
 

@@ -3901,6 +3901,22 @@ fn examine_message_renders_checker_name() {
 }
 
 #[test]
+fn std_message_reads_its_text_parameters() {
+    let mut data = std_message_body(0, 232);
+    data.truncate(9);
+    data.extend_from_slice(b"Para0 4148 Para1 2\0\0");
+    assert_eq!(std_message_params(&data), [4148, 2]);
+    assert_eq!(std_message_params(&std_message_body(0, 232)), [0, 0]);
+    assert_eq!(std_message_params(&[0u8; 4]), [0, 0]);
+}
+
+#[test]
+fn shop_buy_reply_gives_the_row_and_the_count() {
+    assert_eq!(decode_shop_buy(&[1, 0, 0, 0, 2, 0, 0, 0]), Some((1, 2)));
+    assert_eq!(decode_shop_buy(&[1, 0, 0]), None);
+}
+
+#[test]
 fn non_examine_std_message_is_not_synthesized() {
     let cache = std::collections::HashMap::new();
     assert!(decode_std_message_examine(&std_message_body(1, 88), &cache).is_none());

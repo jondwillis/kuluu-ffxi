@@ -624,6 +624,10 @@ pub mod s2c {
 
     pub const SHOP_OPEN: u16 = 0x03E;
 
+    // Reply to a completed c2s SHOP_BUY: shop row index u16, two zero bytes,
+    // count u32 (docs/shop-transaction-observations.json).
+    pub const SHOP_BUY: u16 = 0x03F;
+
     // GP_SERV_COMMAND_PBX_RESULT, vendor/server/src/map/packets/s2c/0x04b_pbx_result.h.
     // Delivery box reply; short (0x14) or full (0x58, with item payload) form.
     pub const PBX_RESULT: u16 = 0x04B;

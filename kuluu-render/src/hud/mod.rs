@@ -68,6 +68,7 @@ pub mod currencies;
 pub mod party_frame;
 pub mod self_fishing;
 pub mod shop;
+pub mod stack_count;
 pub mod stage_bar;
 pub mod status_panel;
 pub mod status_sidebar;

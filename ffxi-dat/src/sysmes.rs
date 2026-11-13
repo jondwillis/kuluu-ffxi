@@ -17,8 +17,9 @@
 //! "What the screenshots show").
 
 use crate::dmsg::{
-    self, parse_inline_tag, split_alternative, StringDat, ALT_OPEN, CC_AUTO, CC_INLINE_TAG,
-    CC_NEWLINE, CC_NUM, INLINE_KIND_STATUS, MARKER_ITEM, MARKER_KEY_ITEM, PRINTABLE,
+    self, parse_inline_tag, split_alternative, InlineTag, StringDat, ALT_OPEN, CC_AUTO,
+    CC_INLINE_TAG, CC_NEWLINE, CC_NUM, INLINE_KIND_ITEM_ANY, INLINE_KIND_ITEM_PLURAL,
+    INLINE_KIND_NUM2, INLINE_KIND_STATUS, MARKER_ITEM, MARKER_KEY_ITEM, PRINTABLE,
 };
 
 /// The system-message table's file id; `ROM/27/76.DAT` on the horizonxi-2023
@@ -162,6 +163,12 @@ pub struct SysMesParams<'a> {
     pub strings: [Option<&'a str>; PARAM_SLOTS],
     pub numbers: [i64; PARAM_SLOTS],
     pub items: [Option<&'a str>; PARAM_SLOTS],
+    /// Plural log names. An item tag that names more than one item takes its
+    /// name here and falls back to [`Self::items`].
+    pub item_plurals: [Option<&'a str>; PARAM_SLOTS],
+    /// The a/an article of each item. Without one the composer derives the
+    /// article from the name's first letter.
+    pub item_articles: [Option<&'a str>; PARAM_SLOTS],
     pub key_items: [Option<&'a str>; PARAM_SLOTS],
     /// Resource names for the entry's [`MesBasicDat::resource_refs`], indexed
     /// by the same parameter slot the id was read from.
@@ -303,6 +310,12 @@ pub mod treasure {
     pub const WAS_LOST: usize = 164;
     /// `You find a <item> in the <container>.`
     pub const FIND_IN: usize = 218;
+}
+
+/// Shop entries. The count and the item form come from the entry's tags.
+pub mod shop {
+    /// `You buy <count or article> <item> from the shop.`
+    pub const BUY: usize = 230;
 }
 
 /// Which `[a/b]` alternative the pending `0x7F` code selects.
@@ -469,8 +482,7 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
         if entry[i..].starts_with(&SLOT_PREFIX) {
             match entry.get(i + 2) {
                 Some(&SLOT_ARTICLE) => {
-                    let article = article_for(next_item_name(entry, i, params).unwrap_or_default());
-                    c.push_text(article);
+                    c.push_text(next_item_article(entry, i, params));
                     i += 3;
                     continue;
                 }
@@ -497,13 +509,7 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                 match tag.marker {
                     Some(MARKER_ITEM) => {
                         c.item_slots.push(slot);
-                        let name = params
-                            .items
-                            .get(slot)
-                            .copied()
-                            .flatten()
-                            .unwrap_or_default();
-                        c.push_span(name, SpanKind::Item);
+                        c.push_span(item_name(&tag, params), SpanKind::Item);
                     }
                     Some(MARKER_KEY_ITEM) => {
                         let name = params
@@ -513,6 +519,17 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                             .flatten()
                             .unwrap_or_default();
                         c.push_span(name, SpanKind::KeyItem);
+                    }
+                    // The count ahead of a counted item. The reference
+                    // prints the item's article for a count of one: "You buy
+                    // an antidote from the shop." and "You buy 2 antidotes
+                    // from the shop." both come from entry 230.
+                    Some(_)
+                        if tag.kind == INLINE_KIND_NUM2
+                            && params.numbers.get(slot).copied() == Some(1)
+                            && counted_item_follows(entry, i + tag.len, tag.param) =>
+                    {
+                        c.push_text(next_item_article(entry, i + tag.len, params));
                     }
                     Some(_) => {
                         let n = params.numbers.get(slot).copied().unwrap_or(0);
@@ -634,15 +651,15 @@ fn next_name_article(entry: &[u8], from: usize, params: &SysMesParams) -> bool {
     params.target_article
 }
 
-/// The item name the next inline item tag will substitute — the article slot
-/// sits ahead of its item, so choosing "a" or "an" means looking forward.
-fn next_item_name<'a>(entry: &[u8], from: usize, params: &SysMesParams<'a>) -> Option<&'a str> {
+/// The next inline item tag at or after `from`. An article or a count sits
+/// ahead of its item, so both look forward.
+fn next_item_tag(entry: &[u8], from: usize) -> Option<InlineTag> {
     let mut i = from;
     while i < entry.len() {
         if entry[i] == CC_INLINE_TAG {
             if let Some(tag) = parse_inline_tag(entry, i) {
                 if tag.marker == Some(MARKER_ITEM) {
-                    return params.items.get(tag.param as usize).copied().flatten();
+                    return Some(tag);
                 }
                 i += tag.len;
                 continue;
@@ -651,6 +668,38 @@ fn next_item_name<'a>(entry: &[u8], from: usize, params: &SysMesParams<'a>) -> O
         i += 1;
     }
     None
+}
+
+/// The a/an article of the next item: the caller's article for that item, or
+/// one derived from its singular name.
+fn next_item_article<'a>(entry: &[u8], from: usize, params: &SysMesParams<'a>) -> &'a str {
+    let slot = next_item_tag(entry, from).map(|tag| tag.param as usize);
+    let at = |list: &[Option<&'a str>; PARAM_SLOTS]| {
+        slot.and_then(|slot| list.get(slot).copied().flatten())
+    };
+    at(&params.item_articles).unwrap_or_else(|| article_for(at(&params.items).unwrap_or_default()))
+}
+
+/// True when the next item tag takes its count from parameter `count_slot`.
+fn counted_item_follows(entry: &[u8], from: usize, count_slot: u8) -> bool {
+    next_item_tag(entry, from).is_some_and(|tag| tag.count_param == Some(count_slot))
+}
+
+/// The name an item tag prints. A plural kind, and a counted kind whose count
+/// is not one, take the plural name when the caller gave one.
+fn item_name<'a>(tag: &InlineTag, params: &SysMesParams<'a>) -> &'a str {
+    let slot = tag.param as usize;
+    let plural = match tag.count_param {
+        Some(count) => params.numbers.get(count as usize).copied() != Some(1),
+        None => matches!(tag.kind, INLINE_KIND_ITEM_PLURAL | INLINE_KIND_ITEM_ANY),
+    };
+    let singular = params.items.get(slot).copied().flatten();
+    let name = if plural {
+        params.item_plurals.get(slot).copied().flatten().or(singular)
+    } else {
+        singular
+    };
+    name.unwrap_or_default()
 }
 
 /// Retail writes "a lizard tail" and "a pair of bounding boots" — the article
@@ -780,6 +829,34 @@ mod tests {
         p.target_article = true;
         p.target_name = Some("Rock Lizard");
         assert_eq!(compose(entry, &p).line.to_plain(), "on the Rock Lizard.");
+    }
+
+    #[test]
+    fn a_counted_item_takes_its_article_for_one_and_its_plural_for_more() {
+        let entry = b"You buy \x01\x05\x04\x82\x81\x80\x80 \x01\x09\x2a\x82\x81\x80\x80\x82\x80\x80\x80 from the shop.";
+        let mut p = SysMesParams::default();
+        p.items[0] = Some("antidote");
+        p.item_plurals[0] = Some("antidotes");
+        p.item_articles[0] = Some("an");
+        p.numbers[1] = 1;
+        let one = compose(entry, &p).line;
+        assert_eq!(one.to_plain(), "You buy an antidote from the shop.");
+        assert_eq!(one.lines[0][1].kind, SpanKind::Item);
+        p.numbers[1] = 2;
+        assert_eq!(
+            compose(entry, &p).line.to_plain(),
+            "You buy 2 antidotes from the shop."
+        );
+    }
+
+    #[test]
+    fn a_plural_item_kind_falls_back_to_the_singular_name() {
+        let entry = b"any \x01\x05\x28\x82\x80\x80\x80.";
+        let mut p = SysMesParams::default();
+        p.items[0] = Some("bunch of gysahl greens");
+        assert_eq!(compose(entry, &p).line.to_plain(), "any bunch of gysahl greens.");
+        p.item_plurals[0] = Some("bunches of gysahl greens");
+        assert_eq!(compose(entry, &p).line.to_plain(), "any bunches of gysahl greens.");
     }
 
     #[test]

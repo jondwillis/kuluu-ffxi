@@ -1,0 +1,186 @@
+{
+  "beads": [
+    "kuluu-next-pjdc",
+    "kuluu-next-ckho"
+  ],
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game": "30261006_0",
+    "profile": "baseline, 1280x720, sound off",
+    "date": "2026-11-12",
+    "trials": "reference-v94-shop-wares, reference-v95-shop-buy, reference-v97-shop-buy2, reference-v99-shop-sell in artifacts/nameplate-size-20261110",
+    "scenario": "Shadecheck (White Mage 99) at Olwyn in Bastok Markets, pose -323.5, -10, -167.5, heading 64. Gil staged to 5,000 by UPDATE of the gil row; the earlier value 10 is recorded for restore. Inventory before: four pieces of starting gear and an Onion Sword.",
+    "method": "Keys through the control port. A passive packet listener in the control adapter recorded packets of each step; position and entity updates are left out."
+  },
+  "wares": {
+    "rows": [
+      [
+        "Eye Drops",
+        "2,698 G"
+      ],
+      [
+        "Antidote",
+        "328 G"
+      ]
+    ],
+    "list": "Down on the last row stays on it. Title Shop, help 'Purchase merchandise.' A Current Gil box and the item description stand under the list."
+  },
+  "count_control": {
+    "opens": "Enter on Antidote (stack of 12). The box replaces the Current Gil box. The title and the help line do not change.",
+    "drawn": "All, left arrow, the number in a pink cell, /12, right arrow, 1. A plus arrow is above the number and a minus arrow below it. No label and no price.",
+    "maximum": "12 with 5,000 gil at 328 gil: the stack size, not the 15 the gil covers. The paired survey saw /66 for a 75 gil item with 5,000 gil (kuluu-next-ckho). The maximum is the smaller of the two.",
+    "keys": [
+      [
+        "Up",
+        "1 to 2, 2 to 3"
+      ],
+      [
+        "Down",
+        "3 to 2"
+      ],
+      [
+        "Left",
+        "2 to 12"
+      ],
+      [
+        "Up at 12",
+        "12"
+      ],
+      [
+        "Right",
+        "12 to 1"
+      ],
+      [
+        "Down at 1",
+        "1"
+      ]
+    ],
+    "enter": "Opens the answers. No packet.",
+    "escape": "Returns to the list."
+  },
+  "buy_answers": {
+    "drawn": "A two-row menu, Buy then Cancel, at the lower left above the chat log. The cursor starts on Cancel. The count box is hidden; the description and the chat log stay. No question text and no total.",
+    "escape": "Returns to the list, not to the count control.",
+    "cancel": "Enter on Cancel returns to the list."
+  },
+  "purchase": {
+    "one": {
+      "c2s": "0x083: 83086600 01000000 1d00 0100 00000000 (count 1, shop row 1)",
+      "s2c": [
+        "0x01E",
+        "0x020 (inventory slot 6, count 1)",
+        "0x01D",
+        "0x03F: 3f066600 0100 0000 01000000",
+        "0x01D"
+      ],
+      "line": [
+        121,
+        "You buy an antidote from the shop."
+      ],
+      "after": "List with the cursor on Antidote. Current Gil 4,672 G."
+    },
+    "two": {
+      "c2s": "0x083 with count 2",
+      "s2c": [
+        "0x01E",
+        "0x020 (inventory slot 7, count 2)",
+        "0x01D",
+        "0x03F: 3f067000 0100 0000 02000000",
+        "0x01D"
+      ],
+      "line": [
+        121,
+        "You buy 2 antidotes from the shop."
+      ]
+    },
+    "reply": "0x03F body: shop row index u16, two zero bytes, count u32. No 0x009 message packet came with a purchase.",
+    "line_colour": "White text with the item name in green."
+  },
+  "sell_list": {
+    "rows": [
+      "Hume M Boots",
+      "Hume Slacks",
+      "Hume Tunic",
+      "Hume M Gloves",
+      "Onion Sword",
+      "Antidote",
+      "Antidote"
+    ],
+    "drawn": "The five gear rows are grey. The two Antidote rows are white. No count is shown for the stack of two. Help 'Sell merchandise.' Down on the last row stays on it.",
+    "first_enter": "Enter on the first Antidote row sent 0x084 (840660 00 01000000 3410 06 00: count 1, item 4148, slot 6) and got 0x03D (price 78, slot 6). The list stayed. Both Antidote rows then showed 78 G.",
+    "note": "The single Antidote was not sold in this trial; only its price was asked."
+  },
+  "sale_of_two": {
+    "enter": "Enter on the second Antidote row (already priced) opened the count control with /2. No packet. The row name turned orange.",
+    "keys": [
+      [
+        "Up",
+        "2"
+      ],
+      [
+        "Right",
+        "1"
+      ],
+      [
+        "Left",
+        "2"
+      ]
+    ],
+    "answers": "Enter opened Sell then Cancel at the lower left with the cursor on Cancel. No packet.",
+    "sell": {
+      "c2s": [
+        "0x084: count 2, item 4148, slot 7",
+        "0x085: 8504b300 01000000"
+      ],
+      "s2c": [
+        "0x03D (price 78, slot 7)",
+        "0x020 (slot 7 emptied)",
+        "0x01E",
+        "0x009: 0912b300 00000000 0000 e800 00 'Para0 4148 Para1 2'",
+        "0x01D"
+      ],
+      "line": [
+        121,
+        "You sell 2 antidotes to the shop."
+      ],
+      "after": "List with six rows; the remaining Antidote row keeps 78 G. Current Gil 4,172 G."
+    },
+    "message": "0x009 body: unique number u32, actor index u16, message number u16 (232), one byte, then the parameters as text."
+  },
+  "table_entries": {
+    "230": "You buy <count> <counted item> from the shop.",
+    "231": "You buy <article> <item> from the shop.",
+    "232": "You sell <count> <counted item> to the shop.",
+    "233": "You sell <article> <item> to the shop.",
+    "note": "Entries of the installed system message table. A count of one printed the article and the singular name ('an antidote'); the paired survey saw 'You sell a workshop anvil to the shop.' Which entry the client uses for a count of one was not observed; the printed text is the same."
+  },
+  "unverified": [
+    "A purchase the purse does not cover, and a full inventory.",
+    "Enter on a buy row of an item that does not stack.",
+    "A sale of one item, and Escape from the Sell answers.",
+    "Whether a sale of a grey row is refused.",
+    "Pointer input."
+  ],
+  "native": {
+    "trials": "native-v228-shop and native-v229-shop in artifacts/nameplate-size-20261110, Minimum graphics, 30 FPS, UI Scale 1.0, same character and pose",
+    "matched": [
+      "Wares names and prices.",
+      "Count control: drawn parts, maximum 12, Up, Down, Left, Right, the stops at 1 and at the maximum, Escape to the list.",
+      "Buy answers: rows, default Cancel, no question, Escape to the list, chat log shown.",
+      "'You buy 2 antidotes from the shop.' and 'You buy an antidote from the shop.' with the green item name.",
+      "Sell list: grey gear rows, no stack count, Enter on a grey row does nothing visible.",
+      "First Enter asks the price and both Antidote rows show 78 G.",
+      "Count control /2 and Sell answers for a stack; 'You sell 2 antidotes to the shop.'; 'You sell an antidote to the shop.' for a lone item."
+    ],
+    "different": [
+      "The row behind the count control is yellow in both lists; the reference keeps a buy row white and turns a sell row orange.",
+      "The count box is taller than the reference box.",
+      "The native compass stands over part of the answers' area."
+    ],
+    "unverified": [
+      "A purchase at the maximum count.",
+      "Enter on a grey row in the reference."
+    ]
+  }
+}
