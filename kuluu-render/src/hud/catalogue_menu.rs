@@ -328,9 +328,17 @@ impl CatalogueArtAccess<'_> {
                 .as_ref()
                 .map_or(rows, |sort| sort.list_rows.as_slice());
             for row in rows {
-                let icon = art
-                    .icon(*selectors.get(&row.id)?, identity.appearance.icon_option)
-                    .ok()?;
+                let icon =
+                    match art.icon(*selectors.get(&row.id)?, identity.appearance.icon_option) {
+                        Ok(icon) => icon,
+                        // An icon in a material this client cannot draw leaves
+                        // its row without an icon. The row and its page stay
+                        // usable: Asylum has such an icon.
+                        Err(crate::catalogue_art::CatalogueArtError::UnsupportedMaterial(_)) => {
+                            continue
+                        }
+                        Err(_) => return None,
+                    };
                 if !element_present(icon, images) {
                     return None;
                 }
@@ -1637,16 +1645,15 @@ fn paint(
                                                     ),
                                                 ),
                                             }
-                                            spawn_prepared(
-                                                content,
-                                                resolved
-                                                    .icons
-                                                    .get(&row.id)
-                                                    .expect("qualified row icon"),
-                                                Vec2::new(16.0, 0.0) + offset,
-                                                CATALOGUE_ICON_TINT,
-                                                &mut required,
-                                            );
+                                            if let Some(icon) = resolved.icons.get(&row.id) {
+                                                spawn_prepared(
+                                                    content,
+                                                    icon,
+                                                    Vec2::new(16.0, 0.0) + offset,
+                                                    CATALOGUE_ICON_TINT,
+                                                    &mut required,
+                                                );
+                                            }
                                         });
                                     if slot == cursor
                                         && matches!(

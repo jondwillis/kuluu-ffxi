@@ -2626,6 +2626,49 @@ mod tests {
         assert!(command_row_namespaces(AbilityCategory::Mount, 0).is_none());
         assert!(command_row_namespaces(AbilityCategory::Ranged, 0).is_none());
     }
+    /// The job abilities of a level 99 White Mage. Asylum has an icon in a
+    /// material this client cannot draw; its row must not remove the page.
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
+    fn canonical_a_row_with_an_undrawable_icon_keeps_the_job_abilities_page() {
+        let (mut app, _rx) = canonical_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .job_abilities_known = vec![18, 74, 245, 246, 270, 271, 325];
+        app.update();
+        let providers = app.world().resource::<MenuProviders>();
+        let labels: Vec<&str> = providers
+            .projection(MenuRoute::Abilities, AbilityCategory::Job.page())
+            .expect("the Job Abilities page")
+            .rows
+            .iter()
+            .map(|row| row.label.as_str())
+            .collect();
+        assert_eq!(
+            labels,
+            [
+                "Benediction",
+                "Divine Seal",
+                "Afflatus Solace",
+                "Afflatus Misery",
+                "Divine Caress",
+                "Sacrosanctity",
+                "Asylum"
+            ]
+        );
+        let root = providers
+            .projection(MenuRoute::Abilities, MenuPageId::ROOT)
+            .expect("the category list");
+        assert!(
+            root.rows
+                .iter()
+                .find(|row| row.label == AbilityCategory::Job.label())
+                .expect("the Job Abil. row")
+                .enabled
+        );
+    }
+
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
     fn canonical_command_icons_use_real_namespaces_without_changing_raw_actions_or_sibling_pages() {
