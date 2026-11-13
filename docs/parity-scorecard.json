@@ -2543,23 +2543,23 @@
   {
    "family": "mog-house",
    "scenario": "Gardening chooser",
-   "status": "missing",
-   "bead": "kuluu-next-smjg.5",
-   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey"
   },
   {
    "family": "mog-house",
    "scenario": "Layout mode and menu",
-   "status": "missing",
-   "bead": "kuluu-next-smjg.5",
-   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey"
   },
   {
    "family": "mog-house",
    "scenario": "Open Mog and Close Mog toggle",
-   "status": "missing",
-   "bead": "kuluu-next-smjg.5",
-   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey"
   },
   {
    "family": "mog-house",
