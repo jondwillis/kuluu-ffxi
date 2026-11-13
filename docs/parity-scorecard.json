@@ -4076,9 +4076,9 @@
   {
    "family": "jobs",
    "scenario": "Blue Mage: Set Spells editor",
-   "status": "unverified",
+   "status": "missing",
    "bead": "kuluu-next-xfr0",
-   "evidence": "none"
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-xfr0)"
   },
   {
    "family": "menus-level-2",
@@ -4254,6 +4254,97 @@
    "status": "unverified",
    "bead": "kuluu-next-zdd.29.1",
    "evidence": "none"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Items Options box: focus, title and help per row",
+   "status": "different",
+   "bead": "kuluu-next-5wwh",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-5wwh)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic Options box: frame and rows",
+   "status": "different",
+   "bead": "kuluu-next-5wwh",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-5wwh)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Items Manual Sort: pick and drop a row",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Item menu rows for a field item",
+   "status": "different",
+   "bead": "kuluu-next-zdd.37",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.37)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "List cursor memory on reopen",
+   "status": "different",
+   "bead": "kuluu-next-zdd.38",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.38)"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: naming form with text field, colour sliders, OK and Cancel",
+   "status": "missing",
+   "bead": "kuluu-next-mwmc.2",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-mwmc.2)"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: Set as No.1, Set as No.2 and Drop side menu",
+   "status": "missing",
+   "bead": "kuluu-next-mwmc.2",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-mwmc.2)"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: equipped row menu with Link List, Unequip and Create Pearl",
+   "status": "missing",
+   "bead": "kuluu-next-mwmc.2",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-mwmc.2)"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: Link List member rows",
+   "status": "missing",
+   "bead": "kuluu-next-mwmc.2",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-mwmc.2)"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell chat line with an equipped shell (/l)",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.17",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-1yjl.17)"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell message set and read (/lsmes)",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.17",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-1yjl.17)"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/item on an unusable item: refusal line",
+   "status": "different",
+   "bead": "kuluu-next-7m8.13.2",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-7m8.13.2)"
+  },
+  {
+   "family": "status",
+   "scenario": "Status window job and level after a job change without zoning",
+   "status": "different",
+   "bead": "kuluu-next-xfej",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-xfej)"
   }
  ]
 }
