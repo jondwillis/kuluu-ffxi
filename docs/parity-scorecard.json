@@ -3305,13 +3305,6 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Bazaar set prices and browse",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.28",
-   "evidence": "none"
-  },
-  {
-   "family": "unsurveyed",
    "scenario": "Delivery send and receive",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.28",
@@ -3728,6 +3721,76 @@
    "scenario": "Auction: successful bid, failed bid, stop sale, sold-item delivery, Sort, Race filter, counter NPC entry",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.28",
+   "evidence": "none"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar: Set Prices list, price control and Sell confirmation",
+   "status": "missing",
+   "bead": "kuluu-next-rutj",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-rutj)"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar: Edit Comment",
+   "status": "unverified",
+   "bead": "kuluu-next-rutj",
+   "evidence": "none"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar: seller line when a player starts to browse",
+   "status": "unverified",
+   "bead": "kuluu-next-rutj",
+   "evidence": "none"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Player action menu rows: Chat, Magic, Abilities, Trust, Items, Trade, Check",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Check window: rows and View Wares",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Check window: placement and cursor start row",
+   "status": "different",
+   "bead": "kuluu-next-3bnz",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3bnz)"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar browse: wares list drawn without the Check grid behind it",
+   "status": "different",
+   "bead": "kuluu-next-3bnz",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3bnz)"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar browse: purchase confirmation menu",
+   "status": "unverified",
+   "bead": "kuluu-next-3bnz",
+   "evidence": "none"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar purchase: item and gil result on the server",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar purchase: buyer and seller chat lines",
+   "status": "unverified",
+   "bead": "kuluu-next-3bnz",
    "evidence": "none"
   }
  ]
