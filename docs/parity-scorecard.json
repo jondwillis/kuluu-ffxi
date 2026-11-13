@@ -3214,10 +3214,10 @@
   },
   {
    "family": "menus-level-2",
-   "scenario": "Abilities > Job Abil. list, Options and recast box",
-   "status": "missing",
-   "bead": "kuluu-next-n12g",
-   "evidence": "docs/unverified-retrial-20261112.json"
+   "scenario": "Abilities > Job Abil. list and recast box",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build"
   },
   {
    "family": "combat",
@@ -4450,6 +4450,20 @@
    "status": "different",
    "bead": "kuluu-next-zdd.42",
    "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.42)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Job Abil. Options box focus and missing row icon",
+   "status": "different",
+   "bead": "kuluu-next-98ra",
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-98ra)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Job Traits with no traits",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build"
   }
  ]
 }
