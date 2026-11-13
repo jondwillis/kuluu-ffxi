@@ -1708,13 +1708,6 @@
    "evidence": "Survey trials ref-n1 and nat-n1, 2026-11-11 (kuluu-next-f6s0.19 comment)"
   },
   {
-   "family": "combat",
-   "scenario": "Player defeat and return",
-   "status": "unverified",
-   "bead": "kuluu-next-ewrr",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
-  },
-  {
    "family": "chat",
    "scenario": "Say line colour and format",
    "status": "matched",
@@ -3368,13 +3361,6 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Defeat, Raise and Home Point return",
-   "status": "unverified",
-   "bead": "kuluu-next-ewrr",
-   "evidence": "none"
-  },
-  {
-   "family": "unsurveyed",
    "scenario": "Regional activity, instance entry and PvP registration",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.27",
@@ -4100,6 +4086,76 @@
    "status": "different",
    "bead": "kuluu-next-5wwh",
    "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build (kuluu-next-5wwh)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: fall pose, K.O. title, help text, timer and Back to Home Point",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: Revival prompt rows and default",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: state after Raise (HP, weakness icon)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: Return to Home Point prompt, default and arrival",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: own nameplate colour",
+   "status": "different",
+   "bead": "kuluu-next-kege",
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-kege)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: fall line colours",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-ynvc)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: log visibility and prompt placement during Revival",
+   "status": "different",
+   "bead": "kuluu-next-kege",
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-kege)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: chat commands refused while unconscious",
+   "status": "unverified",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "none"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: timer expiry, Reraise, EXP loss lines",
+   "status": "unverified",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "none"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC nameplate icon (A.M.A.N. Liaison)",
+   "status": "missing",
+   "bead": "kuluu-next-kege",
+   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-kege)"
   }
  ]
 }
