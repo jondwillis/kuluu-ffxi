@@ -3274,6 +3274,13 @@
    "status": "matched",
    "bead": null,
    "evidence": "docs/unverified-retrial-20261112.json"
+  },
+  {
+   "family": "status",
+   "scenario": "Status list last row label on game 30261102_0 ('Trust Ascension')",
+   "status": "different",
+   "bead": "kuluu-next-g7j8.11",
+   "evidence": "Reference trial ref-nov4 on pin 4cb22de, 2026-11-12 (Bead description)"
   }
  ]
 }
