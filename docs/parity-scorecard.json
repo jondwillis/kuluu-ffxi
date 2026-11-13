@@ -3697,7 +3697,7 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Auction: successful bid, failed bid, stop sale, sold-item delivery, Sort, Race filter, counter NPC entry",
+   "scenario": "Auction: stop sale, sold-item delivery pickup, Sort, Race filter, counter NPC entry",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.28",
    "evidence": "none"
@@ -3754,9 +3754,9 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar browse: purchase confirmation menu",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-3bnz",
-   "evidence": "none"
+   "evidence": "Survey trials ref-sh3/nat-sh3 and ref-sh4/nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)"
   },
   {
    "family": "bazaar",
@@ -3768,9 +3768,9 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar purchase: buyer and seller chat lines",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-3bnz",
-   "evidence": "none"
+   "evidence": "Survey trials ref-sh3/nat-sh3 and ref-sh4/nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)"
   },
   {
    "family": "zone",
@@ -3890,6 +3890,55 @@
    "status": "matched",
    "bead": null,
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid: listing count on rows with stock",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid: Price Set maximum equals gil held",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid: Yes/No question before the bid",
+   "status": "missing",
+   "bead": "kuluu-next-mq8x",
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid: failed and successful bid result on the server",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid: result line wording and item colour",
+   "status": "different",
+   "bead": "kuluu-next-mq8x",
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x)"
+  },
+  {
+   "family": "auction",
+   "scenario": "List menus: last log line visible under the list",
+   "status": "different",
+   "bead": "kuluu-next-mq8x",
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x)"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar browse: wares list, Buy/Cancel menu and result lines (reference buyer view)",
+   "status": "different",
+   "bead": "kuluu-next-3bnz",
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)"
   }
  ]
 }
