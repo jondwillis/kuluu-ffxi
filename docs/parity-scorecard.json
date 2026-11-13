@@ -3655,7 +3655,7 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Auction: stop sale, sold-item delivery pickup, Sort, Race filter, counter NPC entry",
+   "scenario": "Auction: Stop Sale success path at a counter of the listing's region, Sort, Race filter",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.28",
    "evidence": "none"
@@ -4548,6 +4548,55 @@
    "status": "unverified",
    "bead": "kuluu-next-7m8.20.1",
    "evidence": "none"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction: Sales Status item menu and Stop Sale",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.44",
+   "evidence": "Survey trials ref-sh18 and nat-sh18, 2026-11-13, November build (kuluu-next-zdd.44)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction: Sell confirm prompts and return state",
+   "status": "different",
+   "bead": "kuluu-next-zdd.44",
+   "evidence": "Survey trials ref-sh18 and nat-sh18, 2026-11-13, November build (kuluu-next-zdd.44)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction: Sell flow steps, fee prompt and placed lines",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh18 and nat-sh18, 2026-11-13, November build"
+  },
+  {
+   "family": "movement",
+   "scenario": "Camera pitch with arrow keys: rate and limits",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh18 and nat-sh18, 2026-11-13, November build"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night sky and ground brightness outdoors",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh18 and nat-sh18, 2026-11-13, November build"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dusk and dawn sky colour",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "none (kuluu-next-f6s0.31)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: Other settings rows and viewport",
+   "status": "different",
+   "bead": "kuluu-next-vmkd",
+   "evidence": "Survey trials ref-sh17 and nat-sh17, 2026-11-13, November build (kuluu-next-vmkd)"
   }
  ]
 }
