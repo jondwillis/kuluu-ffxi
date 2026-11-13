@@ -95,8 +95,9 @@ impl CentredDialogScope {
     }
 }
 
-/// Present while a dedicated plugin draws the Mog House root menu. The generic
-/// frame owners then leave that frame to it, except under a hidden HUD.
+/// Present while a dedicated plugin draws the Mog House root menu, its safe
+/// choosers and the Layout levels. The generic frame owners then leave those
+/// frames to it, except under a hidden HUD.
 #[derive(Resource, Debug, Default, Clone, Copy)]
 pub struct MogHouseMenuOwned;
 
@@ -106,7 +107,7 @@ pub fn mog_house_menu_frame(
     owned: Option<&MogHouseMenuOwned>,
     hud_hidden: bool,
 ) -> bool {
-    owned.is_some() && !hud_hidden && dialog.is_mog_house_root_menu()
+    owned.is_some() && !hud_hidden && dialog.mog_house_menu_level().is_some()
 }
 
 /// Frames the reference was observed to draw as unboxed text over the scene:

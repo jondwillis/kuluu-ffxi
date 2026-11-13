@@ -81,6 +81,7 @@ pub mod look_at_gates;
 pub mod look_resolver;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod minimap;
+pub mod mog_layout_view;
 pub mod moon_material;
 pub mod mouse;
 pub mod motion_facing;

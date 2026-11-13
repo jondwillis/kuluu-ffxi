@@ -521,6 +521,18 @@ pub fn build_subpacket_house_open(sync: u16, open: bool) -> Vec<u8> {
     buf
 }
 
+/// c2s 0x0FA as the reference sent it on leaving the Layout view with no
+/// furnishing moved: a zero body.
+pub fn build_subpacket_layout_end(sync: u16) -> Vec<u8> {
+    let mut buf = vec![0u8; 16];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::MYROOM_LAYOUT,
+        4,
+        sync,
+    ));
+    buf
+}
+
 /// c2s 0x053 with no items: the form `/lockstyle` sends.
 pub fn build_subpacket_style_lock(sync: u16, mode: crate::state::StyleLockMode) -> Vec<u8> {
     use ffxi_proto::map::{c2s::LOCK_STYLE, style_lock::BODY_LEN};

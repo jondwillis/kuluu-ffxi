@@ -55,7 +55,9 @@
     },
     "enter_on_layout": "A chooser (bankmenu) opens at the upper right: Mog Safe, Mog Safe 2, with the help 'Mog Safe | Select furnishing from your Mog Safe.' Right does nothing. Escape returns to rmlo1.",
     "enter_on_back": "Sends c2s 0x0FA, 16 bytes with the header, with a zero body. The camera returns and the Mog menu opens on Layout with the help 'Layout | Rearrange the furniture in your Mog House.'",
-    "escape": "Escape from rmlo1 leaves the view from above with no menu and the help 'Layout | Select furniture to place in your room.' A second Escape sends the same 0x0FA and returns to the Mog menu on Layout."
+    "escape": "Escape from rmlo1 leaves the view from above with no menu and the help 'Layout | Select furniture to place in your room.' A second Escape sends the same 0x0FA and returns to the Mog menu on Layout.",
+    "chooser_frame": "While the chooser is open the Layout menu stays drawn without the pointer, with its first row marked. The Commands menu is not drawn in the Layout view or behind the Gardening chooser; it is drawn behind the Mog menu.",
+    "view": "The frame is centred on the rug with north at the top. The rug takes a quarter of the frame width; the walls stand near the left and right frame edges. The hanging lamp at the centre covers a tenth of the frame width and its rod reaches the top edge. The player's nameplate is not drawn; the Moogle's is."
   },
   "gardening": {
     "enter": "The same chooser opens at the upper right: Mog Safe, Mog Safe 2. Help: 'Mog Safe | Select furnishing from your Mog Safe.' and 'Safe 2 | Select furnishing from your Mog Safe 2.' The Mog menu is not drawn while it is open. Escape returns to the Mog menu."
@@ -69,15 +71,25 @@
   ],
   "side_effects": "After these trials the character has the server variable HQuest[moghouseExpo]oNation. It was not checked before the trials.",
   "native": {
-    "trial": "native-v219-mog-rows, 2026-11-12, Minimum graphics, baseline menu profile, the same staged house",
+    "trials": "native-v219-mog-rows and native-v221-mog-layout, 2026-11-12, Minimum graphics, baseline menu profile, the same staged house",
     "matched": [
       "Layout and Open Mog are bright; Remodel is dim and Enter on it changes nothing.",
       "Enter on Open Mog shows Close Mog with a dim Layout row and the Close Mog House help; Enter on the dim Layout row changes nothing; Enter on Close Mog restores the rows. The cursor stays on the row.",
-      "The request bytes for open and close are pinned by a test against the observed packets."
+      "The request bytes for open and close, and for leaving the Layout view, are pinned by tests against the observed packets.",
+      "Gardening opens the chooser at the upper right with both help lines; the Mog menu and Commands are not drawn; Right does nothing; Escape returns to the Mog menu on Gardening.",
+      "Layout shows the room from above without the player or the player's nameplate, the Layout menu above the chat log with its three help lines, and the Moogle's line in the log colour of mode 141.",
+      "Enter on the first Layout row opens the chooser with the Layout menu drawn behind it; Escape returns to the Layout menu.",
+      "Back returns to the Mog menu on Layout. Escape from the Layout menu leaves the view with no menu and the help 'Select furniture to place in your room.'; the second Escape returns to the Mog menu on Layout."
+    ],
+    "different": [
+      "The eye height is fitted to the rug width in the reference frame; the reference pose was not read out. The native lamp covers about half the width it has in the reference frame and its rod is not drawn across the frame.",
+      "Enter on a safe and Enter on Remove All change nothing in the native client; the reference result is not observed.",
+      "The help title does not scroll.",
+      "The native compass and clock stay drawn above the Layout menu."
     ],
     "open": [
-      "Gardening and Layout print a notice line; their chooser, menu, camera and the 0x0FA request are not implemented.",
-      "The help title does not scroll."
+      "The native 0x0FA request was not captured from the wire in a running client; its bytes come from the builder test."
     ]
-  }
+  },
+  "login_area_line": "Both trials began with a login inside the house on its first floor. The first log line was '=== Area: Mog House 1F ===' in the area line colour. A login on the second floor was not observed."
 }

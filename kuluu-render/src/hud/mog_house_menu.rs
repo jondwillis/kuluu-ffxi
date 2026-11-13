@@ -1,11 +1,14 @@
 //! Baseline presentation of the Mog House root menu, from the pinned
-//! reference at 1280x720 (kuluu-next-zdd.28).
+//! reference at 1280x720 (kuluu-next-zdd.28), and of its Gardening and Layout
+//! levels (docs/mog-house-services-observations.json).
 //!
 //! The reference draws every row at once in a Commands-width column at the
 //! lower left, above the chat log, with no title. The help bar names the
-//! focused row. Input stays with the dialog input owner; this module reads the
-//! snapshot frame and the `InputMode::Dialog` cursor and writes the shared
-//! menu list only. Submenus of the Mog House menu keep their generic owners.
+//! focused row. The Layout menu takes the same place. The safe chooser opens
+//! at the upper right; the Layout menu stays drawn behind it and the root
+//! menu does not. Input stays with the dialog input owner; this module reads
+//! the snapshot frame and the `InputMode::Dialog` cursor and writes the
+//! shared menu lists only. Other submenus keep their generic owners.
 
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
@@ -17,6 +20,7 @@ use crate::hud::style;
 use crate::hud_hide::HudHidden;
 use crate::input_mode::InputMode;
 use crate::snapshot::SceneState;
+use kuluu_snapshot::MogHouseMenuLevel;
 
 /// Row slots. The observed root has seven rows; a longer frame is clipped.
 pub const MOG_MENU_ROWS: usize = 8;
@@ -48,6 +52,34 @@ const ROW_HELP: [(&str, &str, &str); 8] = [
         "Close your Mog House to visitors.",
     ),
     ("Remodel", "Remodel", "Change house style."),
+];
+
+/// Rows of the Layout menu with their help lines. The help title is Layout
+/// for each row.
+const LAYOUT_ROWS: [(&str, &str); 3] = [
+    ("Layout", "Place a piece of furniture in your Mog House."),
+    (
+        "Remove All",
+        "Clear away all furnishings from this floor of your Mog House.",
+    ),
+    ("Back", "Quit rearranging the furniture."),
+];
+
+/// Help of the Layout view while no menu is drawn.
+const LAYOUT_PLACE_HELP: &str = "Select furniture to place in your room.";
+
+/// Help bar title and line of the safe chooser rows.
+const SAFE_HELP: [(&str, &str, &str); 2] = [
+    (
+        "Mog Safe",
+        "Mog Safe",
+        "Select furnishing from your Mog Safe.",
+    ),
+    (
+        "Mog Safe 2",
+        "Safe 2",
+        "Select furnishing from your Mog Safe 2.",
+    ),
 ];
 
 /// Rows the reference drew dim in a house outside the player's home nation.
@@ -101,6 +133,10 @@ impl Plugin for MogHouseMenuPresentationPlugin {
 #[derive(Component)]
 pub struct MogHouseMenuWindow;
 
+/// The safe chooser at the upper right.
+#[derive(Component)]
+pub struct MogSafeChooserWindow;
+
 #[derive(Component)]
 pub struct MogHouseMenuRow {
     pub slot: usize,
@@ -126,6 +162,94 @@ pub fn spawn_mog_house_menu(mut commands: Commands) {
                 ));
             });
         });
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            MogSafeChooserWindow,
+            HudPlace::at(HudRegion::RightMenus),
+            menu_list::frame(),
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|window| {
+            menu_list::spawn_slots(window, SAFE_HELP.len(), |row, slot| {
+                row.insert(DialogChoiceButton {
+                    choice: slot as u32,
+                });
+            });
+        });
+}
+
+fn plain_rows<'a>(
+    labels: impl Iterator<Item = &'a str>,
+    cursor: Option<usize>,
+    focused: bool,
+) -> MenuList {
+    MenuList {
+        question: None,
+        rows: labels.map(MenuListRow::new).collect(),
+        cursor,
+        focused,
+    }
+}
+
+/// What the two windows and the help bar show for one frame.
+#[derive(Default)]
+struct Presentation {
+    lower: Option<MenuList>,
+    chooser: Option<MenuList>,
+    help: Option<(String, String)>,
+}
+
+fn presentation(
+    level: MogHouseMenuLevel,
+    choices: &[String],
+    cursor: Option<usize>,
+    home_house: bool,
+) -> Presentation {
+    let label = cursor.and_then(|cursor| choices.get(cursor));
+    let labels = || choices.iter().map(String::as_str);
+    let safe_help = || {
+        label.and_then(|label| {
+            SAFE_HELP
+                .iter()
+                .find(|(row, _, _)| row == label)
+                .map(|(_, title, line)| (title.to_string(), line.to_string()))
+        })
+    };
+    let layout_rows = || LAYOUT_ROWS.iter().map(|(row, _)| *row);
+    match level {
+        MogHouseMenuLevel::Root => Presentation {
+            lower: Some(menu_rows(choices, cursor, home_house)),
+            chooser: None,
+            help: label.map(|label| row_help(label)),
+        },
+        MogHouseMenuLevel::GardeningSafe => Presentation {
+            lower: None,
+            chooser: Some(plain_rows(labels(), cursor, cursor.is_some())),
+            help: safe_help(),
+        },
+        MogHouseMenuLevel::Layout => Presentation {
+            lower: Some(plain_rows(labels(), cursor, cursor.is_some())),
+            chooser: None,
+            help: label.and_then(|label| {
+                LAYOUT_ROWS
+                    .iter()
+                    .find(|(row, _)| row == label)
+                    .map(|(_, line)| ("Layout".to_string(), line.to_string()))
+            }),
+        },
+        // The Layout menu stays behind the chooser with its first row marked.
+        MogHouseMenuLevel::LayoutSafe => Presentation {
+            lower: Some(plain_rows(layout_rows(), Some(0), false)),
+            chooser: Some(plain_rows(labels(), cursor, cursor.is_some())),
+            help: safe_help(),
+        },
+        MogHouseMenuLevel::LayoutPlace => Presentation {
+            lower: None,
+            chooser: None,
+            help: Some(("Layout".to_string(), LAYOUT_PLACE_HELP.to_string())),
+        },
+    }
 }
 
 /// The rows of the menu, with the rows the reference drew dim disabled.
@@ -166,7 +290,11 @@ fn update_mog_house_menu(
     owned: Res<MogHouseMenuOwned>,
     hud_hidden: Option<Res<HudHidden>>,
     mut help: ResMut<MogHouseMenuHelp>,
-    mut windows: Query<(&mut Node, &mut MenuList), With<MogHouseMenuWindow>>,
+    mut windows: Query<
+        (&mut Node, &mut MenuList),
+        (With<MogHouseMenuWindow>, Without<MogSafeChooserWindow>),
+    >,
+    mut choosers: Query<(&mut Node, &mut MenuList), With<MogSafeChooserWindow>>,
 ) {
     let snap = &state.snapshot;
     let hidden = hud_hidden.as_deref().is_some_and(HudHidden::any);
@@ -177,15 +305,27 @@ fn update_mog_house_menu(
         InputMode::Dialog(cursor) => Some(cursor.cursor as usize),
         _ => None,
     };
-    let choices: &[String] = frame.map(|dialog| dialog.choices.as_slice()).unwrap_or(&[]);
+    let Presentation {
+        lower,
+        chooser,
+        help: want_help,
+    } = frame
+        .and_then(|dialog| Some((dialog.mog_house_menu_level()?, dialog)))
+        .map(|(level, dialog)| {
+            presentation(
+                level,
+                &dialog.choices,
+                cursor,
+                snap.mog_house_in_home_nation(),
+            )
+        })
+        .unwrap_or_default();
     for (mut node, mut list) in &mut windows {
-        let want = frame.map(|_| menu_rows(choices, cursor, snap.mog_house_in_home_nation()));
-        menu_list::present(&mut node, &mut list, want);
+        menu_list::present(&mut node, &mut list, lower.clone());
     }
-
-    let want_help = cursor
-        .and_then(|cursor| choices.get(cursor))
-        .map(|label| row_help(label));
+    for (mut node, mut list) in &mut choosers {
+        menu_list::present(&mut node, &mut list, chooser.clone());
+    }
     if help.0 != want_help {
         help.0 = want_help;
     }
@@ -212,6 +352,54 @@ mod tests {
             .map(|row| row.enabled)
             .collect();
         assert_eq!(enabled, [false, true, false]);
+    }
+
+    #[test]
+    fn the_levels_use_the_windows_the_reference_used() {
+        let labels =
+            |rows: &[&str]| -> Vec<String> { rows.iter().map(|row| row.to_string()).collect() };
+        let safes = labels(&["Mog Safe", "Mog Safe 2"]);
+
+        let gardening = presentation(MogHouseMenuLevel::GardeningSafe, &safes, Some(1), true);
+        assert!(gardening.lower.is_none());
+        assert_eq!(gardening.chooser.unwrap().cursor, Some(1));
+        assert_eq!(
+            gardening.help,
+            Some((
+                "Safe 2".into(),
+                "Select furnishing from your Mog Safe 2.".into()
+            ))
+        );
+
+        let layout_rows = labels(&["Layout", "Remove All", "Back"]);
+        let layout = presentation(MogHouseMenuLevel::Layout, &layout_rows, Some(2), true);
+        assert!(layout.chooser.is_none());
+        assert!(layout.lower.unwrap().focused);
+        assert_eq!(
+            layout.help,
+            Some(("Layout".into(), "Quit rearranging the furniture.".into()))
+        );
+
+        let chooser = presentation(MogHouseMenuLevel::LayoutSafe, &safes, Some(0), true);
+        let behind = chooser.lower.unwrap();
+        assert_eq!(behind.rows.len(), 3);
+        assert!(!behind.focused);
+        assert!(chooser.chooser.unwrap().focused);
+
+        let place = presentation(
+            MogHouseMenuLevel::LayoutPlace,
+            &labels(&[""]),
+            Some(0),
+            true,
+        );
+        assert!(place.lower.is_none() && place.chooser.is_none());
+        assert_eq!(
+            place.help,
+            Some((
+                "Layout".into(),
+                "Select furniture to place in your room.".into()
+            ))
+        );
     }
 
     #[test]

@@ -1,7 +1,8 @@
 //! The area line: the reference prints `=== Area: Bastok Markets ===` as the
 //! first log line after login and after each zone change, and prints none on
-//! entry to the Mog House
-//! (artifacts/nameplate-size-20261110/reference-v34-chatzone).
+//! entry to the Mog House from the town. A login inside the Mog House on its
+//! first floor prints `=== Area: Mog House 1F ===`
+//! (docs/mog-house-services-observations.json).
 
 use std::sync::Arc;
 
@@ -39,18 +40,34 @@ impl AreaNames {
             .or_else(|| ffxi_zone::zone_name(zone_id).map(|name| name.replace('_', " ")))
     }
 
-    /// The line for an entry to `zone_id`. The Mog House entry has none.
-    pub(crate) fn entry_line(&self, zone_id: u16, in_mog_house: bool) -> Option<ChatLine> {
-        if in_mog_house {
-            return None;
-        }
-        let name = self.name(zone_id)?;
+    /// The line for an entry to `zone_id`. An entry to the Mog House from the
+    /// town has none. A login on the first floor has the Mog House line; a
+    /// login on the second floor was not observed and has none.
+    pub(crate) fn entry_line(
+        &self,
+        zone_id: u16,
+        mog_house: Option<MogHouseEntry>,
+    ) -> Option<ChatLine> {
+        let name = match mog_house {
+            None => self.name(zone_id)?,
+            Some(MogHouseEntry::LoginFirstFloor) => "Mog House 1F".to_string(),
+            Some(MogHouseEntry::Other) => return None,
+        };
         Some(ChatLine::plain(
             ChatChannel::Area,
             "",
             format!("=== Area: {name} ==="),
         ))
     }
+}
+
+/// How the player came to be in the Mog House.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum MogHouseEntry {
+    /// The session began on the first floor.
+    LoginFirstFloor,
+    /// A zone change into the house, or a login on another floor.
+    Other,
 }
 
 #[cfg(test)]
@@ -68,22 +85,29 @@ mod tests {
     #[test]
     fn the_table_names_a_zone_and_the_zone_table_covers_its_gaps() {
         let names = names();
-        let line = names.entry_line(1, false).expect("named zone");
+        let line = names.entry_line(1, None).expect("named zone");
         assert_eq!(line.channel, ChatChannel::Area);
         assert_eq!(line.text, "=== Area: Phanauet Channel ===");
         assert_eq!(
-            names.entry_line(2, false).expect("fallback").text,
+            names.entry_line(2, None).expect("fallback").text,
             "=== Area: Carpenters Landing ==="
         );
         assert_eq!(
-            names.entry_line(235, false).expect("past the table").text,
+            names.entry_line(235, None).expect("past the table").text,
             "=== Area: Bastok Markets ==="
         );
-        assert!(names.entry_line(u16::MAX, false).is_none());
+        assert!(names.entry_line(u16::MAX, None).is_none());
     }
 
     #[test]
-    fn the_mog_house_entry_has_no_area_line() {
-        assert!(names().entry_line(1, true).is_none());
+    fn only_a_login_on_the_first_floor_names_the_mog_house() {
+        assert!(names().entry_line(1, Some(MogHouseEntry::Other)).is_none());
+        assert_eq!(
+            names()
+                .entry_line(1, Some(MogHouseEntry::LoginFirstFloor))
+                .expect("login line")
+                .text,
+            "=== Area: Mog House 1F ==="
+        );
     }
 }

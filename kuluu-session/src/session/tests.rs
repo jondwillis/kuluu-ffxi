@@ -7419,6 +7419,15 @@ fn house_open_request_matches_the_observed_bytes() {
     );
 }
 
+/// The request the reference sent on leaving the Layout view
+/// (docs/mog-house-services-observations.json).
+#[test]
+fn layout_end_request_matches_the_observed_bytes() {
+    let mut want = [0u8; 16];
+    want[..4].copy_from_slice(&[0xfa, 0x08, 0xc4, 0x00]);
+    assert_eq!(codec::build_subpacket_layout_end(0x00c4), want);
+}
+
 /// The request the reference sent for `/itemsearch "Onion Sword"`.
 #[test]
 fn item_search_request_matches_the_observed_bytes() {

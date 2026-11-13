@@ -1816,10 +1816,63 @@ pub const MOG_MENU_NPC_ID: u32 = 0xFFFF_FF02;
 /// [`DialogState::prompt`] of the Mog House root menu frame.
 pub const MOG_MENU_ROOT_PROMPT: &str = "Mog Menu";
 
+/// A level of the client-local Mog House menu that has its own presentation.
+/// [`DialogState::prompt`] carries the level's name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MogHouseMenuLevel {
+    /// The seven service rows.
+    Root,
+    /// The safe chooser the Gardening row opens.
+    GardeningSafe,
+    /// The Layout menu: Layout, Remove All, Back. The room is seen from above.
+    Layout,
+    /// The safe chooser the Layout menu's first row opens.
+    LayoutSafe,
+    /// The Layout view with no menu, after Escape from the Layout menu.
+    LayoutPlace,
+}
+
+impl MogHouseMenuLevel {
+    pub const ALL: [Self; 5] = [
+        Self::Root,
+        Self::GardeningSafe,
+        Self::Layout,
+        Self::LayoutSafe,
+        Self::LayoutPlace,
+    ];
+
+    pub fn prompt(self) -> &'static str {
+        match self {
+            Self::Root => MOG_MENU_ROOT_PROMPT,
+            Self::GardeningSafe => "Mog Gardening Safe",
+            Self::Layout => "Mog Layout",
+            Self::LayoutSafe => "Mog Layout Safe",
+            Self::LayoutPlace => "Mog Layout Place",
+        }
+    }
+
+    /// The levels that show the room from above with the player hidden.
+    pub fn is_layout_view(self) -> bool {
+        matches!(self, Self::Layout | Self::LayoutSafe | Self::LayoutPlace)
+    }
+}
+
 impl DialogState {
     /// Whether this frame is the root of the client-local Mog House menu.
     pub fn is_mog_house_root_menu(&self) -> bool {
-        self.npc_id == MOG_MENU_NPC_ID && self.prompt.as_deref() == Some(MOG_MENU_ROOT_PROMPT)
+        self.mog_house_menu_level() == Some(MogHouseMenuLevel::Root)
+    }
+
+    /// The Mog House menu level this frame presents, when it is one with its
+    /// own presentation.
+    pub fn mog_house_menu_level(&self) -> Option<MogHouseMenuLevel> {
+        if self.npc_id != MOG_MENU_NPC_ID {
+            return None;
+        }
+        let prompt = self.prompt.as_deref()?;
+        MogHouseMenuLevel::ALL
+            .into_iter()
+            .find(|level| level.prompt() == prompt)
     }
 }
 

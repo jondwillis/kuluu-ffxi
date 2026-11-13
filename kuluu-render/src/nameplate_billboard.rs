@@ -523,6 +523,13 @@ pub fn update_nameplate_billboards_system(
     let mut despawned = 0u32;
 
     let names_shown = raster.overhead_names.as_deref().is_none_or(|names| names.shown);
+    // The Mog House Layout view hides the player and the player's plate.
+    let layout_view = state
+        .snapshot
+        .dialog
+        .as_ref()
+        .and_then(|dialog| dialog.mog_house_menu_level())
+        .is_some_and(|level| level.is_layout_view());
     for (ui_entity, mut np, mut aspect, mut transform, mut vis, mat) in &mut billboards {
         total += 1;
         if !names_shown {
@@ -530,7 +537,7 @@ pub fn update_nameplate_billboards_system(
             continue;
         }
         let is_self = is_self_billboard(np.entity_id, self_char_id);
-        if self_plate_hidden(is_self, *camera_mode) {
+        if self_plate_hidden(is_self, *camera_mode) || (is_self && layout_view) {
             hide_self += 1;
             *vis = Visibility::Hidden;
             continue;

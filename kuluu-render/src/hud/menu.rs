@@ -1617,10 +1617,21 @@ pub(super) fn update_main_menu(
     };
     let (stack, takes_input) = match &*mode {
         InputMode::Menu(stack) => (Some(stack), true),
+        // The reference keeps Commands drawn behind the Mog House root menu
+        // and removes it for the safe chooser and the Layout view
+        // (docs/mog-house-services-observations.json).
         InputMode::Dialog(cursor) => (
             cursor
                 .mog_house_origin
                 .as_ref()
+                .filter(|_| {
+                    scene
+                        .snapshot
+                        .dialog
+                        .as_ref()
+                        .and_then(|dialog| dialog.mog_house_menu_level())
+                        .is_none_or(|level| level == kuluu_snapshot::MogHouseMenuLevel::Root)
+                })
                 .map(|origin| &*origin.parent),
             false,
         ),

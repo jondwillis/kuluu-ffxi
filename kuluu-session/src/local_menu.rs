@@ -10,6 +10,8 @@ use ffxi_proto::decode::ServerLoginMyroom;
 use ffxi_proto::map::pbx;
 
 use crate::delivery_box::item_name;
+use kuluu_snapshot::MogHouseMenuLevel;
+
 use crate::state::{
     DeliveryBoxNo, DeliveryBoxOp, DeliveryItem, DialogGrid, DialogGridCell, DialogState,
     JobInfoState, MogHouseExit, MyRoomInfo,
@@ -48,6 +50,10 @@ pub const OPEN_MOG_HOUSE_ROW: &str = "Open Mog";
 /// The Open Mog row while the house is open to visitors.
 pub const CLOSE_MOG_HOUSE_ROW: &str = "Close Mog";
 pub const REMODEL_ROW: &str = "Remodel";
+pub const REMOVE_ALL_ROW: &str = "Remove All";
+/// The line the reference prints each time the Layout view opens.
+pub const LAYOUT_MOOGLE_LINE: &str =
+    "Moogle : You can place new furnishings by selecting \"Layout,\" kupo!";
 pub const CANCEL_ROW: &str = "Cancel";
 
 pub const STORAGE_PROMPT: &str = "Check all items in your Mog Safe and other storage systems.";
@@ -216,9 +222,18 @@ enum Action {
     Inert,
     /// Open Mog or Close Mog: open or close the house to visitors.
     ToggleHouse,
+    /// The Gardening row, or the first row of the Layout menu: the safe
+    /// chooser.
+    OpenSafeChooser(MogHouseMenuLevel),
+    /// The Layout row: the view from above and its menu.
+    EnterLayout,
+    /// The Back row of the Layout menu.
+    LeaveLayout,
 }
 
 struct Menu {
+    /// Set for the Mog House levels that have their own presentation.
+    level: Option<MogHouseMenuLevel>,
     npc_id: u32,
     npc_name: &'static str,
     prompt: String,
@@ -251,6 +266,16 @@ pub enum Advance {
         open: bool,
         frame: DialogState,
     },
+    /// The Layout view opened: the session prints the Moogle's line and shows
+    /// `frame`.
+    LayoutEntered {
+        frame: DialogState,
+    },
+    /// The Layout view closed: the session tells the server and shows `frame`,
+    /// the Mog Menu on its Layout row.
+    LayoutLeft {
+        frame: DialogState,
+    },
     /// Receive/Send picked: the session opens the box (0x04D DeliOpen/PostOpen)
     /// and renders the content menu once the server-side flow settles.
     DeliveryOpen {
@@ -275,6 +300,17 @@ pub enum Advance {
     DeliveryPut {
         slot: u8,
     },
+    Close,
+}
+
+/// Outcome of one Escape on the active local menu.
+#[derive(Debug)]
+pub enum Back {
+    /// The level below, or the level that replaces this one.
+    Frame(DialogState),
+    /// The Layout view closed; see [`Advance::LayoutLeft`].
+    LayoutLeft(DialogState),
+    /// Escape at the root: the caller closes the menu.
     Close,
 }
 
@@ -349,6 +385,33 @@ impl LocalMenuSession {
         self.levels.last().map(frame)
     }
 
+    /// One Escape. In the Layout menu the reference leaves the view from above
+    /// with no menu; the next Escape closes the view
+    /// (docs/mog-house-services-observations.json).
+    pub fn back(&mut self) -> Back {
+        match self.levels.last().and_then(|menu| menu.level) {
+            Some(MogHouseMenuLevel::Layout) if !self.suspended => {
+                Back::Frame(self.set(layout_place_menu()))
+            }
+            Some(MogHouseMenuLevel::LayoutPlace) if !self.suspended => {
+                Back::LayoutLeft(self.leave_layout())
+            }
+            _ => self.pop().map_or(Back::Close, Back::Frame),
+        }
+    }
+
+    /// Unwinds to the Mog Menu, which the reference reopened on Layout.
+    fn leave_layout(&mut self) -> DialogState {
+        self.levels.truncate(1);
+        let mut dialog = frame(self.levels.last().expect("the Mog Menu is the root"));
+        dialog.default_choice = dialog
+            .choices
+            .iter()
+            .position(|label| label == LAYOUT_ROW)
+            .map(|row| row as u32);
+        dialog
+    }
+
     /// The exit-door "Where to?" menu. "Change floors." shows when the player is
     /// on the 2F — LSB forces the full menu there (0x00a_login.cpp MH branch) —
     /// or when the 2F-unlock bit (char_sync.cpp CCharSyncPacket::CCharSyncPacket) is known true; the server's
@@ -390,6 +453,7 @@ impl LocalMenuSession {
             Action::Exit(MogHouseExit::MogGarden),
         ));
         self.open_root(Menu {
+            level: None,
             npc_id: MH_DOOR_ENTITY_ID,
             npc_name: MH_DOOR_NAME,
             prompt: WHERE_TO_PROMPT.to_string(),
@@ -488,6 +552,7 @@ impl LocalMenuSession {
             },
         ));
         let mut f = self.set(Menu {
+            level: None,
             npc_id: MOG_MENU_ID,
             npc_name: MOG_MENU_NPC_NAME,
             prompt: match box_no {
@@ -549,6 +614,7 @@ impl LocalMenuSession {
             )))
             .collect();
         self.set(Menu {
+            level: None,
             npc_id: MOG_MENU_ID,
             npc_name: MOG_MENU_NPC_NAME,
             prompt: PICK_ITEM_PROMPT.to_string(),
@@ -695,6 +761,13 @@ impl LocalMenuSession {
                 frame: frame(self.levels.last().expect("menu still active")),
             },
             Action::Inert => Advance::Frame(frame(self.levels.last().expect("menu still active"))),
+            Action::OpenSafeChooser(level) => Advance::Frame(self.push(safe_chooser_menu(level))),
+            Action::EnterLayout => Advance::LayoutEntered {
+                frame: self.push(layout_menu()),
+            },
+            Action::LeaveLayout => Advance::LayoutLeft {
+                frame: self.leave_layout(),
+            },
             Action::ToggleHouse => {
                 self.house_open = !self.house_open;
                 let menu = mog_menu(self.home_house, self.house_open);
@@ -769,6 +842,7 @@ fn areas_menu(exit_bit: u8) -> Menu {
         .chain(std::iter::once((CANCEL_ROW.to_string(), Action::Back)))
         .collect();
     Menu {
+        level: None,
         npc_id: MH_DOOR_ENTITY_ID,
         npc_name: MH_DOOR_NAME,
         prompt: SELECT_AREA_ROW.to_string(),
@@ -777,7 +851,7 @@ fn areas_menu(exit_bit: u8) -> Menu {
 }
 
 /// The root has seven rows and no Cancel row in the pinned reference
-/// (artifacts/nameplate-size-20261110/reference-v30-mh). Escape closes it.
+/// (docs/mog-house-services-observations.json). Escape closes it.
 fn mog_menu(home_house: bool, house_open: bool) -> Menu {
     // The reference draws Layout and Open Mog dim outside the home nation and
     // Remodel dim in both observed houses
@@ -785,7 +859,7 @@ fn mog_menu(home_house: bool, house_open: bool) -> Menu {
     // Layout is dim while the house is open to visitors
     // (docs/mog-house-services-observations.json).
     let layout = if home_house && !house_open {
-        Action::Stub("Layout is not available in this client yet.")
+        Action::EnterLayout
     } else {
         Action::Inert
     };
@@ -805,18 +879,59 @@ fn mog_menu(home_house: bool, house_open: bool) -> Menu {
         (CHANGE_JOBS_ROW.to_string(), Action::OpenJobType),
         (
             GARDENING_ROW.to_string(),
-            Action::Stub("Gardening is not available in this client yet."),
+            Action::OpenSafeChooser(MogHouseMenuLevel::GardeningSafe),
         ),
         (LAYOUT_ROW.to_string(), layout),
         (open_row.to_string(), toggle),
         (REMODEL_ROW.to_string(), Action::Inert),
     ];
+    mog_level(MogHouseMenuLevel::Root, rows)
+}
+
+fn mog_level(level: MogHouseMenuLevel, rows: Vec<(String, Action)>) -> Menu {
     Menu {
+        level: Some(level),
         npc_id: MOG_MENU_ID,
         npc_name: MOG_MENU_NPC_NAME,
-        prompt: MOG_MENU_PROMPT.to_string(),
+        prompt: level.prompt().to_string(),
         rows,
     }
+}
+
+/// Mog Safe and Mog Safe 2. Enter on a safe was not observed, so both rows
+/// leave the chooser as it is.
+fn safe_chooser_menu(level: MogHouseMenuLevel) -> Menu {
+    mog_level(
+        level,
+        vec![
+            (MOG_SAFE_ROW.to_string(), Action::Inert),
+            (MOG_SAFE2_ROW.to_string(), Action::Inert),
+        ],
+    )
+}
+
+/// Remove All was not observed, so its row leaves the menu as it is.
+fn layout_menu() -> Menu {
+    mog_level(
+        MogHouseMenuLevel::Layout,
+        vec![
+            (
+                LAYOUT_ROW.to_string(),
+                Action::OpenSafeChooser(MogHouseMenuLevel::LayoutSafe),
+            ),
+            (REMOVE_ALL_ROW.to_string(), Action::Inert),
+            (BACK_ROW.to_string(), Action::LeaveLayout),
+        ],
+    )
+}
+
+/// The Layout view with no menu drawn. Its one row has no label; Enter there
+/// was not observed and changes nothing.
+fn layout_place_menu() -> Menu {
+    mog_level(
+        MogHouseMenuLevel::LayoutPlace,
+        vec![(String::new(), Action::Inert)],
+    )
 }
 
 /// Retail Storage submenu order: Safe, Safe 2, Storage, Locker, Satchel, Sack,
@@ -865,6 +980,7 @@ fn storage_menu(container_caps: Option<&[u16]>) -> Menu {
         .chain(std::iter::once((CANCEL_ROW.to_string(), Action::Back)))
         .collect();
     Menu {
+        level: None,
         npc_id: MOG_MENU_ID,
         npc_name: MOG_MENU_NPC_NAME,
         prompt: STORAGE_PROMPT.to_string(),
@@ -889,6 +1005,7 @@ fn delivery_menu() -> Menu {
         (CANCEL_ROW.to_string(), Action::Back),
     ];
     Menu {
+        level: None,
         npc_id: MOG_MENU_ID,
         npc_name: MOG_MENU_NPC_NAME,
         prompt: DELIVERY_PROMPT.to_string(),
@@ -956,6 +1073,7 @@ fn quantity_menu(slot: u8, inventory_slot: u8, item_no: u16, quantity: u32) -> M
         )))
         .collect();
     Menu {
+        level: None,
         npc_id: MOG_MENU_ID,
         npc_name: MOG_MENU_NPC_NAME,
         prompt: QUANTITY_PROMPT.to_string(),
@@ -1032,6 +1150,7 @@ fn delivery_slot_menu(box_no: DeliveryBoxNo, slot: u8, item: &DeliveryItem) -> M
     }
     rows.push((CANCEL_ROW.to_string(), Action::DeliveryBack));
     Menu {
+        level: None,
         npc_id: MOG_MENU_ID,
         npc_name: MOG_MENU_NPC_NAME,
         prompt: delivery_slot_label(box_no, item),
@@ -1052,6 +1171,7 @@ fn job_type_menu(info: &JobInfoState) -> Menu {
     }
     rows.push((CANCEL_ROW.to_string(), Action::Back));
     Menu {
+        level: None,
         npc_id: MOG_MENU_ID,
         npc_name: MOG_MENU_NPC_NAME,
         prompt: CHANGE_JOBS_ROW.to_string(),
@@ -1085,6 +1205,7 @@ fn job_list_menu(info: &JobInfoState, support: bool) -> Menu {
     }
     rows.push((CANCEL_ROW.to_string(), Action::Back));
     Menu {
+        level: None,
         npc_id: MOG_MENU_ID,
         npc_name: MOG_MENU_NPC_NAME,
         prompt: if support {
@@ -1143,9 +1264,11 @@ mod tests {
             s.set_house(home, false);
             let root = s.open_mog_menu(Some(job_info()), None);
             match pick(&mut s, &root, LAYOUT_ROW) {
-                Advance::Stub { notice, frame } if home => {
-                    assert!(!notice.contains("kuluu"), "{notice}");
-                    assert_eq!(frame.choices, root.choices);
+                Advance::LayoutEntered { frame } if home => {
+                    assert!(matches!(
+                        pick(&mut s, &frame, BACK_ROW),
+                        Advance::LayoutLeft { .. }
+                    ));
                 }
                 Advance::Frame(frame) if !home => assert_eq!(frame.choices, root.choices),
                 other => panic!("Layout home={home}: {other:?}"),
@@ -1162,7 +1285,7 @@ mod tests {
             ));
             assert!(matches!(
                 pick(&mut s, &root, GARDENING_ROW),
-                Advance::Stub { .. }
+                Advance::Frame(frame) if frame.choices == [MOG_SAFE_ROW, MOG_SAFE2_ROW]
             ));
         }
     }
@@ -1193,6 +1316,75 @@ mod tests {
         s.set_house(true, true);
         let root = s.open_mog_menu(Some(job_info()), None);
         assert_eq!(root.choices[5], CLOSE_MOG_HOUSE_ROW);
+    }
+
+    /// The Gardening and Layout levels the reference showed
+    /// (docs/mog-house-services-observations.json).
+    #[test]
+    fn gardening_opens_the_safe_chooser_and_layout_opens_and_leaves_its_view() {
+        let level = |frame: &DialogState| {
+            MogHouseMenuLevel::ALL
+                .into_iter()
+                .find(|level| frame.prompt.as_deref() == Some(level.prompt()))
+        };
+        let mut s = LocalMenuSession::new();
+        s.set_house(true, false);
+        let root = s.open_mog_menu(Some(job_info()), None);
+        let safes = match pick(&mut s, &root, GARDENING_ROW) {
+            Advance::Frame(frame) => frame,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(level(&safes), Some(MogHouseMenuLevel::GardeningSafe));
+        assert_eq!(safes.choices, [MOG_SAFE_ROW, MOG_SAFE2_ROW]);
+        assert!(matches!(
+            pick(&mut s, &safes, MOG_SAFE_ROW),
+            Advance::Frame(frame) if frame.choices == safes.choices
+        ));
+        assert!(matches!(s.back(), Back::Frame(frame) if frame.choices == root.choices));
+
+        let layout = match pick(&mut s, &root, LAYOUT_ROW) {
+            Advance::LayoutEntered { frame } => frame,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(layout.choices, [LAYOUT_ROW, REMOVE_ALL_ROW, BACK_ROW]);
+        let chooser = match pick(&mut s, &layout, LAYOUT_ROW) {
+            Advance::Frame(frame) => frame,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(level(&chooser), Some(MogHouseMenuLevel::LayoutSafe));
+        assert!(matches!(
+            s.back(),
+            Back::Frame(frame) if level(&frame) == Some(MogHouseMenuLevel::Layout)
+        ));
+        // Back leaves the view and lands on the Layout row of the Mog Menu.
+        match pick(&mut s, &layout, BACK_ROW) {
+            Advance::LayoutLeft { frame } => {
+                assert_eq!(frame.choices, root.choices);
+                assert_eq!(frame.default_choice, Some(4));
+            }
+            other => panic!("{other:?}"),
+        }
+
+        // Escape first hides the Layout menu; the second Escape leaves.
+        let layout = match pick(&mut s, &root, LAYOUT_ROW) {
+            Advance::LayoutEntered { frame } => frame,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(level(&layout), Some(MogHouseMenuLevel::Layout));
+        let place = match s.back() {
+            Back::Frame(frame) => frame,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(level(&place), Some(MogHouseMenuLevel::LayoutPlace));
+        assert!(matches!(
+            s.advance(Some(0)),
+            Advance::Frame(frame) if level(&frame) == Some(MogHouseMenuLevel::LayoutPlace)
+        ));
+        assert!(matches!(
+            s.back(),
+            Back::LayoutLeft(frame) if frame.choices == root.choices
+        ));
+        assert!(matches!(s.back(), Back::Close));
     }
 
     /// Every Cancel row is the same action as Esc: one level, not the world.

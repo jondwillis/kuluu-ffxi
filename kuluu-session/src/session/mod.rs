@@ -35,7 +35,7 @@ pub use codec::{
     build_subpacket_auc_lot_in, build_subpacket_auc_work_check, build_subpacket_bazaar_buy,
     build_subpacket_bazaar_exit, build_subpacket_bazaar_list, build_subpacket_buffcancel,
     build_subpacket_camp, build_subpacket_emote_list_req, build_subpacket_item_search,
-    build_subpacket_style_lock, build_subpacket_house_open, build_subpacket_equip_inspect,
+    build_subpacket_style_lock, build_subpacket_house_open, build_subpacket_layout_end, build_subpacket_equip_inspect,
     build_subpacket_equip_set, build_subpacket_fishing, build_subpacket_item_move,
     build_subpacket_item_stack, build_subpacket_item_use, build_subpacket_motion,
     build_subpacket_myroom_job, build_subpacket_pbx, build_subpacket_reqlogout,
@@ -812,7 +812,18 @@ async fn run_map_session(
     // vendor/server/src/map/packets/s2c/0x00a_login.cpp
     if self_pos_seeded {
         emit_stage(event_tx, Stage::InZone);
-        if let Some(line) = area_names.entry_line(current_zone_id, mog.in_myroom) {
+        let mog_entry = mog.in_myroom.then(|| {
+            let second_floor = mog
+                .myroom
+                .as_ref()
+                .is_some_and(|room| room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F);
+            if iteration == 1 && !second_floor {
+                crate::area_line::MogHouseEntry::LoginFirstFloor
+            } else {
+                crate::area_line::MogHouseEntry::Other
+            }
+        });
+        if let Some(line) = area_names.entry_line(current_zone_id, mog_entry) {
             let _ = event_tx.send(AgentEvent::ChatLine { line });
         }
         if iteration == 1 {
@@ -3318,11 +3329,22 @@ async fn keepalive_loop(
                          let _ = event_tx.send(AgentEvent::SetFps { max });
                      }
                      Some(AgentCommand::EndEventBack) if local_menu.active() => {
-                        match local_menu.pop() {
-                            Some(dialog) => {
+                        match local_menu.back() {
+                            crate::local_menu::Back::Frame(dialog) => {
                                 let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                             }
-                            None => {
+                            crate::local_menu::Back::LayoutLeft(dialog) => {
+                                let payload = build_subpacket_layout_end(sub_seq);
+                                sub_seq = sub_seq.wrapping_add(1);
+                                if let Err(e) = map
+                                    .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                                    .await
+                                {
+                                    tracing::warn!(error = %e, "layout end send failed");
+                                }
+                                let _ = event_tx.send(AgentEvent::EventDialog { dialog });
+                            }
+                            crate::local_menu::Back::Close => {
                                 local_menu.clear();
                                 let _ = event_tx.send(AgentEvent::EventEnded);
                             }
@@ -3417,6 +3439,33 @@ async fn keepalive_loop(
                                         tracing::warn!(error = %e, open, "house open send failed");
                                     } else {
                                         mog.house_open = open;
+                                    }
+                                    let _ = event_tx
+                                        .send(AgentEvent::EventDialog { dialog: frame });
+                                }
+                                crate::local_menu::Advance::LayoutEntered { frame } => {
+                                    let _ = event_tx.send(AgentEvent::ChatLine {
+                                        line: ChatLine {
+                                            spans: Vec::new(),
+                                            channel: ChatChannel::GameMessage {
+                                                log_mode: Some(LAYOUT_LINE_LOG_MODE),
+                                            },
+                                            sender: String::new(),
+                                            text: crate::local_menu::LAYOUT_MOOGLE_LINE.into(),
+                                            server_ts: 0,
+                                        },
+                                    });
+                                    let _ = event_tx
+                                        .send(AgentEvent::EventDialog { dialog: frame });
+                                }
+                                crate::local_menu::Advance::LayoutLeft { frame } => {
+                                    let payload = build_subpacket_layout_end(sub_seq);
+                                    sub_seq = sub_seq.wrapping_add(1);
+                                    if let Err(e) = map
+                                        .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                                        .await
+                                    {
+                                        tracing::warn!(error = %e, "layout end send failed");
                                     }
                                     let _ = event_tx
                                         .send(AgentEvent::EventDialog { dialog: frame });
@@ -7196,6 +7245,10 @@ fn party_invite_target(
 // the checked PC via 0x009 (vendor/server/src/map/packets/c2s/0x0dd_equip_inspect.cpp GP_CLI_COMMAND_EQUIP_INSPECT::process).
 const MSG_STD_EXAMINE: u16 = 89;
 const EXAMINE_LOG_MODE: u8 = 208;
+
+/// The chat-log message type of the Moogle's line on entering the Layout
+/// view, as the reference logged it.
+const LAYOUT_LINE_LOG_MODE: u8 = 141;
 
 // s2c 0x009 GP_SERV_COMMAND_MESSAGE body: UniqueNo u32 @0, ActIndex u16 @4,
 // MesNo u16 @6, Attr u8 @8 (vendor/server/src/map/packets/s2c/0x009_message.h GP_SERV_COMMAND_MESSAGE UniqueNo).

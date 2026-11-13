@@ -106,6 +106,11 @@ pub mod c2s {
     // (docs/mog-house-services-observations.json).
     pub const MYROOM_OPEN: u16 = 0x0CB;
 
+    // Sent when the player leaves the Mog House Layout view. With no
+    // furnishing moved the body was twelve zero bytes
+    // (docs/mog-house-services-observations.json); its fields are not decoded.
+    pub const MYROOM_LAYOUT: u16 = 0x0FA;
+
     // GP_CLI_COMMAND_MYROOM_JOB, vendor/server/src/map/packets/c2s/0x100_myroom_job.h.
     // Mog House job change: MainJobIndex u8, SupportJobIndex u8 (0 = keep current).
     pub const MYROOM_JOB: u16 = 0x100;
