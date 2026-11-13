@@ -3281,6 +3281,27 @@
    "status": "different",
    "bead": "kuluu-next-g7j8.11",
    "evidence": "Reference trial ref-nov4 on pin 4cb22de, 2026-11-12 (Bead description)"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell row enabled and window listing a held shell",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "Trials ref-ls1 (pin 4cb22de, game 30261102_0) and nat-ls1, 2026-11-12 (kuluu-next-ww3q comments)"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell item side menu: Name Link. and Drop",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "Trials ref-ls1 (pin 4cb22de, game 30261102_0) and nat-ls1, 2026-11-12 (kuluu-next-ww3q comments)"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell naming form: name field, R G B sliders, OK, Cancel",
+   "status": "missing",
+   "bead": "kuluu-next-ww3q",
+   "evidence": "Trials ref-ls1 (pin 4cb22de, game 30261102_0) and nat-ls1, 2026-11-12 (kuluu-next-ww3q comments)"
   }
  ]
 }
