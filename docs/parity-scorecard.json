@@ -2438,9 +2438,9 @@
   {
    "family": "combat",
    "scenario": "Treasure pool lot and pass in a party",
-   "status": "unverified",
+   "status": "missing",
    "bead": "kuluu-next-e8yk",
-   "evidence": "none"
+   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-e8yk)"
   },
   {
    "family": "combat",
@@ -4195,9 +4195,9 @@
   {
    "family": "trade",
    "scenario": "Trade: gil placement",
-   "status": "unverified",
-   "bead": "kuluu-next-18or",
-   "evidence": "none"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build"
   },
   {
    "family": "trade",
@@ -4244,9 +4244,9 @@
   {
    "family": "party-menu",
    "scenario": "Party Leader submenu rows in a party",
-   "status": "unverified",
-   "bead": "kuluu-next-zdd.6",
-   "evidence": "none"
+   "status": "missing",
+   "bead": "kuluu-next-zdd.6.1",
+   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.6.1)"
   },
   {
    "family": "combat",
@@ -4380,6 +4380,76 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.18.48",
    "evidence": "Survey trials ref-sh13 and nat-sh12, 2026-11-12, November build (kuluu-next-f6s0.18.48)"
+  },
+  {
+   "family": "party-menu",
+   "scenario": "Party member submenu rows",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.6.1",
+   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.6.1)"
+  },
+  {
+   "family": "party-menu",
+   "scenario": "Party list leader marker",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.6.1",
+   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.6.1)"
+  },
+  {
+   "family": "party-menu",
+   "scenario": "Party Leader: Member List window",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.6.1",
+   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.6.1)"
+  },
+  {
+   "family": "party-menu",
+   "scenario": "Party Leader: Distribution side menu and setting line",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.6.1",
+   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.6.1)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool: Treasure row in the target command menu",
+   "status": "missing",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-e8yk)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool: chest icon on the party list",
+   "status": "different",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-e8yk)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool: roll column on the party list",
+   "status": "missing",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-e8yk)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool: obtain, requirements and lost lines",
+   "status": "unverified",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-e8yk)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Target menu Items: usable-item filter",
+   "status": "different",
+   "bead": "kuluu-next-zdd.41",
+   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.41)"
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log colours for party members",
+   "status": "different",
+   "bead": "kuluu-next-zdd.42",
+   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.42)"
   }
  ]
 }
