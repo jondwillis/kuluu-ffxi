@@ -3305,13 +3305,6 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Delivery send and receive",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.28",
-   "evidence": "none"
-  },
-  {
-   "family": "unsurveyed",
    "scenario": "Crystal synthesis",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.29",
@@ -3981,6 +3974,48 @@
    "status": "missing",
    "bead": "kuluu-next-mq8x",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x)"
+  },
+  {
+   "family": "movement",
+   "scenario": "Server placement on an upper floor keeps its height",
+   "status": "different",
+   "bead": "kuluu-next-z1u5",
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-z1u5)"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries send window at an NPC: title, help, slots, buttons, Recipient field, item list",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries send window: HUD groups hidden and NPC name prefix",
+   "status": "different",
+   "bead": "kuluu-next-fl0l",
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-fl0l)"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries: type a recipient, send an item, receive it, return it",
+   "status": "unverified",
+   "bead": "kuluu-next-e4n2",
+   "evidence": "none"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries: pick up auction proceeds",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "none"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Second guild shop: four rank words and scroll bar",
+   "status": "missing",
+   "bead": "kuluu-next-sir4",
+   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-sir4)"
   }
  ]
 }
