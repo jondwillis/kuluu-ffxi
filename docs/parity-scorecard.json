@@ -3305,21 +3305,7 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Crystal synthesis",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.29",
-   "evidence": "none"
-  },
-  {
-   "family": "unsurveyed",
    "scenario": "Gathering attempt",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.29",
-   "evidence": "none"
-  },
-  {
-   "family": "unsurveyed",
-   "scenario": "Fishing cast to catch",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.29",
    "evidence": "none"
@@ -4016,6 +4002,62 @@
    "status": "missing",
    "bead": "kuluu-next-sir4",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-sir4)"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equip <slot> \"item\" with the item held",
+   "status": "missing",
+   "bead": "kuluu-next-2td1",
+   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-2td1)"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Harbour water colour, opacity and ripple scale",
+   "status": "different",
+   "bead": "kuluu-next-7nw4",
+   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-7nw4)"
+  },
+  {
+   "family": "chat",
+   "scenario": "Obtain lines: item name form and plural",
+   "status": "different",
+   "bead": "kuluu-next-pjdc",
+   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-pjdc)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis menu: Crystal Synthesis and History rows",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-zdd.23.5)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: crystal list and eight-slot material window",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-zdd.23.5)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: OK with a valid recipe, result and skill lines",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-zdd.23.5)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: History list and repeat",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "none"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cast to catch",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "none; the trial server answers \"Fishing is currently disabled\""
   }
  ]
 }
