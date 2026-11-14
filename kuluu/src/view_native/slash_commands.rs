@@ -898,16 +898,14 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 // The reference ends the fight on `/attack off` and prints
                 // nothing. It needs no target, so a stale or vanished target
                 // can still be released. Cancel is the Disengage row's command.
-                handler: |c| match resolve_action_target(
-                    match c.rest {
-                        "off" => return SlashOutcome::Command(AgentCommand::Cancel),
-                        "on" => "",
-                        rest => rest,
-                    },
-                    c.entities,
-                    c.self_pos,
-                    c.current_target,
-                ) {
+                // A target token such as `<t>` resolves like any action
+                // command's; a bare word is still a name.
+                handler: |c| match match c.rest {
+                    "off" => return SlashOutcome::Command(AgentCommand::Cancel),
+                    "on" => resolve_action_target("", c.entities, c.self_pos, c.current_target),
+                    token if token.starts_with('<') => resolve_target_token(token, c).ok(),
+                    name => resolve_action_target(name, c.entities, c.self_pos, c.current_target),
+                } {
                     Some((id, _idx)) => {
                         let Some(ent) = c.entities.iter().find(|e| e.id == id) else {
                             return SILENT;
@@ -5986,6 +5984,28 @@ mod tests {
             }
             other => panic!("expected Engage, got {other:?}"),
         }
+    }
+
+    /// The survey's case: `/attack <t>` on a mob 15 yalms away did nothing.
+    #[test]
+    fn attack_resolves_the_current_target_token() {
+        let entities = vec![ent(42, "Wild Sheep", EntityKind::Mob, 15.0, 0.0)];
+        for line in ["/attack <t>", "/attack <T>"] {
+            assert!(
+                matches!(
+                    parse_slash_t(line, &entities, origin(), Some(42), None),
+                    SlashOutcome::Command(AgentCommand::Engage { target_id: 42 })
+                ),
+                "{line}"
+            );
+        }
+        assert!(is_silent(&parse_slash_t(
+            "/attack <t>",
+            &entities,
+            origin(),
+            None,
+            None
+        )));
     }
 
     #[test]
