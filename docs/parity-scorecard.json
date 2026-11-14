@@ -1841,11 +1841,11 @@
    "evidence": "none"
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Skillchain, burst, level-up",
+   "family": "combat",
+   "scenario": "Skillchain and magic burst presentation",
    "status": "unverified",
    "bead": "kuluu-next-ewrr",
-   "evidence": "none"
+   "evidence": "none (kuluu-next-ewrr)"
   },
   {
    "family": "slash-commands",
@@ -4919,6 +4919,48 @@
    "status": "unverified",
    "bead": "kuluu-next-1fs",
    "evidence": "Not retested through key events; the reference chat action does not run /trade"
+  },
+  {
+   "family": "combat",
+   "scenario": "Level-up: effect and lines for self and another player",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; sheet lc"
+  },
+  {
+   "family": "combat",
+   "scenario": "Level-up: delay after the EXP line and line colour",
+   "status": "different",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; sheet lc (kuluu-next-ewrr)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: K.O. menu, timer, Return confirm and home point return",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; pairs k5, k6 and sheet ko2"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: target released and names greyed",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; pair k5 (kuluu-next-ewrr.1)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: camera keeps the body in view",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; pair k5 (kuluu-next-ewrr.1)"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Horizontal Yes/No confirm ignores Up and Down",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; sheets ko2 and k6c (kuluu-next-ewrr.1)"
   }
  ]
 }
