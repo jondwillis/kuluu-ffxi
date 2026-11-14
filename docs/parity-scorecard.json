@@ -1835,10 +1835,52 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Bow and gun attacks, ammunition count, aim interrupt, range refusal",
+   "scenario": "Bow attack hit, critical and defeat log lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Bow draw, aim and release animation",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Bow hidden while idle and shown only for the shot",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "/ra beyond range: too far away line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Moving during the aim: interrupt line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Obtain lines for Judge's bow and arrows: log name and plural",
+   "status": "different",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Gun attacks and ammunition count in the Equipment view",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.22",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram; not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow; not driven"
   },
   {
    "family": "unsurveyed",
