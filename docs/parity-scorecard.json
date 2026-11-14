@@ -1800,13 +1800,6 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Merit, job point and master level menus",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.23",
-   "evidence": "none"
-  },
-  {
-   "family": "unsurveyed",
    "scenario": "Job-specific interfaces",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.25",
@@ -2707,13 +2700,6 @@
    "status": "different",
    "bead": "kuluu-next-0a68",
    "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)"
-  },
-  {
-   "family": "status",
-   "scenario": "Status > Merit, job point and alter ego pages",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.23",
-   "evidence": "docs/unverified-retrial-20261112.json"
   },
   {
    "family": "menus-level-2",
@@ -5703,6 +5689,69 @@
    "status": "different",
    "bead": "kuluu-next-2okx",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh60 vs nat-sh60, Kuluu build 29e27e452c081f50; Kuluu draws it over the first log line"
+  },
+  {
+   "family": "status",
+   "scenario": "Status rows: Merit Points and Job Points enabled with the unlock key items",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-d"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: Categories / Mode Switch menu and sidebar readouts",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-e.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: category list, points panel and descriptions",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-f, mq-g"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: refusal outside the Mog House",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-h.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Job Points: job list with dim state, capacity and job point panel",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-p.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Status last row label 'Trust Ascension'",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-d; Kuluu 'Alter Ego Points'"
+  },
+  {
+   "family": "status",
+   "scenario": "Status sidebar: main and support job lines and level",
+   "status": "different",
+   "bead": "kuluu-next-u0c9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-d"
+  },
+  {
+   "family": "chat-log",
+   "scenario": "Obtained key item line: name case and colour",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.23",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-b, mq-d"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Mode Switch, Master Levels and Trust Ascension pages",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.23",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; not driven"
   }
  ]
 }
