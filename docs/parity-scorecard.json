@@ -254,9 +254,9 @@
   {
    "family": "slash-commands",
    "scenario": "/returntrust with no argument, outdoors",
-   "status": "matched",
-   "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json"
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build; sheet u13 (kuluu-next-1yjl.11)"
   },
   {
    "family": "slash-commands",
