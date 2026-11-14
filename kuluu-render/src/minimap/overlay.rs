@@ -350,16 +350,22 @@ fn fill_fallback(kind: EntityKind) -> Color {
     }
 }
 
-/// Wide-scan marker/list color for the packed `Type` byte (0x0f4_tracking_list:
-/// 0 = char, 1 = npc, 2 = mob), reusing the map's per-kind palette so a tracked
-/// entity reads the same on the list and the map.
+/// Wide Scan NPC dot colour, sampled from the centre of reference dots.
+const WIDESCAN_NPC_COLOR: Color = Color::srgb_u8(0x2e, 0x9d, 0x3b);
+/// Wide Scan mob dot colour, sampled from the centre of reference dots.
+const WIDESCAN_MOB_COLOR: Color = Color::srgb_u8(0xa5, 0x35, 0x24);
+
+/// Wide Scan dot colour for the packed `Type` byte of the tracking list
+/// (0 = char, 1 = npc, 2 = mob). The reference draws NPC hits dark green and
+/// mob hits dark red, not in the live map palette. Other kinds keep the map
+/// palette until observed.
 pub fn widescan_color(kind: u8) -> Color {
-    fill_fallback(match kind {
-        0 => EntityKind::Pc,
-        1 => EntityKind::Npc,
-        2 => EntityKind::Mob,
-        _ => EntityKind::Other,
-    })
+    match kind {
+        1 => WIDESCAN_NPC_COLOR,
+        2 => WIDESCAN_MOB_COLOR,
+        0 => fill_fallback(EntityKind::Pc),
+        _ => fill_fallback(EntityKind::Other),
+    }
 }
 
 pub fn update_minimap_overlay(
@@ -654,10 +660,12 @@ mod tests {
     }
 
     #[test]
-    fn widescan_colors_match_the_map_palette() {
+    fn widescan_npc_and_mob_dots_use_the_reference_green_and_red() {
+        let npc = widescan_color(1).to_srgba();
+        let mob = widescan_color(2).to_srgba();
+        assert!(npc.green > npc.red && npc.green > npc.blue);
+        assert!(mob.red > mob.green && mob.red > mob.blue);
         assert_eq!(widescan_color(0), fill_fallback(EntityKind::Pc));
-        assert_eq!(widescan_color(1), fill_fallback(EntityKind::Npc));
-        assert_eq!(widescan_color(2), fill_fallback(EntityKind::Mob));
     }
 
     #[test]

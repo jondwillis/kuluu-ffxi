@@ -44,7 +44,8 @@ pub(super) fn handle_map_key(
     change_map_catalog: &kuluu_render::hud::map_screen::ChangeMapCatalog,
 ) -> Option<InputMode> {
     use kuluu_render::hud::map_screen::{
-        change_map_targets, visible_rows, widescan_rows, MapSubMode, COMMAND_ROWS, PANEL_ROWS,
+        change_map_targets, visible_rows, widescan_entry_focus, widescan_rows, MapSubMode,
+        COMMAND_ROWS, PANEL_ROWS,
     };
 
     if let Some(d) = scene_state.snapshot.dialog.as_ref() {
@@ -93,6 +94,10 @@ pub(super) fn handle_map_key(
             }
             None
         }
+        MapSubMode::WideScan if map_state.widescan_action.is_some() => {
+            handle_widescan_action_key(key, bindings, scene_state, map_state, cmd_tx);
+            None
+        }
         MapSubMode::WideScan => {
             let rows = widescan_rows(&scene_state.snapshot);
             if let Some(dir) = nav_dir(bindings, key) {
@@ -108,16 +113,15 @@ pub(super) fn handle_map_key(
                 );
                 return None;
             }
+            // Choosing a row centres the map on its entity and offers its
+            // actions; the list keeps its cursor for the return.
             if bindings.matches_logical(Action::NavConfirm, key) {
                 if let Some(row) = rows.get(map_state.cursor) {
-                    if let Err(e) = cmd_tx.try_send(AgentCommand::WidescanTrack {
-                        act_index: row.act_index,
-                    }) {
-                        push_system_chat_line(
-                            scene_state,
-                            format!("[widescan] track dropped: {e}"),
-                        );
+                    if let Some(focus) = widescan_entry_focus(&scene_state.snapshot, row.act_index)
+                    {
+                        map_state.focus = Some(focus);
                     }
+                    map_state.widescan_action = Some(0);
                 }
                 return None;
             }
@@ -335,6 +339,41 @@ fn enter_submode(
     }
 }
 
+/// Keys for the chosen Wide Scan row's action menu. Cancel returns to the
+/// list and keeps the map where the choice panned it.
+// The reference outcome of Track and Remote Scan was not observed. Track sends
+// the existing track request and returns to the list; Remote Scan does nothing.
+fn handle_widescan_action_key(
+    key: &Key,
+    bindings: &Bindings,
+    scene_state: &mut SceneState,
+    map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
+    cmd_tx: &Sender<AgentCommand>,
+) {
+    use kuluu_render::hud::map_screen::{widescan_rows, WIDESCAN_ACTIONS};
+    let Some(action) = map_state.widescan_action else {
+        return;
+    };
+    if let Some(dir) = nav_dir(bindings, key) {
+        map_state.widescan_action = Some(wrap_cursor(action, WIDESCAN_ACTIONS.len(), dir));
+    } else if bindings.matches_logical(Action::NavConfirm, key) {
+        if action != 0 {
+            return;
+        }
+        let rows = widescan_rows(&scene_state.snapshot);
+        if let Some(row) = rows.get(map_state.cursor) {
+            if let Err(e) = cmd_tx.try_send(AgentCommand::WidescanTrack {
+                act_index: row.act_index,
+            }) {
+                push_system_chat_line(scene_state, format!("[widescan] track dropped: {e}"));
+            }
+        }
+        map_state.widescan_action = None;
+    } else if bindings.matches_logical(Action::NavCancel, key) {
+        map_state.widescan_action = None;
+    }
+}
+
 /// Return from a submode to the command submenu, restoring the command cursor
 /// so backing out of Wide Scan lands on the Wide Scan row, not Markers.
 fn return_to_command(map_state: &mut kuluu_render::hud::map_screen::MapScreenState) {
@@ -342,6 +381,7 @@ fn return_to_command(map_state: &mut kuluu_render::hud::map_screen::MapScreenSta
     map_state.cursor = map_state.command_cursor;
     map_state.map_cursor = None;
     map_state.marker_entry = None;
+    map_state.widescan_action = None;
 }
 
 /// Close the Map screen: stop tracking (0x0F6), reset the submode, and pop back

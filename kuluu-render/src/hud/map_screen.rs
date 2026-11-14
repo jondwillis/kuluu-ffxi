@@ -125,6 +125,10 @@ impl MapSubMode {
 
 /// The command submenu rows, in retail order. Confirm on each drills into the
 /// matching submode.
+/// The actions offered for a chosen Wide Scan row, in menu order. The
+/// reference shows them in the side menu in place of the Map commands.
+pub const WIDESCAN_ACTIONS: [&str; 2] = ["Track", "Remote Scan"];
+
 pub const COMMAND_ROWS: [(&str, MapSubMode); 3] = [
     ("Markers", MapSubMode::Markers),
     ("Wide Scan", MapSubMode::WideScan),
@@ -181,6 +185,9 @@ pub struct MapScreenState {
     /// An event script opened this map and set its mode, map and focus. The
     /// open-edge reset leaves such a map as the event set it.
     pub event_view: bool,
+    /// The cursor on [`WIDESCAN_ACTIONS`] after the player chooses a Wide Scan
+    /// row. `None` while the list owns `cursor`.
+    pub widescan_action: Option<usize>,
 }
 
 /// Map magnification inside the limits observed in the reference player map.
@@ -402,9 +409,11 @@ pub struct MapPanelTitle;
 #[derive(Component)]
 pub struct MapSideMenuRoot;
 
+/// One pooled row of the side menu. Its text and colour follow
+/// [`side_menu_rows`].
 #[derive(Component, Clone, Copy)]
 pub struct MapSideMenuRow {
-    pub mode: MapSubMode,
+    pub slot: usize,
 }
 
 #[derive(Component, Clone, Copy)]
@@ -522,6 +531,37 @@ pub fn widescan_dot_world(self_world: Vec3, rel_x: i16, rel_z: i16) -> Vec3 {
         })
 }
 
+/// The world XZ point of a Wide Scan entry, from the snapshot: the spawned
+/// entity's position, else the entry's offset from the local player. The
+/// map focuses this point when the player chooses the row.
+pub fn widescan_entry_focus(snap: &SceneSnapshot, act_index: u16) -> Option<Vec2> {
+    let world = match snap.entities.iter().find(|e| e.act_index == act_index) {
+        Some(ent) => crate::scene::ffxi_to_bevy(ent.pos),
+        None => {
+            let me = snap.entities.iter().find(|e| Some(e.id) == snap.self_char_id)?;
+            let entry = snap.widescan.entries.iter().find(|e| e.act_index == act_index)?;
+            widescan_dot_world(crate::scene::ffxi_to_bevy(me.pos), entry.rel_x, entry.rel_z)
+        }
+    };
+    Some(Vec2::new(world.x, world.z))
+}
+
+/// The side menu's rows as (label, highlighted). A chosen Wide Scan row
+/// replaces the Map commands with its actions.
+fn side_menu_rows(state: &MapScreenState) -> Vec<(&'static str, bool)> {
+    match state.widescan_action {
+        Some(cursor) => WIDESCAN_ACTIONS
+            .iter()
+            .enumerate()
+            .map(|(i, label)| (*label, i == cursor))
+            .collect(),
+        None => COMMAND_ROWS
+            .iter()
+            .map(|(label, mode)| (*label, *mode == state.mode))
+            .collect(),
+    }
+}
+
 /// First pooled row index of the scroll window: the cursor never sits lower
 /// than the window's middle row, so it cannot scroll under the fixed panel's
 /// clipped bottom edge even when wrapped two-line rows shrink how many of the
@@ -572,7 +612,7 @@ fn panel_rows(
                 .map(|(i, r)| PanelRow {
                     text: r.label,
                     color: r.color,
-                    is_cursor: i == cursor,
+                    is_cursor: i == cursor && state.widescan_action.is_none(),
                 })
                 .collect()
         }
@@ -1004,9 +1044,9 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                 style::text_font(14.0),
                 TextColor(theme::TITLE),
             ));
-            for (label, mode) in COMMAND_ROWS {
+            for (slot, (label, _)) in COMMAND_ROWS.iter().enumerate() {
                 col.spawn((
-                    MapSideMenuRow { mode },
+                    MapSideMenuRow { slot },
                     Text::new(format!("  {label}")),
                     style::text_font(13.0),
                     TextColor(theme::TEXT),
@@ -1485,13 +1525,20 @@ pub(crate) fn update_map_placed_markers(
     }
 }
 
+type SideMenuRowItem = (
+    &'static MapSideMenuRow,
+    &'static mut Text,
+    &'static mut TextColor,
+    &'static mut Node,
+);
+
 /// Show the parent Map menu beside the Wide Scan list, with the Wide Scan
-/// row highlighted as the open submode.
+/// row highlighted as the open submode, or the chosen row's actions.
 pub(crate) fn update_map_side_menu(
     mode: Res<InputMode>,
     map_state: Res<MapScreenState>,
-    mut root_q: Query<&mut Node, With<MapSideMenuRoot>>,
-    mut row_q: Query<(&MapSideMenuRow, &mut TextColor)>,
+    mut root_q: Query<&mut Node, (With<MapSideMenuRoot>, Without<MapSideMenuRow>)>,
+    mut row_q: Query<SideMenuRowItem>,
 ) {
     let shown = map_open(&mode) && map_state.mode == MapSubMode::WideScan;
     let want = if shown { Display::Flex } else { Display::None };
@@ -1503,12 +1550,22 @@ pub(crate) fn update_map_side_menu(
     if !shown {
         return;
     }
-    for (row, mut color) in &mut row_q {
-        let want = if row.mode == map_state.mode {
-            theme::CURSOR
-        } else {
-            theme::TEXT
+    let rows = side_menu_rows(&map_state);
+    for (row, mut text, mut color, mut node) in &mut row_q {
+        let Some(&(label, highlighted)) = rows.get(row.slot) else {
+            if node.display != Display::None {
+                node.display = Display::None;
+            }
+            continue;
         };
+        if node.display != Display::Flex {
+            node.display = Display::Flex;
+        }
+        let want_text = format!("  {label}");
+        if text.0 != want_text {
+            text.0 = want_text;
+        }
+        let want = if highlighted { theme::CURSOR } else { theme::TEXT };
         if color.0 != want {
             color.0 = want;
         }
@@ -1814,6 +1871,61 @@ mod tests {
         });
         let rows = widescan_rows(&snap);
         assert_eq!(rows[0].label, "Orcish Fodder (Lv12)");
+    }
+
+    fn test_entity(id: u32, act_index: u16) -> Entity {
+        Entity {
+            id,
+            act_index,
+            kind: EntityKind::Npc,
+            name: None,
+            pos: Vec3::default(),
+            heading: 0,
+            hp_pct: None,
+            bt_target_id: 0,
+            name_vis: None,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+        }
+    }
+
+    #[test]
+    fn widescan_entry_focus_prefers_the_spawned_entity_then_the_offset() {
+        let mut snap = SceneSnapshot {
+            widescan: WidescanList {
+                entries: vec![entry(7, 0, 1, 3, 4), entry(9, 0, 1, 3, 4)],
+                tracked: None,
+            },
+            self_char_id: Some(1),
+            ..Default::default()
+        };
+        let mut me = test_entity(1, 1);
+        me.pos = Vec3 { x: 10.0, y: 20.0, z: 0.0 };
+        let mut npc = test_entity(0x100_0007, 7);
+        npc.pos = Vec3 { x: -5.0, y: 6.0, z: 0.0 };
+        snap.entities.extend([me, npc]);
+        let spawned = crate::scene::ffxi_to_bevy(Vec3 { x: -5.0, y: 6.0, z: 0.0 });
+        assert_eq!(
+            widescan_entry_focus(&snap, 7),
+            Some(bevy::math::Vec2::new(spawned.x, spawned.z))
+        );
+        let me_world = crate::scene::ffxi_to_bevy(Vec3 { x: 10.0, y: 20.0, z: 0.0 });
+        let offset = widescan_dot_world(me_world, 3, 4);
+        assert_eq!(
+            widescan_entry_focus(&snap, 9),
+            Some(bevy::math::Vec2::new(offset.x, offset.z))
+        );
+        assert_eq!(widescan_entry_focus(&snap, 11), None);
     }
 
     fn catalog(zones: &[(u16, u8)]) -> ChangeMapCatalog {
@@ -2133,6 +2245,38 @@ mod tests {
                 .display
         }
 
+        /// The shown side menu rows as (text, highlighted), in slot order.
+        fn side_menu_text(world: &mut World) -> Vec<(String, bool)> {
+            let mut rows: Vec<_> = world
+                .query::<(&MapSideMenuRow, &Text, &TextColor, &Node)>()
+                .iter(world)
+                .filter(|(.., node)| node.display != Display::None)
+                .map(|(row, text, color, _)| (row.slot, text.0.clone(), color.0 == theme::CURSOR))
+                .collect();
+            rows.sort_by_key(|(slot, ..)| *slot);
+            rows.into_iter().map(|(_, text, hl)| (text, hl)).collect()
+        }
+
+        #[test]
+        fn a_chosen_wide_scan_row_shows_its_actions_in_the_side_menu() {
+            let mut app = app_with_map();
+            *app.world_mut().resource_mut::<InputMode>() = map_mode();
+            {
+                let mut state = app.world_mut().resource_mut::<MapScreenState>();
+                state.mode = MapSubMode::WideScan;
+                state.widescan_action = Some(0);
+            }
+            app.world_mut().run_system_once(update_map_side_menu).unwrap();
+            assert_eq!(
+                side_menu_text(app.world_mut()),
+                vec![("  Track".to_string(), true), ("  Remote Scan".to_string(), false)]
+            );
+
+            app.world_mut().resource_mut::<MapScreenState>().widescan_action = None;
+            app.world_mut().run_system_once(update_map_side_menu).unwrap();
+            assert_eq!(side_menu_text(app.world_mut()).len(), 3);
+        }
+
         #[test]
         fn the_map_menu_stays_open_beside_the_wide_scan_list() {
             let mut app = app_with_map();
@@ -2144,14 +2288,14 @@ mod tests {
             app.world_mut().run_system_once(update_map_side_menu).unwrap();
             assert_eq!(side_menu_display(app.world_mut()), Display::Flex);
             let world = app.world_mut();
-            for (row, color) in world.query::<(&MapSideMenuRow, &TextColor)>().iter(world) {
-                let want = if row.mode == MapSubMode::WideScan {
-                    theme::CURSOR
-                } else {
-                    theme::TEXT
-                };
-                assert_eq!(color.0, want);
-            }
+            assert_eq!(
+                side_menu_text(world),
+                vec![
+                    ("  Markers".to_string(), false),
+                    ("  Wide Scan".to_string(), true),
+                    ("  Change Map".to_string(), false),
+                ]
+            );
 
             *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
             app.world_mut().run_system_once(update_map_side_menu).unwrap();
