@@ -49,6 +49,7 @@ pub use shop::ShopUiPlugin;
 mod map_screen;
 
 mod menu;
+pub mod party_menu;
 
 pub mod combat_vitals;
 pub mod engaged_action_menu;

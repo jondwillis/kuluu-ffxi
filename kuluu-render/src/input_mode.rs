@@ -447,7 +447,11 @@ pub enum MenuKind {
 
     /// Party submenu (reference prty1): the observed rows and help; actions
     /// stay unavailable until specified (kuluu-next-yxy).
-    Party,
+    /// The Party submenu. The role fixes its rows; a role change closes it.
+    Party(crate::hud::party_menu::PartyRole),
+
+    /// The leader's treasure method list, opened from the Party rows.
+    PartyDistribution,
 
     /// Player Search criteria menu (reference searchma): observed rows and
     /// help; queries stay unavailable until specified (kuluu-next-cfv).
@@ -599,6 +603,9 @@ pub struct MenuStack {
     /// menu's `-` page-flip on the same frame. This absorbs exactly that opening
     /// press so the Commands menu lands on page 1, not page 2 (kuluu-bi1s.2).
     pub absorb_open_minus: bool,
+    /// The intent of the Party row the player chose. The party command owner
+    /// takes it in the same frame.
+    pub party_request: Option<crate::hud::party_menu::PartyIntent>,
 }
 
 impl MenuStack {
@@ -637,6 +644,7 @@ impl MenuStack {
             equipment_viewport: Default::default(),
             equipment_pending_item: None,
             absorb_open_minus: true,
+            party_request: None,
         }
     }
 

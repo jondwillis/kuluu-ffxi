@@ -467,7 +467,11 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         // The reference help bar is blank on the examine confirm and detail
         // (artifacts/zdd-menus-20261029 frames 40 and 42).
         MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => String::new(),
-        MenuKind::Party => party_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
+        MenuKind::Party(role) => role.row(cursor).map_or("", |row| row.help).to_string(),
+        MenuKind::PartyDistribution => crate::hud::party_menu::DISTRIBUTION_ROWS
+            .get(cursor)
+            .map_or("", |row| row.help)
+            .to_string(),
         MenuKind::Search => search_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
         MenuKind::ConfigCategories => {
             config_category_help(menu::entry_label(kind, cursor, dynamic)).to_string()
@@ -541,20 +545,6 @@ fn status_entry_help(label: &str) -> &'static str {
         "Alter Ego Points" => {
             "Displays Categories for which alter ego points may be spent to increase attributes."
         }
-        _ => "",
-    }
-}
-
-/// Settled reference help for the Party rows (kuluu-next-yxy).
-fn party_entry_help(label: &str) -> &'static str {
-    match label {
-        "Seek Party" => "Toggle party flag.",
-        "Find Member" => "Search current region for characters who are seeking parties.",
-        "Request" => "Enter request acceptance mode.",
-        "View Request" => "Display players currently requesting to join.",
-        "Autogroup" => "Make yourself available for automatic party formation.",
-        "Languages" => "Set party language.",
-        "Alarm Type" => "Set audio alert for when you have been invited to a party.",
         _ => "",
     }
 }
@@ -637,6 +627,10 @@ fn help_bar_title(kind: MenuKind) -> &'static str {
         menu::menu_title(MenuKind::Equipment)
     } else if crate::hud::item_screen::is_item_submenu(kind) {
         menu::menu_title(MenuKind::Items)
+    } else if let MenuKind::Party(role) = kind {
+        role.title()
+    } else if kind == MenuKind::PartyDistribution {
+        crate::hud::party_menu::DISTRIBUTION_TITLE
     } else {
         menu::menu_title(kind)
     }

@@ -66,6 +66,7 @@ pub mod stair_debug;
 // (roster mockup deleted — real party/self HUD is party_frame.rs)
 pub mod currencies;
 pub mod party_frame;
+pub mod party_menu;
 pub mod self_fishing;
 pub mod shop;
 pub mod stack_count;

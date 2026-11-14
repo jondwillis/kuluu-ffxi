@@ -29,17 +29,6 @@ use super::menu_navigation::{
 
 const COMMUNICATION_ENTRIES: &[&str] = &[COMM_EMOTE_LIST];
 
-/// Reference prty1 rows (kuluu-next-yxy, artifacts/yxy-party-20261030).
-pub const PARTY_ENTRIES: &[&str] = &[
-    "Seek Party",
-    "Find Member",
-    "Request",
-    "View Request",
-    "Autogroup",
-    "Languages",
-    "Alarm Type",
-];
-
 /// Reference searchma rows (kuluu-next-cfv, artifacts/cfv-search-20261030).
 pub const SEARCH_ENTRIES: &[&str] = &[
     "Area",
@@ -746,7 +735,8 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::EquipmentStorage => &EQUIPMENT_STORAGE_LABELS,
 
         MenuKind::Communication => COMMUNICATION_ENTRIES,
-        MenuKind::Party => PARTY_ENTRIES,
+        MenuKind::Party(role) => role.labels(),
+        MenuKind::PartyDistribution => &super::party_menu::DISTRIBUTION_LABELS,
         MenuKind::Search => SEARCH_ENTRIES,
         MenuKind::ConfigCategories => CONFIG_CATEGORY_ENTRIES,
         // One blank per row: the currency panel draws the install's labels.
@@ -791,7 +781,8 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::EquipInventory => "Equipment",
         MenuKind::EquipmentStorage => "Equipment",
         MenuKind::Communication => "Communication",
-        MenuKind::Party => "Party",
+        // The list frame reads "Party" for every role; the help bar has the role title.
+        MenuKind::Party(_) | MenuKind::PartyDistribution => "Party",
         MenuKind::Search => "Search",
         MenuKind::ConfigCategories => "Config",
         MenuKind::Currencies { .. } => "Currencies",
@@ -824,7 +815,8 @@ pub fn root_child_kind(label: &str) -> Option<MenuKind> {
         "Key Items" => MenuKind::KeyItemCategories,
         "Equipment" => MenuKind::Equipment,
         "Status" => MenuKind::Status,
-        "Party" => MenuKind::Party,
+        // The role is a placeholder here; the open path sets the current one.
+        "Party" => MenuKind::Party(Default::default()),
         "Search" => MenuKind::Search,
         "Macros" => MenuKind::Macros,
         ROOT_COMMUNICATION => MenuKind::Communication,
@@ -899,7 +891,8 @@ fn is_root_column(kind: MenuKind) -> bool {
         kind,
         MenuKind::Root
             | MenuKind::Status
-            | MenuKind::Party
+            | MenuKind::Party(_)
+            | MenuKind::PartyDistribution
             | MenuKind::Search
             | MenuKind::ConfigCategories
             | MenuKind::Macros
@@ -1744,6 +1737,8 @@ pub(super) fn update_main_menu(
                 && dynamic.root_entry_disabled_at(list_idx))
                 || provided.is_some_and(|row| !row.enabled)
                 || (view.kind == MenuKind::Search && search_entry_dimmed(&label_owned))
+                || matches!(view.kind, MenuKind::Party(role)
+                    if role.row(list_idx).is_some_and(|row| !row.enabled))
                 || super::macro_menu::macro_entry_dimmed(view.kind, &label_owned)
                 || (view.kind == MenuKind::Status
                     && super::status_panel::STATUS_ENTRIES

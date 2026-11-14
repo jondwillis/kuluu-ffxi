@@ -67,6 +67,7 @@ impl PluginGroup for CommandMenuPlugins {
             .add(CommandMenuMemoryPlugin)
             .add(super::menu_navigation::MenuNavigationPlugin)
             .add(super::macro_menu::MacroMenuMemoryPlugin)
+            .add(super::party_menu::PartyMenuPlugin)
     }
 }
 

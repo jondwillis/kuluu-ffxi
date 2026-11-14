@@ -6,6 +6,9 @@ use super::*;
 enum MenuDispatch {
     CommandWithToast { cmd: AgentCommand, toast: String },
 
+    /// Hands a Party row's intent to the party command owner.
+    PartyRequest(kuluu_render::hud::party_menu::PartyIntent),
+
     OpenSubmenu(MenuKind),
 
     OpenMogHouse,
@@ -69,9 +72,19 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
             None => MenuDispatch::NotImplemented(label.to_string()),
         },
 
-        // Party actions stay unavailable until their reference behavior is
-        // observed (kuluu-next-yxy); nothing is sent or reported as done.
-        (MenuKind::Party, label) => MenuDispatch::NotImplemented(label.to_string()),
+        (MenuKind::Party(role), label) => {
+            use kuluu_render::hud::party_menu::PartyIntent;
+            match role.rows().iter().find(|row| row.label == label) {
+                Some(row) if row.intent != PartyIntent::Unobserved => {
+                    MenuDispatch::PartyRequest(row.intent)
+                }
+                // A row without an implemented result sends nothing.
+                _ => MenuDispatch::NotImplemented(label.to_string()),
+            }
+        }
+        (MenuKind::PartyDistribution, _) => MenuDispatch::PartyRequest(
+            kuluu_render::hud::party_menu::PartyIntent::DistributionMethod,
+        ),
         // Search queries and comment editing are unobserved (kuluu-next-cfv).
         (MenuKind::Search, label) => MenuDispatch::NotImplemented(label.to_string()),
         // The port's Advanced row holds the native settings page; original
@@ -547,7 +560,18 @@ pub(super) fn confirm_menu_at_cursor(
             }
             Some(InputMode::World)
         }
+        MenuDispatch::PartyRequest(intent) => {
+            stack.party_request = Some(intent);
+            None
+        }
         MenuDispatch::OpenSubmenu(submenu) => {
+            // The Party rows depend on the role at the time the menu opens.
+            let submenu = match submenu {
+                MenuKind::Party(_) => MenuKind::Party(
+                    kuluu_render::hud::party_menu::PartyRole::of(&scene_state.snapshot),
+                ),
+                other => other,
+            };
             // Refresh the job-emote/chair unlock bits whenever the Emote List
             // opens (c2s 0x119 → s2c 0x11A gates the Job row).
             if submenu == MenuKind::EmoteList {
@@ -1966,17 +1990,18 @@ mod menu_key_tests {
     }
 
     #[test]
-    fn party_opens_the_observed_rows_and_sends_nothing() {
+    fn the_solo_party_rows_send_nothing() {
+        use kuluu_render::hud::party_menu::PartyRole;
         let mut harness = Harness::new();
         let mut world = marker_world();
         let mut stack = MenuStack::root();
         stack.current_mut().unwrap().cursor = 6;
         harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
-        assert_eq!(stack.current().unwrap().kind, MenuKind::Party);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Party(PartyRole::Solo));
         assert_eq!(stack.current().unwrap().cursor, 0, "opens on Seek Party");
-        for _ in 0..kuluu_render::hud::menu::PARTY_ENTRIES.len() {
+        for _ in 0..PartyRole::Solo.rows().len() {
             harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
-            assert_eq!(stack.current().unwrap().kind, MenuKind::Party, "rows stay inert");
+            assert_eq!(stack.current().unwrap().kind, MenuKind::Party(PartyRole::Solo), "rows stay inert");
             harness.key(&Key::ArrowDown, KeyCode::ArrowDown, &mut stack, world.resource_mut::<MapMarkers>());
         }
         assert_eq!(stack.current().unwrap().cursor, 0, "Down wraps to Seek Party");
@@ -1984,6 +2009,46 @@ mod menu_key_tests {
         harness.key(&Key::Escape, KeyCode::Escape, &mut stack, world.resource_mut::<MapMarkers>());
         assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
         assert_eq!(stack.current().unwrap().cursor, 6, "back on Party");
+    }
+
+    #[test]
+    fn a_members_disband_row_asks_the_party_owner_to_leave() {
+        use kuluu_render::hud::party_menu::PartyRole;
+        let mut harness = Harness::new();
+        let mut world = marker_world();
+        let member = |id, leader| kuluu_snapshot::PartyMember {
+            id,
+            act_index: 0,
+            name: None,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: leader,
+            is_alliance_leader: false,
+            party_no: 0,
+            in_mog_house: false,
+        };
+        harness.scene_state.snapshot.self_char_id = Some(2);
+        harness.scene_state.snapshot.party = vec![member(1, true), member(2, false)];
+        let mut stack = MenuStack::root();
+        stack.current_mut().unwrap().cursor = 6;
+        harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Party(PartyRole::Member));
+        harness.key(&Key::ArrowUp, KeyCode::ArrowUp, &mut stack, world.resource_mut::<MapMarkers>());
+        assert_eq!(stack.current().unwrap().cursor, 6, "Up wraps to Disband");
+        harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+        assert_eq!(
+            stack.party_request,
+            Some(kuluu_render::hud::party_menu::PartyIntent::Leave)
+        );
+        assert!(harness._cmd_rx.try_recv().is_err(), "the party owner sends the command");
     }
 
     #[test]

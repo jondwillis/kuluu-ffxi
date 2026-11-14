@@ -101,7 +101,8 @@ const L1_NAME_LINE_RISE_EM: f32 = 0.85;
 const MP_COLOR: Color = Color::srgb(0.30, 0.50, 0.90);
 const TP_FULL: Color = Color::srgb(1.00, 0.80, 0.20);
 const OUT_OF_ZONE_BLOCK: Color = Color::srgb(0.02, 0.02, 0.02);
-const LEADER_DOT: Color = Color::srgb(1.00, 0.82, 0.25);
+/// The yellow of the reference leader mark.
+const LEADER_DOT: Color = Color::srgb(0.90, 0.90, 0.38);
 const TARGET_BG: Color = Color::srgba(0.35, 0.55, 0.95, 0.30);
 const TARGET_BORDER: Color = Color::srgb(0.65, 0.80, 1.00);
 /// Reserved for the subtarget highlight: Res<Target> carries one id until a
@@ -1166,6 +1167,10 @@ fn spawn_member_row(
     }
 }
 
+/// The yellow disc on the party leader's row.
+#[derive(Component)]
+pub struct PartyLeaderMark;
+
 #[derive(Component)]
 pub(super) struct PartyMemberName;
 
@@ -1372,36 +1377,50 @@ fn spawn_row_ref(
         } else {
             (style::bar::HP_FILL, style::bar::HP_TRACK)
         };
-        row.spawn((
-            Node {
-                margin: UiRect::right(Val::Px((REF_MP_COLUMN + REF_BAR_NUDGE_PX) * sc)),
-                ..bar_track(REF_HP_BAR_W * sc, hp_bar_h * sc)
-            },
-            BackgroundColor(hp_track),
-        ))
-        .insert_if(style::bar::row_bands(&style::bar::HP_TRACK_ROWS), || {
-            !s.hp_ramp_colors
+        // The HP line: the leader mark in the start slot, the bar at the end.
+        row.spawn(Node {
+            width: Val::Percent(100.0),
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::SpaceBetween,
+            ..default()
         })
-        .with_children(|hp| {
-            if s.hp_ramp_colors || out_of_zone {
-                fill_or_block(hp, out_of_zone, m.hp_pct as f32, hp_fill, "", 0.0);
-            } else {
-                // Reference shading: one measured color per bar row.
-                hp.spawn((
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: Val::Px(0.0),
-                        top: Val::Px(0.0),
-                        bottom: Val::Px(0.0),
-                        width: Val::Percent((m.hp_pct as f32).clamp(0.0, 100.0)),
-                        ..default()
-                    },
-                    style::bar::row_bands(&style::bar::HP_FILL_ROWS),
-                ));
+        .with_children(|line| {
+            let mut mark = line.spawn(Node::default());
+            if m.is_party_leader {
+                mark.insert((PartyLeaderMark, dot_node(LEADER_DOT)));
             }
-            if !s.hp_ramp_colors {
-                style::spawn_bar_caps(hp, sc);
-            }
+            line.spawn((
+                Node {
+                    margin: UiRect::right(Val::Px((REF_MP_COLUMN + REF_BAR_NUDGE_PX) * sc)),
+                    ..bar_track(REF_HP_BAR_W * sc, hp_bar_h * sc)
+                },
+                BackgroundColor(hp_track),
+            ))
+            .insert_if(style::bar::row_bands(&style::bar::HP_TRACK_ROWS), || {
+                !s.hp_ramp_colors
+            })
+            .with_children(|hp| {
+                if s.hp_ramp_colors || out_of_zone {
+                    fill_or_block(hp, out_of_zone, m.hp_pct as f32, hp_fill, "", 0.0);
+                } else {
+                    // Reference shading: one measured color per bar row.
+                    hp.spawn((
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: Val::Px(0.0),
+                            top: Val::Px(0.0),
+                            bottom: Val::Px(0.0),
+                            width: Val::Percent((m.hp_pct as f32).clamp(0.0, 100.0)),
+                            ..default()
+                        },
+                        style::bar::row_bands(&style::bar::HP_FILL_ROWS),
+                    ));
+                }
+                if !s.hp_ramp_colors {
+                    style::spawn_bar_caps(hp, sc);
+                }
+            });
         });
         row.spawn(Node {
             flex_direction: FlexDirection::Row,
@@ -1605,7 +1624,7 @@ fn spawn_row_l1(
                     line.spawn(dot_node(LEADER_DOT));
                     line.spawn(dot_node(LEADER_DOT));
                 } else if m.is_party_leader {
-                    line.spawn(dot_node(LEADER_DOT));
+                    line.spawn((PartyLeaderMark, dot_node(LEADER_DOT)));
                 }
                 line.spawn((
                     PartyMemberName,
@@ -1704,7 +1723,7 @@ fn spawn_row_l2(
                     line.spawn(dot_node(LEADER_DOT));
                     line.spawn(dot_node(LEADER_DOT));
                 } else if m.is_party_leader {
-                    line.spawn(dot_node(LEADER_DOT));
+                    line.spawn((PartyLeaderMark, dot_node(LEADER_DOT)));
                 }
                 line.spawn((
                     PartyMemberName,
@@ -2158,10 +2177,18 @@ mod tests {
         assert_eq!(title(&mut app), "Solo");
         leader.party_no = 0;
         leader.is_party_leader = true;
+        // Zone 0 puts both members in the own zone, so their rows have bars.
+        leader.zone_no = 0;
         let mut member = test_member("Member");
         member.id = leader.id + 1;
+        member.zone_no = 0;
         app.world_mut().resource_mut::<SceneState>().snapshot.party = vec![leader.clone(), member];
         assert_eq!(title(&mut app), "Party");
+        let marks = |app: &mut App| {
+            let world = app.world_mut();
+            world.query::<&PartyLeaderMark>().iter(world).count()
+        };
+        assert_eq!(marks(&mut app), 1, "only the leader's row has the mark");
         app.world_mut().resource_mut::<SceneState>().snapshot.party = vec![leader.clone()];
         assert_eq!(
             title(&mut app),
@@ -2172,6 +2199,7 @@ mod tests {
         leader.party_no = ffxi_proto::decode::NO_PARTY;
         app.world_mut().resource_mut::<SceneState>().snapshot.party = vec![leader];
         assert_eq!(title(&mut app), "Solo");
+        assert_eq!(marks(&mut app), 0);
     }
 
     /// The retail colour table can land after the first party draw; its content

@@ -1,0 +1,191 @@
+{
+  "bead": "kuluu-next-zdd.6.1",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game": "30261006_0",
+    "profile": "baseline, 1280x720, sound off",
+    "date": "2026-11-13",
+    "trial": "reference-v101-party with native-v233-party in artifacts/nameplate-size-20261110",
+    "scenario": "Bastok Markets. Shadenative (reference, Warrior 1) and Shadecheck (native, White Mage 99, staged) form a party of two three times: native leads, then the reference leads twice. Keys went through the control port; a passive listener recorded packets. Earlier survey frames (reference pin 4cb22de, game 30261102_0) gave the row sets and help text."
+  },
+  "menus": {
+    "solo": {
+      "menu_id": "prty1",
+      "help_title": "Party",
+      "rows": [
+        "Seek Party",
+        "Find Member",
+        "Request",
+        "View Request",
+        "Autogroup",
+        "Languages",
+        "Alarm Type"
+      ]
+    },
+    "member": {
+      "menu_id": "prty2",
+      "help_title": "Party",
+      "list_title": "Party",
+      "rows": [
+        "Member List",
+        "Request",
+        "View Request",
+        "Rearrange",
+        "Focus",
+        "Distribution",
+        "Disband"
+      ]
+    },
+    "leader": {
+      "menu_id": "prty3",
+      "help_title": "Party Leader",
+      "list_title": "Party",
+      "rows": [
+        "Find Member",
+        "Member List",
+        "Request",
+        "View Request",
+        "Distribution",
+        "Chg. Leader",
+        "Rearrange",
+        "Focus",
+        "Rmv. Member",
+        "Disband",
+        "Alliance (dim)",
+        "Level Sync"
+      ]
+    },
+    "cursor_memory": "Each Party menu opens on the row it was left on. Commands opens on Party after a Party action."
+  },
+  "rows": [
+    {
+      "role": "member",
+      "row": "Member List",
+      "c2s": "0x078, no payload",
+      "s2c": "0x0E1 with the leader's id",
+      "result": "A window 'Party' opens at the upper left (menu scresult): one row per member with '[WHM99/ ]', race, a rank mark, '1' and the name. Escape returns to the Party rows."
+    },
+    {
+      "role": "member",
+      "row": "Distribution",
+      "c2s": null,
+      "lines": [
+        [
+          121,
+          "Current setting: Your treasure is being pooled."
+        ]
+      ],
+      "result": "The Party rows stay open."
+    },
+    {
+      "role": "member",
+      "row": "Disband",
+      "c2s": "0x06F: 4 zero bytes",
+      "s2c": [
+        "0x0C8 (empty table)",
+        "0x0DD (own row)",
+        "0x0D2 x20"
+      ],
+      "result": "No question. The menu returns to Commands."
+    },
+    {
+      "role": "leader",
+      "row": "Distribution",
+      "c2s": null,
+      "lines": [
+        [
+          121,
+          "Current setting: Your treasure is being pooled."
+        ]
+      ],
+      "result": "A list with Lottery and Quartermaster replaces the Party rows (menu prty8). List title 'Party', help title 'Distribution'. Help: 'Temporarily pool all treasure and have members cast lots over ownership of each item.' and 'Select a representative to collect all treasure and to decide on ownership of each item.'. Enter on either row returns to the Party rows, sends nothing and prints nothing; the next Distribution again reports pooled treasure. Escape returns to the Party rows."
+    },
+    {
+      "role": "leader",
+      "row": "Chg. Leader",
+      "c2s": "0x077 after the pick: the member name in 16 bytes, then 4 zero bytes",
+      "s2c": [
+        "0x0C8",
+        "0x0DD x2"
+      ],
+      "result": "The Party rows stay drawn without the pointer and the help bar is empty (menu partywin). A pointer starts on the first row of the party list; Down moves it. Enter sends the packet and returns to Commands. No chat line. The leader mark moves to the new leader on both clients."
+    },
+    {
+      "role": "leader",
+      "row": "Rearrange",
+      "c2s": null,
+      "result": "The menus close and a member pick opens on the party list (menu partywin), with a job column such as '(WAR01/' at the left of the list. Escape returns to the Party rows. The result of a pick was not observed."
+    },
+    {
+      "role": "leader",
+      "row": "Focus",
+      "c2s": null,
+      "result": "A member pick opens (menu partywin). The result of a pick was not observed."
+    },
+    {
+      "role": "leader",
+      "row": "Rmv. Member",
+      "c2s": null,
+      "result": "A member pick opens (menu partywin). The result of a pick was not observed."
+    },
+    {
+      "role": "leader",
+      "row": "Alliance",
+      "c2s": null,
+      "result": "The row is dim. Enter does nothing."
+    },
+    {
+      "role": "leader",
+      "row": "Level Sync",
+      "c2s": "0x078, no payload",
+      "s2c": "0x0E1 with the leader's id",
+      "result": "A window 'Level Sync' opens at the upper left (menu levelsyn) with the member rows; help 'Please select the player to whom you would like to synchronize your level.'. The result of a pick was not observed."
+    },
+    {
+      "role": "leader",
+      "row": "Member List",
+      "c2s": "0x078, no payload",
+      "s2c": "0x0E1 with the leader's id",
+      "result": "The same window as for a member."
+    },
+    {
+      "role": "leader",
+      "row": "Disband",
+      "c2s": "0x070: 4 zero bytes",
+      "s2c": [
+        "0x0C8 (empty table)",
+        "0x0DD (own row)",
+        "0x0D2 x20"
+      ],
+      "result": "No question. The menu returns to Commands."
+    }
+  ],
+  "party_list": {
+    "leader_mark": "A yellow disc, about 6 px wide at 1280x720, on the left frame edge of the leader's row, level with the HP bar. Colour about (230, 230, 96). It moves when the leader changes.",
+    "invite_refusal": "An invitation to a character who still leads a party of one prints 'You cannot invite that person at this time.' (mode 123)."
+  },
+  "not_observed": [
+    "Find Member, Request and View Request results",
+    "the result of a Rearrange, Focus, Rmv. Member or Level Sync pick",
+    "a party with the Quartermaster method",
+    "an alliance leader's row set"
+  ],
+  "native": {
+    "date": "2026-11-13",
+    "trials": "native-v233-party with reference-v101-party, then native-v234-party with reference-v102-party, in artifacts/nameplate-size-20261110",
+    "matched": [
+      "leader: help title 'Party Leader', list title 'Party', the 12 rows in order, Alliance dim, help text",
+      "member: title 'Party', the 7 rows in order, help text",
+      "Distribution as leader: the setting line, the Lottery and Quartermaster list with help title 'Distribution' and both help texts; Enter returns to the Party rows on Distribution",
+      "Distribution as member: the setting line; the Party rows stay",
+      "member Disband and leader Disband act at once and return to Commands",
+      "the leader mark on the leader's row, and on the new leader after the reference changed it"
+    ],
+    "differences": [
+      "The mark sits inside the row's start slot; the reference draws it on the frame edge.",
+      "The Party menus do not remember their cursor row.",
+      "Member List, Chg. Leader, Rearrange, Focus, Rmv. Member and Level Sync do nothing yet."
+    ]
+  }
+}
