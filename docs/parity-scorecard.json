@@ -1842,10 +1842,66 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Pet commands menu and pet target HUD",
+   "scenario": "Summon an avatar: cast lines, pet model and nameplate",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Abilities menu category rows",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Abilities menu category help text",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Pet Command list rows and help text",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Pet Assault from the menu: target selection and log lines",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "/pet text command (Release)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Pet status box: name, HP bar and Next timer",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Avatar glow sprite and brightness",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "BST, DRG, PUP and GEO pets, Stay and Heel, blood pact lists and timers",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.22",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram; not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle; not driven"
   },
   {
    "family": "unsurveyed",
