@@ -4793,6 +4793,13 @@
    "status": "unverified",
    "bead": "kuluu-next-f6s0.29.1",
    "evidence": "Kuluu only: nat-sh24 p1 shows a solid orange disc; no reference frame"
+  },
+  {
+   "family": "zoning",
+   "scenario": "Zone-in to the ferry (Ship bound for Selbina) completes",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.30.2",
+   "evidence": "Survey trials ref-sh24 and nat-sh24, 2026-11-13, November build; pairs sh1 and nat-sh24 sh2 (kuluu-next-f6s0.30.2)"
   }
  ]
 }
