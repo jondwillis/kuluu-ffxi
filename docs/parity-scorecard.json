@@ -4641,13 +4641,6 @@
    "evidence": "Survey trials ref-sh20 and nat-sh20, 2026-11-13, November build"
   },
   {
-   "family": "chat",
-   "scenario": "NPC speech lines carry the 'Name : ' prefix",
-   "status": "missing",
-   "bead": "kuluu-next-fl0l",
-   "evidence": "Survey trials ref-sh20 and nat-sh20, 2026-11-13, November build (kuluu-next-fl0l)"
-  },
-  {
    "family": "vendor",
    "scenario": "Current Gil box: coin icon and amount alignment",
    "status": "different",
