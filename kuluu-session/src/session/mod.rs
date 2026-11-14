@@ -88,7 +88,7 @@ impl NpcNameResolver {
         for slot in 1..=0x0FFF_u16 {
             let id = ffxi_dat::compose_id(zone, slot);
             if let Some(name) = self.lookup(id) {
-                let name = name.replace('_', " ");
+                let name = entity_display_name(name);
                 target_cache.insert(slot, id);
                 name_cache.insert(id, name);
             }
@@ -1609,7 +1609,7 @@ fn handle_sub_packet(
 
                 target_cache.insert(head.act_index, head.unique_no);
 
-                let name = name.map(|n| n.replace('_', " "));
+                let name = name.as_deref().map(entity_display_name);
                 if let Some(n) = name.as_ref() {
                     if !n.is_empty() {
                         name_cache.insert(head.unique_no, n.clone());
@@ -1783,7 +1783,7 @@ fn handle_sub_packet(
                         let _ = event_tx.send(AgentEvent::EntityPatched {
                             id: Some(ent.id),
                             act_index: Some(ent.targid),
-                            name: Some(name),
+                            name: Some(entity_display_name(&name)),
 
                             kind: None,
                             hp_pct: None,
@@ -1825,7 +1825,7 @@ fn handle_sub_packet(
                     let _ = event_tx.send(AgentEvent::EntityPatched {
                         id: None,
                         act_index: Some(pet.pet_targid),
-                        name: pet.name,
+                        name: pet.name.as_deref().map(entity_display_name),
                         kind: Some(EntityKind::Pet),
                         hp_pct: Some(pet.hp_pct),
                         allegiance: None,
@@ -2306,6 +2306,7 @@ fn handle_sub_packet(
                         entry.name = name.to_string();
                     }
                 }
+                entry.name = entity_display_name(&entry.name);
                 let _ = event_tx.send(AgentEvent::WidescanEntryReceived { entry });
             }
         }
@@ -8937,6 +8938,14 @@ fn should_emit_pos(
     heading_changed: bool,
 ) -> bool {
     elapsed >= MOVE_EMISSION_PERIOD || pos_delta_yalms > MOVE_BIG_JUMP_YALMS || heading_changed
+}
+
+/// The name every surface shows for an entity. Names on the wire and in the
+/// zone name tables join words with underscores ('Forest_Hare'); the
+/// reference shows 'Forest Hare' in the nameplate, Target box and pet box
+/// (kuluu-next-f6s0.22.3.1).
+fn entity_display_name(raw: &str) -> String {
+    raw.replace('_', " ")
 }
 
 /// Release a pinned event when the player walks away from it. Only the

@@ -1086,6 +1086,40 @@ fn v(x: f32, y: f32, z: f32) -> Vec3 {
 }
 
 #[test]
+fn entity_names_show_spaces_for_underscores() {
+    assert_eq!(entity_display_name("Forest_Hare"), "Forest Hare");
+    assert_eq!(entity_display_name("Shadenative"), "Shadenative");
+}
+
+/// A charmed mob is renamed through 0x067 and synced through 0x068 with the
+/// wire name 'Forest_Hare'; every patch carries 'Forest Hare'.
+#[test]
+fn renamed_and_synced_pets_carry_the_display_name() {
+    const PET_TARGID: u16 = 0x0123;
+    let mut set_name = vec![0u8; 0x28];
+    set_name[0] = ffxi_proto::decode::EntitySetName::SUB_TYPE;
+    set_name[2..4].copy_from_slice(&PET_TARGID.to_le_bytes());
+    set_name[4..8].copy_from_slice(&0x0100_0123u32.to_le_bytes());
+    set_name[0x14..0x14 + 11].copy_from_slice(b"Forest_Hare");
+    let mut pet_sync = vec![0u8; 0x28];
+    pet_sync[8..10].copy_from_slice(&PET_TARGID.to_le_bytes());
+    pet_sync[0x14..0x14 + 11].copy_from_slice(b"Forest_Hare");
+    for (opcode, body) in [
+        (ffxi_proto::map::s2c::ENTITY_UPDATE1, set_name),
+        (ffxi_proto::map::s2c::ENTITY_UPDATE2, pet_sync),
+    ] {
+        let names: Vec<_> = sub_packet_events(opcode, &body)
+            .into_iter()
+            .filter_map(|event| match event {
+                AgentEvent::EntityPatched { name, .. } => name,
+                _ => None,
+            })
+            .collect();
+        assert_eq!(names, ["Forest Hare"], "opcode {opcode:#05x}");
+    }
+}
+
+#[test]
 fn only_the_developer_policy_releases_on_a_timer_or_movement() {
     assert!(!EventEndPolicy::Immediate.dev_release());
     assert!(!EventEndPolicy::PlayerDriven.dev_release());
