@@ -3655,7 +3655,7 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Auction: Stop Sale success path at a counter of the listing's region, Sort, Race filter",
+   "scenario": "Auction: Sort and Race filter in Bid lists",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.28",
    "evidence": "none"
@@ -4611,6 +4611,20 @@
    "status": "missing",
    "bead": "kuluu-next-zdd.45",
    "evidence": "Survey trials ref-sh19 and nat-sh19, 2026-11-13, November build (kuluu-next-zdd.45)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction: Stop Sale confirm prompt and result at a counter",
+   "status": "different",
+   "bead": "kuluu-next-zdd.44",
+   "evidence": "Survey trials ref-sh19 and nat-sh19, 2026-11-13, November build (kuluu-next-zdd.44)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Counter NPC opens the Auction menu",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh19 and nat-sh19, 2026-11-13, November build"
   }
  ]
 }
