@@ -405,6 +405,8 @@ pub enum RecipientReply {
     Superseded { next: String },
     /// No Query is in flight; the reply is stale or stray.
     Stray,
+    /// The first of the two pushes that answer a Query. The result follows.
+    Interim,
 }
 
 impl RecipientLookup {
@@ -419,8 +421,13 @@ impl RecipientLookup {
         Some(name)
     }
 
-    /// Classify a Query reply and advance to any waiting name.
-    pub fn on_reply(&mut self, now: Instant) -> RecipientReply {
+    /// Classify a Query reply and advance to any waiting name. The server
+    /// answers a Query twice; the PENDING push must not use up the name that
+    /// the result settles.
+    pub fn on_reply(&mut self, result: &PbxResult, now: Instant) -> RecipientReply {
+        if result.result == pbx::result::PENDING {
+            return RecipientReply::Interim;
+        }
         let Some((name, _)) = self.in_flight.take() else {
             return RecipientReply::Stray;
         };
@@ -1056,6 +1063,28 @@ mod tests {
         assert!(s.request_take(3, now).is_some());
     }
 
+    fn query_ok() -> PbxResult {
+        result(pbx::command::QUERY, DeliveryBoxNo::Outgoing, pbx::result::OK)
+    }
+
+    /// The server answers a Query with a PENDING push and then the result.
+    #[test]
+    fn the_pending_push_leaves_the_name_for_the_result() {
+        let t0 = Instant::now();
+        let mut l = RecipientLookup::default();
+        assert_eq!(l.request("Alice".into(), t0), Some("Alice".into()));
+        let pending = result(
+            pbx::command::QUERY,
+            DeliveryBoxNo::Outgoing,
+            pbx::result::PENDING,
+        );
+        assert_eq!(l.on_reply(&pending, t0), RecipientReply::Interim);
+        assert_eq!(
+            l.on_reply(&query_ok(), t0),
+            RecipientReply::Current("Alice".into())
+        );
+    }
+
     #[test]
     fn a_reply_for_a_cannot_settle_a_later_b() {
         let t0 = Instant::now();
@@ -1063,13 +1092,13 @@ mod tests {
         assert_eq!(l.request("Alice".into(), t0), Some("Alice".into()));
         assert_eq!(l.request("Bob".into(), t0), None, "B waits behind A");
         assert_eq!(
-            l.on_reply(t0),
+            l.on_reply(&query_ok(), t0),
             RecipientReply::Superseded { next: "Bob".into() },
             "A's reply is discarded and B is sent"
         );
-        assert_eq!(l.on_reply(t0), RecipientReply::Current("Bob".into()));
+        assert_eq!(l.on_reply(&query_ok(), t0), RecipientReply::Current("Bob".into()));
         assert_eq!(
-            l.on_reply(t0),
+            l.on_reply(&query_ok(), t0),
             RecipientReply::Stray,
             "a duplicate reply is stray"
         );
@@ -1083,12 +1112,12 @@ mod tests {
         l.request("Bob".into(), t0);
         l.request("Carol".into(), t0);
         assert_eq!(
-            l.on_reply(t0),
+            l.on_reply(&query_ok(), t0),
             RecipientReply::Superseded {
                 next: "Carol".into()
             }
         );
-        assert_eq!(l.on_reply(t0), RecipientReply::Current("Carol".into()));
+        assert_eq!(l.on_reply(&query_ok(), t0), RecipientReply::Current("Carol".into()));
     }
 
     #[test]
@@ -1102,7 +1131,7 @@ mod tests {
             (Some("Alice".into()), None)
         );
         assert_eq!(
-            l.on_reply(t0),
+            l.on_reply(&query_ok(), t0),
             RecipientReply::Stray,
             "a late reply is stray"
         );
@@ -1111,7 +1140,7 @@ mod tests {
         l.request("Carol".into(), t0);
         let later = t0 + RECIPIENT_REPLY_TIMEOUT;
         assert_eq!(l.expire(later), (None, Some("Carol".into())));
-        assert_eq!(l.on_reply(later), RecipientReply::Current("Carol".into()));
+        assert_eq!(l.on_reply(&query_ok(), later), RecipientReply::Current("Carol".into()));
     }
 
     #[test]
@@ -1122,7 +1151,7 @@ mod tests {
         l.request("Bob".into(), t0);
         l.cancel();
         assert_eq!(
-            l.on_reply(t0),
+            l.on_reply(&query_ok(), t0),
             RecipientReply::Stray,
             "pre-close reply is stray"
         );
@@ -1133,7 +1162,7 @@ mod tests {
         assert_eq!(l.send_failed(t0), None);
         assert_eq!(l.request("Finn".into(), t0), Some("Finn".into()));
         assert!(l.pending());
-        l.on_reply(t0);
+        l.on_reply(&query_ok(), t0);
         assert!(!l.pending());
     }
 }

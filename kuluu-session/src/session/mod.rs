@@ -5668,7 +5668,7 @@ async fn keepalive_loop(
                                         let mut answered = None;
                                         if r.command == ffxi_proto::map::pbx::command::QUERY {
                                             use crate::delivery_box::RecipientReply;
-                                            match recipient_lookup.on_reply(std::time::Instant::now()) {
+                                            match recipient_lookup.on_reply(&r, std::time::Instant::now()) {
                                                 RecipientReply::Current(name) => answered = Some(name),
                                                 RecipientReply::Superseded { next } => {
                                                     send_recipient_query(
@@ -5682,7 +5682,7 @@ async fn keepalive_loop(
                                                     .await;
                                                     continue;
                                                 }
-                                                RecipientReply::Stray => continue,
+                                                RecipientReply::Stray | RecipientReply::Interim => continue,
                                             }
                                         }
                                         let out = dbox.on_result(&r);
