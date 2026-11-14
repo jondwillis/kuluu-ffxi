@@ -698,7 +698,33 @@ fn frame_id(dialog: &kuluu_snapshot::DialogState) -> u64 {
     dialog.prompt.hash(&mut hasher);
     dialog.choices.len().hash(&mut hasher);
     dialog.text_entry.hash(&mut hasher);
+    dialog.query_serial.hash(&mut hasher);
     hasher.finish()
+}
+
+#[cfg(test)]
+mod frame_id_tests {
+    use super::*;
+
+    /// "Next page." of the Home Point region list opens the same question
+    /// again. The cursor returns to the authored row only for a new frame.
+    #[test]
+    fn a_question_opened_again_is_a_new_frame() {
+        let first = kuluu_snapshot::DialogState {
+            prompt: Some("Teleport to which region?".into()),
+            choices: vec!["None.".into(), "Next page.".into()],
+            query_serial: 1,
+            ..Default::default()
+        };
+        let again = kuluu_snapshot::DialogState {
+            query_serial: 2,
+            ..first.clone()
+        };
+        let mut cursors = DialogCursors::default();
+        assert_eq!(cursors.switch(Some(frame_id(&first)), 0, 0, Some(0)), Some(0));
+        assert_eq!(cursors.switch(Some(frame_id(&first)), 1, 0, Some(0)), None);
+        assert_eq!(cursors.switch(Some(frame_id(&again)), 1, 0, Some(0)), Some(0));
+    }
 }
 
 /// The choice index the cursor should default to for a grid dialog: the first

@@ -605,6 +605,8 @@ mod tests {
             contains_item: false,
             auto_advance: None,
             default_choice: None,
+            map_rows: Vec::new(),
+            query_serial: 0,
         }
     }
 

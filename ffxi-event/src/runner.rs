@@ -45,6 +45,10 @@ pub struct DialogFrame {
     /// For a map query, the map marker of each shown row, `None` for a row
     /// without one. Empty for other frames.
     pub map_rows: Vec<Option<crate::vm::MapMarkerRef>>,
+    /// Counts the selections this event has opened, from 1. A script can
+    /// open the same question again; the count tells the two apart. Zero for
+    /// a frame with no choices.
+    pub query_serial: u32,
 }
 
 /// Result of advancing the dialog one step. Not `Eq`: [`PendingTag::SendXzy`]
@@ -88,6 +92,8 @@ pub struct DialogRunner {
     published_frames: Vec<DialogFrame>,
     /// The selection frame last handed to the host and still unanswered.
     shown_choice: Option<DialogFrame>,
+    /// Selections opened so far.
+    queries: u32,
 }
 
 impl DialogRunner {
@@ -105,6 +111,7 @@ impl DialogRunner {
             pending: Pending::Start,
             published_frames: Vec::new(),
             shown_choice: None,
+            queries: 0,
         })
     }
 
@@ -285,7 +292,7 @@ impl DialogRunner {
         self.vm.tick(dt_secs);
         // Other event tasks can keep the VM runnable while a selection is open.
         // The open selection is already on screen; only a changed frame is news.
-        let shown = self.shown_choice.take();
+        let shown = self.shown_choice.clone();
         match self.run(strings) {
             DialogStep::Frame(frame) if shown.as_ref() == Some(&frame) => {
                 self.shown_choice = shown;
@@ -428,6 +435,7 @@ impl DialogRunner {
                     default_choice: 0,
                     choice_ids: Vec::new(),
                     map_rows: Vec::new(),
+                    query_serial: 0,
                 }
             }));
             if published {
@@ -455,6 +463,7 @@ impl DialogRunner {
                         default_choice: 0,
                         choice_ids: Vec::new(),
                         map_rows: Vec::new(),
+                        query_serial: 0,
                     });
                 }
                 StepResult::AwaitMessageAck
@@ -488,6 +497,15 @@ impl DialogRunner {
                         Vec::new()
                     };
                     let (choice_ids, choices) = shown.into_iter().unzip();
+                    // A selection that is still open reports itself again
+                    // on each run; only a newly opened one counts.
+                    let query_serial = match &self.shown_choice {
+                        Some(open) => open.query_serial,
+                        None => {
+                            self.queries += 1;
+                            self.queries
+                        }
+                    };
                     let frame = DialogFrame {
                         speaker_index: Some(c.speaker_index),
                         text,
@@ -497,6 +515,7 @@ impl DialogRunner {
                         default_choice,
                         choice_ids,
                         map_rows,
+                        query_serial,
                     };
                     self.shown_choice = Some(frame.clone());
                     return DialogStep::Frame(frame);
@@ -737,6 +756,24 @@ mod tests {
             finish_after_input(&mut r, &strings),
             DialogStep::Ended { .. }
         ));
+    }
+
+    /// A script that opens the same question twice gives two frames the host
+    /// can tell apart.
+    #[test]
+    fn each_opened_selection_has_its_own_serial() {
+        let strings = strings_with(&[b"Choose?\x0bA\x07B\x00"]);
+        let query = [OP_QUERY, 0x00, 0x80, 0x00, 0x80, 0x00, 0x80, OP_QUERYWAIT];
+        let data = [&query[..], &query[..], &[OP_END]].concat();
+        let block = one_event_block(data, vec![0]);
+        let mut r = DialogRunner::start(&block, 1, 0, vec![]).unwrap();
+        let serial = |step: DialogStep| match step {
+            DialogStep::Frame(frame) => frame.query_serial,
+            other => panic!("the query should be a frame: {other:?}"),
+        };
+        assert_eq!(serial(r.advance(None, &strings)), 1);
+        assert_eq!(r.tick(0.5, &strings), DialogStep::Waiting);
+        assert_eq!(serial(r.advance(Some(0), &strings)), 2);
     }
 
     /// The mask hides the second option. The shown rows keep their message

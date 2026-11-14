@@ -203,6 +203,8 @@ const OP_MUL: u8 = 0x14;
 const OP_DIV: u8 = 0x15;
 const OP_SWAP: u8 = 0x19;
 const OP_BITARRAY_SET: u8 = 0x3C;
+const OP_BITARRAY_CLEAR: u8 = 0x3D;
+const OP_MOD: u8 = 0x3F;
 pub(crate) const OP_WAIT: u8 = 0x1C;
 const OP_JUMP: u8 = 0x1A;
 const OP_RETURN: u8 = 0x1B;
@@ -598,6 +600,12 @@ const PARAM_EXT_STORE: usize = WORK_ZONE_LEN;
 const PARAM_EXT_WRITTEN: usize = WORK_ZONE_LEN + PARAM_EXT_LEN;
 /// Option rows a query window can describe.
 const QUERY_ROW_SLOTS: u32 = 32;
+/// 0x9D cases that read or write a work operand through a table in the event
+/// data. The bounded forms carry a bound operand and are two bytes longer.
+const INDEXED_GET: u8 = 0x00;
+const INDEXED_SET: u8 = 0x05;
+const INDEXED_GET_BOUNDED: u8 = 0x0A;
+const INDEXED_SET_BOUNDED: u8 = 0x0F;
 /// The trigger packet's num fields land in Work_Zone at this offset: Selbina's
 /// Lucia event 221 reads num[0] as Work_Zone[2] and Southern San d'Oria event
 /// 599 reads num[1..2] as Work_Zone[3..4], both in the retail event DATs.
@@ -1483,6 +1491,45 @@ impl EventVm {
             .any(|r| r.rect_id() == rect_id && r.contains(pos))
     }
 
+    /// 0x9D cases 0 and 5 and their bounded forms: read or write the work
+    /// operand that a table in the event data holds at an index. The table
+    /// operand is a byte offset into the event data and each entry is one
+    /// 2-byte work operand, so an entry can name a local, a constant or a
+    /// message parameter (docs/event-map-query-observations.md).
+    fn indexed_work_access(&mut self) {
+        let sub = self.byte_at(1);
+        let bounded = matches!(sub, INDEXED_GET_BOUNDED | INDEXED_SET_BOUNDED);
+        let table = self.eventgetcode(2) as usize;
+        let mut index = self.getworkofs(6, 0) as i16;
+        if bounded {
+            // An index at or past a nonzero bound reads entry 0.
+            let bound = self.getworkofs(8, 0);
+            if bound != 0 && i32::from(index) >= bound {
+                index = 0;
+            }
+        }
+        let at = self.exec_pointer;
+        let entry = table as isize + isize::from(index) * 2;
+        let in_data = usize::try_from(entry)
+            .ok()
+            .filter(|entry| entry + 2 <= self.event_data.len());
+        if matches!(sub, INDEXED_GET | INDEXED_GET_BOUNDED) {
+            let value = in_data.map_or(0, |entry| {
+                self.exec_pointer = entry;
+                self.getworkofs(0, 0)
+            });
+            self.exec_pointer = at;
+            self.setworkofs(4, value, 0);
+        } else {
+            let value = self.getworkofs(4, 0);
+            if let Some(entry) = in_data {
+                self.exec_pointer = entry;
+                self.setworkofs(0, value, 0);
+            }
+        }
+        self.exec_pointer = at + if bounded { 10 } else { 8 };
+    }
+
     /// Arm the 0x24-style choice the 0xD4 cases 0/2 open. The embedded 0x24
     /// helper is entered one byte past the opcode start, so its message and
     /// default-cursor selectors sit at +2 and +4 here, not +1 and +3 as on a
@@ -2052,17 +2099,14 @@ impl EventVm {
                 // Sets one bit in a work-slot bit array: operand 3 is the flat
                 // bit index, split into slot and bit the same way as BITTEST, and
                 // operand 5 bounds the array (research/XiEvents/OpCodes/0x003C.md).
-                OP_BITARRAY_SET => {
-                    let bit = self.getworkofs(3, 0);
-                    let slot = bit >> BIT_TEST_WORD_SHIFT;
-                    if slot < self.getworkofs(5, 0) {
-                        let prev = self.getworkofs(1, slot);
-                        self.setworkofs(
-                            1,
-                            1i32.wrapping_shl((bit & BIT_TEST_BIT_MASK) as u32) | prev,
-                            slot,
-                        );
-                    }
+                OP_BITARRAY_SET => self.op_bitarray_write(true),
+                OP_BITARRAY_CLEAR => self.op_bitarray_write(false),
+                // Signed remainder into the destination; zero when either
+                // operand is zero (docs/event-map-query-observations.md).
+                OP_MOD => {
+                    let (a, b) = (self.getworkofs(3, 0), self.getworkofs(5, 0));
+                    let value = if a == 0 || b == 0 { 0 } else { a.wrapping_rem(b) };
+                    self.setworkofs(1, value, 0);
                     self.exec_pointer += 7;
                 }
                 OP_SETBITWORK => {
@@ -2290,6 +2334,16 @@ impl EventVm {
                         return StepResult::Waiting;
                     }
                 },
+                // The indexed work reads and writes. The other 0x9D cases are
+                // stepped over by width below.
+                OP_STRINGOPS
+                    if matches!(
+                        self.byte_at(1),
+                        INDEXED_GET | INDEXED_SET | INDEXED_GET_BOUNDED | INDEXED_SET_BOUNDED
+                    ) =>
+                {
+                    self.indexed_work_access();
+                }
                 OP_QUERY => {
                     self.pending_choice = Some(EventChoice {
                         message_id: self.getworkofs(1, 0) as u32,
@@ -3410,31 +3464,39 @@ impl EventVm {
         self.store_unary(f(v1, v2), 5);
     }
 
-    /// `XiEvent::CodeSETBITWORK` (0x40) / `CodeGETBITWORK` (0x41): build a
-    /// contiguous bit mask spanning bit indices `[v1, v2]` and either store a
-    /// masked, shifted value back (`set`) or extract one (`!set`). Used to pack
-    /// the available dialog-menu option flags. Per
-    /// research/XiEvents/OpCodes/0x0040.md,
-    /// 0x0041.md — the mask is built by the same signed arithmetic-shift idiom.
+    /// 0x40 writes and 0x41 reads the bit field `[first, last]` of a work
+    /// value (docs/event-map-query-observations.md). The mask holds exactly
+    /// those bits and both shifts are logical, so a field that starts at bit 0
+    /// drops the bits above `last`.
     fn op_bitwork(&mut self, set: bool) {
-        let v1 = self.getworkofs(1, 0);
-        let v2 = self.getworkofs(3, 0);
-        let mut mask: i32 = 0;
-        for x in 0..32i32 {
-            mask >>= 1;
-            if v1 <= x && v2 >= x {
-                mask |= i32::MIN;
-            }
-        }
-        let shift = (v1 as u32) & 31;
+        let first = self.getworkofs(1, 0);
+        let last = self.getworkofs(3, 0);
+        let mask = (0..32i32)
+            .filter(|bit| first <= *bit && last >= *bit)
+            .fold(0u32, |mask, bit| mask | 1 << bit);
+        let shift = (first as u32) & 31;
         if set {
-            let v3 = !mask & self.getworkofs(5, 0);
-            let v4 = self.getworkofs(7, 0);
-            self.setworkofs(5, v3 | (mask & v4.wrapping_shl(shift)), 0);
+            let kept = self.getworkofs(5, 0) as u32 & !mask;
+            let value = (self.getworkofs(7, 0) as u32).wrapping_shl(shift);
+            self.setworkofs(5, (kept | (value & mask)) as i32, 0);
         } else {
-            let v3 = self.getworkofs(5, 0);
-            self.setworkofs(7, (mask & v3).wrapping_shr(shift), 0);
+            let source = self.getworkofs(5, 0) as u32;
+            self.setworkofs(7, ((source & mask) >> shift) as i32, 0);
         }
+    }
+
+    /// 0x3C sets and 0x3D clears one bit of a bit array that starts at the
+    /// destination work operand. The third operand is the array length in
+    /// words; a bit past it is ignored.
+    fn op_bitarray_write(&mut self, set: bool) {
+        let bit = self.getworkofs(3, 0);
+        let slot = bit >> BIT_TEST_WORD_SHIFT;
+        if slot < self.getworkofs(5, 0) {
+            let mask = 1i32.wrapping_shl((bit & BIT_TEST_BIT_MASK) as u32);
+            let prev = self.getworkofs(1, slot);
+            self.setworkofs(1, if set { prev | mask } else { prev & !mask }, slot);
+        }
+        self.exec_pointer += 7;
     }
 
     /// `XiEvent::CodeBITTEST` (0x003E): branch on one bit of a work slot. The
@@ -5769,6 +5831,30 @@ mod tests {
     }
 
     #[test]
+    fn a_bit_field_read_drops_the_bits_above_the_field() {
+        // Bits 0..=15 of 0x1000B go to WorkLocal[10], which MESSAGE then reads.
+        let data = vec![
+            OP_GETBITWORK,
+            0x01,
+            0x80,
+            0x02,
+            0x80,
+            0x03,
+            0x80,
+            0x0A,
+            0x00,
+            OP_MESSAGE,
+            0x0A,
+            0x00,
+            OP_MESWAIT,
+            OP_END,
+        ];
+        let mut e = vm(data, vec![0, 0, 15, 0x1000B]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.take_message_publications()[0].message_id, 11);
+    }
+
+    #[test]
     fn setbitwork_matches_xievents_example() {
         // research/XiEvents/OpCodes/0x0040.md, "Call 1": v1=0, v2=0x0F, src(5)=0,
         // v4(7)=0x0008 -> Set(5)=0x0008. idx5 is WorkLocal[10] (read 0, written
@@ -6674,6 +6760,53 @@ mod tests {
         );
         e.select_choice(Some(0));
         assert!(rows(e.step()).is_empty(), "the answer cleared the rows");
+    }
+
+    /// 0x3D clears a bit that 0x3C set, and 0x3F stores a signed remainder.
+    #[test]
+    fn bit_clear_and_remainder_write_their_destination() {
+        let work_zone = |slot: u16| (WORK_ZONE_BASE as u16 + slot).to_le_bytes();
+        let mut data = Vec::new();
+        for (op, bit) in [(OP_BITARRAY_SET, REF1), (OP_BITARRAY_SET, REF2), (OP_BITARRAY_CLEAR, REF1)] {
+            data.push(op);
+            data.extend_from_slice(&work_zone(5));
+            data.extend_from_slice(&bit);
+            data.extend_from_slice(&REF3); // one word
+        }
+        data.push(OP_MOD);
+        data.extend_from_slice(&work_zone(6));
+        data.extend_from_slice(&[0x04, 0x80]); // -7
+        data.extend_from_slice(&REF1); // 3
+        data.push(OP_END);
+        let mut e = vm(data, vec![0, 3, 5, 1, -7i32 as u32]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(5), 1 << 5, "bit 3 is clear and bit 5 stays set");
+        assert_eq!(e.work_zone(6), -1, "the remainder keeps the sign of the dividend");
+    }
+
+    /// 0x9D case 5 writes through a table of work operands in the event data
+    /// and case 0 reads through it. The table operand is a byte offset.
+    #[test]
+    fn indexed_work_access_goes_through_a_table_of_operands() {
+        const TABLE: u16 = 17;
+        let work_zone = |slot: u16| (WORK_ZONE_BASE as u16 + slot).to_le_bytes();
+        let mut data = vec![OP_STRINGOPS, INDEXED_SET];
+        data.extend_from_slice(&TABLE.to_le_bytes());
+        data.extend_from_slice(&REF1); // value 77
+        data.extend_from_slice(&REF2); // index 1
+        data.extend_from_slice(&[OP_STRINGOPS, INDEXED_GET]);
+        data.extend_from_slice(&TABLE.to_le_bytes());
+        data.extend_from_slice(&work_zone(7)); // destination
+        data.extend_from_slice(&REF2); // index 1
+        data.push(OP_END);
+        assert_eq!(data.len(), usize::from(TABLE));
+        data.extend_from_slice(&work_zone(5));
+        data.extend_from_slice(&work_zone(6));
+        let mut e = vm(data, vec![0, 77, 1]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(5), 0, "entry 0 is not written");
+        assert_eq!(e.work_zone(6), 77, "the write went to entry 1");
+        assert_eq!(e.work_zone(7), 77, "the read came from entry 1");
     }
 
     /// Work operands 0x1700..0x171F are message parameters 8..39. A query

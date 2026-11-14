@@ -397,6 +397,17 @@ pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
         contains_item: d.contains_item,
         auto_advance: d.auto_advance,
         default_choice: d.default_choice,
+        query_serial: d.query_serial,
+        map_rows: d
+            .map_rows
+            .iter()
+            .map(|row| {
+                row.map(|marker| kuluu_snapshot::EventMapMarker {
+                    category: marker.category,
+                    id: marker.id,
+                })
+            })
+            .collect(),
     }
 }
 

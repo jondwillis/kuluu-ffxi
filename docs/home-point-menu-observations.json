@@ -64,15 +64,16 @@
   "Choosing a favorite row, 'Add to favorites.', 'Set this as your home point.' and either setting row."
  ],
  "native": {
+  "trial": "native-v239-hp1 and native-v241-hp1, 2026-11-13, first visit, same character and pose as the reference trial",
   "matched": [
    "The registration lines, the help paragraph, 'What will you do?' with its four rows, three visible rows and a scroll bar.",
    "The log line of 'Travel to another home point.'.",
+   "'Teleport to which region?' shows 'On second thought, none.', 'Select from favorites.' and 'Next page.'. The second page shows 'Previous page.' with the cursor on the first row.",
+   "'Teleport where?' shows 'None of these.', nine rows 'Southern San d'Oria #1.' and 'Add to favorites.' with three visible rows and a scroll bar. The event menu keeps the keys.",
    "Escape ends the event and returns to the world."
   ],
   "different": [
-   "'Teleport to which region?' shows 'Current region.', 'San d'Oria.' and more region rows as one scrolling list. It has no 'Next page.' row.",
-   "The favorite rows read '#{Num:17}.' to '#{Num:25}.'. The area name is missing and the number token is not replaced.",
-   "'Select from favorites.' opens the interactive Map view of the current area (Bastok Markets) with its Markers box. Input mode becomes 'menu', the event cursor is not drawn and the keys go to the Map view.",
+   "No map is drawn behind the menu for a favorite row.",
    "The Target box stays drawn during the event."
   ]
  }

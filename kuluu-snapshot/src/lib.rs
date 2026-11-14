@@ -149,7 +149,9 @@ pub use self_chat::*;
 // v73: ChatChannel::ZoneMessage becomes GameMessage and also carries system messages.
 // v74: SceneSnapshot.mh_guest - the Mog House belongs to another character.
 // v75: CharStats carries exp, exp_next, su_level, nation and rank from the self stat block.
-pub const PROTOCOL_VERSION: u32 = 75;
+// v76: DialogState.map_rows carries the map marker of each choice row of a map query.
+//      DialogState.query_serial counts the selections an event script opened.
+pub const PROTOCOL_VERSION: u32 = 76;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1944,6 +1946,24 @@ pub struct DialogState {
     /// remembered row.
     #[serde(default)]
     pub default_choice: Option<u32>,
+    /// For a map query, the map marker of each choice row; `None` for a row
+    /// without one. The viewer previews the marker under the cursor. Empty
+    /// for other frames.
+    #[serde(default)]
+    pub map_rows: Vec<Option<EventMapMarker>>,
+    /// Counts the selections the event script has opened. A script can open
+    /// the same question again, and the viewer then starts on the authored
+    /// row. Zero for frames no event script authored.
+    #[serde(default)]
+    pub query_serial: u32,
+}
+
+/// A map marker named by an event: its category (0 is Home Point) and its id
+/// inside that category.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EventMapMarker {
+    pub category: u16,
+    pub id: u16,
 }
 
 fn cancel_armed_default() -> bool {
@@ -3025,7 +3045,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 75;
+        const VERSION: u32 = 76;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

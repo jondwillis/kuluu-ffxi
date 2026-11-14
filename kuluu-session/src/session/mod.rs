@@ -2951,7 +2951,7 @@ async fn begin_server_event(
             }
             attribute_event_speaker(&mut dialog, target_cache, name_cache);
             emit_event_speech_to_chat(event_tx, &dialog);
-            let _ = event_tx.send(AgentEvent::EventDialog { dialog });
+            let _ = event_tx.send(AgentEvent::EventDialog { dialog: *dialog });
             pending_event_end.push((unique_no, act_index, event_id));
         }
         crate::event_dialog::Begin::Ended { end_para } => {
@@ -7767,6 +7767,8 @@ fn decode_event_0x032(data: &[u8]) -> Option<crate::state::DialogState> {
         contains_item: false,
         auto_advance: None,
         default_choice: None,
+        map_rows: Vec::new(),
+        query_serial: 0,
     })
 }
 
@@ -7820,6 +7822,8 @@ fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
         contains_item: false,
         auto_advance: None,
         default_choice: None,
+        map_rows: Vec::new(),
+        query_serial: 0,
     })
 }
 
@@ -7862,6 +7866,8 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
         contains_item: false,
         auto_advance: None,
         default_choice: None,
+        map_rows: Vec::new(),
+        query_serial: 0,
     })
 }
 

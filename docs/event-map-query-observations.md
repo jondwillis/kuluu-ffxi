@@ -290,7 +290,51 @@ Event 8700 uses no 0xD4 sub-cases 2, 3, 4, or 5.
 - `3c 15 00 0b 80 0a 80` (opcode 0x3C, #2, #1) is conditional on L59.
 - `3d 15 00 1d 80 0a 80` or `3d 15 00 1c 80 0a 80` (opcode 0x3D, #28 or #27, #1) are chosen by L34. Option rows 27 and 28 of message 6514 are "Previous page." and "Next page.".
 - Opcodes used in that path: 0x01, 0x02, 0x03, 0x05, 0x06, 0x08, 0x0B, 0x10, 0x15, 0x1A, 0x1B, 0x3C, 0x3D, 0x3E, 0x3F, and 0x9D sub 0.
-- The bit semantics of 0x10, 0x3C, 0x3D, 0x3E, and 0x3F were not checked in the binary [open].
+- See the next section for 0x10 and 0x3C..0x3F.
+
+## Bit array opcodes 0x3C..0x3F
+
+All rules in this section are [bin]. Operand offsets count from the opcode byte.
+
+### Word selection
+
+- The bit index is a decoded work operand. Word offset = index >> 5 (arithmetic shift, signed). Bit = index & 31.
+- The word offset is added to the raw u16 operand number before decoding. It is not added to a decoded value or an address.
+- Example: destination L12 with word offset 1 accesses L13. Destination 0x1700 with offset 2 accesses 0x1702.
+- The decoder then applies its normal range rules to the adjusted operand number.
+
+### Opcodes
+
+| Op | Width | Operands | Effect |
+|---|---|---|---|
+| 0x3C | 7 | +1 base, +3 bit index, +5 word count | If word offset < count (signed), base[offset] \|= 1 << bit. Otherwise nothing is written. |
+| 0x3D | 7 | +1 base, +3 bit index, +5 word count | If word offset < count (signed), base[offset] &= ~(1 << bit). Otherwise nothing is written. |
+| 0x3E | 7 | +1 base, +3 bit index, +5 raw jump target | If base[offset] has the bit set, continue. If it is clear, jump to the raw u16 offset at +5. No count operand and no bound check. |
+| 0x3F | 7 | +1 dst, +3 a, +5 b | Not a bit operation. dst = a mod b (signed remainder). dst = 0 if a = 0 or b = 0. |
+| 0x10 | 5 | +1 dst, +3 shift | dst = dst << shift. Listed because the region-mask path uses it. |
+
+- 0x3C, 0x3D, 0x3F, and 0x10 always advance by their width. 0x3E advances by 7 or jumps.
+- The count is the decoded +5 operand. The check is only `offset < count`. A negative bit index gives a negative offset, which passes the check [bin]. Such a write goes to an operand number below the base.
+- The 0x3D hypothesis is confirmed: 0x3D is 0x3C with the bit cleared.
+- In event 8700, `3d 0c 00 3d 00 0a 80` clears bit L61 of L12 (count #1). `3d 0c 00 22 80 0a 80` clears bit #imm[0x22] of L12 (count #1).
+- Region mask path: `10 15 00 08 80` is L21 <<= 3. `3c 15 00 0b 80 0a 80` sets bit 2 of L21. `3d 15 00 1d 80 0a 80` and `3d 15 00 1c 80 0a 80` clear bit 28 or bit 27 of L21.
+- So the event starts from hidden rows and clears bits to show "Next page." (bit 28) or "Previous page." (bit 27) [data]. The source of the initial set bits in L35 and L36 was not traced [open].
+
+## Bit field opcodes 0x40 and 0x41
+
+All rules in this section are [bin], except the event example, which is [data].
+
+| Op | Width | Operands | Effect |
+|---|---|---|---|
+| 0x40 | 9 | +1 first bit, +3 last bit, +5 destination (read and written), +7 value | dst = (dst & ~mask) \| ((value << first) & mask) |
+| 0x41 | 9 | +1 first bit, +3 last bit, +5 source, +7 destination | dst = (src & mask) >> first |
+
+- Both opcodes always advance ExecPointer by 9.
+- Mask construction: mask starts at 0. For x = 0..31: mask is shifted right by 1 with a **logical** shift (x86 `shr`). Then if first ≤ x and last ≥ x (signed compares), bit 31 is set.
+- The result has bits first..last set. A field [0, 15] gives 0x0000FFFF.
+- The 0x41 result shift is a **logical** right shift (`shr`). The 0x40 value shift is a left shift (`shl`). The x86 shift count is first & 31.
+- Event 8700 offset 38: `41 00 80 01 80 1d 00 04 00` uses #imm[0] = 0 and #imm[1] = 15. It stores bits 0..15 of L29 into L4.
+- For a parameter value of 0x1000B, L4 = 11.
 
 ## Answers to the requested items
 
@@ -314,6 +358,7 @@ These addresses are build-specific. No rule above depends on them.
 - c2s 0x114 send: `0x100fd5b0`. s2c 0x063 handler: `0x10099270` (registered with id 0x63). Mask block `0x104858c4`. Flag byte `0x10485824` bit 0x08.
 - s2c 0x031 mode handler writing params: `0x1009f7c0`.
 - Opcode 0x9D handler: `0x100ba190`, sub-case table `0x100ba858`. Raw operand read `0x100afa90`. Work store `0x100af330`. Shared table slots `0x104897f8` (data) and `0x104896e8` (immediates). Call push `0x100b0510`.
+- Opcode handlers: 0x3C `0x100b02a0`, 0x3D `0x100b02f0`, 0x3E `0x100b0250`, 0x3F `0x100b61a0`, 0x10 `0x100b0460`, 0x40 `0x100b61e0`, 0x41 `0x100b6250`. Work read with operand adjustment `0x100af4c0`.
 - Item-style range table: `0x10372150` (entry for 0xF600..0xF614 at `0x10372268`, parser `0x1015d080`). Range lookup `0x10159eb0`. Record reader `0x1015b9e0`. Byte rotation `0x1015d7f0`. Resource-to-file `0x1025b580`. Coordinate scale constant `0x1032a22c` (0.001).
 
 ## Reference observations used
@@ -336,7 +381,7 @@ These come from the coordinator: pin `feca21f0`, build `30261006_0`, baseline pr
 3. The meaning of descriptor bytes 2 and 3 and dwords 1..3 for sub-cases 3, 4, and 5. The kind of window that sub-case 2 drives.
 4. Why each hover sends 0x114 when the target map does not change. The reset routine does not clear the loaded-group bits, so marker reload after a reset was not fully traced.
 5. The zoom flag that controls the area-name title, and the exact zoom level and centering.
-6. How event 8700 fills L47..L55, L9, L12, L21, and L32 from the start parameters. The opcode 0x41 and 0x3C semantics were not checked.
+6. How event 8700 fills L47..L55, L9, L12, L21, and L32 from the start parameters. Opcodes 0x3C..0x3F, 0x40, and 0x41 are now described in their own sections. The data flow through them was not traced end to end.
 7. The comparison codes in the favorites range check.
 8. Event 8700 bytecode after offset 4861 is data tables and is not disassembled. Code beyond those tables was not swept.
 9. The source of the zone-level "crystal in use" hide bit. It is probably part of L12, but it was not traced.

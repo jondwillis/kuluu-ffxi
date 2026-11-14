@@ -134,7 +134,7 @@ pub struct EventAlreadyActive;
 
 pub enum Begin {
     /// Show the first frame and wait for the player.
-    Frame(DialogState),
+    Frame(Box<DialogState>),
     /// The VM ran the whole event without producing a dialog frame
     /// (choreography-only or bookkeeping script) — the caller sends EVENT_END
     /// with `end_para`, same as [`Advance::Ended`].
@@ -530,7 +530,7 @@ impl DialogSession {
                 );
                 self.runner = Some(runner);
                 self.active = Some(active);
-                Begin::Frame(dialog)
+                Begin::Frame(Box::new(dialog))
             }
             DialogStep::Ended { end_para } => {
                 self.finish();
@@ -2108,7 +2108,8 @@ fn frame_to_dialog(
         prompt,
         default_choice,
         choice_ids: _,
-        map_rows: _,
+        map_rows,
+        query_serial,
     } = frame;
     let substitute = |text: String| {
         substitute_area_names(
@@ -2154,6 +2155,16 @@ fn frame_to_dialog(
         contains_item,
         auto_advance: prompt.auto_seconds(),
         default_choice: (!choices_empty).then_some(default_choice),
+        query_serial,
+        map_rows: map_rows
+            .into_iter()
+            .map(|row| {
+                row.map(|marker| crate::state::EventMapMarker {
+                    category: marker.category,
+                    id: marker.id,
+                })
+            })
+            .collect(),
     }
 }
 
@@ -4916,6 +4927,7 @@ pub(crate) mod tests {
             default_choice: 1,
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
+            query_serial: 1,
         };
         let dialog = frame_to_dialog(&active, frame, "Zeid", &ItemWording::default(), true);
         assert_eq!(dialog.default_choice, Some(1), "the script's opening row");
@@ -5236,5 +5248,98 @@ pub(crate) mod tests {
         let mut session = DialogSession::new(None, "tester".into());
         session.apply_pending_str(&[[0u8; 16]; 4]);
         assert!(session.runner.is_none());
+    }
+}
+
+#[cfg(test)]
+mod home_point_menu_tests {
+    use super::*;
+
+    /// Runs the Home Point event of Bastok Markets against the installed game
+    /// data. `crystal` is the last start parameter. `answers` holds the reply
+    /// to each frame in order; the frames come back as (question, rows, map
+    /// marker ids).
+    fn frames(
+        crystal: i32,
+        answers: &[Option<u32>],
+    ) -> Vec<(String, Vec<String>, Vec<Option<u16>>)> {
+        const HOME_POINT_1: u32 = 17739860;
+        const EVENT: u16 = 8700;
+        let root = ffxi_dat::archive::open_test_install().expect("game install");
+        let dat = load_event_dat(Some(&root), 235).expect("event data");
+        let strings = load_strings(Some(&root), 235).expect("dialog strings");
+        let (block, _) = dat.block_for_event(HOME_POINT_1, EVENT).expect("event block");
+        // The start parameters of a character whose one registered crystal
+        // is this one, as the server sent them.
+        let params = vec![1, 0x800, 0, 0, 0, 3422, 0xFFF, crystal];
+        let mut runner = DialogRunner::start(block, EVENT, 84, params).expect("event entry");
+        runner.set_current_zone(235);
+        let mut answers = answers.iter();
+        let mut seen = Vec::new();
+        let mut step = runner.advance(None, &strings);
+        for _ in 0..64 {
+            step = match step {
+                DialogStep::Frame(frame) => {
+                    let markers = frame
+                        .map_rows
+                        .iter()
+                        .map(|row| row.map(|marker| marker.id))
+                        .collect();
+                    seen.push((frame.text, frame.choices, markers));
+                    let Some(answer) = answers.next() else {
+                        return seen;
+                    };
+                    runner.advance(*answer, &strings)
+                }
+                // The server answers the first request with eight zero parameters.
+                DialogStep::AwaitServerAck(_) => {
+                    runner.apply_pending_num(&[0; 8]);
+                    runner.ack_server(&strings)
+                }
+                DialogStep::Waiting => runner.tick(0.5, &strings),
+                other => panic!("the event stopped: {other:?}"),
+            };
+        }
+        panic!("the event did not reach the expected frames: {seen:?}");
+    }
+
+    /// The rows the reference showed for this character
+    /// (docs/home-point-menu-observations.json).
+    #[test]
+    #[ignore = "needs the game install (FFXI_DAT_PATH)"]
+    fn canonical_home_point_menus_hide_the_rows_the_reference_hides() {
+        // The first touch sets the new-registration flag above the crystal
+        // index and adds one message frame. The menus are the same.
+        let visits: [(i32, &[Option<u32>]); 2] = [
+            (0x1_000B, &[None, None, Some(0), None, Some(1)]),
+            (11, &[None, Some(0), None, Some(1)]),
+        ];
+        for (crystal, answers) in visits {
+            let travel = frames(crystal, answers);
+            let registered = travel[0].0.starts_with("You have registered a new home point!");
+            assert_eq!(registered, crystal != 11);
+            let (question, rows, _) = &travel[travel.len() - 2];
+            assert_eq!(question, "Teleport to which region?");
+            assert_eq!(
+                rows,
+                &["On second thought, none.", "Select from favorites.", "Next page."]
+            );
+            let (question, rows, markers) = &travel[travel.len() - 1];
+            assert_eq!(question, "Teleport where?");
+            assert_eq!(rows.len(), 11);
+            assert_eq!(rows[0], "None of these.");
+            assert_eq!(rows[10], "Add to favorites.");
+            // An unset favorite names home point 0. Rows without a destination
+            // have no marker.
+            let mut expected = vec![Some(0); 11];
+            expected[0] = None;
+            expected[10] = None;
+            assert_eq!(markers, &expected);
+        }
+
+        let settings = frames(11, &[None, Some(2), None]);
+        let (question, rows, _) = settings.last().unwrap();
+        assert_eq!(question, "Which setting would you like?");
+        assert_eq!(rows, &["Select by region.", "Select by expansion."]);
     }
 }

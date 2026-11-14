@@ -827,6 +827,8 @@ fn frame(menu: &Menu) -> DialogState {
         contains_item: false,
         auto_advance: None,
         default_choice: None,
+        map_rows: Vec::new(),
+        query_serial: 0,
     }
 }
 
@@ -1050,6 +1052,8 @@ fn recipient_entry_frame() -> DialogState {
         contains_item: false,
         auto_advance: None,
         default_choice: None,
+        map_rows: Vec::new(),
+        query_serial: 0,
     }
 }
 
