@@ -6480,6 +6480,76 @@
    "status": "unverified",
    "bead": "kuluu-next-g7j8.8",
    "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "auction",
+   "scenario": "Sell: Enter on a full stack opens Price Set directly (no Single/Stack chooser)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.48",
+   "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n"
+  },
+  {
+   "family": "auction",
+   "scenario": "Sell: partial stack is posted as a single item with the 'single item or a set of 12' line",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.48",
+   "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n"
+  },
+  {
+   "family": "auction",
+   "scenario": "Sell list rows: unsellable rows dim, icon count, short names",
+   "status": "different",
+   "bead": "kuluu-next-zdd.48",
+   "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n"
+  },
+  {
+   "family": "auction",
+   "scenario": "Price Set history panel text with no history",
+   "status": "different",
+   "bead": "kuluu-next-g0ha",
+   "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n"
+  },
+  {
+   "family": "auction",
+   "scenario": "Price history request on a remote server (HorizonXI)",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.49",
+   "evidence": "user recording 2026-11-14 06:19; Kuluu times out and prints an internal error; reference not run on that server"
+  },
+  {
+   "family": "zone",
+   "scenario": "'Downloading data' indicator dot animation",
+   "status": "different",
+   "bead": "kuluu-next-faa5.1",
+   "evidence": "user report 2026-11-14; faa5 reference frames; cycle not yet measured"
+  },
+  {
+   "family": "movement",
+   "scenario": "Run head-on into a flat wall: hold position",
+   "status": "different",
+   "bead": "kuluu-next-0cy.9",
+   "evidence": "ref-sh79/nat-sh77 rot 192 traces"
+  },
+  {
+   "family": "movement",
+   "scenario": "Run obliquely into a wall: slide and turn",
+   "status": "different",
+   "bead": "kuluu-next-0cy.9",
+   "evidence": "ref-sh79/nat-sh77 rot 215 traces; user recording 06:28"
+  },
+  {
+   "family": "movement",
+   "scenario": "Run into a concave corner",
+   "status": "different",
+   "bead": "kuluu-next-0cy.9",
+   "evidence": "ref-sh79/nat-sh77 rot 165/215; both jitter, Kuluu amplitude larger, heading constant"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged weapon hidden while idle or running",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.4",
+   "evidence": "ref-sh71..73; user screenshot 2026-11-14"
   }
  ]
 }
