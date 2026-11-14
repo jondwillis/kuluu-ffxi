@@ -123,6 +123,7 @@ pub struct SlashFacts<'a> {
 pub struct GearFacts<'a> {
     pub inventory: &'a [kuluu_snapshot::InventoryItem],
     pub equipped: &'a [Option<kuluu_snapshot::EquippedRef>],
+    /// Zero while the job is not known; then the server judges the item.
     pub main_job: u8,
     pub main_level: u8,
     /// The name the item lists show, such as "Hume Tunic".
@@ -2986,15 +2987,19 @@ fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
     if !ffxi_vocab::equip_info::fits_slot(&info, equip_slot) {
         return SILENT;
     }
-    if !ffxi_vocab::equip_info::fits_job(&info, gear.main_job) || info.level > gear.main_level {
-        return refused;
-    }
     let held = kuluu_snapshot::EquippedRef {
         container: item.container,
         container_index: item.index,
     };
     if gear.equipped.get(usize::from(equip_slot)).copied().flatten() == Some(held) {
         return SILENT;
+    }
+    // Without the job yet, the server decides.
+    let job_known = gear.main_job != 0 && gear.main_level != 0;
+    if job_known
+        && (!ffxi_vocab::equip_info::fits_job(&info, gear.main_job) || info.level > gear.main_level)
+    {
+        return refused;
     }
     SlashOutcome::CommandWithFeedback {
         command: AgentCommand::Equip {
@@ -4525,6 +4530,10 @@ mod tests {
     /// (worn), an Onion Sword and an Antidote: the fixture of
     /// docs/equip-command-observations.json.
     fn parse_equipping(line: &str) -> SlashOutcome {
+        parse_equipping_as(line, 3, 99)
+    }
+
+    fn parse_equipping_as(line: &str, main_job: u8, main_level: u8) -> SlashOutcome {
         let held = |index: u8, item_no: u16| kuluu_snapshot::InventoryItem {
             container: 0,
             index,
@@ -4578,8 +4587,8 @@ mod tests {
                 gear: Some(GearFacts {
                     inventory: &inventory,
                     equipped: &equipped,
-                    main_job: 3,
-                    main_level: 99,
+                    main_job,
+                    main_level,
                     item_name: &item_name,
                 }),
                 ..Default::default()
@@ -4638,6 +4647,19 @@ mod tests {
         ] {
             let got = parse_equipping(line);
             assert!(is_silent(&got), "{line}: {got:?}");
+        }
+    }
+
+    #[test]
+    fn equip_before_the_job_is_known_leaves_the_judgement_to_the_server() {
+        let worn = parse_equipping_as("/equip hands \"Hume M Gloves\"", 0, 0);
+        assert!(is_silent(&worn), "{worn:?}");
+        match parse_equipping_as("/equip main \"Onion Sword\"", 0, 0) {
+            SlashOutcome::CommandWithFeedback {
+                command: AgentCommand::Equip { equip_slot: 0, .. },
+                ..
+            } => {}
+            other => panic!("{other:?}"),
         }
     }
 

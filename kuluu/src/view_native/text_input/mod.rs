@@ -930,11 +930,20 @@ fn apply_chat_action(
                         .filter(|name| !name.is_empty())
                         .or_else(|| ffxi_vocab::item_names::lookup(item_no).map(str::to_owned))
                 };
-                let (main_job, main_level) = scene_state
-                    .snapshot
-                    .self_char_id
-                    .and_then(|id| scene_state.snapshot.party.iter().find(|m| m.id == id))
-                    .map(|m| (m.main_job, m.main_job_lv))
+                // JOB_INFO arrives on every zone-in; the party list can lack a
+                // solo character.
+                let snapshot = &scene_state.snapshot;
+                let (main_job, main_level) = snapshot
+                    .job_levels
+                    .get(usize::from(snapshot.main_job))
+                    .filter(|&&level| snapshot.main_job != 0 && level != 0)
+                    .map(|&level| (snapshot.main_job, level))
+                    .or_else(|| {
+                        snapshot
+                            .self_char_id
+                            .and_then(|id| snapshot.party.iter().find(|m| m.id == id))
+                            .map(|m| (m.main_job, m.main_job_lv))
+                    })
                     .unwrap_or((0, 0));
                 let outcome = parse_slash_with(
                     trimmed,
