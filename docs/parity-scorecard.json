@@ -2584,14 +2584,14 @@
   },
   {
    "family": "mog-house",
-   "scenario": "Furniture placement, planting, Open Mog, exit menu",
+   "scenario": "Mog House 2F and exit destination list",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.24",
    "evidence": "none; Layout and Gardening entry have their own rows (kuluu-next-f6s0.24)"
   },
   {
    "family": "mog-house",
-   "scenario": "Support job change and equipment sets",
+   "scenario": "Equipment sets",
    "status": "unverified",
    "bead": "kuluu-next-v3fs",
    "evidence": "none"
@@ -5206,6 +5206,55 @@
    "status": "different",
    "bead": "kuluu-next-4m38",
    "evidence": "artifacts/parity-survey-20261111 nat-sh47/client.log: one ~50 ms spike per second in the debug build; no reference counterpart measured"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Exit door: target name lines and no HP bar",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.5",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-k"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Exit door: 'Heading outside, kupo?' Yes / No confirm",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.5",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-k; Kuluu shows a 'Where to?' list"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Exit door: zone to the area entered from",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-n; same position M-5"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera heading after leaving the Mog House",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.5",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-n; one sample"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera stays inside the room at a Mog House wall",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-h"
+  },
+  {
+   "family": "camera",
+   "scenario": "Down arrow pitches the camera",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-b"
+  },
+  {
+   "family": "movement",
+   "scenario": "S key: turn and run toward the camera to the same wall position",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; state positions y -7.78 vs -7.91"
   }
  ]
 }
