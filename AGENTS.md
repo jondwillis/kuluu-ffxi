@@ -44,6 +44,8 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 - Use `python3 scripts/cargo.py` for local Cargo build, check, test, and Clippy commands.
 - The wrapper performs nonblocking cache maintenance before and after Cargo. Preserve its Cargo arguments and feature selection.
 - Run `python3 scripts/target_hygiene.py` to inspect shared build storage. Add `--apply` for a manual cleanup pass.
+- Run `python3 scripts/check-source-shape.py` to compare structural debt counts with `scripts/source-shape-baseline.json`.
+- Counts may only fall. Run it with `--update` and commit the baseline with the change that lowers a count.
 - Follow [the shared storage policy](docs/target-hygiene.md). Idle intermediate artifacts can be evicted; preserve final executables and runtime libraries.
 - Keep justified auxiliary targets discoverable below `target*` directories. Do not create isolated targets for routine builds.
 - Avoid `cargo clean`, age-based dependency deletion, and separate target directories unless a concrete requirement justifies them.

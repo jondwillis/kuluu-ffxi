@@ -49,6 +49,10 @@ jobs:
         run: python3 -m unittest discover -s scripts -p test_cargo_provenance.py
       - name: Comment review hook tests
         run: python3 -m unittest discover -s scripts -p test_comment_review_hook.py
+      - name: Source shape ratchet tests
+        run: python3 -m unittest discover -s scripts -p test_check_source_shape.py
+      - name: Source shape ratchet
+        run: python3 scripts/check-source-shape.py
 
   # clippy (check-mode) and test (codegen) share almost no compiled first-party
   # artifacts — clippy emits .rmeta that test's codegen can't reuse — so a single

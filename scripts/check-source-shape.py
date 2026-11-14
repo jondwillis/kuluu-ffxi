@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""Ratchet structural debt counts so they can only fall.
+
+The check counts source structure (function length, file length, lint allows,
+literal UI values, registration calls). It never reads comment prose.
+
+Baseline layout (scripts/source-shape-baseline.json):
+  {"version": 1, "metrics": {<metric>: {"description": str,
+     "crates": {<crate>: total}, "files": {<path>: count}}}}
+A new ratchet adds one entry to METRICS. It shares this file and entry point.
+"""
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+EXCLUDED = ("reference/", "vendor/", "artifacts/", "build/")
+EXCLUDED_PREFIX = ("target",)
+BASELINE = Path(__file__).resolve().parent / "source-shape-baseline.json"
+
+FN_LINE_LIMIT = 300
+FILE_LINE_LIMIT = 3000
+LINT_CRATES = ("kuluu", "kuluu-render", "kuluu-session")
+LINTS = ("too_many_arguments", "too_many_lines", "type_complexity")
+REGISTRATION_FILES = (
+    "kuluu/src/view_native/mod.rs",
+    "kuluu/src/view_native/text_input/mod.rs",
+    "kuluu-render/src/hud/mod.rs",
+    "kuluu-render/src/lib.rs",
+)
+REGISTRATION_RE = re.compile(
+    r"\.(?:add_systems|add_plugins|init_resource|insert_resource|add_message|add_event"
+    r"|init_state|insert_state|add_observer|register_type|configure_sets"
+    r"|init_non_send_resource|insert_non_send_resource)\s*(?:::<[^\n]*?>)?\s*\("
+)
+ALLOW_RE = re.compile(r"#!?\[\s*(?:allow|expect)\s*\((.*?)\)\s*\]", re.S)
+FN_RE = re.compile(r"\bfn\s+[A-Za-z_]\w*")
+COLOR_RE = re.compile(r"\bColor::srgba?\s*\(")
+
+
+def mask(text):
+    """Blank comments, strings and char literals, keeping offsets and newlines."""
+    out = list(text)
+    n = len(text)
+    i = 0
+
+    def blank(a, b):
+        for k in range(a, b):
+            if out[k] != "\n":
+                out[k] = " "
+
+    while i < n:
+        c = text[i]
+        two = text[i:i + 2]
+        if two == "//":
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            blank(i, j)
+            i = j
+        elif two == "/*":
+            depth, j = 1, i + 2
+            while j < n and depth:
+                if text.startswith("/*", j):
+                    depth, j = depth + 1, j + 2
+                elif text.startswith("*/", j):
+                    depth, j = depth - 1, j + 2
+                else:
+                    j += 1
+            blank(i, j)
+            i = j
+        elif c in "rb" and re.match(r"b?r#*\"", text[i:i + 12]) and not (i and (text[i - 1].isalnum() or text[i - 1] == "_")):
+            m = re.match(r"b?r(#*)\"", text[i:i + 12])
+            end = text.find('"' + m.group(1), i + m.end())
+            j = n if end < 0 else end + 1 + len(m.group(1))
+            blank(i, j)
+            i = j
+        elif c == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            blank(i, j + 1)
+            i = j + 1
+        elif c == "'":
+            # A char literal closes within a few characters; a lifetime does not.
+            if text[i + 1:i + 2] == "\\":
+                j = text.find("'", i + 3)
+                j = i + 1 if j < 0 else j + 1
+                blank(i, j)
+                i = j
+            elif text[i + 2:i + 3] == "'":
+                blank(i, i + 3)
+                i += 3
+            else:
+                i += 1
+        else:
+            i += 1
+    return "".join(out)
+
+
+def long_functions(masked):
+    """Return (start_line, length) for every function body over the limit."""
+    found = []
+    for m in FN_RE.finditer(masked):
+        i, paren = m.end(), 0
+        while i < len(masked):
+            c = masked[i]
+            if c in "([":
+                paren += 1
+            elif c in ")]":
+                paren -= 1
+            elif paren <= 0 and c in "{;":
+                break
+            i += 1
+        if i >= len(masked) or masked[i] == ";":
+            continue
+        depth, j = 0, i
+        while j < len(masked):
+            if masked[j] == "{":
+                depth += 1
+            elif masked[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        start = masked.count("\n", 0, m.start()) + 1
+        length = masked.count("\n", m.start(), j) + 1
+        if length > FN_LINE_LIMIT:
+            found.append((start, length))
+    return found
+
+
+def metric_long_fn(path, crate, text, masked):
+    return len(long_functions(masked))
+
+
+def metric_long_file(path, crate, text, masked):
+    return 1 if text.count("\n") + (not text.endswith("\n")) > FILE_LINE_LIMIT else 0
+
+
+def metric_lint_allows(path, crate, text, masked):
+    if crate not in LINT_CRATES:
+        return 0
+    return sum(
+        len(re.findall(r"clippy::(?:%s)\b" % "|".join(LINTS), m.group(1)))
+        for m in ALLOW_RE.finditer(masked)
+    )
+
+
+def metric_val_px(path, crate, text, masked):
+    return sum(1 for line in masked.splitlines() if "Val::Px" in line)
+
+
+def metric_color(path, crate, text, masked):
+    return len(COLOR_RE.findall(masked))
+
+
+def metric_registration(path, crate, text, masked):
+    return len(REGISTRATION_RE.findall(masked)) if path in REGISTRATION_FILES else 0
+
+
+# name -> (description, per-file counting function)
+METRICS = {
+    "functions_over_300_lines": ("Functions longer than 300 lines", metric_long_fn),
+    "files_over_3000_lines": ("Files longer than 3,000 lines", metric_long_file),
+    "clippy_complexity_allows": (
+        "allow/expect of too_many_arguments, too_many_lines, type_complexity in kuluu, kuluu-render, kuluu-session",
+        metric_lint_allows,
+    ),
+    "val_px_lines": ("Lines that use Val::Px", metric_val_px),
+    "inline_color_srgb": ("Color::srgb and Color::srgba calls", metric_color),
+    "registration_calls": ("Bevy registration calls in the four central registration files", metric_registration),
+}
+
+
+def tracked_sources(root):
+    out = subprocess.run(
+        ["git", "ls-files", "-z", "*.rs"], cwd=root, check=True, capture_output=True, text=True
+    ).stdout
+    for path in sorted(filter(None, out.split("\0"))):
+        top = path.split("/", 1)[0]
+        if path.startswith(EXCLUDED) or top.startswith(EXCLUDED_PREFIX):
+            continue
+        if "/" not in path or not (root / top / "Cargo.toml").is_file():
+            continue
+        if (root / path).is_file():
+            yield path, top
+
+
+def measure(root):
+    result = {name: {"description": d, "crates": {}, "files": {}} for name, (d, _) in METRICS.items()}
+    for path, crate in tracked_sources(root):
+        text = (root / path).read_text(encoding="utf-8", errors="replace")
+        masked = mask(text)
+        for name, (_, fn) in METRICS.items():
+            count = fn(path, crate, text, masked)
+            if count:
+                entry = result[name]
+                entry["files"][path] = count
+                entry["crates"][crate] = entry["crates"].get(crate, 0) + count
+    for entry in result.values():
+        entry["crates"] = dict(sorted(entry["crates"].items()))
+        entry["files"] = dict(sorted(entry["files"].items()))
+    return result
+
+
+def compare(baseline, current):
+    """Return (rises, falls) as lists of messages."""
+    rises, falls = [], []
+    for name, now in current.items():
+        old = baseline.get("metrics", {}).get(name)
+        if old is None:
+            rises.append(f"{name}: no baseline entry; run with --update to record it")
+            continue
+        for crate in sorted(set(old["crates"]) | set(now["crates"])):
+            before, after = old["crates"].get(crate, 0), now["crates"].get(crate, 0)
+            if after > before:
+                grew = [
+                    f"    {p}: {old['files'].get(p, 0)} -> {c}"
+                    for p, c in now["files"].items()
+                    if c > old["files"].get(p, 0) and (p.split("/", 1)[0] == crate)
+                ]
+                rises.append(f"{name} [{crate}]: {before} -> {after}\n" + "\n".join(grew))
+            elif after < before:
+                falls.append(f"{name} [{crate}]: {before} -> {after}")
+    return rises, falls
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
+    parser.add_argument("--baseline", type=Path, default=BASELINE)
+    parser.add_argument("--update", action="store_true", help="rewrite the baseline from the current tree")
+    args = parser.parse_args(argv)
+    root = args.root.resolve()
+    current = measure(root)
+    if args.update:
+        args.baseline.write_text(json.dumps({"version": 1, "metrics": current}, indent=1) + "\n")
+        print(f"Wrote {args.baseline}")
+        return 0
+    baseline = json.loads(args.baseline.read_text())
+    rises, falls = compare(baseline, current)
+    for message in falls:
+        print(f"note: {message}")
+    if falls:
+        print("note: counts fell. Run scripts/check-source-shape.py --update and commit the baseline with this change.")
+    if rises:
+        print("Source shape debt grew:", file=sys.stderr)
+        for message in rises:
+            print(f"  {message}", file=sys.stderr)
+        return 1
+    print("Source shape check passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
