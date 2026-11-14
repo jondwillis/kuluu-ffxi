@@ -277,6 +277,9 @@ pub struct DynamicMenu {
     pub(crate) provider: Option<MenuProjection>,
     pub(crate) provider_roots: std::collections::BTreeMap<MenuRoute, MenuProjectionKey>,
     pub(crate) provider_owners: std::collections::BTreeMap<MenuRoute, MenuProviderId>,
+    /// The Key Items window plugin draws the key-item lists, so the general
+    /// pane keeps the Commands column behind them.
+    pub(crate) key_item_window: bool,
 }
 
 impl DynamicMenu {
@@ -861,6 +864,7 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
 
 pub(crate) fn generic_menu_suppressed(kind: MenuKind, dynamic: &DynamicMenu) -> bool {
     renders_bespoke_screen(kind)
+        || (dynamic.key_item_window && super::key_item_window::is_key_item_list(kind))
         || dynamic
             .provider_projection(kind)
             .is_some_and(|projection| projection.presentation.surface == MenuSurface::FeatureOwned)
@@ -1246,7 +1250,7 @@ fn order_dynamic_rows(kind: MenuKind, rows: &mut [DynamicMenuRow]) {
 }
 
 /// A key-item pane title: the category name, else "Key Items".
-fn key_item_section_title(
+pub(crate) fn key_item_section_title(
     texts: Option<&super::key_item_detail::KeyItemDescriptions>,
     section: Option<u8>,
 ) -> String {
@@ -1623,8 +1627,14 @@ fn current_view(stack: &MenuStack) -> Option<PaneView> {
 
 fn retained_root_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
     let top = stack.current()?;
-    let presentation = dynamic.provider_projection(top.kind)?.presentation;
-    if presentation.surface != MenuSurface::FeatureOwned || !presentation.retain_root_backdrop {
+    let windowed = dynamic.key_item_window && super::key_item_window::is_key_item_list(top.kind);
+    let retained = dynamic
+        .provider_projection(top.kind)
+        .is_some_and(|projection| {
+            projection.presentation.surface == MenuSurface::FeatureOwned
+                && projection.presentation.retain_root_backdrop
+        });
+    if !windowed && !retained {
         return None;
     }
     stack

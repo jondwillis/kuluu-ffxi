@@ -37,6 +37,7 @@ pub mod item_meta;
 pub mod item_screen;
 pub mod item_ui;
 pub mod key_item_detail;
+pub mod key_item_window;
 pub mod layout;
 pub mod list_view;
 mod exchange_panes;
@@ -583,7 +584,10 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     app.add_plugins(status_sidebar::StatusSidebarPlugin::new(schedule.clone()));
     app.add_plugins(network_status::NetworkStatusPlugin::new(schedule.clone()));
     app.add_plugins(death_prompt::DeathPresentationPlugin::new(schedule.clone()));
-    app.add_plugins(delivery::DeliveryPresentationPlugin::new(schedule.clone()));
+    app.add_plugins((
+        delivery::DeliveryPresentationPlugin::new(schedule.clone()),
+        key_item_window::KeyItemWindowPlugin::new(schedule.clone()),
+    ));
     app.add_systems(schedule.clone(), quick_commands::spawn_quick_commands);
     app.add_plugins(auction::AuctionPresentationPlugin::new(schedule.clone()));
     app.add_systems(

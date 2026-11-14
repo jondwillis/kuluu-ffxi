@@ -780,6 +780,13 @@ pub fn update_menu_help_bar(
                                 MenuKind::Map => sources
                                     .map_zone_name(scene.snapshot.zone_id)
                                     .unwrap_or_default(),
+                                // The reference names the open category.
+                                MenuKind::KeyItems {
+                                    section: section @ Some(_),
+                                } => menu::key_item_section_title(
+                                    sources.key_items.as_deref(),
+                                    section,
+                                ),
                                 _ => entry_help(l.kind, l.cursor, &dynamic),
                             },
                         },
@@ -1055,6 +1062,7 @@ pub struct HelpSources<'w> {
     mog_house: Option<Res<'w, crate::hud::mog_house_menu::MogHouseMenuHelp>>,
     delivery: Option<Res<'w, crate::hud::delivery::DeliveryScreenState>>,
     event_map: Option<Res<'w, crate::hud::event_map_preview::EventMapPreview>>,
+    key_items: Option<Res<'w, crate::hud::key_item_detail::KeyItemDescriptions>>,
 }
 
 impl HelpSources<'_> {
