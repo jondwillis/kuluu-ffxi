@@ -6655,6 +6655,48 @@
    "status": "unverified",
    "bead": "kuluu-next-f6s0.39",
    "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png"
+  },
+  {
+   "family": "targeting",
+   "scenario": "<stpc> sub-target: cursor starts on self, Tab moves to the next player, Enter confirms",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh84/nat-sh84 pairs/st-sheet.png, st3.png"
+  },
+  {
+   "family": "pets",
+   "scenario": "Call Wyvern: wyvern model appears",
+   "status": "matched",
+   "bead": "",
+   "evidence": "pairs/wy2.png"
+  },
+  {
+   "family": "pets",
+   "scenario": "Wyvern pet box",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "pairs/wy2.png"
+  },
+  {
+   "family": "pets",
+   "scenario": "Activate: automaton model and nameplate",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.5",
+   "evidence": "pairs/pup1.png, pup2.jpg"
+  },
+  {
+   "family": "pets",
+   "scenario": "Automaton pet box",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "pairs/pup1.png"
+  },
+  {
+   "family": "pets",
+   "scenario": "Job ability log line for Call Wyvern and Activate",
+   "status": "matched",
+   "bead": "",
+   "evidence": "pairs/wy2.png, pup1.png"
   }
  ]
 }
