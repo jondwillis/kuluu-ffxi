@@ -1793,10 +1793,59 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Ranged attacks and pet commands",
+   "scenario": "/ra with no usable ranged weapon: refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "/ra at a target outside the facing arc: cannot see line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "/ra with no target: command error line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Ranged attack hit and defeat log lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Ranged attack aim pose and throw animation",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Idle throwing weapon model placement",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Bow and gun attacks, ammunition count, aim interrupt, range refusal",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.22",
-   "evidence": "none"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram; not driven"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Pet commands menu and pet target HUD",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram; not driven"
   },
   {
    "family": "unsurveyed",
