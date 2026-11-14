@@ -289,9 +289,9 @@
   {
    "family": "slash-commands",
    "scenario": "/fish with no argument, outdoors",
-   "status": "matched",
-   "bead": null,
-   "evidence": "Standing-state re-run, survey trials ref-h1 and nat-h1, 2026-11-11; artifacts sheet sweep-c (kuluu-next-27cp notes)"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; refusal line is pink in the reference and yellow in Kuluu (kuluu-next-f6s0.29.3)"
   },
   {
    "family": "slash-commands",
@@ -4040,10 +4040,10 @@
   },
   {
    "family": "craft",
-   "scenario": "Fishing cast to catch",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.29",
-   "evidence": "none; the trial server answers \"Fishing is currently disabled\""
+   "scenario": "Fishing cast, wait and no-catch result line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pairs f27-f32; both print \"You didn't catch anything.\""
   },
   {
    "family": "vendor",
@@ -4586,10 +4586,10 @@
   },
   {
    "family": "world-render",
-   "scenario": "Dusk and dawn sky colour",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.31",
-   "evidence": "none (kuluu-next-f6s0.31)"
+   "scenario": "Dusk sky colour",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pairs f19-f25 at 18:15 to 18:50 game time"
   },
   {
    "family": "npc",
@@ -4646,6 +4646,69 @@
    "status": "different",
    "bead": "kuluu-next-zdd.46",
    "evidence": "Survey trials ref-sh20 and nat-sh20, 2026-11-13, November build (kuluu-next-zdd.46)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing rod model and motions on the local caster",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.29.2",
+   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pairs f10-f14, f26-f32; user report (kuluu-next-f6s0.29.2)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing rod model and motions on another player",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.29.2",
+   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; sheet ff27_32 (kuluu-next-f6s0.29.2)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing location acceptance by distance to water",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pairs f19-f26 (kuluu-next-f6s0.29.3)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing wait state shows no panel",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pair f19; Kuluu shows a key-hint panel (kuluu-next-f6s0.29.3)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing bite: hook line, Fish stamina bar, direction prompts, camera",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "Reference only: ref-sh22 pairs f10-f14 in Carpenters' Landing; no bite in four Kuluu casts"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shallow-water ripple ring at a standing character's feet",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.29.2",
+   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pairs f26-f32 (kuluu-next-f6s0.29.2)"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Carpenters' Landing zone draws with collision",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.33",
+   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13; pairs f8-f15 (kuluu-next-f6s0.33)"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dawn sky colour",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "none (kuluu-next-f6s0.31)"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lamp glow shape at dusk",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pair f19; star flare in the reference, round halo and dark lantern in Kuluu (kuluu-next-f6s0.31)"
   }
  ]
 }
