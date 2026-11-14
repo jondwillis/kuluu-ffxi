@@ -32,7 +32,7 @@ impl AreaNames {
     }
 
     /// The area name for `zone_id`: the install's table, else the zone table.
-    fn name(&self, zone_id: u16) -> Option<String> {
+    pub(crate) fn name(&self, zone_id: u16) -> Option<String> {
         self.0
             .get(zone_id as usize)
             .filter(|name| zone_id != 0 && !name.is_empty() && name.as_str() != UNNAMED)

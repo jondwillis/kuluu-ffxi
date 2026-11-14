@@ -35,9 +35,16 @@ pub struct DialogFrame {
     /// is a branch the player must pick, and the zone-235 census found no
     /// auto-prompt menu among its 560.
     pub prompt: DialogPrompt,
-    /// Row the selection opens on: the QUERY instruction's authored default.
-    /// Zero for a frame with no choices.
+    /// Row the selection opens on: the QUERY instruction's authored default
+    /// when that option is shown, else the first row. Zero for a frame with
+    /// no choices.
     pub default_choice: u32,
+    /// The answer each shown row gives: its option index in the message. The
+    /// query hides options by a mask, and a hidden option keeps its index.
+    pub choice_ids: Vec<u32>,
+    /// For a map query, the map marker of each shown row, `None` for a row
+    /// without one. Empty for other frames.
+    pub map_rows: Vec<Option<crate::vm::MapMarkerRef>>,
 }
 
 /// Result of advancing the dialog one step. Not `Eq`: [`PendingTag::SendXzy`]
@@ -153,10 +160,17 @@ impl DialogRunner {
     /// `choice` is the selected option index for a menu frame (`None` cancels);
     /// it is ignored for a message frame and on the first call.
     pub fn advance(&mut self, choice: Option<u32>, strings: &StringDat) -> DialogStep {
-        self.shown_choice = None;
+        let shown = self.shown_choice.take();
         match self.pending {
             Pending::Message => self.vm.dismiss_message(),
-            Pending::Choice => self.vm.select_choice(choice),
+            // The host answers with a shown row; the script wants the option's
+            // index in the message.
+            Pending::Choice => self.vm.select_choice(choice.map(|row| {
+                shown
+                    .as_ref()
+                    .and_then(|frame| frame.choice_ids.get(row as usize).copied())
+                    .unwrap_or(row)
+            })),
             Pending::Start => {}
         }
         self.run(strings)
@@ -412,6 +426,8 @@ impl DialogRunner {
                         .unwrap_or(DialogPrompt::Manual),
                     params: m.params,
                     default_choice: 0,
+                    choice_ids: Vec::new(),
+                    map_rows: Vec::new(),
                 }
             }));
             if published {
@@ -437,6 +453,8 @@ impl DialogRunner {
                             .prompt(m.message_id as usize)
                             .unwrap_or(DialogPrompt::Manual),
                         default_choice: 0,
+                        choice_ids: Vec::new(),
+                        map_rows: Vec::new(),
                     });
                 }
                 StepResult::AwaitMessageAck
@@ -447,14 +465,38 @@ impl DialogRunner {
                 StepResult::AwaitMessageAck => self.vm.dismiss_message(),
                 StepResult::AwaitChoice(c) => {
                     self.pending = Pending::Choice;
-                    let (text, choices) = choice_text(strings, c.message_id, &c.params);
+                    let (text, options) = choice_text(strings, c.message_id, &c.params);
+                    let shown: Vec<(u32, String)> = options
+                        .into_iter()
+                        .filter(|(id, _)| *id >= u32::BITS || c.hide_mask & (1 << id) == 0)
+                        .collect();
+                    let default_choice = shown
+                        .iter()
+                        .position(|(id, _)| *id == c.default_index)
+                        .unwrap_or(0) as u32;
+                    let map_rows = if c.map_preview {
+                        shown
+                            .iter()
+                            .map(|(id, _)| {
+                                c.map_rows
+                                    .iter()
+                                    .find(|(row, _)| u32::from(*row) == *id)
+                                    .map(|(_, marker)| *marker)
+                            })
+                            .collect()
+                    } else {
+                        Vec::new()
+                    };
+                    let (choice_ids, choices) = shown.into_iter().unzip();
                     let frame = DialogFrame {
                         speaker_index: Some(c.speaker_index),
                         text,
                         choices,
                         params: c.params,
                         prompt: DialogPrompt::Manual,
-                        default_choice: c.default_index,
+                        default_choice,
+                        choice_ids,
+                        map_rows,
                     };
                     self.shown_choice = Some(frame.clone());
                     return DialogStep::Frame(frame);
@@ -492,15 +534,24 @@ fn message_text(strings: &StringDat, message_id: u32, params: &[i32]) -> String 
 
 /// Split a menu entry into its prompt and selectable options via the faithful
 /// Selection marker (`StringDat::menu`); falls back to the first-line-is-prompt
-/// heuristic for entries that lack it.
-fn choice_text(strings: &StringDat, message_id: u32, params: &[i32]) -> (String, Vec<String>) {
-    if let Some((prompt, options)) = strings.menu(message_id as usize) {
-        let options: Vec<String> = options
-            .iter()
-            .map(|o| clean_display(o, params))
+/// heuristic for entries that lack it. Each option carries its index in the
+/// message; empty options are not counted, as before the hide mask existed.
+fn choice_text(
+    strings: &StringDat,
+    message_id: u32,
+    params: &[i32],
+) -> (String, Vec<(u32, String)>) {
+    let numbered = |options: Vec<String>| {
+        options
+            .into_iter()
             .filter(|o| !o.is_empty())
-            .collect();
-        return (clean_display(&prompt, params), options);
+            .zip(0u32..)
+            .map(|(option, id)| (id, option))
+            .collect()
+    };
+    if let Some((prompt, options)) = strings.menu(message_id as usize) {
+        let options = options.iter().map(|o| clean_display(o, params)).collect();
+        return (clean_display(&prompt, params), numbered(options));
     }
     let raw = clean_display(
         &strings.text(message_id as usize).unwrap_or_default(),
@@ -508,8 +559,7 @@ fn choice_text(strings: &StringDat, message_id: u32, params: &[i32]) -> (String,
     );
     let mut lines = raw.split('\n').filter(|l| !l.trim().is_empty());
     let prompt = lines.next().unwrap_or_default().to_string();
-    let choices: Vec<String> = lines.map(str::to_string).collect();
-    (prompt, choices)
+    (prompt, numbered(lines.map(str::to_string).collect()))
 }
 
 /// Strip the formatting markers the dmsg decoder emits (`{Auto:N}` layout
@@ -687,6 +737,36 @@ mod tests {
             finish_after_input(&mut r, &strings),
             DialogStep::Ended { .. }
         ));
+    }
+
+    /// The mask hides the second option. The shown rows keep their message
+    /// indexes, the cursor opens on the authored default, and the answer is
+    /// the message index of the chosen row.
+    #[test]
+    fn a_hidden_option_keeps_the_indexes_of_the_rows_after_it() {
+        let strings = strings_with(&[b"Choose?\x0bA\x07B\x07C\x00"]);
+        let data = vec![
+            OP_QUERY,
+            0x00,
+            0x80,
+            0x01,
+            0x80,
+            0x02,
+            0x80,
+            OP_QUERYWAIT,
+            OP_END,
+        ];
+        let block = one_event_block(data, vec![0, 2, 0b010]);
+        let mut r = DialogRunner::start(&block, 1, 0, vec![]).unwrap();
+        let DialogStep::Frame(frame) = r.advance(None, &strings) else {
+            panic!("the query should be a frame");
+        };
+        assert_eq!(frame.choices, ["A", "C"]);
+        assert_eq!(frame.choice_ids, [0, 2]);
+        assert_eq!(frame.default_choice, 1);
+        assert!(frame.map_rows.is_empty());
+        r.advance(Some(1), &strings);
+        assert_eq!(r.vm.work_zone(0), 2);
     }
 
     /// A choice frame is a branch the player must pick: even when the menu

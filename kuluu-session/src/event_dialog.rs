@@ -2107,12 +2107,18 @@ fn frame_to_dialog(
         params,
         prompt,
         default_choice,
+        choice_ids: _,
+        map_rows: _,
     } = frame;
     let substitute = |text: String| {
-        substitute_entity_names(
-            substitute_nums(
-                substitute_names(text, player_name, active.npc_name.as_deref()),
+        substitute_area_names(
+            substitute_entity_names(
+                substitute_nums(
+                    substitute_names(text, player_name, active.npc_name.as_deref()),
+                    &params,
+                ),
                 &params,
+                items,
             ),
             &params,
             items,
@@ -2192,12 +2198,13 @@ pub fn substitute_nums(text: String, params: &[i32]) -> String {
     })
 }
 
-/// The game's own item wording for dialog text, read from the item DAT on
-/// first use. Without an install every lookup is `None`.
+/// The game's own item and area wording for dialog text, read from the install
+/// on first use. Without an install every lookup is `None`.
 #[derive(Default)]
 pub struct ItemWording {
     root: Option<Arc<DatRoot>>,
     table: std::sync::OnceLock<ffxi_dat::item_dat::ItemTable>,
+    areas: std::sync::OnceLock<crate::area_line::AreaNames>,
 }
 
 impl ItemWording {
@@ -2205,6 +2212,7 @@ impl ItemWording {
         Self {
             root,
             table: std::sync::OnceLock::new(),
+            areas: std::sync::OnceLock::new(),
         }
     }
 
@@ -2219,6 +2227,13 @@ impl ItemWording {
     fn log_name(&self, item_id: u16) -> Option<String> {
         let name = self.table()?.lookup(item_id)?.log_name;
         (!name.is_empty()).then_some(name)
+    }
+
+    /// The area name of a zone, read from the install on first use.
+    fn area_name(&self, zone_id: u16) -> Option<String> {
+        self.areas
+            .get_or_init(|| crate::area_line::AreaNames::open(self.root.as_ref()))
+            .name(zone_id)
     }
 
     fn article(&self, item_id: u16) -> Option<&'static str> {
@@ -2279,6 +2294,14 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
     substitute_param_marker(text, MARKER_ITEM, &|index| {
         let id = u16::try_from(*params.get(index)?).ok()?;
         ffxi_vocab::item_names::lookup(id).map(str::to_string)
+    })
+}
+
+/// Resolve `{AreaName:N}`: `params[N]` is a zone id and the text is its name
+/// in the install's area-name table. An unresolved marker is left as it is.
+pub fn substitute_area_names(text: String, params: &[i32], wording: &ItemWording) -> String {
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_AREA_NAME, &|index| {
+        wording.area_name(u16::try_from(*params.get(index)?).ok()?)
     })
 }
 
@@ -4891,6 +4914,8 @@ pub(crate) mod tests {
             params: vec![0, 250],
             prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
             default_choice: 1,
+            choice_ids: vec![0, 1],
+            map_rows: Vec::new(),
         };
         let dialog = frame_to_dialog(&active, frame, "Zeid", &ItemWording::default(), true);
         assert_eq!(dialog.default_choice, Some(1), "the script's opening row");

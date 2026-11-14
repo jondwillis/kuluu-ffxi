@@ -98,6 +98,9 @@ pub(crate) const INLINE_KIND_KEY_ITEM: u8 = 0x33;
 pub(crate) const INLINE_KIND_STATUS: u8 = 0x13;
 /// Zone name (system-message table entry 318 lists linkshell-concierge zones).
 pub(crate) const INLINE_KIND_ZONE: u8 = 0x37;
+/// Area name of the zone id that the parameter holds. The Home Point menus
+/// use it for their destination rows (docs/event-map-query-observations.md).
+pub(crate) const INLINE_KIND_AREA_NAME: u8 = 0x38;
 
 /// Names [`StringDat::text`] wraps as `{Name}` (plain, via [`plain_marker`]) or
 /// `{Name:param}` (parameterized) for each control code. Render-layer
@@ -113,6 +116,8 @@ pub const MARKER_PADDED_NUM: &str = "PaddedNum";
 pub const MARKER_CHOICE: &str = "Choice";
 pub const MARKER_ITEM: &str = "Item";
 pub const MARKER_KEY_ITEM: &str = "KeyItem";
+/// The area name of the zone id in the parameter.
+pub const MARKER_AREA_NAME: &str = "AreaName";
 /// The a/an slot in front of an item name. Its parameter is the item's
 /// message-parameter index, taken from the item tag that follows the slot.
 pub const MARKER_ITEM_ARTICLE: &str = "ItemArticle";
@@ -776,6 +781,7 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         | INLINE_KIND_ITEM_COUNTED
         | INLINE_KIND_ITEM_COUNTED_PLURAL => Some(MARKER_ITEM),
         INLINE_KIND_KEY_ITEM => Some(MARKER_KEY_ITEM),
+        INLINE_KIND_AREA_NAME => Some(MARKER_AREA_NAME),
         // Recognized but not rendered: consumed whole so its data bytes never
         // leak as text.
         INLINE_KIND_ZONE => None,
@@ -1285,6 +1291,28 @@ mod tests {
         ];
         let dat = StringDat::parse(&synth(&[&articled])).expect("parse");
         assert_eq!(dat.text(0).as_deref(), Some("{Item:0}"));
+    }
+
+    /// A favorite row of the Home Point menu: the area name of parameter 2,
+    /// then the number in parameter 18.
+    #[test]
+    fn an_area_name_tag_names_its_parameter() {
+        let row = [
+            CC_INLINE_TAG,
+            0x05,
+            INLINE_KIND_AREA_NAME,
+            0x82,
+            0x82,
+            0x80,
+            0x80,
+            b' ',
+            b'#',
+            CC_NUM,
+            0x12,
+            b'.',
+        ];
+        let dat = StringDat::parse(&synth(&[&row])).expect("parse");
+        assert_eq!(dat.text(0).as_deref(), Some("{AreaName:2} #{Num:18}."));
     }
 
     #[test]

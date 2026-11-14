@@ -33,5 +33,6 @@ pub use cue::{
 };
 pub use runner::{clean_display, DialogFrame, DialogRunner, DialogStep, EVENT_CANCELLED_END_PARA};
 pub use vm::{
-    EventChoice, EventMessage, EventVm, Park, PendingTag, StepResult, OPCODE_BUDGET_PER_STEP,
+    EventChoice, EventMessage, EventVm, MapMarkerRef, Park, PendingTag, StepResult,
+    OPCODE_BUDGET_PER_STEP,
 };

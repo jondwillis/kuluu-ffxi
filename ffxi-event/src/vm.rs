@@ -48,6 +48,22 @@ pub struct EventChoice {
     pub default_index: u32,
     /// Event numeric parameters — see [`EventMessage::params`].
     pub params: Vec<i32>,
+    /// Bit n hides option n, counted from zero in message order. A hidden
+    /// option keeps its index: the answer is always the original index.
+    pub hide_mask: u32,
+    /// Set by a map query (0xD4 case 0): the host previews the marker of the
+    /// option under the cursor and hides the preview on a row without one.
+    pub map_preview: bool,
+    /// The map marker of each option that has one, by original option index.
+    pub map_rows: Vec<(u8, MapMarkerRef)>,
+}
+
+/// A map marker named by an event: its category (0 is Home Point) and its id
+/// inside that category (docs/event-map-query-observations.md).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MapMarkerRef {
+    pub category: u16,
+    pub id: u16,
 }
 
 /// Native request metadata retained until acknowledgement.
@@ -570,6 +586,18 @@ const WORK_LOCAL_LEN: usize = 80;
 const WORK_STR_WRITE_LEN: usize = 64;
 const WORK_ZONE_LEN: usize = 96;
 const WORK_ZONE_BASE: u32 = 4096;
+/// Message parameters 8..39 live in their own work range. Event bytecode
+/// fills them before a query whose rows need more than the eight packet
+/// parameters (docs/event-map-query-observations.md).
+const PARAM_EXT_BASE: u32 = 0x1700;
+const PARAM_EXT_LEN: usize = 32;
+/// The shared cell holds Work_Zone, then the parameter extension, then one
+/// flag that is nonzero after the first extension write.
+const WORK_STORE_LEN: usize = WORK_ZONE_LEN + PARAM_EXT_LEN + 1;
+const PARAM_EXT_STORE: usize = WORK_ZONE_LEN;
+const PARAM_EXT_WRITTEN: usize = WORK_ZONE_LEN + PARAM_EXT_LEN;
+/// Option rows a query window can describe.
+const QUERY_ROW_SLOTS: u32 = 32;
 /// The trigger packet's num fields land in Work_Zone at this offset: Selbina's
 /// Lucia event 221 reads num[0] as Work_Zone[2] and Southern San d'Oria event
 /// 599 reads num[1..2] as Work_Zone[3..4], both in the retail event DATs.
@@ -596,7 +624,7 @@ pub const OPCODE_BUDGET_PER_STEP: u32 = 100_000;
 /// PENDINGNUM write in one VM is visible to the master and to siblings with no
 /// copy. Arc<Mutex> rather than Rc<RefCell>: the session holds a VM across an
 /// await in a spawned task, so the VM must stay Send.
-type SharedWorkZone = Arc<Mutex<[u32; WORK_ZONE_LEN]>>;
+type SharedWorkZone = Arc<Mutex<[u32; WORK_STORE_LEN]>>;
 
 /// State retained by an actor context when its selected task changes.
 #[derive(Debug)]
@@ -657,6 +685,9 @@ pub struct EventVm {
     /// Qualified MESSAGE publishes independently; other message families retain their existing bridge.
     message_uses_outbox: bool,
     pending_choice: Option<EventChoice>,
+    /// Row markers written by 0xD4 case 1 for the next map query. The answer
+    /// to that query clears them.
+    query_rows: Vec<(u8, MapMarkerRef)>,
     selection_made: bool,
     /// Choreography cues emitted since the host last drained them — see
     /// [`Self::take_cues`].
@@ -911,7 +942,7 @@ impl EventVm {
         speaker_index: u16,
         params: Vec<i32>,
     ) -> Self {
-        let mut work_zone = [0; WORK_ZONE_LEN];
+        let mut work_zone = [0; WORK_STORE_LEN];
         for (slot, value) in work_zone[EVENT_PARAM_WORK_BASE..][..EVENT_PARAM_COUNT]
             .iter_mut()
             .zip(&params)
@@ -957,6 +988,7 @@ impl EventVm {
             message_publications: Vec::new(),
             message_uses_outbox: false,
             pending_choice: None,
+            query_rows: Vec::new(),
             selection_made: false,
             cues: Vec::new(),
             finished: false,
@@ -991,15 +1023,17 @@ impl EventVm {
         }
     }
 
+    /// The message parameters: the packet parameters, then the extension
+    /// when the event wrote one. The extension starts at index 8.
     fn params(&self) -> Vec<i32> {
-        self.work_zone
-            .lock()
-            .unwrap()
-            .get(EVENT_PARAM_WORK_BASE..EVENT_PARAM_WORK_BASE + self.param_len)
-            .expect("param_len is bounded by EVENT_PARAM_COUNT")
-            .iter()
-            .map(|&value| value as i32)
-            .collect()
+        let store = self.work_zone.lock().unwrap();
+        let signed = |values: &[u32]| values.iter().map(|&value| value as i32).collect::<Vec<_>>();
+        if store[PARAM_EXT_WRITTEN] == 0 {
+            return signed(&store[EVENT_PARAM_WORK_BASE..][..self.param_len]);
+        }
+        let mut params = signed(&store[EVENT_PARAM_WORK_BASE..][..EVENT_PARAM_COUNT]);
+        params.extend(signed(&store[PARAM_EXT_STORE..][..PARAM_EXT_LEN]));
+        params
     }
 
     /// Drain MESSAGE publications without running or retaining their producing tasks.
@@ -1453,12 +1487,15 @@ impl EventVm {
     /// helper is entered one byte past the opcode start, so its message and
     /// default-cursor selectors sit at +2 and +4 here, not +1 and +3 as on a
     /// standalone 0x24 (research/XiEvents/OpCodes/0x00D4.md, 0x0024.md).
-    fn arm_map_query_choice(&mut self) {
+    fn arm_map_query_choice(&mut self, map_preview: bool) {
         self.pending_choice = Some(EventChoice {
             message_id: self.getworkofs(2, 0) as u32,
             speaker_index: self.speaker_index,
             default_index: self.getworkofs(4, 0) as u32,
             params: self.params(),
+            hide_mask: self.getworkofs(6, 0) as u32,
+            map_preview,
+            map_rows: self.query_rows.clone(),
         });
         self.selection_made = false;
     }
@@ -2259,6 +2296,9 @@ impl EventVm {
                         speaker_index: self.speaker_index,
                         default_index: self.getworkofs(3, 0) as u32,
                         params: self.params(),
+                        hide_mask: self.getworkofs(5, 0) as u32,
+                        map_preview: false,
+                        map_rows: Vec::new(),
                     });
                     self.selection_made = false;
                     self.exec_pointer += 7;
@@ -2766,12 +2806,12 @@ impl EventVm {
                     self.cues.push(EventCue::MapClose);
                     self.advance(op);
                 }
-                // 0xD4 MAP_QUERY: cases 0 and 2 run the 0x24 query helper —
-                // case 0 also opens the current zone's map (type 6) — and park
-                // on the answer; cases 1/3/4/5 copy into the client's query
-                // window, which has no kuluu counterpart, so they advance by
+                // 0xD4 MAP_QUERY: cases 0 and 2 run the 0x24 query and park on
+                // the answer; case 0 also asks for the map preview. Case 1
+                // gives an option row its map marker. Cases 3/4/5 describe
+                // rows for a window that is not modeled, so they advance by
                 // their width; an unknown case parks
-                // (research/XiEvents/OpCodes/0x00D4.md).
+                // (docs/event-map-query-observations.md).
                 OP_MAP_QUERY => {
                     let sub = self.byte_at(1);
                     match sub {
@@ -2779,19 +2819,14 @@ impl EventVm {
                             if self.selection_made {
                                 self.selection_made = false;
                                 self.pending_choice = None;
+                                self.query_rows.clear();
                                 if self.work_zone.lock().unwrap()[0] == CHOICE_CANCELLED {
                                     self.finished = true;
                                     return StepResult::Cancelled;
                                 }
                                 self.exec_pointer += 8;
                             } else {
-                                self.arm_map_query_choice();
-                                if sub == 0 {
-                                    self.cues.push(EventCue::MapOpen {
-                                        map_id: self.current_zone,
-                                        tutorial: false,
-                                    });
-                                }
+                                self.arm_map_query_choice(sub == 0);
                                 return match self.pending_choice.clone() {
                                     Some(choice) => StepResult::AwaitChoice(choice),
                                     None => StepResult::AwaitMessageAck,
@@ -2799,6 +2834,15 @@ impl EventVm {
                             }
                         }
                         1 => {
+                            let slot = self.getworkofs(2, 0) as u32;
+                            if slot < QUERY_ROW_SLOTS {
+                                let marker = MapMarkerRef {
+                                    category: self.getworkofs(4, 0) as u16,
+                                    id: self.getworkofs(6, 0) as u16,
+                                };
+                                self.query_rows.retain(|(row, _)| *row != slot as u8);
+                                self.query_rows.push((slot as u8, marker));
+                            }
                             self.exec_pointer += 8;
                         }
                         3 => {
@@ -3289,6 +3333,10 @@ impl EventVm {
         if (WORK_ZONE_BASE..WORK_ZONE_BASE + WORK_ZONE_LEN as u32).contains(&val) {
             return self.work_zone.lock().unwrap()[(val - WORK_ZONE_BASE) as usize] as i32;
         }
+        if (PARAM_EXT_BASE..PARAM_EXT_BASE + PARAM_EXT_LEN as u32).contains(&val) {
+            let index = PARAM_EXT_STORE + (val - PARAM_EXT_BASE) as usize;
+            return self.work_zone.lock().unwrap()[index] as i32;
+        }
         0
     }
 
@@ -3313,6 +3361,11 @@ impl EventVm {
             if (EVENT_PARAM_WORK_BASE..EVENT_PARAM_WORK_BASE + EVENT_PARAM_COUNT).contains(&index) {
                 self.param_len = self.param_len.max(index - EVENT_PARAM_WORK_BASE + 1);
             }
+        }
+        if (PARAM_EXT_BASE..PARAM_EXT_BASE + PARAM_EXT_LEN as u32).contains(&val) {
+            let mut store = self.work_zone.lock().unwrap();
+            store[PARAM_EXT_STORE + (val - PARAM_EXT_BASE) as usize] = value as u32;
+            store[PARAM_EXT_WRITTEN] = 1;
         }
     }
 
@@ -4930,6 +4983,9 @@ mod tests {
                 speaker_index: 5,
                 default_index: 0,
                 params,
+                hide_mask: 0,
+                map_preview: false,
+                map_rows: vec![],
             })
         );
     }
@@ -5394,6 +5450,9 @@ mod tests {
             speaker_index: 5,
             default_index: 0,
             params: vec![],
+            hide_mask: 0,
+            map_preview: false,
+            map_rows: vec![],
         });
         let mut e = vm(data, vec![500, 0]);
         assert_eq!(e.step(), expected);
@@ -5617,6 +5676,9 @@ mod tests {
             speaker_index: 5,
             default_index: 0,
             params: vec![],
+            hide_mask: 0,
+            map_preview: false,
+            map_rows: vec![],
         });
         let mut e = vm(data, vec![500, 0]);
         assert_eq!(e.step(), expected);
@@ -6555,18 +6617,17 @@ mod tests {
         );
     }
 
-    /// 0xD4 case 0 runs the 0x24 query helper and opens the current zone's map
-    /// (type 6), parking on the answer; the message and default-cursor selectors
-    /// sit at +2 and +4, where the embedded helper reads them
-    /// (research/XiEvents/OpCodes/0x00D4.md).
+    /// 0xD4 case 0 runs the 0x24 query with its operands one byte later: the
+    /// message at +2, the default option at +4 and the hide mask at +6. It
+    /// asks for the map preview and opens no interactive map.
     #[test]
-    fn map_query_case0_opens_the_map_and_parks_on_the_answer() {
+    fn map_query_case0_asks_for_the_preview_and_parks_on_the_answer() {
         let mut data = vec![OP_MAP_QUERY, 0x00];
         data.extend_from_slice(&REF0);
         data.extend_from_slice(&REF1);
-        data.extend_from_slice(&[0x00, 0x00]);
+        data.extend_from_slice(&REF2);
         data.push(OP_END);
-        let mut e = vm(data, vec![500, 0]);
+        let mut e = vm(data, vec![500, 0, 0b101]);
         e.set_current_zone(283);
         assert_eq!(
             e.step(),
@@ -6575,19 +6636,66 @@ mod tests {
                 speaker_index: 5,
                 default_index: 0,
                 params: vec![],
+                hide_mask: 0b101,
+                map_preview: true,
+                map_rows: vec![],
             })
         );
-        let cues = e.take_cues();
-        assert!(
-            cues.contains(&EventCue::MapOpen {
-                map_id: 283,
-                tutorial: false
-            }),
-            "case 0 opens the current zone's map: {cues:?}"
-        );
+        assert!(e.take_cues().is_empty(), "the preview is not a map open cue");
         e.select_choice(Some(1));
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.exec_pointer(), 8, "case 0 advances its 8-byte width");
+    }
+
+    /// 0xD4 case 1 gives an option row its map marker. The next map query
+    /// carries the rows, and its answer clears them.
+    #[test]
+    fn map_query_case1_gives_a_row_its_marker() {
+        // Row References[3] = 2 gets marker (category References[1] = 0, id References[4] = 11).
+        let mut data = vec![OP_MAP_QUERY, 0x01];
+        data.extend_from_slice(&REF3);
+        data.extend_from_slice(&REF1);
+        data.extend_from_slice(&[0x04, 0x80]);
+        for _ in 0..2 {
+            data.extend_from_slice(&[OP_MAP_QUERY, 0x00]);
+            data.extend_from_slice(&REF0);
+            data.extend_from_slice(&REF1);
+            data.extend_from_slice(&REF1);
+        }
+        data.push(OP_END);
+        let mut e = vm(data, vec![500, 0, 0, 2, 11]);
+        let rows = |step| match step {
+            StepResult::AwaitChoice(choice) => choice.map_rows,
+            other => panic!("not a query: {other:?}"),
+        };
+        assert_eq!(
+            rows(e.step()),
+            [(2, MapMarkerRef { category: 0, id: 11 })]
+        );
+        e.select_choice(Some(0));
+        assert!(rows(e.step()).is_empty(), "the answer cleared the rows");
+    }
+
+    /// Work operands 0x1700..0x171F are message parameters 8..39. A query
+    /// after a write there carries all forty parameters.
+    #[test]
+    fn the_parameter_extension_follows_the_packet_parameters() {
+        // The store opcode: destination operand, then source operand.
+        let mut data = vec![OP_GET_STORE];
+        data.extend_from_slice(&(PARAM_EXT_BASE as u16 + 9).to_le_bytes());
+        data.extend_from_slice(&REF1);
+        data.push(OP_QUERY);
+        data.extend_from_slice(&REF0);
+        data.extend_from_slice(&[0x00, 0x00, 0x00, 0x00]);
+        data.push(OP_QUERYWAIT);
+        data.push(OP_END);
+        let mut e = EventVm::start(&block(data, vec![500, 230]), 7, 5, vec![4]).unwrap();
+        let StepResult::AwaitChoice(choice) = e.step() else {
+            panic!("not a query");
+        };
+        assert_eq!(choice.params.len(), EVENT_PARAM_COUNT + PARAM_EXT_LEN);
+        assert_eq!(choice.params[0], 4);
+        assert_eq!(choice.params[17], 230);
     }
 
     /// 0xD4 case 2 runs the 0x24 query helper without the map, parking on the
@@ -6608,6 +6716,9 @@ mod tests {
                 speaker_index: 5,
                 default_index: 0,
                 params: vec![],
+                hide_mask: 0,
+                map_preview: false,
+                map_rows: vec![],
             })
         );
         assert!(e.take_cues().is_empty(), "case 2 opens no map");
