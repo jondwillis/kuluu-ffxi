@@ -4800,6 +4800,13 @@
    "status": "missing",
    "bead": "kuluu-next-f6s0.30.2",
    "evidence": "Survey trials ref-sh24 and nat-sh24, 2026-11-13, November build; pairs sh1 and nat-sh24 sh2 (kuluu-next-f6s0.30.2)"
+  },
+  {
+   "family": "zoning",
+   "scenario": "Ferry arrival: docking lines and automatic zone to the port",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.30.2",
+   "evidence": "Reference only: ref-sh24, 2026-11-13, sheet ferry; Kuluu cannot enter the ferry zone (kuluu-next-f6s0.30.2)"
   }
  ]
 }
