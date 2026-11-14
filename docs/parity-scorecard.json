@@ -6654,7 +6654,7 @@
    "scenario": "Rain and snow particles",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.39",
-   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png"
+   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png; Beaucedine blizzard: no particles in either client, haze bands in both"
   },
   {
    "family": "targeting",
@@ -6837,6 +6837,34 @@
    "status": "matched",
    "bead": "",
    "evidence": "ref-sh88/nat-sh88 pairs/tr-a.png, tr-b.png, tr-c.png"
+  },
+  {
+   "family": "world",
+   "scenario": "Beaucedine Glacier terrain, trees and daylight on zone-in",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh89/nat-sh89 pairs/gl-a.png, gl-b.png, gl-zoom.png"
+  },
+  {
+   "family": "world",
+   "scenario": "Blizzard haze bands",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh89/nat-sh89 pairs/gl-a.png, gl-b.png, gl-zoom.png"
+  },
+  {
+   "family": "hud",
+   "scenario": "Clock position label on open ground (Beaucedine F-6)",
+   "status": "different",
+   "bead": "kuluu-next-ajou",
+   "evidence": "ref-sh89/nat-sh89 pairs/gl-a.png, gl-b.png, gl-zoom.png"
+  },
+  {
+   "family": "hud",
+   "scenario": "Weather indicator for Gloom and Blizzards",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.39.1",
+   "evidence": "ref-sh89/nat-sh89 pairs/gl-a.png, gl-b.png, gl-zoom.png"
   }
  ]
 }
