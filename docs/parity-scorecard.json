@@ -2745,10 +2745,38 @@
   },
   {
    "family": "mog-house",
-   "scenario": "Mog House 2F and exit destination list",
+   "scenario": "Moogle menu rows with 2F unlocked (Open Mog, Remodel present)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Remodel: row enabled, style list, confirm and result line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.6",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Exit door: Tab reaches the door from the room centre",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.5",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Exit door: two-level destination list with exit quests done",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.5",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House 2F room and Change floors",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.24",
-   "evidence": "none; Layout and Gardening entry have their own rows (kuluu-next-f6s0.24)"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27; not driven"
   },
   {
    "family": "help-desk",
