@@ -4139,9 +4139,9 @@
   {
    "family": "combat",
    "scenario": "Defeat: chat commands refused while unconscious",
-   "status": "unverified",
-   "bead": "kuluu-next-ewrr",
-   "evidence": "none"
+   "status": "missing",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-h; reference prints 'You cannot use that command while unconscious.' for /heal and /ma; Kuluu prints nothing"
   },
   {
    "family": "combat",
@@ -5451,6 +5451,27 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.31.4",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; crops of el-c"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: K.O. help text, Time Left and Back to Home Point window",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-e"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: 'falls to the ground' line colour for self and others",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-e; Kuluu yellow for both"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: chat log height while the K.O. window is open",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-h; one line in Kuluu"
   }
  ]
 }
