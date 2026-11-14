@@ -5010,6 +5010,20 @@
    "status": "different",
    "bead": "kuluu-next-zdd.37",
    "evidence": "Survey trials ref-sh38 and nat-sh38, 2026-11-13; pair n5 (kuluu-next-zdd.37)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: Main/Support menu and Moogle line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.2",
+   "evidence": "Survey trials ref-sh42 and nat-sh42, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; sheet job (kuluu-next-f6s0.24.2)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: two-column job grid with levels and ??? cells",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.2",
+   "evidence": "Survey trials ref-sh42 and nat-sh42, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; sheet job (kuluu-next-f6s0.24.2)"
   }
  ]
 }
