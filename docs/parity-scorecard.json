@@ -3503,8 +3503,8 @@
    "family": "world-render",
    "scenario": "Weather particles: rain and snow",
    "status": "unverified",
-   "bead": "kuluu-next-f6s0.31",
-   "evidence": "Not drawn by either client after GM !setweather (ref-sh27, nat-sh27); needs a natural weather change"
+   "bead": "kuluu-next-f6s0.39",
+   "evidence": "ref-sh83, ref-sh89: forced rain, snow and blizzard drew no particles in either client at baseline settings"
   },
   {
    "family": "unsurveyed",
@@ -5028,9 +5028,9 @@
   {
    "family": "zoning",
    "scenario": "Ferry arrival: docking lines and automatic zone to the port",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.30.2",
-   "evidence": "Reference only: ref-sh24, 2026-11-13, sheet ferry; Kuluu cannot enter the ferry zone (kuluu-next-f6s0.30.2)"
+   "status": "different",
+   "bead": "kuluu-next-0qi7",
+   "evidence": "ref-sh86/nat-sh86 pairs/fy-b.png: automatic zone matches; docking line prints twice in Kuluu"
   },
   {
    "family": "slash-commands",
@@ -6009,8 +6009,8 @@
    "family": "status",
    "scenario": "Master Levels and Trust Ascension pages with the unlocks",
    "status": "unverified",
-   "bead": "kuluu-next-f6s0.23",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh64 vs nat-sh64, Kuluu build 29e27e452c081f50, SMN99; no fixture"
+   "bead": "kuluu-next-g7j8.11",
+   "evidence": "blocked: the local LSB server has no master level data (2026-11-14)"
   },
   {
    "family": "status",
@@ -6106,9 +6106,9 @@
   {
    "family": "combat",
    "scenario": "Charm success and failure",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.36",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.3.1",
+   "evidence": "ref-sh87/nat-sh87: success lines match, pet name and owner line differ; failure not driven"
   },
   {
    "family": "targeting",
