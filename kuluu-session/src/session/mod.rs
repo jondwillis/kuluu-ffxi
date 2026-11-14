@@ -741,111 +741,101 @@ async fn run_map_session(
         };
     }
 
-    {
-        let payload = build_subpacket_gameok(sub_seq);
-        sub_seq = sub_seq.wrapping_add(1);
-        map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
-            .await?;
-        tracing::info!(
-            sub_seq,
-            ack = server_last_seq,
-            "sent 0x00C GAMEOK (zone-in)"
-        );
-    }
-    quiesce!();
-    // c2s 0x076 GROUP_LIST_REQ: request the full party table. The server
-    // answers with GROUP_TBL (0x0C8) + GROUP_LIST (0x0DD) for every member.
-    // Sent BEFORE 0x061 so the roster (GROUP_TBL) lands ahead of self's
-    // GROUP_ATTR, matching the order LSB's own ReloadParty() uses. For a solo
-    // player LSB answers with an empty GROUP_TBL(nullptr); the state merge
-    // keeps self through that (see PartyTableReset).
-    //
-    // Skipped while InEvent: LSB validates 0x076 against BlockedState::InEvent
-    // and drops it silently during a cutscene (vendor/server/src/map/packets/
-    // c2s/0x076_group_list_req.cpp PacketValidator). Zone-in events start ~4 s after the
-    // bootstrap 0x00A (AfterZoneIn queue, vendor/server/src/map/packets/c2s/
-    // 0x00a_login.cpp), so a dragged flood can land this send inside one —
-    // by then the event's dialog packets already sit in pending_event_end.
-    // The keepalive loop fires the request once that drains; any 0x05B it
-    // flushes first precedes us in the same datagram, so the server sees the
-    // event end before the request.
+    // The server ignores these requests until it has placed the character in
+    // the zone, and its first zone-in datagram follows that step. A slow zone
+    // load can outlast the drain; the keepalive loop then sends the requests
+    // after its first fresh datagram.
+    let zone_in_requests_deferred = total_subs == 0;
     let mut group_list_deferred = false;
-    if pending_event_end.is_empty() {
-        let payload = build_subpacket_group_list_req(sub_seq);
-        sub_seq = sub_seq.wrapping_add(1);
-        map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
-            .await?;
-        tracing::info!(
-            sub_seq,
-            ack = server_last_seq,
-            "sent 0x076 GROUP_LIST_REQ (zone-in party request)"
-        );
+    if zone_in_requests_deferred {
+        tracing::info!("no zone-in datagram before GAMEOK; the keepalive loop sends the zone-in requests");
     } else {
-        group_list_deferred = true;
-        tracing::info!(
-            pending_events = pending_event_end.len(),
-            "in-event at zone-in — deferring 0x076 GROUP_LIST_REQ until the event clears"
-        );
-    }
-    quiesce!();
-    // c2s 0x061 CLISTATUS: request the local player's status block. The server
-    // answers with SendLocalPlayerPackets — including s2c GROUP_ATTR (0x0DF) for
-    // self, which is the ONLY source of group data on zone-in for a solo player
-    // (LSB pushes no 0x0DD/0x0DF to players without a party). Without this the
-    // party frame would sit on its default 0/0 draw until the next zone.
-    {
-        let payload = build_subpacket_clistatus(sub_seq);
-        sub_seq = sub_seq.wrapping_add(1);
-        map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
-            .await?;
-        tracing::info!(
-            sub_seq,
-            ack = server_last_seq,
-            "sent 0x061 CLISTATUS (zone-in self status request)"
-        );
-    }
-    // Claim InZone / blowfish-Accepted only once the self position seed has
-    // landed: without it the session cannot spawn the player, so it must not
-    // present itself as connected. The seed is the sole hard bootstrap
-    // requirement (the s2c 0x00A LOGIN is tracked but not gated), so a server
-    // that does not send a self CHAR_PC leaves the session in Zoning rather
-    // than a false InZone.
-    // vendor/server/src/map/packets/s2c/0x00a_login.cpp
-    if self_pos_seeded {
-        emit_stage(event_tx, Stage::InZone);
-        let mog_entry = mog.in_myroom.then(|| {
-            let second_floor = mog
-                .myroom
-                .as_ref()
-                .is_some_and(|room| room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F);
-            if iteration == 1 && !second_floor {
-                crate::area_line::MogHouseEntry::LoginFirstFloor
-            } else {
-                crate::area_line::MogHouseEntry::Other
-            }
-        });
-        if let Some(line) = area_names.entry_line(current_zone_id, mog_entry) {
-            let _ = event_tx.send(AgentEvent::ChatLine { line });
+        {
+            let payload = build_subpacket_gameok(sub_seq);
+            sub_seq = sub_seq.wrapping_add(1);
+            map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                .await?;
+            tracing::info!(
+                sub_seq,
+                ack = server_last_seq,
+                "sent 0x00C GAMEOK (zone-in)"
+            );
         }
-        if iteration == 1 {
-            if let Some(line) = crate::server_message::welcome_line(world_name) {
-                let _ = event_tx.send(AgentEvent::ChatLine { line });
-            }
+        quiesce!();
+        // c2s 0x076 GROUP_LIST_REQ: request the full party table. The server
+        // answers with GROUP_TBL (0x0C8) + GROUP_LIST (0x0DD) for every member.
+        // Sent BEFORE 0x061 so the roster (GROUP_TBL) lands ahead of self's
+        // GROUP_ATTR, matching the order LSB's own ReloadParty() uses. For a solo
+        // player LSB answers with an empty GROUP_TBL(nullptr); the state merge
+        // keeps self through that (see PartyTableReset).
+        //
+        // Skipped while InEvent: LSB validates 0x076 against BlockedState::InEvent
+        // and drops it silently during a cutscene (vendor/server/src/map/packets/
+        // c2s/0x076_group_list_req.cpp PacketValidator). Zone-in events start ~4 s after the
+        // bootstrap 0x00A (AfterZoneIn queue, vendor/server/src/map/packets/c2s/
+        // 0x00a_login.cpp), so a dragged flood can land this send inside one —
+        // by then the event's dialog packets already sit in pending_event_end.
+        // The keepalive loop fires the request once that drains; any 0x05B it
+        // flushes first precedes us in the same datagram, so the server sees the
+        // event end before the request.
+        if pending_event_end.is_empty() {
+            let payload = build_subpacket_group_list_req(sub_seq);
+            sub_seq = sub_seq.wrapping_add(1);
+            map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                .await?;
+            tracing::info!(
+                sub_seq,
+                ack = server_last_seq,
+                "sent 0x076 GROUP_LIST_REQ (zone-in party request)"
+            );
+        } else {
+            group_list_deferred = true;
+            tracing::info!(
+                pending_events = pending_event_end.len(),
+                "in-event at zone-in — deferring 0x076 GROUP_LIST_REQ until the event clears"
+            );
         }
-        let _ = event_tx.send(AgentEvent::Diagnostics {
-            diagnostics: Diagnostics {
-                stage: Some(Stage::InZone),
-                blowfish_status: Some(BlowfishStatus::Accepted),
-                sync_in: Some(server_last_seq),
-                sync_out: Some(datagram_header_id(sub_seq)),
-                last_server_packet_age_ms: Some(0),
-                cert_sha256,
-                map_server_addr: Some(map.server_addr().to_string()),
-            },
-        });
+        quiesce!();
+        // c2s 0x061 CLISTATUS: request the local player's status block. The server
+        // answers with SendLocalPlayerPackets — including s2c GROUP_ATTR (0x0DF) for
+        // self, which is the ONLY source of group data on zone-in for a solo player
+        // (LSB pushes no 0x0DD/0x0DF to players without a party). Without this the
+        // party frame would sit on its default 0/0 draw until the next zone.
+        {
+            let payload = build_subpacket_clistatus(sub_seq);
+            sub_seq = sub_seq.wrapping_add(1);
+            map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                .await?;
+            tracing::info!(
+                sub_seq,
+                ack = server_last_seq,
+                "sent 0x061 CLISTATUS (zone-in self status request)"
+            );
+        }
+    }
+    let announcement = InZoneAnnouncement {
+        area_names,
+        welcome: (iteration == 1)
+            .then(|| crate::server_message::welcome_line(world_name))
+            .flatten(),
+        first_login: iteration == 1,
+        cert_sha256,
+    };
+    // InZone needs the self position seed: without it the session cannot
+    // spawn the player. A seed that lands later completes the same
+    // announcement from the keepalive loop.
+    let pending_in_zone = if self_pos_seeded {
+        announcement.publish(
+            event_tx,
+            &mog,
+            current_zone_id,
+            accepted_link_diagnostics(map, server_last_seq, sub_seq, 0),
+        );
+        None
     } else {
-        tracing::warn!("bootstrap completed without a self position seed — staying in Zoning");
-    }
+        tracing::warn!("bootstrap completed without a self position seed; InZone waits for it");
+        Some(announcement)
+    };
 
     keepalive_loop(
         map,
@@ -853,6 +843,7 @@ async fn run_map_session(
         server_last_seq,
         pending_event_end,
         group_list_deferred,
+        zone_in_requests_deferred,
         cutscene,
         bootstrap.char_id,
         bootstrap.char_name.to_string(),
@@ -869,6 +860,7 @@ async fn run_map_session(
         self_pos,
         self_pos_seeded,
         enterzone_seen,
+        pending_in_zone,
         npc_name_resolver,
         emote_text_resolver,
         autotranslate_names,
@@ -890,6 +882,66 @@ async fn run_map_session(
         iteration == 1,
     )
     .await
+}
+
+/// What the session publishes when it claims InZone: the stage, the area
+/// entry line, the welcome line after login, and the accepted key. The
+/// bootstrap publishes it when the self position seed lands in its drain;
+/// otherwise the keepalive loop publishes it when the seed lands later.
+struct InZoneAnnouncement {
+    area_names: crate::area_line::AreaNames,
+    welcome: Option<crate::state::ChatLine>,
+    first_login: bool,
+    cert_sha256: Option<String>,
+}
+
+impl InZoneAnnouncement {
+    /// `link` comes from [`accepted_link_diagnostics`]; this adds the
+    /// certificate digest.
+    fn publish(self, event_tx: &EventSender, mog: &SelfMogState, zone: u16, link: Diagnostics) {
+        emit_stage(event_tx, Stage::InZone);
+        let mog_entry = mog.in_myroom.then(|| {
+            let second_floor = mog
+                .myroom
+                .as_ref()
+                .is_some_and(|room| room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F);
+            if self.first_login && !second_floor {
+                crate::area_line::MogHouseEntry::LoginFirstFloor
+            } else {
+                crate::area_line::MogHouseEntry::Other
+            }
+        });
+        if let Some(line) = self.area_names.entry_line(zone, mog_entry) {
+            let _ = event_tx.send(AgentEvent::ChatLine { line });
+        }
+        if let Some(line) = self.welcome {
+            let _ = event_tx.send(AgentEvent::ChatLine { line });
+        }
+        let _ = event_tx.send(AgentEvent::Diagnostics {
+            diagnostics: Diagnostics {
+                cert_sha256: self.cert_sha256,
+                ..link
+            },
+        });
+    }
+}
+
+/// The link state reported with an accepted, in-zone session.
+fn accepted_link_diagnostics(
+    map: &MapClient,
+    server_last_seq: u16,
+    sub_seq: u16,
+    last_server_packet_age_ms: u64,
+) -> Diagnostics {
+    Diagnostics {
+        stage: Some(Stage::InZone),
+        blowfish_status: Some(BlowfishStatus::Accepted),
+        sync_in: Some(server_last_seq),
+        sync_out: Some(datagram_header_id(sub_seq)),
+        last_server_packet_age_ms: Some(last_server_packet_age_ms),
+        cert_sha256: None,
+        map_server_addr: Some(map.server_addr().to_string()),
+    }
 }
 
 /// The TALKNUM family resolves against the zone dialog DAT owned by the
@@ -1035,7 +1087,14 @@ async fn drain_zone_flood(
                 }
             }
 
-            Ok(Err(_)) => break,
+            // After a zone change the socket keeps its port under the new key,
+            // so a late datagram from the previous zone fails to decode here.
+            // Drop it and keep waiting; the deadline still bounds the drain.
+            // A socket error still ends the drain.
+            Ok(Err(e)) if e.downcast_ref::<std::io::Error>().is_some() => break,
+            Ok(Err(e)) => {
+                tracing::warn!(error = %e, "discarding undecodable datagram during zone-in drain");
+            }
 
             Err(_) => {
                 if should_break_flood(break_on_idle, *self_pos_seeded) {
@@ -3124,6 +3183,9 @@ async fn keepalive_loop(
     // 0x076 GROUP_LIST_REQ was skipped at zone-in because we were InEvent;
     // fire it on the first tick after the event clears.
     mut group_list_deferred: bool,
+    // No zone-in datagram arrived before the bootstrap would have sent GAMEOK,
+    // 0x076 and 0x061; send them after the first fresh datagram.
+    mut zone_in_requests_deferred: bool,
     mut cutscene: crate::event_dialog::CutsceneScope,
     self_char_id: u32,
     character_name: String,
@@ -3144,6 +3206,9 @@ async fn keepalive_loop(
 
     mut self_pos_seeded: bool,
     mut enterzone_seen: bool,
+    // Published once the self position seed lands, when the bootstrap ended
+    // without it.
+    mut pending_in_zone: Option<InZoneAnnouncement>,
     mut npc_name_resolver: NpcNameResolver,
     mut emote_text_resolver: EmoteTextResolver,
     autotranslate_names: ffxi_dat::autotranslate_names::InstalledNames,
@@ -3296,7 +3361,10 @@ async fn keepalive_loop(
     let mut shop_session = ShopSession::default();
 
     let mut server_message = crate::server_message::ServerMessageFetch::default();
-    if request_server_message {
+    // Sent with the zone-in requests; a deferred zone-in defers it too.
+    let mut server_message_request_pending = request_server_message;
+    if server_message_request_pending && !zone_in_requests_deferred {
+        server_message_request_pending = false;
         let payload = build_subpacket_server_message_request(sub_seq, 0, 0);
         sub_seq = sub_seq.wrapping_add(1);
         if let Err(e) = map
@@ -3703,20 +3771,22 @@ async fn keepalive_loop(
                         }
                     }
                     Some(AgentCommand::Snapshot) => {
-
+                        let stage = if pending_in_zone.is_some() {
+                            Stage::Zoning
+                        } else {
+                            Stage::InZone
+                        };
                         let _ = event_tx.send(AgentEvent::Connected {
                             account_id: 0,
                             char_id: self_char_id,
                             character: character_name.clone(),
                             zone_id: current_zone_id,
                         });
-                        let _ = event_tx.send(AgentEvent::StageChanged {
-                            stage: Stage::InZone,
-                        });
+                        let _ = event_tx.send(AgentEvent::StageChanged { stage });
                         let _ = event_tx.send(AgentEvent::PositionChanged { pos: self_pos });
                         let _ = event_tx.send(AgentEvent::Diagnostics {
                             diagnostics: Diagnostics {
-                                stage: Some(Stage::InZone),
+                                stage: Some(stage),
                                 blowfish_status: Some(BlowfishStatus::Accepted),
                                 sync_in: Some(server_last_seq),
                                 sync_out: Some(datagram_header_id(sub_seq)),
@@ -5282,6 +5352,48 @@ async fn keepalive_loop(
                         )
                         .await;
                     }
+                }
+
+                if self_pos_seeded {
+                    if let Some(announcement) = pending_in_zone.take() {
+                        tracing::info!("self position seed landed after the bootstrap; claiming InZone");
+                        announcement.publish(
+                            &event_tx,
+                            &mog,
+                            current_zone_id,
+                            accepted_link_diagnostics(
+                                map,
+                                server_last_seq,
+                                sub_seq,
+                                last_recv.elapsed().as_millis() as u64,
+                            ),
+                        );
+                    }
+                }
+
+                // The same requests and order as the bootstrap sends them; one
+                // datagram carries all three under one fresh ack.
+                if zone_in_requests_deferred && server_seq_applied.is_some() {
+                    zone_in_requests_deferred = false;
+                    payload.extend(build_subpacket_gameok(sub_seq));
+                    sub_seq = sub_seq.wrapping_add(1);
+                    if pending_event_end.is_empty() {
+                        payload.extend(build_subpacket_group_list_req(sub_seq));
+                        sub_seq = sub_seq.wrapping_add(1);
+                    } else {
+                        group_list_deferred = true;
+                    }
+                    payload.extend(build_subpacket_clistatus(sub_seq));
+                    sub_seq = sub_seq.wrapping_add(1);
+                    if std::mem::take(&mut server_message_request_pending) {
+                        payload.extend(build_subpacket_server_message_request(sub_seq, 0, 0));
+                        sub_seq = sub_seq.wrapping_add(1);
+                    }
+                    tracing::info!(
+                        sub_seq,
+                        ack = server_last_seq,
+                        "sent the deferred zone-in requests"
+                    );
                 }
 
                 if enterzone_seen && !zone_transition_sent {

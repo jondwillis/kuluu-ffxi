@@ -5212,6 +5212,9 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
         BootstrapReply::SelfPositionOnly | BootstrapReply::DelayedSelfLogin => Some(self_position),
         BootstrapReply::SelfLogin => Some(login.clone()),
     };
+    // A server that never answers the bootstrap has not placed the character,
+    // so the zone-in requests wait for its first datagram.
+    let answered = initial.is_some();
     let server = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
     let address = server.local_addr().unwrap();
     let outgoing = Arc::new(AtomicUsize::new(0));
@@ -5331,9 +5334,10 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
     assert_eq!(saw_in_zone, position_seeded, "{scenario:?}");
     assert_eq!(saw_accepted, position_seeded, "{scenario:?}");
     assert_eq!(saw_seed, position_seeded, "{scenario:?}");
-    assert!(
+    assert_eq!(
         outgoing.load(Ordering::SeqCst) > EXPECTED_BOOTSTRAPS,
-        "{scenario:?}: post-bootstrap packets must follow the two bootstraps"
+        answered,
+        "{scenario:?}: zone-in requests follow the bootstraps only after a reply"
     );
 }
 
@@ -5477,6 +5481,162 @@ async fn enterzone_in_gameok_reply() {
         gameok < transitions[0] && transitions[0] < res_rdy,
         "GAMEOK, then ZONE_TRANSITION, then SendResRdy: {sent:?}"
     );
+}
+
+#[test]
+fn a_slow_zone_load_still_completes_the_zone_in() {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(async {
+            // 250 ms and 2 s land inside the bootstrap drain; 8.6 s outlasts it.
+            for delay_ms in [250, 2_000, 8_600] {
+                slow_zone_load(std::time::Duration::from_millis(delay_ms)).await;
+            }
+        });
+}
+
+/// After a zone change the previous zone's last datagram can arrive under the
+/// old key, and a slow zone load delays the server's first zone-in datagram.
+/// The server ignores GAMEOK until that load ends. The session must send
+/// GAMEOK once, after the zone-in datagram and with its ack, then send one
+/// 0x011 and claim InZone once.
+async fn slow_zone_load(delay: std::time::Duration) {
+    use ffxi_proto::map::{c2s, s2c};
+    use std::sync::{Arc, Mutex};
+
+    const OLD_SEED: [u8; 20] = [7; 20];
+    const LOGIN_STAMP: u16 = 1;
+
+    let login = fixture_packet(
+        s2c::LOGIN,
+        &login_fixture_body(FIXTURE_PLAYER_PINNED, FIXTURE_POSITION),
+    );
+    let enterzone = fixture_packet(s2c::ENTERZONE, &[0; 4]);
+    let server = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let address = server.local_addr().unwrap();
+    // (opcode, ack of the carrying datagram)
+    let sent: Arc<Mutex<Vec<(u16, u16)>>> = Arc::new(Mutex::new(Vec::new()));
+    let observed = sent.clone();
+    let (commands, mut command_rx) = mpsc::channel(1);
+    let release = commands.clone();
+    let fake = tokio::spawn(async move {
+        let mut bytes = vec![0; ffxi_proto::map::MAX_DATAGRAM];
+        let mut peer: Option<MapClient> = None;
+        let mut count = 0usize;
+        let mut stamp = LOGIN_STAMP;
+        let mut released = false;
+        loop {
+            let (size, client) = server.recv_from(&mut bytes).await.unwrap();
+            count += 1;
+            if count == 1 {
+                let previous_zone = MapClient::connect_with_local(client, OLD_SEED, "0.0.0.0:0")
+                    .await
+                    .unwrap();
+                previous_zone.send_encrypted(&[], 9, 0).await.unwrap();
+                let loaded = MapClient::connect_with_local(client, FIXTURE_SEED, "0.0.0.0:0")
+                    .await
+                    .unwrap();
+                let login = login.clone();
+                peer = Some(
+                    MapClient::connect_with_local(client, FIXTURE_SEED, "0.0.0.0:0")
+                        .await
+                        .unwrap(),
+                );
+                tokio::spawn(async move {
+                    tokio::time::sleep(delay).await;
+                    loaded.send_encrypted(&login, LOGIN_STAMP, 0).await.unwrap();
+                });
+            }
+            if count <= BOOTSTRAP_DATAGRAMS {
+                continue;
+            }
+            let peer = peer.as_ref().unwrap();
+            let datagram = peer
+                .decode_datagram(bytes[..size].to_vec(), client)
+                .unwrap();
+            let ack = framing::Header::read(&datagram[..framing::FFXI_HEADER_SIZE]).sync_in;
+            let mut gameok = false;
+            for sub in framing::walk_sub_packets(&datagram[framing::FFXI_HEADER_SIZE..]).flatten() {
+                gameok |= sub.opcode == c2s::GAMEOK;
+                observed.lock().unwrap().push((sub.opcode, ack));
+            }
+            stamp += 1;
+            let reply: &[u8] = if gameok { &enterzone } else { &[] };
+            peer.send_encrypted(reply, stamp, 0).await.unwrap();
+            let done = observed
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|&(opcode, _)| opcode == c2s::ZONE_TRANSITION);
+            if done && !released {
+                released = true;
+                let _ = release.send(AgentCommand::Disconnect).await;
+            }
+        }
+    });
+    let mut map = MapClient::connect_with_local(address, FIXTURE_SEED, "0.0.0.0:0")
+        .await
+        .unwrap();
+    let cfg = fixture_config();
+    let auth = crate::auth_client::AuthSession {
+        account_id: 1,
+        session_hash: [0; 16],
+        auth_code: crate::auth_client::LobbyAuthCode::NONE,
+    };
+    let bootstrap = fixture_bootstrap();
+    let (events, mut event_rx) = crate::event_bus::EventSender::channel(1024);
+    let outcome = tokio::time::timeout(
+        FIXTURE_CASE_TIMEOUT,
+        run_map_session(
+            &cfg,
+            &auth,
+            &bootstrap,
+            &mut map,
+            None,
+            1,
+            "",
+            None,
+            &mut command_rx,
+            &events,
+            None,
+            SpellMetadata::Missing,
+            &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
+        ),
+    )
+    .await
+    .unwrap_or_else(|_| panic!("{delay:?}: the zone-in must reach 0x011"));
+    fake.abort();
+    assert!(
+        fake.await.unwrap_err().is_cancelled(),
+        "fake map server panicked"
+    );
+    assert!(outcome.is_ok(), "{delay:?}: {outcome:?}");
+    let sent = sent.lock().unwrap().clone();
+    // Nothing is sent before the zone-in datagram, so every c2s carries an
+    // ack of at least its stamp.
+    assert!(
+        sent.iter().all(|&(_, ack)| ack >= LOGIN_STAMP),
+        "{delay:?}: a c2s went out before the zone-in datagram: {sent:?}"
+    );
+    let gameoks = sent
+        .iter()
+        .filter(|&&(opcode, _)| opcode == c2s::GAMEOK)
+        .count();
+    assert_eq!(gameoks, 1, "{delay:?}: {sent:?}");
+    let transitions = sent
+        .iter()
+        .filter(|&&(opcode, _)| opcode == c2s::ZONE_TRANSITION)
+        .count();
+    assert_eq!(transitions, 1, "{delay:?}: {sent:?}");
+    let mut in_zone = 0;
+    while let Ok(event) = event_rx.try_recv() {
+        if matches!(event, AgentEvent::StageChanged { stage: Stage::InZone }) {
+            in_zone += 1;
+        }
+    }
+    assert_eq!(in_zone, 1, "{delay:?}: InZone once");
 }
 
 #[test]
