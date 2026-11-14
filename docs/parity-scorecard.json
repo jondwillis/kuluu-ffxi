@@ -4138,7 +4138,7 @@
   },
   {
    "family": "combat",
-   "scenario": "Defeat: timer expiry, Reraise prompt and EXP loss lines",
+   "scenario": "Defeat: K.O. timer expiry and EXP loss lines",
    "status": "unverified",
    "bead": "kuluu-next-ewrr",
    "evidence": "none"
@@ -5689,6 +5689,20 @@
    "status": "unverified",
    "bead": "kuluu-next-kdo9",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-o; no visible result"
+  },
+  {
+   "family": "combat",
+   "scenario": "Reraise: Revival prompt after the fall and revive on Yes",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh60 vs nat-sh60, Kuluu build 29e27e452c081f50; pairs/rr-b, nat-sh60/rr-d.png"
+  },
+  {
+   "family": "combat",
+   "scenario": "Revival prompt placement above the chat log",
+   "status": "different",
+   "bead": "kuluu-next-2okx",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh60 vs nat-sh60, Kuluu build 29e27e452c081f50; Kuluu draws it over the first log line"
   }
  ]
 }
