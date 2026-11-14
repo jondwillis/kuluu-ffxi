@@ -90,9 +90,9 @@ const PLACED_MARKER_COLOR: Color = Color::srgb(1.0, 0.55, 0.10);
 /// per-kind list palette and the minimap's target/lock colors.
 pub(crate) const TRACKED_MARKER_COLOR: Color = Color::srgb(1.0, 0.30, 0.95);
 
-/// Wide-scan result dot size, slightly under the live entity dots so a scan hit
-/// that walks into spawn range reads as a promotion, not a duplicate.
-const WIDESCAN_DOT_PX: f32 = 7.0;
+/// The reference draws each Wide Scan hit as a small filled dot about four
+/// pixels across at 1280x720.
+const WIDESCAN_DOT_PX: f32 = 4.0;
 
 /// Retail marks the wide-scan list's selected entry with a large orange
 /// crosshair centered on the entity (vanilla Wide Scan reference, kuluu-lf42).
@@ -461,20 +461,11 @@ pub fn widescan_rows(snap: &SceneSnapshot) -> Vec<WidescanRow> {
             WidescanRow {
                 act_index: e.act_index,
                 label,
-                color: widescan_row_color(e.kind),
+                // The reference lists NPC and mob rows in the ordinary list white.
+                color: theme::TEXT,
             }
         })
         .collect()
-}
-
-/// The reference lists NPC rows in the ordinary list white (sheets/level2-d.png
-/// in the parity survey). Other kinds keep the map palette until observed.
-fn widescan_row_color(kind: u8) -> Color {
-    if kind == ffxi_proto::map::tracking::kind::NPC {
-        theme::TEXT
-    } else {
-        overlay::widescan_color(kind)
-    }
 }
 
 /// Retail hides a CHAR-typed entry with no name — no list row, no map dot
@@ -1719,7 +1710,7 @@ mod tests {
     }
 
     #[test]
-    fn widescan_npc_rows_are_white_and_mob_rows_keep_the_map_colour() {
+    fn widescan_npc_and_mob_rows_are_white() {
         let snap = SceneSnapshot {
             widescan: WidescanList {
                 entries: vec![named_entry(1, 0, 1, 1, 1), named_entry(2, 5, 2, 1, 1)],
@@ -1729,7 +1720,7 @@ mod tests {
         };
         let rows = widescan_rows(&snap);
         assert_eq!(rows[0].color, theme::TEXT);
-        assert_eq!(rows[1].color, overlay::widescan_color(2));
+        assert_eq!(rows[1].color, theme::TEXT);
     }
 
     #[test]

@@ -755,7 +755,7 @@ pub fn update_menu_help_bar(
                                 // (reference-v15-mines-shots 40-adv-25).
                                 String::new()
                             } else if l.kind == MenuKind::Map && sources.map_wide_scan() {
-                                // sheets/level2-d.png in the parity survey.
+                                // The reference titles this submode Wide Scan.
                                 MapSubMode::WideScan.title().to_string()
                             } else {
                                 help_bar_title(l.kind).to_string()
