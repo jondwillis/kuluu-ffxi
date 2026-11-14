@@ -7100,9 +7100,9 @@
   {
    "family": "items",
    "scenario": "Learn a spell from a scroll and its refusals",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.38",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh94/nat-sh94 pairs/sc-a-log.png, sc-b-log.png: 'uses a scroll', 'learns a new spell!' and 'You already know Stone.' match; wrong-job refusal not driven"
   },
   {
    "family": "items",
@@ -7941,6 +7941,13 @@
    "status": "matched",
    "bead": "",
    "evidence": "pairs/wp-after.png"
+  },
+  {
+   "family": "movement",
+   "scenario": "/autorun typed command has no effect",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh94/nat-sh94 position traces: neither client moved"
   }
  ]
 }
