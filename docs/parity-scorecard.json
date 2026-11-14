@@ -6578,6 +6578,48 @@
    "status": "matched",
    "bead": "",
    "evidence": "ref-sh80 gunrc, nat-sh80 gun-after2"
+  },
+  {
+   "family": "items",
+   "scenario": "/item \"<name>\" <me> uses an owned item",
+   "status": "different",
+   "bead": "kuluu-next-7m8.13.2",
+   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*"
+  },
+  {
+   "family": "items",
+   "scenario": "Potion use: drink motion and purple burst",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.38.2",
+   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*"
+  },
+  {
+   "family": "items",
+   "scenario": "Food use: eat motion and white burst",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.38.2",
+   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*"
+  },
+  {
+   "family": "items",
+   "scenario": "Item use log line '<name> uses a <item>.'",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*"
+  },
+  {
+   "family": "items",
+   "scenario": "Other player's item recovery line",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.38.2",
+   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*"
+  },
+  {
+   "family": "items",
+   "scenario": "Items > Use target selection on self",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.37",
+   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*"
   }
  ]
 }
