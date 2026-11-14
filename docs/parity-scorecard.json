@@ -5021,9 +5021,9 @@
   {
    "family": "zoning",
    "scenario": "Zone-in to the ferry (Ship bound for Selbina) completes",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.2",
-   "evidence": "Survey trials ref-sh24 and nat-sh24, 2026-11-13, November build; pairs sh1 and nat-sh24 sh2 (kuluu-next-f6s0.30.2)"
+   "evidence": "ref-sh86/nat-sh86 pairs/fy-a.png, fy-b.png, 2026-11-14 re-score"
   },
   {
    "family": "zoning",
@@ -6718,6 +6718,34 @@
    "status": "different",
    "bead": "kuluu-next-7x9q",
    "evidence": "pairs/rs-h.png"
+  },
+  {
+   "family": "transport",
+   "scenario": "Airship cabin: server event stays open until the ride ends",
+   "status": "different",
+   "bead": "kuluu-next-t6c4.1",
+   "evidence": "pairs/fy-c.png, ref-sh86/fy-d.png"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry docking announcement line count",
+   "status": "different",
+   "bead": "kuluu-next-0qi7",
+   "evidence": "pairs/fy-b.png"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry docking moves the player to Selbina",
+   "status": "matched",
+   "bead": "",
+   "evidence": "pairs/fy-b.png"
+  },
+  {
+   "family": "chat",
+   "scenario": "No client operator lines in the baseline chat log during events",
+   "status": "different",
+   "bead": "kuluu-next-t6c4.1",
+   "evidence": "pairs/fy-b.png"
   }
  ]
 }
