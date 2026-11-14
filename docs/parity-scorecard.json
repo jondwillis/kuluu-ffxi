@@ -5948,6 +5948,398 @@
    "status": "unverified",
    "bead": "kuluu-next-f6s0.23",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh64 vs nat-sh64, Kuluu build 29e27e452c081f50, SMN99; no fixture"
+  },
+  {
+   "family": "status",
+   "scenario": "Status ailments: gain and wear-off lines and icons (poison, paralysis, silence, sleep, bind, gravity, stun)",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "status",
+   "scenario": "Status ailments: petrification, doom countdown, terror, amnesia, weakness, encumbrance",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "status",
+   "scenario": "Blocked-action refusal lines while silenced, bound or asleep",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "status",
+   "scenario": "Sneak, Invisible and costume: model change and wear-off",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "status",
+   "scenario": "Regen, refresh and food icons; manual cancel of an enhancement",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "combat",
+   "scenario": "Mob name colour by claim state (unclaimed, self, party, other, Call for Help)",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.36",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "combat",
+   "scenario": "Aggression by sight and sound, linking and return to spawn",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.36",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "combat",
+   "scenario": "Call for Help lines and name colour",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.36",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "combat",
+   "scenario": "Charm success and failure",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.36",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Sub-target cursors: <st>, <stpc>, <stnpc>, <stal>",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.37",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target lock with strafing",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.37",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run toggle and cancel conditions",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.37",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "movement",
+   "scenario": "/follow and break distance",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.37",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "items",
+   "scenario": "Rare and Ex tags and the second-Rare refusal",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "items",
+   "scenario": "Temporary Items list and clearing on zone",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "items",
+   "scenario": "Use food: effect and already-fed refusal",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "items",
+   "scenario": "Learn a spell from a scroll and its refusals",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "items",
+   "scenario": "Use an enchanted item: delay, charges, recast",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "items",
+   "scenario": "Augment lines in the item description",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "items",
+   "scenario": "Storage Slips at a Porter Moogle",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "items",
+   "scenario": "Gobbiebag capacity display",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass clock, day icon and day change",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.39",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "hud",
+   "scenario": "Moon phase and weather icon",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.39",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "hud",
+   "scenario": "/servmes and login server message; /clock earth-time line",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.39",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "hud",
+   "scenario": "Screenshot key: file and log line",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.39",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "npc",
+   "scenario": "Field Manual and Grounds Tome: page menu, regime progress and completion",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.40",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure casket: list, take and combination lock",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.40",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zone treasure chest and coffer with and without a key",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.40",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic spell set window",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Automaton attachments and Deploy/Retrieve",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Phantom Roll: roll number display and Double-Up",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Scholar stratagem charges and Arts",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Geomancy luopan and Indi/Geo indicators",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Rune Fencer runes display",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Dragoon wyvern and BST jug pets",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ninjutsu tool consumption and Dancer steps",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield entry: Burning Circle menu, time limit and records",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "content",
+   "scenario": "Level cap and support job restriction lines",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "content",
+   "scenario": "Dynamis, Abyssea, Voidwatch and Ambuscade entry points",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "content",
+   "scenario": "Reives, Ballista and Monstrosity entry points",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "content",
+   "scenario": "Seasonal event NPCs, Mog Bonanza and Login Campaign",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow, Magian trials, Synergy and augmentation NPCs",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "transport",
+   "scenario": "Warp, Escape, Retrace, Recall and outpost teleports",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "combat",
+   "scenario": "Tractor prompt and move",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "craft",
+   "scenario": "Chocobo digging",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "craft",
+   "scenario": "Logging, mining and harvesting points",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "craft",
+   "scenario": "Clamming",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "craft",
+   "scenario": "Desynthesis and skill-up lines",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Rent-a-Room and Moghancement line",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mannequins",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "status",
+   "scenario": "Level up and limit break: lines, effect and capped EXP",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.23",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "status",
+   "scenario": "Fame and title change lines",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.23",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search comment editing, seek-party flag, mentor and new-player icons",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.7",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "audio",
+   "scenario": "Footsteps, menu sounds, battle sounds and voices",
+   "status": "unverified",
+   "bead": "kuluu-next-zm81",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse click targeting, camera drag and scroll-wheel zoom",
+   "status": "unverified",
+   "bead": "kuluu-next-lg9",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad mapping and key assignment page",
+   "status": "unverified",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
   }
  ]
 }
