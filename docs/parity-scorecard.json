@@ -4145,7 +4145,7 @@
   },
   {
    "family": "combat",
-   "scenario": "Defeat: timer expiry, Reraise prompt, Raise and EXP loss lines",
+   "scenario": "Defeat: timer expiry, Reraise prompt and EXP loss lines",
    "status": "unverified",
    "bead": "kuluu-next-ewrr",
    "evidence": "none"
@@ -5507,6 +5507,55 @@
    "status": "different",
    "bead": "kuluu-next-g625",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-k"
+  },
+  {
+   "family": "combat",
+   "scenario": "Raise: Revival prompt 'Allow yourself to be revived?' and help text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-h vs nat-sh54b/rs-o.png"
+  },
+  {
+   "family": "combat",
+   "scenario": "Raise: accept revives with low HP and the weakness icon",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-j, nat-sh54b/rs-p.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Weakness icon: remaining time under the icon",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-j vs rs-p"
+  },
+  {
+   "family": "combat",
+   "scenario": "Other player: lies down at each defeat and stands after revival",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-m, rs-n"
+  },
+  {
+   "family": "combat",
+   "scenario": "Other player: nameplate colour and position after revival",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-j"
+  },
+  {
+   "family": "combat",
+   "scenario": "Caster: cast line and target box while casting Raise by name",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-g, rs-h"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Server-side cursor target cleared when the HUD shows no target (Kuluu-only contract)",
+   "status": "different",
+   "bead": "kuluu-next-dl34",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; !hp 0 acted on the earlier spell target"
   }
  ]
 }
