@@ -242,8 +242,9 @@ pub(super) fn handle_trophy_list(
     // isOldItem) where the client reads it as the local player's lot/pass
     // state. Both readings agree that a non-zero Entry is not a fresh drop, so
     // gate the announcement on it and the pool replay a party member gets on
-    // zone-in stays silent.
-    if t.entry == TrophyEntryKind::None {
+    // zone-in stays silent. An item with no known dropper (a GM-added item)
+    // prints nothing in the reference.
+    if t.entry == TrophyEntryKind::None && !dropper.is_empty() {
         let mut params = SysMesParams::default();
         params.items[0] = Some(&log_name);
         let index = if t.is_container {

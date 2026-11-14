@@ -467,6 +467,10 @@ pub(super) fn confirm_menu_at_cursor(
                 });
                 return None;
             }
+            if let A::TreasureSlot { slot, item_no } = action {
+                stack.push(MenuKind::TreasureAction { slot, item_no });
+                return None;
+            }
             if let A::KeyItemCategory { section } = action {
                 stack.push(MenuKind::KeyItems { section });
                 return None;
@@ -513,6 +517,12 @@ pub(super) fn confirm_menu_at_cursor(
         return None;
     }
     if let MenuKind::KeyItemDetail { .. } = kind {
+        return None;
+    }
+    if let MenuKind::TreasureAction { slot, item_no } = kind {
+        treasure_decision(slot, item_no, label, cmd_tx, scene_state);
+        // Each decision, refused or sent, closes the decision window.
+        stack.pop();
         return None;
     }
     if let MenuKind::ItemDropConfirm {
@@ -1312,6 +1322,44 @@ pub(super) fn handle_menu_key(
         };
     }
     None
+}
+
+
+/// Sends the Cast Lot or Pass request for pool `slot`, unless the slot no
+/// longer holds `item_no`. A refused lot prints its reason and sends nothing.
+fn treasure_decision(
+    slot: u8,
+    item_no: u16,
+    label: &str,
+    cmd_tx: &Sender<AgentCommand>,
+    scene_state: &mut SceneState,
+) {
+    use kuluu_render::hud::menu::{treasure_lot_slot, TREASURE_CAST_LOT, TREASURE_PASS};
+    let snap = &scene_state.snapshot;
+    let current = snap
+        .treasure_pool
+        .iter()
+        .any(|s| s.slot == slot && s.item_id == item_no);
+    if !current {
+        return;
+    }
+    let cmd = match label {
+        TREASURE_CAST_LOT => match treasure_lot_slot(snap, item_no) {
+            Ok(inventory_slot) => AgentCommand::TreasureLot {
+                slot,
+                inventory_slot,
+            },
+            Err(refusal) => {
+                push_system_chat_line(scene_state, refusal.text().to_string());
+                return;
+            }
+        },
+        TREASURE_PASS => AgentCommand::TreasurePass { slot },
+        _ => return,
+    };
+    if let Err(e) = cmd_tx.try_send(cmd) {
+        push_system_chat_line(scene_state, format!("[menu] treasure dispatch dropped: {e}"));
+    }
 }
 
 #[cfg(test)]

@@ -88,9 +88,10 @@ pub enum WorldCommand {
     Fish,
     Dig,
     Dismount,
+    Treasure,
 }
 impl WorldCommand {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::Chat,
         Self::Magic,
         Self::Abilities,
@@ -105,6 +106,7 @@ impl WorldCommand {
         Self::Fish,
         Self::Dig,
         Self::Dismount,
+        Self::Treasure,
     ];
     /// The list with no target.
     pub const UNTARGETED: [Self; 5] = [
@@ -136,6 +138,7 @@ impl WorldCommand {
             Self::Fish => "Fish",
             Self::Dig => "Dig",
             Self::Dismount => "Dismount",
+            Self::Treasure => "Treasure",
         }
     }
     /// The help line for the row in `context`. Open has none.
@@ -160,6 +163,7 @@ impl WorldCommand {
             Self::Fish => WorldCommandsHelp::Fish,
             Self::Dig => WorldCommandsHelp::Dig,
             Self::Dismount => WorldCommandsHelp::Dismount,
+            Self::Treasure => WorldCommandsHelp::Treasure,
         })
     }
     /// Right on the row opens a list beside Commands.
@@ -253,6 +257,14 @@ pub fn command_rows(context: &CommandsContext) -> Vec<CommandRow> {
         .map(row)
         .to_vec(),
     };
+    // The reference shows Treasure after Items with an enemy targeted while
+    // the pool holds items. Other targets are not observed; they take the
+    // same place so that the pool stays reachable.
+    if context.treasure {
+        if let Some(at) = rows.iter().position(|row| row.command == C::Items) {
+            rows.insert(at + 1, row(C::Treasure));
+        }
+    }
     if context.can_fish {
         let at = rows
             .iter()
@@ -462,6 +474,7 @@ mod tests {
             in_range: true,
             engaged: false,
             can_fish: false,
+            treasure: false,
             mounted: false,
             chocobo: false,
             engaged_menu: None,
@@ -475,11 +488,11 @@ mod tests {
     #[test]
     fn rows_have_distinct_stable_ids() {
         let ids: Vec<_> = WorldCommand::ALL.iter().map(|row| row.id().0).collect();
-        assert_eq!(ids, (1..=14).collect::<Vec<_>>());
+        assert_eq!(ids, (1..=15).collect::<Vec<_>>());
         assert_eq!(WorldCommand::from_id(MenuRowId(1)), Some(WorldCommand::Chat));
         assert_eq!(WorldCommand::from_id(MenuRowId(5)), Some(WorldCommand::Items));
         assert!(WorldCommand::from_id(MenuRowId(0)).is_none());
-        assert!(WorldCommand::from_id(MenuRowId(15)).is_none());
+        assert!(WorldCommand::from_id(MenuRowId(16)).is_none());
     }
 
     /// The lists docs/quick-commands-observations.json records.
@@ -586,6 +599,29 @@ mod tests {
             commands_of(&riding(Kind::Pc, true)),
             commands_of(&context(Kind::Pc))
         );
+    }
+
+    #[test]
+    fn a_full_treasure_pool_adds_its_row_after_items() {
+        use CommandsTargetKind as Kind;
+        use WorldCommand as C;
+        let mut on_mob = context(Kind::Mob);
+        on_mob.treasure = true;
+        assert_eq!(
+            commands_of(&on_mob),
+            [
+                C::Attack,
+                C::Magic,
+                C::Abilities,
+                C::Trust,
+                C::Items,
+                C::Treasure,
+                C::Check
+            ]
+        );
+        let mut untargeted = context(Kind::None);
+        untargeted.treasure = true;
+        assert_eq!(commands_of(&untargeted).last(), Some(&C::Treasure));
     }
 
     #[test]

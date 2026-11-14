@@ -623,7 +623,8 @@ fn run_context_command(
         | WorldCommand::Magic
         | WorldCommand::Abilities
         | WorldCommand::Trust
-        | WorldCommand::Items => None,
+        | WorldCommand::Items
+        | WorldCommand::Treasure => None,
     }
 }
 
@@ -861,6 +862,7 @@ fn effects(
                     stack.push(MenuKind::Items);
                 }
             }
+            WorldCommand::Treasure => stack.push(MenuKind::TreasurePool),
             _ => {
                 if let Some(next) = run_context_command(command, stack, &mut scene, &mut writers) {
                     *mode = next;

@@ -189,6 +189,12 @@ pub enum DynamicMenuAction {
     Emote {
         emote_id: u8,
     },
+
+    /// Treasure Pool row: opens Cast Lot / Pass for this pool slot.
+    TreasureSlot {
+        slot: u8,
+        item_no: u16,
+    },
 }
 
 impl DynamicMenuAction {
@@ -202,7 +208,8 @@ impl DynamicMenuAction {
             | DynamicMenuAction::OpenItemAction { item_no, .. }
             | DynamicMenuAction::DropItem { item_no, .. }
             | DynamicMenuAction::EquipItem { item_no, .. }
-            | DynamicMenuAction::SelectEquipmentItem { item_no, .. } => Some(item_no),
+            | DynamicMenuAction::SelectEquipmentItem { item_no, .. }
+            | DynamicMenuAction::TreasureSlot { item_no, .. } => Some(item_no),
             _ => None,
         }
     }
@@ -537,6 +544,7 @@ pub fn is_dynamic(kind: MenuKind) -> bool {
             | MenuKind::KeyItemCategories
             | MenuKind::KeyItems { .. }
             | MenuKind::UsableItems
+            | MenuKind::TreasurePool
             | MenuKind::ItemAction { .. }
             | MenuKind::EquipSlot(_)
             | MenuKind::EquipInventory
@@ -565,6 +573,7 @@ pub fn list_page_rows(kind: MenuKind) -> usize {
     match kind {
         MenuKind::Items
         | MenuKind::UsableItems
+        | MenuKind::TreasurePool
         | MenuKind::EquipSlot(_)
         | MenuKind::EquipInventory => crate::hud::list_view::LIST_ROWS,
         _ => DYNAMIC_VISIBLE_ROWS,
@@ -681,6 +690,7 @@ fn empty_dynamic_hint(kind: MenuKind) -> &'static str {
         MenuKind::Items => "(bag empty)",
         MenuKind::KeyItems { .. } => KEY_ITEMS_EMPTY,
         MenuKind::UsableItems => "(no usable items)",
+        MenuKind::TreasurePool => "(no treasure)",
         MenuKind::ItemAction { .. } => "(item no longer in this bag)",
         MenuKind::EquipSlot(_) => "(no equippable items for this slot)",
         MenuKind::EquipInventory => "(no equipment in this storage)",
@@ -721,6 +731,8 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Items => ITEMS_ENTRIES_STUB,
         MenuKind::KeyItemCategories | MenuKind::KeyItems { .. } => &[],
         MenuKind::UsableItems => &[],
+        MenuKind::TreasurePool => &[],
+        MenuKind::TreasureAction { .. } => TREASURE_ACTION_ENTRIES,
 
         MenuKind::Equipment => EQUIPMENT_ENTRIES,
 
@@ -773,6 +785,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::Items => "Items",
         MenuKind::KeyItemCategories | MenuKind::KeyItems { .. } => "Key Items",
         MenuKind::UsableItems => "Items",
+        MenuKind::TreasurePool | MenuKind::TreasureAction { .. } => TREASURE_POOL_TITLE,
         MenuKind::ItemAction { .. } => "Item",
         MenuKind::ItemDropConfirm { .. } => "Drop",
         MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => "Key Items",
@@ -838,6 +851,7 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
             | MenuKind::EquipInventory
             | MenuKind::Items
             | MenuKind::UsableItems
+            | MenuKind::TreasurePool
             | MenuKind::Map
             | MenuKind::Currencies { .. }
             | MenuKind::MacroEditor { .. }
@@ -1095,6 +1109,7 @@ pub fn refresh_dynamic_menu_rows(
         MenuKind::KeyItems { section } => key_item_rows(snap, key_item_texts.as_deref(), section),
         MenuKind::EmoteList => emote_rows(snap),
         MenuKind::UsableItems => usable_item_rows(snap),
+        MenuKind::TreasurePool => treasure_pool_rows(snap),
         MenuKind::ItemAction {
             container,
             index,
@@ -1221,6 +1236,7 @@ fn order_dynamic_rows(kind: MenuKind, rows: &mut [DynamicMenuRow]) {
         // open question, bead kuluu-h7x retail_unknowns). Emotes keep the
         // scraped-table (id) order.
         MenuKind::Items
+        | MenuKind::TreasurePool
         | MenuKind::ItemAction { .. }
         | MenuKind::KeyItemCategories
         | MenuKind::KeyItems { .. }
@@ -1424,6 +1440,68 @@ pub fn usable_item_rows(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<DynamicMenu
         .collect();
     order_dynamic_rows(MenuKind::UsableItems, &mut rows);
     rows
+}
+
+pub const TREASURE_POOL_TITLE: &str = "Treasure Pool";
+
+pub const TREASURE_CAST_LOT: &str = "Cast Lot";
+
+pub const TREASURE_PASS: &str = "Pass";
+
+/// The pool slot's decision rows, in the reference order.
+pub const TREASURE_ACTION_ENTRIES: &[&str] = &[TREASURE_CAST_LOT, TREASURE_PASS];
+
+/// One row per occupied pool slot, in slot order. Empty slots draw no row;
+/// the window still draws their empty icon boxes.
+pub fn treasure_pool_rows(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<DynamicMenuRow> {
+    let mut slots: Vec<&kuluu_snapshot::TreasurePoolSlot> = snap.treasure_pool.iter().collect();
+    slots.sort_by_key(|s| s.slot);
+    slots
+        .into_iter()
+        .map(|s| DynamicMenuRow {
+            label: s.item_name.clone(),
+            action: DynamicMenuAction::TreasureSlot {
+                slot: s.slot,
+                item_no: s.item_id,
+            },
+        })
+        .collect()
+}
+
+/// Why the client refuses a lot without sending it. The texts are entries
+/// 126 and 125 of the install's refusal table (`ERROR_MESSAGE_FILE_ID`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LotRefusal {
+    AlreadyHeld,
+    InventoryFull,
+}
+
+impl LotRefusal {
+    pub fn text(self) -> &'static str {
+        match self {
+            Self::AlreadyHeld => "You can only hold one item of this type.",
+            Self::InventoryFull => "You cannot cast lots. Your inventory is full.",
+        }
+    }
+}
+
+/// The main-bag slot a lot on `item_no` names: the lowest empty slot from 1.
+/// A Rare item already in the bag is refused first. A partial stack of the
+/// same item does not count as space (docs/feature-census-treasure.json).
+pub fn treasure_lot_slot(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    item_no: u16,
+) -> Result<u8, LotRefusal> {
+    let bag = snap.container(ffxi_proto::map::container::LOC_INVENTORY);
+    let items = bag.map(|b| b.items.as_slice()).unwrap_or_default();
+    let rare = ffxi_vocab::item_flags::lookup(item_no) & ffxi_vocab::item_flags::RARE != 0;
+    if rare && items.iter().any(|it| it.item_no == item_no) {
+        return Err(LotRefusal::AlreadyHeld);
+    }
+    let capacity = bag.map_or(0, |b| b.capacity);
+    (1..=capacity.min(u16::from(u8::MAX)) as u8)
+        .find(|slot| !items.iter().any(|it| it.index == *slot))
+        .ok_or(LotRefusal::InventoryFull)
 }
 
 /// Whether the quick-menu "Items" entry should be enabled at all.
@@ -3573,6 +3651,75 @@ mod tests {
         let safe = slot_snapshot(c::LOC_MOGSAFE, 4112, false);
         assert!(usable_item_rows(&safe).is_empty());
         assert!(!any_usable_item(&safe));
+    }
+
+    fn bag(capacity: u16, items: &[(u8, u16)]) -> kuluu_snapshot::SceneSnapshot {
+        use ffxi_proto::map::container as c;
+        let mut snap = kuluu_snapshot::SceneSnapshot::default();
+        snap.containers.push(kuluu_snapshot::ContainerView {
+            id: c::LOC_INVENTORY,
+            capacity,
+            items: items
+                .iter()
+                .map(|&(index, item_no)| kuluu_snapshot::InventoryItem {
+                    container: c::LOC_INVENTORY,
+                    index,
+                    item_no,
+                    quantity: 1,
+                    locked: false,
+                    unselectable: false,
+                    charges_remaining: None,
+                    next_use_vana_ts: None,
+                    use_delay_end_vana_ts: None,
+                    ready: None,
+                })
+                .collect(),
+        });
+        snap
+    }
+
+    #[test]
+    fn a_lot_names_the_lowest_empty_bag_slot_or_refuses() {
+        // Slot 0 is gil; 1 and 2 are taken, so the lot names 3.
+        let snap = bag(5, &[(0, 65535), (1, 4358), (2, 16534)]);
+        assert_eq!(treasure_lot_slot(&snap, 4358), Ok(3));
+        let full = bag(2, &[(1, 4358), (2, 16534)]);
+        assert_eq!(
+            treasure_lot_slot(&full, 4358),
+            Err(LotRefusal::InventoryFull),
+            "a partial stack is not space"
+        );
+        let rare = (1..u16::MAX)
+            .find(|&id| ffxi_vocab::item_flags::lookup(id) & ffxi_vocab::item_flags::RARE != 0)
+            .expect("the item table names a Rare item");
+        let held = bag(5, &[(1, rare)]);
+        assert_eq!(
+            treasure_lot_slot(&held, rare),
+            Err(LotRefusal::AlreadyHeld)
+        );
+    }
+
+    #[test]
+    fn pool_rows_follow_slot_order_and_carry_the_item() {
+        let mut snap = kuluu_snapshot::SceneSnapshot::default();
+        for (slot, item_id, name) in [(3, 4358, "Hare Meat"), (0, 856, "Rabbit Hide")] {
+            snap.treasure_pool.push(kuluu_snapshot::TreasurePoolSlot {
+                slot,
+                item_id,
+                item_name: name.into(),
+                ..Default::default()
+            });
+        }
+        let rows = treasure_pool_rows(&snap);
+        assert_eq!(rows[0].label, "Rabbit Hide");
+        assert_eq!(rows[1].action.item_no(), Some(4358));
+        assert_eq!(
+            rows[1].action,
+            DynamicMenuAction::TreasureSlot {
+                slot: 3,
+                item_no: 4358
+            }
+        );
     }
 }
 

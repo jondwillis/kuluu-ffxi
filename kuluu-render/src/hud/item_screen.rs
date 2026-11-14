@@ -41,6 +41,12 @@ pub const OPTIONS_TITLE: &str = "Options";
 
 pub const OPTIONS_SORT_LABEL: &str = "Sort";
 
+/// The pool window's Option box: "+ : Spoils Options" above a Done row.
+/// Neither row's action is observed; both are drawn only.
+const TREASURE_OPTIONS_TITLE: &str = "Option";
+const TREASURE_OPTIONS_LABEL: &str = "Spoils Options";
+const TREASURE_DONE: &str = "Done";
+
 /// The bag the Items window shows, an LSB CONTAINER_ID. Set by the Mog Menu
 /// storage rows and cycled from the window itself.
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -316,18 +322,22 @@ pub(crate) struct BagTabText(usize);
 
 /// Which list the item window is showing. Inventory is the full main-menu bag
 /// browser (tabs + options + per-item submenu on select); Usable is the action
-/// ring's cross-container "Items" list (no tabs, no options, use-on-select).
+/// ring's cross-container "Items" list (no tabs, no options, use-on-select);
+/// Treasure is the party's treasure pool (Option box, Cast Lot / Pass submenu).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum ItemScreenMode {
     Inventory,
     Usable,
+    Treasure,
 }
 
 /// Levels that stack on top of the list while retail keeps it on screen.
 pub fn is_item_submenu(kind: MenuKind) -> bool {
     matches!(
         kind,
-        MenuKind::ItemAction { .. } | MenuKind::ItemDropConfirm { .. }
+        MenuKind::ItemAction { .. }
+            | MenuKind::ItemDropConfirm { .. }
+            | MenuKind::TreasureAction { .. }
     )
 }
 
@@ -339,7 +349,12 @@ pub fn item_list_level(stack: &MenuStack) -> Option<&MenuLevel> {
         .iter()
         .rev()
         .find(|l| !is_item_submenu(l.kind))
-        .filter(|l| matches!(l.kind, MenuKind::Items | MenuKind::UsableItems))
+        .filter(|l| {
+            matches!(
+                l.kind,
+                MenuKind::Items | MenuKind::UsableItems | MenuKind::TreasurePool
+            )
+        })
 }
 
 pub(crate) fn item_screen_mode(mode: &InputMode) -> Option<ItemScreenMode> {
@@ -349,6 +364,7 @@ pub(crate) fn item_screen_mode(mode: &InputMode) -> Option<ItemScreenMode> {
     match item_list_level(stack)?.kind {
         MenuKind::Items => Some(ItemScreenMode::Inventory),
         MenuKind::UsableItems => Some(ItemScreenMode::Usable),
+        MenuKind::TreasurePool => Some(ItemScreenMode::Treasure),
         _ => None,
     }
 }
@@ -384,6 +400,7 @@ pub(crate) fn list_rows(
     match mode {
         ItemScreenMode::Inventory => menu::inventory_rows(snap, bag, &sort.order),
         ItemScreenMode::Usable => menu::usable_item_rows(snap),
+        ItemScreenMode::Treasure => menu::treasure_pool_rows(snap),
     }
 }
 
@@ -715,7 +732,10 @@ pub(crate) fn update_item_screen_layout(
     if let Ok(mut node) = cluster_q.single_mut() {
         set_display(&mut node, !open && !map_open);
     }
-    let options_visible = screen_mode == Some(ItemScreenMode::Inventory) && !submenu_open(&mode);
+    let options_visible = matches!(
+        screen_mode,
+        Some(ItemScreenMode::Inventory | ItemScreenMode::Treasure)
+    ) && !submenu_open(&mode);
     if let Ok(mut node) = options_q.single_mut() {
         set_display(&mut node, options_visible);
     }
@@ -774,9 +794,12 @@ pub(crate) fn update_item_screen(
     }
 
     let mut rows = list_rows(snap, screen_mode, active_bag.0, &sort);
-    // The bag lists items by their DAT menu name ("Adventurer Cpn.";
-    // zdd15-detail frame 04). The Usable list is unobserved.
-    if matches!(screen_mode, ItemScreenMode::Inventory) {
+    // The bag and the pool list items by their DAT menu name ("Adventurer
+    // Cpn."; the pool shows "Hare Meat"). The Usable list is unobserved.
+    if matches!(
+        screen_mode,
+        ItemScreenMode::Inventory | ItemScreenMode::Treasure
+    ) {
         if let Some(table) = icon_cache.table(&dat_root) {
             for row in &mut rows {
                 let dat_name = row
@@ -812,6 +835,17 @@ pub(crate) fn update_item_screen(
         .iter()
         .map(|slot| slot.is_some_and(|it| item_ui::is_equipped(it, snap)))
         .collect();
+    // A slot the player has cast lots on draws its name orange.
+    let lotted: Vec<bool> = rows
+        .iter()
+        .map(|row| match row.action {
+            menu::DynamicMenuAction::TreasureSlot { slot, .. } => snap
+                .treasure_pool
+                .iter()
+                .any(|s| s.slot == slot && s.own_entry == kuluu_snapshot::TreasureEntry::Lotted),
+            _ => false,
+        })
+        .collect();
     let count_labels: Vec<Option<String>> = slots
         .iter()
         .map(|slot| slot.and_then(|it| stack_count_label(it.item_no, it.quantity)))
@@ -844,9 +878,13 @@ pub(crate) fn update_item_screen(
     }
     let title_size =
         crate::ui_font::fit_mono_font_size(&detail_name, DETAIL_FONT_PX, 10.0, title_width);
+    let pane_label = match screen_mode {
+        ItemScreenMode::Treasure => TREASURE_OPTIONS_LABEL,
+        _ => OPTIONS_SORT_LABEL,
+    };
     let sort_label = match bindings.key_label(crate::keybinds::Action::SelectActiveWindow) {
-        Some(label) => format!("{label} :{OPTIONS_SORT_LABEL}"),
-        None => OPTIONS_SORT_LABEL.to_string(),
+        Some(label) => format!("{label} :{pane_label}"),
+        None => pane_label.to_string(),
     };
 
     let list_focused = matches!(*focus, ItemMenuFocus::List | ItemMenuFocus::Move { .. });
@@ -877,6 +915,8 @@ pub(crate) fn update_item_screen(
             &focus,
             &unusable,
             &equipped,
+            &lotted,
+            screen_mode,
         );
         set_display(&mut node, value.visible);
         if value.visible && **text != value.text {
@@ -973,13 +1013,16 @@ fn role_value(
     focus: &ItemMenuFocus,
     unusable: &[bool],
     equipped: &[bool],
+    lotted: &[bool],
+    screen_mode: ItemScreenMode,
 ) -> RoleValue {
     let total = rows.len();
+    let treasure = screen_mode == ItemScreenMode::Treasure;
     match role {
         ItemRole::ListRowText(i) => {
             let list_idx = start + i;
             if total == 0 {
-                return if i == 0 {
+                return if i == 0 && !treasure {
                     plain("(inventory empty)".to_string(), theme::MUTED)
                 } else {
                     hidden()
@@ -995,7 +1038,7 @@ fn role_value(
                     };
                     // The row bar marks the cursor; text keeps its colour, and
                     // worn rows stay green (zdd15 frame 06).
-                    let color = if picked {
+                    let color = if picked || lotted.get(list_idx) == Some(&true) {
                         PICKED
                     } else if equipped.get(list_idx) == Some(&true) {
                         item_ui::EQUIPPED
@@ -1024,6 +1067,12 @@ fn role_value(
             Some(line) => plain(line.clone(), theme::TEXT),
             None => hidden(),
         },
+        ItemRole::OptionsTitle if treasure => plain(TREASURE_OPTIONS_TITLE.to_string(), theme::TITLE),
+        ItemRole::OptionsSortLabel if treasure => plain(sort_label.to_string(), theme::MUTED),
+        ItemRole::OptionsRow(0) if treasure => plain(TREASURE_DONE.to_string(), theme::TEXT),
+        ItemRole::OptionsRow(_) | ItemRole::ConfirmTitle | ItemRole::ConfirmRow(_) if treasure => {
+            hidden()
+        }
         ItemRole::OptionsTitle => plain(OPTIONS_TITLE.to_string(), theme::TITLE),
         ItemRole::OptionsSortLabel => plain(sort_label.to_string(), theme::MUTED),
         // Retail paints Auto / Manual / Recycle Bin identically whichever
@@ -1355,6 +1404,8 @@ mod tests {
                 &ItemMenuFocus::List,
                 &[false, false],
                 equipped,
+                &[false, false],
+                ItemScreenMode::Inventory,
             )
         };
         let cursor = value(0, &[false, false]);
@@ -1364,6 +1415,52 @@ mod tests {
         assert!(
             !value(2, &[false, false]).visible,
             "empty rows carry no text"
+        );
+    }
+
+    #[test]
+    fn pool_rows_turn_orange_after_a_lot_and_the_option_box_reads_spoils() {
+        let rows = [
+            DynamicMenuRow {
+                label: "Rabbit Hide".into(),
+                action: menu::DynamicMenuAction::TreasureSlot {
+                    slot: 0,
+                    item_no: 856,
+                },
+            },
+            DynamicMenuRow {
+                label: "Hare Meat".into(),
+                action: menu::DynamicMenuAction::TreasureSlot {
+                    slot: 1,
+                    item_no: 4358,
+                },
+            },
+        ];
+        let value = |role, rows: &[DynamicMenuRow]| {
+            role_value(
+                role,
+                rows,
+                &[None, None],
+                0,
+                0,
+                "",
+                &[],
+                "+ :Spoils Options",
+                &ItemMenuFocus::List,
+                &[false, false],
+                &[false, false],
+                &[true, false],
+                ItemScreenMode::Treasure,
+            )
+        };
+        assert_eq!(value(ItemRole::ListRowText(0), &rows).color, PICKED);
+        assert_eq!(value(ItemRole::ListRowText(1), &rows).color, theme::TEXT);
+        assert_eq!(value(ItemRole::OptionsTitle, &rows).text, "Option");
+        assert_eq!(value(ItemRole::OptionsRow(0), &rows).text, "Done");
+        assert!(!value(ItemRole::OptionsRow(1), &rows).visible);
+        assert!(
+            !value(ItemRole::ListRowText(0), &[]).visible,
+            "an empty pool draws no placeholder text"
         );
     }
 

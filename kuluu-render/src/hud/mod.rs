@@ -79,6 +79,7 @@ pub mod status_ribbon;
 pub mod style;
 pub mod target_panel;
 pub mod trade;
+#[cfg(feature = "enhanced-treasure-list")]
 pub mod treasure_pool;
 pub mod typography;
 pub mod vana_clock;
@@ -468,8 +469,6 @@ impl Plugin for HudPlugin {
             menu::refresh_dynamic_menu_rows.before(menu::update_main_menu),
         );
 
-        app.add_systems(Update, treasure_pool::update_treasure_pool);
-
         app.init_resource::<currencies::CurrencyViewport>()
             .add_systems(
                 Update,
@@ -594,7 +593,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             self_fishing::spawn_fishing_hud,
             party_frame::spawn_party_frames,
             status_ribbon::spawn_status_ribbon,
-            treasure_pool::spawn_treasure_pool,
             mesh_debug::spawn_mesh_debug_hud,
             entity_hover_card::spawn_entity_hover_card,
         ),
@@ -608,6 +606,9 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
 
     #[cfg(feature = "enhanced-cast-bar")]
     app.add_systems(schedule.clone(), cast_bar::spawn_cast_bar);
+
+    #[cfg(feature = "enhanced-treasure-list")]
+    app.add_plugins(treasure_pool::TreasurePoolListPlugin::new(schedule.clone()));
 
     app.add_systems(
         schedule.clone(),

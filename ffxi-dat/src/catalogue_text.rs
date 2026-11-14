@@ -87,9 +87,11 @@ pub enum WorldCommandsHelp {
     Fish,
     Dig,
     Dismount,
+    /// The row shown while the party's treasure pool holds items.
+    Treasure,
 }
 impl WorldCommandsHelp {
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 17] = [
         Self::Chat,
         Self::ChatTell,
         Self::Magic,
@@ -106,6 +108,7 @@ impl WorldCommandsHelp {
         Self::Fish,
         Self::Dig,
         Self::Dismount,
+        Self::Treasure,
     ];
     fn index(self) -> u16 {
         match self {
@@ -127,6 +130,7 @@ impl WorldCommandsHelp {
             Self::Fish => 34,
             Self::Dig => 35,
             Self::Dismount => 36,
+            Self::Treasure => 27,
         }
     }
 }

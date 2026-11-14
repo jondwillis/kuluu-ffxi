@@ -235,6 +235,7 @@ mod tests {
             in_range: true,
             engaged: false,
             can_fish: false,
+            treasure: false,
             mounted: false,
             chocobo: false,
             engaged_menu: None,

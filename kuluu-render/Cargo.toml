@@ -31,6 +31,11 @@ enhanced-buff-timers = []
 # See docs/feature-census-october-cure.json; this feature does not implement that baseline surface.
 enhanced-cast-bar = []
 
+# Enhanced (non-retail): an always-visible treasure pool list at the lower
+# left. The reference shows the pool only in the window the Treasure command
+# opens.
+enhanced-treasure-list = []
+
 # Enhanced (non-retail) mob/pet HP readout on nameplates: the green bar under
 # the billboard plate plus the "{name} {pct}%" suffix in the UI plates. Retail
 # shows no mob HP; without this feature a persisted `mob_hp_under` can never

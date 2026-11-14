@@ -32,6 +32,8 @@ pub struct CommandsContext {
     pub engaged: bool,
     /// The fishing gate holds: idle, a rod equipped, and water in reach.
     pub can_fish: bool,
+    /// The party's treasure pool holds at least one item.
+    pub treasure: bool,
     pub mounted: bool,
     /// The mount is a chocobo, which can dig.
     pub chocobo: bool,
@@ -85,6 +87,7 @@ impl CommandsContext {
             in_range,
             engaged,
             can_fish,
+            treasure: !snapshot.treasure_pool.is_empty(),
             mounted: snapshot.self_mount.is_some(),
             chocobo: snapshot.self_mount.is_some_and(|mount| mount.is_chocobo()),
             engaged_menu: None,

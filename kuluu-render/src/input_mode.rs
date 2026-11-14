@@ -413,6 +413,17 @@ pub enum MenuKind {
         item_no: u16,
     },
 
+    /// The Treasure Pool window, opened from the target command menu's
+    /// Treasure row. Drawn by the item window in its pool mode.
+    TreasurePool,
+
+    /// Cast Lot / Pass for one pool slot. `item_no` is the item the row
+    /// showed; the decision is dropped if the slot now holds another item.
+    TreasureAction {
+        slot: u8,
+        item_no: u16,
+    },
+
     /// Yes/No step under the Item submenu's Drop row, cursor defaulting to No.
     /// Confirming sends c2s 0x028 ITEM_DUMP for the whole stack.
     /// vendor/server/src/map/packets/c2s/0x028_item_dump.cpp

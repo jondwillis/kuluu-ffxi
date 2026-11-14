@@ -1173,7 +1173,7 @@ fn sub_target_action_for(
         A::DropItem { .. } => None,
         A::EquipItem { .. } | A::SelectEquipmentItem { .. } => None,
         A::KeyItemCategory { .. } | A::KeyItem { .. } => None,
-        A::Emote { .. } => None,
+        A::Emote { .. } | A::TreasureSlot { .. } => None,
     }
 }
 
@@ -1696,7 +1696,7 @@ fn dispatch_dynamic_menu_action(
             return DynamicActionSubmission::NotSubmitted;
         }
         // Handled in confirm_menu_at_cursor (they push the next menu level).
-        A::KeyItemCategory { .. } | A::KeyItem { .. } => {
+        A::KeyItemCategory { .. } | A::KeyItem { .. } | A::TreasureSlot { .. } => {
             return DynamicActionSubmission::NotSubmitted;
         }
         A::EquipItem {

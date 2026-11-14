@@ -426,6 +426,16 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
             }
         }
         MenuKind::Items | MenuKind::UsableItems => "Select an item.".to_string(),
+        // Menu help entries 300-302 of the install's help table.
+        MenuKind::TreasurePool => "Cast lots on the treasure you want.".to_string(),
+        MenuKind::TreasureAction { .. } => match menu::entry_label(kind, cursor, dynamic) {
+            menu::TREASURE_CAST_LOT => "Cast lots to decide who receives this treasure.",
+            menu::TREASURE_PASS => {
+                "Forfeit claim on this treasure. Even if you cast lots on a treasure, you can still pass on it afterwards."
+            }
+            _ => "",
+        }
+        .to_string(),
         MenuKind::Magic => "Select a spell.".to_string(),
         MenuKind::Abilities => "Select an ability.".to_string(),
         // Blank on the category page and item lists (kuluu-next-zdd.4 frames

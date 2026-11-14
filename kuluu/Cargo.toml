@@ -68,6 +68,8 @@ enhanced-buff-tooltips = ["kuluu-render?/enhanced-buff-tooltips"]
 # See docs/feature-census-october-status-timer.json for the observed scope.
 enhanced-buff-timers = ["kuluu-render?/enhanced-buff-timers"]
 enhanced-cast-bar = ["kuluu-render?/enhanced-cast-bar"]
+# Enhanced (non-retail) always-visible treasure pool list. See kuluu-render.
+enhanced-treasure-list = ["kuluu-render?/enhanced-treasure-list"]
 # Enhanced (non-retail) mob/pet HP readout on nameplates: the green bar under
 # the billboard plate plus the "{name} {pct}%" suffix in the UI plates. Retail
 # shows no mob HP; without this feature a persisted `mob_hp_under` can never

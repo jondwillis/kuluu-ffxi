@@ -1,15 +1,40 @@
-//! The treasure pool panel: what is in the 10 pool slots, who is winning each,
-//! and whether this character has lotted or passed.
+//! Optional always-visible treasure pool list: the items in the ten pool
+//! slots, who is winning each, and whether this character has lotted or
+//! passed.
 //!
-//! Fed by s2c 0x0D2/0x0D3 (see `kuluu/src/session/treasure.rs`). Acting on
-//! a slot goes out as `//lot <slot>` or `//pass <slot>`; the row shows the slot
-//! index so the command has something to name.
+//! The reference opens no such list by itself; its pool window is the item
+//! window's pool mode, opened from the Treasure command. This list is an
+//! enhancement, built only with the `enhanced-treasure-list` feature.
+//!
+//! Fed by s2c 0x0D2/0x0D3 (see `kuluu-session/src/session/treasure.rs`).
 
+use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
 use kuluu_snapshot::{TreasureEntry, TreasurePoolSlot};
 
 use crate::hud::style::{self, theme};
 use crate::snapshot::SceneState;
+
+/// Draws the pool list at the lower left whenever the pool holds items.
+pub struct TreasurePoolListPlugin {
+    spawn_schedule: InternedScheduleLabel,
+}
+
+impl TreasurePoolListPlugin {
+    /// `schedule` spawns the list; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for TreasurePoolListPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(self.spawn_schedule, spawn_treasure_pool)
+            .add_systems(Update, update_treasure_pool);
+    }
+}
 
 /// `TREASUREPOOL_SIZE` (vendor/server/src/map/treasure_pool.h) — the panel
 /// pre-spawns one row per slot and hides the empty ones.
