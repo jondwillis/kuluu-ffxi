@@ -3319,10 +3319,10 @@
   },
   {
    "family": "world-render",
-   "scenario": "Elevators",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.31",
-   "evidence": "none (kuluu-next-f6s0.31)"
+   "scenario": "Lift: gate blocks until the deck arrives, boarding and descent rate",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; position log, 1.5 units/s in both"
   },
   {
    "family": "world-render",
@@ -5409,6 +5409,48 @@
    "status": "matched",
    "bead": null,
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; pairs/eq-a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift: standing height on the deck",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; -9.98 vs -9.40; pairs/el-l"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift: other player drawn on the deck",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; pairs/el-l"
+  },
+  {
+   "family": "camera",
+   "scenario": "Lift: chase camera kept during the ride",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; pairs/el-l; Kuluu top-down"
+  },
+  {
+   "family": "movement",
+   "scenario": "Sliding along a closed gate while pushing",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; side coordinate drifts in the reference only"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Switch-operated lifts and the up ride",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; not driven"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Metalworks: ground effect patch and smoke columns",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.4",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; crops of el-c"
   }
  ]
 }
