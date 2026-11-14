@@ -1768,12 +1768,6 @@ pub(super) fn update_main_menu(
     let focused = takes_input && stack.current().is_some_and(|level| level.kind == view.kind);
     let mut want = MenuList {
         focused,
-        // The reference right column draws its commands on pills; the
-        // key-item prompt and detail are text.
-        pills: !matches!(
-            view.kind,
-            MenuKind::KeyItemDetail { .. } | MenuKind::KeyItemExamine { .. }
-        ),
         ..default()
     };
     let mut selections: Vec<Option<MenuRowSelection>> = Vec::new();
@@ -2666,7 +2660,7 @@ mod tests {
             // A disabled row is dim under the cursor and keeps the pointer.
             assert!(
                 shown_rows(&mut app).iter().any(|row| row.label == label
-                    && row.color == style::theme::FAINT
+                    && row.color == style::theme::MUTED
                     && row.pointer),
                 "{label}"
             );

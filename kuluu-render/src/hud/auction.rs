@@ -1732,7 +1732,6 @@ pub fn filtered_listings(
 /// without the pointer.
 fn dock_list(dock: &DockView) -> MenuList {
     MenuList {
-        pills: false,
         question: None,
         rows: dock.rows.iter().map(MenuListRow::new).collect(),
         cursor: dock.cursor.or(dock.active_tab),
@@ -1742,7 +1741,6 @@ fn dock_list(dock: &DockView) -> MenuList {
 
 fn confirm_list(confirm: &ConfirmModel) -> MenuList {
     MenuList {
-        pills: false,
         question: (!confirm.text.is_empty()).then(|| confirm.text.clone()),
         rows: confirm.labels.into_iter().map(MenuListRow::new).collect(),
         cursor: Some(match confirm.cursor {

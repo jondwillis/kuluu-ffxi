@@ -132,7 +132,6 @@ fn set_display(node: &mut Node, want: Display) {
 
 fn list_of(view: &PaneView) -> MenuList {
     MenuList {
-        pills: false,
         question: view.question.clone(),
         rows: view
             .rows
@@ -397,7 +396,7 @@ mod tests {
     }
 
     #[test]
-    fn a_row_out_of_reach_is_faint_and_says_why() {
+    fn a_row_out_of_reach_is_muted_and_says_why() {
         let mut app = app();
         open(
             &mut app,
@@ -408,7 +407,7 @@ mod tests {
         );
         let rows = shown(&mut app, 0);
         let trade = rows.iter().find(|row| row.label == "Trade").unwrap();
-        assert_eq!(trade.color, theme::FAINT);
+        assert_eq!(trade.color, theme::MUTED);
         assert_eq!(trade.note.as_deref(), Some("Target out of range."));
         let check = rows.iter().find(|row| row.label == "Check").unwrap();
         assert_eq!(check.color, theme::TEXT);

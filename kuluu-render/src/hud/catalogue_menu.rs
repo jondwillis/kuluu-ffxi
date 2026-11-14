@@ -1254,7 +1254,7 @@ fn compatibility_options(
                 let focused = controls.is_some_and(|sort| sort.control_cursor == index);
                 button.with_children(|button| {
                     button
-                        .spawn(super::menu_list::pill_cell(true, focused))
+                        .spawn(super::menu_list::focus_cell(focused))
                         .with_child((
                             Text::new(*label),
                             style::text_font(super::menu_list::LABEL_SIZE),
