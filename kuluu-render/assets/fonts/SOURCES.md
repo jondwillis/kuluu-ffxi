@@ -8,4 +8,11 @@
 - SHA-256: `742097840c541870e8d6dc5c9b37bb1ceeea6c0dedd1d475faf903ef9df734b0`
 - License: [DejaVu-LICENSE.txt](DejaVu-LICENSE.txt), identical to the release license.
 
+`DejaVuSansCondensed-BoldOblique.ttf` is unmodified from the same release archive.
+
+- Archive path: `dejavu-fonts-ttf-2.37/ttf/DejaVuSansCondensed-BoldOblique.ttf`
+- SHA-256: `43f9fd6b77edf174553cf94857c77c63de7ddb0c6751fd1390e73223518e128f`
+- Archive SHA-256: `fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7`
+- Use: menu list labels.
+
 The existing `DejaVuSansMono.ttf` remains the default font for other interface text.

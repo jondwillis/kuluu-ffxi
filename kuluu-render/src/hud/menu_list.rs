@@ -19,12 +19,14 @@ use bevy::ui_widgets::Button;
 use super::chrome::{menu_frame, PanelChrome};
 use super::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
 use super::style::{self, theme, Length};
-use super::typography::CatalogueItalic;
+use super::typography::MenuLabelFace;
 
 /// Row pitch of every menu list.
 pub(super) const ROW_HEIGHT: Length = Length::points(16.0);
-/// Room at each row's left for the side pointer.
-const POINTER_ROOM: Length = Length::points(20.0);
+/// Room at each row's left before the focus bar. The side pointer hangs
+/// past it over the frame edge, as the reference pointer does, so the
+/// labels keep the reference pane width.
+const POINTER_ROOM: Length = Length::points(4.0);
 /// Room at each row's right, and between the parts of a row.
 pub(super) const ROW_END: Length = Length::points(6.0);
 pub(super) const LABEL_SIZE: Length = Length::points(12.0);
@@ -188,12 +190,12 @@ pub(super) fn spawn_slots(
             row.spawn((MenuCellCursor::Hidden, label_cell(), focus_fill(false)))
                 .with_children(|cell| {
                     menu_cell_art::spawn_pointer_anchor(cell);
-                    // The reference outlines its oblique labels, which keeps
-                    // them readable over a bright scene.
+                    // The reference outlines its labels, which keeps them
+                    // readable over a bright scene.
                     style::spawn_outlined(
                         cell,
                         Node::default(),
-                        (RowPart::Label, CatalogueItalic),
+                        (RowPart::Label, MenuLabelFace),
                         "",
                         LABEL_SIZE,
                         theme::TEXT,

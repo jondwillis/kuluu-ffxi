@@ -18,8 +18,20 @@ pub enum HudFace {
 #[derive(Component)]
 pub struct CatalogueItalic;
 
+/// The proportional bold oblique face of menu list labels.
+pub const MENU_FONT: &[u8] = include_bytes!("../../assets/fonts/DejaVuSansCondensed-BoldOblique.ttf");
+
+/// Menu list labels use [`MENU_FONT`]. The reference menus draw proportional
+/// bold oblique labels, and a narrow face keeps the longest command inside
+/// the reference pane width.
+#[derive(Component)]
+pub struct MenuLabelFace;
+
 #[derive(Resource, Default)]
 struct HudFont(Handle<Font>);
+
+#[derive(Resource, Default)]
+struct MenuFont(Handle<Font>);
 
 /// Finalize scoped font sources before UI text measurement and layout.
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
@@ -38,10 +50,14 @@ impl Plugin for HudTypographyPlugin {
             HudFace::Oblique => crate::entity_typography::OBLIQUE_FONT,
         };
         app.init_resource::<HudFont>()
+            .init_resource::<MenuFont>()
             .add_systems(
                 Startup,
-                move |mut fonts: ResMut<Assets<Font>>, mut face: ResMut<HudFont>| {
+                move |mut fonts: ResMut<Assets<Font>>,
+                      mut face: ResMut<HudFont>,
+                      mut menu: ResMut<MenuFont>| {
                     face.0 = fonts.add(Font::from_bytes(bytes.to_vec()));
+                    menu.0 = fonts.add(Font::from_bytes(MENU_FONT.to_vec()));
                 },
             )
             .add_systems(
@@ -71,6 +87,8 @@ type ItalicLabels = Or<(
 #[allow(clippy::too_many_arguments)]
 fn apply_role_fonts(
     face: Res<HudFont>,
+    menu: Res<MenuFont>,
+    menu_labels: Query<Entity, With<MenuLabelFace>>,
     entity_face: Option<Res<EntityNameFont>>,
     ui_face: Option<Res<UiFont>>,
     page: Option<Res<status_panel::StatusPageOpen>>,
@@ -126,6 +144,10 @@ fn apply_role_fonts(
     };
     for (entity, count_family) in &labels {
         select(entity, &italic, count_family);
+    }
+    let menu_face = FontSource::Handle(menu.0.clone());
+    for entity in &menu_labels {
+        select(entity, &menu_face, false);
     }
     for entity in &names {
         select(entity, &named, false);
