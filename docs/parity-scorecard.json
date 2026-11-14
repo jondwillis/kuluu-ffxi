@@ -6701,9 +6701,9 @@
   {
    "family": "map",
    "scenario": "Wide Scan list in a town: rows and order",
-   "status": "matched",
+   "status": "unverified",
    "bead": "",
-   "evidence": "kuluu-next-8nzq close evidence native-v250/v251; not re-driven here"
+   "evidence": "implementer trials native-v250/v251 on kuluu-next-8nzq; survey has not re-driven the pair"
   },
   {
    "family": "hud",
