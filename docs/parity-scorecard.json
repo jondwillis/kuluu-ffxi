@@ -2175,17 +2175,6 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Job-specific interfaces",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.25",
-   "evidence": "none",
-   "observation": {
-    "class": "merge",
-    "recipe": "Umbrella row; covered per job by Blue Magic (64), Automaton (65), Phantom Roll (66), Scholar (67), Geomancy (68), Rune Fencer (69), Dragoon/Ninjutsu (71)."
-   }
-  },
-  {
-   "family": "unsurveyed",
    "scenario": "Party Leader menu rows and order",
    "status": "matched",
    "bead": "kuluu-next-f6s0.26",
@@ -2242,17 +2231,6 @@
    "observation": {
     "class": "ready",
     "recipe": "!givels <player> <name> (givels.lua exists) to give a linkshell pearl; equip the pearl; /l chat. See fixture-linkshell-20261112.json."
-   }
-  },
-  {
-   "family": "unsurveyed",
-   "scenario": "Audio events",
-   "status": "unverified",
-   "bead": "kuluu-next-zm81",
-   "evidence": "none",
-   "observation": {
-    "class": "merge",
-    "recipe": "Duplicate of audio 'Footsteps, menu sounds, battle sounds and voices' (blocked-harness: no audio capture)."
    }
   },
   {
@@ -7545,17 +7523,6 @@
   },
   {
    "family": "jobs",
-   "scenario": "Dragoon wyvern and BST jug pets",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "merge",
-    "recipe": "Duplicate of 'BST, DRG, PUP and GEO pets, Stay and Heel, blood pact lists and timers' (unsurveyed)."
-   }
-  },
-  {
-   "family": "jobs",
    "scenario": "Ninjutsu tool consumption and Dancer steps",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.25",
@@ -7992,17 +7959,6 @@
    "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png",
    "reason_class": "needs-fix",
    "reason": "Bead kuluu-next-d9g records it as a defect: Match compass clock placement and entity distance fading."
-  },
-  {
-   "family": "world",
-   "scenario": "Rain and snow particles",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.39",
-   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png; Beaucedine blizzard: no particles in either client, haze bands in both",
-   "observation": {
-    "class": "merge",
-    "recipe": "Duplicate of world-render 'Weather particles: rain and snow' (same scenario, same recipe)."
-   }
   },
   {
    "family": "targeting",
