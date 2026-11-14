@@ -2579,8 +2579,8 @@
    "family": "mog-house",
    "scenario": "Item move to Mog Safe and back",
    "status": "unverified",
-   "bead": "kuluu-next-f6s0.24",
-   "evidence": "none"
+   "bead": "kuluu-next-f6s0.24.1",
+   "evidence": "Route observed in the reference (pairs q5, q6); the move itself was not carried out (kuluu-next-f6s0.24.1)"
   },
   {
    "family": "mog-house",
@@ -4964,10 +4964,10 @@
   },
   {
    "family": "mog-house",
-   "scenario": "Items list in the Mog House: one list, no container tabs",
+   "scenario": "Items list as a visitor in another Mog House: one list, no container tabs",
    "status": "different",
    "bead": "kuluu-next-zdd.37",
-   "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; pair mh4 (kuluu-next-zdd.37)"
+   "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; pair mh4 (kuluu-next-zdd.37); visitor state (moghouse staged to another id)"
   },
   {
    "family": "mog-house",
@@ -4978,10 +4978,38 @@
   },
   {
    "family": "mog-house",
-   "scenario": "Moogle nameplate and clock line without a map position",
+   "scenario": "Mog House: clock line without a map position",
    "status": "different",
    "bead": "kuluu-next-zdd.37",
-   "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; pair mh1 (kuluu-next-zdd.37)"
+   "evidence": "Survey trials ref-sh40 and nat-sh39, 2026-11-13, November build, Kuluu build ff679b40, own Mog House; pair q4; the Moogle nameplate shows in both as owner"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Main menu > Mog House list rows and help text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh40 and nat-sh39, 2026-11-13, November build, Kuluu build ff679b40, own Mog House; pair q4"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Storage: container list of 15 rows with dim states",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.1",
+   "evidence": "Survey trials ref-sh40 and nat-sh39, 2026-11-13, November build, Kuluu build ff679b40, own Mog House; pair q5 (kuluu-next-f6s0.24.1)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Safe: two-pane view, Options rows and Moogle line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.1",
+   "evidence": "Survey trials ref-sh40 and nat-sh39, 2026-11-13, November build, Kuluu build ff679b40, own Mog House; pair q6 (kuluu-next-f6s0.24.1)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visitor: Mog House row refused in another person's Mog House",
+   "status": "different",
+   "bead": "kuluu-next-zdd.37",
+   "evidence": "Survey trials ref-sh38 and nat-sh38, 2026-11-13; pair n5 (kuluu-next-zdd.37)"
   }
  ]
 }
