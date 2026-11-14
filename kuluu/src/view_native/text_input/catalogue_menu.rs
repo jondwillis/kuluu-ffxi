@@ -3373,7 +3373,6 @@ mod tests {
         app.insert_resource(kuluu_render::keybinds::Preset::Standard.bindings());
         app.add_plugins((MagicMenuPlugin, AbilityMenuPlugin))
             .add_message::<kuluu_render::hud::menu::MenuRowActivated>()
-            .add_message::<kuluu_render::hud::quick_action::QuickActionActivated>()
             .add_message::<kuluu_render::hud::item_detail::InventorySortRequested>()
             .add_systems(
                 Update,
@@ -4314,7 +4313,6 @@ mod tests {
         app.insert_resource(CommandTx(tx));
         app.add_plugins((MagicMenuPlugin, AbilityMenuPlugin))
             .add_message::<MenuRowActivated>()
-            .add_message::<kuluu_render::hud::quick_action::QuickActionActivated>()
             .add_message::<kuluu_render::hud::item_detail::InventorySortRequested>()
             .add_systems(
                 Update,
@@ -4512,7 +4510,6 @@ mod tests {
         app.insert_resource(CommandTx(tx));
         app.add_plugins((MagicMenuPlugin, AbilityMenuPlugin))
             .add_message::<MenuRowActivated>()
-            .add_message::<kuluu_render::hud::quick_action::QuickActionActivated>()
             .add_message::<kuluu_render::hud::item_detail::InventorySortRequested>()
             .add_systems(
                 Update,
@@ -4592,9 +4589,6 @@ mod tests {
                 slot: 0,
                 provider: Some(selected),
             });
-        app.world_mut()
-            .resource_mut::<Messages<kuluu_render::hud::quick_action::QuickActionActivated>>()
-            .write(kuluu_render::hud::quick_action::QuickActionActivated { slot: 0 });
         app.update();
         assert!(matches!(
             app.world().resource::<InputMode>(),

@@ -63,7 +63,6 @@ pub mod network_status;
 pub mod overlay;
 pub mod preparation_gauge;
 pub mod preparation_lifecycle;
-pub mod quick_action;
 mod quick_commands;
 pub mod stair_debug;
 // (roster mockup deleted — real party/self HUD is party_frame.rs)
@@ -398,7 +397,6 @@ impl Plugin for HudPlugin {
         app.add_message::<menu_navigation::MenuProviderHovered>();
         app.add_message::<item_detail::InventorySortRequested>();
         app.add_message::<dialog::DialogChoiceActivated>();
-        app.add_message::<quick_action::QuickActionActivated>();
 
         app.add_systems(
             Update,
@@ -407,7 +405,6 @@ impl Plugin for HudPlugin {
                 diagnostics::update_diagnostics,
                 chat_input::update_chat_input,
                 menu::update_main_menu.before(menu_list::MenuListSet),
-                quick_action::update_quick_action,
                 target_panel::update_target_panel_system,
                 (
                     diagnostics::update_fps_system,
@@ -538,8 +535,6 @@ impl Plugin for HudPlugin {
                 item_screen::bag_tab_mouse_system,
                 dialog::dialog_mouse_hover_system,
                 dialog::dialog_mouse_click_system,
-                quick_action::quick_action_mouse_hover_system,
-                quick_action::quick_action_mouse_click_system,
             ),
         );
 
@@ -596,7 +591,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             spawn_bottom_left_stack,
             diagnostics::spawn_diagnostics,
             menu::spawn_main_menu,
-            quick_action::spawn_quick_action,
             target_panel::spawn_target_panel,
             dialog::spawn_dialog_panel,
             self_fishing::spawn_fishing_hud,

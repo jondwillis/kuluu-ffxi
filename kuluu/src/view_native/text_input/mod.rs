@@ -8,7 +8,7 @@ use kuluu_render::dat_mzb::LoadMzbRequest;
 use kuluu_render::hud::chat_panel::{ActiveChatTab, ChatScroll};
 use kuluu_render::{
     Action, Bindings, ChatBuffer, ChatHistory, DialogCursor, InputMode, MenuKind, MenuStack,
-    Preset, QuickActionState, SceneState, Target,
+    Preset, SceneState, Target,
 };
 
 use super::debug_heights::DebugHeightsRequest;
@@ -479,19 +479,6 @@ pub(crate) fn text_input_system(
                     slash_writers.map_markers.reborrow(),
                     &slash_writers.map_view,
                     &slash_writers.change_map_catalog,
-                ) {
-                    *mode = next;
-                }
-            }
-            InputMode::QuickAction(qa) => {
-                if let Some(next) = handle_quick_action_key(
-                    &ev.logical_key,
-                    &bindings,
-                    qa,
-                    &mut scene_state,
-                    current_target,
-                    &entities,
-                    &cmd_tx.0,
                 ) {
                     *mode = next;
                 }
@@ -1816,38 +1803,6 @@ fn open_items_on_bag(
     InputMode::Menu(stack)
 }
 
-fn confirm_quick_action_at_cursor(
-    state: &QuickActionState,
-    scene_state: &mut SceneState,
-    target_id: Option<u32>,
-    entities: &[kuluu_snapshot::Entity],
-    cmd_tx: &Sender<AgentCommand>,
-) -> Option<InputMode> {
-    let label = kuluu_render::hud::quick_action::entry_label(state.has_target, state.cursor);
-    let target_ent = target_id.and_then(|id| entities.iter().find(|e| e.id == id));
-    match resolve_quick_action(label, target_ent) {
-        QuickActionDispatch::Command(cmd) => {
-            if let Err(e) = cmd_tx.try_send(cmd) {
-                push_system_chat_line(scene_state, format!("[quick] dispatch dropped: {e}"));
-            }
-            Some(InputMode::World)
-        }
-        QuickActionDispatch::SystemMessage(msg) => {
-            push_system_chat_line(scene_state, msg);
-            Some(InputMode::World)
-        }
-        QuickActionDispatch::NotImplemented(label) => {
-            push_system_chat_line(scene_state, format!("[quick] {label} — not implemented"));
-            Some(InputMode::World)
-        }
-        QuickActionDispatch::OpenMenu(kind) => {
-            let mut stack = MenuStack::root();
-            stack.push(kind);
-            Some(InputMode::Menu(stack))
-        }
-    }
-}
-
 /// The mouse-activation streams `mouse_nav_dispatch_system` consumes, bundled
 /// to stay inside Bevy's 16-parameter system limit.
 #[derive(SystemParam)]
@@ -1855,7 +1810,6 @@ pub struct MouseNavEvents<'w, 's> {
     pub menu: MessageReader<'w, 's, kuluu_render::hud::menu::MenuRowActivated>,
     pub provider_hover:
         MessageReader<'w, 's, kuluu_render::hud::menu_navigation::MenuProviderHovered>,
-    pub quick_action: MessageReader<'w, 's, kuluu_render::hud::quick_action::QuickActionActivated>,
     pub sort_req: MessageReader<'w, 's, kuluu_render::hud::item_detail::InventorySortRequested>,
 }
 
@@ -1871,7 +1825,6 @@ pub fn mouse_nav_dispatch_system(
     mut menu_writers: MenuConfirmWriters,
     dynamic_menu: Res<kuluu_render::hud::menu::DynamicMenu>,
 ) {
-    let entities = scene_state.snapshot.entities.clone();
     let current_target = target.id;
     let self_pos = scene_state.snapshot.self_pos.pos;
 
@@ -1912,25 +1865,6 @@ pub fn mouse_nav_dispatch_system(
                 &dynamic_menu,
                 current_target,
                 self_pos,
-            ) {
-                *mode = next;
-            }
-        }
-    }
-
-    for ev in events.quick_action.read() {
-        if let InputMode::QuickAction(state) = &mut *mode {
-            state.cursor = ev.slot;
-            let snapshot = QuickActionState {
-                cursor: state.cursor,
-                has_target: state.has_target,
-            };
-            if let Some(next) = confirm_quick_action_at_cursor(
-                &snapshot,
-                &mut scene_state,
-                current_target,
-                &entities,
-                &cmd_tx.0,
             ) {
                 *mode = next;
             }
@@ -2187,87 +2121,6 @@ fn grid_nav_choice(
         (1, false) => (cur + 1).min(max_index),
         _ => cur,
     }
-}
-
-#[derive(Debug, Clone, PartialEq)]
-enum QuickActionDispatch {
-    Command(AgentCommand),
-    SystemMessage(String),
-    NotImplemented(String),
-
-    OpenMenu(MenuKind),
-}
-
-fn resolve_quick_action(
-    label: &str,
-    target: Option<&kuluu_snapshot::Entity>,
-) -> QuickActionDispatch {
-    match label {
-        "Check" => match target {
-            Some(ent) => QuickActionDispatch::Command(AgentCommand::CheckTarget {
-                target_id: ent.id,
-                target_index: ent.act_index,
-                kind: CheckKind::Check,
-            }),
-            None => QuickActionDispatch::SystemMessage("[quick] Check: no target".into()),
-        },
-
-        "Attack" => match target {
-            Some(ent) => QuickActionDispatch::Command(AgentCommand::Action {
-                target_id: ent.id,
-                target_index: ent.act_index,
-                kind: ActionKind::Attack,
-            }),
-            None => QuickActionDispatch::SystemMessage("[quick] Attack: no target".into()),
-        },
-
-        "Talk" => match target {
-            Some(ent) => QuickActionDispatch::Command(AgentCommand::Action {
-                target_id: ent.id,
-                target_index: ent.act_index,
-                kind: ActionKind::Talk,
-            }),
-            None => QuickActionDispatch::SystemMessage("[quick] Talk: no target".into()),
-        },
-
-        "Magic" => QuickActionDispatch::OpenMenu(MenuKind::Magic),
-        "Abilities" => QuickActionDispatch::OpenMenu(MenuKind::Abilities),
-        "Items" => QuickActionDispatch::OpenMenu(MenuKind::Items),
-
-        other => QuickActionDispatch::NotImplemented(other.to_string()),
-    }
-}
-
-fn handle_quick_action_key(
-    key: &Key,
-    bindings: &Bindings,
-    state: &mut QuickActionState,
-    scene_state: &mut SceneState,
-    target_id: Option<u32>,
-    entities: &[kuluu_snapshot::Entity],
-    cmd_tx: &Sender<AgentCommand>,
-) -> Option<InputMode> {
-    let entry_count = kuluu_render::hud::quick_action::entry_count(state.has_target);
-    if bindings.matches_logical(Action::NavUp, key) {
-        state.cursor = if state.cursor == 0 {
-            entry_count.saturating_sub(1)
-        } else {
-            state.cursor - 1
-        };
-        return None;
-    }
-    if bindings.matches_logical(Action::NavDown, key) {
-        let next = state.cursor + 1;
-        state.cursor = if next >= entry_count { 0 } else { next };
-        return None;
-    }
-    if bindings.matches_logical(Action::NavConfirm, key) {
-        return confirm_quick_action_at_cursor(state, scene_state, target_id, entities, cmd_tx);
-    }
-    if bindings.matches_logical(Action::NavCancel, key) {
-        return Some(InputMode::World);
-    }
-    None
 }
 
 const CHAT_SCROLL_PAGE_ROWS: usize = 8;
@@ -2695,94 +2548,6 @@ mod equipment_identity_tests {
                 equip_slot: 0
             }
         ));
-    }
-}
-
-#[cfg(test)]
-mod quick_action_tests {
-    use super::*;
-    use kuluu_snapshot::{Entity as WireEntity, EntityKind, Vec3 as WireVec3};
-
-    fn target_ent(id: u32, act_index: u16) -> WireEntity {
-        WireEntity {
-            id,
-            act_index,
-            kind: EntityKind::Mob,
-            name: None,
-            pos: WireVec3 {
-                x: 0.0,
-                y: 0.0,
-                z: 0.0,
-            },
-            heading: 0,
-            hp_pct: None,
-            bt_target_id: 0,
-            name_vis: None,
-            face_target: 0,
-            position_update: None,
-            claim_id: 0,
-            speed: 0,
-            speed_base: 0,
-            look: None,
-            animation: 0,
-            animationsub: 0,
-            mount: None,
-            status: 0,
-            char_flags: Default::default(),
-            monstrosity: false,
-        }
-    }
-
-    #[test]
-    fn check_dispatches_check_target_with_basic_kind() {
-        let ent = target_ent(0x1234, 7);
-        let result = resolve_quick_action("Check", Some(&ent));
-        match result {
-            QuickActionDispatch::Command(AgentCommand::CheckTarget {
-                target_id,
-                target_index,
-                kind,
-            }) => {
-                assert_eq!(target_id, 0x1234);
-                assert_eq!(target_index, 7);
-                assert_eq!(kind, CheckKind::Check);
-            }
-            other => panic!("expected CheckTarget command, got {other:?}"),
-        }
-    }
-
-    #[test]
-    fn check_with_no_target_returns_system_message() {
-        let result = resolve_quick_action("Check", None);
-        match result {
-            QuickActionDispatch::SystemMessage(msg) => {
-                assert!(msg.to_lowercase().contains("no target"));
-            }
-            other => panic!("expected SystemMessage, got {other:?}"),
-        }
-    }
-
-    #[test]
-    fn unwired_entry_stays_not_implemented() {
-        let ent = target_ent(1, 1);
-        let result = resolve_quick_action("Macros", Some(&ent));
-        assert_eq!(result, QuickActionDispatch::NotImplemented("Macros".into()),);
-    }
-
-    #[test]
-    fn contextual_action_categories_open_their_menu() {
-        for (label, expected) in [
-            ("Magic", MenuKind::Magic),
-            ("Abilities", MenuKind::Abilities),
-            ("Items", MenuKind::Items),
-        ] {
-            let result = resolve_quick_action(label, None);
-            assert_eq!(
-                result,
-                QuickActionDispatch::OpenMenu(expected),
-                "{label} should open {expected:?}",
-            );
-        }
     }
 }
 

@@ -914,7 +914,6 @@ pub fn dispatch_target_change_system(
         *mode,
         InputMode::World
             | InputMode::Menu(_)
-            | InputMode::QuickAction(_)
             | InputMode::Trade
             | InputMode::PassiveCursor(_)
     ) {
@@ -1211,7 +1210,6 @@ pub fn dispatch_movement_system(
     let in_picker = matches!(
         *mode,
         InputMode::Menu(_)
-            | InputMode::QuickAction(_)
             | InputMode::Trade
             | InputMode::PassiveCursor(_)
     );

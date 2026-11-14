@@ -906,7 +906,6 @@ pub(super) mod fixture {
                 WorldCommandsPlugin,
                 super::super::chat::ChatInputPlugin,
             ))
-            .add_message::<kuluu_render::hud::quick_action::QuickActionActivated>()
             .add_message::<kuluu_render::hud::item_detail::InventorySortRequested>()
             .add_message::<kuluu_render::hud::trade::TradeRequest>()
             .add_systems(
@@ -1663,7 +1662,6 @@ mod tests {
                 WorldCommandsPlugin,
                 super::super::chat::ChatInputPlugin,
             ))
-            .add_message::<kuluu_render::hud::quick_action::QuickActionActivated>()
             .add_message::<kuluu_render::hud::item_detail::InventorySortRequested>()
             .add_systems(
                 Update,

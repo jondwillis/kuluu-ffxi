@@ -378,7 +378,6 @@ fn input_mode_name(mode: &kuluu_render::InputMode) -> &'static str {
         InputMode::World => "world",
         InputMode::Chat(_) => "chat",
         InputMode::Menu(_) => "menu",
-        InputMode::QuickAction(_) => "quick_action",
         InputMode::Trade => "trade",
         InputMode::Dialog(_) => "dialog",
         InputMode::PassiveCursor(_) => "passive_cursor",

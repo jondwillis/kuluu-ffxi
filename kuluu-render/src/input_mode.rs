@@ -11,8 +11,6 @@ pub enum InputMode {
 
     Menu(MenuStack),
 
-    QuickAction(QuickActionState),
-
     /// The trade pane is open and owns the keys. Its state lives in
     /// `hud::trade::TradeState`.
     Trade,
@@ -840,21 +838,6 @@ impl MenuStack {
     pub fn active_level_mut(&mut self) -> Option<&mut MenuLevel> {
         let idx = self.active_level_index();
         self.levels.get_mut(idx)
-    }
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct QuickActionState {
-    pub cursor: usize,
-    pub has_target: bool,
-}
-
-impl QuickActionState {
-    pub fn for_target(has_target: bool) -> Self {
-        Self {
-            cursor: 0,
-            has_target,
-        }
     }
 }
 

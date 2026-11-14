@@ -167,7 +167,7 @@ pub use graphics_settings::{
 pub use hud::{add_hud_spawners, HudPlugin};
 pub use input_mode::{
     ChatBuffer, ChatHistory, DialogCursor, InputMode, MenuKind, MenuLevel, MenuStack,
-    PassiveCursorFocus, PassiveCursorState, QuickActionState, CHAT_HISTORY_MAX, DIALOG_MAX_CHOICE,
+    PassiveCursorFocus, PassiveCursorState, CHAT_HISTORY_MAX, DIALOG_MAX_CHOICE,
 };
 pub use keybinds::{Action, Bindings, KeyBind, Modifiers, PadAction, PadBindings, Preset};
 pub use lock_on::{suppresses_retarget, LockOn, ToggleResult as LockOnToggle};

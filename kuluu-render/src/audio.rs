@@ -1018,7 +1018,7 @@ pub enum InputModeKind {
     World,
     Chat,
     Menu,
-    QuickAction,
+    Overlay,
     Dialog,
     PassiveCursor,
 }
@@ -1029,9 +1029,8 @@ impl InputModeKind {
             crate::InputMode::World => Self::World,
             crate::InputMode::Chat(_) => Self::Chat,
             crate::InputMode::Menu(_) => Self::Menu,
-            crate::InputMode::QuickAction(_) => Self::QuickAction,
-            crate::InputMode::Trade => Self::QuickAction,
-            crate::InputMode::SubTarget(_) => Self::QuickAction,
+            crate::InputMode::Trade => Self::Overlay,
+            crate::InputMode::SubTarget(_) => Self::Overlay,
             crate::InputMode::Dialog(_) => Self::Dialog,
             crate::InputMode::DeliveryBox => Self::Dialog,
             crate::InputMode::Check
@@ -1062,9 +1061,9 @@ pub fn observe_ui_mode_transitions(
 
             (InputModeKind::Chat, _) => table.ui_chat_cancel,
 
-            (_, InputModeKind::Menu) | (_, InputModeKind::QuickAction) => table.ui_menu_open,
+            (_, InputModeKind::Menu) | (_, InputModeKind::Overlay) => table.ui_menu_open,
 
-            (InputModeKind::Menu, _) | (InputModeKind::QuickAction, _) => table.ui_menu_cancel,
+            (InputModeKind::Menu, _) | (InputModeKind::Overlay, _) => table.ui_menu_cancel,
             _ => None,
         };
         if let Some(se_id) = id {
