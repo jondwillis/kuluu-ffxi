@@ -6746,6 +6746,48 @@
    "status": "different",
    "bead": "kuluu-next-t6c4.1",
    "evidence": "pairs/fy-b.png"
+  },
+  {
+   "family": "pets",
+   "scenario": "Charm: log lines for Charm, control and Leave",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png"
+  },
+  {
+   "family": "pets",
+   "scenario": "Charmed pet: Target box owner line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3.1",
+   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png"
+  },
+  {
+   "family": "pets",
+   "scenario": "Charmed pet: pet box",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png"
+  },
+  {
+   "family": "pets",
+   "scenario": "Charmed pet: nameplate style",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.22.3.1",
+   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png"
+  },
+  {
+   "family": "pets",
+   "scenario": "/pet \"Leave\" <me>",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png"
+  },
+  {
+   "family": "pets",
+   "scenario": "/ja \"Leave\" <me> releases the pet",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png"
   }
  ]
 }
