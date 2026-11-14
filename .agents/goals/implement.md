@@ -5,4 +5,4 @@ For layout and rendering ideas, look at https://bevy.org/examples/.
 Another session may run survey mode at the same time. Coordinate through leases and Beads as bead-cycle describes.
 After any context compaction, reload bead-cycle and the skills the current Bead touches.
 Each turn, report: Beads closed with their commits, Beads blocked with cause, and turns used.
-Done when `bd ready` shows no P0-P2 Bead that implement mode can advance, or after {turns} turns.
+Done when `bd ready` shows no Bead that implement mode can advance, or after {turns} turns.
