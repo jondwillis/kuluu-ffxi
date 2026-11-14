@@ -146,16 +146,15 @@ fn outer_origin() -> Node {
 
 /// Multiplies each quad's shape colour by `by`, keeping its alpha.
 pub(crate) fn tint(quads: &mut [UiElementQuad], by: Color) {
-    let by = by.to_srgba();
     for quad in quads {
-        let c = quad.color.to_srgba();
-        quad.color = Color::srgba(
-            c.red * by.red,
-            c.green * by.green,
-            c.blue * by.blue,
-            c.alpha,
-        );
+        quad.color = tinted(quad.color, by);
     }
+}
+
+/// Multiplies each sRGB channel of `color` by `by`, keeping its alpha.
+pub(crate) fn tinted(color: Color, by: Color) -> Color {
+    let (c, by) = (color.to_srgba(), by.to_srgba());
+    Color::srgba(c.red * by.red, c.green * by.green, c.blue * by.blue, c.alpha)
 }
 
 fn load_menu_cell_art(

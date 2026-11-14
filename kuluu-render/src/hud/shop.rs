@@ -600,6 +600,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
 /// list is dim, because choosing it returns to the picker.
 fn picker_list(screen: &ShopScreenState, snap: &SceneSnapshot) -> Option<MenuList> {
     matches!(screen.focus, ShopFocus::Menu).then(|| MenuList {
+        pills: false,
         question: None,
         rows: ShopMode::ROWS
             .iter()
@@ -620,6 +621,7 @@ fn confirm_list(screen: &ShopScreenState) -> Option<MenuList> {
         return None;
     }
     Some(MenuList {
+        pills: false,
         question: None,
         rows: vec![
             MenuListRow::new(screen.mode.label()),

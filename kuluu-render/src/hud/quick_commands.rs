@@ -132,6 +132,7 @@ fn set_display(node: &mut Node, want: Display) {
 
 fn list_of(view: &PaneView) -> MenuList {
     MenuList {
+        pills: false,
         question: view.question.clone(),
         rows: view
             .rows

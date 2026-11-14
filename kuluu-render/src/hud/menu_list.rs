@@ -34,6 +34,10 @@ const SIDEWAYS_MARK: &str = ">";
 const QUESTION_GAP: Length = Length::points(24.0);
 /// Room between a list frame's rules and its first and last rows.
 pub(super) const FRAME_PADDING: Length = Length::points(4.0);
+/// A pill leaves a thin gap to the next row.
+const PILL_HEIGHT: Length = Length::points(12.0);
+/// Room between a pill's rounded end and its label.
+const PILL_INSET: Length = Length::points(4.0);
 
 /// The rows of one menu list, as its owner wants them drawn.
 #[derive(Component, Clone, Debug, Default, PartialEq)]
@@ -46,6 +50,8 @@ pub(super) struct MenuList {
     pub cursor: Option<usize>,
     /// The list that takes input shows the pointer.
     pub focused: bool,
+    /// Draws each label on a pill, as the reference command columns do.
+    pub pills: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -174,7 +180,14 @@ pub(super) fn spawn_slots(
         ));
         row.with_children(|row| {
             // The pointer hangs from the label's left edge.
-            row.spawn((MenuCellCursor::Hidden, Node::default()))
+            row.spawn((
+                MenuCellCursor::Hidden,
+                Node {
+                    align_items: AlignItems::Center,
+                    ..default()
+                },
+                BackgroundGradient::default(),
+            ))
                 .with_children(|cell| {
                     menu_cell_art::spawn_pointer_anchor(cell);
                     cell.spawn((
@@ -223,6 +236,52 @@ fn label_color(list: &MenuList, slot: usize, row: &MenuListRow) -> Color {
     }
 }
 
+/// Pill shading from top to bottom. The reference pill is brightest above
+/// its middle. The cursor pill is the same pill under the focus tint.
+fn pill_shade(list: &MenuList, slot: usize, row: &MenuListRow) -> [Color; 3] {
+    let base = style::bar::MP_TRACK;
+    let shade = [
+        base.mix(&theme::FRAME_EDGE, 0.45),
+        base.mix(&theme::FRAME_EDGE, 0.85),
+        base,
+    ];
+    if !row.enabled {
+        // The reference Commands rows were all enabled, so this dimmer pill
+        // is not a reference observation.
+        shade.map(|c| c.mix(&theme::MAP_BACKING, 0.5))
+    } else if list.cursor == Some(slot) {
+        shade.map(|c| menu_cell_art::tinted(c, FOCUS_TINT))
+    } else {
+        shade
+    }
+}
+
+fn pill_gradient(shade: [Color; 3]) -> BackgroundGradient {
+    BackgroundGradient::from(LinearGradient::to_bottom(vec![
+        ColorStop::percent(shade[0], 0.0),
+        ColorStop::percent(shade[1], 40.0),
+        ColorStop::percent(shade[2], 100.0),
+    ]))
+}
+
+/// Gives a label cell the pill of its row, or takes the pill away.
+fn shape_cell(node: &mut Node, fill: &mut BackgroundGradient, pill: Option<[Color; 3]>) {
+    let (grow, height, inset, radius) = match pill {
+        Some(_) => (1.0, PILL_HEIGHT.val(), PILL_INSET.val(), BorderRadius::MAX),
+        None => (0.0, Val::Auto, Val::ZERO, BorderRadius::ZERO),
+    };
+    if node.flex_grow != grow || node.height != height || node.padding.left != inset {
+        node.flex_grow = grow;
+        node.height = height;
+        node.padding = UiRect::horizontal(inset);
+        node.border_radius = radius;
+    }
+    let want = pill.map(pill_gradient).unwrap_or_default();
+    if *fill != want {
+        *fill = want;
+    }
+}
+
 fn set_display(node: &mut Node, want: Display) {
     if node.display != want {
         node.display = want;
@@ -242,7 +301,10 @@ fn draw_menu_lists(
         (Changed<MenuList>, Without<MenuListSlot>, Without<RowPart>),
     >,
     mut slots: Query<(&MenuListSlot, &mut Node, &Children), (Without<RowPart>, Without<MenuList>)>,
-    mut cells: Query<(&mut MenuCellCursor, &Children)>,
+    mut cells: Query<
+        (&mut MenuCellCursor, &Children, &mut Node, &mut BackgroundGradient),
+        (Without<MenuListSlot>, Without<RowPart>, Without<MenuList>),
+    >,
     mut parts: Query<(&RowPart, &mut Node, &mut Text, &mut TextColor), Without<MenuList>>,
 ) {
     for (list, mut list_node, list_children) in &mut lists {
@@ -303,13 +365,15 @@ fn draw_menu_lists(
                 MenuCellCursor::Hidden
             };
             for &child in children {
-                if let Ok((mut cursor, cell_children)) = cells.get_mut(child) {
+                if let Ok((mut cursor, cell_children, mut cell, mut fill)) = cells.get_mut(child) {
                     if *cursor != pointer {
                         *cursor = pointer;
                     }
                     let Some(row) = row else {
                         continue;
                     };
+                    let pill = list.pills.then(|| pill_shade(list, slot, row));
+                    shape_cell(&mut cell, &mut fill, pill);
                     for &label in cell_children {
                         if let Ok((RowPart::Label, _, mut text, mut color)) = parts.get_mut(label)
                         {
@@ -451,6 +515,54 @@ mod tests {
         labels.iter().map(|label| MenuListRow::new(*label)).collect()
     }
 
+    /// The pill each visible row draws, by slot.
+    fn pills(app: &App, list: Entity) -> Vec<Option<BackgroundGradient>> {
+        let world = app.world();
+        shown(world, list)
+            .iter()
+            .map(|row| {
+                let cell = world
+                    .get::<Children>(row.entity)
+                    .expect("row parts")
+                    .iter()
+                    .find(|child| world.get::<MenuCellCursor>(*child).is_some())
+                    .expect("label cell");
+                let fill = world.get::<BackgroundGradient>(cell).expect("cell fill");
+                (!fill.0.is_empty()).then(|| fill.clone())
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_pill_list_shades_the_cursor_and_disabled_rows_and_a_plain_list_has_no_pills() {
+        let mut disabled = MenuListRow::new("Bazaar");
+        disabled.enabled = false;
+        let mut list = MenuList {
+            rows: vec![MenuListRow::new("Missions"), disabled, MenuListRow::new("Macros")],
+            cursor: Some(0),
+            focused: true,
+            pills: true,
+            ..default()
+        };
+        let (mut app, entity) = app(list.clone());
+        assert_eq!(
+            pills(&app, entity),
+            (0..3)
+                .map(|slot| Some(pill_gradient(pill_shade(&list, slot, &list.rows[slot]))))
+                .collect::<Vec<_>>()
+        );
+        let plain = pill_shade(&list, 2, &list.rows[2]);
+        assert_eq!(
+            pill_shade(&list, 0, &list.rows[0]),
+            plain.map(|c| menu_cell_art::tinted(c, FOCUS_TINT))
+        );
+        assert_ne!(pill_shade(&list, 1, &list.rows[1]), plain);
+        list.pills = false;
+        *app.world_mut().get_mut::<MenuList>(entity).expect("list") = list;
+        app.update();
+        assert_eq!(pills(&app, entity), vec![None, None, None]);
+    }
+
     #[test]
     fn a_list_shows_its_rows_and_hides_the_spare_slots() {
         let (app, list) = app(MenuList {
@@ -536,6 +648,7 @@ mod tests {
     #[test]
     fn a_question_puts_its_answers_side_by_side_and_a_plain_list_stacks_them() {
         let (mut app, list) = app(MenuList {
+            pills: false,
             question: Some("Dismount?".into()),
             rows: rows(&["Yes", "No"]),
             cursor: Some(1),

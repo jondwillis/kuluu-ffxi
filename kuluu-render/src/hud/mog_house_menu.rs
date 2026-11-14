@@ -185,6 +185,7 @@ fn plain_rows<'a>(
     focused: bool,
 ) -> MenuList {
     MenuList {
+        pills: false,
         question: None,
         rows: labels.map(MenuListRow::new).collect(),
         cursor,
@@ -262,6 +263,7 @@ fn menu_rows(choices: &[String], cursor: Option<usize>, home_house: bool) -> Men
         &AWAY_DIM_ROWS
     };
     MenuList {
+        pills: false,
         question: None,
         rows: choices
             .iter()
