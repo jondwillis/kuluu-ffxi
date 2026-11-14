@@ -4678,9 +4678,9 @@
   {
    "family": "craft",
    "scenario": "Fishing bite: hook line, Fish stamina bar, direction prompts, camera",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-f6s0.29.3",
-   "evidence": "Reference only: ref-sh22 pairs f10-f14 in Carpenters' Landing; no bite in four Kuluu casts"
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina shallows; sheets fbite and fbite2 (kuluu-next-f6s0.29.3)"
   },
   {
    "family": "world-render",
@@ -4709,6 +4709,41 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.31",
    "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pair f19; star flare in the reference, round halo and dark lantern in Kuluu (kuluu-next-f6s0.31)"
+  },
+  {
+   "family": "chat-log",
+   "scenario": "Obtain line with a quantity: plural lower-case item name",
+   "status": "different",
+   "bead": "kuluu-next-zdd.47",
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Zeruhn Mines; pair m2 (kuluu-next-zdd.47)"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zeruhn Mines floor tone at (H-11)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.34",
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Zeruhn Mines; pairs m2 and m5 (kuluu-next-f6s0.34)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Mining: trade a pickaxe to a point and result line",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Reference only: ref-sh23 pair m5; Kuluu trade not completed (kuluu-next-f6s0.29.1)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Mining point effect",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Zeruhn Mines; pair m2; Kuluu draws a pale blue sheet (kuluu-next-f6s0.29.1)"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera near a wall does not enter the character model",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Kuluu only: nat-sh23 m7-m9; reference not tested at that spot"
   }
  ]
 }
