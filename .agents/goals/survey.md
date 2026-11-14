@@ -1,9 +1,9 @@
 Load the bead-cycle skill in survey mode and follow it, together with AGENTS.md.
 Observe and playfully explore the reference client and its recomp source. Verify Kuluu behavior. Use binary research and web research for FFXI features.
 Create and update Beads so the backlog covers every FFXI feature at the 0.9:1 fidelity target. Write maintainable architecture into each Bead.
-Decide unverified and contentious Beads and scorecard rows. Every difference needs its reasoning and a reason class.
+Resolve open questions in docs/parity-scorecard.json: verify `unverified` rows, and decide `undecided` reason classes. Every `different` or `missing` row needs its reasoning and a reason class.
 Aim for embarrassingly parallel work, and keep related Beads together under epics.
 Another session may run implement mode at the same time. Coordinate through leases and Beads as bead-cycle describes.
 After any context compaction, reload bead-cycle and the skills the current Bead touches.
-Each turn, report: Beads created, updated, decided, and restructured, plus turns used.
-Done when no unverified or contentious parity row remains and every needs-fix row has a Bead that meets the handoff contract, or after {turns} turns.
+Each turn, report: Beads created, updated, decided, and restructured; the unverified total from `python3 scripts/parity_scorecard.py`; and turns used.
+Done when the scorecard has no `unverified` row, every `different` or `missing` row has reason class `needs-fix` or `intentional`, and every `needs-fix` row names a Bead that meets the handoff contract. Or stop after {turns} turns.

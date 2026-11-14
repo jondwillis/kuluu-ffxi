@@ -4,8 +4,9 @@
 Checks:
   stale claims     in_progress Beads with no update within --stale-hours whose
                    assignee holds no active lease. --apply resets them to open.
-  blocked, free    Beads with status blocked whose dependencies are all closed.
-                   Report only; the agent decides whether to reopen or close.
+  blocked, free    Beads with status blocked whose `blocks` dependencies are all
+                   closed. Parent and `relates-to` links do not block, so they
+                   are ignored. Report only; the agent decides what to do.
   merged worktrees registered worktrees with no commits ahead of main, no local
                    changes, no lock, and no process using them as its working
                    directory. --apply removes them; their branches stay.
@@ -74,8 +75,8 @@ def free_blocked():
     for issue in beads("list", "--status", "blocked", "--limit", "0"):
         shown = beads("show", issue["id"])
         detail = shown[0] if isinstance(shown, list) else shown
-        deps = detail.get("dependencies") or []
-        if all(dep.get("status") == "closed" for dep in deps):
+        blockers = [dep for dep in detail.get("dependencies") or [] if dep.get("dependency_type") == "blocks"]
+        if all(dep.get("status") == "closed" for dep in blockers):
             found.append(detail)
     return found
 
@@ -128,7 +129,7 @@ def main(argv=None):
                 f"no update since {issue['updated_at']} and no active lease.")
 
     blocked = free_blocked()
-    print(f"Blocked Beads whose dependencies are all closed (review: reopen or close): {len(blocked)}")
+    print(f"Blocked Beads with no open blocking dependency (review: reopen or close): {len(blocked)}")
     for issue in blocked:
         print(f"  {issue['id']}  {issue['updated_at']}  {issue['title'][:70]}")
 
