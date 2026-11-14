@@ -2578,9 +2578,9 @@
   {
    "family": "mog-house",
    "scenario": "Item move to Mog Safe and back",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-f6s0.24.1",
-   "evidence": "Route observed in the reference (pairs q5, q6); the move itself was not carried out (kuluu-next-f6s0.24.1)"
+   "evidence": "Survey trials ref-sh41 and nat-sh41, 2026-11-13, November build, own Mog Houses; sheets safe and safe2. The move works in both; the route and view differ (kuluu-next-f6s0.24.1)"
   },
   {
    "family": "mog-house",
