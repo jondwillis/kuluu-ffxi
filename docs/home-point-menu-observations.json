@@ -1,0 +1,79 @@
+{
+ "bead": ["kuluu-next-zdd.45", "kuluu-next-l2m0", "kuluu-next-vmkd"],
+ "identity": {
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "reference_binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+  "game": "30261006_0",
+  "profile": "baseline, 1280x720, sound off",
+  "date": "2026-11-13",
+  "trial": "reference-v103-hp1 then native-v235-hp1 (same character, one client at a time)",
+  "native_binary_sha256_prefix": "8f7d8e4dc11f3b79",
+  "native_source": "commit 96aff15",
+  "scenario": "Bastok Markets, Home Point #1 (entity 17739860). Shadecheck stands next to the crystal with no registered home point. The first touch registers this crystal. Keys went through the control port; a passive listener recorded the reference packets. The trial restored the character's home point record afterwards."
+ },
+ "event": {
+  "id": 8700,
+  "start": "c2s 0x01A (talk), s2c 0x034 (event with parameters).",
+  "first_step": "The client sends c2s 0x05B with option 8 as an update. The server answers s2c 0x05C with eight parameters, all zero for this character, then s2c 0x052 and 0x0DF.",
+  "cancel": "Escape in any of the observed menus ends the whole event: c2s 0x05B with result 0x40000000, then s2c 0x052, 0x0DF and 0x037.",
+  "favorite_hover": "Each move of the cursor to a favorite row sends c2s 0x114 and receives s2c 0x063."
+ },
+ "menus": [
+  {
+   "question": "What will you do?",
+   "log": "First visit: 'You have registered a new home point!' and 'You are now able to teleport here from any other home point.' on the first Enter. Then the paragraph 'A home point can be set as a spot ... teleport to other home points.'",
+   "rows": ["Travel to another home point.", "Set this as your home point.", "Other settings.", "On second thought, never mind."],
+   "visible_rows": 3,
+   "scroll_bar": true,
+   "wraps": false
+  },
+  {
+   "question": "Teleport to which region?",
+   "opened_by": "Travel to another home point.",
+   "log": "You may teleport from here to any other home point you have registered.",
+   "pages": [
+    ["On second thought, none.", "Select from favorites.", "Next page."],
+    ["On second thought, none.", "Select from favorites.", "Previous page."]
+   ],
+   "note": "The character has one registered crystal, the one in use. No region row is shown on either page. 'Next page.' and 'Previous page.' redraw the same question with the cursor on the first row. 'On second thought, none.' returns to 'What will you do?'.",
+   "scroll_bar": false,
+   "wraps": false
+  },
+  {
+   "question": "Teleport where?",
+   "opened_by": "Select from favorites.",
+   "rows": ["None of these.", "nine favorite rows", "Add to favorites."],
+   "favorite_row_text": "Southern San d'Oria #1. on each of the nine rows. The server sent zero for each favorite.",
+   "visible_rows": 3,
+   "scroll_bar": true,
+   "wraps": false,
+   "map_preview": "With the cursor on a favorite row, a map of the destination area fills the screen behind the menu. It is zoomed in and centered on a marker with the label 'Home Point'. A title bar at the top shows the area name ('Southern San d'Oria'). The event menu, its cursor and the chat log stay drawn above the map, and the menu keeps the keys. The compass is not drawn. With the cursor on 'None of these.' or 'Add to favorites.' no map is drawn."
+  },
+  {
+   "question": "Which setting would you like?",
+   "opened_by": "Other settings.",
+   "log": "You may change the method of selecting the area of your desired home point to teleport to.",
+   "rows": ["Select by region.", "Select by expansion."],
+   "note": "The dialog string has a first row 'My current setting.'. The reference did not show it.",
+   "scroll_bar": false,
+   "wraps": false
+  }
+ ],
+ "not_observed": [
+  "A character with several registered crystals: region rows, zone rows, the '(E)' tag, the teleport question and fee line, and the teleport effect. The Bead kuluu-next-zdd.45 holds a survey record of these from another reference build.",
+  "Choosing a favorite row, 'Add to favorites.', 'Set this as your home point.' and either setting row."
+ ],
+ "native": {
+  "matched": [
+   "The registration lines, the help paragraph, 'What will you do?' with its four rows, three visible rows and a scroll bar.",
+   "The log line of 'Travel to another home point.'.",
+   "Escape ends the event and returns to the world."
+  ],
+  "different": [
+   "'Teleport to which region?' shows 'Current region.', 'San d'Oria.' and more region rows as one scrolling list. It has no 'Next page.' row.",
+   "The favorite rows read '#{Num:17}.' to '#{Num:25}.'. The area name is missing and the number token is not replaced.",
+   "'Select from favorites.' opens the interactive Map view of the current area (Bastok Markets) with its Markers box. Input mode becomes 'menu', the event cursor is not drawn and the keys go to the Map view.",
+   "The Target box stays drawn during the event."
+  ]
+ }
+}
