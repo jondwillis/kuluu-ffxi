@@ -41,7 +41,7 @@ fn attach_roll_cells(mut commands: Commands, rows: Query<Entity, Added<PartyRowT
                 Node {
                     position_type: PositionType::Absolute,
                     right: Val::Percent(100.0),
-                    top: Val::Px(0.0),
+                    top: Val::ZERO,
                     margin: UiRect::right(Val::Rem(0.75)),
                     ..default()
                 },

@@ -1430,9 +1430,10 @@ struct ListRowModel {
     stack_mark: Option<u16>,
     is_cursor: bool,
     muted: bool,
-    /// A sale in progress. The reference draws its name green with and
-    /// without the cursor.
-    on_sale: bool,
+    /// A name colour that the cursor does not change. The reference keeps a
+    /// Bid list row white (single) or pink (stack) and a sale in progress
+    /// green under the cursor.
+    fixed_color: Option<Color>,
 }
 
 struct HistModel {
@@ -1500,7 +1501,7 @@ fn frame_model(
                             .then(|| crate::hud::item_detail::stack_size(items, row.item_id)),
                         is_cursor: idx == *cursor,
                         muted: false,
-                        on_sale: false,
+                        fixed_color: Some(if row.stack { STACK_ROW_NAME } else { theme::TEXT }),
                     })
                     .collect();
                 model.detail = rows.get(*cursor).map(|row| row.item_id);
@@ -1563,7 +1564,7 @@ fn frame_model(
                     stack_mark: None,
                     is_cursor: idx == sel,
                     muted: false,
-                    on_sale: false,
+                    fixed_color: None,
                 })
                 .collect();
             model.detail = inv.rows.get(sel).map(|r| r.item_no);
@@ -1639,7 +1640,7 @@ fn frame_model(
                             stack_mark: None,
                             is_cursor: i == cursor,
                             muted: false,
-                            on_sale: true,
+                            fixed_color: Some(theme::GOOD),
                         },
                         None => ListRowModel {
                             item_no: 0,
@@ -1648,7 +1649,7 @@ fn frame_model(
                             stack_mark: None,
                             is_cursor: i == cursor,
                             muted: true,
-                            on_sale: false,
+                            fixed_color: None,
                         },
                     })
                     .collect();
@@ -1926,9 +1927,11 @@ fn text_value(
     let plain = |s: String, c: Color| (s, c, Color::NONE);
     match role {
         Role::ListRowText(i) => match model.list.rows.get(i) {
-            Some(r) if r.on_sale => plain(r.text.clone(), theme::GOOD),
-            Some(r) if r.stack_mark.is_some() => plain(r.text.clone(), STACK_ROW_NAME),
-            Some(r) => plain(r.text.clone(), list_view::row_color(r.is_cursor, !r.muted)),
+            Some(r) => plain(
+                r.text.clone(),
+                r.fixed_color
+                    .unwrap_or_else(|| list_view::row_color(r.is_cursor, !r.muted)),
+            ),
             None => plain(String::new(), theme::TEXT),
         },
         Role::ListRowMark(i) => plain(
@@ -2303,6 +2306,29 @@ mod tests {
         assert_eq!(viewport_start(29, 30, 10), 20);
         assert_eq!(viewport_start(15, 30, 10), 10);
         assert_eq!(viewport_start(3, 8, 10), 0);
+    }
+
+    #[test]
+    fn the_cursor_leaves_bid_list_names_white_or_pink() {
+        let mut snap = SceneSnapshot::default();
+        snap.auction.browse = Some(kuluu_snapshot::AhCatalogView {
+            listings: vec![AhListingView {
+                item_id: 610,
+                singles_for_sale: 0,
+                stacks_for_sale: Some(0),
+            }],
+            ..Default::default()
+        });
+        let mut state = AuctionScreenState::default();
+        for (cursor, want) in [(0, theme::TEXT), (1, STACK_ROW_NAME)] {
+            state.screen = AhScreen::Catalog {
+                cursor,
+                overlay: None,
+            };
+            let model = frame_model(&state, &snap, &AuctionSellInventory::default(), None);
+            let (_, color, _) = text_value(Role::ListRowText(cursor), &model, "", &[]);
+            assert_eq!(color, want, "cursor on row {cursor}");
+        }
     }
 
     #[test]
