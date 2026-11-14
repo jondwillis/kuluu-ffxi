@@ -7455,7 +7455,7 @@
    "family": "jobs",
    "scenario": "Blue Magic spell set window",
    "status": "missing",
-   "bead": "kuluu-next-t9ow",
+   "bead": "kuluu-next-xfr0",
    "evidence": "ref-sh101/nat-sh100 pairs/bm-c.png, bm-ef.jpg: list matches; Set Spells option absent in Kuluu; window not yet opened in the reference",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; no deliberate choice is recorded."
