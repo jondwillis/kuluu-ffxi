@@ -7471,8 +7471,8 @@
    "family": "jobs",
    "scenario": "Phantom Roll: roll number display and Double-Up",
    "status": "unverified",
-   "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "bead": "kuluu-next-zdd.29.64",
+   "evidence": "ref-sh105: no rolls are known after !changejob on this server, so the roll display could not be driven; needs a learned-roll fixture",
    "observation": {
     "class": "ready",
     "recipe": "!changejob 17 99 (COR); !additem for a gun and bullets; use a Phantom Roll then Double-Up; read the roll number display."
@@ -8383,6 +8383,31 @@
    "status": "matched",
    "bead": "",
    "evidence": "ref-sh104/nat-sh104 pairs/td-a.png"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Job Abilities list: Phantom Roll and Quick Draw are submenus",
+   "status": "different",
+   "bead": "kuluu-next-zdd.29.64",
+   "evidence": "ref-sh105/nat-sh105 pairs/cor-h.png, cor-i.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu flattens grouped abilities into the top list; no deliberate choice is recorded."
+  },
+  {
+   "family": "chat",
+   "scenario": "Failed typed command echoes the line before the error",
+   "status": "different",
+   "bead": "kuluu-next-zdd.29.64",
+   "evidence": "pairs/cor-a.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints only the error line; no deliberate choice is recorded."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Job Traits list for COR/WHM",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.29.64",
+   "evidence": "Kuluu list seen in pairs/cor-b.png; reference list not opened"
   }
  ]
 }
