@@ -990,10 +990,8 @@ pub fn equipment_item_rows(
     equip_slot: Option<u8>,
     order: Option<&super::equipment_screen::EquipmentItemOrder>,
 ) -> Vec<DynamicMenuRow> {
-    let (main_job, main_lv) = snap
-        .self_char_id
-        .and_then(|id| snap.party.iter().find(|m| m.id == id))
-        .map(|m| (m.main_job, m.main_job_lv))
+    let (main_job, main_lv) = crate::snapshot::self_jobs(snap)
+        .map(|jobs| (jobs.main, jobs.main_level))
         .unwrap_or((0, 0));
     let mut rows: Vec<DynamicMenuRow> = snap
         .container(container)
@@ -1328,11 +1326,7 @@ pub fn key_item_rows(
 /// gesture (bit = job id - 1).
 pub fn emote_rows(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<DynamicMenuRow> {
     use ffxi_proto::map::emote;
-    let main_job = snap
-        .self_char_id
-        .and_then(|id| snap.party.iter().find(|m| m.id == id))
-        .map(|m| m.main_job)
-        .unwrap_or(0);
+    let main_job = crate::snapshot::self_jobs(snap).map_or(0, |jobs| jobs.main);
     ffxi_vocab::emote_names::EMOTES
         .iter()
         .filter(|&&(id, _)| !emote::HELM_ONLY.contains(&id))

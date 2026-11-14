@@ -1147,7 +1147,11 @@ fn role_value(
             theme::TITLE,
             true,
         ),
-        EquipRole::StatusJob => (job_line(me), theme::TEXT, true),
+        EquipRole::StatusJob => (
+            job_line(crate::snapshot::self_jobs(snap)),
+            theme::TEXT,
+            true,
+        ),
         EquipRole::StatusVital(index) => {
             let value = match (index, me, snap.stats.as_ref()) {
                 (0, Some(me), Some(stats)) => format!("HP {:>4}/{:>3}", me.hp, stats.hp_max),

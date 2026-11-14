@@ -1710,11 +1710,7 @@ pub fn filtered_listings(
     if !state.job_filter {
         return browse.listings.clone();
     }
-    let main_job = snap
-        .self_char_id
-        .and_then(|id| snap.party.iter().find(|m| m.id == id))
-        .map(|m| m.main_job)
-        .unwrap_or(0);
+    let main_job = crate::snapshot::self_jobs(snap).map_or(0, |jobs| jobs.main);
     browse
         .listings
         .iter()

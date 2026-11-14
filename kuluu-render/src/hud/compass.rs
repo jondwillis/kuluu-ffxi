@@ -302,13 +302,8 @@ pub(super) fn update_compass_dots(
         .zip(self_position.single().ok());
     let mut pending = HashMap::new();
     if let Some((facing, self_transform)) = basis {
-        let self_member = scene
-            .snapshot
-            .party
-            .iter()
-            .find(|m| Some(m.id) == table.self_id());
-        let enemies_visible = self_member
-            .is_some_and(|m| job_has_enemy_radar(m.main_job) || job_has_enemy_radar(m.sub_job));
+        let enemies_visible = crate::snapshot::self_jobs(&scene.snapshot)
+            .is_some_and(|jobs| job_has_enemy_radar(jobs.main) || job_has_enemy_radar(jobs.sub));
         for (transform, entity) in &entities {
             let Some(record) = table.get(entity.id) else {
                 continue;

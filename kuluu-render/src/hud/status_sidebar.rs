@@ -56,29 +56,50 @@ pub struct StatusSidebarModel {
 
 /// "Lv 2 Monk", or both jobs in short form when a support job is set. The
 /// support job form is not observed in the reference.
-pub(crate) fn job_line(me: Option<&kuluu_snapshot::PartyMember>) -> String {
-    let Some(me) = me else {
+pub(crate) fn job_line(jobs: Option<crate::snapshot::SelfJobs>) -> String {
+    let Some(jobs) = jobs else {
         return "Lv —".to_string();
     };
-    let main = super::status_panel::job_abbrev(me.main_job);
-    if me.sub_job != 0 {
+    let main = super::status_panel::job_abbrev(jobs.main);
+    if jobs.sub != 0 {
         format!(
             "{main}{} / {}{}",
-            me.main_job_lv,
-            super::status_panel::job_abbrev(me.sub_job),
-            me.sub_job_lv
+            jobs.main_level,
+            super::status_panel::job_abbrev(jobs.sub),
+            jobs.sub_level
         )
     } else {
         format!(
             "Lv {} {}",
-            me.main_job_lv,
-            ffxi_vocab::job_names::lookup(me.main_job.into()).unwrap_or(&main)
+            jobs.main_level,
+            ffxi_vocab::job_names::lookup(jobs.main.into()).unwrap_or(&main)
         )
+    }
+}
+
+/// The sidebar's job text: one 'Lv99 Blue Mage' line per job, the support
+/// job on a second line, as the reference shows it (kuluu-next-u0c9). The
+/// level is right-aligned in two places, which also gives 'Lv 2 Monk'.
+fn sidebar_job_text(jobs: Option<crate::snapshot::SelfJobs>) -> String {
+    let Some(jobs) = jobs else {
+        return "Lv —".to_string();
+    };
+    let line = |job: u8, level: u8| {
+        let abbrev = super::status_panel::job_abbrev(job);
+        let name = ffxi_vocab::job_names::lookup(job.into()).unwrap_or(&abbrev);
+        format!("Lv{level:>2} {name}")
+    };
+    let main = line(jobs.main, jobs.main_level);
+    if jobs.sub == 0 {
+        main
+    } else {
+        format!("{main}\n{}", line(jobs.sub, jobs.sub_level))
     }
 }
 
 pub fn status_sidebar_model(snap: &kuluu_snapshot::SceneSnapshot) -> StatusSidebarModel {
     let me = crate::snapshot::resolve_self(&snap.party, snap.self_char_id);
+    let jobs = crate::snapshot::self_jobs(snap);
     let stats = snap.stats.as_ref();
     let name = me
         .and_then(|me| me.name.clone())
@@ -126,11 +147,11 @@ pub fn status_sidebar_model(snap: &kuluu_snapshot::SceneSnapshot) -> StatusSideb
     let (exp, next) = stats.map_or((0, 0), |stats| (stats.exp, stats.exp_next));
     StatusSidebarModel {
         name,
-        job: job_line(me),
+        job: sidebar_job_text(jobs),
         lines,
-        level: me.map_or_else(
+        level: jobs.map_or_else(
             || "Level —".to_string(),
-            |me| format!("Level {}", me.main_job_lv),
+            |jobs| format!("Level {}", jobs.main_level),
         ),
         exp: stats.map_or_else(|| "—".to_string(), |_| exp.to_string()),
         next: stats.map_or_else(|| "—".to_string(), |_| next.to_string()),
@@ -352,6 +373,34 @@ mod tests {
             }),
             ..Default::default()
         }
+    }
+
+    /// The reported case: the party list carries zeros for the player while
+    /// CLISTATUS names Blue Mage 99 / White Mage 49.
+    #[test]
+    fn the_jobs_come_from_clistatus_when_the_party_entry_is_empty() {
+        let mut snap = snapshot();
+        snap.party[0].main_job = 0;
+        snap.party[0].main_job_lv = 0;
+        snap.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+            main_job: 16,
+            main_level: 99,
+            sub_job: 3,
+            sub_level: 49,
+        });
+        let model = status_sidebar_model(&snap);
+        assert_eq!(model.job, "Lv99 Blue Mage\nLv49 White Mage");
+        assert_eq!(model.level, "Level 99");
+    }
+
+    #[test]
+    fn unknown_jobs_show_no_job_name() {
+        let mut snap = snapshot();
+        snap.party[0].main_job = 0;
+        snap.party[0].main_job_lv = 0;
+        let model = status_sidebar_model(&snap);
+        assert_eq!(model.job, "Lv —");
+        assert_eq!(model.level, "Level —");
     }
 
     #[test]

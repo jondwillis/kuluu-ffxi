@@ -17,6 +17,53 @@ pub fn effective_zone_file_id(snap: &SceneSnapshot) -> Option<u32> {
     ffxi_dat::zone_dat::effective_zone_dat_file_id(snap.zone_id, snap.myroom.map(|m| m.model))
 }
 
+/// The player's own jobs and levels. A job of 0 means none is set.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SelfJobs {
+    pub main: u8,
+    pub main_level: u8,
+    pub sub: u8,
+    pub sub_level: u8,
+}
+
+/// The player's own jobs, or None until a source has named the main job.
+///
+/// CLISTATUS (0x061) carries all four fields on every zone-in. The party list
+/// can lack a solo character or carry zeros for it (kuluu-next-u0c9), so it is
+/// a fallback. JOB_INFO (0x01B) names the main job and its level only.
+pub fn self_jobs(snap: &SceneSnapshot) -> Option<SelfJobs> {
+    if let Some(jobs) = snap
+        .received_clistatus_jobs
+        .filter(|jobs| jobs.main_job != 0)
+    {
+        return Some(SelfJobs {
+            main: jobs.main_job,
+            main_level: jobs.main_level,
+            sub: jobs.sub_job,
+            sub_level: jobs.sub_level,
+        });
+    }
+    if let Some(me) = snap
+        .self_char_id
+        .and_then(|id| snap.party.iter().find(|m| m.id == id))
+        .filter(|me| me.main_job != 0)
+    {
+        return Some(SelfJobs {
+            main: me.main_job,
+            main_level: me.main_job_lv,
+            sub: me.sub_job,
+            sub_level: me.sub_job_lv,
+        });
+    }
+    let main_level = *snap.job_levels.get(usize::from(snap.main_job))?;
+    (snap.main_job != 0 && main_level != 0).then_some(SelfJobs {
+        main: snap.main_job,
+        main_level,
+        sub: 0,
+        sub_level: 0,
+    })
+}
+
 pub fn resolve_self(party: &[PartyMember], self_char_id: Option<u32>) -> Option<&PartyMember> {
     if let Some(id) = self_char_id {
         if let Some(m) = party.iter().find(|m| m.id == id) {
