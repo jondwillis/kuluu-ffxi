@@ -30,6 +30,14 @@ const MAP_BACKDROP_ALPHA: f32 = 0.88;
 /// Width of the command and submode panel.
 const PANEL_WIDTH_PX: f32 = 190.0;
 
+/// A hidden map menu window at the shared panel width.
+fn panel_frame() -> (Node, BackgroundColor, BorderColor) {
+    let (mut n, bg, bd) = style::window_frame();
+    n.width = Val::Px(PANEL_WIDTH_PX);
+    n.display = Display::None;
+    (n, bg, bd)
+}
+
 /// Retail anchors the Wide Scan roster on the left screen edge; the other
 /// submodes keep the panel top-right (vanilla reference, kuluu-lf42).
 fn panel_region(mode: MapSubMode) -> HudRegion {
@@ -388,6 +396,16 @@ pub struct MapPanelRoot;
 
 #[derive(Component)]
 pub struct MapPanelTitle;
+
+/// The parent Map menu that stays open top-right while the Wide Scan list
+/// has focus at the left edge.
+#[derive(Component)]
+pub struct MapSideMenuRoot;
+
+#[derive(Component, Clone, Copy)]
+pub struct MapSideMenuRow {
+    pub mode: MapSubMode,
+}
 
 #[derive(Component, Clone, Copy)]
 pub struct MapPanelRow {
@@ -940,10 +958,8 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
         });
 
     // Top-right command / submode panel, above the map.
-    let (mut n, bg, bd) = style::window_frame();
-    n.width = Val::Px(PANEL_WIDTH_PX);
+    let (mut n, bg, bd) = panel_frame();
     n.overflow = Overflow::clip_y();
-    n.display = Display::None;
     commands
         .spawn((
             InGameEntity,
@@ -975,6 +991,34 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                         display: Display::None,
                         ..default()
                     },
+                ));
+            }
+        });
+
+    let (n, bg, bd) = panel_frame();
+    commands
+        .spawn((
+            InGameEntity,
+            MapSideMenuRoot,
+            HudPlace::at(HudRegion::RightMenus),
+            HudHideExempt,
+            n,
+            bg,
+            bd,
+            ZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|col| {
+            col.spawn((
+                Text::new(MapSubMode::Command.title()),
+                style::text_font(14.0),
+                TextColor(theme::TITLE),
+            ));
+            for (label, mode) in COMMAND_ROWS {
+                col.spawn((
+                    MapSideMenuRow { mode },
+                    Text::new(format!("  {label}")),
+                    style::text_font(13.0),
+                    TextColor(theme::TEXT),
                 ));
             }
         });
@@ -1446,6 +1490,36 @@ pub(crate) fn update_map_placed_markers(
             .unwrap_or("");
         if text.as_str() != want {
             **text = want.to_string();
+        }
+    }
+}
+
+/// Show the parent Map menu beside the Wide Scan list, with the Wide Scan
+/// row highlighted as the open submode.
+pub(crate) fn update_map_side_menu(
+    mode: Res<InputMode>,
+    map_state: Res<MapScreenState>,
+    mut root_q: Query<&mut Node, With<MapSideMenuRoot>>,
+    mut row_q: Query<(&MapSideMenuRow, &mut TextColor)>,
+) {
+    let shown = map_open(&mode) && map_state.mode == MapSubMode::WideScan;
+    let want = if shown { Display::Flex } else { Display::None };
+    for mut node in &mut root_q {
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    if !shown {
+        return;
+    }
+    for (row, mut color) in &mut row_q {
+        let want = if row.mode == map_state.mode {
+            theme::CURSOR
+        } else {
+            theme::TEXT
+        };
+        if color.0 != want {
+            color.0 = want;
         }
     }
 }
@@ -2058,6 +2132,39 @@ mod tests {
                 .next()
                 .expect("panel root spawned")
                 .display
+        }
+
+        fn side_menu_display(world: &mut World) -> Display {
+            world
+                .query_filtered::<&Node, With<MapSideMenuRoot>>()
+                .single(world)
+                .expect("side menu spawned")
+                .display
+        }
+
+        #[test]
+        fn the_map_menu_stays_open_beside_the_wide_scan_list() {
+            let mut app = app_with_map();
+            *app.world_mut().resource_mut::<InputMode>() = map_mode();
+            app.world_mut().run_system_once(update_map_side_menu).unwrap();
+            assert_eq!(side_menu_display(app.world_mut()), Display::None);
+
+            app.world_mut().resource_mut::<MapScreenState>().mode = MapSubMode::WideScan;
+            app.world_mut().run_system_once(update_map_side_menu).unwrap();
+            assert_eq!(side_menu_display(app.world_mut()), Display::Flex);
+            let world = app.world_mut();
+            for (row, color) in world.query::<(&MapSideMenuRow, &TextColor)>().iter(world) {
+                let want = if row.mode == MapSubMode::WideScan {
+                    theme::CURSOR
+                } else {
+                    theme::TEXT
+                };
+                assert_eq!(color.0, want);
+            }
+
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+            app.world_mut().run_system_once(update_map_side_menu).unwrap();
+            assert_eq!(side_menu_display(app.world_mut()), Display::None);
         }
 
         fn placed_dot_node(world: &mut World) -> Node {
