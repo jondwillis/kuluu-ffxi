@@ -1,0 +1,161 @@
+{
+  "bead": "kuluu-next-2td1",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game": "30261006_0",
+    "profile": "baseline, 1280x720, sound off",
+    "date": "2026-11-13",
+    "trial": "reference-v100-equip in artifacts/nameplate-size-20261110",
+    "scenario": "Shadecheck, White Mage 99 (staged), Bastok Markets. Inventory: Hume M Boots (slot 1, worn on feet), Hume Slacks (2, worn on legs), Hume Tunic (3, not worn), Hume M Gloves (4, worn on hands), Onion Sword (5, not worn), Antidote (6). Each line typed through the control port; a passive listener recorded packets."
+  },
+  "rows": [
+    {
+      "line": "/equip body \"Hume Tunic\"",
+      "lines": [
+        [
+          121,
+          "Equipment changed."
+        ]
+      ],
+      "c2s": "0x050: 50043200 03 05 00 00 (inventory slot 3, equipment slot 5, container 0)",
+      "s2c": [
+        "0x050",
+        "0x051",
+        "0x01F",
+        "0x01D",
+        "0x01D",
+        "0x0AA",
+        "0x0AC"
+      ]
+    },
+    {
+      "line": "/equip body \"Hume Tunic\" (again, now worn)",
+      "lines": [],
+      "c2s": null
+    },
+    {
+      "line": "/equip main \"Onion Sword\" (White Mage cannot wear it)",
+      "lines": [
+        [
+          123,
+          "You were unable to change your equipped items."
+        ]
+      ],
+      "c2s": null
+    },
+    {
+      "line": "/equip main \"Bogus Item\"",
+      "lines": [],
+      "c2s": null
+    },
+    {
+      "line": "/equip foo \"Hume Tunic\"",
+      "lines": [
+        [
+          157,
+          ">> /equip foo \"Hume Tunic\""
+        ],
+        [
+          157,
+          "...A command error occurred."
+        ]
+      ],
+      "c2s": null
+    },
+    {
+      "line": "/equip ring1 \"Hume Tunic\"",
+      "lines": [],
+      "c2s": null
+    },
+    {
+      "line": "/equip ammo \"Antidote\"",
+      "lines": [
+        [
+          123,
+          "You were unable to change your equipped items."
+        ]
+      ],
+      "c2s": null
+    },
+    {
+      "line": "/equip hands \"hume m gloves\" (worn)",
+      "lines": [],
+      "c2s": null
+    },
+    {
+      "line": "/equip legs Hume Slacks",
+      "lines": [
+        [
+          157,
+          ">> /equip legs Hume Slacks"
+        ],
+        [
+          157,
+          "...A command error occurred."
+        ]
+      ],
+      "c2s": null
+    },
+    {
+      "line": "/equip feet \"Hume M Boots\" (worn)",
+      "lines": [],
+      "c2s": null
+    },
+    {
+      "line": "/equip Feet \"Hume M Boots\" (worn)",
+      "lines": [],
+      "c2s": null
+    },
+    {
+      "line": "/equip l.ring \"Hume Tunic\"",
+      "lines": [],
+      "c2s": null
+    },
+    {
+      "line": "/equip body \"Hume Tunic\" <me>",
+      "lines": [
+        [
+          157,
+          ">> /equip body \"Hume Tunic\" Shadecheck"
+        ],
+        [
+          157,
+          "...A command error occurred."
+        ]
+      ],
+      "c2s": null
+    },
+    {
+      "line": "/equip head \"Hume Tunic\"",
+      "lines": [],
+      "c2s": null
+    }
+  ],
+  "table_entries": {
+    "notices 67": "Equipment changed.",
+    "notices 68": "Equipment removed.",
+    "errors 142": "You were unable to change your equipped items."
+  },
+  "rules": [
+    "Two words after the command are required: a slot word and one item name. Another count is a command error.",
+    "An unknown slot word is a command error. 'Feet' and 'l.ring' are slot words.",
+    "An item that is not held, an item already in that slot, and gear of another slot print nothing and send nothing.",
+    "An item that the job cannot wear, and an item that is not gear, print the refusal and send nothing.",
+    "An accepted change sends c2s 0x050 and prints 'Equipment changed.'"
+  ],
+  "unverified": [
+    "Whether the item name match ignores case: the lower-case trial named a worn item.",
+    "Which side 'l.ring', 'r.ring', 'l.ear' and 'r.ear' name.",
+    "A level limit, a bag other than the inventory, and removal of an item.",
+    "Slots main, sub, range, ammo, head and a ring with an item that fits."
+  ],
+  "side_effects": "The Hume Tunic stays worn after the trial.",
+  "native": {
+    "trial": "native-v231-equip in artifacts/nameplate-size-20261110, Minimum graphics, 30 FPS; the body slot was emptied first through the agent channel",
+    "matched": "All fourteen lines print the same text in the same colours, or nothing, as the reference. The Hume Tunic is worn after the first line (server row and model).",
+    "different": [
+      "The command error echo keeps '<me>' as typed; the reference prints the character name in its place."
+    ]
+  }
+}

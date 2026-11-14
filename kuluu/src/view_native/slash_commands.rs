@@ -114,6 +114,19 @@ struct SlashCtx<'a> {
 pub struct SlashFacts<'a> {
     /// Spells the player has learned. `None` until the server's list arrives.
     pub spells_known: Option<&'a [u16]>,
+    /// What `/equip` reads. `None` makes every `/equip` silent.
+    pub gear: Option<GearFacts<'a>>,
+}
+
+/// The player's inventory and job as `/equip` reads them.
+#[derive(Clone, Copy)]
+pub struct GearFacts<'a> {
+    pub inventory: &'a [kuluu_snapshot::InventoryItem],
+    pub equipped: &'a [Option<kuluu_snapshot::EquippedRef>],
+    pub main_job: u8,
+    pub main_level: u8,
+    /// The name the item lists show, such as "Hume Tunic".
+    pub item_name: &'a dyn Fn(u16) -> Option<String>,
 }
 
 pub(crate) struct Command {
@@ -1085,15 +1098,8 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 names: &["equip"],
                 set: CommandSet::Retail,
                 usage: "<slot> <item>",
-                summary: "equip an item by name (not built yet)",
-                // The reference refuses fewer than two words and opens no menu.
-                handler: |c| {
-                    if split_command_args(c.rest).len() < 2 {
-                        command_error(c)
-                    } else {
-                        unsupported(c)
-                    }
-                },
+                summary: "equip an item by name",
+                handler: parse_equip,
             },
             Command {
                 names: &["cancel"],
@@ -2907,6 +2913,92 @@ fn parse_use_item(ctx: &SlashCtx) -> SlashOutcome {
     })
 }
 
+/// The slot words of `/equip` and their equipment slot numbers. The
+/// reference accepted `l.ring`; the side each `l.` and `r.` word names was
+/// not observed.
+const EQUIP_SLOT_WORDS: &[(&str, u8)] = &[
+    ("main", 0),
+    ("sub", 1),
+    ("range", 2),
+    ("ammo", 3),
+    ("head", 4),
+    ("body", 5),
+    ("hands", 6),
+    ("legs", 7),
+    ("feet", 8),
+    ("neck", 9),
+    ("waist", 10),
+    ("ear1", 11),
+    ("l.ear", 11),
+    ("ear2", 12),
+    ("r.ear", 12),
+    ("ring1", 13),
+    ("l.ring", 13),
+    ("ring2", 14),
+    ("r.ring", 14),
+    ("back", 15),
+];
+
+/// Entries of the install's notice and error tables that `/equip` prints.
+const NOTICE_EQUIPMENT_CHANGED: u16 = 67;
+const ERROR_EQUIPMENT_UNCHANGED: u16 = 142;
+
+/// `/equip <slot> "<item>"`, as the reference answered it
+/// (docs/equip-command-observations.json). An unknown slot word, or any
+/// count of words other than two, is a command error. An item that is not
+/// held, that is in the slot already, or that belongs to another slot prints
+/// nothing. An item that no slot takes, or that the job cannot wear, prints
+/// the refusal. Nothing but an accepted change sends a packet.
+fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
+    let parts = split_command_args(ctx.rest);
+    let [slot_word, name] = parts.as_slice() else {
+        return command_error(ctx);
+    };
+    let Some(&(_, equip_slot)) = EQUIP_SLOT_WORDS
+        .iter()
+        .find(|(word, _)| word.eq_ignore_ascii_case(slot_word))
+    else {
+        return command_error(ctx);
+    };
+    let Some(gear) = ctx.facts.gear else {
+        return SILENT;
+    };
+    let Some(item) = gear.inventory.iter().find(|item| {
+        item.item_no != 0
+            && (gear.item_name)(item.item_no).is_some_and(|held| held.eq_ignore_ascii_case(name))
+    }) else {
+        return SILENT;
+    };
+    let refused = SlashOutcome::Feedback(CommandFeedback::game_message(
+        MessageResource::Errors,
+        ERROR_EQUIPMENT_UNCHANGED,
+    ));
+    let Some(info) = ffxi_vocab::equip_info::lookup(item.item_no) else {
+        return refused;
+    };
+    if !ffxi_vocab::equip_info::fits_slot(&info, equip_slot) {
+        return SILENT;
+    }
+    if !ffxi_vocab::equip_info::fits_job(&info, gear.main_job) || info.level > gear.main_level {
+        return refused;
+    }
+    let held = kuluu_snapshot::EquippedRef {
+        container: item.container,
+        container_index: item.index,
+    };
+    if gear.equipped.get(usize::from(equip_slot)).copied().flatten() == Some(held) {
+        return SILENT;
+    }
+    SlashOutcome::CommandWithFeedback {
+        command: AgentCommand::Equip {
+            container: item.container,
+            container_index: item.index,
+            equip_slot,
+        },
+        feedback: CommandFeedback::game_message(MessageResource::Notices, NOTICE_EQUIPMENT_CHANGED),
+    }
+}
+
 fn parse_bank(rest: &str) -> SlashOutcome {
     let parts: Vec<&str> = rest.split_ascii_whitespace().collect();
     if parts.len() != 2 {
@@ -4422,6 +4514,138 @@ mod tests {
         assert!(is_silent(&upper), "{upper:?}");
     }
 
+    /// A level 99 White Mage who holds a Hume Tunic, a pair of Hume M Gloves
+    /// (worn), an Onion Sword and an Antidote: the fixture of
+    /// docs/equip-command-observations.json.
+    fn parse_equipping(line: &str) -> SlashOutcome {
+        let held = |index: u8, item_no: u16| kuluu_snapshot::InventoryItem {
+            container: 0,
+            index,
+            item_no,
+            quantity: 1,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+        };
+        let inventory = [
+            held(3, 12631),
+            held(4, 12754),
+            held(5, 16534),
+            held(6, 4148),
+        ];
+        let mut equipped = [None; 16];
+        equipped[6] = Some(kuluu_snapshot::EquippedRef {
+            container: 0,
+            container_index: 4,
+        });
+        let item_name = |item_no: u16| {
+            Some(
+                match item_no {
+                    12631 => "Hume Tunic",
+                    12754 => "Hume M Gloves",
+                    16534 => "Onion Sword",
+                    4148 => "Antidote",
+                    _ => return None,
+                }
+                .to_owned(),
+            )
+        };
+        let entities = vec![ent(1, "Self", EntityKind::Pc, 0.0, 0.0)];
+        parse_slash_with(
+            line,
+            &all_plugin_commands(),
+            &test_surface(),
+            &entities,
+            origin(),
+            None,
+            None,
+            Some(1),
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            SlashFacts {
+                gear: Some(GearFacts {
+                    inventory: &inventory,
+                    equipped: &equipped,
+                    main_job: 3,
+                    main_level: 99,
+                    item_name: &item_name,
+                }),
+                ..Default::default()
+            },
+        )
+    }
+
+    #[test]
+    fn equip_sends_the_change_and_prints_the_notice() {
+        for line in [
+            "/equip body \"Hume Tunic\"",
+            "/equip Body \"hume tunic\"",
+        ] {
+            match parse_equipping(line) {
+                SlashOutcome::CommandWithFeedback {
+                    command:
+                        AgentCommand::Equip {
+                            container: 0,
+                            container_index: 3,
+                            equip_slot: 5,
+                        },
+                    feedback:
+                        CommandFeedback::GameMessage {
+                            resource: MessageResource::Notices,
+                            index: 67,
+                            ..
+                        },
+                } => {}
+                other => panic!("{line}: {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn equip_refuses_an_item_the_job_or_no_slot_takes() {
+        for line in ["/equip main \"Onion Sword\"", "/equip ammo \"Antidote\""] {
+            match parse_equipping(line) {
+                SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                    resource: MessageResource::Errors,
+                    index: 142,
+                    ..
+                }) => {}
+                other => panic!("{line}: {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn equip_prints_nothing_for_an_item_not_held_already_worn_or_of_another_slot() {
+        for line in [
+            "/equip main \"Bogus Item\"",
+            "/equip hands \"Hume M Gloves\"",
+            "/equip ring1 \"Hume Tunic\"",
+            "/equip l.ring \"Hume Tunic\"",
+            "/equip head \"Hume Tunic\"",
+        ] {
+            let got = parse_equipping(line);
+            assert!(is_silent(&got), "{line}: {got:?}");
+        }
+    }
+
+    #[test]
+    fn equip_with_an_unknown_slot_or_a_third_word_is_a_command_error() {
+        for line in [
+            "/equip foo \"Hume Tunic\"",
+            "/equip legs Hume Slacks",
+            "/equip body \"Hume Tunic\" <me>",
+        ] {
+            let got = parse_equipping(line);
+            assert!(is_command_error(&got, line), "{line}: {got:?}");
+        }
+    }
+
     fn parse_knowing(line: &str, spells_known: Option<&[u16]>) -> SlashOutcome {
         let entities = vec![ent(1, "Self", EntityKind::Pc, 0.0, 0.0)];
         parse_slash_with(
@@ -4437,7 +4661,10 @@ mod tests {
             kuluu_render::fishing_spot::FishingGate::Ready,
             None,
             None,
-            SlashFacts { spells_known },
+            SlashFacts {
+                spells_known,
+                ..Default::default()
+            },
         )
     }
 

@@ -110,6 +110,8 @@ pub struct SlashWriters<'w, 's> {
     pub option_commands: MessageWriter<'w, crate::view_native::client_options::OptionCommandIssued>,
     pub storage_commands: MessageWriter<'w, crate::view_native::slash_commands::StorageCommandIssued>,
     pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
+    pub item_icons: Option<ResMut<'w, kuluu_render::hud::item_dat_root::ItemIconCache>>,
+    pub item_root: Option<Res<'w, kuluu_render::hud::item_dat_root::ItemDatRoot>>,
     pub load_mmb: MessageWriter<'w, LoadMmbRequest>,
     pub load_mzb: MessageWriter<'w, LoadMzbRequest>,
     pub set_sub_area: MessageWriter<'w, kuluu_render::sub_area_activation::SetSubArea>,
@@ -886,6 +888,27 @@ fn apply_chat_action(
             slash_writers.chat_history.push(trimmed);
             let mut attack_on_submitted = None;
             if trimmed.starts_with('/') {
+                let item_table = match (
+                    slash_writers.item_icons.as_mut(),
+                    slash_writers.item_root.as_ref(),
+                ) {
+                    (Some(icons), Some(root)) => icons.table(root),
+                    _ => None,
+                };
+                let item_name = |item_no: u16| {
+                    item_table
+                        .as_ref()
+                        .and_then(|t| t.lookup(item_no))
+                        .map(|item| item.name)
+                        .filter(|name| !name.is_empty())
+                        .or_else(|| ffxi_vocab::item_names::lookup(item_no).map(str::to_owned))
+                };
+                let (main_job, main_level) = scene_state
+                    .snapshot
+                    .self_char_id
+                    .and_then(|id| scene_state.snapshot.party.iter().find(|m| m.id == id))
+                    .map(|m| (m.main_job, m.main_job_lv))
+                    .unwrap_or((0, 0));
                 let outcome = parse_slash_with(
                     trimmed,
                     &slash_writers.slash_registry,
@@ -909,6 +932,13 @@ fn apply_chat_action(
                             .snapshot
                             .spells_known_received
                             .then_some(&scene_state.snapshot.spells_known[..]),
+                        gear: Some(crate::view_native::slash_commands::GearFacts {
+                            inventory: scene_state.snapshot.inventory_main(),
+                            equipped: &scene_state.snapshot.equipped_refs,
+                            main_job,
+                            main_level,
+                            item_name: &item_name,
+                        }),
                     },
                 );
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
