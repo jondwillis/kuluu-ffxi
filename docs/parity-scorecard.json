@@ -5647,6 +5647,20 @@
    "status": "missing",
    "bead": "kuluu-next-kdo9",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh57 vs nat-sh57, Kuluu build 29e27e452c081f50; pairs/es-k; Kuluu prints the command error"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Wall lamp glow size, edge and clipping at night",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.7",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh58 vs nat-sh58, Kuluu build 29e27e452c081f50; pairs/wx-a, wx-c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Squall: dark cloud sky after a weather change",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh58 vs nat-sh58; pairs/wx-d; GM weather command"
   }
  ]
 }
