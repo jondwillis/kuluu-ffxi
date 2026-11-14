@@ -11,21 +11,21 @@ This skill defines architecture; it does not authorize importing historical code
 
 ## Establish the behavior
 
-Classify native defects using [the reference evidence gate](../reference-client/SKILL.md#before-changing-client-behavior).
-Native-only corrections can proceed from reproduction evidence and independently specified acceptance checks in the current session.
+Classify Kuluu defects using [the reference evidence gate](../reference-client/SKILL.md#before-changing-client-behavior).
+Kuluu-only corrections can proceed from reproduction evidence and independently specified acceptance checks in the current session.
 Reference execution and disassembly can inform diagnosis but must not block those corrections.
 Preserve plugin ownership, composition checks, lifecycle cleanup, and rendered verification when relevant.
 Apply the remaining reference requirements to reference-derived behavior and extractions that require that baseline.
 This requirement applies even when a Bead says to observe only before claiming fidelity.
 Establish the affected reference baseline before moving existing owners or choosing baseline/enhanced policies.
 Record the intended behavior, dependencies, ownership, profile selection, and acceptance checks in Beads before implementation.
-Missing reference evidence blocks reference-dependent implementation, not independently specified native bug corrections.
+Missing reference evidence blocks reference-dependent implementation, not independently specified Kuluu bug corrections.
 Reuse applicable observations rather than repeating covered scenarios without a concrete reason.
 Use [paired verification](../verify/SKILL.md#compare-against-the-observed-specification) before closing reference-fidelity acceptance.
-Close proven native corrections using their native acceptance checks; record unresolved reference comparisons separately.
-Composition success and unchanged native behavior alone do not establish reference fidelity.
+Close proven Kuluu corrections using their Kuluu acceptance checks; record unresolved reference comparisons separately.
+Composition success and unchanged Kuluu behavior alone do not establish reference fidelity.
 Identify whether the change preserves observed reference behavior, adds an enhancement, or replaces existing behavior.
-Use [reference-client](../reference-client/SKILL.md) for executable observation and [verify](../verify/SKILL.md) for native verification.
+Use [reference-client](../reference-client/SKILL.md) for executable observation and [verify](../verify/SKILL.md) for Kuluu verification.
 Keep binary-derived implementation separate from binary research, as required by `AGENTS.md`.
 
 The reference baseline targets observed behavior from `reference/xi-on-anything`, including documented uncertainty and suspected translation defects.
@@ -43,7 +43,7 @@ Keep immediate corrective work and unfinished composition acceptance explicit.
 
 Inspect actual client publications through [direct state probes](../verify/SKILL.md#choose-the-state-probe) before defining provider admission.
 Server configuration and fixture intent do not establish the client's received semantic state.
-Use the affected client's MCP or socket channel; reference MCP observations cannot establish native provider state.
+Use the affected client's MCP or socket channel; reference MCP observations cannot establish Kuluu provider state.
 Keep configured values, published sources, model readiness, and rendered output distinct.
 Reuse existing diagnostics before adding an observer or another state owner.
 

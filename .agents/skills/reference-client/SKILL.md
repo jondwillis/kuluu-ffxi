@@ -54,12 +54,12 @@ For direct or alternate launches, establish equivalent effective settings before
 
 ## Before changing client behavior
 
-Classify native defects separately from reference-derived behavior changes before applying this gate.
-For native-only bugs, record the reproduction, expected behavior, implementation owner, and acceptance checks in Beads.
-Use targeted native checks and rendered before/after evidence when relevant.
+Classify Kuluu defects separately from reference-derived behavior changes before applying this gate.
+For Kuluu-only bugs, record the reproduction, expected behavior, implementation owner, and acceptance checks in Beads.
+Use targeted Kuluu checks and rendered before/after evidence when relevant.
 Reference execution and disassembly are useful diagnostics, not prerequisites for these corrections.
-Missing reference observations must not block their implementation or verified native-bug closure.
-Keep unresolved fidelity comparisons separate; native checks do not prove reference parity.
+Missing reference observations must not block their implementation or verified Kuluu-bug closure.
+Keep unresolved fidelity comparisons separate; Kuluu checks do not prove reference parity.
 These corrections can proceed in the current session when their specification does not depend on binary research.
 
 Apply the remaining gate to reference-derived behavior, fidelity acceptance, and extractions that require a reference baseline.
@@ -84,17 +84,17 @@ The specification must include:
 - Baseline behavior, intentional enhancement differences, and the comparison checks required after implementation.
 - Per-scenario tolerances or exact-match requirements chosen before implementation.
 
-Source comments, server behavior, historical Beads, and the current native client are leads, not executable-reference observations.
+Source comments, server behavior, historical Beads, and the current Kuluu client are leads, not executable-reference observations.
 A baseline profile label or passing regression test does not satisfy this gate.
 
-For plugin extraction, establish the affected reference baseline and capture the native before-state before moving ownership.
+For plugin extraction, establish the affected reference baseline and capture the Kuluu before-state before moving ownership.
 Preserving current behavior does not prove that behavior matches the reference.
 For enhancements, establish the baseline being extended and specify intended differences before implementing them.
 For host-only capabilities without a reference counterpart, record that boundary and define unaffected-baseline checks.
 Harness, documentation, and build-only work needs direct checks when it changes no observable game behavior.
 
 If required reference evidence is unavailable, add linked observation work before reference-dependent implementation.
-Do not add blocking reference dependencies to independently specified native bug corrections.
+Do not add blocking reference dependencies to independently specified Kuluu bug corrections.
 Preserve account reservations and permissions; continue independent investigation or unrelated work while blocked.
 Do not invent observations, classify unknown behavior as vanilla, or defer required observation until after implementation.
 Keep suspected reference defects explicit; faithful behavior does not require silently reproducing an unexplained translation failure.
@@ -102,7 +102,7 @@ Keep suspected reference defects explicit; faithful behavior does not require si
 ## Coordinate sessions
 
 Treat each account on each server as exclusive to one active client.
-Concurrent native and reference clients on the same server require different accounts, not merely different characters or control ports.
+Concurrent Kuluu and reference clients on the same server require different accounts, not merely different characters or control ports.
 Before login, inspect active Beads work and running clients for an existing session on that server.
 Do not infer account availability from an unused reference control port or a closed reference window.
 Record session ownership and the server in Beads. Keep credential values in private files.
@@ -197,11 +197,11 @@ When MCP targets another port, use the pinned adapter with the owned `XI_CONTROL
 
 `game_lua` runs in the client addon host. Chat `!exec` runs server Lua and can produce server-side effects or audit entries.
 Client Lua is not inherently read-only; use documented getters for inspection and classify setters or actions as mutations.
-MCP and the direct adapter reach the same reference control service; neither exposes native Kuluu state.
+MCP and the direct adapter reach the same reference control service; neither exposes Kuluu state.
 Use server commands only for a necessary server-owned operation, such as fixture creation or motion.
 For loaded-actor eligibility or client interpretation, query client state rather than inferring it from server data.
 Use CUA for required pointer input when existing controls cannot deliver it; keep client probes as the state evidence.
-See [native probe selection](../verify/SKILL.md#choose-the-state-probe) for native socket and full-snapshot coverage.
+See [Kuluu probe selection](../verify/SKILL.md#choose-the-state-probe) for Kuluu socket and full-snapshot coverage.
 
 Prefer `game_state`, `game_screenshot`, and bounded `game_keys` calls over desktop focus and input.
 Inspect the screenshot before choosing a character or responding to a dialog.

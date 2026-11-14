@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Verify this workspace's native Kuluu client against the local trial server, including direct named character launches and reference comparisons.
+description: Verify this workspace's Kuluu client against the local trial server, including direct named character launches and reference comparisons.
 ---
 
 # Verify Kuluu
@@ -12,11 +12,11 @@ Keep the legacy checkout unchanged. Do not import its harness or account default
 
 For client-state questions, use existing read-only client probes before server commands or new instrumentation.
 Match each question to the state owner and the probe's actual field coverage.
-Reference MCP tools query the reference client; they do not expose a running native Kuluu client's state.
-Use the native channels below for native observations and [reference controls](../reference-client/SKILL.md#observe-and-drive) for reference observations.
+Reference MCP tools query the reference client; they do not expose a running Kuluu client's state.
+Use the Kuluu channels below for Kuluu observations and [reference controls](../reference-client/SKILL.md#observe-and-drive) for reference observations.
 Choose read-only getters for inspection. Client Lua, socket commands, and server Lua can all mutate state.
 
-| Native channel | Use and limits |
+| Kuluu channel | Use and limits |
 | --- | --- |
 | `FFXI_KEY_DRIVE` TCP socket | JSON-line `{"query":"world_input"}` and `{"query":"chat_sources"}` provide focused published state. These responses are not full scene snapshots. |
 | `FFXI_AGENT_LISTEN` Unix socket | Session events and commands. Its event snapshot/replay is not a full `SceneSnapshot`; inspect the current protocol before relying on fields. |
@@ -43,9 +43,9 @@ An eligible snapshot entity does not prove processing; inspect existing consumpt
 A missing client actor proves nothing about an unloaded zone or the entire server registry.
 Inspect screenshots separately to establish rendered visibility.
 
-Full snapshots require the `relay` build feature and native `--relay-listen` option.
+Full snapshots require the `relay` build feature and Kuluu `--relay-listen` option.
 Check existing executable capabilities before rebuilding; select `--features native-window,relay` once when full snapshots are needed.
-Inspect launcher forwarding support before adding native options; preserve its profiles, credentials, certificate, and game installation.
+Inspect launcher forwarding support before adding Kuluu options; preserve its profiles, credentials, certificate, and game installation.
 Use the existing adapter implementation in `kuluu/src/view_native/key_drive.rs` and `kuluu-session/src/relay.rs` to resolve protocol questions.
 
 Bind every probe to the owned process, account, zone, and endpoint. Retain capture time and available source epochs/revisions.
@@ -58,13 +58,13 @@ Prefer existing server APIs for server facts; reserve GM commands for a necessar
 Treat SQL appearance bytes and server race getters as fixture leads until client receipt and interpretation are observed.
 Fixture mutations require ownership, before/after capture, cleanup, and checked stage completion before dependent actions.
 
-## Verify native bug corrections
+## Verify Kuluu bug corrections
 
-For native-only bugs, reproduce the failure and define expected behavior independently of binary research.
-Run targeted native checks and inspect rendered before/after output for visible changes.
+For Kuluu-only bugs, reproduce the failure and define expected behavior independently of binary research.
+Run targeted Kuluu checks and inspect rendered before/after output for visible changes.
 Check affected dependencies and regressions, including lifecycle and composition contracts when relevant.
-Reference execution and disassembly can help diagnosis but must not block implementation or verified native-bug closure.
-Record unresolved reference comparisons separately. Native success does not establish reference fidelity.
+Reference execution and disassembly can help diagnosis but must not block implementation or verified Kuluu-bug closure.
+Record unresolved reference comparisons separately. Kuluu success does not establish reference fidelity.
 
 ## Compare against the observed specification
 
@@ -74,14 +74,14 @@ Before implementation, follow [the reference evidence gate](../reference-client/
 Carry that specification and its tolerances into verification; do not redefine expected behavior to fit the implementation.
 Confirm the reference used the baseline profile and recorded effective enhancement, font, texture, addon, and overlay settings.
 The port's Config > Advanced additions and replacement fonts are not automatically faithful retail behavior.
-Revalidate appearance/timing evidence with unknown or enhanced settings before making the native baseline match it.
+Revalidate appearance/timing evidence with unknown or enhanced settings before making the Kuluu baseline match it.
 
-Replay the affected scenarios in the reference and native clients with matched prerequisites, inputs, and settings.
+Replay the affected scenarios in the reference and Kuluu clients with matched prerequisites, inputs, and settings.
 Coordinate account ownership before either login; sequential trials can reuse one released account.
 Record both build identities and compare resulting state, visible output, timing, and packets where relevant.
 For visible changes, inspect matched frames or crops at controlled viewport, DPI, UI scale, font, and skin settings.
 For interactive behavior, compare action order, cancellation, failures, and relevant zone/disconnect cleanup.
-For structural extraction, compare native before/after behavior as well as the reference baseline.
+For structural extraction, compare Kuluu before/after behavior as well as the reference baseline.
 For enhancements, verify intended differences separately and rerun affected baseline scenarios without those enhancements.
 
 Record each scenario as matched, intentionally different, failed, or unverified, with supporting artifact paths.
@@ -116,19 +116,19 @@ The environment route also works:
 KULUU_CREDENTIALS_FILE=/absolute/path/private-login.json KULUU_CHARACTER=Example python3 scripts/run-client.py
 ```
 
-The native executable accepts `play --character Example` with the same environment variables.
+The Kuluu executable accepts `play --character Example` with the same environment variables.
 Explicit character arguments override `KULUU_CHARACTER`.
 Legacy positional `play USER PASSWORD CHARACTER` remains supported; avoid it for private credentials.
 An explicit username must match the private file before its password can fill an omitted password.
 Complete credentials and a character name enable automatic authentication and exact character selection.
 Without complete credentials, the launcher remains interactive.
 Missing names remain on character selection; no default character enters the world.
-Native Kuluu has no agreement screen or `--skip-agreement` flag.
+Kuluu has no agreement screen or `--skip-agreement` flag.
 Use [reference-client](../reference-client/SKILL.md) for reference agreement options and character automation.
 
 The wrapper mutes audio and uses the local certificate and retail installation.
 Use `--sound`, `--game`, or `--executable` when the case requires another setting.
-Inspect `docs/network-import.md` for certificate setup and stable native application identity.
+Inspect `docs/network-import.md` for certificate setup and stable Kuluu application identity.
 Do not replace a running application's executable.
 
 ## Shut down owned clients
@@ -152,7 +152,7 @@ Report unresolved cleanup once, with its cause. Release the account reservation 
 Define the expected character, zone, input, and visible outcome before launch.
 Build when needed with `python3 scripts/cargo.py build -p kuluu --features native-window`.
 Keep one input driver per client.
-Use available native control diagnostics for session readiness and bounded actions.
+Use available Kuluu control diagnostics for session readiness and bounded actions.
 Inspect a fresh screenshot for visible behavior; authentication alone does not establish zone entry.
 Record source identity, build hashes, game hashes, settings, server image, scenario, and inspected artifacts in Beads.
 Separate successful checks, intended differences, and unresolved failures.

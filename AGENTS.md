@@ -78,7 +78,7 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 
 ## Verification
 
-- Default native UI/interaction verification to isolated Minimum graphics at 30 FPS with `scripts/run-client.py`.
+- Default Kuluu UI/interaction verification to isolated Minimum graphics at 30 FPS with `scripts/run-client.py`.
 - Use `--graphics-profile saved` with explicitly matched settings for 3D, timing, and before/after comparisons.
 - Run checks relevant to the changed behavior.
 - Inspect rendered output for visible changes. Compare timing and packets when relevant.
