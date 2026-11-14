@@ -85,7 +85,7 @@
    "description": "allow/expect of too_many_arguments, too_many_lines, type_complexity in kuluu, kuluu-render, kuluu-session",
    "crates": {
     "kuluu": 32,
-    "kuluu-render": 97,
+    "kuluu-render": 95,
     "kuluu-session": 8
    },
    "files": {
@@ -135,8 +135,6 @@
     "kuluu-render/src/hud/trade.rs": 2,
     "kuluu-render/src/hud/typography.rs": 1,
     "kuluu-render/src/hud/view_house.rs": 3,
-    "kuluu-render/src/hud/view_house/captions.rs": 1,
-    "kuluu-render/src/hud/view_house/pointer.rs": 1,
     "kuluu-render/src/lens_flare.rs": 2,
     "kuluu-render/src/lib.rs": 2,
     "kuluu-render/src/nameplate_billboard.rs": 4,
@@ -170,7 +168,7 @@
    "description": "Lines that use Val::Px",
    "crates": {
     "kuluu": 179,
-    "kuluu-render": 1087
+    "kuluu-render": 1045
    },
    "files": {
     "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": 21,
@@ -234,9 +232,7 @@
     "kuluu-render/src/hud/trade.rs": 28,
     "kuluu-render/src/hud/treasure_pool.rs": 8,
     "kuluu-render/src/hud/vana_clock.rs": 5,
-    "kuluu-render/src/hud/view_house.rs": 51,
-    "kuluu-render/src/hud/view_house/captions.rs": 12,
-    "kuluu-render/src/hud/view_house/pointer.rs": 6,
+    "kuluu-render/src/hud/view_house.rs": 27,
     "kuluu-render/src/hud/weather_icon.rs": 5,
     "kuluu-render/src/hud/zone_flash.rs": 4,
     "kuluu-render/src/minimap/mod.rs": 11,
@@ -273,7 +269,7 @@
    "description": "Color::srgb and Color::srgba calls",
    "crates": {
     "kuluu": 113,
-    "kuluu-render": 240
+    "kuluu-render": 239
    },
    "files": {
     "kuluu-render/src/atmosphere.rs": 8,
@@ -305,7 +301,6 @@
     "kuluu-render/src/hud/style.rs": 25,
     "kuluu-render/src/hud/target_panel.rs": 8,
     "kuluu-render/src/hud/trade.rs": 2,
-    "kuluu-render/src/hud/view_house/captions.rs": 1,
     "kuluu-render/src/hud/zone_flash.rs": 1,
     "kuluu-render/src/minimap/overlay.rs": 10,
     "kuluu-render/src/nameplate.rs": 1,

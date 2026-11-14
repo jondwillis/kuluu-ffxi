@@ -1,15 +1,9 @@
 //! Storage presentation consumes explicit native policy and never submits game commands.
 
-mod captions;
-mod pointer;
-
-pub use pointer::{StoragePointerClock, StoragePointerStep, StoragePointerTimingPlugin};
-
 use bevy::ecs::schedule::InternedScheduleLabel;
 use bevy::picking::{events::PointerPress, hover::Hovered, Pickable};
 use bevy::prelude::*;
 use bevy::text::LineHeight;
-use bevy::ui_widgets::Button;
 use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 
 use super::catalogue_layout::{CatalogueChatAnchor, CatalogueLayoutPlugin};
@@ -18,11 +12,13 @@ use super::detail_badges::DetailBadges;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_ui::{self, text_font, theme};
 use super::menu::{DynamicMenu, MenuRowActivated};
+use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProjection, MenuProviderHovered, MenuRoute,
     MenuRowSelection, MenuSurface,
 };
-use super::{item_meta, list_view};
+use super::typography::MenuLabelFace;
+use super::{item_meta, list_view, style};
 use crate::input_mode::{InputMode, MenuKind};
 use crate::snapshot::SceneState;
 
@@ -30,42 +26,11 @@ const LIST_WIDTH: f32 = 182.0;
 const DETAIL_WIDTH: f32 = 366.0;
 const CONTAINER_ROWS: usize = 15;
 const DETAIL_LINES: usize = 12;
-const CONTAINER_TEXT_WIDTH: f32 = 104.0;
-const OPTION_HEADER_TOP: f32 = 0.5;
-const OPTION_HEADER_ROW_HEIGHT: f32 = 9.0;
-const OPTION_HEADER_WIDTH: f32 = 104.0;
-
-fn option_label_node(index: usize) -> Node {
-    if index < 2 {
-        Node {
-            position_type: PositionType::Absolute,
-            left: Val::Px(3.0),
-            top: Val::Px(OPTION_HEADER_TOP + index as f32 * OPTION_HEADER_ROW_HEIGHT),
-            width: Val::Px(OPTION_HEADER_WIDTH),
-            height: Val::Px(OPTION_HEADER_ROW_HEIGHT),
-            overflow: Overflow::clip(),
-            ..default()
-        }
-    } else {
-        Node {
-            position_type: PositionType::Absolute,
-            left: Val::Px(14.5),
-            top: Val::Px(20.5 + (index - 2) as f32 * 16.0),
-            width: Val::Px(88.0),
-            height: Val::Px(16.0),
-            ..default()
-        }
-    }
-}
-
-fn option_label_font(index: usize, label: &str) -> f32 {
-    if index >= 2 {
-        return 13.0;
-    }
-    // Fit two header lines above fixed button art, including its selected upward shift.
-    let vertical_limit = OPTION_HEADER_ROW_HEIGHT / crate::ui_font::line_height_px(1.0);
-    crate::ui_font::fit_mono_font_size(label, vertical_limit.min(10.0), 1.0, OPTION_HEADER_WIDTH)
-}
+/// The Options box's header lines.
+const OPTION_HEADER: [&str; 2] = ["Options", "+ : Sort"];
+/// The Options box's sort buttons. None is selected: the box only shows the
+/// choices.
+const OPTION_BUTTONS: [&str; 3] = ["Auto", "Manual", "Switch"];
 
 #[derive(Resource, Default)]
 pub struct ViewHousePresentationAvailable;
@@ -185,8 +150,9 @@ impl ViewHousePresentationPlugin {
 
 impl Plugin for ViewHousePresentationPlugin {
     fn build(&self, app: &mut App) {
-        captions::install(app);
-        pointer::install(app);
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
         if !app.is_plugin_added::<CatalogueLayoutPlugin>() {
             app.add_plugins(CatalogueLayoutPlugin);
         }
@@ -207,7 +173,12 @@ impl Plugin for ViewHousePresentationPlugin {
             .add_systems(Update, pointer_intents.in_set(MenuNavigationSet::Pointer))
             .add_systems(
                 Update,
-                (update_surface, update_rows, update_detail).in_set(ViewHousePresentationSet),
+                (
+                    update_surface.before(MenuListSet),
+                    update_rows,
+                    update_detail,
+                )
+                    .in_set(ViewHousePresentationSet),
             );
     }
 }
@@ -228,10 +199,7 @@ struct ContainerRow {
 }
 
 #[derive(Component)]
-struct ContainerLabel(usize);
-
-#[derive(Component)]
-struct OptionLabel(usize);
+struct OptionButton;
 
 #[derive(Component)]
 struct StorageRow {
@@ -284,6 +252,14 @@ fn frame_at(left: Option<f32>, right: Option<f32>, top: f32, width: f32) -> Node
     node
 }
 
+/// The container list and the Options box share the upper right corner.
+fn place_right(node: &mut Node) {
+    node.position_type = PositionType::Absolute;
+    node.right = Val::Px(16.0);
+    node.top = Val::Px(48.0);
+    node.width = style::space::PANEL_WIDTH.val();
+}
+
 fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = item_ui::transparent_placeholder(&mut images);
     for (surface, pane, left) in [
@@ -326,64 +302,30 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                 }
             });
     }
-    let (_, bg, border) = menu_frame();
-    let mut containers = frame_at(None, Some(16.0), 48.0, 112.0);
-    containers.padding = UiRect {
-        left: Val::Px(3.0),
-        right: Val::Px(3.0),
-        top: Val::Px(4.5),
-        bottom: Val::Px(2.0),
-    };
-    containers.row_gap = Val::Px(0.0);
+    let (list, mut containers, bg, border) = menu_list::frame();
+    place_right(&mut containers);
     commands
         .spawn((
             crate::components::InGameEntity,
             Surface::Containers,
+            list,
             containers,
             bg,
             border,
             ZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(|list| {
-            for slot in 0..CONTAINER_ROWS {
-                list.spawn((
-                    ContainerRow {
-                        slot,
-                        selection: None,
-                    },
-                    Button,
-                    Hovered::default(),
-                    Node {
-                        width: Val::Percent(100.0),
-                        min_width: Val::Px(0.0),
-                        height: Val::Px(16.0),
-                        overflow: Overflow::visible(),
-                        ..default()
-                    },
-                ))
-                .with_children(|row| {
-                    row.spawn((
-                        ContainerLabel(slot),
-                        Text::new(""),
-                        text_font(13.0),
-                        LineHeight::Px(16.0),
-                        TextLayout::no_wrap(),
-                        TextColor(theme::TEXT),
-                        Node {
-                            width: Val::Px(CONTAINER_TEXT_WIDTH),
-                            height: Val::Px(16.0),
-                            overflow: Overflow::clip(),
-                            ..default()
-                        },
-                    ));
+            menu_list::spawn_slots(list, CONTAINER_ROWS, |row, slot| {
+                row.insert(ContainerRow {
+                    slot,
+                    selection: None,
                 });
-            }
+            });
         });
-    let (_, bg, border) = menu_frame();
-    let mut options = frame_at(None, Some(16.0), 48.0, 112.0);
-    options.row_gap = Val::Px(0.0);
-    options.padding = UiRect::axes(Val::Px(3.0), Val::Px(1.0));
-    options.height = Val::Px(76.0);
+    let (_, mut options, bg, border) = menu_list::frame();
+    place_right(&mut options);
+    // The labels line up with the container labels in the same corner.
+    options.padding.left = menu_list::FRAME_PADDING.val();
     commands
         .spawn((
             crate::components::InGameEntity,
@@ -395,23 +337,37 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             Pickable::IGNORE,
         ))
         .with_children(|list| {
-            for (index, label) in ["Options", "+ : Sort", "Auto", "Manual", "Switch"]
-                .into_iter()
-                .enumerate()
-            {
-                list.spawn((
-                    OptionLabel(index),
-                    Text::new(label),
-                    text_font(option_label_font(index, label)),
-                    LineHeight::Px(if index < 2 {
-                        OPTION_HEADER_ROW_HEIGHT
-                    } else {
-                        16.0
-                    }),
-                    TextColor(theme::TEXT),
-                    TextLayout::no_wrap(),
-                    option_label_node(index),
-                ));
+            for line in OPTION_HEADER {
+                style::spawn_outlined(
+                    list,
+                    Node {
+                        margin: UiRect::left(menu_list::FRAME_PADDING.val()),
+                        ..default()
+                    },
+                    (),
+                    line,
+                    style::text_size::TITLE,
+                    theme::MUTED,
+                );
+            }
+            for button in OPTION_BUTTONS {
+                list.spawn(Node {
+                    height: menu_list::ROW_HEIGHT.val(),
+                    align_items: AlignItems::Center,
+                    ..default()
+                })
+                .with_children(|row| {
+                    row.spawn(menu_list::focus_cell(false)).with_children(|cell| {
+                        style::spawn_outlined(
+                            cell,
+                            Node::default(),
+                            (OptionButton, MenuLabelFace),
+                            button,
+                            menu_list::LABEL_SIZE,
+                            theme::TEXT,
+                        );
+                    });
+                });
             }
         });
     let (_, bg, border) = menu_frame();
@@ -513,14 +469,13 @@ fn update_surface(
     mode: Option<Res<InputMode>>,
     dynamic: Option<Res<DynamicMenu>>,
     chat: Res<CatalogueChatAnchor>,
-    mut surfaces: Query<(&Surface, &mut Node), Without<ContainerRow>>,
-    mut rows: Query<(&mut ContainerRow, &mut Node), Without<Surface>>,
-    mut labels: Query<(&ContainerLabel, &mut Text, &mut TextColor, &mut TextFont)>,
+    mut surfaces: Query<(&Surface, &mut Node, Option<&mut MenuList>), Without<ContainerRow>>,
+    mut rows: Query<&mut ContainerRow>,
 ) {
     let level = owned_projection(mode.as_deref(), dynamic.as_deref());
     let projection = level.map(|(projection, _)| projection);
     let view = projection.and(screen.active.as_ref());
-    for (surface, mut node) in &mut surfaces {
+    for (surface, mut node, list) in &mut surfaces {
         let show = match surface {
             Surface::Storage | Surface::Detail => view.is_some(),
             Surface::Inventory | Surface::Options => {
@@ -534,6 +489,25 @@ fn update_surface(
                     })
             }
         };
+        if let Some(mut list) = list {
+            let want = level.filter(|_| show).map(|(projection, cursor)| MenuList {
+                question: None,
+                rows: projection
+                    .rows
+                    .iter()
+                    .take(CONTAINER_ROWS)
+                    .map(|entry| MenuListRow {
+                        enabled: entry.enabled,
+                        ..MenuListRow::new(entry.label.as_str())
+                    })
+                    .collect(),
+                cursor: Some(cursor),
+                // The list yields input to the storage window it opened.
+                focused: view.is_none(),
+            });
+            menu_list::present(&mut node, &mut list, want);
+            continue;
+        }
         node.display = if show { Display::Flex } else { Display::None };
         if matches!(surface, Surface::Detail) {
             let bank = view.is_some_and(|v| v.composition == StorageComposition::Bank);
@@ -545,40 +519,18 @@ fn update_surface(
             };
         }
     }
-    for (mut row, mut node) in &mut rows {
-        row.selection = None;
-        let entry = projection.and_then(|p| p.rows.get(row.slot));
-        node.display = if entry.is_some() {
-            Display::Flex
-        } else {
-            Display::None
-        };
-        if let (Some(projection), Some(entry)) = (projection, entry) {
-            if view.is_none() {
-                row.selection = Some(MenuRowSelection {
+    for mut row in &mut rows {
+        let selection = projection
+            .filter(|_| view.is_none())
+            .and_then(|projection| {
+                let entry = projection.rows.get(row.slot)?;
+                Some(MenuRowSelection {
                     projection: projection.key,
                     row: entry.id,
-                });
-            }
-        }
-    }
-    for (tag, mut text, mut color, mut font) in &mut labels {
-        let entry = projection.and_then(|p| p.rows.get(tag.0));
-        if let Some(entry) = entry {
-            let selected = level.is_some_and(|(_, cursor)| cursor == tag.0);
-            let label = format!("  {}", entry.label);
-            font.font_size =
-                crate::ui_font::fit_mono_font_size(&label, 13.0, 10.0, CONTAINER_TEXT_WIDTH).into();
-            **text = label;
-            color.0 = if !entry.enabled {
-                theme::MUTED
-            } else if selected {
-                theme::CURSOR
-            } else {
-                theme::TEXT
-            };
-        } else {
-            text.0.clear();
+                })
+            });
+        if row.selection != selection {
+            row.selection = selection;
         }
     }
 }
@@ -865,56 +817,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn options_header_fits_above_unchanged_authored_and_fallback_button_bounds() {
+    fn the_options_box_lists_its_header_and_unselected_buttons() {
         let mut app = App::new();
         app.init_resource::<Assets<Image>>()
             .add_systems(Startup, spawn_surface);
         app.update();
         let world = app.world_mut();
-        let mut labels = world.query::<(&OptionLabel, &Node, &Text, &TextFont, &LineHeight)>();
-        let mut rows: Vec<_> = labels.iter(world).collect();
-        rows.sort_by_key(|(tag, _, _, _, _)| tag.0);
-        assert_eq!(rows.len(), 5);
-        let px = |value: Val| match value {
-            Val::Px(px) => px,
-            _ => panic!("expected bounded pixel geometry"),
-        };
-        for (index, ((tag, node, text, font, line), label)) in rows
-            .iter()
-            .zip(["Options", "+ : Sort", "Auto", "Manual", "Switch"])
-            .enumerate()
-        {
-            assert_eq!(tag.0, index);
-            assert_eq!(text.0, label);
-            assert_eq!(node.position_type, PositionType::Absolute);
-            assert_eq!(font.font_size, option_label_font(index, label).into());
-            if index < 2 {
-                assert_eq!(px(node.height), 9.0);
-                assert_eq!(node.overflow, Overflow::clip());
-                assert!(matches!(line, LineHeight::Px(height) if *height == 9.0));
-                let size = option_label_font(index, label);
-                for scale in [1.0, 1.5] {
-                    assert!(
-                        crate::ui_font::line_height_px(size) * scale
-                            <= px(node.height) * scale + 0.001
-                    );
-                    assert!(
-                        crate::ui_font::text_width_px(label, size) * scale
-                            <= px(node.width) * scale + 0.001
-                    );
-                    let header_bottom = (px(node.top) + px(node.height)) * scale;
-                    let selected_auto_top = (px(rows[2].1.top) - 1.0) * scale;
-                    assert!(header_bottom + scale <= selected_auto_top + 0.001);
-                }
-            } else {
-                assert_eq!(node.left, Val::Px(14.5));
-                assert_eq!(node.top, Val::Px(20.5 + (index - 2) as f32 * 16.0));
-                assert_eq!(node.width, Val::Px(88.0));
-                assert_eq!(node.height, Val::Px(16.0));
-                assert!(matches!(line, LineHeight::Px(height) if *height == 16.0));
-            }
+        let mut buttons = world.query_filtered::<(&Text, &ChildOf), With<OptionButton>>();
+        let shown: Vec<_> = buttons
+            .iter(world)
+            .map(|(text, parent)| (text.0.clone(), parent.parent()))
+            .collect();
+        assert_eq!(
+            shown.iter().map(|(text, _)| text.as_str()).collect::<Vec<_>>(),
+            OPTION_BUTTONS
+        );
+        for (_, holder) in shown {
+            let cell = world.get::<ChildOf>(holder).unwrap().parent();
+            assert_eq!(
+                world.get::<BackgroundGradient>(cell),
+                Some(&BackgroundGradient::default())
+            );
         }
-        assert!(px(rows[0].1.top) + px(rows[0].1.height) <= px(rows[1].1.top));
+        let mut texts = world.query::<&Text>();
+        for line in OPTION_HEADER {
+            assert!(texts.iter(world).any(|text| text.0 == line));
+        }
     }
 
     fn item() -> InventoryItem {
@@ -977,14 +905,25 @@ mod tests {
         assert!(live_item(&item(), &snapshot).is_none());
     }
 
+    /// The container list draws the provider rows with the level cursor, and
+    /// the list keeps that row marked while the storage window takes input.
     #[test]
-    fn longest_container_label_fits_selected_and_unselected_width() {
-        for selected in [false, true] {
-            let label = format!("{}Mog Wardrobe 8", item_ui::cursor_prefix(selected));
-            let size = crate::ui_font::fit_mono_font_size(&label, 13.0, 10.0, CONTAINER_TEXT_WIDTH);
-            assert!((10.0..=13.0).contains(&size));
-            assert!(crate::ui_font::text_width_px(&label, size) <= CONTAINER_TEXT_WIDTH + 0.001);
-            assert!(label.ends_with("Mog Wardrobe 8"));
+    fn the_container_list_draws_the_provider_rows_at_the_cursor() {
+        for active in [false, true] {
+            let app = presented_app(active);
+            let world = app.world();
+            let (list, _) = world
+                .iter_entities()
+                .find_map(|entity| {
+                    let surface = entity.get::<Surface>()?;
+                    matches!(surface, Surface::Containers)
+                        .then(|| (entity.get::<MenuList>().cloned(), entity.id()))
+                })
+                .unwrap();
+            let list = list.unwrap();
+            assert_eq!(list.rows, vec![MenuListRow::new("Mog Safe")]);
+            assert_eq!(list.cursor, Some(0));
+            assert_eq!(list.focused, !active);
         }
     }
 
@@ -1045,6 +984,7 @@ mod tests {
         }
         let mut app = App::new();
         app.init_resource::<Assets<Image>>()
+            .init_resource::<Time>()
             .insert_resource(dynamic)
             .insert_resource(scene)
             .insert_resource(model)
@@ -1257,6 +1197,7 @@ mod tests {
     fn omitted_mode_draws_no_surface_or_empty_item_prompt() {
         let mut app = App::new();
         app.init_resource::<Assets<Image>>()
+            .init_resource::<Time>()
             .add_plugins(ViewHousePresentationPlugin::new(Startup));
         app.update();
         let world = app.world_mut();
@@ -1267,14 +1208,8 @@ mod tests {
             .all(|node| node.display == Display::None));
         let mut texts = world.query_filtered::<&Text, With<DetailText>>();
         assert!(texts.iter(world).all(|text| text.0.is_empty()));
-        let mut rows = world.query_filtered::<&Node, With<ContainerRow>>();
-        assert!(rows
-            .iter(world)
-            .all(|node| node.height == Val::Px(16.0) && node.overflow == Overflow::visible()));
-        let mut labels = world.query_filtered::<&Node, With<ContainerLabel>>();
-        assert_eq!(labels.iter(world).count(), CONTAINER_ROWS);
-        assert!(labels
-            .iter(world)
-            .all(|node| node.overflow == Overflow::clip()));
+        let mut rows = world.query::<&ContainerRow>();
+        assert_eq!(rows.iter(world).count(), CONTAINER_ROWS);
+        assert!(rows.iter(world).all(|row| row.selection.is_none()));
     }
 }

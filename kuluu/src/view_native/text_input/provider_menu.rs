@@ -39,7 +39,6 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(kuluu_render::original_numeric_art::OriginalNumericArtPlugin)
             .add(CombatVitalsPanelGatePlugin)
             .add(kuluu_render::hud::combat_vitals_presentation::CombatVitalsPresentationPlugin)
-            .add(kuluu_render::hud::view_house::StoragePointerTimingPlugin)
             .add(
                 kuluu_render::hud::view_house::ViewHousePresentationPlugin::new(OnEnter(
                     crate::view_native::AppPhase::InGame,
