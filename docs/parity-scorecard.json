@@ -7188,14 +7188,16 @@
    "scenario": "Moon phase and weather icon",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.39",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven; moon phase text seen in reference '/clock' (ref-sh97)"
   },
   {
    "family": "hud",
    "scenario": "/servmes and login server message; /clock earth-time line",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.39",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.39.3",
+   "evidence": "ref-sh97/nat-sh97 pairs/cm-a-log.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints placeholder lines; '/clock' is used for a HUD toggle with no reference counterpart."
   },
   {
    "family": "hud",
@@ -7987,6 +7989,15 @@
    "evidence": "ref-sh94, nat-sh95 position traces",
    "reason_class": "needs-fix",
    "reason": "Kuluu starts auto-run from rest; the reference does not."
+  },
+  {
+   "family": "combat",
+   "scenario": "/attack on a distant target engages and prints the out-of-range line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.6",
+   "evidence": "ref-sh97/nat-sh97 pairs/eg-b.png, eg-c.jpg",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu does nothing at about 15 yalms; no deliberate choice is recorded."
   }
  ]
 }
