@@ -5986,38 +5986,73 @@
   },
   {
    "family": "status",
-   "scenario": "Status ailments: gain and wear-off lines and icons (poison, paralysis, silence, sleep, bind, gravity, stun)",
-   "status": "unverified",
+   "scenario": "Status icons with countdown appear for ailments and enhancements",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects"
   },
   {
    "family": "status",
-   "scenario": "Status ailments: petrification, doom countdown, terror, amnesia, weakness, encumbrance",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.35",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "scenario": "Ailment end lines: is no longer poisoned, paralyzed, silenced, bound, weighed down, blinded, asleep, petrified, doomed",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.35.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects"
   },
   {
    "family": "status",
-   "scenario": "Blocked-action refusal lines while silenced, bound or asleep",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.35",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "scenario": "Enhancement wears-off lines: colour and name case",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.35.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects"
   },
   {
    "family": "status",
-   "scenario": "Sneak, Invisible and costume: model change and wear-off",
-   "status": "unverified",
+   "scenario": "Cast while silenced: unable to cast spells line",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects"
   },
   {
    "family": "status",
-   "scenario": "Regen, refresh and food icons; manual cancel of an enhancement",
+   "scenario": "Doom counter lines for self and another player",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects"
+  },
+  {
+   "family": "status",
+   "scenario": "Costume: creature model for self and other players",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.35.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects"
+  },
+  {
+   "family": "status",
+   "scenario": "Invisible: own character translucent, own nameplate hidden",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.35.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects"
+  },
+  {
+   "family": "status",
+   "scenario": "Invisible: other invisible player not drawn",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects"
+  },
+  {
+   "family": "status",
+   "scenario": "Move while bound, asleep or petrified: position held",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.35",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects; not driven"
+  },
+  {
+   "family": "status",
+   "scenario": "Stun, terror, amnesia, weakness, encumbrance; manual cancel of an enhancement; food icon",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects; not driven"
   },
   {
    "family": "combat",
