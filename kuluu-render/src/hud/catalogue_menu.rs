@@ -1173,6 +1173,9 @@ fn compatibility_options(
                 right: Val::Px(16.0),
                 top: Val::Px(48.0),
                 width: Val::Px(112.0),
+                flex_direction: FlexDirection::Column,
+                // Room for the heading on the top rule.
+                padding: UiRect::top(Val::Px(9.0)),
                 // The hint row and one row for each control.
                 height: Val::Px(if model.options == CatalogueOptions::AutoManual {
                     58.0
@@ -1193,10 +1196,6 @@ fn compatibility_options(
             };
             section_heading(panel, title, 20.0, -5.0, 92.0);
             let mut hint = panel.spawn(Node {
-                position_type: PositionType::Absolute,
-                left: Val::Px(0.0),
-                top: Val::Px(9.0),
-                width: Val::Px(112.0),
                 height: Val::Px(16.0),
                 ..default()
             });
@@ -1231,12 +1230,11 @@ fn compatibility_options(
                 &["Manual"]
             };
             for (index, label) in labels.iter().enumerate() {
+                // The reference draws each control on a pill.
                 let mut button = panel.spawn(Node {
-                    position_type: PositionType::Absolute,
-                    left: Val::Px(0.0),
-                    top: Val::Px(25.0 + index as f32 * 16.0),
-                    width: Val::Px(112.0),
                     height: Val::Px(16.0),
+                    align_items: AlignItems::Center,
+                    padding: UiRect::new(Val::Px(14.0), Val::Px(4.0), Val::ZERO, Val::ZERO),
                     ..default()
                 });
                 if let Some(row) = controls.and_then(|sort| sort.controls.get(index)) {
@@ -1253,19 +1251,20 @@ fn compatibility_options(
                         },
                     ));
                 }
+                let focused = controls.is_some_and(|sort| sort.control_cursor == index);
                 button.with_children(|button| {
-                    text(
-                        button,
-                        *label,
-                        18.0,
-                        0.0,
-                        94.0,
-                        if controls.is_some_and(|sort| sort.control_cursor == index) {
-                            selected_color()
-                        } else {
-                            Color::WHITE
-                        },
-                    )
+                    button
+                        .spawn(super::menu_list::pill_cell(true, focused))
+                        .with_child((
+                            Text::new(*label),
+                            style::text_font(super::menu_list::LABEL_SIZE),
+                            style::text_outline(),
+                            TextColor(if focused { selected_color() } else { Color::WHITE }),
+                            TextLayout {
+                                linebreak: bevy::text::LineBreak::NoWrap,
+                                ..default()
+                            },
+                        ));
                 });
             }
             if let Some(sort) = controls {

@@ -236,20 +236,36 @@ fn label_color(list: &MenuList, slot: usize, row: &MenuListRow) -> Color {
     }
 }
 
+fn pill_shade(list: &MenuList, slot: usize, row: &MenuListRow) -> [Color; 3] {
+    shade_of(row.enabled, list.cursor == Some(slot))
+}
+
+/// A label cell on the pill of a row outside a [`MenuList`]. The caller
+/// spawns the label as its child.
+pub(super) fn pill_cell(enabled: bool, focused: bool) -> (Node, BackgroundGradient) {
+    let mut node = Node {
+        align_items: AlignItems::Center,
+        ..default()
+    };
+    let mut fill = BackgroundGradient::default();
+    shape_cell(&mut node, &mut fill, Some(shade_of(enabled, focused)));
+    (node, fill)
+}
+
 /// Pill shading from top to bottom. The reference pill is brightest above
 /// its middle. The cursor pill is the same pill under the focus tint.
-fn pill_shade(list: &MenuList, slot: usize, row: &MenuListRow) -> [Color; 3] {
+fn shade_of(enabled: bool, focused: bool) -> [Color; 3] {
     let base = style::bar::MP_TRACK;
     let shade = [
         base.mix(&theme::FRAME_EDGE, 0.45),
         base.mix(&theme::FRAME_EDGE, 0.85),
         base,
     ];
-    if !row.enabled {
+    if !enabled {
         // The reference Commands rows were all enabled, so this dimmer pill
         // is not a reference observation.
         shade.map(|c| c.mix(&theme::MAP_BACKING, 0.5))
-    } else if list.cursor == Some(slot) {
+    } else if focused {
         shade.map(|c| menu_cell_art::tinted(c, FOCUS_TINT))
     } else {
         shade
