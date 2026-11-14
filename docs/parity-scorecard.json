@@ -6620,6 +6620,41 @@
    "status": "unverified",
    "bead": "kuluu-next-f6s0.37",
    "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*"
+  },
+  {
+   "family": "hud",
+   "scenario": "Weather indicator for rain, snow and thunder",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.39.1",
+   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png"
+  },
+  {
+   "family": "hud",
+   "scenario": "No weather indicator in fog",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png"
+  },
+  {
+   "family": "chat",
+   "scenario": "Server system message header and colour",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.39.2",
+   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dots for nearby mobs and players",
+   "status": "different",
+   "bead": "kuluu-next-d9g",
+   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png"
+  },
+  {
+   "family": "world",
+   "scenario": "Rain and snow particles",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.39",
+   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png"
   }
  ]
 }
