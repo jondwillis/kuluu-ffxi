@@ -2998,9 +2998,9 @@
   {
    "family": "menus-level-2",
    "scenario": "Weather icon placement near the compass",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-zdd.32.28",
-   "evidence": "Reference trial ref-qa1 and user report, 2026-11-12 (Bead description)"
+   "evidence": "Survey trials ref-sh27 and nat-sh27, 2026-11-13, November build, East Ronfaure; sheets wz0 and wz1 (kuluu-next-zdd.32.28)"
   },
   {
    "family": "menus-level-2",
@@ -3326,10 +3326,10 @@
   },
   {
    "family": "world-render",
-   "scenario": "Weather presentation: rain, fog and wind",
+   "scenario": "Weather particles: rain and snow",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.31",
-   "evidence": "none; day, dusk, night and dawn have their own rows"
+   "evidence": "Not drawn by either client after GM !setweather (ref-sh27, nat-sh27); needs a natural weather change"
   },
   {
    "family": "unsurveyed",
@@ -4849,6 +4849,27 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.22.1",
    "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; pair t3 (kuluu-next-f6s0.22.1)"
+  },
+  {
+   "family": "chat-log",
+   "scenario": "GM system message header line",
+   "status": "different",
+   "bead": "kuluu-next-zdd.43",
+   "evidence": "Survey trials ref-sh27 and nat-sh27, 2026-11-13, November build, East Ronfaure; sheets wz0 and wz1 (kuluu-next-zdd.43)"
+  },
+  {
+   "family": "transport",
+   "scenario": "Mount: chocobo model and riding pose",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh27 and nat-sh27, 2026-11-13, November build, East Ronfaure; pair c2"
+  },
+  {
+   "family": "transport",
+   "scenario": "Mount: status icon shown while riding",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "Survey trials ref-sh27 and nat-sh27, 2026-11-13, November build, East Ronfaure; pair c2 (kuluu-next-f6s0.30)"
   }
  ]
 }
