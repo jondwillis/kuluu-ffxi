@@ -3318,11 +3318,11 @@
    "evidence": "none"
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Doors and elevators",
+   "family": "world-render",
+   "scenario": "Elevators",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.31",
-   "evidence": "none"
+   "evidence": "none (kuluu-next-f6s0.31)"
   },
   {
    "family": "world-render",
@@ -4870,6 +4870,34 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.30",
    "evidence": "Survey trials ref-sh27 and nat-sh27, 2026-11-13, November build, East Ronfaure; pair c2 (kuluu-next-f6s0.30)"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Door opens, shows the far side and closes after about 7 seconds",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; sheet door2"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Door: Enter in range opens it with no menu and releases the target",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.2",
+   "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; sheet door2 (kuluu-next-f6s0.31.2)"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Door: Enter out of range prints a chat line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.2",
+   "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; pair d2 (kuluu-next-f6s0.31.2)"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target box for a door: no HP bar, name wrapped at spaces",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.2",
+   "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; pair d2 (kuluu-next-f6s0.31.2)"
   }
  ]
 }
