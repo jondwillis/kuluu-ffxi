@@ -4201,10 +4201,10 @@
   },
   {
    "family": "trade",
-   "scenario": "Trade: /trade <t> typed in the chat line",
-   "status": "unverified",
-   "bead": "kuluu-next-18or",
-   "evidence": "none"
+   "scenario": "Trade: /trade typed with a player targeted sends the offer",
+   "status": "missing",
+   "bead": "kuluu-next-1fs",
+   "evidence": "Survey trials ref-sh31 and nat-sh31, 2026-11-13, November build, Kuluu build 8f7d8e4d; sheet xk and pair xn4 (kuluu-next-1fs)"
   },
   {
    "family": "combat",
@@ -4912,6 +4912,13 @@
    "status": "matched",
    "bead": null,
    "evidence": "Survey trials ref-sh29b and nat-sh29, 2026-11-13, November build, West Ronfaure; pair r1"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade: /trade <t> and /trade \"item\" <t> forms",
+   "status": "unverified",
+   "bead": "kuluu-next-1fs",
+   "evidence": "Not retested through key events; the reference chat action does not run /trade"
   }
  ]
 }
