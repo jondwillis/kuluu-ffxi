@@ -5034,7 +5034,7 @@
   },
   {
    "family": "mog-house",
-   "scenario": "Mog House > Gardening: opens the Mog Safe furnishing list",
+   "scenario": "Mog House > Gardening: opens the Mog Safe / Mog Safe 2 chooser",
    "status": "matched",
    "bead": null,
    "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r3"
@@ -5066,6 +5066,146 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.31",
    "evidence": "Survey trials ref-sh44 and nat-sh44, 2026-11-13, November build, Fort Ghelsba; sheet elev2 (kuluu-next-f6s0.31)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House > Open Mog / Close Mog toggle: row text, help and dim Layout row",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-c"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: main job change result (job, HP/MP)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-g, m45-i"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: support job change result",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m48-e"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: job-change effect (player hidden, bubbles, Moogle motion)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-g"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: menu stays open on Main Job / Support Job after a change",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-i; Kuluu closes every menu"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: locked Support Job shown as a dim row",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-e; Kuluu omits the row"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: Support Job grid",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m48-c2; Kuluu one-column list"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: storage chooser Mog Safe / Mog Safe 2 and help",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m46-c"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: furnishing list with count, help and item detail",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m46-d"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: placement grid, translucent preview and scrolling camera",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m46-e, m46-g"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: place furniture with Enter; stored placement",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh46/m46-p.png"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: placed-item menu Rearrange / Remove / Layout / Remove All",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh46/m46-q.png"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: placed furniture drawn in the room",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m47-a; same placement stored for both characters"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout view: no target box or ring for the Moogle",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m46-b"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: flowerpot list, close pot camera and Moogle line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m47-d"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: pot menu Examine / Plant Seeds / Exit and Examine line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh46/m47-f.png"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: seed list from the Mog Safe only",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m47-h, m48-g"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: Sow seeds? confirm with default No",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh48/m48-i.png"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: plant result line and Examine lines after sowing",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.4",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh48/m48-k.png, m48-l.png"
+  },
+  {
+   "family": "performance",
+   "scenario": "Idle frame pacing: no periodic frame spikes (Kuluu-only contract)",
+   "status": "different",
+   "bead": "kuluu-next-4m38",
+   "evidence": "artifacts/parity-survey-20261111 nat-sh47/client.log: one ~50 ms spike per second in the debug build; no reference counterpart measured"
   }
  ]
 }
