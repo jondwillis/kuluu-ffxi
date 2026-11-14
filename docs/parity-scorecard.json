@@ -3670,9 +3670,9 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar: Edit Comment",
-   "status": "unverified",
+   "status": "missing",
    "bead": "kuluu-next-rutj",
-   "evidence": "none"
+   "evidence": "Survey trials ref-sh21 and nat-sh21, 2026-11-13, November build (kuluu-next-rutj)"
   },
   {
    "family": "bazaar",
@@ -4629,9 +4629,9 @@
   {
    "family": "vendor",
    "scenario": "Vendor: sell chat line",
-   "status": "unverified",
-   "bead": "kuluu-next-vvao",
-   "evidence": "Survey trials ref-sh20 and nat-sh20, 2026-11-13, November build (kuluu-next-vvao)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh21 and nat-sh21, 2026-11-13, November build"
   },
   {
    "family": "vendor",
