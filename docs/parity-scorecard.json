@@ -6795,6 +6795,48 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.22.3.1",
    "evidence": "user report 2026-11-14; ref-sh87/nat-sh87 pairs/bst-a.png, bst-d.png, bst-f.png"
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust summon: model, nameplate and party list entry",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh88/nat-sh88 pairs/tr-a.png, tr-b.png, tr-c.png"
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust summon speech line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.1",
+   "evidence": "ref-sh88/nat-sh88 pairs/tr-a.png, tr-b.png, tr-c.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Job Levels: rows and level columns",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh88/nat-sh88 pairs/tr-a.png, tr-b.png, tr-c.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Job Levels: job name spelling and support-job colour",
+   "status": "different",
+   "bead": "kuluu-next-gv06",
+   "evidence": "ref-sh88/nat-sh88 pairs/tr-a.png, tr-b.png, tr-c.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Status rows Merit Points and Job Points active at level 99",
+   "status": "different",
+   "bead": "kuluu-next-u0c9",
+   "evidence": "ref-sh88/nat-sh88 pairs/tr-a.png, tr-b.png, tr-c.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Status rows Master Levels dim when not unlocked",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh88/nat-sh88 pairs/tr-a.png, tr-b.png, tr-c.png"
   }
  ]
 }
