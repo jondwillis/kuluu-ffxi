@@ -6788,6 +6788,13 @@
    "status": "matched",
    "bead": "",
    "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png"
+  },
+  {
+   "family": "pets",
+   "scenario": "Charmed pet keeps its display name in the nameplate and Target box",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.3.1",
+   "evidence": "user report 2026-11-14; ref-sh87/nat-sh87 pairs/bst-a.png, bst-d.png, bst-f.png"
   }
  ]
 }
