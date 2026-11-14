@@ -6113,9 +6113,9 @@
   {
    "family": "targeting",
    "scenario": "Sub-target cursors: <st>, <stpc>, <stnpc>, <stal>",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.37",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.1",
+   "evidence": "ref-sh84, ref-sh91: <stpc> matches; <stnpc> starts on a different creature; <st>, <stal> not driven"
   },
   {
    "family": "targeting",
@@ -6136,7 +6136,7 @@
    "scenario": "/follow and break distance",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.37",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "ref-sh91/nat-sh91: follow engages and a movement key ends it in both; break distance not measured"
   },
   {
    "family": "items",
@@ -6155,9 +6155,9 @@
   {
    "family": "items",
    "scenario": "Use food: effect and already-fed refusal",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.38",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh91/nat-sh91 pairs/fd-a-log.png, fd-c-log.png: '<name> is full.' in both; effect motion is kuluu-next-f6s0.38.2"
   },
   {
    "family": "items",
@@ -6893,6 +6893,20 @@
    "status": "unverified",
    "bead": "kuluu-next-g7j8.11",
    "evidence": "ref-sh90/nat-sh90 pairs/mj-a.png, mj-bc.png"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Job master stars above the player name",
+   "status": "different",
+   "bead": "kuluu-next-upe3",
+   "evidence": "ref-sh91/nat-sh91 pairs/star-zoom.png"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Escape cancels a sub-target pick and leaves no target",
+   "status": "matched",
+   "bead": "",
+   "evidence": "pairs/sn-sheet.png"
   }
  ]
 }
