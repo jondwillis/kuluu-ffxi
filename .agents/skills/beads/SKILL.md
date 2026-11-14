@@ -74,7 +74,7 @@ Check existing observations for applicability before creating duplicate research
 Add missing observable specifications, evidence links, and comparison acceptance to the affected work.
 When observations are missing, create or reuse scoped observation tasks and add blocking dependencies before implementation starts.
 A claim, priority, or ready status does not satisfy the evidence prerequisite.
-Keep binary-derived implementation separate from binary research. Independently specified Kuluu corrections can proceed in the current session.
+Implement from the recorded observable specification, not by transcribing recomp output or disassembly. See the source rules in `AGENTS.md`.
 Record host-only boundaries explicitly instead of inventing reference equivalents.
 
 Before closing reference-fidelity acceptance, apply [paired verification](../verify/SKILL.md#compare-against-the-observed-specification).
@@ -116,6 +116,18 @@ Keep architectural acceptance open until verified, even when the immediate defec
 
 A small correction inside an established plugin can record existing ownership without adding a refactoring task.
 Non-client work needs only architecture relevant to its scope.
+
+## Keep the backlog coherent
+
+Prefer updating existing Beads over creating new ones.
+
+- Before creating a Bead, search for related work: `bd search <terms>`, `bd find-duplicates`, `bd list --label <area>`.
+- Add a new finding to the existing Bead that covers it. Create a Bead only for a distinct finding.
+- Give discovered follow-ups a lower priority than the work in progress, unless they block it.
+- When several Beads share a feature or owner, group them: create or reuse an epic, then `bd update <id> --parent <epic>`.
+- Split a Bead that mixes independent outcomes into subtasks under it. Merge true duplicates with `bd duplicate`.
+- Mark replaced Beads with `bd supersede <old> --with <new>`. Add real ordering with `bd dep add`; hierarchy alone does not block.
+- Keep the hierarchy shallow: epic, task, subtask.
 
 ## What Belongs In Beads
 

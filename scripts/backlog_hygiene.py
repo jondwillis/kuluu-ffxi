@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Report, and optionally repair, stale shared state left by agent sessions.
+
+Checks:
+  stale claims     in_progress Beads with no update within --stale-hours whose
+                   assignee holds no active lease. --apply resets them to open.
+  blocked, free    Beads with status blocked whose dependencies are all closed.
+                   Report only; the agent decides whether to reopen or close.
+  merged worktrees registered worktrees with no commits ahead of main, no local
+                   changes, no lock, and no process using them as its working
+                   directory. --apply removes them; their branches stay.
+
+Run it at the start of a survey or implement session. Closing Beads that look
+finished needs judgment, so the script never closes anything.
+"""
+
+import argparse
+from datetime import datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import lease  # noqa: E402
+
+
+def run(*cmd, cwd=ROOT, check=True):
+    return subprocess.run(cmd, cwd=cwd, check=check, capture_output=True, text=True).stdout
+
+
+def beads(*args):
+    return json.loads(run("bd", *args, "--json") or "[]")
+
+
+def parse_time(text):
+    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def pid_alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def lease_owners():
+    """Owners with a live lease. A session lease counts only while its launcher PID runs."""
+    host = socket.gethostname()
+    with lease.locked_state(lease.lease_dir()) as state:
+        return {
+            item["owner"] for name, item in state.items()
+            if not name.startswith("session:") or item["host"] != host or pid_alive(item["pid"])
+        }
+
+
+def stale_claims(hours):
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
+    owners = lease_owners()
+    return [
+        issue for issue in beads("list", "--status", "in_progress", "--limit", "0")
+        if parse_time(issue["updated_at"]) < cutoff and issue.get("assignee") not in owners
+    ]
+
+
+def free_blocked():
+    found = []
+    for issue in beads("list", "--status", "blocked", "--limit", "0"):
+        shown = beads("show", issue["id"])
+        detail = shown[0] if isinstance(shown, list) else shown
+        deps = detail.get("dependencies") or []
+        if all(dep.get("status") == "closed" for dep in deps):
+            found.append(detail)
+    return found
+
+
+def process_cwds():
+    output = run("lsof", "-a", "-d", "cwd", "-Fn", check=False)
+    return {os.path.realpath(line[1:]) for line in output.splitlines() if line.startswith("n")}
+
+
+def merged_worktrees():
+    entries, current = [], {}
+    for line in run("git", "worktree", "list", "--porcelain").splitlines() + [""]:
+        if not line:
+            if current:
+                entries.append(current)
+            current = {}
+            continue
+        key, _, value = line.partition(" ")
+        current[key] = value or True
+    main = os.path.realpath(ROOT)
+    busy = process_cwds()
+    found = []
+    for entry in entries:
+        path = os.path.realpath(entry["worktree"])
+        if path == main or "locked" in entry or "prunable" in entry or not os.path.isdir(path):
+            continue
+        if any(cwd == path or cwd.startswith(path + os.sep) for cwd in busy):
+            continue
+        ahead = run("git", "rev-list", "--count", f"main..{entry['HEAD']}").strip()
+        dirty = run("git", "status", "--porcelain", cwd=path, check=False).strip()
+        if ahead == "0" and not dirty:
+            found.append(entry)
+    return found
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--stale-hours", type=float, default=36)
+    parser.add_argument("--apply", action="store_true", help="Reset stale claims and remove merged worktrees.")
+    args = parser.parse_args(argv)
+
+    claims = stale_claims(args.stale_hours)
+    print(f"Stale claims (no update for {args.stale_hours:g} h, no active owner lease): {len(claims)}")
+    for issue in claims:
+        print(f"  {issue['id']}  {issue.get('assignee')}  {issue['updated_at']}  {issue['title'][:70]}")
+        if args.apply:
+            run("bd", "update", issue["id"], "--status", "open", "--assignee", "")
+            run("bd", "note", issue["id"],
+                f"Claim by {issue.get('assignee')} reset to open by backlog_hygiene.py: "
+                f"no update since {issue['updated_at']} and no active lease.")
+
+    blocked = free_blocked()
+    print(f"Blocked Beads whose dependencies are all closed (review: reopen or close): {len(blocked)}")
+    for issue in blocked:
+        print(f"  {issue['id']}  {issue['updated_at']}  {issue['title'][:70]}")
+
+    trees = merged_worktrees()
+    print(f"Merged clean worktrees: {len(trees)}")
+    for entry in trees:
+        print(f"  {entry['worktree']}  {entry.get('branch', 'detached')}")
+        if args.apply:
+            run("git", "worktree", "remove", entry["worktree"])
+
+    print("Epics with all children closed: run `bd epic close-eligible` after review.")
+    if not args.apply and (claims or trees):
+        print("Dry run. Re-run with --apply to reset the claims and remove the worktrees.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

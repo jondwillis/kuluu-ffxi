@@ -1,0 +1,17 @@
+{
+  "description": "Local LSB trial accounts that agents may lease. Credentials stay in the ignored private files named here. Fixture state changes often; record it in Beads memories, not here.",
+  "server": "xi-trial (local docker containers xi-trial-*)",
+  "credentials_root": "reference/xi-on-anything/build/milestone-evidence",
+  "accounts": [
+    {"account": "cleanup1022", "accid": 1001, "characters": [{"name": "Cleanup", "charid": 3}], "credentials": "local-login.json", "side": "any"},
+    {"account": "launchb27231", "accid": 1002, "characters": [{"name": "Launchone", "charid": 4}, {"name": "Launchtwo", "charid": 5}], "credentials": "character-launch-login.json", "side": "any"},
+    {"account": "p1party1028", "accid": 1003, "characters": [{"name": "Readability", "charid": 6}], "credentials": "p1-party-login.json", "side": "any"},
+    {"account": "jwref1102", "accid": 1004, "characters": [{"name": "Shadecheck", "charid": 7}], "credentials": "jw-ref-login.json", "side": "reference", "pair": "jwnat1102"},
+    {"account": "jwnat1102", "accid": 1005, "characters": [{"name": "Shadenative", "charid": 8}], "credentials": "jw-nat-login.json", "side": "kuluu", "pair": "jwref1102"},
+    {"account": "svref1111", "accid": 1006, "characters": [{"name": "Surveyref", "charid": 9}], "credentials": "survey-ref-login.json", "side": "reference", "pair": "svnat1111"},
+    {"account": "svnat1111", "accid": 1007, "characters": [{"name": "Surveynat", "charid": 10}], "credentials": "survey-nat-login.json", "side": "kuluu", "pair": "svref1111"}
+  ],
+  "excluded": [
+    {"account": "verilight", "accid": 1000, "reason": "No agent credential file; treat as owned by the user."}
+  ]
+}

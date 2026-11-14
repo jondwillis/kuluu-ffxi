@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Start an unattended Kuluu goal session in Claude Code, Codex, or pi.
+#
+# Goal texts live in .agents/goals/<mode>.md; {turns} is replaced by the turn budget.
+# .agents/goals/unattended.md is appended to the system prompt so it applies from the
+# first request. Edit those files to iterate on the prompts.
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+usage: scripts/goal <survey|implement> [-H claude|codex|pi] [-t TURNS] [-a ACTOR] [-n] [-- HARNESS_ARGS...]
+
+  -H  harness (default: $KULUU_GOAL_HARNESS or claude)
+  -t  turn budget substituted for {turns} (default: 60)
+  -a  BEADS_ACTOR for Beads and leases (default: <mode>-<random>)
+  -n  print the command instead of running it
+  Arguments after -- go to the harness, e.g. -- --model opus
+EOF
+}
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+mode=${1:-}
+case "$mode" in survey|implement) shift ;; -h|--help) usage; exit 0 ;; *) usage >&2; exit 2 ;; esac
+
+harness=${KULUU_GOAL_HARNESS:-claude} turns=60 actor="" dry=0
+while getopts "H:t:a:nh" opt; do
+  case "$opt" in
+    H) harness=$OPTARG ;; t) turns=$OPTARG ;; a) actor=$OPTARG ;; n) dry=1 ;;
+    h) usage; exit 0 ;; *) usage >&2; exit 2 ;;
+  esac
+done
+shift $((OPTIND - 1))
+[[ ${1:-} == "--" ]] && shift
+
+goal_file="$root/.agents/goals/$mode.md"
+style_file="$root/.agents/goals/unattended.md"
+goal=$(sed "s/{turns}/$turns/g" "$goal_file" | tr '\n' ' ' | sed 's/  */ /g; s/ $//')
+if (( ${#goal} > 4000 )); then
+  echo "goal text is ${#goal} characters; /goal accepts at most 4000" >&2
+  exit 2
+fi
+
+export BEADS_ACTOR=${actor:-$mode-$(od -An -N2 -tx1 /dev/urandom | tr -d ' \n')}
+
+case "$harness" in
+  claude)
+    cmd=(claude --append-system-prompt "$(cat "$style_file")" "$@" "/goal $goal") ;;
+  codex)
+    # developer_instructions is parsed as TOML; a JSON string is a valid TOML basic string.
+    instructions=$(python3 -c 'import json,sys; print(json.dumps(open(sys.argv[1]).read()))' "$style_file")
+    cmd=(codex -c "developer_instructions=$instructions" "$@" "/goal $goal") ;;
+  pi)
+    # pi has no /goal; the session runs until the agent settles, then waits for input.
+    echo "pi: no built-in goal loop. The goal runs as the first prompt; continue it manually." >&2
+    cmd=(pi --append-system-prompt "$style_file" "$@" "$goal") ;;
+  *) echo "unknown harness: $harness" >&2; exit 2 ;;
+esac
+
+cd "$root"
+if (( dry )); then
+  printf 'BEADS_ACTOR=%q' "$BEADS_ACTOR"; printf ' %q' "${cmd[@]}"; echo
+  exit 0
+fi
+
+# The session lease records this shell's PID, which stays alive while the harness runs.
+# scripts/backlog_hygiene.py treats claims by a live session as fresh.
+python3 scripts/lease.py acquire "session:$BEADS_ACTOR" --ttl 7d --note "$harness $mode goal" >/dev/null
+trap 'python3 scripts/lease.py release "session:$BEADS_ACTOR" >/dev/null 2>&1 || true' EXIT
+echo "BEADS_ACTOR=$BEADS_ACTOR harness=$harness mode=$mode" >&2
+"${cmd[@]}"

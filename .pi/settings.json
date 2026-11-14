@@ -1,6 +1,7 @@
 {
   "skills": [
     "../.agents/skills/beads",
+    "../.agents/skills/bead-cycle",
     "../.agents/skills/reference-client",
     "../.agents/skills/verify",
     "../.agents/skills/client-plugins"

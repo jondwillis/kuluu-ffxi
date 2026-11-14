@@ -26,7 +26,7 @@ Close proven Kuluu corrections using their Kuluu acceptance checks; record unres
 Composition success and unchanged Kuluu behavior alone do not establish reference fidelity.
 Identify whether the change preserves observed reference behavior, adds an enhancement, or replaces existing behavior.
 Use [reference-client](../reference-client/SKILL.md) for executable observation and [verify](../verify/SKILL.md) for Kuluu verification.
-Keep binary-derived implementation separate from binary research, as required by `AGENTS.md`.
+Write Kuluu code from the observable specification, not by transcribing recomp output or disassembly, as required by `AGENTS.md`.
 
 The reference baseline targets observed behavior from `reference/xi-on-anything`, including documented uncertainty and suspected translation defects.
 The profile name alone does not establish parity, retail compatibility, or complete feature coverage.

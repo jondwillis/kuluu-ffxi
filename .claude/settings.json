@@ -32,6 +32,16 @@
           }
         ],
         "matcher": ""
+      },
+      {
+        "hooks": [
+          {
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.agents/hooks/compact_reminder.py\"",
+            "type": "command",
+            "timeout": 5
+          }
+        ],
+        "matcher": "compact"
       }
     ]
   }

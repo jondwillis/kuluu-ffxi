@@ -8,9 +8,11 @@ description: Build, launch, inspect, and drive the pinned xi-on-anything referen
 Use `reference/xi-on-anything` as the executable reference. Preserve its pin.
 Use Beads for work and evidence. Keep `/Users/jon/src/ffxi` files unchanged.
 
-## Reference port modifications and baseline settings
+## Reference recomp modifications and baseline settings
 
-The executable reference is a modified port, not an untouched retail client.
+The executable reference is a static recompilation, not an untouched retail client.
+It translates the original `FFXiMain.dll` to C and runs it on its own platform layer and game host.
+The host adds options and assets that the original client never had.
 Config > Advanced controls non-original rendering, lighting, shadows, atmosphere, water, display, interface, and addon options.
 Bundled texture packs replace game textures, including fonts; DAT overlays and addons can introduce further differences.
 Fresh defaults and saved settings can enable these modifications.
@@ -73,7 +75,7 @@ Read-only inspection and isolated diagnostic probes may identify gaps; they do n
 3. Check evidence against the pinned reference, game hashes, local patches, settings, server, initial state, and inputs.
 4. Reuse it only when those identities and scenario coverage remain applicable; otherwise obtain missing executable observations first.
 5. Record an observable specification in Beads before editing affected production implementation.
-6. Implement independently in a later session from the recorded observable specification, separate from binary research, as required by `AGENTS.md`.
+6. Implement from the recorded observable specification. Do not transcribe recomp output or disassembly into Kuluu, as `AGENTS.md` requires.
 
 The specification must include:
 

@@ -6,9 +6,32 @@ Build a modern FFXI client with a pinned executable reference.
 Support faithful behavior, explicit enhancements, and substantial game changes.
 Custom LSB servers and the retail service are goals, not verified capabilities.
 
+## Fidelity target ("0.9:1")
+
+- Cover 100% of FFXI client features. Each feature is about 0.9 similar to the reference client.
+- The remaining 0.1 is room for remastering, such as owned vector art and scalable layout. It never excuses a missing feature.
+- Measure against the complete feature census. Unsurveyed features count against the goal.
+- A parity row is matched when a paired trial shows it within the 0.9 tolerance. Every row must reach matched.
+- Do not report matched rows divided by recorded rows as a score. New differing rows are progress, not regression.
+- Give every parity difference a reason class: `needs-fix`, `intentional`, or `undecided`.
+- Match information, layout, emphasis, and behavior. Draw text and chrome from Kuluu-owned scalable assets, not reference fonts or bitmaps.
+- Lay out UI with Bevy UI flexbox or grid, shared spacing tokens, and scalable units. Do not copy pixel positions from reference frames.
+- Reference frames check order, grouping, and rough proportion. Windows with the same rows, order, and placement are within tolerance.
+- Features with no reference counterpart are optional plugins outside the baseline profile.
+- Call this client "Kuluu" in reports, Beads, and docs. "Native" in older text is legacy wording.
+
+## Way forward
+
+- The reference client runs locally and can be observed, so nearly every question has an answer.
+- Missing evidence is a task to collect it, not a reason to stop. Find another route before you mark work blocked.
+- Mark work blocked only for a temporary infrastructure failure or a contradiction that needs a human preference.
+- A blocked Bead with a stated cause is a good result. It is better than a guess presented as verified.
+
 ## Boundaries
 
 - Use `reference/xi-on-anything` as the primary executable reference.
+- That reference is a static recompilation: it translates the original `FFXiMain.dll` to C and runs it on its own platform layer.
+- Its generated C is a translation of the original game code. Read it as evidence; never copy it into Kuluu.
 - Establish client behavior through that pinned executable or direct research of an identified original binary.
 - Do not use community implementations or reconstructed sources as correctness authorities.
 - Treat legacy `research/*` citations as unverified implementation history until their covered contracts have canonical evidence.
@@ -25,15 +48,18 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 
 - Apply these gates even when a Bead omits them or says to compare only after implementation.
 - Before client implementation, read the reference-client, verify, and client-plugins skills.
-- The reference port includes non-original graphics, fonts, and Config > Advanced options; its defaults are not a retail baseline.
+- The reference recomp host adds non-original graphics, fonts, and Config > Advanced options; its defaults are not a retail baseline.
 - Use the launcher's baseline profile and verify effective settings before collecting reference evidence.
 - Record enhancement, font, texture-pack, addon, and overlay provenance; revalidate observations captured with unknown or modified settings.
 - Follow [the reference evidence gate](.agents/skills/reference-client/SKILL.md#before-changing-client-behavior) before changing affected behavior or extracting its plugin owner.
 - Reuse applicable executable observations only after checking their identities, settings, scenarios, and coverage.
 - Record the observed baseline, unresolved questions, and intended enhancements before editing affected implementation.
-- Missing reference evidence blocks that implementation; continue independent investigation or unrelated work.
+- Missing reference evidence blocks that implementation until you collect it. Collecting it is usually the next task.
 - Preserve account ownership and permissions while obtaining evidence. A blocked login does not waive these gates.
-- Implement independent behavior from the observable specification in a later session, separate from binary research.
+- Implement from the recorded observable specification. Research and implementation can happen in the same session.
+- Write Kuluu code from that specification, not by transcribing recomp output, disassembly, or decompiled code.
+- Wire formats and file formats, such as packets and DATs, are interoperability contracts. Kuluu may encode them directly.
+- Prefer deriving such layouts from data at build or run time when practical. Record their provenance either way.
 - Verify matched scenarios in both clients before closing affected behavior acceptance.
 - Keep unverified comparisons open. Passing tests, source similarity, and plugin composition do not establish reference fidelity.
 - For host-only capabilities, document the absent reference counterpart and verify their contracts and unaffected baseline behavior.
@@ -50,9 +76,9 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 - Keep justified auxiliary targets discoverable below `target*` directories. Do not create isolated targets for routine builds.
 - Avoid `cargo clean`, age-based dependency deletion, and separate target directories unless a concrete requirement justifies them.
 - Use Beads for current work. Consult historical tasks only when relevant.
+- Lease shared trial accounts, ports, the server clock, and build directories with `scripts/lease.py`. The bead-cycle skill describes the rules.
 - Record intended behavior and acceptance checks before implementation.
 - Record the game hash, reference commit, local changes, settings, and scenario with evidence.
-- Keep independent implementation separate from binary research. Implement from observable specifications in a later session.
 - Review source reuse separately from behavioral observation.
 - Keep generated game code, game assets, credentials, and raw binary dumps out of Git.
 - Keep submodule updates explicit. Do not advance the pin during routine builds.
@@ -100,8 +126,11 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 - Review your own changed comments using model judgment before committing or declaring source changes complete.
 - Automatic hooks schedule this review. They do not classify prose or establish ownership from dirty files.
 - Local commits for completed, scoped work are permitted.
+- This rule overrides the `bd prime` default line "Git authority: no git operations in this context".
 - Ask before pushing, publishing, or synchronizing remotely.
 - Stage only this session's changes. Preserve concurrent work.
+- Keep skills, goal prompts, and shared instructions harness-agnostic. Claude Code, Codex, and pi all work in this repository.
+- Label harness-specific guidance with its harness. Give the idiomatic equivalent for the other harnesses where one exists.
 - Write concise, direct technical English. Use ASD-STE100 sentence limits: 20 words for instructions and 25 for descriptions.
 - Preserve exact identifiers, commands, quotations, and machine-readable data.
 

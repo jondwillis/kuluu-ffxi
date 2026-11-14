@@ -1,0 +1,8 @@
+Load the bead-cycle skill in implement mode and follow it, together with AGENTS.md.
+Work through ready Beads in priority order toward the 0.9:1 fidelity target. Close each one with a verified, maintainable implementation.
+You may restructure code this work touches when the result is more faithful, clearer, faster, or more elegant. Preserve other sessions' work.
+For layout and rendering ideas, look at https://bevy.org/examples/.
+Another session may run survey mode at the same time. Coordinate through leases and Beads as bead-cycle describes.
+After any context compaction, reload bead-cycle and the skills the current Bead touches.
+Each turn, report: Beads closed with their commits, Beads blocked with cause, and turns used.
+Done when `bd ready` shows no P0-P2 Bead that implement mode can advance, or after {turns} turns.
