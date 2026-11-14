@@ -6550,6 +6550,34 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.22.4",
    "evidence": "ref-sh71..73; user screenshot 2026-11-14"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gun ranged attack: aim and shot motion with the gun in hand",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.2",
+   "evidence": "ref-sh80/nat-sh80 pairs/gunrc-ref.jpg, gunrd-nat.jpg"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gun ranged attack: log lines and damage",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh80/nat-sh80 gun-after.png, gun-after2.jpg"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gun hidden while idle",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.4",
+   "evidence": "ref-sh80/nat-sh80 gun-a.png"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own-claimed mob nameplate turns red after a ranged hit",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh80 gunrc, nat-sh80 gun-after2"
   }
  ]
 }
