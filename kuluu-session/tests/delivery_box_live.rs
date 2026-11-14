@@ -104,7 +104,7 @@ async fn delivery_box_against_live_lsb() {
         initial_state: None,
         playonline_session: None,
         dat_root: None,
-        user_driven_events: false,
+        event_end: kuluu_session::session::EventEndPolicy::Immediate,
     };
 
     let (cmd_tx, cmd_rx) = mpsc::channel::<AgentCommand>(32);

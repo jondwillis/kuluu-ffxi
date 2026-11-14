@@ -340,9 +340,34 @@ pub struct Config {
     /// contacted and `user`/`password` only label the session.
     pub playonline_session: Option<crate::auth_client::AuthSession>,
 
-    pub user_driven_events: bool,
+    pub event_end: EventEndPolicy,
 
     pub dat_root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,
+}
+
+/// Who may send the 0x05B that ends a server event the client has not ended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EventEndPolicy {
+    /// No player plays events, so the session ends each one as soon as no
+    /// dialog holds it. Headless agents and live tests use this.
+    Immediate,
+    /// Only the event player or an explicit command ends an event. The
+    /// reference keeps an unplayed event open indefinitely, with no log line
+    /// (kuluu-next-t6c4.1), so the baseline profile uses this.
+    PlayerDriven,
+    /// As [`Self::PlayerDriven`], plus the developer release: a grace timer
+    /// and walking away from the event also end it, with a client line.
+    PlayerDrivenWithDevRelease,
+}
+
+impl EventEndPolicy {
+    fn player_driven(self) -> bool {
+        self != Self::Immediate
+    }
+
+    fn dev_release(self) -> bool {
+        self == Self::PlayerDrivenWithDevRelease
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -851,7 +876,7 @@ async fn run_map_session(
         self_act_index,
         cmd_rx,
         event_tx.clone(),
-        cfg.user_driven_events,
+        cfg.event_end,
         name_cache,
         target_cache,
         kind_cache,
@@ -3193,7 +3218,7 @@ async fn keepalive_loop(
     mut self_act_index: Option<u16>,
     cmd_rx: &mut mpsc::Receiver<AgentCommand>,
     event_tx: EventSender,
-    user_driven_events: bool,
+    event_end: EventEndPolicy,
     mut name_cache: std::collections::HashMap<u32, String>,
     mut target_cache: std::collections::HashMap<u16, u32>,
     mut kind_cache: std::collections::HashMap<u32, crate::state::EntityKind>,
@@ -5305,17 +5330,18 @@ async fn keepalive_loop(
                     }
                     _ => {}
                 }
-                let watchdog_fires = pending_event_end_since
-                    .map(|t| t.elapsed() > PENDING_EVENT_END_GRACE)
-                    .unwrap_or(false);
+                let watchdog_fires = event_end.dev_release()
+                    && pending_event_end_since.is_some_and(|t| t.elapsed() > PENDING_EVENT_END_GRACE);
                 let walk_dist = pending_event_end_anchor.map(|anchor| {
                     let dx = self_pos.pos.x - anchor.x;
                     let dy = self_pos.pos.y - anchor.y;
                     let dz = self_pos.pos.z - anchor.z;
                     (dx * dx + dy * dy + dz * dz).sqrt()
                 });
-                let walked_away = should_release_on_walkaway(user_driven_events, dialog_session.controls_player_position(), walk_dist);
-                let moved_during_event = !walked_away
+                let walked_away = should_release_on_walkaway(event_end.dev_release(), dialog_session.controls_player_position(), walk_dist);
+                // The baseline prints no client line for an open event.
+                let moved_during_event = event_end != EventEndPolicy::PlayerDriven
+                    && !walked_away
                     && !dialog_session.controls_player_position()
                     && walk_dist.is_some_and(|d| d > EVENT_WALKAWAY_YALMS);
 
@@ -5471,7 +5497,7 @@ async fn keepalive_loop(
 
                 if let Some(flush) = flush_pending_event_end(
                     EventEndFlushInputs {
-                        user_driven: user_driven_events,
+                        user_driven: event_end.player_driven(),
                         watchdog_fires,
                         walked_away,
                         tag_in_flight: dialog_session.has_pending_tag(),
@@ -8913,15 +8939,14 @@ fn should_emit_pos(
     elapsed >= MOVE_EMISSION_PERIOD || pos_delta_yalms > MOVE_BIG_JUMP_YALMS || heading_changed
 }
 
-/// Release a pinned event when the player walks away from it. Auto/headless
-/// mode does not release on drift (user_driven is false); there the caller
-/// warns once per episode instead.
+/// Release a pinned event when the player walks away from it. Only the
+/// developer release does this; other policies never release on drift.
 fn should_release_on_walkaway(
-    user_driven: bool,
+    dev_release: bool,
     event_controls_position: bool,
     walk_dist: Option<f32>,
 ) -> bool {
-    user_driven && !event_controls_position && walk_dist.is_some_and(|d| d > EVENT_WALKAWAY_YALMS)
+    dev_release && !event_controls_position && walk_dist.is_some_and(|d| d > EVENT_WALKAWAY_YALMS)
 }
 
 /// Keepalive-tick state the pending-EVENT_END release reads. Named fields, not
@@ -8951,7 +8976,8 @@ struct EventEndFlush {
 ///
 /// Retail never times a dialog out, so the grace timer exists only to unpin an
 /// event with nothing on screen; with a frame the player is still reading, the
-/// escape hatches are walking away and /endevent.
+/// escape hatches are walking away and /endevent. The timer and the walk-away
+/// release belong to [`EventEndPolicy::PlayerDrivenWithDevRelease`] only.
 ///
 /// The drained 0x05B ends the event server-side, so only the walk-away path —
 /// where the player abandoned the frame — clears the VM session that owns it.

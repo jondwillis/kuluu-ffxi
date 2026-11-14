@@ -627,9 +627,10 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             kuluu_render::cutscene::BaselineEventHudPlugin,
         ));
     } else {
-        app.add_plugins(kuluu_render::hud::zone_flash::ZoneFlashPlugin::new(OnEnter(
-            AppPhase::InGame,
-        )));
+        app.add_plugins((
+            kuluu_render::hud::zone_flash::ZoneFlashPlugin::new(OnEnter(AppPhase::InGame)),
+            DevEventReleasePlugin,
+        ));
     }
     app.configure_sets(
         Update,
@@ -1135,6 +1136,29 @@ mod dat_root_wiring_tests {
 }
 
 #[cfg(test)]
+mod dev_event_release_tests {
+    use super::{event_end_policy, DevEventRelease, DevEventReleasePlugin};
+    use bevy::prelude::*;
+    use kuluu_session::session::EventEndPolicy;
+
+    fn policy(app: &App) -> EventEndPolicy {
+        event_end_policy(app.world().contains_resource::<DevEventRelease>())
+    }
+
+    #[test]
+    fn without_the_plugin_only_the_player_ends_events() {
+        assert_eq!(policy(&App::new()), EventEndPolicy::PlayerDriven);
+    }
+
+    #[test]
+    fn the_plugin_selects_the_developer_release() {
+        let mut app = App::new();
+        app.add_plugins(DevEventReleasePlugin);
+        assert_eq!(policy(&app), EventEndPolicy::PlayerDrivenWithDevRelease);
+    }
+}
+
+#[cfg(test)]
 mod zone_teardown_tests {
     use super::{despawn_ingame_entities, InGameEntity};
     use bevy::ecs::system::RunSystemOnce;
@@ -1368,6 +1392,31 @@ mod zone_teardown_tests {
     }
 }
 
+/// Marks the developer event release as selected for sessions this app opens.
+#[derive(Resource, Debug, Default)]
+pub struct DevEventRelease;
+
+/// Lets a grace timer or walking away end a server event the client left
+/// open, with a client line for each. The reference has no such release: it
+/// keeps the event open with no log line (kuluu-next-t6c4.1). So the baseline
+/// profile omits this plugin. It applies to sessions opened after it is added.
+pub struct DevEventReleasePlugin;
+
+impl Plugin for DevEventReleasePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<DevEventRelease>();
+    }
+}
+
+fn event_end_policy(dev_event_release: bool) -> kuluu_session::session::EventEndPolicy {
+    use kuluu_session::session::EventEndPolicy;
+    if dev_event_release {
+        EventEndPolicy::PlayerDrivenWithDevRelease
+    } else {
+        EventEndPolicy::PlayerDriven
+    }
+}
+
 /// Spawns the session for the launcher's pending selection and hands the
 /// window to the in-game phase. The debug-control handle and the
 /// stair-capture drive channel are inserted whether or not their listeners
@@ -1385,6 +1434,7 @@ fn bridge_connecting(
     #[cfg(unix)] agent: Res<AgentListen>,
     #[cfg(unix)] mut agent_swap: Option<ResMut<AgentSessionSwap>>,
     dat_root_res: Res<DatRootRes>,
+    dev_event_release: Option<Res<DevEventRelease>>,
     mut next_phase: ResMut<NextState<AppPhase>>,
     mut err: ResMut<LoginErrorMsg>,
 ) {
@@ -1412,7 +1462,7 @@ fn bridge_connecting(
         initial_state: Some(selection.initial_state),
         playonline_session,
 
-        user_driven_events: true,
+        event_end: event_end_policy(dev_event_release.is_some()),
         dat_root: dat_root_res.0.clone(),
     };
 

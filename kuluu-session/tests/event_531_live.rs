@@ -186,7 +186,7 @@ async fn event_531_stages_authored_owner_cues_against_live_lsb() {
         initial_state: None,
         playonline_session: None,
         dat_root: Some(Arc::new(dat_root)),
-        user_driven_events: false,
+        event_end: kuluu_session::session::EventEndPolicy::Immediate,
     };
 
     let (cmd_tx, cmd_rx) = mpsc::channel::<AgentCommand>(32);

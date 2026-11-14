@@ -1086,7 +1086,32 @@ fn v(x: f32, y: f32, z: f32) -> Vec3 {
 }
 
 #[test]
-fn walkaway_release_only_user_driven_past_threshold() {
+fn only_the_developer_policy_releases_on_a_timer_or_movement() {
+    assert!(!EventEndPolicy::Immediate.dev_release());
+    assert!(!EventEndPolicy::PlayerDriven.dev_release());
+    assert!(EventEndPolicy::PlayerDrivenWithDevRelease.dev_release());
+    assert!(!EventEndPolicy::Immediate.player_driven());
+    assert!(EventEndPolicy::PlayerDriven.player_driven());
+}
+
+/// The baseline holds an event with nothing on screen: no grace timer and no
+/// walk-away input reach the flush, so no 0x05B is built.
+#[test]
+fn the_baseline_policy_never_flushes_an_unplayed_event() {
+    let mut pending = vec![PINNED_EVENT];
+    let flush = flush_pending_event_end(
+        flush_inputs(EventEndPolicy::PlayerDriven.player_driven(), false, false),
+        &mut pending,
+        None,
+        FLUSH_ZONE,
+        FLUSH_SEQ,
+    );
+    assert!(flush.is_none());
+    assert_eq!(pending, vec![PINNED_EVENT]);
+}
+
+#[test]
+fn walkaway_release_only_with_dev_release_past_threshold() {
     assert!(!should_release_on_walkaway(
         false,
         false,
@@ -5130,7 +5155,7 @@ fn fixture_config() -> Config {
         char_selection: CharSelection::Id(FIXTURE_PLAYER_PINNED),
         initial_state: None,
         playonline_session: None,
-        user_driven_events: true,
+        event_end: EventEndPolicy::PlayerDrivenWithDevRelease,
         dat_root: None,
     }
 }
