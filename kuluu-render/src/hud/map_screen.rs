@@ -443,10 +443,20 @@ pub fn widescan_rows(snap: &SceneSnapshot) -> Vec<WidescanRow> {
             WidescanRow {
                 act_index: e.act_index,
                 label,
-                color: overlay::widescan_color(e.kind),
+                color: widescan_row_color(e.kind),
             }
         })
         .collect()
+}
+
+/// The reference lists NPC rows in the ordinary list white (sheets/level2-d.png
+/// in the parity survey). Other kinds keep the map palette until observed.
+fn widescan_row_color(kind: u8) -> Color {
+    if kind == ffxi_proto::map::tracking::kind::NPC {
+        theme::TEXT
+    } else {
+        overlay::widescan_color(kind)
+    }
 }
 
 /// Retail hides a CHAR-typed entry with no name — no list row, no map dot
@@ -1632,6 +1642,20 @@ mod tests {
         let rows = widescan_rows(&snap);
         let order: Vec<u16> = rows.iter().map(|r| r.act_index).collect();
         assert_eq!(order, vec![1, 2, 3], "distance does not reorder the list");
+    }
+
+    #[test]
+    fn widescan_npc_rows_are_white_and_mob_rows_keep_the_map_colour() {
+        let snap = SceneSnapshot {
+            widescan: WidescanList {
+                entries: vec![named_entry(1, 0, 1, 1, 1), named_entry(2, 5, 2, 1, 1)],
+                tracked: None,
+            },
+            ..Default::default()
+        };
+        let rows = widescan_rows(&snap);
+        assert_eq!(rows[0].color, theme::TEXT);
+        assert_eq!(rows[1].color, overlay::widescan_color(2));
     }
 
     #[test]

@@ -19,6 +19,7 @@ pub use marquee::MenuHelpScrollSet;
 
 use crate::hud::item_detail::{ItemMenuFocus, SortOptionId};
 use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::map_screen::MapSubMode;
 use crate::hud::menu::{self, DynamicMenu, DynamicMenuAction};
 use crate::hud::style::{self, theme};
 use crate::input_mode::{InputMode, MenuKind, PassiveCursorFocus};
@@ -753,6 +754,9 @@ pub fn update_menu_help_bar(
                                 // An event-opened map has an empty title cell
                                 // (reference-v15-mines-shots 40-adv-25).
                                 String::new()
+                            } else if l.kind == MenuKind::Map && sources.map_wide_scan() {
+                                // sheets/level2-d.png in the parity survey.
+                                MapSubMode::WideScan.title().to_string()
                             } else {
                                 help_bar_title(l.kind).to_string()
                             },
@@ -1056,6 +1060,12 @@ pub struct HelpSources<'w> {
 impl HelpSources<'_> {
     fn map_event_view(&self) -> bool {
         self.map.as_ref().is_some_and(|map| map.event_view)
+    }
+
+    fn map_wide_scan(&self) -> bool {
+        self.map
+            .as_ref()
+            .is_some_and(|map| map.mode == MapSubMode::WideScan)
     }
 
     fn event_map_zone_name(&self) -> Option<String> {
