@@ -81,6 +81,7 @@ pub mod target_panel;
 pub mod trade;
 #[cfg(feature = "enhanced-treasure-list")]
 pub mod treasure_pool;
+pub mod treasure_roll;
 pub mod typography;
 pub mod vana_clock;
 pub mod view_house;
@@ -308,12 +309,15 @@ impl Plugin for HudPlugin {
         app.init_resource::<HudVerbosity>();
         app.init_resource::<HudPanels>();
         // Rare/Alt/Ex art on the item detail cards (kuluu-next-zdd.14.3).
-        app.add_plugins(detail_badges::DetailBadgesPlugin);
-        app.add_plugins(gil_panel::CurrentGilPlugin);
-        app.add_plugins(typography::HudTypographyPlugin::default());
-        // The list cursor row's slot focus and side pointer.
-        app.add_plugins(list_view::ListCursorPlugin);
-        app.add_plugins(item_grid::StackCountArtPlugin);
+        app.add_plugins((
+            detail_badges::DetailBadgesPlugin,
+            gil_panel::CurrentGilPlugin,
+            typography::HudTypographyPlugin::default(),
+            // The list cursor row's slot focus and side pointer.
+            list_view::ListCursorPlugin,
+            item_grid::StackCountArtPlugin,
+            treasure_roll::TreasureRollPlugin,
+        ));
         // The menu toggles this preference with or without the indicator plugin.
         app.init_resource::<network_status::NetStatusVisible>();
         app.init_resource::<vana_clock::VanaClockVisible>();

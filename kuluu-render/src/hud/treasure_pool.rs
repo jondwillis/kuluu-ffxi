@@ -232,6 +232,7 @@ mod tests {
             own_lot: None,
             winner: None,
             winner_lot: 0,
+            decisions: Vec::new(),
         }
     }
 

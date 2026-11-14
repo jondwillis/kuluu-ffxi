@@ -9,7 +9,8 @@ use crate::event_bus::EventSender;
 use ffxi_proto::decode::{TrophyEntryKind, TrophyJudge, TrophyList, TrophySolution};
 
 use crate::state::{
-    AgentEvent, ChatChannel, ChatLine, ChatSpan, ChatSpanKind, TreasureEntry, TreasurePoolSlot,
+    AgentEvent, ChatChannel, ChatLine, ChatSpan, ChatSpanKind, TreasureDecision, TreasureEntry,
+    TreasurePoolSlot,
 };
 
 use ffxi_dat::sysmes::{self, SpanKind, SysMesDat, SysMesLine, SysMesParams};
@@ -258,7 +259,7 @@ pub(super) fn handle_trophy_list(
         emit(event_tx, sysmes, index, &params);
     }
 
-    let slot = TreasurePoolSlot {
+    let mut slot = TreasurePoolSlot {
         slot: t.slot,
         item_id: t.item_no,
         item_name,
@@ -269,8 +270,13 @@ pub(super) fn handle_trophy_list(
         own_lot: t.own_lot,
         winner: t.loot_act_name.clone(),
         winner_lot: t.loot_point,
+        decisions: Vec::new(),
     };
     if let Some(dest) = pool.slots.get_mut(t.slot as usize) {
+        // A repeated 0x0D2 for the same item keeps the decisions seen so far.
+        if let Some(old) = dest.take().filter(|old| old.item_id == slot.item_id) {
+            slot.decisions = old.decisions;
+        }
         *dest = Some(slot.clone());
     }
     let _ = event_tx.send(AgentEvent::TreasurePoolUpdated {
@@ -283,6 +289,7 @@ pub(super) fn handle_trophy_solution(
     event_tx: &EventSender,
     sysmes: &mut SysMesResolver,
     pool: &mut TreasurePool,
+    self_char_name: &str,
 ) {
     let Ok(t) = TrophySolution::decode(data)
         .inspect_err(|e| tracing::warn!(error = %e, "0x0D3 TROPHY_SOLUTION decode failed"))
@@ -303,8 +310,8 @@ pub(super) fn handle_trophy_solution(
             if let Some(Some(s)) = pool.slots.get_mut(t.slot as usize) {
                 s.winner = t.loot_name.clone();
                 s.winner_lot = t.loot_point.max(0) as u16;
-                if t.entry_lotted {
-                    s.own_entry = TreasureEntry::Lotted;
+                if let Some(name) = t.entry_name.as_deref() {
+                    record_decision(s, name, &t, self_char_name);
                 }
                 let updated = s.clone();
                 let _ = event_tx.send(AgentEvent::TreasurePoolUpdated {
@@ -345,6 +352,27 @@ pub(super) fn handle_trophy_solution(
         *dest = None;
     }
     let _ = event_tx.send(AgentEvent::TreasurePoolCleared { slot: t.slot });
+}
+
+/// Records the acting player's lot or pass. `EntryFlg` describes that player,
+/// so the local entry changes only when the acting name is our own.
+fn record_decision(s: &mut TreasurePoolSlot, name: &str, t: &TrophySolution, self_name: &str) {
+    let lot = t.entry_lotted.then(|| t.entry_point.max(0) as u16);
+    match s.decisions.iter_mut().find(|d| d.name == name) {
+        Some(d) => d.lot = lot,
+        None => s.decisions.push(TreasureDecision {
+            name: name.to_string(),
+            lot,
+        }),
+    }
+    if name == self_name {
+        s.own_entry = if lot.is_some() {
+            TreasureEntry::Lotted
+        } else {
+            TreasureEntry::Passed
+        };
+        s.own_lot = lot;
+    }
 }
 
 /// Retail prints the roll a player cast; passes are silent. Under a Won verdict
@@ -564,6 +592,36 @@ mod tests {
         assert_eq!(lines.len(), 2);
         assert_eq!(lines[0].text, "first");
         assert_eq!(lines[1].text, "second");
+    }
+
+    fn action(lotted: bool, point: i16) -> TrophySolution {
+        TrophySolution {
+            loot_unique_no: 0,
+            entry_unique_no: 0,
+            loot_act_index: 0,
+            loot_point: 0,
+            entry_act_index: 0,
+            entry_lotted: lotted,
+            entry_point: point,
+            slot: 0,
+            judge: TrophyJudge::Pending,
+            loot_name: None,
+            entry_name: None,
+        }
+    }
+
+    #[test]
+    fn another_members_lot_leaves_the_local_entry_alone() {
+        let mut s = TreasurePoolSlot::default();
+        record_decision(&mut s, "Ally", &action(true, 546), "Self");
+        assert_eq!(s.own_entry, TreasureEntry::None);
+        record_decision(&mut s, "Self", &action(false, 0), "Self");
+        assert_eq!(s.own_entry, TreasureEntry::Passed);
+        assert_eq!(s.own_lot, None);
+        // A pass after a lot replaces that member's earlier decision.
+        record_decision(&mut s, "Ally", &action(false, 0), "Self");
+        let decisions: Vec<_> = s.decisions.iter().map(|d| (d.name.as_str(), d.lot)).collect();
+        assert_eq!(decisions, [("Ally", None), ("Self", None)]);
     }
 
     #[test]

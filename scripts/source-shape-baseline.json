@@ -353,10 +353,10 @@
    "description": "Bevy registration calls in the four central registration files",
    "crates": {
     "kuluu": 265,
-    "kuluu-render": 216
+    "kuluu-render": 212
    },
    "files": {
-    "kuluu-render/src/hud/mod.rs": 94,
+    "kuluu-render/src/hud/mod.rs": 90,
     "kuluu-render/src/lib.rs": 122,
     "kuluu/src/view_native/mod.rs": 156,
     "kuluu/src/view_native/text_input/mod.rs": 109

@@ -934,6 +934,14 @@ fn treasure_slot_to_wire(s: &crate::state::TreasurePoolSlot) -> wire::TreasurePo
         own_lot: s.own_lot,
         winner: s.winner.clone(),
         winner_lot: s.winner_lot,
+        decisions: s
+            .decisions
+            .iter()
+            .map(|d| wire::TreasureDecision {
+                name: d.name.clone(),
+                lot: d.lot,
+            })
+            .collect(),
     }
 }
 

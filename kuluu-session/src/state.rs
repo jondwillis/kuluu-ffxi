@@ -298,6 +298,17 @@ pub struct TreasurePoolSlot {
     pub own_lot: Option<u16>,
     pub winner: Option<String>,
     pub winner_lot: u16,
+    /// Each party member's lot (`Some`) or pass (`None`) from s2c 0x0D3, in
+    /// arrival order. Members who have not acted are absent.
+    #[serde(default)]
+    pub decisions: Vec<TreasureDecision>,
+}
+
+/// One party member's decision on a pool item.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TreasureDecision {
+    pub name: String,
+    pub lot: Option<u16>,
 }
 
 impl ChatLine {

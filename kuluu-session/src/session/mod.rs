@@ -2175,7 +2175,13 @@ fn handle_sub_packet(
             name_cache,
             self_char_name,
         ),
-        s2c::TROPHY_SOLUTION => treasure::handle_trophy_solution(sub.data, event_tx, sysmes, pool),
+        s2c::TROPHY_SOLUTION => treasure::handle_trophy_solution(
+            sub.data,
+            event_tx,
+            sysmes,
+            pool,
+            self_char_name,
+        ),
         s2c::ABIL_RECAST => {
             let recasts = decode_abil_recast(sub.data);
             let _ = event_tx.send(AgentEvent::AbilityRecastsUpdated { recasts });
