@@ -139,4 +139,30 @@ mod tests {
             .unwrap();
         assert_eq!(world.resource::<LockOn>().target_id, Some(7));
     }
+
+    /// Another party member's kill (HP 0 under their claim) or the despawn
+    /// releases the target and the lock, whoever caused the death.
+    #[test]
+    fn a_target_another_actor_defeats_releases_target_and_lock() {
+        const PARTNER: u32 = 2;
+        let mut defeated = targetable_entity(42);
+        defeated.hp_pct = Some(0);
+        defeated.claim_id = PARTNER;
+        defeated.bt_target_id = PARTNER;
+        for entities in [vec![defeated], Vec::new()] {
+            let mut scene = crate::snapshot::SceneState::default();
+            scene.snapshot.entities = entities;
+            let mut world = World::new();
+            world.insert_resource(scene);
+            world.insert_resource(crate::scene::Target { id: Some(42) });
+            world.insert_resource(LockOn {
+                target_id: Some(42),
+            });
+            world
+                .run_system_once(crate::scene::auto_clear_target_system)
+                .unwrap();
+            assert_eq!(world.resource::<crate::scene::Target>().id, None);
+            assert_eq!(world.resource::<LockOn>().target_id, None);
+        }
+    }
 }

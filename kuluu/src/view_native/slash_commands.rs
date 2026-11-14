@@ -891,11 +891,18 @@ const COMMANDS: &[(&str, &[Command])] = &[
             Command {
                 names: &["attack"],
                 set: CommandSet::Retail,
-                usage: "[on|name]",
+                usage: "[on|off|name]",
                 summary: "engage target (reactor goal)",
 
+                // The reference ends the fight on `/attack off` and prints
+                // nothing. It needs no target, so a stale or vanished target
+                // can still be released. Cancel is the Disengage row's command.
                 handler: |c| match resolve_action_target(
-                    if c.rest == "on" { "" } else { c.rest },
+                    match c.rest {
+                        "off" => return SlashOutcome::Command(AgentCommand::Cancel),
+                        "on" => "",
+                        rest => rest,
+                    },
                     c.entities,
                     c.self_pos,
                     c.current_target,
@@ -5974,7 +5981,7 @@ mod tests {
             ("/attack Mob", 42),
             ("/attack On", 7),
             ("/attack ON", 7),
-            ("/attack off", 8),
+            ("/attack OFF", 8),
             ("/attack toggle", 9),
             ("/attack on guard", 10),
         ] {
@@ -6137,7 +6144,6 @@ mod tests {
         for line in [
             "/attack",
             "/attack Zzzqq",
-            "/attack off",
             "/attackoff",
             "/assist",
             "/assist Zzzqq",
@@ -6149,6 +6155,28 @@ mod tests {
             assert!(is_silent(&out), "{line}: {out:?}");
         }
     }
+
+    /// `/attack off` ends the fight like the Disengage row. It ignores the
+    /// target, so a target that is gone or shares the word still disengages.
+    #[test]
+    fn attack_off_disengages_with_or_without_a_target() {
+        let entities = vec![
+            ent(42, "Wild Rabbit", EntityKind::Mob, 40.0, 0.0),
+            ent(8, "off", EntityKind::Mob, 2.0, 0.0),
+        ];
+        for (entities, current) in [
+            (entities.clone(), Some(42)),
+            (entities, None),
+            (empty_entities(), Some(42)),
+        ] {
+            let out = parse_slash_t("/attack off", &entities, origin(), current, None);
+            assert!(
+                matches!(out, SlashOutcome::Command(AgentCommand::Cancel)),
+                "{current:?}: {out:?}"
+            );
+        }
+    }
+
     #[test]
     fn engage_dispatches_reactor_goal() {
         let entities = vec![ent(99, "Bee", EntityKind::Mob, 1.0, 0.0)];

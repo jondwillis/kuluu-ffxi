@@ -2454,6 +2454,47 @@ fn accept_before_the_timeout_keeps_the_engage() {
     ));
 }
 
+/// Two party members engage mob 99 and the other one lands the kill. The
+/// release must not depend on the killer: the other actor's HP-0 update, or
+/// the despawn, ends the engage, and no Attack or facing follows.
+#[test]
+fn a_target_another_actor_defeats_releases_the_engage() {
+    const PARTNER: u32 = 2;
+    let partner_kill = {
+        let mut ev = upsert_with_bt(99, Vec3::default(), 0, EntityKind::Mob, 7, PARTNER);
+        if let AgentEvent::EntityUpserted {
+            entity,
+            pos_present,
+        } = &mut ev
+        {
+            entity.claim_id = PARTNER;
+            *pos_present = false;
+        }
+        ev
+    };
+    for death in [partner_kill, AgentEvent::EntityRemoved { id: 99 }] {
+        let mut r = reactor_with_mob_99();
+        r.observe_event(&upsert(PARTNER, Vec3::default(), 100, EntityKind::Pc, 2));
+        r.handle_command(AgentCommand::SetTargetLock { locked: true });
+        r.handle_command(AgentCommand::Engage { target_id: 99 });
+        r.observe_event(&AgentEvent::TargetChanged {
+            target_id: Some(99),
+        });
+        r.tick();
+
+        r.observe_event(&death);
+        let out = r.tick();
+        assert!(matches!(r.current_goal(), Goal::Idle), "{death:?}");
+        assert!(emits_idle_goal(&out.derived_events), "{death:?}");
+        assert!(out.commands.is_empty(), "{death:?}: {:?}", out.commands);
+        for _ in 0..100 {
+            let later = r.tick();
+            assert!(later.commands.is_empty(), "{death:?}: {:?}", later.commands);
+            assert!(later.derived_events.is_empty(), "{death:?}");
+        }
+    }
+}
+
 /// An Attack while already engaged is the server's ChangeTarget; the goal
 /// re-aims at once because the weapon is already out.
 #[test]
