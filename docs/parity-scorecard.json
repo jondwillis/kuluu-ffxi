@@ -1778,11 +1778,11 @@
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Survival Guide and Waypoint menus",
+   "family": "npc",
+   "scenario": "Waypoint menus",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.20",
-   "evidence": "none"
+   "evidence": "none (kuluu-next-f6s0.20)"
   },
   {
    "family": "unsurveyed",
@@ -3325,11 +3325,11 @@
    "evidence": "none"
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Day, night and weather presentation",
+   "family": "world-render",
+   "scenario": "Weather presentation: rain, fog and wind",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.31",
-   "evidence": "none"
+   "evidence": "none; day, dusk, night and dawn have their own rows"
   },
   {
    "family": "unsurveyed",
@@ -3353,11 +3353,11 @@
    "evidence": "none"
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Trust summon and companion combat",
+   "family": "combat",
+   "scenario": "Trust companion combat behaviour",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.22",
-   "evidence": "none"
+   "evidence": "none (kuluu-next-f6s0.22)"
   },
   {
    "family": "unsurveyed",
@@ -4502,10 +4502,10 @@
   },
   {
    "family": "craft",
-   "scenario": "Gathering: harvesting, mining and excavation",
+   "scenario": "Gathering: excavation",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.29",
-   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29)"
+   "evidence": "none; mining and harvesting have their own rows"
   },
   {
    "family": "transport",
@@ -4790,9 +4790,9 @@
   {
    "family": "world-render",
    "scenario": "Lantern glow in Zeruhn Mines",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "Kuluu only: nat-sh24 p1 shows a solid orange disc; no reference frame"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.1",
+   "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; pair g6 (kuluu-next-f6s0.20.1)"
   },
   {
    "family": "zoning",
@@ -4814,6 +4814,41 @@
    "status": "different",
    "bead": "kuluu-next-2td1",
    "evidence": "Survey trials ref-sh25 and nat-sh25, 2026-11-13; sheet q24 (kuluu-next-2td1)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Survival Guide: registration and introduction text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; pairs g1-g6"
+  },
+  {
+   "family": "npc",
+   "scenario": "Survival Guide: chapter list rows and default cursor",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.1",
+   "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; sheet g1011 (kuluu-next-f6s0.20.1)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Trust summon: cast lines and companion appears",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; pairs t1-t3"
+  },
+  {
+   "family": "combat",
+   "scenario": "Trust summon: greeting line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.1",
+   "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; pair t3 (kuluu-next-f6s0.22.1)"
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: trust row shows its name",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.1",
+   "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; pair t3 (kuluu-next-f6s0.22.1)"
   }
  ]
 }
