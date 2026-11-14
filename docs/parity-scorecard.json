@@ -3998,13 +3998,9 @@
   {
    "family": "movement",
    "scenario": "Walk toggle",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31",
-   "evidence": "none (kuluu-next-f6s0.31)",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; walk-toggle key (see Config > Keyboard in the reference for the default); move a fixed time in run and in walk, compare speed and animation."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p17-walkpose.png"
   },
   {
    "family": "world-render",
@@ -4015,14 +4011,19 @@
   },
   {
    "family": "world-render",
-   "scenario": "Weather particles: rain and snow",
-   "status": "unverified",
+   "scenario": "Weather particles: rain (forced)",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.39",
-   "evidence": "ref-sh83, ref-sh89: forced rain, snow and blizzard drew no particles in either client at baseline settings",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; !setweather 6 then !setweather 12 (xi.weather RAIN=6, SNOW=12, enum/weather.codegen.lua); screenshot particles standing at !pos -18.352 0 15.2 245 (outdoor sky). Use saved graphics profile with matched settings."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p07-rainfield-crop.png"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather particles: snow and Blizzards",
+   "status": "different",
+   "bead": "kuluu-next-fk50.2",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p14-blizzard-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference sparse flakes and no fog; Kuluu no flakes and heavy fog under Blizzards."
   },
   {
    "family": "unsurveyed",
@@ -7151,14 +7152,58 @@
   },
   {
    "family": "status",
-   "scenario": "Stun, terror, amnesia, weakness, encumbrance; manual cancel of an enhancement; food icon",
-   "status": "unverified",
+   "scenario": "Stun, terror, amnesia, weakness, encumbrance, food: status icons and their order",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects; not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!addeffect <player> <effect> <power> <duration>: STUN 10, AMNESIA 16, TERROR 28, WEAKNESS 1, ENCUMBRANCE_II 177, FOOD 251; right-click or cancel enhancement via status list; compare icons."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/st-multi.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Stun, terror, amnesia, weakness, encumbrance, food: 'gains the effect of' line case and colour",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.35.1",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/st-multi.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu writes 'Stun', 'Encumbrance II' in yellow; reference writes 'stun', 'encumbrance' in white"
+  },
+  {
+   "family": "status",
+   "scenario": "Stun, terror, amnesia, weakness, encumbrance: 'is no longer <ailment>' wear-off lines",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.35.1",
+   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'is no longer stunned/terrorized/amnesic/weakened/encumbered'; Kuluu prints nothing"
+  },
+  {
+   "family": "status",
+   "scenario": "Amnesia: job ability refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-amn-ref.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Weakness: HP maximum reduction",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/st-multi.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Manual cancel of an enhancement: F, F to the status icons and Enter cancels without confirmation",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/mc2-cancel.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Manual cancel: help bar, icon cursor and focus exit after the last cancel",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.35.5",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/mc-cancel.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows 'Status 1/2 | Protect' without the description, hides timers, and stays focused on an empty box"
   },
   {
    "family": "combat",
@@ -7244,25 +7289,53 @@
   },
   {
    "family": "items",
-   "scenario": "Rare and Ex tags and the second-Rare refusal",
-   "status": "unverified",
+   "scenario": "Rare and Ex tags in the item description",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.38",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; !additem 28540 (Warp Ring, flags 64584 = Rare and Ex); !additem 28540 again to hit the second-Rare refusal; read the Rare/Ex tags in the item description."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p38-warp-crop.png"
+  },
+  {
+   "family": "items",
+   "scenario": "Second-Rare refusal line (text and colour)",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.2",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p30-rare-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Same text; reference yellow (mode 121), Kuluu white."
+  },
+  {
+   "family": "items",
+   "scenario": "Obtain line item name form (Warp ring)",
+   "status": "different",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p30-rare-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference 'Warp ring', Kuluu 'Warp Ring'."
   },
   {
    "family": "items",
    "scenario": "Temporary Items list and clearing on zone",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.38",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; !addtempitem 4112 3 (addtempitem takes <itemID> <quantity>); open Items > Temporary list; then !zone 246 and check it clears."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
+  },
+  {
+   "family": "items",
+   "scenario": "Temporary item obtain lines",
+   "status": "different",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p44-temp-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 'Bottle of Gnostics Drink' and '3 Potion' vs reference 'Bottle of gnostic's drink' and '3 potions'."
+  },
+  {
+   "family": "items",
+   "scenario": "Temporary item obtain lines",
+   "status": "different",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p44-temp-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 'Bottle of Gnostics Drink' and '3 Potion' vs reference 'Bottle of gnostic's drink' and '3 potions'."
   },
   {
    "family": "items",
@@ -7322,35 +7395,61 @@
   {
    "family": "items",
    "scenario": "Use an item with a full inventory: refusal line",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.38",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14; reference only or not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; !setbag 30; fill with !additem 4096 1 and distinct item ids until full (e.g. 4112 potion, 4148 antidote, 4946 utsusemi scroll); then Items > use potion; record the refusal line."
-   }
+   "status": "different",
+   "bead": "kuluu-next-0x8c.2",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Same first-line text; reference pink then 'Unable to use item.', Kuluu yellow and no second line seen."
   },
   {
    "family": "items",
-   "scenario": "Use an enchanted item: delay, charges, recast display",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.38",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14; reference only or not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; !additem 28540 (Warp Ring, enchanted item); equip then Items > use; record delay, charges and recast display."
-   }
+   "scenario": "Items window after a refused use",
+   "status": "different",
+   "bead": "kuluu-next-zdd.53",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the Items window and description open; Kuluu closes it."
   },
   {
    "family": "items",
-   "scenario": "Augment lines in the item description",
-   "status": "unverified",
+   "scenario": "Items window after a refused use",
+   "status": "different",
+   "bead": "kuluu-next-zdd.53",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the Items window and description open; Kuluu closes it."
+  },
+  {
+   "family": "items",
+   "scenario": "Enchanted item charge, delay and recast line",
+   "status": "different",
+   "bead": "kuluu-next-zdd.55",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p51-ringeq-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference '<1/1 0:08/[10:00, 0:08]>' pale blue right-aligned with countdown; Kuluu '<1/1 0:00:00/[0:10:00]>' white, no delay."
+  },
+  {
+   "family": "items",
+   "scenario": "Use an enchanted item: use line and effect (Warp Ring)",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.38",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; !additem <itemId> <qty> <aug1> <v1> ... (additem.lua takes up to four augment pairs); item id and augment ids not looked up in this survey; compare the augment lines in the description."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p54-warpburst.png"
+  },
+  {
+   "family": "items",
+   "scenario": "Augment badge and continuation page in the item description",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.56",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p74-augdesc-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows Aug and Ex badges and a page triangle; Kuluu shows none."
+  },
+  {
+   "family": "items",
+   "scenario": "Augment line text on the description page 2",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.56",
+   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
   },
   {
    "family": "items",
@@ -7362,35 +7461,59 @@
   {
    "family": "items",
    "scenario": "Gobbiebag capacity display",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.38",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; !setbag 30 then !setbag 80 (setbag.lua, 30-80 multiple of 5); open Items view on both and compare the Gobbiebag capacity count."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p29-items3-crop.png"
   },
   {
    "family": "hud",
    "scenario": "Compass clock, day icon and day change",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.39",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245 on both. Read the compass clock and day icon; !time prints Vana time; !addtime <seconds> (offset to earth clock, from addtime.lua) to cross a Vana day boundary and watch the icon change."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p96-day-crop.png"
   },
   {
    "family": "hud",
-   "scenario": "Moon phase and weather icon",
-   "status": "unverified",
+   "scenario": "Compass clock line inside the Mog House",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.2",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/q05-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference time only; Kuluu adds the grid label '(I-7)'."
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass clock line inside the Mog House",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.2",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/q05-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference time only; Kuluu adds the grid label '(I-7)'."
+  },
+  {
+   "family": "hud",
+   "scenario": "Moon phase on the HUD (no icon in either)",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.39",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven; moon phase text seen in reference '/clock' (ref-sh97)",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; !setweather 6 (rain) then !setweather 1 (sunshine) then !setweather 12 (snow); compare weather icon. Moon phase: read the HUD icon at the same Vana day on both (!addtime to align)."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p03-clock-crop.png"
+  },
+  {
+   "family": "hud",
+   "scenario": "Moon phase line in /clock",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.39.3",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p06-clock-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints date, moon phase and Earth lines; Kuluu toggles the clock ('/clock: hidden')."
+  },
+  {
+   "family": "hud",
+   "scenario": "Weather icon",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.39.1",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p16-walktoggle-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference icon above the compass; Kuluu text chip right of the clock."
   },
   {
    "family": "hud",
@@ -7404,46 +7527,66 @@
   {
    "family": "hud",
    "scenario": "Screenshot key: file and log line",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.39",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "Press the screenshot key (see Config > Keyboard on both) in any zone; record the file path and the log line."
-   }
+   "status": "different",
+   "bead": "kuluu-next-ucg3.1",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p18-shotkey-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints nothing (no file observed in this port); Kuluu prints a host capture notice in the game log."
   },
   {
    "family": "npc",
-   "scenario": "Field Manual and Grounds Tome: page menu, regime progress and completion",
+   "scenario": "Field Manual page menu, regime accept and repeat prompts",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.40",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p116-rep-crop.png"
+  },
+  {
+   "family": "npc",
+   "scenario": "Field Manual regime page text and reward lines",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.2",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p117-regmsg-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'member[/s]', no paging, 'Field Manual obtains' and yellow; reference 'members', two-line pages, player name, cream."
+  },
+  {
+   "family": "npc",
+   "scenario": "Grounds Tome and real-kill regime progress",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.40",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 101 (East Ronfaure); Field Manual (84.802,-59.906,240.052) or !zone 191 Grounds Tome (-19.881,-0.300,4.999); open page menu; !completerecord is RoE only."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
   },
   {
    "family": "combat",
    "scenario": "Treasure casket: list, take and combination lock",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.40",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "blocked-server",
-    "recipe": "Treasure caskets come from Nyzul Isle and similar; NYZUL_ENABLED=false in settings/default/main.lua; scripts/globals/caskets.lua exists but needs enabled content. Treat as blocked."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
   },
   {
    "family": "npc",
-   "scenario": "Zone treasure chest and coffer with and without a key",
+   "scenario": "Treasure chest without a key: locked line",
+   "status": "different",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p122-chestnokey.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference 'with a Ranperre chest key.'; Kuluu 'with  Ranperre Chest Key.'"
+  },
+  {
+   "family": "npc",
+   "scenario": "Treasure chest with a key: trade flow and result lines",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.3",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p131-open.png",
+   "reason_class": "needs-fix",
+   "reason": "Trade flow matches; Kuluu prints 'You unlock the chest!' after the loot lines, reference before (loot type differed; confirm)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Treasure coffer with and without a key",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.40",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; Treasure Coffer at (13.7,0,9.31) or (41.169,3.899,-51.005); !additem for a key (id not looked up) to test with and without a key."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
   },
   {
    "family": "jobs",
@@ -7652,25 +7795,24 @@
   },
   {
    "family": "mog-house",
-   "scenario": "Rent-a-Room and Moghancement line",
+   "scenario": "Rent-a-Room Moogle lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/q03-rentaroom.png"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Moghancement line",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.24",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "Rent-a-Room in a non-nation town: !zone 249 (Mhaura), Nomad Moogle at (14.187,-15.946,62.398); read Rent-a-Room and Moghancement line."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
   },
   {
    "family": "mog-house",
    "scenario": "Mannequins",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.24",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "Mog House: !additem 1601 1 through 1605 (Mannequin head/body/hands/legs/feet); !posemannequin <slot> <race> (parameters 'iis'); display in Mog House."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
   },
   {
    "family": "status",
@@ -7681,14 +7823,21 @@
   },
   {
    "family": "status",
-   "scenario": "Fame and title change lines",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.23",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!addtitle <title> (addtitle.lua) and !setfamelevel <zone> <level> (setfamelevel.lua); read the title change and fame lines."
-   }
+   "scenario": "Fame and title change via GM commands: reply lines",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.39.2",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p79-titlefame-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "No player line in either; Kuluu omits the SystemMessage header."
+  },
+  {
+   "family": "status",
+   "scenario": "Title changer NPC: title menu rows and opening line",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.1",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p90-t5.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu row '.' instead of 'New Adventurer.' and shows '{ChocoboName:0}'."
   },
   {
    "family": "communication",
@@ -7894,25 +8043,71 @@
   },
   {
    "family": "items",
-   "scenario": "Other player's item recovery line",
-   "status": "unverified",
+   "scenario": "Other player's item use and recovery line",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.38.2",
-   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*",
-   "observation": {
-    "class": "ready",
-    "recipe": "Scenario text is brief; assumed drop/treasure recovery: char1 !zone 245, !addtreasure 4112 Surveyref (addtreasure.lua) and check the line for another player's lot; clarify the scenario before running."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p70-refview-potion.png"
   },
   {
    "family": "items",
    "scenario": "Items > Use target selection on self",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37",
-   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; open Items > Use on a usable item (e.g. !additem 4112 1 for Potion) and observe target selection defaulting to self."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-09.png"
+  },
+  {
+   "family": "items",
+   "scenario": "Items > Use: help text during the target step",
+   "status": "different",
+   "bead": "kuluu-next-zdd.53",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-10.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows Select target to use item on.; Kuluu help bar is empty"
+  },
+  {
+   "family": "items",
+   "scenario": "Items > Use: return to the Items list with the target kept after use",
+   "status": "different",
+   "bead": "kuluu-next-zdd.53",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-11.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference returns to the Items list; Kuluu returns to the world with no target"
+  },
+  {
+   "family": "items",
+   "scenario": "Items list: newly obtained items listed at the end",
+   "status": "different",
+   "bead": "kuluu-next-zdd.54",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-07r.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference appends new Potions after the last row; Kuluu lists them in slot order"
+  },
+  {
+   "family": "items",
+   "scenario": "Items > Use: help text during the target step",
+   "status": "different",
+   "bead": "kuluu-next-zdd.53",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-10.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows Select target to use item on.; Kuluu help bar is empty"
+  },
+  {
+   "family": "items",
+   "scenario": "Items > Use: return to the Items list with the target kept after use",
+   "status": "different",
+   "bead": "kuluu-next-zdd.53",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-11.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference returns to the Items list; Kuluu returns to the world with no target"
+  },
+  {
+   "family": "items",
+   "scenario": "Items list: newly obtained items listed at the end",
+   "status": "different",
+   "bead": "kuluu-next-zdd.54",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-07r.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference appends new Potions after the last row; Kuluu lists them in slot order"
   },
   {
    "family": "hud",
@@ -8250,14 +8445,19 @@
   },
   {
    "family": "status",
-   "scenario": "Limit break and capped EXP presentation",
+   "scenario": "Limit point gain line at level 99",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p102-xp-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Same text; reference cream (mode 131), Kuluu yellow; order vs GM reply reversed (kuluu-next-0x8c.3)."
+  },
+  {
+   "family": "status",
+   "scenario": "Capped EXP at the level cap without Limit Breaker",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.23.1",
-   "evidence": "not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!givexp 100000 until level cap reached (!changejob 3 99 at cap); defeat a mob and compare capped EXP line and limit break presentation."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
   },
   {
    "family": "transport",
