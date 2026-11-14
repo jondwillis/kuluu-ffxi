@@ -6831,13 +6831,11 @@
   {
    "family": "targeting",
    "scenario": "Tab order with a player and an NPC at the same spot",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.20",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh55 vs nat-sh55, Kuluu build 29e27e452c081f50; one sample: reference picked the Home Point, Kuluu the player",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; char1 and char2 both !pos -18.352 0 15.2 245 (Porter Moogle, id 17780978). Press Tab repeatedly and record the order of Porter Moogle vs the other player."
-   }
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.1",
+   "evidence": "ref-sh103/nat-sh102 pairs/lj-e.png: Enter with no target picks the NPC in the reference and the player in Kuluu",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu orders candidates differently; no deliberate choice is recorded."
   },
   {
    "family": "npc",
@@ -7363,13 +7361,9 @@
   {
    "family": "items",
    "scenario": "Storage Slips at a Porter Moogle",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.38",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; !additem 29312 (Moogle Storage Slip 01); !pos -18.352 0 15.2 245 (Porter Moogle id 17780978); trade the slip and a storable item; compare the Storage Slips menu."
-   }
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh103/nat-sh102 pairs/pm-bc.png: same greeting lines and menu rows; slip storage itself not driven; presentation differences are kuluu-next-2okx and kuluu-next-yv5j"
   },
   {
    "family": "items",
@@ -8365,6 +8359,22 @@
    "status": "matched",
    "bead": "",
    "evidence": "ref-sh101/nat-sh100 pairs/bm-c.png, bm-ef.jpg"
+  },
+  {
+   "family": "hud",
+   "scenario": "Clock position label in Lower Jeuno (I-6)",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh103/nat-sh102 pairs/lj-b.png, lj-e.png"
+  },
+  {
+   "family": "npc",
+   "scenario": "Add-on scenario prompt on zone-in: placement and log line",
+   "status": "different",
+   "bead": "kuluu-next-2okx",
+   "evidence": "ref-sh103/nat-sh102 pairs/lj-c.png, lj-d.jpg",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu hides the log and puts the prompt at the bottom; tracked as a defect in kuluu-next-2okx."
   }
  ]
 }
