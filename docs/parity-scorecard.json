@@ -6386,9 +6386,9 @@
   {
    "family": "transport",
    "scenario": "Warp, Escape, Retrace, Recall and outpost teleports",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.20",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "status": "different",
+   "bead": "kuluu-next-nz4q",
+   "evidence": "ref-sh92/nat-sh92 pairs/wp-sheet.jpg, wp-after.png: Warp flow matches, white disc in the effect; other teleports not driven"
   },
   {
    "family": "combat",
@@ -6442,9 +6442,9 @@
   {
    "family": "status",
    "scenario": "Level up and limit break: lines, effect and capped EXP",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.23",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh92/nat-sh92 pairs/lv-sheet.jpg, lw-sheet.jpg: 'Level Up !!' effect and 'attains level' line match; limit break and capped EXP not driven"
   },
   {
    "family": "status",
@@ -6907,6 +6907,20 @@
    "status": "matched",
    "bead": "",
    "evidence": "pairs/sn-sheet.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Limit break and capped EXP presentation",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "not driven"
+  },
+  {
+   "family": "transport",
+   "scenario": "Warp arrival beside the Home Point crystal",
+   "status": "matched",
+   "bead": "",
+   "evidence": "pairs/wp-after.png"
   }
  ]
 }
