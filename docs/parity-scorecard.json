@@ -4699,9 +4699,9 @@
   {
    "family": "world-render",
    "scenario": "Dawn sky colour",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.31",
-   "evidence": "none (kuluu-next-f6s0.31)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina; sheet dawn2"
   },
   {
    "family": "world-render",
@@ -4751,6 +4751,27 @@
    "status": "matched",
    "bead": null,
    "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build; sheet zcop and pair z2"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night sky and ground tone",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina; sheet dawn2"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ferry drawn at the Selbina dock",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina; sheet dawn2"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Idle pose of another player after fishing and re-zone",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.2",
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina; sheet dawn2 (kuluu-next-f6s0.29.2)"
   }
  ]
 }
