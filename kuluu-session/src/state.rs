@@ -4634,6 +4634,12 @@ pub enum AgentCommand {
         mode: HealMode,
     },
 
+    /// Sit on the ground or stand up again (c2s 0x0EA). The server relays the
+    /// pose to other players.
+    Sit {
+        mode: HealMode,
+    },
+
     /// Ask the server for the item with this name (c2s 0x02C). The answer
     /// prints where the player holds that item.
     ItemSearch {

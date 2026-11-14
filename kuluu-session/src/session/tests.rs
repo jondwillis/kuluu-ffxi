@@ -4441,6 +4441,20 @@ fn search_comment_packets_equal_the_reference_bytes() {
     assert_eq!(packet.len(), 152);
 }
 
+/// The reference sent `ea 04 <sync> <mode>` with mode 0 for `/sit`, 1 for
+/// `/sit on` and 2 for `/sit off`.
+#[test]
+fn sit_packet_carries_the_mode_word() {
+    for (mode, want) in [
+        (HealMode::Toggle, 0u8),
+        (HealMode::On, 1),
+        (HealMode::Off, 2),
+    ] {
+        let buf = build_subpacket_sit(0x0014, mode);
+        assert_eq!(buf, [0xEA, 0x04, 0x14, 0x00, want, 0, 0, 0]);
+    }
+}
+
 #[test]
 fn camp_packet_layout_matches_server_struct() {
     for (mode, want) in [

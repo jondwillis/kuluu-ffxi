@@ -1,0 +1,28 @@
+{
+ "bead": "kuluu-next-p7xk",
+ "identity": {
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "reference_binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+  "game": "30261006_0",
+  "profile": "baseline, 1280x720, sound off",
+  "date": "2026-11-13",
+  "trial": "reference-v104-sit (packets), then reference-v105-sitwatch with native-v236-sit (paired)",
+  "scenario": "Bastok Markets. A passive listener recorded the reference packets for each typed command. In the paired trial the reference character stood 2 yalms from the native character with the camera locked on it."
+ },
+ "reference": [
+  {"input": "/sit", "sent": "c2s 0x0EA, mode word 0", "result": "s2c 0x037 with status 47 (sitting); the next /sit gives status 0"},
+  {"input": "/sit on", "sent": "c2s 0x0EA, mode word 1", "result": "status 47; a second /sit on sends the packet again"},
+  {"input": "/sit off", "sent": "c2s 0x0EA, mode word 2", "result": "status 0; a second /sit off sends the packet again"},
+  {"input": "/heal", "sent": "c2s 0x0E8, mode word 0", "result": "resting"},
+  {"input": "/sit or /sit off while resting", "sent": "nothing", "result": "line 'You cannot use that command while healing.' (mode 123)"},
+  {"input": "/heal while sitting", "sent": "nothing", "result": "line 'You cannot perform that action while sitting.' (mode 123)"}
+ ],
+ "not_observed": ["The packets when the reference character stands up by a movement key."],
+ "native_paired": {
+  "matched": [
+   "After native /sit, /sit, /sit on and /sit off the reference showed the native character sitting, standing, sitting and standing.",
+   "A movement key during the sit made the native character stand in the reference view. The native client sends mode 2 for this; the reference packet for it was not recorded.",
+   "/heal showed the kneeling pose in the reference view, /sit during the rest printed the refusal line in the native log, and a second /heal showed the standing pose."
+  ]
+ }
+}

@@ -603,6 +603,28 @@ mod plugin_tests {
         assert_eq!(app.world().resource::<RestStance>().kind, RestKind::Heal);
     }
 
+    /// The reference sent mode 0 for `/sit`, 1 for `/sit on` and 2 for
+    /// `/sit off`, and sent it again when the pose did not change.
+    #[test]
+    fn each_sit_command_asks_the_server_for_the_pose() {
+        use kuluu_session::state::HealMode;
+        let (mut app, mut rx) = app(true);
+        for (line, mode) in [
+            ("/sit", HealMode::Toggle),
+            ("/sit on", HealMode::On),
+            ("/sit on", HealMode::On),
+            ("/sit off", HealMode::Off),
+            ("/sit off", HealMode::Off),
+        ] {
+            submit_line(&mut app, line);
+            let commands = sent(&mut rx);
+            assert!(
+                matches!(commands[..], [AgentCommand::Sit { mode: got }] if got == mode),
+                "{line}: {commands:?}"
+            );
+        }
+    }
+
     #[test]
     fn sit_and_stand_add_no_chat_line() {
         let (mut app, _rx) = app(true);

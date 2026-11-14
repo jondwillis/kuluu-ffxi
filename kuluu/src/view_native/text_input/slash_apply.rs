@@ -171,6 +171,7 @@ pub(super) fn apply_slash_outcome(
         SlashOutcome::SetSitStance(toggle) => {
             use crate::view_native::slash_commands::SitToggle;
             use kuluu_render::combat_stance::RestKind;
+            use kuluu_session::state::HealMode;
             // The reference refuses to sit from a rest and keeps resting. A
             // sit or a stand prints nothing.
             if slash_writers.rest_stance.kind == RestKind::Heal {
@@ -180,14 +181,20 @@ pub(super) fn apply_slash_outcome(
                 )));
                 return receipt;
             }
-            slash_writers.rest_stance.kind = match toggle {
-                SitToggle::On => RestKind::Sit,
-                SitToggle::Off => RestKind::None,
+            let (kind, mode) = match toggle {
+                SitToggle::On => (RestKind::Sit, HealMode::On),
+                SitToggle::Off => (RestKind::None, HealMode::Off),
                 SitToggle::Toggle => match slash_writers.rest_stance.kind {
-                    RestKind::Sit => RestKind::None,
-                    RestKind::Heal | RestKind::None => RestKind::Sit,
+                    RestKind::Sit => (RestKind::None, HealMode::Toggle),
+                    RestKind::Heal | RestKind::None => (RestKind::Sit, HealMode::Toggle),
                 },
             };
+            // The server owns the pose that other players see. The reference
+            // sends the request for each command, also when the pose is the same.
+            if let Err(err) = cmd_tx.try_send(AgentCommand::Sit { mode }) {
+                push_system_chat_line(scene_state, format!("command dropped (channel issue): {err}"));
+            }
+            slash_writers.rest_stance.kind = kind;
         }
         SlashOutcome::ToggleNavmesh(setting) => {
             let next = setting.unwrap_or(!navmesh_visible.0);

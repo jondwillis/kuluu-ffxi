@@ -5,6 +5,7 @@ pub(crate) const ITEM_USE: u16 = 0x037;
 pub(crate) const CHAT_NAME: u16 = 0x0B6;
 pub(crate) const EQUIP_INSPECT: u16 = 0x0DD;
 pub(crate) const CAMP: u16 = 0x0E8;
+pub(crate) const SIT: u16 = 0x0EA;
 pub(crate) const BUFFCANCEL: u16 = 0x0F1;
 pub(crate) const GROUP_SOLICIT_REQ: u16 = 0x06E;
 pub(crate) const GROUP_LEAVE: u16 = 0x06F;
@@ -485,6 +486,15 @@ pub fn build_subpacket_job_mastery_display(sync: u16, shown: bool) -> Vec<u8> {
 pub fn build_subpacket_camp(sync: u16, mode: HealMode) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(CAMP, 2, sync));
+    buf[4..8].copy_from_slice(&mode.as_u32().to_le_bytes());
+    buf
+}
+
+/// c2s 0x0EA: sit on the ground. The mode word has the same values as the
+/// rest request: 0 toggles, 1 sits, 2 stands.
+pub fn build_subpacket_sit(sync: u16, mode: HealMode) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(SIT, 2, sync));
     buf[4..8].copy_from_slice(&mode.as_u32().to_le_bytes());
     buf
 }

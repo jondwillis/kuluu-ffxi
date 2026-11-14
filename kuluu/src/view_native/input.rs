@@ -808,8 +808,14 @@ pub fn handle_input_system(
 
     if bindings.just_pressed(Action::Sit, keys) {
         use kuluu_render::combat_stance::RestKind;
+        let sit = |mode| {
+            let _ = cmd_tx.0.try_send(AgentCommand::Sit { mode });
+        };
         let next = match rest_stance.kind {
-            RestKind::Sit => RestKind::None,
+            RestKind::Sit => {
+                sit(kuluu_session::state::HealMode::Off);
+                RestKind::None
+            }
 
             RestKind::Heal => {
                 let _ = cmd_tx.0.try_send(AgentCommand::Heal {
@@ -817,7 +823,10 @@ pub fn handle_input_system(
                 });
                 RestKind::None
             }
-            RestKind::None => RestKind::Sit,
+            RestKind::None => {
+                sit(kuluu_session::state::HealMode::On);
+                RestKind::Sit
+            }
         };
         rest_stance.kind = next;
     }
@@ -1356,10 +1365,17 @@ pub fn dispatch_movement_system(
         let pressed_move =
             move_actions.iter().any(|a| bindings.just_pressed(*a, keys)) || pad_move_started;
         if pressed_move {
-            if matches!(rest_stance.kind, RestKind::Heal) {
-                let _ = cmd_tx.0.try_send(AgentCommand::Heal {
+            let stand = match rest_stance.kind {
+                RestKind::Heal => Some(AgentCommand::Heal {
                     mode: kuluu_session::state::HealMode::Off,
-                });
+                }),
+                RestKind::Sit => Some(AgentCommand::Sit {
+                    mode: kuluu_session::state::HealMode::Off,
+                }),
+                RestKind::None => None,
+            };
+            if let Some(stand) = stand {
+                let _ = cmd_tx.0.try_send(stand);
             }
             rest_stance.begin_exit();
         }
