@@ -7143,13 +7143,11 @@
   {
    "family": "status",
    "scenario": "Move while bound, asleep or petrified: position held",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.35",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects; not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; !addeffect Surveyref 11 1 60 (Bind) then 7 (Petrification) then 2 (Sleep); try moving; position must stay held. Effect ids from enum/effect.codegen.lua: BIND=11, PETRIFICATION=7, STUN=10, AMNESIA=16, TERROR=28."
-   }
+   "status": "different",
+   "bead": "kuluu-next-f6s0.35.4",
+   "evidence": "ref-sh107/nat-sh106 traces: reference 0.00 for bind and petrification; Kuluu 0.25 and 7.6; sleep not driven",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu does not lock movement for petrification; no deliberate choice is recorded."
   },
   {
    "family": "status",
@@ -8408,6 +8406,22 @@
    "status": "unverified",
    "bead": "kuluu-next-zdd.29.64",
    "evidence": "Kuluu list seen in pairs/cor-b.png; reference list not opened"
+  },
+  {
+   "family": "status",
+   "scenario": "Move while stunned or terrorised: position held",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.35.4",
+   "evidence": "ref-sh107/nat-sh106 traces: reference 0.00; Kuluu 7.5 (stun) and 0.56 (terror)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu does not lock movement for stun; no deliberate choice is recorded."
+  },
+  {
+   "family": "status",
+   "scenario": "Gain lines and icons for bind, petrification, stun and terror",
+   "status": "matched",
+   "bead": "",
+   "evidence": "pairs/sg-sheet.png"
   }
  ]
 }
