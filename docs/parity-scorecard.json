@@ -4145,7 +4145,7 @@
   },
   {
    "family": "combat",
-   "scenario": "Defeat: timer expiry, Reraise, EXP loss lines",
+   "scenario": "Defeat: timer expiry, Reraise prompt, Raise and EXP loss lines",
    "status": "unverified",
    "bead": "kuluu-next-ewrr",
    "evidence": "none"
@@ -5472,6 +5472,41 @@
    "status": "different",
    "bead": "kuluu-next-ewrr.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-h; one line in Kuluu"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: 'Return to Home Point?' confirm with default No",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-i"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: Yes returns to the home point with full HP and the area line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-k; state positions"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: /say refused while unconscious",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-h; Kuluu sends the text"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat confirm: chat log kept and help bar faded",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-i"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Home point crystal translucency and base effect",
+   "status": "different",
+   "bead": "kuluu-next-g625",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-k"
   }
  ]
 }
