@@ -919,28 +919,28 @@
    "family": "slash-commands",
    "scenario": "/quarry with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.14",
+   "bead": "kuluu-next-1yjl.24",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Observed refusal outside Conflict is baseline behaviour; Bead kuluu-next-1yjl.24 implements it. In-Conflict behaviour stays deferred in kuluu-next-1yjl.14."
   },
   {
    "family": "slash-commands",
    "scenario": "/scout with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.14",
+   "bead": "kuluu-next-1yjl.24",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Observed refusal outside Conflict is baseline behaviour; Bead kuluu-next-1yjl.24 implements it. In-Conflict behaviour stays deferred in kuluu-next-1yjl.14."
   },
   {
    "family": "slash-commands",
    "scenario": "/sprint with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.14",
+   "bead": "kuluu-next-1yjl.24",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Observed refusal outside Conflict is baseline behaviour; Bead kuluu-next-1yjl.24 implements it. In-Conflict behaviour stays deferred in kuluu-next-1yjl.14."
   },
   {
    "family": "slash-commands",
@@ -1475,10 +1475,10 @@
    "family": "root-menu",
    "scenario": "Root menu row Party",
    "status": "different",
-   "bead": "kuluu-next-zdd.6",
+   "bead": "kuluu-next-zdd.51",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded."
+   "reason": "Bead kuluu-next-zdd.51 tracks the Seek Party toggle and re-checks the solo row labels."
   },
   {
    "family": "root-menu",
@@ -1577,10 +1577,10 @@
    "family": "root-menu",
    "scenario": "Root menu row Config",
    "status": "different",
-   "bead": "kuluu-next-vxne",
+   "bead": "kuluu-next-vxne.2",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-vxne tracks a gap to close: Open the reference Config pages on the baseline profile."
+   "reason": "Config rows open no page in Kuluu; kuluu-next-vxne.2 adds the remaining pages after the vxne.1 presenter."
   },
   {
    "family": "root-menu",
@@ -1744,19 +1744,19 @@
    "family": "party-menu",
    "scenario": "Party submenu rows",
    "status": "different",
-   "bead": "kuluu-next-zdd.6",
+   "bead": "kuluu-next-zdd.51",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded."
+   "reason": "Bead kuluu-next-zdd.51 tracks the Seek Party toggle and re-checks the solo row labels."
   },
   {
    "family": "party-menu",
    "scenario": "Seek Party toggles the seek flag",
    "status": "missing",
-   "bead": "kuluu-next-zdd.6",
+   "bead": "kuluu-next-zdd.51",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Bead kuluu-next-zdd.51 tracks the Seek Party toggle and re-checks the solo row labels."
   },
   {
    "family": "communication",
@@ -2305,28 +2305,28 @@
    "family": "slash-commands",
    "scenario": "/breakli, outdoors, no party or linkshell",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix."
   },
   {
    "family": "slash-commands",
    "scenario": "/breaklinkpearl, outdoors, no party or linkshell",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix."
   },
   {
    "family": "slash-commands",
    "scenario": "/breaklinkshell, outdoors, no party or linkshell",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix."
   },
   {
    "family": "slash-commands",
@@ -2446,19 +2446,19 @@
    "family": "slash-commands",
    "scenario": "/linkshell2mes, outdoors, no party or linkshell",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix."
   },
   {
    "family": "slash-commands",
    "scenario": "/linkshellmes, outdoors, no party or linkshell",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix."
   },
   {
    "family": "slash-commands",
@@ -2471,73 +2471,73 @@
    "family": "slash-commands",
    "scenario": "/ls2mes, outdoors, no party or linkshell",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix."
   },
   {
    "family": "slash-commands",
    "scenario": "/lsmes, outdoors, no party or linkshell",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix."
   },
   {
    "family": "slash-commands",
    "scenario": "/makeli, outdoors, no party or linkshell",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix."
   },
   {
    "family": "slash-commands",
    "scenario": "/makeli2, outdoors, no party or linkshell",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix."
   },
   {
    "family": "slash-commands",
    "scenario": "/makelinkpearl, outdoors, no party or linkshell",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix."
   },
   {
    "family": "slash-commands",
    "scenario": "/makelinkpearl2, outdoors, no party or linkshell",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix."
   },
   {
    "family": "slash-commands",
    "scenario": "/makelinkshell, outdoors, no party or linkshell",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix."
   },
   {
    "family": "slash-commands",
    "scenario": "/makelinkshell2, outdoors, no party or linkshell",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix."
   },
   {
    "family": "slash-commands",
@@ -2655,10 +2655,10 @@
    "family": "slash-commands",
    "scenario": "/sea, outdoors, no party or linkshell",
    "status": "missing",
-   "bead": "kuluu-next-zdd.7",
+   "bead": "kuluu-next-zdd.52",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Feature absent in Kuluu; Bead kuluu-next-zdd.52 implements the observed Area search and /sea results."
   },
   {
    "family": "slash-commands",
@@ -2888,10 +2888,10 @@
    "family": "menus-level-2",
    "scenario": "Search > Area results",
    "status": "missing",
-   "bead": "kuluu-next-zdd.7",
+   "bead": "kuluu-next-zdd.52",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Feature absent in Kuluu; Bead kuluu-next-zdd.52 implements the observed Area search and /sea results."
   },
   {
    "family": "menus-level-2",
@@ -3952,28 +3952,28 @@
    "family": "communication",
    "scenario": "Linkshell row enabled and window listing a held shell",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-mwmc.2",
    "evidence": "Trials ref-ls1 (pin 4cb22de, game 30261102_0) and nat-ls1, 2026-11-12 (kuluu-next-ww3q comments)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Feature absent in Kuluu; kuluu-next-mwmc.2 implements the Linkshell window from the ww3q observation."
   },
   {
    "family": "communication",
    "scenario": "Linkshell item side menu: Name Link. and Drop",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-mwmc.3",
    "evidence": "Trials ref-ls1 (pin 4cb22de, game 30261102_0) and nat-ls1, 2026-11-12 (kuluu-next-ww3q comments)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Feature absent in Kuluu; Bead kuluu-next-mwmc.3 implements the observed side menu and naming form."
   },
   {
    "family": "communication",
    "scenario": "Linkshell naming form: name field, R G B sliders, OK, Cancel",
    "status": "missing",
-   "bead": "kuluu-next-ww3q",
+   "bead": "kuluu-next-mwmc.3",
    "evidence": "Trials ref-ls1 (pin 4cb22de, game 30261102_0) and nat-ls1, 2026-11-12 (kuluu-next-ww3q comments)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Feature absent in Kuluu; Bead kuluu-next-mwmc.3 implements the observed side menu and naming form."
   },
   {
    "family": "unsurveyed",
@@ -5759,10 +5759,10 @@
    "family": "world-render",
    "scenario": "Lamp glow shape at dusk",
    "status": "different",
-   "bead": "kuluu-next-f6s0.31",
+   "bead": "kuluu-next-f6s0.31.7",
    "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pair f19; star flare in the reference, round halo and dark lantern in Kuluu (kuluu-next-f6s0.31)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31 tracks a gap to close: Observe movement, camera and zone transitions in both clients."
+   "reason": "Bead kuluu-next-f6s0.31.7 records it as a defect: dark lanterns with round halos instead of lit faces with star flares."
   },
   {
    "family": "chat-log",
@@ -5950,10 +5950,10 @@
    "family": "transport",
    "scenario": "Mount: status icon shown while riding",
    "status": "different",
-   "bead": "kuluu-next-f6s0.30",
+   "bead": "kuluu-next-zdd.50",
    "evidence": "Survey trials ref-sh27 and nat-sh27, 2026-11-13, November build, East Ronfaure; pair c2 (kuluu-next-f6s0.30)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.30 tracks a gap to close: Observe maps and transport in both clients."
+   "reason": "Bead kuluu-next-zdd.50 records it as a defect: no mount status icon in the sh27 capture."
   },
   {
    "family": "world-render",
@@ -6023,10 +6023,10 @@
    "family": "combat",
    "scenario": "Level-up: delay after the EXP line and line colour",
    "status": "different",
-   "bead": "kuluu-next-ewrr",
+   "bead": "kuluu-next-o9ra",
    "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; sheet lc (kuluu-next-ewrr)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ewrr tracks a gap to close: Observe skillchain, magic burst, level-up and defeat presentations in both clients."
+   "reason": "Bead kuluu-next-o9ra records it as a defect: level-up line and effect appear about 3 s early and in yellow."
   },
   {
    "family": "combat",
@@ -6182,10 +6182,10 @@
    "family": "world-render",
    "scenario": "Fort Ghelsba ambient brightness at dawn",
    "status": "different",
-   "bead": "kuluu-next-f6s0.31",
+   "bead": "kuluu-next-fk50.1",
    "evidence": "Survey trials ref-sh44 and nat-sh44, 2026-11-13, November build, Fort Ghelsba; sheet elev2 (kuluu-next-f6s0.31)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31 tracks a gap to close: Observe movement, camera and zone transitions in both clients."
+   "reason": "Bead kuluu-next-fk50.1 records it as a provisional defect; a matched-settings paired capture comes first."
   },
   {
    "family": "mog-house",
@@ -7044,10 +7044,10 @@
    "family": "chat-log",
    "scenario": "Obtained key item line: name case and colour",
    "status": "different",
-   "bead": "kuluu-next-f6s0.23",
+   "bead": "kuluu-next-0x8c.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-b, mq-d",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.23 tracks a gap to close: Observe Merit Point, Job Point and Master Level menus on a level 99...."
+   "reason": "Bead kuluu-next-0x8c.1 records it as a defect: key item name case and colour differ."
   },
   {
    "family": "status",
