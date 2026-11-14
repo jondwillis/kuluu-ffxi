@@ -2590,13 +2590,6 @@
    "evidence": "none; Layout and Gardening entry have their own rows (kuluu-next-f6s0.24)"
   },
   {
-   "family": "mog-house",
-   "scenario": "Equipment sets: Change Name, Copy, Paste, Delete, Equip row, Style Lock and a gear-changing set",
-   "status": "unverified",
-   "bead": "kuluu-next-v3fs",
-   "evidence": "none"
-  },
-  {
    "family": "help-desk",
    "scenario": "Help Desk: per-row help lines",
    "status": "matched",
@@ -5661,6 +5654,41 @@
    "status": "matched",
    "bead": null,
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh58 vs nat-sh58; pairs/wx-d; GM weather command"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equip. Set > Copy and Paste with overwrite confirm",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-g, eo-i; Kuluu prints a 'not implemented' line"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equip. Set > Delete confirm 'Truly delete this set?'",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-l; Kuluu not driven past the stub family"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equip. Set > Equip prints 'Set #N equipped.'",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-n vs nat-sh59/eo-p"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equip. Set > Change Name edits the row inline",
+   "status": "unverified",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-r; Kuluu not driven"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equip. Set > Style Lock result",
+   "status": "unverified",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-o; no visible result"
   }
  ]
 }
