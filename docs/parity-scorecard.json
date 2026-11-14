@@ -1452,8 +1452,8 @@
    "status": "different",
    "bead": "kuluu-next-eww3.4",
    "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
-   "reason_class": "undecided",
-   "reason": "Window shape differs; Beads eww3.4 and eww3.6 only migrate layout to flex, and memory ui-layout-flex-not-pixels says pixel match is not required. Decide acceptable tolerance."
+   "reason_class": "intentional",
+   "reason": "User decision 2026-11-14: same rows, order and place with a different window shape is accepted within the 0.9 target."
   },
   {
    "family": "root-menu",
@@ -1495,8 +1495,8 @@
    "status": "different",
    "bead": "kuluu-next-eww3.4",
    "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
-   "reason_class": "undecided",
-   "reason": "Window shape differs; Beads eww3.4 and eww3.6 only migrate layout to flex, and memory ui-layout-flex-not-pixels says pixel match is not required. Decide acceptable tolerance."
+   "reason_class": "intentional",
+   "reason": "User decision 2026-11-14: same rows, order and place with a different window shape is accepted within the 0.9 target."
   },
   {
    "family": "root-menu",
@@ -1522,8 +1522,8 @@
    "status": "different",
    "bead": "kuluu-next-eww3.6",
    "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
-   "reason_class": "undecided",
-   "reason": "Window shape differs; Beads eww3.4 and eww3.6 only migrate layout to flex, and memory ui-layout-flex-not-pixels says pixel match is not required. Decide acceptable tolerance."
+   "reason_class": "intentional",
+   "reason": "User decision 2026-11-14: same rows, order and place with a different window shape is accepted within the 0.9 target."
   },
   {
    "family": "root-menu",
@@ -1604,8 +1604,8 @@
    "status": "different",
    "bead": "kuluu-next-gw6l",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "undecided",
-   "reason": "Bead gw6l needs a decision on the Friend List host-only outcome; Kuluu omits the row because the PlayOnline viewer is absent."
+   "reason_class": "needs-fix",
+   "reason": "User decision 2026-11-14 and trial ref-sh95: the reference opens Friend List views in-game; Kuluu must add them."
   },
   {
    "family": "root-menu",
@@ -1844,8 +1844,8 @@
    "status": "different",
    "bead": "kuluu-next-8gw8",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "undecided",
-   "reason": "Bead 8gw8 says remove the Engaged row unless wanted as an enhancement plugin; the owner has not decided whether to keep it."
+   "reason_class": "needs-fix",
+   "reason": "User decision 2026-11-14: match the reference; Engaged row and Locked label become an enhancement plugin only."
   },
   {
    "family": "combat",
@@ -1853,8 +1853,8 @@
    "status": "different",
    "bead": "kuluu-next-eww3.4",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "undecided",
-   "reason": "Window shape differs; Beads eww3.4 and eww3.6 only migrate layout to flex, and memory ui-layout-flex-not-pixels says pixel match is not required. Decide acceptable tolerance."
+   "reason_class": "intentional",
+   "reason": "User decision 2026-11-14: same rows, order and place with a different window shape is accepted within the 0.9 target."
   },
   {
    "family": "combat",
@@ -3867,8 +3867,8 @@
    "status": "different",
    "bead": "kuluu-next-8gw8",
    "evidence": "docs/unverified-retrial-20261112.json",
-   "reason_class": "undecided",
-   "reason": "Bead 8gw8 says remove the Engaged row unless wanted as an enhancement plugin; the owner has not decided whether to keep it."
+   "reason_class": "needs-fix",
+   "reason": "User decision 2026-11-14: match the reference; Engaged row and Locked label become an enhancement plugin only."
   },
   {
    "family": "combat",
@@ -5871,10 +5871,10 @@
    "family": "movement",
    "scenario": "Plain R key with no menu open",
    "status": "different",
-   "bead": "kuluu-next-6vlq",
+   "bead": "kuluu-next-47h0",
    "evidence": "Survey trials ref-sh29b and nat-sh29, 2026-11-13, November build, West Ronfaure; pair a2; Kuluu auto-runs, the reference does nothing (kuluu-next-6vlq)",
-   "reason_class": "undecided",
-   "reason": "Kuluu auto-runs on plain R; reference does nothing and its auto-run key is unidentified (kuluu-next-6vlq); decide if R auto-run is an enhancement."
+   "reason_class": "needs-fix",
+   "reason": "Reference engages auto-run on R only while moving (ref-sh95); Kuluu also starts it from rest."
   },
   {
    "family": "zone",
@@ -7065,9 +7065,11 @@
   {
    "family": "movement",
    "scenario": "Auto-run toggle and cancel conditions",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.37",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "status": "different",
+   "bead": "kuluu-next-47h0",
+   "evidence": "ref-sh95/nat-sh95: toggle observed; cancel inputs not yet driven",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu starts auto-run from rest; the reference requires movement first."
   },
   {
    "family": "movement",
@@ -7948,6 +7950,49 @@
    "status": "matched",
    "bead": "",
    "evidence": "ref-sh94/nat-sh94 position traces: neither client moved"
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List > To List empty state ('No friends registered.')",
+   "status": "missing",
+   "bead": "kuluu-next-gw6l",
+   "evidence": "ref-sh95 pairs/fl-ref3.png",
+   "reason_class": "needs-fix",
+   "reason": "Feature absent in Kuluu; reference view observed 2026-11-14."
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List > Messages list header",
+   "status": "missing",
+   "bead": "kuluu-next-gw6l",
+   "evidence": "ref-sh95 pairs/fl-ref3.png",
+   "reason_class": "needs-fix",
+   "reason": "Feature absent in Kuluu; reference view observed 2026-11-14."
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List > Online Stat. chooser (Online, Away, Invisible)",
+   "status": "missing",
+   "bead": "kuluu-next-gw6l",
+   "evidence": "ref-sh95 pairs/fl-g.png",
+   "reason_class": "needs-fix",
+   "reason": "Feature absent in Kuluu; reference view observed 2026-11-14."
+  },
+  {
+   "family": "movement",
+   "scenario": "R while moving engages auto-run; second R stops it",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh95/nat-sh95 position traces"
+  },
+  {
+   "family": "movement",
+   "scenario": "R at rest does nothing",
+   "status": "different",
+   "bead": "kuluu-next-47h0",
+   "evidence": "ref-sh94, nat-sh95 position traces",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu starts auto-run from rest; the reference does not."
   }
  ]
 }
