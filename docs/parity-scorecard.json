@@ -4915,10 +4915,10 @@
   },
   {
    "family": "trade",
-   "scenario": "Trade: /trade <t> and /trade \"item\" <t> forms",
+   "scenario": "Trade: /trade <t> and /trade Name send no offer",
    "status": "unverified",
    "bead": "kuluu-next-1fs",
-   "evidence": "Not retested through key events; the reference chat action does not run /trade"
+   "evidence": "Reference only: ref-sh36, 2026-11-13, sheet f12t; no offer line for either form. Kuluu not typed (kuluu-next-1fs)"
   },
   {
    "family": "combat",
