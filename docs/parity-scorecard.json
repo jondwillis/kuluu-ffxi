@@ -6168,10 +6168,52 @@
   },
   {
    "family": "items",
-   "scenario": "Use an enchanted item: delay, charges, recast",
+   "scenario": "Use an equipped dispenser item: ready pose",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14"
+  },
+  {
+   "family": "items",
+   "scenario": "Use an equipped dispenser item: finish motion and return to idle",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.38.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14"
+  },
+  {
+   "family": "items",
+   "scenario": "Use an item: uses line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14"
+  },
+  {
+   "family": "items",
+   "scenario": "Use an item: obtain line name form for a count",
+   "status": "different",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14"
+  },
+  {
+   "family": "items",
+   "scenario": "/item \"Name\" <me> for an equipped item",
+   "status": "different",
+   "bead": "kuluu-next-7m8.13.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14"
+  },
+  {
+   "family": "items",
+   "scenario": "Use an item with a full inventory: refusal line",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.38",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14; reference only or not driven"
+  },
+  {
+   "family": "items",
+   "scenario": "Use an enchanted item: delay, charges, recast display",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.38",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14; reference only or not driven"
   },
   {
    "family": "items",
