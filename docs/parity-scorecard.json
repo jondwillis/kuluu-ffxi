@@ -4726,10 +4726,10 @@
   },
   {
    "family": "craft",
-   "scenario": "Mining: trade a pickaxe to a point and result line",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "Reference only: ref-sh23 pair m5; Kuluu trade not completed (kuluu-next-f6s0.29.1)"
+   "scenario": "Mining through /item \"Pickaxe\" <t> on a point",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.13.2",
+   "evidence": "Survey trials ref-sh24 and nat-sh24, 2026-11-13, November build; sheets p13 and p4_7; Kuluu prints a command error (kuluu-next-7m8.13.2)"
   },
   {
    "family": "craft",
@@ -4772,6 +4772,27 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.29.2",
    "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina; sheet dawn2 (kuluu-next-f6s0.29.2)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Harvesting through /item \"Sickle\" <t> on a point",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.13.2",
+   "evidence": "Survey trials ref-sh24 and nat-sh24, 2026-11-13, November build; sheet harv (kuluu-next-7m8.13.2)"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/targetnpc selects a nearby gathering point",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh24 and nat-sh24, 2026-11-13, November build; sheet p13; Kuluu target box shows Mining Point"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lantern glow in Zeruhn Mines",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "Kuluu only: nat-sh24 p1 shows a solid orange disc; no reference frame"
   }
  ]
 }
