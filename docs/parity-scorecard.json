@@ -3824,9 +3824,9 @@
   {
    "family": "movement",
    "scenario": "/sit pose seen by another player",
-   "status": "different",
-   "bead": "kuluu-next-p7xk",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-p7xk)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey re-trial ref-sh34 and nat-sh34, 2026-11-13, November build, Kuluu build ff679b40, Southern San d'Oria; pair t1"
   },
   {
    "family": "movement",
@@ -4244,9 +4244,9 @@
   {
    "family": "party-menu",
    "scenario": "Party Leader submenu rows in a party",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.6.1",
-   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.6.1)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey re-trial ref-sh34 and nat-sh34, 2026-11-13, November build, Kuluu build ff679b40, Southern San d'Oria; sheet w2c"
   },
   {
    "family": "combat",
@@ -4384,30 +4384,30 @@
   {
    "family": "party-menu",
    "scenario": "Party member submenu rows",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.6.1",
-   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.6.1)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey re-trial ref-sh34 and nat-sh34, 2026-11-13, November build, Kuluu build ff679b40, Southern San d'Oria; pair t4 and sheet w2c"
   },
   {
    "family": "party-menu",
    "scenario": "Party list leader marker",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.6.1",
-   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.6.1)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey re-trial ref-sh34 and nat-sh34, 2026-11-13, November build, Kuluu build ff679b40, Southern San d'Oria; sheet u2c"
   },
   {
    "family": "party-menu",
    "scenario": "Party Leader: Member List window",
    "status": "missing",
-   "bead": "kuluu-next-zdd.6.1",
-   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.6.1)"
+   "bead": "kuluu-next-zdd.6.2",
+   "evidence": "Survey re-trial ref-sh34 and nat-sh34, 2026-11-13, November build, Kuluu build ff679b40, Southern San d'Oria; sheet w35; Kuluu prints a stub line (kuluu-next-zdd.6.2)"
   },
   {
    "family": "party-menu",
    "scenario": "Party Leader: Distribution side menu and setting line",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.6.1",
-   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.6.1)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey re-trial ref-sh34 and nat-sh34, 2026-11-13, November build, Kuluu build ff679b40, Southern San d'Oria; sheet w35"
   },
   {
    "family": "combat",
