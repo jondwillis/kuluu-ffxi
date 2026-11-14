@@ -4961,6 +4961,27 @@
    "status": "different",
    "bead": "kuluu-next-ewrr.1",
    "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; sheets ko2 and k6c (kuluu-next-ewrr.1)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Items list in the Mog House: one list, no container tabs",
+   "status": "different",
+   "bead": "kuluu-next-zdd.37",
+   "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; pair mh4 (kuluu-next-zdd.37)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Item Options box rows: Sort, Auto, Manual, Recycle Bin",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; ref-sh37 mh9 and sheet mh10c"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Moogle nameplate and clock line without a map position",
+   "status": "different",
+   "bead": "kuluu-next-zdd.37",
+   "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; pair mh1 (kuluu-next-zdd.37)"
   }
  ]
 }
