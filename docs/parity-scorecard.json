@@ -1430,9 +1430,9 @@
   {
    "family": "root-menu",
    "scenario": "Root menu row Key Items: first-level window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dzav",
-   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)"
+   "evidence": "ref-sh85/nat-sh85 pairs/rs-e.png, 2026-11-14 re-score; same eight category rows and window place"
   },
   {
    "family": "root-menu",
@@ -2551,8 +2551,8 @@
    "family": "menus-level-2",
    "scenario": "Map > Wide Scan list and dots",
    "status": "different",
-   "bead": "kuluu-next-8nzq",
-   "evidence": "Separately driven frames, survey trials ref-m1 and nat-m1, 2026-11-11 (kuluu-next-8nzq)"
+   "bead": "kuluu-next-8nzq.1",
+   "evidence": "ref-sh85/nat-sh85 pairs/rs-c.png, 2026-11-14 re-score; town list matched, field list differs"
   },
   {
    "family": "menus-level-2",
@@ -3979,8 +3979,8 @@
    "family": "map",
    "scenario": "Wide Scan: creature list and map dots",
    "status": "different",
-   "bead": "kuluu-next-8nzq",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-8nzq)"
+   "bead": "kuluu-next-8nzq.1",
+   "evidence": "ref-sh85/nat-sh85 pairs/rs-c.png, 2026-11-14 re-score; town list matched, field list differs"
   },
   {
    "family": "map",
@@ -4125,9 +4125,9 @@
   {
    "family": "movement",
    "scenario": "Server placement on an upper floor keeps its height",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-z1u5",
-   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-z1u5)"
+   "evidence": "ref-sh85/nat-sh85 pairs/rs-h.png, 2026-11-14 re-score at depth 15.5"
   },
   {
    "family": "delivery",
@@ -6697,6 +6697,27 @@
    "status": "matched",
    "bead": "",
    "evidence": "pairs/wy2.png, pup1.png"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan list in a town: rows and order",
+   "status": "matched",
+   "bead": "",
+   "evidence": "kuluu-next-8nzq close evidence native-v250/v251; not re-driven here"
+  },
+  {
+   "family": "hud",
+   "scenario": "Clock position label on an upper floor",
+   "status": "different",
+   "bead": "kuluu-next-ajou",
+   "evidence": "pairs/rs-h.png"
+  },
+  {
+   "family": "render",
+   "scenario": "Own shadow stays on the floor near a wall",
+   "status": "different",
+   "bead": "kuluu-next-7x9q",
+   "evidence": "pairs/rs-h.png"
   }
  ]
 }
