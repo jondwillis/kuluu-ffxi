@@ -44,7 +44,7 @@ pub(super) fn handle_map_key(
     change_map_catalog: &kuluu_render::hud::map_screen::ChangeMapCatalog,
 ) -> Option<InputMode> {
     use kuluu_render::hud::map_screen::{
-        change_map_targets, widescan_rows, MapSubMode, COMMAND_ROWS,
+        change_map_targets, visible_rows, widescan_rows, MapSubMode, COMMAND_ROWS, PANEL_ROWS,
     };
 
     if let Some(d) = scene_state.snapshot.dialog.as_ref() {
@@ -100,7 +100,12 @@ pub(super) fn handle_map_key(
                 return None;
             }
             if let Some(dir) = page_dir(bindings, key) {
-                map_state.cursor = page_cursor(map_state.cursor, rows.len(), dir);
+                map_state.cursor = page_cursor(
+                    map_state.cursor,
+                    rows.len(),
+                    dir,
+                    visible_rows(MapSubMode::WideScan),
+                );
                 return None;
             }
             if bindings.matches_logical(Action::NavConfirm, key) {
@@ -139,7 +144,8 @@ pub(super) fn handle_map_key(
                 return None;
             }
             if let Some(dir) = page_dir(bindings, key) {
-                map_state.cursor = page_cursor(map_state.cursor, targets.len(), dir);
+                map_state.cursor =
+                    page_cursor(map_state.cursor, targets.len(), dir, PANEL_ROWS);
                 return None;
             }
             if bindings.matches_logical(Action::NavConfirm, key) {
@@ -285,13 +291,12 @@ fn page_dir(bindings: &Bindings, key: &Key) -> Option<i32> {
     }
 }
 
-/// Page a clamped list cursor by one panel-full (retail Wide Scan left/right);
+/// Page a clamped list cursor by `page` rows (retail Wide Scan left/right);
 /// the ends clamp rather than wrap.
-fn page_cursor(cursor: usize, len: usize, dir: i32) -> usize {
+fn page_cursor(cursor: usize, len: usize, dir: i32, page: usize) -> usize {
     if len == 0 {
         return 0;
     }
-    let page = kuluu_render::hud::map_screen::PANEL_ROWS;
     if dir < 0 {
         cursor.saturating_sub(page)
     } else {
@@ -484,20 +489,20 @@ mod tests {
     #[test]
     fn page_cursor_steps_by_a_panel_and_clamps_at_the_ends() {
         let len = PANEL_ROWS * 2 + 5;
-        assert_eq!(page_cursor(0, len, 1), PANEL_ROWS);
+        assert_eq!(page_cursor(0, len, 1, PANEL_ROWS), PANEL_ROWS);
         assert_eq!(
-            page_cursor(PANEL_ROWS * 2, len, 1),
+            page_cursor(PANEL_ROWS * 2, len, 1, PANEL_ROWS),
             len - 1,
             "clamps at end"
         );
-        assert_eq!(page_cursor(PANEL_ROWS + 3, len, -1), 3);
-        assert_eq!(page_cursor(3, len, -1), 0, "clamps at start");
-        assert_eq!(page_cursor(0, 0, 1), 0, "empty list parks at 0");
+        assert_eq!(page_cursor(PANEL_ROWS + 3, len, -1, PANEL_ROWS), 3);
+        assert_eq!(page_cursor(3, len, -1, PANEL_ROWS), 0, "clamps at start");
+        assert_eq!(page_cursor(0, 0, 1, PANEL_ROWS), 0, "empty list parks at 0");
     }
 
     #[test]
     fn wrap_cursor_wraps_where_page_cursor_clamps() {
         assert_eq!(wrap_cursor(0, 5, -1), 4);
-        assert_eq!(page_cursor(0, 5, -1), 0);
+        assert_eq!(page_cursor(0, 5, -1, PANEL_ROWS), 0);
     }
 }

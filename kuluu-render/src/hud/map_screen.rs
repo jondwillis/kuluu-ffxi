@@ -47,9 +47,21 @@ fn panel_region(mode: MapSubMode) -> HudRegion {
 /// The height is a share of the window height.
 const PANEL_LIST_HEIGHT_VH: f32 = 55.0;
 
-/// Rows in the reusable panel pool — sized for the wide-scan roster and the
-/// Change Map zone list, which are the longest submode lists.
+/// Rows in the reusable panel pool — sized for the Change Map zone list, the
+/// longest submode list.
 pub const PANEL_ROWS: usize = 24;
+/// Rows the reference Wide Scan list shows at once.
+const WIDESCAN_VISIBLE_ROWS: usize = 10;
+
+/// Rows one page of the submode list shows, and so how far left and right
+/// move its cursor.
+pub fn visible_rows(mode: MapSubMode) -> usize {
+    if mode == MapSubMode::WideScan {
+        WIDESCAN_VISIBLE_ROWS
+    } else {
+        PANEL_ROWS
+    }
+}
 /// Marker slots the reference Markers list shows.
 const MARKER_SLOT_ROWS: usize = 10;
 
@@ -390,7 +402,7 @@ pub fn map_open(mode: &InputMode) -> bool {
     )
 }
 
-/// One wide-scan list row for display, sorted nearest-first. Shared by the
+/// One wide-scan list row for display, in the server's reply order. Shared by the
 /// renderer and the client's confirm handler so the cursor index and the
 /// `WidescanTrack(act_index)` it fires stay in lockstep.
 #[derive(Debug, Clone, PartialEq)]
@@ -400,20 +412,18 @@ pub struct WidescanRow {
     pub color: Color,
 }
 
-/// Build the sorted wide-scan rows from the snapshot: nearest first by the
-/// server-relative offset, colored by kind. Names come from the entry itself
+/// Build the wide-scan rows from the snapshot in the order the server sent
+/// them, colored by kind. The reference lists the entries in that order, which
+/// for the server's NPC list is ascending target index: Northern San d'Oria
+/// starts Nonterene (1), Guilerme (5), Bacherume (6). Names come from the entry itself
 /// (server `sName` or the session's zone NPC-name DAT enrichment), then the
 /// local entity keyed on `act_index`, then a generic kind label — except CHAR
 /// entries, which retail hides entirely when unnamed (research/XiPackets
 /// world/server/0x00F4; `widescan_entry_hidden`).
 pub fn widescan_rows(snap: &SceneSnapshot) -> Vec<WidescanRow> {
-    let mut entries: Vec<&kuluu_snapshot::WidescanEntry> = snap.widescan.entries.iter().collect();
-    entries.sort_by_key(|e| {
-        let (x, z) = (e.rel_x as i64, e.rel_z as i64);
-        x * x + z * z
-    });
-    entries
-        .into_iter()
+    snap.widescan
+        .entries
+        .iter()
         .filter(|e| !widescan_entry_hidden(e, snap))
         .map(|e| {
             let name = if !e.name.is_empty() {
@@ -498,8 +508,8 @@ pub fn widescan_dot_world(self_world: Vec3, rel_x: i16, rel_z: i16) -> Vec3 {
 /// clipped bottom edge even when wrapped two-line rows shrink how many of the
 /// `PANEL_ROWS` actually fit (kuluu-pfpt). The list end shows fewer trailing
 /// rows instead of pinning a full window.
-fn panel_scroll_start(cursor: usize) -> usize {
-    cursor.saturating_sub(PANEL_ROWS / 2)
+fn panel_scroll_start(cursor: usize, visible: usize) -> usize {
+    cursor.saturating_sub(visible / 2)
 }
 
 /// A rendered panel row: text, color, and whether the cursor is on it.
@@ -1467,7 +1477,10 @@ pub(crate) fn update_map_panel(
             place.region = region;
         }
         // The ten marker slots never scroll, so that list is content-sized too.
-        let height = if matches!(map_state.mode, MapSubMode::Command | MapSubMode::Markers) {
+        let height = if matches!(
+            map_state.mode,
+            MapSubMode::Command | MapSubMode::Markers | MapSubMode::WideScan
+        ) {
             Val::Auto
         } else {
             Val::Vh(PANEL_LIST_HEIGHT_VH)
@@ -1499,11 +1512,12 @@ pub(crate) fn update_map_panel(
     let markers = map_markers.for_zone(zone);
     let rows = panel_rows(&map_state, snap, markers, &catalog, &zone_name);
 
-    let start = panel_scroll_start(map_state.cursor);
+    let visible = visible_rows(map_state.mode);
+    let start = panel_scroll_start(map_state.cursor, visible);
 
     for (row, mut text, mut color, mut node) in row_q.iter_mut() {
         let idx = start + row.slot;
-        match rows.get(idx) {
+        match rows.get(idx).filter(|_| row.slot < visible) {
             Some(entry) => {
                 let (prefix, want_color) = if entry.is_cursor {
                     ("> ", theme::CURSOR)
@@ -1603,7 +1617,7 @@ mod tests {
     }
 
     #[test]
-    fn widescan_rows_sort_nearest_first() {
+    fn widescan_rows_keep_the_server_reply_order() {
         let snap = SceneSnapshot {
             widescan: WidescanList {
                 entries: vec![
@@ -1617,7 +1631,7 @@ mod tests {
         };
         let rows = widescan_rows(&snap);
         let order: Vec<u16> = rows.iter().map(|r| r.act_index).collect();
-        assert_eq!(order, vec![2, 3, 1], "nearest by rel offset comes first");
+        assert_eq!(order, vec![1, 2, 3], "distance does not reorder the list");
     }
 
     #[test]
@@ -1662,8 +1676,11 @@ mod tests {
         // A cursor at the very end of a long list must stay at visual row
         // PANEL_ROWS/2, never drift toward the clipped bottom (kuluu-pfpt).
         let last = 40;
-        assert_eq!(last - panel_scroll_start(last), PANEL_ROWS / 2);
-        assert_eq!(panel_scroll_start(3), 0, "short lists start at the top");
+        assert_eq!(last - panel_scroll_start(last, PANEL_ROWS), PANEL_ROWS / 2);
+        assert_eq!(panel_scroll_start(3, PANEL_ROWS), 0, "short lists start at the top");
+        let visible = visible_rows(MapSubMode::WideScan);
+        assert_eq!(visible, 10);
+        assert_eq!(last - panel_scroll_start(last, visible), visible / 2);
     }
 
     #[test]
