@@ -149,6 +149,11 @@ pub struct DeliveryScreenState {
     pub selector: Option<SpinnerBinding>,
     /// `Some` while the recipient text field is being edited.
     pub recipient_buf: Option<String>,
+    /// A name committed from the text field and not yet checked. The
+    /// reference checks it only when OK under the field is pressed.
+    pub recipient_draft: Option<String>,
+    /// The name whose check the OK button started, until its result lands.
+    pub recipient_check: Option<RecipientCheck>,
     /// The outbox slot the item list is staging into, set by the Enter that
     /// opened the list. Staging targets this, not whichever slot happens to be
     /// free when the pick lands.
@@ -160,6 +165,14 @@ pub struct DeliveryScreenState {
     pub last_out_slot: usize,
     pub last_in_slot: usize,
     pub last_inv_row: usize,
+}
+
+/// A recipient check in flight.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecipientCheck {
+    pub name: String,
+    /// The session has published Pending for this name.
+    pub pending_seen: bool,
 }
 
 impl DeliveryScreenState {
@@ -210,6 +223,37 @@ impl DeliveryScreenState {
 
     pub fn close(&mut self) {
         *self = DeliveryScreenState::default();
+    }
+
+    /// Settles the check that the OK button started. A confirmed name moves
+    /// the cursor to slot 1, as observed on the reference. A refused name
+    /// returns it to the field; the reference refusal is not yet observed.
+    /// The session reports a timeout as a refusal.
+    ///
+    /// The status can still hold an earlier result when the check starts, so
+    /// a refusal counts only after this check's Pending was seen.
+    pub fn follow_recipient_check(&mut self, d: &DeliveryBoxState) {
+        let Some(check) = self.recipient_check.as_mut() else {
+            return;
+        };
+        let same_name = d
+            .recipient
+            .as_deref()
+            .is_some_and(|name| name.eq_ignore_ascii_case(&check.name));
+        match d.recipient_status {
+            RecipientStatus::Pending if same_name => check.pending_seen = true,
+            RecipientStatus::Ok { .. } if same_name => {
+                self.recipient_check = None;
+                self.recipient_draft = None;
+                self.focus = DeliveryFocus::Slot(0);
+            }
+            RecipientStatus::NoSuchChar if check.pending_seen => {
+                self.recipient_check = None;
+                self.recipient_draft = None;
+                self.focus = DeliveryFocus::Recipient;
+            }
+            _ => {}
+        }
     }
 
     /// Keep the cursor on something the panel actually draws after the list
@@ -994,9 +1038,12 @@ pub(crate) fn rebuild_delivery_inventory(
     }
 }
 
-fn recipient_value_text(d: &DeliveryBoxState, editing: Option<&String>) -> String {
-    if let Some(buf) = editing {
+fn recipient_value_text(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> String {
+    if let Some(buf) = &screen.recipient_buf {
         return format!("{buf}_");
+    }
+    if let (Some(draft), None) = (&screen.recipient_draft, &screen.recipient_check) {
+        return draft.clone();
     }
     match &d.recipient_status {
         // The reference leaves the field empty until a name is entered.
@@ -1320,13 +1367,12 @@ fn text_value(
             outgoing,
         ),
         Role::RecipientValue => {
-            let editing = screen.recipient_buf.as_ref();
             let color = if matches!(d.recipient_status, RecipientStatus::NoSuchChar) {
                 Color::srgb(1.0, 0.5, 0.5)
             } else {
                 theme::TEXT
             };
-            (recipient_value_text(d, editing), color, outgoing)
+            (recipient_value_text(d, screen), color, outgoing)
         }
         Role::CellQty(i) => {
             let qty = d

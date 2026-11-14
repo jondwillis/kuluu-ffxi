@@ -20,6 +20,7 @@ impl Plugin for DeliveryUiPlugin {
                     delivery_input_system
                         .after(crate::view_native::input::handle_input_system)
                         .before(super::text_input_system),
+                    follow_recipient_check_system.after(delivery_input_system),
                 )
                     .run_if(in_state(AppPhase::InGame)),
             )
@@ -59,6 +60,18 @@ fn delivery_input_system(
             &inv,
             &cmd_tx.0,
         );
+    }
+}
+
+fn follow_recipient_check_system(
+    state: Res<SceneState>,
+    mut screen: ResMut<kuluu_render::hud::delivery::DeliveryScreenState>,
+) {
+    if screen.recipient_check.is_none() {
+        return;
+    }
+    if let Some(d) = state.snapshot.delivery_box.as_ref() {
+        screen.follow_recipient_check(d);
     }
 }
 
@@ -189,7 +202,8 @@ pub(super) fn handle_delivery_key(
         return;
     }
 
-    // 2. Recipient text entry.
+    // 2. Recipient text entry. Enter only commits the name; the OK button
+    // under the field checks it.
     if screen.recipient_buf.is_some() {
         if bindings.matches_logical(Action::NavConfirm, key) {
             let name = screen
@@ -198,9 +212,8 @@ pub(super) fn handle_delivery_key(
                 .unwrap_or_default()
                 .trim()
                 .to_string();
-            if !name.is_empty() {
-                send(kuluu_session::state::DeliveryBoxOp::Query { recipient: name });
-            }
+            screen.recipient_draft = (!name.is_empty()).then_some(name);
+            screen.recipient_check = None;
             return;
         }
         if bindings.matches_logical(Action::NavCancel, key) {
@@ -299,7 +312,8 @@ pub(super) fn handle_delivery_key(
     };
     match screen.focus {
         DeliveryFocus::Recipient => {
-            screen.recipient_buf = Some(d.recipient.clone().unwrap_or_default());
+            let current = screen.recipient_draft.clone().or_else(|| d.recipient.clone());
+            screen.recipient_buf = Some(current.unwrap_or_default());
         }
         DeliveryFocus::Slot(i) if outgoing => match d.slots.get(i).and_then(|c| c.as_ref()) {
             // With no recipient the reference shows no change.
@@ -389,9 +403,21 @@ pub(super) fn handle_delivery_key(
                 }
             }
         }
-        // Observed with an empty name: OK returns the cursor to the field.
-        // The named case is not observed.
-        DeliveryFocus::RecipientOk => screen.focus = DeliveryFocus::Recipient,
+        // Observed: OK with a committed name checks it, and the result moves
+        // the cursor (`follow_recipient_check`). OK with an empty name returns
+        // the cursor to the field.
+        DeliveryFocus::RecipientOk => match screen.recipient_draft.clone() {
+            Some(name) => {
+                screen.recipient_check = Some(delivery::RecipientCheck {
+                    name: name.clone(),
+                    pending_seen: false,
+                });
+                send(kuluu_session::state::DeliveryBoxOp::Query { recipient: name });
+            }
+            // Not observed: OK again after a confirmed check.
+            None if recipient_ok => screen.focus = DeliveryFocus::Slot(0),
+            None => screen.focus = DeliveryFocus::Recipient,
+        },
         // The grid's Cancel has no observed action.
         DeliveryFocus::GridCancel => {}
         DeliveryFocus::Exit => close(),
@@ -484,6 +510,9 @@ mod plugin_tests {
             Some("a")
         );
         press(&mut app, Key::Enter);
+        assert!(drain(&mut rx).is_empty(), "Enter only commits the name");
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
         let sent = drain(&mut rx);
         assert_eq!(sent.len(), 1, "one recipient query, got {sent:?}");
         assert!(matches!(
@@ -526,6 +555,47 @@ mod plugin_tests {
                 op: kuluu_session::state::DeliveryBoxOp::PostClose { .. }
             }]
         ));
+    }
+
+    /// OK starts the check; the confirmed result moves the cursor to slot 1.
+    /// A refusal returns it to the field only after this check's Pending.
+    #[test]
+    fn the_recipient_check_result_moves_the_cursor() {
+        use kuluu_render::hud::delivery::DeliveryFocus;
+        use kuluu_snapshot::RecipientStatus;
+        let (mut app, mut rx) = app(true);
+        open_outgoing_box(&mut app);
+        let focus = |app: &App| app.world().resource::<DeliveryScreenState>().focus;
+        let publish = |app: &mut App, name: Option<&str>, status: RecipientStatus| {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            let d = scene.snapshot.delivery_box.as_mut().unwrap();
+            d.recipient = name.map(str::to_string);
+            d.recipient_status = status;
+            app.update();
+        };
+        publish(&mut app, None, RecipientStatus::NoSuchChar);
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Character("Bob".into()));
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert_eq!(drain(&mut rx).len(), 1);
+        assert_eq!(focus(&app), DeliveryFocus::RecipientOk, "an earlier refusal");
+
+        publish(&mut app, Some("Bob"), RecipientStatus::Pending);
+        publish(&mut app, None, RecipientStatus::NoSuchChar);
+        assert_eq!(focus(&app), DeliveryFocus::Recipient);
+
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert_eq!(drain(&mut rx).len(), 0, "a refusal clears the name");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Character("Bob".into()));
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        publish(&mut app, Some("bob"), RecipientStatus::Ok { same_account: false });
+        assert_eq!(focus(&app), DeliveryFocus::Slot(0));
     }
 
     #[test]
