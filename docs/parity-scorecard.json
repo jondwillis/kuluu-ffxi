@@ -3333,14 +3333,14 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Title, agreement and lobby menus",
+   "scenario": "Agreement screen and title Back",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.32",
    "evidence": "none"
   },
   {
    "family": "unsurveyed",
-   "scenario": "Character list, creation and deletion",
+   "scenario": "Character creation to the end, name refusal and deletion confirm",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.32",
    "evidence": "none"
@@ -5255,6 +5255,104 @@
    "status": "matched",
    "bead": null,
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; state positions y -7.78 vs -7.91"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title menu: Select / Create / Delete Character, Config, Back with help bar",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/00-world.png"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title screen: expansion banners and version text",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; Kuluu lists expansions as a sentence; names malformed (kuluu-next-7m8.27.2)"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: World, Race, Job, Level, Area info block",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: 16-slot grid and character count lines",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: Settings Management Load / Save",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: character model preview",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; both show the model; scenes differ by design"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Login confirm 'Log in with \"Name\"?' Yes / No",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-n.png"
+  },
+  {
+   "family": "lobby",
+   "scenario": "World entry: setup box, then Downloading data banner over the world",
+   "status": "different",
+   "bead": "kuluu-next-faa5",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-o..q vs nat-tt1/tt-u..w"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Delete Character: list with warning help",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-i.png; Kuluu has a Delete button per row; confirm not driven"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-k.png"
+  },
+  {
+   "family": "lobby",
+   "scenario": "/logout returns to the title menu (Logout Destination)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; pairs/tt-y.png; Kuluu returns to its character panel"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: first stage race and gender",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-d.png vs nat-tt1/tt-g.png"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Kuluu launcher keyboard focus and layout (Kuluu-only contract)",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.2",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; nat-tt1/tt-r..t, tt-g"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Sign-in panel (host-only; no reference counterpart in the game client)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; nat-tt1/00-world.png; credentials prefilled, Enter signs in"
   }
  ]
 }
