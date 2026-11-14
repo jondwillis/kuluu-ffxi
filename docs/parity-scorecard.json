@@ -6865,6 +6865,34 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.39.1",
    "evidence": "ref-sh89/nat-sh89 pairs/gl-a.png, gl-b.png, gl-zoom.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Job Points: job category list with Capacity and Job Points panel",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "ref-sh90/nat-sh90 pairs/mj-a.png, mj-bc.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Job Points > job: category rows with n/20 and description",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "ref-sh90/nat-sh90 pairs/mj-a.png, mj-bc.png"
+  },
+  {
+   "family": "chat",
+   "scenario": "'Mastered <name>'s main job!' server line text",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh90/nat-sh90 pairs/mj-a.png, mj-bc.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Master Levels screen (needs a server with master level data)",
+   "status": "unverified",
+   "bead": "kuluu-next-g7j8.11",
+   "evidence": "ref-sh90/nat-sh90 pairs/mj-a.png, mj-bc.png"
   }
  ]
 }
