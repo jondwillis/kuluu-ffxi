@@ -4292,10 +4292,45 @@
   },
   {
    "family": "combat",
-   "scenario": "Defeat: K.O. timer expiry and EXP loss lines",
+   "scenario": "Defeat: K.O. counter format through the hour",
+   "status": "matched",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: menu key ignored while defeated",
+   "status": "matched",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: automatic return to the home point at 0:00, no extra line",
+   "status": "matched",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: K.O. window removed before the zone change at expiry",
+   "status": "different",
+   "bead": "kuluu-next-ewrr.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait"
+  },
+  {
+   "family": "combat",
+   "scenario": "Zone-in conquest update lines: colour and indent",
+   "status": "different",
+   "bead": "kuluu-next-byma",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait"
+  },
+  {
+   "family": "combat",
+   "scenario": "Defeat: EXP loss line below level cap",
    "status": "unverified",
    "bead": "kuluu-next-ewrr",
-   "evidence": "none"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait; level 99 fixture loses no EXP"
   },
   {
    "family": "npc",
