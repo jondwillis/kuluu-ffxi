@@ -894,6 +894,9 @@ pub fn update_menu_help_bar(
                 .mog_house
                 .as_ref()
                 .and_then(|help| help.0.clone())
+                // The bar of an event's map preview has an empty title cell
+                // and names the area of the map, as an event-opened map does.
+                .or_else(|| Some((String::new(), sources.event_map_zone_name()?)))
                 .map(|(title, hint)| BarContent {
                     title,
                     counter: None,
@@ -1037,11 +1040,21 @@ pub struct HelpSources<'w> {
     zone_names: Option<Res<'w, crate::hud::zone_flash::ZoneNameResolver>>,
     mog_house: Option<Res<'w, crate::hud::mog_house_menu::MogHouseMenuHelp>>,
     delivery: Option<Res<'w, crate::hud::delivery::DeliveryScreenState>>,
+    event_map: Option<Res<'w, crate::hud::event_map_preview::EventMapPreview>>,
 }
 
 impl HelpSources<'_> {
     fn map_event_view(&self) -> bool {
         self.map.as_ref().is_some_and(|map| map.event_view)
+    }
+
+    fn event_map_zone_name(&self) -> Option<String> {
+        let preview = self.event_map.as_ref()?;
+        let zone = preview.zone()?;
+        match preview.area_name() {
+            Some(name) => Some(name.to_string()),
+            None => Some((self.zone_names.as_ref()?.0)(zone)?.replace('_', " ")),
+        }
     }
 
     fn map_zone_name(&self, live_zone: Option<u16>) -> Option<String> {

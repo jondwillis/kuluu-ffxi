@@ -64,17 +64,19 @@
   "Choosing a favorite row, 'Add to favorites.', 'Set this as your home point.' and either setting row."
  ],
  "native": {
-  "trial": "native-v239-hp1 and native-v241-hp1, 2026-11-13, first visit, same character and pose as the reference trial",
+  "trial": "native-v239-hp1, native-v241-hp1 and native-v243-hp1, 2026-11-13, first visit, same character and pose as the reference trial",
   "matched": [
    "The registration lines, the help paragraph, 'What will you do?' with its four rows, three visible rows and a scroll bar.",
    "The log line of 'Travel to another home point.'.",
    "'Teleport to which region?' shows 'On second thought, none.', 'Select from favorites.' and 'Next page.'. The second page shows 'Previous page.' with the cursor on the first row.",
    "'Teleport where?' shows 'None of these.', nine rows 'Southern San d'Oria #1.' and 'Add to favorites.' with three visible rows and a scroll bar. The event menu keeps the keys.",
-   "Escape ends the event and returns to the world."
+   "Escape ends the event and returns to the world.",
+   "A favorite row draws the opaque Southern San d'Oria map behind the menu, with the marker near the left third of the window. The help bar shows 'Southern San d'Oria'. The map covers the Target box. Frame native-v243-hp1/e-row.png against reference-v103-hp1/h18.png."
   ],
   "different": [
-   "No map is drawn behind the menu for a favorite row.",
-   "The Target box stays drawn during the event."
+   "The marker is a dot with plain 'Home Point' text. The reference draws a gray crystal icon and gray italic text.",
+   "The reference draws other players as green dots on the map; the native preview does not. The native preview draws an orange arrow near Eastgate that the reference does not show.",
+   "The Target box stays drawn during the event rows without a map."
   ]
  }
 }

@@ -251,8 +251,9 @@ impl Plugin for MapDataPlugin {
     }
 }
 
-/// Map data, both image backends, and the minimap widget. Disable a backend to leave
-/// its maps unloaded, or `MinimapPlugin` to keep only the full Map screen's data.
+/// Map data, both image backends, the minimap widget, and the map preview of
+/// event menus. Disable a backend to leave its maps unloaded, or `MinimapPlugin`
+/// to keep only the full Map screen's data.
 pub struct MapPlugins;
 
 impl PluginGroup for MapPlugins {
@@ -262,6 +263,7 @@ impl PluginGroup for MapPlugins {
             .add(topdown::TopdownBackendPlugin)
             .add(retail::RetailBackendPlugin)
             .add(MinimapPlugin)
+            .add(crate::hud::event_map_preview::EventMapPreviewPlugin)
     }
 }
 
