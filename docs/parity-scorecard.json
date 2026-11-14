@@ -4691,10 +4691,10 @@
   },
   {
    "family": "world-render",
-   "scenario": "Carpenters' Landing zone draws with collision",
-   "status": "missing",
+   "scenario": "Zone-in at a below-ground position lands on the floor",
+   "status": "different",
    "bead": "kuluu-next-f6s0.33",
-   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13; pairs f8-f15 (kuluu-next-f6s0.33)"
+   "evidence": "Survey trials ref-sh22, nat-sh22, ref-sh23 and nat-sh23, 2026-11-13; pairs f8-f15 and z2 (kuluu-next-f6s0.33)"
   },
   {
    "family": "world-render",
@@ -4741,9 +4741,16 @@
   {
    "family": "camera",
    "scenario": "Camera near a wall does not enter the character model",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "Kuluu only: nat-sh23 m7-m9; reference not tested at that spot"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.1",
+   "evidence": "Survey trials ref-sh22 (pair f8) and nat-sh23 (m7-m9, z2b, z2c), 2026-11-13 (kuluu-next-f6s0.31.1)"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Promathia zones draw: Carpenters' Landing, Tavnazian Safehold, Bibiki Bay, Lufaise Meadows",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build; sheet zcop and pair z2"
   }
  ]
 }
