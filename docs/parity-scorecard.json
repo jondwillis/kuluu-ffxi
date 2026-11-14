@@ -6008,13 +6008,9 @@
   {
    "family": "trade",
    "scenario": "Trade: /trade <t> and /trade Name send no offer",
-   "status": "unverified",
-   "bead": "kuluu-next-1fs",
-   "evidence": "Reference only: ref-sh36, 2026-11-13, sheet f12t; no offer line for either form. Kuluu not typed (kuluu-next-1fs)",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245 both, !pos together. char1 targets char2 and types /trade <t>; then /trade Surveynat. Record log lines and whether a trade window opens."
-   }
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh104/nat-sh104 pairs/td-a.png, td-b2.png, td-d2.png: typed /trade Name, /trade <t> and /trade produced no request or line on either side in either client"
   },
   {
    "family": "combat",
@@ -8005,13 +8001,9 @@
   {
    "family": "map",
    "scenario": "Wide Scan list in a town: rows and order",
-   "status": "unverified",
+   "status": "matched",
    "bead": "",
-   "evidence": "implementer trials native-v250/v251 on kuluu-next-8nzq; survey has not re-driven the pair",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; /widescan or Wide Scan menu; list rows and order; Porter Moogle is widescan: true in npcs.yaml."
-   }
+   "evidence": "ref-sh104/nat-sh104 pairs/ws-a.png: same ten names in the same order; frame skin is kuluu-next-d5xd"
   },
   {
    "family": "hud",
@@ -8375,6 +8367,22 @@
    "evidence": "ref-sh103/nat-sh102 pairs/lj-c.png, lj-d.jpg",
    "reason_class": "needs-fix",
    "reason": "Kuluu hides the log and puts the prompt at the bottom; tracked as a defect in kuluu-next-2okx."
+  },
+  {
+   "family": "map",
+   "scenario": "Map help bar zone name with an apostrophe",
+   "status": "different",
+   "bead": "kuluu-next-ne5l",
+   "evidence": "ref-sh104/nat-sh104 pairs/ws-a.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu drops the apostrophe; no deliberate choice is recorded."
+  },
+  {
+   "family": "hud",
+   "scenario": "Clock position label in Southern San d'Oria ground level (M-5)",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh104/nat-sh104 pairs/td-a.png"
   }
  ]
 }
