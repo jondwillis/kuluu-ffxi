@@ -337,6 +337,37 @@ mod tests {
         ))
     }
 
+    /// Clock labels the reference showed on 2026-11-14 (game 30261102_0) at
+    /// server positions, with each zone's row from the November zone-map table.
+    #[test]
+    fn grid_cells_match_the_reference_clock_labels() {
+        let cases = [
+            // Southern San d'Oria, Leathercraft guild.
+            (230, 640, -288, -272, (-187.5, 15.5), ('D', 8)),
+            // Beaucedine Glacier.
+            (111, 2560, -256, -256, (-247.9, 260.2), ('F', 6)),
+            // Lower Jeuno control case.
+            (245, 640, -288, -208, (-18.3, 13.2), ('I', 6)),
+        ];
+        for (zone_id, size, x_offset, y_offset, (x, z), want) in cases {
+            let rec = ZoneMapRecord {
+                zone_id,
+                sub_zone_id: 0,
+                file_id: 0,
+                key_item: None,
+                size,
+                x_offset,
+                y_offset,
+            };
+            let world = crate::scene::ffxi_to_bevy(kuluu_snapshot::Vec3 { x, y: z, z: 0.0 });
+            assert_eq!(
+                zone_map_to_aabb(&rec).world_to_grid(world),
+                want,
+                "zone {zone_id}"
+            );
+        }
+    }
+
     #[test]
     fn ensure_dll_retries_when_the_root_changes() {
         let mut calib = MapCalibration::default();
