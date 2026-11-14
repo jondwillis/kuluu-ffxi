@@ -1861,7 +1861,11 @@
    "scenario": "Lock-on camera distance and pitch",
    "status": "unverified",
    "bead": "kuluu-next-wws.1",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11"
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; lock on to Porter Moogle (-18.352,0,15.2) at near and far range; screenshot camera distance and pitch. Keyboard camera keys only."
+   }
   },
   {
    "family": "combat",
@@ -1968,14 +1972,22 @@
    "scenario": "Waypoint menus",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.20",
-   "evidence": "none (kuluu-next-f6s0.20)"
+   "evidence": "none (kuluu-next-f6s0.20)",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; Waypoint at (-34.922,0,-30.966); open the Waypoint menu; compare menu options and costs. Other Waypoint zones: Eastern Adoulin 257, Ceizak 261."
+   }
   },
   {
    "family": "unsurveyed",
    "scenario": "Records of Eminence progress, completion, rewards and Unity",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.21",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "Open Main Menu > Missions > Records of Eminence (ENABLE_ROE=1); !completerecord <recordID> (completerecord.lua) to finish one; claim reward; Unity via Unity Master NPC (no position in npc yaml, may be unavailable)."
+   }
   },
   {
    "family": "unsurveyed",
@@ -2076,7 +2088,11 @@
    "scenario": "Gun attacks and ammunition count in the Equipment view",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.22",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow; not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow; not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!changejob 17 99 (COR) or RNG; !additem for a gun and bullets (ids not looked up; names accepted by !additem); open Equipment view and compare ammunition count."
+   }
   },
   {
    "family": "unsurveyed",
@@ -2151,14 +2167,22 @@
    "scenario": "BST, DRG, PUP and GEO pets, Stay and Heel, blood pact lists and timers",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.22",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle; not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle; not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!changejob 9 99 BST/14 DRG/18 PUP/21 GEO in turn; !zone 100; summon pet (jug item or Call Wyvern/Activate/Luopan via Indi); Stay and Heel commands; blood pact lists via SMN (15). Merge target for row 70."
+   }
   },
   {
    "family": "unsurveyed",
    "scenario": "Job-specific interfaces",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.25",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "merge",
+    "recipe": "Umbrella row; covered per job by Blue Magic (64), Automaton (65), Phantom Roll (66), Scholar (67), Geomancy (68), Rune Fencer (69), Dragoon/Ninjutsu (71)."
+   }
   },
   {
    "family": "unsurveyed",
@@ -2181,42 +2205,66 @@
    "scenario": "Level Sync in effect: log lines, status icon, restricted equipment",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.26",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party; server did not accept the request"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party; server did not accept the request",
+   "observation": {
+    "class": "ready",
+    "recipe": "Level Sync: !setplayerlevel Surveynat 50 (setplayerlevel.lua, '(player) <level>'); party up; use the party menu Level Sync; compare log lines, status icon, restricted equipment."
+   }
   },
   {
    "family": "unsurveyed",
    "scenario": "Alliance formation and alliance party lists",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.26",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party; needs a third account"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party; needs a third account",
+   "observation": {
+    "class": "needs-third-account",
+    "recipe": "Alliance formation needs two party leaders each with a party: at least 3 to 4 accounts; only 2 are available."
+   }
   },
   {
    "family": "unsurveyed",
    "scenario": "Instanced content reachability",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.27",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "!instance <instanceId> (instance.lua, loads an instance and moves you); no instance id looked up; observe reachability in both clients."
+   }
   },
   {
    "family": "unsurveyed",
    "scenario": "Linkshell with a pearl",
    "status": "unverified",
    "bead": "kuluu-next-ww3q",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "!givels <player> <name> (givels.lua exists) to give a linkshell pearl; equip the pearl; /l chat. See fixture-linkshell-20261112.json."
+   }
   },
   {
    "family": "unsurveyed",
    "scenario": "Audio events",
    "status": "unverified",
    "bead": "kuluu-next-zm81",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "merge",
+    "recipe": "Duplicate of audio 'Footsteps, menu sounds, battle sounds and voices' (blocked-harness: no audio capture)."
+   }
   },
   {
    "family": "combat",
    "scenario": "Skillchain and magic burst presentation",
    "status": "unverified",
    "bead": "kuluu-next-ewrr",
-   "evidence": "none (kuluu-next-ewrr)"
+   "evidence": "none (kuluu-next-ewrr)",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 100; !mobhere 17186876; char1 weapon skill then char2 weapon skill in the window (needs !addallweaponskills, !changejob 1 99); then char2 casts a nuke inside the window for magic burst (second character is enough)."
+   }
   },
   {
    "family": "slash-commands",
@@ -2906,7 +2954,11 @@
    "scenario": "Treasure chest reveal after a kill",
    "status": "unverified",
    "bead": "kuluu-next-ewrr",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "scripts/globals/caskets.lua pops chests from kills in enabled zones; pop is chance-based and zone not identified; !spawnmob a chest-eligible NM id (not looked up). Fall back to blocked if no chest appears after ~20 kills."
+   }
   },
   {
    "family": "combat",
@@ -2945,7 +2997,11 @@
    "scenario": "HUD panels while engaged: self gauge",
    "status": "unverified",
    "bead": "kuluu-next-gs5u",
-   "evidence": "ref-sh96 pairs/eg-a.png: the reference draws the engaged gauge; Kuluu gauge not captured in the same run, so placement is not yet compared"
+   "evidence": "ref-sh96 pairs/eg-a.png: the reference draws the engaged gauge; Kuluu gauge not captured in the same run, so placement is not yet compared",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 100; !mobhere 17186876 then engage; screenshot the self gauge in the HUD panels while engaged."
+   }
   },
   {
    "family": "mog-house",
@@ -3118,7 +3174,11 @@
    "scenario": "Mog House 2F room and Change floors",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.24",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27; not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27; not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "Mog House 2F: ENABLE_MOG_HOUSE_2F=1; enter Mog House from your home city (e.g. !zone 230) and use Change floors; see artifacts/parity-survey-20261111/fixture-moghouse-20261113.json for fixtures."
+   }
   },
   {
    "family": "help-desk",
@@ -3436,7 +3496,11 @@
    "scenario": "Region Info > Campaign and Colonization",
    "status": "unverified",
    "bead": "kuluu-next-zdd.23.6",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "Region Info menu: !zone 245; open Region Info > Campaign and Colonization; !updateconquest exists; Campaign data not looked up."
+   }
   },
   {
    "family": "root-menu",
@@ -3631,7 +3695,11 @@
    "scenario": "Third-person zoom-out limit and distance after a first-person round trip",
    "status": "unverified",
    "bead": "kuluu-next-wws.1",
-   "evidence": "docs/unverified-retrial-20261112.json"
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; zoom out with the keyboard zoom keys to the limit, enter first person and exit; record the distance. Mouse scroll variant is covered by the input row."
+   }
   },
   {
    "family": "targeting",
@@ -3708,7 +3776,11 @@
    "scenario": "Ctrl+D, G, Y and the letters with no visible effect",
    "status": "unverified",
    "bead": "kuluu-next-6vlq",
-   "evidence": "docs/unverified-retrial-20261112.json"
+   "evidence": "docs/unverified-retrial-20261112.json",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245 (ground level); press Ctrl+D, Ctrl+G, Ctrl+Y and the other letter keys under the root-menu row; record any visible effect or log line."
+   }
   },
   {
    "family": "root-menu",
@@ -3939,14 +4011,22 @@
    "scenario": "Airship and ferry: full voyage, boarding NPCs and arrival",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.30",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 246; Port Jeuno Departures door; airship zones: 223 San d'Oria, 224 Bastok, 225 Windurst, 226 Kazham; also Selbina 248 to Mhaura 249 ferry (220/221). Full voyage observation time dominated by transport schedule."
+   }
   },
   {
    "family": "movement",
    "scenario": "Walk toggle",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.31",
-   "evidence": "none (kuluu-next-f6s0.31)"
+   "evidence": "none (kuluu-next-f6s0.31)",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; walk-toggle key (see Config > Keyboard in the reference for the default); move a fixed time in run and in walk, compare speed and animation."
+   }
   },
   {
    "family": "world-render",
@@ -3960,42 +4040,66 @@
    "scenario": "Weather particles: rain and snow",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.39",
-   "evidence": "ref-sh83, ref-sh89: forced rain, snow and blizzard drew no particles in either client at baseline settings"
+   "evidence": "ref-sh83, ref-sh89: forced rain, snow and blizzard drew no particles in either client at baseline settings",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; !setweather 6 then !setweather 12 (xi.weather RAIN=6, SNOW=12, enum/weather.codegen.lua); screenshot particles standing at !pos -18.352 0 15.2 245 (outdoor sky). Use saved graphics profile with matched settings."
+   }
   },
   {
    "family": "unsurveyed",
    "scenario": "Agreement screen and title Back",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.32",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "Agreement screen and title Back: launch with the title flow; no zone needed."
+   }
   },
   {
    "family": "unsurveyed",
    "scenario": "Character creation: name entry and refusal, world and nation stages, final confirm; deletion confirm",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.32",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "Character creation: use the title flow on a throwaway account; name entry refusal. Deletion confirm needs an owned character; take care: account ownership must be preserved."
+   }
   },
   {
    "family": "unsurveyed",
    "scenario": "Disconnect and reconnect messages",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.32",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "Disconnect and reconnect: !logoff (logoff.lua) or kill the client network; record the messages."
+   }
   },
   {
    "family": "combat",
    "scenario": "Trust companion combat behaviour",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.22",
-   "evidence": "none (kuluu-next-f6s0.22)"
+   "evidence": "none (kuluu-next-f6s0.22)",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 100; !addalltrusts then cast a Trust spell from Magic > Trust (spell ids not looked up); !trustengage 1 and engage a mob; observe trust attack behaviour."
+   }
   },
   {
    "family": "unsurveyed",
    "scenario": "Regional activity, instance entry and PvP registration",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.27",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "Regional activity, instance entry and PvP registration: Port Jeuno Abyssea Campaign (-55.550,0,-10.500) zone 246; PvP registration not confirmed on LSB."
+   }
   },
   {
    "family": "vendor",
@@ -4130,7 +4234,11 @@
    "scenario": "Vendor: regional merchant, guild shop hours and stock limits",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.28",
-   "evidence": "none (kuluu-next-f6s0.28)"
+   "evidence": "none (kuluu-next-f6s0.28)",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 248 (Selbina); Gibol (clothcrafting guild shop) at (13.591,-7.287,8.569); open it and read stock limits and hours text; a regional merchant NPC was not looked up here."
+   }
   },
   {
    "family": "world-render",
@@ -4339,7 +4447,11 @@
    "scenario": "Auction: Sort and Race filter in Bid lists",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.28",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; !pos -16.089 -0.101 -32.041 245 (Auction Counter); open the counter, Bid list > Sort and Race filter; !additem 4096 1 and list a few items to populate the bid list first (needs gil: !setgil)."
+   }
   },
   {
    "family": "bazaar",
@@ -4364,7 +4476,11 @@
    "scenario": "Bazaar: seller line when a player starts to browse",
    "status": "unverified",
    "bead": "kuluu-next-rutj",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; char2 sets a bazaar (!additem 4112 5, /bazaar) at !pos -18 0 15 245; char1 targets char2 and opens Browse; read the seller line."
+   }
   },
   {
    "family": "bazaar",
@@ -4528,7 +4644,11 @@
    "scenario": "Map: Change Map list and other floors",
    "status": "unverified",
    "bead": "kuluu-next-7m8.20.1",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; open Map > Change Map list; !addallmaps adds map key items (addallmaps.lua exists); compare floors."
+   }
   },
   {
    "family": "movement",
@@ -4620,7 +4740,11 @@
    "scenario": "Chocobo: riding movement, rental dialogue, time limit and music",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.30",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 102; !chocobo for riding movement and !setmusic 4 <song id> for music slot 4 (Chocobo); rental dialogue: Bastok Mines (234) Chocobo (45.812,1.374,-110.747); needs gil (!setgil); time limit."
+   }
   },
   {
    "family": "zone",
@@ -4652,7 +4776,11 @@
    "scenario": "Zone change: music change and load duration",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.31",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245 then !zone 246 (and a field zone, e.g. 102); compare music change and load duration; !setmusic exists to isolate."
+   }
   },
   {
    "family": "world-render",
@@ -4781,7 +4909,11 @@
    "scenario": "Synthesis: History list and repeat",
    "status": "unverified",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; !additem 4096 12 (fire crystals) and ingredients; synthesis recipe not looked up; open Craft menu > History and Repeat."
+   }
   },
   {
    "family": "craft",
@@ -4948,7 +5080,11 @@
    "scenario": "Defeat: EXP loss line below level cap",
    "status": "unverified",
    "bead": "kuluu-next-ewrr",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait; level 99 fixture loses no EXP"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait; level 99 fixture loses no EXP",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 100; !changejob 3 30; !setmoblevel 40 on an engaged mob and die (or !exec to kill self); compare the EXP loss line below level cap; recover with !raise."
+   }
   },
   {
    "family": "npc",
@@ -5067,7 +5203,11 @@
    "scenario": "Weapon skill: TP reset, skillchain window, use from the menu",
    "status": "unverified",
    "bead": "kuluu-next-zdd.29.1",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 100; !changejob 1 99; !addallweaponskills; !mobhere 17186876; engage, gain TP by fighting, use weapon skill from the Abilities menu; compare TP reset and skillchain window."
+   }
   },
   {
    "family": "menus-level-2",
@@ -5395,7 +5535,11 @@
    "scenario": "Gathering: excavation",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.29",
-   "evidence": "none; mining and harvesting have their own rows"
+   "evidence": "none; mining and harvesting have their own rows",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 7 (Attohwa Chasm); !pos -328.481 -12 68.2 7 (Excavation Point); !additem 605 (pickaxe); use the Excavation point; record lines."
+   }
   },
   {
    "family": "transport",
@@ -5445,7 +5589,11 @@
    "scenario": "Map: marker name text entry and Change Name",
    "status": "unverified",
    "bead": "kuluu-next-7m8.20.1",
-   "evidence": "none"
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; Map > marker; open text entry and Change Name."
+   }
   },
   {
    "family": "auction",
@@ -5884,7 +6032,11 @@
    "scenario": "Trade: /trade <t> and /trade Name send no offer",
    "status": "unverified",
    "bead": "kuluu-next-1fs",
-   "evidence": "Reference only: ref-sh36, 2026-11-13, sheet f12t; no offer line for either form. Kuluu not typed (kuluu-next-1fs)"
+   "evidence": "Reference only: ref-sh36, 2026-11-13, sheet f12t; no offer line for either form. Kuluu not typed (kuluu-next-1fs)",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245 both, !pos together. char1 targets char2 and types /trade <t>; then /trade Surveynat. Record log lines and whether a trade window opens."
+   }
   },
   {
    "family": "combat",
@@ -6703,7 +6855,11 @@
    "scenario": "Tab order with a player and an NPC at the same spot",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.20",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh55 vs nat-sh55, Kuluu build 29e27e452c081f50; one sample: reference picked the Home Point, Kuluu the player"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh55 vs nat-sh55, Kuluu build 29e27e452c081f50; one sample: reference picked the Home Point, Kuluu the player",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; char1 and char2 both !pos -18.352 0 15.2 245 (Porter Moogle, id 17780978). Press Tab repeatedly and record the order of Porter Moogle vs the other player."
+   }
   },
   {
    "family": "npc",
@@ -6726,7 +6882,11 @@
    "scenario": "Lift: ride up, and the Davoi and Fort Ghelsba lifts",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.31",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh56 vs nat-sh56 Palborough Mines, Kuluu build 29e27e452c081f50; not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh56 vs nat-sh56 Palborough Mines, Kuluu build 29e27e452c081f50; not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "Lift: Palborough Mines (143) has Dock Lever NPCs at (129.681,-30.370,16.208) and (129.693,-29.730,26.219); Davoi (149) and Fort Ghelsba (141) lifts: positions not looked up."
+   }
   },
   {
    "family": "menus-level-2",
@@ -6812,14 +6972,22 @@
    "scenario": "Equip. Set > Change Name edits the row inline",
    "status": "unverified",
    "bead": "kuluu-next-kdo9",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-r; Kuluu not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-r; Kuluu not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "Equip. Set menu: !zone 245; open Equip > Equip. Set, Change Name, type a name; record inline editing."
+   }
   },
   {
    "family": "menus-level-2",
    "scenario": "Equip. Set > Style Lock result",
    "status": "unverified",
    "bead": "kuluu-next-kdo9",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-o; no visible result"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-o; no visible result",
+   "observation": {
+    "class": "ready",
+    "recipe": "Equip. Set menu: Style Lock; equip a set, Style Lock result."
+   }
   },
   {
    "family": "combat",
@@ -6930,7 +7098,11 @@
    "scenario": "Master Levels and Trust Ascension pages with the unlocks",
    "status": "unverified",
    "bead": "kuluu-next-g7j8.11",
-   "evidence": "blocked: the local LSB server has no master level data (2026-11-14)"
+   "evidence": "blocked: the local LSB server has no master level data (2026-11-14)",
+   "observation": {
+    "class": "blocked-server",
+    "recipe": "Master Levels and Trust Ascension: no master level command or data in data/experience.yaml; only !masterjob (job master display). Trust Ascension also absent."
+   }
   },
   {
    "family": "status",
@@ -7001,35 +7173,55 @@
    "scenario": "Move while bound, asleep or petrified: position held",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.35",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects; not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects; not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; !addeffect Surveyref 11 1 60 (Bind) then 7 (Petrification) then 2 (Sleep); try moving; position must stay held. Effect ids from enum/effect.codegen.lua: BIND=11, PETRIFICATION=7, STUN=10, AMNESIA=16, TERROR=28."
+   }
   },
   {
    "family": "status",
    "scenario": "Stun, terror, amnesia, weakness, encumbrance; manual cancel of an enhancement; food icon",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.35",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects; not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects; not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!addeffect <player> <effect> <power> <duration>: STUN 10, AMNESIA 16, TERROR 28, WEAKNESS 1, ENCUMBRANCE_II 177, FOOD 251; right-click or cancel enhancement via status list; compare icons."
+   }
   },
   {
    "family": "combat",
    "scenario": "Mob name colour by claim state (unclaimed, self, party, other, Call for Help)",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.36",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 100 (West Ronfaure); !mobhere 17186876 (Forest Hare, level 2-3); char1 attacks, char2 watches the mob name colour; repeat with char2 engaging for claim by other."
+   }
   },
   {
    "family": "combat",
    "scenario": "Aggression by sight and sound, linking and return to spawn",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.36",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 100; aggression: an aggressive mob id from /server/data/zones/west_ronfaure/mobs.yaml was not looked up (Forest_Hare is not confirmed aggressive); links:true entries exist in mobs.yaml; walk near, record sight/sound aggro, linking and return to spawn."
+   }
   },
   {
    "family": "combat",
    "scenario": "Call for Help lines and name colour",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.36",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 100; char1 fights a mob (!mobhere 17186876), then uses /ma or the Call for Help chat command; char2 watches lines and name colour."
+   }
   },
   {
    "family": "combat",
@@ -7054,7 +7246,11 @@
    "scenario": "Target lock with strafing",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.37",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; target Porter Moogle at (-18.352,0,15.2) with the lock-on key then strafe left and right; record camera and facing."
+   }
   },
   {
    "family": "movement",
@@ -7070,21 +7266,33 @@
    "scenario": "/follow and break distance",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.37",
-   "evidence": "ref-sh91/nat-sh91: follow engages and a movement key ends it in both; break distance not measured"
+   "evidence": "ref-sh91/nat-sh91: follow engages and a movement key ends it in both; break distance not measured",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245 both; char2 targets char1 and runs /follow <t> (or /follow Surveyref); char1 walks away and stops; record the break distance and message. Characters are Surveyref (9) and Surveynat (10)."
+   }
   },
   {
    "family": "items",
    "scenario": "Rare and Ex tags and the second-Rare refusal",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.38",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; !additem 28540 (Warp Ring, flags 64584 = Rare and Ex); !additem 28540 again to hit the second-Rare refusal; read the Rare/Ex tags in the item description."
+   }
   },
   {
    "family": "items",
    "scenario": "Temporary Items list and clearing on zone",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.38",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; !addtempitem 4112 3 (addtempitem takes <itemID> <quantity>); open Items > Temporary list; then !zone 246 and check it clears."
+   }
   },
   {
    "family": "items",
@@ -7146,49 +7354,77 @@
    "scenario": "Use an item with a full inventory: refusal line",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.38",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14; reference only or not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14; reference only or not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; !setbag 30; fill with !additem 4096 1 and distinct item ids until full (e.g. 4112 potion, 4148 antidote, 4946 utsusemi scroll); then Items > use potion; record the refusal line."
+   }
   },
   {
    "family": "items",
    "scenario": "Use an enchanted item: delay, charges, recast display",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.38",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14; reference only or not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14; reference only or not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; !additem 28540 (Warp Ring, enchanted item); equip then Items > use; record delay, charges and recast display."
+   }
   },
   {
    "family": "items",
    "scenario": "Augment lines in the item description",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.38",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; !additem <itemId> <qty> <aug1> <v1> ... (additem.lua takes up to four augment pairs); item id and augment ids not looked up in this survey; compare the augment lines in the description."
+   }
   },
   {
    "family": "items",
    "scenario": "Storage Slips at a Porter Moogle",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.38",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; !additem 29312 (Moogle Storage Slip 01); !pos -18.352 0 15.2 245 (Porter Moogle id 17780978); trade the slip and a storable item; compare the Storage Slips menu."
+   }
   },
   {
    "family": "items",
    "scenario": "Gobbiebag capacity display",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.38",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; !setbag 30 then !setbag 80 (setbag.lua, 30-80 multiple of 5); open Items view on both and compare the Gobbiebag capacity count."
+   }
   },
   {
    "family": "hud",
    "scenario": "Compass clock, day icon and day change",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.39",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245 on both. Read the compass clock and day icon; !time prints Vana time; !addtime <seconds> (offset to earth clock, from addtime.lua) to cross a Vana day boundary and watch the icon change."
+   }
   },
   {
    "family": "hud",
    "scenario": "Moon phase and weather icon",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.39",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven; moon phase text seen in reference '/clock' (ref-sh97)"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven; moon phase text seen in reference '/clock' (ref-sh97)",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; !setweather 6 (rain) then !setweather 1 (sunshine) then !setweather 12 (snow); compare weather icon. Moon phase: read the HUD icon at the same Vana day on both (!addtime to align)."
+   }
   },
   {
    "family": "hud",
@@ -7204,126 +7440,196 @@
    "scenario": "Screenshot key: file and log line",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.39",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "Press the screenshot key (see Config > Keyboard on both) in any zone; record the file path and the log line."
+   }
   },
   {
    "family": "npc",
    "scenario": "Field Manual and Grounds Tome: page menu, regime progress and completion",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.40",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 101 (East Ronfaure); Field Manual (84.802,-59.906,240.052) or !zone 191 Grounds Tome (-19.881,-0.300,4.999); open page menu; !completerecord is RoE only."
+   }
   },
   {
    "family": "combat",
    "scenario": "Treasure casket: list, take and combination lock",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.40",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "blocked-server",
+    "recipe": "Treasure caskets come from Nyzul Isle and similar; NYZUL_ENABLED=false in settings/default/main.lua; scripts/globals/caskets.lua exists but needs enabled content. Treat as blocked."
+   }
   },
   {
    "family": "npc",
    "scenario": "Zone treasure chest and coffer with and without a key",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.40",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; Treasure Coffer at (13.7,0,9.31) or (41.169,3.899,-51.005); !additem for a key (id not looked up) to test with and without a key."
+   }
   },
   {
    "family": "jobs",
    "scenario": "Blue Magic spell set window",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "status": "missing",
+   "bead": "kuluu-next-t9ow",
+   "evidence": "ref-sh101/nat-sh100 pairs/bm-c.png, bm-ef.jpg: list matches; Set Spells option absent in Kuluu; window not yet opened in the reference",
+   "reason_class": "needs-fix",
+   "reason": "Feature absent in Kuluu; no deliberate choice is recorded."
   },
   {
    "family": "jobs",
    "scenario": "Automaton attachments and Deploy/Retrieve",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!changejob 18 99 (PUP); !addallattachments (addallattachments.lua exists); open Automaton attachment menu; use Deploy and Retrieve."
+   }
   },
   {
    "family": "jobs",
    "scenario": "Phantom Roll: roll number display and Double-Up",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!changejob 17 99 (COR); !additem for a gun and bullets; use a Phantom Roll then Double-Up; read the roll number display."
+   }
   },
   {
    "family": "jobs",
    "scenario": "Scholar stratagem charges and Arts",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!changejob 20 99 (SCH); use Light/Dark Arts then stratagems; read charge display."
+   }
   },
   {
    "family": "jobs",
    "scenario": "Geomancy luopan and Indi/Geo indicators",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!changejob 21 99 (GEO); !addspell for Indi-Fury (779) and Geo-Fury (809); cast and observe the luopan and indicators."
+   }
   },
   {
    "family": "jobs",
    "scenario": "Rune Fencer runes display",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!changejob 22 99 (RUN); use Ignis or another rune enhancement; observe the rune display."
+   }
   },
   {
    "family": "jobs",
    "scenario": "Dragoon wyvern and BST jug pets",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "merge",
+    "recipe": "Duplicate of 'BST, DRG, PUP and GEO pets, Stay and Heel, blood pact lists and timers' (unsurveyed)."
+   }
   },
   {
    "family": "jobs",
    "scenario": "Ninjutsu tool consumption and Dancer steps",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!changejob 13 99 (NIN), !additem 1161 99 (Uchitake) and 1179 (Shihei); cast Utsusemi: Ichi (spell 338); then !changejob 19 99 (DNC) and Steps."
+   }
   },
   {
    "family": "content",
    "scenario": "Battlefield entry: Burning Circle menu, time limit and records",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.27",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 146 (Balgas Dais, Burning Circle NPCs at (298.9,-124.1,341.3), (-139.0,55.9,-140.7), (21.0,-4.1,59.2), (180.9,-64.1,259.3)); open the menu; time limit and records. Other zones: Horlais Peak 139, Waughroon 144, QuBia Arena 206."
+   }
   },
   {
    "family": "content",
    "scenario": "Level cap and support job restriction lines",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.27",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 146 (Balgas Dais); Burning Circle at (21.007,-4.114,59.248); enter a battlefield and read the level cap and support job restriction lines."
+   }
   },
   {
    "family": "content",
    "scenario": "Dynamis, Abyssea, Voidwatch and Ambuscade entry points",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.27",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 246 (Port Jeuno): Abyssea Campaign (-55.550,0,-10.500), Voidwatch Purveyor (37.0,0,-10.6), Treasure Coffer (-52,0,-11). Dynamis: !zone 39; Abyssea: !zone 15; Ambuscade Tome in Mhaura 249."
+   }
   },
   {
    "family": "content",
    "scenario": "Reives, Ballista and Monstrosity entry points",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.27",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "Reives: !zone 261 (Ceizak Battlegrounds) Waypoint (-6.879,0,-118.511); Monstrosity: !monstrosity / !addallmonstrosity; Ballista not looked up."
+   }
   },
   {
    "family": "content",
    "scenario": "Seasonal event NPCs, Mog Bonanza and Login Campaign",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.27",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "Port Bastok 236: Bonanza Moogle (153.084,8.500,-43.089), Festive Moogle (46.9,8.5,-242.3). ENABLE_LOGIN_CAMPAIGN=0 so the Login Campaign part is blocked-server; seasonal NPCs not confirmed."
+   }
   },
   {
    "family": "content",
    "scenario": "Adventuring Fellow, Magian trials, Synergy and augmentation NPCs",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.27",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "Magian trials (ENABLE_MAGIAN_TRIALS=1): !givemagianitem exists. ENABLE_SYNERGY=false so Synergy is off; Adventuring Fellow NPC not found in npcs.yaml (blocked-server for that part)."
+   }
   },
   {
    "family": "transport",
@@ -7339,49 +7645,77 @@
    "scenario": "Tractor prompt and move",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.20",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 100; !mobhere 17186876 then kill it; use Tractor on the corpse (RDM/WHM, !changejob 3 99) and observe prompt and move. Spell id for Tractor not looked up."
+   }
   },
   {
    "family": "craft",
    "scenario": "Chocobo digging",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.29",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 102 (La Theine Plateau); !chocobo (command exists) or rent; !additem 4545 (Bunch of Gysahl Greens); use /dig or the dig command; compare items and lines."
+   }
   },
   {
    "family": "craft",
    "scenario": "Logging, mining and harvesting points",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.29",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 101 (East Ronfaure); Logging Point at (310.263,-48.438,113.875); !additem 1021 (hatchet); !additem 605 (pickaxe) and 1020 (sickle) for the others; gather via the Trade/Use menu."
+   }
   },
   {
    "family": "craft",
    "scenario": "Clamming",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.29",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 4 (Bibiki Bay); !pos -307.816 -0.191 -414.72 4 (Clamming Point); clamming kit id not found in item_basic by name (goblin_mask 511 is not it); try !additem clamming_kit by name; a Selbina->Mhaura sail is not needed."
+   }
   },
   {
    "family": "craft",
    "scenario": "Desynthesis and skill-up lines",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.29",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; !additem <crystals and ingredients> for any synthesis; skill-up lines appear on success; desynthesis requires a desynth kit and a crafted item; ids not looked up."
+   }
   },
   {
    "family": "mog-house",
    "scenario": "Rent-a-Room and Moghancement line",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.24",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "Rent-a-Room in a non-nation town: !zone 249 (Mhaura), Nomad Moogle at (14.187,-15.946,62.398); read Rent-a-Room and Moghancement line."
+   }
   },
   {
    "family": "mog-house",
    "scenario": "Mannequins",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.24",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "Mog House: !additem 1601 1 through 1605 (Mannequin head/body/hands/legs/feet); !posemannequin <slot> <race> (parameters 'iis'); display in Mog House."
+   }
   },
   {
    "family": "status",
@@ -7395,35 +7729,55 @@
    "scenario": "Fame and title change lines",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.23",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!addtitle <title> (addtitle.lua) and !setfamelevel <zone> <level> (setfamelevel.lua); read the title change and fame lines."
+   }
   },
   {
    "family": "communication",
    "scenario": "Search comment editing, seek-party flag, mentor and new-player icons",
    "status": "unverified",
    "bead": "kuluu-next-zdd.7",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "Search comment editing: /seek and Config > Search comment; mentor: !setmentor 2 (setmentor.lua '<mode> (player)'); new-player icon not confirmed."
+   }
   },
   {
    "family": "audio",
    "scenario": "Footsteps, menu sounds, battle sounds and voices",
    "status": "unverified",
    "bead": "kuluu-next-zm81",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "blocked-harness",
+    "recipe": "Audio events (footsteps, menu, battle sounds, voices) need audio capture; the harness has none."
+   }
   },
   {
    "family": "input",
    "scenario": "Mouse click targeting, camera drag and scroll-wheel zoom",
    "status": "unverified",
    "bead": "kuluu-next-lg9",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "blocked-harness",
+    "recipe": "Needs mouse click targeting, camera drag and scroll wheel; the keyboard-only harness cannot send mouse input."
+   }
   },
   {
    "family": "input",
    "scenario": "Gamepad mapping and key assignment page",
    "status": "unverified",
    "bead": "kuluu-next-g7j8.8",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven"
+   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
+   "observation": {
+    "class": "blocked-harness",
+    "recipe": "Needs gamepad input; no gamepad in the harness. The key-assignment page alone could be screenshotted but the mapping check needs a pad."
+   }
   },
   {
    "family": "auction",
@@ -7466,7 +7820,11 @@
    "scenario": "Price history request on a remote server (HorizonXI)",
    "status": "unverified",
    "bead": "kuluu-next-zdd.49",
-   "evidence": "user recording 2026-11-14 06:19; Kuluu times out and prints an internal error; reference not run on that server"
+   "evidence": "user recording 2026-11-14 06:19; Kuluu times out and prints an internal error; reference not run on that server",
+   "observation": {
+    "class": "blocked-server",
+    "recipe": "Price history request targets HorizonXI (remote retail-like server); LSB trial server has no equivalent. Table or script not applicable."
+   }
   },
   {
    "family": "zone",
@@ -7584,14 +7942,22 @@
    "scenario": "Other player's item recovery line",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.38.2",
-   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*"
+   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*",
+   "observation": {
+    "class": "ready",
+    "recipe": "Scenario text is brief; assumed drop/treasure recovery: char1 !zone 245, !addtreasure 4112 Surveyref (addtreasure.lua) and check the line for another player's lot; clarify the scenario before running."
+   }
   },
   {
    "family": "items",
    "scenario": "Items > Use target selection on self",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.37",
-   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*"
+   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; open Items > Use on a usable item (e.g. !additem 4112 1 for Potion) and observe target selection defaulting to self."
+   }
   },
   {
    "family": "hud",
@@ -7632,7 +7998,11 @@
    "scenario": "Rain and snow particles",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.39",
-   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png; Beaucedine blizzard: no particles in either client, haze bands in both"
+   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png; Beaucedine blizzard: no particles in either client, haze bands in both",
+   "observation": {
+    "class": "merge",
+    "recipe": "Duplicate of world-render 'Weather particles: rain and snow' (same scenario, same recipe)."
+   }
   },
   {
    "family": "targeting",
@@ -7687,7 +8057,11 @@
    "scenario": "Wide Scan list in a town: rows and order",
    "status": "unverified",
    "bead": "",
-   "evidence": "implementer trials native-v250/v251 on kuluu-next-8nzq; survey has not re-driven the pair"
+   "evidence": "implementer trials native-v250/v251 on kuluu-next-8nzq; survey has not re-driven the pair",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 245; /widescan or Wide Scan menu; list rows and order; Porter Moogle is widescan: true in npcs.yaml."
+   }
   },
   {
    "family": "hud",
@@ -7771,7 +8145,11 @@
    "scenario": "Charmed pet: nameplate style",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.22.3.1",
-   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png"
+   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png",
+   "observation": {
+    "class": "ready",
+    "recipe": "!zone 100; !changejob 9 99 (BST); charm a mob with Charm ability or !exec to charm; observe nameplate style of the charmed pet."
+   }
   },
   {
    "family": "pets",
@@ -7908,7 +8286,11 @@
    "scenario": "Master Levels screen (needs a server with master level data)",
    "status": "unverified",
    "bead": "kuluu-next-g7j8.11",
-   "evidence": "ref-sh90/nat-sh90 pairs/mj-a.png, mj-bc.png"
+   "evidence": "ref-sh90/nat-sh90 pairs/mj-a.png, mj-bc.png",
+   "observation": {
+    "class": "blocked-server",
+    "recipe": "Same as Master Levels and Trust Ascension: LSB has no master-level data (only !masterjob command, GP_CLI_COMMAND_MASTERY_DISPLAY)."
+   }
   },
   {
    "family": "nameplate",
@@ -7931,7 +8313,11 @@
    "scenario": "Limit break and capped EXP presentation",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.23.1",
-   "evidence": "not driven"
+   "evidence": "not driven",
+   "observation": {
+    "class": "ready",
+    "recipe": "!givexp 100000 until level cap reached (!changejob 3 99 at cap); defeat a mob and compare capped EXP line and limit break presentation."
+   }
   },
   {
    "family": "transport",
@@ -8016,6 +8402,13 @@
    "evidence": "ref-sh80, ref-sh99 scenes",
    "reason_class": "needs-fix",
    "reason": "Kuluu picks the nearest creature; the reference picked a farther one near the view centre in two scenes."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic list, element icons and MP cost box",
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh101/nat-sh100 pairs/bm-c.png, bm-ef.jpg"
   }
  ]
 }
