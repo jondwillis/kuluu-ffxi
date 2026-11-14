@@ -3159,16 +3159,16 @@
   {
    "family": "npc",
    "scenario": "Home Point favorites: row names",
-   "status": "different",
-   "bead": "kuluu-next-l2m0",
-   "evidence": "docs/unverified-retrial-20261112.json"
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh55 vs nat-sh55, Kuluu build 29e27e452c081f50; pairs/hf-h"
   },
   {
    "family": "npc",
-   "scenario": "Home Point favorites: destination map preview and input ownership",
-   "status": "different",
-   "bead": "kuluu-next-l2m0",
-   "evidence": "docs/unverified-retrial-20261112.json"
+   "scenario": "Home Point favorites: destination map preview on favorite rows",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh55 vs nat-sh55, Kuluu build 29e27e452c081f50; pairs/hf-h"
   },
   {
    "family": "npc",
@@ -3340,7 +3340,7 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Character creation to the end, name refusal and deletion confirm",
+   "scenario": "Character creation: name entry and refusal, world and nation stages, final confirm; deletion confirm",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.32",
    "evidence": "none"
@@ -5556,6 +5556,48 @@
    "status": "different",
    "bead": "kuluu-next-dl34",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; !hp 0 acted on the earlier spell target"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: face, hair, size and job as separate stages with help text",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; ref-tt2/cc-b..e; Kuluu shows one form"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: per-stage model pose and camera",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; ref-tt2/cc-b..f"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: name stage with random-name callout and scrolling help",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; ref-tt2/cc-f.png; Kuluu has a plain Name field"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: Escape steps back one stage at a time",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; menu ids chmkname > chmkjobs > chmksize > chmkhair > chmkface > chmkrace > loby2win; Kuluu Escape leaves the form"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event choice menu placement above the chat log; log kept; no target box or marker",
+   "status": "different",
+   "bead": "kuluu-next-2okx",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh55 vs nat-sh55, Kuluu build 29e27e452c081f50; pairs/hf-b, hf-e, hf-h"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Tab order with a player and an NPC at the same spot",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh55 vs nat-sh55, Kuluu build 29e27e452c081f50; one sample: reference picked the Home Point, Kuluu the player"
   }
  ]
 }
