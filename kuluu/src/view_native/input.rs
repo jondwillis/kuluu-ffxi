@@ -1348,7 +1348,11 @@ pub fn dispatch_movement_system(
     let rotate_left = bindings.pressed(Action::RotateLeft, keys);
     let rotate_right = bindings.pressed(Action::RotateRight, keys);
 
-    let held_in_place = if kuluu_render::hud::death_prompt::is_dead(&state) {
+    let status_lock =
+        kuluu_render::movement_lock::MovementLock::from_effects(&state.snapshot.status_icons);
+    let held_in_place = if kuluu_render::hud::death_prompt::is_dead(&state)
+        || status_lock.holds_in_place()
+    {
         true
     } else if rest_stance.is_resting() {
         use kuluu_render::combat_stance::RestKind;
@@ -5222,6 +5226,31 @@ mod tests {
         }
         assert_eq!(drive.camera_yaw(), yaw_start, "Q/E turned a locked camera");
         assert_eq!(drive.turn_owed(), 0.0);
+    }
+
+    /// A holding effect stops a held W in the tick it is published, for each
+    /// effect the reference held at 0.00 yalms (kuluu-next-f6s0.35.4).
+    #[test]
+    fn a_holding_effect_stops_a_held_run_in_the_same_tick() {
+        for effect in [7u16, 10, 11, 28] {
+            let mut drive = MoveDrive::new();
+            drive.press(KeyCode::KeyW);
+            let running = drive.run(SETTLE_TICKS);
+            assert_ne!(running.first().unwrap().1, running.last().unwrap().1);
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .status_icons = vec![effect];
+            let (_, held_at) = drive.tick();
+            let (_, prev) = *running.last().unwrap();
+            assert_eq!(held_at, prev, "effect {effect} leaked a step");
+            assert!(
+                drive.run(SETTLE_TICKS).iter().all(|(_, pos)| *pos == prev),
+                "effect {effect} let the player move"
+            );
+        }
     }
 
     /// Resting, Q turns the camera alone: the player stays down, facing where

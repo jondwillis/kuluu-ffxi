@@ -26,6 +26,7 @@ pub mod celestial_particles;
 pub mod character_shadow;
 pub mod combat_stance;
 pub mod mount_departure;
+pub mod movement_lock;
 pub mod npc_arrival_timing;
 pub mod npc_presentation_motion;
 #[cfg(not(target_arch = "wasm32"))]
