@@ -5268,6 +5268,9 @@ mod home_point_menu_tests {
         let root = ffxi_dat::archive::open_test_install().expect("game install");
         let dat = load_event_dat(Some(&root), 235).expect("event data");
         let strings = load_strings(Some(&root), 235).expect("dialog strings");
+        let wording = ItemWording::new(Some(Arc::new(
+            ffxi_dat::archive::open_test_install().expect("game install"),
+        )));
         let (block, _) = dat.block_for_event(HOME_POINT_1, EVENT).expect("event block");
         // The start parameters of a character whose one registered crystal
         // is this one, as the server sent them.
@@ -5285,7 +5288,16 @@ mod home_point_menu_tests {
                         .iter()
                         .map(|row| row.map(|marker| marker.id))
                         .collect();
-                    seen.push((frame.text, frame.choices, markers));
+                    // The text as the dialog shows it; no raw token may remain.
+                    let shown = |text: String| {
+                        let text = substitute_nums(text, &frame.params);
+                        let text = substitute_entity_names(text, &frame.params, &wording);
+                        let text = substitute_area_names(text, &frame.params, &wording);
+                        assert!(!text.contains('{'), "raw token in {text:?}");
+                        text
+                    };
+                    let rows = frame.choices.into_iter().map(shown).collect();
+                    seen.push((shown(frame.text), rows, markers));
                     let Some(answer) = answers.next() else {
                         return seen;
                     };
@@ -5328,6 +5340,7 @@ mod home_point_menu_tests {
             assert_eq!(question, "Teleport where?");
             assert_eq!(rows.len(), 11);
             assert_eq!(rows[0], "None of these.");
+            assert!(rows[1..10].iter().all(|row| row == "Southern San d'Oria #1."));
             assert_eq!(rows[10], "Add to favorites.");
             // An unset favorite names home point 0. Rows without a destination
             // have no marker.
