@@ -2578,9 +2578,9 @@
   {
    "family": "combat",
    "scenario": "Treasure pool lot and pass in a party",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-e8yk",
-   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-e8yk)"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party"
   },
   {
    "family": "combat",
@@ -4342,9 +4342,9 @@
   {
    "family": "combat",
    "scenario": "Treasure pool: always-visible item box in the baseline view",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-e8yk",
-   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-e8yk)"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party"
   },
   {
    "family": "combat",
@@ -4538,30 +4538,44 @@
   {
    "family": "combat",
    "scenario": "Treasure pool: Treasure row in the target command menu",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-e8yk",
-   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-e8yk)"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party; row exists, order differs"
   },
   {
    "family": "combat",
    "scenario": "Treasure pool: chest icon on the party list",
    "status": "different",
    "bead": "kuluu-next-e8yk",
-   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-e8yk)"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party"
   },
   {
    "family": "combat",
    "scenario": "Treasure pool: roll column on the party list",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-e8yk",
-   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-e8yk)"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party"
   },
   {
    "family": "combat",
    "scenario": "Treasure pool: obtain, requirements and lost lines",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-e8yk",
-   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-e8yk)"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party; requirements line seen only in the reference, roles differed"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool: window closes when the pool is empty",
+   "status": "different",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure pool: Cast Lot / Pass popup placement and Option box",
+   "status": "different",
+   "bead": "kuluu-next-e8yk",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party"
   },
   {
    "family": "menus-level-2",
