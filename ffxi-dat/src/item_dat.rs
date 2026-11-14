@@ -146,6 +146,10 @@ pub struct ItemStatic {
 
     pub item_type: u8,
 
+    /// How many of the item one inventory slot holds; 1 for an item that
+    /// does not stack.
+    pub stack_size: u16,
+
     pub icon: Option<GraphicImage>,
 }
 
@@ -173,6 +177,8 @@ pub fn lookup(dat_bytes: &[u8], item_id: u16) -> Option<ItemStatic> {
 fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStatic> {
     let stored_id = read_u32_le(block.get(0x00..0x04)?);
     let flags = read_u16_le(block.get(ITEM_FLAGS_OFFSET..ITEM_FLAGS_OFFSET + 2)?);
+    let stack_off = ITEM_STACK_OFFSET + layout.header_shift();
+    let stack_size = read_u16_le(block.get(stack_off..stack_off + 2)?);
     let type_off = ITEM_TYPE_OFFSET + layout.header_shift();
     let item_type = read_u16_le(block.get(type_off..type_off + 2)?);
 
@@ -233,6 +239,7 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
         max_charges,
         recast_base,
         item_type: item_type.min(u8::MAX as u16) as u8,
+        stack_size,
         icon,
     })
 }
@@ -596,4 +603,23 @@ fn read_u32_le(b: &[u8]) -> u32 {
 #[inline]
 fn read_u16_le(b: &[u8]) -> u16 {
     u16::from_le_bytes([b[0], b[1]])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::DatRoot;
+
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October item assets"]
+    fn canonical_stack_sizes_match_known_items() {
+        let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+            .unwrap()
+            .with_overlays(Vec::new());
+        let table = ItemTable::open_from_root(&root);
+        // San d'Orian flour, an antidote, a fire crystal and an onion sword.
+        for (id, stack) in [(610, 12), (4148, 12), (4096, 12), (16482, 1)] {
+            assert_eq!(table.lookup(id).unwrap().stack_size, stack, "item {id}");
+        }
+    }
 }

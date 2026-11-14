@@ -691,19 +691,27 @@ pub fn viewport_start(cursor: usize, total: usize, rows: usize) -> usize {
     cursor.saturating_sub(half).min(max_start)
 }
 
-/// The bracketed stock count for a catalog row: singles plus stacks currently
-/// listed (stack count absent for unstackables). `None` (no bracket) when
-/// nothing is listed.
-pub fn stock_count(listing: &kuluu_snapshot::AhListingView) -> Option<u32> {
-    let total = listing.singles_for_sale + listing.stacks_for_sale.unwrap_or(0);
-    (total > 0).then_some(total)
+/// One row of the Bid list: an item, offered as one unit or as a full stack.
+/// The price history and bid requests carry the row's form.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CatalogRow {
+    pub item_id: u16,
+    pub stack: bool,
 }
 
-/// Which form (single/stack) a history or bid request should target when the
-/// player has not chosen: singles unless only stacks are listed. The retail
-/// single-vs-stack chooser is uncaptured (record open question 3).
-pub fn default_stack_form(listing: &kuluu_snapshot::AhListingView) -> bool {
-    listing.singles_for_sale == 0 && listing.stacks_for_sale.unwrap_or(0) > 0
+/// The Bid list rows in display order. An item the server reports as
+/// stackable gets a stack row after its single row.
+pub fn catalog_rows(state: &AuctionScreenState, snap: &SceneSnapshot) -> Vec<CatalogRow> {
+    filtered_listings(state, snap)
+        .iter()
+        .flat_map(|listing| {
+            let row = |stack| CatalogRow {
+                item_id: listing.item_id,
+                stack,
+            };
+            std::iter::once(row(false)).chain(listing.stacks_for_sale.is_some().then(|| row(true)))
+        })
+        .collect()
 }
 
 // ---------------------------------------------------------------------------
@@ -1105,6 +1113,8 @@ pub fn auction_chat_echo_system(
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Role {
     ListRowText(usize),
+    /// The stack size on the row's icon.
+    ListRowMark(usize),
     ListRowCount(usize),
     ListEmpty,
     HistTitle,
@@ -1384,7 +1394,7 @@ fn spawn_list_row(p: &mut ChildSpawnerCommands, i: usize, placeholder: Handle<Im
         },
         AhRowBar(i),
         AhIcon(IconId::ListRow(i)),
-        (),
+        (AhText(Role::ListRowMark(i)), BackgroundColor(Color::NONE)),
         AhText(Role::ListRowText(i)),
     )
     .with_children(|row| {
@@ -1416,6 +1426,8 @@ struct ListRowModel {
     item_no: u16,
     text: String,
     count: String,
+    /// The stack size drawn on the icon of a Bid list stack row.
+    stack_mark: Option<u16>,
     is_cursor: bool,
     muted: bool,
     /// A sale in progress. The reference draws its name green with and
@@ -1440,12 +1452,17 @@ struct ConfirmModel {
     labels: [&'static str; 2],
 }
 
+/// The name colour of a Bid list stack row. The reference draws it pink with
+/// and without the cursor.
+const STACK_ROW_NAME: Color = Color::srgb(1.0, 181.0 / 255.0, 211.0 / 255.0);
+
 const YES_NO_LABELS: [&str; 2] = [CONFIRM_YES, CONFIRM_NO];
 
 fn frame_model(
     state: &AuctionScreenState,
     snap: &SceneSnapshot,
     inv: &AuctionSellInventory,
+    items: Option<&ffxi_dat::item_dat::ItemTable>,
 ) -> FrameModel {
     let busy_download = snap.auction.busy == Some(kuluu_snapshot::AuctionBusy::Downloading);
     let gil = crate::hud::delivery::current_gil(snap);
@@ -1465,25 +1482,28 @@ fn frame_model(
                 return model;
             }
             if snap.auction.browse.is_some() {
-                let listings = filtered_listings(state, snap);
-                let start = viewport_start(*cursor, listings.len(), CATALOG_ROWS);
+                let rows = catalog_rows(state, snap);
+                let start = viewport_start(*cursor, rows.len(), CATALOG_ROWS);
                 model.list.visible = true;
                 model.list.focused = overlay.is_none();
-                model.list.rows = listings
+                model.list.rows = rows
                     .iter()
                     .enumerate()
                     .skip(start)
                     .take(CATALOG_ROWS)
-                    .map(|(idx, l)| ListRowModel {
-                        item_no: l.item_id,
-                        text: item_name(l.item_id),
-                        count: stock_count(l).map(|n| format!("[{n}]")).unwrap_or_default(),
+                    .map(|(idx, row)| ListRowModel {
+                        item_no: row.item_id,
+                        text: crate::hud::item_detail::list_name(items, row.item_id),
+                        count: String::new(),
+                        stack_mark: row
+                            .stack
+                            .then(|| crate::hud::item_detail::stack_size(items, row.item_id)),
                         is_cursor: idx == *cursor,
                         muted: false,
                         on_sale: false,
                     })
                     .collect();
-                model.detail = listings.get(*cursor).map(|l| l.item_id);
+                model.detail = rows.get(*cursor).map(|row| row.item_id);
             }
         }
         AhScreen::History { .. } => {
@@ -1540,6 +1560,7 @@ fn frame_model(
                     item_no: r.item_no,
                     text: crate::hud::menu::item_qty_label(&item_name(r.item_no), r.quantity),
                     count: String::new(),
+                    stack_mark: None,
                     is_cursor: idx == sel,
                     muted: false,
                     on_sale: false,
@@ -1615,6 +1636,7 @@ fn frame_model(
                                 s.quantity as u32,
                             ),
                             count: format!("{} G", group_digits(s.price)),
+                            stack_mark: None,
                             is_cursor: i == cursor,
                             muted: false,
                             on_sale: true,
@@ -1623,6 +1645,7 @@ fn frame_model(
                             item_no: 0,
                             text: String::new(),
                             count: String::new(),
+                            stack_mark: None,
                             is_cursor: i == cursor,
                             muted: true,
                             on_sale: false,
@@ -1746,7 +1769,13 @@ fn update_auction_screen(
         ),
     >,
     mut text_q: Query<
-        (&AhText, &mut Text, &mut TextColor, &mut BackgroundColor),
+        (
+            &AhText,
+            &mut Text,
+            &mut TextColor,
+            &mut BackgroundColor,
+            &mut Node,
+        ),
         (
             Without<AuctionScreenRoot>,
             Without<AhIcon>,
@@ -1781,9 +1810,10 @@ fn update_auction_screen(
     }
     // The dock and the question are surfaces of their own, so a closed
     // window hides them and clears their pointers here.
+    let items = icon_cache.table(&dat_root);
     let model = screen
         .active
-        .then(|| frame_model(&screen, &state.snapshot, &inv));
+        .then(|| frame_model(&screen, &state.snapshot, &inv, items.as_deref()));
     for (tag, mut node, list) in frame_q.iter_mut() {
         let model = model.as_ref();
         if let Some(mut list) = list {
@@ -1847,8 +1877,18 @@ fn update_auction_screen(
     }
 
     // Texts.
-    for (tag, mut text, mut color, mut bg) in text_q.iter_mut() {
+    for (tag, mut text, mut color, mut bg, mut node) in text_q.iter_mut() {
         let (want, want_color, want_bg) = text_value(tag.0, &model, &detail_name, &detail_rows);
+        if matches!(tag.0, Role::ListRowMark(_)) {
+            let display = if want.is_empty() {
+                Display::None
+            } else {
+                Display::Flex
+            };
+            if node.display != display {
+                node.display = display;
+            }
+        }
         if **text != want {
             **text = want;
         }
@@ -1887,9 +1927,20 @@ fn text_value(
     match role {
         Role::ListRowText(i) => match model.list.rows.get(i) {
             Some(r) if r.on_sale => plain(r.text.clone(), theme::GOOD),
+            Some(r) if r.stack_mark.is_some() => plain(r.text.clone(), STACK_ROW_NAME),
             Some(r) => plain(r.text.clone(), list_view::row_color(r.is_cursor, !r.muted)),
             None => plain(String::new(), theme::TEXT),
         },
+        Role::ListRowMark(i) => plain(
+            model
+                .list
+                .rows
+                .get(i)
+                .and_then(|r| r.stack_mark)
+                .map(|n| n.to_string())
+                .unwrap_or_default(),
+            theme::TEXT,
+        ),
         Role::ListRowCount(i) => match model.list.rows.get(i) {
             Some(r) => plain(r.count.clone(), theme::TEXT),
             None => plain(String::new(), theme::TEXT),
@@ -1977,7 +2028,7 @@ pub fn apply_hover(
 ) {
     let row = AhHotRow { region, slot };
     let row = &row;
-    let catalog_len = filtered_listings(screen, snap).len();
+    let catalog_len = catalog_rows(screen, snap).len();
     let sort_len = screen
         .browse_leaf_node()
         .map(|l| sort_rows(l.id).len())
@@ -2255,26 +2306,28 @@ mod tests {
     }
 
     #[test]
-    fn stock_counts_bracket_only_when_listed() {
-        let none = AhListingView {
-            item_id: 1,
-            singles_for_sale: 0,
-            stacks_for_sale: None,
-        };
-        assert_eq!(stock_count(&none), None);
-        let some = AhListingView {
-            item_id: 1,
-            singles_for_sale: 12,
-            stacks_for_sale: Some(2),
-        };
-        assert_eq!(stock_count(&some), Some(14));
-        assert!(!default_stack_form(&some));
-        let stacks_only = AhListingView {
-            item_id: 1,
-            singles_for_sale: 0,
-            stacks_for_sale: Some(3),
-        };
-        assert!(default_stack_form(&stacks_only));
+    fn a_stackable_listing_adds_a_stack_row_after_its_single_row() {
+        let mut snap = SceneSnapshot::default();
+        snap.auction.browse = Some(kuluu_snapshot::AhCatalogView {
+            listings: vec![
+                AhListingView {
+                    item_id: 610,
+                    singles_for_sale: 0,
+                    stacks_for_sale: Some(0),
+                },
+                AhListingView {
+                    item_id: 16482,
+                    singles_for_sale: 2,
+                    stacks_for_sale: None,
+                },
+            ],
+            ..Default::default()
+        });
+        let row = |item_id, stack| CatalogRow { item_id, stack };
+        assert_eq!(
+            catalog_rows(&AuctionScreenState::default(), &snap),
+            [row(610, false), row(610, true), row(16482, false)]
+        );
     }
 
     #[test]

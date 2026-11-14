@@ -20,7 +20,7 @@ use bevy::prelude::*;
 use bevy::ui::RelativeCursorPosition;
 use kuluu_snapshot::{SceneSnapshot, ShopItem, ShopSale};
 
-use crate::hud::bazaar_view::{group_digits, item_name};
+use crate::hud::bazaar_view::group_digits;
 use crate::hud::chrome::menu_frame;
 use crate::hud::delivery::current_gil;
 use crate::hud::detail_badges::DetailBadges;
@@ -731,13 +731,7 @@ pub(super) fn update_shop_panel_system(
 
     let table = icon_cache.table(&dat_root);
     // The list shows the item's short name, such as "Eye Drops".
-    let row_name = |row: &ShopRow| {
-        let short = table
-            .as_ref()
-            .and_then(|t| crate::hud::item_detail::lookup_static(t, row.item_no))
-            .map(|item| item.name);
-        item_name(row.item_no, short)
-    };
+    let row_name = |row: &ShopRow| crate::hud::item_detail::list_name(table.as_deref(), row.item_no);
     let enabled = |row: &ShopRow| match screen.mode {
         ShopMode::Buy => affordable(row, gil),
         ShopMode::Sell => row.sellable,

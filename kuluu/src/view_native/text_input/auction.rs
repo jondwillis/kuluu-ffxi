@@ -304,7 +304,7 @@ fn nav_vertical(
     up: bool,
 ) {
     let snap = &scene_state.snapshot;
-    let catalog_len = auction::filtered_listings(screen, snap).len();
+    let catalog_len = auction::catalog_rows(screen, snap).len();
     let sort_len = screen
         .browse_leaf_node()
         .map(|l| auction::sort_rows(l.id).len())
@@ -362,7 +362,7 @@ fn nav_horizontal(
 ) {
     use kuluu_render::hud::menu::page_cursor;
     let snap = &scene_state.snapshot;
-    let catalog_len = auction::filtered_listings(screen, snap).len();
+    let catalog_len = auction::catalog_rows(screen, snap).len();
     match &mut screen.screen {
         AhScreen::Catalog {
             cursor,
@@ -494,7 +494,7 @@ pub(super) fn auction_confirm(
     inv: &AuctionSellInventory,
     cmd_tx: &Sender<AgentCommand>,
 ) -> Option<InputMode> {
-    let snap_listings = auction::filtered_listings(screen, &scene_state.snapshot);
+    let catalog = auction::catalog_rows(screen, &scene_state.snapshot);
     match screen.screen.clone() {
         AhScreen::Root { cursor } => match cursor {
             0 => {
@@ -547,7 +547,7 @@ pub(super) fn auction_confirm(
             cursor,
             overlay: None,
         } => {
-            if snap_listings.get(cursor).is_some() {
+            if catalog.get(cursor).is_some() {
                 screen.screen = AhScreen::Catalog {
                     cursor,
                     overlay: Some(CatalogOverlay::ItemMenu { cursor: 0 }),
@@ -561,7 +561,7 @@ pub(super) fn auction_confirm(
                     cursor: menu_cursor,
                 }),
         } => {
-            let listing = snap_listings.get(cursor).copied()?;
+            let row = catalog.get(cursor).copied()?;
             screen.catalog_cursor = cursor;
             match menu_cursor {
                 0 => {
@@ -569,8 +569,8 @@ pub(super) fn auction_confirm(
                         cmd_tx,
                         scene_state,
                         AgentCommand::AhHistory {
-                            item_id: listing.item_id,
-                            stack: auction::default_stack_form(&listing),
+                            item_id: row.item_id,
+                            stack: row.stack,
                         },
                     );
                     screen.screen = AhScreen::History {
@@ -580,8 +580,8 @@ pub(super) fn auction_confirm(
                 1 => {
                     let gil = kuluu_render::hud::delivery::current_gil(&scene_state.snapshot);
                     screen.screen = AhScreen::BidPrice {
-                        item_no: listing.item_id,
-                        stack: auction::default_stack_form(&listing),
+                        item_no: row.item_id,
+                        stack: row.stack,
                         spinner: DigitSpinner::new(gil),
                     };
                 }
@@ -936,6 +936,44 @@ mod tests {
         assert!(matches!(screen.screen, AhScreen::Root { cursor: 0 }));
         assert!(matches!(cancel(&mut screen, &inv), Some(InputMode::World)));
         assert!(!screen.active, "Esc from the root closes the UI");
+    }
+
+    #[test]
+    fn a_stack_row_asks_for_stack_history_and_opens_a_stack_bid() {
+        let (mut screen, mut scene, inv, tx, mut rx) = fixture();
+        scene.snapshot.auction.browse = Some(kuluu_snapshot::AhCatalogView {
+            category: 0,
+            total: 1,
+            listings: vec![kuluu_snapshot::AhListingView {
+                item_id: 610,
+                singles_for_sale: 0,
+                stacks_for_sale: Some(0),
+            }],
+        });
+        for (cursor, stack) in [(0, false), (1, true)] {
+            let menu = |cursor| CatalogOverlay::ItemMenu { cursor };
+            screen.screen = AhScreen::Catalog {
+                cursor,
+                overlay: Some(menu(0)),
+            };
+            auction_confirm(&mut screen, &mut scene, &inv, &tx);
+            assert_eq!(
+                rx.try_recv().ok(),
+                Some(AgentCommand::AhHistory {
+                    item_id: 610,
+                    stack
+                })
+            );
+            screen.screen = AhScreen::Catalog {
+                cursor,
+                overlay: Some(menu(1)),
+            };
+            auction_confirm(&mut screen, &mut scene, &inv, &tx);
+            assert!(matches!(
+                screen.screen,
+                AhScreen::BidPrice { item_no: 610, stack: s, .. } if s == stack
+            ));
+        }
     }
 
     #[test]
