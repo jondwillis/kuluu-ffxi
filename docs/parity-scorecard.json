@@ -1954,10 +1954,31 @@
   },
   {
    "family": "unsurveyed",
-   "scenario": "Level Sync, alliance, treasure pool",
+   "scenario": "Party Leader menu rows and order",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Level Sync member window",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.26.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Level Sync in effect: log lines, status icon, restricted equipment",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.26",
-   "evidence": "none"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party; server did not accept the request"
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Alliance formation and alliance party lists",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party; needs a third account"
   },
   {
    "family": "unsurveyed",
