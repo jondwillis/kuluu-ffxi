@@ -2591,7 +2591,7 @@
   },
   {
    "family": "mog-house",
-   "scenario": "Equipment sets: store a set and equip it with /equipset",
+   "scenario": "Equipment sets: Change Name, Copy, Paste, Delete, Equip row, Style Lock and a gear-changing set",
    "status": "unverified",
    "bead": "kuluu-next-v3fs",
    "evidence": "none"
@@ -5619,6 +5619,34 @@
    "status": "unverified",
    "bead": "kuluu-next-f6s0.31",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh56 vs nat-sh56 Palborough Mines, Kuluu build 29e27e452c081f50; not driven"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equip. Set > Use Current: overwrite confirm with default No, then stored",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh57 vs nat-sh57, Kuluu build 29e27e452c081f50; pairs/es-f; Kuluu prints a 'not implemented' line"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equip. Set > Options keeps the set list visible",
+   "status": "different",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh57 vs nat-sh57, Kuluu build 29e27e452c081f50; pairs/es-e"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equip. Set > Edit after Use Current: icons for stored items, X for removed slots",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh57 vs nat-sh57, Kuluu build 29e27e452c081f50; ref-sh57/es-i.png"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "/equipset 1 with a stored set: no error line",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh57 vs nat-sh57, Kuluu build 29e27e452c081f50; pairs/es-k; Kuluu prints the command error"
   }
  ]
 }
