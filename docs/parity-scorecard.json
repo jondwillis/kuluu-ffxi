@@ -3459,10 +3459,10 @@
   },
   {
    "family": "vendor",
-   "scenario": "Vendor: buy and sell chat lines",
-   "status": "different",
-   "bead": "kuluu-next-pjdc",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-pjdc)"
+   "scenario": "Vendor: buy chat line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh20 and nat-sh20, 2026-11-13, November build"
   },
   {
    "family": "vendor",
@@ -4007,8 +4007,8 @@
    "family": "chat",
    "scenario": "Obtain lines: item name form and plural",
    "status": "different",
-   "bead": "kuluu-next-pjdc",
-   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-pjdc)"
+   "bead": "kuluu-next-vvao",
+   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-vvao)"
   },
   {
    "family": "craft",
@@ -4625,6 +4625,34 @@
    "status": "matched",
    "bead": null,
    "evidence": "Survey trials ref-sh19 and nat-sh19, 2026-11-13, November build"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor: sell chat line",
+   "status": "unverified",
+   "bead": "kuluu-next-vvao",
+   "evidence": "Survey trials ref-sh20 and nat-sh20, 2026-11-13, November build (kuluu-next-vvao)"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor: Buy / Cancel confirm menu",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh20 and nat-sh20, 2026-11-13, November build"
+  },
+  {
+   "family": "chat",
+   "scenario": "NPC speech lines carry the 'Name : ' prefix",
+   "status": "missing",
+   "bead": "kuluu-next-fl0l",
+   "evidence": "Survey trials ref-sh20 and nat-sh20, 2026-11-13, November build (kuluu-next-fl0l)"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Current Gil box: coin icon and amount alignment",
+   "status": "different",
+   "bead": "kuluu-next-zdd.46",
+   "evidence": "Survey trials ref-sh20 and nat-sh20, 2026-11-13, November build (kuluu-next-zdd.46)"
   }
  ]
 }
