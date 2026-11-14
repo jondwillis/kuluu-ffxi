@@ -316,6 +316,23 @@ pub const KNOWN_CLIENTS: &[KnownClient] = &[
         // This executable has no independently qualified offhand rule yet.
         offhand_model_rule: None,
     },
+    // retail-2026-10 patched to the 2026-11-02 release; measured in place on
+    // build/game-installs/30261102_0 (kuluu-next-g7j8.4).
+    KnownClient {
+        name: "retail-2026-11",
+        ffximain_sha256: "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+        unpacked_text: Some(UnpackedText {
+            sha256: "eac3ab436626b7f3930649e21e9f3b5495dbd971d839690872532e16717db993",
+            virtual_size: 0x0032_8C2E,
+            pol1_stub_rva: 0x00BE_68C0,
+        }),
+        patch_version: Some("30261102_0"),
+        ledger: LedgerExpectation::Present(ContentLedger::PatchTxt),
+        item_layout: ItemBlockLayout::Retail2026,
+        retail: true,
+        // This executable has no independently qualified offhand rule yet.
+        offhand_model_rule: None,
+    },
     // Square Enix retail PlayOnline install (polboot.exe + patch.txt, no
     // patch.cfg stamp): the developer's Phoenix bundle, measured in place.
     KnownClient {

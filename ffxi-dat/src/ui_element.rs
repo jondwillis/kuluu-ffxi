@@ -613,6 +613,7 @@ mod tests {
             ("horizonxi-2023", 2433),
             ("retail-2026-09", 2464),
             ("retail-2026-10", 2464),
+            ("retail-2026-11", 2524),
         ];
         const FRAMESUS_ZERO_SOURCE_QUADS: usize = 163;
 
