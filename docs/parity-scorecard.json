@@ -2584,10 +2584,10 @@
   },
   {
    "family": "mog-house",
-   "scenario": "Furnishing placement, planting, Mog Locker, exit menu",
+   "scenario": "Furniture placement, planting, Open Mog, exit menu",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.24",
-   "evidence": "none"
+   "evidence": "none; Layout and Gardening entry have their own rows (kuluu-next-f6s0.24)"
   },
   {
    "family": "mog-house",
@@ -5024,6 +5024,34 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.24.2",
    "evidence": "Survey trials ref-sh42 and nat-sh42, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; sheet job (kuluu-next-f6s0.24.2)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House > Delivery Box: Receive/Send menu and help",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.2",
+   "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r1 (kuluu-next-f6s0.24.2)"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House > Gardening: opens the Mog Safe furnishing list",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r3"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House > Layout: top-down view, menu rows, help and Moogle line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r4"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House > Layout: camera height and hidden compass",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.2",
+   "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r4 (kuluu-next-f6s0.24.2)"
   }
  ]
 }
