@@ -5853,10 +5853,24 @@
   },
   {
    "family": "status",
-   "scenario": "Merit Mode Switch, Master Levels and Trust Ascension pages",
+   "scenario": "Merit Mode Switch menu: EXP and Limit Points rows",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh64 vs nat-sh64, Kuluu build 29e27e452c081f50, SMN99"
+  },
+  {
+   "family": "status",
+   "scenario": "Master Levels row dim state without the unlock",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.23",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh64 vs nat-sh64, Kuluu build 29e27e452c081f50, SMN99"
+  },
+  {
+   "family": "status",
+   "scenario": "Master Levels and Trust Ascension pages with the unlocks",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.23",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; not driven"
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh64 vs nat-sh64, Kuluu build 29e27e452c081f50, SMN99; no fixture"
   }
  ]
 }
