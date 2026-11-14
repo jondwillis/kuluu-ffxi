@@ -2960,13 +2960,13 @@ const ERROR_EQUIPMENT_UNCHANGED: u16 = 142;
 fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
     let parts = split_command_args(ctx.rest);
     let [slot_word, name] = parts.as_slice() else {
-        return command_error(ctx);
+        return equip_command_error(ctx);
     };
     let Some(&(_, equip_slot)) = EQUIP_SLOT_WORDS
         .iter()
         .find(|(word, _)| word.eq_ignore_ascii_case(slot_word))
     else {
-        return command_error(ctx);
+        return equip_command_error(ctx);
     };
     let Some(gear) = ctx.facts.gear else {
         return SILENT;
@@ -3009,6 +3009,22 @@ fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
         },
         feedback: CommandFeedback::game_message(MessageResource::Notices, NOTICE_EQUIPMENT_CHANGED),
     }
+}
+
+/// Unlike the other commands, the reference echoes a failed `/equip` line
+/// with the character name in place of `<me>`
+/// (docs/equip-command-observations.json). Without a known name the line
+/// stays as typed.
+fn equip_command_error(ctx: &SlashCtx) -> SlashOutcome {
+    let self_name = ctx
+        .self_char_id
+        .and_then(|id| ctx.entities.iter().find(|e| e.id == id))
+        .and_then(|e| e.name.as_deref());
+    let echo = match self_name {
+        Some(name) => ctx.line.replace(SELF_TARGET_TOKEN, name),
+        None => ctx.line.to_owned(),
+    };
+    SlashOutcome::Feedback(CommandFeedback::CommandError { echo })
 }
 
 fn parse_bank(rest: &str) -> SlashOutcome {
@@ -4665,14 +4681,15 @@ mod tests {
 
     #[test]
     fn equip_with_an_unknown_slot_or_a_third_word_is_a_command_error() {
-        for line in [
-            "/equip foo \"Hume Tunic\"",
-            "/equip legs Hume Slacks",
-            "/equip body \"Hume Tunic\" <me>",
-        ] {
+        for line in ["/equip foo \"Hume Tunic\"", "/equip legs Hume Slacks"] {
             let got = parse_equipping(line);
             assert!(is_command_error(&got, line), "{line}: {got:?}");
         }
+        let got = parse_equipping("/equip body \"Hume Tunic\" <me>");
+        assert!(
+            is_command_error(&got, "/equip body \"Hume Tunic\" Self"),
+            "the echo names the character: {got:?}"
+        );
     }
 
     fn parse_knowing(line: &str, spells_known: Option<&[u16]>) -> SlashOutcome {

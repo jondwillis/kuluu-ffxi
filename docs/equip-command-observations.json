@@ -155,7 +155,7 @@
     "trial": "native-v231-equip in artifacts/nameplate-size-20261110, Minimum graphics, 30 FPS; the body slot was emptied first through the agent channel",
     "matched": "All fourteen lines print the same text in the same colours, or nothing, as the reference. The Hume Tunic is worn after the first line (server row and model).",
     "different": [
-      "The command error echo keeps '<me>' as typed; the reference prints the character name in its place."
+      "The command error echo kept '<me>' as typed; the reference prints the character name in its place. The native client now substitutes the name (unit test only; not yet rechecked live)."
     ]
   }
 }
