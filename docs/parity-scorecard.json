@@ -5440,10 +5440,10 @@
   },
   {
    "family": "world-render",
-   "scenario": "Switch-operated lifts and the up ride",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.31",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; not driven"
+   "scenario": "Switch-operated lift: deck position at rest and travel direction",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.5",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh56 vs nat-sh56 Palborough Mines, Kuluu build 29e27e452c081f50; pairs/pl-b, pl-i"
   },
   {
    "family": "world-render",
@@ -5598,6 +5598,27 @@
    "status": "unverified",
    "bead": "kuluu-next-f6s0.20",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh55 vs nat-sh55, Kuluu build 29e27e452c081f50; one sample: reference picked the Home Point, Kuluu the player"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lever: 'Pull lever?' Yes / No prompt text",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh56 vs nat-sh56 Palborough Mines, Kuluu build 29e27e452c081f50; pairs/pl-e, nat-sh56/pl-f.png"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lever: Enter starts the event without an action menu; no HP bar",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.6",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh56 vs nat-sh56 Palborough Mines, Kuluu build 29e27e452c081f50; pairs/pl-e"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift: ride up, and the Davoi and Fort Ghelsba lifts",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh56 vs nat-sh56 Palborough Mines, Kuluu build 29e27e452c081f50; not driven"
   }
  ]
 }
