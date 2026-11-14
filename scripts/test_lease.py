@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import os
+import socket
 import sys
 import tempfile
 import unittest
@@ -55,6 +56,51 @@ class LeaseTest(unittest.TestCase):
         code, out, _ = self.run_lease("acquire", "--pool", "pair", "--owner", "two")
         second = json.loads(out)
         self.assertFalse({a["account"] for a in first} & {a["account"] for a in second})
+
+    def listening_port(self):
+        server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        server.bind(("127.0.0.1", 0))
+        server.listen()
+        self.addCleanup(server.close)
+        return server, server.getsockname()[1]
+
+    def test_port_lease_waits_for_a_busy_port(self):
+        server, port = self.listening_port()
+        code, _, err = self.run_lease("acquire", f"reference-port:{port}", "--owner", "one")
+        self.assertEqual(code, lease.EXIT_HELD)
+        self.assertIn("port still in use", err)
+        server.close()
+        self.assertEqual(self.run_lease("acquire", f"reference-port:{port}", "--owner", "one")[0], 0)
+
+    def test_holder_renews_a_port_lease_while_its_process_runs(self):
+        _, port = self.listening_port()
+        with mock.patch.object(lease, "port_free", return_value=True):
+            self.run_lease("acquire", f"reference-port:{port}", "--owner", "one")
+        self.assertEqual(self.run_lease("acquire", f"reference-port:{port}", "--owner", "one")[0], 0)
+
+    def test_non_port_resources_skip_the_probe(self):
+        self.assertIsNone(lease.port_of("server-clock"))
+        self.assertIsNone(lease.port_of("account:svref1111"))
+        self.assertEqual(lease.port_of("reference-port:54391"), 54391)
+
+    def test_clear_refuses_other_owners_and_non_reference_processes(self):
+        _, port = self.listening_port()
+        with mock.patch.object(lease, "port_free", return_value=True):
+            self.run_lease("acquire", f"reference-port:{port}", "--owner", "one")
+        code, _, err = self.run_lease("clear", f"reference-port:{port}", "--owner", "two", "--yes")
+        self.assertEqual(code, lease.EXIT_HELD)
+        self.assertIn("held by one", err)
+        code, _, err = self.run_lease("clear", f"reference-port:{port}", "--owner", "one", "--yes")
+        self.assertEqual(code, lease.EXIT_HELD)
+        self.assertIn("non-reference process", err)
+
+    def test_clear_rejects_other_resource_kinds(self):
+        self.assertEqual(self.run_lease("clear", "server-clock", "--owner", "one")[0], 2)
+
+    def test_reference_executable_shape(self):
+        app = lease.ROOT / "build/reference-november/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI"
+        self.assertTrue(lease.is_reference_executable(str(app)))
+        self.assertFalse(lease.is_reference_executable("/usr/bin/python3"))
 
     def test_duration_parser(self):
         self.assertEqual(lease.seconds("30m"), 1800)

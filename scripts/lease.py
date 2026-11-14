@@ -17,6 +17,7 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import socket
 import subprocess
 import sys
@@ -27,6 +28,8 @@ REGISTRY = ROOT / "docs/trial-characters.json"
 DURATION = re.compile(r"(\d+)([smhd])\Z")
 UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
 EXIT_HELD = 3
+PORT_RESOURCE = re.compile(r"(?:^|-)port:(\d+)\Z")
+REFERENCE_APP = "Final Fantasy XI.app"
 
 
 def lease_dir():
@@ -115,6 +118,47 @@ def holder_text(state, resources):
     return "\n".join(lines)
 
 
+def port_of(resource):
+    match = PORT_RESOURCE.search(resource)
+    return int(match.group(1)) if match else None
+
+
+def port_free(port):
+    """True when a fresh listener could bind the loopback port now.
+
+    SO_REUSEADDR stays off so a closing socket still counts as busy. The
+    reference control server fails with "address already in use" in that window.
+    """
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        try:
+            probe.bind(("127.0.0.1", port))
+        except OSError:
+            return False
+    return True
+
+
+def listeners(port):
+    """Return (pid, executable) for each process listening on the TCP port."""
+    pids = subprocess.run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"],
+                          capture_output=True, text=True).stdout.split()
+    found = []
+    for pid in dict.fromkeys(pids):
+        exe = subprocess.run(["lsof", "-nP", "-a", "-p", pid, "-d", "txt", "-Fn"],
+                             capture_output=True, text=True).stdout
+        path = next((line[1:] for line in exe.splitlines() if line.startswith("n")), "")
+        found.append((int(pid), path))
+    return found
+
+
+def describe(procs):
+    return ", ".join(f"PID {pid} ({Path(path).name or 'unknown'})" for pid, path in procs)
+
+
+def is_reference_executable(path):
+    resolved = Path(path).resolve()
+    return resolved.is_relative_to(ROOT) and REFERENCE_APP in resolved.parts
+
+
 def acquire(args):
     with locked_state(lease_dir()) as state:
         if args.pool:
@@ -129,12 +173,22 @@ def acquire(args):
             print(holder_text(state, [a["resource"] for g in pool_candidates(args.pool) for a in g]),
                   file=sys.stderr)
             return EXIT_HELD
+        busy = []
         for resource in args.resources:
-            if free_for(state, resource, args.owner):
-                grant(state, [resource], args.owner, args.ttl, args.note)
-                print(resource)
-                return 0
-        print(holder_text(state, args.resources), file=sys.stderr)
+            if not free_for(state, resource, args.owner):
+                continue
+            port = port_of(resource)
+            renewing = state.get(resource, {}).get("owner") == args.owner
+            if port is not None and not renewing and not port_free(port):
+                busy.append(f"{resource}: port still in use by {describe(listeners(port)) or 'a closing socket'}")
+                continue
+            grant(state, [resource], args.owner, args.ttl, args.note)
+            print(resource)
+            return 0
+        print("\n".join(filter(None, [holder_text(state, args.resources)] + busy)), file=sys.stderr)
+        if busy:
+            print("Wait for the port to settle, or free it with `lease.py clear` if its process is stale.",
+                  file=sys.stderr)
         return EXIT_HELD
 
 
@@ -151,6 +205,42 @@ def release(args):
                 return EXIT_HELD
             del state[name]
             print(f"released {name}")
+    return 0
+
+
+def clear(args):
+    """Terminate a stale reference process that still holds a leased control port."""
+    port = port_of(args.resource)
+    if port is None or not args.resource.startswith("reference-port:"):
+        print("clear supports reference-port:<port> resources only", file=sys.stderr)
+        return 2
+    with locked_state(lease_dir()) as state:
+        lease = state.get(args.resource)
+        if lease and lease["owner"] != args.owner and not args.force:
+            print(f"{args.resource}: held by {lease['owner']}; its process may be live. "
+                  "Use --force only when that session is gone.", file=sys.stderr)
+            return EXIT_HELD
+    procs = listeners(port)
+    if not procs:
+        print(f"port {port} has no listener" + ("" if port_free(port) else "; a closing socket will settle"))
+        return 0
+    foreign = [(pid, path) for pid, path in procs if not is_reference_executable(path)]
+    if foreign:
+        print(f"refusing: port {port} is held by a non-reference process: {describe(foreign)}", file=sys.stderr)
+        return EXIT_HELD
+    if not args.yes:
+        print(f"would terminate {describe(procs)} on port {port}; re-run with --yes")
+        return 0
+    for pid, _ in procs:
+        os.kill(pid, signal.SIGKILL if args.kill else signal.SIGTERM)
+    deadline = time.time() + args.wait
+    while time.time() < deadline and not port_free(port):
+        time.sleep(0.5)
+    if not port_free(port):
+        print(f"port {port} still busy after {args.wait}s; re-run with --kill", file=sys.stderr)
+        return EXIT_HELD
+    print(f"cleared port {port}. A forced exit can leave the account logged in on the server "
+          "until timeout; record the clear in Beads.")
     return 0
 
 
@@ -199,6 +289,15 @@ def main(argv=None):
     owned(p)
     p.set_defaults(handler=release)
 
+    p = sub.add_parser("clear", help="Terminate a stale reference process holding a control port.")
+    p.add_argument("resource", help="reference-port:<port>")
+    p.add_argument("--yes", action="store_true", help="Terminate; without it, only show what would happen.")
+    p.add_argument("--kill", action="store_true", help="Send SIGKILL instead of SIGTERM.")
+    p.add_argument("--wait", type=float, default=15, help="Seconds to wait for the port to free.")
+    p.add_argument("--force", action="store_true", help="Clear even though another owner holds the lease.")
+    owned(p)
+    p.set_defaults(handler=clear)
+
     p = sub.add_parser("renew", help="Extend your leases.")
     p.add_argument("resources", nargs="+")
     p.add_argument("--ttl", type=seconds, default=seconds("2h"))
@@ -212,7 +311,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "acquire" and not (args.resources or args.pool):
         parser.error("acquire needs resources or --pool")
-    if args.command in {"acquire", "release", "renew"} and not args.owner:
+    if args.command in {"acquire", "release", "renew", "clear"} and not args.owner:
         parser.error("set --owner or BEADS_ACTOR")
     return args.handler(args)
 

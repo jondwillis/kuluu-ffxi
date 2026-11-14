@@ -68,7 +68,11 @@ Record fixture changes in Beads memories. The registry holds identities only.
 ### Shared resources
 
 - Trial accounts: one active client per account per server. Different characters on one account do not isolate sessions.
-- Reference control port: no owner check. Lease `reference-port:<port>` before driving a reference.
+- Reference control port: no owner check. Lease `reference-port:<port>` before you launch or drive a reference.
+  Acquiring it also tests the real port. It fails while a previous reference still holds the port, which takes about 60 s after exit.
+  Wait and retry, or try another port. To end a stale reference you own, run `lease.py clear reference-port:<port>`.
+  Without `--yes` it only shows the process. It ends only reference executables, and never one under another owner's live lease.
+  Record each clear in Beads; a forced exit can leave the account logged in on the server until timeout.
 - Trial server clock: `!addtime` shifts time for every session. Lease `server-clock`, restore `!addtime 0`, and note it in Beads.
 - Build directories: build into `target/idx-$BEADS_ACTOR`, from a private worktree when the shared tree is unstable.
   Never rebuild a target directory while a client runs from it. Launch with `scripts/run-client.py --executable`.
