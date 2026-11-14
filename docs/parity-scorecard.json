@@ -7998,6 +7998,24 @@
    "evidence": "ref-sh97/nat-sh97 pairs/eg-b.png, eg-c.jpg",
    "reason_class": "needs-fix",
    "reason": "Kuluu does nothing at about 15 yalms; no deliberate choice is recorded."
+  },
+  {
+   "family": "combat",
+   "scenario": "Another player's engaged stance at a distance from the mob",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.6",
+   "evidence": "ref-sh99/nat-sh98 pairs/eg-d.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the engaged player idle; no deliberate choice is recorded."
+  },
+  {
+   "family": "targeting",
+   "scenario": "/targetnpc first choice",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.1",
+   "evidence": "ref-sh80, ref-sh99 scenes",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu picks the nearest creature; the reference picked a farther one near the view centre in two scenes."
   }
  ]
 }
