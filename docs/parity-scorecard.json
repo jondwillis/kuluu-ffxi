@@ -3397,9 +3397,9 @@
   {
    "family": "vendor",
    "scenario": "Vendor Buy list: item names and prices",
-   "status": "different",
-   "bead": "kuluu-next-sir4",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-sir4)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey re-trial ref-sh25 and nat-sh25, 2026-11-13, November build, Kuluu build fdc14906, Lucretia; pairs v7 and v8"
   },
   {
    "family": "vendor",
@@ -3425,16 +3425,16 @@
   {
    "family": "vendor",
    "scenario": "Vendor quantity control: keys, maximum and visuals",
-   "status": "different",
-   "bead": "kuluu-next-ckho",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-ckho)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey re-trial ref-sh25 and nat-sh25, 2026-11-13, November build, Kuluu build fdc14906, Lucretia; pairs v7 and v8"
   },
   {
    "family": "vendor",
    "scenario": "Vendor Buy confirmation menu",
-   "status": "different",
-   "bead": "kuluu-next-ckho",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-ckho)"
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey re-trial ref-sh25 and nat-sh25, 2026-11-13, November build, Kuluu build fdc14906, Lucretia; pairs v7 and v8"
   },
   {
    "family": "vendor",
@@ -4807,6 +4807,13 @@
    "status": "unverified",
    "bead": "kuluu-next-f6s0.30.2",
    "evidence": "Reference only: ref-sh24, 2026-11-13, sheet ferry; Kuluu cannot enter the ferry zone (kuluu-next-f6s0.30.2)"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equip with an item that is already equipped prints nothing",
+   "status": "different",
+   "bead": "kuluu-next-2td1",
+   "evidence": "Survey trials ref-sh25 and nat-sh25, 2026-11-13; sheet q24 (kuluu-next-2td1)"
   }
  ]
 }
