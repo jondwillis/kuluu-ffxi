@@ -5052,6 +5052,20 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.24.2",
    "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r4 (kuluu-next-f6s0.24.2)"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera moves close when a wall is directly behind the character",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh44 and nat-sh44, 2026-11-13, November build, Fort Ghelsba; pair e1"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Fort Ghelsba ambient brightness at dawn",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "Survey trials ref-sh44 and nat-sh44, 2026-11-13, November build, Fort Ghelsba; sheet elev2 (kuluu-next-f6s0.31)"
   }
  ]
 }
