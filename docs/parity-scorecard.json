@@ -3311,11 +3311,11 @@
    "evidence": "none"
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Walk, run, auto-run and turn keys",
+   "family": "movement",
+   "scenario": "Walk toggle and turn keys",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.31",
-   "evidence": "none"
+   "evidence": "none (kuluu-next-f6s0.31)"
   },
   {
    "family": "world-render",
@@ -4898,6 +4898,20 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.31.2",
    "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; pair d2 (kuluu-next-f6s0.31.2)"
+  },
+  {
+   "family": "movement",
+   "scenario": "Plain R key with no menu open",
+   "status": "different",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "Survey trials ref-sh29b and nat-sh29, 2026-11-13, November build, West Ronfaure; pair a2; Kuluu auto-runs, the reference does nothing (kuluu-next-6vlq)"
+  },
+  {
+   "family": "zone",
+   "scenario": "GM !zone to West Ronfaure: character stays in the zone",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Survey trials ref-sh29b and nat-sh29, 2026-11-13, November build, West Ronfaure; pair r1"
   }
  ]
 }
