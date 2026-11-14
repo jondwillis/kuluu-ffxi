@@ -2591,7 +2591,7 @@
   },
   {
    "family": "mog-house",
-   "scenario": "Equipment sets",
+   "scenario": "Equipment sets: store a set and equip it with /equipset",
    "status": "unverified",
    "bead": "kuluu-next-v3fs",
    "evidence": "none"
@@ -3312,7 +3312,7 @@
   },
   {
    "family": "movement",
-   "scenario": "Walk toggle and turn keys",
+   "scenario": "Walk toggle",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.31",
    "evidence": "none (kuluu-next-f6s0.31)"
@@ -4544,7 +4544,7 @@
   },
   {
    "family": "map",
-   "scenario": "Map: place, rename and delete a marker",
+   "scenario": "Map: marker name text entry and Change Name",
    "status": "unverified",
    "bead": "kuluu-next-7m8.20.1",
    "evidence": "none"
@@ -5353,6 +5353,62 @@
    "status": "matched",
    "bead": null,
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; nat-tt1/00-world.png; credentials prefilled, Enter signs in"
+  },
+  {
+   "family": "movement",
+   "scenario": "W: run forward distance in 1 s and 1.5 s",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; state positions 2.56 vs 2.42; outdoors 7.3 both"
+  },
+  {
+   "family": "movement",
+   "scenario": "A and D: camera-relative arc run",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; D 1 s (4.48,-2.29) vs (4.35,-1.93); A 0.3 s symmetric"
+  },
+  {
+   "family": "movement",
+   "scenario": "Q and E: turn in place rate",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; 192.7 deg in 2 s in both"
+  },
+  {
+   "family": "movement",
+   "scenario": "Placed furniture blocks movement in the Mog House",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; A 1 s: x -3.05 reference vs -4.36 Kuluu"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: empty slot submenu Mark (dim) / Markers / Change Name",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.20.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; ref-sh50/mp-c.png; Kuluu opens a name prompt"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: placement cursor, Enter fixes the marker, then name entry",
+   "status": "different",
+   "bead": "kuluu-next-7m8.20.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; ref-sh50/mp-h, mp-i vs nat-sh50/mp-o"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: set slot submenu Check / Delete / Change Name; Check centres; Delete has no confirm",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.20.1",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; ref-sh50/mp-k, mp-l, mp-m"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equipset 1 with no set stored: echo and command error line",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; pairs/eq-a"
   }
  ]
 }
