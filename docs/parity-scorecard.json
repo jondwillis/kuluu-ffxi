@@ -1845,7 +1845,7 @@
    "bead": "kuluu-next-8gw8",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "User decision 2026-11-14: match the reference; Engaged row and Locked label become an enhancement plugin only."
+   "reason": "Match the reference: keep the Locked tag (reference shows it, ref-sh96); remove only Kuluu's Engaged row."
   },
   {
    "family": "combat",
@@ -2943,11 +2943,9 @@
   {
    "family": "combat",
    "scenario": "HUD panels while engaged: self gauge",
-   "status": "different",
+   "status": "unverified",
    "bead": "kuluu-next-gs5u",
-   "evidence": "Survey trials ref-n1 and nat-o1, 2026-11-11 (kuluu-next-f6s0.19 comments) (kuluu-next-gs5u)",
-   "reason_class": "undecided",
-   "reason": "Bead gs5u calls the self gauge an enhancement, but its later trial shows the reference draws one when engaged; decide keep, move or match."
+   "evidence": "ref-sh96 pairs/eg-a.png: the reference draws the engaged gauge; Kuluu gauge not captured in the same run, so placement is not yet compared"
   },
   {
    "family": "mog-house",
@@ -3765,11 +3763,9 @@
   {
    "family": "npc",
    "scenario": "Home Point crystal drawn see-through with a glow",
-   "status": "different",
-   "bead": "kuluu-next-g625",
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "reason_class": "undecided",
-   "reason": "Bead g625 is an observation task; whether the translucent crystal base is a defect or an acceptable rendering choice is not decided."
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh92/nat-sh92 pairs/wp-after.png: both draw a translucent blue crystal with a glowing base effect; Kuluu sparkles slightly brighter"
   },
   {
    "family": "npc",
@@ -3868,7 +3864,7 @@
    "bead": "kuluu-next-8gw8",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "User decision 2026-11-14: match the reference; Engaged row and Locked label become an enhancement plugin only."
+   "reason": "Match the reference: keep the Locked tag (reference shows it, ref-sh96); remove only Kuluu's Engaged row."
   },
   {
    "family": "combat",
@@ -6594,11 +6590,9 @@
   {
    "family": "world-render",
    "scenario": "Home point crystal translucency and base effect",
-   "status": "different",
-   "bead": "kuluu-next-g625",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-k",
-   "reason_class": "undecided",
-   "reason": "Bead g625 is an observation task; whether the translucent crystal base is a defect or an acceptable rendering choice is not decided."
+   "status": "matched",
+   "bead": "",
+   "evidence": "ref-sh92/nat-sh92 pairs/wp-after.png: both draw a translucent blue crystal with a glowing base effect; Kuluu sparkles slightly brighter"
   },
   {
    "family": "combat",
