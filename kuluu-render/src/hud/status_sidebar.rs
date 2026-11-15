@@ -240,7 +240,17 @@ fn spawn_status_sidebar(mut commands: Commands) {
                     style::spawn_title(row, (), "Status");
                 });
                 text(panel, StatusSidebarText::Name, "");
-                text(panel, StatusSidebarText::Job, "");
+                // The reference fits "Lv99 White Mage" on one line of the
+                // panel width; the narrow proportional menu face does too,
+                // where the monospaced HUD face wraps it.
+                panel.spawn((
+                    StatusSidebarText::Job,
+                    Text::new(""),
+                    style::text_font(TEXT_SIZE),
+                    TextColor(theme::TEXT),
+                    style::text_outline(),
+                    super::typography::MenuLabelFace,
+                ));
                 // The reference leaves one empty line above the item level.
                 panel.spawn(Node {
                     height: TEXT_SIZE.val(),
@@ -485,6 +495,17 @@ mod tests {
             .find(|(role, _)| **role == StatusSidebarText::Exp)
             .map(|(_, text)| text.0.clone());
         assert_eq!(exp.as_deref(), Some("280"));
+        let narrow: Vec<StatusSidebarText> = app
+            .world_mut()
+            .query_filtered::<&StatusSidebarText, With<super::super::typography::MenuLabelFace>>()
+            .iter(app.world())
+            .copied()
+            .collect();
+        assert_eq!(
+            narrow,
+            [StatusSidebarText::Job],
+            "only the job line is narrow"
+        );
 
         stack.push(MenuKind::Currencies { page: 1 });
         app.insert_resource(InputMode::Menu(stack));
