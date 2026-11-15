@@ -8642,12 +8642,26 @@
   {
    "family": "status",
    "scenario": "Status sidebar: main and support job lines and level",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-u0c9",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-d",
+   "evidence": "artifacts/parity-survey-61fc/w15/notes.md (pairs/st1.png, st1-crops.png)",
+   "reason": "Both clients show name, 'Lv99 Scholar', 'Lv49 White Mage', ILv ---/ Su 0, same HP/MP/attributes and 'Level 99' (SCH99/WHM49). Kuluu binary kuluu-1642."
+  },
+  {
+   "family": "status",
+   "scenario": "Status sidebar: main job line and Level number are blue",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.9",
+   "evidence": "artifacts/parity-survey-61fc/w15/pairs/st1-crops.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-u0c9 records it as a defect: Status sidebar shows 'Lv 0 None' and 'Level 0' for a Blue Mage....",
-   "identity": "november"
+   "reason": "Reference draws 'Lv99 Scholar' and 'Level 99' blue; Kuluu draws them white."
+  },
+  {
+   "family": "status",
+   "scenario": "Status sidebar: each job line fits on one line",
+   "status": "matched",
+   "bead": "kuluu-next-ucg3.5",
+   "evidence": "artifacts/ucg3.5/ (implement session, Kuluu 1be93bf1 on game 30261102_0, against the reference one-line frame of 2026-11-14; kuluu-next-ucg3.5 close reason). Not re-run by the survey: its binary kuluu-1642 predates the fix (artifacts/parity-survey-61fc/w15/notes.md)."
   },
   {
    "family": "chat-log",
@@ -10844,11 +10858,10 @@
    "family": "status",
    "scenario": "Status rows Merit Points and Job Points active at level 99",
    "status": "different",
-   "bead": "kuluu-next-u0c9",
-   "evidence": "ref-sh88/nat-sh88 pairs/tr-a.png, tr-b.png, tr-c.png",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "artifacts/parity-survey-61fc/w15/pairs/st1.png, mp2.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-u0c9 records it as a defect: Status sidebar shows 'Lv 0 None' and 'Level 0' for a Blue Mage....",
-   "identity": "november"
+   "reason": "Reference rows are active and Enter on Merit Points opens Categories / Mode Switch; Kuluu rows stay dim (static enabled:false in STATUS_ENTRIES) and Enter does nothing, even with the job state now correct (u0c9 closed)."
   },
   {
    "family": "status",
