@@ -1,0 +1,127 @@
+{
+  "scope": "Reference witness and Kuluu wire publication for four item uses. Capture collection alone does not establish rendered parity.",
+  "reason_class": "undecided",
+  "reference": {
+    "commit": "128034859f2465bf0c1cd0873df624cb9d85e738",
+    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+    "game_build": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "Baseline; live FX readback matched; 1280x720, frame divisor 2, requested 30 FPS.",
+    "overlays": "Empty texture and DAT overrides; bundled textures disabled. Client log reports zero replacements and no ROM or sound overlays.",
+    "addons": "Empty addons.cfg; built-in control was loaded.",
+    "font": "Host source identifies installed ROM/0/1.DAT as the game font source; its SHA256 is b3ecf0e59b9da9aa27f01bd9a2cb2aa8bf163a849506d9a30a60dff134666483. The sign-in host can substitute pack fonts, but no replacement pack was configured. No retail or glyph-level equivalence is claimed.",
+    "controller": "No virtual gamepad was attached. This trial omitted the Nat11 controller-registry seed."
+  },
+  "kuluu_peer": {
+    "binary_sha256": "216e137f676063a6cef7078af80d5858fc0e1582c9fb0c664da7f404c373b485",
+    "source_commit": "d71d3afd6191e1ae224590368650fb221af16a3a",
+    "frozen_source_manifest_sha256": "f46eabd5b96e0cf0a8fe073224e36d4bc74c1a06650336617f77f82bbd5d286c",
+    "character_id": 10,
+    "scope": "C5c build with additional frozen source changes identified by the manifest."
+  },
+  "fixture": {
+    "reference_character_id": 7,
+    "reference_job": "SCH99/WHM49",
+    "reference_appearance": "Hume male, hair 0, eight blank model parts.",
+    "reference_position": "Zone 100; live coordinates x -264.5, y 4.45, z -29.9152.",
+    "kuluu_position": "Zone 100; reference-side live publication x -259.98, y 0.45, z -29.7513.",
+    "visual_gate": "Both full bodies were visible and idle with clear ground. Actor 10 was smaller and front/side in the reference view.",
+    "reference_inventory": "Added one Potion 4112 in slot 7 and one Apple Pie 4413 in slot 8. Live publication confirmed both before use and empty slots after use.",
+    "potion_hp": "Fresh reference publication after setter: 1296/1356. Passive regeneration continued.",
+    "evidence": "artifacts/nat12-ref-dd85/proof-manifest.json"
+  },
+  "input_and_order": {
+    "case_order": [
+      "k-potion",
+      "r-potion2",
+      "r-pie",
+      "k-pie"
+    ],
+    "failed_attempt": "The initial r-potion key sequence did not open chat or consume the item. Its concurrent screenshot request collided with the continuous capture. It is nonacceptance.",
+    "successful_reference_uses": "After capture was armed, each own item used xi.chat.run(command,1). This is the documented reference command adapter, not keyboard-text fidelity.",
+    "coordination": "Each paired Kuluu capture started before its phase ARM. Kuluu uses waited for the reference start receipt."
+  },
+  "packet_contract": {
+    "reference_packet_observation": "Each phase recorded category 9 start, parameter 1953063267, and first value equal to its item ID. Category 5 finish carried that item ID.",
+    "kuluu_decoded_wire": "Kuluu action_started publication decoded the received category 5 animation as 30 for Potion and 26 for Apple Pie, for both actor IDs. This is Kuluu interpretation of the wire, not a reference getter.",
+    "extracted_publications": "artifacts/nat12-ref-dd85/kuluu-event-extract.json",
+    "extract_sha256": "db6cc61b918a06173ff19dcdc8b0374736a3264a83d6c6d8e83c220fe1c659d0"
+  },
+  "clock_and_limits": "Reference packet callbacks and frame request/completion brackets share xi.clock. A frame belongs to its bracket; exact GPU presentation time is unknown. The r-pie maximum request gap was 0.121 seconds. These records do not determine landmark parity or tail equivalence.",
+  "cases": [
+    {
+      "phase": "k-potion",
+      "actor": 10,
+      "item": 4112,
+      "item_start_at": "1288522.071862000",
+      "item_finish_at": 1288523.336469,
+      "frame_count": 475,
+      "maximum_request_gap_seconds": 0.035338,
+      "all_readbacks_successful": true,
+      "capture_serials_strictly_advance": true,
+      "summary": "artifacts/nat12-ref-dd85/captures/k-potion/summary.json",
+      "summary_sha256": "1cf54302a6204ad7344a1b752a666c1f31d030a540281013374de0e83d4e0e44",
+      "selected_frames": "artifacts/nat12-ref-dd85/captures/k-potion/selected-frame-receipts.json"
+    },
+    {
+      "phase": "r-potion2",
+      "actor": 7,
+      "item": 4112,
+      "item_start_at": "1288576.759362000",
+      "item_finish_at": 1288578.091609,
+      "frame_count": 503,
+      "maximum_request_gap_seconds": 0.039236,
+      "all_readbacks_successful": true,
+      "capture_serials_strictly_advance": true,
+      "summary": "artifacts/nat12-ref-dd85/captures/r-potion2/summary.json",
+      "summary_sha256": "0cd7b32854d60987a5c2b117d4b67185b42748eec152254708bc299ef046917b",
+      "selected_frames": "artifacts/nat12-ref-dd85/captures/r-potion2/selected-frame-receipts.json"
+    },
+    {
+      "phase": "r-pie",
+      "actor": 7,
+      "item": 4413,
+      "item_start_at": "1288648.560178000",
+      "item_finish_at": 1288650.203557,
+      "frame_count": 504,
+      "maximum_request_gap_seconds": 0.120616,
+      "all_readbacks_successful": true,
+      "capture_serials_strictly_advance": true,
+      "summary": "artifacts/nat12-ref-dd85/captures/r-pie/summary.json",
+      "summary_sha256": "d3a4b0686e70bc6d345310983b802ae8af4d5d6739b4782afc20965bf3e42f1f",
+      "selected_frames": "artifacts/nat12-ref-dd85/captures/r-pie/selected-frame-receipts.json"
+    },
+    {
+      "phase": "k-pie",
+      "actor": 10,
+      "item": 4413,
+      "item_start_at": "1288755.787696000",
+      "item_finish_at": 1288756.984239,
+      "frame_count": 479,
+      "maximum_request_gap_seconds": 0.043329,
+      "all_readbacks_successful": true,
+      "capture_serials_strictly_advance": true,
+      "summary": "artifacts/nat12-ref-dd85/captures/k-pie/summary.json",
+      "summary_sha256": "837a65981b0a8d854f17316ff74256be25711e91455ebab4248706c5b4b10eba",
+      "selected_frames": "artifacts/nat12-ref-dd85/captures/k-pie/selected-frame-receipts.json"
+    }
+  ],
+  "missing_witness": "No fresh reference k-interrupt witness was collected before the reference driver lifetime expired. The paired interruption criterion remains open.",
+  "boundaries_and_cleanup": {
+    "initial_cleanup_reserve": "2026-11-15T22:15:00Z",
+    "revised_cleanup_reserve": "2026-11-15T22:20:00Z",
+    "hard_deadline": "2026-11-15T22:30:00Z",
+    "revision": "Root authorized the revision after production build time and the failed unconsumed keyboard attempt. The running reference driver retained its original 1400-second lifetime and expired before the last phase.",
+    "exit": "Reference client exited normally with code 0. The driver reported its lifetime assertion. Its PID was absent, account offline, and port free.",
+    "account_restore": "All 31 scoped tables matched the before snapshot after 24 reviewed operations.",
+    "before_and_restored_sha256": "38e845a31fe8ddbd2c53402354dad0355f1611f31524feab1efce5c9e6b8c537",
+    "private_user": "The private USER began empty and was restored empty with original mode and nanosecond timestamps. Generated files were retained separately.",
+    "leases": "All four owned account, port, build and active leases were released."
+  },
+  "checked_artifact_manifest": {
+    "path": "artifacts/nat12-ref-dd85/proof-manifest.json",
+    "sha256": "df366835431e003f31b15c7e8ebc39dcdee73933cc48a78427a85130a82fd5b8",
+    "scope": "Checks source receipts and selected frame hashes. Ignored files are local evidence, not committed game assets."
+  }
+}
