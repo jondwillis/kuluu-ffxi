@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.38.2",
+  "reason_class": "needs-fix",
+  "scope": "The first item completion candidate renders both item sequences but fails their full timing acceptance.",
+  "identity": {
+    "binary_sha256": "367d108812ee5a23aa341973162297ef81f0ea3f548b118d437a2b768a4219f1",
+    "source_commit": "next-d71d3af-source3a20d2d8",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "graphics_profile": "saved with private explicit 30FPS baseline settings",
+    "menu_profile": "baseline",
+    "requested_logical_window": [
+      640,
+      360
+    ]
+  },
+  "source_manifest": "artifacts/item-next-dd85/frozen-source-after-visibility.json",
+  "canonical_reference": "docs/item-use-precision-observations.json",
+  "method": {
+    "sample_bounds": "Each native sample uses [real_clock_update_unix_seconds, extraction_unix_seconds]. A transition spans the last negative or ambiguous sample lower bound through the first clear positive sample upper bound.",
+    "anchor": "Actual decoded BATTLE2 Finish header log, joined to raw publication and unique ECS consumption. This is a client receipt-processing timestamp, not wire arrival.",
+    "sensitivity": "Also expand relative bounds over decoded Finish through ECS consumption. This is a sensitivity check, not a measured wire-receipt interval.",
+    "strict_pass": "For corresponding reference interval[Rlo,Rhi] and Kuluu interval[Klo,Khi], pass only if max(abs(Klo-Rhi),abs(Khi-Rlo))<=0.2.",
+    "robust_fail": "The minimum possible distance between the native and canonical reference intervals exceeds0.2, including the decoded-to-ECS sensitivity.",
+    "ambiguous": "Numeric uncertainty can include passing and failing differences, or inspected source frames leave the named landmark correspondence unresolved.",
+    "pixel_inspection": "Native crops retain original source pixels without rescaling. Full PNGs checked for selected hand, arm-return and tail boundaries. Canonical reference endpoint crops and nearby straightening frames were inspected.",
+    "tolerance_seconds": 0.2
+  },
+  "trials": {
+    "potion": {
+      "finish": {
+        "event": {
+          "actor_id": 10,
+          "action_id": 4112,
+          "action_kind": 5,
+          "target_id": 10,
+          "animation": 30,
+          "first_value": 0,
+          "outcome": {
+            "info": 0,
+            "hit_distortion": 0,
+            "knockback": 0
+          }
+        },
+        "log_line": 4233,
+        "decoded_log_utc": "2026-11-15T13:34:43.713232Z",
+        "raw_event_line": 2857,
+        "ecs_candidates": [
+          {
+            "event": {
+              "actor_id": 10,
+              "action_kind": 5,
+              "target_id": 10,
+              "outcome": {
+                "info": 0,
+                "hit_distortion": 0,
+                "knockback": 0
+              }
+            },
+            "log_line": 4236,
+            "ecs_log_utc": "2026-11-15T13:34:43.737545Z"
+          }
+        ],
+        "unique_ordered_consumption": true
+      },
+      "capture_manifest": "artifacts/ranged-dd85/nat8/potion-self/capture-brackets.json",
+      "capture_manifest_sha256": "7f4245fa3e0495b0569567f1d401932e178d963b554c4b7cc79fafa8d6dac937",
+      "phases": [
+        {
+          "landmark": "preparation begins straightening",
+          "status": "ambiguous",
+          "reason_class": "undecided",
+          "decoded_finish_relative_interval_seconds": [
+            -0.014612197875976562,
+            0.1570889949798584
+          ],
+          "decoded_to_ecs_sensitivity": {
+            "relative_interval_seconds": [
+              -0.0389251708984375,
+              0.1570889949798584
+            ],
+            "max_endpoint_distance_seconds": 0.2117851708984375,
+            "minimum_interval_distance_seconds": 0,
+            "numeric_status": "ambiguous"
+          },
+          "strict_comparison": {
+            "max_endpoint_distance_seconds": 0.18747219787597658,
+            "minimum_interval_distance_seconds": 0,
+            "numeric_status": "pass"
+          },
+          "visual_basis": "0038 retains the bowed preparation pose.0040 begins a small head/shoulder change;0042 confirms departure. Source-clock uncertainty crosses the strict threshold when expanded through ECS consumption.",
+          "reference_interval_seconds": [
+            0.07126,
+            0.17286
+          ]
+        },
+        {
+          "landmark": "right hand above head",
+          "status": "pass",
+          "reason_class": null,
+          "decoded_finish_relative_interval_seconds": [
+            0.5952105522155762,
+            0.696505069732666
+          ],
+          "decoded_to_ecs_sensitivity": {
+            "relative_interval_seconds": [
+              0.5708975791931152,
+              0.696505069732666
+            ],
+            "max_endpoint_distance_seconds": 0.15135042080688477,
+            "minimum_interval_distance_seconds": 0,
+            "numeric_status": "pass"
+          },
+          "strict_comparison": {
+            "max_endpoint_distance_seconds": 0.12703744778442383,
+            "minimum_interval_distance_seconds": 0,
+            "numeric_status": "pass"
+          },
+          "visual_basis": "0054 hand is beside the head and below the crown.0055 hand and wrist are above the crown;0057/0059 sustain the same pose.",
+          "reference_interval_seconds": [
+            0.654037,
+            0.722248
+          ]
+        },
+        {
+          "landmark": "first visible central burst spark",
+          "status": "fail",
+          "reason_class": "needs-fix",
+          "decoded_finish_relative_interval_seconds": [
+            0.22304272651672363,
+            0.49616384506225586
+          ],
+          "decoded_to_ecs_sensitivity": {
+            "relative_interval_seconds": [
+              0.1987297534942627,
+              0.49616384506225586
+            ],
+            "max_endpoint_distance_seconds": 1.2064172465057372,
+            "minimum_interval_distance_seconds": 0.8065331549377441,
+            "numeric_status": "fail"
+          },
+          "strict_comparison": {
+            "max_endpoint_distance_seconds": 1.1821042734832763,
+            "minimum_interval_distance_seconds": 0.8065331549377441,
+            "numeric_status": "fail"
+          },
+          "visual_basis": "0044 has no central glow.0046/0048 introduce faint purple lines and central glow;0050 has a clear central purple spark. The envelope includes the ambiguous early pixels.",
+          "reference_interval_seconds": [
+            1.302697,
+            1.405147
+          ]
+        },
+        {
+          "landmark": "right arm returns beside body",
+          "status": "fail",
+          "reason_class": "needs-fix",
+          "decoded_finish_relative_interval_seconds": [
+            2.901660442352295,
+            3.0721960067749023
+          ],
+          "decoded_to_ecs_sensitivity": {
+            "relative_interval_seconds": [
+              2.877347469329834,
+              3.0721960067749023
+            ],
+            "max_endpoint_distance_seconds": 0.6077630067749022,
+            "minimum_interval_distance_seconds": 0.3103004693298339,
+            "numeric_status": "fail"
+          },
+          "strict_comparison": {
+            "max_endpoint_distance_seconds": 0.6077630067749022,
+            "minimum_interval_distance_seconds": 0.33461344235229484,
+            "numeric_status": "fail"
+          },
+          "visual_basis": "0111 right arm remains extended away from the torso during lowering.0113 approaches the side;0115 is clearly beside the body. The raised pose persists through0105, so lowering onset is not arm return.",
+          "reference_interval_seconds": [
+            2.464433,
+            2.567047
+          ]
+        },
+        {
+          "landmark": "last particle tail clears",
+          "status": "fail",
+          "reason_class": "needs-fix",
+          "decoded_finish_relative_interval_seconds": [
+            4.328221559524536,
+            4.5413079261779785
+          ],
+          "decoded_to_ecs_sensitivity": {
+            "relative_interval_seconds": [
+              4.303908586502075,
+              4.5413079261779785
+            ],
+            "max_endpoint_distance_seconds": 1.237427413497925,
+            "minimum_interval_distance_seconds": 0.8977610738220214,
+            "numeric_status": "fail"
+          },
+          "strict_comparison": {
+            "max_endpoint_distance_seconds": 1.2131144404754641,
+            "minimum_interval_distance_seconds": 0.8977610738220214,
+            "numeric_status": "fail"
+          },
+          "visual_basis": "0147 retains purple points beside the arm/upper torso.0149 appears clear but faint residual pixels are uncertain;0151 is clearly free of the visible tail. Later accepted body crops remain clear.",
+          "reference_interval_seconds": [
+            5.439069,
+            5.541336
+          ]
+        }
+      ]
+    },
+    "pie": {
+      "finish": {
+        "event": {
+          "actor_id": 10,
+          "action_id": 4413,
+          "action_kind": 5,
+          "target_id": 10,
+          "animation": 26,
+          "first_value": 0,
+          "outcome": {
+            "info": 0,
+            "hit_distortion": 0,
+            "knockback": 0
+          }
+        },
+        "log_line": 5846,
+        "decoded_log_utc": "2026-11-15T13:37:36.515134Z",
+        "raw_event_line": 3788,
+        "ecs_candidates": [
+          {
+            "event": {
+              "actor_id": 10,
+              "action_kind": 5,
+              "target_id": 10,
+              "outcome": {
+                "info": 0,
+                "hit_distortion": 0,
+                "knockback": 0
+              }
+            },
+            "log_line": 5848,
+            "ecs_log_utc": "2026-11-15T13:37:36.549078Z"
+          }
+        ],
+        "unique_ordered_consumption": true
+      },
+      "capture_manifest": "artifacts/ranged-dd85/nat8/pie-self/capture-brackets.json",
+      "capture_manifest_sha256": "5202f16a8f0a636e62c04a0e086042b11be6a81394b794090f1d7a0a4ecb0cc6",
+      "phases": [
+        {
+          "landmark": "preparation begins straightening",
+          "status": "ambiguous",
+          "reason_class": "undecided",
+          "decoded_finish_relative_interval_seconds": [
+            -0.04090714454650879,
+            0.16568899154663086
+          ],
+          "decoded_to_ecs_sensitivity": {
+            "relative_interval_seconds": [
+              -0.07485103607177734,
+              0.16568899154663086
+            ],
+            "max_endpoint_distance_seconds": 0.28282103607177733,
+            "minimum_interval_distance_seconds": 0,
+            "numeric_status": "ambiguous"
+          },
+          "strict_comparison": {
+            "max_endpoint_distance_seconds": 0.24887714454650878,
+            "minimum_interval_distance_seconds": 0,
+            "numeric_status": "ambiguous"
+          },
+          "visual_basis": "0037 retains the bowed preparation pose.0039 first changes head/shoulder posture;0041 confirms departure. The conservative interval straddles the strict tolerance.",
+          "reference_interval_seconds": [
+            0.106096,
+            0.20797
+          ]
+        },
+        {
+          "landmark": "right hand above head",
+          "status": "ambiguous",
+          "reason_class": "undecided",
+          "decoded_finish_relative_interval_seconds": [
+            0.5709998607635498,
+            0.774573802947998
+          ],
+          "decoded_to_ecs_sensitivity": {
+            "relative_interval_seconds": [
+              0.5370559692382812,
+              0.774573802947998
+            ],
+            "max_endpoint_distance_seconds": 0.15670780294799802,
+            "minimum_interval_distance_seconds": 0,
+            "numeric_status": "pass"
+          },
+          "strict_comparison": {
+            "max_endpoint_distance_seconds": 0.15670780294799802,
+            "minimum_interval_distance_seconds": 0,
+            "numeric_status": "pass"
+          },
+          "visual_basis": "0052 hand remains below the crown;0054 is near crown height and visually ambiguous;0056 is clearly above. Timing arithmetic passes, but canonical reference0080 shows hand beside crown rather than clearly above it. Reference timing is preserved unchanged.",
+          "reference_interval_seconds": [
+            0.617866,
+            0.686417
+          ]
+        },
+        {
+          "landmark": "first visible central burst spark",
+          "status": "fail",
+          "reason_class": "needs-fix",
+          "decoded_finish_relative_interval_seconds": [
+            0.4005618095397949,
+            0.6070380210876465
+          ],
+          "decoded_to_ecs_sensitivity": {
+            "relative_interval_seconds": [
+              0.36661791801452637,
+              0.6070380210876465
+            ],
+            "max_endpoint_distance_seconds": 1.1058040819854735,
+            "minimum_interval_distance_seconds": 0.7619939789123535,
+            "numeric_status": "fail"
+          },
+          "strict_comparison": {
+            "max_endpoint_distance_seconds": 1.071860190460205,
+            "minimum_interval_distance_seconds": 0.7619939789123535,
+            "numeric_status": "fail"
+          },
+          "visual_basis": "0048 has no clear central spark.0050 introduces faint blue lines;0052 has a clear central blue spark. The envelope includes the ambiguous early pixels.",
+          "reference_interval_seconds": [
+            1.369032,
+            1.472422
+          ]
+        },
+        {
+          "landmark": "right arm returns beside body",
+          "status": "fail",
+          "reason_class": "needs-fix",
+          "decoded_finish_relative_interval_seconds": [
+            2.939009428024292,
+            3.1414408683776855
+          ],
+          "decoded_to_ecs_sensitivity": {
+            "relative_interval_seconds": [
+              2.9050655364990234,
+              3.1414408683776855
+            ],
+            "max_endpoint_distance_seconds": 0.7433228683776854,
+            "minimum_interval_distance_seconds": 0.3694475364990235,
+            "numeric_status": "fail"
+          },
+          "strict_comparison": {
+            "max_endpoint_distance_seconds": 0.7433228683776854,
+            "minimum_interval_distance_seconds": 0.40339142802429206,
+            "numeric_status": "fail"
+          },
+          "visual_basis": "0111 right arm remains angled outward during lowering.0113/0115 hands are beside the body, despite a bright head-height effect obscuring some torso pixels.",
+          "reference_interval_seconds": [
+            2.398118,
+            2.535618
+          ]
+        },
+        {
+          "landmark": "last particle tail clears",
+          "status": "fail",
+          "reason_class": "needs-fix",
+          "decoded_finish_relative_interval_seconds": [
+            4.12359881401062,
+            4.328161954879761
+          ],
+          "decoded_to_ecs_sensitivity": {
+            "relative_interval_seconds": [
+              4.089654922485352,
+              4.328161954879761
+            ],
+            "max_endpoint_distance_seconds": 1.8984950775146485,
+            "minimum_interval_distance_seconds": 1.5584500451202397,
+            "numeric_status": "fail"
+          },
+          "strict_comparison": {
+            "max_endpoint_distance_seconds": 1.86455118598938,
+            "minimum_interval_distance_seconds": 1.5584500451202397,
+            "numeric_status": "fail"
+          },
+          "visual_basis": "0141 retains bright purple points near the head.0143 has uncertain faint remnants;0145 has none in the full frame. Later accepted body crops remain clear.",
+          "reference_interval_seconds": [
+            5.886612,
+            5.98815
+          ]
+        }
+      ]
+    }
+  },
+  "cleanup": {
+    "normal_exit_code": 0,
+    "owned_pid_absent": true,
+    "account_offline": true,
+    "all31_exact": true,
+    "restoration_artifact": "artifacts/ranged-dd85/nat8-restore/restoration.json",
+    "server_clock_offset_restored": 0
+  },
+  "limitations": [
+    "Decoded action processing is the receipt anchor; it is not wire arrival.",
+    "Only the Potion hand milestone passes. Full item parity remains open.",
+    "Source-frame metadata narrows uncertainty without proving rendered correctness.",
+    "The first remote Potion capture ended before its action. It is nonacceptance evidence.",
+    "The native gun command deadline expired before any input. The paired gun join remains open."
+  ]
+}
