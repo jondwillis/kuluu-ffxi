@@ -6,11 +6,13 @@ from pathlib import Path
 import plistlib
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 import build_storage as storage
+import lease
 import target_hygiene as hygiene
 
 
@@ -22,6 +24,8 @@ class StoragePolicy(unittest.TestCase):
         self.state = self.root / 'state'
         self.config = storage.DEFAULTS | {'cap_gib': 0, 'target_gib': 0, 'min_free_gib': 0}
         self.entries = []
+        self.leases = self.root / 'leases'
+        self.enterContext(patch.dict(os.environ, {'KULUU_LEASE_DIR': str(self.leases)}))
 
     def profile(self, name='target/debug', rank=2):
         profile = self.root / name
@@ -81,6 +85,147 @@ class StoragePolicy(unittest.TestCase):
         with hygiene.exclusive(self.state / 'maintenance.lock', create=True):
             result = self.sweep()
         self.assertIn('active', result['skipped'][0]['reason'])
+
+    def grant_build(self, resource, ttl=3600):
+        with lease.locked_state(self.leases) as state:
+            lease.grant(state, [resource], 'fixture-builder', ttl, 'verification sequence')
+
+    def test_live_build_lease_preserves_matching_profile_but_keeps_its_accounting(self):
+        kept = self.profile('target/idx-kept/debug')
+        removed = self.profile('target/idx-other/debug')
+        self.grant_build('build:idx-kept')
+        result = self.sweep()
+        self.assertTrue((kept / 'deps/libfixture.rlib').exists())
+        self.assertFalse((removed / 'deps/libfixture.rlib').exists())
+        entry = next(e for e in result['profiles'] if e['path'] == str(kept))
+        self.assertIn('build:idx-kept', entry['skipped'])
+        self.assertEqual(entry['actions'], [])
+        self.assertGreater(entry['bytes'], 0)
+        self.assertGreaterEqual(result['bytes_after'], storage.allocated_many([kept]))
+        self.assertTrue(result['limits_unmet'])
+        self.assertTrue(result['cleanup_target_unmet'])
+        self.assertFalse(result['budget_coverage_unproven'])
+
+    def test_expired_build_lease_allows_eviction(self):
+        profile = self.profile('target/idx-expired/debug')
+        self.grant_build('build:idx-expired', ttl=-1)
+        result = self.sweep()
+        self.assertFalse((profile / 'deps/libfixture.rlib').exists())
+        self.assertGreater(result['removed_bytes'], 0)
+
+    def test_leased_incremental_excess_reports_unmet_limit_without_aggregate_pressure(self):
+        profile = self.profile('target/idx-kept/debug')
+        self.config.update(cap_gib=1, target_gib=.8, incremental_cap_gib=0)
+        self.grant_build('build:idx-kept')
+        result = self.sweep()
+        self.assertLess(result['bytes_after'], result['cap_bytes'])
+        self.assertGreater(result['incremental_remaining_estimate'], 0)
+        self.assertTrue(result['limits_unmet'])
+        self.assertEqual(result['removed_bytes'], 0)
+        self.assertTrue((profile / 'incremental/fixture/state').exists())
+
+    def test_cross_target_profiles_share_the_matching_named_build_lease(self):
+        kept = self.profile('target/idx-kept/aarch64-apple-darwin/release')
+        control = self.profile('target/idx-kept-other/debug')
+        self.grant_build('build:idx-kept')
+        result = self.sweep()
+        self.assertTrue((kept / 'deps/libfixture.rlib').exists())
+        self.assertFalse((control / 'deps/libfixture.rlib').exists())
+        self.assertIn('build:idx-kept', result['profiles'][0]['skipped'])
+
+    def test_report_only_missing_registry_is_read_only_and_existing_lease_is_counted(self):
+        profile = self.profile('target/idx-kept/debug')
+        result = self.sweep(False)
+        self.assertFalse(self.leases.exists())
+        self.assertGreater(result['planned_bytes'], 0)
+        self.grant_build('build:idx-kept')
+        before = (self.leases / 'leases.json').read_bytes()
+        result = self.sweep(False)
+        self.assertEqual(result['planned_bytes'], 0)
+        self.assertGreater(result['bytes_before'], 0)
+        self.assertTrue(result['limits_unmet'])
+        self.assertEqual((self.leases / 'leases.json').read_bytes(), before)
+        self.assertTrue((profile / 'deps/libfixture.rlib').exists())
+
+    def test_report_only_registry_without_lock_fails_closed_without_creating_one(self):
+        self.profile('target/idx-kept/debug')
+        self.leases.mkdir()
+        (self.leases / 'leases.json').write_text('{}')
+        result = self.sweep(False)
+        self.assertIn('registry unavailable', result['profiles'][0]['skipped'])
+        self.assertEqual(result['planned_bytes'], 0)
+        self.assertFalse((self.leases / 'leases.lock').exists())
+
+    def test_malformed_registry_fails_closed_without_rewriting_it(self):
+        profile = self.profile('target/idx-kept/debug')
+        self.leases.mkdir()
+        for value in ['{broken', '[]', '{"build:idx-kept": {"expires": "tomorrow"}}',
+                      '{"build:idx-kept": {"expires": NaN}}']:
+            with self.subTest(value=value):
+                path = self.leases / 'leases.json'
+                path.write_text(value)
+                result = self.sweep()
+                self.assertIn('registry unavailable', result['profiles'][0]['skipped'])
+                self.assertEqual(result['removed_bytes'], 0)
+                self.assertTrue(result['limits_unmet'])
+                self.assertEqual(path.read_text(), value)
+                self.assertTrue((profile / 'deps/libfixture.rlib').exists())
+
+    def test_busy_and_unreadable_registry_fail_closed(self):
+        profile = self.profile('target/idx-kept/debug')
+        with lease.locked_state(self.leases):
+            result = self.sweep()
+        self.assertIn('registry unavailable', result['profiles'][0]['skipped'])
+        self.assertEqual(result['removed_bytes'], 0)
+        (self.leases / 'leases.json').unlink()
+        (self.leases / 'leases.json').mkdir()
+        result = self.sweep()
+        self.assertIn('registry unavailable', result['profiles'][0]['skipped'])
+        self.assertTrue((profile / 'deps/libfixture.rlib').exists())
+
+    def test_lease_acquired_after_accounting_is_rechecked_before_eviction(self):
+        profile = self.profile('target/idx-late/debug')
+        original = storage.ordered
+        granted = False
+
+        def order_and_grant(*args):
+            nonlocal granted
+            if not granted:
+                self.grant_build('build:idx-late')
+                granted = True
+            return original(*args)
+
+        with patch.object(storage, 'ordered', side_effect=order_and_grant):
+            result = self.sweep()
+        self.assertTrue((profile / 'deps/libfixture.rlib').exists())
+        self.assertEqual(result['removed_bytes'], 0)
+
+    def test_lease_writer_cannot_grant_until_guarded_deletion_finishes(self):
+        profile = self.profile('target/idx-race/debug')
+        marker = profile / 'deps/libfixture.rlib'
+        writer = '''
+import sys
+from pathlib import Path
+import lease
+print('waiting', flush=True)
+with lease.locked_state(Path(sys.argv[1])) as state:
+    assert not Path(sys.argv[2]).exists()
+    lease.grant(state, ['build:idx-race'], 'writer', 60, 'after sweep')
+print('granted', flush=True)
+'''
+        with storage.build_lease_guard(profile, self.root, apply=True) as reason:
+            self.assertIsNone(reason)
+            process = subprocess.Popen([sys.executable, '-c', writer, str(self.leases), str(marker)],
+                                       cwd=Path(storage.__file__).parent, stdout=subprocess.PIPE,
+                                       stderr=subprocess.PIPE, text=True)
+            self.addCleanup(lambda: process.kill() if process.poll() is None else None)
+            self.assertEqual(process.stdout.readline().strip(), 'waiting')
+            self.assertIsNone(process.poll())
+            hygiene.remove_cache(marker, self.root)
+        stdout, stderr = process.communicate(timeout=10)
+        self.assertEqual(process.returncode, 0, stderr)
+        self.assertEqual(stdout.strip(), 'granted')
+        self.assertIn('build:idx-race', json.loads((self.leases / 'leases.json').read_text()))
 
     def test_final_measurement_reports_concurrent_growth(self):
         self.profile()
@@ -181,6 +326,9 @@ class StoragePolicy(unittest.TestCase):
             subprocess.run(['git', '-C', str(source), 'worktree', 'add', '--detach', str(wt)],
                            check=True, capture_output=True)
             self.assertEqual(storage.shared_root(wt), source)
+            with patch.dict(os.environ):
+                os.environ.pop('KULUU_LEASE_DIR', None)
+                self.assertEqual(storage.build_lease_directory(wt), source / '.git/kuluu-leases')
             profile = wt / 'target-custom/release'
             profile.mkdir(parents=True)
             (profile / '.cargo-lock').touch()
@@ -380,6 +528,7 @@ class CargoRebuild(unittest.TestCase):
     def test_cold_rebuild_preserves_runnable_output_and_other_profile_reuse(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
+            self.enterContext(patch.dict(os.environ, {'KULUU_LEASE_DIR': str(root / 'leases')}))
             (root / 'src').mkdir()
             (root / 'Cargo.toml').write_text('[package]\nname="storage-fixture"\nversion="0.0.0"\nedition="2021"\n')
             (root / 'src/main.rs').write_text('fn main() { println!("fixture"); }\n')

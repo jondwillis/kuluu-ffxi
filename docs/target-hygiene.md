@@ -62,6 +62,13 @@ Submodule build outputs and arbitrary external target overrides are not enrolled
 Deletion holds nonblocking exclusive locks on every existing Cargo profile lock:
 `.cargo-build-lock`, `.cargo-lock`, and `.cargo-artifact-lock`.
 Those files remain in place. Busy profiles are skipped without waiting.
+A live `build:idx-X` lease also preserves profiles below `target/idx-X`, including cross-target profiles between commands.
+Use `scripts/lease.py` to acquire, renew, and release that lease during a verification sequence.
+Lease-protected bytes remain counted; reports can show unmet limits while those profiles remain unavailable for eviction.
+The existing Git common-directory registry shares protection across linked worktrees; `KULUU_LEASE_DIR` selects the same explicit override.
+Cleanup holds the registry lock through its lease check and deletion, so a concurrent lease grant waits until deletion finishes.
+Expired leases permit eviction. Busy, malformed, or unreadable registries prevent eviction and produce a reported skip.
+Report-only runs never create a registry or lock; an existing registry without its lock also produces a skip.
 A shared maintenance lock serializes foreground and background cleanup.
 Cleanup refuses symlinked path components and unrecognized or remote filesystems.
 Profiles on another filesystem are reported, rather than used to satisfy this disk's reserve.

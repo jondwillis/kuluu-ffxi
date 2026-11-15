@@ -5,6 +5,7 @@ import argparse
 import contextlib
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import plistlib
@@ -265,6 +266,44 @@ def ordered(candidates, state):
     return sorted(candidates, key=key)
 
 
+def build_lease_directory(owner):
+    """Resolve the same common registry used by lease.py, including its override."""
+    override = os.environ.get('KULUU_LEASE_DIR')
+    if override:
+        return Path(override)
+    return Path(git(owner, 'rev-parse', '--path-format=absolute', '--git-common-dir')) / 'kuluu-leases'
+
+
+@contextlib.contextmanager
+def build_lease_guard(profile, owner, *, apply):
+    """Serialize lease grants against a profile's eligibility check and deletion."""
+    with contextlib.ExitStack() as stack:
+        try:
+            directory = build_lease_directory(owner)
+            leases = {}
+            if apply or directory.exists():
+                if apply:
+                    directory.mkdir(parents=True, exist_ok=True)
+                stack.enter_context(hygiene.exclusive(directory / 'leases.lock', create=apply))
+                leases = read_json(directory / 'leases.json', {})
+            if not isinstance(leases, dict):
+                raise ValueError('Lease registry must contain an object')
+            now = time.time()
+            components = profile.relative_to(owner).parts
+            names = set(components[1:-1]) if components[0].startswith('target') else set()
+            active = []
+            for resource, record in leases.items():
+                expiry = record.get('expires') if isinstance(record, dict) else None
+                if (not isinstance(expiry, (int, float)) or isinstance(expiry, bool)
+                        or not math.isfinite(expiry)):
+                    raise ValueError(f'Invalid lease expiration: {resource}')
+                if expiry > now and resource.startswith('build:') and resource[6:] in names:
+                    active.append(resource)
+        except (OSError, ValueError, subprocess.SubprocessError, hygiene.Busy) as error:
+            raise ValueError(f'Build lease registry unavailable: {error}') from error
+        yield f'Active build lease: {", ".join(sorted(active))}' if active else None
+
+
 def sweep(candidates, *, config, state, apply=False, skipped=()):
     if os.name != 'posix':
         raise ValueError('Shared cache cleanup requires POSIX file locks')
@@ -322,7 +361,10 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
                     continue
                 profile, owner = Path(entry['path']), Path(entry['owner'])
                 try:
-                    with hygiene.profile_locks(profile, owner):
+                    with hygiene.profile_locks(profile, owner), build_lease_guard(profile, owner, apply=apply) as leased:
+                        if leased:
+                            entry['skipped'] = leased
+                            continue
                         names = ('incremental',) if phase == 'incremental' else INTERMEDIATES
                         pieces = []
                         for name in names:
@@ -361,7 +403,9 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
         result.update(budget_coverage_unproven=coverage_unproven,
                       bytes_after=final_total if apply else before,
                       remaining_estimate=final_total, free_after=final_free,
-                      projected_free=free, limits_unmet=coverage_unproven or final_total > cap or free < min_free,
+                      incremental_remaining_estimate=max(0, incremental),
+                      projected_free=free,
+                      limits_unmet=coverage_unproven or final_total > cap or free < min_free or incremental > inc_cap,
                       cleanup_target_unmet=pressured and final_total > target)
         return result
 
