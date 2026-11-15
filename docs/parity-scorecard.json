@@ -4149,37 +4149,74 @@
    "reason": "Reference sparse flakes and no fog; Kuluu no flakes and heavy fog under Blizzards."
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Agreement screen and title Back",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.32",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "Agreement screen and title Back: launch with the title flow; no zone needed."
-   }
+   "family": "access",
+   "scenario": "Agreement screen with Accept and Decline (Decline exits)",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.3",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra1/a01.png, a02-03.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no agreement screen; the reference shows Accept/Decline and exits on Decline."
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Character creation: name entry and refusal, world and nation stages, final confirm; deletion confirm",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.32",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "Character creation: use the title flow on a throwaway account; name entry refusal. Deletion confirm needs an owned character; take care: account ownership must be preserved."
-   }
+   "family": "access",
+   "scenario": "Title menu Back exits the client",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.3",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra2/n6c.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference title Back quits the client; Kuluu has only Back to login with no title menu."
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Disconnect and reconnect messages",
+   "family": "access",
+   "scenario": "Create Character: name entry accepts letters only",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.4",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra2/y.png, na2/b03.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference drops digits at entry; Kuluu shows them and reports a stale too-short message."
+  },
+  {
+   "family": "access",
+   "scenario": "Create Character: taken-name refusal text and recovery",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.4",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra2/m3c.png, na2/b08.png, b13.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference: FFXI-3322 That name is taken, back to name with text kept. Kuluu: raw loginErrors 313 text and the lobby session is lost."
+  },
+  {
+   "family": "access",
+   "scenario": "Create Character: world and world-password stages",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra2/f02.png, g123.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no world list or world pass stage."
+  },
+  {
+   "family": "access",
+   "scenario": "Create Character: nation stage and final confirm",
    "status": "unverified",
-   "bead": "kuluu-next-f6s0.32",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "Disconnect and reconnect: !logoff (logoff.lua) or kill the client network; record the messages."
-   }
+   "bead": "kuluu-next-g7j8.16",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (blocked: reference name check always answers 3322 on this server, view session refused for client version 302611 vs 302610)"
+  },
+  {
+   "family": "access",
+   "scenario": "Delete Character confirm prompt",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.4",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra2/n3.png, na3/c04.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Delete character: <name>? The data will be lost forever. Proceed? Yes/No, cursor No. Kuluu wording and buttons differ."
+  },
+  {
+   "family": "access",
+   "scenario": "Connection lost: timeout notice and return to title",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.2",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (rb1/d01.png, d02.png, na3/d01.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference FFXI-4001 No response from server box then title menu; Kuluu Login failed panel over the world, then sign-in."
   },
   {
    "family": "combat",
@@ -8432,36 +8469,55 @@
   },
   {
    "family": "audio",
-   "scenario": "Footsteps, menu sounds, battle sounds and voices",
+   "scenario": "Sound effect ids for menu cursor, confirm, cancel, footsteps and weapon swing",
    "status": "unverified",
-   "bead": "kuluu-next-zm81",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "blocked-harness",
-    "recipe": "Audio events (footsteps, menu, battle sounds, voices) need audio capture; the harness has none."
-   }
+   "bead": "kuluu-next-zm81.1",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (comment on kuluu-next-zm81: no sound-id log in either client; unblocker is an env-gated effect-id log in sewave_load and a tracing line in play_sfx_system)"
   },
   {
    "family": "input",
-   "scenario": "Mouse click targeting, camera drag and scroll-wheel zoom",
-   "status": "unverified",
+   "scenario": "Mouse click targeting of an NPC",
+   "status": "matched",
    "bead": "kuluu-next-lg9",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "blocked-harness",
-    "recipe": "Needs mouse click targeting, camera drag and scroll wheel; the keyboard-only harness cannot send mouse input."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (rb2/p02.png, nb2/p02.png, pair-p02.png: both show Target Fulchia; highlight art differs, covered by target highlight rows)"
   },
   {
    "family": "input",
-   "scenario": "Gamepad mapping and key assignment page",
+   "scenario": "Right-drag camera rotation",
+   "status": "matched",
+   "bead": "kuluu-next-lg9",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (rb2/p03.png, nb2/p03.png, pair-p0304.png)"
+  },
+  {
+   "family": "input",
+   "scenario": "Right-drag release clears the target",
+   "status": "different",
+   "bead": "kuluu-next-lg9.11",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (p03 pair; one observation)",
+   "reason_class": "needs-fix",
+   "reason": "Reference clears the target after a right-drag; Kuluu keeps it."
+  },
+  {
+   "family": "input",
+   "scenario": "Scroll-wheel zoom",
+   "status": "unverified",
+   "bead": "kuluu-next-lg9.12",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (reference wheel +3 zoomed slightly, rb2/p04.png; Kuluu key-drive has no wheel command)"
+  },
+  {
+   "family": "input",
+   "scenario": "Config > Gamepad page",
+   "status": "excluded",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (g7j8.8 design: the page replaces FFXiPadConfig.exe; port addition, no original UI)",
+   "reason": "Host-only settings page, optional plugin outside the baseline."
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad function mapping defaults and swap rule",
    "status": "unverified",
    "bead": "kuluu-next-g7j8.8",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "blocked-harness",
-    "recipe": "Needs gamepad input; no gamepad in the harness. The key-assignment page alone could be screenshotted but the mapping check needs a pad."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (no gamepad injection in either harness; unblocker in the Bead comment)"
   },
   {
    "family": "auction",
@@ -8502,13 +8558,10 @@
   {
    "family": "auction",
    "scenario": "Price history request on a remote server (HorizonXI)",
-   "status": "unverified",
+   "status": "excluded",
    "bead": "kuluu-next-zdd.49",
-   "evidence": "user recording 2026-11-14 06:19; Kuluu times out and prints an internal error; reference not run on that server",
-   "observation": {
-    "class": "blocked-server",
-    "recipe": "Price history request targets HorizonXI (remote retail-like server); LSB trial server has no equivalent. Table or script not applicable."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (needs a third-party server; local price history empty state covered by rows Auction Price History: empty state and Price Set history panel text with no history; the Kuluu error-leak defect stays open in kuluu-next-zdd.49)",
+   "reason": "Third-party server cannot be used; local request path is covered by existing auction rows."
   },
   {
    "family": "zone",
@@ -8992,14 +9045,11 @@
   },
   {
    "family": "status",
-   "scenario": "Master Levels screen (needs a server with master level data)",
-   "status": "unverified",
+   "scenario": "Master Levels screen with data",
+   "status": "excluded",
    "bead": "kuluu-next-g7j8.11",
-   "evidence": "ref-sh90/nat-sh90 pairs/mj-a.png, mj-bc.png",
-   "observation": {
-    "class": "blocked-server",
-    "recipe": "Same as Master Levels and Trust Ascension: LSB has no master-level data (only !masterjob command, GP_CLI_COMMAND_MASTERY_DISPLAY)."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (server check: char tables hold only chars.job_master and char_stats.mlvl; no master level or exemplar storage; scripts have no master level API; locked/dim state is row Master Levels row dim state without the unlock, matched)",
+   "reason": "Trial server cannot send master level data and retail-service verification is not available."
   },
   {
    "family": "nameplate",

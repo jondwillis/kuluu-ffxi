@@ -15,7 +15,13 @@
     {"account": "sv3ref1114", "accid": 1010, "characters": [{"name": "Surveythrr", "charid": 13}], "credentials": "survey3-ref-login.json", "side": "reference", "pair": "sv3nat1114"},
     {"account": "sv3nat1114", "accid": 1011, "characters": [{"name": "Surveythrn", "charid": 14}], "credentials": "survey3-nat-login.json", "side": "kuluu", "pair": "sv3ref1114"},
     {"account": "sv4ref1114", "accid": 1012, "characters": [{"name": "Surveyfour", "charid": 15}], "credentials": "survey4-ref-login.json", "side": "reference", "pair": "sv4nat1114"},
-    {"account": "sv4nat1114", "accid": 1013, "characters": [{"name": "Surveyfoun", "charid": 16}], "credentials": "survey4-nat-login.json", "side": "kuluu", "pair": "sv4ref1114"}
+    {"account": "sv4nat1114", "accid": 1013, "characters": [{"name": "Surveyfoun", "charid": 16}], "credentials": "survey4-nat-login.json", "side": "kuluu", "pair": "sv4ref1114"},
+    {"account": "sv5ref1114", "accid": 1014, "characters": [{"name": "Surveyfivr", "charid": 17}], "credentials": "survey5-ref-login.json", "side": "reference", "pair": "sv5nat1114"},
+    {"account": "sv5nat1114", "accid": 1015, "characters": [{"name": "Surveyfivn", "charid": 18}], "credentials": "survey5-nat-login.json", "side": "kuluu", "pair": "sv5ref1114"},
+    {"account": "sv6ref1114", "accid": 1016, "characters": [{"name": "Surveysixr", "charid": 20}], "credentials": "survey6-ref-login.json", "side": "reference", "pair": "sv6nat1114"},
+    {"account": "sv6nat1114", "accid": 1017, "characters": [{"name": "Surveysixn", "charid": 21}], "credentials": "survey6-nat-login.json", "side": "kuluu", "pair": "sv6ref1114"},
+    {"account": "sv7ref1114", "accid": 1018, "characters": [{"name": "Surveysevr", "charid": 22}], "credentials": "survey7-ref-login.json", "side": "any", "pair": "sv7nat1114"},
+    {"account": "sv7nat1114", "accid": 1019, "characters": [{"name": "Surveysevn", "charid": 23}], "credentials": "survey7-nat-login.json", "side": "any", "pair": "sv7ref1114"}
   ],
   "excluded": [
     {"account": "verilight", "accid": 1000, "reason": "No agent credential file; treat as owned by the user."}
