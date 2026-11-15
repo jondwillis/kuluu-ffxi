@@ -5,5 +5,7 @@ Resolve open questions in docs/parity-scorecard.json: verify `unverified` rows, 
 Aim for embarrassingly parallel work (via subagents with models chosen based on expected complexity), and keep related Beads together under epics.
 Another session may run implement mode at the same time, and our own subagents may be running as well. Coordinate through leases and Beads as bead-cycle describes.
 After any context compaction, reload bead-cycle and the skills the current Bead touches.
-Each turn, report: Beads created, updated, decided, and restructured; the unverified total from `python3 scripts/parity_scorecard.py`; and turns used.
-Done when the scorecard has no `unverified` row, every `different` or `missing` row has reason class `needs-fix` or `intentional`, and every `needs-fix` row names a Bead that meets the handoff contract. Or stop after {turns} turns.
+Each turn, report: Beads created, updated, decided, and restructured; and the unverified total from `python3 scripts/parity_scorecard.py`.
+@turns Also report turns used.
+Done when the scorecard has no `unverified` row, every `different` or `missing` row has reason class `needs-fix` or `intentional`, and every `needs-fix` row names a Bead that meets the handoff contract.
+@turns Stop after {turns} turns even if work remains.

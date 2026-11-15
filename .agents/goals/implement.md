@@ -5,5 +5,7 @@ For layout and rendering ideas, look at https://bevy.org/examples/.
 Aim for embarrassingly parallel work (via subagents with models chosen based on expected complexity), and keep related Beads together under epics.
 Another session may run survey mode at the same time, and our own subagents may be running as well. Coordinate through leases and Beads as bead-cycle describes.
 After any context compaction, reload bead-cycle and the skills the current Bead touches.
-Each turn, report: Beads closed with their commits, Beads blocked with cause, and turns used.
-Done when `bd ready` shows no Bead that implement mode can advance, or after {turns} turns.
+Each turn, report: Beads closed with their commits and Beads blocked with cause.
+@turns Also report turns used.
+Done when `bd ready` shows no Bead that implement mode can advance.
+@turns Stop after {turns} turns even if work remains.

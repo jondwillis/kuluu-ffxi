@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Start an unattended Kuluu goal session in Claude Code, Codex, or pi.
 #
-# Goal texts live in .agents/goals/<mode>.md; {turns} is replaced by the turn budget.
+# Goal texts live in .agents/goals/<mode>.md; lines starting with
+# "@turns " apply only when a turn budget is set, and {turns} is replaced by it.
 # .agents/goals/unattended.md is appended to the system prompt so it applies from the
 # first request. Edit those files to iterate on the prompts.
 set -euo pipefail
@@ -11,7 +12,7 @@ usage() {
 usage: scripts/goal <survey|implement> [-H claude|codex|pi] [-t TURNS] [-a ACTOR] [-n] [-- HARNESS_ARGS...]
 
   -H  harness (default: $KULUU_GOAL_HARNESS or claude)
-  -t  turn budget substituted for {turns} (default: 60)
+  -t  turn budget substituted for {turns} (default: 0 = unlimited, no budget)
   -a  BEADS_ACTOR for Beads and leases (default: <mode>-<random>)
   -n  print the command instead of running it
   Arguments after -- go to the harness, e.g. -- --model opus
@@ -22,7 +23,7 @@ root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 mode=${1:-}
 case "$mode" in survey|implement) shift ;; -h|--help) usage; exit 0 ;; *) usage >&2; exit 2 ;; esac
 
-harness=${KULUU_GOAL_HARNESS:-claude} turns=60 actor="" dry=0
+harness=${KULUU_GOAL_HARNESS:-claude} turns=0 actor="" dry=0
 while getopts "H:t:a:nh" opt; do
   case "$opt" in
     H) harness=$OPTARG ;; t) turns=$OPTARG ;; a) actor=$OPTARG ;; n) dry=1 ;;
@@ -34,7 +35,12 @@ shift $((OPTIND - 1))
 
 goal_file="$root/.agents/goals/$mode.md"
 style_file="$root/.agents/goals/unattended.md"
-goal=$(sed "s/{turns}/$turns/g" "$goal_file" | tr '\n' ' ' | sed 's/  */ /g; s/ $//')
+if [[ $turns == 0 ]]; then
+  turn_filter='/^@turns /d'
+else
+  turn_filter="s/^@turns //; s/{turns}/$turns/g"
+fi
+goal=$(sed "$turn_filter" "$goal_file" | tr '\n' ' ' | sed 's/  */ /g; s/ $//')
 if (( ${#goal} > 4000 )); then
   echo "goal text is ${#goal} characters; /goal accepts at most 4000" >&2
   exit 2
