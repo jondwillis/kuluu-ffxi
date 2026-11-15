@@ -626,8 +626,8 @@ mod tests {
             let values = world.resource::<ConfigFieldValues>().clone();
             let mut cursors = world.resource_mut::<ConfigPageCursors>();
             let cursor = cursors.get_mut(ConfigPageId::Gameplay);
-            cursor.press(&super::super::GAMEPLAY, &values, PageKey::Right);
-            cursor.press(&super::super::GAMEPLAY, &values, PageKey::Confirm)
+            cursor.press(&super::super::pages::GAMEPLAY, &values, PageKey::Right);
+            cursor.press(&super::super::pages::GAMEPLAY, &values, PageKey::Confirm)
         };
         let PageOutcome::Edit(edit) = outcome else {
             panic!("{outcome:?}");
@@ -638,7 +638,7 @@ mod tests {
         // Slider: half the music volume.
         app.world_mut()
             .resource_mut::<ConfigFieldValues>()
-            .set(ConfigKey::MusicVolume, 50);
+            .set(ConfigKey::MUSIC_VOLUME, 50);
         app.update();
         assert_eq!(underlined(&mut app), [(0, 1), (6, 1), (7, 0)]);
         assert_eq!(

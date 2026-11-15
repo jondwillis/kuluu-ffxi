@@ -216,14 +216,14 @@ fn apply_config_edits(
 ) {
     for edit in edits.read() {
         match edit.key {
-            ConfigKey::AutoTarget => {
+            ConfigKey::AUTO_TARGET => {
                 switches.write(OptionSwitchSet {
                     switch: Switch::AutoTarget,
                     value: edit.value != 0,
                 });
             }
-            ConfigKey::EffectsVolume => audio.effects = f32::from(edit.value) / VOLUME_LEVELS,
-            ConfigKey::MusicVolume => audio.music = f32::from(edit.value) / VOLUME_LEVELS,
+            ConfigKey::EFFECTS_VOLUME => audio.effects = f32::from(edit.value) / VOLUME_LEVELS,
+            ConfigKey::MUSIC_VOLUME => audio.music = f32::from(edit.value) / VOLUME_LEVELS,
             key => {
                 store.values.insert(key, edit.value);
             }
@@ -245,11 +245,11 @@ fn publish_config_values(
         let audio = owners.p1();
         (audio.effects, audio.music)
     };
-    for key in ConfigKey::ALL {
+    for key in ConfigKey::all() {
         let value = match key {
-            ConfigKey::AutoTarget => u16::from(auto_target),
-            ConfigKey::EffectsVolume => level(effects),
-            ConfigKey::MusicVolume => level(music),
+            ConfigKey::AUTO_TARGET => u16::from(auto_target),
+            ConfigKey::EFFECTS_VOLUME => level(effects),
+            ConfigKey::MUSIC_VOLUME => level(music),
             key => store.values.get(&key).copied().unwrap_or(key.initial()),
         };
         if values.get(key) != value {

@@ -19,6 +19,7 @@
 //! - The help line follows the field, and on a choice row the option, under
 //!   the cursor.
 
+mod pages;
 mod presenter;
 
 use std::collections::BTreeMap;
@@ -45,60 +46,48 @@ impl ConfigPageId {
 
     pub fn page(self) -> &'static ConfigPage {
         match self {
-            Self::Gameplay => &GAMEPLAY,
+            Self::Gameplay => &pages::GAMEPLAY,
         }
     }
 }
 
-/// A setting that a Config field edits. The host binds each key to its owner.
+/// A setting that a Config field edits, by its name in a settings file.
+/// The host binds each key to its owner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum ConfigKey {
-    AutoTarget,
-    EffectsVolume,
-    MusicVolume,
-    GammaRed,
-    GammaGreen,
-    GammaBlue,
-    InventorySort,
-    InventorySortType,
-}
+pub struct ConfigKey(&'static str);
 
 impl ConfigKey {
-    pub const ALL: [Self; 8] = [
-        Self::AutoTarget,
-        Self::EffectsVolume,
-        Self::MusicVolume,
-        Self::GammaRed,
-        Self::GammaGreen,
-        Self::GammaBlue,
-        Self::InventorySort,
-        Self::InventorySortType,
-    ];
+    pub const AUTO_TARGET: Self = Self("auto_target");
+    pub const EFFECTS_VOLUME: Self = Self("effects_volume");
+    pub const MUSIC_VOLUME: Self = Self("music_volume");
+    pub const GAMMA_RED: Self = Self("gamma_red");
+    pub const GAMMA_GREEN: Self = Self("gamma_green");
+    pub const GAMMA_BLUE: Self = Self("gamma_blue");
+    pub const INVENTORY_SORT: Self = Self("inventory_sort");
+    pub const INVENTORY_SORT_TYPE: Self = Self("inventory_sort_type");
+
+    /// A key for page data. Each name must belong to one field.
+    pub const fn new(name: &'static str) -> Self {
+        Self(name)
+    }
 
     /// The key's name in a settings file.
     pub const fn name(self) -> &'static str {
-        match self {
-            Self::AutoTarget => "auto_target",
-            Self::EffectsVolume => "effects_volume",
-            Self::MusicVolume => "music_volume",
-            Self::GammaRed => "gamma_red",
-            Self::GammaGreen => "gamma_green",
-            Self::GammaBlue => "gamma_blue",
-            Self::InventorySort => "inventory_sort",
-            Self::InventorySortType => "inventory_sort_type",
-        }
+        self.0
+    }
+
+    /// Every key, in page and cursor order.
+    pub fn all() -> impl Iterator<Item = Self> {
+        all_fields().map(|field| field.key)
     }
 
     pub fn from_name(name: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|key| key.name() == name)
+        Self::all().find(|key| key.0 == name)
     }
 
     /// The field that edits this key.
     pub fn field(self) -> Option<&'static ConfigField> {
-        ConfigPageId::ALL
-            .into_iter()
-            .flat_map(|page| page.page().fields())
-            .find(|field| field.key == self)
+        all_fields().find(|field| field.key == self)
     }
 
     /// The value before any edit: the state the reference trial characters
@@ -118,6 +107,12 @@ impl ConfigKey {
             ConfigControl::Slider(slider) => Some(value.min(slider.max)),
         }
     }
+}
+
+fn all_fields() -> impl Iterator<Item = &'static ConfigField> {
+    ConfigPageId::ALL
+        .into_iter()
+        .flat_map(|page| page.page().fields())
 }
 
 /// An entry of the install's menu help table (`ffxi_dat::menu_text`
@@ -226,142 +221,6 @@ pub enum LabelTint {
     Green,
     Blue,
 }
-
-/// One press steps a volume slider by about 1.9 px of a 192 px bar, so the
-/// range has about 100 levels.
-const VOLUME_LEVELS: u16 = 100;
-
-const ON_OFF_AUTO_TARGET: &[ChoiceOption] = &[
-    ChoiceOption {
-        label: "ON",
-        value: 1,
-        help: HelpEntry(155),
-    },
-    ChoiceOption {
-        label: "OFF",
-        value: 0,
-        help: HelpEntry(156),
-    },
-];
-
-const SORT: &[ChoiceOption] = &[
-    ChoiceOption {
-        label: "ON",
-        value: 1,
-        help: HelpEntry(671),
-    },
-    ChoiceOption {
-        label: "OFF",
-        value: 0,
-        help: HelpEntry(672),
-    },
-];
-
-const SORT_TYPE: &[ChoiceOption] = &[
-    ChoiceOption {
-        label: "Type 1",
-        value: 0,
-        help: HelpEntry(988),
-    },
-    ChoiceOption {
-        label: "Type 2",
-        value: 1,
-        help: HelpEntry(989),
-    },
-];
-
-const fn volume(key: ConfigKey, label: &'static str, help: u16) -> ConfigField {
-    ConfigField {
-        key,
-        label,
-        placement: LabelPlacement::OwnLine,
-        control: ConfigControl::Slider(SliderSpec {
-            max: VOLUME_LEVELS,
-            initial: VOLUME_LEVELS,
-            help: HelpEntry(help),
-            end_marks: true,
-            label_tint: None,
-        }),
-    }
-}
-
-/// Gamma sliders open at half fill; 50 presses empty the red one.
-const fn gamma(key: ConfigKey, label: &'static str, tint: LabelTint, help: u16) -> ConfigField {
-    ConfigField {
-        key,
-        label,
-        placement: LabelPlacement::AtControl,
-        control: ConfigControl::Slider(SliderSpec {
-            max: VOLUME_LEVELS,
-            initial: VOLUME_LEVELS / 2,
-            help: HelpEntry(help),
-            end_marks: false,
-            label_tint: Some(tint),
-        }),
-    }
-}
-
-/// The reference Gameplay page: rows, labels and option sets from
-/// docs/feature-census-october-config-controls.json.
-pub static GAMEPLAY: ConfigPage = ConfigPage {
-    category: "Gameplay",
-    title: "Game Settings",
-    sections: &[
-        ConfigSection {
-            heading: "Controls",
-            fields: &[ConfigField {
-                key: ConfigKey::AutoTarget,
-                label: "Auto-target during battle",
-                placement: LabelPlacement::AfterHeading,
-                control: ConfigControl::Choice {
-                    options: ON_OFF_AUTO_TARGET,
-                    initial: 1,
-                },
-            }],
-        },
-        ConfigSection {
-            heading: "Sound",
-            fields: &[
-                ConfigField {
-                    placement: LabelPlacement::BesideHeading,
-                    ..volume(ConfigKey::EffectsVolume, "Sound Effects Volume", 159)
-                },
-                volume(ConfigKey::MusicVolume, "Music Volume", 160),
-            ],
-        },
-        ConfigSection {
-            heading: "Gamma Adjustment",
-            fields: &[
-                gamma(ConfigKey::GammaRed, "R", LabelTint::Red, 162),
-                gamma(ConfigKey::GammaGreen, "G", LabelTint::Green, 163),
-                gamma(ConfigKey::GammaBlue, "B", LabelTint::Blue, 164),
-            ],
-        },
-        ConfigSection {
-            heading: "Inventory",
-            fields: &[
-                ConfigField {
-                    key: ConfigKey::InventorySort,
-                    label: "Sort",
-                    placement: LabelPlacement::OwnLine,
-                    control: ConfigControl::Choice {
-                        options: SORT,
-                        initial: 0,
-                    },
-                },
-                ConfigField {
-                    key: ConfigKey::InventorySortType,
-                    label: "Type",
-                    placement: LabelPlacement::OwnLine,
-                    control: ConfigControl::Choice {
-                        options: SORT_TYPE,
-                        initial: 0,
-                    },
-                },
-            ],
-        },
-    ],
-};
 
 /// The current value of every key, as the owners report it. The host writes
 /// it before the presenter runs; a key it does not report shows its initial
@@ -546,6 +405,7 @@ pub fn open_page(mode: &crate::input_mode::InputMode) -> Option<ConfigPageId> {
 
 #[cfg(test)]
 mod tests {
+    use super::pages::GAMEPLAY;
     use super::*;
 
     fn press(cursor: &mut PageCursor, values: &ConfigFieldValues, key: PageKey) -> PageOutcome {
@@ -577,12 +437,8 @@ mod tests {
 
     #[test]
     fn every_key_has_one_field() {
-        for key in ConfigKey::ALL {
-            let fields = ConfigPageId::ALL
-                .into_iter()
-                .flat_map(|page| page.page().fields())
-                .filter(|field| field.key == key)
-                .count();
+        for key in ConfigKey::all() {
+            let fields = all_fields().filter(|field| field.key == key).count();
             assert_eq!(fields, 1, "{key:?}");
             assert_eq!(ConfigKey::from_name(key.name()), Some(key));
         }
@@ -624,7 +480,7 @@ mod tests {
         assert_eq!(
             press(&mut cursor, &values, PageKey::Confirm),
             PageOutcome::Edit(ConfigFieldEdited {
-                key: ConfigKey::AutoTarget,
+                key: ConfigKey::AUTO_TARGET,
                 value: 0
             })
         );
@@ -653,11 +509,11 @@ mod tests {
         assert_eq!(
             edit,
             PageOutcome::Edit(ConfigFieldEdited {
-                key: ConfigKey::MusicVolume,
+                key: ConfigKey::MUSIC_VOLUME,
                 value: 99
             })
         );
-        values.set(ConfigKey::MusicVolume, 0);
+        values.set(ConfigKey::MUSIC_VOLUME, 0);
         assert_eq!(
             press(&mut cursor, &values, PageKey::Left),
             PageOutcome::Stay
@@ -690,10 +546,10 @@ mod tests {
 
     #[test]
     fn stored_values_are_admitted_only_when_the_field_can_hold_them() {
-        assert_eq!(ConfigKey::InventorySortType.admit(1), Some(1));
-        assert_eq!(ConfigKey::InventorySortType.admit(7), None);
-        assert_eq!(ConfigKey::GammaRed.admit(500), Some(100));
-        assert_eq!(ConfigKey::GammaRed.initial(), 50);
-        assert_eq!(ConfigKey::AutoTarget.initial(), 1);
+        assert_eq!(ConfigKey::INVENTORY_SORT_TYPE.admit(1), Some(1));
+        assert_eq!(ConfigKey::INVENTORY_SORT_TYPE.admit(7), None);
+        assert_eq!(ConfigKey::GAMMA_RED.admit(500), Some(100));
+        assert_eq!(ConfigKey::GAMMA_RED.initial(), 50);
+        assert_eq!(ConfigKey::AUTO_TARGET.initial(), 1);
     }
 }

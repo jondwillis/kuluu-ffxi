@@ -72,7 +72,7 @@ fn press(app: &mut App, keys: &[Key]) {
 fn music(app: &App) -> u16 {
     app.world()
         .resource::<ConfigFieldValues>()
-        .get(ConfigKey::MusicVolume)
+        .get(ConfigKey::MUSIC_VOLUME)
 }
 
 #[test]
@@ -144,7 +144,7 @@ fn a_grabbed_music_slider_sets_the_music_gain_and_shows_it() {
     assert_eq!(
         app.world()
             .resource::<ConfigFieldValues>()
-            .get(ConfigKey::MusicVolume),
+            .get(ConfigKey::MUSIC_VOLUME),
         97
     );
 }
@@ -187,7 +187,7 @@ fn unowned_fields_are_kept_per_character_across_a_restart() {
         app.update();
         app.world()
             .resource::<ConfigFieldValues>()
-            .get(ConfigKey::InventorySort)
+            .get(ConfigKey::INVENTORY_SORT)
     };
     // Up wraps to Type, Up again to Sort; Enter applies ON.
     assert_eq!(run(&[Key::ArrowUp, Key::ArrowUp, Key::Enter]), 1);
@@ -208,6 +208,6 @@ fn stored_values_outside_a_field_are_dropped() {
     let saved = ConfigStore::new(&path).load_for(5).unwrap();
     assert_eq!(
         saved.into_iter().collect::<Vec<_>>(),
-        [(ConfigKey::GammaRed, 30)]
+        [(ConfigKey::GAMMA_RED, 30)]
     );
 }
