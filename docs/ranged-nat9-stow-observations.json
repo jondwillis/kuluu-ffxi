@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.22.4",
+    "kuluu-next-f6s0.22.10"
+  ],
+  "reason_class": "undecided",
+  "scope": "Independent raw-frame review of qualified crossbow and gun idle/movement captures. No source correction, timing acceptance, hand acceptance or Bead closure.",
+  "identity": {
+    "kuluu": {
+      "pid": 47084,
+      "exe": "/Users/jon/src/kuluu/target/idx-implement-dd85-ground/debug/kuluu",
+      "binary_sha256": "ea36607b086e8c599dfb0c934f4eaa736a2b88671bad9626ab872bbc47d624bb",
+      "source_commit": "next-d71d3af-item-b97162c-sourcef47e4b10",
+      "account_id": 1007,
+      "character_id": 10,
+      "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "graphics_profile": "saved with private explicit 30FPS baseline settings"
+    },
+    "reference": {
+      "pid": 48092,
+      "exe": "/Users/jon/src/kuluu/build/reference-november/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI",
+      "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+      "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "account_id": 1004,
+      "character_id": 7,
+      "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "profile": "baseline",
+      "settings": "/Users/jon/src/kuluu/artifacts/ranged-dd85/ranged-pair-alt-ref1/reference/launches/baseline-lnhi98wz/runtime"
+    },
+    "reference_settings_authority": "docs/ranged-second-pair-reference-observations.json",
+    "kuluu_settings_authority": "artifacts/ranged-dd85/nat9/effective-graphics.json"
+  },
+  "provenance": {
+    "images": "Inspected full1280x720 PNGs. Recomputed every listed PNG hash. Kuluu receipts match captured metadata; reference conversions report exact RGB.",
+    "clocks": "Kuluu source receipts identify extracted simulation state. Reference serial windows identify qualified captures. Neither publication time nor GPU presentation is inferred.",
+    "appearance": "Both actors publish empty main/sub models and Hume race1. Crossbow model56 and gun143 correspond to reference encoded models32824 and32911."
+  },
+  "cases": [
+    {
+      "weapon_class": "crossbow",
+      "kuluu_requested": 375,
+      "kuluu_samples": 204,
+      "kuluu_max_extraction_gap_seconds": 0.1048879623413086,
+      "kuluu_inspected": [
+        {
+          "path": "artifacts/ranged-dd85/nat9/range-crossbow/0000.png",
+          "sha256": "6c84e8628bb48e94ed830732df48e7b930d6b7df24208f7c9fbe23613dc4bd3e",
+          "capture_id": 2142,
+          "relative_to_local_down_seconds": -0.46721,
+          "source_frame": 62723,
+          "source_update_unix_seconds": 1794756446.529511
+        },
+        {
+          "path": "artifacts/ranged-dd85/nat9/range-crossbow/0020.png",
+          "sha256": "fd53faba0fca08c6c834d350abd316cfa4799c32801c02d11deeed5d500605fc",
+          "capture_id": 2162,
+          "relative_to_local_down_seconds": 0.312585,
+          "source_frame": 62746,
+          "source_update_unix_seconds": 1794756447.309306
+        },
+        {
+          "path": "artifacts/ranged-dd85/nat9/range-crossbow/0044.png",
+          "sha256": "e07ac6f4d0bb75d764a539a9b8f9049ca5e6331f2053f286143a84ecd66296de",
+          "capture_id": 2186,
+          "relative_to_local_down_seconds": 1.294966,
+          "source_frame": 62775,
+          "source_update_unix_seconds": 1794756448.2916863
+        },
+        {
+          "path": "artifacts/ranged-dd85/nat9/range-crossbow/0059.png",
+          "sha256": "c4e81d869815a2ac4bceaf887e20cdbeb933d233e20665c848612b90ec603dac",
+          "capture_id": 2201,
+          "relative_to_local_down_seconds": 1.900109,
+          "source_frame": 62793,
+          "source_update_unix_seconds": 1794756448.8968298
+        },
+        {
+          "path": "artifacts/ranged-dd85/nat9/range-crossbow/0065.png",
+          "sha256": "540236b22e6b574803d79d0f739b928c0ec139eb666984e656bc0a7455c61380",
+          "capture_id": 2207,
+          "relative_to_local_down_seconds": 2.104119,
+          "source_frame": 62799,
+          "source_update_unix_seconds": 1794756449.1008396
+        },
+        {
+          "path": "artifacts/ranged-dd85/nat9/range-crossbow/0099.png",
+          "sha256": "ac16a27fd86376b5eb9de61a951080271003c25d45e617877cbc2a46eb8f4b16",
+          "capture_id": 2241,
+          "relative_to_local_down_seconds": 3.494665,
+          "source_frame": 62840,
+          "source_update_unix_seconds": 1794756450.491386
+        }
+      ],
+      "reference_inspected": [
+        {
+          "path": "artifacts/ranged-pair-alt-dd85/captures/range-crossbow/0001.png",
+          "sha256": "3778d95ee1f23d4788d7396736ae22316384dbfe744596bc251a95158abf3ace",
+          "ordinal": 1,
+          "source_serial": 4019,
+          "request_at": "1264306.115126000",
+          "complete_at": "1264306.149450000"
+        },
+        {
+          "path": "artifacts/ranged-pair-alt-dd85/captures/range-crossbow/0035.png",
+          "sha256": "01a7150ce679a69e634434edb776c7a53358f7ce8ba3aa93e36b3d4893d9f3e2",
+          "ordinal": 35,
+          "source_serial": 4053,
+          "request_at": "1264307.274856000",
+          "complete_at": "1264307.308965000"
+        },
+        {
+          "path": "artifacts/ranged-pair-alt-dd85/captures/range-crossbow/0045.png",
+          "sha256": "d0047610aa0d2dcb90853be77fea62f07121df7d659a11949b6978c95b14cfa0",
+          "ordinal": 45,
+          "source_serial": 4063,
+          "request_at": "1264307.616874000",
+          "complete_at": "1264307.650930000"
+        },
+        {
+          "path": "artifacts/ranged-pair-alt-dd85/captures/range-crossbow/0047.png",
+          "sha256": "bab4fa7618566da66cdfcc3c7056c5a2ca5884888fb6313b7345933b806884b9",
+          "ordinal": 47,
+          "source_serial": 4065,
+          "request_at": "1264307.684759000",
+          "complete_at": "1264307.718630000"
+        },
+        {
+          "path": "artifacts/ranged-pair-alt-dd85/captures/range-crossbow/0050.png",
+          "sha256": "ac33121f2e781efa7d34e3c84765cd092237f4124147dcfdd83872e778421436",
+          "ordinal": 50,
+          "source_serial": 4068,
+          "request_at": "1264307.786745000",
+          "complete_at": "1264307.820267000"
+        },
+        {
+          "path": "artifacts/ranged-pair-alt-dd85/captures/range-crossbow/0065.png",
+          "sha256": "98a23d79c20bf137fb0ce098c2e6ced9c3e0a400cb82aae2efc38827283ff1c1",
+          "ordinal": 65,
+          "source_serial": 4083,
+          "request_at": "1264308.300184000",
+          "complete_at": "1264308.334111000"
+        }
+      ],
+      "look_models": {
+        "Surveynat": 56,
+        "Shadecheck": 56
+      },
+      "reference_look_models": {
+        "own": 32824,
+        "other": 32824
+      },
+      "source_records": {
+        "kuluu": "artifacts/ranged-dd85/nat9/range-crossbow-armed-0.json",
+        "reference": "artifacts/ranged-pair-alt-dd85/captures/range-crossbow/before.json"
+      }
+    },
+    {
+      "weapon_class": "gun",
+      "kuluu_requested": 375,
+      "kuluu_samples": 206,
+      "kuluu_max_extraction_gap_seconds": 0.10373497009277344,
+      "kuluu_inspected": [
+        {
+          "path": "artifacts/ranged-dd85/nat9/range-gun/0000.png",
+          "sha256": "b0b18e7a70617d2d2b34bab69b03ee661e20572d5e0e414b4cab5c0e0946b38c",
+          "capture_id": 2519,
+          "relative_to_local_down_seconds": -0.436854,
+          "source_frame": 79193,
+          "source_update_unix_seconds": 1794757008.7565236
+        },
+        {
+          "path": "artifacts/ranged-dd85/nat9/range-gun/0020.png",
+          "sha256": "172ef27ba6034e0fef552c74b3acd2419989801de047e67fba2e6dc3a01f7480",
+          "capture_id": 2539,
+          "relative_to_local_down_seconds": 0.343996,
+          "source_frame": 79216,
+          "source_update_unix_seconds": 1794757009.5373743
+        },
+        {
+          "path": "artifacts/ranged-dd85/nat9/range-gun/0051.png",
+          "sha256": "ffd1d6a8f8f64b9e61fb3d1d900c2a1af27125799c9c51aa25c7e586b10e1406",
+          "capture_id": 2570,
+          "relative_to_local_down_seconds": 1.601215,
+          "source_frame": 79253,
+          "source_update_unix_seconds": 1794757010.794593
+        },
+        {
+          "path": "artifacts/ranged-dd85/nat9/range-gun/0061.png",
+          "sha256": "b2316d28e34dba5b757f04f57e074401b61f586d2a5cf71550ff2db9ca2c2be6",
+          "capture_id": 2580,
+          "relative_to_local_down_seconds": 2.007163,
+          "source_frame": 79265,
+          "source_update_unix_seconds": 1794757011.2005408
+        }
+      ],
+      "reference_inspected": [
+        {
+          "path": "artifacts/ranged-pair-alt-dd85/captures/range-gun/0001.png",
+          "sha256": "ae43fc6b71f583d8b27524b0da5cd83f542145057d70713dcab0a0c93855d027",
+          "ordinal": 1,
+          "source_serial": 4607,
+          "request_at": "1264868.289520000",
+          "complete_at": "1264868.323820000"
+        },
+        {
+          "path": "artifacts/ranged-pair-alt-dd85/captures/range-gun/0045.png",
+          "sha256": "6cb318f8592fe0dc278d7fed535a309d1288e7a0d438c897fa1ddb6101087cb7",
+          "ordinal": 45,
+          "source_serial": 4651,
+          "request_at": "1264869.796288000",
+          "complete_at": "1264869.829785000"
+        },
+        {
+          "path": "artifacts/ranged-pair-alt-dd85/captures/range-gun/0047.png",
+          "sha256": "f21bac64baf3d148d9697380ab4aac4d5ae4ee16d9c758695f748652c93eef86",
+          "ordinal": 47,
+          "source_serial": 4653,
+          "request_at": "1264869.863512000",
+          "complete_at": "1264869.898406000"
+        },
+        {
+          "path": "artifacts/ranged-pair-alt-dd85/captures/range-gun/0050.png",
+          "sha256": "2abc3e51d592f3a8ba8f95183a568ef7a4938cd49902956b1d50eb9f8d5bec9d",
+          "ordinal": 50,
+          "source_serial": 4656,
+          "request_at": "1264869.966192000",
+          "complete_at": "1264869.999621000"
+        },
+        {
+          "path": "artifacts/ranged-pair-alt-dd85/captures/range-gun/0055.png",
+          "sha256": "18ad19e0c2db252e6f04b31b51c615f9b136bead73c8fa36cbc69e0d56646ff0",
+          "ordinal": 55,
+          "source_serial": 4661,
+          "request_at": "1264870.135889000",
+          "complete_at": "1264870.169702000"
+        },
+        {
+          "path": "artifacts/ranged-pair-alt-dd85/captures/range-gun/0058.png",
+          "sha256": "e444300238b1f3b1b9675d173acc6c4c7a34a2f8360a984c366b505b65b90883",
+          "ordinal": 58,
+          "source_serial": 4664,
+          "request_at": "1264870.237875000",
+          "complete_at": "1264870.271913000"
+        },
+        {
+          "path": "artifacts/ranged-pair-alt-dd85/captures/range-gun/0060.png",
+          "sha256": "07253d5ada1f177250639356442179783672d2df6f8b0b44557373623bd79271",
+          "ordinal": 60,
+          "source_serial": 4666,
+          "request_at": "1264870.306573000",
+          "complete_at": "1264870.340067000"
+        }
+      ],
+      "look_models": {
+        "Surveynat": 143,
+        "Shadecheck": 143
+      },
+      "reference_look_models": {
+        "own": 32911,
+        "other": 32911
+      },
+      "source_records": {
+        "kuluu": "artifacts/ranged-dd85/nat9/range-gun-armed-0.json",
+        "reference": "artifacts/ranged-pair-alt-dd85/captures/range-gun/before.json"
+      }
+    }
+  ],
+  "observations": {
+    "kuluu_crossbow": {
+      "local_idle": "Frame0000 shows the local back, arms, both boots and nearby floor. No identifiable ranged object appears on visible body surfaces or ground.",
+      "local_movement": "Frame0020 shows a running pose with both legs and boots visible. No ranged ground prop appears.",
+      "other_idle": "Frame0000 shows the other actor separately, including body, hands and boots. No identifiable ranged object appears.",
+      "other_movement": "Frame0059 shows the other actor stepping beside the local actor. Its torso and boots remain visible before stronger overlap.",
+      "occlusion": "The tree backs the local silhouette. Later0099 overlaps both actors; exclude that frame from other-torso stow acceptance."
+    },
+    "kuluu_gun": {
+      "local_idle": "Frame0000 exposes the local back and both boots. No identifiable ranged object or ground prop appears.",
+      "local_movement": "Frame0020 shows the local running pose. Visible body surfaces and boot surroundings show no ranged prop.",
+      "other_idle": "Frame0000 shows the separated other actor and feet without a ranged prop.",
+      "other_movement": "Frames0051 and0061 show the other actor moving before later overlap. Boots and adjacent floor remain visible without a ranged prop.",
+      "occlusion": "The tree is immediately behind the local actor. These rear views do not expose every body surface."
+    },
+    "reference_crossbow": "Frames0001/0035 idle and0047 movement expose both actors and boots without an identifiable ranged ground prop. Later0050/0065 overlap limits torso inspection.",
+    "reference_gun": "Frames0001 idle,0047 local movement and0058 other movement show clear boots without a ranged ground prop. Later0060 overlaps upper bodies.",
+    "comparison": "The inspected views agree on no visible ranged ground prop during idle or movement. They do not prove every stow surface or angle.",
+    "camera_limit": "Reference begins facing the actors; Kuluu begins behind them. Body/trunk occlusion limits universal stow-visibility claims.",
+    "hand_limit": "No firing or hand-placement acceptance follows from these idle/movement frames. Parent reports the solo-gun watcher failed KeyError y before input.",
+    "acceptance": "Stow .22.4 and gun-action .22.10 remain open. Existing packet-evidence .22.11 status is unchanged. This review adds no firing or hand acceptance."
+  },
+  "inspection_manifest": "artifacts/ranged-dd85/nat9/ranged-stow-independent-inspection.json"
+}
