@@ -87,8 +87,8 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
         ),
         // Search queries and comment editing are unobserved (kuluu-next-cfv).
         (MenuKind::Search, label) => MenuDispatch::NotImplemented(label.to_string()),
-        // The port's Advanced row holds the native settings page; original
-        // categories wait for observed field semantics (kuluu-next-rmo).
+        // The port's Advanced row holds the native settings page. Original
+        // categories without a page stay inert.
         (MenuKind::ConfigCategories, "Graphics") => MenuDispatch::OpenSubmenu(MenuKind::Graphics),
         (MenuKind::ConfigCategories, kuluu_render::hud::menu::CONFIG_ADVANCED) => {
             MenuDispatch::OpenSubmenu(MenuKind::Config)
@@ -543,6 +543,14 @@ pub(super) fn confirm_menu_at_cursor(
         }
         stack.pop();
         stack.pop();
+        return None;
+    }
+    // ConfigPagesPlugin owns the page's keys once it is open.
+    if let Some(page) = (kind == MenuKind::ConfigCategories)
+        .then(|| dynamic.config_page_for(label))
+        .flatten()
+    {
+        stack.push(MenuKind::ConfigPage(page));
         return None;
     }
     match resolve_menu_entry(kind, label) {

@@ -18,6 +18,7 @@ pub mod combat_vitals_presentation;
 pub mod command_menu;
 pub mod commands_context;
 pub mod compass;
+pub mod config_page;
 pub mod death_prompt;
 pub mod delivery;
 pub mod detail_badges;

@@ -13,6 +13,7 @@ pub mod graphics_store;
 #[cfg(feature = "native-window")]
 pub mod item_order_store;
 #[cfg(feature = "native-window")]
+pub mod config_store;
 pub mod keybinds_store;
 #[cfg(feature = "native-window")]
 pub mod macro_store;

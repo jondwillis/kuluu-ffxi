@@ -722,6 +722,20 @@ pub fn update_menu_help_bar(
                             hint,
                         }
                     }
+                    // The page names its category and helps the field or
+                    // option under its own cursor.
+                    None if matches!(l.kind, MenuKind::ConfigPage(_)) => {
+                        let (title, hint) = sources
+                            .config_page
+                            .as_ref()
+                            .and_then(|help| help.0.clone())
+                            .unwrap_or_default();
+                        BarContent {
+                            title,
+                            counter: None,
+                            hint,
+                        }
+                    }
                     None => match (
                         provider_bar_content(l.kind, l.cursor, &dynamic),
                         crate::hud::macro_menu::macro_help(l.kind, l.cursor),
@@ -1047,6 +1061,7 @@ pub struct HelpSources<'w> {
     trade: Option<Res<'w, crate::hud::trade::TradeState>>,
     macro_bar: Option<Res<'w, crate::hud::macro_bar::MacroBarHelp>>,
     macro_editor: Option<Res<'w, crate::hud::macro_editor::MacroEditorHelp>>,
+    config_page: Option<Res<'w, crate::hud::config_page::ConfigPageHelp>>,
     death: Option<Res<'w, crate::hud::death_prompt::DeathPromptHelp>>,
     map: Option<Res<'w, crate::hud::map_screen::MapScreenState>>,
     zone_names: Option<Res<'w, crate::hud::zone_flash::ZoneNameResolver>>,

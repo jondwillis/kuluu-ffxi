@@ -381,6 +381,11 @@ impl OptionConsumers<'_> {
         }
     }
 
+    /// A switch's state, from its consumer where one is installed.
+    pub fn switch(&mut self, options: &ClientOptions, switch: Switch) -> bool {
+        self.read(options, switch)
+    }
+
     fn read(&mut self, options: &ClientOptions, switch: Switch) -> bool {
         self.slot(switch)
             .map_or_else(|| options.get(switch), |slot| *slot)
@@ -559,6 +564,33 @@ fn answer_option_commands(
     }
 }
 
+/// Sets a switch without the command's chat line, for a settings page that
+/// edits the option. A changed switch that the server holds is sent as the
+/// command sends it; whether the reference Config page sends the same packet
+/// is unobserved.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct OptionSwitchSet {
+    pub switch: Switch,
+    pub value: bool,
+}
+
+fn set_option_switches(
+    mut sets: MessageReader<OptionSwitchSet>,
+    mut options: ResMut<ClientOptions>,
+    mut consumers: OptionConsumers,
+    cmd_tx: Option<Res<CommandTx>>,
+) {
+    for set in sets.read() {
+        if consumers.read(&options, set.switch) == set.value {
+            continue;
+        }
+        consumers.write(&mut options, set.switch, set.value);
+        if let (Some(command), Some(tx)) = (set.switch.server_command(set.value), &cmd_tx) {
+            let _ = tx.0.try_send(command);
+        }
+    }
+}
+
 /// Answers option commands in the frame they were typed.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct OptionCommandSet;
@@ -570,12 +602,14 @@ pub struct OptionCommandsPlugin;
 impl Plugin for OptionCommandsPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<OptionCommandIssued>()
+            .add_message::<OptionSwitchSet>()
             .add_message::<CommandFeedbackEmitted>()
             .init_resource::<ClientOptions>()
             .init_resource::<super::slash_commands::SlashCommandRegistry>()
             .add_systems(
                 Update,
-                answer_option_commands
+                (answer_option_commands, set_option_switches)
+                    .chain()
                     .in_set(OptionCommandSet)
                     .before(CommandFeedbackSet),
             );

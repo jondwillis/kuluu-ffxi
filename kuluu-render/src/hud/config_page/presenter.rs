@@ -1,0 +1,687 @@
+//! Draws the open Config page from its field list.
+//!
+//! The window stands in the left column under the help bar while the Config
+//! categories stay at the right. A bulleted heading starts each section.
+//! Choice options are pills in one row, with an underline under the applied
+//! option. A slider is a track between its Min and Max marks, filled to its
+//! level. The page body is rebuilt only when another page opens; cursor,
+//! values and grab state restyle the existing nodes.
+
+use bevy::prelude::*;
+use ffxi_dat::MenuTextTable;
+
+use super::{
+    open_page, ConfigControl, ConfigField, ConfigFieldValues, ConfigPageCursors, ConfigPageHelp,
+    ConfigPageId, LabelPlacement, LabelTint,
+};
+use crate::hud::chrome::menu_frame;
+use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::menu_cell_art::{self, MenuCellCursor};
+use crate::hud::style::{self, theme, Length};
+use crate::input_mode::InputMode;
+
+/// Width of the page window. The reference window spans a little more than a
+/// quarter of a 1280 px frame.
+const PAGE_WIDTH: Length = Length::points(360.0);
+/// Room from the window's left edge to a section bullet.
+const HEADING_INDENT: Length = Length::points(8.0);
+/// Room from the window's left edge to labels and controls.
+const CONTROL_INDENT: Length = Length::points(72.0);
+const BULLET_SIZE: Length = Length::points(7.0);
+const ROW_GAP: Length = Length::points(2.0);
+const HAIRLINE: Length = Length::points(1.0);
+const MARK_GAP: Length = Length::points(4.0);
+const LABEL_INSET: Length = Length::points(6.0);
+const LABEL_SIZE: Length = Length::points(12.0);
+const PILL_WIDTH: Length = Length::points(84.0);
+const PILL_HEIGHT: Length = Length::points(13.0);
+const PILL_GAP: Length = Length::points(28.0);
+const UNDERLINE_HEIGHT: Length = Length::points(2.0);
+const SLIDER_WIDTH: Length = Length::points(200.0);
+const SLIDER_HEIGHT: Length = Length::points(12.0);
+const SLIDER_KNOB: Length = Length::points(5.0);
+/// Width of the cell left of a slider: the Min mark or a gamma letter.
+const SLIDER_MARK_WIDTH: Length = Length::points(24.0);
+
+const PILL_FILL: Color = Color::srgb_u8(102, 110, 168);
+/// The reference fills the pill under the cursor orange.
+const PILL_FOCUS_FILL: Color = Color::srgb_u8(204, 107, 36);
+const PILL_EDGE: Color = Color::srgb_u8(41, 46, 87);
+const UNDERLINE: Color = Color::srgb_u8(219, 26, 41);
+const TRACK_FILL: Color = Color::srgb_u8(51, 59, 107);
+const LEVEL_FILL: Color = Color::srgb_u8(168, 201, 255);
+const KNOB_FILL: Color = Color::srgb_u8(143, 158, 71);
+const HEADING_BAR: Color = Color::srgba_u8(115, 102, 140, 140);
+const BULLET_FILL: Color = Color::srgb_u8(149, 179, 90);
+const BULLET_EDGE: Color = Color::srgb_u8(86, 99, 49);
+
+/// Text of the install's menu help table. Empty until the host loads it, and
+/// on clients whose entry indices are unobserved; the help line is then blank.
+#[derive(Resource, Default)]
+pub struct ConfigPageText {
+    pub help: MenuTextTable,
+}
+
+/// Restyles the page after the host wrote values and cursors this frame.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ConfigPagePresenterSet;
+
+/// Spawns the page window in `spawn_schedule` and keeps it current. The
+/// window is an `InGameEntity`, so session cleanup removes it.
+pub struct ConfigPagePresenterPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl ConfigPagePresenterPlugin {
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for ConfigPagePresenterPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ConfigFieldValues>()
+            .init_resource::<ConfigPageCursors>()
+            .init_resource::<ConfigPageHelp>()
+            .init_resource::<ConfigPageText>()
+            .init_resource::<crate::hud::menu::DynamicMenu>()
+            .configure_sets(
+                Update,
+                ConfigPagePresenterSet.before(crate::hud::menu_help_bar::MenuHelpContentSet),
+            )
+            .add_systems(self.spawn_schedule, spawn_config_page)
+            .add_systems(
+                Update,
+                (rebuild_config_page, style_config_page, publish_config_help)
+                    .chain()
+                    .in_set(ConfigPagePresenterSet),
+            );
+        app.world_mut()
+            .resource_mut::<crate::hud::menu::DynamicMenu>()
+            .config_pages = true;
+    }
+}
+
+#[derive(Component)]
+pub struct ConfigPageWindow;
+
+/// The window body, with the page it was built for.
+#[derive(Component, Default)]
+struct ConfigPageBody(Option<ConfigPageId>);
+
+#[derive(Component)]
+struct ConfigPageTitle;
+
+/// A choice pill.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ConfigOptionCell {
+    pub field: usize,
+    pub option: usize,
+}
+
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ConfigOptionUnderline {
+    pub field: usize,
+    pub option: usize,
+}
+
+/// The cell left of a slider track. The pointer hangs from it.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ConfigSliderMark {
+    pub field: usize,
+}
+
+/// The filled part of a slider track.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ConfigSliderFill {
+    pub field: usize,
+}
+
+fn spawn_config_page(mut commands: Commands) {
+    let (mut node, background, border) = menu_frame();
+    node.width = PAGE_WIDTH.val();
+    node.display = Display::None;
+    node.padding = UiRect::axes(Val::ZERO, ROW_GAP.val());
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            ConfigPageWindow,
+            HudPlace::at(HudRegion::LeftStack),
+            GlobalZIndex(style::WINDOW_Z),
+            node,
+            background,
+            border,
+        ))
+        .with_children(|window| {
+            window
+                .spawn((
+                    Node {
+                        padding: UiRect::axes(HEADING_INDENT.val(), HAIRLINE.val()),
+                        margin: UiRect::bottom(ROW_GAP.val()),
+                        ..default()
+                    },
+                    BackgroundGradient::from(LinearGradient::to_right(vec![
+                        ColorStop::percent(HEADING_BAR, 0.0),
+                        ColorStop::percent(HEADING_BAR.with_alpha(0.0), 100.0),
+                    ])),
+                ))
+                .with_children(|strip| {
+                    style::spawn_outlined(
+                        strip,
+                        Node::default(),
+                        ConfigPageTitle,
+                        "",
+                        LABEL_SIZE,
+                        theme::TEXT,
+                    );
+                });
+            window.spawn((
+                ConfigPageBody::default(),
+                Node {
+                    flex_direction: FlexDirection::Column,
+                    row_gap: ROW_GAP.val(),
+                    padding: UiRect::right(HEADING_INDENT.val()),
+                    ..default()
+                },
+            ));
+        });
+}
+
+fn label(text: &str, color: Color) -> impl Bundle {
+    (
+        Text::new(text),
+        style::text_font(LABEL_SIZE),
+        TextColor(color),
+        style::text_outline(),
+        bevy::picking::Pickable::IGNORE,
+    )
+}
+
+/// A row whose content starts at the control column.
+fn control_row() -> Node {
+    Node {
+        flex_direction: FlexDirection::Row,
+        align_items: AlignItems::Center,
+        padding: UiRect::left(CONTROL_INDENT.val()),
+        ..default()
+    }
+}
+
+fn spawn_bullet(row: &mut ChildSpawnerCommands) {
+    row.spawn((
+        Node {
+            width: BULLET_SIZE.val(),
+            height: BULLET_SIZE.val(),
+            border: UiRect::all(HAIRLINE.val()),
+            border_radius: BorderRadius::all(Val::Percent(50.0)),
+            margin: UiRect::right(MARK_GAP.val()),
+            flex_shrink: 0.0,
+            ..default()
+        },
+        BackgroundColor(BULLET_FILL),
+        BorderColor::all(BULLET_EDGE),
+        bevy::picking::Pickable::IGNORE,
+    ));
+}
+
+fn tint(tint: LabelTint) -> Color {
+    match tint {
+        LabelTint::Red => theme::DANGER,
+        LabelTint::Green => theme::GOOD,
+        LabelTint::Blue => Color::srgb_u8(102, 115, 255),
+    }
+}
+
+fn spawn_page(body: &mut ChildSpawnerCommands, page: ConfigPageId) {
+    let mut index = 0;
+    for section in page.page().sections {
+        let first = section.fields.first();
+        body.spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            padding: UiRect::left(HEADING_INDENT.val()),
+            ..default()
+        })
+        .with_children(|row| {
+            spawn_bullet(row);
+            let heading = match first {
+                Some(field) if field.placement == LabelPlacement::AfterHeading => {
+                    format!("{} : {}", section.heading, field.label)
+                }
+                _ => section.heading.to_string(),
+            };
+            let mut heading_node = Node::default();
+            if first.is_some_and(|field| field.placement == LabelPlacement::BesideHeading) {
+                // The label then starts at the control column.
+                heading_node.width = (CONTROL_INDENT.plus(-HEADING_INDENT.plus(BULLET_SIZE)))
+                    .plus(Length::points(-4.0))
+                    .val();
+            }
+            row.spawn((heading_node, label(&heading, theme::TEXT)));
+            if let Some(field) =
+                first.filter(|field| field.placement == LabelPlacement::BesideHeading)
+            {
+                row.spawn(label(field.label, theme::TEXT));
+            }
+        });
+        for field in section.fields {
+            spawn_field(body, index, field);
+            index += 1;
+        }
+    }
+}
+
+fn spawn_field(body: &mut ChildSpawnerCommands, index: usize, field: &ConfigField) {
+    if field.placement == LabelPlacement::OwnLine {
+        body.spawn(control_row()).with_children(|row| {
+            row.spawn(label(field.label, theme::TEXT));
+        });
+    }
+    match field.control {
+        ConfigControl::Choice { options, .. } => {
+            body.spawn(Node {
+                column_gap: PILL_GAP.val(),
+                ..control_row()
+            })
+            .with_children(|row| {
+                for (option, choice) in options.iter().enumerate() {
+                    row.spawn(Node {
+                        flex_direction: FlexDirection::Column,
+                        row_gap: HAIRLINE.val(),
+                        ..default()
+                    })
+                    .with_children(|column| {
+                        column
+                            .spawn((
+                                ConfigOptionCell {
+                                    field: index,
+                                    option,
+                                },
+                                MenuCellCursor::Hidden,
+                                Node {
+                                    width: PILL_WIDTH.val(),
+                                    height: PILL_HEIGHT.val(),
+                                    border: UiRect::all(HAIRLINE.val()),
+                                    border_radius: BorderRadius::all(Val::Percent(50.0)),
+                                    padding: UiRect::left(LABEL_INSET.val()),
+                                    align_items: AlignItems::Center,
+                                    ..default()
+                                },
+                                BackgroundColor(PILL_FILL),
+                                BorderColor::all(PILL_EDGE),
+                            ))
+                            .with_children(|pill| {
+                                menu_cell_art::spawn_pointer_anchor(pill);
+                                pill.spawn(label(choice.label, theme::TEXT));
+                            });
+                        column.spawn((
+                            ConfigOptionUnderline {
+                                field: index,
+                                option,
+                            },
+                            Node {
+                                width: PILL_WIDTH.val(),
+                                height: UNDERLINE_HEIGHT.val(),
+                                ..default()
+                            },
+                            BackgroundColor(UNDERLINE),
+                            Visibility::Hidden,
+                        ));
+                    });
+                }
+            });
+        }
+        ConfigControl::Slider(slider) => {
+            body.spawn(Node {
+                padding: UiRect::left(CONTROL_INDENT.plus(-SLIDER_MARK_WIDTH).val()),
+                column_gap: ROW_GAP.val(),
+                ..control_row()
+            })
+            .with_children(|row| {
+                let (mark, color) = match (slider.end_marks, slider.label_tint) {
+                    (_, Some(t)) => (field.label, tint(t)),
+                    (true, None) => ("Min", theme::TEXT),
+                    (false, None) => ("", theme::TEXT),
+                };
+                row.spawn((
+                    ConfigSliderMark { field: index },
+                    MenuCellCursor::Hidden,
+                    Node {
+                        width: SLIDER_MARK_WIDTH.val(),
+                        border: UiRect::all(HAIRLINE.val()),
+                        justify_content: JustifyContent::FlexEnd,
+                        ..default()
+                    },
+                ))
+                .with_children(|cell| {
+                    menu_cell_art::spawn_pointer_anchor(cell);
+                    cell.spawn(label(mark, color));
+                });
+                spawn_track(row, index);
+                if slider.end_marks {
+                    row.spawn(label("Max", theme::TEXT));
+                }
+            });
+        }
+    }
+}
+
+fn spawn_track(row: &mut ChildSpawnerCommands, field: usize) {
+    let knob = || {
+        (
+            Node {
+                width: SLIDER_KNOB.val(),
+                height: SLIDER_HEIGHT.val(),
+                flex_shrink: 0.0,
+                border_radius: BorderRadius::all(ROW_GAP.val()),
+                ..default()
+            },
+            BackgroundColor(KNOB_FILL),
+        )
+    };
+    row.spawn(Node {
+        flex_direction: FlexDirection::Row,
+        align_items: AlignItems::Center,
+        ..default()
+    })
+    .with_children(|track| {
+        track.spawn(knob());
+        track
+            .spawn((
+                Node {
+                    width: SLIDER_WIDTH.val(),
+                    height: SLIDER_HEIGHT.plus(Length::points(-2.0)).val(),
+                    ..default()
+                },
+                BackgroundColor(TRACK_FILL),
+            ))
+            .with_child((
+                ConfigSliderFill { field },
+                Node {
+                    width: Val::Percent(100.0),
+                    height: Val::Percent(100.0),
+                    ..default()
+                },
+                BackgroundColor(LEVEL_FILL),
+            ));
+        track.spawn(knob());
+    });
+}
+
+fn rebuild_config_page(
+    mut commands: Commands,
+    mode: Res<InputMode>,
+    mut window: Query<&mut Node, With<ConfigPageWindow>>,
+    mut body: Query<(Entity, &mut ConfigPageBody)>,
+    mut title: Query<&mut Text, With<ConfigPageTitle>>,
+) {
+    let open = open_page(&mode);
+    if let Ok(mut node) = window.single_mut() {
+        let want = if open.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    let Some(page) = open else {
+        return;
+    };
+    let Ok((entity, mut built)) = body.single_mut() else {
+        return;
+    };
+    if built.0 == Some(page) {
+        return;
+    }
+    built.0 = Some(page);
+    commands.entity(entity).despawn_children();
+    commands
+        .entity(entity)
+        .with_children(|body| spawn_page(body, page));
+    if let Ok(mut text) = title.single_mut() {
+        text.0 = page.page().title.to_string();
+    }
+}
+
+fn style_config_page(
+    mode: Res<InputMode>,
+    values: Res<ConfigFieldValues>,
+    cursors: Res<ConfigPageCursors>,
+    mut options: Query<(&ConfigOptionCell, &mut MenuCellCursor, &mut BackgroundColor)>,
+    mut marks: Query<(&ConfigSliderMark, &mut MenuCellCursor), Without<ConfigOptionCell>>,
+    mut underlines: Query<(&ConfigOptionUnderline, &mut Visibility)>,
+    mut fills: Query<(&ConfigSliderFill, &mut Node)>,
+) {
+    let Some(page) = open_page(&mode) else {
+        return;
+    };
+    let cursor = cursors.get(page);
+    let fields: Vec<&ConfigField> = page.page().fields().collect();
+    for (cell, mut pointer, mut fill) in &mut options {
+        let here = cell.field == cursor.field && cell.option == cursor.option;
+        let want = if here {
+            MenuCellCursor::Side
+        } else {
+            MenuCellCursor::Hidden
+        };
+        if *pointer != want {
+            *pointer = want;
+        }
+        let want_fill = if here { PILL_FOCUS_FILL } else { PILL_FILL };
+        if fill.0 != want_fill {
+            fill.0 = want_fill;
+        }
+    }
+    for (mark, mut pointer) in &mut marks {
+        // The reference hides the pointer while a slider is grabbed.
+        let want = if mark.field == cursor.field && !cursor.grabbed {
+            MenuCellCursor::Side
+        } else {
+            MenuCellCursor::Hidden
+        };
+        if *pointer != want {
+            *pointer = want;
+        }
+    }
+    for (line, mut visibility) in &mut underlines {
+        let applied = fields
+            .get(line.field)
+            .is_some_and(|field| match field.control {
+                ConfigControl::Choice { options, .. } => options
+                    .get(line.option)
+                    .is_some_and(|option| values.get(field.key) == option.value),
+                ConfigControl::Slider(_) => false,
+            });
+        let want = if applied {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
+    for (fill, mut node) in &mut fills {
+        let Some(field) = fields.get(fill.field) else {
+            continue;
+        };
+        let ConfigControl::Slider(slider) = field.control else {
+            continue;
+        };
+        let level = values.get(field.key).min(slider.max);
+        let want = Val::Percent(f32::from(level) * 100.0 / f32::from(slider.max.max(1)));
+        if node.width != want {
+            node.width = want;
+        }
+    }
+}
+
+fn publish_config_help(
+    mode: Res<InputMode>,
+    cursors: Res<ConfigPageCursors>,
+    text: Res<ConfigPageText>,
+    mut help: ResMut<ConfigPageHelp>,
+) {
+    let want = open_page(&mode).map(|page| {
+        let hint = cursors
+            .get(page)
+            .help(page.page())
+            .and_then(|entry| text.help.get(entry.0))
+            .unwrap_or_default()
+            .to_string();
+        (page.page().category.to_string(), hint)
+    });
+    if help.0 != want {
+        help.0 = want;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{ConfigKey, PageKey, PageOutcome};
+    use super::*;
+    use crate::input_mode::{MenuKind, MenuStack};
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.add_plugins(ConfigPagePresenterPlugin::new(Startup));
+        let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+        stack.push(MenuKind::ConfigPage(ConfigPageId::Gameplay));
+        app.insert_resource(InputMode::Menu(stack));
+        app.world_mut().resource_mut::<ConfigPageText>().help =
+            MenuTextTable::from_entries((0..1000).map(|i| format!("help {i}")).collect());
+        app.update();
+        app.update();
+        app
+    }
+
+    fn texts(app: &mut App) -> Vec<String> {
+        let mut query = app.world_mut().query::<&Text>();
+        query.iter(app.world()).map(|t| t.0.clone()).collect()
+    }
+
+    fn underlined(app: &mut App) -> Vec<(usize, usize)> {
+        let mut query = app
+            .world_mut()
+            .query::<(&ConfigOptionUnderline, &Visibility)>();
+        let mut out: Vec<_> = query
+            .iter(app.world())
+            .filter(|(_, v)| **v == Visibility::Inherited)
+            .map(|(u, _)| (u.field, u.option))
+            .collect();
+        out.sort();
+        out
+    }
+
+    #[test]
+    fn the_gameplay_page_draws_every_field_from_its_list() {
+        let mut app = app();
+        let shown = texts(&mut app);
+        for want in [
+            "Game Settings",
+            "Controls : Auto-target during battle",
+            "Sound",
+            "Sound Effects Volume",
+            "Music Volume",
+            "Gamma Adjustment",
+            "Inventory",
+            "Sort",
+            "Type",
+            "Type 1",
+            "Type 2",
+            "Min",
+            "Max",
+        ] {
+            assert!(shown.iter().any(|t| t == want), "{want} missing: {shown:?}");
+        }
+        let mut cells = app.world_mut().query::<&ConfigOptionCell>();
+        assert_eq!(
+            cells.iter(app.world()).count(),
+            6,
+            "three choice rows of two"
+        );
+        let mut fills = app.world_mut().query::<&ConfigSliderFill>();
+        assert_eq!(
+            fills.iter(app.world()).count(),
+            5,
+            "two volumes, three gamma"
+        );
+        assert_eq!(underlined(&mut app), [(0, 0), (6, 1), (7, 0)]);
+        assert_eq!(
+            app.world().resource::<ConfigPageHelp>().0,
+            Some(("Gameplay".into(), "help 155".into()))
+        );
+    }
+
+    #[test]
+    fn edits_round_trip_through_the_values_into_each_widget() {
+        let mut app = app();
+        // Choice: move to OFF and confirm.
+        let outcome = {
+            let world = app.world_mut();
+            let values = world.resource::<ConfigFieldValues>().clone();
+            let mut cursors = world.resource_mut::<ConfigPageCursors>();
+            let cursor = cursors.get_mut(ConfigPageId::Gameplay);
+            cursor.press(&super::super::GAMEPLAY, &values, PageKey::Right);
+            cursor.press(&super::super::GAMEPLAY, &values, PageKey::Confirm)
+        };
+        let PageOutcome::Edit(edit) = outcome else {
+            panic!("{outcome:?}");
+        };
+        app.world_mut()
+            .resource_mut::<ConfigFieldValues>()
+            .set(edit.key, edit.value);
+        // Slider: half the music volume.
+        app.world_mut()
+            .resource_mut::<ConfigFieldValues>()
+            .set(ConfigKey::MusicVolume, 50);
+        app.update();
+        assert_eq!(underlined(&mut app), [(0, 1), (6, 1), (7, 0)]);
+        assert_eq!(
+            app.world().resource::<ConfigPageHelp>().0,
+            Some(("Gameplay".into(), "help 156".into()))
+        );
+        let mut fills = app.world_mut().query::<(&ConfigSliderFill, &Node)>();
+        let music = fills
+            .iter(app.world())
+            .find(|(f, _)| f.field == 2)
+            .map(|(_, n)| n.width);
+        assert_eq!(music, Some(Val::Percent(50.0)));
+        let mut cells = app
+            .world_mut()
+            .query::<(&ConfigOptionCell, &MenuCellCursor)>();
+        let pointed: Vec<_> = cells
+            .iter(app.world())
+            .filter(|(_, c)| **c == MenuCellCursor::Side)
+            .map(|(c, _)| (c.field, c.option))
+            .collect();
+        assert_eq!(pointed, [(0, 1)]);
+        let mut fills = app
+            .world_mut()
+            .query::<(&ConfigOptionCell, &BackgroundColor)>();
+        let focused: Vec<_> = fills
+            .iter(app.world())
+            .filter(|(_, fill)| fill.0 == PILL_FOCUS_FILL)
+            .map(|(c, _)| (c.field, c.option))
+            .collect();
+        assert_eq!(focused, [(0, 1)], "only the cursor pill is filled");
+    }
+
+    #[test]
+    fn closing_the_page_hides_the_window_and_clears_the_help() {
+        let mut app = app();
+        app.insert_resource(InputMode::Menu(MenuStack::direct(
+            MenuKind::ConfigCategories,
+        )));
+        app.update();
+        let mut window = app
+            .world_mut()
+            .query_filtered::<&Node, With<ConfigPageWindow>>();
+        assert_eq!(window.single(app.world()).unwrap().display, Display::None);
+        assert_eq!(app.world().resource::<ConfigPageHelp>().0, None);
+    }
+}
