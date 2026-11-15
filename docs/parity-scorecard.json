@@ -1971,9 +1971,9 @@
    "family": "npc",
    "scenario": "Waypoint menu (Lower Jeuno, Adoulin and other Waypoint NPCs)",
    "status": "unverified",
-   "bead": "kuluu-next-f6s0.20",
+   "bead": "kuluu-next-f6s0.27.1",
    "evidence": "artifacts/parity-survey-61fc/w9/notes.md + notes.md",
-   "reason": "No Waypoint NPC rows exist in the trial DB npc_list (checked all zones by name); with KI 2156 held and at the script position (20,-34.9,0, zone 245) no such entity exists in the reference. Unblock: insert an npc_list row for the Lower Jeuno Waypoint with a script binding."
+   "reason": "No Waypoint NPC rows exist in the trial DB npc_list (checked all zones by name); with KI 2156 held and at the script position (20,-34.9,0, zone 245) no such entity exists in the reference. Unblock: insert an npc_list row for the Lower Jeuno Waypoint with a script binding. Blocked: the trial DB npc_list has no rows for these NPCs and NPC lists load at server start; needs the restart window of kuluu-next-f6s0.27.1."
   },
   {
    "family": "roe",
@@ -4456,9 +4456,9 @@
    "family": "vendor",
    "scenario": "Regional merchant shop (xi.shop.handleRegionalShop)",
    "status": "unverified",
-   "bead": "kuluu-next-f6s0.28",
+   "bead": "kuluu-next-f6s0.27.1",
    "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/gs1.png",
-   "reason": "No regional-merchant NPC rows exist in the trial DB npc_list; unblock by inserting an npc_list row for Apairemant (S. San d'Oria) with a regional shop script."
+   "reason": "No regional-merchant NPC rows exist in the trial DB npc_list; unblock by inserting an npc_list row for Apairemant (S. San d'Oria) with a regional shop script. Blocked: the trial DB npc_list has no rows for these NPCs and NPC lists load at server start; needs the restart window of kuluu-next-f6s0.27.1."
   },
   {
    "family": "vendor",
@@ -5046,9 +5046,9 @@
    "family": "audio",
    "scenario": "Chocobo mount music",
    "status": "unverified",
-   "bead": "kuluu-next-f6s0.30",
+   "bead": "kuluu-next-zm81.1",
    "evidence": "artifacts/parity-survey-61fc/w9/notes.md + notes.md",
-   "reason": "Both clients muted; no music getter in the reference."
+   "reason": "Both clients muted; no music getter in the reference. Needs the sound and music event logs of kuluu-next-zm81.1; clients run muted and expose no music getter."
   },
   {
    "family": "zone",
@@ -5087,9 +5087,9 @@
    "family": "audio",
    "scenario": "Zone change: music track selected for the new zone",
    "status": "unverified",
-   "bead": "kuluu-next-f6s0.31",
+   "bead": "kuluu-next-zm81.1",
    "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/client.log",
-   "reason": "Reference is muted and exposes no music getter or open sound file; would need reference memory/audio instrumentation or unmuted listening; Kuluu logs server MusicNum 107/212."
+   "reason": "Reference is muted and exposes no music getter or open sound file; would need reference memory/audio instrumentation or unmuted listening; Kuluu logs server MusicNum 107/212. Needs the sound and music event logs of kuluu-next-zm81.1; clients run muted and expose no music getter."
   },
   {
    "family": "world-render",
