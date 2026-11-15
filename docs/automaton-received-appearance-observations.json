@@ -373,5 +373,25 @@
     "scope": "The preexisting same-file particle-mesh filter is retained. This correction adds no new particle ownership semantics.",
     "historical_attribution": "The previous source comment referenced XIM ParticleMeshResource and Particle.kt. Those references remain unverified implementation history, not behavioral authorities.",
     "source_identity": "Same-file loader before this change: e2159767686cb16650e9a150a740ddc70a48ca5b, kuluu-render/src/ffxi_actor_render.rs."
+  },
+  "aggregate_smoke": {
+    "source": "All tracked Rust sources, Cargo manifests and lockfile match main4abeb58. Later main changes were host tests and evidence documents.",
+    "binary_sha256": "9f9d033285be8facb1b3bb5b8683a57631c1a968fdfc14741c798c662c1c361e",
+    "cargo_source_digest": "25faf24eb6c47f2d7c3813039476b5be5aabf89736a3da91eaeb11826d5b1c4c",
+    "build_receipt": "artifacts/time-fixtures-dd85/aggregate-receipt.json",
+    "tests": "Three menu omission tests and full application suite1191passed/30ignored. NPC7, lifecycle/cache11, typed dispatch, decoder, codecs, protocol, name policy and opt-in trace checks pass.",
+    "installed_data": "NPC tests executed against November30261102_0 with DLLd809ebe3 and overlays[], not a missing-data skip.",
+    "trial": "artifacts/ranged-dd85/nat7",
+    "settings": "Private saved30FPS baseline, baseline menu, logical640x360 and physical1280x720.",
+    "observed": "Actual own17188870/index1798 initialized_appearance1977 renders coherent body and Mk.IV name. Deactivate yields no pet target or Mk.IV entry; inspected retirement frame is clear.",
+    "evidence": [
+      "nat7/aggregate-pup-side.json",
+      "nat7/aggregate-pup-side.png",
+      "nat7/aggregate-retired.json",
+      "nat7/aggregate-retired.png"
+    ],
+    "cleanup": "PID78140 normal exit0, account1007 offline, all31 captured fixture scopes restored exactly after separately guarded item baseline actions.",
+    "cleanup_evidence": "artifacts/ranged-dd85/nat7/full-restoration.json",
+    "limit": "Confirms aggregate startup and affected model lifecycle. Does not qualify general initializer timing, gait phase, every material or unrelated lift behavior."
   }
 }
