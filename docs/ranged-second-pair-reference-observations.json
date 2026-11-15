@@ -468,5 +468,46 @@
     "job": 17
   },
   "acceptance": "Root owns Kuluu raw run-frame and complete-send comparison. Observation of a request does not prove server acceptance or gun hand placement.",
-  "cleanup": "Live session remains owned. Exact full31 guarded restoration and normal completed-zone shutdown remain required."
+  "cleanup": {
+    "at": "2026-11-15T16:11:39.455181+00:00",
+    "all31_exact": true,
+    "before_sha256": "089391065a66c615c8fb1441df955c8108b5115a7920a3be51ed6fc853d291d2",
+    "restored_sha256": "089391065a66c615c8fb1441df955c8108b5115a7920a3be51ed6fc853d291d2",
+    "owned_pid_absent": true,
+    "port_listener_absent": true,
+    "account_offline": true,
+    "normal_exit_code": 0,
+    "gmlevel_original_and_restored": 5,
+    "restoration_operations": 30,
+    "account_port_leases": "Released after exact restoration and process/offline/listener verification.",
+    "permissions": "Existing GM5 preserved and restored; no account ownership or permission changes.",
+    "before_transaction": "Rejected char_exp.sch review preserved. Authorized SCH99 field narrowed to exact0\u219255999;30 canonical operations reviewed. Fresh offline/all31 locks and exact after-snapshot guards preceded writes.",
+    "chars_update_only": true,
+    "shutdown_gate": "Actual in-zone identity/status0/COR99/WHM49 and fresh full-body frame were verified before FINISH. No warp followed that frame. Normal exit0; no stale reservation.",
+    "clock": "Root owns clock restoration0 and its lease; child made no clock change after delegated1401."
+  },
+  "solo_hand_attempts": [
+    {
+      "capture": "remote-gun-hand-superseded-origin",
+      "reference_actor": "Passive observer7 only; no shot",
+      "scope": "Origin(-446,368) observing planned root(-450,365)",
+      "result": "Origin superseded before any native shot. No actor10 start; nonacceptance."
+    },
+    {
+      "capture": "remote-gun-hand2",
+      "reference_actor": "Passive observer7 only; no shot",
+      "scope": "Observer(-438,339), actual root(-442,336), isolated full body/feet",
+      "result": "Root reported watcher KeyError y before input; requested marker used y_horizontal. No native shot, no received028/category12; nonacceptance."
+    }
+  ],
+  "final_bullets": {
+    "observed_after_actual_reference_input": 12,
+    "reference_actual_requests": 1,
+    "reference_accepted_starts": 0,
+    "attempt1_requests": 0,
+    "solo_reference_requests": 0,
+    "original_before_item17343": 0,
+    "after_exact_restore_item17343": 0
+  },
+  "remaining_acceptance": "Observation .22.11 was closed by root with6a64666/26b5a80d. Corrective .22.10 and gun-hand/action checks remain open. No extra reference launch or shot is planned."
 }

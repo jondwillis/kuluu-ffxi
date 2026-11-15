@@ -413,7 +413,24 @@
     "scope": "Sampled visible states, not complete onset bounds. Request/completion intervals remain in raw trace."
   },
   "acceptance": "No matching claim. Root owns independent Kuluu receipt-relative phase comparison and interruption acceptance.",
-  "cleanup": "Live session remains owned for coordinated ranged work; exact full31 guarded restoration is still required.",
+  "cleanup": {
+    "at": "2026-11-15T16:11:39.455181+00:00",
+    "all31_exact": true,
+    "before_sha256": "089391065a66c615c8fb1441df955c8108b5115a7920a3be51ed6fc853d291d2",
+    "restored_sha256": "089391065a66c615c8fb1441df955c8108b5115a7920a3be51ed6fc853d291d2",
+    "owned_pid_absent": true,
+    "port_listener_absent": true,
+    "account_offline": true,
+    "normal_exit_code": 0,
+    "gmlevel_original_and_restored": 5,
+    "restoration_operations": 30,
+    "account_port_leases": "Released after exact restoration and process/offline/listener verification.",
+    "permissions": "Existing GM5 preserved and restored; no account ownership or permission changes.",
+    "before_transaction": "Rejected char_exp.sch review preserved. Authorized SCH99 field narrowed to exact0\u219255999;30 canonical operations reviewed. Fresh offline/all31 locks and exact after-snapshot guards preceded writes.",
+    "chars_update_only": true,
+    "shutdown_gate": "Actual in-zone identity/status0/COR99/WHM49 and fresh full-body frame were verified before FINISH. No warp followed that frame. Normal exit0; no stale reservation.",
+    "clock": "Root owns clock restoration0 and its lease; child made no clock change after delegated1401."
+  },
   "kuluu_candidate": {
     "at": "2026-11-15T14:51:37.490001+00:00",
     "binary": "ea36607b086e8c599dfb0c934f4eaa736a2b88671bad9626ab872bbc47d624bb",
