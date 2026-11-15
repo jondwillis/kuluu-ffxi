@@ -364,6 +364,25 @@ pub struct ClientProfile {
     pub item_layout: Option<ItemBlockLayout>,
 }
 
+/// The game's checksum of its own `FFXiMain.dll`, which it reports to a
+/// retail lobby in the 0x07 character select (kuluu-next-g7j8.10). Each byte
+/// is sign-extended and shifted left by `(index mod 20) * 4` bits, modulo 32,
+/// and the results are added in 32-bit arithmetic.
+pub fn ffximain_file_sum(bytes: &[u8]) -> u32 {
+    bytes.iter().enumerate().fold(0u32, |sum, (i, &b)| {
+        let shift = ((i % 20) * 4) as u32 & 31;
+        sum.wrapping_add(((b as i8 as i32) << shift) as u32)
+    })
+}
+
+/// [`ffximain_file_sum`] of the install's `FFXiMain.dll`, or `None` when the
+/// file cannot be read.
+pub fn ffximain_file_sum_at(root: &Path) -> Option<u32> {
+    std::fs::read(root.join(FFXIMAIN_DLL))
+        .ok()
+        .map(|bytes| ffximain_file_sum(&bytes))
+}
+
 /// The install's latest patch stamp alone, for callers that need the version
 /// string the client puts on the wire without hashing FFXiMain.dll.
 pub fn patch_version_at(root: &Path) -> Option<String> {
@@ -657,6 +676,37 @@ mod tests {
             known.patch_version,
             "{profile}"
         );
+    }
+
+    #[test]
+    fn the_file_sum_sign_extends_and_rotates_its_shift_every_20_bytes() {
+        assert_eq!(ffximain_file_sum(&[]), 0);
+        assert_eq!(ffximain_file_sum(&[1, 1]), 1 + (1 << 4));
+        assert_eq!(ffximain_file_sum(&[0xFF]), u32::MAX, "bytes are signed");
+        // Index 8 shifts by 32 bits, which wraps to 0; index 20 restarts at 0.
+        let mut bytes = [0u8; 21];
+        bytes[8] = 2;
+        bytes[20] = 3;
+        assert_eq!(ffximain_file_sum(&bytes), 5);
+    }
+
+    /// Sums the reference recorded for each build (kuluu-next-g7j8.10).
+    const MEASURED_FILE_SUMS: &[(&str, u32)] = &[
+        ("retail-2026-10", 0x43FA_0718),
+        ("retail-2026-11", 0x74F0_058F),
+    ];
+
+    #[test]
+    fn the_install_file_sum_matches_the_recorded_build_value() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let name = root.profile().name();
+        let Some(&(_, expected)) = MEASURED_FILE_SUMS.iter().find(|(n, _)| *n == name) else {
+            eprintln!("SKIP: no recorded file sum for {name}");
+            return;
+        };
+        assert_eq!(ffximain_file_sum_at(root.root()), Some(expected), "{name}");
     }
 
     #[test]

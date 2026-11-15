@@ -229,6 +229,22 @@ pub fn client_version_code() -> String {
     }
 }
 
+/// The `FFXiMain.dll` checksum of the install `ffxi_dat::install::resolve`
+/// names, which a PlayOnline lobby session reports in its 0x07 select.
+pub fn client_file_sum() -> Option<u32> {
+    let root = ffxi_dat::install::resolve().ok()?.path;
+    let sum = ffxi_dat::client_profile::ffximain_file_sum_at(&root);
+    match sum {
+        Some(sum) => tracing::info!(
+            file_sum = format_args!("{sum:#010x}"),
+            root = %root.display(),
+            "lobby: FFXiMain.dll checksum computed"
+        ),
+        None => tracing::warn!(root = %root.display(), "lobby: FFXiMain.dll is unreadable"),
+    }
+    sum
+}
+
 fn choose_excode_client(probed: Option<u16>) -> u16 {
     probed.unwrap_or(expansion_display::ALL_KNOWN)
 }
@@ -516,7 +532,8 @@ impl LobbyClient {
             .clone()
             .unwrap_or_else(client_version_code);
         let excode_client = self.excode_client.unwrap_or_else(client_excode_client);
-        let mut wire = LobbyWire::for_session(auth);
+        let file_sum = auth.is_playonline().then(client_file_sum).flatten();
+        let mut wire = LobbyWire::for_session(auth, file_sum)?;
         let login = build_lobby_login(&wire, &version_code, excode_client);
         view.write_all(&login).await?;
         view.flush().await?;
@@ -1468,7 +1485,7 @@ mod tests {
     /// header. The LSB 0x44-byte packet is untouched.
     #[test]
     fn a_playonline_select_carries_the_retail_passwd_and_checksum() {
-        let mut wire = LobbyWire::for_session(&pol_session());
+        let mut wire = LobbyWire::for_session(&pol_session(), Some(0x74F0_058F)).unwrap();
         wire.on_login_good(0xAD5D_E04F);
         let mut expected = wire.clone();
         let packet = build_view_select(ROSTER_CHAR_ID, ROSTER_CHAR_NAME, &mut wire);
@@ -1503,7 +1520,7 @@ mod tests {
 
     #[test]
     fn create_and_delete_packets_carry_the_passwd_only_for_playonline() {
-        let mut pol = LobbyWire::for_session(&pol_session());
+        let mut pol = LobbyWire::for_session(&pol_session(), Some(0x74F0_058F)).unwrap();
         pol.on_login_good(1);
         let mut lsb = lsb_wire(SESSION_HASH);
 

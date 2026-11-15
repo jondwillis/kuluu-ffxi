@@ -16,13 +16,23 @@ use crate::auth_client::{AuthSession, LobbyAuthCode, LOBBY_AUTH_CODE_LEN, SESSIO
 pub const HEADER_IDENTIFIER_OFFSET: usize = 0x0C;
 pub const HEADER_IDENTIFIER_LEN: usize = SESSION_HASH_LEN;
 
-/// research/XiPackets/lobby/C2S_0x0007_RequestSelectChr.md unknown0000: the
-/// client means to send a DLL checksum but sends its table index, always 3.
-/// research/XIClient LoginStateMachine.cpp HandleLogin sets field_1A2C = 3.
+/// The index of the file checksum the 0x07 select reports, and the
+/// unknown0000 word of the packet (kuluu-next-g7j8.10).
 pub const SELECT_DLL_HASH_INDEX: u32 = 3;
-/// The second word retail folds into the 0x07 checksum, GlobalStruct field_20
-/// as research/XIClient/src/XIClient/source/GlobalStruct.cpp initialises it.
-pub const SELECT_DLL_HASH_SEED: u32 = 0xFF16_00AF;
+
+/// A PlayOnline lobby session needs the install's `FFXiMain.dll` checksum.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MissingFileSum;
+
+impl std::fmt::Display for MissingFileSum {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(
+            "a PlayOnline lobby needs the FFXiMain.dll checksum, and no install provided it",
+        )
+    }
+}
+
+impl std::error::Error for MissingFileSum {}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LobbyWire {
@@ -34,22 +44,27 @@ pub enum LobbyWire {
         passwd: [u8; SESSION_HASH_LEN],
         auth_code: LobbyAuthCode,
         md5_key: u32,
+        /// `ffxi_dat::client_profile::ffximain_file_sum` of the install.
+        file_sum: u32,
     },
 }
 
 impl LobbyWire {
-    pub fn for_session(auth: &AuthSession) -> Self {
+    /// `file_sum` is read only for a PlayOnline session; LandSandBoat never
+    /// checks it.
+    pub fn for_session(auth: &AuthSession, file_sum: Option<u32>) -> Result<Self, MissingFileSum> {
         if auth.is_playonline() {
-            Self::PlayOnline {
+            Ok(Self::PlayOnline {
                 passwd: auth.session_hash,
                 auth_code: auth.auth_code,
                 md5_key: 0,
-            }
+                file_sum: file_sum.ok_or(MissingFileSum)?,
+            })
         } else {
-            Self::LandSandBoat {
+            Ok(Self::LandSandBoat {
                 session_hash: auth.session_hash,
                 md5_key: 0,
-            }
+            })
         }
     }
 
@@ -141,22 +156,28 @@ impl LobbyWire {
         }
     }
 
-    /// research/XIClient LobbyClient.cpp ntLoginMakePacket LOBBY_OUT_CHARSELECT:
-    /// MD5 over the authCode, the passwd field just written, the two DLL hash
-    /// words and the selected content id.
+    /// MD5 over the authCode, the passwd field just written, the checksum
+    /// index, the install's file checksum and the selected content id. The
+    /// game computes the checksum at startup; its initial constant never
+    /// reaches the packet (kuluu-next-g7j8.10).
     pub fn select_checksum(
         &self,
         passwd_field: &[u8; SESSION_HASH_LEN],
         ffxi_id: u32,
     ) -> Option<[u8; SESSION_HASH_LEN]> {
-        let Self::PlayOnline { auth_code, .. } = self else {
+        let Self::PlayOnline {
+            auth_code,
+            file_sum,
+            ..
+        } = self
+        else {
             return None;
         };
         let mut block = Vec::with_capacity(LOBBY_AUTH_CODE_LEN + SESSION_HASH_LEN + 12);
         block.extend_from_slice(&auth_code.0);
         block.extend_from_slice(passwd_field);
         block.extend_from_slice(&SELECT_DLL_HASH_INDEX.to_le_bytes());
-        block.extend_from_slice(&SELECT_DLL_HASH_SEED.to_le_bytes());
+        block.extend_from_slice(&file_sum.to_le_bytes());
         block.extend_from_slice(&ffxi_id.to_le_bytes());
         Some(md5(&block))
     }
@@ -181,6 +202,8 @@ mod tests {
     use super::*;
 
     const PASSWD: [u8; SESSION_HASH_LEN] = [0x5A; SESSION_HASH_LEN];
+    /// The November 2026 build's recorded checksum.
+    const FILE_SUM: u32 = 0x74F0_058F;
     const AUTH_CODE_BYTE_MASK: u8 = 0x3C;
 
     fn pol_session() -> AuthSession {
@@ -209,7 +232,7 @@ mod tests {
 
     #[test]
     fn an_lsb_seal_is_the_session_hash_verbatim() {
-        let wire = LobbyWire::for_session(&lsb_session());
+        let wire = LobbyWire::for_session(&lsb_session(), Some(FILE_SUM)).unwrap();
         let mut buf = packet(0x44);
         wire.seal(&mut buf);
         assert_eq!(
@@ -224,7 +247,7 @@ mod tests {
     /// full packet with the identifer nulled.
     #[test]
     fn a_playonline_seal_is_the_md5_of_the_packet_with_the_field_nulled() {
-        let wire = LobbyWire::for_session(&pol_session());
+        let wire = LobbyWire::for_session(&pol_session(), Some(FILE_SUM)).unwrap();
         let mut buf = packet(0x98);
         let mut nulled = buf.clone();
         nulled[HEADER_IDENTIFIER_OFFSET..HEADER_IDENTIFIER_OFFSET + 16].fill(0);
@@ -246,7 +269,7 @@ mod tests {
 
     #[test]
     fn sealing_is_idempotent_on_retail() {
-        let wire = LobbyWire::for_session(&pol_session());
+        let wire = LobbyWire::for_session(&pol_session(), Some(FILE_SUM)).unwrap();
         let mut once = packet(0x58);
         wire.seal(&mut once);
         let mut twice = once.clone();
@@ -256,7 +279,7 @@ mod tests {
 
     #[test]
     fn the_md5key_seeds_from_the_login_reply_and_steps_per_use() {
-        let mut wire = LobbyWire::for_session(&pol_session());
+        let mut wire = LobbyWire::for_session(&pol_session(), Some(FILE_SUM)).unwrap();
         wire.on_login_good(0xCF75_87BB);
         let first = wire.next_passwd().unwrap();
         assert_eq!(first, passwd_field(&PASSWD, 0xCF75_87BC));
@@ -268,7 +291,7 @@ mod tests {
 
     #[test]
     fn the_md5key_wraps_rather_than_overflowing() {
-        let mut wire = LobbyWire::for_session(&pol_session());
+        let mut wire = LobbyWire::for_session(&pol_session(), Some(FILE_SUM)).unwrap();
         wire.on_login_good(u32::MAX);
         assert_eq!(wire.next_passwd().unwrap(), passwd_field(&PASSWD, 0));
     }
@@ -283,7 +306,7 @@ mod tests {
             0xa9, 0xc1,
         ];
         const WRAPPED_SELECT_COUNTER: u32 = 5;
-        let mut wire = LobbyWire::for_session(&lsb_session());
+        let mut wire = LobbyWire::for_session(&lsb_session(), Some(FILE_SUM)).unwrap();
         wire.on_login_good(INITIAL_COUNTER);
         wire.on_key_advancing_reply();
         let mut created = wire.clone();
@@ -312,7 +335,7 @@ mod tests {
 
     #[test]
     fn lsb_carries_no_passwd_and_no_checksum() {
-        let mut wire = LobbyWire::for_session(&lsb_session());
+        let mut wire = LobbyWire::for_session(&lsb_session(), Some(FILE_SUM)).unwrap();
         wire.on_login_good(1);
         assert_eq!(wire.next_passwd(), None);
         assert_eq!(wire.select_checksum(&PASSWD, 5), None);
@@ -322,7 +345,7 @@ mod tests {
     #[test]
     fn the_select_checksum_binds_the_auth_code_passwd_and_content_id() {
         let session = pol_session();
-        let wire = LobbyWire::for_session(&session);
+        let wire = LobbyWire::for_session(&session, Some(FILE_SUM)).unwrap();
         let field = [0x11u8; SESSION_HASH_LEN];
         let sum = wire.select_checksum(&field, 0x0001_0203).unwrap();
 
@@ -330,11 +353,20 @@ mod tests {
         block.extend_from_slice(&session.auth_code.0);
         block.extend_from_slice(&field);
         block.extend_from_slice(&SELECT_DLL_HASH_INDEX.to_le_bytes());
-        block.extend_from_slice(&SELECT_DLL_HASH_SEED.to_le_bytes());
+        block.extend_from_slice(&FILE_SUM.to_le_bytes());
         block.extend_from_slice(&0x0001_0203u32.to_le_bytes());
         assert_eq!(sum, md5(&block));
 
         assert_ne!(sum, wire.select_checksum(&field, 0x0001_0204).unwrap());
         assert_ne!(sum, wire.select_checksum(&[0x12; 16], 0x0001_0203).unwrap());
+    }
+
+    #[test]
+    fn only_a_playonline_session_requires_the_file_sum() {
+        assert_eq!(
+            LobbyWire::for_session(&pol_session(), None),
+            Err(MissingFileSum)
+        );
+        assert!(LobbyWire::for_session(&lsb_session(), None).is_ok());
     }
 }
