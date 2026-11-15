@@ -20,6 +20,7 @@
 //!   {"query":"world_input"} read local target/mode and published pose through the same queue
 //!   {"cursor":[640,360]}     move the pointer in logical window pixels
 //!   {"button":"left","down":true} press a mouse button; use `up` to release
+//!   {"wheel":[0,-1]}         scroll [dx, dy] lines at the current pointer, each within +-20
 //!
 //! `world_input` preserves raw scene fields. Its `session` object identifies app phase and published session stage.
 //! Session poses require an identified in-zone publication; readbacks do not establish transport liveness or rendered visibility.
@@ -128,6 +129,9 @@ fn stop_listener_on_exit(
     }
 }
 
+/// Largest scroll, in lines on either axis, that one wheel request may carry.
+const MAX_WHEEL_LINES: f32 = 20.0;
+
 /// One queued input or host-control request.
 #[derive(Debug)]
 pub enum KeyMsg {
@@ -137,6 +141,8 @@ pub enum KeyMsg {
     Type(String),
     Cursor(Vec2),
     MouseButton(MouseButton, ButtonState),
+    /// Scroll in lines, `y` positive away from the user.
+    Wheel(Vec2),
     Screenshot(PathBuf),
     Close,
     Resize(UVec2),
@@ -203,6 +209,11 @@ impl KeyMsg {
         if let Some(cursor) = v.get("cursor") {
             let [x, y] = serde_json::from_value::<[f32; 2]>(cursor.clone()).ok()?;
             return (x.is_finite() && y.is_finite()).then_some(Self::Cursor(Vec2::new(x, y)));
+        }
+        if let Some(wheel) = v.get("wheel") {
+            let [x, y] = serde_json::from_value::<[f32; 2]>(wheel.clone()).ok()?;
+            let bounded = |d: f32| d.is_finite() && d.abs() <= MAX_WHEEL_LINES;
+            return (bounded(x) && bounded(y)).then_some(Self::Wheel(Vec2::new(x, y)));
         }
         if let Some(button) = v.get("button") {
             let button = match button.as_str()? {
@@ -675,6 +686,7 @@ pub fn key_drive_system(
     mut windows: Query<(Entity, Option<&mut Window>), With<PrimaryWindow>>,
     mut cursor_events: Option<ResMut<Messages<bevy::window::CursorMoved>>>,
     mut button_events: Option<ResMut<Messages<bevy::input::mouse::MouseButtonInput>>>,
+    mut wheel_events: Option<ResMut<Messages<bevy::input::mouse::MouseWheel>>>,
     mut window_events: Option<ResMut<Messages<bevy::window::WindowEvent>>>,
     mut controls: HostControlRequests,
     scene: Option<Res<kuluu_render::SceneState>>,
@@ -756,6 +768,21 @@ pub fn key_drive_system(
                     events.write(event.clone());
                     if let Some(events) = window_events.as_mut() {
                         events.write(bevy::window::WindowEvent::CursorMoved(event));
+                    }
+                }
+            }
+            KeyMsg::Wheel(lines) => {
+                if let Some(events) = wheel_events.as_mut() {
+                    let event = bevy::input::mouse::MouseWheel {
+                        unit: bevy::input::mouse::MouseScrollUnit::Line,
+                        x: lines.x,
+                        y: lines.y,
+                        window,
+                        phase: bevy::input::touch::TouchPhase::Moved,
+                    };
+                    events.write(event);
+                    if let Some(events) = window_events.as_mut() {
+                        events.write(bevy::window::WindowEvent::MouseWheel(event));
                     }
                 }
             }
@@ -973,8 +1000,10 @@ mod tests {
         app.update();
         assert!(app.world().resource::<MousePointer>().left_dragged);
         send(r#"{"button":"left","up":true}"#);
+        send(r#"{"wheel":[0,-2]}"#);
         app.update();
         let pointer = app.world().resource::<MousePointer>();
+        assert_eq!(pointer.wheel, -2.0, "the wheel reaches the pointer");
         assert!(!pointer.left);
         assert!(!pointer.left_dragged);
         assert!(pointer.left_released_after_drag);
@@ -990,6 +1019,9 @@ mod tests {
             r#"{"button":"left"}"#,
             r#"{"button":"extra","up":true}"#,
             r#"{"button":"left","down":true,"up":true}"#,
+            r#"{"wheel":[0]}"#,
+            r#"{"wheel":[0,21]}"#,
+            r#"{"wheel":[-20.5,0]}"#,
         ] {
             assert!(KeyMsg::from_json_line(invalid).is_none());
         }
