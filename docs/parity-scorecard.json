@@ -3870,10 +3870,34 @@
   {
    "family": "mog-house",
    "scenario": "Mog House 2F room and the Change floors action",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24",
-   "evidence": "artifacts/parity-survey-61fc/w10/pairs/mh2.png, pairs/mh3.png, pairs/mh4.png + notes.md",
-   "reason": "2F already unlocked (mhflag 167). Walking into the 1F front door (0, -7.8) for 3.7 s, sideways moves and Enter there opened no exit or floor menu in either client; moghouse.lua tracks 2F use with flag 0x40 but the client-side trigger was not found. Unblock: find the door exit trigger (zone line region or a door object) in the reference, e.g. by reading the reference's MH zone line data."
+   "evidence": "artifacts/parity-survey-61fc/w12/notes.md"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House exit menu: prompt 'Which area do you want to exit to?', four rows (no top-level Mog Garden), help bar 'Area / Select area to exit to.', cursor on the first row each time",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.5",
+   "evidence": "artifacts/parity-survey-61fc/w12/pairs/mh4-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prompt 'Where to?', extra top-level 'Mog Garden.' row, three-row scroll, no help bar, cursor kept on the last row"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Area line on floor change: '=== Area: Mog House 2F ===' and '=== Area: Mog House 1F ==='",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.7",
+   "evidence": "artifacts/parity-survey-61fc/w12/pairs/mh14.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints no area line on either floor change"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Area line on login inside the Mog House 1F",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "artifacts/parity-survey-61fc/w12/pairs/mh0.png"
   },
   {
    "family": "mog-house",
@@ -8351,10 +8375,45 @@
   {
    "family": "world-render",
    "scenario": "Fort Ghelsba lift: ride on the deck",
-   "status": "unverified",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.5",
+   "evidence": "artifacts/parity-survey-61fc/w12/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference carries the player -28.0 to -52.2 and back; Kuluu deck phase inverted, player stays at -25.8 and is never carried"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lever reach: Elevator Lever pulled from about 5 yalms",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.6",
+   "evidence": "artifacts/parity-survey-61fc/w12/pairs/fg5.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'Target out of range.' where the reference pulls the lever"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Metalworks timed lift: ride heights and leg timing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31",
-   "evidence": "artifacts/parity-survey-61fc/w10/lift1.json, lift2.json + notes.md",
-   "reason": "Standing at the deck NPC position (0.86 -28 98.0) neither client carried the player (height -28.0 for 25 s after each pull; the reference drew its character in the air). The boarding spot that makes the client ride was not found; Davoi lifts not tried (time)."
+   "evidence": "artifacts/parity-survey-61fc/w12/mw1.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift ride: camera keeps the chase view at the top stop",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.3",
+   "evidence": "artifacts/parity-survey-61fc/w12/pairs/lift-metalworks-sheet.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu camera ends under the deck at the top stop and on departure"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift ride: other player drawn on the moving deck",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.3",
+   "evidence": "artifacts/parity-survey-61fc/w12/pairs/lwr6.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the other player below the deck during travel"
   },
   {
    "family": "menus-level-2",
