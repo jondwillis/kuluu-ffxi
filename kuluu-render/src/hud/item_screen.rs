@@ -728,7 +728,11 @@ pub(crate) fn update_item_screen_layout(
         set_display(&mut node, open);
     }
     // The reference map screen draws no compass or clock (reference-v23-map 84-pos0-a).
+    #[cfg(not(target_arch = "wasm32"))]
     let map_open = crate::hud::map_screen::map_open(&mode);
+    // Wasm omits the map presenter, so it cannot cover the cluster.
+    #[cfg(target_arch = "wasm32")]
+    let map_open = false;
     if let Ok(mut node) = cluster_q.single_mut() {
         set_display(&mut node, !open && !map_open);
     }
