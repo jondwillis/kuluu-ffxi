@@ -221,6 +221,9 @@ The default pinned reference does not expose a virtual gamepad control API.
 Use that API only with an explicitly selected, patched reference build and confirmed adapter capability.
 The isolated host patch at commit `128034859f2465bf0c1cd0873df624cb9d85e738` documents its protocol in `docs/control-gamepad.md`.
 Inspect that file in the selected patched reference worktree before a trial.
+Use `--controller-trial-seed` for the documented launch-local controller settings.
+See [the registry contract](../../../docs/reference-controller-trial-registry.md) for source validation and provenance.
+The seed does not establish retail defaults; verify original-game consumption after attachment.
 On the owned control connection, send `{"id":1,"cmd":"gamepad_state","args":{}}` before attachment.
 A `no command` error identifies an absent command; the patched handler reports that the connection must attach first.
 This probe detects the handler, not successful native attachment or gameplay behavior.

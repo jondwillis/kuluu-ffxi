@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import stat
 import sys
@@ -62,6 +63,46 @@ def read_seed(source):
         os.close(directory)
     record.update(status='copied', bytes=len(payload), sha256=hashlib.sha256(payload).hexdigest())
     return payload, record
+
+
+# These values identify the bundled controller seed used in the observed trial.
+CONTROLLER_REGISTRY_SECTION = r'HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\PlayOnlineUS\SquareEnix\FinalFantasyXI'
+CONTROLLER_SEED_VALUES = {
+    'padsin000': '8,9,13,12,10,0,1,3,2,15,-1,-1,14,-33,-33,32,32,-36,-36,35,35,6,7,5,4,11,-1',
+    'padmode000': '1,1,0,0,0,1',
+}
+
+
+def read_controller_seed(reference_root):
+    """Select the two identified settings from the selected app bundle."""
+    source = Path(reference_root) / 'build/Final Fantasy XI.app/Contents/Resources/ffxi.reg'
+    payload, record = read_seed(source)
+    if payload is None:
+        raise ValueError('Controller trial registry source is missing')
+    try:
+        lines = payload.decode('utf-16').splitlines()
+    except UnicodeError as error:
+        raise ValueError('Controller trial registry source must be UTF-16') from error
+    section = None
+    selected = {}
+    for line in lines:
+        text = line.strip()
+        if text.startswith('[') and text.endswith(']'):
+            section = text[1:-1].casefold()
+            continue
+        if section != CONTROLLER_REGISTRY_SECTION.casefold():
+            continue
+        match = re.match(r'^"(padsin000|padmode000)"', text, re.IGNORECASE)
+        if not match:
+            continue
+        name = match.group(1).lower()
+        value = re.fullmatch(r'"(?:padsin000|padmode000)"\s*=\s*"([^"]*)"', text, re.IGNORECASE)
+        if name in selected or value is None:
+            raise ValueError(f'Controller trial registry entry is duplicate or malformed: {name}')
+        selected[name] = value.group(1)
+    if selected != CONTROLLER_SEED_VALUES:
+        raise ValueError('Controller trial registry entries are missing or differ from the identified trial values')
+    return selected, record
 
 
 def write_private(path, payload):
@@ -182,6 +223,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--credentials', type=Path, default=Path(os.environ.get('FFXI_CREDENTIALS_FILE') or DATA / 'local-login.json'))
     ap.add_argument('--game', type=Path, default=ROOT / baseline['game'])
+    ap.add_argument('--controller-trial-seed', action='store_true',
+                    help='Seed the identified bundled controller entries into this launch registry.')
     ap.add_argument('--sound', action='store_true', help='Use normal audio output instead of silent output.')
     ap.add_argument('--reference-profile', choices=('baseline', 'enhanced'), default='baseline',
                     help='Baseline disables port enhancements and replacement textures/fonts; enhanced retains port settings.')
@@ -214,7 +257,10 @@ def main():
             raise ValueError()
     except (ValueError, KeyError, TypeError):
         ap.error('Invalid private credential file.')
+    controller_seed = None
     try:
+        if args.controller_trial_seed:
+            controller_seed = read_controller_seed(ref)
         runtime, profile_flags = prepare_profile(data, args.reference_profile, reference_root=ref)
     except (OSError, ValueError) as error:
         ap.error(str(error))
@@ -223,6 +269,9 @@ def main():
         f'"{key}"=dword:{value:08x}\n' for key, value in [
             ('0001', args.window[0]), ('0002', args.window[1]), ('0003', args.window[0]), ('0004', args.window[1]),
             ('0034', 1), ('0037', (args.ui or args.window)[0]), ('0038', (args.ui or args.window)[1])])
+    if controller_seed is not None:
+        values, source_record = controller_seed
+        registry_text += ''.join(f'"{name}"="{value}"\n' for name, value in values.items())
     write_private(registry, registry_text.encode())
     os.environ.update(FFXI_PASSWORD=credentials['password'], FFXI_DISCORD='0',
                       FFXI_AUDIO='1' if args.sound else '0', FFXI_CONTROL=os.environ.get('XI_CONTROL_PORT', '54300'),
@@ -232,6 +281,11 @@ def main():
     manifest = json.loads(manifest_path.read_text())
     manifest.update(reference_root=str(ref), game=str(args.game),
                     registry={'path': str(registry), 'sha256': hashlib.sha256(registry.read_bytes()).hexdigest()})
+    if controller_seed is not None:
+        manifest['controller_trial_seed'] = {
+            'source': source_record, 'selected_values': values,
+            'private_registry': str(registry), 'live_verified': False,
+        }
     manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
     print(f'[run-reference] profile manifest: {manifest_path}', file=sys.stderr, flush=True)
     if not args.sound:

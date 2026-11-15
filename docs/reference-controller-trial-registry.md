@@ -1,0 +1,32 @@
+# Reference controller trial registry
+
+`scripts/run-reference.py --controller-trial-seed` opts into two bundled controller entries.
+The launcher reads `ffxi.reg` from the selected reference app bundle.
+It verifies the identified section and exact values, then writes them to the launch-local registry.
+A missing, duplicate, malformed, or changed entry stops the launch.
+The profile manifest records the source path and hash, selected values, and private registry path.
+It marks the request as not live-verified. Omission leaves the normal registry unchanged.
+
+The selected `padsin000` value is:
+
+```text
+8,9,13,12,10,0,1,3,2,15,-1,-1,14,-33,-33,32,32,-36,-36,35,35,6,7,5,4,11,-1
+```
+
+The selected `padmode000` value is `1,1,0,0,0,1`.
+These are values from an identified bundled file. They do not establish retail defaults.
+The reference host's Config page fallback is a separate source and does not establish original settings.
+
+The 2026-11-15 Nat11 trial used host commit `128034859f2465bf0c1cd0873df624cb9d85e738` above pin `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`.
+Its executable SHA-256 was `d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab`.
+Its `FFXiMain.dll` SHA-256 was `d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb`.
+The bundled source SHA-256 was `beea8ea0db6377ed5eb992d356393fc598664b04db5ff6069692d4cde9994e34`.
+The observer injected the two values into a fresh private launch registry through a temporary wrapper.
+With that seed, a virtual left-stick Y input produced movement in each tested direction.
+Earlier unseeded observations did not show movement in the tested scenario.
+The seed receipt SHA-256 is `1ac4a2fd6d1ec3706af6ff7c390bcd551e8b4b796044350fe5a74a56f1b6d110`.
+The negative and positive movement records have SHA-256 values `aea8e6a91c51b87a6364929ebda064e8743073369e814420fe31d91f3e40b2bb` and `b0bf76aaed6482f94fecf81c46b8e90670e94d970204a61cf985062603b8f73b`.
+See `kuluu-next-lg9.13` for trial paths and source-qualified captures.
+
+This observation supports the trial setup only. It does not verify all controller functions, default mapping, or swapping.
+Those paired acceptance checks remain open in `kuluu-next-lg9.13` and `kuluu-next-g7j8.8`.
