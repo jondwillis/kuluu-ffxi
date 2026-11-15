@@ -1399,6 +1399,36 @@ pub fn dispatch_movement_system(
             chase.orbit_radius(),
             time.delta_secs(),
         );
+        if status_lock.holds_in_place()
+            && status_lock.allows_turning()
+            && !kuluu_render::hud::death_prompt::is_dead(&state)
+        {
+            let forward = pick_mag(
+                (i32::from(bindings.pressed(Action::MoveForward, keys))
+                    - i32::from(bindings.pressed(Action::MoveBackward, keys)))
+                    as f32,
+                pad_move.y,
+            );
+            let steer = pick_mag(
+                (i32::from(bindings.pressed(Action::TurnRight, keys))
+                    - i32::from(bindings.pressed(Action::TurnLeft, keys))) as f32,
+                pad_move.x,
+            );
+            let facing = (!first_person && !locked && (forward != 0.0 || steer != 0.0))
+                .then(|| camera_relative_motion_yaw(chase.yaw, chase.pitch, forward, steer));
+            if let Some(facing) = facing {
+                let heading = heading_for_yaw(facing);
+                let pos = state.snapshot.self_pos;
+                if heading != pos.heading {
+                    let _ = cmd_tx.0.try_send(AgentCommand::Move {
+                        x: pos.pos.x,
+                        y: pos.pos.y,
+                        z: pos.pos.z,
+                        heading,
+                    });
+                }
+            }
+        }
         turn_camera_alone(&mut chase, first_person, sweep);
         autorun.phantom_forward = false;
         autorun.strafe_held_since = None;
@@ -5293,6 +5323,59 @@ mod tests {
 
         fn run(&mut self, ticks: usize) -> Vec<(u8, Vec2)> {
             (0..ticks).map(|_| self.tick()).collect()
+        }
+    }
+
+    #[test]
+    fn status_locks_hold_real_input_and_restore_movement_after_removal() {
+        for effect in [2, 7, 10, 11, 28] {
+            let mut drive = MoveDrive::new();
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .status_icons = vec![effect];
+            let before = drive.tick().1;
+            drive.press(KeyCode::KeyW);
+            for (_, pos) in drive.run(90) {
+                assert_eq!(pos, before, "effect {effect} must prevent displacement");
+            }
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .status_icons
+                .clear();
+            assert_ne!(drive.tick().1, before, "effect removal releases movement");
+        }
+    }
+
+    #[test]
+    fn status_locks_distinguish_stationary_facing_from_translation() {
+        for effect in [2, 7, 10, 11, 28] {
+            let mut drive = MoveDrive::new();
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .status_icons = vec![effect];
+            let before = drive.tick();
+            drive.press(KeyCode::KeyA);
+            let left = drive.run(72).pop().unwrap();
+            drive.release(KeyCode::KeyA);
+            drive.press(KeyCode::KeyD);
+            let right = drive.run(72).pop().unwrap();
+            assert_eq!(left.1, before.1, "effect {effect}: left stays in place");
+            assert_eq!(right.1, before.1, "effect {effect}: right stays in place");
+            if effect == 11 {
+                assert_ne!(left.0, right.0, "effect {effect}: body can turn");
+            } else {
+                assert_eq!(left.0, before.0, "effect {effect}: left cannot turn");
+                assert_eq!(right.0, before.0, "effect {effect}: right cannot turn");
+            }
         }
     }
 

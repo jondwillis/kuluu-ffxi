@@ -1,31 +1,22 @@
-//! Which of the player's own status effects stop movement.
-//!
-//! Observed in the reference on 2026-11-14 (kuluu-next-f6s0.35.4, West
-//! Ronfaure, effects applied with `!addeffect <id> 1 20`, W held for 1.5 s):
-//! bind, petrification, stun and terror each held the player at 0.00 yalms.
-//! Sleep and the turning rule were not observed, so they are not listed.
+//! Movement and facing restrictions from the player's active status effects.
 
-/// Status effect ids that hold the player in place.
-const HOLDING_EFFECTS: [u16; 4] = [
-    7,  // Petrification
-    10, // Stun
-    11, // Bind
-    28, // Terror
-];
-
-/// Whether the player's own effects allow walking.
+/// Whether status effects allow player movement and body turning.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MovementLock {
     None,
-    /// No step is taken and no moved position is sent.
+    /// Position stays fixed, but movement input can change body facing.
     NoMove,
+    /// Neither position nor body facing responds to movement input.
+    NoMoveNoTurn,
 }
 
 impl MovementLock {
-    /// The lock for the player's active effect ids, as published in
-    /// `SceneSnapshot::status_icons`.
+    /// Derive restrictions from `SceneSnapshot::status_icons`.
+    /// The strongest active restriction wins when effects overlap.
     pub fn from_effects(effects: &[u16]) -> Self {
-        if effects.iter().any(|id| HOLDING_EFFECTS.contains(id)) {
+        if effects.iter().any(|id| matches!(id, 2 | 7 | 10 | 28)) {
+            Self::NoMoveNoTurn
+        } else if effects.iter().any(|id| *id == 11) {
             Self::NoMove
         } else {
             Self::None
@@ -33,7 +24,11 @@ impl MovementLock {
     }
 
     pub fn holds_in_place(self) -> bool {
-        self == Self::NoMove
+        self != Self::None
+    }
+
+    pub fn allows_turning(self) -> bool {
+        self != Self::NoMoveNoTurn
     }
 }
 
@@ -42,32 +37,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn each_observed_effect_holds_the_player() {
-        for (id, name) in [
-            (7, "petrification"),
-            (10, "stun"),
-            (11, "bind"),
-            (28, "terror"),
-        ] {
-            assert_eq!(
-                MovementLock::from_effects(&[id]),
-                MovementLock::NoMove,
-                "{name}"
-            );
-            assert_eq!(
-                MovementLock::from_effects(&[40, id, 33]),
-                MovementLock::NoMove,
-                "{name}"
-            );
+    fn hard_locks_override_turnable_locks_in_either_order() {
+        for id in [2, 7, 10, 28] {
+            for effects in [vec![id], vec![11, id, 19], vec![id, 11, 19]] {
+                let lock = MovementLock::from_effects(&effects);
+                assert_eq!(lock, MovementLock::NoMoveNoTurn);
+                assert!(lock.holds_in_place());
+                assert!(!lock.allows_turning());
+            }
         }
     }
 
     #[test]
-    fn other_effects_leave_movement_free() {
-        assert_eq!(MovementLock::from_effects(&[]), MovementLock::None);
-        assert_eq!(
-            MovementLock::from_effects(&[33, 40, 252]),
-            MovementLock::None
-        );
+    fn bind_holds_position_but_allows_turning() {
+        let lock = MovementLock::from_effects(&[40, 11, 33]);
+        assert_eq!(lock, MovementLock::NoMove);
+        assert!(lock.holds_in_place());
+        assert!(lock.allows_turning());
+    }
+
+    #[test]
+    fn other_effects_and_removal_leave_movement_free() {
+        for effects in [&[][..], &[19, 33, 40, 252][..]] {
+            let lock = MovementLock::from_effects(effects);
+            assert_eq!(lock, MovementLock::None);
+            assert!(!lock.holds_in_place());
+            assert!(lock.allows_turning());
+        }
     }
 }
