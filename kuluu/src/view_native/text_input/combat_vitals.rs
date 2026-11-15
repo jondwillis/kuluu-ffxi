@@ -375,7 +375,7 @@ mod tests {
         for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
             for selected in [false, true] {
                 let mut app = App::new();
-                app.add_plugins(StatesPlugin)
+                app.add_plugins((StatesPlugin, bevy::time::TimePlugin))
                     .init_state::<crate::view_native::AppPhase>()
                     .init_resource::<Assets<Image>>();
                 app.insert_resource(InputMode::World);

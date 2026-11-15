@@ -4648,7 +4648,7 @@ mod tests {
         };
         for omitted in 0..7 {
             let mut app = App::new();
-            app.add_plugins(StatesPlugin)
+            app.add_plugins((StatesPlugin, bevy::time::TimePlugin))
                 .init_state::<AppPhase>()
                 .init_resource::<InputMode>()
                 .init_resource::<Assets<Image>>();

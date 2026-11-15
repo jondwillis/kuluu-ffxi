@@ -1777,7 +1777,7 @@ pub(super) mod tests {
         for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
             for omitted in 0..18 {
                 let mut app = App::new();
-                app.add_plugins(StatesPlugin)
+                app.add_plugins((StatesPlugin, bevy::time::TimePlugin))
                     .init_state::<crate::view_native::AppPhase>()
                     .init_resource::<Assets<Image>>();
                 app.insert_resource(InputMode::Menu(MenuStack::root()));
