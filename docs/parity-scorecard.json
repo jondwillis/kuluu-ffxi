@@ -4780,11 +4780,10 @@
   {
    "family": "status",
    "scenario": "Status list last row label on game 30261102_0 ('Trust Ascension')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-g7j8.11",
-   "evidence": "Reference trial ref-nov4 on pin 4cb22de, 2026-11-12 (Bead description)",
-   "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-g7j8.11 records it as a defect: November build renames Status row 'Alter Ego Points' to 'Trust Ascension'; read menu....",
+   "evidence": "Paired trial 2026-11-14: reference pin 4cb22de game 30261102_0 (jwref1102/Shadecheck, Bibiki Bay) vs Kuluu 340fe6d6 on 30261102_0 (sv2nat1114/Surveytwon, Southern San d'Oria); docs/november-game-data-diff.json status_list",
+   "reason": "Both clients draw 'Trust Ascension' dim as the last Status row, reached by Up from Profile, with help 'View Faith Points and change Celestite for each alter ego type.' Kuluu reads the name and help from the install.",
    "identity": "november"
   },
   {
@@ -8536,11 +8535,10 @@
   {
    "family": "status",
    "scenario": "Status last row label 'Trust Ascension'",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.23.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-d; Kuluu 'Alter Ego Points'",
-   "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.23.1 records missing behaviour to add: Status > Merit Points and Job Points: enable the rows and build the....",
+   "status": "matched",
+   "bead": "kuluu-next-g7j8.11",
+   "evidence": "Paired trial 2026-11-14: reference pin 4cb22de game 30261102_0 (jwref1102/Shadecheck, Bibiki Bay) vs Kuluu 340fe6d6 on 30261102_0 (sv2nat1114/Surveytwon, Southern San d'Oria); docs/november-game-data-diff.json status_list",
+   "reason": "Both clients draw 'Trust Ascension' dim as the last Status row, reached by Up from Profile, with help 'View Faith Points and change Celestite for each alter ego type.' Kuluu reads the name and help from the install.",
    "identity": "november"
   },
   {
@@ -8592,11 +8590,11 @@
   {
    "family": "status",
    "scenario": "Status > Trust Ascension row help line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-g7j8.11",
-   "evidence": "artifacts/parity-survey-61fc/w10/pairs/tb4.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference 'View Faith Points and change Celestite for each alter ego type.'; Kuluu keeps the October label 'Alter Ego Points' and its old help line."
+   "evidence": "Paired trial 2026-11-14: reference pin 4cb22de game 30261102_0 (jwref1102/Shadecheck, Bibiki Bay) vs Kuluu 340fe6d6 on 30261102_0 (sv2nat1114/Surveytwon, Southern San d'Oria); docs/november-game-data-diff.json status_list",
+   "reason": "Both clients draw 'Trust Ascension' dim as the last Status row, reached by Up from Profile, with help 'View Faith Points and change Celestite for each alter ego type.' Kuluu reads the name and help from the install.",
+   "identity": "november"
   },
   {
    "family": "status",
