@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.38.2",
+    "kuluu-next-f6s0.38.1"
+  ],
+  "scope": "Self Potion and Apple Pie start, finish, effect and movement interruption. Other-player chat reuses qualified observations.",
+  "source_epoch": "Kuluu checkout 09a86d24; observation-only. No Kuluu production changes.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_dirty": "",
+    "reference_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "server": "Shared xi-trial loopback server; no clock mutation.",
+    "settings": "Baseline, effective getters equal expected. 1280x720, divisor 2, empty texture/DAT overlays, no automatic addons. Host control adapter and diagnostic event subscribers only. Game fonts and textures; no replacement pack. Audio muted."
+  },
+  "evidence": {
+    "reused_visuals": "artifacts/parity-survey-20261111/ref-sh82/{identity.json,effective-settings.json,potb-*.png,pie-*.png,RESPONSE.json}",
+    "reused_other_player_chat": "artifacts/parity-survey-61fc/w3/ref1/{identity.json,effective-settings.json}; w3/pairs/p70-refview-potion.png; Bead comments retain result.",
+    "fresh": "artifacts/ranged-dd85/items-ref1/",
+    "fresh_files": [
+      "identity.json",
+      "effective-settings.json",
+      "diagnostic.png",
+      "potion-contact.png",
+      "pie-contact.png",
+      "potion-times.json",
+      "pie-times.json",
+      "potion-packets.json",
+      "pie-packets.json",
+      "interrupt-packets.json",
+      "received-actions.json",
+      "interrupt.png",
+      "cleanup.json",
+      "fixture-restore.json"
+    ],
+    "applicability": "Reused self and remote trials share the current pin, executable and DLL hashes. Their live settings match baseline. Fresh packets fill the missing transport mapping.",
+    "limitations": "Fresh capture latency varies and cannot establish 0.2-second phase tolerance. Packet subscribers observe receipt, including repeated sequences, before downstream deduplication."
+  },
+  "prerequisites": {
+    "actor": "Surveyref, Hume male, actor id 9, self target. Stationary and disengaged in West Ronfaure, zone 100. No open menu. Behind-actor camera.",
+    "inventory": "Existing Apple Pie 4413 in inventory. Added Potion 4112 quantity 4. An unused Melon Pie 4455 quantity 2 was also staged; it was not used.",
+    "fixtures": "Private before/after SQL snapshots retain inventory, stats and effects. GM !hp 1000 supplies missing HP. Fixture restoration occurred after account offline."
+  },
+  "ordered_inputs": [
+    "Inspect fresh rendered world and live baseline getters. Subscribe to received 0x028 packets and frame events without blocking or injecting packets.",
+    "Send !additem 4112 4, !additem 4455 2 and !hp 1000 with bounded gaps. Send /item \"Potion\" <me>; capture burst and received actions.",
+    "Reset diagnostic trace. Send /item \"Apple Pie\" <me>; capture burst and received actions.",
+    "Reset diagnostic trace. Send /item \"Potion\" <me>, then hold w for 900 ms. Inspect failure frame and received actions.",
+    "Remove diagnostic subscribers. Release input and shut down normally. Verify exact PID exit and account offline; restore fixtures and verify exact rows."
+  ],
+  "observed_contract": [
+    {
+      "phase": "Start",
+      "behavior": "Both items deliver category 9 with command cait, actor 9 and target 9. The first result identifies item 4112 or 4413 and message 28. The character bends and brings a hand toward the mouth.",
+      "wire": "cait = 0x74696163, little endian FourCC. Start info 0, result animation 0 in these trials."
+    },
+    {
+      "phase": "Potion finish",
+      "behavior": "Category 5 command 4112, target 9, first result animation 30. Character raises the right arm, followed by a purple luminous burst, swirl and sparkles around the body. Returns to idle.",
+      "packet_frames": [
+        674,
+        719
+      ],
+      "timing": "45 diagnostic frame callbacks separate start and finish. This is not a measured wall-clock budget."
+    },
+    {
+      "phase": "Apple Pie finish",
+      "behavior": "Category 5 command 4413, target 9, first result animation 26. Right-arm raise is visible. Qualified earlier frames show a white-blue burst and sparkles.",
+      "packet_frames": [
+        1361,
+        1418
+      ],
+      "timing": "57 diagnostic frame callbacks separate start and first finish. Duplicate finish sequence 88 was observed later."
+    },
+    {
+      "phase": "Movement interruption",
+      "behavior": "Movement during preparation delivers category 9 command spit. No category 5 finish occurs in the recorded trace. The visible log says The potion fails to activate.",
+      "wire": "spit = 0x74697073; first result animation, value and message are 0.",
+      "packet_frames": [
+        1911,
+        1963
+      ],
+      "uncertainty": "The delayed single frame still shows a bent actor. Exact visual interruption-release timing is not established."
+    },
+    {
+      "phase": "Chat",
+      "behavior": "Successful self Potion shows uses a potion followed by recovers 50 HP. Apple Pie shows uses an apple pie. Qualified remote trial shows uses a potion without another-player recovery line."
+    }
+  ],
+  "timing_and_tolerance": {
+    "historical": "Qualified ref-sh82 reports about 1.6 seconds hand-to-mouth then about 1.2 seconds finish/burst for Potion. Apple Pie hand-to-mouth lasts about 1.4 seconds. These are sampled approximations.",
+    "acceptance": "Retain the Bead tolerance of 0.2 seconds for paired phase boundaries. Collect synchronized bursts when implementing; do not treat fresh slow screenshots or frame callback counts as precise durations.",
+    "exact": "Actor, target, item identity, action category, start/interruption command and received animation selector must match exactly."
+  },
+  "architecture": {
+    "current_owners": [
+      "Session 0x028 decoding publishes ViewerEvent::ActionStarted from kuluu-session/src/session/mod.rs.",
+      "kuluu-render/src/ffxi_actor_render.rs owns category-9 actor preparation and interruption in its action reader.",
+      "SchedulerRuntimePlugin in kuluu-render/src/scheduler_runtime.rs owns action DAT dispatch and effect schedulers. Its action_dat_file_id does not currently select category 5."
+    ],
+    "target": "One ItemUsePresentationPlugin, shared with f6s0.38.1, integrates typed ItemUsePresentation { actor, target, event_identity, phase: Start { routine, item } | Finish { item, animation } | Interrupt }. Proposed names are design targets.",
+    "ordering": "Publish authoritative decoded action first, qualify one event identity, resolve installed resource selectors, then dispatch actor motion and shared scheduler stages before pose sampling. Avoid a second item reader issuing duplicate motions.",
+    "ownership": "Transfer category-9 item presentation from the generic actor reader to the item plugin when activating it. Reuse SchedulerRuntimePlugin for particles and authored stages. Protocol decoding remains independent of Bevy.",
+    "lifecycle": "One active item preparation per actor. Finish replaces preparation and runs the selected authored completion. Interrupt clears preparation without spawning a completion. Clear owned motions, props, pending loads and effects on actor despawn, death, zone change and logout.",
+    "profiles": "Enable faithful item presentation in the baseline group. Skipped or shortened animations require an explicit enhancement selection.",
+    "composition": "Verify exactly one item owner, optional plugin omission, unchanged spell/ranged/melee dispatch and no duplicate effect from transport repeats. Unresolved hand joints hide props."
+  },
+  "differences": [
+    {
+      "reason_class": "needs-fix",
+      "behavior": "Kuluu lacks observed drink/eat finish and burst; earlier captures show a temporary prop at the feet."
+    },
+    {
+      "reason_class": "undecided",
+      "behavior": "Exact visual interruption release and complete effect resource selection remain unobserved or unidentified."
+    },
+    {
+      "reason_class": "intentional",
+      "behavior": "Owned scalable UI assets remain permitted by project policy; no motion shortening is authorized for baseline."
+    }
+  ],
+  "remaining_before_production": [
+    "Identify the original category-5 effect resource selector and completion routine from the pinned binary or trace resource dispatch. Do not use community mappings as authority.",
+    "Confirm whether finish animation 30 or 26 selects the whole authored schedule, including the raised arm. Avoid a separate guessed arm-raise routine.",
+    "Resolve interruption visual release with a fresh bounded burst. Keep remote motion/burst comparison open; remote chat acceptance is already met."
+  ],
+  "implementation_acceptance": [
+    "Paired self Potion and food bursts match ready, finish, particles and return to idle within 0.2 seconds.",
+    "Observe another player using Potion and food; compare actor targeting, attachment and timing. Preserve already matched remote chat.",
+    "Interrupt after Start yields no completion effect. Verify no stale held pose, prop or load after interruption and teardown.",
+    "An unresolved joint hides the prop. No prop appears at ground level.",
+    "Transport repeats do not schedule a second completion; unrelated action families retain their owner."
+  ],
+  "cleanup": {
+    "pid": 99970,
+    "normal_exit_code": 0,
+    "account_offline": true,
+    "restoration": "Exact original chars fields and all inventory, stats and effect rows restored. Added item slots and Food 251 removed. Before/after INSERT rows compare exactly.",
+    "leases_released": [
+      "account:svref1111",
+      "reference-port:54424"
+    ]
+  },
+  "provenance": "Behavior and wire values come from qualified executable observations. No generated game code, disassembly or decompiled code is copied into this specification."
+}
