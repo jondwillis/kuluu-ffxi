@@ -3178,6 +3178,8 @@ fn look_tag(look: Option<&kuluu_snapshot::EntityLook>) -> &'static str {
     match look {
         None => "--",
         Some(EntityLook::Standard { .. }) => "std",
+        Some(EntityLook::Appearance { .. }) => "appearance",
+        Some(EntityLook::InitializedAppearance { .. }) => "initialized",
         Some(EntityLook::Equipped { .. }) => "eq",
         Some(EntityLook::Door { .. }) => "door",
         Some(EntityLook::Transport { .. }) => "tx",
@@ -3303,7 +3305,9 @@ fn render_debug_entity(arg: &str, entities: &[WireEntity], self_pos: WireVec3) -
     use kuluu_snapshot::EntityLook;
     match &e.look {
         None => s.push_str(" (none decoded -- no look-bearing tick yet)"),
-        Some(EntityLook::Standard { modelid }) => {
+        Some(EntityLook::Standard { modelid })
+        | Some(EntityLook::Appearance { modelid })
+        | Some(EntityLook::InitializedAppearance { modelid }) => {
             s.push_str(&format!(" modelid={modelid} (0x{modelid:04X})"));
         }
         Some(EntityLook::Equipped {
@@ -3779,6 +3783,10 @@ fn parse_look(
         }
         Some(EntityLook::Standard { modelid }) => {
             format!("look: STANDARD modelid={modelid} (0x{modelid:04X})")
+        }
+        Some(EntityLook::Appearance { modelid }) => format!("look: APPEARANCE modelid={modelid}"),
+        Some(EntityLook::InitializedAppearance { modelid }) => {
+            format!("look: INITIALIZED APPEARANCE modelid={modelid}")
         }
         Some(EntityLook::Equipped {
             face,

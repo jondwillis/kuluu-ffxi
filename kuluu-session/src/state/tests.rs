@@ -5201,3 +5201,30 @@ fn a_flag_toggle_raises_a_lowered_flag_and_lowers_a_raised_one() {
     assert!(FlagChange::Raise.raises(flag, flag.bits()));
     assert!(!FlagChange::Lower.raises(flag, 0));
 }
+
+#[test]
+fn initialized_npc_appearance_survives_partial_updates_and_wire_projection() {
+    use ffxi_proto::decode::LookData;
+    let mut state = SessionState::default();
+    for look in [
+        Some(LookData::InitializedAppearance { modelid: 1977 }),
+        None,
+        Some(LookData::InitializedAppearance { modelid: 1978 }),
+        Some(LookData::Appearance { modelid: 1978 }),
+        Some(LookData::Standard { modelid: 1978 }),
+    ] {
+        let previous = state.entities.first().and_then(|e| e.look);
+        let mut entity = make_test_entity(42, Some("Pet"), EntityKind::Pet);
+        entity.look = look;
+        state.apply_event(&AgentEvent::EntityUpserted {
+            entity,
+            pos_present: true,
+        });
+        let expected = look.or(previous).unwrap();
+        assert_eq!(state.entities[0].look, Some(expected));
+        assert_eq!(
+            crate::wire_translate::state_to_snapshot(&state).entities[0].look,
+            Some(crate::wire_translate::look_to_wire(expected))
+        );
+    }
+}

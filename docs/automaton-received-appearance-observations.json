@@ -205,5 +205,158 @@
       "kuluu-render/src/scene.rs": "7df7e02f3b83e2d92bda036f545081ff80e3e435390581e8deae48ea05cb7829",
       "kuluu-render/src/look_resolver.rs": "7008386361893010cf535d0e011fe4fb20dc1f18f3a8d1599d3ba1470fd1aa9c"
     }
+  },
+  "kuluu_received_publication": {
+    "owner": "implement-dd85",
+    "source": "1b309ad71871766d",
+    "executable_sha256": "164f17196f96a4f0f7ddccbe4b9e6bfb5f5888b65efd3799b89e82a7461fea74",
+    "game": "30261102_0",
+    "profile": "baseline",
+    "scenario": "Surveynat, character10, zone100, Activate. Parent-owned live trial; model absent in inspected activate-before.png.",
+    "snapshot_captured_at": "2026-11-15T08:45:50.722Z",
+    "entity": {
+      "id": 17188864,
+      "act_index": 1792,
+      "name": "Mk.IV",
+      "look": {
+        "kind": "standard",
+        "modelid": 1977
+      },
+      "position_update": {
+        "counter": 570,
+        "previous_counter": 517,
+        "revision": 12
+      }
+    },
+    "received": {
+      "opcode": 14,
+      "at_unix_ms": 1794732373610,
+      "update_flags": 1,
+      "body_length": 84,
+      "appearance_word": 6,
+      "modelid": 1977
+    },
+    "correlation": "Same owned process, entity ID, target index, zone and activation. Received appearance and published snapshot are separate observations.",
+    "receipt": "artifacts/ranged-dd85/nat3/automaton-publication-join.json",
+    "scope": "Resolves provider admission for the captured split-source form. Snapshot folding loses discriminator6 before this change.",
+    "remaining": "Paired rendering, initialization cadence, movement pose and lifecycle acceptance remain open."
+  },
+  "installed_initializer_shape": {
+    "source": "Installed appearance file52272 from the identified November game, read through the documented DAT structure.",
+    "stages": [
+      {
+        "opcode": 1,
+        "words": 2,
+        "delay": 0,
+        "duration": 0
+      },
+      {
+        "opcode": 152,
+        "words": 3,
+        "delay": 1,
+        "duration": 0,
+        "payload": 1976
+      },
+      {
+        "opcode": 0,
+        "words": 2,
+        "delay": 0,
+        "duration": 0
+      }
+    ],
+    "loader_scope": "The dependency resolver admits this bounded shape. General conditional, delayed, nested or ambiguous initialization remains unsupported.",
+    "roles": "Base52271 supplies skeleton, motions and CIB. Appearance52272 supplies meshes. Unique named routines and action resources remain available; conflicting definitions are unsupported.",
+    "timing_limit": "Asset words establish layout, not live scheduler cadence. The current Scheduler parser assigns selector frame zero from prior delays.",
+    "kind_five_limit": "Discriminator5 retains the existing self-contained NPC loading path. Its typed appearance remains distinct; this correction adds no category-six composition semantics.",
+    "self_contained_preservation": "For discriminator6, qualified authored selection is attempted first. Missing or unsupported initialization preserves the existing same-file loader only with nonempty skeleton and mesh geometry. An accepted nonzero selector requires its base and appearance sources; load failures cannot fall back.",
+    "zero_base": "A qualified zero selector requests the appearance source alone. It never maps model zero to an ordinary NPC DAT. A mesh-only appearance cannot satisfy that request.",
+    "preservation_limit": "The fallback preserves existing Kuluu behavior. Other initializer semantics and general category-seven fidelity remain unqualified; no unsupported initialization is executed.",
+    "base_motion_inventory": {
+      "file": 52271,
+      "source_resources": 26,
+      "distinct_names": 25,
+      "duplicate_name": "rx10",
+      "directories": [
+        "auto/base",
+        "auto/kei_"
+      ],
+      "chunk_offsets": [
+        224192,
+        537152
+      ],
+      "body_bytes": 17488,
+      "identical_body_sha256": "451d0b4dd1991d6a206ddd8715025436de6822e86a4685619fd5ab01376bf01d",
+      "loader_contract": "Existing name-based motion deduplication retains 25 entries. Both rx10 bodies are identical, so this pair requires no conflicting-definition precedence.",
+      "test_contract": "Assert 26 parsed source resources, 25 distinct names, equal duplicate bodies, and exact loaded/source name-set equality.",
+      "scope": "Installed November DAT structure and current loader behavior. This does not qualify runtime motion selection or pose fidelity."
+    }
+  },
+  "paired_rendering": {
+    "scope": "Default Mk.IV initialized appearance after Activate, for self and another player. General initializer cadence and gait-phase fidelity remain unverified.",
+    "kuluu": {
+      "binary_sha256": "f06ca083c4d1c4db7e1f64d5d8eab1998ebbc459919e8ae7cf55acbcf81bb011",
+      "frozen_source_manifest_sha256": "bc598182d3af47785e729f807f1242447b926c59a73b1bef0a1a76c8ee8e5a84",
+      "protocol": 78,
+      "trial": "artifacts/ranged-dd85/nat6",
+      "game": "30261102_0",
+      "settings": "Private explicit saved baseline, 30 FPS, logical1280x720, physical2560x1440. No overlays; baseline menu profile.",
+      "publication": "Own17188865/index1793 and remote17188867/index1795 retain initialized_appearance1977. Remote kind is mob; provider admission must not require kindpet."
+    },
+    "reference": {
+      "trial": "artifacts/ranged-dd85/auto-ref1",
+      "identity": "Same pinned reference executable, DLL and baseline settings identified above. Independent owned account and control54425."
+    },
+    "checks": [
+      {
+        "scenario": "Own and other Activate",
+        "result": "matched",
+        "evidence": [
+          "nat6/pup-idle-side.png",
+          "nat6/pup-other-ready.png",
+          "nat6/pup-both-middle.png",
+          "nat6/pup-other-ready.json",
+          "auto-ref1/paired-both-clear.png"
+        ],
+        "observation": "Both clients draw coherent cream/gold heads, purple/gold bodies, limbs and Mk.IV nameplates."
+      },
+      {
+        "scenario": "Deactivate",
+        "result": "matched",
+        "evidence": [
+          "nat6/pup-reference-deactivated.png",
+          "nat6/pup-own-retired.png",
+          "nat6/pup-own-deactivated.json",
+          "auto-ref1/own-retired.png",
+          "auto-ref1/both-retired.png"
+        ],
+        "observation": "Each model and name disappears while unrelated actors remain. Kuluu clears self_pet_targid and removes both entries. Reference can retain inactive descriptors."
+      },
+      {
+        "scenario": "Active zone transition",
+        "result": "matched",
+        "evidence": [
+          "nat6/pup-reactivated.json",
+          "nat6/pup-after-active-zone.json",
+          "nat6/pup-after-active-zone.png",
+          "auto-ref1/different-zone-entities.json",
+          "auto-ref1/different-zone-world.png"
+        ],
+        "observation": "Both clients enter Bastok Markets235 without old Mk.IV instances or names. Kuluu generation8 has no pet target or Mk.IV entry."
+      },
+      {
+        "scenario": "Movement",
+        "result": "unverified",
+        "evidence": [
+          "nat6/pup-moving.png",
+          "nat6/pup-moving-snapshot.json"
+        ],
+        "observation": "The complete model repositions and turns. No synchronized complete stride establishes gait or timing parity."
+      }
+    ],
+    "limitations": [
+      "Camera and lighting differ; these frames establish model presence and cleanup, not quantitative material or pose equivalence.",
+      "Kuluu early Deactivate frame still shows the model; later publication and inspected retirement frame establish eventual cleanup. No exact release latency is claimed.",
+      "Pet HUD remains separate work. No general category-seven scheduler execution is qualified."
+    ]
   }
 }

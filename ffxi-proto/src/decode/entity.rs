@@ -550,6 +550,14 @@ pub enum LookData {
         #[serde(default)]
         travel_secs: Option<u8>,
     },
+    /// A separate appearance source whose composition is not yet qualified.
+    Appearance {
+        modelid: u16,
+    },
+    /// An appearance source whose authored initialization selects its base model.
+    InitializedAppearance {
+        modelid: u16,
+    },
 }
 
 impl LookData {
@@ -577,9 +585,13 @@ impl LookData {
         let size = u16::from_le_bytes([body[off], body[off + 1]]);
 
         match size {
-            0 | 5 | 6 => {
+            kind if matches!(kind & 7, 0 | 5 | 6) => {
                 let modelid = u16::from_le_bytes([body[off + 2], body[off + 3]]);
-                Some(LookData::Standard { modelid })
+                Some(match kind & 7 {
+                    0 => LookData::Standard { modelid },
+                    5 => LookData::Appearance { modelid },
+                    _ => LookData::InitializedAppearance { modelid },
+                })
             }
             1 | 7 => {
                 // Ordinary names overlap gear bytes; only model updates authorize equipped appearance.
@@ -1245,6 +1257,22 @@ mod look_data_tests {
             LookData::decode_char_npc(&buf),
             Some(LookData::Standard { modelid: 0x1234 })
         );
+    }
+
+    #[test]
+    fn npc_appearance_discriminators_remain_distinct_on_partial_updates() {
+        let mut body = vec![0u8; 84];
+        body[6] = 1;
+        body[0x2e..0x30].copy_from_slice(&1977u16.to_le_bytes());
+        for (word, expected) in [
+            (0u16, LookData::Standard { modelid: 1977 }),
+            (5, LookData::Appearance { modelid: 1977 }),
+            (6, LookData::InitializedAppearance { modelid: 1977 }),
+            (262, LookData::InitializedAppearance { modelid: 1977 }),
+        ] {
+            body[0x2c..0x2e].copy_from_slice(&word.to_le_bytes());
+            assert_eq!(LookData::decode_char_npc(&body), Some(expected));
+        }
     }
 
     #[test]

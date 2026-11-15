@@ -1,19 +1,27 @@
 use std::collections::HashMap;
 
 use bevy::prelude::*;
-use kuluu_snapshot::EntityKind;
+use kuluu_snapshot::{EntityKind, EntityLook};
 
 use crate::camera::{nameplate_anchor, OperatorCamera};
 use crate::components::{Nameplate, WorldEntity};
 use crate::scene::NameplateLocator;
 use crate::snapshot::SceneState;
 
-/// Some Standard model classes suppress overhead names and target gauges independently of server flags.
+/// Some NPC model classes suppress overhead names and target gauges independently of server flags.
 /// The entity can remain visible and targetable.
-pub(crate) fn model_suppresses_name(look: Option<&kuluu_snapshot::EntityLook>) -> bool {
-    matches!(look, Some(kuluu_snapshot::EntityLook::Standard { modelid }) if matches!(modelid,
+pub(crate) fn model_suppresses_name(look: Option<&EntityLook>) -> bool {
+    let Some(
+        EntityLook::Standard { modelid }
+        | EntityLook::Appearance { modelid }
+        | EntityLook::InitializedAppearance { modelid },
+    ) = look
+    else {
+        return false;
+    };
+    matches!(modelid,
         0x32..=0x3b | 0x974..=0x978 | 0x737..=0x746 | 0x9ba..=0x9be |
-        0x3c0..=0x3c9 | 0x32e..=0x331 | 0x979..=0x97d | 0x9bf..=0x9c3))
+        0x3c0..=0x3c9 | 0x32e..=0x331 | 0x979..=0x97d | 0x9bf..=0x9c3)
 }
 
 /// Identifies labels whose visibility belongs to the screen-space UI path.
@@ -223,6 +231,14 @@ mod visibility_tests {
     use super::model_suppresses_name;
     use kuluu_snapshot::EntityLook;
 
+    fn npc_appearances(modelid: u16) -> [EntityLook; 3] {
+        [
+            EntityLook::Standard { modelid },
+            EntityLook::Appearance { modelid },
+            EntityLook::InitializedAppearance { modelid },
+        ]
+    }
+
     #[test]
     fn object_model_classes_suppress_names_without_a_server_flag() {
         for (first, last) in [
@@ -236,19 +252,17 @@ mod visibility_tests {
             (0x9bf, 0x9c3),
         ] {
             for modelid in first..=last {
-                assert!(
-                    model_suppresses_name(Some(&EntityLook::Standard { modelid })),
-                    "model {modelid}"
-                );
+                for look in npc_appearances(modelid) {
+                    assert!(model_suppresses_name(Some(&look)), "look {look:?}");
+                }
             }
         }
         for modelid in [
-            0, 14, 49, 60, 813, 818, 959, 970, 1846, 1863, 2419, 2430, 2489, 2500,
+            0, 14, 49, 60, 813, 818, 959, 970, 1846, 1863, 1977, 2419, 2430, 2489, 2500,
         ] {
-            assert!(
-                !model_suppresses_name(Some(&EntityLook::Standard { modelid })),
-                "model {modelid}"
-            );
+            for look in npc_appearances(modelid) {
+                assert!(!model_suppresses_name(Some(&look)), "look {look:?}");
+            }
         }
         assert!(!model_suppresses_name(None));
         assert!(!model_suppresses_name(Some(&EntityLook::Transport {

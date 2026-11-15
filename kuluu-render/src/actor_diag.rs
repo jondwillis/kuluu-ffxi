@@ -161,7 +161,9 @@ pub fn report(root: &DatRoot, entity_id: u32, name: &str, look: &EntityLook) -> 
                 lines.push(format!("  {}={model_id}: {status}", EQUIP_SLOT_NAMES[i]));
             }
         }
-        EntityLook::Standard { modelid } => {
+        EntityLook::Standard { modelid }
+        | EntityLook::Appearance { modelid }
+        | EntityLook::InitializedAppearance { modelid } => {
             let fid = npc_dat_id(*modelid);
             let probe = probe_file(root, fid);
             let status = match probe.bytes {
@@ -171,7 +173,7 @@ pub fn report(root: &DatRoot, entity_id: u32, name: &str, look: &EntityLook) -> 
                     format!("{} meshes={meshes}", probe.label)
                 }
             };
-            lines.push(format!("  npc model {modelid}: {status}"));
+            lines.push(format!("  npc look {look:?}: {status}"));
         }
         EntityLook::Door { .. } | EntityLook::Transport { .. } => {
             lines.push("  door/transport look: no PC model chain to diagnose".into());

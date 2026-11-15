@@ -152,7 +152,8 @@ pub use self_chat::*;
 // v76: DialogState.map_rows carries the map marker of each choice row of a map query.
 //      DialogState.query_serial counts the selections an event script opened.
 // v77: SceneSnapshot.entity_masters - the master of each pet or charmed monster (s2c 0x067).
-pub const PROTOCOL_VERSION: u32 = 77;
+// v78: Preserve separate and initialized NPC appearance forms.
+pub const PROTOCOL_VERSION: u32 = 78;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -331,6 +332,14 @@ pub enum EntityLook {
         /// ships and for a producer older than v41.
         travel_secs: Option<u8>,
     },
+    /// A separate appearance source without qualified composition semantics.
+    Appearance {
+        modelid: u16,
+    },
+    /// An appearance source with an authored base-model initializer.
+    InitializedAppearance {
+        modelid: u16,
+    },
 }
 
 macro_rules! entity_look_codecs {
@@ -358,6 +367,8 @@ entity_look_codecs! {
         #[serde(default)] animation_start: Option<u32>,
         #[serde(default)] travel_secs: Option<u8>,
     },
+    Appearance { modelid: u16 },
+    InitializedAppearance { modelid: u16 },
 }
 
 impl Serialize for EntityLook {
@@ -3016,6 +3027,11 @@ mod tests {
         const TRANSPORT_POSTCARD: &[u8] = &[3, 3, 1, 14, 1, 192, 196, 7, 1, 8];
         let variants = [
             (EntityLook::Standard { modelid: 321 }, "standard"),
+            (EntityLook::Appearance { modelid: 1977 }, "appearance"),
+            (
+                EntityLook::InitializedAppearance { modelid: 1977 },
+                "initialized_appearance",
+            ),
             (
                 EntityLook::Equipped {
                     face: 1,
@@ -3073,7 +3089,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 76;
+        const VERSION: u32 = 78;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

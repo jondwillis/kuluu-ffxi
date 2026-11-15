@@ -1,5 +1,8 @@
 #![cfg(not(target_arch = "wasm32"))]
 
+mod npc;
+pub use npc::{load_initialized_npc, load_npc};
+
 use std::collections::HashMap;
 use std::fs;
 use std::sync::Arc;
@@ -75,6 +78,12 @@ pub enum ActorSubject {
         /// The entity's `Flags1.GraphSize`, which picks one of the model's four
         /// authored CIB scales (research/XIClient/src/XIClient/source/World/
         /// Actor/SkeletalMeshActor.cpp `SkeletalMeshActor::GetCibScaleIndex`).
+        graph_size: u8,
+    },
+
+    /// A separate appearance source with an authored base-model initializer.
+    InitializedNpc {
+        appearance_file_id: u32,
         graph_size: u8,
     },
 
@@ -538,6 +547,12 @@ pub enum ActorPrepKey {
         mipmaps: bool,
         anisotropy: u16,
     },
+    InitializedNpc {
+        appearance_file_id: u32,
+        graph_size: u8,
+        mipmaps: bool,
+        anisotropy: u16,
+    },
     Mount {
         race: u8,
         mipmaps: bool,
@@ -617,6 +632,7 @@ impl ActorPrepKey {
 fn actor_model_scale(subject: &ActorSubject, cib: Option<Cib>) -> f32 {
     let graph_size = match subject {
         ActorSubject::Npc { graph_size, .. }
+        | ActorSubject::InitializedNpc { graph_size, .. }
         | ActorSubject::Pc {
             graph_size,
             mounted: false,
@@ -634,6 +650,15 @@ fn prep_key(subject: &ActorSubject, q: crate::zone_texture::TextureQuality) -> A
             graph_size,
         } => ActorPrepKey::Npc {
             file_id: *file_id,
+            graph_size: *graph_size,
+            mipmaps: q.mipmaps,
+            anisotropy: q.anisotropy,
+        },
+        ActorSubject::InitializedNpc {
+            appearance_file_id,
+            graph_size,
+        } => ActorPrepKey::InitializedNpc {
+            appearance_file_id: *appearance_file_id,
             graph_size: *graph_size,
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
@@ -821,62 +846,6 @@ pub struct ActorDatRoot(pub Option<Arc<DatRoot>>);
 
 pub(crate) fn resolve_actor_root(wired: Option<Arc<DatRoot>>) -> Result<Arc<DatRoot>, String> {
     wired.ok_or_else(|| "no DAT root wired".to_string())
-}
-
-pub fn load_npc(root: &DatRoot, file_id: u32) -> Result<LoadedActor, String> {
-    crate::perf_probe::note_model_load();
-    let bytes = read_dat(root, file_id).ok_or_else(|| format!("read npc dat {file_id}"))?;
-
-    let skeleton =
-        first_skeleton(&bytes).ok_or_else(|| format!("no skeleton (0x29) in npc dat {file_id}"))?;
-
-    let dir = ResourceDir::from_bytes(bytes.clone());
-    let skel_meshes = dir.collect_skel_meshes();
-    if skel_meshes.is_empty() {
-        return Err(format!("no skeleton meshes (0x2A) in npc dat {file_id}"));
-    }
-
-    let tree = walk_tree(&bytes);
-    let mut textures = Vec::new();
-    collect_textures(&tree, &mut textures);
-    let mut effect_meshes = Vec::new();
-    collect_d3m(&tree, &mut effect_meshes);
-
-    let (_schedulers, action_assets, _cameras) =
-        crate::scheduler_runtime::parse_action_bytes(&bytes);
-    // A D3m referenced by a particle generator is drawn by the particle stream
-    // (XIM ParticleMeshResource, Particle.kt shouldSnapAlpha) with its own unlit additive/blend
-    // material; rendering it as a static child too would double-draw it through the
-    // lit skinned-Mask path (blowing sparse halos to white slabs and back-faces to
-    // black — kuluu-xvym). The Home Point crystal is entirely such meshes: even the
-    // gem shard reads solid only because it is a large closed mesh drawn additively,
-    // not because it depth-writes (every generator has depthMask=0).
-    let particle_meshes: std::collections::HashSet<[u8; 4]> = action_assets
-        .particle_defs
-        .values()
-        .map(|d| d.mesh_id)
-        .collect();
-    effect_meshes.retain(|d| !particle_meshes.contains(&d.name));
-
-    let anim_dirs = vec![ResourceDir::from_bytes(bytes)];
-    let (animations, battle_clips, routines, rejected_clips, rejected_routines) =
-        derive_animation_sets(&anim_dirs, &[]);
-    Ok(LoadedActor {
-        skeleton: Arc::new(skeleton),
-        skel_meshes,
-        effect_meshes,
-        textures,
-        animations,
-        battle_clips,
-        routines,
-        action_assets: Arc::new(action_assets),
-        rejected_clips,
-        rejected_routines,
-        model_dat: model_dat_label(root, file_id),
-        cib: dir.first_cib(),
-        weapon_handles: Vec::new(),
-        engage_routines: EngageRoutines::default(),
-    })
 }
 
 /// Ridden-chocobo race configs, one per coat colour, paired with the equipment
@@ -5636,7 +5605,20 @@ impl ActorLoadInFlight {
         }
     }
 
-    fn cancel(&mut self, entity_id: u32) {
+    fn retire_stale(&mut self, tracked: &crate::scene::TrackedEntities) {
+        let stale: Vec<_> = self
+            .owners
+            .iter()
+            .filter(|&(id, owner)| tracked.by_id.get(id) != Some(owner))
+            .map(|(&id, _)| id)
+            .collect();
+        for id in stale {
+            self.cancel(id);
+            self.owners.remove(&id);
+        }
+    }
+
+    pub(crate) fn cancel(&mut self, entity_id: u32) {
         self.queued.retain(|req| req.entity_id != entity_id);
         self.tasks.remove(&entity_id);
         self.keys.remove(&entity_id);
@@ -5659,16 +5641,7 @@ pub fn kick_load_actor_tasks(
         mipmaps: settings.texture_filtering.mipmaps(),
         anisotropy: settings.texture_filtering.anisotropy(),
     };
-    let stale: Vec<u32> = in_flight
-        .owners
-        .iter()
-        .filter(|&(id, owner)| tracked.by_id.get(id) != Some(owner))
-        .map(|(&id, _)| id)
-        .collect();
-    for id in stale {
-        in_flight.cancel(id);
-        in_flight.owners.remove(&id);
-    }
+    in_flight.retire_stale(&tracked);
     let new_requests = !events.is_empty();
     for req in events.read() {
         let Some(&owner) = tracked.by_id.get(&req.entity_id) else {
@@ -5734,6 +5707,9 @@ pub fn kick_load_actor_tasks(
             let mut loaded = match subject {
                 ActorSubject::Mount { race } => load_mount_race(&root, race),
                 ActorSubject::Npc { file_id, .. } => load_npc(&root, file_id),
+                ActorSubject::InitializedNpc {
+                    appearance_file_id, ..
+                } => load_initialized_npc(&root, appearance_file_id),
                 ActorSubject::Pc {
                     race,
                     mounted,
@@ -5793,6 +5769,7 @@ pub fn poll_load_actor_tasks(
     gpu_assets: Option<Res<crate::gpu_assets::GpuAssetResidency>>,
     mut published: MessageWriter<ActorLookPublished>,
 ) {
+    in_flight.retire_stale(&tracked);
     if in_flight.tasks.is_empty() && in_flight.ready.is_empty() && in_flight.uploads.is_empty() {
         return;
     }
@@ -5944,7 +5921,10 @@ pub fn poll_load_actor_tasks(
 
         // Animated mob extents need their own camera/picking policy (BakedActor, scene.rs);
         // locator metadata is independent.
-        if !matches!(key.as_ref(), Some(ActorPrepKey::Npc { .. })) {
+        if !matches!(
+            key.as_ref(),
+            Some(ActorPrepKey::Npc { .. } | ActorPrepKey::InitializedNpc { .. })
+        ) {
             if let Some((lo, hi)) = prepared.parts.bounds {
                 commands.entity(wire_entity).insert(BakedActor {
                     min_mesh_y: lo.y,
@@ -8249,6 +8229,69 @@ mod mesh_dedup_tests {
         app.update();
         assert!(app.world().get::<FfxiRenderRoot>(new_wire).is_none());
         assert!(app.world().resource::<ActorLoadInFlight>().ready.is_empty());
+    }
+
+    #[test]
+    fn newest_initialized_look_cancels_earlier_cached_completion() {
+        let (mut app, _) = arrival_app(false);
+        app.add_message::<LoadActorRequest>()
+            .init_resource::<ActorDatRoot>()
+            .init_resource::<crate::gpu_assets::GpuAssetResidency>()
+            .add_systems(PreUpdate, kick_load_actor_tasks);
+        let settings = app
+            .world()
+            .resource::<crate::graphics_settings::GraphicsSettings>();
+        let quality = crate::zone_texture::TextureQuality {
+            mipmaps: settings.texture_filtering.mipmaps(),
+            anisotropy: settings.texture_filtering.anisotropy(),
+        };
+        for appearance_file_id in [52272, 52273] {
+            let subject = ActorSubject::InitializedNpc {
+                appearance_file_id,
+                graph_size: 0,
+            };
+            app.world_mut()
+                .resource_mut::<ActorLoadInFlight>()
+                .cache
+                .insert(
+                    prep_key(&subject, quality),
+                    synth_prepared(2),
+                    Vec::new(),
+                    0,
+                );
+            app.world_mut().write_message(LoadActorRequest {
+                entity_id: 1,
+                subject,
+            });
+        }
+        app.update();
+        let in_flight = app.world().resource::<ActorLoadInFlight>();
+        assert_eq!(in_flight.ready.len(), 1);
+        assert!(matches!(
+            in_flight.ready[0].key,
+            Some(ActorPrepKey::InitializedNpc {
+                appearance_file_id: 52273,
+                ..
+            })
+        ));
+    }
+
+    #[test]
+    fn retired_actor_cannot_publish_without_a_dispatch_tick() {
+        let (mut app, wire) = arrival_app(false);
+        app.world_mut()
+            .resource_mut::<ActorLoadInFlight>()
+            .owners
+            .insert(1, wire);
+        app.world_mut()
+            .resource_mut::<crate::scene::TrackedEntities>()
+            .by_id
+            .clear();
+        app.update();
+        let in_flight = app.world().resource::<ActorLoadInFlight>();
+        assert!(in_flight.ready.is_empty());
+        assert!(in_flight.owners.is_empty());
+        assert!(app.world().get::<FfxiRenderRoot>(wire).is_none());
     }
 
     #[test]

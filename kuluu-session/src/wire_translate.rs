@@ -761,6 +761,10 @@ pub fn look_to_wire(l: ffxi_proto::decode::LookData) -> wire::EntityLook {
     use ffxi_proto::decode::{DoorId, LookData};
     match l {
         LookData::Standard { modelid } => wire::EntityLook::Standard { modelid },
+        LookData::Appearance { modelid } => wire::EntityLook::Appearance { modelid },
+        LookData::InitializedAppearance { modelid } => {
+            wire::EntityLook::InitializedAppearance { modelid }
+        }
         LookData::Equipped {
             face,
             race,

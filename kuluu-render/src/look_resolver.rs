@@ -73,6 +73,35 @@ pub fn npc_dat_id(modelid: u16) -> u32 {
     m + base
 }
 
+fn resolve_npc_appearance(
+    look: EntityLook,
+    graph_size: u8,
+) -> Option<(u16, crate::ffxi_actor_render::ActorSubject)> {
+    use crate::ffxi_actor_render::ActorSubject;
+    let (modelid, initialized) = match look {
+        EntityLook::Standard { modelid } | EntityLook::Appearance { modelid } => (modelid, false),
+        EntityLook::InitializedAppearance { modelid } => (modelid, true),
+        _ => return None,
+    };
+    if modelid == 0 {
+        return None;
+    }
+    let file_id = npc_dat_id(modelid);
+    let subject = if initialized {
+        ActorSubject::InitializedNpc {
+            appearance_file_id: file_id,
+            graph_size,
+        }
+    } else {
+        // The separate appearance form retains its existing self-contained loader until its composition is qualified.
+        ActorSubject::Npc {
+            file_id,
+            graph_size,
+        }
+    };
+    Some((modelid, subject))
+}
+
 /// Model DAT for one retail equipment slot (1 head .. 8 ranged) of a playable
 /// or child race, from the FFXiMain.dll equipment lookup table
 /// (`MainDll::equipment_model_index`; the look race byte is the table row for
@@ -246,6 +275,7 @@ pub fn dispatch_look_driven_models(
     dll: Option<Res<ActionMainDll>>,
     dat_root: Res<crate::dat_root::SharedDatRoot>,
     departures: Option<Res<crate::mount_departure::MountDepartures>>,
+    mut in_flight: Option<ResMut<crate::ffxi_actor_render::ActorLoadInFlight>>,
 ) {
     let Some(zone_id) = state.snapshot.zone_id else {
         return;
@@ -290,6 +320,9 @@ pub fn dispatch_look_driven_models(
         };
         if current_model == Some(&signature) {
             continue;
+        }
+        if let Some(in_flight) = in_flight.as_mut() {
+            in_flight.cancel(we.id);
         }
 
         if let EntityLook::Equipped {
@@ -376,17 +409,9 @@ pub fn dispatch_look_driven_models(
             continue;
         }
 
-        let modelid = match look.0 {
-            EntityLook::Standard { modelid } => modelid,
-
-            EntityLook::Equipped { .. } => unreachable!(),
-
-            EntityLook::Door { .. } | EntityLook::Transport { .. } => continue,
-        };
-
-        if modelid == 0 {
+        let Some((modelid, subject)) = resolve_npc_appearance(look.0, graph_size) else {
             continue;
-        }
+        };
 
         let dat_id = npc_dat_id(modelid);
         let _ = zone_id;
@@ -405,10 +430,7 @@ pub fn dispatch_look_driven_models(
 
         load_actor_tx.write(crate::ffxi_actor_render::LoadActorRequest {
             entity_id: we.id,
-            subject: crate::ffxi_actor_render::ActorSubject::Npc {
-                file_id: dat_id,
-                graph_size,
-            },
+            subject,
         });
         info!(
             "actor dispatch (npc): entity_id={} modelid={} dat_id={}",
@@ -692,6 +714,39 @@ mod tests {
                 "slot {slot} must still render while mounted"
             );
         }
+    }
+
+    #[test]
+    fn npc_forms_keep_existing_dispatch_and_scope_authored_composition() {
+        use crate::ffxi_actor_render::ActorSubject;
+        for look in [
+            EntityLook::Standard { modelid: 1977 },
+            EntityLook::Appearance { modelid: 1977 },
+        ] {
+            assert!(matches!(
+                resolve_npc_appearance(look, 2),
+                Some((
+                    1977,
+                    ActorSubject::Npc {
+                        file_id: 52272,
+                        graph_size: 2
+                    }
+                ))
+            ));
+        }
+        assert!(matches!(
+            resolve_npc_appearance(EntityLook::InitializedAppearance { modelid: 1977 }, 2),
+            Some((
+                1977,
+                ActorSubject::InitializedNpc {
+                    appearance_file_id: 52272,
+                    graph_size: 2
+                }
+            ))
+        ));
+        assert!(
+            resolve_npc_appearance(EntityLook::InitializedAppearance { modelid: 0 }, 0).is_none()
+        );
     }
 
     #[test]
