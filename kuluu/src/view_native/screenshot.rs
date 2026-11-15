@@ -5,11 +5,14 @@ use bevy::asset::RenderAssetUsages;
 use bevy::camera::{ImageRenderTarget, RenderTarget};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
-use bevy::render::view::screenshot::{save_to_disk, Screenshot};
+use bevy::render::view::screenshot::Screenshot;
+
 use bevy::ui::DefaultUiCamera;
 use bevy::window::{PrimaryWindow, WindowOccluded, WindowRef};
 
 use kuluu_render::snapshot::ToastEvent;
+
+mod provenance;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScreenshotFeedback {
@@ -38,6 +41,10 @@ impl ScreenshotRequest {
             feedback: ScreenshotFeedback::Quiet,
         }
     }
+}
+
+pub(super) fn configure_provenance(app: &mut App) {
+    provenance::configure(app);
 }
 
 static DEFAULT_PATH_COUNTER: AtomicU32 = AtomicU32::new(0);
@@ -73,8 +80,8 @@ pub(crate) fn trigger_screenshot_from_socket(
 /// Offscreen capture for an occluded primary window (kuluu-next-hn1). An
 /// occluded macOS window yields no swapchain texture, so Bevy skips its views
 /// and a window screenshot reads back black. While occluded, a capture moves
-/// the window's cameras to `image`, captures it on the next frame (after a view
-/// has rendered there), and restores their targets on the frame after that.
+/// the window's cameras to `image`, captures the next extraction, and restores
+/// their targets on the frame after that.
 #[derive(Resource)]
 pub struct OccludedCapture {
     occluded: bool,
@@ -157,7 +164,7 @@ pub fn track_window_occlusion(
     capture.image = Some(images.add(image));
 }
 
-pub fn process_screenshot_requests(
+pub(crate) fn process_screenshot_requests(
     mut events: MessageReader<ScreenshotRequest>,
     mut commands: Commands,
     mut toasts: MessageWriter<ToastEvent>,
@@ -168,6 +175,7 @@ pub fn process_screenshot_requests(
         Query<(Entity, &mut RenderTarget), With<Camera>>,
     )>,
     ui_markers: Query<(), With<IsDefaultUiCamera>>,
+    provenance: Option<Res<provenance::CaptureProvenance>>,
 ) {
     // Phase 3: the capture frame was extracted last frame; return the cameras.
     if capture.captured {
@@ -186,13 +194,16 @@ pub fn process_screenshot_requests(
             "screenshot targets restored"
         );
     }
-    // Phase 2: the cameras rendered into the image last frame; read it back.
+    // Bevy renders this extraction into a fresh screenshot attachment, then copies its pixels.
     if !capture.restore.is_empty() && !capture.captured {
         if let Some(target) = capture.target.clone() {
             for path in std::mem::take(&mut capture.waiting) {
-                commands
-                    .spawn(Screenshot(target.clone()))
-                    .observe(save_to_disk(path));
+                provenance::spawn_capture(
+                    &mut commands,
+                    target.clone(),
+                    path,
+                    provenance.as_deref(),
+                );
             }
         }
         capture.captured = true;
@@ -223,9 +234,12 @@ pub fn process_screenshot_requests(
                 has_window_camera,
                 "screenshot admitted"
             );
-            commands
-                .spawn(Screenshot::primary_window())
-                .observe(save_to_disk(path));
+            provenance::spawn_capture(
+                &mut commands,
+                Screenshot::primary_window().0,
+                path,
+                provenance.as_deref(),
+            );
             if req.feedback == ScreenshotFeedback::NotifyUser {
                 toasts.write(ToastEvent::system(format!(
                     "/screenshot: capturing -> {display}"
@@ -265,9 +279,7 @@ pub fn process_screenshot_requests(
         );
         if capture.captured {
             // The cameras still target the image for this frame's extraction.
-            commands
-                .spawn(Screenshot(target))
-                .observe(save_to_disk(path));
+            provenance::spawn_capture(&mut commands, target, path, provenance.as_deref());
         } else {
             capture.waiting.push(path);
         }
@@ -460,6 +472,40 @@ mod tests {
             app.world().get::<RenderTarget>(camera),
             Some(RenderTarget::Window(_))
         ));
+    }
+
+    #[test]
+    fn provenance_preserves_quiet_feedback_and_existing_camera_ownership() {
+        for occluded in [false, true] {
+            let (mut app, camera) = parked_capture_app();
+            app.init_resource::<provenance::CaptureProvenance>();
+            {
+                let mut capture = app.world_mut().resource_mut::<OccludedCapture>();
+                capture.parked = occluded;
+                capture.occluded = occluded;
+            }
+            app.world_mut().write_message(ScreenshotRequest::automation(
+                "unused-provenance.png".into(),
+            ));
+            app.update();
+            if occluded {
+                app.update();
+            }
+            assert_eq!(
+                app.world_mut()
+                    .query::<&Screenshot>()
+                    .iter(app.world())
+                    .count(),
+                1
+            );
+            assert!(app.world().resource::<Messages<ToastEvent>>().is_empty());
+            app.update();
+            assert!(matches!(
+                app.world().get::<RenderTarget>(camera),
+                Some(RenderTarget::Window(_))
+            ));
+            assert!(app.world().get::<IsDefaultUiCamera>(camera).is_none());
+        }
     }
 
     #[test]

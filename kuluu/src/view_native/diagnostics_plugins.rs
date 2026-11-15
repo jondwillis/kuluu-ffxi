@@ -202,6 +202,7 @@ pub struct CaptureFacilitiesPlugin;
 
 impl Plugin for CaptureFacilitiesPlugin {
     fn build(&self, app: &mut App) {
+        screenshot::configure_provenance(app);
         app.add_systems(
             Update,
             (
