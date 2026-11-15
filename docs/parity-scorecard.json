@@ -2260,11 +2260,35 @@
   },
   {
    "family": "menu",
-   "scenario": "Waypoint: paid warp with Kinetic Units and Adoulin-side Waypoint menus",
-   "status": "unverified",
+   "scenario": "Waypoint: paid warp Lower Jeuno -> Western Adoulin (Choose a destination. (Kinetic Units: 500) list, Warp to your destination? Yes/No cursor No, arrival at Platea Triumphus, 15 units deducted)",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md",
-   "reason": "Not exercised in this pass: both characters have 0 Kinetic Units; a paid warp needs units granted on the private server and a second Waypoint visit in Adoulin."
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wp3-crop.png wp4.png wp5-crop.png wp6.png wp8.png"
+  },
+  {
+   "family": "menu",
+   "scenario": "Waypoint (Western Adoulin): What will you do? (Kinetic Units: 485) rows and order (Nothing., Read an explanation!, Go to Jeuno. (15 units), Decline destination confirmation.)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wa1.png wa2-crop.png"
+  },
+  {
+   "family": "menu",
+   "scenario": "Waypoint: Kinetic Unit cost and expended lines resolve the plural ('(15 units)', 'You have expended 15 kinetic units ...')",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.2",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wp4.png wp6.png wa2-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'unit[/s]' in the destination list, the expended message and the Adoulin menu; the reference prints 'units'."
+  },
+  {
+   "family": "render",
+   "scenario": "Waypoint device model: upright ring with blue orb, no ground glow (Western Adoulin, Lower Jeuno)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.6",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wa1-crop.png wp8.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the ring upright with a blue orb inside; Kuluu draws the ring tilted without the orb and a blue glow on the ground under the player."
   },
   {
    "family": "roe",
@@ -10093,11 +10117,25 @@
   },
   {
    "family": "content",
-   "scenario": "Seasonal event NPCs: Starlight Celebration",
-   "status": "unverified",
+   "scenario": "Seasonal event NPCs: Starlight Celebration - Starlight NPC greeting (Chanpau event 32691, Southern San d'Oria: 'Well, looky here, if it isn't a Starlight Celebration present! ...')",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md",
-   "reason": "LSB enables Starlight only when the JST month is 12 (no setting); the private server runs on the real clock (November). Needs a December date or a script override on the private server; one event (Egg Hunt) was scored as the row allows."
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/ch1.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Seasonal event NPCs: Starlight Celebration decorations (Starlight trees as nameless dynamic NPCs, Southern San d'Oria)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/st0.png artifacts/parity-survey-61fc/w16/pairs/ch1.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Seasonal event NPCs: Starlight Celebration reward/exchange NPCs (Smilebringer presents, menus, rewards) and Jeuno Starlight music",
+   "status": "excluded",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/st0.png",
+   "reason": "Not scoreable: LSB starlight_celebration.lua only spawns decoration entities and swaps Jeuno music (clients muted); no Starlight NPC has a menu, reward or transaction script. Needs a server that implements Starlight NPCs."
   },
   {
    "family": "content",
@@ -10163,11 +10201,127 @@
   },
   {
    "family": "content",
-   "scenario": "Synergy furnace: first synergy (trade ingredients, fewell, End synergy)",
-   "status": "unverified",
+   "scenario": "Synergy furnace: first synergy (trade ingredients, fewell, End synergy) - trade Galley Kitchen ingredients to the claimed furnace, 'Commence synergy?' Yes./No. cursor Yes, 'Commencing synergy process.'",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md",
-   "reason": "Not exercised: needs a synergy recipe ingredient set and fewell on both characters; LSB marks Synergy as heavily in development (main.lua), so server-side behaviour after the claim menu is not a reliable baseline."
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2.png artifacts/parity-survey-61fc/w16/pairs/sy3-crop.png artifacts/parity-survey-61fc/w16/pairs/sy4.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: Commence step objective block (Synergy rank, Objective, Difficulty) with the result item preview box",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.10",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2.png artifacts/parity-survey-61fc/w16/pairs/sy2-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows an item preview box (icon, name, Furnishing, description, STG) beside the objective; Kuluu shows only the log lines."
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: action menu rows (Select an action. Lv.0: Feed fewell./Operate furnace./View furnace readings./End synergy./Review objective./Toggle command confirmation off./Close menu.)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sa-sheet.png artifacts/parity-survey-61fc/w16/pairs/se2-crop.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: 'Feed which fewell? (current stock)' rows and return to the action menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sf1-crop.png artifacts/parity-survey-61fc/w16/pairs/sf2.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: elemental leak messages after Feed fewell and Operate pressure handle (32922/32923)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.14",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sf2.png artifacts/parity-survey-61fc/w16/pairs/so4.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'The effect of Heating Smarts wears off.' and 'You do not have enough fewell.' instead of the fire leak and leak-stopped lines."
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: 'Operate furnace' action/skill list window",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.10",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/so1.png artifacts/parity-survey-61fc/w16/pairs/so1-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference uses the lower-left three-row scrolling window; Kuluu opens a centred tall panel titled 'Synergy Furnace'. Rows match."
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: action description and 'Perform action?' Yes./No. confirm",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/so2.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: number choices in synergy text ('3 portions of', '1 ponze of cinder')",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/so2.png artifacts/parity-survey-61fc/w16/pairs/se4-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '[portion/portions]' and '[ponze/ponzes]' unresolved."
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: View furnace readings (Internal pressure, Impurity ratio, Internal elemental balance values)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sv1-crop.png artifacts/parity-survey-61fc/w16/pairs/sv2-crop.png artifacts/parity-survey-61fc/w16/pairs/sv3.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: continuation lines of synergy event text are not indented",
+   "status": "different",
+   "bead": "kuluu-next-zdd.43",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2-crop.png artifacts/parity-survey-61fc/w16/pairs/so2.png artifacts/parity-survey-61fc/w16/pairs/sv1-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu indents second lines ('  Objective:', '  Cost:', '  Impurity ratio:'); the reference does not."
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: End synergy completion and retrieval lines (Smooth synergizing! A galley kitchen ..., You remove a galley kitchen from the furnace.)",
+   "status": "different",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/se4-crop.png artifacts/parity-survey-61fc/w16/pairs/se6.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu uses 'Galley Kitchen' and drops the article ('You remove  Galley Kitchen ...')."
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: synergy messages carry the player as speaker (Surveythrr : Commencing synergy process.)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.12",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy4.png artifacts/parity-survey-61fc/w16/pairs/sf2.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference prefixes 'Surveythrr : '; Kuluu prints no speaker."
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: steam, fewell and leak effects on the furnace (entity animation packets)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.7",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy4.png artifacts/parity-survey-61fc/w16/pairs/sf2.png artifacts/parity-survey-61fc/w16/pairs/so4.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays steam and a flame aura; Kuluu plays no effect."
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: open furnace after End synergy (animation_sub 5)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.5",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/se5.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the lid after End synergy; Kuluu keeps the closed model with base glow and floor plate."
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: real fewell stock and consumption, pressure/impurity progression, HQ results and skill-based outcomes",
+   "status": "excluded",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sf1-crop.png",
+   "reason": "Not scoreable: LSB synergy.lua sends fixed fewell counts 0..7, consumes no fewell items, leaves most Operate options empty and always reports 'Smooth synergizing!' (TODO HQ). Needs a server that implements Synergy."
   },
   {
    "family": "content",
