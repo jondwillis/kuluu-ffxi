@@ -1,0 +1,402 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.38.2"
+  ],
+  "reason_class": "needs-fix",
+  "scope": "Identified original routine countdown equality, overrun and ordinary item completion. No production implementation or live probe.",
+  "authority": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_build": "30261102_0",
+    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "method": "Independent PE reads and Capstone inspection. Reuse the established decompression identity. Generated C indexed locations only.",
+    "regions": [
+      {
+        "purpose": "routine_update",
+        "rva": "0x57e10",
+        "size": 410,
+        "sha256": "9fa6eb380521b025a6ecff39112023e659b94047463092df0797e35299b73d23",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "routine_opcode_dispatch",
+        "rva": "0x57fb0",
+        "size": 46,
+        "sha256": "3283efc0ae27a5ae38f913b824ddfcf892e0ba6b206faadf42b20b18c9864c58",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "routine_default_noop",
+        "rva": "0x5ac96",
+        "size": 13,
+        "sha256": "8197699b833b71543e551728a674f72c619846ecd3c0b6f1094a3298166792a7",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "routine_cursor_and_end_adjustment",
+        "rva": "0x62de0",
+        "size": 59,
+        "sha256": "3026ed018604b144d591f50637ffac424987a9ef24f4bd4d84140fc5714cf08b",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "completion_restart_eligibility",
+        "rva": "0x57c20",
+        "size": 149,
+        "sha256": "e61f06ce3b9ff71f6f4242a57f539ead5732ea73708be1f9c5e5e1283822e82c",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "creation_flag_reset",
+        "rva": "0x573b0",
+        "size": 39,
+        "sha256": "9a1ac81204e3236ea03632a97c604fb6128473d92f2556d946ac90e9ce3e8a83",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "creation_duration_restart_and_scale",
+        "rva": "0x573e0",
+        "size": 180,
+        "sha256": "9d61c0df9b536d9e838f291487bd61a3ead04ee6373e4461d321278e6e4770f3",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "default_link_creation",
+        "rva": "0x56bb0",
+        "size": 192,
+        "sha256": "3b29725e062ee78a908aee5343f0a94f75af52f77bd3b49d11f9f2a80608ef49",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "action_main_duration_zero",
+        "rva": "0xa90bc",
+        "size": 41,
+        "sha256": "eaab2912d8c89079f42fe3d790c050be147efc640ff44e9658e34e2a7558cd3a",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "ordinary_subroutine_creation",
+        "rva": "0x5946d",
+        "size": 89,
+        "sha256": "b895d0f2e547891b2f92a0db84ad4ebd4107c3f653822b5cce342292e2ed0120",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "blocking_link_creation",
+        "rva": "0x5dbc0",
+        "size": 92,
+        "sha256": "54f0877694de9388890f1e2ba4c6351ba9a4cd7ee94436a888260a9e468f3296",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "end_adjustment_special_setter",
+        "rva": "0x5e540",
+        "size": 13,
+        "sha256": "b1baeb9e699e75897f9eea7b1a4e478013e55edd88a2b587508e9e472f409265",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "special_end_adjustment_call",
+        "rva": "0x5a9cb",
+        "size": 46,
+        "sha256": "579a568aedd1fb4146b0cc05a7996d85f10ab9e70dcb3eae3c96a497ab868432",
+        "reference_byte_patch": false
+      }
+    ]
+  },
+  "prior_evidence": [
+    "docs/item-use-blocking-observations.json",
+    "docs/item-use-particle-lifetime-observations.json"
+  ],
+  "routine_contract": {
+    "clock": "One ordinary update subtracts current global delta from countdown and adds that delta once to elapsed time. Constructor updates use this same clock.",
+    "entry_equality": "A pending record executes when countdown is0 at update entry. A negative entry value becomes saved overrun; countdown is clamped to0.",
+    "delay_charge": "Read the record signed delay and multiply by the routine scale. Add that outgoing delay before dispatching the record.",
+    "zero_delay_continuation": "After ordinary dispatch, countdown0 with another pending record continues directly in the same update. Saved overrun remains uncharged across these zero-delay records.",
+    "positive_delay_overrun": "When outgoing countdown is positive, subtract the saved overrun. Continue through another overrun pass only if the result is strictly negative.",
+    "post_overrun_equality": "A result exactly0 after that subtraction returns until the next eligible update. Entry equality and post-overrun equality are distinct branches.",
+    "multiple_records": "Negative remainder becomes the next saved overrun. Several positive-delay records can therefore execute during one update; remaining overshoot is carried rather than reset.",
+    "end_processing": "The observed END is an8-byte opcode0 record with delay0. It dispatches as a no-op, then advances the cursor to null.",
+    "end_yield": "With zero countdown and a null next cursor, return from that update. Do not immediately run completion eligibility or spend saved overrun on the null cursor.",
+    "eligibility": "A later eligible update with null cursor and nonpositive countdown runs completion/restart eligibility. If completion is permitted, mark disposal.",
+    "destruction": "The next eligible update sees the disposal marker and destroys the routine before advancing its clock. Existing child-before-parent ordering still applies.",
+    "hold_limit": "Held tasks are not eligible for their own updates. Blocking-return and constructor ordering remain covered by the prior specification.",
+    "special_end_adjustment": "The cursor setter can apply a separate end adjustment to the terminal record. It is initialized0; a special opcode0x24 path sets it to10 on its child.",
+    "scope": "Examples require scale1, no blocking or external mutation, zero end adjustment, no restart request and a zero-delay END. Do not generalize to other control-flow branches."
+  },
+  "examples": [
+    {
+      "name": "Exact positive boundary",
+      "delta": 2,
+      "delays": [
+        2,
+        2
+      ],
+      "initial_countdown": 0,
+      "steps": [
+        {
+          "update": 1,
+          "records": [
+            "A"
+          ],
+          "countdown_after": 0,
+          "cursor_after": "B",
+          "disposal": false
+        },
+        {
+          "update": 2,
+          "records": [
+            "B"
+          ],
+          "countdown_after": 0,
+          "cursor_after": "END",
+          "disposal": false
+        },
+        {
+          "update": 3,
+          "records": [
+            "END"
+          ],
+          "countdown_after": 0,
+          "cursor_after": null,
+          "disposal": false
+        },
+        {
+          "update": 4,
+          "records": [],
+          "countdown_after": 0,
+          "cursor_after": null,
+          "disposal": true
+        },
+        {
+          "update": 5,
+          "records": [],
+          "result": "destroyed before clock advance"
+        }
+      ]
+    },
+    {
+      "name": "Carry through two positive records",
+      "delta": 2,
+      "delays": [
+        1,
+        2
+      ],
+      "initial_countdown": 0,
+      "steps": [
+        {
+          "update": 1,
+          "records": [
+            "A",
+            "B"
+          ],
+          "countdown_after": 1,
+          "cursor_after": "END",
+          "disposal": false
+        },
+        {
+          "update": 2,
+          "records": [
+            "END"
+          ],
+          "countdown_after": 0,
+          "cursor_after": null,
+          "disposal": false
+        },
+        {
+          "update": 3,
+          "records": [],
+          "countdown_after": 0,
+          "cursor_after": null,
+          "disposal": true
+        },
+        {
+          "update": 4,
+          "records": [],
+          "result": "destroyed before clock advance"
+        }
+      ]
+    }
+  ],
+  "observed_item_qualification": {
+    "records": [
+      {
+        "file_id": 4938,
+        "path": "ROM/16/66.DAT",
+        "sha256": "541544cdbbb40727dfa45b6852f15f06b4cd1690de62e48dfafd2aaec5bdf854",
+        "routine": "tgt0",
+        "declared_span": 248,
+        "end_file_offset": 6512,
+        "end_record_bytes": 8,
+        "end_delay": 0,
+        "end_duration": 0,
+        "section3_file_offset": 6528,
+        "section3_first_opcode": 0,
+        "links": [
+          {
+            "opcode": "0x3",
+            "name": "mdam",
+            "delay": 18,
+            "duration": 0
+          }
+        ]
+      },
+      {
+        "file_id": 4938,
+        "path": "ROM/16/66.DAT",
+        "sha256": "541544cdbbb40727dfa45b6852f15f06b4cd1690de62e48dfafd2aaec5bdf854",
+        "routine": "main",
+        "declared_span": 240,
+        "end_file_offset": 6724,
+        "end_record_bytes": 8,
+        "end_delay": 0,
+        "end_duration": 0,
+        "section3_file_offset": 6736,
+        "section3_first_opcode": 0,
+        "links": [
+          {
+            "opcode": "0x3c",
+            "name": "shit",
+            "delay": 1,
+            "duration": 0
+          },
+          {
+            "opcode": "0x3",
+            "name": "tgt0",
+            "delay": 8,
+            "duration": 0
+          }
+        ]
+      },
+      {
+        "file_id": 4942,
+        "path": "ROM/16/70.DAT",
+        "sha256": "5a0ad70ee4b50ba46c28c6825838b4f2e7ed79f208755c6a49cae0895e2943b6",
+        "routine": "tgt0",
+        "declared_span": 240,
+        "end_file_offset": 5060,
+        "end_record_bytes": 8,
+        "end_delay": 0,
+        "end_duration": 0,
+        "section3_file_offset": 5072,
+        "section3_first_opcode": 0,
+        "links": [
+          {
+            "opcode": "0x3",
+            "name": "mdam",
+            "delay": 19,
+            "duration": 0
+          }
+        ]
+      },
+      {
+        "file_id": 4942,
+        "path": "ROM/16/70.DAT",
+        "sha256": "5a0ad70ee4b50ba46c28c6825838b4f2e7ed79f208755c6a49cae0895e2943b6",
+        "routine": "main",
+        "declared_span": 247,
+        "end_file_offset": 5268,
+        "end_record_bytes": 8,
+        "end_delay": 0,
+        "end_duration": 0,
+        "section3_file_offset": 5280,
+        "section3_first_opcode": 0,
+        "links": [
+          {
+            "opcode": "0x3c",
+            "name": "shit",
+            "delay": 6,
+            "duration": 0
+          },
+          {
+            "opcode": "0x3",
+            "name": "tgt0",
+            "delay": 1,
+            "duration": 0
+          }
+        ]
+      },
+      {
+        "file_id": 7072,
+        "path": "ROM/27/82.DAT",
+        "sha256": "876ac423db19a85fa2bbf8ca41f53bad09fb6a3c064f864572998cd33f91674f",
+        "routine": "shit",
+        "declared_span": 1,
+        "end_file_offset": 1528,
+        "end_record_bytes": 8,
+        "end_delay": 0,
+        "end_duration": 0,
+        "section3_file_offset": 1536,
+        "section3_first_opcode": 0,
+        "links": [
+          {
+            "opcode": "0x3",
+            "name": "hwmg",
+            "delay": 0,
+            "duration": 0
+          },
+          {
+            "opcode": "0x3",
+            "name": "ssit",
+            "delay": 1,
+            "duration": 0
+          },
+          {
+            "opcode": "0x3b",
+            "name": "wash",
+            "delay": 0,
+            "duration": 0
+          }
+        ]
+      },
+      {
+        "file_id": 7072,
+        "path": "ROM/27/82.DAT",
+        "sha256": "876ac423db19a85fa2bbf8ca41f53bad09fb6a3c064f864572998cd33f91674f",
+        "routine": "ssit",
+        "declared_span": 120,
+        "end_file_offset": 7800,
+        "end_record_bytes": 8,
+        "end_delay": 0,
+        "end_duration": 0,
+        "section3_file_offset": 7808,
+        "section3_first_opcode": 0,
+        "links": []
+      },
+      {
+        "file_id": 0,
+        "path": "ROM/0/0.DAT",
+        "sha256": "5b2ac1bc3efbb73a3c9ffbb884ed6b7066355910a91635bfeef14bd027c6c158",
+        "routine": "wash",
+        "declared_span": 60,
+        "end_file_offset": 529700,
+        "end_record_bytes": 8,
+        "end_delay": 0,
+        "end_duration": 0,
+        "section3_file_offset": 529712,
+        "section3_first_opcode": 0,
+        "links": []
+      }
+    ],
+    "creation_arguments": "The main callback explicitly passes creation argument0. Ordinary and blocking links in the observed chain also supply argument0 through the default helper.",
+    "restart_flag": "Construction clears the restart flag. Argument0 leaves it clear and selects scale1. Argument1 sets the restart flag; arguments above1 select scaled duration.",
+    "declared_span": "Resource declared span is separate from creation argument. In particular, shit span1 does not request restart argument1.",
+    "section3": "All listed resources start completion section3 with opcode0. The completion scan therefore encounters no opcode1 restart request.",
+    "ordinary_completion": "Observed main/shit/ssit/wash resources have no restart request from their section3 or creation argument. Their zero-delay END follows the ordinary lifecycle above.",
+    "single_target": "Single-target creation keeps scale1. Previously recorded multiple-target scaling remains separate and unobserved.",
+    "unsupported_cases": "Restart argument1, section3 opcode1, special end adjustment, negative or scaled delays, duration overrides and unusual control flow require separate qualification."
+  },
+  "kuluu_comparison": {
+    "source_scope": "Read-only inspection of frozen /private/tmp/kuluu-dd85-next; no source change.",
+    "equality_gap": "item_tasks::step can continue to another record at exact0 after consuming overrun. Original positive-delay post-overrun equality returns.",
+    "end_representation": "Scheduler::parse accepts8-byte records, pushes raw0 as Unknown, then ends parsing. selected_stages retains it. This source lacks typed END lifecycle semantics.",
+    "end_gap": "A zero-delay END must yield before the later completion eligibility update. An immediate exhausted-vector disposal can retire its waiter earlier.",
+    "implementation_limit": "Define entry, zero-delay continuation, overrun re-entry, END consumption and disposal separately. No fixed wall-clock wait is specified."
+  },
+  "acceptance": {
+    "status": "Open. Static contracts and derived examples do not prove rendered item parity.",
+    "checks": "Cover exact2/2 and carried1/2 delays, zero-delay prefixes, zero-delay END, disposal, blocking child release and unaffected non-item execution.",
+    "protected_state": "No client/control/attach/FFI/Cargo or production edits. The frozen candidate remains untouched."
+  }
+}
