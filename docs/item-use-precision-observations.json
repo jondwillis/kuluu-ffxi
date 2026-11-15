@@ -291,7 +291,68 @@
             0.686417
           ],
           "interval_width_seconds": 0.068551,
-          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty.",
+          "reference_only_clarification": {
+            "reviewed_at": "2026-11-15T17:32:57.438516+00:00",
+            "scope": "Canonical reference Pie frames only. No Kuluu Nat9 or Nat10 images were consulted.",
+            "display_definition": "Right hand beside the crown during the upward raise.",
+            "observable_pose": "Use the existing indexed pose in frame80: right hand beside the upper-right head/crown, fingers upward, with the elbow still bent.",
+            "wording_limit": "The legacy label does not require the fingertips or palm to be vertically above the crown. It does not mean the later fully raised arm.",
+            "occlusion_limit": "Frame79 partly hides the hand in front of the head. Exact anatomical crossing time cannot be read from that frame.",
+            "unchanged_checkpoint": {
+              "legacy_label": "right hand above head",
+              "earliest_sample_frame": 79,
+              "latest_sample_frame": 80,
+              "absolute_interval_seconds": [
+                1251478.882066,
+                1251478.950617
+              ],
+              "finish_relative_interval_seconds": [
+                0.617866,
+                0.686417
+              ],
+              "tolerance_seconds": 0.2
+            },
+            "comparison_rule": "Compare the same crown-side bent-elbow pose. Do not substitute frame81 or a later higher-arm pose. Retain ambiguity where the comparison view occludes the hand.",
+            "reference_frames": [
+              {
+                "ordinal": 78,
+                "description": "Lower predecessor: right arm rising, hand not yet beside upper head.",
+                "path": "/Users/jon/src/kuluu/artifacts/item-precision-dd85/pie/0078.png",
+                "png_sha256": "77ed17ba03e8a1639c49fbf87644b1a4ff0d9ffba96bda7d9688e33f37303148",
+                "raw_sha256": "db6f2776c4a32d6b60262f07d495c5d26584ccab2c6469b739296296f6615944",
+                "request_at": "1251478.848027000",
+                "complete_at": "1251478.882060000"
+              },
+              {
+                "ordinal": 79,
+                "description": "Bent right arm raised forward; hand largely hidden by the head from the rear view.",
+                "path": "/Users/jon/src/kuluu/artifacts/item-precision-dd85/pie/0079.png",
+                "png_sha256": "bcad30111480a29fd45b9d32ba7b39413dcfc7f31df6d4f230789e6337f9bdda",
+                "raw_sha256": "b9a46fe0627d7dfb28d092e69752ad195d4a6605cba26729ca0ae4b0cf431670",
+                "request_at": "1251478.882066000",
+                "complete_at": "1251478.916392000"
+              },
+              {
+                "ordinal": 80,
+                "description": "Raised right hand visible beside the upper-right head/crown, fingers upward; elbow bent.",
+                "path": "/Users/jon/src/kuluu/artifacts/item-precision-dd85/pie/0080.png",
+                "png_sha256": "e35547dae2b23667c9be20308cae746d67d0641686abd227cf7267d177497bd7",
+                "raw_sha256": "f3770f7af0b83b13afaa61a2066eabcae1c8c25303e89cefd8055e964113a32c",
+                "request_at": "1251478.916399000",
+                "complete_at": "1251478.950617000"
+              },
+              {
+                "ordinal": 81,
+                "description": "Later, higher continuation. This is not the selected canonical checkpoint.",
+                "path": "/Users/jon/src/kuluu/artifacts/item-precision-dd85/pie/0081.png",
+                "png_sha256": "9ee533aa57d4d02f0e1f5aaee812fb7b750ec92fce02bdbbf525f55ce621afbf",
+                "raw_sha256": "ff4140ad59bcab78d20f74f2fcb8913792d54b03d84e1f0dafc3bcab180e3c49",
+                "request_at": "1251478.950625000",
+                "complete_at": "1251478.983785000"
+              }
+            ]
+          }
         },
         {
           "landmark": "first visible central burst spark",
