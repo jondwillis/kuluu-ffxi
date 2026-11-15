@@ -126,7 +126,9 @@ Missing names remain on character selection; no default character enters the wor
 Kuluu has no agreement screen or `--skip-agreement` flag.
 Use [reference-client](../reference-client/SKILL.md) for reference agreement options and character automation.
 
-The wrapper mutes audio and uses the local certificate and retail installation.
+The wrapper mutes audio and uses the local certificate.
+It loads the reference baseline game from `reference/baseline.json`, so paired trials read the same game data.
+Before 2026-11-15 the default was the home-directory install (game 30260904_1). Check `FFXI_DAT_PATH` in older Kuluu evidence.
 Use `--sound`, `--game`, or `--executable` when the case requires another setting.
 Inspect `docs/network-import.md` for certificate setup and stable Kuluu application identity.
 Do not replace a running application's executable.

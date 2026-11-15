@@ -45,6 +45,10 @@ class ClientProfileTests(unittest.TestCase):
             self.assertEqual(env, before)
             self.assertEqual(list(root.iterdir()), [])
 
+    def test_default_game_is_the_reference_baseline_game(self):
+        baseline = json.loads((LAUNCHER['ROOT'] / 'reference/baseline.json').read_text())
+        self.assertEqual(LAUNCHER['default_game'](), LAUNCHER['ROOT'] / baseline['game'])
+
     def test_default_launch_keeps_absolute_inputs_and_exec_identity(self):
         main = LAUNCHER['main']
         with tempfile.TemporaryDirectory() as temp:

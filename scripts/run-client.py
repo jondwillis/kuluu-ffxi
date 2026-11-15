@@ -57,17 +57,25 @@ def prepare_graphics_profile(env, profile):
     env.setdefault('FFXI_WINDOW_SIZE', '1280x720')
     return runtime
 
+def default_game():
+    """The game install the reference baseline runs, so paired trials read the same data."""
+    baseline = json.loads((ROOT / 'reference/baseline.json').read_text())
+    return ROOT / baseline['game']
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--credentials', type=Path, default=Path(os.environ['KULUU_CREDENTIALS_FILE']) if os.environ.get('KULUU_CREDENTIALS_FILE') else None, help='Optional private JSON file with user and password (default: KULUU_CREDENTIALS_FILE).')
     parser.add_argument('--certificate', type=Path, default=ROOT / 'artifacts/network/login.cert')
     parser.add_argument('--executable', type=Path, default=ROOT / 'target/debug/kuluu')
-    parser.add_argument('--game', type=Path, default=Path.home() / 'Library/Application Support/kuluu/installs/retail/SquareEnix/FINAL FANTASY XI', help='Local game install, matching the reference by default.')
+    parser.add_argument('--game', type=Path, default=None, help='Local game install (default: the reference baseline game in reference/baseline.json).')
     parser.add_argument('--sound', action='store_true', help='Enable game audio; muted by default.')
     parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
     parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'enhanced'), help='Command menu composition; enhanced retains native Graphics/Debug access.')
     parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Minimum graphics at 30 FPS; saved retains caller settings for matched graphics/timing tests.')
     args = parser.parse_args()
+    if args.game is None:
+        args.game = default_game()
     try:
         der = ssl.PEM_cert_to_DER_cert(args.certificate.read_text())
     except (OSError, ValueError):
