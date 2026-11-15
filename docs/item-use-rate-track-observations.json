@@ -1,0 +1,362 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.38.2"
+  ],
+  "reason_class": "needs-fix",
+  "scope": "Potion4942 kir0 section1 opcode4 activation, local clock, linear sampling and emission controls. Identified original binary and installed data research only.",
+  "authority": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_build": "30261102_0",
+    "original_dll_path": "build/game-installs/30261102_0/FFXiMain.dll",
+    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_path": "build/reference-november/generated/FFXiMain.unpacked.dll",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "method": "Original decompression was rechecked against unpacked text. Independent PE reads and Capstone inspection established semantics. Generated C supplied navigation only.",
+    "settings": "No executable launch or capture occurred. Baseline graphics, fonts, addons, overlays, server state and frame pacing were not sampled.",
+    "patch_scope": "Recorded instruction ranges have no reference byte patches or registered hooks. This does not establish unobserved host-wide behavior.",
+    "regions": [
+      {
+        "purpose": "stage_dispatch",
+        "rva": "0x57666",
+        "size": 44,
+        "sha256": "e0a3d2bd7574ce668e18c48fda9eca83acad28649e3d3eb830274acc905d7948",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "stage_dispatch_tables",
+        "rva": "0x57b30",
+        "size": 160,
+        "sha256": "4d9a8a5dae786dbf177fb9d5728f246f85936dced982eb643d4532d593470a6f",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "stage_resource_and_branch",
+        "rva": "0x576c7",
+        "size": 579,
+        "sha256": "c2a02b6808088502be1f8f0372038c6eecf0db762042584e25068c07a6879303",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "stage_clone_window",
+        "rva": "0x57909",
+        "size": 182,
+        "sha256": "907595606b8f970122667f0f8e9d873b8fba02c70c2c664f9a60ecc399c4ff32",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "clone_constructor",
+        "rva": "0x536c0",
+        "size": 366,
+        "sha256": "ae018d3a88c4aba400d9db29f83b47e356a0d9214e5419f4b617b14306305138",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "clone_shared_sections",
+        "rva": "0x53686",
+        "size": 53,
+        "sha256": "2dca19edc45c408c0711730050c61dad7c2b720b108c7d29601e6625a37a08c9",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "loader_copy",
+        "rva": "0x47c30",
+        "size": 163,
+        "sha256": "75c7f0b37441600e15e3a37f660e320dfbc332bbcc0e6ecf7c5d1abfcc283a63",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "loader_section_relocation",
+        "rva": "0x47ce0",
+        "size": 99,
+        "sha256": "422f164235c6c012b6f8d4969c14ab476f60c67f3452a0e2babca103e3f4b29b",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "general_linker_dispatch",
+        "rva": "0x48220",
+        "size": 90,
+        "sha256": "57f94efdde0793bad9f2a885fc9e7e1fbea50618a72f68ee86c40c3dffaa6509",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "source_parent_lookup",
+        "rva": "0x72270",
+        "size": 32,
+        "sha256": "4d629a591980fa67f44dd75cfdf22487af3011f7d39f39f2ab6be4bae5af75df",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "kind_name_lookup",
+        "rva": "0x72290",
+        "size": 407,
+        "sha256": "87395c7810a1604482e65ecfab0b4ba85237d7951cfd962aa17711ba5a9483de",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "normalization_and_dispatch",
+        "rva": "0x496f0",
+        "size": 190,
+        "sha256": "82df5b38c94bee12a8a30493c13e189b7cbd46794ea71a17611407afef2ed290",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "section1_dispatch_table",
+        "rva": "0x4a814",
+        "size": 80,
+        "sha256": "b03b71ce1824d821f0cd615864a23e91edf7ad868238109f4a639ee5397f9386",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "rate_handler",
+        "rva": "0x49a10",
+        "size": 425,
+        "sha256": "f5632d44926bdc46db9338dd6d97591cd64449631475797f5b496444778a829a",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "linear_sampler_override",
+        "rva": "0x544d0",
+        "size": 42,
+        "sha256": "8334f4b39e8a05da3b3b41c3fa49e1a620a355ce4bd1981a8e2908817f327a36",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "linear_sampler",
+        "rva": "0x54500",
+        "size": 155,
+        "sha256": "723bf7b317c3cfbc83a050f49467f2155803e4bc89f3d0d086549dc38a4104b4",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "integer_conversion",
+        "rva": "0x31326c",
+        "size": 39,
+        "sha256": "d0a2aca68648a0ae9d5cbfae1b276d4a64d4f797fc0c60f28b64096cdfa3148c",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "ordinary_countdown_and_age",
+        "rva": "0x4a595",
+        "size": 633,
+        "sha256": "ba8a6894cae6fd38683dccfbf4adde0f4a9907c057f9197cf92de5d892ce4d2a",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "clone_start",
+        "rva": "0x531d0",
+        "size": 377,
+        "sha256": "73affda948a4af2a97cb522d4097c4c8857df1edd3d58e558cf67c9966435825",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "clone_task_update",
+        "rva": "0x54220",
+        "size": 174,
+        "sha256": "cdfcf42d9902050893c7c1ad0893906fc61c447e8fa9571fb0154550e2b3d3e3",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "clone_destructor",
+        "rva": "0x542f0",
+        "size": 111,
+        "sha256": "0de50309c48a076e9ba225c777780fc319ce50be84d9d209b39e2f4742730861",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "association_handler",
+        "rva": "0x4a533",
+        "size": 40,
+        "sha256": "776589580507fd98f1e3ee9938884daa85f0089358c60a597e54a9f1cc488233",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      },
+      {
+        "purpose": "rate_count_scale",
+        "rva": "0x32c160",
+        "size": 4,
+        "sha256": "8b28d83cb5ddc0a51f24f23094cbfa145fee5d22bd205753291d42ccfef0ccc9",
+        "reference_byte_patch": false,
+        "reference_hooks": []
+      }
+    ]
+  },
+  "data_authority": {
+    "path": "build/game-installs/30261102_0/ROM/16/70.DAT",
+    "file_id": 4942,
+    "sha256": "5a0ad70ee4b50ba46c28c6825838b4f2e7ed79f208755c6a49cae0895e2943b6",
+    "offset_convention": "Offsets below are absolute file offsets unless explicitly relative to a chunk or record.",
+    "generator": {
+      "id": "kir0",
+      "kind": 5,
+      "chunk_offset": 2704,
+      "parent_directory": "poti",
+      "raw_flags_offset": 2824,
+      "raw_flags": 0,
+      "raw_window_offset": 2816,
+      "raw_window": 0,
+      "raw_initial_age": 0,
+      "raw_initial_countdown": 0,
+      "base_interval_field": 4,
+      "interval_random_bound": 0,
+      "base_particle_life": 36,
+      "life_random_exclusive_bound": 10,
+      "linked_kind": 14,
+      "raw_initial_age_offset": 2808,
+      "raw_initial_countdown_offset": 2812,
+      "base_interval_field_offset": 2822,
+      "interval_random_bound_offset": 2820
+    },
+    "routine_stage": {
+      "routine": "tgt0",
+      "routine_chunk_offset": 4752,
+      "stage_offset": 5012,
+      "opcode": 2,
+      "delay": 8,
+      "duration": 140,
+      "selector": "kir0"
+    },
+    "rate_record": {
+      "record_offset": 2856,
+      "opcode": 4,
+      "record_bytes": 20,
+      "track_pointer_slot_offset": 2860,
+      "initial_pointer_slot": 0,
+      "track_id_offset": 2864,
+      "track_id": "k0gn",
+      "selector_offset": 2868,
+      "selector_byte": 0,
+      "initial_value_offset": 2872,
+      "authored_initial_value": 12
+    },
+    "track": {
+      "id": "k0gn",
+      "kind": 25,
+      "chunk_offset": 6016,
+      "parent_directory": "poti",
+      "key_data_offset": 6032,
+      "key_layout": "Consecutive little-endian float32 time/value pairs. The terminal pair has time1.",
+      "keys": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0000000116860974e-07,
+          20.0
+        ],
+        [
+          0.4510418772697449,
+          18.0
+        ],
+        [
+          0.7427082657814026,
+          4.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "activation_contract": {
+    "initial_conditions": "Use the installed Potion item resource graph. Select tgt0 opcode2 kir0 with ordinary positive particle life and zero generator flags.",
+    "stage_selection": "Opcode2 resolves a kind5 generator relative to its routine resource. The selected kir0 is in the same poti directory.",
+    "branch": "kir0 is a sprite generator with positive life36, clear singleton flag and clear auto-start flag. The ordinary stage constructs an active clone.",
+    "clone_resolution": "The clone constructor scans source section1. For opcode4 with an empty slot, it resolves kind25 by the authored track name.",
+    "resource_scope": "Lookup begins in the source generator parent directory. It searches matching kind and name before ascending parents and considering global fallback.",
+    "installed_resolution": "Exactly one k0gn kind25 resource occurs in poti. It is a sibling of kir0, so this lookup resolves within the item graph.",
+    "initial_value": "Cloning replaces the rate record initial value with the source encoded emission count. Potion kir0 therefore uses0, despite authored12.",
+    "sharing": "The clone shares source section streams. The resolved handle and replacement initial value remain cached in the source record.",
+    "general_linker_limit": "The general generator linker skips opcode4. That omission does not imply inactivity; the clone constructor provides its dedicated resolution.",
+    "qualification": "The normal successful scheduled Potion stage activates the rate track. A parsed stage alone is insufficient without its selected resource graph and clone semantics.",
+    "admission_limits": "Missing generator resources, invalid handles, actor admission failures, severely late stages and allocation failures are not covered."
+  },
+  "clock_contract": {
+    "window": "For this non-auto-start ordinary stage, source window0 adds1 to authored duration140. The active generator window is141 clock units.",
+    "initial_state": "The selected source starts with age0 and countdown0. Its cloned source interval field is4, giving ordinary period5.",
+    "unit": "Existing original-clock research establishes60Hz clock units. Approximately2 units per update at effective30FPS is conditional, not a live pacing observation.",
+    "sample_time": "Before emission and age advancement, compute normalized generator age against its active window, capped at1. Potion uses pre-update age divided by141.",
+    "zero_age": "At normalized age0, opcode4 does nothing. Initial emission uses the ordinary source count and period, not the authored override12.",
+    "positive_age": "At positive normalized age, opcode4 samples its resolved track before ordinary countdown subtraction and emission.",
+    "positive_window_end": "At pre-update age at least141, ordinary emission completes without a new burst. Live particles retain independent lifetime.",
+    "age_progression": "Generator age advances by the full global delta. The ordinary emission countdown uses the previously specified capped delta.",
+    "lateness": "The inspected stage stores lateness separately. Finish-relative timing, overdue-stage behavior and unusual restart paths are outside this local-clock qualification."
+  },
+  "rate_contract": {
+    "selector": "The low selector nibble is0 for kir0. This selects the linear sampler with the clone-derived initial value.",
+    "interpolation": "Temporarily substitute the first key value, sample adjacent keys linearly at clamped normalized time, then restore the resource first value.",
+    "potion_curve": "The replacement first value is0, matching the installed first key. Other installed k0gn keys remain unchanged.",
+    "positive_result": "For positive sampled rate r, set the interval field to min(trunc(60/r),32767). Set encoded count to trunc(r*float32(1/60)), masked to9 bits.",
+    "countdown_clamp": "Reduce the current countdown to the new interval field only when it exceeds that field. Preserve smaller or negative countdown values.",
+    "effective_period": "The ordinary emission loop adds interval field plus1 plus its random interval draw. Potion has zero interval variance.",
+    "effective_count": "The ordinary inclusive count loop emits encoded count plus1 particles per permitted burst. Potion positive samples remain below60, so count stays1.",
+    "missing_or_nonpositive": "At positive age, an empty rate slot or nonpositive sample sets countdown32767. It does not substitute the authored initial value.",
+    "missing_handle_limit": "A nonzero handle containing a null object is not the safe missing-slot case. Its behavior is outside this contract.",
+    "order": "Sample once per generator update, clamp countdown, subtract ordinary emission delta, then perform strict-negative draining with the updated period.",
+    "association": "The preceding kir0 opcode17 sets association state. Its inspected handler does not replace rate selection, normalized age or window."
+  },
+  "ownership_and_cleanup": {
+    "state": "Each active generator owns age, emission countdown, interval and encoded count. The selected resource graph owns track data and resolution identity.",
+    "resource_identity": "Keep the selected item directory and kind25 identity. Do not resolve a global same-name track when the selected directory supplies it.",
+    "completion": "Generator task completion waits for its retained-use count before deleting the clone. Already emitted particles have independent lifetime.",
+    "destruction": "Clone destruction stops its generator task, clears attached-element linkage, unregisters the clone and runs ordinary generator cleanup.",
+    "cached_record": "The inspected clone destruction does not clear the shared source rate slot or restore its authored initial value12.",
+    "implementation_direction": "A semantic immutable curve plus clone-owned initial value can preserve this behavior without mutating shared curve assets or exposing guest addresses.",
+    "limits": "Full resource unload, concurrent non-item clones, forced cancellation and malformed shared handles need separate qualification."
+  },
+  "kuluu_comparison": {
+    "reason_class": "needs-fix",
+    "inspected_checkout": "/private/tmp/kuluu-dd85-next",
+    "head": "d71d3afd6191e1ae224590368650fb221af16a3a",
+    "finding": "The inspected particle parser section1 handles culling and association, but drops opcode4. It does not preserve this rate contract.",
+    "implementation_boundary": "Use the existing SchedulerRuntimePlugin and shared ParticleSim consumer. Carry selected graph identity, active window and clone state through semantic inputs.",
+    "source_reuse": "No generated C, disassembly or original implementation is included here. Recorded offsets describe data interoperability and evidence provenance.",
+    "enhancements": "None specified. No fixed delay, fitted curve or particle suppression is authorized by these observations."
+  },
+  "acceptance": {
+    "exact_checks": [
+      "Installed Potion tgt0 kir0 resolves k0gn kind25 from the selected poti directory.",
+      "Authored initial value12 becomes clone initial value0; source window0 yields active window141.",
+      "At age0, preserve ordinary initial count1 and period5.",
+      "At age2, sample2/141; the positive rate lies between18 and20, giving interval field3, period4 and count1.",
+      "A smaller or negative countdown survives rate sampling; a larger countdown clamps to the interval field before delta subtraction.",
+      "No burst occurs at or after pre-update age141; emitted particles retain sampled lifetime36 through45.",
+      "Fresh instances restart age/countdown independently while retaining the selected curve identity.",
+      "Pie4938 has no section1 opcode4, so rate-track support does not alter its ordinary emission policy."
+    ],
+    "paired_trial": "Replay successful Potion finish with matched baseline settings and selected resources. Compare complete tail and generator-local emission timing.",
+    "existing_visible_tolerance_seconds": 0.2,
+    "status": "Static activation contract established. Paired rendered fidelity and actual live track-handle samples remain unverified."
+  },
+  "related_specifications": [
+    "docs/item-use-particle-lifetime-observations.json",
+    "docs/item-use-routine-clock-observations.json"
+  ],
+  "research_artifacts": [
+    "artifacts/ranged-dd85/item-rate-track-dd85/record.py",
+    "artifacts/ranged-dd85/item-rate-track-dd85/provenance.json"
+  ]
+}
