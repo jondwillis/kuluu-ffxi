@@ -2229,13 +2229,42 @@
    "identity": "october"
   },
   {
-   "family": "npc",
-   "scenario": "Waypoint menu (Lower Jeuno, Adoulin and other Waypoint NPCs)",
+   "family": "menu",
+   "scenario": "Waypoint (Lower Jeuno): examine text without the charter permit ('An enigmatic contrivance hovers in silence...')",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp1.png (private survey server xi-survey)"
+  },
+  {
+   "family": "menu",
+   "scenario": "Waypoint (Lower Jeuno): destination menu rows and order (What will you do? (Kinetic Units: 0), Nothing., Read an explanation., Go to Western Adoulin., Decline destination confirmation.)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp6-crop.png wp7-crop.png"
+  },
+  {
+   "family": "menu",
+   "scenario": "Waypoint (Lower Jeuno): destination cost suffix ('(15 units)')",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.2",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp6-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '(15 unit[/s])'; the reference resolves the plural to '(15 units)'."
+  },
+  {
+   "family": "menu",
+   "scenario": "Waypoint (Lower Jeuno): warp confirmation (Warp to your destination? Yes./No., cursor on No.) and Yes with 0 units ends the event without a warp",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp8-crop.png wp10.png"
+  },
+  {
+   "family": "menu",
+   "scenario": "Waypoint: paid warp with Kinetic Units and Adoulin-side Waypoint menus",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + notes.md",
-   "reason": "No Waypoint NPC rows exist in the trial DB npc_list (checked all zones by name); with KI 2156 held and at the script position (20,-34.9,0, zone 245) no such entity exists in the reference. Unblock: insert an npc_list row for the Lower Jeuno Waypoint with a script binding. Blocked: the trial DB npc_list has no rows for these NPCs and NPC lists load at server start; needs the restart window of kuluu-next-f6s0.27.1.",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md",
+   "reason": "Not exercised in this pass: both characters have 0 Kinetic Units; a paid warp needs units granted on the private server and a second Waypoint visit in Adoulin."
   },
   {
    "family": "roe",
@@ -2289,11 +2318,46 @@
   },
   {
    "family": "social",
-   "scenario": "Unity: membership, Unity chat and accolade rewards",
-   "status": "unverified",
+   "scenario": "Unity: NPC greeting below 10 records (Urbiolaine event 3528)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.2",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/un4.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'objective[/s]' where the reference resolves 'objectives'; other lines and speaker match."
+  },
+  {
+   "family": "social",
+   "scenario": "Unity: join event (All for One check, Join which Unity? menu, Join Pieuje's Unity? Yes/No)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/uj2.png uj16.png uj19.png uj21.png uj37.png",
+   "reason_class": "needs-fix",
+   "reason": "Menus, rows and line order match; Kuluu drops the highlighted names 'All for One', 'a concordoll', 'Concordolls' from the dialogue."
+  },
+  {
+   "family": "social",
+   "scenario": "Unity: leader speech in the join cutscene (Pieuje : ...)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.13",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/uj30.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu attributes the cutscene-only actor's lines to '???' instead of 'Pieuje'."
+  },
+  {
+   "family": "social",
+   "scenario": "Unity: member menu (Any actions to take? rows)",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/unity-chat.png",
-   "reason": "Membership was fixtured by '!exec for i=1,12 do player:setEminenceCompleted(i) end' and '!exec player:setUnityLeader(1)' (getNumEminenceCompleted 12, leader 1 in both). The Unity NPCs (Urbiolaine, Igsli, Nunaarl Bthtrogg) have scripts but no npc_list rows on this server (4739 rows, none named Urbiolaine), so the join, Unity rank and accolade exchange menus cannot be opened. Unity chat was scored separately. Unblocks with a server that spawns the Unity NPCs. Blocked: the Unity NPCs have scripts but no npc_list rows; needs the restart window of kuluu-next-f6s0.27.1."
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/um1.png um-menus.png"
+  },
+  {
+   "family": "social",
+   "scenario": "Unity: accolade item exchange list and purchase confirm",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.10",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/um5.png um6-crop.png um7.png um8-crop.png um9.png",
+   "reason_class": "needs-fix",
+   "reason": "Same rows and order, but Kuluu uses a centred panel with title-case uncoloured names, no item preview box, no prompt wait, and '10 accolade[/s]'."
   },
   {
    "family": "social",
@@ -5067,12 +5131,21 @@
    "identity": "november"
   },
   {
-   "family": "access",
+   "family": "lobby",
    "scenario": "Create Character: nation stage and final confirm",
    "status": "unverified",
-   "bead": "kuluu-next-g7j8.16",
-   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (blocked: reference name check always answers 3322 on this server, view session refused for client version 302611 vs 302610)",
-   "identity": "november"
+   "bead": "kuluu-next-f6s0.27.3",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/cc10.png k2.png + artifacts/parity-survey-61fc/w13/view-proxy.log",
+   "reason": "Private survey server xi-survey accepts the November client (CLIENT_VER 30261102_0) but the reference raises FFXI-3322 after chmkpass without sending any view-port packet (proxy log), so the nation stage is never reached. Kuluu shows the nation as an inline row of one form with no final confirm (k2.png). Not a server limitation; reference-side cause under investigation in f6s0.27.3."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Delete Character: real deletion sequence (Yes/No, hold-D Delete/Cancel, 24-second countdown, unused-options notice)",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.4",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/f1.png f2.png f4.png f5.png f6.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference uses two confirmations, a D-key hold gate, a cancellable countdown and a post-delete notice; Kuluu has a single 'Delete character ...?' Confirm delete / Cancel step (w7)."
   },
   {
    "family": "access",
@@ -5324,11 +5397,18 @@
   {
    "family": "vendor",
    "scenario": "Regional merchant shop (xi.shop.handleRegionalShop)",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/gs1.png",
-   "reason": "No regional-merchant NPC rows exist in the trial DB npc_list; unblock by inserting an npc_list row for Apairemant (S. San d'Oria) with a regional shop script. Blocked: the trial DB npc_list has no rows for these NPCs and NPC lists load at server start; needs the restart window of kuluu-next-f6s0.27.1.",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/ap5.png ap6.png ap7.png ap8.png"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Regional merchant: closed/open dialogue line carries the NPC speaker name (Apairemant : ...)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.12",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/ap2.png ap4.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints mode-142 NPC lines as 'Apairemant : text'; Kuluu drops the speaker name (same gap as transport announcements)."
   },
   {
    "family": "vendor",
@@ -9919,30 +9999,86 @@
   },
   {
    "family": "content",
-   "scenario": "Mog Bonanza Moogle",
-   "status": "unverified",
+   "scenario": "Mog Bonanza Moogle: top menu (What would you like to do? See winning numbers. / Learn how to claim a prize. / Nothing.)",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/pb1.png",
-   "reason": "events/mog_bonanza.lua enables only 2023-05-17..2023-07-31 JST; the NPC is not loaded. Switched off by a server setting, so observable after a coordinated restart; blocked on a user decision (kuluu-next-f6s0.27.1).",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb1.png mb2.png (private survey server xi-survey, MogBonanza dates moved into November 2026)"
   },
   {
    "family": "content",
-   "scenario": "Login Campaign (Greeter Moogle)",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/gm2.png",
-   "reason": "ENABLE_LOGIN_CAMPAIGN = 0; the Greeter Moogle is not loaded. Switched off by a server setting, so observable after a coordinated restart; blocked on a user decision (kuluu-next-f6s0.27.1).",
-   "identity": "november"
+   "scenario": "Mog Bonanza Moogle: greeting with the event name",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb1.png mb3.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference names '21st Vana'versary Nomad Mog Bonanza'; Kuluu prints 'for the  here, kupo.' with the name parameter dropped."
   },
   {
    "family": "content",
-   "scenario": "Seasonal event NPCs (Starlight, Egg Hunt)",
+   "scenario": "Mog Bonanza Moogle: winning numbers list (Rank 1 \"001\", Rank 2 (last 2 digits) \"01\", Rank 3 (last 1 digits) \"0\")",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb3.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows the raw token 'Rank 1 \"{Num}' and wraps '01\"' onto a second line; the reference prints the zero-padded number 'Rank 1 \"001\"'."
+  },
+  {
+   "family": "content",
+   "scenario": "Login Campaign: login message and daily points ('The November 2026 Login Campaign is currently underway!', 500 points)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/ap1.png ap2.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Login Campaign: Greeter Moogle greeting and menus (What can I assist you with?, View which item?)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.2",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/gm11.png gm12.png gm16.png",
+   "reason_class": "needs-fix",
+   "reason": "Rows and lines match; Kuluu prints 'pt[/s]' and 'point[/s]' where the reference resolves 'pts.' and 'points'."
+  },
+  {
+   "family": "content",
+   "scenario": "Login Campaign: prize list and item preview (10-pt. items)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.10",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/gm13.png gm14-crop.png gm15.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu uses a centred panel without the item preview box and prints 'Beastmens Seal' instead of the green log name 'Beastmen's seal'."
+  },
+  {
+   "family": "content",
+   "scenario": "Login Campaign: prize purchase quantity (Enter number:) and Obtained line",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.7",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/gm18.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu cancels event 806 at opcode 0x71 ('Cutscene error ... unsupported opcode'); the reference asks 'Enter number:' and completes the purchase."
+  },
+  {
+   "family": "content",
+   "scenario": "Seasonal event NPCs: Egg Hunt Moogle greeting and initial egg (Southern San d'Oria)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/eg5.png eg6.png eg9.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Seasonal event NPCs: Egg Hunt egg receipt line uses the log name ('Obtained: \"L\" egg.')",
+   "status": "different",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/eg9.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints the menu name 'S Egg' where the reference prints the log form '\"L\" egg'."
+  },
+  {
+   "family": "content",
+   "scenario": "Seasonal event NPCs: Starlight Celebration",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
-   "reason": "Date-window events not active on 2026-11-14. Switched off by a server setting, so observable after a coordinated restart; blocked on a user decision (kuluu-next-f6s0.27.1).",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md",
+   "reason": "LSB enables Starlight only when the JST month is 12 (no setting); the private server runs on the real clock (November). Needs a December date or a script override on the private server; one event (Egg Hunt) was scored as the row allows."
   },
   {
    "family": "content",
@@ -9974,12 +10110,45 @@
   },
   {
    "family": "content",
-   "scenario": "Synergy furnace",
+   "scenario": "Synergy furnace: claimed-furnace menu (Relinquish claim? Yes. / No., cursor on No.)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf8-crop.png sf73.png sf3.png (private survey server xi-survey, ENABLE_SYNERGY=true)"
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: claim message (Synergy crucible set ... within 1 minute.)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.12",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf2.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference prefixes the player as speaker ('Surveythrr : '), uses the lower-case key item form 'Synergy crucible' and 'minute'; Kuluu has no speaker, 'Synergy Crucible' and 'minute[/s]' (also yxn4.4, yxn4.2)."
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: Total fewell fed line with element icons",
+   "status": "different",
+   "bead": "kuluu-next-1vn2",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf3-crop.png sf8-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws eight coloured element icons flush left; Kuluu draws monochrome stand-in glyphs with a two-cell indent."
+  },
+  {
+   "family": "render",
+   "scenario": "Synergy furnace: furnace model at animation sub-state 5 (open lid, no effect)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.5",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf1.png sf2.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the furnace open with the lid raised; Kuluu shows it closed with a base glow and a dark floor plate."
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace: first synergy (trade ingredients, fewell, End synergy)",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
-   "reason": "ENABLE_SYNERGY=false: the trigger returns with no event. Switched off by a server setting, so observable after a coordinated restart; blocked on a user decision (kuluu-next-f6s0.27.1).",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md",
+   "reason": "Not exercised: needs a synergy recipe ingredient set and fewell on both characters; LSB marks Synergy as heavily in development (main.lua), so server-side behaviour after the claim menu is not a reliable baseline."
   },
   {
    "family": "content",
