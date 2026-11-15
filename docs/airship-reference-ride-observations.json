@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-sr53",
+    "kuluu-next-t6c4.1"
+  ],
+  "reason_class": "needs-fix",
+  "scope": "Two baseline reference trials entered zone 223 through !zone 223 and observed autonomous event 100 completion and arrival in zone 246.",
+  "acceptance_status": "The requested direct-zone observation is complete. Dock boarding, distinct departure, and broader transport fidelity remain unobserved.",
+  "authority": {
+    "pinned_reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "selected_reference_root": "/private/tmp/xi-ref-vpad-15",
+    "selected_reference_commit": "128034859f2465bf0c1cd0873df624cb9d85e738",
+    "selected_reference_dirty": false,
+    "host_patch": "Typed chords and virtual gamepad adapter. No virtual device or controller registry seed was used.",
+    "binary_sha256": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+    "game_build": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "launcher_source_commit": "d1f4cd58",
+    "launcher_sha256": "f56be4106ee31a482e8e2cfab47b0ee4bc346fc7ee8f0e2d4f7371e2384b01ae",
+    "server": "xi-trial loopback",
+    "server_image_sha256": "3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+    "method": "Executable observation through one owned persistent control connection. Server scripts were inspected only for fixture side effects.",
+    "settings": {
+      "profile": "baseline",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "requested_fps_divisor": 2,
+      "effective_scalar_settings_match": true,
+      "frame_pacing_limit": "The requested 30 FPS pacing was recorded; actual frame cadence was not measured.",
+      "textures_and_dats": "Generated empty override directories; bundled replacement textures disabled; no shared texture or provider roots.",
+      "addons": "Only baseline control addon loaded. A read-only packet observer was registered in its Lua environment.",
+      "fonts": "Installed game resources and baseline host. No replacement texture/font pack was selected. This does not eliminate all port-specific presentation.",
+      "overlays": "No external overlay selected; original HUD and required control/capture adapters remained.",
+      "live_readback": "Both effective-settings.json files match all launcher-managed scalar values. Generated manifests alone were not treated as live proof."
+    }
+  },
+  "prerequisites": {
+    "actor": "Shadecheck",
+    "character_id": 7,
+    "account_id": 1004,
+    "gmlevel": 5,
+    "job": "WHM99 from preserved fixture",
+    "initial_zone": 100,
+    "initial_pose_command_equivalent": "!pos -244.4 -29.5 0.45 100",
+    "initial_pose_note": "Offline UPDATE staged known normal floor. Raw reference getter labels swap horizontal and vertical conventions.",
+    "initial_ui": "No menu or chat input; sampled status 0. Fresh full-body normal-floor frame inspected before each trial.",
+    "target_note": "The control target getter returned its known garbage index without a named actor. No target action was sent.",
+    "fixture_scope": "No job, item, permission, global clock, or optional story choice mutations."
+  },
+  "observation_protocol": {
+    "input": "Exactly one !zone 223 per trial, then no gameplay input through arrival.",
+    "packet_observer": "Recorded original outgoing 0x01A / 0x05B and selected incoming zone/event packets, including full bytes, source clock, sequence, injected and blocked flags.",
+    "selected_incoming": [
+      "0x00A",
+      "0x00B",
+      "0x032",
+      "0x033",
+      "0x034",
+      "0x052",
+      "0x05C",
+      "0x061"
+    ],
+    "state_and_log": "Sampled control state and incremental chat log. Captured on state changes, selected packets, and approximately 15 second intervals.",
+    "capture_validation": "Internal captures succeeded with advancing readback serials. Selected cabin, transition, destination prompt and cleanup frames were inspected.",
+    "source_clock": "Packet timestamps use xi.clock() monotonic host time. Timeline also records Python monotonic time and UTC; their clock values are not interchangeable.",
+    "prohibited_actions_absent": [
+      "event release command",
+      "injected event-end packet",
+      "timer release",
+      "movement input",
+      "story prompt choice",
+      "server clock change"
+    ]
+  },
+  "trials": [
+    {
+      "name": "near-arrival",
+      "evidence_root": "artifacts/airship-dd85",
+      "command_utc": "2026-11-15T20:54:05Z",
+      "zone223_received_at": "1283909.135067000",
+      "original_action20_at": "1283910.775935000",
+      "event100_received_at": "1283910.809760000",
+      "original_end_at": "1283917.319197000",
+      "zone246_received_at": "1283921.505255000",
+      "event_to_end_seconds": 6.509437,
+      "scope": "Entered close to an arrival. Does not establish the waiting or departure phase.",
+      "state": "Cabin status 4 was sampled after event receipt; later status 0 appeared before zone transfer.",
+      "render": "A whole-body cabin frame was visible. Later inspected event frames were black with HUD or loading chrome.",
+      "repeat_trigger": "A second event 100 packet arrived after End, before zone-out. No additional 0x05B was observed before arrival."
+    },
+    {
+      "name": "longer-wait",
+      "evidence_root": "artifacts/airship-dd85/cycle2",
+      "command_utc": "2026-11-15T20:59:08Z",
+      "zone223_received_at": "1284213.301639000",
+      "original_action20_at": "1284214.955079000",
+      "event100_received_at": "1284272.503307000",
+      "original_end_at": "1284274.041805000",
+      "zone246_received_at": "1284277.705618000",
+      "zone_to_event_seconds": 59.201668,
+      "event_to_end_seconds": 1.538498,
+      "pre_event_samples": 39,
+      "pre_event_sampled_statuses": [
+        0
+      ],
+      "state": "No outgoing 0x05B occurred during the observed cabin wait. No status 4 sample was obtained for event 100 in this trial.",
+      "render": "Cabin remained visible through the wait. The event-associated frame became black; later loading led to zone 246.",
+      "scope": "Witnesses a longer autonomous wait and arrival. No distinct scheduled departure packet or cinematic was identified."
+    }
+  ],
+  "observed_wire_contract": {
+    "boarding_action": {
+      "direction": "out",
+      "opcode": "0x01A",
+      "target_id": 7,
+      "target_index": 1024,
+      "action_id": 20,
+      "operator_input": false
+    },
+    "arrival_event": {
+      "direction": "in",
+      "opcode": "0x032",
+      "unique_no": 7,
+      "act_index": 1024,
+      "event_zone": 223,
+      "event_id": 100,
+      "mode": 0
+    },
+    "completion": {
+      "direction": "out",
+      "opcode": "0x05B",
+      "unique_no": 7,
+      "end_para": 0,
+      "act_index": 1024,
+      "mode": 0,
+      "event_zone": 223,
+      "event_id": 100
+    },
+    "order": "The original completion followed event 100. Incoming 0x052, zone-out and zone 246 followed. Exactly one 0x05B preceded zone 246 in each recorded ride.",
+    "qualification": "Basic fields were decoded from retained wire bytes. No server source was used as correctness authority.",
+    "timing": "Observed event-to-End intervals differed. Neither the ride duration nor event completion should be replaced with a fixed operator timer."
+  },
+  "destination": {
+    "zone": 246,
+    "prompt": "Start Abyssea? Yes (View cutscene). / Maybe later.",
+    "selection": "Neither option was selected.",
+    "separate_event_scope": "Destination bookkeeping emitted its own 0x01A and mode 1 0x05B. These occurred after zone 246 and are excluded from the ride contract.",
+    "cleanup_move": "Second trial used authorized !zone 100 after prompt inspection. Fresh normal-ground/status 0/menu-empty state preceded normal shutdown."
+  },
+  "comparison_contract": {
+    "reason": "needs-fix applies to any baseline timer or movement-generated release and operator diagnostic chat. These trials do not verify the current Kuluu implementation.",
+    "exact_checks": [
+      "No 0x05B before a corresponding event trigger during the observed wait.",
+      "Completion identity and semantic fields match the observed event.",
+      "No operator auto-release or walk-away line reaches baseline chat."
+    ],
+    "remaining": [
+      "Dock boarding and a distinct scheduled departure were not part of this direct-zone input and remain unobserved.",
+      "The historical reference status 4 hold of at least 80 seconds was not reproduced.",
+      "No fresh Kuluu paired packet or timing comparison occurred.",
+      "No conclusion about other airship routes or direct dock boarding."
+    ],
+    "bead_status": "sr53 observation acceptance is complete. t6c4.1 implementation and verification acceptance remain open."
+  },
+  "cleanup": {
+    "first_trial": "Normal /shutdown unloaded control while query remained. Command-Q timed out; owned driver then sent terminate. Return 0 is a forced fallback.",
+    "second_trial": "Returned to zone 100 without selecting story. Normal shutdown returned 0 with no errors.",
+    "all31_exact_both_trials": true,
+    "before_and_restored_sha256": "38e845a31fe8ddbd2c53402354dad0355f1611f31524feab1efce5c9e6b8c537",
+    "reviewed_operations": [
+      9,
+      8
+    ],
+    "operations": "Only guarded per-row UPDATE operations; chars was never deleted or replaced.",
+    "permissions_preserved": true,
+    "owned_pids_absent": [
+      94583,
+      94649,
+      11095,
+      11191
+    ],
+    "account_offline": true,
+    "all_owned_leases_released": true,
+    "completed_utc": "2026-11-15T21:02:54Z",
+    "cleanup_reserve_utc": "2026-11-15T21:35:51Z",
+    "hard_cutoff_utc": "2026-11-15T21:50:51Z"
+  },
+  "evidence": {
+    "manifest": "artifacts/airship-dd85/evidence-manifest.json",
+    "manifest_sha256": "db413b85d79252164c468f74425df4293a0640fe966304d194450777b37e359f",
+    "cleanup": "artifacts/airship-dd85/final-cleanup-proof.json",
+    "first_packets": "artifacts/airship-dd85/first-ride-decoded-packets.json",
+    "second_packets": "artifacts/airship-dd85/cycle2/decoded-packets.json",
+    "inspected_frames": [
+      "trial/normal-floor-gate.png",
+      "trial/airship-0004.png",
+      "trial/airship-0005.png",
+      "trial/airship-0006.png",
+      "trial/airship-0008.png",
+      "trial/destination-settled.png",
+      "cycle2/trial/normal-floor-gate.png",
+      "cycle2/trial/airship-0006.png",
+      "cycle2/trial/airship-0009.png",
+      "cycle2/trial/airship-0010.png",
+      "cycle2/trial/destination-settled.png",
+      "cycle2/trial/cleanup-after-zone.png"
+    ]
+  },
+  "observation_commit": "fd22c7c8cc2eb89d52c0f269119bfcfd89e8aa06"
+}
