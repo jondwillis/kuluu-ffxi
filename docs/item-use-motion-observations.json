@@ -33,7 +33,9 @@
       "received-actions.json",
       "interrupt.png",
       "cleanup.json",
-      "fixture-restore.json"
+      "fixture-restore.json",
+      "selector-research.json",
+      "selector-run.log"
     ],
     "applicability": "Reused self and remote trials share the current pin, executable and DLL hashes. Their live settings match baseline. Fresh packets fill the missing transport mapping.",
     "limitations": "Fresh capture latency varies and cannot establish 0.2-second phase tolerance. Packet subscribers observe receipt, including repeated sequences, before downstream deduplication."
@@ -101,7 +103,7 @@
       "SchedulerRuntimePlugin in kuluu-render/src/scheduler_runtime.rs owns action DAT dispatch and effect schedulers. Its action_dat_file_id does not currently select category 5."
     ],
     "target": "One ItemUsePresentationPlugin, shared with f6s0.38.1, integrates typed ItemUsePresentation { actor, target, event_identity, phase: Start { routine, item } | Finish { item, animation } | Interrupt }. Proposed names are design targets.",
-    "ordering": "Publish authoritative decoded action first, qualify one event identity, resolve installed resource selectors, then dispatch actor motion and shared scheduler stages before pose sampling. Avoid a second item reader issuing duplicate motions.",
+    "ordering": "Publish authoritative decoded action first, qualify one event identity, resolve installed resource selectors, then dispatch complete effect main and its linked actor routines before pose sampling. Remove duplicate generic item dispatch when transferring ownership.",
     "ownership": "Transfer category-9 item presentation from the generic actor reader to the item plugin when activating it. Reuse SchedulerRuntimePlugin for particles and authored stages. Protocol decoding remains independent of Bevy.",
     "lifecycle": "One active item preparation per actor. Finish replaces preparation and runs the selected authored completion. Interrupt clears preparation without spawning a completion. Clear owned motions, props, pending loads and effects on actor despawn, death, zone change and logout.",
     "profiles": "Enable faithful item presentation in the baseline group. Skipped or shortened animations require an explicit enhancement selection.",
@@ -114,7 +116,7 @@
     },
     {
       "reason_class": "undecided",
-      "behavior": "Exact visual interruption release and complete effect resource selection remain unobserved or unidentified."
+      "behavior": "Exact visual interruption release remains unresolved. Remote motion and burst require paired acceptance. Effect selection is identified from original binary research."
     },
     {
       "reason_class": "intentional",
@@ -122,8 +124,7 @@
     }
   ],
   "remaining_before_production": [
-    "Identify the original category-5 effect resource selector and completion routine from the pinned binary or trace resource dispatch. Do not use community mappings as authority.",
-    "Confirm whether finish animation 30 or 26 selects the whole authored schedule, including the raised arm. Avoid a separate guessed arm-raise routine.",
+    "Effect selection and authored finish ownership are now identified. Preserve the complete installed schedule and linked caster routine when implementing; do not issue a second arm-raise action.",
     "Resolve interruption visual release with a fresh bounded burst. Keep remote motion/burst comparison open; remote chat acceptance is already met."
   ],
   "implementation_acceptance": [
@@ -143,5 +144,69 @@
       "reference-port:54424"
     ]
   },
-  "provenance": "Behavior and wire values come from qualified executable observations. No generated game code, disassembly or decompiled code is copied into this specification."
+  "provenance": "Behavior and wire values come from qualified executable observations. No generated game code, disassembly or decompiled code is copied into this specification.",
+  "original_resource_contract": {
+    "authority": "Direct research of the identified original FFXiMain.dll and installed DAT resources. Generated C was an index only; original unpacked instructions and tables were checked independently.",
+    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "identity_validation": "Original DLL decompression exactly equals the unpacked text. Relevant original function byte ranges have no reference byte patches.",
+    "reference_hook": "The dispatcher contains cexi_fx_dispatch at the final index addition. Its host hook only changes spell and job-ability bases. Item base 0x1330 is unaffected. Baseline also disables cexi.",
+    "research_artifacts": "artifacts/ranged-dd85/items-ref1/{research-selector.py,selector-research.json,selector-run.log}",
+    "research_script_sha256": "213399a4c55103ff5438f85513611d49d3abfbcade7bb8402b5076e1a5980619",
+    "regions": [
+      {
+        "rva": "0xa8cf0",
+        "size": 58,
+        "sha256": "c573ee64388a02d60d5d9b22c3c8b987e5e1b1d06c54b5a4f281af9ee83c9229",
+        "no_reference_byte_patch": true,
+        "reference_hooks": []
+      },
+      {
+        "rva": "0xa9230",
+        "size": 716,
+        "sha256": "b107f8eef7e7d11b4862cd6783fd224815fd504b6031e9bf4f92deb050982c95",
+        "no_reference_byte_patch": true,
+        "reference_hooks": [
+          [
+            "hooks",
+            "cexi_fx_dispatch",
+            "0x100a94ba"
+          ]
+        ]
+      },
+      {
+        "rva": "0xa8fb0",
+        "size": 488,
+        "sha256": "66c0c6e6f00211d888289f89198ae192c70a3a7be737e2354168c00a33ac6554",
+        "no_reference_byte_patch": true,
+        "reference_hooks": []
+      }
+    ],
+    "selection": "For category 5, select global file id 0x1330 + received result animation. If animation is at least 100, select 0xDCA5 + animation instead. Item identity does not select the effect file.",
+    "routine": "Run the selected effect DAT main routine, unless the action context supplies an explicit routine override. Ordinary recorded Potion and Apple Pie use the default path.",
+    "resources": [
+      {
+        "animation": 26,
+        "file_id": 4938,
+        "path": "ROM/16/66.DAT",
+        "sha256": "541544cdbbb40727dfa45b6852f15f06b4cd1690de62e48dfafd2aaec5bdf854"
+      },
+      {
+        "animation": 30,
+        "file_id": 4942,
+        "path": "ROM/16/70.DAT",
+        "sha256": "5a0ad70ee4b50ba46c28c6825838b4f2e7ed79f208755c6a49cae0895e2943b6"
+      }
+    ],
+    "authored_finish": "Both selected effect main schedules invoke actor routine shit through a linked caster-routine stage, opcode 0x3C. The original handler resolves this routine on the caster and starts it in the shared scheduler context.",
+    "actor_resource": {
+      "file_id": 7072,
+      "path": "ROM/27/82.DAT",
+      "sha256": "876ac423db19a85fa2bbf8ca41f53bad09fb6a3c064f864572998cd33f91674f",
+      "scope": "Hume male only. Other races must resolve their own installed actor routines."
+    },
+    "actor_motion": "Hume male shit links ssit. Its Motion stages select mi2? for 40 authored half-frame units, then mi3? for 80. Keep these authored stages; do not approximate them with one generic arm raise.",
+    "preparation": "The same actor resource cait selects mi0? for 28 units, then mi1? for 99. Authoritative finish or interruption resolves preparation; these resource durations are not network activation deadlines.",
+    "scope": "The >=100 file bank and explicit override are original static contracts, without a live item witness here. Only Potion and Apple Pie files have observed presentation witnesses."
+  }
 }
