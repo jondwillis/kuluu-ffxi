@@ -1,0 +1,3227 @@
+{
+ "bead": "kuluu-next-f6s0",
+ "date": "2026-11-15",
+ "method": "Gap list from a research-only pass by session survey-61fc: census registers, command spellings and a walk through the retail feature set were matched against the 1,274 scorecard rows of commit 221c36c8 by regex, keyword probes and token overlap. No web research was done; entries whose basis is knowledge of the retail client are leads, and entries marked verify existence are unconfirmed. Reachability is an estimate. Priority 1 and 2 entries marked exists were handed to paired survey workers on 2026-11-15; their results are scorecard rows. The rest wait under the owning Bead.",
+ "gaps": [
+  {
+   "family": "chat",
+   "scenario": "/tell <name> <text>: outgoing line format and delivery to a player in another zone",
+   "basis": "docs/feature-census-commands.json secondary_name_sequence /tell /t",
+   "existing_row": "chat: Incoming tell format",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-iaz9",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "/tell to an offline or unknown name: refusal line",
+   "basis": "docs/feature-census-system-messages.json message.friends-chat (tell failures)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log scroll-back with Page Up/Page Down and return to the newest line",
+   "basis": "knowledge of the retail client; Log Window mode",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-0v2r",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "/check on a monster: difficulty and evasion/defence line",
+   "basis": "docs/feature-census-battle-messages.json battle-message.check",
+   "existing_row": "targeting: /check <t> on a player",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.16",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Disengage while engaged (/attackoff, menu Disengage): stance and HUD return",
+   "basis": "docs/feature-census-commands.json /attackoff",
+   "existing_row": "slash-commands: /attackoff with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.19",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Monster death: fall animation and fade-out of the corpse",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.19",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell interrupted by movement or damage: interruption line and recast",
+   "basis": "docs/feature-census-october-cure.json (interruption)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.9.18",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipping armour updates the character model for self and observers",
+   "basis": "knowledge of the retail client; docs/feature-census-items.json open (visual appearance changes)",
+   "existing_row": "menus-level-2: Equipment: unequip and re-equip a body piece",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-r2sp",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: /wait N delays the following line; a new macro cancels a running one",
+   "basis": "docs/feature-census-macros.json unverified (wait timing, overlap, interruption); docs/feature-census-commands.json /wait",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: Ctrl/Alt+number runs the macro and its command line",
+   "basis": "docs/feature-census-macros.json unverified; observation macro.execute-echo",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: six-line macro runs lines in order",
+   "basis": "docs/feature-census-macros.json unverified (multiple command lines)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro palette: holding Ctrl or Alt shows the macro bar for the active set",
+   "basis": "docs/feature-census-macros.json unverified; observation macro.bar-open",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "npc",
+   "scenario": "Story cutscene: camera paths, fades, actor choreography and HUD/music suppression",
+   "basis": "docs/feature-census-events.json unverified (Seekers cutscene)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.25",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: member HP, MP and TP values and their colour thresholds",
+   "basis": "knowledge of the retail client; docs/ui-menu-inventory.md Solo/party",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-7m8.9.6",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Missions: nation mission list, current mission and detail text",
+   "basis": "docs/feature-census-journals.json; docs/ui-menu-inventory.md 2/1",
+   "existing_row": "root-menu: Root menu row Missions",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.26",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quest progress: accept, update and complete an ordinary quest and re-open the journal",
+   "basis": "docs/feature-census-completeness.json rank 2",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.26",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "targeting",
+   "scenario": "F1-F6 select self and party members; F9-F11 alliance members",
+   "basis": "knowledge of the retail client; docs/feature-census-bindings.json",
+   "existing_row": "targeting: F7, F8 and F10 select a target from no target",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-m3lx",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "transport",
+   "scenario": "Survival Guide: teleport cost, confirm, effect and arrival",
+   "basis": "docs/feature-census-navigation.json",
+   "existing_row": "npc: Survival Guide: chapter list rows and default cursor",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.20",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families: idle, walk, attack and special-move animations",
+   "basis": "knowledge of the retail client; docs/feature-census-world.json unverified (actor diversity)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Other players drawn with their race, face, hair and equipped gear",
+   "basis": "knowledge of the retail client; docs/feature-census-world.json unverified (actor diversity)",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-r2sp",
+   "priority": 1,
+   "confidence": "exists"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction sale notice when an item sells",
+   "basis": "docs/feature-census-system-messages.json message.auction (sale notices)",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-f6s0.28",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "audio",
+   "scenario": "Battle music on engagement and return to the zone track",
+   "basis": "knowledge of the retail client; docs/feature-census-commands.json /battlebgm",
+   "existing_row": "slash-commands: /battlebgm with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.21",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "audio",
+   "scenario": "Level-up, defeat and victory fanfares",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "audio",
+   "scenario": "Spell, weapon skill and ability sound effects",
+   "basis": "knowledge of the retail client; docs/feature-census-audio.json",
+   "existing_row": "audio: Sound effect ids for footsteps and weapon swing",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zm81.1",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar icon on the seller's nameplate while the bazaar is open",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-7m8.18",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: Tab phrase picker inserts a phrase; received phrases drawn with braces",
+   "basis": "docs/feature-census-october-phrase-picker.json; docs/feature-census-phrase-dictionary.json",
+   "existing_row": "slash-commands: /translate with no argument, outdoors",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-3l5b",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat input editing: caret movement, Home/End, Backspace/Delete and the input length limit",
+   "basis": "knowledge of the retail client; docs/ui-menu-inventory.md chat input row",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": null,
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat input history: Up/Down recalls earlier typed lines",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: tab strip switches between channel views",
+   "basis": "knowledge of the retail client",
+   "existing_row": "chat: Enter in Log Window mode opens the full-screen log with a tab strip",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-0v2r",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "Linkshell 2 (/l2) chat with a second equipped shell",
+   "basis": "docs/feature-census-menu-data.json menu-data.linkshell",
+   "existing_row": "communication: Linkshell chat line with an equipped shell (/l)",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-ww3q",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "Party chat (/p) delivered between members in a real party",
+   "basis": "docs/feature-census-commands.json /p /party",
+   "existing_row": "chat: Tell, shout, party, emote colours",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-iaz9",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "Reply to the last tell (Ctrl+R / reply target) sends to the last sender",
+   "basis": "knowledge of the retail client; root-menu row Ctrl+R opens chat mode",
+   "existing_row": "root-menu: Ctrl+L, P, Q, R, S, T, U, X open the chat line in a chat mode",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zdd.32.16",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "Text placeholders <t>, <me>, <bt>, <lastst>, <pet>, <hp>, <hpp>, <mp>, <mpp>, <tp>, <pos>, <job> expand in chat lines",
+   "basis": "knowledge of the retail client; docs/feature-census-commands.json uncovered (placeholders)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 2,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "combat",
+   "scenario": "/checkparam <me>: accuracy, attack, evasion and defence lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.check (readouts)",
+   "existing_row": "slash-commands: /checkparam with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Auto-attack swing cadence and engaged idle while attacking",
+   "basis": "knowledge of the retail client; docs/solo-combat-loop-observations.json",
+   "existing_row": "combat: Engage out of range, then auto-attack in range",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-qt5o",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Capacity point and job point gain lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.experience",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "EXP chain bonus line ('EXP chain #N')",
+   "basis": "docs/feature-census-battle-messages.json battle-message.experience",
+   "existing_row": "combat: Hit, miss, skill-rise, defeat and EXP line text",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Enemy casts a spell: 'starts casting' line and casting effect on the mob",
+   "basis": "docs/feature-census-battle-messages.json battle-message.casting",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-ptu4",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Enfeebling spell on a monster: effect and resist lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.statuses",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-ptu4",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gil dropped by a monster: 'obtains N gil' lines solo and in a party",
+   "basis": "docs/feature-census-battle-messages.json battle-message.treasure",
+   "existing_row": "combat: Solo loot lines: find and obtain",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-6asw",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Parry, block, guard, counter, evasion and shadow-absorbed lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.melee",
+   "existing_row": "combat: Hit, miss, skill-rise, defeat and EXP line text",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-ynvc",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell refusals: insufficient MP, recast not ready, target out of range",
+   "basis": "docs/feature-census-october-cure.json (insufficient MP); docs/feature-census-battle-messages.json battle-message.casting",
+   "existing_row": "status: Cast while silenced: unable to cast spells line",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.29.35",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Switch battle target while engaged (/attack on a second mob)",
+   "basis": "knowledge of the retail client; docs/feature-census-battle-messages.json battle-message.engagement",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.19",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "/sea all and /sea <job> <level range> argument forms",
+   "basis": "docs/feature-census-commands.json /search /sea",
+   "existing_row": "slash-commands: /sea, outdoors, no party or linkshell",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.52",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Blacklist: /blist add <name> hides that player's chat; Blacklist window list and removal",
+   "basis": "docs/feature-census-layout-data.json blklist, blkmain; docs/feature-census-system-messages.json message.friends-chat",
+   "existing_row": "slash-commands: /blacklist with no argument, outdoors",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.7",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Communication submenu: remaining rows beyond Emote List and Friend List",
+   "basis": "docs/ui-menu-inventory.md 2/10 'remaining reference branches unobserved'",
+   "existing_row": "root-menu: Root menu row Communication",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-gw6l",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote motions for the 48 gestures, own and seen by another player",
+   "basis": "docs/feature-census-emotes.json; scorecard limit 'emote rows compare chat text, not motion'",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: create a linkshell from the NPC-bought item through to first equip",
+   "basis": "docs/feature-census-menu-data.json menu-data.linkshell",
+   "existing_row": "communication: Linkshell naming form: name field, R G B sliders, OK, Cancel",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-mwmc.3",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results row menu: send tell, view comment, invite",
+   "basis": "knowledge of the retail client; docs/ui-menu-inventory.md Player Search",
+   "existing_row": "menus-level-2: Search > Area results",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zdd.7",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: Name, Job and Level criteria editors and the Search Results window",
+   "basis": "docs/feature-census-menu-data.json; docs/ui-menu-inventory.md Player Search",
+   "existing_row": "menus-level-2: Search > Area results",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.7",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Targeted emotes (/wave <t>): text names the target and the character turns",
+   "basis": "knowledge of the retail client; docs/feature-census-emotes.json",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": null,
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: Say/Shout/Yell/Tell/Party/Linkshell/Emote/Unity channel filters and Window 1/Window 2 routing",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "existing_row": "config: Config page Chat Filters opens with reference fields",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, others, foes, NPCs) suppress their lines",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "existing_row": "config: Config page Chat Filters opens with reference fields",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: On-screen damage display matrix hides floating damage per relation",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Effects opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-ptu4.3",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: Auto-target during battle ON/OFF selects (or not) the next attacker when the target dies",
+   "basis": "docs/feature-census-october-config-controls.json field config.gameplay.controls-auto-target-during-battle",
+   "existing_row": "config: Config page Gameplay opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: Sound Effects Volume and Music Volume sliders change playback level and persist",
+   "basis": "docs/feature-census-october-config-controls.json (Sound Effects Volume, Music Volume)",
+   "existing_row": "config: Config page Gameplay opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: item Sort and Type settings change the automatic Items order",
+   "basis": "docs/feature-census-october-config-controls.json (Sort, Type)",
+   "existing_row": "config: Config page Gameplay opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log: Maximum/Minimum lines displayed and Window Width resize the chat log",
+   "basis": "docs/feature-census-october-log-choices.json",
+   "existing_row": "config: Config page Log opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-znz",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log: Multi-window splits Chat and battle/System lines into two log windows",
+   "basis": "docs/feature-census-october-log-choices.json (Multi-window, Window 1/Window 2)",
+   "existing_row": "config: Config page Log opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-0v2r",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log: Timestamp ON prefixes each log line with the time",
+   "basis": "docs/feature-census-october-log-choices.json (Timestamp); docs/feature-census-commands.json /timestamp",
+   "existing_row": "config: Config page Log opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": null,
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Keyboard Size (Standard/Compact) and Key Assignment change the active key layout",
+   "basis": "docs/feature-census-october-config-effects.json; docs/feature-census-bindings.json unreconciled",
+   "existing_row": "config: Config page Misc. 2 opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Macro Palette Size and Position move and resize the Ctrl/Alt macro bar",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. 2 opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Character Information and Area Display toggles change nameplate and area-name display",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. 3 opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.18",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Timer Display OFF removes status-icon countdowns",
+   "basis": "docs/feature-census-october-config-effects.json; docs/feature-census-october-status-timer.json",
+   "existing_row": "config: Config page Misc. 3 opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.9.15.1.2",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Clipping Plane and Character Models Displayed change draw distance and how many characters are drawn",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-ctw2.3",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Camera View choice changes the third-person camera behaviour",
+   "basis": "docs/feature-census-october-config-controls.json (Camera View)",
+   "existing_row": "config: Config page Mouse/Cam. opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-lg9",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Mouse Control OFF disables pointer targeting and camera drag",
+   "basis": "docs/feature-census-october-config-controls.json (Mouse Control)",
+   "existing_row": "config: Config page Mouse/Cam. opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-lg9",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: X Axis and Y Axis inversion for camera and first-person control",
+   "basis": "docs/feature-census-october-config-controls.json (X Axis, Y Axis x2)",
+   "existing_row": "config: Config page Mouse/Cam. opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-lg9.5",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config settings persist across logout and reload per character",
+   "basis": "docs/feature-census-config.json selected_build_reconciliation; Title Config Settings Management",
+   "existing_row": "config: Config category list rows and help text",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.16",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield loss: expulsion, time-up and KO wipe lines",
+   "basis": "knowledge of the retail client",
+   "existing_row": "content: Battlefield: entry lines (seal, orb crack, entering, members, time limit)",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield win: reward chest and exit",
+   "basis": "knowledge of the retail client",
+   "existing_row": "content: Battlefield: records shown for a won battlefield",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: line break, rod break, lost catch and monster catch",
+   "basis": "docs/feature-census-craft.json fishing.tackle-and-landing",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.29",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: successful catch line and fish added",
+   "basis": "docs/feature-census-craft.json fishing.tackle-and-landing",
+   "existing_row": "craft: Fishing bite: hook line, Fish stamina bar, direction prompts, camera",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.29",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis animation: crystal colour by element and observer view",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zdd.23.5",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis refused: missing materials, wrong recipe, skill too low, in combat",
+   "basis": "docs/feature-census-system-messages.json message.activity",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.23.5",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: HQ result line and HQ flash",
+   "basis": "docs/feature-census-craft.json data_or_uncaptured synthesis.populated",
+   "existing_row": "craft: Synthesis: OK with a valid recipe, result and skill lines",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-zdd.23.5",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: break with material loss lines",
+   "basis": "docs/feature-census-craft.json synthesis.populated; docs/feature-census-system-messages.json message.activity",
+   "existing_row": "craft: Desynthesis (Lightning crystal + Bronze dagger) and its 'Synthesis failed. You lost the crystal you were using.' line",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-zdd.23.5",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "equipment",
+   "scenario": "/lockstyle on and /lockstyleset N: style held through equipment changes, refusal lines",
+   "basis": "docs/feature-census-commands.json /lockstyle /lockstyleset; docs/feature-census-system-messages.json message.appearance",
+   "existing_row": "equipment: Equip. Set > Style Lock applies the set appearance",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.11",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: analog movement, camera stick and menu navigation in play",
+   "basis": "docs/feature-census-bindings.json unreconciled (full physical gamepad)",
+   "existing_row": "input: Gamepad function mapping defaults and swap rule",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-7m8.3",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse: click on menu rows, buttons and the Commands list",
+   "basis": "knowledge of the retail client; docs/gameplay-coverage.json G2 (Config completed click)",
+   "existing_row": "input: Mouse click targeting of an NPC",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-lg9",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "items",
+   "scenario": "Full inventory: loot and trade results refused, item stays in the pool",
+   "basis": "docs/feature-census-system-messages.json message.items; docs/feature-census-battle-messages.json battle-message.equipment-inventory",
+   "existing_row": "items: Use an item with a full inventory: refusal line",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-0x8c.2",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "items",
+   "scenario": "Items > Options > Sort (Auto): resulting order of the Items list",
+   "basis": "knowledge of the retail client; docs/feature-census-items.json",
+   "existing_row": "mog-house: Item Options box rows: Sort, Auto, Manual, Recycle Bin",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.26",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "items",
+   "scenario": "Items: Drop with quantity selection and confirm; item moves to the Recycle Bin",
+   "basis": "docs/feature-census-menu-data.json menu-data.discard-recovery; docs/feature-census-items.json open",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.26",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "items",
+   "scenario": "Key Items: categories, list, description and new-item marker",
+   "basis": "docs/ui-menu-inventory.md 2/3 Key Items; docs/feature-census-items.json open",
+   "existing_row": "root-menu: Root menu row Key Items: first-level window",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.30.4",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "items",
+   "scenario": "Mog Wardrobe 1-8: equip directly from wardrobe bags and the Equipment list sources",
+   "basis": "docs/feature-census-commands.json /wardrobe..8",
+   "existing_row": "slash-commands: /wardrobe with no argument, outdoors",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-7m8.26",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "items",
+   "scenario": "Move an item between Inventory and Mog Satchel/Sack/Case outside the Mog House",
+   "basis": "docs/feature-census-items.json open (bag access); docs/storage-access-observations.json",
+   "existing_row": "mog-house: Item move to Mog Safe and back",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.27.7",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Bard: Songs list, song effects and song status icons on party",
+   "basis": "docs/feature-census-battle-messages.json battle-message.job-actions; docs/feature-census-commands.json /song",
+   "existing_row": "slash-commands: /song with no argument, outdoors",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Summoner: blood pact list and avatar dismissal (Release)",
+   "basis": "docs/feature-census-battle-messages.json battle-message.jobs-pets",
+   "existing_row": "unsurveyed: Summon an avatar: cast lines, pet model and nameplate",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.22.3",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "macros",
+   "scenario": "/macro book N and /macro set N switch the active palette",
+   "basis": "docs/feature-census-commands.json /macro; knowledge of the retail client",
+   "existing_row": "slash-commands: /macro with no argument, outdoors",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 2,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro bar navigation: Ctrl+Up/Down changes set, Ctrl+Left/Right changes book while held",
+   "basis": "docs/feature-census-macros.json unverified; observation macro.bar-navigation",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro editor: Copy/Paste/Delete for a macro button and for a single line",
+   "basis": "docs/feature-census-macros.json unverified; observations macro.button-copy-paste, macro.line-copy-paste, macro.button-delete",
+   "existing_row": "menus-level-2: Macros: set Options and editor structure",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro editor: edit a macro name and lines, save, and run the edited macro",
+   "basis": "docs/feature-census-macros.json unverified; observation macro.field-save",
+   "existing_row": "menus-level-2: Macros: set Options and editor structure",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: <t>, <me>, <st> and <stpc> in macro lines (sub-target pick from a macro)",
+   "basis": "docs/feature-census-macros.json unverified (target substitutions)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macros persist across logout and between sessions",
+   "basis": "docs/feature-census-macros.json unverified (persistence)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: floor change in multi-floor zones",
+   "basis": "docs/feature-census-navigation.json navigation.change-map (floors)",
+   "existing_row": "hud: Clock position label in Garlaige Citadel (multi-map dungeon)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-rvly",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: party and alliance member positions",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-rvly",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: refusal with no map for the zone ('You do not have a map')",
+   "basis": "docs/feature-census-system-messages.json message.traversal (unavailable maps)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-rvly",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: zoom in/out and pan",
+   "basis": "docs/feature-census-navigation.json unobserved navigation.change-map (pan, zoom)",
+   "existing_row": "map: Map: title, zone name, grid cell and side menu rows",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-rvly",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan: select and track an actor, lose and reacquire it",
+   "basis": "docs/feature-census-navigation.json navigation.wide-scan",
+   "existing_row": "map: Wide Scan: creature list and map dots",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-rvly",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Mounts list and summon a mount from the menu",
+   "basis": "knowledge of the retail client; docs/feature-census-action-data.json",
+   "existing_row": "transport: Mount: chocobo model and riding pose",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic > Trust list (alter egos) browse and summon from the list",
+   "basis": "docs/feature-census-october-trust.json",
+   "existing_row": "trust: Trust summon: model, nameplate and party list entry",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1fs",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic and Abilities Options: sort and filter choices change list order",
+   "basis": "docs/feature-census-layout-data.json mgcsortw, abisortw",
+   "existing_row": "menus-level-2: Magic Options box: frame and rows",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-98ra",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Self quick-action menu (Enter with no target): Magic, Abilities, Items, Macros",
+   "basis": "docs/ui-menu-inventory.md Untargeted quick actions",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.13.1",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Locker: access, lease expiry and refusal",
+   "basis": "docs/storage-access-observations.json; docs/feature-census-system-messages.json message.storage",
+   "existing_row": "slash-commands: /locker with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.27.8",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "movement",
+   "scenario": "Numpad movement and menu keys on the Full keyboard layout",
+   "basis": "docs/feature-census-bindings.json unreconciled",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Party and alliance member name colour in nameplates",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-7m8.18",
+   "priority": 2,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "npc",
+   "scenario": "Cutscene skip request and skip feedback",
+   "basis": "docs/feature-census-system-messages.json message.events (event skip feedback)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.25",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dialogue timed auto-advance versus player-paced text",
+   "basis": "docs/feature-census-events.json unverified",
+   "existing_row": "npc: One dialogue line shown at a time",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-yv5j",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event choice grid with many rows: paging and default persistence",
+   "basis": "docs/feature-census-events.json unverified (choice grid)",
+   "existing_row": "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-2okx",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "npc",
+   "scenario": "Quest NPC trade: reward or item consumption and refusal",
+   "basis": "docs/feature-census-commerce.json unresolved.trade (NPC scripted reward)",
+   "existing_row": "npc: NPC Trade window: OK returns to the world with no menu open",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.13.2",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "party",
+   "scenario": "Invitation decline (/decline) and invite timeout lines for both sides",
+   "basis": "docs/feature-census-system-messages.json message.party",
+   "existing_row": "party: Pending invitation icon and inviter feedback line",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.12",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "party",
+   "scenario": "Leader kicks a member (/pcmd kick) and passes leadership (/pcmd leader)",
+   "basis": "docs/feature-census-system-messages.json message.party (leader restrictions)",
+   "existing_row": "party-menu: Party Leader submenu rows in a party",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zdd.6",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync: leader designates and removes sync from the menu with confirmation prompts",
+   "basis": "docs/feature-census-menu-data.json menu-data.level-sync; docs/feature-census-battle-messages.json battle-message.sync",
+   "existing_row": "unsurveyed: Level Sync member window",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-f6s0.26.1",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "party",
+   "scenario": "Member leaves the party (/pcmd leave) and both lists update",
+   "basis": "docs/feature-census-system-messages.json message.party",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.12",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "party",
+   "scenario": "Party > Invite from the menu with a player targeted",
+   "basis": "docs/feature-census-menu-data.json menu-data.party-applications",
+   "existing_row": "party-menu: Party submenu rows",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zdd.6",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: member in another zone or out of range drawn dim with zone",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-7m8.9.6",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Missions: Seekers, Adoulin, Rhapsodies and Add-on scenario categories with arrow paging",
+   "basis": "docs/ui-menu-inventory.md 2/1 (one Add-ons arrow transition)",
+   "existing_row": "root-menu: Root menu row Missions",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-zdd.26",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Missions: Zilart, Promathia, Aht Urhgan and Altana categories",
+   "basis": "docs/journal-data-observations.json; docs/feature-census-journals.json",
+   "existing_row": "root-menu: Root menu row Missions",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-zdd.26",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests: other regions (Jeuno, Outlands, Aht Urhgan, Adoulin) and quest detail text",
+   "basis": "docs/feature-census-journals.json",
+   "existing_row": "quests-roe: Quests > Current list for the home area",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-zdd.26",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: timed records and their notice",
+   "basis": "docs/feature-census-menu-data.json menu-data.objectives (time-limited notice); docs/feature-census-battle-messages.json battle-message.roe",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.21",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "session",
+   "scenario": "/logout cancelled by movement or refused while engaged",
+   "basis": "docs/feature-census-session.json unresolved",
+   "existing_row": "session: /logout countdown lines and kneel",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-vtci",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "session",
+   "scenario": "/shutdown and Shut Down: countdown lines and client exit",
+   "basis": "docs/feature-census-commands.json /shutdown /sd; docs/feature-census-system-messages.json message.shutdown",
+   "existing_row": "root-menu: Root menu row Shut Down",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-vtci",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/recast \"<ability>\" with an argument: remaining time line",
+   "basis": "docs/feature-census-commands.json /recast",
+   "existing_row": "slash-commands: /recast with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.6",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "status",
+   "scenario": "Job Points: spend a point in a category and refusal",
+   "basis": "docs/feature-census-menu-data.json menu-data.merit-job-mastery",
+   "existing_row": "status: Status > Job Points > job: category rows with n/20 and description",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.23.1",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: spend and lower a merit, insufficient points refusal",
+   "basis": "docs/feature-census-menu-data.json menu-data.merit-job-mastery; docs/feature-census-progression.json open_controls",
+   "existing_row": "status: Merit Points: category list, points panel and descriptions",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.23.1",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "status",
+   "scenario": "Signet / Sanction / Sigil / Ionis: guard NPC grants the effect and icon",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icons flash shortly before the effect wears off",
+   "basis": "knowledge of the retail client",
+   "existing_row": "status: Status icons with countdown appear for ailments and enhancements",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-6iaa",
+   "priority": 2,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/assist <name>: takes the player's target and the refusal when they have none",
+   "basis": "docs/feature-census-commands.json /assist",
+   "existing_row": "slash-commands: /assist with no argument, outdoors",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "targeting",
+   "scenario": "<bt> battle target and <lastst> last sub-target in commands",
+   "basis": "knowledge of the retail client; docs/feature-census-commands.json uncovered placeholders",
+   "existing_row": "targeting: Sub-target cursors: <st>, <stpc>, <stnpc>, <stal>",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 2,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Auto-target after the battle target dies (with Auto-target ON)",
+   "basis": "docs/feature-census-october-config-controls.json",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target lost when the target leaves range or zone; target box closes",
+   "basis": "knowledge of the retail client; docs/ui-menu-inventory.md Target/status stack (target-loss partial)",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "transport",
+   "scenario": "Airship: departure from Jeuno and arrival at a nation city (full ride)",
+   "basis": "docs/feature-census-airships.json; docs/feature-census-completeness.json rank 5",
+   "existing_row": "transport: Airship cabin: server event stays open until the ride ends",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-sr53",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust summon refusals: in party not leader, maximum companions, duplicate trust",
+   "basis": "docs/feature-census-system-messages.json message.trust",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1fs",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Conquest point exchange: Conquest overseer menu and CP spending",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Sparks of Eminence exchange NPC: item lists and purchase",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor refusals: insufficient gil and full inventory",
+   "basis": "docs/feature-census-commerce.json unresolved.shop; docs/feature-census-system-messages.json message.commerce",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-tbel",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote player despawn and fade-out on logout or zone",
+   "basis": "docs/feature-census-world.json unverified (despawn)",
+   "existing_row": "zone: Zone arrival: other players and NPCs fade in",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-39np",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and casting aura per magic school",
+   "basis": "knowledge of the retail client",
+   "existing_row": "jobs: Ninjutsu: Utsusemi cast effect",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-ptu4",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather change during play: transition between weathers",
+   "basis": "docs/feature-census-world.json unverified (sky transitions)",
+   "existing_row": "world-render: Squall: dark cloud sky after a weather change",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-67jg",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather visuals for sandstorm, heat wave, wind, thunderstorm lightning and aurora",
+   "basis": "docs/feature-census-world.json unverified (weather IDs); docs/feature-census-weather-hud.json",
+   "existing_row": "world-render: Weather particles: rain (forced)",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-67jg",
+   "priority": 2,
+   "confidence": "exists"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo racing: race card, betting and race view",
+   "basis": "docs/feature-census-layout-data.json race1-8, racecard (family travel-regions-and-activities)",
+   "existing_row": null,
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo raising: stable, care plan and chick growth",
+   "basis": "docs/feature-census-layout-data.json chocobat, choconor, chocobor, chocopc",
+   "existing_row": null,
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows",
+   "basis": "docs/feature-census-system-messages.json message.garden-house (Mog Garden entry eligibility)",
+   "existing_row": "mog-house: Mog House exit menu: prompt 'Which area do you want to exit to?', four rows (no top-level Mog Garden), help bar 'Area / Select area to exit to.', curs",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction listing expiry and return through the delivery box",
+   "basis": "docs/feature-census-commerce.json unresolved.auction; docs/feature-census-system-messages.json message.auction",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.28",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction listing limit (seven listings) refusal",
+   "basis": "docs/feature-census-system-messages.json message.auction (listing limits)",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.28",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "audio",
+   "scenario": "/mutebgm and /mutese effects on playback",
+   "basis": "docs/feature-census-commands.json /mutebgm /mutese",
+   "existing_row": "slash-commands: /mutebgm with no argument, outdoors",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "audio",
+   "scenario": "Airship and ferry voyage music",
+   "basis": "knowledge of the retail client",
+   "existing_row": "audio: Chocobo mount music",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.21",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "audio",
+   "scenario": "Cutscene and event music changes",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.21",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "audio",
+   "scenario": "Day/night music in zones that change track",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-7m8.21",
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "audio",
+   "scenario": "Mog House music and Mog House entry jingle",
+   "basis": "knowledge of the retail client",
+   "existing_row": "audio: Zone change: music track selected for the new zone",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.21",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music versus solo battle music",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-7m8.21",
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "audio",
+   "scenario": "Weather ambient sounds (rain, wind)",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-7m8.21",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar purchase refused for insufficient gil or stale merchandise",
+   "basis": "docs/feature-census-commerce.json unresolved.bazaar",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-tbel",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar: change or remove a price and close on seller state change",
+   "basis": "docs/feature-census-commerce.json unresolved.bazaar; docs/feature-census-system-messages.json message.commerce",
+   "existing_row": "bazaar: Bazaar: Set Prices list, price control and Sell confirmation",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-tbel",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "/chatmode <mode> sets the default channel for plain lines",
+   "basis": "docs/feature-census-commands.json /chatmode",
+   "existing_row": "slash-commands: /chatmode with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.6",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "/timestamp on: time prefix on every log line",
+   "basis": "docs/feature-census-commands.json /timestamp",
+   "existing_row": "slash-commands: /timestamp with no argument, outdoors",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "/yell in a city with yell allowed and refusal where yell is not allowed",
+   "basis": "docs/feature-census-commands.json /yell /yl",
+   "existing_row": "slash-commands: /yell hello, outdoors, no party or linkshell",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel (/assistj, /assiste) delivery and Assist chat warnings",
+   "basis": "docs/feature-census-menu-data.json menu-data.assist; docs/feature-census-system-messages.json message.assist-moderation",
+   "existing_row": "slash-commands: /assistj with no argument, outdoors",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "chat",
+   "scenario": "Call sounds <call1>-<call21> in party/linkshell chat play a sound",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "chat",
+   "scenario": "Tell-channel and system notice sounds (incoming tell chime)",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "combat",
+   "scenario": "Additional effects, spikes and drain/absorb lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.treasure (additional effects), battle-message.casting",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-ynvc",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Area-of-effect spells and abilities: one line per target",
+   "basis": "docs/feature-census-battle-messages.json battle-message.casting",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Capture image: tool use, success and failure lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.capture-image",
+   "existing_row": null,
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "combat",
+   "scenario": "Charm or sleep on the player: controls disabled",
+   "basis": "knowledge of the retail client",
+   "existing_row": "status: Move while asleep: position held",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Dual wield: second weapon in the Sub slot and refusal without the trait",
+   "basis": "docs/feature-census-system-messages.json message.combat (dual-wield eligibility)",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Level-down line after EXP loss below the level threshold",
+   "basis": "docs/feature-census-battle-messages.json battle-message.experience",
+   "existing_row": "combat: Defeat: EXP loss line below level cap",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell learning lines for already-known and ineligible spells",
+   "basis": "docs/feature-census-battle-messages.json battle-message.learning",
+   "existing_row": "items: Learn a spell from a scroll and its refusals",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Steal and Sneak Attack/Trick Attack lines (THF)",
+   "basis": "docs/feature-census-battle-messages.json battle-message.treasure (stealing), job-actions",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill refused for insufficient TP",
+   "basis": "docs/feature-census-battle-messages.json battle-message.weapon-skill-chain (TP refusal)",
+   "existing_row": "combat: Weapon skill by command: refusal lines (not engaged, not visible, too far)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.29.1",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "/anon on: job hidden in search and Check, anon marker",
+   "basis": "docs/feature-census-commands.json /anonymous",
+   "existing_row": "commands: /anon toggle line 'Your character information is now shown.'",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "/away and /online presence: visible status for others",
+   "basis": "docs/feature-census-commands.json /away /online",
+   "existing_row": "slash-commands: /away with no argument, outdoors",
+   "reachability": "retail service only (PlayOnline)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "/blockaid on: outside aid from non-party players refused, mode query line",
+   "basis": "docs/feature-census-system-messages.json message.blockaid",
+   "existing_row": "slash-commands: /blockaid with no argument, outdoors",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "/jobemote <job> motion with the job prop",
+   "basis": "docs/feature-census-system-messages.json message.appearance (job-emote restrictions)",
+   "existing_row": "slash-commands: /jobemote with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "/sitchair <n>: chair prop and seated pose, refusal without the chair",
+   "basis": "docs/feature-census-system-messages.json message.appearance (chair ownership)",
+   "existing_row": "slash-commands: /sitchair with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.11.1",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "/upset, /yes and /farewell emotes: text and motion",
+   "basis": "docs/feature-census-commands.json (no scorecard row)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Another player's search comment shown from the results",
+   "basis": "docs/feature-census-layout-data.json comment, comgenre",
+   "existing_row": "communication: Search > Edit Comment: genre list, subtype list, 3x40 comment box, Escape stores the comment",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zdd.7",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote 'motion' argument (/bow motion) plays the motion without a log line",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List: reorder entries and persistence",
+   "basis": "docs/feature-census-menu-data.json menu-data.emote (reorder)",
+   "existing_row": "communication: Emote List window",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-9c7g",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List: add a friend, request prompt and online state display",
+   "basis": "docs/feature-census-menu-data.json menu-data.pol-social; docs/feature-census-layout-data.json flistmai, friend, olstat",
+   "existing_row": "communication: Friend List row",
+   "reachability": "retail service only (PlayOnline)",
+   "owner_bead": "kuluu-next-gw6l",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: Create Pearl / Pearlsack rank, give a pearl and member rank display",
+   "basis": "docs/feature-census-menu-data.json menu-data.linkshell (member rank, pearl creation)",
+   "existing_row": "communication: Linkshell: equipped row menu with Link List, Unequip and Create Pearl",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-mwmc.3",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: shell broken by its owner (/breaklinkshell) and the members' pearls",
+   "basis": "docs/feature-census-commands.json /breaklinkshell",
+   "existing_row": "slash-commands: /breaklinkshell, outdoors, no party or linkshell",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.23",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Mute list add/remove and effect",
+   "basis": "docs/feature-census-system-messages.json message.assist-moderation (mute-list)",
+   "existing_row": "slash-commands: /mutelist with no argument, outdoors",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": "kuluu-next-1yjl.7",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "communication",
+   "scenario": "Polls: /nominate with a question, /vote, tally and closing lines",
+   "basis": "docs/feature-census-system-messages.json message.poll",
+   "existing_row": "slash-commands: /nominate with no argument, outdoors",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.12",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages",
+   "basis": "docs/feature-census-october-config-chat.json (messages deemed spam)",
+   "existing_row": "config: Config page Chat Filters opens with reference fields",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: System Lv. 1-3 (Bazaar notices, Countdowns), lot results and others' synthesis/fishing results filters",
+   "basis": "docs/feature-census-october-config-chat.json",
+   "existing_row": "config: Config page Chat Filters opens with reference fields",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: Screen shaking and All effects during battle toggles",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Effects opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: who-to-whom effect matrix (You/Party/Non-party PC/Monster) hides spell and ability effects",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Effects opens with reference fields",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors: changing a category colour recolours its chat lines",
+   "basis": "docs/feature-census-october-font-choices.json",
+   "existing_row": "config: Config page Font Colors opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-iaz9",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Chat Language Filter hides lines from the other language group",
+   "basis": "docs/feature-census-october-config-controls.json (Chat Language Filter)",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: idle auto-disconnect timer logs the character out after the chosen minutes",
+   "basis": "docs/feature-census-october-config-controls.json (Idle time (min.) until auto-disconnect); docs/feature-census-system-messages.json message.shutdown",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log: Reactive window sizing, Resize Time, Window Effect and Window Type change log behaviour",
+   "basis": "docs/feature-census-october-log-choices.json",
+   "existing_row": "config: Config page Log opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Background Aspect Ratio changes the world aspect",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. 2 opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Software Keyboard ON shows the on-screen keyboard for text entry",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. 2 opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Party Icon Display, Icon Type and PC Armor Display effects",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. 3 opens with reference fields",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 4: Style Lock, Target Expressions, Term Filter and Furniture Camera Collision effects",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. 4 opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Animation Frame Rate setting changes character animation cadence",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Footstep Effects, Weather Effects and Weapon Effect toggles change the world drawing",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Shadows setting changes character shadow drawing",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. opens with reference fields",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-ctw2.3",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Screen Edge Panning rotates the camera when the pointer reaches the window edge",
+   "basis": "docs/feature-census-october-config-controls.json (Screen Edge Panning)",
+   "existing_row": "config: Config page Mouse/Cam. opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-lg9",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Windows: window colour R/G/B and Type change every menu frame",
+   "basis": "docs/feature-census-config.json fields R, G, B, Type",
+   "existing_row": "config: Config page Windows opens with reference fields",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: visitant time HUD, lights and Atma",
+   "basis": "docs/feature-census-battle-messages.json battle-message.expedition",
+   "existing_row": "content: Abyssea entry (Cavernous Maw): maw line and warp menu",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": "kuluu-next-f6s0.27",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Assault: objectives display, time remaining and Leujaoam rewards",
+   "basis": "knowledge of the retail client",
+   "existing_row": "instances: Assault start lines (mission name, minutes)",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": "kuluu-next-f6s0.27",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+   "basis": "docs/feature-census-menu-data.json menu-data.ballista; docs/feature-census-battle-messages.json battle-message.pvp",
+   "existing_row": "content: Ballista registration",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": "kuluu-next-f6s0.27",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Besieged: attack announcements, Imperial Standing and battle HUD",
+   "basis": "docs/feature-census-battle-messages.json battle-message.expedition (Besieged points); docs/feature-census-layout-data.json beseige1/2, imperial",
+   "existing_row": "menus-level-2: Region Info > Besieged map and status panel",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": "kuluu-next-f6s0.27",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign battle: Allied Notes, campaign results and ops",
+   "basis": "docs/feature-census-layout-data.json camparea, campresu, allied",
+   "existing_row": "menus: Region Info > Campaign map view",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": "kuluu-next-f6s0.27",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Delve, Skirmish and Coalition assignments (Adoulin)",
+   "basis": "knowledge of the retail client",
+   "existing_row": "menus: Region Info > Colonization map with Coalition Rank and Bayld boxes",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Dynamis: time extension and remaining-time warnings",
+   "basis": "docs/feature-census-battle-messages.json battle-message.expedition (Dynamis time extension/warning)",
+   "existing_row": "content: Dynamis entry (Trail Markings): pebble line, warp line and warp menu",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": "kuluu-next-f6s0.27",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Free-trial account restrictions on tells and level",
+   "basis": "docs/feature-census-system-messages.json message.account-boundary",
+   "existing_row": null,
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Hall capacity selection for five named halls",
+   "basis": "docs/feature-census-menu-data.json menu-data.hall-capacity",
+   "existing_row": null,
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "content",
+   "scenario": "Maze Monger runes and vouchers",
+   "basis": "docs/feature-census-menu-data.json menu-data.maze",
+   "existing_row": null,
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Mog Bonanza: marble purchase and number choice",
+   "basis": "knowledge of the retail client",
+   "existing_row": "content: Mog Bonanza Moogle: top menu (What would you like to do? See winning numbers. / Learn how to claim a prize. / Nothing.)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.27.1",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: species change, instincts and Pankration participation",
+   "basis": "docs/feature-census-menu-data.json menu-data.monstrosity; docs/feature-census-battle-messages.json battle-message.monstrosity",
+   "existing_row": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": "kuluu-next-fk50.4",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": "kuluu-next-f6s0.27",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Odyssey, Sortie and Domain Invasion gauges",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "content",
+   "scenario": "Other seasonal events (Harvest Festival, Sunbreeze, Doll Festival, flower viewing)",
+   "basis": "docs/feature-census-battle-messages.json battle-message.seasonal",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.27.1",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Reive momentum gauge and Wildskeeper Reives",
+   "basis": "knowledge of the retail client",
+   "existing_row": "content: Reive entry (Colonization Reives, Ceizak Battlegrounds)",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": "kuluu-next-f6s0.27",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "content",
+   "scenario": "Voidwatch: rift, pyxis rewards and cruor/light lines",
+   "basis": "knowledge of the retail client",
+   "existing_row": "content: Voidwatch entry",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": "kuluu-next-f6s0.27",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "craft",
+   "scenario": "Craft rank advancement and Craftsmanship bonus lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.crafting",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing skill-up line",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: bait consumption, lure retained and incompatible bait refusal",
+   "basis": "docs/feature-census-craft.json fishing.tackle-and-landing",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.29",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "craft",
+   "scenario": "Gathering: tool breaks and point depletion/reappearance",
+   "basis": "docs/feature-census-craft.json gathering.field",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.29",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "craft",
+   "scenario": "Guild image support: NPC grants the support effect and icon",
+   "basis": "docs/feature-census-battle-messages.json battle-message.crafting",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "craft",
+   "scenario": "Guild points: trade items to the guild NPC, point tally and rank-up test",
+   "basis": "docs/feature-census-battle-messages.json battle-message.crafting (guild-point bonuses)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery: full destination box and backlog lines",
+   "basis": "docs/feature-census-system-messages.json message.delivery",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zdd.39",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery: send gil and the recipient's gil receipt",
+   "basis": "docs/feature-census-commerce.json unresolved.delivery",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zdd.39",
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "equipment",
+   "scenario": "/displayhead: headgear hidden on the model",
+   "basis": "docs/feature-census-system-messages.json message.appearance (headgear toggling)",
+   "existing_row": "slash-commands: /displayhead with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Main/Sub/Range/Ammo restrictions: two-handed weapon clears Sub, grip slot",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "GM tell: incoming GM message window",
+   "basis": "docs/feature-census-layout-data.json gmtell",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: keyword search results",
+   "basis": "docs/feature-census.md (keyword searches remain open)",
+   "existing_row": "help-desk: Help Desk: Q&A row with no keyword",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-p67v",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "hud",
+   "scenario": "Countdown messages (System Lv. 3) display",
+   "basis": "docs/feature-census-october-config-chat.json (System Lv. 3 Countdowns)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info outside Conquest areas: non-Conquest message",
+   "basis": "docs/feature-census-system-messages.json message.region",
+   "existing_row": "root-menu: Root menu row Region Info: four-row list",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-zdd.23.6",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "hud",
+   "scenario": "Screenshot write failure notice",
+   "basis": "docs/feature-census-system-messages.json message.misc-local",
+   "existing_row": "hud: Screenshot key: file and log line",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-ucg3.1",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "hud",
+   "scenario": "Treasure pool, chat and status HUD at other aspect ratios and window sizes",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-eww3",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "input",
+   "scenario": "Compact keyboard layouts (Compact 1 / Compact 2) movement and menu keys",
+   "basis": "docs/feature-census-bindings.json unreconciled",
+   "existing_row": "keyboard: Ctrl+A, C, K, N, O, Z: no visible effect in the reference",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "input",
+   "scenario": "Escape behaviour in the world with no menu (clears target, closes chat)",
+   "basis": "knowledge of the retail client",
+   "existing_row": "targeting: Escape from action menu keeps target",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "input",
+   "scenario": "Hide the interface for screenshots (HUD toggle key)",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "input",
+   "scenario": "Key rebinding through Key Assignment and the rebound key acts",
+   "basis": "docs/feature-census-bindings.json unreconciled",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "input",
+   "scenario": "Keyboard camera zoom",
+   "basis": "knowledge of the retail client",
+   "existing_row": "input: Scroll-wheel zoom",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "input",
+   "scenario": "Software keyboard text entry",
+   "basis": "docs/feature-census-october-config-effects.json Software Keyboard",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "items",
+   "scenario": "/itemsearch <name>: which bag holds the item",
+   "basis": "docs/feature-census-commands.json /itemsearch; docs/feature-census-system-messages.json message.items (item finding across bags)",
+   "existing_row": "slash-commands: /itemsearch with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.11",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "items",
+   "scenario": "Recycle Bin: view, retrieve an item, and bin expiry at logout",
+   "basis": "docs/feature-census-menu-data.json menu-data.discard-recovery",
+   "existing_row": "slash-commands: /recycle with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.26",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "items",
+   "scenario": "Stack merging and full-stack overflow when obtaining items",
+   "basis": "docs/feature-census-items.json open (partial-stack merge, overflow)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "items",
+   "scenario": "Weapon description: DMG, Delay, jobs, level and item level lines",
+   "basis": "knowledge of the retail client",
+   "existing_row": "menus-level-2: Equipment: detail card and scrolling help on hover",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Beastmaster: Call Beast (jug pet) and Ready charges",
+   "basis": "docs/feature-census-battle-messages.json battle-message.jobs-pets",
+   "existing_row": "pets: BST Charm on a mob: uses and control lines",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.22.3",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Mage: learning a spell from a monster ('learns X!')",
+   "basis": "docs/feature-census-battle-messages.json battle-message.learning",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-xfr0.1",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Corsair: Double-Up bust and Quick Draw shot lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.corsair",
+   "existing_row": "jobs: Phantom Roll: roll total, effect and Double-Up log lines",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Dancer: finishing move count icon and gated actions",
+   "basis": "docs/feature-census-battle-messages.json battle-message.dancer",
+   "existing_row": "jobs: Dancer steps on an engaged target",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Dragoon: Jump abilities and wyvern breath lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.job-actions",
+   "existing_row": "pets: Call Wyvern: wyvern model appears",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Geomancer: Geo spells place a luopan at a target and Full Circle",
+   "basis": "docs/feature-census-menu-data.json menu-data.job-commands",
+   "existing_row": "jobs: Geomancy: luopan model and effect",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Job unlock and advanced job quest grants the job in Change Jobs",
+   "basis": "docs/feature-census-progression.json open_controls (job unlocks)",
+   "existing_row": "mog-house: Change Jobs: two-column job grid with levels and ??? cells",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-v3fs",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Puppetmaster: automaton head/frame selection with elemental capacity",
+   "basis": "docs/feature-census-menu-data.json menu-data.automaton",
+   "existing_row": "jobs: Puppetmaster: Equipment > Automaton attachment screen",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character creation on another race, other worlds and Gold World Pass",
+   "basis": "docs/feature-census-entry.json unverified",
+   "existing_row": "lobby: Create Character: first stage race and gender",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.32",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list with several characters: switch character and world",
+   "basis": "docs/feature-census-entry.json unverified",
+   "existing_row": "lobby: Character list: 16-slot grid and character count lines",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.32",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Expansion entitlement and update notices in the lobby",
+   "basis": "docs/feature-census-system-messages.json message.character (expansion entitlement, update)",
+   "existing_row": null,
+   "reachability": "retail service only (PlayOnline)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "macros",
+   "scenario": "Auto-translate phrases and non-ASCII text inside macro lines",
+   "basis": "docs/feature-census-macros.json unverified (auto-translate, line byte limits)",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-3l5b",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "macros",
+   "scenario": "Equip. Set applied from a macro (/equipset in a macro line) with missing items",
+   "basis": "docs/feature-census-macros.json unverified (unavailable items and failed equip reconciliation)",
+   "existing_row": "menus-level-2: /equipset 1 with a stored set: no error line",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-kdo9",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro books: rename, copy, paste and delete a book",
+   "basis": "docs/feature-census-macros.json unverified (book rename/copy/paste/delete)",
+   "existing_row": "menus-level-2: Macros: book list and book Options rows",
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro set data corruption: reset notice naming the book and set",
+   "basis": "docs/feature-census-system-messages.json message.macro-reset",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "map",
+   "scenario": "Marker persistence across zone and logout",
+   "basis": "docs/feature-census-navigation.json navigation.personal-marker",
+   "existing_row": "map: Markers: placement cursor, Enter fixes the marker, then name entry",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-z9kp",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Weapon Skills with several learned skills and newly learned skill line",
+   "basis": "docs/feature-census-progression.json open_controls (learn weaponskills)",
+   "existing_row": "menus-level-2: Abilities > Weapon Skills list, empty and with Combo",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-zdd.29.1",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: feed a crystal, growth stage examine, harvest and dry/abandon",
+   "basis": "docs/feature-census-menu-data.json menu-data.gardening; docs/feature-census-layout-data.json plnt1-6",
+   "existing_row": "mog-house: Gardening: plant result line and Examine lines after sowing",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.24.4",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mannequin: dress a mannequin and its pose",
+   "basis": "docs/feature-census-menu-data.json menu-data.house-layout (mannequin gear)",
+   "existing_row": "mog-house: Mannequins",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.24.3",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Nomad Moogle: storage and merit access outside the Mog House",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visitor permissions: visiting another player's Open Mog",
+   "basis": "docs/feature-census-system-messages.json message.garden-house (visitor-related restrictions)",
+   "existing_row": "mog-house: Visitor: Mog House row refused in another person's Mog House",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "movement",
+   "scenario": "Elevator/room restrictions: refusal lines",
+   "basis": "docs/feature-census-system-messages.json message.traversal",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk off a ledge drops to lower ground",
+   "basis": "knowledge of the retail client",
+   "existing_row": "world-render: Zone-in at a below-ground position lands on the floor",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "/names and /hide: nameplate visibility toggles take effect",
+   "basis": "docs/feature-census-commands.json /names /hide",
+   "existing_row": "slash-commands: /names with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7m8.18",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict/Ballista team colours in nameplates",
+   "basis": "docs/feature-census-system-messages.json message.competitive",
+   "existing_row": null,
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "GM name and icon",
+   "basis": "knowledge of the retail client; docs/feature-census-layout-data.json gmtell",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "npc",
+   "scenario": "Adventuring Fellow: interaction menu and dismissal",
+   "basis": "docs/feature-census-menu-data.json menu-data.fellow",
+   "existing_row": "content: Adventuring Fellow",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dialogue interrupted by combat, logout or zoning",
+   "basis": "docs/feature-census-events.json unverified",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-yxn4",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event text entry (string input) in an event",
+   "basis": "docs/feature-census-events.json unverified (quantity/string entry); docs/feature-census-layout-data.json passinpu",
+   "existing_row": null,
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": "kuluu-next-yxn4",
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "npc",
+   "scenario": "Repeat greeting and disabled answer rows in NPC dialogue",
+   "basis": "docs/feature-census-events.json unverified",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-yxn4",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "party",
+   "scenario": "/random roll seen by party members",
+   "basis": "knowledge of the retail client",
+   "existing_row": "slash-commands: /random with no argument, outdoors",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "party",
+   "scenario": "Alliance leader changes and kick (/acmd leader, /acmd kick)",
+   "basis": "docs/feature-census-system-messages.json message.party (alliance overlap)",
+   "existing_row": "party: '/acmd breakup' dissolves the alliance and removes the list",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-f6s0.26.3",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "party",
+   "scenario": "Master Level Sync notifications",
+   "basis": "docs/feature-census-system-messages.json message.party (master-level sync)",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "party",
+   "scenario": "Party Request (/partyrequestcmd) and recruitment (/recruit, /recruitlist) flows",
+   "basis": "docs/feature-census-menu-data.json menu-data.party-applications; docs/feature-census-layout-data.json prtyjoin",
+   "existing_row": "slash-commands: /partyrequestcmd with no argument, outdoors",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-1yjl.12",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "party",
+   "scenario": "Party invite sound selection",
+   "basis": "docs/feature-census-menu-data.json menu-data.party-applications (invite sound)",
+   "existing_row": null,
+   "reachability": "client-local (no server dependency)",
+   "owner_bead": "kuluu-next-8s0",
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: cursor marker on the party member being targeted",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-7m8.9.6",
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "party",
+   "scenario": "Party member's targeted Check (Equipment of a member via Party > Member List)",
+   "basis": "docs/ui-menu-inventory.md Party",
+   "existing_row": "party-menu: Party Leader: Member List window",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-zdd.6.2",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "pets",
+   "scenario": "Pet out of range or dies: pet box removal and lines",
+   "basis": "docs/feature-census-battle-messages.json battle-message.jobs-pets",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.22.3",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Conquest: weekly tally and regional control change lines",
+   "basis": "knowledge of the retail client; docs/conquest-provider-observations.json",
+   "existing_row": "combat: Zone-in conquest update lines: colour and indent",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-zdd.23.6.1",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Fame level shown by NPCs and title changes from events",
+   "basis": "knowledge of the retail client",
+   "existing_row": "status: Fame and title change via GM commands: reply lines",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: repeatable objective and blocked rewards",
+   "basis": "docs/feature-census-battle-messages.json battle-message.roe",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.21",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Unity: ranking, Unity search and member chat status",
+   "basis": "docs/feature-census-menu-data.json menu-data.unity",
+   "existing_row": "social: Unity: member menu (Any actions to take? rows)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.21",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "session",
+   "scenario": "Duplicate login: the older session is disconnected with a notice",
+   "basis": "docs/feature-census-system-messages.json message.character (duplicate-login)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "session",
+   "scenario": "Login refused: version mismatch, server full or maintenance",
+   "basis": "docs/feature-census-system-messages.json message.connection",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.32",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "session",
+   "scenario": "Reconnect after a dropped connection and session recovery",
+   "basis": "docs/feature-census-session.json unresolved",
+   "existing_row": "access: Connection lost: timeout notice and return to title",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "session",
+   "scenario": "Server maintenance or shutdown warning messages",
+   "basis": "docs/feature-census-system-messages.json message.shutdown",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/partyinfo showtp on|off: party list TP numerals",
+   "basis": "docs/feature-census-commands.json /partyinfo",
+   "existing_row": "slash-commands: /partyinfo with no argument, outdoors",
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-7m8.9.6.3",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Command abbreviations /a, /as, /c, /cn, /h, /mo, /ms, /nin, /so, /ta, /ws, /u resolve to their primary commands",
+   "basis": "docs/feature-census-commands.json groups (spellings with no scorecard row)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "status",
+   "scenario": "Alter Ego Points / Trust Ascension spending",
+   "basis": "docs/feature-census-menu-data.json menu-data.trust (alter ego point spending)",
+   "existing_row": "status: Master Levels and Trust Ascension pages with the unlocks",
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "status",
+   "scenario": "Combat/Magic skill values nonzero and capped colour",
+   "basis": "docs/feature-census-progression.json open_controls (capped skill values)",
+   "existing_row": "status: Status > Combat Skills page labels",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-2mo6",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Mode Switch: switch EXP/Limit Points and the line printed",
+   "basis": "docs/feature-census-menu-data.json menu-data.merit-job-mastery",
+   "existing_row": "status: Merit Mode Switch menu: EXP and Limit Points rows",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-f6s0.23.1",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "status",
+   "scenario": "Petrification and stun visuals on the model (grey model, stun stars)",
+   "basis": "knowledge of the retail client",
+   "existing_row": "status: Move while bound or petrified: position held",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.35",
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Profile: allegiance, rank and title details for other states",
+   "basis": "docs/feature-census-progression.json open_controls",
+   "existing_row": "status: Status > Profile page",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-6cdn",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icons overflow when many effects are active (order and limit)",
+   "basis": "knowledge of the retail client",
+   "existing_row": "combat: Status effect icon row position and size",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": "kuluu-next-6iaa",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/focustarget: focus target set and its indicator",
+   "basis": "docs/feature-census-commands.json /focustarget; docs/feature-census-menu-data.json menu-data.party-applications (focus target)",
+   "existing_row": "slash-commands: /focustarget with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/groundtargetst: ground-target sub-target cursor for area actions",
+   "basis": "docs/feature-census-commands.json /groundtargetst /gtst",
+   "existing_row": "slash-commands: /groundtargetst with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/target <name> and /targetpc with a name argument",
+   "basis": "docs/feature-census-commands.json /target",
+   "existing_row": "slash-commands: /target with no argument, outdoors",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Shift+Tab (or reverse key) cycles targets in reverse order",
+   "basis": "knowledge of the retail client",
+   "existing_row": "targeting: Tab cycle set and order after the first press",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-n2df",
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade cancelled when the partner zones or moves out of range",
+   "basis": "docs/feature-census-commerce.json unresolved.trade",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-18or",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade refused when the partner is busy or already trading",
+   "basis": "docs/feature-census-system-messages.json message.commerce (trade offer duplication)",
+   "existing_row": null,
+   "reachability": "LSB trial/private, two or more characters",
+   "owner_bead": "kuluu-next-tbel",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "transport",
+   "scenario": "Manaclipper and Whitegate-Nashmau ferry routes",
+   "basis": "docs/feature-census-ferry.json",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "transport",
+   "scenario": "Missing the boat: player left on the dock after departure",
+   "basis": "docs/feature-census-world.json unverified (missed boarding)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.15",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "transport",
+   "scenario": "Mounted zone crossing and mount refusal in towns",
+   "basis": "docs/feature-census-system-messages.json message.traversal (mounted zone boundaries); docs/feature-census-battle-messages.json battle-message.trust-mount",
+   "existing_row": "transport: Chocobo: mounted pose, status icon and /dismount",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "transport",
+   "scenario": "Proto-Waypoints: menu, cost and teleport",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": "kuluu-next-f6s0.20",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal / Assault staging teleport",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "transport",
+   "scenario": "Unity Concord and Geomagnetic fount warps",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "unknown (LSB support unverified)",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "verify existence"
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust combat behaviour: trust engages, casts and speaks during a fight",
+   "basis": "docs/feature-census-completeness.json rank 3",
+   "existing_row": "combat: Trust summon fights for the master (Thunder V defeats the engaged mob)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1fs",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust dismissed on zone or when the party grows; /refa all",
+   "basis": "docs/feature-census-system-messages.json message.trust",
+   "existing_row": "commands: /returntrust",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-1fs",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop: sell to the guild and partial-fill lines",
+   "basis": "docs/feature-census-system-messages.json message.commerce (partial guild fills)",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-f6s0.28.1",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Clock-controlled NPCs and props appear by Vana'diel time",
+   "basis": "docs/feature-census-world.json unverified (clock-controlled NPCs)",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Day/night full cycle: sky colours at every hour",
+   "basis": "docs/feature-census-world.json unverified (full-day coverage)",
+   "existing_row": "world-render: Dusk sky colour",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep dust and water splash effects",
+   "basis": "docs/feature-census-october-config-effects.json Footstep Effects",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-vdua",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Moon phase and moon size in the night sky",
+   "basis": "docs/feature-census-world.json unverified (moon phases)",
+   "existing_row": "hud: Moon phase on the HUD (no icon in either)",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mounts other than the chocobo: models and riding poses",
+   "basis": "knowledge of the retail client",
+   "existing_row": "transport: Mount: chocobo model and riding pose",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Moving platforms and ships in motion (rider grounding)",
+   "basis": "docs/feature-census-world.json unverified (moving geometry)",
+   "existing_row": "world-render: Lift: standing height on the deck",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-7ox",
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Relic/Empyrean weapon glow (Weapon Effect)",
+   "basis": "docs/feature-census-october-config-effects.json Weapon Effect",
+   "existing_row": null,
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scheduled lamp switching at dusk and dawn",
+   "basis": "docs/feature-census-world.json unverified (scheduled lamp switching)",
+   "existing_row": "world-render: Lamp glow shape at dusk",
+   "reachability": "LSB trial/private with GM setup",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Waterfalls, rivers and lava surfaces",
+   "basis": "knowledge of the retail client",
+   "existing_row": "world-render: Harbour water colour, opacity and ripple scale",
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "exists"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone line refused while engaged or during an event",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "LSB trial/private",
+   "owner_bead": null,
+   "priority": 3,
+   "confidence": "verify existence"
+  }
+ ]
+}
