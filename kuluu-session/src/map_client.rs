@@ -144,6 +144,7 @@ impl MapClient {
         }
         self.bytes_sent
             .fetch_add(n as u64, std::sync::atomic::Ordering::Relaxed);
+        trace_map_packets("out", sub_packets_payload, last_sub_sync);
         Ok(())
     }
 
@@ -243,6 +244,11 @@ impl MapClient {
             );
         }
 
+        trace_map_packets(
+            "in",
+            &decompressed,
+            u16::from_le_bytes(buf[0..2].try_into().unwrap()),
+        );
         Ok(out)
     }
 
@@ -262,6 +268,34 @@ impl MapClient {
         self.server = new_server;
         self.seed = new_seed;
         self.blowfish = derive_blowfish(&new_seed);
+    }
+}
+
+// This opt-in trace captures movement/action payloads without login tickets or unrelated chat.
+// Outbound receipts are emitted only after the complete datagram is written.
+fn trace_map_packets(direction: &str, payload: &[u8], datagram_sequence: u16) {
+    if !tracing::enabled!(target: "map_packet", tracing::Level::TRACE) {
+        return;
+    }
+    let mut offset = 0;
+    for packet in framing::walk_sub_packets(payload) {
+        let Ok(packet) = packet else { break };
+        let end = offset + framing::SUBPACKET_HEADER_SIZE + packet.data.len();
+        if matches!(
+            (direction, packet.opcode),
+            ("out", 0x015 | 0x01A) | ("in", 0x037)
+        ) {
+            tracing::trace!(
+                target: "map_packet",
+                direction,
+                datagram_sequence,
+                opcode = packet.opcode,
+                sequence = packet.sequence,
+                bytes = %hex::encode(&payload[offset..end]),
+                "map subpacket"
+            );
+        }
+        offset = end;
     }
 }
 
@@ -360,9 +394,79 @@ mod tests {
         assert_eq!(&seed[16..20], &1u32.to_le_bytes());
     }
 
-    /// Ephemeral local port: the test must not inherit FFXI_MAP_LOCAL_PORT
-    /// (the Docker/WSL2 DNAT pin), or parallel test tasks collide on the
-    /// pinned port.
+    #[tokio::test]
+    async fn packet_trace_records_written_gameplay_without_login_payloads() {
+        use std::io::Write;
+        use std::sync::{Arc, Mutex};
+
+        #[derive(Clone)]
+        struct Sink(Arc<Mutex<Vec<u8>>>);
+        impl Write for Sink {
+            fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+                self.0.lock().unwrap().extend_from_slice(bytes);
+                Ok(bytes.len())
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        let captured = Arc::new(Mutex::new(Vec::new()));
+        let writer = Sink(Arc::clone(&captured));
+        let subscriber = tracing_subscriber::fmt()
+            .with_max_level(tracing::Level::TRACE)
+            .with_ansi(false)
+            .without_time()
+            .with_writer(move || writer.clone())
+            .finish();
+        let _guard = tracing::subscriber::set_default(subscriber);
+        let server = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        let client =
+            MapClient::connect_with_local(server.local_addr().unwrap(), [1; 20], "127.0.0.1:0")
+                .await
+                .unwrap();
+        let mut payload = Vec::new();
+        let mut packets = Vec::new();
+        for (opcode, value) in [
+            (0x00A, 0x11111111u32),
+            (0x015, 0x22222222),
+            (0x01A, 0x33333333),
+            (0x037, 0x44444444),
+        ] {
+            let mut packet = Vec::new();
+            packet.extend_from_slice(
+                &framing::subpacket_header_word(opcode, framing::subpacket_size_words(8))
+                    .to_le_bytes(),
+            );
+            packet.extend_from_slice(&(packets.len() as u16 + 1).to_le_bytes());
+            packet.extend_from_slice(&value.to_le_bytes());
+            payload.extend_from_slice(&packet);
+            packets.push(packet);
+        }
+        client.send_encrypted(&payload, 4, 0).await.unwrap();
+        let mut datagram = vec![0; 2048];
+        let (count, source) = server.recv_from(&mut datagram).await.unwrap();
+        datagram.truncate(count);
+        let outbound = String::from_utf8(captured.lock().unwrap().clone()).unwrap();
+        assert!(outbound.contains(&hex::encode(&packets[1])));
+        assert!(outbound.contains(&hex::encode(&packets[2])));
+        assert!(!outbound.contains(&hex::encode(&packets[0])));
+        assert!(!outbound.contains(&hex::encode(&packets[3])));
+        captured.lock().unwrap().clear();
+        let decoded = client.decode_datagram(datagram, source).unwrap();
+        assert_eq!(&decoded[framing::FFXI_HEADER_SIZE..], payload);
+        let inbound = String::from_utf8(captured.lock().unwrap().clone()).unwrap();
+        assert!(inbound.contains(&hex::encode(&packets[3])));
+        for packet in &packets[..3] {
+            assert!(!inbound.contains(&hex::encode(packet)));
+        }
+        captured.lock().unwrap().clear();
+        let mut oversized = packets[1].clone();
+        oversized.extend((0..=255).cycle().take(131_072));
+        assert!(client.send_encrypted(&oversized, 5, 0).await.is_err());
+        assert!(captured.lock().unwrap().is_empty());
+    }
+
+    /// Use an ephemeral port so concurrent tests cannot collide with a configured DNAT pin.
     #[tokio::test]
     async fn retarget_preserves_local_socket_port() {
         let server_a: SocketAddr = "127.0.0.1:1".parse().unwrap();
