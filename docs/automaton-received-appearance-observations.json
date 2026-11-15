@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.22.5",
+  "status_scope": "Qualified the captured reference appearance discriminator through original publication and resource selection. Kuluu publication and paired rendering remain open.",
+  "parent_specification": "docs/automaton-resource-composition-observations.json",
+  "identity": {
+    "game": "30261102_0",
+    "original_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2"
+  },
+  "live_evidence": {
+    "owner": "implement-dd85 collected this owned reference trial. The researcher used its completed artifacts without live access.",
+    "directory": "artifacts/ranged-dd85/ref7",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "reference_changes": "none",
+    "profile": "baseline",
+    "effective_settings_match": true,
+    "viewport": [
+      1280,
+      720
+    ],
+    "provenance": "Empty texture and DAT overrides; launcher baseline settings; original interface; frame divisor two. The bounded packet collector is observational instrumentation.",
+    "scenario": "Surveyref, PUP99/WHM49, West Ronfaure, Activate. Subject Mk.IV has server ID 17188883 and target index 1811.",
+    "client_publication": "The entity getter publishes Mk.IV beside its master, with HP100 and spawn flags258.",
+    "rendered_frame": "The inspected Activate frame shows Mk.IV nameplate, a partially visible model at the lower edge, and the pet status box.",
+    "render_limit": "This frame does not establish a full-body pose comparison or Kuluu parity.",
+    "packet_count": 363,
+    "subject_packet_ordinals": [
+      341,
+      346,
+      350,
+      353,
+      355,
+      357,
+      359,
+      361,
+      363
+    ],
+    "packet_contract": "Every subject packet carries appearance word 6 and model1977. First subject update flags are15; later flags are5 or1.",
+    "files": {
+      "artifacts/ranged-dd85/ref7/npc-packets-full.json": "26d7dbf440d34d9b666a907e0573935e4c5ced8915551bcf09e7931d96117eda",
+      "artifacts/ranged-dd85/ref7/identity.json": "c4b2ffe7a0dcbe33ac806e454d4655caa2f9fac6a1be2e0abea790215037cf33",
+      "artifacts/ranged-dd85/ref7/effective-settings.json": "1e8559f5cab4008fd5c60d8f8cf36984432446dad25ad1de8f7f13a7578848c5",
+      "artifacts/ranged-dd85/ref7/automaton-entities-full.json": "23324efd5abd45fa5ed83ae5f222fc0220334187a651da294f21eab0f249dd9e",
+      "artifacts/ranged-dd85/ref7/automaton-activated.png": "ea68f707b9e11cd00711c98b8643f8c8548d5547885bc899bb48097e203b2709"
+    }
+  },
+  "wire_contract": {
+    "opcode": 14,
+    "field_origin": "Full decoded subpacket, including its four-byte subpacket header.",
+    "appearance_word": {
+      "offset": 48,
+      "bytes": 2,
+      "encoding": "little-endian",
+      "captured_value": 6
+    },
+    "model": {
+      "offset": 50,
+      "bytes": 2,
+      "encoding": "little-endian",
+      "captured_value": 1977
+    },
+    "body_relative_offsets": [
+      44,
+      46
+    ],
+    "interpretation": "The original appearance dispatcher consumes the low three bits of the appearance word. The value is not a resource-count or file-size rule.",
+    "provenance": "Direct original opcode registration and receive dispatch, matched against captured reference subpackets."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/automaton-resource-dd85/receive_oracle.py",
+    "adapter_sha256": "0e597edb2c226db3e1ef07b148260cdbc8e88d8688e1c98dc7c7b502db70182f",
+    "parent_adapter_sha256": "f5d6e19c4c3b46ce289088ffe7f958adc4fbcd27b8547ce30986f2d8ceafb333",
+    "report_sha256": "b421dc8c17627b9de1afe345c6b2219b4e88e8cefc1966bd2686e3688ffe3fe9",
+    "instruction_regions": {
+      "registration": "bad1ca4c3f8b8fd2601af7dea7640c46c4c01321e52a02ad102a08e62eeababe",
+      "receive_appearance": "88540438046d553a50ec6eda8ae0e017768356cc4e2f88bc97ab2816f1aea009",
+      "category_getter": "18dd87a0dcdd129c7baf1ab4931fc12d12598c07ce99e2673f12859b8f4c9853"
+    },
+    "dispatch_table_sha256": "30fae5aa6a37e1cdcbfcda00cb41be35a537040112623f7ff37b1132ce0d4a66",
+    "cases": 16,
+    "unique_executed_instructions": 1261,
+    "integrity": "Original packed DLL identity and decompressed text were checked through the parent adapter. Selected regions have no generated patch/hook/wrapper overlap.",
+    "coverage": "Nine captured packets, three discriminator controls, two suppression controls, one changed-model case, and one same-state receive/init/resource bridge.",
+    "boundaries": [
+      "The original receive appearance segment executes after controlled existing-entity identity/admission. Earlier allocation and other packet phases remain outside this bounded trial.",
+      "Actor suppression state and unrelated packet-state helper endpoints are controlled. Descriptor appearance publication itself uses original instructions.",
+      "The same-state bridge invokes init dispatch and later resource loading explicitly. It does not execute automatic scheduler/dirty-state consumption.",
+      "Other resource-composition provider boundaries remain those recorded in the parent report."
+    ]
+  },
+  "observations": [
+    {
+      "name": "received_discriminator_mapping",
+      "contract": "Wire discriminator6 publishes original category seven. Model1977 becomes the separate appearance component, with base selection initially zero.",
+      "evidence": "Captured ordinal341 executes the original appearance segment and produces that state. No community code or Kuluu decoder establishes the result.",
+      "qualification": "The packet is supplied after existing-entity identity/admission. Earlier allocation, lifecycle guards, and unrelated packet phases remain outside this trial."
+    },
+    {
+      "name": "preserve_discriminator",
+      "contract": "Equal model IDs do not make appearance forms equivalent.",
+      "controls": [
+        {
+          "wire_discriminator": 0,
+          "original_category": 2,
+          "role": "base model"
+        },
+        {
+          "wire_discriminator": 5,
+          "original_category": 6,
+          "role": "appearance component"
+        },
+        {
+          "wire_discriminator": 6,
+          "original_category": 7,
+          "role": "appearance component"
+        }
+      ],
+      "upper_bits": "The control appearance word262 retains low bits6 and follows category seven.",
+      "limit": "The category-six composition path is not qualified by this study."
+    },
+    {
+      "name": "initial_and_repeated_selection",
+      "contract": "A changed appearance marks its component dirty and resets the base selector. A clean repeated appearance preserves the established base selection.",
+      "captured_cases": "All eight later captured packets preserve established base1976 and appearance1977 when the fixture starts with clean matching appearance.",
+      "counterfactual": "Changing the received model to1978 resets base1976 to zero and marks the appearance changed.",
+      "partial_update": "The qualified discriminator-six branch can consume appearance on update flags1. Do not apply the equipped-form update-bit rule to this branch.",
+      "limits": "An existing actor suppression condition skips the appearance branch. Its broader lifecycle meaning remains unqualified."
+    },
+    {
+      "name": "same_state_resource_bridge",
+      "contract": "The captured packet state feeds authored init dispatch and original resource dispatch without replacing the published appearance.",
+      "outputs": [
+        "Original receive publishes category seven, base zero, and appearance1977.",
+        "The installed init command selects base1976 and preserves appearance1977.",
+        "Original resource dispatch requests file52271, then file52272.",
+        "Skeleton registration receives file52271. Mesh registration receives hh_b, hh_h, and hh_1 from file52272."
+      ],
+      "limits": "The harness invokes the boundaries explicitly. Automatic scheduler cadence and dirty-state consumption remain unqualified.",
+      "ownership": "The base and appearance remain separate source roles. No previous-file heuristic is involved."
+    }
+  ],
+  "architecture_addendum": {
+    "admission": "Preserve the qualified semantic appearance category through the resolver boundary. This contract does not prescribe a new wire enum variant.",
+    "contract": "Represent an appearance source with authored base selection. Do not identify this route using PUP job or model1977 alone.",
+    "publication_gate": "Capture Kuluu received typed appearance and its discriminator/model correlation before changing resolver admission.",
+    "ownership": "DatOverlayPlugin remains the resource-composition owner. Protocol and session publication should preserve the form that the resolver needs.",
+    "ordering": "Use the parent specification for initialization, distinct source ownership, and stale-result rejection.",
+    "variant_limit": "This establishes one received split-source form. It does not establish a multipart automaton frame/head wire payload."
+  },
+  "reason_classes": [
+    {
+      "class": "needs-fix",
+      "difference": "Kuluu drops the recorded mesh-only DAT. The actual reference discriminator selects the qualified split-source route."
+    },
+    {
+      "class": "needs-fix",
+      "difference": "Current renderer publication loses the original appearance category. Its event-only category map does not supply the actor resolver."
+    },
+    {
+      "class": "undecided",
+      "difference": "Kuluu received typed appearance and end-to-end actor publication remain pending."
+    },
+    {
+      "class": "undecided",
+      "difference": "Other appearance kinds, alternate frames, full scheduler behavior, lifecycle cleanup, and paired pose remain outside this addendum."
+    }
+  ],
+  "acceptance_effect": "The reference packet-to-category mapping gap is resolved for this captured Mk.IV form. No Bead behavior acceptance is closed.",
+  "remaining_checks": [
+    "Kuluu received typed appearance and discriminator preservation.",
+    "Rendered self and other Automaton models and nameplates.",
+    "Idle/movement pose and actual initialization cadence.",
+    "Deactivate, replacement, zone/disconnect, and resource cleanup.",
+    "Alternate frame/head forms and special actor overrides."
+  ],
+  "kuluu_publication_audit": {
+    "scope": "Read-only source audit, separate from original behavioral evidence. No production source changed.",
+    "head": "94eb8d60ed5ffb289c8616a79550a428eb193fbf",
+    "finding": "The existing category helper retains discriminator6 to category7 for event execution. That category does not reach current model rendering.",
+    "event_route": [
+      "ffxi-proto/src/decode/entity.rs:636 LookData::retail_type calls retail_type_of_look_size; the latter maps low bits6 to7.",
+      "kuluu-session/src/session/event_transport.rs:364 forwards that type to EventDialogController::note_entity_type.",
+      "kuluu-session/src/event_dialog.rs:1051 stores it under entity ID and target index. The event runner receives this map at lines453 and877."
+    ],
+    "render_route": [
+      "ffxi-proto/src/decode/entity.rs:580 decode_char_npc folds exact words0,5,6 into Standard with only modelid.",
+      "kuluu-session/src/session/mod.rs:1653 decodes look. EntityUpserted at line1721 publishes that value without a separate original category.",
+      "kuluu-session/src/state.rs:155 Entity has no original category field. Its merge at line2120 preserves the latest available look.",
+      "kuluu-session/src/wire_translate.rs:760 look_to_wire maps Standard to modelid only. entity_to_wire at line838 publishes that look.",
+      "kuluu-snapshot/src/lib.rs:299 EntityLook::Standard contains only modelid. Snapshot Entity at line478 has no separate original category.",
+      "kuluu-render/src/scene.rs:1060 sync_entity_looks_system inserts LookComp from the snapshot look.",
+      "kuluu-render/src/look_resolver.rs:241 dispatch_look_driven_models reads LookComp. Its Standard branch at line380 selects one NPC DAT from modelid."
+    ],
+    "implication": "Reuse or extend the existing semantic category contract into rendering. Job, pet classification, or model ID alone cannot recover the original appearance form.",
+    "runtime_limit": "This source audit does not establish the pending relay executable identity or its received publication.",
+    "file_sha256": {
+      "ffxi-proto/src/decode/entity.rs": "0d3fd36fa4d6c668fac768b90e6d2b9cf4217f7c206c2d2f36c57cd2b59eaf6b",
+      "kuluu-session/src/session/event_transport.rs": "7d984ce27422015cba6753053c9661a8fa1f07040a6f3eae22735e018d996d3f",
+      "kuluu-session/src/event_dialog.rs": "e5130d40c71a2b34e3a742b6b02ee86da314a327504db51e7294bb90b40822cd",
+      "kuluu-session/src/session/mod.rs": "b2e00505b1f35a6bf76460c082a8040a9c71efcfa57c08c9ba48b45e9352030c",
+      "kuluu-session/src/state.rs": "2f0213c4710f992bcacaf15272bba773d514f8f37a1a2806fcac30b8d500c25e",
+      "kuluu-session/src/wire_translate.rs": "7ffe10ff2a5c9194cae6b5b88584657e52a90a39c06fb43d90f7b49cd33eb1d2",
+      "kuluu-snapshot/src/lib.rs": "c727e77d1d5be216e1a6a76367070b2b121b434ce5decc095a93d825521c8358",
+      "kuluu-render/src/scene.rs": "7df7e02f3b83e2d92bda036f545081ff80e3e435390581e8deae48ea05cb7829",
+      "kuluu-render/src/look_resolver.rs": "7008386361893010cf535d0e011fe4fb20dc1f18f3a8d1599d3ba1470fd1aa9c"
+    }
+  }
+}

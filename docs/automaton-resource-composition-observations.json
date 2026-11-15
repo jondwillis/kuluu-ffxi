@@ -256,5 +256,7 @@
     "Full scheduler timing and dirty-state consumption between the qualified boundaries.",
     "Complete resource-manager ownership, source reclamation, model leaf construction, and rendered visibility.",
     "Original complete actor teardown and live server cleanup."
-  ]
+  ],
+  "received_appearance_addendum": "docs/automaton-received-appearance-observations.json",
+  "addendum_scope": "The new addendum resolves captured reference discriminator6 to category seven. Earlier missing-reference-publication statements describe the preceding evidence boundary."
 }
