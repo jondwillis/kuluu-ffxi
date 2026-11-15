@@ -11,6 +11,7 @@ pub mod command_feedback;
 pub mod command_surface;
 pub mod cutscene_motion_done;
 pub mod debug_heights;
+mod dev_event_release;
 pub mod dev_diagnostics;
 pub mod diagnostics_plugins;
 pub mod engage;
@@ -45,6 +46,9 @@ mod world_plugins;
 pub mod zone_transition;
 
 use std::sync::Arc;
+
+use dev_event_release::event_end_policy;
+pub use dev_event_release::{DevEventRelease, DevEventReleasePlugin};
 
 use anyhow::Result;
 use bevy::log::LogPlugin;
@@ -1136,29 +1140,6 @@ mod dat_root_wiring_tests {
 }
 
 #[cfg(test)]
-mod dev_event_release_tests {
-    use super::{event_end_policy, DevEventRelease, DevEventReleasePlugin};
-    use bevy::prelude::*;
-    use kuluu_session::session::EventEndPolicy;
-
-    fn policy(app: &App) -> EventEndPolicy {
-        event_end_policy(app.world().contains_resource::<DevEventRelease>())
-    }
-
-    #[test]
-    fn without_the_plugin_only_the_player_ends_events() {
-        assert_eq!(policy(&App::new()), EventEndPolicy::PlayerDriven);
-    }
-
-    #[test]
-    fn the_plugin_selects_the_developer_release() {
-        let mut app = App::new();
-        app.add_plugins(DevEventReleasePlugin);
-        assert_eq!(policy(&app), EventEndPolicy::PlayerDrivenWithDevRelease);
-    }
-}
-
-#[cfg(test)]
 mod zone_teardown_tests {
     use super::{despawn_ingame_entities, InGameEntity};
     use bevy::ecs::system::RunSystemOnce;
@@ -1389,31 +1370,6 @@ mod zone_teardown_tests {
             0,
             "already-freed children must not reach the bevy_ecs error handler"
         );
-    }
-}
-
-/// Marks the developer event release as selected for sessions this app opens.
-#[derive(Resource, Debug, Default)]
-pub struct DevEventRelease;
-
-/// Lets a grace timer or walking away end a server event the client left
-/// open, with a client line for each. The reference has no such release: it
-/// keeps the event open with no log line (kuluu-next-t6c4.1). So the baseline
-/// profile omits this plugin. It applies to sessions opened after it is added.
-pub struct DevEventReleasePlugin;
-
-impl Plugin for DevEventReleasePlugin {
-    fn build(&self, app: &mut App) {
-        app.init_resource::<DevEventRelease>();
-    }
-}
-
-fn event_end_policy(dev_event_release: bool) -> kuluu_session::session::EventEndPolicy {
-    use kuluu_session::session::EventEndPolicy;
-    if dev_event_release {
-        EventEndPolicy::PlayerDrivenWithDevRelease
-    } else {
-        EventEndPolicy::PlayerDriven
     }
 }
 
