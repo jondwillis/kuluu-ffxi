@@ -17,13 +17,13 @@
   "source_manifest": "artifacts/item-next-dd85/frozen-source-after-visibility.json",
   "canonical_reference": "docs/item-use-precision-observations.json",
   "method": {
-    "sample_bounds": "Each native sample uses [real_clock_update_unix_seconds, extraction_unix_seconds]. A transition spans the last negative or ambiguous sample lower bound through the first clear positive sample upper bound.",
+    "sample_bounds": "Each Kuluu sample uses [real_clock_update_unix_seconds, extraction_unix_seconds]. A transition spans the last negative or ambiguous sample lower bound through the first clear positive sample upper bound.",
     "anchor": "Actual decoded BATTLE2 Finish header log, joined to raw publication and unique ECS consumption. This is a client receipt-processing timestamp, not wire arrival.",
     "sensitivity": "Also expand relative bounds over decoded Finish through ECS consumption. This is a sensitivity check, not a measured wire-receipt interval.",
     "strict_pass": "For corresponding reference interval[Rlo,Rhi] and Kuluu interval[Klo,Khi], pass only if max(abs(Klo-Rhi),abs(Khi-Rlo))<=0.2.",
-    "robust_fail": "The minimum possible distance between the native and canonical reference intervals exceeds0.2, including the decoded-to-ECS sensitivity.",
+    "robust_fail": "The minimum possible distance between the Kuluu and canonical reference intervals exceeds0.2, including the decoded-to-ECS sensitivity.",
     "ambiguous": "Numeric uncertainty can include passing and failing differences, or inspected source frames leave the named landmark correspondence unresolved.",
-    "pixel_inspection": "Native crops retain original source pixels without rescaling. Full PNGs checked for selected hand, arm-return and tail boundaries. Canonical reference endpoint crops and nearby straightening frames were inspected.",
+    "pixel_inspection": "Kuluu crops retain original source pixels without rescaling. Full PNGs checked for selected hand, arm-return and tail boundaries. Canonical reference endpoint crops and nearby straightening frames were inspected.",
     "tolerance_seconds": 0.2
   },
   "trials": {
@@ -403,6 +403,6 @@
     "Only the Potion hand milestone passes. Full item parity remains open.",
     "Source-frame metadata narrows uncertainty without proving rendered correctness.",
     "The first remote Potion capture ended before its action. It is nonacceptance evidence.",
-    "The native gun command deadline expired before any input. The paired gun join remains open."
+    "The Kuluu gun command deadline expired before any input. The paired gun join remains open."
   ]
 }
