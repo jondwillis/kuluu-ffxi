@@ -1,0 +1,30 @@
+{
+  "scope": "Nat9 verification cleanup; item and gun hand fidelity remain open",
+  "candidate_binary_sha256": "ea36607b086e8c599dfb0c934f4eaa736a2b88671bad9626ab872bbc47d624bb",
+  "solo_gun": {
+    "outcome": "No input sent. Watcher failed before Trial construction with KeyError y.",
+    "cause": "Observer marker uses y_horizontal, while the watcher expected y.",
+    "evidence": "artifacts/ranged-pair-alt-dd85/native-solo.armed",
+    "acceptance": false
+  },
+  "clock": {
+    "command": "!addtime 0",
+    "subsequent_command": "!time",
+    "readback": "Vana'diel: 1516/11/27, Lightsday, 3:48 (Midnight, 326 days into the year)",
+    "lease_released": true,
+    "scope": "Fresh server chat readback, not local HUD resynchronization."
+  },
+  "cleanup": {
+    "normal_exit_code": 0,
+    "owned_pid": 47084,
+    "owned_pid_absent": true,
+    "account_offline": true,
+    "account_id": 1007,
+    "character_id": 10,
+    "all31_exact_restored": true,
+    "restoration": "artifacts/ranged-dd85/nat9-restore/restoration.json",
+    "restore_operations": 26,
+    "permissions_unchanged": true
+  },
+  "remaining": "Item timing has failed or ambiguous phases. Gun hand motion is unverified. No acceptance is closed by cleanup."
+}
