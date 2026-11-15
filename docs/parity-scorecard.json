@@ -3872,9 +3872,17 @@
    "scenario": "Mog House 2F room and the Change floors action",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.24",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/mf1.png",
-   "reason": "Neither client has a Change floors Moogle row and the house has no stairs entity; the floor-change trigger (zone-line or stair object) was not found. Unblock: read the 2F transfer packet in the reference or find the stair trigger position.",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/mh2.png, pairs/mh3.png, pairs/mh4.png + notes.md",
+   "reason": "2F already unlocked (mhflag 167). Walking into the 1F front door (0, -7.8) for 3.7 s, sideways moves and Enter there opened no exit or floor menu in either client; moghouse.lua tracks 2F use with flag 0x40 but the client-side trigger was not found. Unblock: find the door exit trigger (zone line region or a door object) in the reference, e.g. by reading the reference's MH zone line data."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Area line on Mog House entry from town ('=== Area: Mog House 1F ===')",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.7",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/mh2.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints '=== Area: Mog House 1F ===' on entering from town; Kuluu prints '=== Area: Southern San d'Oria ===' again."
   },
   {
    "family": "help-desk",
@@ -5260,12 +5268,12 @@
   },
   {
    "family": "vendor",
-   "scenario": "Limited-stock merchandise rows",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.28",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/gs2.png",
-   "reason": "The Selbina shop has no limited-stock rows; needs a shop with stock-limited goods.",
-   "identity": "november"
+   "scenario": "Limited-stock merchandise rows (guild shop: sold-out rows dim, count / stock control)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.28.1",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/gs1.png, ref2/gs2.png, ref2/gs4.png + notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference guild merchant Kueh Igunahmori opens Buy/Sell; Guild Shop list dims sold-out rows and the quantity control shows '1 / 2'; Kuluu prints the greeting and opens no menu (16:42 build 27a2f450806fcb38)."
   },
   {
    "family": "world-render",
@@ -5904,11 +5912,10 @@
   {
    "family": "transport",
    "scenario": "Chocobo riding movement speed",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + notes.md",
-   "reason": "Hold-time measurements 24.1/10.1/27.8 vs 19.9/7.6/26.9 units were inconsistent (harness latency, terrain); needs a straight flat run with timed position logs.",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w10/ride-traces.jsonl + pairs/cb1.png + notes.md",
+   "reason": "Mounted ('!chocobo'), W held, positions polled every 0.25-0.3 s over 5 s in West Ronfaure: steady-window mean 7.97 and 7.97 u/s (reference) vs 7.97 and 7.84 u/s (Kuluu 16:42 build 27a2f450806fcb38), two runs."
   },
   {
    "family": "audio",
@@ -6114,11 +6121,11 @@
   {
    "family": "crafting",
    "scenario": "Synthesis > History: repeat a past synthesis",
-   "status": "unverified",
+   "status": "missing",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/sy3.png",
-   "reason": "Reference history empty for the fresh character; needs a completed synthesis first; Kuluu has no Synthesis menu at all.",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w10/ref2/h3.png, ref2/h6.png, ref2/h7.png, artifacts/parity-survey-61fc/w10/pairs/kc4.png + notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference History lists the past recipe, marks missing ingredients with a red X, fills the grid on Enter and synthesizes from OK; Kuluu dims Commands > Synthesis (16:42 build 27a2f450806fcb38)."
   },
   {
    "family": "craft",
@@ -8326,12 +8333,29 @@
   },
   {
    "family": "world-render",
-   "scenario": "Fort Ghelsba lift lever (lower, id 17354999): pull and ride",
+   "scenario": "Fort Ghelsba lift: deck position at rest and after a lever pull",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.5",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/lift-seq.png, pairs/lf0.png, pairs/lv10.png, pairs/lv13.png + notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the deck at the opposite end: empty pit when the reference shows the deck at the bottom, and the deck when the reference shows it gone (16:42 build 27a2f450806fcb38)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Fort Ghelsba lift lever: Enter pulls it directly",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.2",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/lv10.png, pairs/lv12.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference pulls the lever on Enter; Kuluu opens a one-row 'Open' menu first."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Fort Ghelsba lift: ride on the deck",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.31",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + lift-17354999.json",
-   "reason": "Pulling the lever at -0.65,-29,100.4 (141) in both clients produced no height change at the lever; the platform position/boarding spot was not identified. Davoi lever (_451/_452) not located (no npc_list rows).",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w10/lift1.json, lift2.json + notes.md",
+   "reason": "Standing at the deck NPC position (0.86 -28 98.0) neither client carried the player (height -28.0 for 25 s after each pull; the reference drew its character in the air). The boarding spot that makes the client ride was not found; Davoi lifts not tried (time)."
   },
   {
    "family": "menus-level-2",
@@ -8559,15 +8583,37 @@
   },
   {
    "family": "status",
-   "scenario": "Master Levels and Trust Ascension pages with the unlocks",
-   "status": "unverified",
+   "scenario": "Status > Trust Ascension row without the unlock: Enter opens nothing",
+   "status": "matched",
    "bead": "kuluu-next-g7j8.11",
-   "evidence": "blocked: the local LSB server has no master level data (2026-11-14)",
-   "observation": {
-    "class": "blocked-server",
-    "recipe": "Master Levels and Trust Ascension: no master level command or data in data/experience.yaml; only !masterjob (job master display). Trust Ascension also absent."
-   },
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/tb4.png, pairs/tb5.png + notes.md",
+   "reason": "Enter on the dim last Status row opens no page in either client (Kuluu 16:42 build 27a2f450806fcb38)."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension row help line",
+   "status": "different",
+   "bead": "kuluu-next-g7j8.11",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/tb4.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference 'View Faith Points and change Celestite for each alter ego type.'; Kuluu keeps the October label 'Alter Ego Points' and its old help line."
+  },
+  {
+   "family": "status",
+   "scenario": "Status list: Magic Skl. enabled for a WAR main with a magic support job",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.23.2",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/tb4.png",
+   "reason_class": "needs-fix",
+   "reason": "WAR99/WHM49: reference draws Magic Skl. enabled, Kuluu dims it (main-job-only rule)."
+  },
+  {
+   "family": "status",
+   "scenario": "Master Levels and Trust Ascension pages with the unlocks",
+   "status": "excluded",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "artifacts/parity-survey-61fc/w10/notes.md + artifacts/parity-survey-61fc/w7/notes.md",
+   "reason": "The trial server has no master level data or Trust Ascension unlock (no storage, no command); tracked by kuluu-next-f6s0.27.2 until an observable source exists."
   },
   {
    "family": "status",
@@ -8643,13 +8689,29 @@
   },
   {
    "family": "status",
-   "scenario": "Move while bound, asleep or petrified: position held",
-   "status": "different",
+   "scenario": "Move while bound or petrified: position held",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.4",
-   "evidence": "ref-sh107/nat-sh106 traces: reference 0.00 for bind and petrification; Kuluu 0.25 and 7.6; sleep not driven",
+   "evidence": "artifacts/parity-survey-61fc/w10/lock-traces.jsonl + notes.md",
+   "reason": "Both 0.00 yalms in three runs each (Kuluu 16:42 build 27a2f450806fcb38, contains 061216be plus implement WIP)."
+  },
+  {
+   "family": "status",
+   "scenario": "Move while asleep: position held",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.35.7",
+   "evidence": "artifacts/parity-survey-61fc/w10/lock-traces.jsonl + pairs/sl1.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu does not lock movement for petrification; no deliberate choice is recorded.",
-   "identity": "november"
+   "reason": "Reference holds at 0.00 under sleep; Kuluu moves 7.5 yalms (three runs)."
+  },
+  {
+   "family": "status",
+   "scenario": "Turn in place while bound (body turns; no turn under sleep, petrification, stun or terror)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.35.7",
+   "evidence": "artifacts/parity-survey-61fc/w10/turn-traces.jsonl",
+   "reason_class": "needs-fix",
+   "reason": "Reference turns the body under bind only; Kuluu does not turn under bind and turns and moves under sleep."
   },
   {
    "family": "status",
@@ -8798,12 +8860,10 @@
   {
    "family": "combat",
    "scenario": "Charm success and failure",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3.1",
-   "evidence": "ref-sh87/nat-sh87: success lines match, pet name and owner line differ; failure not driven",
-   "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.22.3.1 records it as a defect: Charmed pet: keep the display name ('Forest Hare', not 'Forest_Hare') and show the....",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/ch6.png, pairs/ch7.png, pairs/rf2-log.png + notes.md",
+   "reason": "Own success and own failure text identical in both clients: '<name> uses Charm.' then 'The Forest Hare is now under <name>'s control.' or '<name> fails to charm the Forest Hare.' Line colour difference belongs to kuluu-next-ynvc."
   },
   {
    "family": "targeting",
@@ -9279,10 +9339,28 @@
   {
    "family": "npc",
    "scenario": "Treasure coffer with a key: trade and result lines",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.40",
-   "evidence": "artifacts/parity-survey-61fc/w5/notes.md",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/tr10.png, pairs/ke8.png + notes.md",
+   "reason": "Same UI route (Commands > Trade, key, OK) in both; both print 'You unlock the chest!' then the obtain line (reference item, Kuluu gil: server random). Kuluu 16:42 build 27a2f450806fcb38."
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC Trade window: item list keeps its position after placing an item",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.40.1",
+   "evidence": "artifacts/parity-survey-61fc/w10/ref1/tr7.png, pairs/ke6.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the list at the placed key and marks it red; Kuluu scrolls the list back to the top."
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC Trade window: OK returns to the world with no menu open",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.40.1",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/tr10.png, pairs/ke8.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference closes all menus after the trade; Kuluu returns to the Commands menu with Trade focused."
   },
   {
    "family": "jobs",
@@ -10542,12 +10620,10 @@
   {
    "family": "pets",
    "scenario": "Charmed pet: Target box owner line",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3.1",
-   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/ch6.png, pairs/ch7.png, pairs/rt-boxes.png + notes.md",
+   "reason": "Own charmed pet: two-line Target box 'Forest Hare' / '(owner)' in both (Kuluu 16:42 build 27a2f450806fcb38 with implement WIP). Another player's pet cannot be Tab-targeted in either client."
   },
   {
    "family": "pets",
@@ -10615,12 +10691,10 @@
   {
    "family": "pets",
    "scenario": "Charmed pet keeps its display name in the nameplate and Target box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3.1",
-   "evidence": "user report 2026-11-14; ref-sh87/nat-sh87 pairs/bst-a.png, bst-d.png, bst-f.png",
-   "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.22.3.1 records it as a defect: Charmed pet: keep the display name ('Forest Hare', not 'Forest_Hare') and show the....",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/ch7.png, pairs/ch6.png + notes.md",
+   "reason": "After Charm both show 'Forest Hare' (space) in nameplate and Target box; pet plate style is tracked by kuluu-next-f6s0.22.3.2."
   },
   {
    "family": "trust",
@@ -10857,23 +10931,28 @@
   },
   {
    "family": "combat",
-   "scenario": "/attack on a distant target engages and prints the out-of-range line",
-   "status": "different",
+   "scenario": "/attack on a distant target engages (stance, Locked tag, gauge)",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.6",
-   "evidence": "ref-sh97/nat-sh97 pairs/eg-b.png, eg-c.jpg",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/eb2.png, pairs/ec1.png + notes.md",
+   "reason": "Same Carrion Worm at about 14 yalms: both engage at once with engaged stance, orange frame, Locked tag and gauge (Kuluu 16:42 build 27a2f450806fcb38). Kuluu's extra Engaged row belongs to kuluu-next-8gw8."
+  },
+  {
+   "family": "combat",
+   "scenario": "/attack on a distant target: out-of-range log line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.12",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/eb2.png + nat1/client.log + notes.md",
    "reason_class": "needs-fix",
-   "reason": "Kuluu does nothing at about 15 yalms; no deliberate choice is recorded.",
-   "identity": "november"
+   "reason": "Reference got 'Unable to see' then 'The Carrion Worm is out of range.' twice; Kuluu received and printed only 'Unable to see the Carrion Worm.' (server facing check, likely Kuluu's reported heading)."
   },
   {
    "family": "combat",
    "scenario": "Another player's engaged stance at a distance from the mob",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.6",
-   "evidence": "ref-sh99/nat-sh98 pairs/eg-d.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the engaged player idle; no deliberate choice is recorded.",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/eb2-stance.png + notes.md",
+   "reason": "Both clients draw the other player in the engaged stance while both are engaged 14 yalms from the worm."
   },
   {
    "family": "targeting",
@@ -10959,12 +11038,10 @@
   {
    "family": "status",
    "scenario": "Move while stunned or terrorised: position held",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.4",
-   "evidence": "ref-sh107/nat-sh106 traces: reference 0.00; Kuluu 7.5 (stun) and 0.56 (terror)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu does not lock movement for stun; no deliberate choice is recorded.",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w10/lock-traces.jsonl + notes.md",
+   "reason": "Both 0.00 yalms in three runs each; free running 7.5-7.6 in both (Kuluu 16:42 build 27a2f450806fcb38)."
   },
   {
    "family": "status",
@@ -10988,10 +11065,9 @@
    "scenario": "Clock position label in Garlaige Citadel (multi-map dungeon)",
    "status": "different",
    "bead": "kuluu-next-y646",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/cf1.png",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/gc1.png + pairs/gc1-clock.png",
    "reason_class": "needs-fix",
-   "reason": "Reference (G-6), Kuluu 2b6df695 (J-7) at the same position; recheck with the f745119a build.",
-   "identity": "november"
+   "reason": "Rechecked with the 16:42 build (27a2f450806fcb38, contains f745119a): reference (G-6), Kuluu still (J-7) at the Treasure Coffer -127.756 0 379.906."
   }
  ]
 }
