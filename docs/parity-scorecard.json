@@ -2576,13 +2576,28 @@
   },
   {
    "family": "pets",
-   "scenario": "Pet Stay/Heel and /pet commands",
-   "status": "unverified",
+   "scenario": "/pet \"Heel\" <me> and /pet \"Stay\" <me> typed: 'uses Heel.'/'uses Stay.' lines",
+   "status": "missing",
    "bead": "kuluu-next-1yjl.11",
-   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-pk02n.png",
    "reason_class": "needs-fix",
-   "reason": "Not driven before the session limit; Kuluu /pet is unsupported (kuluu-next-1yjl.11); needs a BST pet trial with /pet \"Heel\".",
-   "identity": "november"
+   "reason": "Kuluu prints '/pet: not supported yet' and sends nothing."
+  },
+  {
+   "family": "pets",
+   "scenario": "Abilities > Pet Command list (Spur, Run Wild, Fight, Heel, Leave, Sic, Stay, Snarl), help texts, Stay/Heel via target selection",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.29.28",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-pk00.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu dims the root Abilities row for BST, so no Pet Command route exists."
+  },
+  {
+   "family": "pets",
+   "scenario": "Other player's charmed pet seen in log ('<name> uses Charm. The Forest Hare is now under <name>'s control.')",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md"
   },
   {
    "family": "pets",
@@ -2613,28 +2628,111 @@
    "identity": "november"
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Level Sync in effect: log lines, status icon, restricted equipment",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.26",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party; server did not accept the request",
-   "observation": {
-    "class": "ready",
-    "recipe": "Level Sync: !setplayerlevel Surveynat 50 (setplayerlevel.lua, '(player) <level>'); party up; use the party menu Level Sync; compare log lines, status icon, restricted equipment."
-   },
-   "identity": "november"
+   "family": "party",
+   "scenario": "Level Sync in effect: the three restriction log lines (text and colour)",
+   "status": "different",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/wr01.png",
+   "reason_class": "needs-fix",
+   "reason": "Same text; reference draws the mode-121 restriction lines yellow and the mode-191 wear-off line white, Kuluu the reverse."
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Alliance formation and alliance party lists",
+   "family": "party",
+   "scenario": "Level Sync status icon in the own status row",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/lv23.png"
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync marker replaces the new-player icon on synced members' nameplates",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.26.2",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/lv23.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the '?' marker."
+  },
+  {
+   "family": "party",
+   "scenario": "Equipment status block of a synced member shows the restricted level in blue ('Lv50 Scholar')",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.26.2",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-lv24n.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows 'SCH50 / WHM25' in white."
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync off: 30-second warning lines (text and colour) and the wear-off line text",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-lv17n.png"
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync restricted equipment (gear above the cap adjusted)",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.26",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party; needs a third account",
-   "observation": {
-    "class": "needs-third-account",
-    "recipe": "Alliance formation needs two party leaders each with a party: at least 3 to 4 accounts; only 2 are available."
-   },
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Fixture gear is Lv50 or lower, so nothing changed in either client; needs a Lv51+ item equipped before sync (!additem)."
+  },
+  {
+   "family": "commands",
+   "scenario": "/anon toggle line 'Your character information is now shown.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-an02n.png"
+  },
+  {
+   "family": "party",
+   "scenario": "Alliance formation by '/acmd add' and '/join' between two two-member parties",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/al11.png"
+  },
+  {
+   "family": "party",
+   "scenario": "Alliance party list window: untitled six-row window, same rows as the party window",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-al11n.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu titles it 'Party B', adds 'New' labels, green bars and a red leader tint, and stacks it above the party window."
+  },
+  {
+   "family": "party",
+   "scenario": "Party Leader menu 'Alliance' row enabled ('Form an alliance with another party.')",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-al15n.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu greys the row."
+  },
+  {
+   "family": "commands",
+   "scenario": "/acmd add <name> from Kuluu",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-al13n.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '/alliancecmd: not supported yet'."
+  },
+  {
+   "family": "party",
+   "scenario": "'/acmd breakup' dissolves the alliance and removes the list",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/al12.png"
+  },
+  {
+   "family": "party",
+   "scenario": "Alliance invite prompt text shown to the invited leader",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Only Kuluu was invited ('Surveytwor invites you to join a party.'); the reference invitee needs another reference client or a Kuluu /acmd sender."
   },
   {
    "family": "instances",
@@ -2656,15 +2754,47 @@
    "identity": "november"
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Linkshell with a pearl",
-   "status": "unverified",
+   "family": "communication",
+   "scenario": "Linkshell with a pearl: /l chat delivered both ways between two members",
+   "status": "matched",
    "bead": "kuluu-next-ww3q",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "!givels <player> <name> (givels.lua exists) to give a linkshell pearl; equip the pearl; /l chat. See fixture-linkshell-20261112.json."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-ls05r.png"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell chat line slot prefix '[1]<Name> text' (own and received)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.60",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-ls01.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '<Name> text' without the '[1]' slot prefix."
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell message shown at zone-in ('[1]< Surveyls: Surveyref >' plus dated text)",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.60",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/p00.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu does not decode the linkshell message packet and prints nothing."
+  },
+  {
+   "family": "communication",
+   "scenario": "/lsmes with a shell equipped reprints the linkshell message",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-ls06n.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '/linkshellmes: not supported yet'."
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List with several members: '[ / ]' job column, italic names, zone column (blank for own zone)",
+   "status": "missing",
+   "bead": "kuluu-next-mwmc.3",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref1/ls13.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu's root Linkshell row is dim, so no Link List exists."
   },
   {
    "family": "combat",
@@ -4690,15 +4820,95 @@
    "identity": "november"
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Airship and ferry: full voyage, boarding NPCs and arrival",
-   "status": "unverified",
+   "family": "transport",
+   "scenario": "Ferry boarding announcements: 'ready to board' and 'All aboard!' lines",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.12",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref3/chk4.png; nat2/dw25.png; nat2/events.jsonl; ref4 and nat3 Mhaura lines (notes.md)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints the announcements without the 'Humilitie : ' speaker name."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry timekeeper dialogue (Humilitie)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md row 512",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows an unresolved '[minute/minutes]' token and no continue prompt."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry ticket key item obtained line",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.1",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md row 512",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'Ferry Ticket' (reference 'Ferry ticket') and before the GM echo line."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry docks at Selbina and boarding area starts the departure into the ship zone",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 246; Port Jeuno Departures door; airship zones: 223 San d'Oria, 224 Bastok, 225 Windurst, 226 Kazham; also Selbina 248 to Mhaura 249 ferry (220/221). Full voyage observation time dominated by transport schedule."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/fe11.png; pairs/dw-ref3.png; pairs/dw-nat2.png"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry departure cutscene",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.11",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/dw-ref3.png; pairs/dw-nat2.png; nat2/dw27.png; pairs/md-ref4.png; pairs/md-nat3.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws player characters and nameplates, omits the opening black fade and lacks the close ship shots (Selbina and Mhaura departures)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ship cabin zone-in camera and download bar after departure",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref3/dw38.png; nat2/dw38.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu camera is not behind the character and the download bar is drawn bottom right on black (faa5)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ship deck during the voyage: deck, rail, weather and sky",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/v1.png"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry arrival moves the player to Mhaura",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "DB chars 11 and 12 pos_zone 249 prevzone 221 after the crossing; nat2/events.jsonl"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry arrival docking line count (Mhaura and Selbina)",
+   "status": "different",
+   "bead": "kuluu-next-0qi7",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/ar25.png; nat2/events.jsonl; nat3/events.jsonl",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints the docking line twice on both arrivals; the reference shows it once."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry arrival cutscene at Selbina",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.11",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/ar-ref4.png; pairs/ar-nat3.png; pairs/ar2-ref4.png; pairs/ar2-nat3.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu uses raised camera shots instead of the water-level docking shots and returns control about 12 s earlier."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry arrival moves the player to Selbina",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref4/ar25-state.json; pairs/ar25.png"
   },
   {
    "family": "movement",
@@ -8534,12 +8744,11 @@
   {
    "family": "targeting",
    "scenario": "Tab skips mobs claimed by a non-party player",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-f6s0.36.1",
-   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/w6/nat2/tb11.png",
    "reason_class": "needs-fix",
-   "reason": "Reference skip observed; Kuluu side not driven before the session limit; acceptance check 4 of kuluu-next-f6s0.36.1.",
-   "identity": "november"
+   "reason": "Kuluu's first Tab selected the worm claimed by Surveytwor; the reference skips such mobs (w2 trial)."
   },
   {
    "family": "combat",
@@ -8654,13 +8863,30 @@
   },
   {
    "family": "movement",
-   "scenario": "Follow break distance while walking",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.37",
-   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
+   "scenario": "Follow break distance while walking: reference cancels at 32-40 yalms with 'Follow canceled.'",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.2",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md",
    "reason_class": "needs-fix",
-   "reason": "Both characters have the same run speed so the leader cannot outrun the follower; needs a speed fixture (for example Flee on the leader).",
-   "identity": "november"
+   "reason": "Kuluu keeps following to about 65-70 yalms, then stops silently."
+  },
+  {
+   "family": "movement",
+   "scenario": "After a distance break the reference follower keeps auto-running in its last heading",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.2",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref3/fo03.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu stops in place."
+  },
+  {
+   "family": "commands",
+   "scenario": "/follow <t> with a player targeted",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.2",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-fk01.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '...A command error occurred.'; the reference follows."
   },
   {
    "family": "items",
@@ -9840,15 +10066,44 @@
   },
   {
    "family": "communication",
-   "scenario": "Search comment editing, seek-party flag, mentor and new-player icons",
+   "scenario": "New-player '?' icon before own and other players' names",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/np01.png"
+  },
+  {
+   "family": "communication",
+   "scenario": "Another player's seek-party flag: green seek icon and pale name on the nameplate",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7",
+   "evidence": "artifacts/parity-survey-61fc/w6/nat1/sk02n.png"
+  },
+  {
+   "family": "party-menu",
+   "scenario": "Party > Seek Party toggles own seek flag (row 1 becomes 'Play Solo', icon changes)",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.51",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-sk05n.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '[menu] Seek Party — not implemented'."
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Edit Comment: genre list, subtype list, 3x40 comment box, Escape stores the comment",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.62",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref1/sc05.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '[menu] Edit Comment — not implemented'."
+  },
+  {
+   "family": "communication",
+   "scenario": "Mentor icon after the mentor flag is unlocked",
    "status": "unverified",
    "bead": "kuluu-next-zdd.7",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "Search comment editing: /seek and Config > Search comment; mentor: !setmentor 2 (setmentor.lua '<mode> (player)'); new-player icon not confirmed."
-   },
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "!setmentor 1 ran (chars.mentor) but no client showed a mentor icon and the reference Party menu has no Mentor toggle; the client-side toggle route (likely Help Desk mentor settings, kuluu-next-p67v) is not yet found."
   },
   {
    "family": "audio",
@@ -10331,13 +10586,12 @@
   },
   {
    "family": "pets",
-   "scenario": "Another player's pet in combat shown orange in the reference",
+   "scenario": "Another player's charmed pet in combat: reference draws its name pale blue (195,255,255), not orange",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.36.1",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/ch-05.png",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-po01r.png",
    "reason_class": "needs-fix",
-   "reason": "One sample only (pet fighting); likely the claim colour class; re-check under kuluu-next-f6s0.36.1.",
-   "identity": "november"
+   "reason": "Reference observed: Surveytwon's hare fighting a worm stays pale blue (the orange in w2 ch-05 is not confirmed). Kuluu's view of the reference player's fighting pet not yet captured (pending re-trial)."
   },
   {
    "family": "pets",
