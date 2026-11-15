@@ -1979,15 +1979,57 @@
    }
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Records of Eminence progress, completion, rewards and Unity",
+   "family": "roe",
+   "scenario": "Quests window Records of Eminence branch (Current n/30, Objective List, Vana'Bout, Sparks, Deeds, Unity Accolades, Number Completed)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro1.png, artifacts/parity-survey-61fc/w4/pairs/ro2.png, artifacts/parity-survey-61fc/w4/pairs/ro3.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu Commands page 2 shows Quests dimmed."
+  },
+  {
+   "family": "roe",
+   "scenario": "Undertake an objective from Objective List ('You have undertaken First Step Forward.')",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro12.png, artifacts/parity-survey-61fc/w4/pairs/ro13.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference observed; Kuluu has no Objective List."
+  },
+  {
+   "family": "roe",
+   "scenario": "Progress lines ('Records of Eminence: <name>.' / 'Progress: n/m.')",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro6.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'Records of Eminence: <record>.' with an unresolved record name."
+  },
+  {
+   "family": "roe",
+   "scenario": "Completion line ('You have completed the following Records of Eminence objective: <name>.')",
+   "status": "missing",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro15.png, artifacts/parity-survey-61fc/w4/pairs/ro16.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu drops the line."
+  },
+  {
+   "family": "roe",
+   "scenario": "Completion rewards lines (first-time sparks, limit points, bonus item, key item)",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro15.png, artifacts/parity-survey-61fc/w4/pairs/ro16.png",
+   "reason_class": "needs-fix",
+   "reason": "Text matches; Kuluu draws the bonus item name without item colour."
+  },
+  {
+   "family": "roe",
+   "scenario": "Unity: membership, Unity chat and accolade rewards",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.21",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "Open Main Menu > Missions > Records of Eminence (ENABLE_ROE=1); !completerecord <recordID> (completerecord.lua) to finish one; claim reward; Unity via Unity Master NPC (no position in npc yaml, may be unavailable)."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
+   "reason": "Not attempted: needs a Unity join through the Jeuno Unity NPCs after record 5 All for One; time went to breadth. Reference Quests window shows Unity Accolades 0; Kuluu has no window (f6s0.21.1)."
   },
   {
    "family": "unsurveyed",
@@ -2287,15 +2329,21 @@
    }
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Instanced content reachability",
-   "status": "unverified",
+   "family": "instances",
+   "scenario": "Instance entry (!instance 6900, Leujaoam Cleansing): zone load and start lines",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "!instance <instanceId> (instance.lua, loads an instance and moves you); no instance id looked up; observe reachability in both clients."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/in1.png",
+   "reason": "Both load Leujaoam Sanctum; text tokens tracked separately."
+  },
+  {
+   "family": "instances",
+   "scenario": "Assault start lines (mission name, minutes)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/in1.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'Commencing !' and '30 [minute/minutes]'."
   },
   {
    "family": "unsurveyed",
@@ -4168,15 +4216,19 @@
    "reason": "Kuluu prints 'not supported yet'."
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Regional activity, instance entry and PvP registration",
-   "status": "unverified",
+   "family": "instances",
+   "scenario": "Regional activity entry: Abyssea maw warp menu",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "Regional activity, instance entry and PvP registration: Port Jeuno Abyssea Campaign (-55.550,0,-10.500) zone 246; PvP registration not confirmed on LSB."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ab7.png"
+  },
+  {
+   "family": "instances",
+   "scenario": "PvP registration (Ballista, Brenner)",
+   "status": "excluded",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
+   "reason": "No PvP registration NPC scripts on this LSB build. Excluded from the measured set until a server can drive it; tracked by kuluu-next-f6s0.27.2."
   },
   {
    "family": "vendor",
@@ -7730,135 +7782,426 @@
   },
   {
    "family": "jobs",
-   "scenario": "Automaton attachments and Deploy/Retrieve",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!changejob 18 99 (PUP); !addallattachments (addallattachments.lua exists); open Automaton attachment menu; use Deploy and Retrieve."
-   }
+   "scenario": "Puppetmaster: Equipment > Automaton attachment screen",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.57",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p4.png, artifacts/parity-survey-61fc/w4/pairs/p5.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no Master/Automaton choice and no automaton equipment screen."
   },
   {
    "family": "jobs",
-   "scenario": "Phantom Roll: roll number display and Double-Up",
-   "status": "unverified",
+   "scenario": "Puppetmaster: Pet Command (Deploy, Retrieve, Maneuvers) after Activate",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p9.png, artifacts/parity-survey-61fc/w4/pairs/p14.png, artifacts/parity-survey-61fc/w4/pairs/p16.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu Pet Command shows 'No abilities available.'; no pet gauge."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Puppetmaster: automaton model after Activate",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.5",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p9.png, artifacts/parity-survey-61fc/w4/pairs/b26.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws no automaton."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Puppetmaster: Job Abil list order",
+   "status": "different",
+   "bead": "kuluu-next-zdd.57",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p3.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu sorts by level; reference by ability id."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ability recast refusal 'Time left: (h:mm:ss)'",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.4",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p11.png, artifacts/parity-survey-61fc/w4/pairs/b1.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'Time left: ()' without the value and in yellow."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Phantom Roll: rolls grouped under a Phantom Roll submenu in Abilities > Job Abil",
+   "status": "different",
    "bead": "kuluu-next-zdd.29.64",
-   "evidence": "ref-sh105: no rolls are known after !changejob on this server, so the roll display could not be driven; needs a learned-roll fixture",
-   "observation": {
-    "class": "ready",
-    "recipe": "!changejob 17 99 (COR); !additem for a gun and bullets; use a Phantom Roll then Double-Up; read the roll number display."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/r1.png, artifacts/parity-survey-61fc/w4/pairs/r2.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu lists rolls at the top level instead of the Phantom Roll submenu."
   },
   {
    "family": "jobs",
-   "scenario": "Scholar stratagem charges and Arts",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!changejob 20 99 (SCH); use Light/Dark Arts then stratagems; read charge display."
-   }
+   "scenario": "Phantom Roll: roll total, effect and Double-Up log lines",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.64",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/roll3.png, artifacts/parity-survey-61fc/w4/pairs/roll4.png, artifacts/parity-survey-61fc/w4/pairs/roll5.png"
   },
   {
    "family": "jobs",
-   "scenario": "Geomancy luopan and Indi/Geo indicators",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!changejob 21 99 (GEO); !addspell for Indi-Fury (779) and Geo-Fury (809); cast and observe the luopan and indicators."
-   }
+   "scenario": "Phantom Roll: roll status icon with duration label",
+   "status": "different",
+   "bead": "kuluu-next-7m8.9.15.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/roll3.png, artifacts/parity-survey-61fc/w4/pairs/roll5.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the roll icon without the '4m' label."
   },
   {
    "family": "jobs",
-   "scenario": "Rune Fencer runes display",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!changejob 22 99 (RUN); use Ignis or another rune enhancement; observe the rune display."
-   }
+   "scenario": "Typed /ja and /item with game-data names (Corsair's Roll, Corsair Die) and roll names in the log",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.25",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/roll2.png, artifacts/parity-survey-61fc/w4/pairs/roll6.png, artifacts/parity-survey-61fc/w4/pairs/c1.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu rejects /ja \"Corsair's Roll\" and /item \"Corsair Die\" and prints 'Corsairs Roll' (LSB names)."
   },
   {
    "family": "jobs",
-   "scenario": "Ninjutsu tool consumption and Dancer steps",
+   "scenario": "Scholar: Light Arts and stratagem use lines and status icons",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/s1.png",
+   "reason": "Icon duration labels tracked in kuluu-next-7m8.9.15.1."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Scholar: Stratagems submenu in Abilities > Job Abil",
+   "status": "different",
+   "bead": "kuluu-next-zdd.29.64",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/s3.png, artifacts/parity-survey-61fc/w4/pairs/s4.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu lists stratagems at the top level."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Scholar: stratagem Charge and Next rows in the recast box",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.29.65",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/s4.png, artifacts/parity-survey-61fc/w4/pairs/s6.png, artifacts/parity-survey-61fc/w4/pairs/s7.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows only 'Next 0:00'; no Charge row and no countdown after use."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Scholar: Light Arts icon duration label",
+   "status": "different",
+   "bead": "kuluu-next-7m8.9.15.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/s1.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu omits the '1h' label."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Geomancy: Indi status icons (Attack Boost, Colure Active)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g4.png"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Geomancy: Indi aura particles around the caster",
+   "status": "missing",
+   "bead": "kuluu-next-ptu4.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g3.png, artifacts/parity-survey-61fc/w4/pairs/g4.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws no Indi aura."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Geomancy: luopan model and effect",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g6.png, artifacts/parity-survey-61fc/w4/pairs/g7.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws an orange ring and white crescent instead of the luopan glow."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Geomancy: Luopan pet gauge",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g7.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows no pet gauge for the luopan."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Geomancy: spell name form in refusal and cast lines ('Indi-Fury')",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.25",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g1.png, artifacts/parity-survey-61fc/w4/pairs/g2.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'Indi-fury'."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Rune Fencer: rune use log lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/rn1.png"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Rune Fencer: rune status icons",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.3",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/rn1.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws rune icons on opaque black squares and without the '4m' labels."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ninjutsu: Utsusemi consumes one Shihei and gives Copy Image (3)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.25",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/n1.png, artifacts/parity-survey-61fc/w4/pairs/n3.png",
+   "reason": "Shihei 20 -> 19 in both (DB)."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ninjutsu: typed '/ma \"Utsusemi: Ichi\"' and the spell name in the log",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.25",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/n1.png, artifacts/parity-survey-61fc/w4/pairs/n3.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu rejects the colon form and prints 'Utsusemi Ichi'."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ninjutsu: Utsusemi cast effect",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.2",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/n1.png, artifacts/parity-survey-61fc/w4/pairs/n3.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws large white triangle shards."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Dancer steps on an engaged target",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.25",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!changejob 13 99 (NIN), !additem 1161 99 (Uchitake) and 1179 (Shihei); cast Utsusemi: Ichi (spell 338); then !changejob 19 99 (DNC) and Steps."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/d9.png, artifacts/parity-survey-61fc/w4/pairs/d14.png",
+   "reason": "Not completed: GM-pulled Forest Hares wandered out of range before the typed step and died to one auto-attack; Kuluu Tab could not select the hare. Retry with a stationary high-level mob (!spawnmob) and agent engage."
   },
   {
    "family": "content",
-   "scenario": "Battlefield entry: Burning Circle menu, time limit and records",
-   "status": "unverified",
+   "scenario": "Battlefield: Burning Circle talk without an item",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 146 (Balgas Dais, Burning Circle NPCs at (298.9,-124.1,341.3), (-139.0,55.9,-140.7), (21.0,-4.1,59.2), (180.9,-64.1,259.3)); open the menu; time limit and records. Other zones: Horlais Peak 139, Waughroon 144, QuBia Arena 206."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/b5.png"
   },
   {
    "family": "content",
-   "scenario": "Level cap and support job restriction lines",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.27",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 146 (Balgas Dais); Burning Circle at (21.007,-4.114,59.248); enter a battlefield and read the level cap and support job restriction lines."
-   }
+   "scenario": "Battlefield: entry menu after trading an orb or testimony",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.3",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/b22.png, artifacts/parity-survey-61fc/w4/pairs/ss7.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu adds a third row containing only '.'."
   },
   {
    "family": "content",
-   "scenario": "Dynamis, Abyssea, Voidwatch and Ambuscade entry points",
-   "status": "unverified",
+   "scenario": "Battlefield: entry lines (seal, orb crack, entering, members, time limit)",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 246 (Port Jeuno): Abyssea Campaign (-55.550,0,-10.500), Voidwatch Purveyor (37.0,0,-10.6), Treasure Coffer (-52,0,-11). Dynamis: !zone 39; Abyssea: !zone 15; Ambuscade Tome in Mhaura 249."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/b23.png, artifacts/parity-survey-61fc/w4/pairs/ss8.png",
+   "reason": "Item name form tracked in kuluu-next-vvao."
   },
   {
    "family": "content",
-   "scenario": "Reives, Ballista and Monstrosity entry points",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.27",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "Reives: !zone 261 (Ceizak Battlegrounds) Waypoint (-6.879,0,-118.511); Monstrosity: !monstrosity / !addallmonstrosity; Ballista not looked up."
-   }
+   "scenario": "Battlefield: time-limit box in the HUD",
+   "status": "missing",
+   "bead": "kuluu-next-ucg3.4",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/b25.png, artifacts/parity-survey-61fc/w4/pairs/b26.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows only the status icons, no countdown box."
   },
   {
    "family": "content",
-   "scenario": "Seasonal event NPCs, Mog Bonanza and Login Campaign",
-   "status": "unverified",
+   "scenario": "Battlefield: exit circle 'Leave the battlefield?' and Run away",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "Port Bastok 236: Bonanza Moogle (153.084,8.500,-43.089), Festive Moogle (46.9,8.5,-242.3). ENABLE_LOGIN_CAMPAIGN=0 so the Login Campaign part is blocked-server; seasonal NPCs not confirmed."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/b29.png, artifacts/parity-survey-61fc/w4/pairs/b30.png"
   },
   {
    "family": "content",
-   "scenario": "Adventuring Fellow, Magian trials, Synergy and augmentation NPCs",
+   "scenario": "Battlefield: records shown for a won battlefield",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.27",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "Magian trials (ENABLE_MAGIAN_TRIALS=1): !givemagianitem exists. ENABLE_SYNERGY=false so Synergy is off; Adventuring Fellow NPC not found in npcs.yaml (blocked-server for that part)."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
+   "reason": "Needs a won battlefield; winning was not attempted in this session."
+  },
+  {
+   "family": "content",
+   "scenario": "Level cap and support job restriction lines (text)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/b23.png, artifacts/parity-survey-61fc/w4/pairs/ss8.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Level cap and support job restriction line colour",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ss8.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference pink-red (mode 123); Kuluu yellow."
+  },
+  {
+   "family": "content",
+   "scenario": "Testimony wear line '(2 uses remain.)'",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ss8.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints the raw choice '[use remains/uses remain]' and 'Summoners Testimony'."
+  },
+  {
+   "family": "content",
+   "scenario": "Dynamis entry (Trail Markings): pebble line, warp line and warp menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/dy1.png, artifacts/parity-survey-61fc/w4/pairs/dy2.png, artifacts/parity-survey-61fc/w4/pairs/dy3.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea entry (Cavernous Maw): maw line and warp menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ab6.png, artifacts/parity-survey-61fc/w4/pairs/ab7.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Ambuscade Tome menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/am3.png, artifacts/parity-survey-61fc/w4/pairs/am4.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Voidwatch entry",
+   "status": "excluded",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
+   "reason": "Not implemented on this LSB build: no Voidwatch NPC scripts (setting comment says Not Implemented). Excluded from the measured set until a server can drive it; tracked by kuluu-next-f6s0.27.2."
+  },
+  {
+   "family": "content",
+   "scenario": "NPC talk refusal lines ('Target out of range.')",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.5",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/am1.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints nothing when talk is refused by range."
+  },
+  {
+   "family": "content",
+   "scenario": "Self placement after server reposition on stacked floors",
+   "status": "different",
+   "bead": "kuluu-next-fk50.3",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/am2.png, artifacts/parity-survey-61fc/w4/pairs/am3.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu snapped to the upper terrace in Mhaura."
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity entry (Odyssean Passage): 'Nothing happens...', 'Enter the light?' menu, Feretory passage menu and leave confirmation",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/op2.png, artifacts/parity-survey-61fc/w4/pairs/op5.png, artifacts/parity-survey-61fc/w4/pairs/op10.png, artifacts/parity-survey-61fc/w4/pairs/op12.png, artifacts/parity-survey-61fc/w4/pairs/op13.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
+   "status": "missing",
+   "bead": "kuluu-next-fk50.4",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/op6.png, artifacts/parity-survey-61fc/w4/pairs/op7.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the human model and the character name."
+  },
+  {
+   "family": "content",
+   "scenario": "Reive entry (Colonization Reives, Ceizak Battlegrounds)",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
+   "reason": "Implemented on the server (globals/colonization_reives.lua, spawns with SOA) but not driven: needs a live reive obstacle fight; budget went to breadth."
+  },
+  {
+   "family": "content",
+   "scenario": "Ballista registration",
+   "status": "excluded",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
+   "reason": "No Ballista NPC scripts or logic on this LSB build (only a currency cap setting). Excluded from the measured set until a server can drive it; tracked by kuluu-next-f6s0.27.2."
+  },
+  {
+   "family": "content",
+   "scenario": "Festive Moogle dialogue (no gifts)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/fm5.png, artifacts/parity-survey-61fc/w4/pairs/gm1.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Mog Bonanza Moogle",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/pb1.png",
+   "reason": "events/mog_bonanza.lua enables only 2023-05-17..2023-07-31 JST; the NPC is not loaded. Switched off by a server setting, so observable after a coordinated restart; blocked on a user decision (kuluu-next-f6s0.27.1)."
+  },
+  {
+   "family": "content",
+   "scenario": "Login Campaign (Greeter Moogle)",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/gm2.png",
+   "reason": "ENABLE_LOGIN_CAMPAIGN = 0; the Greeter Moogle is not loaded. Switched off by a server setting, so observable after a coordinated restart; blocked on a user decision (kuluu-next-f6s0.27.1)."
+  },
+  {
+   "family": "content",
+   "scenario": "Seasonal event NPCs (Starlight, Egg Hunt)",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
+   "reason": "Date-window events not active on 2026-11-14. Switched off by a server setting, so observable after a coordinated restart; blocked on a user decision (kuluu-next-f6s0.27.1)."
+  },
+  {
+   "family": "content",
+   "scenario": "Magian Moogle greeting",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/mg1.png, artifacts/parity-survey-61fc/w4/pairs/mg5.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '[his/her]' instead of 'his'."
+  },
+  {
+   "family": "content",
+   "scenario": "Magian trial menu",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
+   "reason": "Needs a trade of a Magian item (!givemagianitem); not driven."
+  },
+  {
+   "family": "content",
+   "scenario": "Synergy furnace",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
+   "reason": "ENABLE_SYNERGY=false: the trigger returns with no event. Switched off by a server setting, so observable after a coordinated restart; blocked on a user decision (kuluu-next-f6s0.27.1)."
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow",
+   "status": "excluded",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
+   "reason": "No NPC script or command on this LSB build. Excluded from the measured set until a server can drive it; tracked by kuluu-next-f6s0.27.2."
   },
   {
    "family": "transport",
@@ -7894,47 +8237,141 @@
   },
   {
    "family": "craft",
-   "scenario": "Chocobo digging",
-   "status": "unverified",
+   "scenario": "Chocobo digging: 'You must wait longer to perform that action.'",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 102 (La Theine Plateau); !chocobo (command exists) or rent; !additem 4545 (Bunch of Gysahl Greens); use /dig or the dig command; compare items and lines."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/dg4.png"
   },
   {
    "family": "craft",
-   "scenario": "Logging, mining and harvesting points",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.29",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 101 (East Ronfaure); Logging Point at (310.263,-48.438,113.875); !additem 1021 (hatchet); !additem 605 (pickaxe) and 1020 (sickle) for the others; gather via the Trade/Use menu."
-   }
+   "scenario": "Chocobo digging: 'You dig and you dig, but find nothing.'",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.6",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/dg4.png, artifacts/parity-survey-61fc/w4/pairs/dg5.png, artifacts/parity-survey-61fc/w4/pairs/cl1.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '[zone message 7251 — no printable dialog entry]'."
   },
   {
    "family": "craft",
-   "scenario": "Clamming",
+   "scenario": "Chocobo digging: item found",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.29",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 4 (Bibiki Bay); !pos -307.816 -0.191 -414.72 4 (Clamming Point); clamming kit id not found in item_basic by name (goblin_mask 511 is not it); try !additem clamming_kit by name; a Selbina->Mhaura sail is not needed."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
+   "reason": "Six digs found nothing; success is random."
   },
   {
    "family": "craft",
-   "scenario": "Desynthesis and skill-up lines",
-   "status": "unverified",
+   "scenario": "Mounted NPC talk refusal 'You cannot use that command while mounted.'",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.5",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/cl1.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints nothing."
+  },
+  {
+   "family": "craft",
+   "scenario": "Self placement at La Theine (-260, 340) while mounted",
+   "status": "different",
+   "bead": "kuluu-next-fk50.3",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/dg1.png, artifacts/parity-survey-61fc/w4/pairs/dg2.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu self height rises without bound; only sky drawn."
+  },
+  {
+   "family": "craft",
+   "scenario": "Logging point hint, trade and result",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "artifacts/parity-survey-20261111/sheets/l2.png",
+   "reason_class": "needs-fix",
+   "reason": "Earlier paired trial (f6s0.29.1): point effect, hint text, quantity step, tool prop."
+  },
+  {
+   "family": "craft",
+   "scenario": "Mining point",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "artifacts/parity-survey-20261111/sheets/p4_7.png",
+   "reason_class": "needs-fix",
+   "reason": "Earlier trial: Kuluu point effect disc; /item on the point rejected (kuluu-next-7m8.13.2)."
+  },
+  {
+   "family": "craft",
+   "scenario": "Harvesting point hint and effect",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.1",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/hv1.png, artifacts/parity-survey-61fc/w4/pairs/hv2.png, artifacts/parity-survey-61fc/w4/pairs/hv3.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu hint 'if you have  Sickle.' and a large green dome."
+  },
+  {
+   "family": "craft",
+   "scenario": "Clamming kit purchase (Toh Zonikki dialogue and menu)",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; !additem <crystals and ingredients> for any synthesis; skill-up lines appear on success; desynthesis requires a desynth kit and a crafted item; ids not looked up."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/cl2.png, artifacts/parity-survey-61fc/w4/pairs/cl3.png, artifacts/parity-survey-61fc/w4/pairs/cl4.png, artifacts/parity-survey-61fc/w4/pairs/cl5.png",
+   "reason": "Key item name colour tracked in kuluu-next-0x8c.1."
+  },
+  {
+   "family": "craft",
+   "scenario": "Clamming point 'Dig here?' Yep/Nope menu and seashell line with a kit",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/cl9.png, artifacts/parity-survey-61fc/w4/pairs/cl10.png"
+  },
+  {
+   "family": "craft",
+   "scenario": "Clamming point line without a kit",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.6",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/cl8.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 'The area is littered with pieces of broken seashells.' Kuluu: wrong zone message ('Your keen angler's senses ... {Item:0}!')."
+  },
+  {
+   "family": "craft",
+   "scenario": "Clamming dig result line ('You find a <item> and toss it into your bucket.')",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.6",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/cl11.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints the angler 'pull of Bibiki Slug!' message instead; zone message id resolves to the wrong entry."
+  },
+  {
+   "family": "ui",
+   "scenario": "Compass map grid label in Bibiki Bay (multi-map zone)",
+   "status": "different",
+   "bead": "kuluu-next-y646",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/cl11.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference (H-7), Kuluu (D-14) at the same spot."
+  },
+  {
+   "family": "craft",
+   "scenario": "Commands > Synthesis entry (Crystal Synthesis / History)",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/sy1.png, artifacts/parity-survey-61fc/w4/pairs/sy2.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows Synthesis dimmed; no synthesis route."
+  },
+  {
+   "family": "craft",
+   "scenario": "Desynthesis (Lightning crystal + Bronze dagger) and its 'Synthesis failed. You lost the crystal you were using.' line",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/sy4.png, artifacts/parity-survey-61fc/w4/pairs/sy8.png, artifacts/parity-survey-61fc/w4/pairs/sy11.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference observed; Kuluu cannot start a synthesis."
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting skill-up line (\"<name>'s woodworking skill rises 0.1 points.\") and result line",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/sy16.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference observed; Kuluu cannot start a synthesis, so the lines cannot be produced."
   },
   {
    "family": "mog-house",
@@ -8740,9 +9177,9 @@
   {
    "family": "jobs",
    "scenario": "Job Traits list for COR/WHM",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.64",
-   "evidence": "Kuluu list seen in pairs/cor-b.png; reference list not opened"
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/jt-pair.png"
   },
   {
    "family": "status",
