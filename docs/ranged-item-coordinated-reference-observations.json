@@ -50,7 +50,15 @@
   "fixture": {
     "before_sha256": "cc2f375f36092ae97c6c2cb9d1e2435a080f94e8b1ae346aa4a6b0b7accf8479",
     "scopes": 31,
-    "clock": "Root-owned server-clock lease; delegated !addtime1762 produced actual09:00. Root restores0."
+    "clock": "Root-owned server-clock lease; delegated !addtime1762 produced actual09:00. Root restores0.",
+    "potion_delivery": {
+      "baseline_quantity": 0,
+      "requested_addition_maximum": 3,
+      "observed_delivered_quantity": "Not captured; request does not prove delivery.",
+      "actual_own_uses": 2,
+      "final_quantity_before_restore": 0,
+      "restoration": "Zero baseline restored. No third use inferred. Only owned bag0 additions were covered by the request maximum; pre-existing item consumption guards remained strict."
+    }
   },
   "items": [
     {
@@ -622,20 +630,38 @@
       "status": 0
     },
     "scheduled_utc": "2026-11-15T14:08:53.758111Z",
-    "artifact": "artifacts/ranged-pair-dd85/gun-shot-packets.json"
+    "artifact": "artifacts/ranged-pair-dd85/gun-shot-packets.json",
+    "actual_result": {
+      "actor": 9,
+      "target": 17186881,
+      "category": 2,
+      "value": 87,
+      "at": "1259599.779519000",
+      "defeat": "Parent observed defeat in contemporaneous Kuluu chat; captured own enemies_defeated increased exactly12 to13. Restoration allowed only exact+1."
+    }
   },
   "cleanup": {
+    "all31_exact": true,
     "normal_exit_code": 0,
-    "owned_pid": 22727,
     "owned_pid_absent": true,
-    "account_offline": false,
-    "fixture_restore": "Pending natural reservation release; no restoration writes performed.",
-    "diagnosis": "Shutdown request arrived during retreat zoning and was rejected as AbnormalStatus. Application then exited normally. Wait actual in-zone identity and fresh render after retreat before next shutdown.",
-    "leases": "Account and port retained until offline/exact restoration. Root separately restored clock0 and released clock lease."
+    "account_offline": true,
+    "operations": 25,
+    "chars_update_only": true,
+    "completed_at": "2026-11-15T14:48:26.944351+00:00",
+    "before_sha256": "cc2f375f36092ae97c6c2cb9d1e2435a080f94e8b1ae346aa4a6b0b7accf8479",
+    "restored_sha256": "cc2f375f36092ae97c6c2cb9d1e2435a080f94e8b1ae346aa4a6b0b7accf8479",
+    "reservation": "Released naturally after client exit; no session clear or shared restart.",
+    "review": "Original guard rejections preserved in rejected-review.json. Amended25 operations matched preserved prepared review, then all31 scopes were locked and rechecked before writes.",
+    "owned_fixture_account_lease": "account:svref1111 released after exact restoration.",
+    "old_control_port": "reference-port:54428 released after confirming listener absent.",
+    "clock": "Root restored0 and released its separate server-clock lease.",
+    "next_teardown": "After GM retreat, wait actual in-zone identity and fresh rendered frame before shutdown."
   },
   "remaining_acceptance": [
     "Reference other crossbow body was occluded.",
-    "Kuluu gun request deadline expired before input. Current reference-only actual cat16 cannot close paired gunjoin.",
-    "Coordinating owner still investigates item phase differences; no timing acceptance closure."
+    "Kuluu local gun feet were covered by chat; those idle/run pixels are nonacceptance.",
+    "Actual gun hand placement remains unverified.",
+    "Kuluu gun request deadline expired before input. Current reference-only cat16 cannot close paired gun packets.",
+    "Coordinating owner still investigates item phase differences; timing acceptance remains open."
   ]
 }
