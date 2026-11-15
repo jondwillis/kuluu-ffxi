@@ -18,6 +18,10 @@ const VITAL_LABELS: [&str; 4] = ["ILv", "HP", "MP", "TP"];
 /// Text size that fits the longest line, the item level line, in the panel
 /// width with room between label and value.
 const TEXT_SIZE: style::Length = style::Length::points(11.0);
+/// The job line's size, in the narrow proportional menu face. The reference
+/// keeps "Lv99 White Mage" on one line of the panel width; the monospaced
+/// HUD face wrapped it, and the menu face at [`TEXT_SIZE`] still did.
+const JOB_TEXT_SIZE: style::Length = style::Length::points(10.0);
 
 /// Shows the sidebar while the Status list is the current menu level.
 pub struct StatusSidebarPlugin {
@@ -240,13 +244,10 @@ fn spawn_status_sidebar(mut commands: Commands) {
                     style::spawn_title(row, (), "Status");
                 });
                 text(panel, StatusSidebarText::Name, "");
-                // The reference fits "Lv99 White Mage" on one line of the
-                // panel width; the narrow proportional menu face does too,
-                // where the monospaced HUD face wraps it.
                 panel.spawn((
                     StatusSidebarText::Job,
                     Text::new(""),
-                    style::text_font(TEXT_SIZE),
+                    style::text_font(JOB_TEXT_SIZE),
                     TextColor(theme::TEXT),
                     style::text_outline(),
                     super::typography::MenuLabelFace,
