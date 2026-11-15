@@ -357,6 +357,21 @@
       "Camera and lighting differ; these frames establish model presence and cleanup, not quantitative material or pose equivalence.",
       "Kuluu early Deactivate frame still shows the model; later publication and inspected retirement frame establish eventual cleanup. No exact release latency is claimed.",
       "Pet HUD remains separate work. No general category-seven scheduler execution is qualified."
-    ]
+    ],
+    "cleanup": {
+      "kuluu": "Exact PID20865 normal exit0 and account1007 offline. Captured selected character fields, stats, jobs, recasts, equipment, inventory and pet rows restored exactly.",
+      "reference": "Exact PID65769 normal exit0 and account1006 offline. Captured fixture restoration verified; see docs/automaton-paired-reference-observations.json.",
+      "evidence": [
+        "artifacts/ranged-dd85/nat6/cleanup.json",
+        "artifacts/ranged-dd85/nat6/peer-finalization.json",
+        "artifacts/ranged-dd85/nat6/restoration.json"
+      ],
+      "limit": "Only captured fields and tables are covered; unsnapshotted gameplay history is not claimed restored."
+    }
+  },
+  "retained_loader_provenance": {
+    "scope": "The preexisting same-file particle-mesh filter is retained. This correction adds no new particle ownership semantics.",
+    "historical_attribution": "The previous source comment referenced XIM ParticleMeshResource and Particle.kt. Those references remain unverified implementation history, not behavioral authorities.",
+    "source_identity": "Same-file loader before this change: e2159767686cb16650e9a150a740ddc70a48ca5b, kuluu-render/src/ffxi_actor_render.rs."
   }
 }
