@@ -140,6 +140,27 @@
         "size": 126,
         "sha256": "00700213c07c462019e187792f42418bca7861595011a2d6c99877a9cfb701f1",
         "reference_byte_patch": false
+      },
+      {
+        "purpose": "wildcard_motion_duration_rate",
+        "rva": "0x5cc45",
+        "size": 78,
+        "sha256": "e1868f7df6a8befbf75ca0e2633fb39a05b4f37410f13cc0916221e4d8fcb29d",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "wildcard_motion_submission",
+        "rva": "0x5cd0c",
+        "size": 111,
+        "sha256": "8474f99cff7995f24808cd3ee20c4a8f60b56df498545a6dc694915ecfb2467b",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "declared_motion_span",
+        "rva": "0x5e660",
+        "size": 18,
+        "sha256": "13c559cea5bf1ab95b3598069be8af4de93fe4754dc3144f65dbaca532f77953",
+        "reference_byte_patch": false
       }
     ]
   },
@@ -323,5 +344,29 @@
     "The inspected central burst may represent different generator groups in each client. No exact uniform visual shift is established.",
     "Current self body return and other-player body return may differ. Their cause remains unresolved."
   ],
-  "provenance": "No generated game implementation, decompiled code, binary dumps, credentials or game assets are copied into this specification."
+  "provenance": "No generated game implementation, decompiled code, binary dumps, credentials or game assets are copied into this specification.",
+  "item_motion_contract": {
+    "authority": "The identified original wildcard Motion handler and installed Hume male ssit resource; observed only for the recorded item scenarios.",
+    "rate": "With a resolved animation and positive authored duration, the original computes declared clip span times two divided by scaled duration.",
+    "span": "The original span reader uses declared frame count divided by the key rate. Kuluu currently measures natural length using frame count minus one.",
+    "mi2": {
+      "duration_units": 40,
+      "outgoing_delay_units": 40,
+      "transition_in_half_frames": 10,
+      "transition_out_half_frames": 0,
+      "max_loops": 1
+    },
+    "mi3": {
+      "duration_units": 80,
+      "outgoing_delay_units": 80,
+      "transition_in_half_frames": 0,
+      "transition_out_half_frames": 20,
+      "max_loops": 1
+    },
+    "observable_deadline": "Preserve one retimed loop per recorded Motion stage, followed by its authored transition. Do not extend item playback to natural clip length.",
+    "expected_schedule": "ssit requests mi2 at local frame0 and mi3 at local frame40. Its last authored motion duration ends at local frame120.",
+    "visible_return": "The mi3 transition-out lasts20 half-frames. Rendered idle return remains governed by the recorded per-item executable envelopes.",
+    "boundary": "This supports an item-only playback-duration contract. Other action families and unobserved loop operands retain their existing behavior.",
+    "uncertainty": "Exact terminal sampling and disposal frame order still require paired validation. No static calculation replaces the visible body-return milestone."
+  }
 }
