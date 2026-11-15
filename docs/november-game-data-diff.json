@@ -729,5 +729,65 @@
     "changed_indexes": "none"
    }
   ]
+ },
+ "classification": {
+  "bead": "kuluu-next-g7j8.15",
+  "method": "Header and chunk walk of each file on 30261102_0.",
+  "families": [
+   {
+    "file_ids": "105275-109175 (stride 300, ROM/387/73-86)",
+    "format": "chunk DAT named <set><race> (sets 70, 71; races hm hf em ef tr mt gl) with clby texture, wep0/wep1 mesh and effect chunks",
+    "class": "new weapon models per race",
+    "owner": "kuluu-render look_resolver, through the FFXiMain.dll equipment table read at run time; no Kuluu table to update. Rendering of the new models is unobserved."
+   },
+   {
+    "file_ids": "57913, 57945, 68511-68543",
+    "format": "0x10 | (size - 4) header with a 0x80-XOR offset table, the zone dialog string format",
+    "class": "dialog string tables outside the 6420+zone and 85335+zone ranges; most shrank by 4 bytes",
+    "owner": "none: no Kuluu zone or feature maps to these ids"
+   },
+   {
+    "file_ids": "39532 (ROM/91/15)",
+    "format": "chunk DAT 'menu' with moji, news, butt, gaug and other UI texture chunks",
+    "class": "client UI texture sheet",
+    "owner": "none: Kuluu draws text and chrome from owned assets (kuluu-next-zqlo); only UI_SHEET_FILE_ID 39542 is read"
+   },
+   {
+    "file_ids": "32922 (ROM/74/21)",
+    "format": "chunk DAT 'myro' with furn and mode chunks",
+    "class": "Mog House furnishing model",
+    "owner": "none found in Kuluu"
+   },
+   {
+    "file_ids": "71123 (ROM/326/24)",
+    "format": "chunk DAT 'evte' with c000.. chunks of type 0x6; grew from 48 to 29136 bytes",
+    "class": "event scene data",
+    "owner": "none found in Kuluu"
+   },
+   {
+    "file_ids": "86522 (ROM/362/25)",
+    "format": "chunk DAT 'none' placeholder",
+    "class": "placeholder",
+    "owner": "none"
+   },
+   {
+    "file_ids": "67636, 67637 (ROM/364/108-109)",
+    "format": "no chunk or string header; 0x80-biased words",
+    "class": "unidentified binary table",
+    "owner": "none found in Kuluu"
+   },
+   {
+    "file_ids": "30, 32 (ROM/97/8, ROM/97/20)",
+    "format": "XISTRING tables",
+    "class": "client string tables, same format as FORMAT_TEXT_FILE_ID",
+    "owner": "none: Kuluu reads only 55649 of this format"
+   },
+   {
+    "file_ids": "6 (ROM/0/6)",
+    "format": "34 MB, 0x80-biased words, same size before and after",
+    "class": "unidentified bulk table",
+    "owner": "none found in Kuluu"
+   }
+  ]
  }
 }
