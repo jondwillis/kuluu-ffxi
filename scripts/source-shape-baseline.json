@@ -168,7 +168,7 @@
    "description": "Lines that use Val::Px",
    "crates": {
     "kuluu": 179,
-    "kuluu-render": 1045
+    "kuluu-render": 1036
    },
    "files": {
     "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": 21,
@@ -269,7 +269,7 @@
    "description": "Color::srgb and Color::srgba calls",
    "crates": {
     "kuluu": 113,
-    "kuluu-render": 239
+    "kuluu-render": 236
    },
    "files": {
     "kuluu-render/src/atmosphere.rs": 8,

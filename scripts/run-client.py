@@ -13,7 +13,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
-def prepare_graphics_profile(env, profile):
+def prepare_graphics_profile(env, profile, ui_scale=1.0):
     """Isolate UI verification settings without changing the player's files."""
     if profile == 'saved':
         return None
@@ -45,7 +45,7 @@ def prepare_graphics_profile(env, profile):
         'faithful_shadow_receive': False, 'realistic_character_lighting': False,
         'bloom_intensity': 0.0, 'volumetric_fog': False,
         'depth_of_field': False, 'neural_uplift': False,
-        'enhanced_actor_arrival': False, 'render_scale': 1.0, 'ui_scale': 1.0,
+        'enhanced_actor_arrival': False, 'render_scale': 1.0, 'ui_scale': ui_scale,
     }
     graphics = config / 'graphics.json'
     graphics.write_text(json.dumps(settings, indent=2) + '\n')
@@ -73,7 +73,12 @@ def main():
     parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
     parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'enhanced'), help='Command menu composition; enhanced retains native Graphics/Debug access.')
     parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Minimum graphics at 30 FPS; saved retains caller settings for matched graphics/timing tests.')
+    parser.add_argument('--ui-scale', type=float, default=1.0, help='UI Scale for the minimal-ui profile, 0.5 to 2.0 (default 1.0); for layout checks at another scale.')
     args = parser.parse_args()
+    if not 0.5 <= args.ui_scale <= 2.0:
+        parser.error('--ui-scale must be between 0.5 and 2.0.')
+    if args.ui_scale != 1.0 and args.graphics_profile == 'saved':
+        parser.error('--ui-scale applies to the minimal-ui profile; the saved profile keeps its own UI Scale.')
     if args.game is None:
         args.game = default_game()
     try:
@@ -101,9 +106,9 @@ def main():
         command.append('--mute')
     if args.character:
         command.extend(['--character', args.character])
-    runtime = prepare_graphics_profile(env, args.graphics_profile)
+    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale)
     if runtime:
-        print(f'[run-client] minimal-ui: Minimum, 30 FPS; isolated settings: {runtime}', flush=True)
+        print(f'[run-client] minimal-ui: Minimum, 30 FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
     os.execve(exe, command, env)
 
 if __name__ == '__main__':

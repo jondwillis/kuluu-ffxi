@@ -48,6 +48,7 @@ pub mod logout_countdown;
 pub mod macro_bar;
 pub mod macro_editor;
 pub mod macro_menu;
+pub mod gauge;
 // Depends on `crate::minimap`, which is itself gated off wasm (lib.rs).
 pub mod graphics_debug;
 #[cfg(not(target_arch = "wasm32"))]

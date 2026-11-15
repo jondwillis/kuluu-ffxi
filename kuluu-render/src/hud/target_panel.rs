@@ -1,7 +1,9 @@
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy::text::LineHeight;
 use kuluu_snapshot::{Entity as WireEntity, EntityKind, ReactorGoal};
 
+use crate::hud::gauge::{Gauge, GaugeKind, GaugePaint};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::style::{self, theme};
 use crate::lock_on::LockOn;
@@ -38,17 +40,19 @@ pub struct SwingPulse {
 const PULSE_DECAY_SECS: f32 = 0.25;
 
 // Reference target panel at 1:1 UI pixels (docs/hud-reference-baseline.md):
-// a title on the top rule, the name, and a thin HP bar right-aligned.
-// Bar spans x 1181-1250 with caps and rows 653-660 on the reference
-// (kuluu-next-vty).
-const HP_BAR_WIDTH_PX: f32 = 70.0;
-const HP_BAR_HEIGHT_PX: f32 = 8.0;
-const HP_BAR_RIGHT_INSET_PX: f32 = 8.0;
+// a title on the top rule, the name, and the HP gauge right-aligned.
+/// Puts the gauge's right end over the Solo HP gauge's right end, as on the
+/// reference.
+const HP_BAR_RIGHT_INSET_PX: f32 = 11.0;
 /// "Target" title straddling the top rule, as on the reference.
 #[derive(Component)]
 pub struct TargetTitle;
 
-/// Target HP bar track; its color follows the HP colors selection.
+/// Target HP gauge root; hidden for targets whose HP the reference hides.
+#[derive(Component)]
+pub struct TargetHpGauge;
+
+/// Target HP gauge body; its color follows the HP colors selection.
 #[derive(Component)]
 pub struct TargetHpTrack;
 
@@ -56,17 +60,6 @@ pub struct TargetHpTrack;
 /// selection.
 #[derive(Component)]
 pub struct TargetBarBands;
-
-fn bands_node() -> Node {
-    Node {
-        position_type: PositionType::Absolute,
-        left: Val::Px(0.0),
-        right: Val::Px(0.0),
-        top: Val::Px(0.0),
-        bottom: Val::Px(0.0),
-        ..default()
-    }
-}
 
 /// Line holding the optional target details.
 #[derive(Component)]
@@ -459,42 +452,14 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 ..default()
             })
             .with_children(|row| {
-                row.spawn((
-                    Node {
-                        width: Val::Px(HP_BAR_WIDTH_PX),
-                        height: Val::Px(HP_BAR_HEIGHT_PX),
-                        flex_shrink: 0.0,
-                        ..default()
-                    },
-                    BackgroundColor(Color::NONE),
-                    TargetHpTrack,
-                ))
-                .with_children(|track| {
-                    track.spawn((
-                        TargetBarBands,
-                        bands_node(),
-                        style::bar::row_bands(&style::bar::TARGET_TRACK_ROWS),
-                    ));
-                    track
-                        .spawn((
-                            TargetHpFill,
-                            Node {
-                                width: Val::Percent(0.0),
-                                height: Val::Px(HP_BAR_HEIGHT_PX),
-                                flex_shrink: 0.0,
-                                ..default()
-                            },
-                            BackgroundColor(Color::NONE),
-                        ))
-                        .with_children(|fill| {
-                            fill.spawn((
-                                TargetBarBands,
-                                bands_node(),
-                                style::bar::row_bands(&style::bar::TARGET_FILL_ROWS),
-                            ));
-                        });
-                    style::spawn_bar_caps(track, 1.0);
-                });
+                let gauge = Gauge::new(GaugeKind::Hp, 1.0, 0.0).spawn(row);
+                let mut commands = row.commands();
+                commands.entity(gauge.root).insert(TargetHpGauge);
+                commands.entity(gauge.track).insert(TargetHpTrack);
+                commands.entity(gauge.fill).insert(TargetHpFill);
+                for band in gauge.bands {
+                    commands.entity(band).insert(TargetBarBands);
+                }
             });
 
             // Target details (kind, HP percent, distance) on their own line,
@@ -528,6 +493,76 @@ pub fn spawn_target_panel(mut commands: Commands) {
         });
 }
 
+/// The Target HP gauge's parts, painted together.
+#[derive(SystemParam)]
+pub struct TargetGauge<'w, 's> {
+    root: Query<
+        'w,
+        's,
+        &'static mut Node,
+        (
+            With<TargetHpGauge>,
+            Without<TargetHpFill>,
+            Without<TargetBarBands>,
+            Without<TargetPanel>,
+            Without<TargetDetailsRow>,
+            Without<TargetEngagedBadge>,
+        ),
+    >,
+    track:
+        Query<'w, 's, &'static mut BackgroundColor, (With<TargetHpTrack>, Without<TargetHpFill>)>,
+    bands: Query<
+        'w,
+        's,
+        &'static mut Node,
+        (
+            With<TargetBarBands>,
+            Without<TargetHpFill>,
+            Without<TargetPanel>,
+            Without<TargetDetailsRow>,
+            Without<TargetEngagedBadge>,
+        ),
+    >,
+    fill: Query<
+        'w,
+        's,
+        (&'static mut Node, &'static mut BackgroundColor),
+        (
+            With<TargetHpFill>,
+            Without<TargetPanel>,
+            Without<TargetDetailsRow>,
+            Without<TargetEngagedBadge>,
+        ),
+    >,
+}
+
+impl TargetGauge<'_, '_> {
+    fn apply(&mut self, shown: bool, pct: u8, paint: GaugePaint) {
+        let (track_bg, fill_bg) = paint.backgrounds();
+        if let Ok(mut node) = self.root.single_mut() {
+            let display = if shown { Display::Flex } else { Display::None };
+            if node.display != display {
+                node.display = display;
+            }
+        }
+        for mut node in self.bands.iter_mut() {
+            if node.display != paint.bands_display() {
+                node.display = paint.bands_display();
+            }
+        }
+        if let Ok(mut track) = self.track.single_mut() {
+            track.set_if_neq(BackgroundColor(track_bg));
+        }
+        if let Ok((mut fill, mut bg)) = self.fill.single_mut() {
+            let width = Val::Percent((pct as f32).clamp(0.0, 100.0));
+            if fill.width != width {
+                fill.width = width;
+            }
+            bg.set_if_neq(BackgroundColor(fill_bg));
+        }
+    }
+}
+
 /// While the sub-target picker is up the frame tracks the live cursor
 /// candidate, so the swap shows before the commit.
 pub fn update_target_panel_system(
@@ -556,30 +591,7 @@ pub fn update_target_panel_system(
             Without<TargetLockBadge>,
         ),
     >,
-    mut track_q: Query<
-        (&mut Node, &mut BackgroundColor),
-        (
-            With<TargetHpTrack>,
-            Without<TargetHpFill>,
-            Without<TargetPanel>,
-            Without<TargetDetailsRow>,
-            Without<TargetBarBands>,
-            Without<TargetEngagedBadge>,
-        ),
-    >,
-    mut bands_q: Query<
-        &mut Node,
-        (
-            With<TargetBarBands>,
-            Without<TargetPanel>,
-            Without<TargetHpFill>,
-            Without<TargetDetailsRow>,
-        ),
-    >,
-    mut hp_fill_q: Query<
-        (&mut Node, &mut BackgroundColor),
-        (With<TargetHpFill>, Without<TargetPanel>),
-    >,
+    mut gauge: TargetGauge,
     mut hp_text_q: Query<
         (&mut Text, &mut TextColor),
         (
@@ -722,50 +734,17 @@ pub fn update_target_panel_system(
     }
 
     let pct = ent.hp_pct.unwrap_or(0);
-    let bands = if settings.hp_ramp_colors {
-        Display::None
+    let paint = if settings.hp_ramp_colors {
+        GaugePaint::Flat {
+            fill: hp_color(pct),
+            track: theme::CELL_BG,
+        }
     } else {
-        Display::Flex
+        GaugePaint::Reference
     };
-    for mut node in bands_q.iter_mut() {
-        if node.display != bands {
-            node.display = bands;
-        }
-    }
-    if let Ok((mut node, mut track)) = track_q.single_mut() {
-        let display = if ent.target_hp_hidden_by_flags()
-            || crate::nameplate::model_suppresses_name(ent.look.as_ref())
-        {
-            Display::None
-        } else {
-            Display::Flex
-        };
-        if node.display != display {
-            node.display = display;
-        }
-        let want = if settings.hp_ramp_colors {
-            theme::CELL_BG
-        } else {
-            Color::NONE
-        };
-        if track.0 != want {
-            track.0 = want;
-        }
-    }
-    if let Ok((mut fill, mut bg)) = hp_fill_q.single_mut() {
-        let want_w = Val::Percent((pct as f32).clamp(0.0, 100.0));
-        if fill.width != want_w {
-            fill.width = want_w;
-        }
-        let want_color = if settings.hp_ramp_colors {
-            hp_color(pct)
-        } else {
-            Color::NONE
-        };
-        if bg.0 != want_color {
-            bg.0 = want_color;
-        }
-    }
+    let hidden = ent.target_hp_hidden_by_flags()
+        || crate::nameplate::model_suppresses_name(ent.look.as_ref());
+    gauge.apply(!hidden, pct, paint);
 
     let details = settings.show_target_details;
     if let Ok(mut row) = details_row_q.single_mut() {
@@ -915,7 +894,7 @@ mod tests {
         app.update();
         let world = app.world_mut();
         let track = world
-            .query_filtered::<Entity, With<TargetHpTrack>>()
+            .query_filtered::<Entity, With<TargetHpGauge>>()
             .single(world)
             .unwrap();
         let panel = world

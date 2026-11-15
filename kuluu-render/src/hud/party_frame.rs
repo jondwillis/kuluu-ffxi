@@ -22,6 +22,7 @@ use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 
+use crate::hud::gauge::{Gauge, GaugeKind, GaugePaint};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::status_panel::job_abbrev;
 use crate::hud::style::{self, theme};
@@ -51,14 +52,15 @@ const L1_BAR_INSET: f32 = 4.0;
 const L1_ROW_BORDER_PX: f32 = 1.0;
 
 // Reference row (docs/hud-reference-baseline.md, 1:1 UI pixels).
-const REF_HP_BAR_W: f32 = 67.0;
-const REF_MP_BAR_W: f32 = 52.0;
-const REF_BAR_H: f32 = 5.0;
 const REF_BAR_GAP: f32 = 1.0;
-/// Right inset of the bars; MP draws in this column.
+/// Right inset of the HP value and the name budget; MP draws in this column.
 const REF_MP_COLUMN: f32 = 10.0;
-/// The reference HP bar ends one pixel left of the MP column.
-const REF_BAR_NUDGE_PX: f32 = 1.0;
+/// Right insets of the gauges in the row. The HP gauge ends where the
+/// Target HP gauge ends; the MP gauge ends 5 px further right.
+const REF_HP_GAUGE_RIGHT_PX: f32 = 7.0;
+const REF_MP_GAUGE_RIGHT_PX: f32 = 2.0;
+/// The optional TP numeral ends 2 px left of the MP gauge.
+const REF_TP_RIGHT_PX: f32 = REF_MP_GAUGE_RIGHT_PX + GaugeKind::Mp.art().width.pt() + 2.0;
 /// The reference name line overlaps the HP bar top; measured against the
 /// baseline-profile fight frames (kuluu-next-vty).
 const REF_NAME_BAR_TOUCH_PX: f32 = 5.0;
@@ -98,7 +100,7 @@ const TITLE_OVERHANG_PX: f32 = style::space::TITLE_RULE_OFFSET.pt();
 /// glyph height with the bar (kuluu-next-q7y.2).
 const L1_NAME_LINE_RISE_EM: f32 = 0.85;
 
-const MP_COLOR: Color = Color::srgb(0.30, 0.50, 0.90);
+const MP_COLOR: Color = GaugeKind::Mp.art().flat_fill;
 const TP_FULL: Color = Color::srgb(1.00, 0.80, 0.20);
 const OUT_OF_ZONE_BLOCK: Color = Color::srgb(0.02, 0.02, 0.02);
 /// The yellow of the reference leader mark.
@@ -1365,19 +1367,17 @@ fn spawn_row_ref(
             );
             return;
         }
-        // The reference HP bar has a sixth, lighter edge row; the ramp
-        // selection keeps the plain 5-row bar.
-        let hp_bar_h = if s.hp_ramp_colors {
-            REF_BAR_H
-        } else {
-            style::bar::HP_FILL_ROWS.len() as f32
+        let paint = |ramp: Color| {
+            if s.hp_ramp_colors {
+                GaugePaint::Flat {
+                    fill: ramp,
+                    track: theme::CELL_BG,
+                }
+            } else {
+                GaugePaint::Reference
+            }
         };
-        let (hp_fill, hp_track) = if s.hp_ramp_colors {
-            (hp_ramp(m.hp_pct), theme::CELL_BG)
-        } else {
-            (style::bar::HP_FILL, style::bar::HP_TRACK)
-        };
-        // The HP line: the leader mark in the start slot, the bar at the end.
+        // The HP line: the leader mark in the start slot, the gauge at the end.
         row.spawn(Node {
             width: Val::Percent(100.0),
             flex_direction: FlexDirection::Row,
@@ -1390,57 +1390,15 @@ fn spawn_row_ref(
             if m.is_party_leader {
                 mark.insert((PartyLeaderMark, dot_node(LEADER_DOT)));
             }
-            line.spawn((
-                Node {
-                    margin: UiRect::right(Val::Px((REF_MP_COLUMN + REF_BAR_NUDGE_PX) * sc)),
-                    ..bar_track(REF_HP_BAR_W * sc, hp_bar_h * sc)
-                },
-                BackgroundColor(hp_track),
-            ))
-            .insert_if(style::bar::row_bands(&style::bar::HP_TRACK_ROWS), || {
-                !s.hp_ramp_colors
-            })
-            .with_children(|hp| {
-                if s.hp_ramp_colors || out_of_zone {
-                    fill_or_block(hp, out_of_zone, m.hp_pct as f32, hp_fill, "", 0.0);
-                } else {
-                    // Reference shading: one measured color per bar row.
-                    hp.spawn((
-                        Node {
-                            position_type: PositionType::Absolute,
-                            left: Val::Px(0.0),
-                            top: Val::Px(0.0),
-                            bottom: Val::Px(0.0),
-                            width: Val::Percent((m.hp_pct as f32).clamp(0.0, 100.0)),
-                            ..default()
-                        },
-                        style::bar::row_bands(&style::bar::HP_FILL_ROWS),
-                    ));
-                }
-                if !s.hp_ramp_colors {
-                    style::spawn_bar_caps(hp, sc);
-                }
-            });
+            Gauge::new(GaugeKind::Hp, sc, m.hp_pct as f32)
+                .paint(paint(hp_ramp(m.hp_pct)))
+                .margin(UiRect::right(Val::Px(REF_HP_GAUGE_RIGHT_PX * sc)))
+                .spawn(line);
         });
-        row.spawn(Node {
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            column_gap: Val::Px(2.0 * sc),
-            ..default()
-        })
-        .with_children(|line| {
-            line.spawn((
-                bar_track(REF_MP_BAR_W * sc, REF_BAR_H * sc),
-                BackgroundColor(if s.hp_ramp_colors {
-                    theme::CELL_BG
-                } else {
-                    style::bar::MP_TRACK
-                }),
-            ))
-            .with_children(|mp| {
-                fill_or_block(mp, out_of_zone, m.mp_pct as f32, MP_COLOR, "", 0.0);
-            });
-        });
+        Gauge::new(GaugeKind::Mp, sc, m.mp_pct as f32)
+            .paint(paint(GaugeKind::Mp.art().flat_fill))
+            .margin(UiRect::right(Val::Px(REF_MP_GAUGE_RIGHT_PX * sc)))
+            .spawn(row);
         // Absolute numerals cannot move the gauge when their width or visibility changes.
         style::spawn_outlined(
             row,
@@ -1460,7 +1418,7 @@ fn spawn_row_ref(
                 row,
                 Node {
                     position_type: PositionType::Absolute,
-                    right: Val::Px((REF_MP_BAR_W + 2.0) * sc),
+                    right: Val::Px(REF_TP_RIGHT_PX * sc),
                     bottom: Val::Px(-REF_MP_DROP_PX * sc),
                     ..default()
                 },
@@ -1815,11 +1773,12 @@ fn spawn_placeholder_row(
             .spawn(Node {
                 width: Val::Percent(100.0),
                 justify_content: JustifyContent::FlexEnd,
-                padding: UiRect::right(Val::Px(REF_MP_COLUMN * sc)),
+                padding: UiRect::right(Val::Px(REF_HP_GAUGE_RIGHT_PX * sc)),
                 ..default()
             })
             .with_children(|row| {
-                row.spawn(bar_track(REF_HP_BAR_W * sc, REF_BAR_H * sc));
+                let art = GaugeKind::Hp.art();
+                row.spawn(bar_track(art.width.pt() * sc, art.rows as f32 * sc));
             });
         return;
     }
@@ -2019,6 +1978,7 @@ pub fn ui_settings_click_system(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::gauge::{GaugeFill, GaugeTrack};
 
     /// Gated on a retail install (self-skips): the marker shows on the main
     /// target's row only and hides with no target.
@@ -2626,18 +2586,33 @@ mod tests {
             .iter(world)
             .count();
         assert_eq!(strokes, 24, "name, HP, and MP are outlined");
-        let bars: Vec<(Val, Val)> = world
-            .query::<&Node>()
+        let gauges: Vec<(Val, Val, UiRect)> = world
+            .query_filtered::<&Children, With<Node>>()
             .iter(world)
-            .filter(|n| n.height == Val::Px(REF_BAR_H))
-            .map(|n| (n.width, n.height))
+            .filter_map(|children| {
+                let body = children
+                    .iter()
+                    .find(|c| world.get::<GaugeTrack>(*c).is_some())?;
+                let root = world.get::<ChildOf>(body)?.parent();
+                let n = world.get::<Node>(root)?;
+                Some((n.width, n.height, n.margin))
+            })
             .collect();
-        let hp_h = style::bar::HP_FILL_ROWS.len() as f32;
-        assert!(world
-            .query::<&Node>()
-            .iter(world)
-            .any(|n| n.width == Val::Px(REF_HP_BAR_W) && n.height == Val::Px(hp_h)));
-        assert!(bars.contains(&(Val::Px(REF_MP_BAR_W), Val::Px(REF_BAR_H))));
+        for kind in [GaugeKind::Hp, GaugeKind::Mp] {
+            let art = kind.art();
+            let right = match kind {
+                GaugeKind::Hp => REF_HP_GAUGE_RIGHT_PX,
+                GaugeKind::Mp => REF_MP_GAUGE_RIGHT_PX,
+            };
+            assert!(
+                gauges.contains(&(
+                    art.width.val(),
+                    style::Length::points(art.rows as f32).val(),
+                    UiRect::right(Val::Px(right))
+                )),
+                "{kind:?} gauge at its measured span and inset: {gauges:?}"
+            );
+        }
     }
 
     #[test]
@@ -2693,9 +2668,12 @@ mod tests {
                 "HP={hp}, MP={mp}, TP={tp}"
             );
             let fills: Vec<_> = world
-                .query::<(&Node, &BackgroundColor)>()
+                .query_filtered::<(&Node, &ChildOf), With<GaugeFill>>()
                 .iter(world)
-                .filter(|(_, color)| color.0 == MP_COLOR)
+                .filter(|(_, body)| {
+                    let root = world.get::<ChildOf>(body.parent()).unwrap().parent();
+                    world.get::<Node>(root).unwrap().width == GaugeKind::Mp.art().width.val()
+                })
                 .map(|(node, _)| node.width)
                 .collect();
             assert_eq!(fills, [Val::Percent(mp_pct as f32)]);
@@ -2775,7 +2753,7 @@ mod tests {
                         assert_eq!(text.0, tp.to_string());
                         assert_eq!(color.0, if tp >= 1000 { TP_FULL } else { theme::TEXT });
                         assert_eq!(node.position_type, PositionType::Absolute);
-                        assert_eq!(node.right, Val::Px(REF_MP_BAR_W + 2.0));
+                        assert_eq!(node.right, Val::Px(REF_TP_RIGHT_PX));
                         assert_eq!(node.bottom, Val::Px(-REF_MP_DROP_PX));
                     }
                     RefRowText::Zone => panic!("local row must not show a zone label"),
@@ -2787,10 +2765,11 @@ mod tests {
             assert_eq!(tp_seen, show_tp);
             assert_eq!(anchors.len(), 3);
             let tracks: Vec<_> = world
-                .query::<(&Node, &BackgroundColor)>()
+                .query_filtered::<&ChildOf, With<GaugeTrack>>()
                 .iter(world)
-                .filter(|(_, color)| color.0 == style::bar::MP_TRACK)
-                .map(|(node, _)| geometry(node))
+                .filter_map(|body| world.get::<Node>(body.parent()))
+                .filter(|root| root.width == GaugeKind::Mp.art().width.val())
+                .map(geometry)
                 .collect();
             assert_eq!(tracks.len(), 1);
             if let Some(expected) = &baseline {

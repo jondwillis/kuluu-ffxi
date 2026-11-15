@@ -347,42 +347,19 @@ pub fn sync_title_strokes(
 /// Width budgets for truncated labels use it.
 pub const MONO_ADVANCE_EM: f32 = 0.6;
 
-/// Reference HP bar palette at 1:1 UI pixels (docs/hud-reference-baseline.md,
-/// kuluu-next-vty). The fill stays one color at every HP level; the HP value
-/// text carries the level.
+/// Reference status-bar colours at 1:1 UI pixels (docs/hud-reference-baseline.md).
+/// The gauge art that uses them is in [`super::gauge`]. The HP fill stays
+/// one colour at every HP level; the HP value text carries the level.
 pub mod bar {
     use bevy::prelude::Color;
 
     pub const HP_FILL: Color = Color::srgb(1.0, 155.0 / 255.0, 155.0 / 255.0);
-    pub const HP_TRACK: Color = Color::srgb(128.0 / 255.0, 134.0 / 255.0, 157.0 / 255.0);
+    /// Dark track of the status sidebar's EXP bar.
     pub const MP_TRACK: Color = Color::srgb(65.0 / 255.0, 66.0 / 255.0, 99.0 / 255.0);
-    pub const CAP_LEFT: Color = Color::srgb(107.0 / 255.0, 91.0 / 255.0, 58.0 / 255.0);
-    pub const CAP_RIGHT: Color = Color::srgb(149.0 / 255.0, 179.0 / 255.0, 90.0 / 255.0);
-    pub const CAP_WIDTH: super::Length = super::Length::points(3.0);
 
-    /// Reference HP fill and track shading, one color per bar row (top to
-    /// bottom) of the 6-row bar, ending in a lighter edge row (fight2
-    /// frames, rows 685-690).
-    pub const HP_FILL_ROWS: [[u8; 3]; 6] = [
-        [255, 150, 154],
-        [255, 156, 157],
-        [255, 155, 155],
-        [255, 151, 152],
-        [226, 146, 149],
-        [126, 133, 162],
-    ];
-    pub const HP_TRACK_ROWS: [[u8; 3]; 6] = [
-        [109, 120, 145],
-        [137, 133, 156],
-        [128, 134, 157],
-        [118, 120, 149],
-        [110, 112, 146],
-        [98, 111, 145],
-    ];
-
-    /// Reference target HP bar rows (8 rows, top highlight to light edge;
-    /// fight2 f00 and baseline-profile captures, rows 653-660).
-    pub const TARGET_FILL_ROWS: [[u8; 3]; 8] = [
+    /// Reference HP gauge rows (8 rows, top highlight to light edge), the
+    /// same on the Solo and Target panels.
+    pub const HP_FILL_ROWS: [[u8; 3]; 8] = [
         [116, 129, 161],
         [178, 126, 128],
         [255, 160, 160],
@@ -392,7 +369,7 @@ pub mod bar {
         [208, 145, 149],
         [132, 141, 181],
     ];
-    pub const TARGET_TRACK_ROWS: [[u8; 3]; 8] = [
+    pub const HP_TRACK_ROWS: [[u8; 3]; 8] = [
         [121, 137, 167],
         [102, 119, 157],
         [102, 119, 158],
@@ -432,25 +409,6 @@ pub mod bar {
             26..=50 => Color::srgb(230.0 / 255.0, 176.0 / 255.0, 121.0 / 255.0),
             _ => Color::srgb(238.0 / 255.0, 126.0 / 255.0, 127.0 / 255.0),
         }
-    }
-}
-
-/// End caps drawn over both ends of a bar track (kuluu-next-vty).
-pub fn spawn_bar_caps(track: &mut ChildSpawnerCommands, scale: f32) {
-    for (left, color) in [(true, bar::CAP_LEFT), (false, bar::CAP_RIGHT)] {
-        track.spawn((
-            Node {
-                position_type: PositionType::Absolute,
-                left: if left { Val::Px(0.0) } else { Val::Auto },
-                right: if left { Val::Auto } else { Val::Px(0.0) },
-                top: Val::Px(0.0),
-                bottom: Val::Px(0.0),
-                width: bar::CAP_WIDTH.times(scale).val(),
-                border_radius: BorderRadius::MAX,
-                ..default()
-            },
-            BackgroundColor(color),
-        ));
     }
 }
 
