@@ -211,6 +211,28 @@ For loaded-actor eligibility or client interpretation, query client state rather
 Use CUA for required pointer input when existing controls cannot deliver it; keep client probes as the state evidence.
 See [Kuluu probe selection](../verify/SKILL.md#choose-the-state-probe) for Kuluu socket and full-snapshot coverage.
 
+### Typed chords and virtual gamepad
+
+The pinned control adapter accepts modifier chords through `game_keys`, such as `ctrl+a`.
+Its existing `keys` command also accepts `keys:["ctrl+a"]` with bounded hold and gap durations.
+Use the owned control connection and observe the result after each input.
+
+The default pinned reference does not expose a virtual gamepad control API.
+Use that API only with an explicitly selected, patched reference build and confirmed adapter capability.
+The isolated host patch at commit `128034859f2465bf0c1cd0873df624cb9d85e738` documents its protocol in `docs/control-gamepad.md`.
+Inspect that file in the selected patched reference worktree before a trial.
+On the owned control connection, send `{"id":1,"cmd":"gamepad_state","args":{}}` before attachment.
+A `no command` error identifies an absent command; the patched handler reports that the connection must attach first.
+This probe detects the handler, not successful native attachment or gameplay behavior.
+Keep one connection open through `gamepad_attach`, button or axis input, observation, and `gamepad_detach`.
+The owning connection's EOF removes its virtual device; a reconnect must attach again.
+Use typed commands, not arbitrary native FFI. Keep the virtual device from competing with a hardware pad.
+SDL state readback verifies host device state, not original-game input mapping.
+The host patch and Kuluu adapter both accept SDL-oriented stick Y values; negative Y means up.
+Their button names differ for shoulders and triggers; use the patched reference's pairing table.
+Record patched build identity and host changes separately from the pinned game identity.
+Paired gameplay observations remain necessary for default mappings and confirm/cancel swapping.
+
 Prefer `game_state`, `game_screenshot`, and bounded `game_keys` calls over desktop focus and input.
 Inspect the screenshot before choosing a character or responding to a dialog.
 Observe again after each action on a screen not yet observed in this session; do not replay an unchecked sequence.

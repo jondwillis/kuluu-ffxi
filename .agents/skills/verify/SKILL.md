@@ -26,6 +26,41 @@ The TCP key-drive and Unix agent listeners each serve one peer at a time.
 Send each listener's commands and readbacks/events through the same connection.
 A second connection cannot bypass an existing persistent collector.
 
+### Typed key-drive input
+
+Use one persistent TCP connection for each chord or virtual gamepad session.
+The listener accepts one JSON object per line. Send input only to the owned process and port.
+
+```json
+{"key":"a","modifiers":["ctrl"]}
+{"key":"c","modifiers":["alt"],"down":true}
+{"key":"c","modifiers":["alt"],"up":true}
+{"gamepad":{"connection":"connect"}}
+{"gamepad":{"button":"south","value":1}}
+{"gamepad":{"button":"south","value":0}}
+{"gamepad":{"axis":"left_y","value":-0.65}}
+{"gamepad":{"axis":"left_y","value":0}}
+{"gamepad":{"connection":"disconnect"}}
+{"reset":true}
+```
+
+A chord without `down` or `up` taps its key and modifiers across input updates.
+Modifiers accept `ctrl`, `alt`, `shift`, and `super`, or their `_left` and `_right` variants.
+Duplicate modifiers and invalid names are rejected. Hold and release chords on the same connection.
+The virtual pad must connect before its button or axis requests.
+Buttons use finite values from zero through one. Axes use finite values from minus one through one.
+Stick wire coordinates follow SDL: negative X is left and negative Y is up.
+Kuluu converts stick Y to Bevy's opposite sign. Keep input active across complete frames.
+
+The adapter owns only its synthetic gamepad. It does not make that pad the primary hardware device.
+Use an isolated trial without a competing pad when testing game input.
+EOF discards pending scoped chord and pad requests, releases their holds, and removes the synthetic pad.
+Legacy single-key requests retain their existing separate-connection hold behavior across EOF.
+Explicit reset releases synthetic keys and disconnects the virtual pad. Exit also cleans up synthetic state.
+Keyboard inputs share Bevy's keyboard resource, so overlapping physical and synthetic holds are not isolated.
+See `kuluu/src/view_native/key_drive/input_injection.rs` for the accepted button and axis names.
+The host adapter supplies input; its successful delivery does not establish reference mapping or parity.
+
 `world_input` preserves raw snapshot fields, including launcher backdrop values.
 Its `session` object reports app phase and the last published session stage.
 Use `session.status == "in_zone"` before treating its derived pose, identity, and zone as an identified in-zone publication.

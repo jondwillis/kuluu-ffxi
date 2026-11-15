@@ -20,6 +20,12 @@
 //!   {"query":"world_input"} read local target/mode and published pose through the same queue
 //!   {"cursor":[640,360]}     move the pointer in logical window pixels
 //!   {"button":"left","down":true} press a mouse button; use `up` to release
+//!   {"key":"a","modifiers":["ctrl"]} tap a chord; `down` and `up` hold or release
+//!   {"gamepad":{"connection":"connect"}} connect the synthetic pad
+//!   {"gamepad":{"button":"south","value":1}} set a button in 0..1
+//!   {"gamepad":{"axis":"left_y","value":1}} set an SDL-oriented axis in -1..1
+//!   {"gamepad":{"connection":"disconnect"}} disconnect the synthetic pad
+//!   {"reset":true}          release synthetic keys and disconnect the pad
 //!   {"wheel":[0,-1]}         scroll [dx, dy] lines at the current pointer, each within +-20
 //!
 //! `world_input` preserves raw scene fields. Its `session` object identifies app phase and published session stage.
@@ -27,6 +33,9 @@
 //!
 //! Wait for the capture output before requesting closure. These are native host controls, not game commands.
 
+mod input_injection;
+
+use input_injection::{Injection, Request, SyntheticInput};
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -92,12 +101,14 @@ impl Plugin for KeyDrivePlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<KeyboardInput>()
             .init_resource::<KeyDriveQueue>()
+            .init_resource::<SyntheticInput>()
             .insert_resource(KeyDriveListener {
                 addr: self.listen_addr,
                 task: None,
             })
             .add_systems(Startup, start_listener)
             .add_systems(First, key_drive_system.in_set(KeyDriveInjection))
+            .add_systems(PostUpdate, input_injection::retire)
             .add_systems(Last, stop_listener_on_exit);
     }
 }
@@ -120,9 +131,13 @@ fn stop_listener_on_exit(
     exit: Option<Res<Messages<AppExit>>>,
     mut listener: ResMut<KeyDriveListener>,
     queue: Res<KeyDriveQueue>,
+    mut injection: Injection,
+    mut events: MessageWriter<KeyboardInput>,
+    mut keys: Option<ResMut<ButtonInput<KeyCode>>>,
 ) {
     if exit.is_some_and(|messages| !messages.is_empty()) {
         listener.stop();
+        injection.reset_on_exit(&mut events, keys.as_deref_mut());
         if let Ok(mut messages) = queue.0.lock() {
             messages.clear();
         }
@@ -135,6 +150,7 @@ const MAX_WHEEL_LINES: f32 = 20.0;
 /// One queued input or host-control request.
 #[derive(Debug)]
 pub enum KeyMsg {
+    Injection(Request),
     Tap(String),
     Press(String),
     Release(String),
@@ -170,6 +186,9 @@ impl KeyMsg {
     /// control.
     pub fn from_json_line(line: &str) -> Option<Self> {
         let v = serde_json::from_str::<serde_json::Value>(line.trim()).ok()?;
+        if v.get("modifiers").is_some() || v.get("gamepad").is_some() || v.get("reset").is_some() {
+            return input_injection::parse(&v).map(Self::Injection);
+        }
         if v.get("query").is_some() {
             let query: StateQueryLine = serde_json::from_str(line).ok()?;
             return match query.query.as_str() {
@@ -641,6 +660,21 @@ pub async fn serve_key_drive(
                 None => tracing::debug!(line = %line, "FFXI_KEY_DRIVE: unparseable line"),
             }
         }
+        if let Ok(mut q) = queue.lock() {
+            q.retain(|msg| {
+                !matches!(
+                    msg,
+                    KeyMsg::Injection(
+                        Request::Chord(_)
+                            | Request::PadConnect
+                            | Request::PadDisconnect
+                            | Request::PadButton(_, _)
+                            | Request::PadAxis(_, _)
+                    )
+                )
+            });
+            q.push(KeyMsg::Injection(Request::PeerReset));
+        }
     }
 }
 
@@ -682,6 +716,7 @@ pub struct HostControlRequests<'w> {
 /// driver. Window-dependent requests wait for a primary window; preceding state queries can read without it.
 pub fn key_drive_system(
     mut events: MessageWriter<KeyboardInput>,
+    mut injection: Injection,
     queue: Res<KeyDriveQueue>,
     mut windows: Query<(Entity, Option<&mut Window>), With<PrimaryWindow>>,
     mut cursor_events: Option<ResMut<Messages<bevy::window::CursorMoved>>>,
@@ -720,6 +755,14 @@ pub fn key_drive_system(
             continue;
         }
         if matches!(msg, KeyMsg::QueryChatSources | KeyMsg::QueryWorldInput) {
+            continue;
+        }
+        if matches!(msg, KeyMsg::Injection(Request::PeerReset)) {
+            injection.reset_peer(&mut events);
+            continue;
+        }
+        if matches!(msg, KeyMsg::Injection(Request::Reset)) {
+            injection.reset(&mut events);
             continue;
         }
         let Some((window, window_state)) = primary.as_mut() else {
@@ -799,17 +842,29 @@ pub fn key_drive_system(
                     }
                 }
             }
-            KeyMsg::Tap(name) => write_tap(&mut events, window, &name, &mut deferred),
+            KeyMsg::Injection(request) => {
+                let is_chord = matches!(request, Request::Chord(_));
+                injection.apply(request, &mut events, window, &mut deferred);
+                if is_chord {
+                    deferred.extend(batch.by_ref());
+                }
+            }
+            KeyMsg::Tap(name) => {
+                if let Some((kc, lk)) = KeyMsg::resolve(&name) {
+                    injection.key(&mut events, window, kc, lk, ButtonState::Pressed);
+                    deferred.push(KeyMsg::Release(name));
+                }
+            }
             KeyMsg::Press(name) => {
                 if let Some((kc, lk)) = KeyMsg::resolve(&name) {
-                    write_state(&mut events, window, kc, lk, ButtonState::Pressed);
+                    injection.key(&mut events, window, kc, lk, ButtonState::Pressed);
                 } else {
                     tracing::warn!(%name, "FFXI_KEY_DRIVE: unknown key name");
                 }
             }
             KeyMsg::Release(name) => {
                 if let Some((kc, lk)) = KeyMsg::resolve(&name) {
-                    write_state(&mut events, window, kc, lk, ButtonState::Released);
+                    injection.key(&mut events, window, kc, lk, ButtonState::Released);
                 } else {
                     tracing::warn!(%name, "FFXI_KEY_DRIVE: unknown key name");
                 }
@@ -821,6 +876,8 @@ pub fn key_drive_system(
             KeyMsg::Type(text) => {
                 let mut chars = text.chars();
                 if let Some(c) = chars.next() {
+                    let (code, key) = typed_key_parts(c);
+                    injection.track(window, code, key, ButtonState::Pressed);
                     write_tap_char(&mut events, window, c, &mut deferred);
                 }
                 let rest = chars.as_str();
@@ -829,12 +886,21 @@ pub fn key_drive_system(
                 }
                 deferred.extend(batch.by_ref());
             }
-            KeyMsg::TypedRelease(c) => write_typed_release(&mut events, window, c),
+            KeyMsg::TypedRelease(c) => {
+                let (code, key) = typed_key_parts(c);
+                injection.track(window, code, key, ButtonState::Released);
+                write_typed_release(&mut events, window, c);
+            }
         }
     }
     // Ahead of anything the listener queued during this frame, so driver order holds.
     if !deferred.is_empty() {
         if let Ok(mut q) = queue.0.lock() {
+            if q.iter()
+                .any(|msg| matches!(msg, KeyMsg::Injection(Request::PeerReset)))
+            {
+                deferred.retain(|msg| !matches!(msg, KeyMsg::Injection(Request::Chord(_))));
+            }
             q.splice(0..0, deferred);
         }
     }
@@ -855,21 +921,6 @@ fn write_state(
         repeat: false,
         window,
     });
-}
-
-fn write_tap(
-    events: &mut MessageWriter<KeyboardInput>,
-    window: Entity,
-    name: &str,
-    deferred: &mut Vec<KeyMsg>,
-) {
-    match KeyMsg::resolve(name) {
-        Some(pair) => {
-            write_state(events, window, pair.0, pair.1.clone(), ButtonState::Pressed);
-            deferred.push(KeyMsg::Release(name.to_ascii_lowercase()));
-        }
-        None => tracing::warn!(%name, "FFXI_KEY_DRIVE: unknown key name"),
-    }
 }
 
 /// Type one character as a tap: press now, release re-queued one frame later
@@ -2495,6 +2546,55 @@ mod plugin_tests {
                 "Listener did not become available"
             );
             std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    #[test]
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "Dedicated test thread waits for socket requests to reach the queue."
+    )]
+    fn legacy_hold_survives_separate_peer_connections() {
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        let port = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = port.local_addr().unwrap();
+        drop(port);
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::input::InputPlugin))
+            .insert_resource(super::super::launcher_ui::RuntimeHandle(
+                runtime.handle().clone(),
+            ))
+            .add_plugins(KeyDrivePlugin::listening_on(addr));
+        app.world_mut().spawn(PrimaryWindow);
+        app.update();
+        let queue = app.world().resource::<KeyDriveQueue>().0.clone();
+        for (request, expected) in [
+            (b"{\"key\":\"w\",\"down\":true}\n".as_slice(), true),
+            (b"{\"key\":\"w\",\"up\":true}\n".as_slice(), false),
+        ] {
+            let mut peer = connect(addr);
+            peer.write_all(request).unwrap();
+            drop(peer);
+            let deadline = Instant::now() + Duration::from_secs(2);
+            loop {
+                if queue
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .any(|msg| matches!(msg, KeyMsg::Injection(Request::PeerReset)))
+                {
+                    break;
+                }
+                assert!(Instant::now() < deadline, "peer EOF was not queued");
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            app.update();
+            assert_eq!(
+                app.world()
+                    .resource::<ButtonInput<KeyCode>>()
+                    .pressed(KeyCode::KeyW),
+                expected
+            );
         }
     }
 

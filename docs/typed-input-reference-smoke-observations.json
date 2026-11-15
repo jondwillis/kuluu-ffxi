@@ -154,7 +154,8 @@
       "draw": 1,
       "draw_entities": 1
     },
-    "match": true
+    "match": true,
+    "launch_manifest": "artifacts/ranged-dd85/nat10-ref1/reference/launches/baseline-kpipns6j/runtime/reference-profile.json"
   },
   "setup_live": {
     "login": 2,
@@ -453,5 +454,49 @@
     "acceptance": "Native SDL typed state/rejection/lifecycle smoke only. This does not prove original game consumption or gamepad mapping fidelity."
   },
   "architecture": "Reuse the existing6vlq shortcut routing task. Identify the strip visibility owner before implementing Ctrl+N. No new owner or source change is proposed here.",
-  "cleanup": "Pad explicitly neutralized/detached. Client remains owned for the separately gated Nat10 item pair; full31 fixture restoration and normal shutdown are pending."
+  "cleanup": {
+    "at": "2026-11-15T18:01:27.658280+00:00",
+    "all31_exact": true,
+    "baseline_and_restored_sha256": "089391065a66c615c8fb1441df955c8108b5115a7920a3be51ed6fc853d291d2",
+    "normal_exit_code": 0,
+    "client_and_driver_pids_absent": [
+      40703,
+      40581
+    ],
+    "account1004_offline": true,
+    "port54429_no_listener": true,
+    "exe_sha256_unchanged": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+    "host_clean": true,
+    "restored_operations": 23,
+    "inventory_and_history_unchanged": true,
+    "gm5_and_permissions_preserved": true,
+    "no_item_inputs_or_timed_captures": true,
+    "shutdown_at_utc": "2026-11-15T17:59:53Z",
+    "cleanup_reserve_utc": "2026-11-15T18:00:31.669890Z",
+    "proof": "artifacts/nat10-ref-dd85/final-cleanup-proof.json",
+    "review": "artifacts/nat10-ref-dd85/review.json",
+    "before": "artifacts/nat10-ref-dd85/before.json",
+    "restored": "artifacts/nat10-ref-dd85/restored.json",
+    "leases_released": [
+      "account:jwref1102",
+      "reference-port:54429",
+      "build:xi-ref-vpad-15",
+      "active:implement-dd85-items"
+    ]
+  },
+  "paired_item_scope": {
+    "status": "unverified",
+    "reason_class": "undecided",
+    "actual_kuluu_ready_received": true,
+    "joint_visual_gate_received": false,
+    "timed_capture_armed": false,
+    "reference_item_inputs": 0,
+    "consumables_added": 0,
+    "reason": "The Kuluu build became ready near the reserved cleanup cutoff. A new bounded paired phase did not fit.",
+    "fresh_readonly_reference_gate": "artifacts/ranged-dd85/nat10-ref1/pre-joint-gate.png",
+    "final_normal_frame": "artifacts/ranged-dd85/nat10-ref1/final-normal-in-zone.png",
+    "final_actual_identity": "artifacts/nat10-ref-dd85/final-normal-in-zone.json",
+    "other_actual_identity": "artifacts/nat10-ref-dd85/other-live-qualified.json",
+    "acceptance": "Keep item timing, typed gamepad mapping, and paired Ctrl+N acceptance open."
+  }
 }

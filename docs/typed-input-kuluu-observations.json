@@ -1,0 +1,294 @@
+{
+  "beads": [
+    "kuluu-next-lg9.13",
+    "kuluu-next-6vlq"
+  ],
+  "scope": "One Kuluu world scenario and one virtual-stick case. These observations do not establish full shortcut or gamepad mapping fidelity.",
+  "identity": {
+    "pid": 30164,
+    "binary_sha256": "549b07bf681a21abbba3d1b3f3e279f3a19abbd536e0dd34f123de4f4bc6a452",
+    "source_commit": "d71d3afd6191e1ae224590368650fb221af16a3a",
+    "source_description": "d71-item-b971-particle824a-input926-capture-dabf-sourcec3cf765a",
+    "source_manifest": {
+      "path": "artifacts/item-next-dd85/frozen-source-qualified.json",
+      "sha256": "52e55dc08f098c02334e7083ef5e5d216bb07aecaef135e3ea27fa198b9f8e96"
+    },
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "graphics_profile": "saved with private explicit 30FPS baseline settings",
+    "menu_profile": "baseline",
+    "requested_logical_window": [
+      640,
+      360
+    ],
+    "zone_id": 100,
+    "normal_exit_code": 0
+  },
+  "keyboard": {
+    "inputs": {
+      "ctrl+a": {
+        "result": {
+          "path": "artifacts/ranged-dd85/nat10/ctrl-a/result.json",
+          "sha256": "25efdaa4f4d5a8c30433286d3eadffec6dff75a98ed1c2eb59a3b5265e2fe6f7"
+        },
+        "frames": [
+          {
+            "image": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-a/before.png",
+              "sha256": "2716d27e74f14e6e6d8e758d70cd34f0a76815584befe93cd0160e6ba6c819d2"
+            },
+            "capture_sidecar": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-a/before.png.capture.json",
+              "sha256": "d779582e5b9650f2eea007eb27ab14d3f97124abc11c628ddc5f709a37fc90f5"
+            }
+          },
+          {
+            "image": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-a/after.png",
+              "sha256": "53ede2ae645b077ff47105a3e71f23734bdaa483a4799ad0189967d34f99e7c4"
+            },
+            "capture_sidecar": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-a/after.png.capture.json",
+              "sha256": "f2203609d1b2ed851cc7a95ae1dd6c2ef0933fd7ed909fb34643d8c4b8b22faa"
+            }
+          }
+        ]
+      },
+      "ctrl+c": {
+        "result": {
+          "path": "artifacts/ranged-dd85/nat10/ctrl-c/result.json",
+          "sha256": "4f8c8eb7bc7bd1d31524b182a88a853523b4556db387be5965c28ff073889eb8"
+        },
+        "frames": [
+          {
+            "image": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-c/before.png",
+              "sha256": "3d527b6805404c5b4e7218b07d86bdf1dffb7d2a0c011d82f4f720abb0a6d501"
+            },
+            "capture_sidecar": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-c/before.png.capture.json",
+              "sha256": "1c8448d0cdcf77eced2419b6c99b86512e26466600257c83b3b984b1f1452ee6"
+            }
+          },
+          {
+            "image": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-c/after.png",
+              "sha256": "c8e2a870d4d2e151bc06a2f06f35368047b7d1c65cbf38384bbfd24c0d0e9308"
+            },
+            "capture_sidecar": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-c/after.png.capture.json",
+              "sha256": "906025849ea3d87559ff2e01a0a398335c5643c47f3b0d3e8301e8c54b9bb243"
+            }
+          }
+        ]
+      },
+      "ctrl+k": {
+        "result": {
+          "path": "artifacts/ranged-dd85/nat10/ctrl-k/result.json",
+          "sha256": "239c686f4d0fdf0c46ff087441fe70e8e0c2936b24cf42a2c3f98aa48e360647"
+        },
+        "frames": [
+          {
+            "image": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-k/before.png",
+              "sha256": "bc67c4f0ffec15f77b7ad54c28e9572a1cd510d5214d1ed111215bb48d252444"
+            },
+            "capture_sidecar": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-k/before.png.capture.json",
+              "sha256": "16b086ae7e55efdbd8112a28718f7449bc3784867009bc857e4db06a03eae4bf"
+            }
+          },
+          {
+            "image": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-k/after.png",
+              "sha256": "bed942c80466e0aaaadaf06ce8241fb53f85bdf7a3de1dc3e4b92df823e46cff"
+            },
+            "capture_sidecar": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-k/after.png.capture.json",
+              "sha256": "887d01dded2a6fdee77603d14ad5460ad2a025ef77afe1aeda60ca72904a8df1"
+            }
+          }
+        ]
+      },
+      "ctrl+n": {
+        "result": {
+          "path": "artifacts/ranged-dd85/nat10/ctrl-n/result.json",
+          "sha256": "48a68b6ac19114c4717156bb87266d806e99c992cbe9c01d2b1a7f9f7fb6233d"
+        },
+        "frames": [
+          {
+            "image": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-n/before.png",
+              "sha256": "dbe7c191eb039df8a1f47e23f577a448520550d4d06a087e754a82b369e2a54d"
+            },
+            "capture_sidecar": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-n/before.png.capture.json",
+              "sha256": "359b228281c0758d29a54f71349ca2c51821dce432a6fe20d75ca1f0c78d571e"
+            }
+          },
+          {
+            "image": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-n/after.png",
+              "sha256": "5e5c7f7e742db3910cc9e4bc8be4ece6098ec4a2a0ab5a43012ad44e680f73e9"
+            },
+            "capture_sidecar": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-n/after.png.capture.json",
+              "sha256": "56fb3aa745578d5aea7dea1066e37e57118bed7e7b5c306418dac6f5f723a294"
+            }
+          }
+        ]
+      },
+      "ctrl+o": {
+        "result": {
+          "path": "artifacts/ranged-dd85/nat10/ctrl-o/result.json",
+          "sha256": "0ea837a6bc105f83fad9a76e5b0b13e6fb371206f7ce27faeebf45797619ee66"
+        },
+        "frames": [
+          {
+            "image": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-o/before.png",
+              "sha256": "7f021ba0d18c006440fe7b8d8185a25f7ae2d96bdbdf990578783c7f09d5a3de"
+            },
+            "capture_sidecar": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-o/before.png.capture.json",
+              "sha256": "f94ca5f96ef852b3ac83a9bd228590d3dbf8fda9cad3f5f828af69e8a22e6fde"
+            }
+          },
+          {
+            "image": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-o/after.png",
+              "sha256": "7e8272050aaccb6cdc20278c94dba2dc0cb12445539832d9f5e15238cda2dd29"
+            },
+            "capture_sidecar": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-o/after.png.capture.json",
+              "sha256": "0a95c6acfb40593e5c3e60035567e4dbc5c8c9f3ee9945a86c65bd7b6557b626"
+            }
+          }
+        ]
+      },
+      "ctrl+z": {
+        "result": {
+          "path": "artifacts/ranged-dd85/nat10/ctrl-z/result.json",
+          "sha256": "eb2541f511ab55f7fdc348f21a7e3ae7c3874214de4aaa724fee84c2b22dfc95"
+        },
+        "frames": [
+          {
+            "image": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-z/before.png",
+              "sha256": "df8a16e96df6c5fd3ae98b90357402c956f8036de70576ce25e208cb822b4ee4"
+            },
+            "capture_sidecar": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-z/before.png.capture.json",
+              "sha256": "b4cf270b53a36ebe751023e441115e3e4bc7f8dba962dcca655284cec13529d3"
+            }
+          },
+          {
+            "image": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-z/after.png",
+              "sha256": "7297a90778f8d20f7ef3360a5629c066550e0abae0994746c837184ad040869e"
+            },
+            "capture_sidecar": {
+              "path": "artifacts/ranged-dd85/nat10/ctrl-z/after.png.capture.json",
+              "sha256": "1fd1212154ef838c0cfed3034b9297ea697b8f7aef5b0291e00730946acbdd33"
+            }
+          }
+        ]
+      }
+    },
+    "kuluu_observation": "No new menu, chat, target, or own-nameplate change was observed after these chords in this world scenario.",
+    "limitations": [
+      "World and time progressed between captures.",
+      "The Food icon expired between Ctrl+N and Ctrl+A; this is not attributed to either key.",
+      "Other input modes, targets, and branches remain untested."
+    ]
+  },
+  "reference_comparison": {
+    "evidence": {
+      "path": "docs/typed-input-reference-smoke-observations.json",
+      "sha256": "9358f6724ee231eaedb4551cfac0d7e8a1e95e231f00f52ef1a785e50181e1da"
+    },
+    "observation": "Reference Ctrl+A, C, K, O, Z showed no additional menu or chat transition in captured world frames. Ctrl+N toggled a visible Help/Network strip; Kuluu showed no such change in this scenario.",
+    "classification": "Ctrl+N difference remains open under kuluu-next-6vlq. The other observations do not cover all branches."
+  },
+  "virtual_pad": {
+    "request": {
+      "gamepad": {
+        "axis": "left_y",
+        "value": -0.65
+      }
+    },
+    "hold_seconds_approx": 0.25,
+    "result": {
+      "path": "artifacts/ranged-dd85/nat10/pad-left-y/result.json",
+      "sha256": "dfefa8f0170abad8c25afcbc7dc5200cfa9c8508daff4707fb95a76a087ebf51"
+    },
+    "frames": [
+      {
+        "image": {
+          "path": "artifacts/ranged-dd85/nat10/pad-left-y/before.png",
+          "sha256": "751c69b73db214c2c2405ad64733467d2ae435050204fd44bbea6def4863dc38"
+        },
+        "capture_sidecar": {
+          "path": "artifacts/ranged-dd85/nat10/pad-left-y/before.png.capture.json",
+          "sha256": "9f2a3be71374bd1015b3dde7e1c4d3e71ec2d9c6b6ec3e29516362993f70b017"
+        }
+      },
+      {
+        "image": {
+          "path": "artifacts/ranged-dd85/nat10/pad-left-y/connected.png",
+          "sha256": "7311cdb3a5aaf99ae879fa74dcba4cf5e74e7b5d3c37346b957840d4b2e55fa5"
+        },
+        "capture_sidecar": {
+          "path": "artifacts/ranged-dd85/nat10/pad-left-y/connected.png.capture.json",
+          "sha256": "8cc955434009f7ffc0e1960590c7b12a10818e30f6b923335481edfa88743053"
+        }
+      },
+      {
+        "image": {
+          "path": "artifacts/ranged-dd85/nat10/pad-left-y/pressed.png",
+          "sha256": "d6b61c6fd30c055e59255cc7652a8816ab503d474bb12c32334c6ab766750646"
+        },
+        "capture_sidecar": {
+          "path": "artifacts/ranged-dd85/nat10/pad-left-y/pressed.png.capture.json",
+          "sha256": "b073e7480b224a227142c194298c2f032d87c8aee924fa3a77880b065f258070"
+        }
+      },
+      {
+        "image": {
+          "path": "artifacts/ranged-dd85/nat10/pad-left-y/after.png",
+          "sha256": "efc0d0eb1333b631aefc8ee77d16d6fe26a84f9564b8d46b19ce90f666a26c10"
+        },
+        "capture_sidecar": {
+          "path": "artifacts/ranged-dd85/nat10/pad-left-y/after.png.capture.json",
+          "sha256": "1cff41b21e4619f62a0a53d9e11fb83715bcce9e456bdaf8e3ca73bd93be545e"
+        }
+      }
+    ],
+    "before_published_position": {
+      "x": -259.9826,
+      "y": 0.45,
+      "z": -29.752739
+    },
+    "after_published_position": {
+      "x": -261.3153,
+      "y": 0.45,
+      "z": -29.83384
+    },
+    "observation": "The actor visibly walked during the input and stopped after neutralization. The later in-zone publication retained the same pose.",
+    "later_world_input": {
+      "path": "artifacts/ranged-dd85/nat10/final-in-zone-world.json",
+      "sha256": "793c3a6e8eb8f0e01839a5e7871d55efb903ba316ef3a461aa38668d9636c656"
+    },
+    "later_frame": {
+      "image": {
+        "path": "artifacts/ranged-dd85/nat10/final-in-zone.png",
+        "sha256": "ecc52288ae303a981d881a8c57b0e18a7455172b44e314b565a28040d6885207"
+      },
+      "capture_sidecar": {
+        "path": "artifacts/ranged-dd85/nat10/final-in-zone.png.capture.json",
+        "sha256": "04c2a9cf7da885e8de7d5aca21c38248c738998a06cc241682c211bd9eba2efc"
+      }
+    },
+    "limitations": "This Kuluu-only case does not establish paired stick mapping, button defaults, or confirm/cancel swap behavior."
+  },
+  "acceptance": "kuluu-next-lg9.13 remains open for paired button and axis mapping, default functions, and confirm/cancel swap trials."
+}
