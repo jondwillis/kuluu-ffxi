@@ -4123,6 +4123,17 @@
    }
   },
   {
+   "family": "unsurveyed",
+   "scenario": "Disconnect and reconnect messages",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.32",
+   "evidence": "none",
+   "observation": {
+    "class": "ready",
+    "recipe": "Disconnect and reconnect: !logoff (logoff.lua) or kill the client network; record the messages."
+   }
+  },
+  {
    "family": "combat",
    "scenario": "Trust summon fights for the master (Thunder V defeats the engaged mob)",
    "status": "matched",
@@ -4155,17 +4166,6 @@
    "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints 'not supported yet'."
-  },
-  {
-   "family": "combat",
-   "scenario": "Trust companion combat behaviour",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.22",
-   "evidence": "none (kuluu-next-f6s0.22)",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 100; !addalltrusts then cast a Trust spell from Magic > Trust (spell ids not looked up); !trustengage 1 and engage a mob; observe trust attack behaviour."
-   }
   },
   {
    "family": "unsurveyed",
@@ -7249,6 +7249,61 @@
    "reason": "Kuluu does not lock movement for petrification; no deliberate choice is recorded."
   },
   {
+   "family": "status",
+   "scenario": "Stun, terror, amnesia, weakness, encumbrance, food: status icons and their order",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/st-multi.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Stun, terror, amnesia, weakness, encumbrance, food: 'gains the effect of' line case and colour",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.35.1",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/st-multi.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu writes 'Stun', 'Encumbrance II' in yellow; reference writes 'stun', 'encumbrance' in white"
+  },
+  {
+   "family": "status",
+   "scenario": "Stun, terror, amnesia, weakness, encumbrance: 'is no longer <ailment>' wear-off lines",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.35.1",
+   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'is no longer stunned/terrorized/amnesic/weakened/encumbered'; Kuluu prints nothing"
+  },
+  {
+   "family": "status",
+   "scenario": "Amnesia: job ability refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-amn-ref.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Weakness: HP maximum reduction",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/st-multi.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Manual cancel of an enhancement: F, F to the status icons and Enter cancels without confirmation",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/mc2-cancel.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Manual cancel: help bar, icon cursor and focus exit after the last cancel",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.35.5",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/mc-cancel.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows 'Status 1/2 | Protect' without the description, hides timers, and stays focused on an empty box"
+  },
+  {
    "family": "combat",
    "scenario": "Claim name colour: unclaimed mob cream, own claim red in nameplate and Target box",
    "status": "matched",
@@ -7295,7 +7350,7 @@
    "status": "excluded",
    "bead": "kuluu-next-f6s0.36",
    "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
-   "reason": "Server-owned monster AI on the LSB trial server: detection method, linking and return to spawn are decided by the server. The client shows positions and log lines only; the row \"aggressive mob attack lines\" covers that part (matched, w2 notes)."
+   "reason": "Server-owned monster AI on the LSB trial server: detection method, linking and return to spawn are decided by the server. The client shows positions and log lines only; the aggressive mob attack-lines row covers that part (matched, w2 notes)."
   },
   {
    "family": "combat",
@@ -7323,18 +7378,22 @@
    "reason": "Kuluu /help lists Kuluu's commands instead."
   },
   {
-   "family": "status",
-   "scenario": "Amnesia: job ability refusal line",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.35",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-amn-ref.png"
+   "family": "combat",
+   "scenario": "Charm success and failure",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.3.1",
+   "evidence": "ref-sh87/nat-sh87: success lines match, pet name and owner line differ; failure not driven",
+   "reason_class": "needs-fix",
+   "reason": "Bead kuluu-next-f6s0.22.3.1 records it as a defect: Charmed pet: keep the display name ('Forest Hare', not 'Forest_Hare') and show the...."
   },
   {
-   "family": "status",
-   "scenario": "Weakness: HP maximum reduction",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.35",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/st-multi.png"
+   "family": "targeting",
+   "scenario": "Sub-target cursors: <st>, <stpc>, <stnpc>, <stal>",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.1",
+   "evidence": "ref-sh84, ref-sh91: <stpc> matches; <stnpc> starts on a different creature; <st>, <stal> not driven",
+   "reason_class": "needs-fix",
+   "reason": "Bead kuluu-next-f6s0.37.1 records it as a defect: <stnpc> sub-target: start on the same creature as the reference."
   },
   {
    "family": "targeting",
@@ -7353,13 +7412,13 @@
    "reason": "Kuluu covers about 65 percent of the reference distance and turns less."
   },
   {
-   "family": "status",
-   "scenario": "Manual cancel: help bar, icon cursor and focus exit after the last cancel",
+   "family": "movement",
+   "scenario": "Auto-run toggle and cancel conditions",
    "status": "different",
-   "bead": "kuluu-next-f6s0.35.5",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/mc-cancel.png",
+   "bead": "kuluu-next-47h0",
+   "evidence": "ref-sh95/nat-sh95: toggle observed; cancel inputs not yet driven",
    "reason_class": "needs-fix",
-   "reason": "Kuluu shows 'Status 1/2 | Protect' without the description, hides timers, and stays focused on an empty box"
+   "reason": "Kuluu starts auto-run from rest; the reference requires movement first."
   },
   {
    "family": "movement",
@@ -7385,77 +7444,6 @@
    "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
    "reason_class": "needs-fix",
    "reason": "Both characters have the same run speed so the leader cannot outrun the follower; needs a speed fixture (for example Flee on the leader)."
-  },
-  {
-   "family": "combat",
-   "scenario": "Aggression by sight and sound, linking and return to spawn",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.36",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 100; aggression: an aggressive mob id from /server/data/zones/west_ronfaure/mobs.yaml was not looked up (Forest_Hare is not confirmed aggressive); links:true entries exist in mobs.yaml; walk near, record sight/sound aggro, linking and return to spawn."
-   }
-  },
-  {
-   "family": "combat",
-   "scenario": "Call for Help lines and name colour",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.36",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 100; char1 fights a mob (!mobhere 17186876), then uses /ma or the Call for Help chat command; char2 watches lines and name colour."
-   }
-  },
-  {
-   "family": "combat",
-   "scenario": "Charm success and failure",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.22.3.1",
-   "evidence": "ref-sh87/nat-sh87: success lines match, pet name and owner line differ; failure not driven",
-   "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.22.3.1 records it as a defect: Charmed pet: keep the display name ('Forest Hare', not 'Forest_Hare') and show the...."
-  },
-  {
-   "family": "targeting",
-   "scenario": "Sub-target cursors: <st>, <stpc>, <stnpc>, <stal>",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.37.1",
-   "evidence": "ref-sh84, ref-sh91: <stpc> matches; <stnpc> starts on a different creature; <st>, <stal> not driven",
-   "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.37.1 records it as a defect: <stnpc> sub-target: start on the same creature as the reference."
-  },
-  {
-   "family": "targeting",
-   "scenario": "Target lock with strafing",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.37",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; target Porter Moogle at (-18.352,0,15.2) with the lock-on key then strafe left and right; record camera and facing."
-   }
-  },
-  {
-   "family": "movement",
-   "scenario": "Auto-run toggle and cancel conditions",
-   "status": "different",
-   "bead": "kuluu-next-47h0",
-   "evidence": "ref-sh95/nat-sh95: toggle observed; cancel inputs not yet driven",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu starts auto-run from rest; the reference requires movement first."
-  },
-  {
-   "family": "movement",
-   "scenario": "/follow and break distance",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.37",
-   "evidence": "ref-sh91/nat-sh91: follow engages and a movement key ends it in both; break distance not measured",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245 both; char2 targets char1 and runs /follow <t> (or /follow Surveyref); char1 walks away and stops; record the break distance and message. Characters are Surveyref (9) and Surveynat (10)."
-   }
   },
   {
    "family": "items",
@@ -7488,15 +7476,6 @@
    "status": "unverified",
    "bead": "kuluu-next-f6s0.38",
    "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
-  },
-  {
-   "family": "items",
-   "scenario": "Temporary item obtain lines",
-   "status": "different",
-   "bead": "kuluu-next-vvao",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p44-temp-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 'Bottle of Gnostics Drink' and '3 Potion' vs reference 'Bottle of gnostic's drink' and '3 potions'."
   },
   {
    "family": "items",
@@ -7582,15 +7561,6 @@
   },
   {
    "family": "items",
-   "scenario": "Items window after a refused use",
-   "status": "different",
-   "bead": "kuluu-next-zdd.53",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the Items window and description open; Kuluu closes it."
-  },
-  {
-   "family": "items",
    "scenario": "Enchanted item charge, delay and recast line",
    "status": "different",
    "bead": "kuluu-next-zdd.55",
@@ -7653,15 +7623,6 @@
   },
   {
    "family": "hud",
-   "scenario": "Compass clock line inside the Mog House",
-   "status": "different",
-   "bead": "kuluu-next-ucg3.2",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/q05-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference time only; Kuluu adds the grid label '(I-7)'."
-  },
-  {
-   "family": "hud",
    "scenario": "Moon phase on the HUD (no icon in either)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.39",
@@ -7686,27 +7647,13 @@
    "reason": "Reference icon above the compass; Kuluu text chip right of the clock."
   },
   {
-   "family": "combat",
-   "scenario": "Tractor on a K.O.'d player: 'Accept Tractor?' Yes/No prompt with cursor on No; cast lines",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.20",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/tc-09.png"
-  },
-  {
-   "family": "combat",
-   "scenario": "Accepting Tractor reloads the zone and moves the body to the caster",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.20",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/tc-10.png"
-  },
-  {
-   "family": "combat",
-   "scenario": "Raised actor is drawn standing after Tractor zone-in and raise",
+   "family": "hud",
+   "scenario": "/servmes and login server message; /clock earth-time line",
    "status": "different",
-   "bead": "kuluu-next-f6s0.20.2",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-tc14n.png",
+   "bead": "kuluu-next-f6s0.39.3",
+   "evidence": "ref-sh97/nat-sh97 pairs/cm-a-log.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu keeps an alive actor in the K.O. pose."
+   "reason": "Kuluu prints placeholder lines; '/clock' is used for a HUD toggle with no reference counterpart."
   },
   {
    "family": "hud",
@@ -7924,14 +7871,26 @@
   },
   {
    "family": "combat",
-   "scenario": "Tractor prompt and move",
-   "status": "unverified",
+   "scenario": "Tractor on a K.O.'d player: 'Accept Tractor?' Yes/No prompt with cursor on No; cast lines",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20",
-   "evidence": "none; census gap found 2026-11-14 by keyword sweep, not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 100; !mobhere 17186876 then kill it; use Tractor on the corpse (RDM/WHM, !changejob 3 99) and observe prompt and move. Spell id for Tractor not looked up."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/tc-09.png"
+  },
+  {
+   "family": "combat",
+   "scenario": "Accepting Tractor reloads the zone and moves the body to the caster",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/tc-10.png"
+  },
+  {
+   "family": "combat",
+   "scenario": "Raised actor is drawn standing after Tractor zone-in and raise",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.2",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-tc14n.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps an alive actor in the K.O. pose."
   },
   {
    "family": "craft",
@@ -8201,36 +8160,13 @@
    "reason": "Bead kuluu-next-7m8.13.2 records it as a defect: Resolve owned item names and eligible NPC exchanges through /item."
   },
   {
-   "family": "pets",
-   "scenario": "Own charmed pet nameplate pale blue; display name Forest Hare; Charm/Leave log lines",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.22.3.2",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/ch-03.png"
-  },
-  {
-   "family": "pets",
-   "scenario": "Another player's idle charmed pet nameplate colour",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.22.3.2",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-bst02-hare.png"
-  },
-  {
-   "family": "pets",
-   "scenario": "Target box owner line '(Owner)' under a charmed pet",
+   "family": "items",
+   "scenario": "Potion use: drink motion and purple burst",
    "status": "missing",
-   "bead": "kuluu-next-f6s0.22.3.2",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-ch-sheet.png",
+   "bead": "kuluu-next-f6s0.38.2",
+   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*",
    "reason_class": "needs-fix",
-   "reason": "Reference shows the owner line; Kuluu shows only the pet name."
-  },
-  {
-   "family": "pets",
-   "scenario": "Another player's pet in combat shown orange in the reference",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.36.1",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/ch-05.png",
-   "reason_class": "needs-fix",
-   "reason": "One sample only (pet fighting); likely the claim colour class; re-check under kuluu-next-f6s0.36.1."
+   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
   {
    "family": "items",
@@ -8261,60 +8197,6 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.37",
    "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-09.png"
-  },
-  {
-   "family": "items",
-   "scenario": "Items > Use: help text during the target step",
-   "status": "different",
-   "bead": "kuluu-next-zdd.53",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-10.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Select target to use item on.; Kuluu help bar is empty"
-  },
-  {
-   "family": "items",
-   "scenario": "Items > Use: return to the Items list with the target kept after use",
-   "status": "different",
-   "bead": "kuluu-next-zdd.53",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-11.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference returns to the Items list; Kuluu returns to the world with no target"
-  },
-  {
-   "family": "items",
-   "scenario": "Items list: newly obtained items listed at the end",
-   "status": "different",
-   "bead": "kuluu-next-zdd.54",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-07r.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference appends new Potions after the last row; Kuluu lists them in slot order"
-  },
-  {
-   "family": "items",
-   "scenario": "Items > Use: help text during the target step",
-   "status": "different",
-   "bead": "kuluu-next-zdd.53",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-10.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Select target to use item on.; Kuluu help bar is empty"
-  },
-  {
-   "family": "items",
-   "scenario": "Items > Use: return to the Items list with the target kept after use",
-   "status": "different",
-   "bead": "kuluu-next-zdd.53",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-11.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference returns to the Items list; Kuluu returns to the world with no target"
-  },
-  {
-   "family": "items",
-   "scenario": "Items list: newly obtained items listed at the end",
-   "status": "different",
-   "bead": "kuluu-next-zdd.54",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-07r.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference appends new Potions after the last row; Kuluu lists them in slot order"
   },
   {
    "family": "items",
@@ -8511,14 +8393,35 @@
   },
   {
    "family": "pets",
-   "scenario": "Charmed pet: nameplate style",
+   "scenario": "Own charmed pet nameplate pale blue; display name Forest Hare; Charm/Leave log lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.3.2",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/ch-03.png"
+  },
+  {
+   "family": "pets",
+   "scenario": "Another player's idle charmed pet nameplate colour",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.3.2",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-bst02-hare.png"
+  },
+  {
+   "family": "pets",
+   "scenario": "Target box owner line '(Owner)' under a charmed pet",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3.2",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-ch-sheet.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the owner line; Kuluu shows only the pet name."
+  },
+  {
+   "family": "pets",
+   "scenario": "Another player's pet in combat shown orange in the reference",
    "status": "unverified",
-   "bead": "kuluu-next-f6s0.22.3.1",
-   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 100; !changejob 9 99 (BST); charm a mob with Charm ability or !exec to charm; observe nameplate style of the charmed pet."
-   }
+   "bead": "kuluu-next-f6s0.36.1",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/ch-05.png",
+   "reason_class": "needs-fix",
+   "reason": "One sample only (pet fighting); likely the claim colour class; re-check under kuluu-next-f6s0.36.1."
   },
   {
    "family": "pets",
