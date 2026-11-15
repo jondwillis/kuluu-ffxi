@@ -4,7 +4,7 @@
     "kuluu-next-f6s0.38.2"
   ],
   "reason_class": "needs-fix",
-  "scope": "Identified original particle lifetime, emission boundaries and item task clock order. No production changes or live probes in this research.",
+  "scope": "Identified original particle lifetime, emission countdown boundaries, long-update rules and item task clock order. No production changes or live probes.",
   "authority": {
     "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
     "game_build": "30261102_0",
@@ -129,6 +129,83 @@
         "rva": "0x44ae0",
         "size": 185,
         "sha256": "537162ad76bbf77b5e25f58c7e379c8792bdf80977545a593c4d6bdee9a2dbbe",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "ordinary_countdown_subtract_and_cap",
+        "rva": "0x4a62d",
+        "size": 120,
+        "sha256": "56dff7f74457a5d7a4503b1d69d626c5e4f92f37bf0c10f67c7e04e964f12fc8",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "ordinary_burst_gates",
+        "rva": "0x4a6a7",
+        "size": 51,
+        "sha256": "fb0139339bf1d8f54f52eacb4eda38e20b69b227b49758b8f6b8c5f2823f3ee8",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "ordinary_period_window_drain",
+        "rva": "0x4a6da",
+        "size": 116,
+        "sha256": "84b307661a33cc71aeaabb98c389b6598b0ba225ad695d10fe0d892fc8cb3c50",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "ordinary_density_count_and_batch",
+        "rva": "0x4a750",
+        "size": 86,
+        "sha256": "e7af923dec5afa95943113591c61a9b7fca4cf0e48d888e15c6927f7328d6c59",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "singleton_predicate",
+        "rva": "0x539e0",
+        "size": 25,
+        "sha256": "9b5bbdcdb46fc56f00356f9bb000a452621d9a91922b8c82fb07468ff28571a6",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "standard_base_life_reader",
+        "rva": "0x493b0",
+        "size": 11,
+        "sha256": "18ceef6a5cd39767dbad78a417667473621af6023f8ff13fbc25230e23841ff2",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "internal_environment_density_flags",
+        "rva": "0x47dc9",
+        "size": 121,
+        "sha256": "bd31e0111292fe478bed45ac1939012d65d3cfe2cce17fd55393b466c1a3f122",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "ordinary_name_internal_flags",
+        "rva": "0x47d97",
+        "size": 50,
+        "sha256": "040ef2a591ebe5a1e80813f1c5d30c5cf9ed3ba99cae7c938d989c198562c2f3",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "density_factor_provider",
+        "rva": "0x2d80",
+        "size": 23,
+        "sha256": "e292e789cdbc31c88b85ca5923a3cff703adef5121f45795157ec4eb14098fe8",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "countdown_cap_constant",
+        "rva": "0x32acec",
+        "size": 4,
+        "sha256": "80c8a717ccd70c8809eb78e6a9591c003e11c721fe0ccaf62fd592abda1a5593",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "density_count_factor_constant",
+        "rva": "0x32c15c",
+        "size": 4,
+        "sha256": "45a6d738a7607576d3fe0862200bc67b10c12d5ed74167b4d5d5a708974c0f32",
         "reference_byte_patch": false
       }
     ]
@@ -291,5 +368,123 @@
     ],
     "implementation_owner": "Existing SchedulerRuntimePlugin and shared ParticleSim consumer. Preserve graph-scoped item resource ownership, unrelated effects and38.3 extraction boundary. No fixed delay is specified.",
     "status": "Behavior acceptance remains open. No source edits, Cargo, account control or runtime mutation occurred."
+  },
+  "ordinary_countdown_contract": {
+    "scope": "Positive finite window, positive base life, fixed positive period, initial age0/countdown0, no culling or emission suppression. Exclude singleton, continuous, batched and density-scaled branches.",
+    "order": "Check the positive window against pre-update age first. If eligible, subtract the current emission-clock decrement from countdown before any ordinary emission.",
+    "ordinary_clock": "With the internal density-clock bit clear, the decrement is min(global delta,10). Generator age still advances by the full global delta.",
+    "drain": "A strictly negative countdown permits a burst. After each opportunity, choose the next period and add it to countdown. Continue only while countdown remains negative. Equality0 emits nothing.",
+    "window_budget": "Each update starts a separate drain budget at the full window. Subtract every chosen period from that budget. Stop draining when budget<=pre-update age, even with negative countdown remaining.",
+    "carry": "Retain countdown after the loop, including any negative remainder when the window budget stops draining. Do not reset it or charge current dt again.",
+    "burst_count": "For fixed periodP and the qualified initial state, first-update bursts equal min(ceil(min(D,10)/P),ceil(W/P)). This assumes positiveD and no suppressed opportunities.",
+    "birth_time_limit": "These examples count opportunities within one update. They do not assign subframe birth timestamps or prove visible particle ages after rendering.",
+    "regular_example": {
+      "parameters": {
+        "period": 12,
+        "window": 24,
+        "delta": 2,
+        "initial_countdown": 0,
+        "initial_age": 0,
+        "encoded_count": 0
+      },
+      "steps": [
+        {
+          "pre_age": 0,
+          "countdown_before": 0,
+          "bursts": 1,
+          "countdown_after": 10,
+          "post_age": 2
+        },
+        {
+          "pre_age": 2,
+          "countdown_before": 10,
+          "bursts": 0,
+          "countdown_after": 8,
+          "post_age": 4
+        },
+        {
+          "pre_age": 8,
+          "countdown_before": 4,
+          "bursts": 0,
+          "countdown_after": 2,
+          "post_age": 10
+        },
+        {
+          "pre_age": 10,
+          "countdown_before": 2,
+          "bursts": 0,
+          "countdown_after": 0,
+          "post_age": 12
+        },
+        {
+          "pre_age": 12,
+          "countdown_before": 0,
+          "bursts": 1,
+          "countdown_after": 10,
+          "post_age": 14
+        },
+        {
+          "pre_age": 22,
+          "countdown_before": 2,
+          "bursts": 0,
+          "countdown_after": 0,
+          "post_age": 24
+        },
+        {
+          "pre_age": 24,
+          "countdown_before": 0,
+          "bursts": 0,
+          "countdown_after": 0,
+          "post_age": 26
+        }
+      ],
+      "conclusion": "Two ordinary one-particle bursts occur at pre-update ages0 and12. There is no boundary burst at24."
+    },
+    "long_update_example": {
+      "parameters": {
+        "period": 1,
+        "window": 24,
+        "delta": 15,
+        "initial_countdown": 0,
+        "initial_age": 0,
+        "encoded_count": 0
+      },
+      "first_update": {
+        "clock_decrement": 10,
+        "countdown_after_subtraction": -10,
+        "bursts": 10,
+        "countdown_after": 0,
+        "post_age": 15
+      },
+      "second_update": {
+        "pre_age": 15,
+        "clock_decrement": 10,
+        "bursts": 9,
+        "window_budget_after": 15,
+        "countdown_after": -1,
+        "post_age": 30
+      },
+      "third_update": {
+        "pre_age": 30,
+        "bursts": 0,
+        "countdown_after": -1,
+        "post_age": 45
+      },
+      "conclusion": "The first update emits10 bursts. It emits neither1 nor16. A smaller positive window can further restrict this count."
+    },
+    "nonintegral_example": "With P1,W24,D2.5 and initial countdown0, the first update emits3 bursts and retains countdown0.5. This illustrates strict-negative draining.",
+    "branch_boundaries": {
+      "internal_density_clock": "Internal byte bit0x02 uses full global delta times the density factor. It bypasses the ordinary10-unit cap.",
+      "internal_density_count": "Internal byte bit0x01 separately scales encoded count by density factor times0.3 before integer conversion. The loop remains inclusive.",
+      "singleton_continuous": "Generator flag0x400 or standard base life0 selects the earlier singleton branch. Do not apply the ordinary countdown example there.",
+      "batched": "Generator flag0x20000000 selects a separate one-element emission branch. Its count policy is outside this specification.",
+      "suppression": "Culling and held or retired emitter gates can skip emission while the interval and window budget still advance.",
+      "auto_start": "Generator auto-start flag0x1000 alone does not select the emission-clock branch. Do not infer clock policy from an auto_run label.",
+      "environment": "A weat ancestor or high-bit environment resource sets internal density bits. Special names beginning with ~ have another flag initializer.",
+      "installed_items": "The inspected kir sparkle names do not begin with ~. Their encoded flags are0; positive lives and periods are recorded above.",
+      "limits": "Runtime density factor, special-name variants, environment ancestry and singleton or batched lifecycle need separate qualification."
+    },
+    "validation_authority": "All numeric examples derive from identified original instructions and verified constants. They are not executable captures or copied implementation.",
+    "implementation_limit": "A primed elapsed accumulator is not itself the original initial countdown0. Fixtures must model the constructor state and qualified branch explicitly."
   }
 }
