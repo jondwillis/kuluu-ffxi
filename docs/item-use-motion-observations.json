@@ -42,7 +42,7 @@
   },
   "prerequisites": {
     "actor": "Surveyref, Hume male, actor id 9, self target. Stationary and disengaged in West Ronfaure, zone 100. No open menu. Behind-actor camera.",
-    "inventory": "Existing Apple Pie 4413 in inventory. Added Potion 4112 quantity 4. An unused Melon Pie 4455 quantity 2 was also staged; it was not used.",
+    "inventory": "Existing Apple Pie 4413 in inventory. Added Potion 4112 quantity 4. Unused item 4455 quantity 2 was also staged; it was not used.",
     "fixtures": "Private before/after SQL snapshots retain inventory, stats and effects. GM !hp 1000 supplies missing HP. Fixture restoration occurred after account offline."
   },
   "ordered_inputs": [
@@ -107,7 +107,8 @@
     "ownership": "Transfer category-9 item presentation from the generic actor reader to the item plugin when activating it. Reuse SchedulerRuntimePlugin for particles and authored stages. Protocol decoding remains independent of Bevy.",
     "lifecycle": "One active item preparation per actor. Finish replaces preparation and runs the selected authored completion. Interrupt clears preparation without spawning a completion. Clear owned motions, props, pending loads and effects on actor despawn, death, zone change and logout.",
     "profiles": "Enable faithful item presentation in the baseline group. Skipped or shortened animations require an explicit enhancement selection.",
-    "composition": "Verify exactly one item owner, optional plugin omission, unchanged spell/ranged/melee dispatch and no duplicate effect from transport repeats. Unresolved hand joints hide props."
+    "composition": "Verify exactly one item owner, optional plugin omission, unchanged spell/ranged/melee dispatch and no duplicate effect from transport repeats. Unresolved hand joints hide props.",
+    "extraction_bead": "kuluu-next-f6s0.38.3 records the transfer from generic actor dispatch to one item presentation owner."
   },
   "differences": [
     {
@@ -152,7 +153,7 @@
     "identity_validation": "Original DLL decompression exactly equals the unpacked text. Relevant original function byte ranges have no reference byte patches.",
     "reference_hook": "The dispatcher contains cexi_fx_dispatch at the final index addition. Its host hook only changes spell and job-ability bases. Item base 0x1330 is unaffected. Baseline also disables cexi.",
     "research_artifacts": "artifacts/ranged-dd85/items-ref1/{research-selector.py,selector-research.json,selector-run.log}",
-    "research_script_sha256": "213399a4c55103ff5438f85513611d49d3abfbcade7bb8402b5076e1a5980619",
+    "research_script_sha256": "5f72ced21faffb2f49c7963497bea634b81a5c766e538f6a460ef4fef998d977",
     "regions": [
       {
         "rva": "0xa8cf0",
