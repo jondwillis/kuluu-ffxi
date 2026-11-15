@@ -1779,6 +1779,10 @@ fn handle_sub_packet(
                 if let Ok(ent) = decode::EntitySetName::decode(sub.data)
                     .inspect_err(|e| warn_decode_err(sub.opcode, e))
                 {
+                    let _ = event_tx.send(AgentEvent::EntityMasterSet {
+                        act_index: ent.targid,
+                        master_act_index: (ent.master_targid != 0).then_some(ent.master_targid),
+                    });
                     if let Some(name) = ent.name {
                         let _ = event_tx.send(AgentEvent::EntityPatched {
                             id: Some(ent.id),

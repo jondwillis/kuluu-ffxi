@@ -715,7 +715,7 @@ pub fn update_target_panel_system(
         if color.0 != want_color {
             color.0 = want_color;
         }
-        let want = format_header(ent);
+        let want = format_header(ent, master_name(snap, ent));
         if **text != want {
             **text = want;
         }
@@ -842,10 +842,32 @@ pub fn pulse_engaged_badge_color_system(
     }
 }
 
-/// The header is the name alone, as on the reference; the kind tag moves to
-/// the optional details line.
-fn format_header(ent: &WireEntity) -> String {
-    ent.name.as_deref().unwrap_or("?").to_string()
+/// The header is the name, as on the reference, with the master's name in
+/// parentheses on a second line for a pet or charmed monster. The kind tag
+/// moves to the optional details line.
+fn format_header(ent: &WireEntity, master: Option<&str>) -> String {
+    let name = ent.name.as_deref().unwrap_or("?");
+    match master {
+        Some(master) => format!("{name}\n({master})"),
+        None => name.to_string(),
+    }
+}
+
+/// The name of the entity that controls `ent`: the player for the own pet,
+/// otherwise the master that 0x067 named, if that entity is known.
+fn master_name<'a>(snap: &'a kuluu_snapshot::SceneSnapshot, ent: &WireEntity) -> Option<&'a str> {
+    if snap.self_pet_targid == Some(ent.act_index) {
+        return snap.char_name.as_deref();
+    }
+    let master = snap
+        .entity_masters
+        .iter()
+        .find(|m| m.act_index == ent.act_index)?
+        .master_act_index;
+    snap.entities
+        .iter()
+        .find(|e| e.act_index == master)
+        .and_then(|e| e.name.as_deref())
 }
 
 fn kind_tag(kind: EntityKind) -> &'static str {
@@ -1276,10 +1298,35 @@ mod tests {
     #[test]
     fn header_is_the_name_alone() {
         assert_eq!(
-            format_header(&ent("Mandy", EntityKind::Mob, Some(50), 0.0)),
+            format_header(&ent("Mandy", EntityKind::Mob, Some(50), 0.0), None),
             "Mandy"
         );
         assert_eq!(kind_tag(EntityKind::Npc), "npc");
+    }
+
+    #[test]
+    fn a_controlled_target_names_its_master_on_a_second_line() {
+        let mut hare = ent("Forest Hare", EntityKind::Mob, Some(90), 0.0);
+        hare.act_index = 0x0111;
+        let mut owner = ent("Surveyref", EntityKind::Pc, Some(100), 1.0);
+        owner.act_index = 0x0400;
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            entities: vec![hare.clone(), owner],
+            ..Default::default()
+        };
+        assert_eq!(master_name(&snap, &hare), None);
+
+        snap.entity_masters.push(kuluu_snapshot::EntityMaster {
+            act_index: 0x0111,
+            master_act_index: 0x0400,
+        });
+        let master = master_name(&snap, &hare);
+        assert_eq!(format_header(&hare, master), "Forest Hare\n(Surveyref)");
+
+        snap.entity_masters.clear();
+        snap.char_name = Some("Shadenative".into());
+        snap.self_pet_targid = Some(0x0111);
+        assert_eq!(master_name(&snap, &hare), Some("Shadenative"));
     }
 
     #[test]

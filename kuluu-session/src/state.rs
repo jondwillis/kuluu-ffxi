@@ -474,6 +474,9 @@ pub struct SessionState {
     #[serde(default)]
     pub self_vitals_ready: bool,
     pub self_pet_targid: Option<u16>,
+    /// Master act index by pet act index, from 0x067. Zone-scoped.
+    #[serde(default)]
+    pub entity_masters: std::collections::BTreeMap<u16, u16>,
     pub character: Option<String>,
     pub zone_id: Option<u16>,
     pub entities: Vec<Entity>,
@@ -1779,11 +1782,13 @@ impl SessionState {
         let changed = self.dialog.is_some()
             || self.shop.is_some()
             || self.self_pet_targid.is_some()
+            || !self.entity_masters.is_empty()
             || trade.partner.is_some()
             || trade.request_from.is_some();
         self.dialog = None;
         self.shop = None;
         self.self_pet_targid = None;
+        self.entity_masters.clear();
         // A trade cannot survive a zone change; the counters stay so
         // presentation never mistakes the reset for a new close.
         self.player_trade = kuluu_snapshot::PlayerTrade {
@@ -2243,6 +2248,9 @@ impl SessionState {
                     self.clear_self_effect_receipt();
                     self.clear_spell_recasts();
                 }
+                if let Some(gone) = self.entities.iter().find(|e| e.id == *id) {
+                    self.entity_masters.remove(&gone.act_index);
+                }
                 let before = self.entities.len();
                 self.entities.retain(|e| e.id != *id);
                 if self.entities.len() != before {
@@ -2257,6 +2265,13 @@ impl SessionState {
                 }
                 self.entities.len() != before || readiness_changed
             }
+            AgentEvent::EntityMasterSet {
+                act_index,
+                master_act_index,
+            } => match master_act_index {
+                Some(master) => self.entity_masters.insert(*act_index, *master) != Some(*master),
+                None => self.entity_masters.remove(act_index).is_some(),
+            },
             AgentEvent::OwnPetSynced { targid } => {
                 let changed = self.self_pet_targid != *targid;
                 self.self_pet_targid = *targid;
@@ -3542,6 +3557,14 @@ pub enum AgentEvent {
     OwnPetSynced {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         targid: Option<u16>,
+    },
+
+    /// 0x067 names the master of a pet or charmed monster; `None` when the
+    /// master index is zero.
+    EntityMasterSet {
+        act_index: u16,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        master_act_index: Option<u16>,
     },
 
     NameExtractionMiss {

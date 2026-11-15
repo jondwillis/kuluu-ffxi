@@ -151,7 +151,8 @@ pub use self_chat::*;
 // v75: CharStats carries exp, exp_next, su_level, nation and rank from the self stat block.
 // v76: DialogState.map_rows carries the map marker of each choice row of a map query.
 //      DialogState.query_serial counts the selections an event script opened.
-pub const PROTOCOL_VERSION: u32 = 76;
+// v77: SceneSnapshot.entity_masters - the master of each pet or charmed monster (s2c 0x067).
+pub const PROTOCOL_VERSION: u32 = 77;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -946,6 +947,13 @@ pub struct ReconnectInfo {
     pub at_unix_ms: u64,
 }
 
+/// A pet or charmed monster and the act index of its master.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EntityMaster {
+    pub act_index: u16,
+    pub master_act_index: u16,
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct SceneSnapshot {
     pub stage: Stage,
@@ -990,6 +998,11 @@ pub struct SceneSnapshot {
     /// vendor/server/src/map/packets/pet_sync.cpp
     #[serde(default)]
     pub self_pet_targid: Option<u16>,
+
+    /// The master of each pet or charmed monster that a 0x067 master index
+    /// named. The player's own pet is `self_pet_targid` instead.
+    #[serde(default)]
+    pub entity_masters: Vec<EntityMaster>,
 
     #[serde(default)]
     pub dialog: Option<DialogState>,
@@ -2796,6 +2809,10 @@ mod tests {
             producer_monotonic_ms: 1_500,
             self_char_id: Some(0xCAFE_F00D),
             self_pet_targid: Some(0x010E),
+            entity_masters: vec![EntityMaster {
+                act_index: 0x0111,
+                master_act_index: 0x0400,
+            }],
             dialog: None,
             shop: None,
             delivery_box: None,
@@ -3452,6 +3469,7 @@ mod tests {
             "producer_monotonic_ms",
             "self_char_id",
             "self_pet_targid",
+            "entity_masters",
             "dialog",
             "shop",
             "delivery_box",

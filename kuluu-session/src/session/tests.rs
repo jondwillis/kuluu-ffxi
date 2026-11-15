@@ -1119,6 +1119,29 @@ fn renamed_and_synced_pets_carry_the_display_name() {
     }
 }
 
+/// 0x067 carries the master's act index at body offset 8; zero names none.
+#[test]
+fn set_name_reports_the_master_index() {
+    let masters = |master: u16| -> Vec<Option<u16>> {
+        let mut body = vec![0u8; 0x28];
+        body[0] = ffxi_proto::decode::EntitySetName::SUB_TYPE;
+        body[2..4].copy_from_slice(&0x0123u16.to_le_bytes());
+        body[8..10].copy_from_slice(&master.to_le_bytes());
+        sub_packet_events(ffxi_proto::map::s2c::ENTITY_UPDATE1, &body)
+            .into_iter()
+            .filter_map(|event| match event {
+                AgentEvent::EntityMasterSet {
+                    act_index: 0x0123,
+                    master_act_index,
+                } => Some(master_act_index),
+                _ => None,
+            })
+            .collect()
+    };
+    assert_eq!(masters(0x0400), [Some(0x0400)]);
+    assert_eq!(masters(0), [None]);
+}
+
 #[test]
 fn only_the_developer_policy_releases_on_a_timer_or_movement() {
     assert!(!EventEndPolicy::Immediate.dev_release());

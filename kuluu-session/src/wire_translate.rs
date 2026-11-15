@@ -29,6 +29,14 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
 
         self_char_id: s.char_id,
         self_pet_targid: s.self_pet_targid,
+        entity_masters: s
+            .entity_masters
+            .iter()
+            .map(|(&act_index, &master_act_index)| wire::EntityMaster {
+                act_index,
+                master_act_index,
+            })
+            .collect(),
 
         dialog: s.dialog.as_ref().map(dialog_to_wire),
 

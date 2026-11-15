@@ -2793,6 +2793,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::EntityUpserted { .. } => (),
         AgentEvent::EntityRemoved { .. } => (),
         AgentEvent::OwnPetSynced { .. } => (),
+        AgentEvent::EntityMasterSet { .. } => (),
         AgentEvent::NameExtractionMiss { .. } => (),
         AgentEvent::EntityPatched { .. } => (),
         AgentEvent::ChatLine { .. } => (),
@@ -3114,6 +3115,10 @@ fn session_with_zone_scoped_interactions() -> SessionState {
         },
     });
     s.apply_event(&AgentEvent::OwnPetSynced { targid: Some(17) });
+    s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0111,
+        master_act_index: Some(0x0400),
+    });
     s
 }
 
@@ -3144,7 +3149,30 @@ fn zone_scoped_interactions_clear_on_zone_change_and_disconnect() {
         );
         let snap = crate::wire_translate::state_to_snapshot(&s);
         assert!(snap.dialog.is_none() && snap.shop.is_none() && snap.self_pet_targid.is_none());
+        assert!(snap.entity_masters.is_empty(), "{boundary:?} kept a master");
     }
+}
+
+/// A 0x067 master index reaches the snapshot; a zero index or the pet's
+/// removal ends it.
+#[test]
+fn a_master_index_lasts_until_cleared_or_the_pet_leaves() {
+    let master = |act_index, master_act_index| AgentEvent::EntityMasterSet {
+        act_index,
+        master_act_index,
+    };
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&master(0x0111, Some(0x0400))));
+    assert!(!s.apply_event(&master(0x0111, Some(0x0400))));
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&s).entity_masters,
+        [kuluu_snapshot::EntityMaster {
+            act_index: 0x0111,
+            master_act_index: 0x0400,
+        }]
+    );
+    assert!(s.apply_event(&master(0x0111, None)));
+    assert!(s.entity_masters.is_empty());
 }
 
 /// After zoning, the pet returns only through a fresh owner sync.
