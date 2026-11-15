@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.22.5",
+  "scope": "Reference own and other automaton models, names, Deactivate and zone cleanup. Complements automaton-resource-composition-observations.json.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_dirty": "",
+    "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline",
+    "window": [
+      1280,
+      720
+    ],
+    "muted": true
+  },
+  "settings": "Baseline effective getters equal expected. Game 30261102_0; divisor 2, empty texture/DAT overrides, original game fonts, no automatic addons or scene enhancements. Host control adapter and a passive packet subscriber are present.",
+  "server": "Shared xi-trial loopback server. No clock changes. Distinct leased reference account1006 and Kuluu account1007, with independent drivers.",
+  "evidence_root": "artifacts/ranged-dd85/auto-ref1/",
+  "prerequisites": "Surveyref actor9 staged PUP99 in West Ronfaure near Surveynat actor10. Private snapshots precede changes. Initial position x=-428, vertical y=-50, horizontal z=368. No menu or combat target.",
+  "scenarios": [
+    {
+      "name": "Initial own Activate",
+      "inputs": "Inspect world and other loaded automaton, then /ja \"Activate\" <me>. Rotate camera with bounded left inputs.",
+      "observed": "Own Mk.IV17188866/index1794 loads. Other Mk.IV17188865/index1793 is loaded nearby. Own model, nameplate and HP gauge render. A tree initially obscures the remote model.",
+      "artifacts": [
+        "own-active.png",
+        "both-turn.png",
+        "both-active-entities.json",
+        "received-npc-packets.json"
+      ]
+    },
+    {
+      "name": "Same-zone active transition",
+      "inputs": "An attempted sightline adjustment uses !pos -426 -50 375 100. This causes a same-zone transition. Wait for login_status2, then inspect fresh state and entities.",
+      "observed": "The old own17188866 retires. A new own Mk.IV17188867/index1795 appears automatically, without another Activate. Other17188865 remains loaded.",
+      "artifacts": [
+        "both-open.png",
+        "after-same-zone.png",
+        "after-same-zone-entities.json"
+      ],
+      "limit": "This transition preceded the intended paired cleanup step. The coordinating session was informed. Do not treat it as ordinary walking."
+    },
+    {
+      "name": "Paired own and other idle",
+      "inputs": "Hold position. Rotate camera with bounded left inputs until both actors are visible.",
+      "observed": "Both Mk.IV models and nameplates render. Own pet gauge is present. The model is an articulated automaton with pale rounded head, dark torso, arms and thin legs.",
+      "artifacts": [
+        "paired-both-idle.png",
+        "paired-both-clear.png",
+        "paired-received-appearances.json"
+      ],
+      "exact_wire": "Both received0x00E appearance kind6, model1977. Own17188867/index1795 and other17188865/index1793 are distinct instances."
+    },
+    {
+      "name": "Bounded master movement",
+      "inputs": "Hold w for600ms, then capture10 frames at approximately0.24-second spacing.",
+      "observed": "Master moves to control coordinates(-428.615,373.086,-49.977). The pet remains within approximately2yalms.",
+      "artifacts": [
+        "paired-move-end.png",
+        "paired-pet-follow-00.png",
+        "paired-pet-follow-times.json"
+      ],
+      "limit": "This short movement does not establish a pet walking animation. Earlier ref7 moving evidence remains separate."
+    },
+    {
+      "name": "Own Deactivate",
+      "inputs": "After paired captures, /ja \"Deactivate\" <me>. Inspect early and settled frames.",
+      "observed": "The own model, nameplate and gauge disappear. Other17188865 model and nameplate remain. The descriptor getter still lists own17188867 with spawn_flags2, formerly258.",
+      "artifacts": [
+        "own-deactivate-early.png",
+        "own-retired.png",
+        "own-deactivated-entities.json"
+      ],
+      "timing": "Early frame is2026-11-15T11:42:45.369784Z, about3seconds after submission. Settled frame is11:43:00.186011Z. These do not resolve exact fade duration."
+    },
+    {
+      "name": "Other Deactivate",
+      "inputs": "The Kuluu driver deactivates its own pet while the reference holds position. Inspect reference pixels and descriptors.",
+      "observed": "Both Mk.IV models and nameplates are absent. Both retired descriptors remain listed with spawn_flags2. The two masters remain visible.",
+      "artifacts": [
+        "both-retired.png",
+        "both-retired-entities.json"
+      ]
+    },
+    {
+      "name": "Different-zone active cleanup",
+      "inputs": "Reactivate through the ordinary ability command. Own17188868/index1796 and other17188869/index1797 appear. Coordinate with the other driver, then !pos -338 -10 -154 235. Wait for zone235 readiness.",
+      "observed": "Bastok Markets renders without automaton model, nameplate or pet gauge. Fresh entities have neither old automaton IDs nor any Mk.IV. Both masters are present.",
+      "artifacts": [
+        "zone-own-active.png",
+        "zone-own-active-entities.json",
+        "different-zone-ready-state.json",
+        "different-zone-world.png",
+        "different-zone-entities.json"
+      ],
+      "limit": "This destination disallows the observed pet presentation. No assertion is made about every destination or internal resource destruction."
+    }
+  ],
+  "observable_contract": "Render each qualified active automaton instance with its own nameplate. Deactivate retires model, name and pet gauge after its visible transition. Retained descriptors do not establish continued rendering. Same-zone transition can recreate the pet with a new actor identity. Different-zone cleanup must not retain the old actor instance.",
+  "architecture": "Reuse DatOverlayPlugin resource composition with actor-instance and appearance-request identity. Reject stale asynchronous completions after retirement or zoning. Preserve nameplate anchoring and shared actor motion owners. Pet HUD remains separate in kuluu-next-f6s0.22.3.",
+  "differences": [
+    {
+      "reason_class": "needs-fix",
+      "scope": "The historical missing model/name is the defect under comparison. Current Kuluu candidate acceptance belongs to the coordinating implementation session."
+    },
+    {
+      "reason_class": "undecided",
+      "scope": "Exact pet walking motion, authored scheduler cadence and complete internal destruction are not established by this paired idle/removal capture."
+    }
+  ],
+  "comparison_boundary": "This document records reference observations. The coordinating session owns Kuluu candidate hashes, packet admission, loaded appearance, rendered comparison and acceptance decisions. A retained entity getter row must not be confused with an active rendered actor.",
+  "cleanup": {
+    "pid": 65769,
+    "normal_exit_code": 0,
+    "pid_absent": true,
+    "account_offline": true,
+    "restoration": "Exact captured chars fields and char_inventory, char_stats, char_jobs, char_pet, char_recast, char_equip and char_effects rows restored. Private before/after dumps compare exactly.",
+    "artifacts": [
+      "cleanup.json",
+      "../auto-ref-paired/restoration.json"
+    ],
+    "leases_released": [
+      "account:svref1111",
+      "reference-port:54425",
+      "active:implement-dd85-items"
+    ]
+  },
+  "provenance": "Executable observations and actual received appearance packets only. No disassembly or generated game code was used in this paired trial."
+}
