@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.22.11",
+    "kuluu-next-f6s0.22.10"
+  ],
+  "reason_class": "undecided",
+  "scope": "Actual paired gun request and preceding position/status publications. This closes packet observation, not the gun behavior bug or hand presentation.",
+  "reference": {
+    "identity": {
+      "pid": 48092,
+      "driver_pid": 48047,
+      "exe": "/Users/jon/src/kuluu/build/reference-november/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI",
+      "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+      "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "reference_dirty": "",
+      "account_id": 1004,
+      "character_id": 7,
+      "control_port": 54429,
+      "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "game_root": "/Users/jon/src/kuluu/artifacts/ranged-dd85/ranged-pair-alt-ref1/game",
+      "settings": "/Users/jon/src/kuluu/artifacts/ranged-dd85/ranged-pair-alt-ref1/reference/launches/baseline-lnhi98wz/runtime",
+      "profile": "baseline",
+      "flags": [
+        "--fps-divisor",
+        "2",
+        "--nameplates",
+        "off",
+        "--nameplate-scale",
+        "1",
+        "--ui-aspect",
+        "off",
+        "--draw-distance",
+        "1x1",
+        "--lod",
+        "game",
+        "--cexi",
+        "off",
+        "--textures",
+        "/Users/jon/src/kuluu/artifacts/ranged-dd85/ranged-pair-alt-ref1/reference/launches/baseline-lnhi98wz/runtime/empty-overrides",
+        "--dats",
+        "/Users/jon/src/kuluu/artifacts/ranged-dd85/ranged-pair-alt-ref1/reference/launches/baseline-lnhi98wz/runtime/empty-overrides"
+      ],
+      "window": [
+        1280,
+        720
+      ],
+      "muted": true,
+      "stage": {}
+    },
+    "join": {
+      "actor": 7,
+      "at": "1265323.549168000",
+      "target_id": 17186878,
+      "target_index": 62,
+      "category": 16,
+      "position_at": "1265323.549157000",
+      "position_age_seconds": 1.100008375942707e-05,
+      "wire_position_xyz": [
+        -431.99993896484375,
+        -50.24243927001953,
+        367.99993896484375
+      ],
+      "status_at": "1264966.907252000",
+      "status_age_seconds": 356.6419160000514,
+      "status_animation_payload_0x2c": 0,
+      "preceding_packets_initial_flags": [
+        false,
+        false
+      ],
+      "scope": "Original outgoing packet hook plus latest actual incoming037 and outgoing015. Not proof of completed UDP send or server acceptance."
+    },
+    "request_hex": "1a0e6f033e4006013e00100000000000000000000000000000000000",
+    "outcome": "You cannot see the Forest Hare.",
+    "actual_start": null,
+    "actual_finish": null,
+    "source_artifact": "artifacts/ranged-pair-alt-dd85/gun-join-paired2.json",
+    "source_sha256": "472553b6c09aa2a1d97474f98d2cf7e9a3dc9117c11ac3ec42b5708b06d528c5"
+  },
+  "kuluu": {
+    "identity": {
+      "pid": 47084,
+      "driver_pid": 47035,
+      "exe": "/Users/jon/src/kuluu/target/idx-implement-dd85-ground/debug/kuluu",
+      "binary_sha256": "ea36607b086e8c599dfb0c934f4eaa736a2b88671bad9626ab872bbc47d624bb",
+      "source_commit": "next-d71d3af-item-b97162c-sourcef47e4b10",
+      "agent_peer_source": "scripts/owned_agent_peer.py",
+      "agent_peer_sha256": "330591c929f047304b18127028e3e66220e23a26341940a6a4cd9b59bbbeb0a5",
+      "driver_sha256": "074d3a180fd2cd1225482126548b0190ca3bfc8376f753aef431e7d93e6ed67d",
+      "account_id": 1007,
+      "character_id": 10,
+      "key_drive_port": 9631,
+      "agent_socket": "/tmp/ranged-dd85.sock",
+      "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "graphics_profile": "saved with private explicit 30FPS baseline settings",
+      "anim_log": true,
+      "screenshot_provenance": true,
+      "menu_profile": "baseline",
+      "requested_logical_window": [
+        640,
+        360
+      ],
+      "muted": true,
+      "stage": {
+        "pos_zone": 100,
+        "pos_prevzone": 230,
+        "pos_x": -248.4,
+        "pos_y": -29.5,
+        "pos_z": 0.45,
+        "pos_rot": 128,
+        "moghouse": 0
+      }
+    },
+    "join": {
+      "action": {
+        "offset": 25152293,
+        "end": 25152479,
+        "timestamp": "2026-11-15T15:44:22.817173Z",
+        "direction": "out",
+        "datagram_sequence": 1216,
+        "opcode": 26,
+        "sequence": 1216,
+        "bytes": "1a0ec0043e4006013e00100000000000000000000000000000000000"
+      },
+      "target_id": 17186878,
+      "target_index": 62,
+      "action_category": 16,
+      "latest_preceding_out015": {
+        "offset": 25151466,
+        "end": 25151660,
+        "timestamp": "2026-11-15T15:44:22.714871Z",
+        "direction": "out",
+        "datagram_sequence": 1215,
+        "opcode": 21,
+        "sequence": 1215,
+        "bytes": "1510bf040000d8c3c6f948c20000b843000000000000000056d3f96a00000000"
+      },
+      "latest_preceding_in037": {
+        "offset": 23647521,
+        "end": 23647836,
+        "timestamp": "2026-11-15T15:41:15.843582Z",
+        "direction": "in",
+        "datagram_sequence": 2,
+        "opcode": 55,
+        "sequence": 2,
+        "bytes": "37300200ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0a000000200964003200640000000000000020000801000020a003001c6ac92e0000000000000000000000000000000000000000100400007b000000"
+      },
+      "position_xyz_wire": [
+        -432.0,
+        -50.243919372558594,
+        368.0
+      ],
+      "animation_payload_0x2c": 0,
+      "scope": "File order of validated in037 and completed full UDP sends. Not server action acknowledgement.",
+      "latest_preceding_out015_age_seconds": 0.10230207443237305,
+      "latest_preceding_in037_age_seconds": 186.97359108924866,
+      "wire_coordinate_contract": "out015 wire XYZ is x/vertical/horizontal; relay Position is x/horizontal/vertical.",
+      "origin_horizontal_delta": 0.0,
+      "origin_vertical_delta": 6.274414090512437e-07
+    },
+    "request_hex": "1a0ec0043e4006013e00100000000000000000000000000000000000",
+    "outcome": "You cannot see the Forest Hare.",
+    "outcome_evidence": "artifacts/ranged-dd85/nat9/gun-paired2/retreat.png",
+    "source_artifact": "artifacts/ranged-dd85/nat9/gun-paired2/result.json",
+    "source_sha256": "9b1e310597fd5255c44008d34304086149a0e78d2e7daacdfb2c27f49aeec189",
+    "actual_ranged_start_or_finish": false
+  },
+  "comparison": {
+    "target_id": 17186878,
+    "target_index": 62,
+    "request_category": 16,
+    "request_body_after_header_equal": true,
+    "wire_position_contract": "x, vertical, horizontal",
+    "kuluu_minus_reference_wire_xyz": [
+      -6.103515625e-05,
+      -0.0014801025390625,
+      6.103515625e-05
+    ],
+    "animation_payload_0x2c": [
+      0,
+      0
+    ],
+    "status_age_seconds": [
+      186.97359108924866,
+      356.6419160000514
+    ]
+  },
+  "limitations": [
+    "Both actual status bytes are old. They are the latest captured before each request, not a fresh current-animation proof.",
+    "Kuluu traces completed UDP writes; reference traces its outgoing hook. The guarantees differ.",
+    "Both clients received visibility rejection. No shot, hit, weapon motion or hand-placement acceptance follows.",
+    "Attempt1 sent no input after a helper schema mismatch; it is excluded from paired acceptance.",
+    "Both clients remain owned for concrete remaining hand checks. Root retains shutdown, fixture restoration and clock-offset0 responsibility."
+  ]
+}
