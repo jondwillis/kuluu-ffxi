@@ -1969,14 +1969,11 @@
   },
   {
    "family": "npc",
-   "scenario": "Waypoint menus",
+   "scenario": "Waypoint menu (Lower Jeuno, Adoulin and other Waypoint NPCs)",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.20",
-   "evidence": "none (kuluu-next-f6s0.20)",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; Waypoint at (-34.922,0,-30.966); open the Waypoint menu; compare menu options and costs. Other Waypoint zones: Eastern Adoulin 257, Ceizak 261."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + notes.md",
+   "reason": "No Waypoint NPC rows exist in the trial DB npc_list (checked all zones by name); with KI 2156 held and at the script position (20,-34.9,0, zone 245) no such entity exists in the reference. Unblock: insert an npc_list row for the Lower Jeuno Waypoint with a script binding."
   },
   {
    "family": "roe",
@@ -3272,14 +3269,27 @@
   },
   {
    "family": "mog-house",
-   "scenario": "Mog House 2F room and Change floors",
+   "scenario": "2F unlock cutscene Moogle lines (ten lines) after the three Mog House quest flags",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/mh14.png"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "2F unlock cutscene camera framing (Moogle in view, orbit to player)",
+   "status": "different",
+   "bead": "kuluu-next-smjg.7",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/mh0.png, pairs/mh7.png, pairs/mh11.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu camera points at the fireplace or floor with the Moogle out of frame; a stray yellow disc is drawn."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House 2F room and the Change floors action",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.24",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27; not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "Mog House 2F: ENABLE_MOG_HOUSE_2F=1; enter Mog House from your home city (e.g. !zone 230) and use Change floors; see artifacts/parity-survey-20261111/fixture-moghouse-20261113.json for fixtures."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/mf1.png",
+   "reason": "Neither client has a Change floors Moogle row and the house has no stairs entity; the floor-change trigger (zone-line or stair object) was not found. Unblock: read the 2F transfer packet in the reference or find the stair trigger position."
   },
   {
    "family": "help-desk",
@@ -3593,15 +3603,22 @@
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
   {
-   "family": "menus-level-2",
-   "scenario": "Region Info > Campaign and Colonization",
-   "status": "unverified",
+   "family": "menus",
+   "scenario": "Region Info > Campaign map view",
+   "status": "missing",
    "bead": "kuluu-next-zdd.23.6",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "Region Info menu: !zone 245; open Region Info > Campaign and Colonization; !updateconquest exists; Campaign data not looked up."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/ri5.png, pairs/ri11.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu dims the Region Info row ('This command is not available yet.'); the reference opens the Campaign map."
+  },
+  {
+   "family": "menus",
+   "scenario": "Region Info > Colonization map with Coalition Rank and Bayld boxes",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.6",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/ri12.png, pairs/ri11.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no Colonization view; the reference shows the Adoulin map, Coalition Rank box and Bayld box."
   },
   {
    "family": "root-menu",
@@ -3873,15 +3890,30 @@
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
   {
-   "family": "root-menu",
-   "scenario": "Ctrl+D, G, Y and the letters with no visible effect",
+   "family": "keyboard",
+   "scenario": "Ctrl+Y targets the nearest NPC and shows the Target box",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/k-y.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu binds no Ctrl+letter actions."
+  },
+  {
+   "family": "keyboard",
+   "scenario": "Ctrl+D and Ctrl+G change the chat log pane display",
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/k-d.png, ref1/k-g.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu binds no Ctrl+D or Ctrl+G; exact reference log-pane semantics need one more isolation trial."
+  },
+  {
+   "family": "keyboard",
+   "scenario": "Ctrl+A, C, K, N, O, Z: no visible effect in the reference",
    "status": "unverified",
    "bead": "kuluu-next-6vlq",
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245 (ground level); press Ctrl+D, Ctrl+G, Ctrl+Y and the other letter keys under the root-menu row; record any visible effect or log line."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/k-a.png, ref1/k-z.png",
+   "reason": "Kuluu side cannot be driven with a held Ctrl; source shows no binding."
   },
   {
    "family": "root-menu",
@@ -4396,15 +4428,45 @@
    "reason": "Bead kuluu-next-5s9k records it as a defect: Shop Sell list: show the whole inventory and remove a sold row at...."
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Vendor: regional merchant, guild shop hours and stock limits",
+   "family": "vendor",
+   "scenario": "Guild shop opens at the same hours (server does not gate by time; Weavers' Guild at Vana 0:45)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/gs5.png"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop Buy list: rank column and rank-locked row dimming",
+   "status": "different",
+   "bead": "kuluu-next-sir4",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/gs2.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu omits the guild rank column and dimming."
+  },
+  {
+   "family": "vendor",
+   "scenario": "NPC shop greeting line prefixed with the NPC name",
+   "status": "different",
+   "bead": "kuluu-next-fl0l",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/gs1.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference 'Gibol : Welcome ...'; Kuluu prints the text without the name prefix."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Regional merchant shop (xi.shop.handleRegionalShop)",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.28",
-   "evidence": "none (kuluu-next-f6s0.28)",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 248 (Selbina); Gibol (clothcrafting guild shop) at (13.591,-7.287,8.569); open it and read stock limits and hours text; a regional merchant NPC was not looked up here."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/gs1.png",
+   "reason": "No regional-merchant NPC rows exist in the trial DB npc_list; unblock by inserting an npc_list row for Apairemant (S. San d'Oria) with a regional shop script."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Limited-stock merchandise rows",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/gs2.png",
+   "reason": "The Selbina shop has no limited-stock rows; needs a shop with stock-limited goods."
   },
   {
    "family": "world-render",
@@ -4609,15 +4671,29 @@
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build"
   },
   {
-   "family": "unsurveyed",
-   "scenario": "Auction: Sort and Race filter in Bid lists",
-   "status": "unverified",
+   "family": "auction",
+   "scenario": "Bid list item menu: Price History / Bid / Sort",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; !pos -16.089 -0.101 -32.041 245 (Auction Counter); open the counter, Bid list > Sort and Race filter; !additem 4096 1 and list a few items to populate the bid list first (needs gil: !setgil)."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/as1.png, nat1/as3.png"
+  },
+  {
+   "family": "auction",
+   "scenario": "Bid > Sort rows for armor (By Defense, By Resistance, By Level, Job, Race)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.41",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/as2.png, nat1/as4.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows weapon rows By Damage and By Delay for armor and lacks By Defense and By Resistance; help text differs."
+  },
+  {
+   "family": "auction",
+   "scenario": "Bid > Sort > Race filter",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.41",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/as6.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '[auction] Race sort is not implemented yet.'"
   },
   {
    "family": "bazaar",
@@ -4639,14 +4715,30 @@
   },
   {
    "family": "bazaar",
-   "scenario": "Bazaar: seller line when a player starts to browse",
-   "status": "unverified",
+   "scenario": "Own bazaar: Set Prices price entry from Commands > Bazaar",
+   "status": "missing",
    "bead": "kuluu-next-rutj",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; char2 sets a bazaar (!additem 4112 5, /bazaar) at !pos -18 0 15 245; char1 targets char2 and opens Browse; read the seller line."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/bz12.png, nat1/es7.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu dims the Bazaar row."
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Browse another player's bazaar from the target action menu (Bazaar row)",
+   "status": "missing",
+   "bead": "kuluu-next-rutj",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/bz20.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu action menu lacks a Bazaar row for a seller with a price set; so the seller line cannot appear."
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Seller log line when a player starts to browse",
+   "status": "missing",
+   "bead": "kuluu-next-rutj",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/bz20.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu cannot browse or sell, so the line is unreachable until the Bazaar rows exist."
   },
   {
    "family": "bazaar",
@@ -4807,14 +4899,21 @@
   },
   {
    "family": "map",
-   "scenario": "Map: Change Map list and other floors",
-   "status": "unverified",
+   "scenario": "Map > Change Map: region groups with counts, short names and Current Area",
+   "status": "different",
    "bead": "kuluu-next-7m8.20.1",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; open Map > Change Map list; !addallmaps adds map key items (addallmaps.lua exists); compare floors."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cm2.png, ref1/cm3.png, nat1/cm6.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu lists all zones flat with no regions, counts or short names."
+  },
+  {
+   "family": "map",
+   "scenario": "Change Map preview of a chosen map keeps the Map menu",
+   "status": "different",
+   "bead": "kuluu-next-7m8.20.1",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/cm4.png, nat1/cm6.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu preview works but replaces the menu with the flat list; floors of the current zone are not offered."
   },
   {
    "family": "movement",
@@ -4903,14 +5002,53 @@
   },
   {
    "family": "transport",
-   "scenario": "Chocobo: riding movement, rental dialogue, time limit and music",
+   "scenario": "Chocobo rental dialogue, price line, Yes/No prompt and ride out to South Gustaberg",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cr5.png, pairs/cr6.png, pairs/cr8.png"
+  },
+  {
+   "family": "transport",
+   "scenario": "Chocobo rental refusal line names the 'chocobo license' key item",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.43",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cr3.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'you must possess  and have a high enough job level.' with the key item name missing."
+  },
+  {
+   "family": "transport",
+   "scenario": "Chocobo stable debug menu header shows the chocobo name",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.43",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cr1.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints unresolved '{ChocoboName:0}{ChocoboName:1}' placeholders."
+  },
+  {
+   "family": "transport",
+   "scenario": "Chocobo time-limit label (minutes) beside the mount icon",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.43",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/ch1.png, pairs/cr8.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference labels the icon '44m'/'29m'; Kuluu draws the icon without minutes."
+  },
+  {
+   "family": "transport",
+   "scenario": "Chocobo riding movement speed",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.30",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 102; !chocobo for riding movement and !setmusic 4 <song id> for music slot 4 (Chocobo); rental dialogue: Bastok Mines (234) Chocobo (45.812,1.374,-110.747); needs gil (!setgil); time limit."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + notes.md",
+   "reason": "Hold-time measurements 24.1/10.1/27.8 vs 19.9/7.6/26.9 units were inconsistent (harness latency, terrain); needs a straight flat run with timed position logs."
+  },
+  {
+   "family": "audio",
+   "scenario": "Chocobo mount music",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + notes.md",
+   "reason": "Both clients muted; no music getter in the reference."
   },
   {
    "family": "zone",
@@ -4939,14 +5077,19 @@
   },
   {
    "family": "zone",
-   "scenario": "Zone change: music change and load duration",
+   "scenario": "Zone change load duration (S. San d'Oria <-> N. San d'Oria, GM !pos)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.31",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/client.log, zt.py",
+   "reason": "Kuluu 3.0-3.6 s, reference 5.5-6.4 s; Kuluu not slower."
+  },
+  {
+   "family": "audio",
+   "scenario": "Zone change: music track selected for the new zone",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.31",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245 then !zone 246 (and a field zone, e.g. 102); compare music change and load duration; !setmusic exists to isolate."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/client.log",
+   "reason": "Reference is muted and exposes no music getter or open sound file; would need reference memory/audio instrumentation or unmuted listening; Kuluu logs server MusicNum 107/212."
   },
   {
    "family": "world-render",
@@ -5071,15 +5214,21 @@
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
   {
-   "family": "craft",
-   "scenario": "Synthesis: History list and repeat",
+   "family": "crafting",
+   "scenario": "Synthesis > History window (recipe list, grid, Favorite / Unfavorite options)",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/sy3.png, pairs/m3.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu dims the Synthesis row; no History view."
+  },
+  {
+   "family": "crafting",
+   "scenario": "Synthesis > History: repeat a past synthesis",
    "status": "unverified",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; !additem 4096 12 (fire crystals) and ingredients; synthesis recipe not looked up; open Craft menu > History and Repeat."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/sy3.png",
+   "reason": "Reference history empty for the fresh character; needs a completed synthesis first; Kuluu has no Synthesis menu at all."
   },
   {
    "family": "craft",
@@ -5697,15 +5846,22 @@
    "reason": "Bead kuluu-next-f6s0.29.1 records it as a defect: Logging: point effect, tool prop, item-name line, stack quantity step and menu left...."
   },
   {
-   "family": "craft",
-   "scenario": "Gathering: excavation",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.29",
-   "evidence": "none; mining and harvesting have their own rows",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 7 (Attohwa Chasm); !pos -328.481 -12 68.2 7 (Excavation Point); !additem 605 (pickaxe); use the Excavation point; record lines."
-   }
+   "family": "gathering",
+   "scenario": "Excavation point: examine message and pickaxe trade result line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.42",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/ex11.png, nat1/events.jsonl",
+   "reason_class": "needs-fix",
+   "reason": "Same flow; Kuluu text 'if you have  Pickaxe.' and 'your Pickaxe breaks' differ in item-name form and article from the reference 'a pickaxe' (likely install/vocab mismatch)."
+  },
+  {
+   "family": "gathering",
+   "scenario": "Excavation point is selectable by Tab/target for the Trade menu",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.42",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/events.jsonl",
+   "reason_class": "needs-fix",
+   "reason": "Tab did not target the Excavation Point in Kuluu; the reference targets it and Commands > Trade accepts the pickaxe."
   },
   {
    "family": "transport",
@@ -5752,14 +5908,21 @@
   },
   {
    "family": "map",
-   "scenario": "Map: marker name text entry and Change Name",
-   "status": "unverified",
+   "scenario": "Markers: ten-slot list with Mark / Markers / Change Name column",
+   "status": "missing",
    "bead": "kuluu-next-7m8.20.1",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; Map > marker; open text entry and Change Name."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/mp4.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has a single Name prompt and a named-marker list."
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: name typed in the slot row after placing the marker",
+   "status": "different",
+   "bead": "kuluu-next-7m8.20.1",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/mp7.png, ref1/mp8.png, nat1/mp9.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu asks for the name before placement and in a separate box; no Change Name on a set slot."
   },
   {
    "family": "auction",
@@ -7039,14 +7202,11 @@
   },
   {
    "family": "world-render",
-   "scenario": "Lift: ride up, and the Davoi and Fort Ghelsba lifts",
+   "scenario": "Fort Ghelsba lift lever (lower, id 17354999): pull and ride",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.31",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh56 vs nat-sh56 Palborough Mines, Kuluu build 29e27e452c081f50; not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "Lift: Palborough Mines (143) has Dock Lever NPCs at (129.681,-30.370,16.208) and (129.693,-29.730,26.219); Davoi (149) and Fort Ghelsba (141) lifts: positions not looked up."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + lift-17354999.json",
+   "reason": "Pulling the lever at -0.65,-29,100.4 (141) in both clients produced no height change at the lever; the platform position/boarding spot was not identified. Davoi lever (_451/_452) not located (no npc_list rows)."
   },
   {
    "family": "menus-level-2",
@@ -7119,35 +7279,31 @@
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
   {
-   "family": "menus-level-2",
+   "family": "equipment",
+   "scenario": "Equip. Set > Change Name edits the set row inline",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/sl1.png, nat1/es14.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '[menu] Change Name - not implemented'."
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equip. Set > Style Lock applies the set appearance",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/sl5.png, ref1/sl8.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '[menu] Style Lock - not implemented'; reference returns to the list (empty set, no log)."
+  },
+  {
+   "family": "equipment",
    "scenario": "Equip. Set > Equip prints 'Set #N equipped.'",
    "status": "missing",
    "bead": "kuluu-next-kdo9",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-n vs nat-sh59/eo-p",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/sl1.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
-  },
-  {
-   "family": "menus-level-2",
-   "scenario": "Equip. Set > Change Name edits the row inline",
-   "status": "unverified",
-   "bead": "kuluu-next-kdo9",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-r; Kuluu not driven",
-   "observation": {
-    "class": "ready",
-    "recipe": "Equip. Set menu: !zone 245; open Equip > Equip. Set, Change Name, type a name; record inline editing."
-   }
-  },
-  {
-   "family": "menus-level-2",
-   "scenario": "Equip. Set > Style Lock result",
-   "status": "unverified",
-   "bead": "kuluu-next-kdo9",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-o; no visible result",
-   "observation": {
-    "class": "ready",
-    "recipe": "Equip. Set menu: Style Lock; equip a set, Style Lock result."
-   }
+   "reason": "Kuluu prints '[menu] Equip - not implemented'."
   },
   {
    "family": "combat",
