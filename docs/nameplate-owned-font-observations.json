@@ -1,0 +1,410 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zqlo.1",
+  "scope": "Owned overhead lettering with preserved baseline projection. Marker redraw remains separate.",
+  "status": "Candidate remains private. Paired widths, sharpness, colors and visibility pass; the raw2560 Ken head-gap comparison remains unresolved.",
+  "reference_identity": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "game_version": "30261102_0",
+    "local_changes": ""
+  },
+  "baseline": {
+    "profile": "baseline",
+    "effective_settings_match": true,
+    "nameplates": "off",
+    "nameplate_scale": 1,
+    "fps_divisor": 2,
+    "texture_dat_overrides": "Empty private directories.",
+    "addons": "Control adapter only; no shared addon provider roots.",
+    "capture": "t_screenshot(max_width=0) preserves raw output. Default max_width=1280 can decimate larger surfaces."
+  },
+  "scenario": {
+    "zone": 235,
+    "client_pose": {
+      "x": -342,
+      "horizontal_y": -154,
+      "vertical_z": -10.0041,
+      "heading": 0
+    },
+    "shared_names": [
+      "Ken",
+      "Voidwatch Officer",
+      "Atmacite Refiner"
+    ],
+    "camera_recipe": "Fresh private default camera: Left for 300 ms; settle 1 second for Ken. Then Right for 1600 ms; settle 3 seconds for distant labels.",
+    "alignment": "Compare NPC bodies, terrain and doorway before label metrics. Camera matrices are not published.",
+    "self_limit": "Surveyref and Surveynat differ; do not compare their exact string widths."
+  },
+  "measurement": {
+    "pixels": "Original raw PNG pixels. ROIs are half-open; qualifying core bounds are inclusive.",
+    "green_core": "g>=150 and g-r>=20 and g-b>=10 within isolated NPC label regions.",
+    "center": "Center of qualifying core bounds, with exact raw coordinate deltas reported.",
+    "head": "Manually inspected visible hair or helmet top. Recorded uncertainty remains part of the evidence.",
+    "gap": "head_top_y - core_bottom_y -1; excludes outline.",
+    "vertical_limit": "Glyph core height, visible-head gap and head-to-label-center offset are distinct. Keep acceptance interpretation explicit.",
+    "cross_scale_limit": "Keep raw 1280 and raw 2560 scenarios separate until body/camera alignment is confirmed."
+  },
+  "reference_raw1280": {
+    "trial": "ref8",
+    "metrics": [
+      {
+        "label": "Ken",
+        "core_bbox_inclusive": [
+          275,
+          185,
+          323,
+          195
+        ],
+        "core_width": 49,
+        "core_height": 11,
+        "core_bbox_center": [
+          299.0,
+          190.0
+        ],
+        "core_to_head_empty_rows": 7,
+        "core_to_head_empty_rows_interval": [
+          6,
+          8
+        ],
+        "head_top_minus_core_center": 13.0
+      },
+      {
+        "label": "Voidwatch Officer",
+        "core_bbox_inclusive": [
+          790,
+          121,
+          918,
+          125
+        ],
+        "core_width": 129,
+        "core_height": 5,
+        "core_bbox_center": [
+          854.0,
+          123.0
+        ],
+        "core_to_head_empty_rows": 8,
+        "core_to_head_empty_rows_interval": [
+          7,
+          9
+        ],
+        "head_top_minus_core_center": 11.0
+      },
+      {
+        "label": "Atmacite Refiner",
+        "core_bbox_inclusive": [
+          978,
+          143,
+          1096,
+          148
+        ],
+        "core_width": 119,
+        "core_height": 6,
+        "core_bbox_center": [
+          1037.0,
+          145.5
+        ],
+        "core_to_head_empty_rows": 4,
+        "core_to_head_empty_rows_interval": [
+          3,
+          5
+        ],
+        "head_top_minus_core_center": 7.5
+      }
+    ]
+  },
+  "reference_raw2560": {
+    "trial": "ref6",
+    "metrics": [
+      {
+        "label": "Ken",
+        "core_bbox_inclusive": [
+          550,
+          370,
+          648,
+          390
+        ],
+        "core_width": 99,
+        "core_height": 21,
+        "core_bbox_center": [
+          599.0,
+          380.0
+        ],
+        "core_to_head_empty_rows": 16,
+        "core_to_head_empty_rows_interval": [
+          14,
+          18
+        ],
+        "head_top_minus_core_center": 27.0
+      },
+      {
+        "label": "Voidwatch Officer",
+        "core_bbox_inclusive": [
+          1580,
+          241,
+          1837,
+          251
+        ],
+        "core_width": 258,
+        "core_height": 11,
+        "core_bbox_center": [
+          1708.5,
+          246.0
+        ],
+        "core_to_head_empty_rows": 16,
+        "core_to_head_empty_rows_interval": [
+          15,
+          17
+        ],
+        "head_top_minus_core_center": 22.0
+      },
+      {
+        "label": "Atmacite Refiner",
+        "core_bbox_inclusive": [
+          1955,
+          286,
+          2198,
+          296
+        ],
+        "core_width": 244,
+        "core_height": 11,
+        "core_bbox_center": [
+          2076.5,
+          291.0
+        ],
+        "core_to_head_empty_rows": 9,
+        "core_to_head_empty_rows_interval": [
+          8,
+          10
+        ],
+        "head_top_minus_core_center": 15.0
+      }
+    ]
+  },
+  "kuluu_before": {
+    "binary_sha256": "164f17196f96a4f0f7ddccbe4b9e6bfb5f5888b65efd3799b89e82a7461fea74",
+    "source_identity": "frozen1b309ad71871766d-source553ad92363657974",
+    "trial": "nat2",
+    "capture_pixels": [
+      2560,
+      1440
+    ],
+    "reason_class": "needs-fix",
+    "measurements": [
+      {
+        "label": "Ken",
+        "core_bbox_physical_inclusive": [
+          555,
+          373,
+          659,
+          393
+        ],
+        "normalized_core_size": [
+          105.0,
+          21.0
+        ],
+        "normalized_core_center": [
+          607.0,
+          383.0
+        ],
+        "core_width_delta_percent": 6.060606060606055,
+        "core_height_delta_percent": 0.0,
+        "normalized_center_delta": [
+          8.0,
+          3.0
+        ],
+        "normalized_visible_head_gap": 16.0
+      },
+      {
+        "label": "Voidwatch Officer",
+        "core_bbox_physical_inclusive": [
+          1571,
+          241,
+          1871,
+          251
+        ],
+        "normalized_core_size": [
+          301.0,
+          11.0
+        ],
+        "normalized_core_center": [
+          1721.0,
+          246.0
+        ],
+        "core_width_delta_percent": 16.666666666666675,
+        "core_height_delta_percent": 0.0,
+        "normalized_center_delta": [
+          12.5,
+          0.0
+        ],
+        "normalized_visible_head_gap": 16.0
+      },
+      {
+        "label": "Atmacite Refiner",
+        "core_bbox_physical_inclusive": [
+          1929,
+          287,
+          2223,
+          297
+        ],
+        "normalized_core_size": [
+          295.0,
+          11.0
+        ],
+        "normalized_core_center": [
+          2076.0,
+          292.0
+        ],
+        "core_width_delta_percent": 20.9016393442623,
+        "core_height_delta_percent": 0.0,
+        "normalized_center_delta": [
+          -0.5,
+          1.0
+        ],
+        "normalized_visible_head_gap": 9.0
+      }
+    ],
+    "conclusion": "Ken width passes. Voidwatch Officer and Atmacite Refiner widths exceed the unchanged 10 percent tolerance.",
+    "diagnosis": "Matching glyph heights and nearby body/terrain geometry support a font-advance difference, not a projection scale change.",
+    "sharpness": "Raw owned-vector strokes are sharp and thin. The reference lettering is heavier."
+  },
+  "intended_difference": {
+    "reason_class": "intentional",
+    "contract": "Owned licensed glyph shapes and antialiasing replace client letter cells. Preserve information, color class, grouping, depth, anchor and visibility."
+  },
+  "font": {
+    "asset": "kuluu-render/assets/fonts/DejaVuSansCondensed-BoldOblique.ttf",
+    "sha256": "43f9fd6b77edf174553cf94857c77c63de7ddb0c6751fd1390e73223518e128f",
+    "source": "Existing unmodified DejaVu 2.37 asset.",
+    "provenance": "kuluu-render/assets/fonts/SOURCES.md",
+    "license": "kuluu-render/assets/fonts/DejaVu-LICENSE.txt",
+    "normalization": "Normalize the A advance to 8 units, cap height to 8 units, and cell height to 10 units. Other glyphs retain the owned proportional face advances; space remains 3 units.",
+    "prohibited": "No client letter-cell reads, bitmap tracing, per-name fit tables or per-character reference advances."
+  },
+  "architecture": {
+    "updater_owner": "ViewerCorePlugin registration of update_nameplate_billboards_system remains unchanged.",
+    "provider": "BaselineNameplateLetteringPlugin initializes dedicated OwnedNameplateFont through init_resource.",
+    "composition": "NameplateLetteringPlugins exposes the baseline constituent. Disable it before adding ClientDatNameplateLetteringPlugin.",
+    "replacement": "An explicitly inserted OwnedNameplateFont preserves typed custom configuration.",
+    "selection": "Only Owned mode consumes the dedicated face. Shared BillboardFont and EntityTypographyPlugin remain unchanged.",
+    "ordering": "Existing marker loading precedes billboard presentation. Font resource initialization occurs during plugin construction.",
+    "cache": "Existing raster inputs include actual selected face identity, mode, viewport density and marker revision.",
+    "missing_provider": "Owned-mode provider loss hides and invalidates the plate until a face returns.",
+    "cleanup": "Existing billboard/model lifecycle remains the exclusive entity and material owner. Broader extraction remains deferred.",
+    "markers": "Baseline requests marker glyphs only. Marker artwork replacement is tracked by kuluu-next-zqlo.3."
+  },
+  "acceptance": {
+    "status": "Open until proportional candidate is rendered in matched trials.",
+    "tolerance": "Keep original 10 percent width, center and height-above-head criteria. Do not redefine them to fit a result.",
+    "rendering": "Compare all three exact NPC names at raw 1280 and raw 2560 with matched body/camera framing.",
+    "appearance": "Inspect raw edges, colors, emphasis, marker order and separation. Preserve measured before-state failures.",
+    "visibility": "Verify /names off/on, self first-person suppression, third-person restoration and target pulse.",
+    "direct": "Verify provider exclusivity, typed face replacement, omission, no letter-cell loading and cache/lifecycle invalidation.",
+    "limits": "Record center-metric or projected-anchor ambiguity explicitly if the comparison cannot resolve it."
+  },
+  "evidence_locator": "Bead comments retain ignored trial paths, detailed ROIs, camera inputs, cleanup and invariant receipts.",
+  "paired_partial": {
+    "candidate_only": true,
+    "binary_sha256": "f06ca083c4d1c4db7e1f64d5d8eab1998ebbc459919e8ae7cf55acbcf81bb011",
+    "source_manifest_sha256": "bc598182d3af47785e729f807f1242447b926c59a73b1bef0a1a76c8ee8e5a84",
+    "physical1280": {
+      "trials": [
+        "ref8",
+        "nat5"
+      ],
+      "widths": {
+        "Ken": [
+          49,
+          49
+        ],
+        "Voidwatch Officer": [
+          120,
+          129
+        ],
+        "Atmacite Refiner": [
+          119,
+          119
+        ]
+      },
+      "head_gaps": {
+        "Ken": [
+          7,
+          7
+        ],
+        "Voidwatch Officer": [
+          8,
+          8
+        ],
+        "Atmacite Refiner": [
+          4,
+          4
+        ]
+      },
+      "order": "Kuluu, reference",
+      "manual_gap_uncertainty_pixels": 1
+    },
+    "physical2560": {
+      "trials": [
+        "ref6",
+        "nat4",
+        "nat6"
+      ],
+      "widths": {
+        "Ken": [
+          98,
+          99
+        ],
+        "Voidwatch Officer": [
+          240,
+          258
+        ],
+        "Atmacite Refiner": [
+          237,
+          244
+        ]
+      },
+      "head_gaps": {
+        "Ken": {
+          "kuluu_points": [
+            14,
+            14,
+            12
+          ],
+          "reference": 16,
+          "uncertainty_pixels": 2,
+          "reason_class": "undecided",
+          "result": "No demonstrated ten-percent match. Camera, idle pose and low-contrast head boundaries remain uncertain."
+        },
+        "Voidwatch Officer": [
+          16,
+          16
+        ],
+        "Atmacite Refiner": [
+          9,
+          9
+        ]
+      },
+      "order": "Kuluu, reference"
+    },
+    "supplemental_core_height": {
+      "label": "Voidwatch Officer",
+      "physical1280": [
+        6,
+        5
+      ],
+      "delta_percent": 20,
+      "reason_class": "undecided",
+      "limit": "Core height is distinct from height above the head. This failed supplemental metric remains explicit."
+    },
+    "vertical_diagnosis": "Mono and proportional candidates have identical core bottom rows for all three names. No global ink-baseline adjustment is justified by these frames.",
+    "visibility": "Names off/on hides and restores names. First person hides the own body/name; third person restores them.",
+    "alignment": "NPC bodies and nearby terrain were compared independently. Residual distant parallax remains; no font-based camera fitting was used.",
+    "evidence": [
+      "artifacts/nameplate-dd85/owned-nameplate-paired-acceptance.json",
+      "artifacts/nameplate-dd85/owned-font-vertical-placement-diagnosis.json"
+    ],
+    "cleanup": "Owned nat4, nat5 and nat6 exited normally. Captured fixture restoration is recorded separately for each trial.",
+    "remaining": "Keep the implementation Bead open. Do not redefine the original tolerance or substitute core height for the visible head gap."
+  }
+}
