@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.22.5",
+  "status_scope": "Qualified original resource-selection and composition boundaries for controlled category-seven actors. Live appearance publication and rendered acceptance remain open.",
+  "identity": {
+    "game": "30261102_0",
+    "original_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "text_sha256": "eac3ab436626b7f3930649e21e9f3b5495dbd971d839690872532e16717db993",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2"
+  },
+  "provenance": {
+    "authority": "Identified original November instructions and installed DAT contents. No community implementation establishes these contracts.",
+    "reference_root": "build/reference-november",
+    "reference_source_changes": "none at observation",
+    "settings": "Controlled instruction execution. No live client, account, port, server clock, renderer, fonts, texture packs, addons, or overlays.",
+    "prior_paired_trial": "Existing ref-sh84/nat-sh84 observations remain on the Bead. This research does not create a new paired trial.",
+    "prior_packet_limit": "Actual received Mk.IV appearance bytes remain unavailable. Standard model 1977 was inferred from the recorded Kuluu loader failure.",
+    "category_limit": "Category seven and ordinary actor classification are controlled inputs. Their relationship to the actual Mk.IV publication remains unqualified.",
+    "original_integrity": "Decompressed original text matches the unpacked image. The actor virtual table matches original image data.",
+    "adapter_overlap": "Selected instruction regions have no generated patch, hook, or wrapper overlap."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/automaton-resource-dd85/oracle.py",
+    "adapter_sha256": "f5d6e19c4c3b46ce289088ffe7f958adc4fbcd27b8547ce30986f2d8ceafb333",
+    "report_sha256": "4cd34c383c6e4a7f3b07bc8df7ad13d50a59f4f37f37516da6247ae8d6765c1c",
+    "binary_helper_sha256": "226c7ec8254f541b334b22eeb00d4071c54a48a495d38bb2e773277f8ad96607",
+    "interpreter_source_sha256": "80942e9e9d857fd2a1c18e23967d291d9b872944ffe2b581576058a6234ae503",
+    "effective_interpreter_sha256": "eabe025ed38c8afbdec76019c1c7d0511559e7f373d850395887d352b64e0758",
+    "instruction_regions": {
+      "base_callback": [
+        "3b70d69e18abd9ae1a1e006e152d477e9855ba94cd90de947b54b88c05bd618a"
+      ],
+      "mesh_callback": [
+        "5bb233a618cf18e0738fcf0dba663e5d868e2f442bd5b791c94768ae6369ee46"
+      ],
+      "named_request": [
+        "47436783e19b71e0b9e058d28c6b42143fbc0fbe7cf6befb3b3212457687ed10"
+      ],
+      "named_lookup": [
+        "600649c82e8214db0fcd1fbb4e8121ecd0c901d580ada8ffa964a3dc6e175e99"
+      ],
+      "clear_shared": [
+        "08f5c42819ab6ae97249a930105b5497b31c65e74c9bd0ce61598a4fb2b05de7"
+      ],
+      "readiness": [
+        "c529ef299868123b4da54ea9f3acdfc38f1fb51c7d6b20c452bdb92542e6d1de"
+      ],
+      "assign_handle": [
+        "ef31f3b51e41bba681ee4a49ed024de74a54a17b4101fed2565a0589a86bdd7f"
+      ],
+      "factory": [
+        "508971d8fbe13c2ba5502768529a1da7b505f2be53824469929480a5816c34e6"
+      ],
+      "stage_dispatch": [
+        "f639c081c6bd6e37aab28b760203822900ee026f221d9983f4307b00750e2554"
+      ],
+      "base_setter": [
+        "349ac6f98e6b0bf2be307fceaf1b09c6ff95cc23b92eb0d8971c0e4851d53434"
+      ],
+      "part_setter": [
+        "ca152a5dd5baea3b6038cb377920c368199c71dd325704840c9072dbb4fde49b"
+      ],
+      "category": [
+        "18dd87a0dcdd129c7baf1ab4931fc12d12598c07ce99e2673f12859b8f4c9853"
+      ],
+      "part_selector": [
+        "29810cc5015d9bd327b68cf0e24c763f7ffcbd2aeb2fc3c4487655a1d126f8b3"
+      ],
+      "file_mapper": [
+        "22678588b06f4aeebd3bffbc21cc86522e542c711a5b1f03f3462c30137c1d0d"
+      ],
+      "actor_loader": [
+        "9bb22560bfa6f20c56dbea7e7c290e8814aead69094c872d36f26264a6111a20"
+      ],
+      "install_base": [
+        "3f0708b6088f66537ffd3e8cc1e5260c230a820c2f59c44c09a73ca907a25430"
+      ],
+      "publish_base": [
+        "b369870918e7ba11fdfc97fdf7c919ff60d90b68117727b59294cc5684f64433"
+      ],
+      "install_parts": [
+        "83730eb8d0306981abb92b179f3dac26586660f3f7961637d90fd47186020fd1"
+      ],
+      "append_parts": [
+        "0a3056d2f3a05d0d7c05a6446232cfa8658627a58f48ee5939c0876c4d5329bc"
+      ],
+      "install_skeleton": [
+        "a86db7503a22060b3795692fb4ef303ff96af18d6b69c79aea4f3f0f7c79c76d"
+      ],
+      "post_install": [
+        "8849644e1fd2f94a55c066ed9d862e05b32659cf7e7c8fcba783e4fe2e3c7b26"
+      ],
+      "base_getter": [
+        "6f03dc69f279644fd834dba918cbfd4956f8f3e9dccd64fdc878f921354d30ec"
+      ],
+      "fallback_getter": [
+        "cef90dba21c01e1e007a85d80e6be4893c8527c55716b495a216a2787ee340cd"
+      ],
+      "actor_class": [
+        "aabd205c59f5a2ae488fe7441a532856f43654015b0bf5af7c8432912465f8b7"
+      ],
+      "class_init_a": [
+        "7a5468550bccca2842d4274987bb8274bc3758e1e0789082905d1741a62b4854"
+      ],
+      "class_init_b": [
+        "9e0e5ea7590e9791c1edceb8c8b50dbaf78089c18360326197d2b592066343c1"
+      ],
+      "class_init_c": [
+        "50e6ec0e82dacc7910a995e3cf0fa401a58041ba5578578fd2dd3c356e80ad1e"
+      ]
+    },
+    "cases": 34,
+    "unique_instructions": 753,
+    "coverage": "Four authored-selection cases, one initial-source case, three composition cases, ten callback cases, and sixteen source-readiness cases.",
+    "controls": "Changing the authored payload changes the selected model. Repeating the current selection leaves its dirty marker unchanged.",
+    "boundaries": [
+      "Original game instruction execution in a controlled interpreter. No live actor packet, renderer, frame cadence or runtime profile.",
+      "Resource availability, resource-tree enumeration, allocation, model leaf installation, actor lookup, routine queue submission, callback attachment/free, optional class predicates and common metadata tail are controlled providers.",
+      "Full scheduler scheduling and dirty-state consumption, complete model destruction, child variants and packet publication remain unqualified."
+    ],
+    "interpretation": "The case groups execute separate original boundaries. Queue submission and later command dispatch are joined by explicit fixture inputs.",
+    "no_end_to_end_claim": "The full original scheduler does not run from factory creation through the eventual reload."
+  },
+  "assets": {
+    "52271": {
+      "path": "build/game-installs/30261102_0/ROM/162/110.DAT",
+      "sha256": "54192eb287ff833899ea7011ae0d1b210eed3717619ee4b2b97c5791d22555e5"
+    },
+    "52272": {
+      "path": "build/game-installs/30261102_0/ROM/162/111.DAT",
+      "sha256": "a5d129cbccef48ed25f4d0821afb52b8128c76ee62aa78ca7a3a9c1450ce8d8f"
+    }
+  },
+  "data_contract": {
+    "appearance_file": 52272,
+    "appearance_path": "ROM/162/111.DAT",
+    "appearance_chunks": [
+      "hh_b",
+      "hh_h",
+      "hh_1"
+    ],
+    "appearance_contents": "Three skinned meshes and textures. No skeleton or motion chunks.",
+    "init_routine": "The appearance file contains an init scheduler resource of DAT kind 7.",
+    "authored_command": {
+      "opcode": 152,
+      "stage_bytes": 12,
+      "payload_offset": 8,
+      "payload_encoding": "little-endian u32",
+      "payload": 1976,
+      "body_offset_in_this_asset": 72
+    },
+    "layout_provenance": "The original opcode dispatcher reads the payload dword. Its actor setter selects the low sixteen bits.",
+    "layout_limit": "The body offset identifies this installed resource only. Derive routine and stage positions from DAT structure.",
+    "base_file": 52271,
+    "base_path": "ROM/162/110.DAT",
+    "base_contents": "One 67-joint skeleton and 26 motion resources. No skinned meshes.",
+    "file_mapping": "Original ordinary-model mapping resolves model 1976 to file 52271 and model 1977 to file 52272.",
+    "no_adjacency_rule": "The authored command names model 1976. File adjacency is not the selection contract."
+  },
+  "observations": [
+    {
+      "name": "initialization_before_skeleton",
+      "contract": "The category-seven creation stage retains its initial appearance source and requests init before attempting skeleton-dependent model installation.",
+      "order": [
+        "Retain appearance source.",
+        "Find and queue init from that source.",
+        "Publish the initial source and attempt skeleton installation.",
+        "Request init again.",
+        "Request resource update."
+      ],
+      "evidence": "The source contains no skeleton. Both init requests reach the queue provider while no model exists.",
+      "limit": "Duplicate queue submission does not prove duplicate routine execution. Scheduler deduplication, timing, and cancellation remain outside this experiment."
+    },
+    {
+      "name": "authored_base_selection",
+      "contract": "Opcode 152 selects actor base component zero from its payload. It preserves the appearance component.",
+      "outputs": "Payload 1976 changes the base selector from zero to 1976 and marks that component dirty. Appearance selector 1977 remains unchanged.",
+      "repeat": "Selecting 1976 again does not set a new dirty marker.",
+      "limits": "The actor getter is controlled. Full command scheduling, dirty-state consumption, and malformed command behavior are unqualified."
+    },
+    {
+      "name": "split_resource_composition",
+      "contract": "With base 1976 and appearance 1977, the original loader requests base file 52271, then appearance file 52272.",
+      "outputs": [
+        "The skeleton installation boundary receives the skeleton from file 52271.",
+        "The appearance source remains separately retained.",
+        "The mesh registration boundary receives hh_b, hh_h, and hh_1 from file 52272 in authored order."
+      ],
+      "limit": "Model allocation and leaf skeleton/mesh installation are recording providers. The common metadata and presentation tail is excluded.",
+      "motion_limit": "The base source contains 26 motions. This experiment does not qualify idle selection, motion timing, or resulting rendered pose."
+    },
+    {
+      "name": "zero_base_and_missing_appearance",
+      "contract": "A zero base selection requests the appearance source alone. A zero appearance selection requests only the nonzero base source.",
+      "limit": "These are selector branches, not permission to use the previous file when an asset is unavailable."
+    },
+    {
+      "name": "completion_identity_and_cleanup",
+      "contract": "Ready completions with matching actor-instance tokens can publish resources. Stale or absent actors do not install skeletons or meshes.",
+      "cleanup": "Each covered callback releases its actor attachment and frees its callback context, including failure and stale cases.",
+      "limit": "Attachment release and context freeing are recording endpoints. Complete actor destruction and source reference reclamation do not execute."
+    },
+    {
+      "name": "not_ready_completion",
+      "contract": "A non-ready base completion performs no model installation. A non-ready appearance completion can mark a component without installing meshes.",
+      "warning": "The component marker is not proof of model readiness. The non-ready appearance marker branch does not check the instance token.",
+      "limit": "This describes a controlled callback branch. It does not establish a live stale-model defect or a required Kuluu internal representation."
+    },
+    {
+      "name": "source_readiness",
+      "contract": "The readiness boundary rejects a pending actor marker and requires a ready base source.",
+      "additional_requirement": "For category seven with nonzero base selection, a separately ready appearance source is also required.",
+      "zero_base": "With zero base selection, absent separate appearance publication is admitted after the required source passes.",
+      "limit": "Empty local source lists and controlled source readiness are used. This does not prove successful rendering."
+    }
+  ],
+  "reason_classes": [
+    {
+      "class": "needs-fix",
+      "difference": "Kuluu rejects the observed mesh DAT because it requires an embedded skeleton. Original composition permits separate authored base and appearance sources."
+    },
+    {
+      "class": "undecided",
+      "difference": "The actual received appearance form and its mapping to the qualified category-seven route require fresh client publication."
+    },
+    {
+      "class": "undecided",
+      "difference": "Live initialization cadence, pose, replacement, Deactivate, and zone/disconnect cleanup have no new paired evidence."
+    }
+  ],
+  "architecture": {
+    "current_owner": "DatOverlayPlugin owns actor load dispatch and completion. Protocol decoding, session state, and LookComp publication remain separate owners.",
+    "target": "Keep one resource-composition owner in DatOverlayPlugin. No new plugin or job-specific render branch is required by this contract.",
+    "inputs": "Typed received appearance, actor instance and source epoch, parsed authored initialization selection, and resource readiness.",
+    "outputs": "A composed actor with explicit base and appearance sources, or a typed unresolved outcome.",
+    "ordering": "Read initialization selection before rejecting a mesh source for its absent skeleton. Publish the composed model before dependent nameplate anchors.",
+    "lifecycle": "Reject stale completion against the actor instance and appearance request. Release pending work and acquired resources during replacement and retirement.",
+    "profile": "Baseline correction. No enhancement is proposed.",
+    "provisional": "Do not add a distinct automaton wire variant until actual client publication justifies it."
+  },
+  "acceptance": [
+    "Capture actual self and other Mk.IV appearance from received client state, preserving raw bytes or complete typed look and source epoch.",
+    "Connect that form to the qualified resource path before implementing its resolver admission.",
+    "Derive the base selection from the installed init routine. Do not use file adjacency.",
+    "Check composed skeleton and nonempty appearance meshes using the installed resources.",
+    "Check missing or unsupported initialization without guessed resources or silent disappearance.",
+    "Check stale completion, replacement, Deactivate, zone change, disconnect, and unrelated ordinary actors.",
+    "Inspect matched baseline self and other Automaton frames and nameplates. Verify idle and movement pose separately.",
+    "Keep pet HUD acceptance in kuluu-next-f6s0.22.3."
+  ],
+  "unqualified_branches": [
+    "Actual received packet form, raw-to-category mapping, and alternate frame/head combinations.",
+    "Child actor, mount, attachment, special-class override, and replacement-owner branches.",
+    "Allocator failures, missing-file retry scheduling, nested initialization cycles, and ambiguous multiple base-selection commands.",
+    "Full scheduler timing and dirty-state consumption between the qualified boundaries.",
+    "Complete resource-manager ownership, source reclamation, model leaf construction, and rendered visibility.",
+    "Original complete actor teardown and live server cleanup."
+  ]
+}
