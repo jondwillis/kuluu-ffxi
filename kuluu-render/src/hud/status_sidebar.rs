@@ -84,13 +84,16 @@ pub(crate) fn job_line(jobs: Option<crate::snapshot::SelfJobs>) -> String {
 /// The sidebar's job text: one 'Lv99 Blue Mage' line per job, the support
 /// job on a second line, as the reference shows it (kuluu-next-u0c9). The
 /// level is right-aligned in two places, which also gives 'Lv 2 Monk'.
-fn sidebar_job_text(jobs: Option<crate::snapshot::SelfJobs>) -> String {
+fn sidebar_job_text(
+    jobs: Option<crate::snapshot::SelfJobs>,
+    text: &super::status_text::StatusText,
+) -> String {
     let Some(jobs) = jobs else {
         return "Lv —".to_string();
     };
     let line = |job: u8, level: u8| {
         let abbrev = super::status_panel::job_abbrev(job);
-        let name = ffxi_vocab::job_names::lookup(job.into()).unwrap_or(&abbrev);
+        let name = text.job_name(job).unwrap_or(&abbrev);
         format!("Lv{level:>2} {name}")
     };
     let main = line(jobs.main, jobs.main_level);
@@ -101,7 +104,10 @@ fn sidebar_job_text(jobs: Option<crate::snapshot::SelfJobs>) -> String {
     }
 }
 
-pub fn status_sidebar_model(snap: &kuluu_snapshot::SceneSnapshot) -> StatusSidebarModel {
+pub fn status_sidebar_model(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    text: &super::status_text::StatusText,
+) -> StatusSidebarModel {
     let me = crate::snapshot::resolve_self(&snap.party, snap.self_char_id);
     let jobs = crate::snapshot::self_jobs(snap);
     let stats = snap.stats.as_ref();
@@ -151,7 +157,7 @@ pub fn status_sidebar_model(snap: &kuluu_snapshot::SceneSnapshot) -> StatusSideb
     let (exp, next) = stats.map_or((0, 0), |stats| (stats.exp, stats.exp_next));
     StatusSidebarModel {
         name,
-        job: sidebar_job_text(jobs),
+        job: sidebar_job_text(jobs, text),
         lines,
         level: jobs.map_or_else(
             || "Level —".to_string(),
@@ -303,6 +309,7 @@ fn update_status_sidebar(
     mut sidebar: Query<&mut Node, (With<StatusSidebar>, Without<ExpFill>)>,
     mut texts: Query<(&StatusSidebarText, &mut Text)>,
     mut fill: Query<&mut Node, (With<ExpFill>, Without<StatusSidebar>)>,
+    status_text: Option<Res<super::status_text::StatusText>>,
 ) {
     let Ok(mut node) = sidebar.single_mut() else {
         return;
@@ -318,7 +325,8 @@ fn update_status_sidebar(
     if display == Display::None {
         return;
     }
-    let model = status_sidebar_model(&state.snapshot);
+    let fallback = super::status_text::StatusText::default();
+    let model = status_sidebar_model(&state.snapshot, status_text.as_deref().unwrap_or(&fallback));
     for (role, mut text) in &mut texts {
         let want = match *role {
             StatusSidebarText::Name => model.name.as_str(),
@@ -399,7 +407,7 @@ mod tests {
             sub_job: 3,
             sub_level: 49,
         });
-        let model = status_sidebar_model(&snap);
+        let model = status_sidebar_model(&snap, &Default::default());
         assert_eq!(model.job, "Lv99 Blue Mage\nLv49 White Mage");
         assert_eq!(model.level, "Level 99");
     }
@@ -409,14 +417,14 @@ mod tests {
         let mut snap = snapshot();
         snap.party[0].main_job = 0;
         snap.party[0].main_job_lv = 0;
-        let model = status_sidebar_model(&snap);
+        let model = status_sidebar_model(&snap, &Default::default());
         assert_eq!(model.job, "Lv —");
         assert_eq!(model.level, "Level —");
     }
 
     #[test]
     fn the_model_reads_as_the_reference_sidebar() {
-        let model = status_sidebar_model(&snapshot());
+        let model = status_sidebar_model(&snapshot(), &Default::default());
         assert_eq!(model.name, "Surveyref");
         assert_eq!(model.job, "Lv 2 Monk");
         let lines: Vec<_> = model
@@ -455,7 +463,7 @@ mod tests {
     fn missing_stats_show_dashes_and_an_empty_bar() {
         let mut snap = snapshot();
         snap.stats = None;
-        let model = status_sidebar_model(&snap);
+        let model = status_sidebar_model(&snap, &Default::default());
         assert_eq!(model.lines[0].1, "---/ Su 0");
         assert_eq!(model.lines[1].1, "52");
         assert_eq!(model.lines[4].1, "—");

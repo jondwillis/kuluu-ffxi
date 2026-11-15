@@ -62,15 +62,29 @@ impl AlterEgoRow {
     }
 }
 
-/// The menu label and help tables of the selected install. Both are empty on
-/// builds whose entry indices are unobserved.
+/// The menu label, help and job-name tables of the selected install. All are
+/// empty on builds whose entry indices are unobserved.
 #[derive(Resource, Default)]
 pub struct StatusText {
     pub labels: MenuTextTable,
     pub help: MenuTextTable,
+    pub jobs: MenuTextTable,
 }
 
 impl StatusText {
+    /// The game's name for a job id. The build-time list fills in when the
+    /// table is unavailable, and also bounds the ids: the table continues
+    /// past the last job with placeholder entries.
+    pub fn job_name(&self, job: u8) -> Option<&str> {
+        let fallback = ffxi_vocab::job_names::lookup(job.into())?;
+        Some(
+            self.jobs
+                .get(job.into())
+                .filter(|name| !name.is_empty())
+                .unwrap_or(fallback),
+        )
+    }
+
     pub fn alter_ego_row(&self) -> AlterEgoRow {
         if self
             .labels
@@ -166,6 +180,7 @@ fn load_status_text(
                 ffxi_dat::menu_text::MENU_ROW_LABEL_FILE_ID,
             ),
             help: MenuTextTable::open_from_root(root, ffxi_dat::menu_text::MENU_HELP_FILE_ID),
+            jobs: MenuTextTable::open_from_root(root, ffxi_dat::menu_text::JOB_NAME_FILE_ID),
         },
         None => StatusText::default(),
     };
@@ -194,6 +209,7 @@ mod tests {
         let october = StatusText {
             labels: table(&[(200, "Category")]),
             help: table(&[(ALTER_EGO_POINTS_HELP, "October line")]),
+            ..Default::default()
         };
         assert_eq!(october.alter_ego_row(), AlterEgoRow::AlterEgoPoints);
         assert_eq!(
@@ -204,12 +220,24 @@ mod tests {
         let november = StatusText {
             labels: table(&[(TRUST_ASCENSION_LABEL, "Trust Ascension")]),
             help: table(&[(TRUST_ASCENSION_HELP, "November line")]),
+            ..Default::default()
         };
         assert_eq!(november.alter_ego_row(), AlterEgoRow::TrustAscension);
         assert_eq!(
             november.help(StatusEntryKind::AlterEgoPoints),
             "November line"
         );
+    }
+
+    #[test]
+    fn job_names_come_from_the_table_within_the_known_ids() {
+        let text = StatusText {
+            jobs: table(&[(18, "Puppetmaster"), (23, "???")]),
+            ..Default::default()
+        };
+        assert_eq!(text.job_name(18), Some("Puppetmaster"));
+        assert_eq!(text.job_name(3), Some("White Mage"), "empty entry falls back");
+        assert_eq!(text.job_name(23), None);
     }
 
     #[test]
@@ -249,7 +277,11 @@ mod tests {
                     ffxi_dat::menu_text::MENU_ROW_LABEL_FILE_ID,
                 ),
                 help: MenuTextTable::open_from_root(&dat, ffxi_dat::menu_text::MENU_HELP_FILE_ID),
+                jobs: MenuTextTable::open_from_root(&dat, ffxi_dat::menu_text::JOB_NAME_FILE_ID),
             };
+            assert_eq!(text.job_name(3), Some("White Mage"), "{game}");
+            assert_eq!(text.job_name(18), Some("Puppetmaster"), "{game}");
+            assert_eq!(text.job_name(23), None, "{game}: no job past Rune Fencer");
             assert!(!text.help.is_empty(), "{game}: help table unreadable");
             assert_eq!(text.alter_ego_row().label(), label, "{game}");
             assert_eq!(text.help(StatusEntryKind::AlterEgoPoints), help, "{game}");

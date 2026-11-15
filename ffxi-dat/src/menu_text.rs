@@ -20,6 +20,11 @@ pub const MENU_HELP_FILE_ID: u32 = 55651;
 /// 201, "Trust Ascension", the renamed last row of the Status list.
 pub const MENU_ROW_LABEL_FILE_ID: u32 = 55652;
 
+/// VTABLE/FTABLE file id of the job names (`ROM/165/86.DAT` on the
+/// retail-2026-10 and retail-2026-11 installs), indexed by job id: entry 3
+/// reads "White Mage" and entry 18 "Puppetmaster".
+pub const JOB_NAME_FILE_ID: u32 = 55467;
+
 /// VTABLE/FTABLE file id of the menu label table (`ROM/165/77.DAT` on the
 /// retail-2026-09 install): Currencies row labels among others.
 pub const MENU_LABEL_FILE_ID: u32 = 55653;

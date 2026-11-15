@@ -364,6 +364,7 @@ pub fn status_page_grid(
     open: StatusPageOpen,
     snap: &kuluu_snapshot::SceneSnapshot,
     overlay: &ActiveOverlay,
+    text: &super::status_text::StatusText,
 ) -> Option<StatusPageGrid> {
     match open {
         StatusPageOpen::None => None,
@@ -400,7 +401,14 @@ pub fn status_page_grid(
             rows: pair_rows(
                 job_level_entries(snap, overlay)
                     .into_iter()
-                    .map(|r| (r.name.to_string(), r.level.to_string(), r.job_id == snap.main_job))
+                    .map(|r| {
+                        let name = text.job_name(r.job_id).unwrap_or(r.name);
+                        (
+                            name.to_string(),
+                            r.level.to_string(),
+                            r.job_id == snap.main_job,
+                        )
+                    })
                     .collect(),
             ),
         }),
@@ -440,11 +448,18 @@ pub fn update_status_page_panel(
     mut title_q: Query<&mut Text, (With<StatusPageTitle>, Without<StatusPageCell>)>,
     mut row_q: Query<(&StatusPageRow, &mut Node), (Without<StatusPagePanel>, Without<StatusPageCell>)>,
     mut cell_q: Query<(&StatusPageCell, &mut Node, &mut Text, &mut TextColor), (Without<StatusPagePanel>, Without<StatusPageRow>)>,
+    status_text: Option<Res<super::status_text::StatusText>>,
 ) {
     let Ok(mut panel) = panel_q.single_mut() else {
         return;
     };
-    let grid = status_page_grid(*open, &state.snapshot, &overlay);
+    let fallback = super::status_text::StatusText::default();
+    let grid = status_page_grid(
+        *open,
+        &state.snapshot,
+        &overlay,
+        status_text.as_deref().unwrap_or(&fallback),
+    );
     let want = if grid.is_some() {
         Display::Flex
     } else {
@@ -542,7 +557,7 @@ mod tests {
             ..Default::default()
         };
         let grid =
-            status_page_grid(StatusPageOpen::CombatSkills, &snap, &ActiveOverlay::default()).unwrap();
+            status_page_grid(StatusPageOpen::CombatSkills, &snap, &ActiveOverlay::default(), &Default::default()).unwrap();
         assert_eq!(grid.title, "Combat Skills");
         let rows: Vec<[&str; 4]> = grid
             .rows
@@ -585,7 +600,7 @@ mod tests {
             ..Default::default()
         };
         let grid =
-            status_page_grid(StatusPageOpen::CraftSkills, &snap0, &ActiveOverlay::default()).unwrap();
+            status_page_grid(StatusPageOpen::CraftSkills, &snap0, &ActiveOverlay::default(), &Default::default()).unwrap();
         assert_eq!(grid.title, "Craft Skills");
         assert_eq!(grid.rows.len(), 10);
         assert_eq!(grid.rows[0][0].0, "Fishing");
