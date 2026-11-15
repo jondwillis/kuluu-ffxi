@@ -17,7 +17,12 @@ const ENTRY_LEN: usize = 12;
 /// retail-2026-10 install), such as `%s's title: %s`.
 pub const FORMAT_TEXT_FILE_ID: u32 = 55649;
 
-/// Entries of [`FORMAT_TEXT_FILE_ID`] on the retail-2026-10 install.
+/// KNOWN_CLIENTS rows whose [`FORMAT_TEXT_FILE_ID`] entries
+/// [`format_text`] describes. The table is byte-identical on these installs
+/// (docs/november-game-data-diff.json).
+pub const FORMAT_TEXT_CLIENTS: &[&str] = &["retail-2026-10", "retail-2026-11"];
+
+/// Entries of [`FORMAT_TEXT_FILE_ID`] on the [`FORMAT_TEXT_CLIENTS`] installs.
 pub mod format_text {
     /// `%s's title: %s`: the line an examiner's log gains for a checked
     /// player (docs/social-status-observations.json).
@@ -169,11 +174,24 @@ mod tests {
     }
 
     #[test]
+    fn format_text_clients_are_known_clients() {
+        for name in FORMAT_TEXT_CLIENTS {
+            assert!(
+                crate::client_profile::KNOWN_CLIENTS
+                    .iter()
+                    .any(|k| k.name == *name),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
     fn the_install_holds_the_title_line() {
         let Some(root) = crate::archive::open_test_install() else {
             return;
         };
-        if root.profile().name() != "retail-2026-10" {
+        if !FORMAT_TEXT_CLIENTS.contains(&root.profile().name()) {
+            eprintln!("SKIP: no measured format text for {}", root.profile());
             return;
         }
         let table = XiStringTable::open(&root, FORMAT_TEXT_FILE_ID).expect("format text table");

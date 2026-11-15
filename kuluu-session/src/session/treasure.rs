@@ -472,7 +472,8 @@ mod tests {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        if root.profile().name() != "retail-2026-10" {
+        if !ffxi_dat::xistring::FORMAT_TEXT_CLIENTS.contains(&root.profile().name()) {
+            eprintln!("SKIP: no measured format text for {}", root.profile());
             return;
         }
         let mut resolver = SysMesResolver::new(Some(std::sync::Arc::new(root)));
