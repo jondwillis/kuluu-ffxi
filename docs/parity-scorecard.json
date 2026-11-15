@@ -5986,9 +5986,8 @@
    "scenario": "Chocobo mount music",
    "status": "unverified",
    "bead": "kuluu-next-zm81.1",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + notes.md",
-   "reason": "Both clients muted; no music getter in the reference. Needs the sound and music event logs of kuluu-next-zm81.1; clients run muted and expose no music getter.",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w14/notes.md",
+   "reason": "Same cause. Kuluu switches to slot 4 track 212 on mount and back to 109 on dismount (log); reference unobservable without a silent audio device."
   },
   {
    "family": "zone",
@@ -6032,9 +6031,8 @@
    "scenario": "Zone change: music track selected for the new zone",
    "status": "unverified",
    "bead": "kuluu-next-zm81.1",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/client.log",
-   "reason": "Reference is muted and exposes no music getter or open sound file; would need reference memory/audio instrumentation or unmuted listening; Kuluu logs server MusicNum 107/212. Needs the sound and music event logs of kuluu-next-zm81.1; clients run muted and expose no music getter.",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w14/notes.md",
+   "reason": "Reference has no audio device (pinned SDL lacks the dummy driver; DirectSoundCreate8 fails), so it opens no music file and has no getter. Kuluu selects 107 in 230 and 109 in West Ronfaure (log). Paired comparison needs a silent reference audio device or env-gated log."
   },
   {
    "family": "world-render",
@@ -10293,8 +10291,8 @@
    "scenario": "Sound effect ids for menu cursor, confirm, cancel, footsteps and weapon swing",
    "status": "unverified",
    "bead": "kuluu-next-zm81.1",
-   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (comment on kuluu-next-zm81: no sound-id log in either client; unblocker is an env-gated effect-id log in sewave_load and a tracing line in play_sfx_system)",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w14/notes.md",
+   "reason": "Reference has no audio device so plays and opens no sound files; Kuluu skips SFX at master volume 0 and no menu SFX emitter was found in source. Needs the sound id log of kuluu-next-zm81.1."
   },
   {
    "family": "input",
