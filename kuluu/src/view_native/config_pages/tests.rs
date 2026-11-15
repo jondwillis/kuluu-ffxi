@@ -7,6 +7,10 @@ use crate::config_store::ConfigStore;
 use crate::view_native::gamepad_input::PadKeyEvent;
 
 fn app() -> App {
+    app_on(ConfigPageId::Gameplay)
+}
+
+fn app_on(page: ConfigPageId) -> App {
     let mut app = App::new();
     app.add_message::<KeyboardInput>()
         .add_message::<PadKeyEvent>()
@@ -29,11 +33,12 @@ fn app() -> App {
                 apply_config_edits,
                 sync_config_store,
                 publish_config_values,
+                apply_camera_axes,
             )
                 .chain(),
         );
     let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
-    stack.push(MenuKind::ConfigPage(ConfigPageId::Gameplay));
+    stack.push(MenuKind::ConfigPage(page));
     app.insert_resource(InputMode::Menu(stack));
     app
 }
@@ -210,4 +215,40 @@ fn stored_values_outside_a_field_are_dropped() {
         saved.into_iter().collect::<Vec<_>>(),
         [(ConfigKey::GAMMA_RED, 30)]
     );
+}
+
+#[test]
+fn timer_display_off_goes_to_the_status_timer_switch() {
+    let mut app = app_on(ConfigPageId::Misc3);
+    // Weapon Effect, Style Lock, Area Display, Target Expressions, Party Icon
+    // Display, then Timer Display.
+    let mut keys = vec![Key::ArrowDown; 5];
+    keys.extend([Key::ArrowRight, Key::Enter]);
+    press(&mut app, &keys);
+    assert_eq!(
+        switch_sets(&mut app),
+        [OptionSwitchSet {
+            switch: Switch::StatusTimers,
+            value: false
+        }]
+    );
+}
+
+#[test]
+fn the_axis_rows_drive_the_camera_axes() {
+    let mut app = app_on(ConfigPageId::MouseCam);
+    app.update();
+    assert_eq!(
+        *app.world().resource::<CameraAxes>(),
+        CameraAxes::default(),
+        "the initial rows match a fresh character"
+    );
+    // Third-Person Y Axis: Normal.
+    let mut keys = vec![Key::ArrowDown; 3];
+    keys.push(Key::Enter);
+    press(&mut app, &keys);
+    app.update();
+    let axes = *app.world().resource::<CameraAxes>();
+    assert_eq!(axes.third_person_y, AxisSense::Normal);
+    assert_eq!(axes.third_person_x, AxisSense::Inverted);
 }

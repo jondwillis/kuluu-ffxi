@@ -32,10 +32,24 @@ pub use presenter::{ConfigPagePresenterPlugin, ConfigPagePresenterSet, ConfigPag
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum ConfigPageId {
     Gameplay,
+    Misc,
+    Misc2,
+    Misc3,
+    Misc4,
+    MouseCam,
+    Global,
 }
 
 impl ConfigPageId {
-    pub const ALL: [Self; 1] = [Self::Gameplay];
+    pub const ALL: [Self; 7] = [
+        Self::Gameplay,
+        Self::Misc,
+        Self::Misc2,
+        Self::Misc3,
+        Self::Misc4,
+        Self::MouseCam,
+        Self::Global,
+    ];
 
     /// The page a Config category row opens, if it has one.
     pub fn for_category(label: &str) -> Option<Self> {
@@ -47,6 +61,12 @@ impl ConfigPageId {
     pub fn page(self) -> &'static ConfigPage {
         match self {
             Self::Gameplay => &pages::GAMEPLAY,
+            Self::Misc => &pages::MISC,
+            Self::Misc2 => &pages::MISC_2,
+            Self::Misc3 => &pages::MISC_3,
+            Self::Misc4 => &pages::MISC_4,
+            Self::MouseCam => &pages::MOUSE_CAM,
+            Self::Global => &pages::GLOBAL,
         }
     }
 }
@@ -105,6 +125,7 @@ impl ConfigKey {
                 .any(|option| option.value == value)
                 .then_some(value),
             ConfigControl::Slider(slider) => Some(value.min(slider.max)),
+            ConfigControl::Actions(_) => None,
         }
     }
 }
@@ -163,8 +184,11 @@ pub enum LabelPlacement {
     BesideHeading,
     /// On its own line in the control column.
     OwnLine,
-    /// At the control's left end instead of the slider's Min mark.
+    /// At the control's left end: in place of a slider's Min mark, or
+    /// before a choice row's options.
     AtControl,
+    /// The section heading is the label; no other line shows it.
+    Heading,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -177,12 +201,25 @@ pub struct ConfigField {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ConfigControl {
-    /// Options side by side.
+    /// Options side by side. Enter applies one; an underline marks it.
     Choice {
         options: &'static [ChoiceOption],
         initial: u16,
+        size: PillSize,
     },
     Slider(SliderSpec),
+    /// Buttons side by side that act on Enter and hold no value.
+    Actions(&'static [ChoiceOption]),
+}
+
+/// The width of a choice row's option pills.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PillSize {
+    Wide,
+    /// Short labels, such as the seven Auto-Disconnect times.
+    Narrow,
+    /// Round buttons with one character, such as Icon Type 1 and 2.
+    Dot,
 }
 
 impl ConfigControl {
@@ -190,6 +227,15 @@ impl ConfigControl {
         match self {
             Self::Choice { initial, .. } => initial,
             Self::Slider(slider) => slider.initial,
+            Self::Actions(_) => 0,
+        }
+    }
+
+    /// The options a Left or Right press moves between.
+    pub const fn options(self) -> Option<&'static [ChoiceOption]> {
+        match self {
+            Self::Choice { options, .. } | Self::Actions(options) => Some(options),
+            Self::Slider(_) => None,
         }
     }
 }
@@ -200,6 +246,17 @@ pub struct ChoiceOption {
     /// The value the key holds while this option is applied.
     pub value: u16,
     pub help: HelpEntry,
+    /// Drawn in grey. The cursor still rests on it and shows its help.
+    pub greyed: bool,
+}
+
+impl ChoiceOption {
+    pub const fn greyed(self) -> Self {
+        Self {
+            greyed: true,
+            ..self
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -259,6 +316,8 @@ pub struct PageCursor {
 pub enum PageOutcome {
     Stay,
     Edit(ConfigFieldEdited),
+    /// Enter on an action button: the field's key and the button's value.
+    Action(ConfigFieldEdited),
     Close,
 }
 
@@ -335,7 +394,7 @@ impl PageCursor {
             PageKey::Up => self.move_to(page, (self.field + count - 1) % count),
             PageKey::Down => self.move_to(page, (self.field + 1) % count),
             PageKey::Left | PageKey::Right => {
-                if let ConfigControl::Choice { options, .. } = field.control {
+                if let Some(options) = field.control.options() {
                     let count = options.len().max(1);
                     self.option = if key == PageKey::Left {
                         (self.option + count - 1) % count
@@ -354,6 +413,14 @@ impl PageCursor {
                     }
                 }
                 ConfigControl::Slider(_) => self.grabbed = true,
+                ConfigControl::Actions(options) => {
+                    if let Some(option) = options.get(self.option) {
+                        return PageOutcome::Action(ConfigFieldEdited {
+                            key: field.key,
+                            value: option.value,
+                        });
+                    }
+                }
             },
             PageKey::Cancel => return PageOutcome::Close,
         }
@@ -364,9 +431,10 @@ impl PageCursor {
     /// to the new row. From a slider it lands on the first option, even
     /// where another option is applied.
     fn move_to(&mut self, page: &'static ConfigPage, field: usize) {
-        let options = |index: usize| match page.field(index).map(|f| f.control) {
-            Some(ConfigControl::Choice { options, .. }) => Some(options.len()),
-            _ => None,
+        let options = |index: usize| {
+            page.field(index)
+                .and_then(|f| f.control.options())
+                .map(<[_]>::len)
         };
         self.option = match (options(self.field), options(field)) {
             (Some(_), Some(count)) => self.option.min(count.saturating_sub(1)),
@@ -379,10 +447,13 @@ impl PageCursor {
     pub fn help(&self, page: &'static ConfigPage) -> Option<HelpEntry> {
         let field = page.field(self.field)?;
         match field.control {
-            ConfigControl::Choice { options, .. } => options
-                .get(self.option.min(options.len().saturating_sub(1)))
-                .map(|option| option.help),
             ConfigControl::Slider(slider) => Some(slider.help),
+            control => {
+                let options = control.options()?;
+                options
+                    .get(self.option.min(options.len().saturating_sub(1)))
+                    .map(|option| option.help)
+            }
         }
     }
 }
@@ -551,5 +622,82 @@ mod tests {
         assert_eq!(ConfigKey::GAMMA_RED.admit(500), Some(100));
         assert_eq!(ConfigKey::GAMMA_RED.initial(), 50);
         assert_eq!(ConfigKey::AUTO_TARGET.initial(), 1);
+    }
+
+    fn labels(page: ConfigPageId) -> Vec<&'static str> {
+        page.page().fields().map(|f| f.label).collect()
+    }
+
+    #[test]
+    fn the_misc_and_camera_pages_list_the_reference_rows() {
+        assert_eq!(
+            labels(ConfigPageId::Misc2),
+            [
+                "Clipping Plane",
+                "Footstep Effects",
+                "Animation Frame Rate",
+                "Keyboard Size",
+                "Background Aspect Ratio",
+                "Key Assignment",
+                "Macro Palette Size",
+                "Macro Palette Position",
+            ]
+        );
+        assert_eq!(
+            labels(ConfigPageId::MouseCam),
+            [
+                "Mouse Control",
+                "Screen Edge Panning",
+                "Camera View",
+                "Y Axis",
+                "X Axis",
+                "Y Axis",
+                "X Axis",
+            ]
+        );
+        for (category, page) in [
+            ("Misc.", ConfigPageId::Misc),
+            ("Misc. 3", ConfigPageId::Misc3),
+            ("Misc. 4", ConfigPageId::Misc4),
+            ("Mouse/Cam.", ConfigPageId::MouseCam),
+            ("Global", ConfigPageId::Global),
+        ] {
+            assert_eq!(ConfigPageId::for_category(category), Some(page));
+        }
+        assert_eq!(ConfigPageId::MouseCam.page().title, "Mouse/Camera");
+    }
+
+    #[test]
+    fn an_action_button_acts_and_holds_no_value() {
+        let values = ConfigFieldValues::default();
+        let page = ConfigPageId::Misc2.page();
+        let mut cursor = PageCursor {
+            field: 5,
+            ..default()
+        };
+        cursor.press(page, &values, PageKey::Right);
+        assert_eq!(
+            cursor.press(page, &values, PageKey::Confirm),
+            PageOutcome::Action(ConfigFieldEdited {
+                key: ConfigKey::new("key_assignment"),
+                value: 1
+            })
+        );
+        assert_eq!(cursor.help(page), Some(HelpEntry(152)));
+        assert_eq!(ConfigKey::new("key_assignment").admit(0), None);
+        // Down from Default (third) to the two-option row clamps to Compact.
+        cursor.press(page, &values, PageKey::Right);
+        cursor.press(page, &values, PageKey::Down);
+        assert_eq!((cursor.field, cursor.option), (6, 1));
+    }
+
+    #[test]
+    fn a_greyed_option_takes_the_cursor_and_shows_its_help() {
+        let values = ConfigFieldValues::default();
+        let page = ConfigPageId::Misc4.page();
+        let mut cursor = PageCursor::default();
+        cursor.press(page, &values, PageKey::Left);
+        assert_eq!(cursor.option, 2, "Left wraps to the greyed Compact");
+        assert_eq!(cursor.help(page), Some(HelpEntry(148)));
     }
 }

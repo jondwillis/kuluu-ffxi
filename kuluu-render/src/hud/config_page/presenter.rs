@@ -11,8 +11,8 @@ use bevy::prelude::*;
 use ffxi_dat::MenuTextTable;
 
 use super::{
-    open_page, ConfigControl, ConfigField, ConfigFieldValues, ConfigPageCursors, ConfigPageHelp,
-    ConfigPageId, LabelPlacement, LabelTint,
+    open_page, ChoiceOption, ConfigControl, ConfigField, ConfigFieldValues, ConfigPageCursors,
+    ConfigPageHelp, ConfigPageId, LabelPlacement, LabelTint, PillSize,
 };
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -34,6 +34,9 @@ const MARK_GAP: Length = Length::points(4.0);
 const LABEL_INSET: Length = Length::points(6.0);
 const LABEL_SIZE: Length = Length::points(12.0);
 const PILL_WIDTH: Length = Length::points(84.0);
+const NARROW_PILL_WIDTH: Length = Length::points(28.0);
+const NARROW_PILL_GAP: Length = Length::points(8.0);
+const DOT_SIZE: Length = Length::points(13.0);
 const PILL_HEIGHT: Length = Length::points(13.0);
 const PILL_GAP: Length = Length::points(28.0);
 const UNDERLINE_HEIGHT: Length = Length::points(2.0);
@@ -45,6 +48,7 @@ const SLIDER_MARK_WIDTH: Length = Length::points(24.0);
 
 const PILL_FILL: Color = Color::srgb_u8(102, 110, 168);
 /// The reference fills the pill under the cursor orange.
+const PILL_GREY_FILL: Color = Color::srgb_u8(92, 94, 112);
 const PILL_FOCUS_FILL: Color = Color::srgb_u8(204, 107, 36);
 const PILL_EDGE: Color = Color::srgb_u8(41, 46, 87);
 const UNDERLINE: Color = Color::srgb_u8(219, 26, 41);
@@ -280,58 +284,11 @@ fn spawn_field(body: &mut ChildSpawnerCommands, index: usize, field: &ConfigFiel
         });
     }
     match field.control {
-        ConfigControl::Choice { options, .. } => {
-            body.spawn(Node {
-                column_gap: PILL_GAP.val(),
-                ..control_row()
-            })
-            .with_children(|row| {
-                for (option, choice) in options.iter().enumerate() {
-                    row.spawn(Node {
-                        flex_direction: FlexDirection::Column,
-                        row_gap: HAIRLINE.val(),
-                        ..default()
-                    })
-                    .with_children(|column| {
-                        column
-                            .spawn((
-                                ConfigOptionCell {
-                                    field: index,
-                                    option,
-                                },
-                                MenuCellCursor::Hidden,
-                                Node {
-                                    width: PILL_WIDTH.val(),
-                                    height: PILL_HEIGHT.val(),
-                                    border: UiRect::all(HAIRLINE.val()),
-                                    border_radius: BorderRadius::all(Val::Percent(50.0)),
-                                    padding: UiRect::left(LABEL_INSET.val()),
-                                    align_items: AlignItems::Center,
-                                    ..default()
-                                },
-                                BackgroundColor(PILL_FILL),
-                                BorderColor::all(PILL_EDGE),
-                            ))
-                            .with_children(|pill| {
-                                menu_cell_art::spawn_pointer_anchor(pill);
-                                pill.spawn(label(choice.label, theme::TEXT));
-                            });
-                        column.spawn((
-                            ConfigOptionUnderline {
-                                field: index,
-                                option,
-                            },
-                            Node {
-                                width: PILL_WIDTH.val(),
-                                height: UNDERLINE_HEIGHT.val(),
-                                ..default()
-                            },
-                            BackgroundColor(UNDERLINE),
-                            Visibility::Hidden,
-                        ));
-                    });
-                }
-            });
+        ConfigControl::Choice { options, size, .. } => {
+            spawn_pills(body, index, field, options, size, true);
+        }
+        ConfigControl::Actions(options) => {
+            spawn_pills(body, index, field, options, PillSize::Wide, false);
         }
         ConfigControl::Slider(slider) => {
             body.spawn(Node {
@@ -366,6 +323,108 @@ fn spawn_field(body: &mut ChildSpawnerCommands, index: usize, field: &ConfigFiel
             });
         }
     }
+}
+
+/// A row of option pills. Choice rows carry an underline under each pill for
+/// the applied option; action rows hold no value and have none.
+fn spawn_pills(
+    body: &mut ChildSpawnerCommands,
+    index: usize,
+    field: &ConfigField,
+    options: &[ChoiceOption],
+    size: PillSize,
+    underlined: bool,
+) {
+    let (width, height, gap) = match size {
+        PillSize::Wide => (PILL_WIDTH, PILL_HEIGHT, PILL_GAP),
+        PillSize::Narrow => (NARROW_PILL_WIDTH, PILL_HEIGHT, NARROW_PILL_GAP),
+        PillSize::Dot => (DOT_SIZE, DOT_SIZE, PILL_GAP),
+    };
+    let at_control = field.placement == LabelPlacement::AtControl;
+    let mut row_node = Node {
+        column_gap: gap.val(),
+        ..control_row()
+    };
+    if at_control {
+        // The label ends at the control column, as a slider's Min mark does.
+        row_node.padding = UiRect::left(CONTROL_INDENT.plus(-SLIDER_MARK_WIDTH).val());
+    }
+    body.spawn(row_node).with_children(|row| {
+        if at_control {
+            row.spawn((
+                Node {
+                    width: SLIDER_MARK_WIDTH.val(),
+                    margin: UiRect::right(gap.plus(-ROW_GAP).val()),
+                    justify_content: JustifyContent::FlexEnd,
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+                bevy::picking::Pickable::IGNORE,
+            ))
+            .with_child(label(field.label, theme::TEXT));
+        }
+        for (option, choice) in options.iter().enumerate() {
+            row.spawn(Node {
+                flex_direction: FlexDirection::Column,
+                row_gap: HAIRLINE.val(),
+                ..default()
+            })
+            .with_children(|column| {
+                column
+                    .spawn((
+                        ConfigOptionCell {
+                            field: index,
+                            option,
+                        },
+                        MenuCellCursor::Hidden,
+                        Node {
+                            width: width.val(),
+                            height: height.val(),
+                            border: UiRect::all(HAIRLINE.val()),
+                            border_radius: BorderRadius::all(Val::Percent(50.0)),
+                            padding: if size == PillSize::Wide {
+                                UiRect::left(LABEL_INSET.val())
+                            } else {
+                                UiRect::ZERO
+                            },
+                            justify_content: if size == PillSize::Wide {
+                                JustifyContent::FlexStart
+                            } else {
+                                JustifyContent::Center
+                            },
+                            align_items: AlignItems::Center,
+                            ..default()
+                        },
+                        BackgroundColor(PILL_FILL),
+                        BorderColor::all(PILL_EDGE),
+                    ))
+                    .with_children(|pill| {
+                        menu_cell_art::spawn_pointer_anchor(pill);
+                        let color = if choice.greyed {
+                            theme::FAINT
+                        } else {
+                            theme::TEXT
+                        };
+                        pill.spawn(label(choice.label, color));
+                    });
+                if underlined {
+                    column.spawn((
+                        ConfigOptionUnderline {
+                            field: index,
+                            option,
+                        },
+                        Node {
+                            width: width.val(),
+                            height: UNDERLINE_HEIGHT.val(),
+                            ..default()
+                        },
+                        BackgroundColor(UNDERLINE),
+                        Visibility::Hidden,
+                    ));
+                }
+            });
+        }
+    });
 }
 
 fn spawn_track(row: &mut ChildSpawnerCommands, field: usize) {
@@ -471,7 +530,16 @@ fn style_config_page(
         if *pointer != want {
             *pointer = want;
         }
-        let want_fill = if here { PILL_FOCUS_FILL } else { PILL_FILL };
+        let greyed = fields
+            .get(cell.field)
+            .and_then(|field| field.control.options())
+            .and_then(|options| options.get(cell.option))
+            .is_some_and(|option| option.greyed);
+        let want_fill = match (here, greyed) {
+            (true, _) => PILL_FOCUS_FILL,
+            (false, true) => PILL_GREY_FILL,
+            (false, false) => PILL_FILL,
+        };
         if fill.0 != want_fill {
             fill.0 = want_fill;
         }
@@ -494,7 +562,7 @@ fn style_config_page(
                 ConfigControl::Choice { options, .. } => options
                     .get(line.option)
                     .is_some_and(|option| values.get(field.key) == option.value),
-                ConfigControl::Slider(_) => false,
+                ConfigControl::Slider(_) | ConfigControl::Actions(_) => false,
             });
         let want = if applied {
             Visibility::Inherited
