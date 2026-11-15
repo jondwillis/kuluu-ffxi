@@ -12646,6 +12646,359 @@
    "evidence": "artifacts/parity-survey-61fc/g2/notes.md, artifacts/parity-survey-61fc/g2/nat1/events.jsonl",
    "reason_class": "needs-fix",
    "reason": "Reference prints '(Shantotto) It's far too late for your foes to make amends...'; Kuluu prints 'Special lookup for various trust party messages.'"
+  },
+  {
+   "family": "items",
+   "scenario": "Items > Options > Sort (Auto): resulting order of the Items list",
+   "status": "different",
+   "bead": "kuluu-next-zdd.64",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Items > Options > Sort Auto prompts 'Sort items?' Yes/No in both, but Kuluu orders weapons first (Bronze Dagger, Judge's Bow, Chakram, ammo...) while reference orders crystals, pickaxe, potions, antidote, hare meat, apple pie"
+  },
+  {
+   "family": "items",
+   "scenario": "Items: Drop with confirm and log line (whole stack)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.64",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Drop confirm differs in prompt text: reference 'Dispose of item?' Yes/No; Kuluu 'Drop this item?'; both drop the whole stack without a quantity step and log 'You throw away N <items>.' (mode 121); Kuluu Item menu also lists Put in Mog Satchel/Case/Wardrobe rows the reference lacks"
+  },
+  {
+   "family": "items",
+   "scenario": "Items: Recycle Bin view of dropped items",
+   "status": "different",
+   "bead": "kuluu-next-zdd.64",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference Recycle Bin is its own window 'Recycle Bin' with the dropped items beside the inventory list and help 'Move an item to your inventory.'; Kuluu shows the bin as a tab-like pane titled Items with the dropped stack"
+  },
+  {
+   "family": "items",
+   "scenario": "Move an item between Inventory and Mog Satchel/Sack/Case outside the Mog House",
+   "status": "different",
+   "bead": "kuluu-next-zdd.27.7",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Outside the Mog House the reference Item menu has only Use and Drop; Kuluu offers Put in Mog Satchel, Put in Mog Case and Put in Mog Wardrobe 2-8 and an Inv|Satchel tab strip"
+  },
+  {
+   "family": "items",
+   "scenario": "Key Items: categories, list, description and new-item marker",
+   "status": "different",
+   "bead": "kuluu-next-zdd.65",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Same top list (Temporary, Permanent, Abyssea, Voidwatch, Geas Fete, Mounts, Mog Garden, Magical Maps) and Permanent order. Reference: Enter asks 'Examine job breaker?' Yes/No then shows the description in the list window; new items use a larger orb bullet. Kuluu: description shows beside the list while browsing, new items get a '(new)' text suffix, and the Job breaker row (reference third row) is absent"
+  },
+  {
+   "family": "status",
+   "scenario": "Signet: guard NPC (Arpevion, T.K.) grants the effect and icon",
+   "status": "matched",
+   "evidence": "notes.md"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icon remaining-time label for long effects (Signet 6h)",
+   "status": "different",
+   "bead": "kuluu-next-6iaa",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Signet status icon: reference draws the remaining time '6h' under the icon; Kuluu draws the icon without any time label"
+  },
+  {
+   "family": "status",
+   "scenario": "Sanction / Sigil / Ionis: guard NPC grants the effect and icon",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "reason": "Needs Besieged, Aht Urhgan Sigil or Adoulin Ionis NPCs; only Signet (San d'Oria) was driven. Unblock by !pos to Whitegate / Adoulin NPC with a Sanction or Sigil grant"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Conquest overseer: Arpevion, T.K. conquest-point exchange flow (dialogue, tier menu, item rows, Proceed?, obtain line, CP 2000 -> 1990)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "notes.md"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Conquest overseer purchase list presentation (query window and item card)",
+   "status": "different",
+   "bead": "kuluu-next-2okx",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the purchase list in a lower-left scrolling query window (3 rows) with an item card; Kuluu draws a centred modal listing all rows with Next page/Back, no item card, and prints the item name capitalised ('Scroll of Instant Warp') where the reference logs lower case green 'scroll of Instant Warp'"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Sparks of Eminence exchange NPC (Rolandienne): gating by Memorandoll, item list rows and prices, Make the exchange? Yes/No",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "notes.md"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Sparks of Eminence exchange: confirm text plural marker and list presentation",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'expend 10 spark[/s] of eminence' (plural marker unresolved); reference prints '10 sparks'. List shows 'Copy of Rems Tale' without apostrophe and in a centred modal without item card (reference lower-left window with card)"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor refusal with a full inventory (Ostalie, Leather Belt): no purchase, no gil change, no log line in either client",
+   "status": "matched",
+   "bead": "kuluu-next-tbel",
+   "evidence": "notes.md"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Vendor refusal with insufficient gil: shop window state after Enter",
+   "status": "different",
+   "bead": "kuluu-next-fl0l",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Insufficient gil (5 gil, Leather Belt 442): both print no refusal line and keep the list; reference keeps the Current Gil box and cursor, Kuluu drops the Current Gil box and row cursor after Enter"
+  },
+  {
+   "family": "items",
+   "scenario": "Full inventory: obtain refusal line for GM add and exchange NPC",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.2",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Refusal text 'You cannot obtain the brass dagger. Come back after sorting your inventory.' (reference lower case item, mode 142; Kuluu 'Brass Dagger', no mode) in GM add; same text for the Sparks purchase (Rare duplicate)"
+  },
+  {
+   "family": "items",
+   "scenario": "Full inventory: loot pool item stays and trade result refused",
+   "status": "unverified",
+   "bead": "kuluu-next-0x8c.2",
+   "evidence": "notes.md",
+   "reason": "Treasure pool loot and NPC trade refusals with a full bag not driven: needs two-player kill with a drop; unblock with a staged mob and drop table (!exec treasure pool) for both characters"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/recast \"<ability>\" with an argument: remaining time line",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.6",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference '/recast Berserk' after Berserk prints '[Berserk] 4:37' (mode 121); Kuluu prints '/recast: not supported yet'"
+  },
+  {
+   "family": "status",
+   "scenario": "Job Points: spend a point in a category and refusal",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference Status > Job Points > Warrior > category: outside the Mog House Enter prints 'That command cannot be used outside of your Mog House.' (mode 123); inside the Mog House Enter asks 'Use 1 job point to raise your \"Mighty Strikes Effect\" by one level?' Yes/No, Yes prints 'Your Mighty Strikes Effect modification has risen to level 1.' (mode 132) and the row reads 1/20 NEXT 2 P with Job Points 29/500. Kuluu Job Points row is dim in and out of the Mog House"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points: spend and lower a merit, insufficient points refusal",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference Status > Merit Points: Categories list (Max HP, Max MP, Maximum Merit Points with NEXT 1 P); Enter outside the Mog House prints 'That command cannot be used outside of your Mog House.' (mode 123); inside, Raise/Lower box and horizontal Yes/No 'Use 1 merit point to raise your \"Maximum Merit Points\" by one level?'. Result line after Yes and the insufficient-points refusal not captured. Kuluu Merit Points row is dim in and out of the Mog House"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis refused: empty grid and wrong recipe lines",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference refusals: empty grid 'You must specify the correct materials.' (mode 123); wrong combination 'Synthesis canceled. That combination of materials cannot be synthesized.' (mode 121). Kuluu Synthesis row is dim (kuluu-next-zdd.23.5). Skill too low and in-combat refusal not driven: the trial server lets low skill attempt (chance based) and no combat refusal was reached"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis refused: in combat",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "notes.md",
+   "reason": "In-combat synthesis refusal not driven (needs an engaged state during Synthesis); unblock with a spawned mob engaging both characters then opening Synthesis"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: HQ result line and HQ flash",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference with woodworking skill set to 600 (!exec setSkillLevel): Wind Crystal + one Arrowwood Log gives 'You synthesized 2 pieces of arrowwood lumber.' (mode 121; recipe HQ1 yields 2 against NQ 1). No skill-up line when skill exceeds the recipe. HQ flash visual not captured. Kuluu Synthesis row dim"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: break with material loss lines",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference break (w10 ref2/h8): 'Synthesis failed. You lost the crystal you were using.' then 'An arrowwood log was lost.' Kuluu Synthesis row dim, no synthesis flow"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis animation: crystal colour by element and observer view",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.5",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Crystal colour and observer view not observable in Kuluu: Synthesis row dim and no synthesis animation. Reference crystal Wind/Fire flows reachable (Commands > Synthesis > Crystal Synthesis; Heat/Carve windows)"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar icon on the seller's nameplate while the bazaar is open",
+   "status": "unverified",
+   "bead": "kuluu-next-7m8.18",
+   "evidence": "notes.md",
+   "reason": "Reference Set Prices accepted a price (Fire Crystal shown orange) but no seller nameplate icon appeared in the Kuluu observer view and the database bazaar column stayed 0, so the bazaar never opened; needs a second reference client (sv7ref1114) as observer and the confirm step after Set Prices. Kuluu cannot open its own bazaar (Bazaar row dim, kuluu-next-rutj)"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Missions: nation mission list, current mission and detail text",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference Missions (page 2 > Missions > Nations): box 'Missions' with arrows and nation title 'San d'Oria', 'Current:' list ('Smash the Orcish Scouts' after !addmission 0 0, else 'No current missions.'), 'Completed:' list; Enter shows 'Mission Orders: Hunt Orcs lurking outside San d'Oria and bring back one of their axes.'; Right pages to 'Bastok' ('Not allowed under current allegiance.'). Kuluu Missions row is dim, no window"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quest progress: accept, update and complete an ordinary quest and re-open the journal",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference Quests (page 2 > Quests): Current / Completed rows plus Records of Eminence block (Current 0/30, Objective List, Vana'Bout, Sparks 3000, Unity Accolades, Deeds, Number Completed) ; Current opens 'San d'Oria: Current Quests' (A Sentry's Peril, Father and Son after !addquest 0 0); Enter shows 'Client: Glenne (Pikeman's Way, Southern San d'Oria) Summary: Take ointment to the sentry Aaveleon...'. Quest accept/update/complete log lines not produced by GM add (system lines only). Kuluu Quests row is dim"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Missions: Seekers, Adoulin, Rhapsodies and Add-on scenario categories with arrow paging",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference mission categories after Nations: Zilart, Promathia, Aht Urhgan, Altana, Adoulin, Add-ons (menu 'missionm'); paging with Left/Right arrows; titles seen: Rise of the Zilart, Chains of Promathia, Treasures of Aht Urhgan, Wings of the Goddess, Seekers of Adoulin, Rhapsodies of Vana'diel. Kuluu has no Missions window"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Missions: Zilart, Promathia, Aht Urhgan and Altana categories",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference Zilart ('No current missions.'), Promathia (Current 'Ancient Flames Beckon', Completed same), Aht Urhgan ('Land of Sacred Serpents'), Altana/Wings of the Goddess ('Cavernous Maws') lists read from the trial characters mission log; Kuluu has no Missions window"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests: other regions (Jeuno, Outlands, Aht Urhgan, Adoulin) and quest detail text",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.26",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference Quests region pages by Right: San d'Oria, Bastok, Windurst, Jeuno, Other Areas, Outlands, Aht Urhgan, Crystal War, Abyssea (A Journey Begins), Adoulin, Coalition (Current Assignments); detail text per quest as for A Sentry's Peril. Kuluu has no Quests window"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: timed records and their notice",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.21",
+   "evidence": "notes.md",
+   "reason": "Reference Objective List shows only Tutorial (Basics) and Other ('No objectives are available at this time.') pages; the timed-record page is not offered (needs the server hidden unlock record or a schedule slot that exposes records 4008-4021). Unblock: complete the Tutorial record chain or set the timed hidden record via !exec xi.roe, then re-open Objective List; Kuluu has no Quests window to compare"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Bard: Songs list, song effects and song status icons on party",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.29.28",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference Magic Spells box (White Magic, Black Magic, Songs, Ninjutsu, Summoning, Blue Magic, Geomancy, Trust) opens a spell list with help text (BRD99: Songs list present, e.g. help 'Deals sonic damage to enemies.'). Kuluu Magic row is dim and Enter does nothing, so no Songs list, song cast or party song icons"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Summoner: blood pact list and avatar dismissal (Release)",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.29.28",
+   "evidence": "notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference Abilities row enabled and Magic > Summoning category present; Kuluu Abilities and Magic rows are dim (no blood pact list, no Release). Summon cast not driven because no list exists in Kuluu"
+  },
+  {
+   "family": "items",
+   "scenario": "Equipment > slot > Storage Options: box rows Inventory, Mog Wardrobe, Mog Wardrobe 2..8 and the empty wardrobe list state",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.26",
+   "evidence": "notes.md"
+  },
+  {
+   "family": "items",
+   "scenario": "Equip directly from a wardrobe bag",
+   "status": "unverified",
+   "bead": "kuluu-next-7m8.26",
+   "evidence": "notes.md",
+   "reason": "Equipping an item directly from a wardrobe bag not driven: GM !additem only targets Inventory; unblock by offline SQL insert of an equippable into char_inventory location 8 for charids 20/21 then Equipment > Storage Options > Mog Wardrobe"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Locker: access, lease expiry and refusal",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.27.8",
+   "evidence": "notes.md",
+   "reason": "Mog Locker needs an unlocked lease (server char var mog-locker-expiry-timestamp, set via !exec xi.moghouse.unlockMogLocker) and a Mog House visit; not driven within the budget. Unblock: unlock the locker via !exec, enter the Mog House (!exec setPos 159 -2 158.7 227 230 + W), open Mog Locker from the Mog House menu in both, then let expiry via setCharVar"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction sale notice when an item sells",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "notes.md",
+   "reason": "Needs one client listing an item through the Auction House counter and a second selling client to receive the sale notice; only one pair of accounts was available (sv7 pair unused but the sell flow was not driven). Server auction counter NPC exists (Auction_Counter.lua in S. San d'Oria). Unblock: list an item with the reference char at the counter, buy it with Kuluu char, observe the seller's chat"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: line break, rod break, lost catch and monster catch",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "notes.md",
+   "reason": "Needs a bite on the trial server; /fish outside water gives 'You cannot fish here.' in both clients (Port San d'Oria dock position unknown). Unblock: find the dock coordinates by walking to the water, use FISHING_ENABLE, !exec player:equipItem(17391) rod and 17396 bait, and /fish repeatedly with Kuluu and reference"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: /fish refused away from water ('You cannot fish here.' pink, mode 123)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "notes.md"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: successful catch line and fish added",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "notes.md",
+   "reason": "Successful catch line and fish added not reached: needs a fishable spot (see b5-2 unblock)"
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield loss: expulsion, time-up and KO wipe lines",
+   "status": "unverified",
+   "bead": "kuluu-next-ucg3.4",
+   "evidence": "notes.md",
+   "reason": "Battlefield loss lines need an entered battlefield (orb/ key item, party of the required size) and a timer or KO wipe; none staged. Unblock: !exec to enter a BCNM (e.g. Ghelsba Chamber orb) with both chars then let time run out; or private survey server lease survey-private-server"
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield win: reward chest and exit",
+   "status": "unverified",
+   "bead": "kuluu-next-ucg3.4",
+   "evidence": "notes.md",
+   "reason": "Battlefield win and reward chest need the same entered battlefield as b6-2 plus a kill of the boss; not staged. Same unblock"
   }
  ]
 }
