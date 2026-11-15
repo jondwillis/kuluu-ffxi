@@ -209,5 +209,65 @@
     "actor_motion": "Hume male shit links ssit. Its Motion stages select mi2? for 40 authored half-frame units, then mi3? for 80. Keep these authored stages; do not approximate them with one generic arm raise.",
     "preparation": "The same actor resource cait selects mi0? for 28 units, then mi1? for 99. Authoritative finish or interruption resolves preparation; these resource durations are not network activation deadlines.",
     "scope": "The >=100 file bank and explicit override are original static contracts, without a live item witness here. Only Potion and Apple Pie files have observed presentation witnesses."
+  },
+  "current_kuluu_before": {
+    "source": "Aggregate Rust/manifests/lock match main4abeb58; binary9f9d0332. No item correction is integrated here.",
+    "binary_sha256": "9f9d033285be8facb1b3bb5b8683a57631c1a968fdfc14741c798c662c1c361e",
+    "trial": "artifacts/ranged-dd85/nat7",
+    "actor": "Actual self10/index1024, Hume race1, received SCH99/WHM49, main/sub/ranged0. Empty-looking hands, stationary and disengaged in West Ronfaure.",
+    "settings": "Private saved30FPS baseline; logical640x360, physical1280x720, baseline menu. Same November DLLd809ebe3.",
+    "items": "Fresh inventory publication: Potion4112 at bag0/slot30 and ApplePie4413 at bag0/slot9. Potion added for interruption later occupies freed slot9.",
+    "events": [
+      {
+        "category": 9,
+        "command": "cait",
+        "animation": 0,
+        "first_value": 4112
+      },
+      {
+        "category": 5,
+        "command": 4112,
+        "animation": 30,
+        "first_value": 0
+      },
+      {
+        "category": 9,
+        "command": "cait",
+        "animation": 0,
+        "first_value": 4413
+      },
+      {
+        "category": 5,
+        "command": 4413,
+        "animation": 26,
+        "first_value": 0
+      },
+      {
+        "category": 9,
+        "command": "cait",
+        "animation": 0,
+        "first_value": 4112
+      },
+      {
+        "category": 9,
+        "command": "spit",
+        "animation": 0,
+        "first_value": 0
+      }
+    ],
+    "publication_gate": "Isolated ordered full-field BATTLE2 headers match raw ActionStarted rows. Each then uniquely matches the projected COMBAT_ACT fields before the next indistinguishable header.",
+    "probe_limit": "This establishes decoded publication and EventLog consumption, not indexed receipt eligibility, asset readiness or effect dispatch. Socket rows have no intrinsic timestamps.",
+    "visible": "Potion and Pie bend, then return to idle without raised-arm finish or completion burst in ten-second captures. No ground prop was visible in inspected frames.",
+    "interruption": "Actual cait was collected before W. Position changes while the bent pose persists in captured frames, then the actor returns to idle after spit. No category5 finish is received.",
+    "timing_limit": "Request-to-file brackets normally0.162-0.183s, with one0.393s calibration spike. These captures establish before-state behavior, not paired0.2s timing.",
+    "evidence": [
+      "nat7/item-before-potion.json",
+      "nat7/item-publications-all.json",
+      "nat7/baseline-potion/capture-brackets.json",
+      "nat7/baseline-pie/capture-brackets.json",
+      "nat7/baseline-interrupt/capture-brackets.json",
+      "nat7/interrupt-input.json"
+    ],
+    "cleanup": "PID78140 normal exit0 and account1007 offline. All31 captured fixture scopes were restored exactly; full-restoration.json records the separately guarded steps."
   }
 }
