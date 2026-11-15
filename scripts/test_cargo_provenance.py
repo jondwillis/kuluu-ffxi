@@ -16,6 +16,7 @@ import cargo_provenance as provenance
 
 ROOT = Path(__file__).resolve().parents[1]
 WRAPPER = ROOT / "scripts/cargo.py"
+OLD_TIMESTAMP_NS = 946684800_000000000
 
 
 class SourceIdentity(unittest.TestCase):
@@ -87,7 +88,12 @@ class SourceIdentity(unittest.TestCase):
             root = Path(directory).resolve()
             (root / "debug").mkdir()
             (root / "elsewhere").mkdir()
-            (root / "debug/.fingerprint").symlink_to(root / "elsewhere", target_is_directory=True)
+            try:
+                (root / "debug/.fingerprint").symlink_to(root / "elsewhere", target_is_directory=True)
+            except OSError as error:
+                if os.name != "nt" or getattr(error, "winerror", None) != 1314:
+                    raise
+                self.skipTest(f"Symlink privilege unavailable: {error}")
             with self.assertRaises(provenance.ProvenanceError):
                 provenance.invalidate(root, {"fixture"})
 
@@ -170,7 +176,8 @@ class CargoIntegration(unittest.TestCase):
             subprocess.run(["git", "init", "-q", str(source)], check=True)
             subprocess.run(["git", "add", "."], cwd=source, check=True)
             subprocess.run(["git", "-c", "user.name=Cargo fixture", "-c", "user.email=fixture@invalid",
-                            "-c", "core.hooksPath=/dev/null", "commit", "-qm", "Fixture baseline"],
+                            "-c", f"core.hooksPath={source / '.git/no-hooks'}",
+                            "commit", "-qm", "Fixture baseline"],
                            cwd=source, check=True)
 
     def command(self, source, *arguments):
@@ -183,6 +190,77 @@ class CargoIntegration(unittest.TestCase):
         self.assertEqual(result.returncode, expected, result.stdout)
         return result.stdout
 
+    def start_cargo(self, source, *arguments):
+        return self.start_process(self.command(source, *arguments), ROOT)
+
+    def start_process(self, command, cwd):
+        descriptor, name = tempfile.mkstemp(dir=self.base, suffix=".log")
+        log = Path(name)
+        self.addCleanup(log.unlink)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as output:
+            process = subprocess.Popen(command, cwd=cwd, stdout=output,
+                                       stderr=subprocess.STDOUT, text=True)
+
+        def cleanup():
+            if process.poll() is None:
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.terminate()
+                    process.wait(timeout=15)
+
+        self.addCleanup(cleanup)
+        return process, log
+
+    def wait_for(self, predicate, process, log):
+        deadline = time.monotonic() + 30
+        while not predicate():
+            self.assertIsNone(process.poll(), log.read_text(encoding="utf-8"))
+            self.assertLess(time.monotonic(), deadline, "Fixture readiness timed out")
+            time.sleep(.02)
+
+    def finish_cargo(self, process, log):
+        status = process.wait(timeout=60)
+        output = log.read_text(encoding="utf-8")
+        self.assertEqual(status, 0, output)
+        return output
+
+    def executable(self, profile="debug"):
+        suffix = ".exe" if os.name == "nt" else ""
+        return self.target / profile / ("provenance-fixture" + suffix)
+
+    def assert_executable(self, expected, profile="debug"):
+        executable = self.executable(profile)
+        self.assertTrue(executable.is_file(), executable)
+        result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), expected)
+
+    def gated_build_script(self, source):
+        (self.base / source / "build.rs").write_text(
+            'use std::{env, fs, path::PathBuf, thread, time::{Duration, Instant}};\n'
+            'fn main() {\n'
+            ' println!("cargo:rerun-if-env-changed=PROVENANCE_FIXTURE_GATE");\n'
+            ' if let Ok(directory) = env::var("PROVENANCE_FIXTURE_GATE") {\n'
+            '  let gate = PathBuf::from(directory);\n'
+            '  fs::write(gate.join("entered"), "ready").unwrap();\n'
+            '  let deadline = Instant::now() + Duration::from_secs(30);\n'
+            '  while !gate.join("release").exists() {\n'
+            '   assert!(Instant::now() < deadline, "fixture gate timed out");\n'
+            '   thread::sleep(Duration::from_millis(20));\n'
+            '  }\n'
+            ' }\n'
+            '}\n')
+
+    def start_gated_cargo(self, source, command="build"):
+        gate = self.base / "gate"
+        gate.mkdir()
+        with patch.dict(os.environ, {"PROVENANCE_FIXTURE_GATE": str(gate)}):
+            process, log = self.start_cargo(source, command, "--offline")
+        self.addCleanup(lambda: (gate / "release").touch())
+        self.wait_for(lambda: (gate / "entered").exists(), process, log)
+        return process, log, gate
+
     def test_two_roots_old_added_module_and_same_root_dirty_edits(self):
         self.run_cargo("a", "check", "--offline")
         self.run_cargo("b", "check", "--offline")
@@ -191,17 +269,17 @@ class CargoIntegration(unittest.TestCase):
         added = source.with_name("added.rs")
         added.write_text("pub fn broken() { missing_name; }\n")
         for path in (source, added):
-            os.utime(path, ns=(1, 1))
+            os.utime(path, ns=(OLD_TIMESTAMP_NS, OLD_TIMESTAMP_NS))
         self.run_cargo("a", "check", "--offline", expected=101)
         added.write_text("pub fn fixed() {}\n")
-        os.utime(added, ns=(1, 1))
+        os.utime(added, ns=(OLD_TIMESTAMP_NS, OLD_TIMESTAMP_NS))
         self.run_cargo("a", "check", "--offline")
         self.assertIn("Fresh provenance-fixture", self.run_cargo("a", "check", "--offline", "-v"))
         added.write_text("pub fn broken_again() { missing_again; }\n")
-        os.utime(added, ns=(1, 1))
+        os.utime(added, ns=(OLD_TIMESTAMP_NS, OLD_TIMESTAMP_NS))
         self.run_cargo("a", "check", "--offline", expected=101)
-        self.assertEqual(source.stat().st_mtime_ns, 1)
-        self.assertEqual(added.stat().st_mtime_ns, 1)
+        self.assertEqual(source.stat().st_mtime_ns, OLD_TIMESTAMP_NS)
+        self.assertEqual(added.stat().st_mtime_ns, OLD_TIMESTAMP_NS)
 
     def test_features_and_real_test_filter(self):
         command = self.command("a", "test", "--offline", "--features", "chosen")
@@ -215,10 +293,76 @@ class CargoIntegration(unittest.TestCase):
         for name, value in (("a", 1), ("b", 2)):
             path = self.base / name / "src/main.rs"
             path.write_text(f'fn main() {{ println!("{value}"); }}\n')
-            os.utime(path, ns=(1, 1))
+            os.utime(path, ns=(OLD_TIMESTAMP_NS, OLD_TIMESTAMP_NS))
         for name, value in (("a", 1), ("b", 2), ("a", 1)):
-            output = self.run_cargo(name, "run", "--offline", "--quiet")
-            self.assertIn(f"\n{value}\n", output)
+            self.run_cargo(name, "build", "--offline")
+            self.assert_executable(str(value))
+        self.run_cargo("a", "build", "--offline", "--release")
+        self.assert_executable("1", "release")
+
+    def test_concurrent_builds_publish_each_source_before_handoff(self):
+        for name in ("a", "b"):
+            (self.base / name / "src/main.rs").write_text(f'fn main() {{ println!("{name}"); }}\n')
+        self.gated_build_script("a")
+        owner, owner_log, gate = self.start_gated_cargo("a", "run")
+        waiter, waiter_log = self.start_cargo("b", "build", "--offline")
+        with self.assertRaises(subprocess.TimeoutExpired):
+            waiter.wait(timeout=.5)
+        (gate / "release").touch()
+        self.assertIn("\na\n", self.finish_cargo(owner, owner_log))
+        self.finish_cargo(waiter, waiter_log)
+        self.assert_executable("b")
+        receipt = json.loads((self.target / ".kuluu-provenance.json").read_text())
+        self.assertEqual(receipt["digest"], provenance.source_digest(self.base / "b"))
+        self.run_cargo("a", "build", "--offline")
+        self.assert_executable("a")
+
+    def test_real_cargo_waits_for_guard_profile_lock(self):
+        self.run_cargo("a", "check", "--offline")
+        profile = self.target / "debug"
+        locks = [profile / name for name in (".cargo-build-lock", ".cargo-lock", ".cargo-artifact-lock")
+                 if (profile / name).exists()]
+        self.assertTrue(locks, "Cargo created no profile lock")
+        with contextlib.ExitStack() as stack:
+            for lock in locks:
+                stack.enter_context(provenance.locked(lock))
+            process, log = self.start_cargo("a", "check", "--offline")
+
+            def cargo_waiting():
+                return "Blocking waiting for file lock" in log.read_text(encoding="utf-8")
+
+            self.wait_for(cargo_waiting, process, log)
+            self.assertIsNone(process.poll())
+        self.finish_cargo(process, log)
+
+    def test_guard_invalidation_waits_for_real_cargo_profile_lock(self):
+        self.gated_build_script("a")
+        (self.base / "a/src/main.rs").write_text('fn main() {}\n')
+        self.run_cargo("a", "build", "--offline")
+        owner, owner_log, gate = self.start_gated_cargo("a")
+        markers = list((self.target / "debug/.fingerprint").glob("*/lib-provenance_fixture"))
+        self.assertTrue(markers)
+        code = ('import sys;from pathlib import Path;from cargo_provenance import invalidate;'
+                'Path(sys.argv[3]).write_text("ready");'
+                'invalidate(Path(sys.argv[1]), {"provenance-fixture"});'
+                'Path(sys.argv[2]).write_text("invalidated")')
+        completed = self.base / "invalidated"
+        ready = self.base / "invalidation-ready"
+        process, log = self.start_process(
+            [sys.executable, "-c", code, str(self.target), str(completed), str(ready)], ROOT / "scripts")
+        try:
+            self.wait_for(lambda: ready.exists(), process, log)
+            with self.assertRaises(subprocess.TimeoutExpired):
+                process.wait(timeout=.5)
+            self.assertFalse(completed.exists())
+            self.assertTrue(all(marker.exists() for marker in markers))
+            (gate / "release").touch()
+            self.finish_cargo(owner, owner_log)
+            self.finish_cargo(process, log)
+            self.assertTrue(completed.exists())
+            self.assertTrue(all(not marker.exists() for marker in markers))
+        finally:
+            (gate / "release").touch()
 
     def test_old_build_script_changes_are_recompiled(self):
         self.run_cargo("a", "check", "--offline")

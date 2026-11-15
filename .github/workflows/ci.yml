@@ -54,6 +54,30 @@ jobs:
       - name: Source shape ratchet
         run: python3 scripts/check-source-shape.py
 
+  windows-provenance:
+    name: Cargo provenance (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-latest, windows-11-arm]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Record native toolchain
+        run: |
+          python -c "import platform; print(platform.platform()); print(platform.machine())"
+          rustc -vV
+          cargo -V
+      - name: Windows lock contracts
+        run: python -m unittest discover -s scripts -p test_cargo_provenance_windows.py -v
+      - name: Shared-target Cargo integration
+        run: python -m unittest discover -s scripts -p test_cargo_provenance.py -v
+
   # clippy (check-mode) and test (codegen) share almost no compiled first-party
   # artifacts — clippy emits .rmeta that test's codegen can't reuse — so a single
   # sequential job would just recompile the ffxi-* tree twice back-to-back. They
