@@ -6107,10 +6107,10 @@
   {
    "family": "audio",
    "scenario": "Chocobo mount music",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-zm81.1",
-   "evidence": "artifacts/parity-survey-61fc/w14/notes.md",
-   "reason": "Same cause. Kuluu switches to slot 4 track 212 on mount and back to 109 on dismount (log); reference unobservable without a silent audio device."
+   "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "reason": "West Ronfaure: !chocobo -> both start 212 (reference fades 109 first, 212 about 2.4 s after the command); dismount -> both return to 109."
   },
   {
    "family": "zone",
@@ -6152,10 +6152,19 @@
   {
    "family": "audio",
    "scenario": "Zone change: music track selected for the new zone",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-zm81.1",
-   "evidence": "artifacts/parity-survey-61fc/w14/notes.md",
-   "reason": "Reference has no audio device (pinned SDL lacks the dummy driver; DirectSoundCreate8 fails), so it opens no music file and has no getter. Kuluu selects 107 in 230 and 109 in West Ronfaure (log). Paired comparison needs a silent reference audio device or env-gated log."
+   "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "reason": "Paired run with the silent instrumented reference: login 230 -> 107, !zone 100 -> 109, !zone 230 -> 107, repeated at Vana'diel night (!addtime): 109 / 107. Kuluu selected the same tracks at every step (day slot 0, night slot 1)."
+  },
+  {
+   "family": "audio",
+   "scenario": "Zone change: ambient bed sound effect for the new zone",
+   "status": "different",
+   "bead": "kuluu-next-zm81.4",
+   "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "230 matches (se1081). West Ronfaure: reference se1056 at day and night; Kuluu se1005 (day) / se1007 (night)."
   },
   {
    "family": "world-render",
@@ -10644,11 +10653,20 @@
   },
   {
    "family": "audio",
-   "scenario": "Sound effect ids for menu cursor, confirm, cancel, footsteps and weapon swing",
+   "scenario": "Menu open, cursor, confirm and cancel sounds",
+   "status": "missing",
+   "bead": "kuluu-next-zm81.3",
+   "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays se14 (menu open), se1 (cursor), se2 (confirm), se3 (cancel); Kuluu has no menu SfxEvent emitter in source (only animation, ambient and /sfx writers)."
+  },
+  {
+   "family": "audio",
+   "scenario": "Sound effect ids for footsteps and weapon swing",
    "status": "unverified",
    "bead": "kuluu-next-zm81.1",
-   "evidence": "artifacts/parity-survey-61fc/w14/notes.md",
-   "reason": "Reference has no audio device so plays and opens no sound files; Kuluu skips SFX at master volume 0 and no menu SFX emitter was found in source. Needs the sound id log of kuluu-next-zm81.1."
+   "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "reason": "Reference ids recorded (footsteps 101005 stone in 230, 101006 grass and 101001 dirt in West Ronfaure; unarmed swing/hit 6028 then 6003+6029). Kuluu emits animation-keyed SFX but skips them at master 0 before any log, so its ids are not observable without the play_sfx_system id log of kuluu-next-zm81.1."
   },
   {
    "family": "input",
