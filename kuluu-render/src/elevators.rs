@@ -1,21 +1,19 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 //! Lift platforms. The server only says which leg a lift is on, on the
-//! platform entity's animation byte, and when it began, in the 0x0E name block
-//! (vendor/server/src/map/transports/elevator_handler.cpp `start`); it never
-//! moves the platform or anyone standing on it. The platform's `@` FourCC is at
-//! once its MZB placement group, the zone-DAT directory holding its `mv01` /
-//! `mv10` routines and the tag of the RID box that states its two floor heights
-//! (research/xim/src/jsMain/kotlin/xim/poc/Actor.kt updateElevatorDisplay,
-//! ZoneDrawer.kt, Scene.kt checkElevatorInteraction).
+//! platform entity's animation byte, and when it began, in the 0x0E name block;
+//! it never moves the platform or anyone standing on it. The platform's `@`
+//! FourCC is at once its MZB placement group, the zone-DAT directory holding
+//! its `mv01` / `mv10` routines and the tag of the RID box that states its two
+//! floor heights.
 //!
-//! The platform entity is bound to its shaft by position, not by the FourCC the
-//! 0x0E name block carries. A lift NPC stands at the centre of its RID box, and
-//! the server's label can name the other shaft: LSB's Metalworks data tags the
-//! platform inside the DAT's `@6l1` box `@6l0` and vice versa
-//! (vendor/server/data/zones/metalworks/npcs.yaml against zone DAT 337), so a
-//! label-bound platform follows the other shaft's leg, which runs in the
-//! opposite phase. The label only decides when no box contains the entity.
+//! The reference binds a platform entity to the shaft its server label names
+//! and moves the deck to the upper floor on animation 11 and to the lower floor
+//! on 10, the opposite of the names LandSandBoat gives the two bytes
+//! (`docs/lift-observations.md`). Binding by position instead, with the bytes
+//! read by their names, inverts twice and happens to match Metalworks, whose
+//! labels name the other shaft; it fails for a single shaft such as
+//! Palborough Mines.
 
 use std::collections::HashMap;
 
@@ -40,10 +38,17 @@ use crate::snapshot::{effective_zone_file_id, SceneState};
 use crate::vana_time::{VanaClock, EARTH_EPOCH_UNIX};
 use crate::zone_doors::ZoneDoors;
 
-/// `mv<from><to>`: 0 is the RID entry's first floor height (`elevator_bottom_y`),
-/// 1 its second. `ELEVATOR_UP` plays `mv01`.
+/// `mv<from><to>`: 0 is the RID entry's first floor height (`elevator_bottom_y`,
+/// the lower floor), 1 its second. Animation 11 plays `mv01`, 10 plays `mv10`.
 const ROUTINE_UP: [u8; 4] = *b"mv01";
 const ROUTINE_DOWN: [u8; 4] = *b"mv10";
+
+/// The animation byte that sends the deck to the upper floor. LandSandBoat
+/// names it `ELEVATOR_DOWN`.
+const LEG_TO_UPPER: u8 = animation::ELEVATOR_DOWN;
+/// The animation byte that sends the deck to the lower floor. LandSandBoat
+/// names it `ELEVATOR_UP`.
+const LEG_TO_LOWER: u8 = animation::ELEVATOR_UP;
 
 /// How far a rider's feet may be from the platform floor and still be carried.
 /// The RID box spans the whole shaft, so height is what tells a rider on the
@@ -103,15 +108,18 @@ impl ZoneElevators {
         self.shafts.get(&four_cc)
     }
 
-    /// The shaft a platform entity drives: the one whose RID box holds the
-    /// entity's wire position, else the one its wire FourCC names. `wire` is
+    /// The shaft a platform entity drives: the one its wire FourCC names,
+    /// else the one whose RID box holds the entity's wire position. `wire` is
     /// (x, y, z) as the position packets carry them, z the vertical.
     pub fn shaft_for(&self, wire: [f32; 3], labelled: Option<u32>) -> Option<u32> {
         let native = [wire[0], wire[2], wire[1]];
-        self.shafts
-            .iter()
-            .find_map(|(four_cc, shaft)| shaft.rect.contains(native).then_some(*four_cc))
-            .or_else(|| labelled.filter(|cc| self.shafts.contains_key(cc)))
+        labelled
+            .filter(|cc| self.shafts.contains_key(cc))
+            .or_else(|| {
+                self.shafts
+                    .iter()
+                    .find_map(|(four_cc, shaft)| shaft.rect.contains(native).then_some(*four_cc))
+            })
     }
 
     pub fn insert_shaft(&mut self, shaft: Shaft) {
@@ -155,8 +163,8 @@ pub fn platform_height(
     travel_secs: Option<f32>,
 ) -> Option<f32> {
     let (from, to) = match animation {
-        animation::ELEVATOR_UP => (rect.elevator_bottom_y, rect.elevator_top_y),
-        animation::ELEVATOR_DOWN => (rect.elevator_top_y, rect.elevator_bottom_y),
+        LEG_TO_UPPER => (rect.elevator_bottom_y, rect.elevator_top_y),
+        LEG_TO_LOWER => (rect.elevator_top_y, rect.elevator_bottom_y),
         _ => return None,
     };
     let progress = match (elapsed_secs, travel_secs) {
@@ -168,8 +176,8 @@ pub fn platform_height(
 
 pub fn routine_for(animation: u8) -> Option<[u8; 4]> {
     match animation {
-        animation::ELEVATOR_UP => Some(ROUTINE_UP),
-        animation::ELEVATOR_DOWN => Some(ROUTINE_DOWN),
+        LEG_TO_UPPER => Some(ROUTINE_UP),
+        LEG_TO_LOWER => Some(ROUTINE_DOWN),
         _ => None,
     }
 }
@@ -465,9 +473,9 @@ mod tests {
         assert_eq!(travel, Some(TRAVEL_FRAMES as f32 / ROUTINE_FPS));
         assert_eq!(dir.travel_secs(b"mv00"), None);
 
-        // `elevator_up` runs ev0 -> ev1, so the FFXI y decreases; `elevator_down` runs back.
+        // Animation 11 runs floor 0 -> floor 1, so the FFXI y decreases; 10 runs back.
         let near = |a: Option<f32>, b: f32| (a.unwrap() - b).abs() < 1e-4;
-        let up = |elapsed| platform_height(&rect, animation::ELEVATOR_UP, Some(elapsed), travel);
+        let up = |elapsed| platform_height(&rect, LEG_TO_UPPER, Some(elapsed), travel);
         assert!(near(up(0.0), LOWER_FLOOR_Y));
         assert!(near(up(4.0), (LOWER_FLOOR_Y + UPPER_FLOOR_Y) / 2.0));
         assert!(near(up(8.0), UPPER_FLOOR_Y));
@@ -475,20 +483,19 @@ mod tests {
             near(up(500.0), UPPER_FLOOR_Y),
             "a finished leg rests at its floor"
         );
-        let down =
-            |elapsed| platform_height(&rect, animation::ELEVATOR_DOWN, Some(elapsed), travel);
+        let down = |elapsed| platform_height(&rect, LEG_TO_LOWER, Some(elapsed), travel);
         assert!(near(down(0.0), UPPER_FLOOR_Y));
         assert!(near(down(8.0), LOWER_FLOOR_Y));
         assert!(
             near(
-                platform_height(&rect, animation::ELEVATOR_UP, None, travel),
+                platform_height(&rect, LEG_TO_UPPER, None, travel),
                 UPPER_FLOOR_Y
             ),
             "no timestamp: the platform is where the leg ends"
         );
         assert!(
             near(
-                platform_height(&rect, animation::ELEVATOR_UP, Some(1.0), None),
+                platform_height(&rect, LEG_TO_UPPER, Some(1.0), None),
                 UPPER_FLOOR_Y
             ),
             "no travel length: nothing to interpolate over"
@@ -497,8 +504,16 @@ mod tests {
             platform_height(&rect, animation::OPEN_DOOR, Some(1.0), travel),
             None
         );
-        assert_eq!(routine_for(animation::ELEVATOR_UP), Some(ROUTINE_UP));
-        assert_eq!(routine_for(animation::ELEVATOR_DOWN), Some(ROUTINE_DOWN));
+        assert_eq!(
+            routine_for(11),
+            Some(ROUTINE_UP),
+            "11 rests at the upper floor"
+        );
+        assert_eq!(
+            routine_for(10),
+            Some(ROUTINE_DOWN),
+            "10 rests at the lower floor"
+        );
         assert_eq!(routine_for(animation::NONE), None);
 
         // A wire travel byte only stands in when the routine states none.
@@ -560,8 +575,8 @@ mod tests {
             "left behind at the floor"
         );
 
-        // Binding: the box holding the platform entity names its shaft; the wire
-        // FourCC only decides for an entity standing in no box.
+        // Binding: the wire FourCC names the shaft; the box holding the entity
+        // only decides for an unlabelled entity.
         const OTHER_SHAFT: [u8; 4] = *b"@6l1";
         let other_cc = u32::from_le_bytes(OTHER_SHAFT);
         let mut other = shaft_rect();
@@ -575,8 +590,8 @@ mod tests {
             |rect: &ZoneInteraction| [rect.position[0], rect.position[2], rect.position[1]];
         assert_eq!(
             lifts.shaft_for(centre_of(&rect), Some(other_cc)),
-            Some(four_cc),
-            "an entity labelled for the other shaft drives the one it stands in"
+            Some(other_cc),
+            "an entity labelled for the other shaft drives that shaft"
         );
         assert_eq!(
             lifts.shaft_for(centre_of(&rect), None),
@@ -586,12 +601,17 @@ mod tests {
         assert_eq!(
             lifts.shaft_for([0.0, 0.0, 0.0], Some(other_cc)),
             Some(other_cc),
-            "outside every box the label decides"
+            "the label decides outside every box too"
         );
         assert_eq!(
             lifts.shaft_for([0.0, 0.0, 0.0], Some(u32::from_le_bytes(*b"@zzz"))),
             None,
             "a label naming no shaft binds nothing"
+        );
+        assert_eq!(
+            lifts.shaft_for(centre_of(&rect), Some(u32::from_le_bytes(*b"@zzz"))),
+            Some(four_cc),
+            "an unknown label falls back to the box"
         );
         assert_eq!(lifts.shaft_for([0.0, 0.0, 0.0], None), None);
     }
@@ -620,18 +640,34 @@ mod tests {
             assert_eq!(shaft.dir.travel_secs(&ROUTINE_DOWN), Some(8.0));
             assert!(shaft.rect.elevator_top_y < shaft.rect.elevator_bottom_y);
         }
-        // LSB's two Metalworks platform NPCs (vendor/server/data/zones/metalworks/npcs.yaml
-        // @6l0 at (-56.006, -13.1, 12.014), @6l1 at (-55.978, -13.1, -12.02)) each stand
-        // in the box the DAT gives the other name.
-        let lsb_6l0 = [-56.006, 12.014, -13.1];
-        let lsb_6l1 = [-55.978, -12.02, -13.1];
+        // The reference's two Metalworks platforms (docs/lift-observations.md):
+        // each stands in the box the DAT gives the other label and drives the
+        // shaft its label names.
+        let labelled_6l0 = [-56.01, 12.01, -13.1];
+        let labelled_6l1 = [-55.98, -12.02, -13.1];
+        let shaft_6l0 = u32::from_le_bytes(*b"@6l0");
+        let shaft_6l1 = u32::from_le_bytes(*b"@6l1");
         assert_eq!(
-            lifts.shaft_for(lsb_6l0, Some(u32::from_le_bytes(*b"@6l0"))),
-            Some(u32::from_le_bytes(*b"@6l1"))
+            lifts.shaft_for(labelled_6l0, Some(shaft_6l0)),
+            Some(shaft_6l0)
         );
         assert_eq!(
-            lifts.shaft_for(lsb_6l1, Some(u32::from_le_bytes(*b"@6l1"))),
-            Some(u32::from_le_bytes(*b"@6l0"))
+            lifts.shaft_for(labelled_6l1, Some(shaft_6l1)),
+            Some(shaft_6l1)
+        );
+        // Observed at rest: label @6l0 sends 11 and its deck is up; label @6l1
+        // sends 10 and its deck is down.
+        let rest = |cc, byte| {
+            let rect = &lifts.shaft(cc).unwrap().rect;
+            platform_height(rect, byte, None, None).unwrap()
+        };
+        assert_eq!(
+            rest(shaft_6l0, 11),
+            lifts.shaft(shaft_6l0).unwrap().rect.elevator_top_y
+        );
+        assert_eq!(
+            rest(shaft_6l1, 10),
+            lifts.shaft(shaft_6l1).unwrap().rect.elevator_bottom_y
         );
     }
 }
