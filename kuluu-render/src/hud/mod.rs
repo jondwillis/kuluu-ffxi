@@ -76,6 +76,7 @@ pub mod stage_bar;
 pub mod status_panel;
 pub mod status_sidebar;
 pub mod status_ribbon;
+pub mod status_text;
 pub mod style;
 pub mod target_panel;
 pub mod trade;

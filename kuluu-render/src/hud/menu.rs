@@ -280,6 +280,9 @@ pub struct DynamicMenu {
     /// The Key Items window plugin draws the key-item lists, so the general
     /// pane keeps the Commands column behind them.
     pub(crate) key_item_window: bool,
+    /// The install's name for the last Status row
+    /// ([`super::status_text::StatusTextPlugin`] sets it).
+    pub(crate) status_alter_ego_row: super::status_text::AlterEgoRow,
 }
 
 impl DynamicMenu {
@@ -318,22 +321,6 @@ pub const DYNAMIC_VISIBLE_ROWS: usize = 22;
 const EQUIPMENT_ENTRIES: &[&str] = &[
     "Main", "Sub", "Ranged", "Ammo", "Head", "Body", "Hands", "Legs", "Feet", "Neck", "Waist",
     "L.Ear", "R.Ear", "L.Ring", "R.Ring", "Back",
-];
-
-const STATUS_LABELS: &[&str] = &[
-    "Profile",
-    "Job Levels",
-    "Master Levels",
-    "Combat Skl.",
-    "Magic Skl.",
-    "Craft Skl.",
-    "Currencies",
-    "Currencies 2",
-    "Unity",
-    "Play Time",
-    "Merit Points",
-    "Job Points",
-    "Alter Ego Points",
 ];
 
 const CONTROLS_ENTRIES: &[&str] = &[
@@ -508,7 +495,7 @@ const MAX_ENTRY_COUNT: usize = {
     let c = section_row_count(CONFIG_SECTIONS) + 1;
     let g = section_row_count(GRAPHICS_SECTIONS) + 2;
     let e = EQUIPMENT_ENTRIES.len();
-    let s = STATUS_LABELS.len();
+    let s = super::status_panel::STATUS_ENTRIES.len();
 
     let gd = section_row_count(DLSS_CONFIG_SECTIONS) + 1;
 
@@ -621,6 +608,9 @@ pub fn entry_label(kind: MenuKind, idx: usize, dynamic: &DynamicMenu) -> &str {
             .copied()
             .unwrap_or("<unknown>");
     }
+    if kind == MenuKind::Status {
+        return status_label(idx, dynamic).unwrap_or("<unknown>");
+    }
     let idx = if kind.is_equipment_items() {
         let Some(idx) = idx.checked_sub(1) else {
             return "Storage Options";
@@ -714,10 +704,24 @@ pub fn entries_for(
     if kind == MenuKind::Root {
         return dynamic.root.entries().to_vec();
     }
+    if kind == MenuKind::Status {
+        return (0..super::status_panel::STATUS_ENTRIES.len())
+            .filter_map(|idx| status_label(idx, dynamic))
+            .collect();
+    }
     match settings_rows(kind, dlss_supported) {
         Some(rows) => rows.iter().map(|r| r.label()).collect(),
         None => static_entries(kind).to_vec(),
     }
+}
+
+/// A Status row's label; the last row takes the install's name.
+fn status_label(idx: usize, dynamic: &DynamicMenu) -> Option<&'static str> {
+    use super::status_panel::{StatusEntryKind, STATUS_ENTRIES};
+    STATUS_ENTRIES.get(idx).map(|entry| match entry.kind {
+        StatusEntryKind::AlterEgoPoints => dynamic.status_alter_ego_row.label(),
+        _ => entry.label,
+    })
 }
 
 fn static_entries(kind: MenuKind) -> &'static [&'static str] {
@@ -739,7 +743,8 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
 
         MenuKind::Equipment => EQUIPMENT_ENTRIES,
 
-        MenuKind::Status => STATUS_LABELS,
+        // `status_label` resolves the rows; the last one depends on the install.
+        MenuKind::Status => &[],
 
         MenuKind::ItemAction { .. } => &[],
         MenuKind::ItemDropConfirm { .. } => DROP_CONFIRM_ENTRIES,
@@ -3122,12 +3127,25 @@ mod tests {
     }
 
     #[test]
-    fn status_labels_match_entries() {
-        use crate::hud::status_panel::STATUS_ENTRIES;
-        assert_eq!(STATUS_LABELS.len(), STATUS_ENTRIES.len());
-        for (i, entry) in STATUS_ENTRIES.iter().enumerate() {
-            assert_eq!(STATUS_LABELS[i], entry.label, "Status row {i} label drift");
-        }
+    fn the_last_status_row_takes_the_install_name() {
+        use crate::hud::status_text::AlterEgoRow;
+        let mut dynamic = DynamicMenu::default();
+        let labels = entries_for(MenuKind::Status, false, &dynamic);
+        assert_eq!(labels.len(), crate::hud::status_panel::STATUS_ENTRIES.len());
+        assert_eq!(labels[0], "Profile");
+        assert_eq!(*labels.last().unwrap(), "Alter Ego Points");
+        dynamic.status_alter_ego_row = AlterEgoRow::TrustAscension;
+        let last = labels.len() - 1;
+        assert_eq!(
+            entry_label(MenuKind::Status, last, &dynamic),
+            "Trust Ascension"
+        );
+        assert_eq!(
+            *entries_for(MenuKind::Status, false, &dynamic)
+                .last()
+                .unwrap(),
+            "Trust Ascension"
+        );
     }
 
     #[test]

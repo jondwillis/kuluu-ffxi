@@ -1,0 +1,263 @@
+//! Status list labels and help lines from the installed game data.
+//!
+//! The help line of every Status row is an entry of the menu help table
+//! (`ffxi_dat::menu_text::MENU_HELP_FILE_ID`); the indices are the same on
+//! games 30261006_0 and 30261102_0. Most row labels are drawn button text
+//! with no entry in the text tables, so they stay as literals in
+//! [`super::status_panel::STATUS_ENTRIES`]. The last row is the exception:
+//! game 30261102_0 renamed it from "Alter Ego Points" to "Trust Ascension",
+//! appended that name to the label table and appended the new help line
+//! (`status_list` in `docs/november-game-data-diff.json`). The row's text
+//! therefore follows the install.
+
+use bevy::prelude::*;
+use ffxi_dat::MenuTextTable;
+
+use super::menu::DynamicMenu;
+use super::status_panel::StatusEntryKind;
+use crate::dat_root::SharedDatRoot;
+
+/// Label-table entry that game 30261102_0 appended: "Trust Ascension".
+pub const TRUST_ASCENSION_LABEL: u16 = 201;
+
+/// Help-table entry of the Trust Ascension row on game 30261102_0.
+pub const TRUST_ASCENSION_HELP: u16 = 1099;
+
+/// Help-table entry of the Alter Ego Points row on game 30261006_0.
+pub const ALTER_EGO_POINTS_HELP: u16 = 1096;
+
+/// Which name the install gives the Status list's last row.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum AlterEgoRow {
+    /// Games up to 30261006_0, and any install whose tables are unavailable.
+    #[default]
+    AlterEgoPoints,
+    /// Game 30261102_0 and later: the label table holds the new name.
+    TrustAscension,
+}
+
+impl AlterEgoRow {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::AlterEgoPoints => "Alter Ego Points",
+            Self::TrustAscension => "Trust Ascension",
+        }
+    }
+
+    fn help_index(self) -> u16 {
+        match self {
+            Self::AlterEgoPoints => ALTER_EGO_POINTS_HELP,
+            Self::TrustAscension => TRUST_ASCENSION_HELP,
+        }
+    }
+
+    /// The October line, used when the help table is unavailable.
+    fn fallback_help(self) -> &'static str {
+        match self {
+            Self::AlterEgoPoints => {
+                "Displays Categories for which alter ego points may be spent to increase attributes."
+            }
+            Self::TrustAscension => "View Faith Points and change Celestite for each alter ego type.",
+        }
+    }
+}
+
+/// The menu label and help tables of the selected install. Both are empty on
+/// builds whose entry indices are unobserved.
+#[derive(Resource, Default)]
+pub struct StatusText {
+    pub labels: MenuTextTable,
+    pub help: MenuTextTable,
+}
+
+impl StatusText {
+    pub fn alter_ego_row(&self) -> AlterEgoRow {
+        if self
+            .labels
+            .get(TRUST_ASCENSION_LABEL)
+            .is_some_and(|label| !label.is_empty())
+        {
+            AlterEgoRow::TrustAscension
+        } else {
+            AlterEgoRow::AlterEgoPoints
+        }
+    }
+
+    /// The help line the reference shows with the cursor on this row.
+    pub fn help(&self, kind: StatusEntryKind) -> &str {
+        let row = self.alter_ego_row();
+        self.help
+            .get(help_index(kind, row))
+            .filter(|line| !line.is_empty())
+            .unwrap_or_else(|| fallback_help(kind, row))
+    }
+}
+
+/// The October line for a row, for hosts without [`StatusTextPlugin`].
+pub fn default_help(kind: StatusEntryKind) -> &'static str {
+    fallback_help(kind, AlterEgoRow::default())
+}
+
+fn help_index(kind: StatusEntryKind, row: AlterEgoRow) -> u16 {
+    match kind {
+        StatusEntryKind::Profile => 480,
+        StatusEntryKind::JobLevels => 481,
+        StatusEntryKind::MasterLevels => 1053,
+        StatusEntryKind::CombatSkill => 482,
+        StatusEntryKind::MagicSkill => 483,
+        StatusEntryKind::CraftSkill => 484,
+        StatusEntryKind::Currencies | StatusEntryKind::Currencies2 => 720,
+        StatusEntryKind::Unity => 885,
+        StatusEntryKind::PlayTime => 476,
+        StatusEntryKind::MeritPoints => 606,
+        StatusEntryKind::JobPoints => 799,
+        StatusEntryKind::AlterEgoPoints => row.help_index(),
+    }
+}
+
+/// The lines the reference showed on game 30261006_0, for installs without a
+/// readable help table.
+fn fallback_help(kind: StatusEntryKind, row: AlterEgoRow) -> &'static str {
+    match kind {
+        StatusEntryKind::Profile => "View your profile including current allegiance and title.",
+        StatusEntryKind::JobLevels => "View all job levels achieved so far.",
+        StatusEntryKind::MasterLevels => "View all master levels achieved so far.",
+        StatusEntryKind::CombatSkill => "View current combat skills.",
+        StatusEntryKind::MagicSkill => "View current magic skills.",
+        StatusEntryKind::CraftSkill => "View current craft skills.",
+        StatusEntryKind::Currencies | StatusEntryKind::Currencies2 => {
+            "Displays the currencies earned from various pieces of content."
+        }
+        StatusEntryKind::Unity => "Display a list of items related to Unity Concord.",
+        StatusEntryKind::PlayTime => "Display total time spent in Vana'diel.",
+        StatusEntryKind::MeritPoints => {
+            "Specialize your character by trading merit points for various skill and attribute adjustments."
+        }
+        StatusEntryKind::JobPoints => "Displays the list of jobs to which you may apply job points.",
+        StatusEntryKind::AlterEgoPoints => row.fallback_help(),
+    }
+}
+
+/// Loads [`StatusText`] from the install and tells the menu list which name
+/// the last Status row has. Omitting it leaves the October text.
+pub struct StatusTextPlugin;
+
+impl Plugin for StatusTextPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<StatusText>()
+            .init_resource::<DynamicMenu>()
+            .add_systems(
+                Update,
+                load_status_text.run_if(resource_exists_and_changed::<SharedDatRoot>),
+            );
+    }
+}
+
+/// Re-reads the tables whenever the launcher swaps the install.
+fn load_status_text(
+    root: Res<SharedDatRoot>,
+    mut text: ResMut<StatusText>,
+    mut dynamic: ResMut<DynamicMenu>,
+) {
+    *text = match root.get() {
+        Some(root) => StatusText {
+            labels: MenuTextTable::open_from_root(
+                root,
+                ffxi_dat::menu_text::MENU_ROW_LABEL_FILE_ID,
+            ),
+            help: MenuTextTable::open_from_root(root, ffxi_dat::menu_text::MENU_HELP_FILE_ID),
+        },
+        None => StatusText::default(),
+    };
+    dynamic.status_alter_ego_row = text.alter_ego_row();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn table(entries: &[(u16, &str)]) -> MenuTextTable {
+        let len = entries
+            .iter()
+            .map(|(i, _)| *i as usize + 1)
+            .max()
+            .unwrap_or(0);
+        let mut rows = vec![String::new(); len];
+        for (i, text) in entries {
+            rows[*i as usize] = text.to_string();
+        }
+        MenuTextTable::from_entries(rows)
+    }
+
+    #[test]
+    fn the_last_row_follows_the_install() {
+        let october = StatusText {
+            labels: table(&[(200, "Category")]),
+            help: table(&[(ALTER_EGO_POINTS_HELP, "October line")]),
+        };
+        assert_eq!(october.alter_ego_row(), AlterEgoRow::AlterEgoPoints);
+        assert_eq!(
+            october.help(StatusEntryKind::AlterEgoPoints),
+            "October line"
+        );
+
+        let november = StatusText {
+            labels: table(&[(TRUST_ASCENSION_LABEL, "Trust Ascension")]),
+            help: table(&[(TRUST_ASCENSION_HELP, "November line")]),
+        };
+        assert_eq!(november.alter_ego_row(), AlterEgoRow::TrustAscension);
+        assert_eq!(
+            november.help(StatusEntryKind::AlterEgoPoints),
+            "November line"
+        );
+    }
+
+    #[test]
+    fn missing_tables_keep_the_october_text() {
+        let text = StatusText::default();
+        assert_eq!(text.alter_ego_row().label(), "Alter Ego Points");
+        assert_eq!(
+            text.help(StatusEntryKind::JobLevels),
+            "View all job levels achieved so far."
+        );
+    }
+
+    /// Reads both installs when they are present. The strings are the ones
+    /// observed in the reference Status list on each build.
+    #[test]
+    fn both_installs_give_their_observed_text() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../build/game-installs");
+        for (game, label, help) in [
+            (
+                "30261006_0",
+                "Alter Ego Points",
+                "Displays Categories for which alter ego points may be spent to increase attributes.",
+            ),
+            (
+                "30261102_0",
+                "Trust Ascension",
+                "View Faith Points and change Celestite for each alter ego type.",
+            ),
+        ] {
+            let Ok(dat) = ffxi_dat::DatRoot::open(root.join(game)) else {
+                eprintln!("skip: install {game} not present");
+                continue;
+            };
+            let text = StatusText {
+                labels: MenuTextTable::open_from_root(
+                    &dat,
+                    ffxi_dat::menu_text::MENU_ROW_LABEL_FILE_ID,
+                ),
+                help: MenuTextTable::open_from_root(&dat, ffxi_dat::menu_text::MENU_HELP_FILE_ID),
+            };
+            assert!(!text.help.is_empty(), "{game}: help table unreadable");
+            assert_eq!(text.alter_ego_row().label(), label, "{game}");
+            assert_eq!(text.help(StatusEntryKind::AlterEgoPoints), help, "{game}");
+            assert_eq!(
+                text.help(StatusEntryKind::Profile),
+                "View your profile including current allegiance and title.",
+                "{game}"
+            );
+        }
+    }
+}

@@ -488,7 +488,7 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
             config_category_help(menu::entry_label(kind, cursor, dynamic)).to_string()
         }
         MenuKind::EmoteList => "Select an emote.".to_string(),
-        MenuKind::Status => status_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
+        MenuKind::Status => status_help(None, cursor).to_string(),
         _ => "Select an option.".to_string(),
     }
 }
@@ -534,29 +534,15 @@ pub fn option_help(id: SortOptionId) -> (&'static str, &'static str) {
     }
 }
 
-/// Settled reference help for the Status rows (kuluu-next-vgn,
-/// artifacts/vgn-status-20261030 s00-s13).
-fn status_entry_help(label: &str) -> &'static str {
-    match label {
-        "Profile" => "View your profile including current allegiance and title.",
-        "Job Levels" => "View all job levels achieved so far.",
-        "Master Levels" => "View all master levels achieved so far.",
-        "Combat Skl." => "View current combat skills.",
-        "Magic Skl." => "View current magic skills.",
-        "Craft Skl." => "View current craft skills.",
-        "Currencies" | "Currencies 2" => {
-            "Displays the currencies earned from various pieces of content."
-        }
-        "Unity" => "Display a list of items related to Unity Concord.",
-        "Play Time" => "Display total time spent in Vana'diel.",
-        "Merit Points" => {
-            "Specialize your character by trading merit points for various skill and attribute adjustments."
-        }
-        "Job Points" => "Displays the list of jobs to which you may apply job points.",
-        "Alter Ego Points" => {
-            "Displays Categories for which alter ego points may be spent to increase attributes."
-        }
-        _ => "",
+/// The help line of the Status row at `cursor`, from the install's help
+/// table when [`StatusText`](crate::hud::status_text::StatusText) is loaded.
+fn status_help(text: Option<&crate::hud::status_text::StatusText>, cursor: usize) -> &str {
+    let Some(entry) = crate::hud::status_panel::STATUS_ENTRIES.get(cursor) else {
+        return "";
+    };
+    match text {
+        Some(text) => text.help(entry.kind),
+        None => crate::hud::status_text::default_help(entry.kind),
     }
 }
 
@@ -769,6 +755,10 @@ pub fn update_menu_help_bar(
                                         crate::hud::currencies::currency_help(t, page, l.cursor)
                                     })
                                     .unwrap_or_default(),
+                                MenuKind::Status => {
+                                    status_help(sources.status_text.as_deref(), l.cursor)
+                                        .to_string()
+                                }
                                 // zdd16-sort frame 36.
                                 MenuKind::Items
                                     if matches!(*item_focus, ItemMenuFocus::Move { .. }) =>
@@ -1053,6 +1043,7 @@ pub struct HelpSources<'w> {
     providers: Option<Res<'w, super::menu_navigation::MenuProviders>>,
     provider_input: Option<Res<'w, super::menu_navigation::ProviderMenuInputAvailable>>,
     currency_text: Option<Res<'w, crate::hud::currencies::CurrencyText>>,
+    status_text: Option<Res<'w, crate::hud::status_text::StatusText>>,
     trade: Option<Res<'w, crate::hud::trade::TradeState>>,
     macro_bar: Option<Res<'w, crate::hud::macro_bar::MacroBarHelp>>,
     macro_editor: Option<Res<'w, crate::hud::macro_editor::MacroEditorHelp>>,

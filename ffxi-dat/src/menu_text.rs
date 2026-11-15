@@ -15,6 +15,11 @@ use crate::key_item_text::{
 /// retail-2026-09 install): the help-bar text for Status pages and lists.
 pub const MENU_HELP_FILE_ID: u32 = 55651;
 
+/// VTABLE/FTABLE file id of the menu row-name table (`ROM/165/76.DAT` on the
+/// retail-2026-10 and retail-2026-11 installs). retail-2026-11 appends entry
+/// 201, "Trust Ascension", the renamed last row of the Status list.
+pub const MENU_ROW_LABEL_FILE_ID: u32 = 55652;
+
 /// VTABLE/FTABLE file id of the menu label table (`ROM/165/77.DAT` on the
 /// retail-2026-09 install): Currencies row labels among others.
 pub const MENU_LABEL_FILE_ID: u32 = 55653;

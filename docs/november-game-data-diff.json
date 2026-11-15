@@ -789,5 +789,20 @@
     "owner": "none found in Kuluu"
    }
   ]
+ },
+ "status_list": {
+  "bead": "kuluu-next-g7j8.11",
+  "data": {
+   "label_table": "file id 55652 (ROM/165/76.DAT): 201 entries on 30261006_0; 30261102_0 appends entry 201 'Trust Ascension'.",
+   "help_table": "file id 55651 (ROM/165/75.DAT): Status row help at 480 Profile, 481 Job Levels, 1053 Master Levels, 482 Combat Skl., 483 Magic Skl., 484 Craft Skl., 720 Currencies and Currencies 2, 885 Unity, 476 Play Time, 606 Merit Points, 799 Job Points, 1096 Alter Ego Points; same indices on both games. 30261102_0 appends 1099 'View Faith Points and change Celestite for each alter ego type.'",
+   "other_labels": "Profile, Currencies and Unity also occur in the label table; the other Status row labels and 'Alter Ego Points' occur in no text table of 30261006_0, so the reference draws them from another resource."
+  },
+  "observation": {
+   "reference": "pin 4cb22de, root build/reference-november, game 30261102_0, baseline profile",
+   "scenario": "2026-11-14, LSB trial, account jwref1102, Shadecheck (White Mage 99), Bibiki Bay. Commands > Status, Up from Profile to the last row.",
+   "result": "Last row reads 'Trust Ascension' and draws dim; help bar reads 'View Faith Points and change Celestite for each alter ego type.' Master Levels, Merit Points and Job Points also draw dim. Menu id statcom2.",
+   "october": "Game 30261006_0 showed 'Alter Ego Points' (survey trial ref-l99, 2026-11-12); its help line, observed in the 2026-10-30 Status capture, equals help entry 1096."
+  },
+  "kuluu": "kuluu-render hud::status_text reads both tables from the install; the last row's name and help follow the presence of label entry 201."
  }
 }
