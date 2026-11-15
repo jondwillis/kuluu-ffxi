@@ -1,0 +1,470 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.38.2",
+  "scope": "Dense baseline self Potion, Apple Pie and manual movement interruption. This supersedes rough phase durations in item-use-motion-observations.json.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_dirty": "",
+    "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline",
+    "window": [
+      1280,
+      720
+    ],
+    "muted": true
+  },
+  "game_version": "30261102_0",
+  "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+  "settings": "Live getters match expected baseline. 1280x720, divisor2, game fonts and textures, empty overrides, automatic addons disabled. No scene enhancements or overlays beyond control diagnostics. Audio muted.",
+  "prerequisites": "Surveyref actor9, Hume male, stationary and disengaged in West Ronfaure. Initial position x=-248.4, vertical y=-29.5, horizontal z=0.45. No target or menu. Behind-actor camera. Existing Apple Pie4413, added Potion4112 quantity4, missing HP supplied through !hp1000. Full private fixtures precede changes.",
+  "method": {
+    "apis": [
+      "xi.clock",
+      "xi.events.on(frame)",
+      "xi.events.on(packet_in)",
+      "xi.ui.capture",
+      "xi.ui.capture_result",
+      "xi.tasks.once",
+      "xi.chat.run",
+      "xi.input.inject"
+    ],
+    "authority": "Pinned host API definitions in host/addons/lua_xi.c, host/addons/lua/xi.lua, host/addons/lua/control.lua and runtime/portable/d3d8.c. No host or game code changed.",
+    "clock": "xi.clock uses the host monotonic clock. Decimal timestamp strings preserve subsecond precision through the control adapter.",
+    "capture": "The frame callback runs in the Present hook before backbuffer capture. It records request time, then requests one raw XIF frame. The next callback records its advancing completion serial, success, dimensions and completion time.",
+    "sample_time": "Each image presentation sample lies within its recorded request/completion interval. Callback counts never substitute for elapsed time.",
+    "packets": "A passive packet_in observer timestamps actual received0x028 packets with the same monotonic clock. It neither injects nor blocks packets.",
+    "input": "A bounded task submits the ordinary item command. Interruption additionally holds w, then releases it. Input timestamps are captured, not inferred from requested delays.",
+    "format_trap": "Control JSON formats numbers with six significant digits. The first calibration lost subsecond timestamps and is invalid for timing. Decimal strings fix this without modifying the adapter.",
+    "calibration": {
+      "frames": 59,
+      "success": true,
+      "serials_strictly_incrementing": true,
+      "max_window_seconds": 0.035650999983772635,
+      "max_gap_seconds": 0.03565800003707409,
+      "median_window_seconds": 0.03443900006823242,
+      "median_gap_seconds": 0.03444900014437735,
+      "all_windows_and_gaps_under_0_1": true,
+      "unique_pixel_hashes": 59,
+      "timestamps": "Decimal strings from xi.clock monotonic nanosecond clock; avoids control JSON numeric rounding.",
+      "timing_valid": true
+    },
+    "storage": "Every raw frame was decoded at original resolution. PNG RGB bytes exactly matched decoded raw RGB. Conversion manifests retain raw, PNG and RGB hashes. Only verified owned raw files were removed.",
+    "inspection": "Dense body crops and full-resolution source PNGs support the annotated visual landmarks. Envelopes include ambiguous neighboring frames and capture uncertainty.",
+    "scripts": {
+      "capture.lua": "5f614ffd06ef0af02c23644d640295b09775c91f985625242660f0a02926b5f1",
+      "run.py": "d900be8d1c5d7a2b100b4ff97f53cba8fc9ff6b60ca0b6d70f85243352916525",
+      "analyze.py": "bee8dcd6a48fc973c570d9b005e3c6252d7cc4bbb50fc21f5ca3091792443680",
+      "actions.py": "4167e1ad36e1e2fb560d532108d8f4ea1a8af9533352338cca7dec5e575cedad",
+      "compress.py": "7dd7e5c241197258c6dedda1be3967fbfe9d4dc55620386c581aa57f541f848e",
+      "contact.py": "12a702734c239f515efe729b448807602500f6cb014fe6ebd678fb084bc00054",
+      "annotate.py": "a419e93c7af201f8729f299d9163f5ba89ce315c8bd489f366d5cb66a61bf9a8"
+    }
+  },
+  "evidence": {
+    "launch": "artifacts/ranged-dd85/precision-ref1/{identity.json,effective-settings.json,precision-final.png,cleanup.json}",
+    "capture_root": "artifacts/item-precision-dd85/",
+    "per_trial": "potion, pie and interrupt each contain trace.json, actions.json, resolution.json, conversion.json and numbered full-resolution PNGs.",
+    "landmarks": "phase-brackets.json and contact-*.png retain exact frame numbers and conservative envelopes.",
+    "invalid_calibration": "calibration/calibration.json explicitly rejects its rounded numeric timestamps. Its pixels remain valid capture diagnostics."
+  },
+  "observed_sequence": {
+    "potion": "Received cait start, then category5 finish animation30. Preparation bends toward the mouth. Finish straightens, raises the right hand, then plays a purple burst, swirl and extended sparkle tail.",
+    "pie": "Received cait start, then category5 finish animation26. Preparation bends toward the mouth. Finish raises the right hand. White-blue burst and swirls precede later bright shapes and purple sparkles.",
+    "interruption": "Movement replaces the preparation pose with running before the received spit message. After key release, the actor settles to idle. No category5 finish or completion burst was observed.",
+    "correction": "The earlier approximately1.2-second burst description did not cover the complete effect tail. Do not use it as a completion lifetime."
+  },
+  "measurements": {
+    "potion": {
+      "action_start_at": "1251410.046865",
+      "action_finish_at": "1251411.826837",
+      "start_to_finish_seconds": 1.779972,
+      "resolution": {
+        "frames": 264,
+        "success": true,
+        "serials_strictly_incrementing": true,
+        "max_window_seconds": 0.03548300010152161,
+        "max_gap_seconds": 0.03548900014720857,
+        "median_window_seconds": 0.03419600008055568,
+        "median_gap_seconds": 0.03420500014908612,
+        "all_windows_and_gaps_under_0_1": true,
+        "unique_pixel_hashes": 264,
+        "timestamps": "Decimal strings from xi.clock monotonic nanosecond clock; avoids control JSON numeric rounding.",
+        "timing_valid": true
+      },
+      "landmarks": [
+        {
+          "landmark": "preparation visibly departs idle",
+          "earliest_sample_frame": 28,
+          "latest_sample_frame": 30,
+          "absolute_interval_seconds": [
+            1251410.050507,
+            1251410.152038
+          ],
+          "run_relative_interval_seconds": [
+            0.921587,
+            1.023118
+          ],
+          "anchor": "start",
+          "anchor_relative_interval_seconds": [
+            0.003642,
+            0.105173
+          ],
+          "interval_width_seconds": 0.101531,
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+        },
+        {
+          "landmark": "preparation begins straightening",
+          "earliest_sample_frame": 82,
+          "latest_sample_frame": 84,
+          "absolute_interval_seconds": [
+            1251411.898097,
+            1251411.999697
+          ],
+          "run_relative_interval_seconds": [
+            2.769177,
+            2.870777
+          ],
+          "anchor": "finish",
+          "anchor_relative_interval_seconds": [
+            0.07126,
+            0.17286
+          ],
+          "interval_width_seconds": 0.1016,
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+        },
+        {
+          "landmark": "right hand above head",
+          "earliest_sample_frame": 99,
+          "latest_sample_frame": 100,
+          "absolute_interval_seconds": [
+            1251412.480874,
+            1251412.549085
+          ],
+          "run_relative_interval_seconds": [
+            3.351954,
+            3.420165
+          ],
+          "anchor": "finish",
+          "anchor_relative_interval_seconds": [
+            0.654037,
+            0.722248
+          ],
+          "interval_width_seconds": 0.068211,
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+        },
+        {
+          "landmark": "first visible central burst spark",
+          "earliest_sample_frame": 118,
+          "latest_sample_frame": 120,
+          "absolute_interval_seconds": [
+            1251413.129534,
+            1251413.231984
+          ],
+          "run_relative_interval_seconds": [
+            4.000614,
+            4.103064
+          ],
+          "anchor": "finish",
+          "anchor_relative_interval_seconds": [
+            1.302697,
+            1.405147
+          ],
+          "interval_width_seconds": 0.10245,
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+        },
+        {
+          "landmark": "right arm returns beside body",
+          "earliest_sample_frame": 152,
+          "latest_sample_frame": 154,
+          "absolute_interval_seconds": [
+            1251414.29127,
+            1251414.393884
+          ],
+          "run_relative_interval_seconds": [
+            5.16235,
+            5.264964
+          ],
+          "anchor": "finish",
+          "anchor_relative_interval_seconds": [
+            2.464433,
+            2.567047
+          ],
+          "interval_width_seconds": 0.102614,
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+        },
+        {
+          "landmark": "last particle tail clears",
+          "earliest_sample_frame": 239,
+          "latest_sample_frame": 241,
+          "absolute_interval_seconds": [
+            1251417.265906,
+            1251417.368173
+          ],
+          "run_relative_interval_seconds": [
+            8.136986,
+            8.239253
+          ],
+          "anchor": "finish",
+          "anchor_relative_interval_seconds": [
+            5.439069,
+            5.541336
+          ],
+          "interval_width_seconds": 0.102267,
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+        }
+      ]
+    },
+    "pie": {
+      "action_start_at": "1251476.863454",
+      "action_finish_at": "1251478.2642",
+      "start_to_finish_seconds": 1.400746,
+      "resolution": {
+        "frames": 264,
+        "success": true,
+        "serials_strictly_incrementing": true,
+        "max_window_seconds": 0.03547300002537668,
+        "max_gap_seconds": 0.03548000007867813,
+        "median_window_seconds": 0.034179999958723783,
+        "median_gap_seconds": 0.03419000003486872,
+        "all_windows_and_gaps_under_0_1": true,
+        "unique_pixel_hashes": 264,
+        "timestamps": "Decimal strings from xi.clock monotonic nanosecond clock; avoids control JSON numeric rounding.",
+        "timing_valid": true
+      },
+      "landmarks": [
+        {
+          "landmark": "preparation visibly departs idle",
+          "earliest_sample_frame": 20,
+          "latest_sample_frame": 22,
+          "absolute_interval_seconds": [
+            1251476.867701,
+            1251476.969661
+          ],
+          "run_relative_interval_seconds": [
+            0.649445,
+            0.751405
+          ],
+          "anchor": "start",
+          "anchor_relative_interval_seconds": [
+            0.004247,
+            0.106207
+          ],
+          "interval_width_seconds": 0.10196,
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+        },
+        {
+          "landmark": "preparation begins straightening",
+          "earliest_sample_frame": 64,
+          "latest_sample_frame": 66,
+          "absolute_interval_seconds": [
+            1251478.370296,
+            1251478.47217
+          ],
+          "run_relative_interval_seconds": [
+            2.15204,
+            2.253914
+          ],
+          "anchor": "finish",
+          "anchor_relative_interval_seconds": [
+            0.106096,
+            0.20797
+          ],
+          "interval_width_seconds": 0.101874,
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+        },
+        {
+          "landmark": "right hand above head",
+          "earliest_sample_frame": 79,
+          "latest_sample_frame": 80,
+          "absolute_interval_seconds": [
+            1251478.882066,
+            1251478.950617
+          ],
+          "run_relative_interval_seconds": [
+            2.66381,
+            2.732361
+          ],
+          "anchor": "finish",
+          "anchor_relative_interval_seconds": [
+            0.617866,
+            0.686417
+          ],
+          "interval_width_seconds": 0.068551,
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+        },
+        {
+          "landmark": "first visible central burst spark",
+          "earliest_sample_frame": 101,
+          "latest_sample_frame": 103,
+          "absolute_interval_seconds": [
+            1251479.633232,
+            1251479.736622
+          ],
+          "run_relative_interval_seconds": [
+            3.414976,
+            3.518366
+          ],
+          "anchor": "finish",
+          "anchor_relative_interval_seconds": [
+            1.369032,
+            1.472422
+          ],
+          "interval_width_seconds": 0.10339,
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+        },
+        {
+          "landmark": "right arm returns beside body",
+          "earliest_sample_frame": 131,
+          "latest_sample_frame": 134,
+          "absolute_interval_seconds": [
+            1251480.662318,
+            1251480.799818
+          ],
+          "run_relative_interval_seconds": [
+            4.444062,
+            4.581562
+          ],
+          "anchor": "finish",
+          "anchor_relative_interval_seconds": [
+            2.398118,
+            2.535618
+          ],
+          "interval_width_seconds": 0.1375,
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+        },
+        {
+          "landmark": "last particle tail clears",
+          "earliest_sample_frame": 233,
+          "latest_sample_frame": 235,
+          "absolute_interval_seconds": [
+            1251484.150812,
+            1251484.25235
+          ],
+          "run_relative_interval_seconds": [
+            7.932556,
+            8.034094
+          ],
+          "anchor": "finish",
+          "anchor_relative_interval_seconds": [
+            5.886612,
+            5.98815
+          ],
+          "interval_width_seconds": 0.101538,
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+        }
+      ]
+    },
+    "interrupt": {
+      "action_start_at": "1251549.084705",
+      "action_finish_at": null,
+      "start_to_finish_seconds": null,
+      "resolution": {
+        "frames": 234,
+        "success": true,
+        "serials_strictly_incrementing": true,
+        "max_window_seconds": 0.03524900018237531,
+        "max_gap_seconds": 0.03525600000284612,
+        "median_window_seconds": 0.034273500088602304,
+        "median_gap_seconds": 0.03428100002929568,
+        "all_windows_and_gaps_under_0_1": true,
+        "unique_pixel_hashes": 234,
+        "timestamps": "Decimal strings from xi.clock monotonic nanosecond clock; avoids control JSON numeric rounding.",
+        "timing_valid": true
+      },
+      "landmarks": [
+        {
+          "landmark": "preparation replaced by running",
+          "earliest_sample_frame": 39,
+          "latest_sample_frame": 40,
+          "absolute_interval_seconds": [
+            1251549.672004,
+            1251549.73988
+          ],
+          "run_relative_interval_seconds": [
+            1.305474,
+            1.37335
+          ],
+          "anchor": "key_down_at",
+          "anchor_relative_interval_seconds": [
+            0.068186,
+            0.136062
+          ],
+          "interval_width_seconds": 0.067876,
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+        },
+        {
+          "landmark": "settled idle after movement",
+          "earliest_sample_frame": 71,
+          "latest_sample_frame": 73,
+          "absolute_interval_seconds": [
+            1251550.767298,
+            1251550.869508
+          ],
+          "run_relative_interval_seconds": [
+            2.400768,
+            2.502978
+          ],
+          "anchor": "key_up_at",
+          "anchor_relative_interval_seconds": [
+            0.30575,
+            0.40796
+          ],
+          "interval_width_seconds": 0.10221,
+          "basis": "Manual inspection of dense lossless frame crops. Conservative envelope includes ambiguous adjacent samples and capture request/completion uncertainty."
+        }
+      ]
+    }
+  },
+  "interrupt_input": {
+    "end_at": "1251556.375005000",
+    "key_down_at": "1251549.603818000",
+    "key_up_at": "1251550.461548000",
+    "command_at": "1251548.918161000",
+    "begin_at": "1251548.366530000"
+  },
+  "implementation_contract": [
+    "Preserve preparation, authored finish motion and the entire selected effect schedule. Body return and particle expiry are separate milestones.",
+    "Manual movement can release the preparation presentation before authoritative interruption arrives. Preserve the movement owner and stop stale preparation.",
+    "The later spit receipt retires item preparation without playing finish or spawning a completion effect.",
+    "Do not use command submission time to compare presentation latency. Use received start or finish anchors for corresponding visual milestones."
+  ],
+  "acceptance": {
+    "tolerance_seconds": 0.2,
+    "scope": "These are reference timing envelopes, not a paired match. Kuluu must use the same milestone definitions and receipt-relative anchors.",
+    "strict_pass": "For corresponding reference interval[Rlo,Rhi] and Kuluu interval[Klo,Khi], pass only if max(abs(Klo-Rhi),abs(Khi-Rlo))<=0.2.",
+    "ambiguous": "If uncertainty straddles the tolerance, retain unverified acceptance and collect a narrower bracket. Never relax the tolerance.",
+    "presentation": "Require the visible phases, correct actor, item selector, full particle tail and clean idle return. Timing alone does not prove appearance fidelity.",
+    "remaining": "Remote item motion/effect and broader items remain separate. This is one successful sample per self item and one interruption, not a timing distribution."
+  },
+  "differences": [
+    {
+      "reason_class": "needs-fix",
+      "scope": "Historical Kuluu lacks the finish and full burst; compare the implementation against these recorded phases."
+    },
+    {
+      "reason_class": "undecided",
+      "scope": "Current Kuluu paired timing, remote presentation, performance variability and other races remain unverified."
+    }
+  ],
+  "limitations": [
+    "Capture forces GPU readback and file writes. Measured cadence remained below35.7ms per sample; uninstrumented overhead is not independently quantified.",
+    "Bright food particles partly obscure the arm. The arm-return envelope includes neighboring frames rather than asserting one exact clip completion instant.",
+    "Packet timestamps describe host receipt callbacks. They do not timestamp server processing or original game instruction consumption.",
+    "Visual tail clearance is an inspected visible milestone. It does not prove that every invisible emitter or internal object was destroyed."
+  ],
+  "cleanup": {
+    "pid": 94199,
+    "normal_exit_code": 0,
+    "account_offline": true,
+    "owned_pid_absent": true,
+    "fixtures": "Captured chars fields and inventory, stats, jobs, pet, recast, equipment and effects rows restored exactly. No server clock mutation.",
+    "restoration_artifact": "artifacts/item-precision-dd85/restoration.json",
+    "leases_released": [
+      "account:svref1111",
+      "reference-port:54426",
+      "active:implement-dd85-items"
+    ]
+  },
+  "provenance": "Existing host capture APIs and executable observations only. No original game code, disassembly, game assets, credentials or raw binary dumps are copied into this document."
+}
