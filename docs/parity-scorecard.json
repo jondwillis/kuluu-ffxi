@@ -2601,13 +2601,30 @@
   },
   {
    "family": "pets",
-   "scenario": "GEO luopan",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.22",
-   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
+   "scenario": "GEO luopan: glow on the luopan (reference bright white-gold orb at the caster; Kuluu orange ribbons and white crescent, no orb)",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.1",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/geo02.png, artifacts/parity-survey-61fc/w11/pairs/geo03.png",
    "reason_class": "needs-fix",
-   "reason": "Not driven: needs GEO job plus a Geo- spell fixture (!addspell).",
-   "identity": "november"
+   "reason": "Luopan glow effect is missing; Kuluu draws a different ribbon effect."
+  },
+  {
+   "family": "pets",
+   "scenario": "GEO luopan: nameplate (reference draws no name over any luopan; Kuluu draws Luopan over own and other players luopans)",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.1",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/geo03.png, artifacts/parity-survey-61fc/w11/pairs/c-geo02n.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu adds a nameplate the reference does not draw."
+  },
+  {
+   "family": "pets",
+   "scenario": "GEO luopan: own luopan pet gauge (name and HP bar beside the party box)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/geo03.png, artifacts/parity-survey-61fc/w4/pairs/g6.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no pet status box."
   },
   {
    "family": "unsurveyed",
@@ -2671,11 +2688,18 @@
   {
    "family": "party",
    "scenario": "Level Sync restricted equipment (gear above the cap adjusted)",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26",
-   "evidence": "artifacts/parity-survey-61fc/w6/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/c-ls10r.png, artifacts/parity-survey-61fc/w11/pairs/c-lk06n.png"
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync: Equipment detail card name colour and Rare/All/Ex badge order for an equipped item (reference green name, All-Rare-Ex; Kuluu white name, Rare-All-Ex)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.8",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/c-ls10r.png, artifacts/parity-survey-61fc/w11/pairs/c-lk06n.png",
    "reason_class": "needs-fix",
-   "reason": "Fixture gear is Lv50 or lower, so nothing changed in either client; needs a Lv51+ item equipped before sync (!additem)."
+   "reason": "Detail card shows the equipped item name in white and the badges in a different order; information order must match the reference."
   },
   {
    "family": "commands",
@@ -2728,11 +2752,18 @@
   {
    "family": "party",
    "scenario": "Alliance invite prompt text shown to the invited leader",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-f6s0.26.3",
-   "evidence": "artifacts/parity-survey-61fc/w6/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/c-al03r.png, artifacts/parity-survey-61fc/w11/pairs/c-al04n.png",
    "reason_class": "needs-fix",
-   "reason": "Only Kuluu was invited ('Surveytwor invites you to join a party.'); the reference invitee needs another reference client or a Kuluu /acmd sender."
+   "reason": "Reference: Surveytwor invites you to form an alliance with their party.; Kuluu prints the party text Surveytwor invites you to join a party. (0x0DC Kind ignored)."
+  },
+  {
+   "family": "party",
+   "scenario": "Alliance invite: green invite icon on the invited leader party box",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/c-al03r.png, artifacts/parity-survey-61fc/w11/pairs/c-al04n.png"
   },
   {
    "family": "instances",
@@ -2825,10 +2856,20 @@
   {
    "family": "combat",
    "scenario": "Skillchain visual effect on the target (Detonation)",
-   "status": "unverified",
-   "bead": "kuluu-next-ewrr",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/sc1-fx.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-nat2.png",
-   "reason": "Captured, but the 0.4-0.5 s burst spacing and different send times put the two weapon-skill and skillchain animations at unmatched moments; repeat with both clients sending the second weapon skill by the same path and a denser burst."
+   "status": "missing",
+   "bead": "kuluu-next-ptu4.6",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/sc3-ref-sheet.png, artifacts/parity-survey-61fc/w11/pairs/sc3-nat-sheet.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a gold ring and white-gold starburst on the target after the chain; Kuluu draws nothing (two repetitions)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill ready and Gust Slash effects (reference gold vertical beams and green slash/swirl; Kuluu blue crystal shards and cyan rings)",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.6",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/sc2-ref-sheet.png, artifacts/parity-survey-61fc/w11/pairs/sc2-nat-sheet.png",
+   "reason_class": "needs-fix",
+   "reason": "Effect colour and shape differ from the reference."
   },
   {
    "family": "slash-commands",
@@ -10234,11 +10275,18 @@
   {
    "family": "communication",
    "scenario": "Mentor icon after the mentor flag is unlocked",
-   "status": "unverified",
-   "bead": "kuluu-next-zdd.7",
-   "evidence": "artifacts/parity-survey-61fc/w6/notes.md",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.63",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/mt01.png, artifacts/parity-survey-61fc/w11/pairs/mt02.png",
    "reason_class": "needs-fix",
-   "reason": "!setmentor 1 ran (chars.mentor) but no client showed a mentor icon and the reference Party menu has no Mentor toggle; the client-side toggle route (likely Help Desk mentor settings, kuluu-next-p67v) is not yet found."
+   "reason": "After /mentor the reference draws a blue M icon before the name (own and other); Kuluu keeps the pearl or ? marker in both directions."
+  },
+  {
+   "family": "communication",
+   "scenario": "New Adventurer status cancelled (reference Help Desk Config): the ? icon disappears in another player's view",
+   "status": "matched",
+   "bead": "kuluu-next-p67v",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/np02.png, artifacts/parity-survey-61fc/w11/ref1/m07.png"
   },
   {
    "family": "audio",
@@ -10721,11 +10769,16 @@
   {
    "family": "pets",
    "scenario": "Another player's charmed pet in combat: reference draws its name pale blue (195,255,255), not orange",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.36.1",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-po01r.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference observed: Surveytwon's hare fighting a worm stays pale blue (the orange in w2 ch-05 is not confirmed). Kuluu's view of the reference player's fighting pet not yet captured (pending re-trial)."
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/po03.png, artifacts/parity-survey-61fc/w11/pairs/po09.png"
+  },
+  {
+   "family": "pets",
+   "scenario": "Mob fighting a party member's charmed pet: name drawn in the party-claim red (reference 248,128,128; Kuluu 216,112,112, same hue)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.36.1",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/po03.png, artifacts/parity-survey-61fc/w11/pairs/po09.png"
   },
   {
    "family": "pets",
