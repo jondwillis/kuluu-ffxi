@@ -2102,14 +2102,19 @@
   {
    "family": "combat",
    "scenario": "Lock-on camera distance and pitch",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-wws.1",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; lock on to Porter Moogle (-18.352,0,15.2) at near and far range; screenshot camera distance and pitch. Keyboard camera keys only."
-   },
-   "identity": "october"
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/c-lock-near-h.png, artifacts/parity-survey-61fc/w8/cam-log.jsonl",
+   "reason": "NPC Fulchia at about 6 yalms, locked (reference /lockon, Kuluu H): eye horizontal 2.649 vs 2.652, height 1.962 vs 2.048, pitch -7.60 vs -8.52 deg; tolerance 0.1 yalm and 1 deg."
+  },
+  {
+   "family": "combat",
+   "scenario": "Lock-on by the /lockon command",
+   "status": "different",
+   "bead": "kuluu-next-rpig",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/c-lock-near.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference /lockon locks the selected NPC; Kuluu prints '/lockon: not supported yet' (only H locks)."
   },
   {
    "family": "combat",
@@ -2283,13 +2288,21 @@
    "identity": "november"
   },
   {
-   "family": "roe",
+   "family": "social",
    "scenario": "Unity: membership, Unity chat and accolade rewards",
    "status": "unverified",
-   "bead": "kuluu-next-f6s0.21",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
-   "reason": "Not attempted: needs a Unity join through the Jeuno Unity NPCs after record 5 All for One; time went to breadth. Reference Quests window shows Unity Accolades 0; Kuluu has no window (f6s0.21.1).",
-   "identity": "november"
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/unity-chat.png",
+   "reason": "Membership was fixtured by '!exec for i=1,12 do player:setEminenceCompleted(i) end' and '!exec player:setUnityLeader(1)' (getNumEminenceCompleted 12, leader 1 in both). The Unity NPCs (Urbiolaine, Igsli, Nunaarl Bthtrogg) have scripts but no npc_list rows on this server (4739 rows, none named Urbiolaine), so the join, Unity rank and accolade exchange menus cannot be opened. Unity chat was scored separately. Unblocks with a server that spawns the Unity NPCs. Blocked: the Unity NPCs have scripts but no npc_list rows; needs the restart window of kuluu-next-f6s0.27.1."
+  },
+  {
+   "family": "social",
+   "scenario": "Unity chat line format and colour",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.6",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/unity-chat.png, artifacts/parity-survey-61fc/w8/pairs/un1.png",
+   "reason_class": "needs-fix",
+   "reason": "'/unity test from both' typed in both: reference '{Surveyfoun} test from both' and '{Surveyfour} test from both' in the Unity colour; Kuluu 'name : text' in grey Say style (channel 'other')."
   },
   {
    "family": "unsurveyed",
@@ -2656,13 +2669,36 @@
   {
    "family": "combat",
    "scenario": "Skillchain and magic burst presentation",
+   "status": "matched",
+   "bead": "kuluu-next-ewrr",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/sc1-logcrop.png, artifacts/parity-survey-61fc/w8/ref-chatlog-sc1.json, artifacts/parity-survey-61fc/w8/nat-chatlog-sc1.json, artifacts/parity-survey-61fc/w8/sc1-timeline.json",
+   "reason": "Solo skillchain Wasp Sting -> Gust Slash, then Aero: both print 'uses Gust Slash.' / 'The Forest Hare takes 349 points of damage.' / 'Skillchain: Detonation.' / 'The Forest Hare takes 113 points of damage.' / '<name> casts Aero.' / 'Magic Burst! The Forest Hare takes 121 points of damage.' in the same order. Line colours differ as in kuluu-next-ynvc."
+  },
+  {
+   "family": "combat",
+   "scenario": "Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)",
+   "status": "missing",
+   "bead": "kuluu-next-ptu4.3",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/eng3.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-b-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-nat2.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows '349', '12', 'Miss!' over the target; Kuluu shows none."
+  },
+  {
+   "family": "combat",
+   "scenario": "Magic burst spell effect (Aero) size on the target",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.4",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/sc1-b-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-b-nat2.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference: small gold sparkle swirl at the target; Kuluu: white burst covering about half the frame."
+  },
+  {
+   "family": "combat",
+   "scenario": "Skillchain visual effect on the target (Detonation)",
    "status": "unverified",
    "bead": "kuluu-next-ewrr",
-   "evidence": "none (kuluu-next-ewrr)",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 100; !mobhere 17186876; char1 weapon skill then char2 weapon skill in the window (needs !addallweaponskills, !changejob 1 99); then char2 casts a nuke inside the window for magic burst (second character is enough)."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/sc1-fx.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-nat2.png",
+   "reason": "Captured, but the 0.4-0.5 s burst spacing and different send times put the two weapon-skill and skillchain animations at unmatched moments; repeat with both clients sending the second weapon skill by the same path and a denser burst."
   },
   {
    "family": "slash-commands",
@@ -3433,13 +3469,19 @@
   {
    "family": "combat",
    "scenario": "Treasure chest reveal after a kill",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-ewrr",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "scripts/globals/caskets.lua pops chests from kills in enabled zones; pop is chance-based and zone not identified; !spawnmob a chest-eligible NM id (not looked up). Fall back to blocked if no chest appears after ~20 kills."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/chest1.png",
+   "reason": "Casket rate raised by '!addeffect 777 10000 900'; each character killed a Forest Hare: both print 'The monster was concealing a treasure chest!' and draw a chest on the ground at the kill. Line colour: reference yellow (mode 121), Kuluu white (palette, kuluu-next-ynvc)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Status icon for Prowess: Treasure Casket Rate (effect 777)",
+   "status": "different",
+   "bead": "kuluu-next-fesr",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/chest1.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows the text '777' instead of the icon."
   },
   {
    "family": "combat",
@@ -3480,14 +3522,19 @@
   {
    "family": "combat",
    "scenario": "HUD panels while engaged: self gauge",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-gs5u",
-   "evidence": "ref-sh96 pairs/eg-a.png: the reference draws the engaged gauge; Kuluu gauge not captured in the same run, so placement is not yet compared",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 100; !mobhere 17186876 then engage; screenshot the self gauge in the HUD panels while engaged."
-   },
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/hud3.png, artifacts/parity-survey-61fc/w8/pairs/hud4.png, artifacts/parity-survey-61fc/w8/pairs/tpr-gauge.png",
+   "reason": "Engaged with the battle action menu open, both draw the HP / MP / TP gauge panel at the upper left under the help bar with numbers (1755/254/... ); same rows, order and placement. Escape does not close the battle menu in either. Kuluu MP bar is pinker than the reference orange (minor art)."
+  },
+  {
+   "family": "combat",
+   "scenario": "HUD while engaged: status ribbon placed right of the self gauge",
+   "status": "different",
+   "bead": "kuluu-next-gs5u",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/dnc1-ribbon.png, artifacts/parity-survey-61fc/w8/pairs/dnc1.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shifts the status icons right of the gauge; Kuluu draws them under the gauge, hiding Finishing Move and other icons."
   },
   {
    "family": "mog-house",
@@ -4269,14 +4316,19 @@
   {
    "family": "combat",
    "scenario": "Third-person zoom-out limit and distance after a first-person round trip",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-wws.1",
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 245; zoom out with the keyboard zoom keys to the limit, enter first person and exit; record the distance. Mouse scroll variant is covered by the input row."
-   },
-   "identity": "october"
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/c-zoomout.png, artifacts/parity-survey-61fc/w8/pairs/c-fp.png, artifacts/parity-survey-61fc/w8/pairs/c-fpback.png, artifacts/parity-survey-61fc/w8/cam-log.jsonl",
+   "reason": "Open ground. Zoom keys change vertical FOV in both: limits 24.09 and 76.86 deg in both. After V, V: eye horizontal 2.999 vs 3.000, height 2.259 vs 2.279, pitch -20.46 vs -20.79, FOV kept 76.86 in both; first person FOV 68.88 in both. Tolerance 0.05 yalm, 0.5 deg."
+  },
+  {
+   "family": "combat",
+   "scenario": "Third-person camera pulled in by props behind it (Ru'Lude Gardens trees)",
+   "status": "different",
+   "bead": "kuluu-next-wws.33",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/mgx3.png, artifacts/parity-survey-61fc/w8/cam-log.jsonl",
+   "reason_class": "needs-fix",
+   "reason": "Reference camera pulls in to 1.35 yalm, pitch 0; Kuluu stays at 4.0 yalm behind a tree trunk."
   },
   {
    "family": "targeting",
@@ -6041,14 +6093,10 @@
   {
    "family": "combat",
    "scenario": "Defeat: EXP loss line below level cap",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-ewrr",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait; level 99 fixture loses no EXP",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 100; !changejob 3 30; !setmoblevel 40 on an engaged mob and die (or !exec to kill self); compare the EXP loss line below level cap; recover with !raise."
-   },
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/ko7.png, artifacts/parity-survey-61fc/w8/pairs/ko9.png, artifacts/parity-survey-61fc/w8/pairs/ko2.png",
+   "reason": "WAR51 killed by a level-80 Forest Hare in West Ronfaure: both print '<name> was defeated by the Forest Hare.'; EXP 2391 -> 1783 in both (DB); neither client prints an EXP-loss line before or after Home Point return, because this LSB server sends none. K.O. help, Time Left / Back to Home Point and 'Return to Home Point?' Yes/No (cursor on No) match."
   },
   {
    "family": "npc",
@@ -6179,13 +6227,19 @@
   {
    "family": "combat",
    "scenario": "Weapon skill: TP reset, skillchain window, use from the menu",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.1",
-   "evidence": "none",
-   "observation": {
-    "class": "ready",
-    "recipe": "!zone 100; !changejob 1 99; !addallweaponskills; !mobhere 17186876; engage, gain TP by fighting, use weapon skill from the Abilities menu; compare TP reset and skillchain window."
-   }
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/ws1.png, artifacts/parity-survey-61fc/w8/pairs/ws2.png, artifacts/parity-survey-61fc/w8/pairs/tpr-gauge.png, artifacts/parity-survey-61fc/w8/pairs/win2.png",
+   "reason": "Battle menu > Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command) > Weapon Skl. lists Wasp Sting, Shadowstitch, Gust Slash, Energy Steal with the same help; Enter, Enter uses it: 'readies Wasp Sting.' / 'uses Wasp Sting.' in both. TP 1000 -> 61 (reference gauge) / 244 (Kuluu gauge) right after, i.e. reset plus hits. A second weapon skill within the window formed 'Skillchain: Detonation.' in both; neither list marks chain-able skills during the window."
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill list: TP box placement, Option box, target-selection help bar, menu cursor memory",
+   "status": "different",
+   "bead": "kuluu-next-zdd.29.66",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/ws2.png, artifacts/parity-survey-61fc/w8/pairs/ws3.png, artifacts/parity-survey-61fc/w8/pairs/win0-menu.png, artifacts/parity-survey-61fc/w8/pairs/win1-menu.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu writes TP over the Target box, adds an Option F:Sort box, hides 'Select target of ability.', and does not reopen the battle menu on the last row."
   },
   {
    "family": "menus-level-2",
@@ -9239,11 +9293,10 @@
   {
    "family": "jobs",
    "scenario": "Dancer steps on an engaged target",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.25",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/d9.png, artifacts/parity-survey-61fc/w4/pairs/d14.png",
-   "reason": "Not completed: GM-pulled Forest Hares wandered out of range before the typed step and died to one auto-attack; Kuluu Tab could not select the hare. Retry with a stationary high-level mob (!spawnmob) and agent engage.",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/dnc1.png",
+   "reason": "DNC99 engaged on an unkillable Forest Hare, TP 1000, '/ja \"Box Step\" <t>': both '<name> uses Box Step.' / 'The Forest Hare is afflicted with Sluggish Daze (lv.1).'; TP 1000 -> 1050 in both gauges. Finishing Move icon hidden under the gauge in Kuluu (see kuluu-next-gs5u row)."
   },
   {
    "family": "content",
@@ -9293,11 +9346,29 @@
   {
    "family": "content",
    "scenario": "Battlefield: records shown for a won battlefield",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.27",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
-   "reason": "Needs a won battlefield; winning was not attempted in this session.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-yxn4.2",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/bf-win.png, artifacts/parity-survey-61fc/w8/pairs/bg6-5.png, artifacts/parity-survey-61fc/w8/pairs/bf4.png, artifacts/parity-survey-61fc/w8/pairs/bg5-1.png, artifacts/parity-survey-61fc/w8/pairs/bg4.png",
+   "reason_class": "needs-fix",
+   "reason": "Balga's Dais, Cloudy Orb traded to the Burning Circle, Charming Trio entered in both, won by '!exec player:getBattlefield():win()'. After the win event 32001 both print 'Battlefield clear time: 36 seconds!' and 'You have broken the clear time record for “Charming Trio”!' in the same order, and warp out. Kuluu prints 'second[/s]' (unresolved plural marker, kuluu-next-yxn4.2). Neither client shows a record at the entry menu or entry cutscene."
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield entry menu rows (Which battlefield will you enter?)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.3",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/bf-menu.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu adds a trailing '.' row after 'Charming Trio.' (known)."
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield time-limit box after entry",
+   "status": "missing",
+   "bead": "kuluu-next-ucg3.4",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/bg5-1.png, artifacts/parity-survey-61fc/w8/pairs/bg6-1.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the 15:00 countdown box at the upper left after entry; Kuluu draws none (known)."
   },
   {
    "family": "content",
@@ -9401,11 +9472,19 @@
   {
    "family": "content",
    "scenario": "Reive entry (Colonization Reives, Ceizak Battlegrounds)",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.27",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
-   "reason": "Implemented on the server (globals/colonization_reives.lua, spawns with SOA) but not driven: needs a live reive obstacle fight; budget went to breadth.",
-   "identity": "november"
+   "status": "excluded",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/rv1.png, artifacts/parity-survey-61fc/w8/pairs/rv2.png",
+   "reason": "This LSB build spawns reive obstacles but marks announcement, confrontation, leave countdown and lockout as TODO in colonization_reives.lua; there is no Reive Mark or gauge to observe. Excluded until a server can drive it; tracked by kuluu-next-f6s0.27.2."
+  },
+  {
+   "family": "combat",
+   "scenario": "Melee lines name the attacker (two mob families attacking at a reive)",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.5",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/rv1.png, artifacts/parity-survey-61fc/w8/pairs/rv2.png, artifacts/parity-survey-61fc/w8/ref-chatlog-reive.json, artifacts/parity-survey-61fc/w8/nat-chatlog-reive.json",
+   "reason_class": "needs-fix",
+   "reason": "Same damage values, but Kuluu names every Knotted Root attack 'The Bounding Chapuli'."
   },
   {
    "family": "content",
@@ -9464,11 +9543,20 @@
   {
    "family": "content",
    "scenario": "Magian trial menu",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.27",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
-   "reason": "Needs a trade of a Magian item (!givemagianitem); not driven.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-yxn4.10",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/mgx2.png, artifacts/parity-survey-61fc/w8/pairs/mgn2.png, artifacts/parity-survey-61fc/w8/pairs/mgx5.png",
+   "reason_class": "needs-fix",
+   "reason": "After trading a Renegade: both 'Kupo-ho! Is that a renegade I see?' and 'Choose a trial to undertake.', but Kuluu adds a 'Trial 0.' row (kuluu-next-yxn4.3) and shows the Trial 3 details in a centred panel with all rows and menu-form names instead of the lower-left scrolling query window with green log-form names."
+  },
+  {
+   "family": "content",
+   "scenario": "Magian Moogle first-visit introduction and 'Tackle the Trial of the Magians, kupo?' menu",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/mgt6.png, artifacts/parity-survey-61fc/w8/ref-chatlog-magian.json, artifacts/parity-survey-61fc/w8/nat-chatlog-magian.json",
+   "reason_class": "needs-fix",
+   "reason": "Thirteen dialogue lines match in text and order and Enter on the default choice gives the key item in both (the Kuluu menu frame was not captured); Kuluu prints '[his/her]' (yxn4.4) and 'Magian Trial Log' for the reference 'Magian trial log' key item (kuluu-next-0x8c.1)."
   },
   {
    "family": "content",
@@ -9543,13 +9631,31 @@
    "identity": "november"
   },
   {
-   "family": "craft",
+   "family": "activities",
    "scenario": "Chocobo digging: item found",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.29",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
-   "reason": "Six digs found nothing; success is random.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/dig-found.png, artifacts/parity-survey-61fc/w8/pairs/dg1.png, artifacts/parity-survey-61fc/w8/ref-chatlog-dig.json, artifacts/parity-survey-61fc/w8/nat-chatlog-dig.json",
+   "reason_class": "needs-fix",
+   "reason": "'!mount 0' (chocobo) and '/dig' typed in both with Gysahl Greens. Reference outdoors at !pos -385 -19 -214 100: 'Obtained: Little worm.' (log name, green). Kuluu: 'Obtained: Little Worm.' (menu name, kuluu-next-vvao). Greens run out with 'You don't have any bunches of gysahl greens.' in both."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo digging: no-dig area refusal",
+   "status": "different",
+   "bead": "kuluu-next-yqoc",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/dg1.png, artifacts/parity-survey-61fc/w8/ref-chatlog-dig.json, artifacts/parity-survey-61fc/w8/nat-chatlog-dig.json",
+   "reason_class": "needs-fix",
+   "reason": "West Ronfaure gatehouse: reference refuses locally with 'You cannot dig here.'; Kuluu sends the dig and receives an item."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo digging: nothing found line",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.6",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/ref-chatlog-dig.json, artifacts/parity-survey-61fc/w8/nat-chatlog-dig.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference 'You dig and you dig, but find nothing.'; Kuluu '[zone message 7269 — no printable dialog entry; params []]' (install 30261006_0 vs 30261102_0 to be checked)."
   },
   {
    "family": "craft",
