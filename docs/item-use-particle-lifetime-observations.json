@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.38.2"
+  ],
+  "reason_class": "needs-fix",
+  "scope": "Identified original particle lifetime, emission boundaries and item task clock order. No production changes or live probes in this research.",
+  "authority": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_build": "30261102_0",
+    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "method": "Independent PE reading and Capstone disassembly. Original decompression identity was established in selector research. Hashes and reference pin were rechecked. Generated C indexed locations only. No original instructions are copied here.",
+    "regions": [
+      {
+        "purpose": "particle_lifetime_initializer",
+        "rva": "0x51469",
+        "size": 97,
+        "sha256": "75f8a4dad95644f3e1103fab265beea7eca0addb49182805e6fed0c78ed3e2b1",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "unsigned_random_modulus",
+        "rva": "0x6bf60",
+        "size": 26,
+        "sha256": "a992616c4a5202c435b5cb769fb8b511a64a2ef8631450c495e9e142076a14ac",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "generator_clock_and_positive_window",
+        "rva": "0x4a595",
+        "size": 191,
+        "sha256": "3fc46485d843182032021c005e1302f3ec2c9e2cf805c85aa5db73cd76632ec5",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "generator_emission_interval",
+        "rva": "0x4a6da",
+        "size": 112,
+        "sha256": "7ddd44257bbcabc2e4aef584e77455a8cfcccce781cfa141d16f7ab98f0033bb",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "generator_end_update",
+        "rva": "0x4a7a8",
+        "size": 105,
+        "sha256": "71cccd8a480d19aca0695003e49a8a2208193a0c0be99bf2a1c75b18633d4dfd",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "generator_section1_dispatch",
+        "rva": "0x49790",
+        "size": 30,
+        "sha256": "6a851a40b97e982ac3f610667e6bc8e11d182e6893245b828d5a6320bbb33771",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "generator_section1_table",
+        "rva": "0x4a814",
+        "size": 80,
+        "sha256": "b03b71ce1824d821f0cd615864a23e91edf7ad868238109f4a639ee5397f9386",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "generator_rate_track_handler",
+        "rva": "0x49a10",
+        "size": 425,
+        "sha256": "f5632d44926bdc46db9338dd6d97591cd64449631475797f5b496444778a829a",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "generator_resource_linker_dispatch",
+        "rva": "0x48220",
+        "size": 95,
+        "sha256": "a9f119ddb15ce4a5827adc5e92000c22acb7cd73bb64ae5cb1c6310747c1a8a0",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "linear_track_initial_value_override",
+        "rva": "0x544d0",
+        "size": 202,
+        "sha256": "a6057606b3af5c97eefb1229837c5ea4636b55a9f5e5ce31e385a64d831aae82",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "routine_constructor_registration",
+        "rva": "0x57270",
+        "size": 106,
+        "sha256": "2d17105bca610f4ebaadc18e17bf6f2e0023297bc8e4d61f54d0dc7106982b3e",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "routine_relative_registration",
+        "rva": "0x75120",
+        "size": 145,
+        "sha256": "8e058c795bfe15033ad4a82639891c2d863caeb8488381c2a706de91d87b9df1",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "task_pass",
+        "rva": "0x74c30",
+        "size": 111,
+        "sha256": "0d986d0ec68d800f52abee12d7531f05d2d25775243a8fd972a02ae6a62391fe",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "direct_constructor_update",
+        "rva": "0x748c0",
+        "size": 37,
+        "sha256": "55d5351d541768f583361464d1dec8310f2ec2b14d4b0d034ffeae55d197a60b",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "routine_initial_clock",
+        "rva": "0x56d71",
+        "size": 25,
+        "sha256": "f807b806aca5703fa077397d46acb0bb16c4d6b5028a873a83a5dca7c5301312",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "routine_tick_clock",
+        "rva": "0x57e10",
+        "size": 147,
+        "sha256": "e22d691beeb69f0ab8f54c8b352e68a50e5b69b69b41d6a106c67b5ee0dd23f3",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "particle_lifetime_tick",
+        "rva": "0x44ae0",
+        "size": 185,
+        "sha256": "537162ad76bbf77b5e25f58c7e379c8792bdf80977545a593c4d6bdee9a2dbbe",
+        "reference_byte_patch": false
+      }
+    ]
+  },
+  "data_authority": [
+    {
+      "file_id": 4938,
+      "path": "ROM/16/66.DAT",
+      "sha256": "541544cdbbb40727dfa45b6852f15f06b4cd1690de62e48dfafd2aaec5bdf854"
+    },
+    {
+      "file_id": 4942,
+      "path": "ROM/16/70.DAT",
+      "sha256": "5a0ad70ee4b50ba46c28c6825838b4f2e7ed79f208755c6a49cae0895e2943b6"
+    }
+  ],
+  "research_artifacts": [
+    "artifacts/ranged-dd85/item-particle-lifetime-dd85/data-probe.py",
+    "artifacts/ranged-dd85/item-particle-lifetime-dd85/data-observations.json"
+  ],
+  "related_specifications": [
+    "docs/item-use-blocking-observations.json",
+    "docs/item-use-precision-observations.json"
+  ],
+  "lifetime_contract": {
+    "initializer": "Section2 opcode1 reads signed16 base life at record+0x22. A nonzero signed16 bound at record+0x24 adds an independent integer random draw. For the positive bounds present here, the draw is at least zero and strictly below the bound.",
+    "random_helper": "The identified helper returns zero for bound0. For positive bounds it takes the unsigned remainder of the original random source divided by bound. Uniformity and seed correspondence were not established.",
+    "ownership": "Remaining and total lifetime receive the same sampled value. Sample once per emitted particle; retain total for normalized lifetime consumers.",
+    "regular_lifetime_tick": "The base element update subtracts current global dt from remaining lifetime. Remaining life below1 enters expiration handling. Child retention, relife and zero-life branches require separate qualification.",
+    "installed_sparkles": [
+      {
+        "file_id": 4938,
+        "name": "kir2",
+        "chunk_offset": 2624,
+        "base_life_frames": 32,
+        "additional_life_exclusive_bound": 8,
+        "life_frame_bounds": [
+          32,
+          39
+        ],
+        "emission_period_frames": 10,
+        "emission_interval_random_bound": 0
+      },
+      {
+        "file_id": 4938,
+        "name": "kir1",
+        "chunk_offset": 3968,
+        "base_life_frames": 36,
+        "additional_life_exclusive_bound": 4,
+        "life_frame_bounds": [
+          36,
+          39
+        ],
+        "emission_period_frames": 8,
+        "emission_interval_random_bound": 0
+      },
+      {
+        "file_id": 4938,
+        "name": "kir3",
+        "chunk_offset": 5248,
+        "base_life_frames": 36,
+        "additional_life_exclusive_bound": 6,
+        "life_frame_bounds": [
+          36,
+          41
+        ],
+        "emission_period_frames": 12,
+        "emission_interval_random_bound": 0
+      },
+      {
+        "file_id": 4942,
+        "name": "kir0",
+        "chunk_offset": 2704,
+        "base_life_frames": 36,
+        "additional_life_exclusive_bound": 10,
+        "life_frame_bounds": [
+          36,
+          45
+        ],
+        "emission_period_frames": 5,
+        "emission_interval_random_bound": 0
+      }
+    ],
+    "scope_limit": "These generators have positive ordinary lives and empty element-die streams. Other generator kinds and negative bounds are not specified."
+  },
+  "emission_contract": {
+    "interval": "The ordinary re-emission interval is signed base field plus1 plus random_mod(signed variance). Every generator in these two DATs has variance0.",
+    "positive_window": "For positive stage duration, compare pre-update generator age against the window. Age at or beyond the window advances age and returns complete without emission. Otherwise emit as permitted, then advance age. The end boundary is exclusive.",
+    "ordinary_count": "The ordinary unscaled loop emits encoded count plus1. The inspected sparkle generators encode count0.",
+    "qualified_example": "With zero initial age/countdown, regular2-frame updates, fixed period12 and positive window24, original emission opportunities occur at local pre-update ages0 and12. Age24 does not emit. This is a derived generator-local example, not a measured Finish-relative timestamp.",
+    "kuluu_comparison": "At b97162c0, advance_generator adds age before checking emit_done. That predicate uses age>window after first emission. The primed period permits emissions at ages2,12,24 in the corresponding example. This difference tends to extend Kuluu tails; it does not establish the cause of the observed early Pie tail.",
+    "retirement_limit": "Particle existence, alpha, placement and visibility are separate from generator emission completion. Do not cut live particles at the generator window."
+  },
+  "kir0_section1_opcode4": {
+    "verified_dispatch": "The original section1 table maps opcode4 to RVA0x49a10. This is not the section2 opcode4 slot or the distance-culling handler.",
+    "record": "Installed Potion kir0 contains a20-byte opcode4 record. Pointer slot+4 starts zero, track id at+8 is k0gn, selector byte+0xc is0, and initial-value override+0x10 is12.",
+    "conditional_behavior": "With a resolved track, positive normalized generator age evaluates the linear track, temporarily replacing its first key value with the authored override. Positive result controls integer emission interval from60/result and encoded count from result/60. Zero/nonpositive or missing track blocks ordinary emission with a large countdown.",
+    "track_data": {
+      "chunk_kind": 25,
+      "chunk_offset": 6016,
+      "id": "k0gn",
+      "keys": [
+        [
+          0,
+          0
+        ],
+        [
+          1.0000000116860974e-07,
+          20
+        ],
+        [
+          0.4510418772697449,
+          18
+        ],
+        [
+          0.7427082657814026,
+          4
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "activation_unknown": "The inspected per-use generator resource linker starts its section1 table at opcode5 and skips opcode4. An earlier loader or live resolved pointer was not established. Do not claim this curve executes in the pinned scenario until that activation path is proven.",
+    "pie_scope": "No Pie4938 generator contains section1 opcode4. This opcode cannot directly explain the Pie tail difference."
+  },
+  "task_clock_contract": {
+    "registration": "Scheduler construction moves a new routine immediately before the current task in the global task list. On later passes children therefore precede their creating parents.",
+    "constructor_update": "Creation directly invokes the ordinary routine update after zeroing elapsed/countdown. That update consumes the full current global dt, not zero elapsed.",
+    "release": "The pass saves next-task identity before calling the current task. A child destructor can release a held parent which appears later in the same pass; that parent can update in that pass. An already visited task is not revisited.",
+    "disposal": "A routine marked for disposal is destroyed on its next eligible update. Destruction releases the waiter through the previously recorded hold contract.",
+    "kuluu_limit": "Bulk disposal before a parent-first snapshot appears compatible with the narrow held-child completion example. This inspection does not prove general task-order equivalence or justify a global timing shift."
+  },
+  "acceptance_and_limits": {
+    "tolerance_seconds": 0.2,
+    "observations_supplied_by_parent": {
+      "kuluu_pie_self_tail": [
+        5.492003,
+        5.662638
+      ],
+      "reference_pie_own_tail": [
+        5.740109,
+        5.808511
+      ],
+      "reference_same_action_other_tail": [
+        5.886572,
+        5.954365
+      ],
+      "reference_canonical_pie_tail": [
+        5.886612,
+        5.98815
+      ]
+    },
+    "interpretation": "Lifetime randomness is intrinsic and missing from the current Kuluu generator contract. It can extend final kir3 life by at most5 frames, or0.083334 seconds. This alone does not establish the full0.223974-second same-action tail gap. Visibility and source-frame uncertainty remain separate.",
+    "remaining_evidence": [
+      "Prove kir0 opcode4 resource activation through an earlier original loader or a live resolved pointer.",
+      "Use paired full-frame captures with source identities to identify the final visible generator.",
+      "Reassess actual item phase timing after independently specified changes. Preserve strict interval comparison."
+    ],
+    "implementation_owner": "Existing SchedulerRuntimePlugin and shared ParticleSim consumer. Preserve graph-scoped item resource ownership, unrelated effects and38.3 extraction boundary. No fixed delay is specified.",
+    "status": "Behavior acceptance remains open. No source edits, Cargo, account control or runtime mutation occurred."
+  }
+}
