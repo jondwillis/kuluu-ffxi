@@ -1,0 +1,70 @@
+{
+  "scope": "Nat10 Kuluu verification cleanup; item timing acceptance remains open",
+  "bead": "kuluu-next-f6s0.38.2",
+  "candidate_binary_sha256": "549b07bf681a21abbba3d1b3f3e279f3a19abbd536e0dd34f123de4f4bc6a452",
+  "cleanup": {
+    "normal_exit_code": 0,
+    "owned_pid": 30164,
+    "owned_pid_absent": true,
+    "account_offline": true,
+    "account_id": 1007,
+    "character_id": 10,
+    "all31_exact_restored": true,
+    "before_restored_byte_equality": true,
+    "before_restored_sha256": "b51d2d6d57a26c2007a2d5fc32f102b49709d94eeec96d6dbc5cb7b98b230d59",
+    "restoration": "artifacts/ranged-dd85/nat10-restore/restoration.json",
+    "restore_operations": 14,
+    "operation_counts": {
+      "char_look:update": 1,
+      "char_recast:update": 9,
+      "chars:update": 1,
+      "char_history:update": 1,
+      "char_inventory:insert": 2
+    },
+    "guard_scope": "Owned character and account, offline account, exact locked snapshots, reviewed hashes, allowed columns, and one affected row per operation.",
+    "chars_update_only": true,
+    "permissions_unchanged": true,
+    "permission_evidence": "Captured chars.gmlevel remains 5 before, after, and restored; no permission column appears in reviewed operations."
+  },
+  "items": {
+    "consumed": {
+      "Potion_4112": 1,
+      "Apple_Pie_4413": 1
+    },
+    "restored_quantity_each": 1,
+    "accepted_interruption": {
+      "item": 4112,
+      "consumed": 0,
+      "evidence": "Accepted item start, movement, failure chat, and unlocked Potion quantity 1 in events.jsonl.",
+      "timing_acceptance": "open"
+    },
+    "items_used_history": {
+      "before": 4,
+      "after": 7,
+      "increase": 3,
+      "restored": 4,
+      "scope": "History increments include the accepted failed attempt; inventory consumption totals two items."
+    }
+  },
+  "clock": {
+    "explicit_clock_command_recorded": false,
+    "scope": "No explicit clock command appears in captured driver source or command receipt metadata; receipts contain hashes, not payloads.",
+    "global_server_clock_unchanged": "unverified",
+    "prior_nat9_clock_restore_included": false
+  },
+  "evidence_sha256": {
+    "artifacts/ranged-dd85/nat10/identity.json": "e669a93664f140badb95e8d87c2474a54a096b788f790c84359dbe80bbdc4e61",
+    "artifacts/ranged-dd85/nat10/cleanup.json": "3db98182fca97174f4f36a512b32ab19362e0e05fccecf465b37a49adc168937",
+    "artifacts/ranged-dd85/nat10-restore/before.json": "b51d2d6d57a26c2007a2d5fc32f102b49709d94eeec96d6dbc5cb7b98b230d59",
+    "artifacts/ranged-dd85/nat10-restore/after.json": "bc66c16f9eec4bc9c08e2071c0384a4d58bd31dcd367e3ed25a2a6441b137de8",
+    "artifacts/ranged-dd85/nat10-restore/restored.json": "b51d2d6d57a26c2007a2d5fc32f102b49709d94eeec96d6dbc5cb7b98b230d59",
+    "artifacts/ranged-dd85/nat10-restore/review.json": "648179b246314fd5ec8cc80ba872930f43c4dfcaa907f10136e3e246db85812a",
+    "artifacts/ranged-dd85/nat10-restore/restoration.json": "2992a2340c2b9c0cdd544a24e5baa9de11b583ee0c498c761c8832f15de63f38",
+    "artifacts/ranged-dd85/nat10-restore/restore.py": "c389fc7508de61d04c8a129092c454d4a7b202bf8883a5db2b7db8843f579ba9",
+    "artifacts/ranged-dd85/nat10/events.jsonl": "2a9a64f747049e2b26839f9068760c304980efcb0cbdc2212a2bcfe0b32fc4de",
+    "artifacts/ranged-dd85/nat10/item-interrupt2-result.json": "f3d6af4ec867c7e1ad7c611a1f0c61db4b55b94872b9a0fce66644b679034819",
+    "artifacts/ranged-dd85/nat10/driver-source.py": "86a01680989d9fa6392175d72994072d4e42bfd99db3c41b2fc72d9b2d6255af",
+    "artifacts/ranged-dd85/nat10/command-send-receipts.jsonl": "3157acf3b4fceddc7e45d98b6fc2edae7ff9a1aaded72bca2d315f2cd1d631d3"
+  },
+  "remaining": "Item timing and reference comparison acceptance remain open. Cleanup closes no behavior acceptance."
+}
