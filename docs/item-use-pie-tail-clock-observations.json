@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.38.2",
+  "reason_class": "needs-fix",
+  "scope": "Independent original November shared effect clock and installed Pie tail candidates. Static contracts plus reused capture receipts; no new pixel witness.",
+  "authority": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "method": "Direct identified original PE instructions and installed DAT bytes. Metadata supplies navigation only.",
+    "regions": [
+      {
+        "purpose": "effect_clock_publication",
+        "size": 129,
+        "sha256": "e569874877e5af502b88f5630e396b58eed4947f4d811136e2eb4082c5b5408e"
+      },
+      {
+        "purpose": "effect_clock_global_call",
+        "size": 59,
+        "sha256": "26f0aba3ebb936fa5371d035401bfa3cd743d337ca1417f43440818d7e4b27a1"
+      },
+      {
+        "purpose": "logical_delta_getter",
+        "size": 33,
+        "sha256": "39811e956cf03837f13b056ff4093f197958cd7874fe98c9c5d237766a552efc"
+      },
+      {
+        "purpose": "capped_pacer",
+        "size": 435,
+        "sha256": "6a529cbe08fe2b9bf33d4d4e1e1b5d1db9e30d8d3b97800bd4203c99d5bb062b"
+      },
+      {
+        "purpose": "particle_lifetime_initializer",
+        "size": 97,
+        "sha256": "75f8a4dad95644f3e1103fab265beea7eca0addb49182805e6fed0c78ed3e2b1"
+      },
+      {
+        "purpose": "ordinary_generator_update",
+        "size": 636,
+        "sha256": "73d4ea1dc8cdfe8f6c98082a913dc7e3bdf0682838700fcfe307d81999a525e8"
+      },
+      {
+        "purpose": "particle_lifetime_tick",
+        "size": 318,
+        "sha256": "2c6762a2a9988197d0bff7b9bdb557bcbc5841796e1efecb63dbea989ac70b04"
+      },
+      {
+        "purpose": "normalized_progress",
+        "size": 55,
+        "sha256": "7f44ad2b5b4ee095152280403934b4cad76ec6fbcdafe490ebd0c694375fb7e0"
+      },
+      {
+        "purpose": "normalized_remaining",
+        "size": 13,
+        "sha256": "f0e7b527d788d9899be00cb26a0bf933cbdcdcc98812cc4ff0083cb637466ff5"
+      },
+      {
+        "purpose": "alpha_update",
+        "size": 77,
+        "sha256": "7de4af2ca2552cf4bd925d3e32bf54127ab60994706d59ef86efc3deecabc584"
+      }
+    ]
+  },
+  "clock_contract": {
+    "publication": "The effect-clock updater computes elapsed milliseconds and raw seconds, but then unconditionally replaces its effect delta with the shared logical-clock getter.",
+    "binding": "A direct original caller supplies the same global effect object consumed by routine update, generator age/countdown and particle lifetime.",
+    "capped_provider": "The normal capped pacer averages four raw samples, truncates to integral logical units, floors at the configured divisor and caps at20. The getter returns at least1.",
+    "separate_clocks": "Raw elapsed seconds and cumulative wall-time remain separate fields. They do not substitute for the published logical effect delta.",
+    "frame_ownership": "Every relevant update and constructor in one task pass consumes the same published logical delta. Preserve the ordinary generator countdown cap10 separately from full logical age/lifetime advancement.",
+    "host_applicability": "Recorded baseline divisor2 selects capped behavior. The current host pace hook returns without modification and its getter wrapper delegates when uncapped adaptation is inactive.",
+    "runtime_limit": "No live original logical-delta or generator-instance samples were recorded. Reused launch evidence supports intended capped selection, rather than a per-frame memory witness."
+  },
+  "source_comparison": {
+    "source_digest": "62762e32c673e4e675baa3247050fec1d7a288b6f515f4855566322c885429ab",
+    "binary_sha256": "216e137f676063a6cef7078af80d5858fc0e1582c9fb0c664da7f404c373b485",
+    "manifest_sha256": "f46eabd5b96e0cf0a8fe073224e36d4bc74c1a06650336617f77f82bbd5d286c",
+    "finding": "C5c item tasks and particle simulation consume Bevy Time.delta_secs()*60 independently of the shared logical-clock publication.",
+    "policy_path": "The production action loader parses complete DAT bytes; item resources retain one Arc tier. Successful selected kir3 reaches the ordinary policy and window25. No source-tier bypass was identified.",
+    "conditional_only": "Regular2-unit tests establish local boundaries. They do not prove the actual production provider equals the original capped publication.",
+    "other_policy_limit": "Source flags4 on tet0/tet1 remain outside the current window-plus-one guard. Those earlier generators are not the longest conditional tail candidate."
+  },
+  "actual_clock_sample_summary": {
+    "source": "Actual Kuluu consecutive capture simulation clocks; not original logical-delta samples.",
+    "capture_rows": 168,
+    "consecutive_steps": 157,
+    "delta_units_min": 0.9985875000018041,
+    "delta_units_median": 2.03137998000102,
+    "delta_units_max": 4.9129374599999664,
+    "mean": 2.12587761133756,
+    "sum_delta_units_minus_two": 19.762784979996923,
+    "noninteger_count": 157,
+    "limits": "Gaps are omitted. This is not a complete-run clock replay, nor the original mean/truncation path."
+  },
+  "data_and_reachability": {
+    "file_id": 4938,
+    "path": "ROM/16/66.DAT",
+    "sha256": "541544cdbbb40727dfa45b6852f15f06b4cd1690de62e48dfafd2aaec5bdf854",
+    "definition_count": 15,
+    "scheduled_main_tgt0_generator_count": 14,
+    "unscheduled_definition": "kir2",
+    "linked_routines": "Hume male shit/ssit and global wash/hwmg/mdam add no late particle stages in the inspected graph.",
+    "ordinary_scope": "Selected Pie definitions and root up_i have clear environment bits and no weat ancestry. No reachable generator selects singleton, auto-start or batched flags.",
+    "initial_state": "All source age/countdown/window fields are zero. Positive lifetime initialization writes one sampled value to remaining and total life, giving initial normalized progress0.",
+    "life_variance": "kir1 lives36..39; kir3 lives36..41. Other reachable Pie generators have fixed positive lives.",
+    "rate_track": "No Pie generator has section-one rate opcode4. Potion rate changes cannot directly repair Pie timing."
+  },
+  "tail_candidates": {
+    "conditional_projection": "Conditional generator-local regular2-unit projection, not source-clock/pixel witness or Finish-relative prediction.",
+    "kir3": {
+      "generator": "kir3",
+      "routine_pre_delay": 224,
+      "authored_window": 24,
+      "active_window_conditional": 25,
+      "ordinary_regular_two_unit_pre_ages": [
+        0,
+        12,
+        24
+      ],
+      "life_bounds": [
+        36,
+        41
+      ],
+      "encoded_count": 0,
+      "singleton": false,
+      "auto_start": false,
+      "batched": false,
+      "nominal_last_birth_plus_max_life": 289
+    },
+    "latest_other_nominal_bound": {
+      "generator": "tet1",
+      "routine_pre_delay": 202,
+      "authored_window": 12,
+      "active_window_conditional": 13,
+      "ordinary_regular_two_unit_pre_ages": [
+        0
+      ],
+      "life_bounds": [
+        41,
+        41
+      ],
+      "encoded_count": 4,
+      "singleton": false,
+      "auto_start": false,
+      "batched": false,
+      "nominal_last_birth_plus_max_life": 243
+    },
+    "interpretation": "Under the stated regular2-unit ordinary scenario, kir3 has the longest population bound. This does not identify the last visible pixels or assign a Finish-relative timestamp.",
+    "envelope": "kir3 alpha kica stays near0.5 through much of life and ends near0.02; scale kisx peaks near0.38 and ends near0.02. Its three sprite meshes have nonzero geometry and vertex alpha128. Small projected coverage may disappear before lifetime expiry.",
+    "original_alpha": "The original alpha updater samples normalized life and converts255 times its result to a stored byte through truncation and low-byte selection. Pixel visibility still depends on material, texture, projection and occlusion.",
+    "age_and_expiry": "Original lifetime ticks use the shared logical delta. Positive particles enter expiration below remaining life1. Emission completion does not immediately remove retained particles."
+  },
+  "observed_gap": {
+    "provided_by_parent": "C5c remote reference-pie clear Finish+[5.6239,5.6636]; canonical Pie lower5.886612. Minimum gap remains about0.223s after auditor sensitivity.",
+    "causal_limit": "No causal amount is assigned to the provider gap. No duration padding or threshold tuning follows from these samples."
+  },
+  "acceptance": {
+    "architecture": "Reuse the existing clock ownership and semantic publication boundary. Item scheduler and ParticleSim remain their existing consumers; do not create independent clock histories per generator or actor.",
+    "required_checks": [
+      "Qualified November capped provider publications feed item task and particle updates once per source frame.",
+      "Constructor, ordinary countdown, retained particle lifetime and normalized alpha use the same source delta and preserved ordering.",
+      "Exercise recorded noninteger/late host inputs through the real provider, alongside local regular2-unit tests.",
+      "Use existing effect coverage and VfxTrace for selected graph, stage births and authored windows before extending diagnostics.",
+      "A bounded source-phase sample must join original logical delta, selected kir3 instance, effective window/countdown, particle births and retained life if existing traces cannot establish the missing values.",
+      "Repeat paired self/remote Pie captures under unchanged0.2s tolerance and source identities. Keep final visible-generator identity, placement and alpha unresolved until observed."
+    ],
+    "status": "Required comparisons remain open."
+  },
+  "cleanup": "Research only. No client, account, port, DB, fixture, settings, OS focus, clock mutation, Cargo or target rebuild.",
+  "related_specs": [
+    "docs/item-use-particle-lifetime-observations.json",
+    "docs/item-use-routine-clock-observations.json",
+    "docs/item-use-rate-track-observations.json",
+    "docs/original-capped-clock-observations.json"
+  ],
+  "private_evidence": {
+    "assessment_sha256": "8ff419a6d1fecfc0f8f765cd69f923bfa032cb2ac3061b8d23fcb323e3bbf699",
+    "provenance_sha256": "fa47ecbad4277e5549ae82d99cef6ec1accf6da451783579b254e9eaa4bf29e1",
+    "bounds_sha256": "7f4ccc1395cc3e23c65d8c717807657b1ce35e78f2d4d8f96ca4372be1be6a07",
+    "actual_clock_samples_sha256": "df604ffa0bead800ebdd5fb28f731a70a4094a069ab5fe5496705a9957d20299"
+  }
+}

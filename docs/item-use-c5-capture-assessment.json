@@ -1,0 +1,1009 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.38.2",
+  "scope": "C5c Nat12 paired Potion and Pie phase assessment. Item fidelity acceptance remains open.",
+  "reason_class": "needs-fix",
+  "identity": {
+    "kuluu": {
+      "base_commit": "d71d3afd6191e1ae224590368650fb221af16a3a",
+      "source_digest": "62762e32c673e4e675baa3247050fec1d7a288b6f515f4855566322c885429ab",
+      "source_manifest": {
+        "path": "artifacts/item-next-dd85/frozen-source-rate-c5c.json",
+        "sha256": "f46eabd5b96e0cf0a8fe073224e36d4bc74c1a06650336617f77f82bbd5d286c"
+      },
+      "binary_sha256": "216e137f676063a6cef7078af80d5858fc0e1582c9fb0c664da7f404c373b485",
+      "build_receipt": {
+        "path": "artifacts/item-next-dd85/c5c-native-build-receipt.json",
+        "sha256": "b50def470cdfcacb0cc701329bfdeaa479d88e99689e9110bf3ec27a8d26f9e7"
+      },
+      "identity_receipt": {
+        "path": "artifacts/ranged-dd85/nat12/identity.json",
+        "sha256": "1d9b518b4f728df5ece2c35ad6d3c2d3e100b29d11e8043bc05478b649bd2887"
+      }
+    },
+    "fresh_reference": {
+      "commit": "128034859f2465bf0c1cd0873df624cb9d85e738",
+      "source_clean": true,
+      "binary_sha256": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+      "identity_receipt": {
+        "path": "artifacts/nat12-ref-dd85/trial/identity.json",
+        "sha256": "6621deac86abc4ed97c9065b46fcca1a1e5679e29aa7a782cb7dbe02a9c63dfb"
+      },
+      "effective_settings": {
+        "path": "artifacts/nat12-ref-dd85/trial/effective-settings.json",
+        "sha256": "9029cd53661224af0e434236e26e75256f8d61c58df3daf64cbcb83c0ab7c477"
+      },
+      "launch_manifest": {
+        "path": "artifacts/nat12-ref-dd85/trial/launch-manifest.json",
+        "sha256": "fe93ff34f1beff46f49b89e0d4c68b332d4b6cbe068348b28420a6c1d37ede68"
+      },
+      "profile": "baseline; effective getters match, empty overrides, no addons or shared texture providers",
+      "limitation": "Fresh host identity differs from the canonical capture. Evidence remains build-specific."
+    },
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "settings": "Kuluu saved private baseline settings, 30 FPS, baseline menu; both image sources 1280x720, muted."
+  },
+  "canonical": {
+    "document": {
+      "path": "docs/item-use-precision-observations.json",
+      "sha256": "19f7b32d8124a9da0765e27aa66ec7d1355920c1ad784579803b5cf74c7a5dd8"
+    },
+    "tolerance_seconds": 0.2,
+    "milestones": "All six original milestones and intervals are unchanged.",
+    "pie_checkpoint": "Original frames 79\u201380 show the crown-side bent-elbow pose. Neither original frame 81 nor later higher Kuluu poses replace it.",
+    "earlier_method": {
+      "path": "docs/item-use-c4-capture-assessment.json",
+      "sha256": "61c4b9fb3160f5dad632541bb1640a43b3302c8e6b2827e2f2bb05fad5908cff"
+    }
+  },
+  "method": {
+    "sample": "Kuluu source interval spans real_clock_update_unix_seconds through extraction_unix_seconds.",
+    "transition": "Last negative or ambiguous lower sample through first positive upper sample.",
+    "anchor": "Decoded header processing expanded through unique ECS consumption. This is not wire arrival.",
+    "sensitivity": "Lower source update minus max(decoded,ECS); upper extraction minus min(decoded,ECS).",
+    "match": "Visible correspondence and max(abs(Klo-Rhi),abs(Khi-Rlo)) <=0.2.",
+    "failure": "Visible correspondence and minimum interval separation >0.2.",
+    "ambiguity": "Perspective, occlusion or source bounds can prevent a match despite arithmetic overlap.",
+    "fresh_reference": "Reference xi.clock request/completion intervals and received action timestamps clarify the same event. They do not replace original canonical definitions.",
+    "clock_limits": "PNG publication is not simulation time or GPU presentation time. Missing requests never count as frames."
+  },
+  "case_order": [
+    "c5-potion",
+    "reference-potion2",
+    "reference-pie",
+    "c5-pie"
+  ],
+  "excluded": {
+    "reference-potion": "No action; excluded from acceptance. Failed reference input caused Kuluu Potion to precede reference Potion2.",
+    "c5-interrupt": "First watcher failed closed before W. It became an additional ordinary Potion use and provides no interruption acceptance."
+  },
+  "cases": {
+    "c5-potion": {
+      "actor": 10,
+      "item": 4112,
+      "decoded_and_ecs_anchors": {
+        "start": [
+          1794780661.92243,
+          1794780661.954117
+        ],
+        "finish": [
+          1794780663.060636,
+          1794780663.075881
+        ]
+      },
+      "capture_manifest": {
+        "path": "artifacts/ranged-dd85/nat12/c5-potion/capture-brackets.json",
+        "sha256": "6ce37e9bb883330901924cb35c35dc83a75c00739ff5672747fb23cbb647db24"
+      },
+      "fresh_reference_trace": {
+        "path": "artifacts/nat12-ref-dd85/captures/k-potion/trace.json",
+        "sha256": "faf8aa6aed2bc2b16ed736ce0616f72f995c6dc262d4117c37242959fea22e84",
+        "bytes": 160562
+      },
+      "fresh_reference_frames": 475,
+      "rows": [
+        {
+          "landmark": "preparation visibly departs idle",
+          "canonical_frames": [
+            28,
+            30
+          ],
+          "canonical_interval_seconds": [
+            0.003642,
+            0.105173
+          ],
+          "anchor": "start",
+          "sensitivity_interval_seconds": [
+            0.026474952697753906,
+            0.16163897514343262
+          ],
+          "maximum_endpoint_distance_seconds": 0.1579969751434326,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "matched",
+          "reason_class": null,
+          "pixel_basis": "Visible departure follows Start.",
+          "kuluu_sample_frames": [
+            48,
+            50
+          ],
+          "kuluu_interval_seconds": [
+            0.05816197395324707,
+            0.16163897514343262
+          ]
+        },
+        {
+          "landmark": "preparation begins straightening",
+          "canonical_frames": [
+            82,
+            84
+          ],
+          "canonical_interval_seconds": [
+            0.07126,
+            0.17286
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            0.06236457824707031,
+            0.21430206298828125
+          ],
+          "maximum_endpoint_distance_seconds": 0.14304206298828126,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "matched",
+          "reason_class": null,
+          "pixel_basis": "Visible straightening follows Finish.",
+          "kuluu_sample_frames": [
+            83,
+            86
+          ],
+          "kuluu_interval_seconds": [
+            0.07760953903198242,
+            0.21430206298828125
+          ]
+        },
+        {
+          "landmark": "right hand above head",
+          "canonical_frames": [
+            99,
+            100
+          ],
+          "canonical_interval_seconds": [
+            0.654037,
+            0.722248
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            0.5041706562042236,
+            0.6205110549926758
+          ],
+          "maximum_endpoint_distance_seconds": 0.21807734379577637,
+          "minimum_interval_distance_seconds": 0.0335259450073242,
+          "verdict": "ambiguous",
+          "reason_class": "undecided",
+          "pixel_basis": "Crown-side pose is visible. Maximum cross-endpoint distance exceeds 0.2 seconds after source and anchor uncertainty.",
+          "kuluu_sample_frames": [
+            96,
+            98
+          ],
+          "kuluu_interval_seconds": [
+            0.5194156169891357,
+            0.6205110549926758
+          ]
+        },
+        {
+          "landmark": "first visible central burst spark",
+          "canonical_frames": [
+            118,
+            120
+          ],
+          "canonical_interval_seconds": [
+            1.302697,
+            1.405147
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            1.3188636302947998,
+            1.4368178844451904
+          ],
+          "maximum_endpoint_distance_seconds": 0.13412088444519044,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "matched",
+          "reason_class": null,
+          "pixel_basis": "First central spark bracket matches; faint intermediate sample remains within envelope.",
+          "kuluu_sample_frames": [
+            121,
+            123
+          ],
+          "kuluu_interval_seconds": [
+            1.334108591079712,
+            1.4368178844451904
+          ]
+        },
+        {
+          "landmark": "right arm returns beside body",
+          "canonical_frames": [
+            152,
+            154
+          ],
+          "canonical_interval_seconds": [
+            2.464433,
+            2.567047
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            2.3060264587402344,
+            2.4908390045166016
+          ],
+          "maximum_endpoint_distance_seconds": 0.2610205412597657,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "ambiguous",
+          "reason_class": "undecided",
+          "pixel_basis": "Effects obscure the beside-body threshold. Maximum cross-endpoint distance exceeds 0.2 seconds.",
+          "kuluu_sample_frames": [
+            151,
+            155
+          ],
+          "kuluu_interval_seconds": [
+            2.3212714195251465,
+            2.4908390045166016
+          ]
+        },
+        {
+          "landmark": "last particle tail clears",
+          "canonical_frames": [
+            239,
+            241
+          ],
+          "canonical_interval_seconds": [
+            5.439069,
+            5.541336
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            5.3247692584991455,
+            5.444764852523804
+          ],
+          "maximum_endpoint_distance_seconds": 0.21656674150085475,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "ambiguous",
+          "reason_class": "undecided",
+          "pixel_basis": "Faint head/neck-side tail fades near 5.3\u20135.4; sensitivity endpoint distance 0.216567 exceeds 0.2.",
+          "kuluu_sample_frames": [
+            242,
+            244
+          ],
+          "kuluu_interval_seconds": [
+            5.340014219284058,
+            5.444764852523804
+          ]
+        }
+      ]
+    },
+    "reference-potion2": {
+      "actor": 7,
+      "item": 4112,
+      "decoded_and_ecs_anchors": {
+        "start": [
+          1794780716.803297,
+          1794780716.897115
+        ],
+        "finish": [
+          1794780718.014787,
+          1794780718.038885
+        ]
+      },
+      "capture_manifest": {
+        "path": "artifacts/ranged-dd85/nat12/reference-potion2/capture-brackets.json",
+        "sha256": "33ef3ac3c55c41cfdc63ee43ce5b17e3a8c48ed5bdcf9e00d8b8b96d5a07a32c"
+      },
+      "fresh_reference_trace": {
+        "path": "artifacts/nat12-ref-dd85/captures/r-potion2/trace.json",
+        "sha256": "e1722f9ffab99e6c241fb31961f370502bd4132c8147e76b83f70e54d5a22ef3",
+        "bytes": 171149
+      },
+      "fresh_reference_frames": 503,
+      "rows": [
+        {
+          "landmark": "preparation visibly departs idle",
+          "canonical_frames": [
+            28,
+            30
+          ],
+          "canonical_interval_seconds": [
+            0.003642,
+            0.105173
+          ],
+          "anchor": "start",
+          "sensitivity_interval_seconds": [
+            -0.12571430206298828,
+            0.15333294868469238
+          ],
+          "maximum_endpoint_distance_seconds": 0.2308873020629883,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "ambiguous",
+          "reason_class": "undecided",
+          "pixel_basis": "Decoded-to-ECS sensitivity and source windows make this onset ambiguous.",
+          "kuluu_sample_frames": [
+            141,
+            146
+          ],
+          "kuluu_interval_seconds": [
+            -0.031896352767944336,
+            0.15333294868469238
+          ]
+        },
+        {
+          "landmark": "preparation begins straightening",
+          "canonical_frames": [
+            82,
+            84
+          ],
+          "canonical_interval_seconds": [
+            0.07126,
+            0.17286
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            0.06016373634338379,
+            0.20981597900390625
+          ],
+          "maximum_endpoint_distance_seconds": 0.13855597900390626,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "matched",
+          "reason_class": null,
+          "pixel_basis": "Visible straightening matches.",
+          "kuluu_sample_frames": [
+            181,
+            184
+          ],
+          "kuluu_interval_seconds": [
+            0.08426189422607422,
+            0.20981597900390625
+          ]
+        },
+        {
+          "landmark": "right hand above head",
+          "canonical_frames": [
+            99,
+            100
+          ],
+          "canonical_interval_seconds": [
+            0.654037,
+            0.722248
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            0.49022984504699707,
+            0.6553430557250977
+          ],
+          "maximum_endpoint_distance_seconds": 0.23201815495300293,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "ambiguous",
+          "reason_class": "undecided",
+          "pixel_basis": "Crown-side correspondence and source envelope remain ambiguous.",
+          "kuluu_sample_frames": [
+            195,
+            198
+          ],
+          "kuluu_interval_seconds": [
+            0.5143280029296875,
+            0.6553430557250977
+          ]
+        },
+        {
+          "landmark": "first visible central burst spark",
+          "canonical_frames": [
+            118,
+            120
+          ],
+          "canonical_interval_seconds": [
+            1.302697,
+            1.405147
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            1.3752310276031494,
+            1.5025789737701416
+          ],
+          "maximum_endpoint_distance_seconds": 0.1998819737701416,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "matched",
+          "reason_class": null,
+          "pixel_basis": "Central spark matches narrowly: maximum endpoint distance 0.199882 seconds.",
+          "kuluu_sample_frames": [
+            221,
+            224
+          ],
+          "kuluu_interval_seconds": [
+            1.3993291854858398,
+            1.5025789737701416
+          ]
+        },
+        {
+          "landmark": "right arm returns beside body",
+          "canonical_frames": [
+            152,
+            154
+          ],
+          "canonical_interval_seconds": [
+            2.464433,
+            2.567047
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            2.2905027866363525,
+            2.5264430046081543
+          ],
+          "maximum_endpoint_distance_seconds": 0.27654421336364754,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "ambiguous",
+          "reason_class": "undecided",
+          "pixel_basis": "Effects and beside-body threshold remain ambiguous.",
+          "kuluu_sample_frames": [
+            249,
+            254
+          ],
+          "kuluu_interval_seconds": [
+            2.314600944519043,
+            2.5264430046081543
+          ]
+        },
+        {
+          "landmark": "last particle tail clears",
+          "canonical_frames": [
+            239,
+            241
+          ],
+          "canonical_interval_seconds": [
+            5.439069,
+            5.541336
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            5.347388505935669,
+            5.523489952087402
+          ],
+          "maximum_endpoint_distance_seconds": 0.19394749406433132,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "matched",
+          "reason_class": null,
+          "pixel_basis": "Final face-side point visible at 342/343, absent by 345; conservative tail bracket matches.",
+          "kuluu_sample_frames": [
+            342,
+            345
+          ],
+          "kuluu_interval_seconds": [
+            5.371486663818359,
+            5.523489952087402
+          ]
+        }
+      ]
+    },
+    "reference-pie": {
+      "actor": 7,
+      "item": 4413,
+      "decoded_and_ecs_anchors": {
+        "start": [
+          1794780788.706561,
+          1794780788.725445
+        ],
+        "finish": [
+          1794780790.135301,
+          1794780790.146791
+        ]
+      },
+      "capture_manifest": {
+        "path": "artifacts/ranged-dd85/nat12/reference-pie/capture-brackets.json",
+        "sha256": "2962631984626fcc5ab33cb8c630f2eae364c12a9b533492081ebc17e614fc5a"
+      },
+      "fresh_reference_trace": {
+        "path": "artifacts/nat12-ref-dd85/captures/r-pie/trace.json",
+        "sha256": "c4d5f4a85ed5410a471a2eb28a1e3283074ccd467e2371cc2eac2a526f5a77c4",
+        "bytes": 169468
+      },
+      "fresh_reference_frames": 504,
+      "rows": [
+        {
+          "landmark": "preparation visibly departs idle",
+          "canonical_frames": [
+            20,
+            22
+          ],
+          "canonical_interval_seconds": [
+            0.004247,
+            0.106207
+          ],
+          "anchor": "start",
+          "sensitivity_interval_seconds": [
+            -0.012688159942626953,
+            0.12678098678588867
+          ],
+          "maximum_endpoint_distance_seconds": 0.12253398678588867,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "matched",
+          "reason_class": null,
+          "pixel_basis": "Visible departure matches.",
+          "kuluu_sample_frames": [
+            127,
+            129
+          ],
+          "kuluu_interval_seconds": [
+            0.006195783615112305,
+            0.12678098678588867
+          ]
+        },
+        {
+          "landmark": "preparation begins straightening",
+          "canonical_frames": [
+            64,
+            66
+          ],
+          "canonical_interval_seconds": [
+            0.106096,
+            0.20797
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            0.12495970726013184,
+            0.3020589351654053
+          ],
+          "maximum_endpoint_distance_seconds": 0.19596293516540528,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "matched",
+          "reason_class": null,
+          "pixel_basis": "Visible straightening matches.",
+          "kuluu_sample_frames": [
+            174,
+            178
+          ],
+          "kuluu_interval_seconds": [
+            0.13644957542419434,
+            0.3020589351654053
+          ]
+        },
+        {
+          "landmark": "right hand above head",
+          "canonical_frames": [
+            79,
+            80
+          ],
+          "canonical_interval_seconds": [
+            0.617866,
+            0.686417
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            0.5365831851959229,
+            0.6164188385009766
+          ],
+          "maximum_endpoint_distance_seconds": 0.1498338148040772,
+          "minimum_interval_distance_seconds": 0.0014471614990234638,
+          "verdict": "ambiguous",
+          "reason_class": "undecided",
+          "pixel_basis": "Frontal hand overlaps forehead/crown. Sample 188 cannot establish correspondence with rear-view canonical 80. Sample 189 higher continuation is excluded.",
+          "kuluu_sample_frames": [
+            187,
+            188
+          ],
+          "kuluu_interval_seconds": [
+            0.5480730533599854,
+            0.6164188385009766
+          ]
+        },
+        {
+          "landmark": "first visible central burst spark",
+          "canonical_frames": [
+            101,
+            103
+          ],
+          "canonical_interval_seconds": [
+            1.369032,
+            1.472422
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            1.3618109226226807,
+            1.509854793548584
+          ],
+          "maximum_endpoint_distance_seconds": 0.14082279354858396,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "matched",
+          "reason_class": null,
+          "pixel_basis": "First central spark matches.",
+          "kuluu_sample_frames": [
+            212,
+            215
+          ],
+          "kuluu_interval_seconds": [
+            1.3733007907867432,
+            1.509854793548584
+          ]
+        },
+        {
+          "landmark": "right arm returns beside body",
+          "canonical_frames": [
+            131,
+            134
+          ],
+          "canonical_interval_seconds": [
+            2.398118,
+            2.535618
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            2.315140724182129,
+            2.499011993408203
+          ],
+          "maximum_endpoint_distance_seconds": 0.22047727581787102,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "ambiguous",
+          "reason_class": "undecided",
+          "pixel_basis": "Effects and beside-body threshold remain ambiguous.",
+          "kuluu_sample_frames": [
+            241,
+            245
+          ],
+          "kuluu_interval_seconds": [
+            2.3266305923461914,
+            2.499011993408203
+          ]
+        },
+        {
+          "landmark": "last particle tail clears",
+          "canonical_frames": [
+            233,
+            235
+          ],
+          "canonical_interval_seconds": [
+            5.886612,
+            5.98815
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            5.475299835205078,
+            5.663606882095337
+          ],
+          "maximum_endpoint_distance_seconds": 0.512850164794922,
+          "minimum_interval_distance_seconds": 0.22300511790466349,
+          "verdict": "failed",
+          "reason_class": "needs-fix",
+          "pixel_basis": "Full 0341 confirms no off-crop particle. Tail clears at least 0.223005 seconds earlier than canonical; failed.",
+          "kuluu_sample_frames": [
+            336,
+            341
+          ],
+          "kuluu_interval_seconds": [
+            5.486789703369141,
+            5.663606882095337
+          ]
+        }
+      ]
+    },
+    "c5-pie": {
+      "actor": 10,
+      "item": 4413,
+      "decoded_and_ecs_anchors": {
+        "start": [
+          1794780895.424756,
+          1794780895.466233
+        ],
+        "finish": [
+          1794780896.82249,
+          1794780896.871593
+        ]
+      },
+      "capture_manifest": {
+        "path": "artifacts/ranged-dd85/nat12/c5-pie/capture-brackets.json",
+        "sha256": "5aa9619a65e57911d8e97f7bb7b2e8ee75cf9129a9a793b5bd10af375c7ce545"
+      },
+      "fresh_reference_trace": {
+        "path": "artifacts/nat12-ref-dd85/captures/k-pie/trace.json",
+        "sha256": "8f39c43e764e6f36c0a781e2c1f304bf68a9602d9d5f7e8170715b055deb2e81",
+        "bytes": 161095
+      },
+      "fresh_reference_frames": 479,
+      "rows": [
+        {
+          "landmark": "preparation visibly departs idle",
+          "canonical_frames": [
+            20,
+            22
+          ],
+          "canonical_interval_seconds": [
+            0.004247,
+            0.106207
+          ],
+          "anchor": "start",
+          "sensitivity_interval_seconds": [
+            0.03719449043273926,
+            0.18143105506896973
+          ],
+          "maximum_endpoint_distance_seconds": 0.17718405506896973,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "matched",
+          "reason_class": null,
+          "pixel_basis": "Visible departure matches.",
+          "kuluu_sample_frames": [
+            86,
+            88
+          ],
+          "kuluu_interval_seconds": [
+            0.07867145538330078,
+            0.18143105506896973
+          ]
+        },
+        {
+          "landmark": "preparation begins straightening",
+          "canonical_frames": [
+            64,
+            66
+          ],
+          "canonical_interval_seconds": [
+            0.106096,
+            0.20797
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            0.045273542404174805,
+            0.2301619052886963
+          ],
+          "maximum_endpoint_distance_seconds": 0.16269645759582518,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "matched",
+          "reason_class": null,
+          "pixel_basis": "Visible straightening matches.",
+          "kuluu_sample_frames": [
+            129,
+            132
+          ],
+          "kuluu_interval_seconds": [
+            0.0943765640258789,
+            0.2301619052886963
+          ]
+        },
+        {
+          "landmark": "right hand above head",
+          "canonical_frames": [
+            79,
+            80
+          ],
+          "canonical_interval_seconds": [
+            0.617866,
+            0.686417
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            0.45309019088745117,
+            0.5704970359802246
+          ],
+          "maximum_endpoint_distance_seconds": 0.23332680911254888,
+          "minimum_interval_distance_seconds": 0.04736896401977542,
+          "verdict": "ambiguous",
+          "reason_class": "undecided",
+          "pixel_basis": "Sample 142 is the crown-side bent-elbow candidate. Later 143 is excluded. Maximum cross-endpoint distance exceeds 0.2 seconds.",
+          "kuluu_sample_frames": [
+            141,
+            142
+          ],
+          "kuluu_interval_seconds": [
+            0.5021932125091553,
+            0.5704970359802246
+          ]
+        },
+        {
+          "landmark": "first visible central burst spark",
+          "canonical_frames": [
+            101,
+            103
+          ],
+          "canonical_interval_seconds": [
+            1.369032,
+            1.472422
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            1.299665927886963,
+            1.4934329986572266
+          ],
+          "maximum_endpoint_distance_seconds": 0.172756072113037,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "matched",
+          "reason_class": null,
+          "pixel_basis": "First central spark matches.",
+          "kuluu_sample_frames": [
+            167,
+            170
+          ],
+          "kuluu_interval_seconds": [
+            1.348768949508667,
+            1.4934329986572266
+          ]
+        },
+        {
+          "landmark": "right arm returns beside body",
+          "canonical_frames": [
+            131,
+            134
+          ],
+          "canonical_interval_seconds": [
+            2.398118,
+            2.535618
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            2.2652392387390137,
+            2.5190651416778564
+          ],
+          "maximum_endpoint_distance_seconds": 0.27037876126098626,
+          "minimum_interval_distance_seconds": 0,
+          "verdict": "ambiguous",
+          "reason_class": "undecided",
+          "pixel_basis": "Effects and beside-body threshold remain ambiguous.",
+          "kuluu_sample_frames": [
+            196,
+            201
+          ],
+          "kuluu_interval_seconds": [
+            2.3143422603607178,
+            2.5190651416778564
+          ]
+        },
+        {
+          "landmark": "last particle tail clears",
+          "canonical_frames": [
+            233,
+            235
+          ],
+          "canonical_interval_seconds": [
+            5.886612,
+            5.98815
+          ],
+          "anchor": "finish",
+          "sensitivity_interval_seconds": [
+            5.639275789260864,
+            5.815237045288086
+          ],
+          "maximum_endpoint_distance_seconds": 0.3488742107391358,
+          "minimum_interval_distance_seconds": 0.07137495471191446,
+          "verdict": "ambiguous",
+          "reason_class": "undecided",
+          "pixel_basis": "Full 0301 is clear; last near-head sparkle bracket remains early but interval separation is only 0.071375 seconds.",
+          "kuluu_sample_frames": [
+            298,
+            301
+          ],
+          "kuluu_interval_seconds": [
+            5.688378810882568,
+            5.815237045288086
+          ]
+        }
+      ]
+    }
+  },
+  "known_failure": {
+    "case": "reference-pie",
+    "milestone": "last particle tail clears",
+    "minimum_early_separation_seconds": 0.22300511790466349,
+    "basis": "Full 0341 confirms clearance outside the crop as well. The uncertainty-expanded interval still fails the unchanged 0.2-second criterion."
+  },
+  "self_tail_comparison": {
+    "potion": "Self Potion tail clears earlier than C4. Current envelope remains ambiguous, with maximum endpoint distance 0.216567 seconds.",
+    "pie": "C4 early failure moves closer in C5c. Current envelope remains ambiguous, with minimum interval separation 0.071375 seconds.",
+    "limit": "These changes do not establish a tail fix or an implementation cause."
+  },
+  "ready_gesture": {
+    "correction": "Original canonical pixels show forward/head lean with visible hands low at hip or side.",
+    "superseded_interpretation": "Earlier rough hand-to-mouth wording is replaced by this pixel-based description. Literal mouth contact was not established in the original evidence.",
+    "unchanged": "This corrects the gesture description only. Canonical samples, six milestones, Pie80 and 0.2-second tolerance remain unchanged.",
+    "normal_self_cases": "Both normal self cases reach forward lean before Finish.",
+    "observed_limit": "Selected C5c samples briefly approach idle near Start+0.46\u20130.52 seconds and then lean again. No source cause is inferred.",
+    "source_state_limit": "Pixels and action anchors do not establish the source graph held state.",
+    "full_frame_evidence": [
+      {
+        "path": "artifacts/ranged-dd85/nat12/review-item-timing/c5-potion-maximum-preparation.json",
+        "sha256": "84e0179e68e634578bf55001884f89124fb1d6a64096ed9a6c33bc153ec7c757"
+      },
+      {
+        "path": "artifacts/ranged-dd85/nat12/review-item-timing/c5-pie-maximum-preparation.json",
+        "sha256": "d0c75f4d3d179b38fae5d71b61f5d2c4076c96f9d860a611e60e7a800d80b896"
+      }
+    ]
+  },
+  "interruption": {
+    "case": "c5-interrupt2",
+    "watcher": {
+      "path": "artifacts/ranged-dd85/nat12/c5-interrupt2-watch.json",
+      "sha256": "e8125cde45d9a552c31829e9752566143b882bbdb04a327a8413b61f88a219ff"
+    },
+    "decoded_start_utc": "2026-11-15T22:22:18.092766Z",
+    "ecs_start_utc": "2026-11-15T22:22:18.100047Z",
+    "decoded_spit_utc": "2026-11-15T22:22:19.675191Z",
+    "ecs_spit_utc": "2026-11-15T22:22:19.728703Z",
+    "event_result": "Unique Start then Spit, no Finish; Potion retained. Wdown and Wup completed without errors.",
+    "pixel_result": "Developing preparation lean precedes movement, followed by released pose. Hands remain low.",
+    "pre_movement_limit": "Fully pre-W sample 0155 remains shallower and changing compared with canonical late lean 32\u201336. Stable late-held preparation before W is not demonstrated.",
+    "timing_limit": "Canonical key time is actual injection. Kuluu time is socket-send begin/end; these are different contracts.",
+    "witness_limit": "No fresh reference interruption witness. This retry provides qualitative canonical-only evidence and no paired timing closure.",
+    "source_state_limit": "Source graph held state remains unverified.",
+    "comparison": {
+      "path": "artifacts/ranged-dd85/nat12/review-item-timing/interrupt2-canonical-ready-comparison.json",
+      "sha256": "82a9e6462c2e72fc6e1b7df64d0ea75b80548542bbf50f3227b17d0c9892a9d8"
+    }
+  },
+  "capture_verification": {
+    "normal_png_receipt_pairs_verified": 3264,
+    "normal_requests_missing": 375,
+    "interruption_retry_pairs_verified": 800,
+    "interruption_retry_requests_missing": 109,
+    "fresh_reference_raw_frames_verified": 1961,
+    "selected_reference_rgb_exact_pngs": 420,
+    "bounds": [
+      1280,
+      720
+    ],
+    "scope": "Hashes, dimensions, declared source identity and source timing bounds were checked. Complete-request continuity is not claimed.",
+    "host_separation": "Host capture acceptance remains separate from item behavior acceptance."
+  },
+  "evidence": {
+    "detailed_ignored_review": {
+      "path": "artifacts/ranged-dd85/nat12/review-item-timing/c5c-phase-review.json",
+      "sha256": "e2c6c39f8eecfa7247bca2c881f59aaa0b4996ddb1a396df53db85fa33a50bf8"
+    },
+    "detail_scope": "Exact original samples, hashes, raw action records, full receipts and source intervals remain in the ignored review.",
+    "actor10_action_joins": {
+      "path": "artifacts/ranged-dd85/nat12/actor10-item-joins.json",
+      "sha256": "b70e71703afc5501ec7cabb014f0f6863da307f4726b86b70cab45d6865a3f17"
+    },
+    "actor7_action_joins": {
+      "path": "artifacts/ranged-dd85/nat12/actor7-item-joins.json",
+      "sha256": "44dff215b2c7b90aa7159c58fba9384ea0f8a3202a762c9006ba992b2bfa7364"
+    },
+    "reference_proof_manifest": {
+      "path": "artifacts/nat12-ref-dd85/proof-manifest.json",
+      "sha256": "df366835431e003f31b15c7e8ebc39dcdee73933cc48a78427a85130a82fd5b8"
+    },
+    "reference_proof_summary": {
+      "listed_file_hashes_checked": 90,
+      "mismatches": 0,
+      "selected_frame_receipts_verified": true,
+      "contents": "Identity, baseline settings, four normal captures, fixture additions, inventory, selected frame receipts and cleanup.",
+      "cleanup": "Reference exited normally, account offline and port free. Its bounded driver expired before the planned interruption.",
+      "fixture_restoration": "All 31 scopes exact after 24 guarded operations; chars update-only. Before and restored hashes agree.",
+      "before_and_restored_sha256": "38e845a31fe8ddbd2c53402354dad0355f1611f31524feab1efce5c9e6b8c537",
+      "user_files": "Launch-local USER entries were restored to their initial empty state."
+    }
+  },
+  "cleanup": {
+    "proof": {
+      "path": "artifacts/ranged-dd85/nat12/final-cleanup-proof.json",
+      "sha256": "532d9e228b204c4b1b29996166d2a03cf0d85fa47b4cc16f85c5f87b215c5816"
+    },
+    "normal_exit_code": 0,
+    "errors": [],
+    "owned_processes_absent": true,
+    "account_offline": true,
+    "runtime_leases_released": true,
+    "all31_exact": true,
+    "before_and_restored_sha256": "b51d2d6d57a26c2007a2d5fc32f102b49709d94eeec96d6dbc5cb7b98b230d59",
+    "guarded_operations": 15,
+    "chars_update_only": true,
+    "input_restoration": "Synthetic input reset and Wup completed. Standing and third-person view were visibly restored.",
+    "source_digest_unchanged": "62762e32c673e4e675baa3247050fec1d7a288b6f515f4855566322c885429ab",
+    "binary_sha256_unchanged": "216e137f676063a6cef7078af80d5858fc0e1582c9fb0c664da7f404c373b485",
+    "restoration_sha256": "0854e5eaa41d7082a8cb72e9f4c61b56b46d503e799710adb7aa81ab2e8a1127",
+    "peer_finalization_sha256": "4a2781e574e905869723954fbefb95cb0ec15837b262c7d79c2824ceb83631af",
+    "addition_ledger_sha256": "2ebebbd8a4be5666571f6d29b16dfe90deed28277be7a5fc3bd44475fafbb281",
+    "declared_added_potion_quantity": 2,
+    "actual_consumption": {
+      "4112": 2,
+      "4413": 1
+    }
+  },
+  "remaining_acceptance": [
+    "Resolve the remote Pie early tail failure.",
+    "Resolve hand/crown and arm-return ambiguity without changing canonical definitions.",
+    "Resolve remote Potion onset and both self tail intervals.",
+    "Establish stable held preparation before movement and source graph state for that exact branch.",
+    "Keep prop and teardown claims limited to the inspected scenarios."
+  ],
+  "limits": "No whole-item parity, tail-fix or implementation-cause claim. This assessment does not close item fidelity acceptance."
+}
