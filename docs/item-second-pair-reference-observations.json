@@ -1,0 +1,520 @@
+{
+  "bead": "kuluu-next-f6s0.38.2",
+  "reason_class": "undecided",
+  "scope": "Fresh reference receipts for coordinated Kuluu sourcef47e4b10. Paired acceptance remains with coordinating owner.",
+  "identity": {
+    "pid": 48092,
+    "driver_pid": 48047,
+    "exe": "/Users/jon/src/kuluu/build/reference-november/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI",
+    "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_dirty": "",
+    "account_id": 1004,
+    "character_id": 7,
+    "control_port": 54429,
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "game_root": "/Users/jon/src/kuluu/artifacts/ranged-dd85/ranged-pair-alt-ref1/game",
+    "settings": "/Users/jon/src/kuluu/artifacts/ranged-dd85/ranged-pair-alt-ref1/reference/launches/baseline-lnhi98wz/runtime",
+    "profile": "baseline",
+    "flags": [
+      "--fps-divisor",
+      "2",
+      "--nameplates",
+      "off",
+      "--nameplate-scale",
+      "1",
+      "--ui-aspect",
+      "off",
+      "--draw-distance",
+      "1x1",
+      "--lod",
+      "game",
+      "--cexi",
+      "off",
+      "--textures",
+      "/Users/jon/src/kuluu/artifacts/ranged-dd85/ranged-pair-alt-ref1/reference/launches/baseline-lnhi98wz/runtime/empty-overrides",
+      "--dats",
+      "/Users/jon/src/kuluu/artifacts/ranged-dd85/ranged-pair-alt-ref1/reference/launches/baseline-lnhi98wz/runtime/empty-overrides"
+    ],
+    "window": [
+      1280,
+      720
+    ],
+    "muted": true,
+    "stage": {}
+  },
+  "effective_settings": {
+    "effective": {
+      "fx": 0,
+      "filter": 0,
+      "rt": 0,
+      "scene": 0,
+      "scene_hdr": 0,
+      "tonemap": 0,
+      "aa": 0,
+      "sharpen": 0,
+      "grade": 0,
+      "contrast": 0,
+      "light": 0,
+      "sun": 0,
+      "ao": 0,
+      "gi": 0,
+      "debug": 0,
+      "rays": 0,
+      "bloom": 0,
+      "water": 0,
+      "water_lift": 0,
+      "scene_shadows": 0,
+      "scene_lamps": 0,
+      "scene_lamp_shadows": 0,
+      "scene_gi": 0,
+      "scene_ao": 0,
+      "scene_spec": 0,
+      "post_bloom": 0,
+      "post_dof": 0,
+      "post_shafts": 0,
+      "fog_modern": 0,
+      "fps": 0,
+      "gameshadows": 0,
+      "aniso": 1,
+      "sat": 1,
+      "draw": 1,
+      "draw_entities": 1,
+      "shadow": 0
+    },
+    "expected": {
+      "fx": 0,
+      "filter": 0,
+      "rt": 0,
+      "scene": 0,
+      "scene_hdr": 0,
+      "tonemap": 0,
+      "aa": 0,
+      "sharpen": 0,
+      "grade": 0,
+      "contrast": 0,
+      "light": 0,
+      "sun": 0,
+      "ao": 0,
+      "gi": 0,
+      "shadow": 0,
+      "rays": 0,
+      "bloom": 0,
+      "water": 0,
+      "water_lift": 0,
+      "scene_shadows": 0,
+      "scene_lamps": 0,
+      "scene_lamp_shadows": 0,
+      "scene_gi": 0,
+      "scene_ao": 0,
+      "scene_spec": 0,
+      "post_bloom": 0,
+      "post_dof": 0,
+      "post_shafts": 0,
+      "fog_modern": 0,
+      "fps": 0,
+      "debug": 0,
+      "gameshadows": 0,
+      "aniso": 1,
+      "sat": 1,
+      "draw": 1,
+      "draw_entities": 1
+    },
+    "match": true
+  },
+  "fixture": {
+    "before_scopes": 31,
+    "before_sha256": "089391065a66c615c8fb1441df955c8108b5115a7920a3be51ed6fc853d291d2",
+    "account_permissions": "Existing GM5 preserved. No ownership or account permission changes.",
+    "appearance_staging": "Exact guarded char_look update after BUILD READY; original equipment references preserved offline, ordinary removals after login. SQL is not actual appearance proof.",
+    "actual_live": {
+      "at": "1262613.445143000",
+      "login": 2,
+      "index": 1025,
+      "actor": {
+        "Look.Hair": 0,
+        "Look.Head": 4096,
+        "Name": "Shadecheck",
+        "Look.Legs": 16384,
+        "Look.Feet": 20480,
+        "ServerId": 7,
+        "HPPercent": 100,
+        "Heading": 0,
+        "Look.Hands": 12288,
+        "Race": 1,
+        "Look.Main": 24576,
+        "Look.Sub": 28672,
+        "Look.Ranged": 32911,
+        "Look.Body": 8192,
+        "Movement.LocalPosition.X": -244.4,
+        "Movement.LocalPosition.Z": -29.9559,
+        "Movement.LocalPosition.Y": 0.45
+      },
+      "subjob": 3,
+      "sublevel": 49,
+      "zone": 100,
+      "level": 99,
+      "job": 20
+    },
+    "visual": "Fresh daylight-fully-ready.png inspected after loading completed. Both actors have isolated full bodies and feet, default armor, no visible held weapon or ranged ground prop.",
+    "inventory_delivery": [
+      {
+        "item": 4112,
+        "before_owned_quantity": 0,
+        "requested_maximum": 1,
+        "actual_post_add_quantity": 1,
+        "observed_delivery_delta": 1,
+        "at_monotonic": 1223438.73708775
+      },
+      {
+        "item": 4413,
+        "before_owned_quantity": 0,
+        "requested_maximum": 1,
+        "actual_post_add_quantity": 1,
+        "observed_delivery_delta": 1,
+        "at_monotonic": 1223441.957203416
+      }
+    ],
+    "actual_consumptions": [
+      {
+        "item": 4112,
+        "quantity_budget": 1,
+        "actor": 7,
+        "input": "/item \"Potion\" <me>",
+        "authorized_by": "Root GO ownPotion",
+        "at_monotonic": 1223929.872981
+      },
+      {
+        "item": 4413,
+        "quantity_budget": 1,
+        "actor": 7,
+        "input": "/item \"Apple Pie\" <me>",
+        "actual_delivery": 1,
+        "pre_use_inventory_receipt": "after-own-potion-inventory.json",
+        "authorized_by": "Root GO ownPie",
+        "at_monotonic": 1224018.686299625
+      }
+    ],
+    "remaining": "Fresh SQL after both actual uses shows no Potion or Pie rows."
+  },
+  "clock": {
+    "owner": "implement-dd85",
+    "delegated_stage": {
+      "anchor_seconds": 784943892,
+      "anchor_display": [
+        23,
+        15
+      ],
+      "anchor_jst": [
+        23,
+        58,
+        11
+      ],
+      "system_unix": 1794754694.494454,
+      "elapsed_seconds": 3,
+      "offset_earth_seconds": 1401,
+      "target": "09:00",
+      "clock_lease_owner": "implement-dd85",
+      "restoration_owner": "implement-dd85; !addtime0"
+    },
+    "actual_readback": "1516/11/26 Lightningday09:00 Daytime. Root restores0 before release."
+  },
+  "capture_method": "Existing passive xi clock/capture-result serial hooks. Decimal real-clock request/completion brackets, successful fresh pixels, hash-verified lossless PNGs. Callback counts are not elapsed time.",
+  "captures": [
+    {
+      "capture": "remote-potion",
+      "resolution": {
+        "frames": 1459,
+        "success": true,
+        "serials_strictly_incrementing": true,
+        "max_window_seconds": 0.057874000165611506,
+        "max_gap_seconds": 0.0578830000013113,
+        "median_window_seconds": 0.03418800001963973,
+        "median_gap_seconds": 0.034197499859146774,
+        "all_windows_and_gaps_under_0_1": true,
+        "unique_pixel_hashes": 1459,
+        "timestamps": "Decimal strings from xi.clock monotonic nanosecond clock; avoids control JSON numeric rounding.",
+        "timing_valid": true
+      },
+      "actions": [
+        {
+          "at": "1262693.161166000",
+          "relative_seconds": 40.91292000003159,
+          "sequence": 260,
+          "actor": 10,
+          "target": 10,
+          "category": 9,
+          "command": 1953063267,
+          "command_fourcc": "cait",
+          "animation": 0,
+          "first_value": 4112,
+          "message": 28
+        },
+        {
+          "at": "1262694.018064000",
+          "relative_seconds": 41.76981800002977,
+          "sequence": 262,
+          "actor": 10,
+          "target": 10,
+          "category": 5,
+          "command": 4112,
+          "command_fourcc": "\u0010\u0010\u0000\u0000",
+          "animation": 30,
+          "first_value": 0,
+          "message": 0
+        }
+      ]
+    },
+    {
+      "capture": "remote-pie",
+      "resolution": {
+        "frames": 1892,
+        "success": true,
+        "serials_strictly_incrementing": true,
+        "max_window_seconds": 0.0559600000269711,
+        "max_gap_seconds": 0.055967000080272555,
+        "median_window_seconds": 0.034162000054493546,
+        "median_gap_seconds": 0.03417100012302399,
+        "all_windows_and_gaps_under_0_1": true,
+        "unique_pixel_hashes": 1892,
+        "timestamps": "Decimal strings from xi.clock monotonic nanosecond clock; avoids control JSON numeric rounding.",
+        "timing_valid": true
+      },
+      "actions": [
+        {
+          "at": "1262771.988996000",
+          "relative_seconds": 55.73181300004944,
+          "sequence": 454,
+          "actor": 10,
+          "target": 10,
+          "category": 9,
+          "command": 1953063267,
+          "command_fourcc": "cait",
+          "animation": 0,
+          "first_value": 4413,
+          "message": 28
+        },
+        {
+          "at": "1262773.220708000",
+          "relative_seconds": 56.96352500002831,
+          "sequence": 457,
+          "actor": 10,
+          "target": 10,
+          "category": 5,
+          "command": 4413,
+          "command_fourcc": "=\u0011\u0000\u0000",
+          "animation": 26,
+          "first_value": 0,
+          "message": 0
+        }
+      ]
+    },
+    {
+      "capture": "own-potion",
+      "resolution": {
+        "frames": 286,
+        "success": true,
+        "serials_strictly_incrementing": true,
+        "max_window_seconds": 0.0354220001026988,
+        "max_gap_seconds": 0.03543000016361475,
+        "median_window_seconds": 0.034133999957703054,
+        "median_gap_seconds": 0.03414299990981817,
+        "all_windows_and_gaps_under_0_1": true,
+        "unique_pixel_hashes": 286,
+        "timestamps": "Decimal strings from xi.clock monotonic nanosecond clock; avoids control JSON numeric rounding.",
+        "timing_valid": true
+      },
+      "actions": [
+        {
+          "at": "1262918.162477000",
+          "relative_seconds": 0.7492299999576062,
+          "sequence": 806,
+          "actor": 7,
+          "target": 7,
+          "category": 9,
+          "command": 1953063267,
+          "command_fourcc": "cait",
+          "animation": 0,
+          "first_value": 4112,
+          "message": 28
+        },
+        {
+          "at": "1262919.423274000",
+          "relative_seconds": 2.010026999982074,
+          "sequence": 809,
+          "actor": 7,
+          "target": 7,
+          "category": 5,
+          "command": 4112,
+          "command_fourcc": "\u0010\u0010\u0000\u0000",
+          "animation": 30,
+          "first_value": 0,
+          "message": 0
+        }
+      ]
+    },
+    {
+      "capture": "own-pie",
+      "resolution": {
+        "frames": 285,
+        "success": true,
+        "serials_strictly_incrementing": true,
+        "max_window_seconds": 0.03528099996037781,
+        "max_gap_seconds": 0.035288000013679266,
+        "median_window_seconds": 0.03414599993266165,
+        "median_gap_seconds": 0.034157499903813004,
+        "all_windows_and_gaps_under_0_1": true,
+        "unique_pixel_hashes": 285,
+        "timestamps": "Decimal strings from xi.clock monotonic nanosecond clock; avoids control JSON numeric rounding.",
+        "timing_valid": true
+      },
+      "actions": [
+        {
+          "at": "1263006.964836000",
+          "relative_seconds": 0.7177019999362528,
+          "sequence": 1022,
+          "actor": 7,
+          "target": 7,
+          "category": 9,
+          "command": 1953063267,
+          "command_fourcc": "cait",
+          "animation": 0,
+          "first_value": 4413,
+          "message": 28
+        },
+        {
+          "at": "1263008.195830000",
+          "relative_seconds": 1.9486960000358522,
+          "sequence": 1025,
+          "actor": 7,
+          "target": 7,
+          "category": 5,
+          "command": 4413,
+          "command_fourcc": "=\u0011\u0000\u0000",
+          "animation": 26,
+          "first_value": 0,
+          "message": 0
+        }
+      ]
+    }
+  ],
+  "sampled_own_potion_finish_offsets_seconds": {
+    "still_bent": 0.038,
+    "first_observed_torso_head_recovery": 0.107,
+    "upright_samples": [
+      0.209,
+      0.242
+    ],
+    "hand_raising": 0.516,
+    "hand_above_forehead": 0.688,
+    "central_purple_absent": 1.202,
+    "central_purple_visible": 1.305,
+    "central_purple_bright": 1.405,
+    "scope": "Sampled visible states, not complete onset bounds. Request/completion intervals remain in raw trace."
+  },
+  "acceptance": "No matching claim. Root owns independent Kuluu receipt-relative phase comparison and interruption acceptance.",
+  "cleanup": "Live session remains owned for coordinated ranged work; exact full31 guarded restoration is still required.",
+  "kuluu_candidate": {
+    "at": "2026-11-15T14:51:37.490001+00:00",
+    "binary": "ea36607b086e8c599dfb0c934f4eaa736a2b88671bad9626ab872bbc47d624bb",
+    "source": "f47e4b10b6fe5d413c227bb40816bb2149e762545427a652d7b00a6992b9a82b",
+    "item_checkpoint": "b97162c0"
+  },
+  "full_frame_pie_tail": {
+    "landmark": "last particle tail clears",
+    "reason_class": "undecided",
+    "inspection": "Native1280x720 full frames plus expanded field including space above/lateral to both actors. Color candidate masks only guided inspection; they are not the measurement authority.",
+    "tolerance_seconds": 0.2,
+    "captures": [
+      {
+        "capture": "own-pie",
+        "finish_at": "1263008.195830000",
+        "last_positive_frame": 226,
+        "first_clear_frame": 227,
+        "finish_relative_transition_envelope_seconds": [
+          5.740109,
+          5.808511
+        ],
+        "frames": [
+          {
+            "label": "last_positive",
+            "ordinal": 226,
+            "request_at": "1263013.935939000",
+            "complete_at": "1263013.970034000",
+            "serial": 3958,
+            "png": "0226.png",
+            "png_sha256": "4ddbd664fb6198dd1505634525c3c734b729e868aec74632b2b0016909cd9e19",
+            "raw_sha256": "2249fb884b67701b8c742ff426df2f533d09017a9fbfa270f20896a7efa8e08e",
+            "rgb_exact": true
+          },
+          {
+            "label": "first_clear",
+            "ordinal": 227,
+            "request_at": "1263013.970042000",
+            "complete_at": "1263014.004341000",
+            "serial": 3959,
+            "png": "0227.png",
+            "png_sha256": "2888e1406513108e91f6aa6701f1d0191d0a3da75008c0312e2b89fd8aa6806a",
+            "raw_sha256": "f1dd6a432ea78d3803f956233320644c3ca90ec3ef081c60359df422d87a3dcf",
+            "rgb_exact": true
+          }
+        ],
+        "later_clear_validation": "Whole-frame subsequent samples through Finish+7.3s inspected; no return of item tail."
+      },
+      {
+        "capture": "remote-pie",
+        "finish_at": "1262773.220708000",
+        "last_positive_frame": 1837,
+        "first_clear_frame": 1838,
+        "finish_relative_transition_envelope_seconds": [
+          5.886572,
+          5.954365
+        ],
+        "frames": [
+          {
+            "label": "last_positive",
+            "ordinal": 1837,
+            "request_at": "1262779.107280000",
+            "complete_at": "1262779.141042000",
+            "serial": 3391,
+            "png": "1837.png",
+            "png_sha256": "cec49a590df219db2f95d79dd67b59fb125ab4a20d05c76364f56b881956e32d",
+            "raw_sha256": "16515c01ebba3004521594c0506980c3260e70410d1584f3a2001b1604594456",
+            "rgb_exact": true
+          },
+          {
+            "label": "first_clear",
+            "ordinal": 1838,
+            "request_at": "1262779.141051000",
+            "complete_at": "1262779.175073000",
+            "serial": 3392,
+            "png": "1838.png",
+            "png_sha256": "665c91bab06ba8e11352904b12814cd703b036639f3cd0072e0ebfc4546e3c21",
+            "raw_sha256": "f79b0b154899eef70730cb8ed578a3a0299cc7f50da2924e5d5e25f0a782816a",
+            "rgb_exact": true
+          }
+        ],
+        "later_clear_validation": "Whole-frame subsequent samples through Finish+7.3s inspected; no return of item tail."
+      }
+    ],
+    "older_interval_preserved": {
+      "source": "docs/item-use-precision-observations.json",
+      "anchor": "Finish",
+      "seconds": [
+        5.886612,
+        5.98815
+      ],
+      "scope": "Original conservative crop-inspection interval remains unchanged. New full-frame observations are separate instances/scenarios under the same pinned executable.",
+      "comparison": "Fresh OTHER interval overlaps the older interval. Fresh own interval is earlier. No pooled average or replacement interval is claimed."
+    },
+    "within_reference_variation": {
+      "fresh_other_minus_own_interval_midpoints_seconds": 0.1461585,
+      "possible_difference_from_capture_bounds_seconds": [
+        0.078061,
+        0.214256
+      ],
+      "cause": "Undecided. Perspective, pixel visibility and instance variation are not separately established.",
+      "acceptance": "No matched claim or tolerance relaxation."
+    }
+  }
+}
