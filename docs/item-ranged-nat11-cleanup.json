@@ -1,0 +1,59 @@
+{
+  "scope": "Nat11 Kuluu cleanup only; item fidelity and fullgamepad acceptance remainopen.",
+  "beads": [
+    "kuluu-next-f6s0.38.2",
+    "kuluu-next-lg9.13",
+    "kuluu-next-8mlk.14"
+  ],
+  "binary_sha256": "f8db05645163395ee5e6cab76f5b4ba9ecddc4f29d4a7215d4a5b3faccb64fc7",
+  "source_digest": "3c37f82eea04953a1fc28c749e5883d584190f0726c64eb68d7105f68246a3ce",
+  "normal_exit_code": 0,
+  "pid55008_absent": true,
+  "account1007_offline": true,
+  "all31_byte_exact": true,
+  "before_restored_sha256": "b51d2d6d57a26c2007a2d5fc32f102b49709d94eeec96d6dbc5cb7b98b230d59",
+  "guarded_reviewed_operations": 14,
+  "operations": {
+    "char_recast_update": 9,
+    "chars_update": 1,
+    "char_history_update": 1,
+    "char_inventory_replace_added_Potion_with_original_Pie": 1,
+    "char_inventory_insert_original_Potion": 1,
+    "char_effects_delete_Food251": 1
+  },
+  "permission_values_unchanged": {
+    "gmlevel": 5
+  },
+  "item_fixture": {
+    "initial_Potion4112": 1,
+    "initial_Pie4413": 1,
+    "added_Potion4112": 1,
+    "consumed_Potion4112": 1,
+    "consumed_Pie4413": 1,
+    "interrupted_Potion_consumed": 0,
+    "items_used_before": 4,
+    "items_used_after": 7,
+    "items_used_restored": 4
+  },
+  "input_cleanup": "Worker closed all peers and stopped autorun. Two16second-separated poses matched. Root sent reset and W-up, then normalshutdown. Synthetic device lifetime ended with process.",
+  "foreign_artifact": "Existing screenshot-0.png retained its priorNov14mtime,size4186536; rightshoulder toast didnot establish successful filepublication.",
+  "leases_released": [
+    "account:svnat1111",
+    "key-drive-port:9631",
+    "relay-port:9632",
+    "agent-socket:/tmp/ranged-dd85.sock"
+  ],
+  "build_lease": "Retained for next prepared codeverification; no liveclient remains.",
+  "evidence_sha256": {
+    "artifacts/ranged-dd85/nat11/identity.json": "4e6432010ed6e834a056c703a1202e5298afb206170f00abf128fca18fc8418c",
+    "artifacts/ranged-dd85/nat11/cleanup.json": "80062c51a08b30ebef45a39b20628cb42ef1b8d297e23994307bdbdd710c05bc",
+    "artifacts/ranged-dd85/nat11-restore/before.json": "b51d2d6d57a26c2007a2d5fc32f102b49709d94eeec96d6dbc5cb7b98b230d59",
+    "artifacts/ranged-dd85/nat11-restore/after.json": "1567a6997ed4ed5739a6e3b447755a606cc52e72a8947fe36144f96f481183ad",
+    "artifacts/ranged-dd85/nat11-restore/review.json": "cf0675213c3ceb7d9bd32eaeb3b814ab8cd5ff79c573d312eb6738359a7ce260",
+    "artifacts/ranged-dd85/nat11-restore/restored.json": "b51d2d6d57a26c2007a2d5fc32f102b49709d94eeec96d6dbc5cb7b98b230d59",
+    "artifacts/ranged-dd85/nat11-restore/restoration.json": "2992a2340c2b9c0cdd544a24e5baa9de11b583ee0c498c761c8832f15de63f38",
+    "artifacts/ranged-dd85/nat11-restore/additions.jsonl": "d5b0bb6f8bca36749c702cc6a81f5c55b270ace9f4cb9d6f8ee214421946f193",
+    "artifacts/ranged-dd85/nat11/item-interrupt-result.json": "4194db1b438c3c966a6fa3152954202852d279267c30862e7878a49b958011ac",
+    "artifacts/ranged-dd85/nat11/pad-partial-observations.json": "9cd5ad2ca8c49450f198e8d8115155733340fcf859d8a013b904047ef7c06772"
+  }
+}
