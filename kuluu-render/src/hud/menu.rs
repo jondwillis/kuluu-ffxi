@@ -280,6 +280,9 @@ pub struct DynamicMenu {
     /// The Key Items window plugin draws the key-item lists, so the general
     /// pane keeps the Commands column behind them.
     pub(crate) key_item_window: bool,
+    /// The Config page presenter is installed, so category rows with a page
+    /// open it.
+    pub(crate) config_pages: bool,
     /// The install's name for the last Status row
     /// ([`super::status_text::StatusTextPlugin`] sets it).
     pub(crate) status_alter_ego_row: super::status_text::AlterEgoRow,
@@ -293,6 +296,14 @@ impl DynamicMenu {
         self.provider
             .as_ref()
             .filter(|projection| projection.key.route == route && projection.key.page == page)
+    }
+
+    /// The page a Config category row opens. `None` without the page
+    /// presenter, where the row stays inert.
+    pub fn config_page_for(&self, label: &str) -> Option<super::config_page::ConfigPageId> {
+        self.config_pages
+            .then(|| super::config_page::ConfigPageId::for_category(label))
+            .flatten()
     }
 
     /// Installed ownership survives an unavailable root projection.
@@ -729,6 +740,8 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Provided { .. } => &[],
         MenuKind::Root => ROOT_ENTRIES,
         MenuKind::Config => &[],
+        // The page's own cursor model owns its rows (hud::config_page).
+        MenuKind::ConfigPage(_) => &[],
         MenuKind::Controls => CONTROLS_ENTRIES,
         MenuKind::Debug => DEBUG_ENTRIES,
         MenuKind::Graphics => &[],
@@ -784,6 +797,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::Provided { route, .. } => route.root_label(),
         MenuKind::Root => "Commands",
         MenuKind::Config => "Config",
+        MenuKind::ConfigPage(page) => page.page().category,
         MenuKind::Controls => "Controls",
         MenuKind::Debug => "Debug",
         MenuKind::Graphics => "Graphics",
@@ -862,6 +876,7 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
             | MenuKind::TreasurePool
             | MenuKind::Map
             | MenuKind::Currencies { .. }
+            | MenuKind::ConfigPage(_)
             | MenuKind::MacroEditor { .. }
             | MenuKind::MacroEdit { .. }
     )
@@ -1660,9 +1675,24 @@ fn retained_currency_status(stack: &MenuStack) -> Option<PaneView> {
     })
 }
 
+/// A Config page keeps its category list drawn, with the cursor on the row
+/// that opened it.
+fn retained_config_categories(stack: &MenuStack) -> Option<PaneView> {
+    if !matches!(stack.current()?.kind, MenuKind::ConfigPage(_)) {
+        return None;
+    }
+    let level = &stack.levels[stack.levels.len().checked_sub(2)?];
+    (level.kind == MenuKind::ConfigCategories).then_some(PaneView {
+        kind: level.kind,
+        cursor: level.cursor,
+    })
+}
+
 /// The retained backdrop never receives input intended for its child.
 fn read_only_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
-    retained_currency_status(stack).or_else(|| retained_root_backdrop(stack, dynamic))
+    retained_currency_status(stack)
+        .or_else(|| retained_config_categories(stack))
+        .or_else(|| retained_root_backdrop(stack, dynamic))
 }
 
 fn rendered_generic_view(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {

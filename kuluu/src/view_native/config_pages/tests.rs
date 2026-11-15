@@ -1,0 +1,213 @@
+use bevy::input::keyboard::Key;
+use kuluu_render::hud::config_page::ConfigPageId;
+use kuluu_render::input_mode::{MenuKind, MenuStack};
+
+use super::*;
+use crate::config_store::ConfigStore;
+use crate::view_native::gamepad_input::PadKeyEvent;
+
+fn app() -> App {
+    let mut app = App::new();
+    app.add_message::<KeyboardInput>()
+        .add_message::<PadKeyEvent>()
+        .add_message::<ConfigFieldEdited>()
+        .add_message::<OptionSwitchSet>()
+        .init_resource::<Bindings>()
+        .init_resource::<ConfigPageCursors>()
+        .init_resource::<ConfigFieldValues>()
+        .init_resource::<WorldKeyClaims>()
+        .init_resource::<ClientOptions>()
+        .init_resource::<AudioMuteState>()
+        .init_resource::<SceneState>()
+        .init_resource::<ButtonInput<KeyCode>>()
+        .init_resource::<Time>()
+        .insert_resource(ConfigStoreRes::new(None))
+        .add_systems(
+            Update,
+            (
+                config_page_input_system,
+                apply_config_edits,
+                sync_config_store,
+                publish_config_values,
+            )
+                .chain(),
+        );
+    let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+    stack.push(MenuKind::ConfigPage(ConfigPageId::Gameplay));
+    app.insert_resource(InputMode::Menu(stack));
+    app
+}
+
+fn key_code(key: &Key) -> KeyCode {
+    match key {
+        Key::ArrowLeft => KeyCode::ArrowLeft,
+        Key::ArrowRight => KeyCode::ArrowRight,
+        Key::ArrowUp => KeyCode::ArrowUp,
+        Key::ArrowDown => KeyCode::ArrowDown,
+        Key::Escape => KeyCode::Escape,
+        _ => KeyCode::Enter,
+    }
+}
+
+fn send(app: &mut App, key: &Key, repeat: bool) {
+    app.world_mut()
+        .resource_mut::<Messages<KeyboardInput>>()
+        .write(KeyboardInput {
+            key_code: key_code(key),
+            logical_key: key.clone(),
+            state: ButtonState::Pressed,
+            text: None,
+            repeat,
+            window: Entity::PLACEHOLDER,
+        });
+}
+
+fn press(app: &mut App, keys: &[Key]) {
+    for key in keys {
+        send(app, key, false);
+    }
+    app.update();
+}
+
+fn music(app: &App) -> u16 {
+    app.world()
+        .resource::<ConfigFieldValues>()
+        .get(ConfigKey::MusicVolume)
+}
+
+#[test]
+fn a_held_key_steps_a_grabbed_slider_at_the_reference_rate() {
+    let mut app = app();
+    press(&mut app, &[Key::ArrowDown, Key::ArrowDown, Key::Enter]);
+    app.world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .press(KeyCode::ArrowLeft);
+    send(&mut app, &Key::ArrowLeft, false);
+    app.update();
+    assert_eq!(music(&app), 99, "the press steps once at once");
+    // Hold for 1 s in 50 ms frames. System repeats are ignored.
+    for _ in 0..20 {
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_millis(50));
+        send(&mut app, &Key::ArrowLeft, true);
+        app.update();
+    }
+    let stepped = 100 - music(&app);
+    assert!((11..=13).contains(&stepped), "{stepped} steps in 1 s");
+    app.world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .release(KeyCode::ArrowLeft);
+    app.world_mut()
+        .resource_mut::<Time>()
+        .advance_by(Duration::from_millis(500));
+    app.update();
+    assert_eq!(100 - music(&app), stepped, "release stops the steps");
+}
+
+fn switch_sets(app: &mut App) -> Vec<OptionSwitchSet> {
+    let messages = app.world().resource::<Messages<OptionSwitchSet>>();
+    messages.get_cursor().read(messages).copied().collect()
+}
+
+#[test]
+fn auto_target_off_goes_to_the_option_owner_silently() {
+    let mut app = app();
+    press(&mut app, &[Key::ArrowRight, Key::Enter]);
+    assert_eq!(
+        switch_sets(&mut app),
+        [OptionSwitchSet {
+            switch: Switch::AutoTarget,
+            value: false
+        }]
+    );
+}
+
+#[test]
+fn a_grabbed_music_slider_sets_the_music_gain_and_shows_it() {
+    let mut app = app();
+    // Down twice to Music Volume, grab, three steps down.
+    press(
+        &mut app,
+        &[
+            Key::ArrowDown,
+            Key::ArrowDown,
+            Key::Enter,
+            Key::ArrowLeft,
+            Key::ArrowLeft,
+            Key::ArrowLeft,
+        ],
+    );
+    let audio = *app.world().resource::<AudioMuteState>();
+    assert!((audio.music - 0.97).abs() < 1e-6, "{audio:?}");
+    assert_eq!(audio.effects, 1.0);
+    assert_eq!(
+        app.world()
+            .resource::<ConfigFieldValues>()
+            .get(ConfigKey::MusicVolume),
+        97
+    );
+}
+
+#[test]
+fn escape_releases_the_grab_then_returns_to_the_category_row() {
+    let mut app = app();
+    press(&mut app, &[Key::ArrowDown, Key::Enter, Key::Escape]);
+    assert!(matches!(
+        app.world().resource::<InputMode>(),
+        InputMode::Menu(stack) if matches!(stack.current().unwrap().kind, MenuKind::ConfigPage(_))
+    ));
+    press(&mut app, &[Key::Escape]);
+    let mode = app.world().resource::<InputMode>();
+    let InputMode::Menu(stack) = mode else {
+        panic!("{mode:?}");
+    };
+    assert_eq!(stack.current().unwrap().kind, MenuKind::ConfigCategories);
+    // The page keeps its cursor for the next visit.
+    let cursor = app
+        .world()
+        .resource::<ConfigPageCursors>()
+        .get(ConfigPageId::Gameplay);
+    assert_eq!((cursor.field, cursor.grabbed), (1, false));
+}
+
+#[test]
+fn unowned_fields_are_kept_per_character_across_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("client-config.json");
+    let run = |keys: &[Key]| {
+        let mut app = app();
+        app.insert_resource(ConfigStoreRes::new(Some(ConfigStore::new(&path))));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(17);
+        app.update();
+        press(&mut app, keys);
+        app.update();
+        app.world()
+            .resource::<ConfigFieldValues>()
+            .get(ConfigKey::InventorySort)
+    };
+    // Up wraps to Type, Up again to Sort; Enter applies ON.
+    assert_eq!(run(&[Key::ArrowUp, Key::ArrowUp, Key::Enter]), 1);
+    assert_eq!(run(&[]), 1, "the next session restores Sort ON");
+    let saved = ConfigStore::new(&path).load_for(18).unwrap();
+    assert!(saved.is_empty(), "another character keeps its own values");
+}
+
+#[test]
+fn stored_values_outside_a_field_are_dropped() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("client-config.json");
+    std::fs::write(
+        &path,
+        r#"{"version":1,"chars":{"5":{"inventory_sort_type":9,"gamma_red":30,"unknown":1}}}"#,
+    )
+    .unwrap();
+    let saved = ConfigStore::new(&path).load_for(5).unwrap();
+    assert_eq!(
+        saved.into_iter().collect::<Vec<_>>(),
+        [(ConfigKey::GammaRed, 30)]
+    );
+}

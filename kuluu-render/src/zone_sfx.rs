@@ -349,7 +349,7 @@ fn update_zone_sfx(
         let gain = if mute.sfx {
             0.0
         } else {
-            sfx_attenuation_calc3d(eye, origin, em.near, em.far, vertical_weight)
+            sfx_attenuation_calc3d(eye, origin, em.near, em.far, vertical_weight) * mute.sfx_gain()
         };
 
         if em.loops {

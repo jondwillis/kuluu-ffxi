@@ -370,6 +370,10 @@ pub enum MenuKind {
 
     Config,
 
+    /// A Config page opened from its category row. The categories stay drawn
+    /// beside it as a read-only backdrop.
+    ConfigPage(crate::hud::config_page::ConfigPageId),
+
     Controls,
 
     Debug,

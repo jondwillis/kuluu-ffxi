@@ -236,6 +236,16 @@ pub struct AudioMuteState {
     /// full volume instead of silent.
     #[serde(default = "default_master_volume")]
     pub master: f32,
+
+    /// Config > Gameplay Music Volume, 0.0..=1.0, applied under `master`.
+    /// The level-to-gain curve is unobserved; the gain is linear in the level.
+    #[serde(default = "default_master_volume")]
+    pub music: f32,
+
+    /// Config > Gameplay Sound Effects Volume, 0.0..=1.0, applied under
+    /// `master` to sound effects and the zone's sounds.
+    #[serde(default = "default_master_volume")]
+    pub effects: f32,
 }
 
 impl Default for AudioMuteState {
@@ -246,6 +256,8 @@ impl Default for AudioMuteState {
             bgm: false,
             sfx: false,
             master: default_master_volume(),
+            music: default_master_volume(),
+            effects: default_master_volume(),
         }
     }
 }
@@ -262,6 +274,20 @@ impl AudioMuteState {
     /// Master volume as an integer 0..=100 for menu display.
     pub fn master_pct(&self) -> i32 {
         (self.master * 100.0).round().clamp(0.0, 100.0) as i32
+    }
+
+    /// Gain of the music: silent while muted.
+    pub fn bgm_gain(&self) -> f32 {
+        if self.bgm {
+            0.0
+        } else {
+            self.master * self.music
+        }
+    }
+
+    /// Gain of sound effects. Callers skip effects while `sfx` mutes them.
+    pub fn sfx_gain(&self) -> f32 {
+        self.master * self.effects
     }
 
     /// Nudge master volume by `delta` steps of [`VOLUME_STEP`] percent,
@@ -875,7 +901,7 @@ pub fn play_sfx_system(
         listener_camera.iter().next().map(|xf| xf.translation()),
     );
     for ev in events.read() {
-        let volume = sfx_mix_volume(ev, listener_pos) * mute.master;
+        let volume = sfx_mix_volume(ev, listener_pos) * mute.sfx_gain();
         if volume <= 0.0 {
             continue;
         }
@@ -1109,6 +1135,8 @@ pub struct AudioFade {
     pub t: f32,
     pub duration: f32,
     pub despawn_on_end: bool,
+    /// The fade scales with the effects gain, not the music gain.
+    pub effect: bool,
 }
 
 impl AudioFade {
@@ -1119,6 +1147,7 @@ impl AudioFade {
             t: 0.0,
             duration,
             despawn_on_end: false,
+            effect: false,
         }
     }
     fn fade_out(duration: f32) -> Self {
@@ -1128,6 +1157,13 @@ impl AudioFade {
             t: 0.0,
             duration,
             despawn_on_end: true,
+            effect: false,
+        }
+    }
+    fn on_effects(self) -> Self {
+        Self {
+            effect: true,
+            ..self
         }
     }
 }
@@ -1159,7 +1195,7 @@ pub fn observe_zone_ambient_bed(
 
     if let Some(e) = bed.entity.take() {
         if let Ok(mut ent) = commands.get_entity(e) {
-            ent.insert(AudioFade::fade_out(WEATHER_FADE_SECS));
+            ent.insert(AudioFade::fade_out(WEATHER_FADE_SECS).on_effects());
         }
     }
 
@@ -1177,7 +1213,7 @@ pub fn observe_zone_ambient_bed(
                 InGameEntity,
                 AudioPlayer(handle),
                 PlaybackSettings::ONCE.with_volume(bevy::audio::Volume::Linear(0.0)),
-                AudioFade::fade_in(WEATHER_FADE_SECS),
+                AudioFade::fade_in(WEATHER_FADE_SECS).on_effects(),
             ))
             .id(),
     );
@@ -1197,15 +1233,18 @@ pub fn tick_audio_fades(
     mut q: Query<(Entity, &mut AudioFade, Option<&mut bevy::audio::AudioSink>)>,
     mut commands: Commands,
 ) {
-    // BGM fades are the only thing carrying AudioFade today. Master volume (and
-    // the bgm mute) scale the fade curve so a fade-in lands on the user's chosen
-    // level, not a hard 1.0.
-    let master = if mute.bgm { 0.0 } else { mute.master };
+    // The channel's gain scales the fade curve so a fade-in lands on the
+    // user's chosen level, not a hard 1.0.
     let dt = time.delta_secs();
     for (entity, mut fade, sink) in q.iter_mut() {
         fade.t += dt;
         let t = (fade.t / fade.duration).clamp(0.0, 1.0);
-        let vol = (fade.from + (fade.to - fade.from) * t) * master;
+        let gain = if fade.effect {
+            mute.sfx_gain()
+        } else {
+            mute.bgm_gain()
+        };
+        let vol = (fade.from + (fade.to - fade.from) * t) * gain;
         if let Some(mut s) = sink {
             s.set_volume(bevy::audio::Volume::Linear(vol));
         }
@@ -1219,30 +1258,32 @@ pub fn tick_audio_fades(
     }
 }
 
-/// Live-apply master volume (and bgm mute) to the currently playing BGM sink
-/// when [`AudioMuteState`] changes. The fade tick owns volume while a fade is
-/// active; once the fade component is gone the steady sink is untouched by
-/// anything else, so this is what makes a mid-song volume change audible
-/// immediately instead of only after the next track swap.
+/// Live-apply the music gain to the playing BGM sink, and the effects gain
+/// to the zone ambient bed, when [`AudioMuteState`] changes. The fade tick
+/// owns a sink's volume while its fade is active; once the fade component is
+/// gone nothing else touches the steady sink, so this is what makes a volume
+/// change audible at once instead of only after the next track or bed swap.
 pub fn apply_master_volume_on_change(
     mute: Res<AudioMuteState>,
     slots: Res<BgmSlots>,
+    bed: Option<Res<ZoneAmbientBed>>,
     fades: Query<(), With<AudioFade>>,
     mut sinks: Query<&mut bevy::audio::AudioSink>,
 ) {
     if !mute.is_changed() {
         return;
     }
-    let Some(e) = slots.active_entity else {
-        return;
-    };
-    // A fade is mid-flight on this entity — let tick_audio_fades drive it.
-    if fades.get(e).is_ok() {
-        return;
-    }
-    if let Ok(mut sink) = sinks.get_mut(e) {
-        let vol = if mute.bgm { 0.0 } else { mute.master };
-        sink.set_volume(bevy::audio::Volume::Linear(vol));
+    let steady = [
+        (slots.active_entity, mute.bgm_gain()),
+        (bed.and_then(|bed| bed.entity), mute.sfx_gain()),
+    ];
+    for (entity, gain) in steady {
+        let Some(e) = entity.filter(|e| fades.get(*e).is_err()) else {
+            continue;
+        };
+        if let Ok(mut sink) = sinks.get_mut(e) {
+            sink.set_volume(bevy::audio::Volume::Linear(gain));
+        }
     }
 }
 

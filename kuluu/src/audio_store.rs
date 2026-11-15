@@ -88,6 +88,16 @@ fn parse_audio_state(bytes: &[u8]) -> Result<AudioMuteState> {
     {
         state.master = master.clamp(0.0, 1.0);
     }
+    for (key, slot) in [("music", &mut state.music), ("effects", &mut state.effects)] {
+        if let Some(gain) = v
+            .get(key)
+            .and_then(|x| x.as_f64())
+            .map(|m| m as f32)
+            .filter(|m| m.is_finite())
+        {
+            *slot = gain.clamp(0.0, 1.0);
+        }
+    }
     Ok(state)
 }
 
