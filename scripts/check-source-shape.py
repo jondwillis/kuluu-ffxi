@@ -177,9 +177,22 @@ METRICS = {
 
 def tracked_sources(root):
     out = subprocess.run(
-        ["git", "ls-files", "-z", "*.rs"], cwd=root, check=True, capture_output=True, text=True
+        [
+            "git",
+            "ls-files",
+            "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            "--",
+            "*.rs",
+        ],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout
-    for path in sorted(filter(None, out.split("\0"))):
+    for path in sorted(set(filter(None, out.split("\0")))):
         top = path.split("/", 1)[0]
         if path.startswith(EXCLUDED) or top.startswith(EXCLUDED_PREFIX):
             continue

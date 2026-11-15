@@ -49,6 +49,36 @@ class Ratchet(unittest.TestCase):
         self.assertEqual(self.run_check(), 1)
         self.assertTrue(any("functions_over_300_lines" in r and "kuluu/src/long.rs" in r for r in rises))
 
+    def test_untracked_source_is_counted_before_staging(self):
+        self.assertEqual(self.run_check("--update"), 0)
+        (self.root / "kuluu/src/new.rs").write_text("pub fn b() { let _ = Val::Px(2.0); }\n")
+        rises, _ = shape.compare(json.loads(self.baseline.read_text()), shape.measure(self.root))
+        self.assertEqual(self.run_check(), 1)
+        self.assertTrue(any("val_px_lines" in r and "kuluu/src/new.rs" in r for r in rises))
+
+    def test_tracked_source_is_counted_once(self):
+        sources = list(shape.tracked_sources(self.root))
+        self.assertEqual(sources.count(("kuluu/src/ui.rs", "kuluu")), 1)
+        self.assertEqual(shape.measure(self.root)["val_px_lines"]["files"]["kuluu/src/ui.rs"], 1)
+
+    def test_ignored_and_excluded_sources_are_omitted(self):
+        (self.root / ".gitignore").write_text("kuluu/src/ignored.rs\n")
+        excluded = (
+            "kuluu/src/ignored.rs",
+            "vendor/copied.rs",
+            "artifacts/generated.rs",
+            "build/generated.rs",
+            "target-cache/src/generated.rs",
+            "reference/fixture/src/generated.rs",
+        )
+        for path in excluded:
+            file = self.root / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("pub fn b() { let _ = Val::Px(2.0); }\n")
+        subprocess.run(["git", "check-ignore", "-q", excluded[0]], cwd=self.root, check=True)
+        sources = {path for path, _ in shape.tracked_sources(self.root)}
+        self.assertTrue(sources.isdisjoint(excluded))
+
     def test_fall_passes(self):
         self.assertEqual(self.run_check("--update"), 0)
         (self.root / "kuluu/src/ui.rs").write_text("pub fn a() {}\n")
