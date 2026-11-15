@@ -673,7 +673,21 @@
     "changed_entries": 1,
     "first_changed_index": 11349
    }
-  ]
+  ],
+  "index_checks": {
+   "bead": "kuluu-next-g7j8.13",
+   "tail_trimmed_zones": "50, 72, 100, 126, 130, 153, 239, 245: 10 entries removed after the last index, at most 2 in-place edits; earlier indexes unchanged. Event DATs of 72, 130 and 153 are unchanged.",
+   "reindexed_zones": "230, 231, 234, 235, 237, 241, 243: event DATs changed with the dialog tables.",
+   "zone230_pins": {
+    "keyitem_obtained": 6442,
+    "event503_coupon_line": 7747,
+    "same_on": [
+     "retail-2026-10",
+     "retail-2026-11"
+    ]
+   },
+   "client_side_index_tables": "none; runtime dialog reads indexes from event scripts and server messages (ffxi-event runner)."
+  }
  },
  "menu_text_tables": {
   "note": "Entry-by-entry compare of the menu text tables Kuluu reads (kuluu-next-g7j8.12).",
