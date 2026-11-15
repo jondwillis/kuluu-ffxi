@@ -406,5 +406,112 @@
     ],
     "cleanup": "Owned nat4, nat5 and nat6 exited normally. Captured fixture restoration is recorded separately for each trial.",
     "remaining": "Keep the implementation Bead open. Do not redefine the original tolerance or substitute core height for the visible head gap."
+  },
+  "reference_stability_probe": {
+    "scope": "Pinned executable reference-only Ken burst. No Kuluu paired acceptance or exact cross-client camera equality.",
+    "capture": {
+      "frames": 74,
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "span_seconds": 2.5286510000005364,
+      "max_bracket_seconds": 0.036496999906376004,
+      "strictly_advancing_serials": true,
+      "all_successful": true,
+      "all_rgb_verified_lossless": true,
+      "timestamp_encoding": "Decimal strings from xi.clock; motionlog integer monotonic nanoseconds.",
+      "full_cycle_limit": "2.5 seconds of stationary idle are covered; a complete underlying animation cycle is not qualified."
+    },
+    "motion": {
+      "rows_during_capture": 74,
+      "player_triplet": [
+        -342.0,
+        -10.0041,
+        -154.0
+      ],
+      "six_unnamed_camera_values": [
+        -345.3922,
+        -12.6439,
+        -156.1196,
+        -342.0,
+        -11.1441,
+        -154.0
+      ],
+      "player_and_camera_max_minus_min": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "limit": "Zero differences at four-decimal output precision demonstrate within-trial stability, not exact cross-client pose."
+    },
+    "projection": {
+      "source": "scene done (effects) summary from triggered existing drawlog before burst",
+      "values": [
+        1.08145,
+        1.82292,
+        -1,
+        -1,
+        -0.1,
+        0
+      ],
+      "viewport": [
+        0,
+        0,
+        2560,
+        1440
+      ],
+      "depth": [
+        0,
+        1
+      ],
+      "limit": "Effective scene coefficients only; no full view rotation or head-anchor projection."
+    },
+    "observations": {
+      "Ken_core_bbox_inclusive": [
+        550,
+        370,
+        648,
+        390
+      ],
+      "core_bbox_unchanged_all74": true,
+      "independent_hair_crown_first_row_3pixels": [
+        407
+      ],
+      "isolated_first_pixel_hair_edge": [
+        406,
+        407
+      ],
+      "diagnostic_empty_rows": [
+        16
+      ],
+      "manual_boundary_uncertainty_pixels": 2,
+      "visual": "Inspected12 evenly spaced raw head crops and a nearest-neighbor pixel crop. Hair-crown motion is within one pixel in this observed interval; torso shading/idle changes remain visible.",
+      "animation_descriptor_limit": "AnimationStep changed across75 values; other sampled descriptor values were constant. No named idle-phase semantics or posed-head field is established.",
+      "registration": "Two terrain ROIs, Ken torso and feet all best-register at integer shift(0,0) against oldref6 and between burst first/last. Metric uses only body/terrain edge pixels; exact camera matrices remain unqualified."
+    },
+    "difference": {
+      "candidate_Ken_head_gap_reason_class": "undecided",
+      "conclusion": "This burst corroborates reference gap16 with existing +/-2 boundary uncertainty. It supplies no evidence for multi-pixel reference head drift over2.5s. No font/camera parameter change or tolerance change follows."
+    },
+    "cleanup": {
+      "normal_exit_code": 0,
+      "owned_pid_absent": true,
+      "account_offline": true,
+      "all31_exact": true,
+      "restored_rows": 10,
+      "restored_tables": [
+        "char_recast",
+        "chars"
+      ]
+    },
+    "evidence": "artifacts/nameplate-dd85/alignment-probe-13fb/trial-observations.json",
+    "identity": "Clean4cb22de, executable34e15b01, DLLd809ebe3, effective baseline match. No source or settings enhancement changed."
   }
 }
