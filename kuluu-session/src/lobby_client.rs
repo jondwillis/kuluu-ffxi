@@ -1378,6 +1378,11 @@ mod tests {
         assert_eq!(&buf[0x74..0x7F], b"30220329_2\0");
         assert_eq!(&buf[0x84..0x88], &[0xFF, 0x0F, 0, 0]);
         assert_eq!(&buf[0x88..0x98], &[0u8; 16]);
+        // The reference leaves its own stale memory in the auth-code tail and
+        // in the last version byte; Kuluu sends zeros there
+        // (docs/lobby-login-bytes.md).
+        assert_eq!(&buf[0x68..0x74], &[0u8; 12]);
+        assert_eq!(buf[0x83], 0);
         // LSB reads six bytes at 0x74 and pads; an overlong stamp cannot spill
         // past the 16-byte field.
         let long = build_lobby_login(&lsb_wire(hash), "30220329_2_this_is_too_long", 0);
