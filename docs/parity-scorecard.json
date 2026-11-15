@@ -12146,6 +12146,506 @@
    "bead": "kuluu-next-vtci",
    "evidence": "artifacts/parity-survey-61fc/g3/pairs/sd1_63678.png; ref1/client.log",
    "reason": "Kuluu printed Executing shutdown in 30 seconds. plus the cancel hint and exited after the countdown; the reference unloaded its control addon on /shutdown and the process exited after about 30 s, but its log lines could not be captured (control port closed first). The Shut Down menu row was not exercised."
+  },
+  {
+   "family": "combat",
+   "scenario": "/check on a monster: difficulty and evasion/defence lines",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.26",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/k0-crop.png, artifacts/parity-survey-61fc/g2/pairs/k2-crop.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints two lines ('The Forest Hare seems too weak to be worthwhile.' / 'It seems to have low evasion and defense.'); Kuluu prints one invented line with the level."
+  },
+  {
+   "family": "combat",
+   "scenario": "/check <t> on a monster: <t> resolves to the target",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.16",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/k0-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '...A command error occurred.' for '/check <t>'."
+  },
+  {
+   "family": "combat",
+   "scenario": "Disengage from the engaged command menu: stance, gauge and Target box return",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/m2-crop.png, artifacts/parity-survey-61fc/g2/pairs/m3.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "reason": "Both disengage at once: sheathed idle, gauge gone, Locked tag cleared. Kuluu's row lacks the submenu arrow (filed in kuluu-next-ptu4.7)."
+  },
+  {
+   "family": "combat",
+   "scenario": "/attackoff while engaged: stance, gauge and lock return",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.7",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/d5.png, artifacts/parity-survey-61fc/g2/pairs/d7b-nat.png",
+   "reason_class": "needs-fix",
+   "reason": "Stance and gauge return in both, but Kuluu keeps the Locked tag and orange Target frame after /attackoff."
+  },
+  {
+   "family": "combat",
+   "scenario": "Monster death: fall animation and fade-out of the corpse",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.8",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/dt-ref-sheet.png, artifacts/parity-survey-61fc/g2/pairs/dt-nat-sheet.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Both collapse the hare; the reference corpse lies textured for 4.5 s or more, Kuluu turns it into a white silhouette after about 1 s and removes it before 4 s."
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell interrupted by movement: cast stops with no completion",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.18",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/ic-ref.png, artifacts/parity-survey-61fc/g2/pairs/in-nat.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "reason": "WHM Reraise <me>, S held 1.2-1.5 s: casting pose stops in both and neither prints a completion or an interruption line (this LSB server sends none)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell interrupted by damage",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.18",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-magic.json, artifacts/parity-survey-61fc/g2/nat-chatlog-magic.jsonl",
+   "reason": "Reraise under 600-point hits from Lv 150 mobs: no completion and no interruption line in either client."
+  },
+  {
+   "family": "combat",
+   "scenario": "Recast after an interrupted spell",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.18",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-magic.json",
+   "reason": "Both start the same spell again at once after the interruption."
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipping armour updates the character model for self and observers",
+   "status": "matched",
+   "bead": "kuluu-next-r2sp",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/eq23.png, artifacts/parity-survey-61fc/g2/pairs/eq4-crop.png, artifacts/parity-survey-61fc/g2/pairs/eq6-crop.png",
+   "reason": "'/equip body \"Hume Tunic\"' in each client: own model and the other client's view of that character both show the tunic within about 4 s."
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: member HP and MP values",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.6",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/hp1-crop.png, artifacts/parity-survey-61fc/g2/pairs/hp2-crop.png",
+   "reason": "Same HP and MP numbers and gauge fill for both members; neither shows member TP."
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: HP numeral colour thresholds",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.11",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/th-sheet.png, artifacts/parity-survey-61fc/g2/pairs/hp1-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 75% white, 50% yellow, 25% orange; Kuluu one band lower at each boundary (yellow, orange, red). Mid-band values match."
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: other member name colour",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.10",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/pt1-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws both member names white; Kuluu draws the other member cyan."
+  },
+  {
+   "family": "targeting",
+   "scenario": "F1 selects self",
+   "status": "matched",
+   "bead": "kuluu-next-m3lx",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/f13.png",
+   "reason": "Both target self with the arrow on the own party row."
+  },
+  {
+   "family": "targeting",
+   "scenario": "F2-F6 select party members in list order",
+   "status": "different",
+   "bead": "kuluu-next-n2df.1",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/f2-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "With the other member as leader, reference F2 targets that member; Kuluu F2 targets self (roster index). F3 with no third member: nothing in both."
+  },
+  {
+   "family": "targeting",
+   "scenario": "F9-F11 select alliance members",
+   "status": "unverified",
+   "bead": "kuluu-next-m3lx",
+   "evidence": "artifacts/parity-survey-61fc/g2/notes.md",
+   "reason": "An alliance needs two parties (four characters); not staged in this session. Unblock: lease sv6ref1114/sv6nat1114 plus a fourth account."
+  },
+  {
+   "family": "combat",
+   "scenario": "/checkparam <me>: accuracy, attack, evasion and defence lines",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.26",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/k3-crop.png, artifacts/parity-survey-61fc/g2/pairs/k5-nat-crop.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu rejects '/checkparam <me>' and plain '/checkparam' with a command error; with a name it prints differently worded lines ('Main weapon — Accuracy: 59, Attack: 66.')."
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged idle stance between auto-attack swings",
+   "status": "different",
+   "bead": "kuluu-next-qt5o",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/e5-crop.png, artifacts/parity-survey-61fc/g2/ref1/sw-00.png, artifacts/parity-survey-61fc/g2/nat1/sw-00.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference holds a wide bent-knee battle stance; Kuluu stands upright with straight legs between swings."
+  },
+  {
+   "family": "combat",
+   "scenario": "Auto-attack swing cadence (hit lines per round)",
+   "status": "matched",
+   "bead": "kuluu-next-qt5o",
+   "evidence": "artifacts/parity-survey-61fc/g2/notes.md",
+   "reason": "Rounds are server-timed; both logs show the same hit and miss lines at the same rate for both characters."
+  },
+  {
+   "family": "combat",
+   "scenario": "Capacity point gain line ('<name> gains N capacity points.')",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-cp.json, artifacts/parity-survey-61fc/g2/nat-chatlog-cp.jsonl",
+   "reason": "WAR99 with key item 2544, Lv 125 kill: both 'gains 600 limit points.' and 'gains 379 capacity points.'"
+  },
+  {
+   "family": "combat",
+   "scenario": "Job point earned line ('<name> earns a job point! (Total: N)')",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/jp1-crop.png, artifacts/parity-survey-61fc/g2/ref-chatlog-cp.json",
+   "reason": "'!setcapacitypoints 29800' then a kill: both print 'earns a job point! (Total: 1)' for self and for the other player."
+  },
+  {
+   "family": "combat",
+   "scenario": "EXP chain bonus line ('EXP chain #N!')",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-chain.json, artifacts/parity-survey-61fc/g2/nat-chatlog-chain.jsonl",
+   "reason": "WAR5, two Lv 7 kills about 5 s apart: both 'EXP chain #1!' then '<name> gains 264 experience points.'"
+  },
+  {
+   "family": "combat",
+   "scenario": "Enemy casts a spell: 'starts casting' and 'casts' lines",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-magic.json, artifacts/parity-survey-61fc/g2/nat1/events.jsonl, artifacts/parity-survey-61fc/g2/notes.md",
+   "reason": "Both 'The Carrion Worm starts casting Stone.' then 'The Carrion Worm casts Stone.' / 'Surveythrr takes 0 points of damage.'"
+  },
+  {
+   "family": "combat",
+   "scenario": "Enemy casts a spell: casting effect on the mob",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.10",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/ct-worm.png, artifacts/parity-survey-61fc/g2/ref1/ct-04.png, artifacts/parity-survey-61fc/g2/nat1/ct-06.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws tall cyan streaks rising beside the worm; Kuluu shows only small sparkles at its base in the same 2 s window."
+  },
+  {
+   "family": "combat",
+   "scenario": "Enfeebling spell lands on a monster: effect line",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.9",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-magic.json, artifacts/parity-survey-61fc/g2/nat-chatlog-magic.jsonl, artifacts/parity-survey-61fc/g2/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference 'The Forest Hare is paralyzed.' / 'is weighed down.'; Kuluu 'Forest Hare is Paralysis.' / 'is Weight.' joined to the cast line."
+  },
+  {
+   "family": "combat",
+   "scenario": "Enfeebling spell resisted: resist line",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-magic.json, artifacts/parity-survey-61fc/g2/nat-chatlog-magic.jsonl",
+   "reason": "Both '<caster> casts Gravity.' / 'The Forest Hare resists the spell.'"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gil dropped by a monster: 'obtains N gil' solo",
+   "status": "matched",
+   "bead": "kuluu-next-6asw",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-gil.json, artifacts/parity-survey-61fc/g2/nat-chatlog-gil.jsonl",
+   "reason": "Orcish Grappler kills: both '<name> obtains 3 gil.' after the defeat line; neither shows the other player's gil line."
+  },
+  {
+   "family": "combat",
+   "scenario": "Gil dropped by a monster: 'obtains N gil' in a party",
+   "status": "matched",
+   "bead": "kuluu-next-6asw",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-gil.json, artifacts/parity-survey-61fc/g2/nat-chatlog-gil.jsonl",
+   "reason": "Party kill of an Orcish Fodder by the reference member: each client prints its own '<name> obtains 5 gil.' after the defeat line."
+  },
+  {
+   "family": "combat",
+   "scenario": "Shadow-absorbed line ('1 of <name>'s shadows absorbs the damage and disappears.')",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-shadows.json, artifacts/parity-survey-61fc/g2/nat-chatlog-shadows.jsonl",
+   "reason": "Same text in both for both characters; Kuluu colour is covered by kuluu-next-ynvc."
+  },
+  {
+   "family": "combat",
+   "scenario": "Counter line ('The <mob>'s attack is countered by <name>. The <mob> takes N points of damage.')",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-melee.json, artifacts/parity-survey-61fc/g2/nat-chatlog-melee.jsonl",
+   "reason": "Same text in both, including the server's '1 points'."
+  },
+  {
+   "family": "combat",
+   "scenario": "Parry line ('<name> parries the <mob>'s attack with his weapon.')",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-melee.json, artifacts/parity-survey-61fc/g2/nat-chatlog-melee.jsonl",
+   "reason": "Same text in both (PLD99, Bronze Sword, INQUARTATA mod)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Evasion line ('The <mob> misses <name>.')",
+   "status": "matched",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-melee.json, artifacts/parity-survey-61fc/g2/nat-chatlog-melee.jsonl",
+   "reason": "Same text in both."
+  },
+  {
+   "family": "combat",
+   "scenario": "Shield block and guard presentation",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/parity-survey-61fc/g2/notes.md",
+   "reason": "No block or guard line appeared in either client in 25 s each (PLD + Hatchling Shield with SHIELDBLOCKRATE 95; MNK with GUARD_PERCENT 95). LSB reports these through the hit reaction, so the observable is an animation; needs dense frame capture."
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell refusal: insufficient MP",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.35",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/mp4-crop.png, artifacts/parity-survey-61fc/g2/pairs/mp6-crop.png",
+   "reason": "Both '<name> does not have enough MP to cast Cure.' (colour per kuluu-next-ynvc)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell refusal: recast or casting not ready",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.35",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/rc1-crop.png, artifacts/parity-survey-61fc/g2/pairs/rc3-crop.png",
+   "reason": "Both 'Unable to cast spells at this time.' for an immediate repeat Cure."
+  },
+  {
+   "family": "combat",
+   "scenario": "Spell refusal: target out of range",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.35",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/rg3-crop.png",
+   "reason": "Both 'The <mob> is out of range.' / 'Unable to cast Dia.' at 30-35 yalms; reference pink, Kuluu yellow (kuluu-next-ynvc)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Switch battle target while engaged (Switch Target and Tab to a second mob)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/s4.png, artifacts/parity-survey-61fc/g2/pairs/s5.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "reason": "Both enter sub-target selection, Tab picks another mob, Enter moves the lock and Target box to it and turns the camera. The reference keeps the engaged command menu open; Kuluu opens none (existing kuluu-next-f6s0.22.12 note)."
+  },
+  {
+   "family": "equipment",
+   "scenario": "/lockstyle on: enable line",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/lk1-crop.png",
+   "reason": "Both 'Style lock mode enabled.'"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Style held through an equipment change (self and observer)",
+   "status": "unverified",
+   "bead": "kuluu-next-2td1",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/lk2-crop.png",
+   "reason": "Reference: body removed under style lock, tunic still drawn on self and Kuluu draws the reference character still in the tunic (observer matched). Kuluu self not tested: '/equip body' gives a command error (kuluu-next-2td1) and the inventory was full for a second body piece."
+  },
+  {
+   "family": "equipment",
+   "scenario": "/lockstyleset N with no stored set: refusal",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.11",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/lk3-crop.png",
+   "reason": "Both '>> /lockstyleset 5' / '...A command error occurred.'"
+  },
+  {
+   "family": "party",
+   "scenario": "Invitation decline (/decline): inviter and invitee lines",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/dc1-crop.png, artifacts/parity-survey-61fc/g2/pairs/dc2-crop.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "reason": "Both directions: invitee sees '<name> invites you to join a party.', decliner prints nothing, inviter gets 'Your invitation was declined.'"
+  },
+  {
+   "family": "party",
+   "scenario": "Invitation timeout lines",
+   "status": "excluded",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/to1-crop.png",
+   "reason": "This LSB server never expires an invitation: after 100 s neither client got a line and both still showed the pending invite."
+  },
+  {
+   "family": "party",
+   "scenario": "Leader kicks a member (/pcmd kick): lists update",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.27",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/kk5-crop.png, artifacts/parity-survey-61fc/g2/pairs/kk2b-nat.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference kick removes the member (Kuluu list goes Solo); Kuluu '/pcmd kick <name>' does nothing."
+  },
+  {
+   "family": "party",
+   "scenario": "Leader passes leadership (/pcmd leader): leader mark moves",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.27",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/ld1-crop.png, artifacts/parity-survey-61fc/g2/pairs/ld2-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference pass moves the dot in both lists (Kuluu displays it correctly); Kuluu '/pcmd leader <name>' does nothing."
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync: leader opens the member selection window from Party > Level Sync",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.26.1",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/ls1.png, artifacts/parity-survey-61fc/g2/pairs/ls2.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens 'Level Sync' member list with help text; Kuluu logs '[menu] Level Sync — not implemented'."
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync: designate and remove with confirmation prompts",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.26.1",
+   "evidence": "artifacts/parity-survey-61fc/g2/notes.md",
+   "reason": "Not driven: both characters are level 99 and Kuluu has no window to drive; needs a lower-level member and the Kuluu window first."
+  },
+  {
+   "family": "party",
+   "scenario": "Member leaves the party (/pcmd leave) and both lists update",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/lv1-crop.png",
+   "reason": "Kuluu member leaves: Kuluu shows Solo, reference keeps a one-member Party list; no log line in either."
+  },
+  {
+   "family": "party",
+   "scenario": "Party submenu rows (not leader / solo): Seek Party, Find Member, Request, View Request, Autogroup, Languages, Alarm Type",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.6",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/p2-crop.png, artifacts/parity-survey-61fc/g2/pairs/p8-crop.png",
+   "reason": "Same seven rows in the same order."
+  },
+  {
+   "family": "party",
+   "scenario": "Party Leader submenu rows",
+   "status": "different",
+   "bead": "kuluu-next-zdd.6",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/pl2-crop.png, artifacts/parity-survey-61fc/g2/pairs/pl7-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Same twelve rows and order; Kuluu dims Alliance, the reference enables it."
+  },
+  {
+   "family": "party",
+   "scenario": "Invite from the menu with a player targeted",
+   "status": "excluded",
+   "bead": "kuluu-next-zdd.6",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/p3.png, artifacts/parity-survey-61fc/g2/pairs/p2-crop.png",
+   "reason": "The reference has no Invite row: neither the player action menu (Chat..Check) nor Commands > Party offers it; invites go through /pcmd add."
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: member in another zone drawn dim with zone",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.10",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/oz1-crop.png, artifacts/parity-survey-61fc/g2/pairs/oz2-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the away member dim with '(SSandOria)'; Kuluu (after its own zone change) keeps HP/MP and gauges and no zone label."
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: member far away in the same zone",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.9.6",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/or1-crop.png",
+   "reason": "At about 115 yalms in West Ronfaure neither client dims the member row; both keep live values."
+  },
+  {
+   "family": "targeting",
+   "scenario": "/assist <name>: takes the engaged player's battle target",
+   "status": "different",
+   "bead": "kuluu-next-n2df.2",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/as34.png, artifacts/parity-survey-61fc/g2/pairs/as3.png, artifacts/parity-survey-61fc/g2/pairs/as4.png",
+   "reason_class": "needs-fix",
+   "reason": "Both select the same mob; the reference also locks on (Locked tag, orange frame), Kuluu only selects it."
+  },
+  {
+   "family": "targeting",
+   "scenario": "/assist <name> when the player has no battle target",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/as1.png, artifacts/parity-survey-61fc/g2/pairs/as2.png",
+   "reason": "Neither client changes target or prints a line."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Auto-target after the battle target dies (Auto-target default ON)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/a2.png, artifacts/parity-survey-61fc/g2/pairs/dt2.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "reason": "With a second mob attacking, killing the battle target moved the Target box and lock to the attacker in both and auto-attack continued. Auto-target OFF not tested."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target lost when the targeted player leaves range or the zone: Target box closes",
+   "status": "matched",
+   "bead": "kuluu-next-n2df",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/tl34.png, artifacts/parity-survey-61fc/g2/pairs/tl78.png",
+   "reason": "Each client targeting the other's character; the target is moved about 106 yalms away by '!pos' (which re-zones the mover). Both Target boxes close with no log line."
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust summon refusal: in a party and not the leader",
+   "status": "matched",
+   "bead": "kuluu-next-1fs",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/tr8-crop.png, artifacts/parity-survey-61fc/g2/pairs/tr9-crop.png",
+   "reason": "Both 'You cannot use Trust magic unless you are solo or the party leader.' when a non-leader member casts Shantotto."
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust summon refusal: duplicate trust",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.11",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/tr1-crop.png, artifacts/parity-survey-61fc/g2/pairs/tr3-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Line text matches ('That alter ego has already been called forth.') once Kuluu sends the cast, but Kuluu refuses locally with 'Unable to cast spells at this time.' for 40 s+ after a summon."
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust dismissal with /refa all",
+   "status": "missing",
+   "bead": "kuluu-next-ptu4.11",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/tr4-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference dismisses with the trust farewell line; Kuluu prints '/returnfaith: not supported yet'."
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust summon refusal: maximum companions",
+   "status": "unverified",
+   "bead": "kuluu-next-1fs",
+   "evidence": "artifacts/parity-survey-61fc/g2/notes.md",
+   "reason": "Needs several trust spells and repeated casts; Kuluu's long cast gate (ptu4.11) made the run too slow in this session. Unblock: !addspell more trusts, or fix ptu4.11 first."
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust summon: the trust's own arrival line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.1",
+   "evidence": "artifacts/parity-survey-61fc/g2/notes.md, artifacts/parity-survey-61fc/g2/nat1/events.jsonl",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints '(Shantotto) It's far too late for your foes to make amends...'; Kuluu prints 'Special lookup for various trust party messages.'"
   }
  ]
 }
