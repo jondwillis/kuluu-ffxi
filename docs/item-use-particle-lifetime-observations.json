@@ -207,6 +207,83 @@
         "size": 4,
         "sha256": "45a6d738a7607576d3fe0862200bc67b10c12d5ed74167b4d5d5a708974c0f32",
         "reference_byte_patch": false
+      },
+      {
+        "purpose": "density_ancestor_predicate_and_flag_write",
+        "rva": "0x47dc9",
+        "size": 85,
+        "sha256": "58f6bd5a18551ce26dfbf346908a4ed631b47041f435122154d53e5d6e28263f",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "density_name_initialization",
+        "rva": "0x47d74",
+        "size": 85,
+        "sha256": "2dceb8eaae22953d9f133c53a3e06c2666dc88bd6aebe43d535f2ee88ee5e8bb",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "generator_raw_header_load",
+        "rva": "0x47c44",
+        "size": 31,
+        "sha256": "d5c229da68a2e0817fe783cb3596902c7cf0664961187df301cb807fd6a192cf",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "directory_raw_header_load",
+        "rva": "0x71e00",
+        "size": 43,
+        "sha256": "6203b2438f7719362c6cdba65fa83111b9a24e06e6c6652c2415f306d8563f6d",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "resource_parent_install",
+        "rva": "0x7185e",
+        "size": 62,
+        "sha256": "60d798512ccf8b847a774378c8d265e0cf1065d65365f678cbd7104d768e030e",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "tree_root_self_parent",
+        "rva": "0x73430",
+        "size": 123,
+        "sha256": "a6dfa1c786033ae624aee4dc4789a939c32068dc4fff1c0cbb8f79ea49842caf",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "tree_child_parent_argument",
+        "rva": "0x734da",
+        "size": 62,
+        "sha256": "1cb8520c5e155c82ea8d3bed513235ca94999c2efde0ef45d4741b99aea7532b",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "tree_directory_end_parent",
+        "rva": "0x735e9",
+        "size": 58,
+        "sha256": "51b1dbdb83a2671b1e8617bf1f5bd4b4bda38c2b49113bc5fec14e920e5f484d",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "generator_clone_header",
+        "rva": "0x53450",
+        "size": 38,
+        "sha256": "6fc766d5f4c4bf0ea400962f17cd0152989606132d547ed30d34857409942611",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "directory_loader_vtable",
+        "rva": "0x32d588",
+        "size": 40,
+        "sha256": "aafd0699ba7a53b8a086c1b754aef0220cfe7c92751923e73aaffb179db5cc58",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "generator_loader_vtable",
+        "rva": "0x32c114",
+        "size": 40,
+        "sha256": "2bd09007c862c5bd197c5ccf7bedd9ad4d5128623f92f55b212f17629a06ac3a",
+        "reference_byte_patch": false
       }
     ]
   },
@@ -486,5 +563,30 @@
     },
     "validation_authority": "All numeric examples derive from identified original instructions and verified constants. They are not executable captures or copied implementation.",
     "implementation_limit": "A primed elapsed accumulator is not itself the original initial countdown0. Fixtures must model the constructor state and qualified branch explicitly."
+  },
+  "density_ancestry_contract": {
+    "predicate": "Start at the generator resource itself. Walk parent resource handles until the self-parent root. Any name weat or packed-metadata bit31 sets internal density bits.",
+    "source_word": "Resource metadata at object+0x24 is copied from the raw DAT header u32 at chunk+4. Bit31 is not an action call-context argument.",
+    "parent_source": "The tree loader passes the current directory resource to each child constructor. The loaded root receives its own handle as parent.",
+    "clone": "Generator cloning preserves the resource name, packed metadata and parent handle. This retains the selected resource ancestry during scheduled use.",
+    "ordinary_name": "A generator name not beginning with ~ initializes the internal density byte to0. The ancestor predicate can then set clock/count bits0x02/0x01.",
+    "qualified_item_result": "Pie4938 generators have root up_i. Potion4942 generators have root poti. Both root headers are0x101; every inspected generator and ancestor has bit31clear.",
+    "item_context": "These item DAT generators have ordinary names and no weat ancestry. Their selected item-tier ancestry therefore establishes clear density-clock/count bits for this load path.",
+    "parsed_representation": "Current Chunk/ChunkNode retain names, kinds, offsets and directory trees. They discard the packed header word, including bit31.",
+    "metadata_requirement": "Derive the predicate from the selected generator and each real ancestor. Read packed header bit31 from original bytes at the recorded chunk offset.",
+    "identity_requirement": "Retain metadata with its selected asset tier and directory. Child generators require their own selected ancestry; same names can identify different resources.",
+    "absence_policy": "Missing ancestry or header metadata is unknown. A generic name-only tree cannot establish clear density bits.",
+    "implementation_limit": "Do not infer this predicate from auto_run, emit_scale, file-id family, actor context or whether the generator was scheduled.",
+    "limits": "Special ~ names, externally constructed or reparented resources, malformed trees and unrelated lifecycle mutations remain outside the item qualification.",
+    "installed_checks": [
+      {
+        "file_id": 4938,
+        "checked_generator_count": 15
+      },
+      {
+        "file_id": 4942,
+        "checked_generator_count": 12
+      }
+    ]
   }
 }
