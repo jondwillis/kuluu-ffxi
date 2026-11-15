@@ -53,6 +53,9 @@ Post effects and water displacement have separate controls, so disabling only th
 Disabling bundled packs also requires excluding data-directory packs and DAT overrides.
 Do not delete assets or change the pinned source to reset these options.
 For direct or alternate launches, establish equivalent effective settings before calling the result baseline evidence.
+The manifest's `modern.cfg` entry lists each baseline key and each omitted key with its reason.
+The host writes `game_shadows` only while it holds Config > Shadows at Off for sun shadows; the baseline omits it.
+Checked on pin `4cb22de`, runtime 0.2.40, game `30261102_0`, macOS Metal. The Vulkan renderer paths are unobserved here.
 
 ## Before changing client behavior
 
@@ -148,7 +151,10 @@ The pinned app does not read `FFXI_AUDIO`; that variable alone leaves sound on.
 The launcher mutes with `SDL_AUDIODRIVER=dummy`: SDL takes the samples at the normal rate and plays nothing.
 Set the same variable for direct launches that must be silent.
 `FFXI_CONTROL=1` enables port 54300; larger values select another loopback port.
-`XI_CONTROL_PORT` must match the client's control port.
+`scripts/run-reference.py` sets `FFXI_CONTROL` from `XI_CONTROL_PORT` (default 54300) and ignores an inherited `FFXI_CONTROL`.
+Set `XI_CONTROL_PORT` to the leased port. Drivers use the same variable.
+The macOS app keeps stdout on its pipe when started from one, so `--pol-status stdio` reaches the launcher.
+Keep reading that pipe, or redirect stdout to a file, so the game never blocks on a full pipe.
 Control starts on the first game frame, after authentication; it cannot operate the host sign-in form.
 
 Include `--accept-agreement` by default for local trial sessions. It sets `FFXI_ACCEPT_AGREEMENT=1`.
@@ -212,7 +218,7 @@ On an observed screen, send one bounded key batch and confirm the result with `g
 Save screenshots to files and inspect crops; inspect a full frame only when layout is the question.
 Use `game_release_keys` after interrupted holds. Use `game_quit` for normal shutdown in a zone.
 
-Observed on build 2026-09-03 with local account `cleanup1022`:
+Observed on build 2026-09-03 with local account `cleanup1022`, and again on game `30261102_0` at pin `4cb22de` (2026-11-14):
 
 | Menu | Observed screen | Action after inspecting pixels |
 | --- | --- | --- |

@@ -25,8 +25,12 @@ BASELINE_FX = dict.fromkeys((
     'fps', 'debug', 'gameshadows',
 ), 0)
 BASELINE_FX.update(aniso=1, sat=1, draw=1, draw_entities=1)
-BASELINE_MODERN = ('fps_divisor=2\nfps_limit=0\nui_aspect=0\nhide=0\n'
-                   'nameplates=0\nnameplate_scale=1x1\n')
+# Every modern.cfg key the host reads at pin 4cb22de (host/modern.c). The host writes game_shadows
+# only while it holds Config > Shadows at Off for its sun shadows; absent means "not held".
+BASELINE_MODERN_KEYS = {'fps_divisor': '2', 'fps_limit': '0', 'ui_aspect': '0', 'hide': '0',
+                        'nameplates': '0', 'nameplate_scale': '1x1'}
+BASELINE_MODERN_OMITTED = {'game_shadows': 'host-held copy of Config > Shadows; absent means not held'}
+BASELINE_MODERN = ''.join(f'{key}={value}\n' for key, value in BASELINE_MODERN_KEYS.items())
 
 
 def read_seed(source):
@@ -109,6 +113,7 @@ def prepare_profile(data, profile, *, reference_root=None):
             write_private(runtime / name, payload.encode())
             private_settings[name] = {'path': str(runtime / name), 'origin': 'generated baseline',
                                       'sha256': hashlib.sha256(payload.encode()).hexdigest()}
+        private_settings['modern.cfg'].update(keys=BASELINE_MODERN_KEYS, omitted=BASELINE_MODERN_OMITTED)
         for key in list(os.environ):
             if key == 'FFXI_FX' or key.startswith('FFXI_FX_'):
                 del os.environ[key]

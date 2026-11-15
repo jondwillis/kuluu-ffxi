@@ -143,6 +143,18 @@ class ReferenceProfileTests(unittest.TestCase):
             self.assertEqual(list(Path(pairs['--textures']).iterdir()), [])
             self.assertEqual(pairs['--textures'], pairs['--dats'])
 
+    def test_baseline_names_every_modern_cfg_key_of_the_pinned_host(self):
+        import re
+        root = Path(__file__).resolve().parents[1]
+        source = root / 'reference/xi-on-anything/host/modern.c'
+        if not source.is_file():
+            self.skipTest('reference submodule is not checked out')
+        read = set(re.findall(r'cfg_value\(path, "([a-z_]+)"', source.read_text()))
+        covered = set(REFERENCE['BASELINE_MODERN_KEYS']) | set(REFERENCE['BASELINE_MODERN_OMITTED'])
+        self.assertTrue(read)
+        self.assertEqual(read, covered)
+        self.assertFalse(set(REFERENCE['BASELINE_MODERN_KEYS']) & set(REFERENCE['BASELINE_MODERN_OMITTED']))
+
     def test_enhanced_profile_preserves_explicit_port_configuration(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {'FFXI_FX': '1'}, clear=True):
             data = Path(temp)
