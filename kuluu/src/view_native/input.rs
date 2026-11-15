@@ -56,6 +56,7 @@ pub struct MoveEnvParams<'w, 's> {
     pub self_knockback: ResMut<'w, kuluu_render::ffxi_actor_render::SelfKnockback>,
     pub cutscene: Res<'w, kuluu_render::cutscene::CutsceneMode>,
     pub mzb_in_flight: Res<'w, kuluu_render::dat_mzb::LoadMzbInFlight>,
+    pub interiors: Option<Res<'w, kuluu_render::sub_area_activation::SubAreaActivation>>,
     /// View-window zoom (held PgUp/PgDn, `.`, `,`): these integrate the projection focal length,
     /// which camera.rs converts and pushes each frame. The mouse wheel joins here too, not in
     /// `mouse_camera_system` — retail's camera update spends keys first and the owed wheel frames
@@ -91,6 +92,8 @@ pub struct DispatchLocals {
     /// A server seed not yet placed on its floor. The reference shows the player on the floor from
     /// the first frame after a zone-in, even when the server's point is above it.
     ground_seed: bool,
+    /// The last failed surface query; waiting for a load is not a failed query.
+    pub grounding_failure: Option<super::grounding::GroundingFailed>,
     /// Continuous body facing (radians) while a standing Q/E turn is held. The
     /// body's wire heading is a u8, and re-deriving the facing from last tick's
     /// quantized heading would round the 1.15-unit-per-tick turn down to a
@@ -1176,6 +1179,7 @@ pub fn dispatch_movement_system(
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
         locals.ground_seed = false;
+        locals.grounding_failure = None;
     }
     prediction.snapshot_driven = snapshot_driven;
 
@@ -1602,6 +1606,7 @@ pub fn dispatch_movement_system(
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
         locals.ground_seed = true;
+        locals.grounding_failure = None;
         prediction.teleported = true;
         if let Some((_, heading)) = server_reposition {
             // The reference camera goes behind the placed facing, as on zone entry
@@ -1634,11 +1639,22 @@ pub fn dispatch_movement_system(
     let geometry_ready = kuluu_render::snapshot::effective_zone_file_id(&state.snapshot)
         .is_some_and(|file| env.collision.source_file_id() == Some(file));
     let mut basis_pos = basis_pos;
-    if geometry_ready && std::mem::take(&mut locals.ground_seed) {
+    // The exterior roof is not valid support while an interior handoff is incomplete.
+    if geometry_ready
+        && locals.ground_seed
+        && super::grounding::fresh_placement_geometry_ready(
+            &env.collision,
+            &env.mzb_in_flight,
+            env.interiors.as_deref(),
+            basis_pos,
+        )
+    {
         if let Some(floor_z) =
             env.collision
                 .ground_seed_wire_z(basis_pos.x, basis_pos.y, basis_pos.z)
         {
+            locals.ground_seed = false;
+            locals.grounding_failure = None;
             if (floor_z - basis_pos.z).abs() > 1e-3 {
                 basis_pos.z = floor_z;
                 // The free eye ignores drops, so the camera seats again on the floor.
@@ -1651,8 +1667,20 @@ pub fn dispatch_movement_system(
                     heading: self_pos.heading,
                 });
             }
+        } else {
+            let failure = super::grounding::GroundingFailed {
+                wire_position: basis_pos,
+            };
+            if locals.grounding_failure.is_none() {
+                tracing::warn!(
+                    ?failure,
+                    "holding self placement until collision support is available"
+                );
+            }
+            locals.grounding_failure = Some(failure);
         }
     }
+    let geometry_ready = geometry_ready && !locals.ground_seed;
 
     let locked_bearing: Option<f32> = lock_on.target_id.and_then(|id| {
         state
@@ -2063,8 +2091,8 @@ impl GroundRecoveryTracker {
 /// all three client coordinates without terrain validation; forced-position
 /// and charm states are the exceptions
 /// (`vendor/server/src/map/packets/c2s/0x015_pos.cpp`).
-/// Being under every floor in the column is unreachable by walking, so it is
-/// always a wedge and always safe to recover upward.
+/// Walking cannot leave the player beneath every complete floor in its column.
+/// Fresh placement retains height ownership until its geometry query completes.
 ///
 /// `pub(crate)` rather than `pub`: view_native is library-public now (the
 /// walker's headless examples), so a bare `pub` would expose the crate-private
@@ -2076,8 +2104,13 @@ pub(crate) fn recover_self_ground_system(
     collision: Res<kuluu_render::dat_mzb::MzbCollisionGeometry>,
     mzb_in_flight: Res<kuluu_render::dat_mzb::LoadMzbInFlight>,
     elevators: Res<kuluu_render::elevators::ZoneElevators>,
+    placement: Option<Res<DispatchLocals>>,
     mut tracker: Local<GroundRecoveryTracker>,
 ) {
+    if placement.as_ref().is_some_and(|locals| locals.ground_seed) {
+        tracker.observe(None, time.delta_secs());
+        return;
+    }
     let self_pos = state.snapshot.self_pos;
     let self_id = state.snapshot.self_char_id.filter(|id| {
         state
@@ -3497,9 +3530,19 @@ mod tests {
                 ..Default::default()
             })
             .add_systems(Update, reset_local_movement);
-        app.world_mut().resource_mut::<DispatchLocals>().walker.mode =
-            super::super::walker::WalkMode::Airborne { vy: -20.0 };
+        {
+            let mut locals = app.world_mut().resource_mut::<DispatchLocals>();
+            locals.walker.mode = super::super::walker::WalkMode::Airborne { vy: -20.0 };
+            locals.grounding_failure = Some(super::super::grounding::GroundingFailed {
+                wire_position: Vec3::ONE,
+            });
+        }
         app.update();
+        assert!(app
+            .world()
+            .resource::<DispatchLocals>()
+            .grounding_failure
+            .is_none());
         assert!(!app.world().resource::<LocalPlayerPrediction>().initialized);
         assert!(app
             .world()
@@ -3603,6 +3646,170 @@ mod tests {
             contact: None,
         };
         MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[inst], file_id))
+    }
+
+    #[test]
+    fn fresh_placement_holds_wire_height_until_support_arrives() {
+        use kuluu_render::dat_mzb::{MzbCollisionBlock, MzbCollisionGeometry};
+        let mut drive = MoveDrive::new();
+        let file_id = kuluu_render::snapshot::effective_zone_file_id(
+            &drive.app.world().resource::<SceneState>().snapshot,
+        );
+        let mut empty = MzbCollisionBlock::default();
+        empty.source_file_id = file_id;
+        let missing = MzbCollisionGeometry::from_block(empty);
+        drive.app.insert_resource(zone_slab_collision(7.0, file_id));
+        let mut pending = one_load_in_flight();
+        let (requests, _) = pending.tasks.get_mut(&(0, None, None)).unwrap();
+        requests.push(kuluu_render::dat_mzb::LoadMzbRequest {
+            file_id: 0,
+            chunk_idx: None,
+            world_pos: Vec3::ZERO,
+            auto_loaded: true,
+            slot: kuluu_render::dat_mzb::ZONE_SLOT_SUB_AREA,
+            active_sub_area: None,
+        });
+        assert!(!pending.pending_in_slot(kuluu_render::dat_mzb::ZONE_SLOT_MAIN));
+        assert!(pending.pending_in_slot(kuluu_render::dat_mzb::ZONE_SLOT_SUB_AREA));
+        drive.app.insert_resource(pending);
+        {
+            let mut scene = drive.app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_pos.pos.z = 7.5;
+        }
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .server_reposition = Some((Vec3::new(0.0, 0.0, 7.5), 0));
+        for _ in 0..30 {
+            drive.tick();
+            let scene = drive.app.world().resource::<SceneState>();
+            assert_eq!(scene.snapshot.self_pos.pos.z, 7.5);
+            let locals = drive.app.world().resource::<DispatchLocals>();
+            assert!(locals.grounding_failure.is_none());
+        }
+        drive
+            .app
+            .insert_resource(kuluu_render::dat_mzb::LoadMzbInFlight::default());
+        drive.app.insert_resource(missing);
+        for _ in 0..120 {
+            drive.tick();
+            assert_eq!(
+                drive
+                    .app
+                    .world()
+                    .resource::<SceneState>()
+                    .snapshot
+                    .self_pos
+                    .pos
+                    .z,
+                7.5
+            );
+        }
+        let locals = drive.app.world().resource::<DispatchLocals>();
+        assert!(locals.ground_seed);
+        assert_eq!(locals.grounding_failure.unwrap().wire_position.z, 7.5);
+
+        drive
+            .app
+            .insert_resource(zone_slab_collision(-3.6, file_id));
+        for _ in 0..120 {
+            drive.tick();
+            assert!(
+                (drive
+                    .app
+                    .world()
+                    .resource::<SceneState>()
+                    .snapshot
+                    .self_pos
+                    .pos
+                    .z
+                    - 3.6)
+                    .abs()
+                    < 1e-3
+            );
+        }
+        let locals = drive.app.world().resource::<DispatchLocals>();
+        assert!(!locals.ground_seed);
+        assert!(locals.grounding_failure.is_none());
+    }
+
+    #[test]
+    fn recovery_waits_for_fresh_placement_and_restarts_its_debounce() {
+        let mut app = App::new();
+        let (tx, mut commands) = mpsc::channel(8);
+        app.init_resource::<Time<Fixed>>()
+            .init_resource::<SceneState>()
+            .init_resource::<DispatchLocals>()
+            .init_resource::<kuluu_render::dat_mzb::LoadMzbInFlight>()
+            .init_resource::<kuluu_render::elevators::ZoneElevators>()
+            .insert_resource(CommandTx(tx))
+            .insert_resource(slab_collision(7.0))
+            .add_systems(Update, recover_self_ground_system);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_char_id = Some(1);
+            scene.snapshot.entities.push(ent(1, 0.0, 0.0));
+        }
+        app.world_mut().resource_mut::<DispatchLocals>().ground_seed = true;
+        for _ in 0..4 {
+            app.world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(Duration::from_secs_f32(UNDER_FLOOR_RECOVERY_SECS));
+            app.update();
+            assert!(commands.try_recv().is_err());
+        }
+        app.world_mut().resource_mut::<DispatchLocals>().ground_seed = false;
+        let half_window = Duration::from_secs_f32(UNDER_FLOOR_RECOVERY_SECS * 0.5);
+        app.world_mut()
+            .resource_mut::<Time<Fixed>>()
+            .advance_by(half_window);
+        app.update();
+        assert!(commands.try_recv().is_err());
+        app.world_mut()
+            .resource_mut::<Time<Fixed>>()
+            .advance_by(half_window);
+        app.update();
+        match commands.try_recv().unwrap() {
+            AgentCommand::GroundCorrection { z, .. } => assert!((z + 7.0).abs() < 1e-3),
+            other => panic!("expected post-placement recovery, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn fresh_placement_failure_does_not_survive_a_zone_generation_change() {
+        use kuluu_render::dat_mzb::{MzbCollisionBlock, MzbCollisionGeometry};
+        let mut drive = MoveDrive::new();
+        let file_id = kuluu_render::snapshot::effective_zone_file_id(
+            &drive.app.world().resource::<SceneState>().snapshot,
+        );
+        let mut empty = MzbCollisionBlock::default();
+        empty.source_file_id = file_id;
+        drive
+            .app
+            .insert_resource(MzbCollisionGeometry::from_block(empty));
+        drive.tick();
+        assert!(drive
+            .app
+            .world()
+            .resource::<DispatchLocals>()
+            .grounding_failure
+            .is_some());
+        drive.app.insert_resource(zone_slab_collision(0.0, file_id));
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        drive.tick();
+        assert!(drive
+            .app
+            .world()
+            .resource::<DispatchLocals>()
+            .grounding_failure
+            .is_none());
     }
 
     /// A [`LoadMzbInFlight`] holding one outstanding zone-geometry load, as the

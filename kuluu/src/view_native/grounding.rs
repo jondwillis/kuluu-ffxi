@@ -1,6 +1,34 @@
 use super::AppPhase;
 use bevy::prelude::*;
 use kuluu_render::{SceneState, WorldEntity};
+/// A fresh self placement has no usable collision surface at its current column.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GroundingFailed {
+    pub wire_position: Vec3,
+}
+
+/// Interior handoff readiness after the main collision set matches the current zone.
+pub(crate) fn fresh_placement_geometry_ready(
+    collision: &kuluu_render::dat_mzb::MzbCollisionGeometry,
+    in_flight: &kuluu_render::dat_mzb::LoadMzbInFlight,
+    interiors: Option<&kuluu_render::sub_area_activation::SubAreaActivation>,
+    wire_position: Vec3,
+) -> bool {
+    if in_flight.any_pending() {
+        return false;
+    }
+    let Some(interiors) = interiors else {
+        return true;
+    };
+    !interiors.unloaded_interior_at([wire_position.x, wire_position.z, wire_position.y])
+        && interiors.active().is_none_or(|id| {
+            collision
+                .block(kuluu_render::dat_mzb::ZONE_SLOT_SUB_AREA)
+                .source_file_id
+                == Some(ffxi_dat::sub_area::sub_area_file_id(id))
+        })
+}
+
 pub struct EntityGroundingPlugin;
 impl Plugin for EntityGroundingPlugin {
     fn build(&self, app: &mut App) {
@@ -401,6 +429,20 @@ mod tests {
             };
             scene.snapshot.sub_area = Some(BOARDING_INTERIOR as u16);
         }
+        let placement_ready = |app: &App| {
+            let world = app.world();
+            let position = world.resource::<SceneState>().snapshot.self_pos.pos;
+            fresh_placement_geometry_ready(
+                world.resource::<MzbCollisionGeometry>(),
+                world.resource::<LoadMzbInFlight>(),
+                Some(world.resource::<SubAreaActivation>()),
+                Vec3::new(position.x, position.y, position.z),
+            )
+        };
+        assert!(
+            !placement_ready(&app),
+            "the interior shell is still inactive"
+        );
         app.world_mut()
             .run_system_once(drive_sub_area_activation)
             .unwrap();
@@ -408,12 +450,26 @@ mod tests {
             app.world().resource::<SubAreaActivation>().active(),
             Some(BOARDING_INTERIOR)
         );
-        let interior = floors(&[(0.0, 4.0, TEST_FLOOR_HEIGHT)])
+        assert!(!placement_ready(&app), "the selected load is only queued");
+        let mut interior = floors(&[(0.0, 4.0, TEST_FLOOR_HEIGHT)])
             .block(kuluu_render::dat_mzb::ZONE_SLOT_MAIN)
             .clone();
+        interior.source_file_id = Some(ffxi_dat::sub_area::sub_area_file_id(BOARDING_INTERIOR) + 1);
+        app.world_mut()
+            .resource_mut::<MzbCollisionGeometry>()
+            .set_block(kuluu_render::dat_mzb::ZONE_SLOT_SUB_AREA, interior.clone());
+        assert!(
+            !placement_ready(&app),
+            "an unrelated interior cannot supply support"
+        );
+        interior.source_file_id = Some(ffxi_dat::sub_area::sub_area_file_id(BOARDING_INTERIOR));
         app.world_mut()
             .resource_mut::<MzbCollisionGeometry>()
             .set_block(kuluu_render::dat_mzb::ZONE_SLOT_SUB_AREA, interior);
+        assert!(
+            placement_ready(&app),
+            "the selected collision set has arrived"
+        );
         app.update();
         assert_eq!(
             app.world().get::<Transform>(door).unwrap().translation.y,

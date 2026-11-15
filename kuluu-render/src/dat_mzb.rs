@@ -724,15 +724,23 @@ impl MzbCollisionGeometry {
             .map(|floor_bevy_y| -floor_bevy_y)
     }
 
-    /// Floor for a freshly placed walker at a wire position, as a wire z.
+    /// Surface height for a freshly placed walker at a wire position, as a wire z.
     ///
-    /// A server seed can sit a few millimetres under the floor it names (integer
-    /// teleport heights against authored geometry), so the seed reaches up by one
-    /// step like the walker does. A one-sided cutoff at the seed height would skip
-    /// that floor and land on whatever lies beneath it.
+    /// Placement can begin below terrain or beside a steep face. Select the
+    /// nearest up-facing surface before the movement solver resolves contact.
+    /// The walkable-floor cutoff must not discard the initial support surface.
+    /// This does not change the slope or step limits used during walking.
     pub fn ground_seed_wire_z(&self, x: f32, y: f32, z: f32) -> Option<f32> {
-        self.ground_step(Vec2::new(x, -y), -z, MAX_GROUND_STEP_UP)
-            .map(|floor_bevy_y| -floor_bevy_y)
+        let mut nearest: Option<f32> = None;
+        self.for_each_hit_in_column(Vec2::new(x, -y), |_, _, height, normal| {
+            if !height.is_finite() || !normal.is_finite() || normal.y <= 0.0 {
+                return;
+            }
+            if nearest.is_none_or(|prior| (height + z).abs() < (prior + z).abs()) {
+                nearest = Some(height);
+            }
+        });
+        nearest.map(|height| -height)
     }
 
     /// Highest up-facing floor in `xz`'s column at or below `ceiling_y + slack`.
@@ -3988,6 +3996,33 @@ pub(crate) mod ground_tests {
             fall.is_some_and(|y| (y - 0.4).abs() < 1e-3),
             "recovery must not clamp the unbounded drop side, got {fall:?}"
         );
+    }
+
+    #[test]
+    fn a_placed_seed_selects_the_nearest_floor_above_the_step_band() {
+        let geom = two_floors(-20.0, -3.6);
+        assert!((geom.ground_seed_wire_z(0.0, 0.0, 7.5).unwrap() - 3.6).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_placed_seed_keeps_its_level_under_an_overhang() {
+        let geom = two_floors(8.0, 15.9);
+        assert!((geom.ground_seed_wire_z(0.0, 0.0, -15.8).unwrap() + 15.9).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_placed_seed_accepts_steep_support_without_changing_walkable_floors() {
+        let geom = slabs(&[(-3.39, Vec3::new(0.7, 0.68, 0.2).normalize())]);
+        assert!(geom
+            .ground_step(Vec2::ZERO, -7.5, MAX_GROUND_STEP_UP)
+            .is_none());
+        assert!((geom.ground_seed_wire_z(0.0, 0.0, 7.5).unwrap() - 3.39).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_placed_seed_without_an_upward_surface_stays_unresolved() {
+        let geom = slabs(&[(6.44, Vec3::NEG_Y)]);
+        assert_eq!(geom.ground_seed_wire_z(0.0, 0.0, 0.0), None);
     }
 
     #[test]
