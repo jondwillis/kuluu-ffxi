@@ -9,7 +9,11 @@
   "Reference chat text in the sweep lost a leading letter and a space to control-byte stripping; emote rows compare text with spaces removed.",
   "The /cry row is counted as matched: the reference adapter text lacks the apostrophe, which is treated as the same stripping artefact.",
   "Root-menu rows compare the first-level window only (rows, order, help text, placement); deeper branches are separate rows or unsurveyed.",
-  "The row set is not a complete feature list. Completeness is tracked against the feature census (docs/feature-census.md, kuluu-next-f6s0); a census workflow with no row is unsurveyed, not matched, and counts against the goal."
+  "The row set is not a complete feature list. Completeness is tracked against the feature census (docs/feature-census.md, kuluu-next-f6s0); a census workflow with no row is unsurveyed, not matched, and counts against the goal.",
+  "Rows scored on 2026-11-14 and 2026-11-15 by session survey-61fc (evidence under artifacts/parity-survey-61fc/) used reference pin 4cb22de with game 30261102_0 and four Kuluu binaries: 2b6df695 (commit f14efa8a, mostly on install 30261006_0), 61ce26fc, 27a2f450 and 27305347 (clones of implement-session builds that include uncommitted work). Each row's notes name its binary; a match is for that binary.",
+  "Muted reference trials before 2026-11-15 ran with no audio device (kuluu-next-zm81.2); audio rows rest on the instrumented reference root described in bd memory reference-audio-instrumented-root.",
+  "Some rows were observed on a private survey server with gated events enabled (bd memory survey-private-server); their evidence notes say so.",
+  "docs/feature-census-gaps.json lists 191 behaviours that still have no row (kuluu-next-f6s0.44)."
  ],
  "identity": {
   "reference_commit": "feca21f0",
@@ -12999,6 +13003,293 @@
    "bead": "kuluu-next-ucg3.4",
    "evidence": "notes.md",
    "reason": "Battlefield win and reward chest need the same entered battlefield as b6-2 plus a kill of the boss; not staged. Same unblock"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Other players drawn with their race, face, hair and equipped gear",
+   "status": "matched",
+   "bead": "kuluu-next-r2sp",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e4 (pairs/players-crop.png, nat1/rot1.png, pairs/pc5_64304.png)",
+   "reason": "Hume male race, face, hair and starter gear drawn alike in both; Elvaan armoured NPC alike"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote player despawn and fade-out on logout or zone",
+   "status": "different",
+   "bead": "kuluu-next-fk50.8",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e19 (pairs/dsp1-sheet.png, pairs/dsp3-sheet.png)",
+   "reason_class": "needs-fix",
+   "reason": "Zone-out: reference hides the nameplate a sample before the model (no fade); Kuluu removes both in one frame. Logout not run."
+  },
+  {
+   "family": "map",
+   "scenario": "Map: zoom in/out (PageUp/PageDown)",
+   "status": "matched",
+   "bead": "kuluu-next-rvly",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e11 (ref1/mk_pageup.png, nat1/mk_pageup.png)",
+   "reason": "Same zoom steps on PageUp/PageDown"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: pan with numpad 8/2/4/6 and W/A/S/D",
+   "status": "different",
+   "bead": "kuluu-next-rvly.1",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e11 (ref1/mk_numpad8.png, mk_w.png, mk_a.png, nat1/mk_d.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu does not pan; W/D move the character behind the map"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: refusal with no map for the zone (You do not possess a map)",
+   "status": "different",
+   "bead": "kuluu-next-rvly.2",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e10 (pairs/nomap_65010.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the full map without the key item and prints no line; reference shows NO MAP parchment and the message"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: floor change in multi-floor zones (automatic sub-map by position)",
+   "status": "different",
+   "bead": "kuluu-next-y646",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e8 (pairs/map2f_65432.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference switches sub-map at 255,0,19 in Garlaige (K-8); Kuluu keeps the zone-in map (O-11)"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: Change Map picker (Search by Area region list)",
+   "status": "different",
+   "bead": "kuluu-next-rvly.3",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e8 (pairs/chmap_65063.png, chmap2_65088.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu lists Floor 1-5 plus unrelated zones; reference lists Current Area and owned-map regions with counts"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan: Track menu (Track / Remote Scan)",
+   "status": "matched",
+   "bead": "kuluu-next-rvly",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e12 (pairs/ws3_65268.png)",
+   "reason": "Same two-row menu after picking a creature"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan: tracking presentation (map closes, compass arrow, name beside clock)",
+   "status": "different",
+   "bead": "kuluu-next-rvly.4",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e12 (pairs/ws4_65288.png, ws5-compass.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the map open, magenta blip, no name label"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan: tracked actor lost by distance and reacquired",
+   "status": "unverified",
+   "bead": "kuluu-next-rvly.4",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e12",
+   "reason": "Not run: same-zone !pos re-zone cleared tracking in both; needs a walk out of scan range"
+  },
+  {
+   "family": "movement",
+   "scenario": "Numpad movement and menu keys on the Full keyboard layout",
+   "status": "different",
+   "bead": "kuluu-next-n2df.3",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e13 (ref1/npminus.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference default is Full keyboard (numpad move, numpad minus menu); Kuluu default Compact2 ignores numpad 4; no preset binds numpad minus"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather change during play: transition between weathers",
+   "status": "different",
+   "bead": "kuluu-next-fk50.2",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e21 (pairs/wxt-ref-sheet.png, wxt-nat-sheet.png, wx9b_66199.png)",
+   "reason_class": "needs-fix",
+   "reason": "Sunshine to Sand Storm: reference scene unchanged; Kuluu fades in a dense brown fog the reference never draws"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather visuals: sand storm",
+   "status": "different",
+   "bead": "kuluu-next-fk50.2",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e22 (pairs/wx9b_66199.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu dense brown haze over scene and character; reference none"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather visuals: heat wave",
+   "status": "different",
+   "bead": "kuluu-next-fk50.9",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e22 (pairs/wxid5_66239.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a grey translucent polygon; reference no visible effect"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather visuals: wind, gales and dust storm (Eastern Altepa canyon)",
+   "status": "matched",
+   "bead": "kuluu-next-67jg",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e22 (pairs/wx-cycle-sheet.png)",
+   "reason": "No visible scene effect in either client at the same spot; only the weather indicator changes"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather visuals: thunderstorm lightning and aurora sky",
+   "status": "unverified",
+   "bead": "kuluu-next-67jg",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e22",
+   "reason": "No flash in 14-15 s bursts in either client and no open sky in view; needs a longer open-sky watch (e.g. Konschtat or Altepa dunes at night)"
+  },
+  {
+   "family": "audio",
+   "scenario": "Battle music on engagement and return to the zone track",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.21",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e5 (ref1/client.log sound log; nat1/client.log audio::bgm transitions)",
+   "reason": "West Ronfaure: both 109 -> 101 on engage and 101 -> 109 after the kill"
+  },
+  {
+   "family": "audio",
+   "scenario": "Defeat (K.O.) music",
+   "status": "different",
+   "bead": "kuluu-next-zm81.5",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e6 (pairs/ko_67817.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference switches to music 111 about 2.4 s after K.O.; Kuluu keeps the zone track"
+  },
+  {
+   "family": "audio",
+   "scenario": "Level-up sound",
+   "status": "missing",
+   "bead": "kuluu-next-zm81.5",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e6 (pairs/lvup_67716.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays se012094 + se000007 on level-up; Kuluu SystemSfxTable.level_up is None in production, no request"
+  },
+  {
+   "family": "audio",
+   "scenario": "Victory sound after defeating a monster",
+   "status": "unverified",
+   "bead": "kuluu-next-zm81.1",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e6",
+   "reason": "Reference se006084 then zone track; Kuluu sound effects are not logged at zero volume (kuluu-next-zm81.1)"
+  },
+  {
+   "family": "audio",
+   "scenario": "Spell, weapon skill and ability sound effects",
+   "status": "unverified",
+   "bead": "kuluu-next-zm81.1",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e7",
+   "reason": "Reference ids recorded (Stone se005015, se005009, se003015, impact se248016; Cure se005032, se005017, se003037; melee se006028/se006003/se006029); Kuluu drops SFX before logging at zero volume. Weapon skill and ability not run"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: black magic (Stone)",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.12",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e20 (pairs/stone-aura-crop.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference tall yellow-green light column while casting; Kuluu only a low ground glow; pose and target spike match"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: white magic (Cure)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e20 (pairs/cure-sheet.png)",
+   "reason": "Sparkles during cast, tall white-blue column on completion in both"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families: idle pose and model (hare, scarab beetle, orc, chocobo)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e3 (pairs/mob0_67190.png, eng3_66877.png, wxsky_66479.png)",
+   "reason": "Same models and idle stance in both views"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families: walk, attack and special-move animations",
+   "status": "unverified",
+   "bead": "kuluu-next-fk50",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e3",
+   "reason": "Reference hare attack/miss seen, but no paired Kuluu view of a monster attacking: Kuluu camera collapsed into the character and one-hit kills ended fights; needs a paired fight with a tougher mob (!setmoblevel) and a fixed camera"
+  },
+  {
+   "family": "npc",
+   "scenario": "Quest NPC trade: scripted reward and item consumption (Starting a Flame, 4 flint stones to Legata)",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.13.2",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md",
+   "reason": "Event 36 text, 'Obtained 100 gil.' and stack 6 -> 2 match; Kuluu offer sent by agent npc_trade because its UI cannot set a quantity (tbel.1)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Quest NPC trade: refusal of a wrong item (no scripted reaction; item kept; Commands menu reopens with Trade focused)",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.13.2",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md"
+  },
+  {
+   "family": "npc",
+   "scenario": "Trade window: quantity selector 'Set the number of items' for a stacked item",
+   "status": "missing",
+   "bead": "kuluu-next-tbel.1",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu places 1 at once and cannot offer more than one from a stack"
+  },
+  {
+   "family": "npc",
+   "scenario": "Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.25",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e1 (pairs/cs10_69173.png, cs13, cs20-cs35)",
+   "reason": "Shots, pans, actor placement, gestures, text, choice and fade to black match"
+  },
+  {
+   "family": "npc",
+   "scenario": "Story cutscene: NPC nameplates hidden, shot dissolve, HUD suppressed at event start, log kept after a choice",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.15",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e1 (pairs/cs1_69122.png, cs14_69232.png, cs16_69243.png, cs21_69293.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the NPC nameplate, hard-cuts instead of dissolving, shows compass at start, clears the log after the choice"
+  },
+  {
+   "family": "npc",
+   "scenario": "Story cutscene: music suppression or change",
+   "status": "unverified",
+   "bead": "kuluu-next-zm81.1",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e1",
+   "reason": "Reference log shows music107 opens; Kuluu bgm log incomplete; not compared before session close"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dialogue timed auto-advance versus player-paced text",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.16",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e15 (pairs/cs16-cs19, cs37_69442.png, cs39)",
+   "reason_class": "needs-fix",
+   "reason": "Timed lines advance in both, but Kuluu passed a player-paced line and stayed one message ahead"
+  },
+  {
+   "family": "npc",
+   "scenario": "Cutscene skip request: Escape during a waiting event line",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.25",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e14 (pairs/cs26_69359.png)",
+   "reason": "No effect in either client"
+  },
+  {
+   "family": "npc",
+   "scenario": "Cutscene skip feedback message (system message 117 candidate)",
+   "status": "unverified",
+   "bead": "kuluu-next-7m8.25",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e14",
+   "reason": "No skip trigger identified in the reference; Escape does nothing; needs the skip input route or a skippable server event"
   }
  ]
 }

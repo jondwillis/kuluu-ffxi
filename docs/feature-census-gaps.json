@@ -1,7 +1,7 @@
 {
  "bead": "kuluu-next-f6s0",
  "date": "2026-11-15",
- "method": "Gap list from a research-only pass by session survey-61fc: census registers, command spellings and a walk through the retail feature set were matched against the 1,274 scorecard rows of commit 221c36c8 by regex, keyword probes and token overlap. No web research was done; entries whose basis is knowledge of the retail client are leads, and entries marked verify existence are unconfirmed. Reachability is an estimate. Priority 1 and 2 entries marked exists were handed to paired survey workers on 2026-11-15; their results are scorecard rows. The rest wait under the owning Bead.",
+ "method": "Gap list from a research-only pass by session survey-61fc: census registers, command spellings and a walk through the retail feature set were matched against the 1,274 scorecard rows of commit 221c36c8 by regex, keyword probes and token overlap. No web research was done; entries whose basis is knowledge of the retail client are leads, and entries marked verify existence are unconfirmed. Reachability is an estimate. Priority 1 and 2 entries marked exists were handed to paired survey workers on 2026-11-15; their results are scorecard rows. The rest wait under the owning Bead. State on 2026-11-15 after batches g1 to g5: entries marked scored have scorecard rows (evidence under artifacts/parity-survey-61fc/g1..g5); entries marked open have none.",
  "gaps": [
   {
    "family": "chat",
@@ -11,7 +11,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-iaz9",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "chat",
@@ -21,7 +22,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.15",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "chat",
@@ -31,7 +33,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-0v2r",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "combat",
@@ -41,7 +44,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.16",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "combat",
@@ -51,7 +55,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.19",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "combat",
@@ -61,7 +66,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.19",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "combat",
@@ -71,7 +77,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.9.18",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "equipment",
@@ -81,7 +88,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-r2sp",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "macros",
@@ -91,7 +99,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "macros",
@@ -101,7 +110,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "macros",
@@ -111,7 +121,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "macros",
@@ -121,7 +132,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "npc",
@@ -131,7 +143,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.25",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "party",
@@ -141,7 +154,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-7m8.9.6",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "quests-roe",
@@ -151,7 +165,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.26",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "quests-roe",
@@ -161,7 +176,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.26",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "targeting",
@@ -171,7 +187,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-m3lx",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "transport",
@@ -181,7 +198,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.20",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "world-render",
@@ -191,7 +209,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "world-render",
@@ -201,7 +220,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-r2sp",
    "priority": 1,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "auction",
@@ -211,7 +231,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-f6s0.28",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "audio",
@@ -221,7 +242,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.21",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "audio",
@@ -231,7 +253,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zm81",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "audio",
@@ -241,7 +264,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zm81.1",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "bazaar",
@@ -251,7 +275,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-7m8.18",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "chat",
@@ -261,7 +286,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-3l5b",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "chat",
@@ -271,7 +297,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": null,
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "chat",
@@ -281,7 +308,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-n2df",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "chat",
@@ -291,7 +319,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-0v2r",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "chat",
@@ -301,7 +330,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-ww3q",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "chat",
@@ -311,7 +341,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-iaz9",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "chat",
@@ -321,7 +352,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-zdd.32.16",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "chat",
@@ -331,7 +363,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.15",
    "priority": 2,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "combat",
@@ -341,7 +374,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "combat",
@@ -351,7 +385,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-qt5o",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "combat",
@@ -361,7 +396,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "combat",
@@ -371,7 +407,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "combat",
@@ -381,7 +418,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-ptu4",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "combat",
@@ -391,7 +429,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-ptu4",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "combat",
@@ -401,7 +440,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-6asw",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "combat",
@@ -411,7 +451,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-ynvc",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "combat",
@@ -421,7 +462,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.29.35",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "combat",
@@ -431,7 +473,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.19",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "communication",
@@ -441,7 +484,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.52",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "communication",
@@ -451,7 +495,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1yjl.7",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "communication",
@@ -461,7 +506,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-gw6l",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "communication",
@@ -471,7 +517,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "communication",
@@ -481,7 +528,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-mwmc.3",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "communication",
@@ -491,7 +539,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-zdd.7",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "communication",
@@ -501,7 +550,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.7",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "communication",
@@ -511,7 +561,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": null,
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -521,7 +572,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -531,7 +583,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -541,7 +594,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-ptu4.3",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -551,7 +605,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -561,7 +616,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-zm81",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -571,7 +627,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -581,7 +638,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-znz",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -591,7 +649,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-0v2r",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -601,7 +660,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": null,
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -611,7 +671,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-n2df",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -621,7 +682,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -631,7 +693,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.18",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -641,7 +704,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.9.15.1.2",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -651,7 +715,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-ctw2.3",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -661,7 +726,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-lg9",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -671,7 +737,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-lg9",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -681,7 +748,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-lg9.5",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "config",
@@ -691,7 +759,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.16",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "content",
@@ -701,7 +770,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "content",
@@ -711,7 +781,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "craft",
@@ -721,7 +792,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.29",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "craft",
@@ -731,7 +803,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.29",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "craft",
@@ -741,7 +814,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-zdd.23.5",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "craft",
@@ -751,7 +825,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.23.5",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "craft",
@@ -761,7 +836,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-zdd.23.5",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "craft",
@@ -771,7 +847,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-zdd.23.5",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "equipment",
@@ -781,7 +858,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.11",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "input",
@@ -791,7 +869,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-7m8.3",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "input",
@@ -801,7 +880,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-lg9",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "items",
@@ -811,7 +891,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-0x8c.2",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "items",
@@ -821,7 +902,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.26",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "items",
@@ -831,7 +913,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.26",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "items",
@@ -841,7 +924,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.30.4",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "items",
@@ -851,7 +935,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-7m8.26",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "items",
@@ -861,7 +946,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.27.7",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "jobs",
@@ -871,7 +957,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "jobs",
@@ -881,7 +968,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-f6s0.22.3",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "macros",
@@ -891,7 +979,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-1yjl.15",
    "priority": 2,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "macros",
@@ -901,7 +990,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "macros",
@@ -911,7 +1001,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "macros",
@@ -921,7 +1012,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "macros",
@@ -931,7 +1023,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "macros",
@@ -941,7 +1034,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "map",
@@ -951,7 +1045,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-rvly",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "map",
@@ -961,7 +1056,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-rvly",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "map",
@@ -971,7 +1067,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-rvly",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "map",
@@ -981,7 +1078,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-rvly",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "map",
@@ -991,7 +1089,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-rvly",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "menus-level-2",
@@ -1001,7 +1100,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "menus-level-2",
@@ -1011,7 +1111,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1fs",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "menus-level-2",
@@ -1021,7 +1122,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-98ra",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "menus-level-2",
@@ -1031,7 +1133,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.13.1",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "mog-house",
@@ -1041,7 +1144,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.27.8",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "movement",
@@ -1051,7 +1155,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-n2df",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "nameplate",
@@ -1061,7 +1166,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-7m8.18",
    "priority": 2,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "npc",
@@ -1071,7 +1177,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.25",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "npc",
@@ -1081,7 +1188,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-yv5j",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "npc",
@@ -1091,7 +1199,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-2okx",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "npc",
@@ -1101,7 +1210,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.13.2",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "party",
@@ -1111,7 +1221,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1yjl.12",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "party",
@@ -1121,7 +1232,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-zdd.6",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "party",
@@ -1131,7 +1243,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-f6s0.26.1",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "party",
@@ -1141,7 +1254,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1yjl.12",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "party",
@@ -1151,7 +1265,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-zdd.6",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "party",
@@ -1161,7 +1276,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-7m8.9.6",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "quests-roe",
@@ -1171,7 +1287,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-zdd.26",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "quests-roe",
@@ -1181,7 +1298,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-zdd.26",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "quests-roe",
@@ -1191,7 +1309,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-zdd.26",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "quests-roe",
@@ -1201,7 +1320,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.21",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "session",
@@ -1211,7 +1331,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-vtci",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "session",
@@ -1221,7 +1342,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-vtci",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "slash-commands",
@@ -1231,7 +1353,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.6",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "status",
@@ -1241,7 +1364,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-f6s0.23.1",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "status",
@@ -1251,7 +1375,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-f6s0.23.1",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "status",
@@ -1261,7 +1386,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "status",
@@ -1271,7 +1397,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-6iaa",
    "priority": 2,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "targeting",
@@ -1281,7 +1408,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1yjl.15",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "targeting",
@@ -1291,7 +1419,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.15",
    "priority": 2,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "targeting",
@@ -1301,7 +1430,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "targeting",
@@ -1311,7 +1441,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-n2df",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "transport",
@@ -1321,7 +1452,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-sr53",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "trust",
@@ -1331,7 +1463,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1fs",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "vendor",
@@ -1341,7 +1474,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "vendor",
@@ -1351,7 +1485,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "vendor",
@@ -1361,7 +1496,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-tbel",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "world-render",
@@ -1371,7 +1507,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-39np",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "world-render",
@@ -1381,7 +1518,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-ptu4",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "world-render",
@@ -1391,7 +1529,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-67jg",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "world-render",
@@ -1401,7 +1540,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-67jg",
    "priority": 2,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "scored 2026-11-15"
   },
   {
    "family": "activities",
@@ -1411,7 +1551,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "activities",
@@ -1421,7 +1562,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "activities",
@@ -1431,7 +1573,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "auction",
@@ -1441,7 +1584,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-f6s0.28",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "auction",
@@ -1451,7 +1595,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-f6s0.28",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "audio",
@@ -1461,7 +1606,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "audio",
@@ -1471,7 +1617,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.21",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "audio",
@@ -1481,7 +1628,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.21",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "audio",
@@ -1491,7 +1639,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-7m8.21",
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "audio",
@@ -1501,7 +1650,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.21",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "audio",
@@ -1511,7 +1661,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-7m8.21",
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "audio",
@@ -1521,7 +1672,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-7m8.21",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "bazaar",
@@ -1531,7 +1683,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-tbel",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "bazaar",
@@ -1541,7 +1694,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-tbel",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "chat",
@@ -1551,7 +1705,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.6",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "chat",
@@ -1561,7 +1716,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "chat",
@@ -1571,7 +1727,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "chat",
@@ -1581,7 +1738,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "chat",
@@ -1591,7 +1749,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "chat",
@@ -1601,7 +1760,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "combat",
@@ -1611,7 +1771,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-ynvc",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "combat",
@@ -1621,7 +1782,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "combat",
@@ -1631,7 +1793,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "combat",
@@ -1641,7 +1804,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "combat",
@@ -1651,7 +1815,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "combat",
@@ -1661,7 +1826,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "combat",
@@ -1671,7 +1837,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "combat",
@@ -1681,7 +1848,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "combat",
@@ -1691,7 +1859,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.29.1",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "communication",
@@ -1701,7 +1870,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "communication",
@@ -1711,7 +1881,8 @@
    "reachability": "retail service only (PlayOnline)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "communication",
@@ -1721,7 +1892,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "communication",
@@ -1731,7 +1903,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "communication",
@@ -1741,7 +1914,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.11.1",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "communication",
@@ -1751,7 +1925,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "communication",
@@ -1761,7 +1936,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-zdd.7",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "communication",
@@ -1771,7 +1947,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "communication",
@@ -1781,7 +1958,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-9c7g",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "communication",
@@ -1791,7 +1969,8 @@
    "reachability": "retail service only (PlayOnline)",
    "owner_bead": "kuluu-next-gw6l",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "communication",
@@ -1801,7 +1980,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-mwmc.3",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "communication",
@@ -1811,7 +1991,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1yjl.23",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "communication",
@@ -1821,7 +2002,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": "kuluu-next-1yjl.7",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "communication",
@@ -1831,7 +2013,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1yjl.12",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1841,7 +2024,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1851,7 +2035,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1861,7 +2046,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1871,7 +2057,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1881,7 +2068,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-iaz9",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1891,7 +2079,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1901,7 +2090,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1911,7 +2101,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1921,7 +2112,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1931,7 +2123,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1941,7 +2134,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1951,7 +2145,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1961,7 +2156,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1971,7 +2167,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1981,7 +2178,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-ctw2.3",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -1991,7 +2189,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-lg9",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "config",
@@ -2001,7 +2200,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2011,7 +2211,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2021,7 +2222,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2031,7 +2233,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2041,7 +2244,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2051,7 +2255,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2061,7 +2266,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2071,7 +2277,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2081,7 +2288,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2091,7 +2299,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2101,7 +2310,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2111,7 +2321,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.27.1",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2121,7 +2332,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": "kuluu-next-fk50.4",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2131,7 +2343,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2141,7 +2354,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2151,7 +2365,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-f6s0.27.1",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2161,7 +2376,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "content",
@@ -2171,7 +2387,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "craft",
@@ -2181,7 +2398,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "craft",
@@ -2191,7 +2409,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "craft",
@@ -2201,7 +2420,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.29",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "craft",
@@ -2211,7 +2431,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.29",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "craft",
@@ -2221,7 +2442,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "craft",
@@ -2231,7 +2453,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "delivery",
@@ -2241,7 +2464,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-zdd.39",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "delivery",
@@ -2251,7 +2475,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-zdd.39",
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "equipment",
@@ -2261,7 +2486,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "equipment",
@@ -2271,7 +2497,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "help-desk",
@@ -2281,7 +2508,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "help-desk",
@@ -2291,7 +2519,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-p67v",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "hud",
@@ -2301,7 +2530,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "hud",
@@ -2311,7 +2541,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-zdd.23.6",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "hud",
@@ -2321,7 +2552,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-ucg3.1",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "hud",
@@ -2331,7 +2563,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-eww3",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "input",
@@ -2341,7 +2574,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-n2df",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "input",
@@ -2351,7 +2585,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-n2df",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "input",
@@ -2361,7 +2596,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "input",
@@ -2371,7 +2607,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-n2df",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "input",
@@ -2381,7 +2618,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-n2df",
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "input",
@@ -2391,7 +2629,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "items",
@@ -2401,7 +2640,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.11",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "items",
@@ -2411,7 +2651,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.26",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "items",
@@ -2421,7 +2662,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "items",
@@ -2431,7 +2673,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "jobs",
@@ -2441,7 +2684,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-f6s0.22.3",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "jobs",
@@ -2451,7 +2695,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-xfr0.1",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "jobs",
@@ -2461,7 +2706,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "jobs",
@@ -2471,7 +2717,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "jobs",
@@ -2481,7 +2728,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "jobs",
@@ -2491,7 +2739,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "jobs",
@@ -2501,7 +2750,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-v3fs",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "jobs",
@@ -2511,7 +2761,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "lobby",
@@ -2521,7 +2772,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.32",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "lobby",
@@ -2531,7 +2783,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.32",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "lobby",
@@ -2541,7 +2794,8 @@
    "reachability": "retail service only (PlayOnline)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "macros",
@@ -2551,7 +2805,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-3l5b",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "macros",
@@ -2561,7 +2816,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-kdo9",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "macros",
@@ -2571,7 +2827,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "macros",
@@ -2581,7 +2838,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "map",
@@ -2591,7 +2849,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-z9kp",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "menus-level-2",
@@ -2601,7 +2860,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-zdd.29.1",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "mog-house",
@@ -2611,7 +2871,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-f6s0.24.4",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "mog-house",
@@ -2621,7 +2882,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-f6s0.24.3",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "mog-house",
@@ -2631,7 +2893,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "mog-house",
@@ -2641,7 +2904,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "movement",
@@ -2651,7 +2915,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "movement",
@@ -2661,7 +2926,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "nameplate",
@@ -2671,7 +2937,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7m8.18",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "nameplate",
@@ -2681,7 +2948,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "nameplate",
@@ -2691,7 +2959,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "npc",
@@ -2701,7 +2970,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "npc",
@@ -2711,7 +2981,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-yxn4",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "npc",
@@ -2721,7 +2992,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": "kuluu-next-yxn4",
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "npc",
@@ -2731,7 +3003,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-yxn4",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "party",
@@ -2741,7 +3014,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "party",
@@ -2751,7 +3025,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-f6s0.26.3",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "party",
@@ -2761,7 +3036,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "party",
@@ -2771,7 +3047,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1yjl.12",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "party",
@@ -2781,7 +3058,8 @@
    "reachability": "client-local (no server dependency)",
    "owner_bead": "kuluu-next-8s0",
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "party",
@@ -2791,7 +3069,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-7m8.9.6",
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "party",
@@ -2801,7 +3080,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-zdd.6.2",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "pets",
@@ -2811,7 +3091,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-f6s0.22.3",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "quests-roe",
@@ -2821,7 +3102,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-zdd.23.6.1",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "quests-roe",
@@ -2831,7 +3113,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "quests-roe",
@@ -2841,7 +3124,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.21",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "quests-roe",
@@ -2851,7 +3135,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.21",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "session",
@@ -2861,7 +3146,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "session",
@@ -2871,7 +3157,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-f6s0.32",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "session",
@@ -2881,7 +3168,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "session",
@@ -2891,7 +3179,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "slash-commands",
@@ -2901,7 +3190,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-7m8.9.6.3",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "slash-commands",
@@ -2911,7 +3201,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.15",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "status",
@@ -2921,7 +3212,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "status",
@@ -2931,7 +3223,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-2mo6",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "status",
@@ -2941,7 +3234,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-f6s0.23.1",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "status",
@@ -2951,7 +3245,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.35",
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "status",
@@ -2961,7 +3256,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-6cdn",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "status",
@@ -2971,7 +3267,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": "kuluu-next-6iaa",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "targeting",
@@ -2981,7 +3278,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "targeting",
@@ -2991,7 +3289,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "targeting",
@@ -3001,7 +3300,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1yjl.15",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "targeting",
@@ -3011,7 +3311,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-n2df",
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "trade",
@@ -3021,7 +3322,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-18or",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "trade",
@@ -3031,7 +3333,8 @@
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-tbel",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "transport",
@@ -3041,7 +3344,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "transport",
@@ -3051,7 +3355,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.15",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "transport",
@@ -3061,7 +3366,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "transport",
@@ -3071,7 +3377,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": "kuluu-next-f6s0.20",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "transport",
@@ -3081,7 +3388,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "transport",
@@ -3091,7 +3399,8 @@
    "reachability": "unknown (LSB support unverified)",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   },
   {
    "family": "trust",
@@ -3101,7 +3410,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1fs",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "trust",
@@ -3111,7 +3421,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-1fs",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "vendor",
@@ -3121,7 +3432,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.28.1",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "world-render",
@@ -3131,7 +3443,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "world-render",
@@ -3141,7 +3454,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "world-render",
@@ -3151,7 +3465,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-vdua",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "world-render",
@@ -3161,7 +3476,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "world-render",
@@ -3171,7 +3487,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "world-render",
@@ -3181,7 +3498,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-7ox",
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "world-render",
@@ -3191,7 +3509,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "world-render",
@@ -3201,7 +3520,8 @@
    "reachability": "LSB trial/private with GM setup",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "world-render",
@@ -3211,7 +3531,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "exists"
+   "confidence": "exists",
+   "state": "open"
   },
   {
    "family": "zone",
@@ -3221,7 +3542,8 @@
    "reachability": "LSB trial/private",
    "owner_bead": null,
    "priority": 3,
-   "confidence": "verify existence"
+   "confidence": "verify existence",
+   "state": "open"
   }
  ]
 }
