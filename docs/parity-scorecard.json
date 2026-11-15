@@ -11817,6 +11817,335 @@
    "bead": "kuluu-next-zdd.20",
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-26); ref3/pr1c.png; nat2/cp1c.png",
    "reason": "Macro edits survive logout and relaunch in both clients: reference (macros in the character USER directory, set kept: Ctrl5 'TstA', active set #10) and Kuluu (nat1 edit 'TstA+' shown after relaunch in nat2). Reference relaunch used the previous trial's USER directory copy because each trial has its own game directory."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: list of Say/Tell/Party/Linkshell/Linkshell 2/Assist J/Assist E/Unity/Emotes/Shout/Yell rows with OFF/ON/Hold state per row",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.4",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/p_chat.png, cf1-cf5.png, r2-r3.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no Chat Filters page or filter state; the reference rows cycle OFF, ON, Hold and Say ON or Hold changed nothing visible in single-window mode (semantics unresolved, listed in the Bead)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log: Window 1 / Window 2 / Default routing lists (Chat, For Self, For Others, System) choose which log lines go to which window",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.3",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/x1b.png, x2b.png, x3.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has one log window and no routing lists; reference Window 2 Chat list shows 12 channel rows all ON."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, foes, others, NPCs; synthesis, lot, campaign, spam, alter ego, System Lv. 1-3) list",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.4",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/cf2-cf5.png list of rows)",
+   "reason_class": "needs-fix",
+   "reason": "List of about 52 rows is absent in Kuluu; suppression effect in a fight not observed (trial listed in the Bead acceptance)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: on-screen damage display matrix (All effects during battle, You/Monster/Party/Non-party PC to you/monster/party/non-party PC)",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.4",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_eff.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no Effects page or damage-display matrix; effect in a fight not observed."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: On-screen damage display Log/Both/Screen choice",
+   "status": "missing",
+   "bead": "kuluu-next-ptu4.3",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc.png)",
+   "reason_class": "needs-fix",
+   "reason": "The reference Misc. page has a Damage Display row (Log, Both, Screen, default Both) that is absent in Kuluu; effect not observed."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: Auto-target during battle ON/OFF",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.5",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/c2.png, g9.png, g10.png)",
+   "reason_class": "needs-fix",
+   "reason": "Field absent in Kuluu (AgentCommand SetAutoTarget exists without a page). Reference control: Right moves the cursor to OFF with help text change, Enter applies and moves the underline. Effect in a fight not observed."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: Sound Effects Volume and Music Volume sliders",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.5",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/s1*.png step measurements)",
+   "reason_class": "needs-fix",
+   "reason": "Sliders absent in Kuluu (audio.json master/bgm/sfx exist). Reference slider: 100 steps, clamp, hold-repeat, applied on change; audible level not observed (silent run)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: Inventory Sort ON and Type 1/2 reorder items as they enter",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.5",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/n15.png, ref1/n17.png, pairs/k3_61099.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Items order changed after Sort ON plus a new item; Kuluu keeps server order and has no setting."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Windows > Window 1: Maximum/Minimum lines displayed and Window Width resize the chat log",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.3",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/w1.png, w2.png, w3.png, w5.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Maximum 10 to 7 (3 Left steps) shows 7 rows; Window Width slider narrows the frame; Kuluu has no such settings (znz covers only the fixed row count)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Windows > Shared: Multi-window Vertical/Horizontal/OFF splits the log into two windows",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.3",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/mw3.png, mw4.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Vertical shows upper Window2 (chat) and lower Window1 (system); Kuluu has one window. Horizontal not observed."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Windows > Shared: Timestamp OFF / 00:00 / 00:00:00 field",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.3",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/x5.png, t1.png)",
+   "reason_class": "needs-fix",
+   "reason": "Field is on Windows > Shared (not Log); Kuluu has no Config field."
+  },
+  {
+   "family": "config",
+   "scenario": "Timestamp prefix on log lines: 00:00 gives [08:25], 00:00:00 gives [8:25:36] (effect through /timestamp in Kuluu)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.4",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/t2.png, t4.png; nat2/nt9.png)",
+   "reason": "Same stamps in both clients: [08:25] and [8:25:36]; Kuluu reaches it through /timestamp."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Keyboard Size (Full/Compact 1/Compact 2) and Key Assignment (Movement/Commands/Default) fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc2.png)",
+   "reason_class": "needs-fix",
+   "reason": "Fields absent in Kuluu; layouts effect not observed (n2df owns key tables)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Macro Palette Size (Full/Compact) and Position (Dynamic/Static) fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc2.png)",
+   "reason_class": "needs-fix",
+   "reason": "Fields absent in Kuluu; effect on the Ctrl/Alt macro bar not observed (zdd.20 owns the bar)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Character Information Show/Hide (help: make character data public for party and Friend List searches)",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/ci0.png, ci1.png)",
+   "reason_class": "needs-fix",
+   "reason": "Not a nameplate toggle: a search-visibility flag. Field absent in Kuluu; server effect not observed."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Area Display ON/OFF, Target Expressions, Weapon Effect, Style Lock, Party Icon Display fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc3.png)",
+   "reason_class": "needs-fix",
+   "reason": "Fields absent in Kuluu; effects not observed."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Timer Display ON/OFF field",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.9.15.1.2",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc3.png; earlier artifacts/feature-census-o15)",
+   "reason_class": "needs-fix",
+   "reason": "Field absent in Kuluu; the effect already exists through /statustimer and StatusTimerDisplay (the Bead binds the page to it)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc2.png, cm4.png, cm7.png)",
+   "reason_class": "needs-fix",
+   "reason": "Sliders absent in Kuluu. Existing route: Advanced > Graphics Draw Distance (GraphicsField::DrawDistanceScale) for clipping; no Kuluu consumer for the model count. Reference models slider at Min still drew the four players in view within 2.5 s (effect unresolved)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Camera View Normal/Chase Cam choice",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png)",
+   "reason_class": "needs-fix",
+   "reason": "Field absent in Kuluu; Chase Cam behaviour not observed (lg9 covers camera input)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Mouse Control Type 1/Type 2 and Screen Edge Panning ON/OFF",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png)",
+   "reason_class": "needs-fix",
+   "reason": "Fields absent in Kuluu (reference shows Type 1 and Screen Edge Panning OFF as defaults); effect not observed."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.2",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png, cam0.png, cam1.png; nat2/cam1n.png)",
+   "reason_class": "needs-fix",
+   "reason": "Fields absent in Kuluu; reference defaults third-person Y and X Inverted, first-person Normal. Up key held 1.5 s lowers the eye in both clients at the defaults; Kuluu CameraAxes exists without a page (lg9.5 covers pad and mouse)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config values persist when the page is closed and reopened (cursor and values kept)",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.16",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/s2d.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps a changed slider after Escape and reopen and remembers the field cursor; Kuluu has no pages. Persistence across logout was not observed (reference settings live in the launch runtime directory)."
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: analog movement, camera stick and menu navigation in play",
+   "status": "unverified",
+   "bead": "kuluu-next-7m8.3",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (no pad route)",
+   "reason": "No controller is attached and the reference control port has no pad action; a virtual SDL joystick route was not built. Unblock: add a virtual-joystick action to the reference harness (kuluu-next-7m8.3 acceptance)."
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse: left click on a Commands root row opens that menu",
+   "status": "matched",
+   "bead": "kuluu-next-lg9",
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/ms2.png, nat3/ms2n.png",
+   "reason": "Click on the Equipment row opened Equipment in both clients (same title, help, grid and list); clicks on buttons and the Commands list in sub-pages were not tried."
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse: click on menu buttons and sub-page lists (not tried)",
+   "status": "unverified",
+   "bead": "kuluu-next-lg9",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md",
+   "reason": "Only the root-row click was run; the remaining click targets need another paired pass."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Mount list is empty with the text No mounts available. when no mount is owned",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.50",
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/mt11.png, nat3/mt10n.png (equivalent Kuluu frame in mt1n.png)",
+   "reason": "Both show the empty list text and the Option box (Manual); !addkeyitem 138 (then deleted) did not populate the list in either."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Mount list with an owned mount and summoning it",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.50",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md",
+   "reason": "Key item 138 gave no entry in either client; the mount fixture (which key item or flag the list reads) was not found. Unblock: find the mount list source in the server scripts and stage it."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic > Trust list: rows, help text and target prompt",
+   "status": "matched",
+   "bead": "kuluu-next-1fs",
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/u4.png, ts7.png; nat3/tn1.png",
+   "reason": "Both list Shantotto and Kupipi, help line Calls an alter ego of <name>., MP cost 0, and Enter shows the title Shantotto with Select target of spell. (not cast). Reference cursor opened on the second row, Kuluu on the first; summoning outcome not observed."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic Options box: Auto and Manual sort choices and their help text",
+   "status": "matched",
+   "bead": "kuluu-next-98ra",
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/mgw2.png; nat3 frames ng3/ng4",
+   "reason": "Same two choices, help Automatically rearrange spells and songs by type., and Manual then reads Select a spell or song to move. in both; no filter choices exist in either."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Options box hint reads + :Sort with Auto/Manual drawn as buttons",
+   "status": "different",
+   "bead": "kuluu-next-98ra",
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/mgw1.png; pairs/ng4_*.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows the bound key F:Sort and plain text (matches the existing 98ra finding)."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Manual sort move of a spell confirms with Sort list? Yes/No",
+   "status": "unverified",
+   "bead": "kuluu-next-98ra",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md",
+   "reason": "Reference showed a Sort list? Yes/No box after the first Enter; the Kuluu equivalent and the resulting order were not observed in a clean paired run."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Self target (F1) then Enter opens the Commands menu: Chat, Magic, Abilities, Trust, Items, Trade, Check in that order",
+   "status": "matched",
+   "bead": "kuluu-next-7m8.13.1",
+   "evidence": "artifacts/parity-survey-61fc/g3/pairs/q3_62009.png",
+   "reason": "Both clients list the same seven rows in the same order with Chat focused and Magic marked as a submenu; the scenario text listed Macros, which neither shows."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Commands menu rows show their help sentence in the title bar (for example Chat: Chat in \"tell\" mode. Press right directional button to change chat modes.)",
+   "status": "different",
+   "bead": "kuluu-next-7m8.13.1",
+   "evidence": "artifacts/parity-survey-61fc/g3/pairs/q3_62009.png",
+   "reason_class": "needs-fix",
+   "reason": "The reference fills the help line for the focused row; Kuluu leaves it empty."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Enter with no target selects the nearest valid target (reference chose the NPC Fulchia; Kuluu chose the nearby player Surveyfivr)",
+   "status": "different",
+   "bead": "kuluu-next-7m8.13.1",
+   "evidence": "artifacts/parity-survey-61fc/g3/pairs/q1_61956.png",
+   "reason_class": "needs-fix",
+   "reason": "Same spot, same fixture: the reference targeted the NPC and left the adjacent player unselected; Kuluu selected the player. Selection rule unresolved, observed outcome differs."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Enter on a target out of range prints Target out of range. and opens no menu",
+   "status": "different",
+   "bead": "kuluu-next-7m8.13.1",
+   "evidence": "artifacts/parity-survey-61fc/g3/pairs/q2_61987.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference printed the refusal for the distant NPC; Kuluu opened the Commands menu for its (adjacent) target, so the range gate was not exercised in Kuluu: compare with a distant target when the Bead is implemented."
+  },
+  {
+   "family": "session",
+   "scenario": "/logout countdown: typed /logout prints Executing logout in 30 seconds. and Cancel healing to remain logged in. every 5 s; movement during the countdown ends it without logging out",
+   "status": "matched",
+   "bead": "kuluu-next-vtci",
+   "evidence": "artifacts/parity-survey-61fc/g3/pairs/lq1_62280.png, lq2_*.png, lm1_*.png, lm3_*.png",
+   "reason": "Same two lines at 30 s and 25 s in both; after a 0.5 s move key hold neither client logged out within 35 s. No cancel line was visible in either log window. Kuluu also prints the extra /logout: requested line (kuluu-next-vtci)."
+  },
+  {
+   "family": "session",
+   "scenario": "/logout refused while engaged in battle",
+   "status": "unverified",
+   "bead": "kuluu-next-vtci",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md",
+   "reason": "No engaged fixture was run in this pass. Unblock: spawn a mob and engage in both, then type /logout."
+  },
+  {
+   "family": "session",
+   "scenario": "/shutdown: countdown then client exit",
+   "status": "matched",
+   "bead": "kuluu-next-vtci",
+   "evidence": "artifacts/parity-survey-61fc/g3/pairs/sd1_63678.png; ref1/client.log",
+   "reason": "Kuluu printed Executing shutdown in 30 seconds. plus the cancel hint and exited after the countdown; the reference unloaded its control addon on /shutdown and the process exited after about 30 s, but its log lines could not be captured (control port closed first). The Shut Down menu row was not exercised."
   }
  ]
 }
