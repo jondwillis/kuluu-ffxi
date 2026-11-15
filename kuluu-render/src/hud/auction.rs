@@ -508,13 +508,6 @@ pub enum AhScreen {
     SellList {
         cursor: usize,
     },
-    /// Single-vs-stack chooser for a stackable sale (UI provisional — the
-    /// recording never captured retail's chooser; observation record open
-    /// question 3).
-    SellStack {
-        sell: SellPick,
-        cursor: usize,
-    },
     SellPrice {
         sell: SellPick,
         stack: bool,
@@ -723,6 +716,8 @@ pub struct SellRow {
     pub inv_slot: u8,
     pub item_no: u16,
     pub quantity: u32,
+    /// The reference lists every inventory item and dims those it cannot sell.
+    pub sellable: bool,
 }
 
 /// The AH sell picker list, rebuilt on snapshot change while the UI is open.
@@ -731,22 +726,17 @@ pub struct AuctionSellInventory {
     pub rows: Vec<SellRow>,
 }
 
-/// LOC_INVENTORY items the sell picker offers: not gil, not locked, and not
-/// @FLAG_NOAUCTION (auctionutils SellingItems).
+/// Every LOC_INVENTORY item except gil. A row is sellable when it is neither
+/// locked nor @FLAG_NOAUCTION (auctionutils SellingItems).
 pub fn build_sell_rows(snap: &SceneSnapshot) -> Vec<SellRow> {
     snap.inventory_main()
         .iter()
-        .filter(|it| {
-            it.index != 0
-                && it.item_no != 0
-                && it.item_no != ffxi_proto::map::GIL_ITEM_NO
-                && !it.locked
-                && ffxi_vocab::item_flags::auctionable(it.item_no)
-        })
+        .filter(|it| it.index != 0 && it.item_no != 0 && it.item_no != ffxi_proto::map::GIL_ITEM_NO)
         .map(|it| SellRow {
             inv_slot: it.index,
             item_no: it.item_no,
             quantity: it.quantity,
+            sellable: !it.locked && ffxi_vocab::item_flags::auctionable(it.item_no),
         })
         .collect()
 }
@@ -872,12 +862,6 @@ pub fn dock_view(state: &AuctionScreenState) -> Option<DockView> {
                 active_tab: Some(1),
             })
         }
-        AhScreen::SellStack { sell, cursor } => Some(DockView {
-            title: item_name(sell.item_no),
-            rows: vec![sell_single_label(), sell_stack_label(sell.quantity)],
-            cursor: Some(*cursor),
-            active_tab: None,
-        }),
         AhScreen::SalesStatus { .. } | AhScreen::CancelConfirm { .. } => Some(DockView {
             title: AH_ROOT_TITLE.to_string(),
             rows: vec![
@@ -892,14 +876,30 @@ pub fn dock_view(state: &AuctionScreenState) -> Option<DockView> {
     }
 }
 
-/// Single/stack chooser labels (provisional wording — record open question 3).
-pub fn sell_single_label() -> String {
-    "Single".to_string()
+/// Whether a listing offers one item or a whole stack.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SaleUnit {
+    Single,
+    Stack,
 }
 
-pub fn sell_stack_label(quantity: u32) -> String {
-    format!("Stack ({quantity})")
+/// The reference offers a full stack as a stack and anything else as a
+/// single item; the player never picks the unit (kuluu-next-zdd.48).
+pub fn sale_unit(quantity: u32, stack_size: u32) -> SaleUnit {
+    if stack_size > 1 && quantity == stack_size {
+        SaleUnit::Stack
+    } else {
+        SaleUnit::Single
+    }
 }
+
+/// A partial stack prints [`CHAT_PARTIAL_STACK`] when Price Set opens.
+pub fn is_partial_stack(quantity: u32, stack_size: u32) -> bool {
+    quantity > 1 && quantity < stack_size
+}
+
+/// Log mode of the pink refusal colour that [`CHAT_PARTIAL_STACK`] takes.
+pub const PARTIAL_STACK_LOG_MODE: u8 = 123;
 
 // ---------------------------------------------------------------------------
 // Help bar
@@ -956,7 +956,7 @@ pub fn help_bar_content(
         AhScreen::Catalog { overlay: None, .. } => HELP_SELECT_ITEM.to_string(),
         AhScreen::History { .. } => HELP_HISTORY_TABLE.to_string(),
         AhScreen::BidPrice { .. } | AhScreen::SellPrice { .. } => HELP_PRICE_SET.to_string(),
-        AhScreen::SellList { .. } | AhScreen::SellStack { .. } => {
+        AhScreen::SellList { .. } => {
             let _ = inv;
             HELP_SELECT_ITEM.to_string()
         }
@@ -989,7 +989,7 @@ pub fn mode_label(state: &AuctionScreenState) -> &'static str {
         AhScreen::Catalog { .. } => "Auction",
         AhScreen::History { .. } => "Price History",
         AhScreen::BidPrice { .. } | AhScreen::SellPrice { .. } => "Price Set",
-        AhScreen::SellList { .. } | AhScreen::SellStack { .. } => "Items",
+        AhScreen::SellList { .. } => "Items",
         AhScreen::SalesStatus { .. } | AhScreen::CancelConfirm { .. } => "Sales Status",
         AhScreen::FeeConfirm { .. } | AhScreen::PlaceConfirm { .. } => "Auction",
         // The reference prompt leaves the mode label empty (ah-sell-20261028 r13).
@@ -1528,12 +1528,12 @@ fn frame_model(
                 spinner: spinner.clone(),
             });
         }
-        AhScreen::SellList { .. } | AhScreen::SellStack { .. } | AhScreen::SellConfirm { .. } => {
-            // The chooser and the Sell/Cancel prompt keep the picked row
-            // selected; the list itself only holds the cursor on SellList.
+        AhScreen::SellList { .. } | AhScreen::SellConfirm { .. } => {
+            // The Sell/Cancel prompt keeps the picked row selected; the list
+            // itself only holds the cursor on SellList.
             let (sel, focused_list) = match &state.screen {
                 AhScreen::SellList { cursor } => (*cursor, true),
-                AhScreen::SellStack { sell, .. } | AhScreen::SellConfirm { sell, .. } => (
+                AhScreen::SellConfirm { sell, .. } => (
                     inv.rows
                         .iter()
                         .position(|r| r.inv_slot == sell.inv_slot)
@@ -1559,11 +1559,12 @@ fn frame_model(
                 .take(CATALOG_ROWS)
                 .map(|(idx, r)| ListRowModel {
                     item_no: r.item_no,
-                    text: crate::hud::menu::item_qty_label(&item_name(r.item_no), r.quantity),
+                    text: crate::hud::item_detail::list_name(items, r.item_no),
                     count: String::new(),
-                    stack_mark: None,
+                    stack_mark: (r.quantity > 1)
+                        .then(|| u16::try_from(r.quantity).unwrap_or(u16::MAX)),
                     is_cursor: idx == sel,
-                    muted: false,
+                    muted: !r.sellable,
                     fixed_color: None,
                 })
                 .collect();
@@ -2053,7 +2054,6 @@ pub fn apply_hover(
                 ..
             },
         ) if row.slot < sort_len => *cursor = row.slot,
-        (AhRegion::Dock, AhScreen::SellStack { cursor, .. }) if row.slot < 2 => *cursor = row.slot,
         (
             AhRegion::List,
             AhScreen::Catalog {
@@ -2250,6 +2250,12 @@ mod tests {
             CHAT_PARTIAL_STACK,
             "You can only place a single item or a set of 12 such items on auction."
         );
+        assert_eq!(sale_unit(12, 12), SaleUnit::Stack);
+        assert_eq!(sale_unit(6, 12), SaleUnit::Single);
+        assert_eq!(sale_unit(1, 12), SaleUnit::Single);
+        assert_eq!(sale_unit(1, 1), SaleUnit::Single, "a non-stacking item");
+        assert!(is_partial_stack(6, 12));
+        assert!(!is_partial_stack(12, 12) && !is_partial_stack(1, 12) && !is_partial_stack(1, 1));
         assert_eq!(
             chat_bid_failed("cat baghnakhs", 490),
             "You were unable to buy the cat baghnakhs for 490 gil."
@@ -2436,7 +2442,7 @@ mod tests {
     }
 
     #[test]
-    fn sellable_rows_skip_gil_locked_and_noauction() {
+    fn sell_rows_list_every_item_and_dim_locked_and_noauction() {
         use kuluu_snapshot::{ContainerView, InventoryItem};
         let inv = ffxi_proto::map::container::LOC_INVENTORY;
         let item = |index: u8, item_no: u16, locked: bool| InventoryItem {
@@ -2465,8 +2471,10 @@ mod tests {
             }],
             ..Default::default()
         };
-        let rows = build_sell_rows(&snap);
-        assert_eq!(rows.len(), 1);
-        assert_eq!(rows[0].item_no, 4570);
+        let rows: Vec<_> = build_sell_rows(&snap)
+            .iter()
+            .map(|r| (r.item_no, r.sellable))
+            .collect();
+        assert_eq!(rows, [(4570, true), (4571, false), (1, false)]);
     }
 }

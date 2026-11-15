@@ -2,7 +2,7 @@ use super::*;
 
 use kuluu_render::hud::auction::{
     self, AhNode, AhRegion, AhScreen, AuctionScreenState, AuctionSellInventory, CatalogOverlay,
-    HistoryReturn, SellPick, SortChoice, YesNo,
+    HistoryReturn, SaleUnit, SellPick, SortChoice, YesNo,
 };
 use kuluu_render::hud::digit_spinner::DigitSpinner;
 
@@ -343,7 +343,6 @@ fn nav_vertical(
             }
         }
         AhScreen::SellList { cursor } => *cursor = wrap(*cursor, inv.rows.len()),
-        AhScreen::SellStack { cursor, .. } => *cursor = wrap(*cursor, 2),
         AhScreen::FeeConfirm { cursor, .. }
         | AhScreen::SellConfirm { cursor, .. }
         | AhScreen::PlaceConfirm { cursor, .. }
@@ -443,11 +442,6 @@ fn cancel(screen: &mut AuctionScreenState, inv: &AuctionSellInventory) -> Option
         }
         AhScreen::SellList { .. } => {
             screen.screen = AhScreen::Root { cursor: 1 };
-        }
-        AhScreen::SellStack { sell, .. } => {
-            screen.screen = AhScreen::SellList {
-                cursor: sell_row_index(inv, sell),
-            };
         }
         AhScreen::SellPrice { sell, .. } => {
             screen.awaiting_quote = false;
@@ -654,19 +648,20 @@ pub(super) fn auction_confirm(
         }
         AhScreen::SellList { cursor } => {
             let row = inv.rows.get(cursor).copied()?;
+            if !row.sellable {
+                return None;
+            }
             let sell = SellPick {
                 inv_slot: row.inv_slot,
                 item_no: row.item_no,
                 quantity: row.quantity,
             };
-            if row.quantity > 1 {
-                screen.screen = AhScreen::SellStack { sell, cursor: 0 };
-            } else {
-                open_sell_price(screen, scene_state, cmd_tx, sell, false);
+            let stack_size = u32::from(ffxi_vocab::item_flags::stack_size(row.item_no));
+            if auction::is_partial_stack(row.quantity, stack_size) {
+                scene_state.push_local_toast(partial_stack_line());
             }
-        }
-        AhScreen::SellStack { sell, cursor } => {
-            open_sell_price(screen, scene_state, cmd_tx, sell, cursor == 1);
+            let unit = auction::sale_unit(row.quantity, stack_size);
+            open_sell_price(screen, scene_state, cmd_tx, sell, unit == SaleUnit::Stack);
         }
         AhScreen::SellPrice {
             sell,
@@ -804,6 +799,17 @@ pub(super) fn auction_confirm(
 
 /// Enter the Price Set screen for a sale: prefetch the item's sale history for
 /// the table and open the capped digit spinner.
+/// The reference prints this in the pink refusal colour as Price Set opens.
+fn partial_stack_line() -> kuluu_snapshot::ChatLine {
+    kuluu_snapshot::ChatLine {
+        channel: kuluu_snapshot::ChatChannel::GameMessage {
+            log_mode: Some(auction::PARTIAL_STACK_LOG_MODE),
+        },
+        text: auction::CHAT_PARTIAL_STACK.to_string(),
+        ..Default::default()
+    }
+}
+
 fn open_sell_price(
     screen: &mut AuctionScreenState,
     scene_state: &mut SceneState,
@@ -864,11 +870,13 @@ mod tests {
                     inv_slot: 1,
                     item_no: 4570,
                     quantity: 12,
+                    sellable: true,
                 },
                 SellRow {
                     inv_slot: 2,
                     item_no: 5000,
                     quantity: 1,
+                    sellable: true,
                 },
             ],
         };
@@ -976,23 +984,59 @@ mod tests {
         }
     }
 
+    /// A partial stack opens Price Set as one item and prints the pink
+    /// notice; there is no unit chooser (kuluu-next-zdd.48).
+    #[test]
+    fn a_partial_stack_sells_one_item_and_prints_the_notice() {
+        let (mut screen, mut scene, _, tx, mut rx) = fixture();
+        let inv = AuctionSellInventory {
+            rows: vec![SellRow {
+                inv_slot: 3,
+                item_no: 4570,
+                quantity: 6,
+                sellable: true,
+            }],
+        };
+        screen.screen = AhScreen::SellList { cursor: 0 };
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert!(matches!(
+            screen.screen,
+            AhScreen::SellPrice { stack: false, .. }
+        ));
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::AhHistory {
+                item_id: 4570,
+                stack: false
+            })
+        ));
+        let notice: Vec<_> = scene
+            .local_toasts
+            .iter()
+            .map(|l| (l.text.as_str(), l.channel))
+            .collect();
+        assert_eq!(
+            notice,
+            [(
+                auction::CHAT_PARTIAL_STACK,
+                kuluu_snapshot::ChatChannel::GameMessage {
+                    log_mode: Some(123)
+                }
+            )]
+        );
+    }
+
     #[test]
     fn sell_stack_flow_quotes_confirms_and_records_the_echo() {
         let (mut screen, mut scene, inv, tx, mut rx) = fixture();
         screen.screen = AhScreen::SellList { cursor: 0 };
 
-        // Stackable row opens the single/stack chooser.
+        // A full stack opens Price Set as a stack and prefetches its history.
         auction_confirm(&mut screen, &mut scene, &inv, &tx);
-        assert!(matches!(
-            screen.screen,
-            AhScreen::SellStack { cursor: 0, .. }
-        ));
-
-        // Stack choice prefetches history and opens Price Set.
-        if let AhScreen::SellStack { cursor, .. } = &mut screen.screen {
-            *cursor = 1;
-        }
-        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert!(
+            scene.local_toasts.is_empty(),
+            "a full stack prints no notice"
+        );
         assert!(matches!(
             rx.try_recv(),
             Ok(AgentCommand::AhHistory {
