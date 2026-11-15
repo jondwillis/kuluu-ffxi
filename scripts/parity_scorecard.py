@@ -13,6 +13,7 @@ STATUSES = {'matched', 'different', 'missing', 'unverified', 'excluded'}
 
 def validate(doc):
     errors = []
+    identities = doc.get('identities', {})
     for index, row in enumerate(doc.get('rows', [])):
         where = f"row {index} ({row.get('scenario')!r})"
         for key in ('family', 'scenario', 'status', 'evidence'):
@@ -27,7 +28,14 @@ def validate(doc):
             errors.append(f'{where}: {status} without an owning Bead')
         if status == 'excluded' and not row.get('reason'):
             errors.append(f'{where}: excluded without a reason')
+        if 'identity' in row and row['identity'] not in identities:
+            errors.append(f"{where}: unknown evidence identity {row['identity']!r}")
     return errors
+
+
+def identity_mix(doc):
+    """Count rows per evidence identity; rows without one count as unrecorded."""
+    return collections.Counter(row.get('identity', 'unrecorded') for row in doc['rows'])
 
 
 def closed_beads(ids):
@@ -76,6 +84,8 @@ def main(argv):
         ratio = matched / scope if scope else 0.0
         print(f"{family:16} matched {matched:4} / {scope:4} = {ratio:.2f}   "
               f"different {counts['different']:3} missing {counts['missing']:3} unverified {counts['unverified']:3}")
+    mix = identity_mix(doc)
+    print('evidence identity ' + '  '.join(f'{name} {count}' for name, count in sorted(mix.items())))
     for error in errors:
         print('ERROR', error)
     return 1 if errors else 0
