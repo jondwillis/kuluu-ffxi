@@ -7561,10 +7561,21 @@
   },
   {
    "family": "items",
-   "scenario": "Temporary Items list and clearing on zone",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.38",
-   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
+   "scenario": "Temporary items listed first in the Items window with the Tmp badge",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.58",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/t2-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists temp items at the top in salmon with their own count and Rare/Ex/Tmp badges; Kuluu does not show them outside the Mog House."
+  },
+  {
+   "family": "items",
+   "scenario": "Temporary items cleared from the Items list on zone",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.58",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/t6.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference rows vanish after !zone 101; Kuluu never lists them, so the clearing view is absent."
   },
   {
    "family": "items",
@@ -7676,9 +7687,11 @@
   {
    "family": "items",
    "scenario": "Augment line text on the description page 2",
-   "status": "unverified",
+   "status": "missing",
    "bead": "kuluu-next-zdd.56",
-   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/aug-pages.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference numpad - shows page 2 with HP+11 MP+16 Accuracy+4; Kuluu has no page 2 or augment text."
   },
   {
    "family": "items",
@@ -7771,17 +7784,74 @@
   },
   {
    "family": "npc",
-   "scenario": "Grounds Tome and real-kill regime progress",
-   "status": "unverified",
+   "scenario": "Field Manual real-kill regime progress and completion lines (text)",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.40",
-   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/r3-crop.png"
+  },
+  {
+   "family": "npc",
+   "scenario": "Regime reward lines colour (gil, tabs, EXP)",
+   "status": "different",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/r1.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference mode 131 reward lines cream/white; Kuluu yellow."
+  },
+  {
+   "family": "npc",
+   "scenario": "Grounds Tome opening line and page menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.40",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/gt4.png"
+  },
+  {
+   "family": "npc",
+   "scenario": "Grounds regime real-kill progress, completion and prowess lines (text)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.40",
+   "evidence": "artifacts/parity-survey-61fc/w5/notes.md"
   },
   {
    "family": "combat",
-   "scenario": "Treasure casket: list, take and combination lock",
-   "status": "unverified",
+   "scenario": "Treasure casket spawn line after a kill",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.40",
-   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/r3-crop.png"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure casket item list and take confirm",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.8",
+   "evidence": "artifacts/parity-survey-61fc/w5/nat1/k26.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference untitled lower-left box, capitalised green item names, item description on confirm, casket hidden; Kuluu centred titled panel, lower-case plain names, no description, casket shown."
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure casket take result line",
+   "status": "different",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/k33-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference item name form lower case (flask of eye drops); Kuluu title case (Bottle of Apple Juice)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure casket combination lock menus",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.40",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/k2021.png"
+  },
+  {
+   "family": "combat",
+   "scenario": "Treasure casket combination number input",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.7",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/k9.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens an Enter number: bar; Kuluu cancels event 1005 with an unsupported opcode 0x71 error."
   },
   {
    "family": "npc",
@@ -7803,10 +7873,19 @@
   },
   {
    "family": "npc",
-   "scenario": "Treasure coffer with and without a key",
+   "scenario": "Treasure coffer without a key: locked line",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.9",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/cf6-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the locked line with the Garlaige coffer key name; Kuluu Enter on the targeted coffer prints nothing."
+  },
+  {
+   "family": "npc",
+   "scenario": "Treasure coffer with a key: trade and result lines",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.40",
-   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
+   "evidence": "artifacts/parity-survey-61fc/w5/notes.md"
   },
   {
    "family": "jobs",
@@ -8420,16 +8499,20 @@
   {
    "family": "mog-house",
    "scenario": "Moghancement line",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.24",
-   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-61fc/w5/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints Obtained key item: Moghancement: Light. on leaving Layout after placing furniture; Kuluu has no Layout, so the line cannot occur."
   },
   {
    "family": "mog-house",
    "scenario": "Mannequins",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.24",
-   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/mh2.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference places and draws the mannequin via Layout; Kuluu draws no placed furniture (same stored rows) and has no Layout."
   },
   {
    "family": "status",
@@ -8807,11 +8890,9 @@
   {
    "family": "hud",
    "scenario": "Clock position label on an upper floor",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ajou",
-   "evidence": "pairs/rs-h.png",
-   "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ajou records it as a defect: Clock position label shows the next map grid column (E-8 for D-8, G-6...."
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/c1.png"
   },
   {
    "family": "render",
@@ -9003,11 +9084,9 @@
   {
    "family": "hud",
    "scenario": "Clock position label on open ground (Beaucedine F-6)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ajou",
-   "evidence": "ref-sh89/nat-sh89 pairs/gl-a.png, gl-b.png, gl-zoom.png",
-   "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ajou records it as a defect: Clock position label shows the next map grid column (E-8 for D-8, G-6...."
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/c2-crop.png"
   },
   {
    "family": "hud",
@@ -9079,9 +9158,18 @@
   {
    "family": "status",
    "scenario": "Capped EXP at the level cap without Limit Breaker",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.1",
-   "evidence": "artifacts/parity-survey-61fc/w3/notes.md"
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/x2.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Status sidebar EXP and NEXT Level thousands comma",
+   "status": "different",
+   "bead": "kuluu-next-zdd.61",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/x3.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference 7,799 / 7,800; Kuluu 7799 / 7800."
   },
   {
    "family": "transport",
@@ -9246,6 +9334,24 @@
    "status": "matched",
    "bead": "",
    "evidence": "pairs/sg-sheet.png"
+  },
+  {
+   "family": "items",
+   "scenario": "Items window outdoors: bag tab strip (Inv | Satchel)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.59",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/t4.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws one list and no bag strip; Kuluu draws an Inv | Satchel strip, which must move to an optional plugin outside the baseline."
+  },
+  {
+   "family": "hud",
+   "scenario": "Clock position label in Garlaige Citadel (multi-map dungeon)",
+   "status": "different",
+   "bead": "kuluu-next-y646",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/cf1.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference (G-6), Kuluu 2b6df695 (J-7) at the same position; recheck with the f745119a build."
   }
  ]
 }
