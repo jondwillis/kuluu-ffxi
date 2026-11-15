@@ -47,8 +47,10 @@ pub const MENU_TEXT_CLIENT: &str = "retail-2026-09";
 
 /// Builds with directly observed indices for these tables.
 /// October uses the same current Currencies bindings, with its installed table census
-/// recorded in `docs/feature-census-menu-data.json`. Other builds retain safe rejection.
-pub const MENU_TEXT_CLIENTS: &[&str] = &[MENU_TEXT_CLIENT, "retail-2026-10"];
+/// recorded in `docs/feature-census-menu-data.json`. November keeps every October entry
+/// of the tables above and appends 13 help entries after index 1098
+/// (`docs/november-game-data-diff.json`). Other builds retain safe rejection.
+pub const MENU_TEXT_CLIENTS: &[&str] = &[MENU_TEXT_CLIENT, "retail-2026-10", "retail-2026-11"];
 
 /// Shift-JIS full-width colon, used before quoted NPC names in some help.
 const SJIS_COLON: &str = "\u{81}F";
@@ -227,7 +229,7 @@ mod tests {
     fn profile_support_is_explicit_and_bounded() {
         assert!(MENU_TEXT_CLIENTS.contains(&"retail-2026-09"));
         assert!(MENU_TEXT_CLIENTS.contains(&"retail-2026-10"));
-        assert!(!MENU_TEXT_CLIENTS.contains(&"retail-2026-11"));
+        assert!(MENU_TEXT_CLIENTS.contains(&"retail-2026-11"));
         assert!(!MENU_TEXT_CLIENTS.contains(&"horizonxi-2023"));
     }
 

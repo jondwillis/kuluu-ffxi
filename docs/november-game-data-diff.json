@@ -674,5 +674,46 @@
     "first_changed_index": 11349
    }
   ]
+ },
+ "menu_text_tables": {
+  "note": "Entry-by-entry compare of the menu text tables Kuluu reads (kuluu-next-g7j8.12).",
+  "tables": [
+   {
+    "file_id": 55651,
+    "entries_old": 1099,
+    "entries_new": 1112,
+    "changed_indexes": "1099-1111 appended"
+   },
+   {
+    "file_id": 55653,
+    "entries_old": 526,
+    "entries_new": 526,
+    "changed_indexes": "none"
+   },
+   {
+    "file_id": 55646,
+    "entries_old": 201,
+    "entries_new": 201,
+    "changed_indexes": "none"
+   },
+   {
+    "file_id": 55648,
+    "entries_old": 348,
+    "entries_new": 348,
+    "changed_indexes": "none"
+   },
+   {
+    "file_id": 55704,
+    "entries_old": 1150,
+    "entries_new": 1150,
+    "changed_indexes": "none"
+   },
+   {
+    "file_id": 55681,
+    "entries_old": 39,
+    "entries_new": 39,
+    "changed_indexes": "none"
+   }
+  ]
  }
 }
