@@ -309,14 +309,15 @@
     "selector": "The low selector nibble is0 for kir0. This selects the linear sampler with the clone-derived initial value.",
     "interpolation": "Temporarily substitute the first key value, sample adjacent keys linearly at clamped normalized time, then restore the resource first value.",
     "potion_curve": "The replacement first value is0, matching the installed first key. Other installed k0gn keys remain unchanged.",
-    "positive_result": "For positive sampled rate r, set the interval field to min(trunc(60/r),32767). Set encoded count to trunc(r*float32(1/60)), masked to9 bits.",
+    "positive_result": "For positive sampled rate r, convert 60/r by signed64 truncation. Retain its low32 bits, then clamp unsigned to32767. Convert r*float32(1/60) by signed64 truncation and retain low9 bits as encoded count.",
     "countdown_clamp": "Reduce the current countdown to the new interval field only when it exceeds that field. Preserve smaller or negative countdown values.",
     "effective_period": "The ordinary emission loop adds interval field plus1 plus its random interval draw. Potion has zero interval variance.",
     "effective_count": "The ordinary inclusive count loop emits encoded count plus1 particles per permitted burst. Potion positive samples remain below60, so count stays1.",
     "missing_or_nonpositive": "At positive age, an empty rate slot or nonpositive sample sets countdown32767. It does not substitute the authored initial value.",
     "missing_handle_limit": "A nonzero handle containing a null object is not the safe missing-slot case. Its behavior is outside this contract.",
     "order": "Sample once per generator update, clamp countdown, subtract ordinary emission delta, then perform strict-negative draining with the updated period.",
-    "association": "The preceding kir0 opcode17 sets association state. Its inspected handler does not replace rate selection, normalized age or window."
+    "association": "The preceding kir0 opcode17 sets association state. Its inspected handler does not replace rate selection, normalized age or window.",
+    "conversion_scope": "These projections require representable signed64 results. Overflow, invalid conversion and preceding x87 arithmetic precision remain unqualified."
   },
   "ownership_and_cleanup": {
     "state": "Each active generator owns age, emission countdown, interval and encoded count. The selected resource graph owns track data and resolution identity.",
@@ -358,5 +359,46 @@
   "research_artifacts": [
     "artifacts/ranged-dd85/item-rate-track-dd85/record.py",
     "artifacts/ranged-dd85/item-rate-track-dd85/provenance.json"
-  ]
+  ],
+  "conversion_evidence": {
+    "path": "artifacts/ranged-dd85/item-rate-track-dd85/conversion-width-supplement.json",
+    "sha256": "6b2935a7fd2470cb24c5d22ec8ee2bc6fdf7948f314d4933525946465f79a9ab",
+    "regions": [
+      {
+        "purpose": "integer_conversion",
+        "rva": "0x31326c",
+        "size": 39,
+        "sha256": "d0a2aca68648a0ae9d5cbfae1b276d4a64d4f797fc0c60f28b64096cdfa3148c"
+      },
+      {
+        "purpose": "rate_handler",
+        "rva": "0x49a10",
+        "size": 425,
+        "sha256": "f5632d44926bdc46db9338dd6d97591cd64449631475797f5b496444778a829a"
+      }
+    ],
+    "proved_contract": {
+      "conversion": "For a representable truncated result, the helper converts to a signed 64-bit integer.",
+      "rounding": "The helper saves the x87 control word, forces round toward zero for conversion, and restores the prior control word afterward.",
+      "return": "The helper returns low 32 bits in EAX and high 32 bits in EDX.",
+      "count_call_sites_rva": [
+        "0x49aa8",
+        "0x49b4d"
+      ],
+      "count_projection": "Both count callers consume EAX only. They overwrite EDX before replacing the packed count with the low nine bits of EAX.",
+      "count_formula_qualified": "For a truncated scaled count representable in signed 64 bits, the stored count equals its low nine bits. The conversion itself is neither signed 32-bit nor unsigned 32-bit.",
+      "interval_call_sites_rva": [
+        "0x49a9b",
+        "0x49b40"
+      ],
+      "interval_projection": "The interval callers also discard the high 32 bits. They compare the low 32 bits as unsigned against 32767 and clamp before storing the interval.",
+      "ordinary_rounding_scope": "Round toward zero applies to this integer conversion. It does not establish the precision or rounding of preceding x87 arithmetic."
+    },
+    "unqualified": [
+      "Overflow, NaN, infinity, invalid-conversion result, exception delivery, and whole-client x87 exception-mask state were not established.",
+      "The helper changes rounding bits, while retaining the prior exception masks and precision setting. No hardware execution was used.",
+      "The interval minimum formula is qualified to ordinary representable inputs; arbitrary huge inverse rates may lose high bits before the unsigned clamp.",
+      "Static width evidence alone does not qualify larger item curves or all floating-point boundary cases."
+    ]
+  }
 }
