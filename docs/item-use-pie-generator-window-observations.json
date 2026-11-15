@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.38.2",
+  "reason_class": "needs-fix",
+  "scope": "Original ordinary scheduled item-generator clone window. Static Pie data and original-binary evidence; no new live observation.",
+  "authority": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_build": "30261102_0",
+    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "stage_dispatch_region_sha256": "c2a02b6808088502be1f8f0372038c6eecf0db762042584e25068c07a6879303",
+    "clone_window_region_sha256": "907595606b8f970122667f0f8e9d873b8fba02c70c2c664f9a60ecc399c4ff32",
+    "verification": "Original decompression was rechecked against unpacked text. The recorded regions have no reference byte patches or registered hooks. Binary inspection is build-specific; no game code was copied."
+  },
+  "data": {
+    "file_id": 4938,
+    "dat_sha256": "541544cdbbb40727dfa45b6852f15f06b4cd1690de62e48dfafd2aaec5bdf854",
+    "directory": "up_i",
+    "routine": "tgt0",
+    "generator": "kir3",
+    "stage_kind": "particle",
+    "stage_duration": 24,
+    "source_age": 0,
+    "source_countdown": 0,
+    "source_window": 0,
+    "source_flags": 0,
+    "base_life": 36,
+    "additional_life_exclusive_bound": 6,
+    "fixed_emission_period": 12,
+    "encoded_count": 0,
+    "section_one_rate_track": false,
+    "scope_evidence": "The selected generator and ancestor have ordinary non-density headers."
+  },
+  "contract": {
+    "qualification": "For the observed ordinary, non-singleton, non-auto-start scheduled clone with zero source window, use the authored stage duration plus one clock unit as its emission window.",
+    "independence": "This window assignment occurs on the ordinary clone path independently of section-one opcode4 or a rate track.",
+    "emission_order": "The positive window checks pre-update age. With zero initial age and countdown, ordinary fixed-period emission subtracts the capped delta and drains only while the countdown is negative.",
+    "derived_example": "At regular two-unit updates, kir3's stage duration24 becomes window25. Opportunities occur at pre-update ages0, 12, and 24. With window24 they occur at0 and12.",
+    "ownership": "The generator window limits new emission. It does not shorten the lifetime of particles already emitted.",
+    "exclusions": "Nonzero source state, unknown resource provenance, singleton, density, batched, auto-start and non-item ownership are outside this qualification."
+  },
+  "kuluu_comparison": {
+    "c4_source_digest": "3c37f82eea04953a1fc28c749e5883d584190f0726c64eb68d7105f68246a3ce",
+    "c5b_source_digest": "f0a910ac0098f8e0b7c7de632c1cc5d3666dc8c6e96be759f902cdb83a509a14",
+    "finding": "C4 used the stage duration directly. The inspected C5b policy adds one only after a rate track qualifies; Pie kir3 has no such track.",
+    "effect_limit": "The additional eligible opportunity can extend this generator's particle population. No evidence identifies kir3 as the last visible Pie particle in C4.",
+    "visual_limit": "The C4 self-Pie visible tail cleared at least 0.225 seconds before the canonical reference interval after uncertainty expansion. This local correction does not prove that the full difference is explained or resolved."
+  },
+  "acceptance": "Verify the selected real-DAT stage and clone window, boundary opportunities, excluded paths, and unchanged Potion rate window. Repeat paired rendered Pie timing without changing the canonical milestone or 0.2 second tolerance."
+}
