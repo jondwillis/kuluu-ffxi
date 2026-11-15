@@ -11549,6 +11549,274 @@
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/gc1.png + pairs/gc1-clock.png",
    "reason_class": "needs-fix",
    "reason": "Rechecked with the 16:42 build (27a2f450806fcb38, contains f745119a): reference (G-6), Kuluu still (J-7) at the Treasure Coffer -127.756 0 379.906."
+  },
+  {
+   "family": "chat",
+   "scenario": "/tell <name> <text>: outgoing line format and delivery to a player in another zone",
+   "status": "matched",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-0); ref1/tl3rc.png; nat1/tl1c.png; ref chat_log mode 4"
+  },
+  {
+   "family": "chat",
+   "scenario": "/tell to an offline or unknown name: refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-1); ref1/tu1rc.png; nat1/tu1nc.png"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log scroll-back with Page Up/Page Down and return to the newest line",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (rows b1-2,b1-10); ref1/m-*.png, n-pu*.png; nat1/k08-k10.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference PageUp/PageDown do nothing in Log Window mode and the full log (Up scrolls one line, Left/Right jump to oldest/newest); Kuluu PageUp scrolls 8 rows and PageDown returns to newest."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: /wait N delays the following line; a new macro cancels a running one",
+   "status": "unverified",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-3); reference timing in notes; ref1/mr1.png",
+   "reason": "Reference observed: lines run in order, '/wait N' delays later lines N s, a second macro start cancels the waiting first. Kuluu cannot run a macro: key-drive has no Ctrl/Alt chords (kuluu-next-lg9.13)."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: Ctrl/Alt+number runs the macro and its command line",
+   "status": "unverified",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-4); ref1/mx1.png mx2.png",
+   "reason": "Reference observed: Ctrl+2 and Ctrl+3 run the macro lines (position and help chat lines, <t> and <pos> filled). Kuluu side needs Ctrl/Alt chords on the key drive (kuluu-next-lg9.13)."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro editor: a six-line macro can be typed, saved and shown again",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-5,b1-24); ref1/cm10c.png; nat1/ke3c.png ke4c.png"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: six-line macro runs lines in order",
+   "status": "unverified",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-5); ref L1,L2,L3,L4 order and timing",
+   "reason": "Reference ran six lines in order with two waits. Kuluu cannot run a macro until the key drive sends Ctrl chords (kuluu-next-lg9.13)."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro palette: the bar shows the client default macro set for a character with no saved macros",
+   "status": "different",
+   "bead": "kuluu-next-w53c",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-6); ref1/mb1c.png; nat1/km4c.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows Find, Pos, Help, Link, (blank), NameSW, InviteSW, AnonSW, NoMP, TP; Kuluu set 1 is empty."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro palette: holding Ctrl or Alt shows the ten-slot bar with the set title",
+   "status": "unverified",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-6); ref1/mb1c.png, shot1.png",
+   "reason": "Reference bar observed (title 'Macro Set Book01 (#1)', slot labels). Kuluu cannot hold Ctrl (kuluu-next-lg9.13)."
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: Tab in the chat line opens the phrase picker (category list, phrase list) and inserts the phrase",
+   "status": "missing",
+   "bead": "kuluu-next-3l5b",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-7); ref1/at1c.png at2c.png at3c.png; nat1/at5nc.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference Tab shows a category list ([Greetings], [Questions], [Answers], [Check], [Tactics], [Controller], [Keyboard]) then phrases and inserts '{All right!}'; Kuluu Tab does nothing in the chat line."
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: a received phrase is drawn with green and red braces",
+   "status": "matched",
+   "bead": "kuluu-next-3l5b",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-7); ref1/at4rc.png; nat1/at4nc.png"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat input editing: caret movement, Left/Right, Home/End, Backspace/Delete",
+   "status": "matched",
+   "bead": "kuluu-next-n2df",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-8); ref1 chat_input readbacks; nat1/i1-i5.png, i-sheet.png"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat input editing: the input length limit (120 characters) and caret-following scroll of a long line",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.7",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-8); ref1/i6rc.png; nat1/i6c.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference stops accepting characters at 120 and scrolls the line to keep the caret visible; Kuluu accepts over 130 characters and draws the line from its start, clipped under the party box."
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat input history: Up/Down recalls earlier typed lines",
+   "status": "matched",
+   "bead": "kuluu-next-n2df",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-9); ref1 chat_input readbacks; nat1/hh-up1.png hh-up2.png hh-down1.png hh-down2.png"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: tab strip switches between channel views",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md; ref1/t-r.png, ref1/l-sheet.png; nat1/k08.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference full-screen log has a Window 1/Say/Tell/Part/Link/Assist/Unity/Shout tab strip (Left/Right/Tab did not change it, Left/Right jump to oldest/newest); Kuluu expanded log is a tall panel with no tab strip."
+  },
+  {
+   "family": "chat",
+   "scenario": "Linkshell 2 (/l2) chat with a second equipped shell",
+   "status": "different",
+   "bead": "kuluu-next-zdd.60",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-11); ref2/l2rc.png; nat2/l2nc.png; ref2 chat_log modes 213/214/217",
+   "reason_class": "needs-fix",
+   "reason": "/l2 is delivered both ways. Reference draws '[2]<Name> text' (modes 213/214) and '[2]< Surveyl: Surveysixr >' at zone-in; Kuluu draws '<Surveysixr> text' with no [2] prefix, its own /l2 echo as grey 'Surveysixn : text', and no zone-in lines."
+  },
+  {
+   "family": "chat",
+   "scenario": "Party chat (/p) delivered between members in a real party",
+   "status": "matched",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-12); ref1/pc1rc.png pc2r.png; nat1/pc1nc.png",
+   "reason": "Party delivery and the '(Name) text' line match both ways; party line colour (cyan vs light blue) stays with the existing colour row under kuluu-next-iaz9."
+  },
+  {
+   "family": "chat",
+   "scenario": "Reply to the last tell (Ctrl+R / reply target) sends to the last sender",
+   "status": "unverified",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-13); ref1/rp1c.png",
+   "reason": "Reference Ctrl+R opens the Tell line prefilled '/tell <last incoming sender> ' (chat_input '/tell Surveysixn '). Kuluu cannot send Ctrl chords (kuluu-next-lg9.13)."
+  },
+  {
+   "family": "communication",
+   "scenario": "/sea all and /sea <job> <level range>: result line and Search Results window",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.52",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-14); ref2/sa1rc.png sa2rc.png sa3rc.png; nat2/sa1nc.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference '/sea all' prints 'Search result: 7 people found in all known areas.' and opens the Search Results list; '/sea whm 40-60' gives '0 people found in this area.'; '/sea sch 90-99' lists the two non-anonymous matches. Kuluu prints '/search: not supported yet'."
+  },
+  {
+   "family": "communication",
+   "scenario": "Blacklist: /blist add <name> hides that player's say and tell; Blacklist window list",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-15); ref2/bl1c.png; nat2/bl3nc.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference '/blist add Surveysixn' prints 'Added to blacklist.', hides that player's later say and tell, and '/blist' opens a Blacklist window listing the name. Kuluu prints '/blacklist: not supported yet'."
+  },
+  {
+   "family": "communication",
+   "scenario": "Communication submenu: rows (the reference has only Friend List and Emote List)",
+   "status": "different",
+   "bead": "kuluu-next-gw6l",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-16); ref2/cq2r.png; nat2/cq2n.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference Communication lists Friend List and Emote List only (no other rows exist); Kuluu lists only Emote List."
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote /bow and /cheer: text lines and a visible motion, own and seen by another player",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-17); ref2 chat_log mode 7; nat2 events; bw-sheet.png",
+   "reason": "Text 'Surveysixr bows.' and 'Surveysixr cheers!' identical in Kuluu; a bent bow pose is drawn in both clients (bw-sheet.png)."
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote motions for the remaining gestures of the 48",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-17)",
+   "reason": "No per-gesture animation readback in either client and the third-person camera hides poses; each gesture needs an animation-id probe in both clients."
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: create a linkshell from the NPC-bought item through to first equip",
+   "status": "unverified",
+   "bead": "kuluu-next-mwmc.3",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-18); ref3/ln4c.png ln5c.png ln6c.png ln7c.png",
+   "reason": "Reference: '!additem 512' gives 'Obtained: New linkshell.' (Items list, card 'These widely popular magical shells allow communication at long distances. Unopened.'), Enter shows Use/Drop, Enter on Use did nothing visible (no log line, menu stays) in two tries, so the naming form was not reached; no server script exists for item 512 under the trial scripts. Kuluu side not run. Needs the server path that opens the form (kuluu-next-mwmc.3 owns the form row)."
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results row menu: send tell, view comment, invite",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-19); ref2/sa3rc.png; nat2/sa1nc.png",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no Search Results window to hold a row menu (see /sea row). Row menu contents themselves not opened in the reference this session."
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: criteria menu rows and the Name editor (field with OK and Cancel)",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-20); ref2/se3c.png sn1c.png; nat2/sk2c.png sk4c.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference Search lists Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell 2, Ballista, Monstrosity, Comment, Edit Comment; Name opens a Name field with OK/Cancel. Kuluu lists the same rows but Name prints '[menu] Name - not implemented'; Friend, Linkshell, Linkshell 2 and Ballista are dim."
+  },
+  {
+   "family": "communication",
+   "scenario": "Targeted emotes (/wave <t>): text names the target and the character turns",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-21); ref2 chat_log mode 15; nat2/we1nc.png",
+   "reason": "'/wave <t>' prints 'X waves to Y.' in both directions; heading readback unchanged in both clients (no turn observed in either)."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro bar navigation: Ctrl+Up/Down changes set, Ctrl+Left/Right changes book while held",
+   "status": "unverified",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-22); ref1/mc-sheet.png, mb-sheet.png",
+   "reason": "Reference: Ctrl held, Down/Up change the set (10 to 1 wraps, label '#N'), Left/Right move the slot cursor; the book does not change. Kuluu cannot hold Ctrl (kuluu-next-lg9.13)."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro editor: button Options Copy and Paste",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-23); ref2/ri1.png-ri4.png; nat2/ch2.png ch4.png"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro editor: button Options Delete and the line Options Copy Line/Paste Line/Delete Line",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-23); nat2/ch5.png; ref2/ri5.png",
+   "reason": "Kuluu Delete cleared the slot; in the reference the Delete trial (ri5) left the slot unchanged and line options were not driven (focus order after Paste). Re-trial needs a settled cursor path in the reference."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro editor: edit a macro name and six lines, save, reopen",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-24); ref1/cm10c.png; nat1/ke3c.png ke4c.png; nat2/cp1c.png",
+   "reason": "Editing, Enter-advance through name and lines, Escape save and grid label; running the edited macro is the Ctrl-chord row (kuluu-next-lg9.13)."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: <t>, <me>, <st> and <stpc> in macro lines (sub-target pick from a macro)",
+   "status": "unverified",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-25); ref1/mx1.png mx2.png",
+   "reason": "Reference fills <t>/<pos> (and prints '(Surveysixr) Current position: (M-5)!' / 'Help! I'm being chased by Surveysixn at: (M-5)!'). Kuluu needs Ctrl chords on the key drive (kuluu-next-lg9.13)."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macros persist across logout and between sessions",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-26); ref3/pr1c.png; nat2/cp1c.png",
+   "reason": "Macro edits survive logout and relaunch in both clients: reference (macros in the character USER directory, set kept: Ctrl5 'TstA', active set #10) and Kuluu (nat1 edit 'TstA+' shown after relaunch in nat2). Reference relaunch used the previous trial's USER directory copy because each trial has its own game directory."
   }
  ]
 }
