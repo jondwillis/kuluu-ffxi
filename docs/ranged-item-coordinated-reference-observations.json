@@ -1,0 +1,641 @@
+{
+  "beads": [
+    "kuluu-next-f6s0.22.4",
+    "kuluu-next-f6s0.22.11",
+    "kuluu-next-f6s0.38.2"
+  ],
+  "reason_class": "undecided",
+  "scope": "Reference observations only. Paired acceptance remains with coordinating owner.",
+  "identity": {
+    "pid": 22727,
+    "driver_pid": 22686,
+    "exe": "/Users/jon/src/kuluu/build/reference-november/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI",
+    "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_dirty": "",
+    "account_id": 1006,
+    "character_id": 9,
+    "control_port": 54428,
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "game_root": "/Users/jon/src/kuluu/artifacts/ranged-dd85/ranged-pair-ref1/game",
+    "settings": "/Users/jon/src/kuluu/artifacts/ranged-dd85/ranged-pair-ref1/reference/launches/baseline-zvh72sso/runtime",
+    "profile": "baseline",
+    "flags": [
+      "--fps-divisor",
+      "2",
+      "--nameplates",
+      "off",
+      "--nameplate-scale",
+      "1",
+      "--ui-aspect",
+      "off",
+      "--draw-distance",
+      "1x1",
+      "--lod",
+      "game",
+      "--cexi",
+      "off",
+      "--textures",
+      "/Users/jon/src/kuluu/artifacts/ranged-dd85/ranged-pair-ref1/reference/launches/baseline-zvh72sso/runtime/empty-overrides",
+      "--dats",
+      "/Users/jon/src/kuluu/artifacts/ranged-dd85/ranged-pair-ref1/reference/launches/baseline-zvh72sso/runtime/empty-overrides"
+    ],
+    "window": [
+      1280,
+      720
+    ],
+    "muted": true,
+    "stage": {}
+  },
+  "fixture": {
+    "before_sha256": "cc2f375f36092ae97c6c2cb9d1e2435a080f94e8b1ae346aa4a6b0b7accf8479",
+    "scopes": 31,
+    "clock": "Root-owned server-clock lease; delegated !addtime1762 produced actual09:00. Root restores0."
+  },
+  "items": [
+    {
+      "capture": "remote-potion",
+      "frames": 717,
+      "max_gap": 0.03993400000035763,
+      "actual_actions": [
+        {
+          "at": "1257542.887200000",
+          "relative_seconds": 15.484221999999136,
+          "sequence": 2070,
+          "actor": 10,
+          "target": 10,
+          "category": 9,
+          "command": 1953063267,
+          "command_fourcc": "cait",
+          "animation": 0,
+          "first_value": 4112,
+          "message": 28
+        },
+        {
+          "at": "1257543.739696000",
+          "relative_seconds": 16.33671800000593,
+          "sequence": 2072,
+          "actor": 10,
+          "target": 10,
+          "category": 5,
+          "command": 4112,
+          "command_fourcc": "\u0010\u0010\u0000\u0000",
+          "animation": 30,
+          "first_value": 0,
+          "message": 0
+        }
+      ],
+      "paired_acceptance": "coordinating implementation session owns paired verdict"
+    },
+    {
+      "capture": "remote-pie",
+      "frames": 825,
+      "max_gap": 0.038081000093370676,
+      "actual_actions": [
+        {
+          "at": "1257715.753955000",
+          "relative_seconds": 19.188860000111163,
+          "sequence": 2490,
+          "actor": 10,
+          "target": 10,
+          "category": 9,
+          "command": 1953063267,
+          "command_fourcc": "cait",
+          "animation": 0,
+          "first_value": 4413,
+          "message": 28
+        },
+        {
+          "at": "1257716.880490000",
+          "relative_seconds": 20.315394999925047,
+          "sequence": 2493,
+          "actor": 10,
+          "target": 10,
+          "category": 5,
+          "command": 4413,
+          "command_fourcc": "=\u0011\u0000\u0000",
+          "animation": 26,
+          "first_value": 0,
+          "message": 0
+        }
+      ],
+      "paired_acceptance": "coordinating implementation session owns paired verdict"
+    },
+    {
+      "capture": "own-potion",
+      "frames": 294,
+      "max_gap": 0.038016000064089894,
+      "actual_actions": [
+        {
+          "at": "1257859.677824000",
+          "relative_seconds": 1.0220849998295307,
+          "sequence": 2841,
+          "actor": 9,
+          "target": 9,
+          "category": 9,
+          "command": 1953063267,
+          "command_fourcc": "cait",
+          "animation": 0,
+          "first_value": 4112,
+          "message": 28
+        },
+        {
+          "at": "1257860.910690000",
+          "relative_seconds": 2.2549509999807924,
+          "sequence": 2844,
+          "actor": 9,
+          "target": 9,
+          "category": 5,
+          "command": 4112,
+          "command_fourcc": "\u0010\u0010\u0000\u0000",
+          "animation": 30,
+          "first_value": 0,
+          "message": 0
+        }
+      ],
+      "paired_acceptance": "reference-only; native window missed"
+    },
+    {
+      "capture": "own-pie",
+      "frames": 294,
+      "max_gap": 0.036540000000968575,
+      "actual_actions": [
+        {
+          "at": "1257982.297257000",
+          "relative_seconds": 1.0236160000786185,
+          "sequence": 3140,
+          "actor": 9,
+          "target": 9,
+          "category": 9,
+          "command": 1953063267,
+          "command_fourcc": "cait",
+          "animation": 0,
+          "first_value": 4413,
+          "message": 28
+        },
+        {
+          "at": "1257983.528897000",
+          "relative_seconds": 2.2552559999749064,
+          "sequence": 3143,
+          "actor": 9,
+          "target": 9,
+          "category": 5,
+          "command": 4413,
+          "command_fourcc": "=\u0011\u0000\u0000",
+          "animation": 26,
+          "first_value": 0,
+          "message": 0
+        }
+      ],
+      "paired_acceptance": "coordinating implementation session owns paired verdict"
+    },
+    {
+      "capture": "own-potion-repeat",
+      "frames": 294,
+      "max_gap": 0.03572900011204183,
+      "actual_actions": [
+        {
+          "at": "1258103.884698000",
+          "relative_seconds": 1.0607710001058877,
+          "sequence": 3432,
+          "actor": 9,
+          "target": 9,
+          "category": 9,
+          "command": 1953063267,
+          "command_fourcc": "cait",
+          "animation": 0,
+          "first_value": 4112,
+          "message": 28
+        },
+        {
+          "at": "1258105.084215000",
+          "relative_seconds": 2.2602880001068115,
+          "sequence": 3435,
+          "actor": 9,
+          "target": 9,
+          "category": 5,
+          "command": 4112,
+          "command_fourcc": "\u0010\u0010\u0000\u0000",
+          "animation": 30,
+          "first_value": 0,
+          "message": 0
+        }
+      ],
+      "paired_acceptance": "coordinating implementation session owns paired verdict"
+    }
+  ],
+  "ranged": [
+    {
+      "class": "bow",
+      "capture": "/Users/jon/src/kuluu/artifacts/ranged-pair-dd85/captures/range-bow",
+      "complete": true,
+      "before": {
+        "level": 99,
+        "job": 11,
+        "zone": 100,
+        "at": "1259049.730204000",
+        "own": {
+          "id": 9,
+          "race": 1,
+          "index": 1024,
+          "ranged": 32808,
+          "main": 24576,
+          "horizontal": 368,
+          "sub": 28672,
+          "vertical": -50.4713,
+          "x": -428,
+          "heading": 0,
+          "status": 0
+        },
+        "other": {
+          "id": 10,
+          "race": 1,
+          "index": 1025,
+          "ranged": 32808,
+          "main": 24576,
+          "horizontal": 368,
+          "sub": 28672,
+          "vertical": -50.2282,
+          "x": -432,
+          "heading": 0,
+          "status": 0
+        },
+        "login": 2
+      },
+      "after": {
+        "level": 99,
+        "job": 11,
+        "zone": 100,
+        "at": "1259072.200393000",
+        "own": {
+          "id": 9,
+          "race": 1,
+          "index": 1024,
+          "ranged": 32808,
+          "main": 24576,
+          "horizontal": 367.277,
+          "sub": 28672,
+          "vertical": -50.2458,
+          "x": -429.979,
+          "heading": 2.91422,
+          "status": 0
+        },
+        "other": {
+          "id": 10,
+          "race": 1,
+          "index": 1025,
+          "ranged": 32808,
+          "main": 24576,
+          "horizontal": 367.228,
+          "sub": 28672,
+          "vertical": -50.1676,
+          "x": -430.787,
+          "heading": 0.687223,
+          "status": 0
+        },
+        "login": 2
+      },
+      "run": {
+        "root_marker_at": "1259052.331873000",
+        "key_up_at": "1259052.780322000",
+        "key_down_at": "1259052.331874000"
+      },
+      "resolution": {
+        "frames": 585,
+        "success": true,
+        "serials_strictly_incrementing": true,
+        "max_window_seconds": 0.037911000195890665,
+        "max_gap_seconds": 0.03792000003159046,
+        "median_window_seconds": 0.034207999939098954,
+        "median_gap_seconds": 0.034218500019051135,
+        "all_windows_and_gaps_under_0_1": true,
+        "unique_pixel_hashes": 585,
+        "timestamps": "Decimal strings from xi.clock monotonic nanosecond clock; avoids control JSON numeric rounding.",
+        "timing_valid": true
+      },
+      "gunshot": false,
+      "acceptance": "Pixels require paired inspection; no automatic match claim."
+    },
+    {
+      "class": "crossbow",
+      "capture": "/Users/jon/src/kuluu/artifacts/ranged-pair-dd85/captures/range-crossbow",
+      "complete": true,
+      "before": {
+        "login": 2,
+        "own": {
+          "race": 1,
+          "ranged": 32824,
+          "main": 24576,
+          "horizontal": 368,
+          "index": 1024,
+          "id": 9,
+          "sub": 28672,
+          "vertical": -50.4713,
+          "x": -428,
+          "heading": 0,
+          "status": 0
+        },
+        "other": {
+          "race": 1,
+          "ranged": 32824,
+          "main": 24576,
+          "horizontal": 367.228,
+          "index": 1025,
+          "id": 10,
+          "sub": 28672,
+          "vertical": -50.1676,
+          "x": -430.787,
+          "heading": 0.687223,
+          "status": 0
+        },
+        "at": "1259211.039803000",
+        "level": 99,
+        "job": 11,
+        "zone": 100
+      },
+      "after": {
+        "own": {
+          "race": 1,
+          "ranged": 32824,
+          "main": 24576,
+          "horizontal": 367.229,
+          "vertical": -50.2321,
+          "index": 1024,
+          "sub": 28672,
+          "id": 9,
+          "x": -430.064,
+          "heading": 2.78214,
+          "status": 0
+        },
+        "other": {
+          "race": 1,
+          "ranged": 32824,
+          "main": 24576,
+          "horizontal": 367.112,
+          "vertical": -50.148,
+          "index": 1025,
+          "sub": 28672,
+          "id": 10,
+          "x": -430.767,
+          "heading": 0.66268,
+          "status": 0
+        },
+        "level": 99,
+        "at": "1259234.129557000",
+        "zone": 100,
+        "job": 11,
+        "login": 2
+      },
+      "run": {
+        "root_marker_at": "1259213.636583000",
+        "key_up_at": "1259214.080640000",
+        "key_down_at": "1259213.636583000"
+      },
+      "resolution": {
+        "frames": 585,
+        "success": true,
+        "serials_strictly_incrementing": true,
+        "max_window_seconds": 0.03627300006337464,
+        "max_gap_seconds": 0.03628299990668893,
+        "median_window_seconds": 0.03422700008377433,
+        "median_gap_seconds": 0.0342355000320822,
+        "all_windows_and_gaps_under_0_1": true,
+        "unique_pixel_hashes": 585,
+        "timestamps": "Decimal strings from xi.clock monotonic nanosecond clock; avoids control JSON numeric rounding.",
+        "timing_valid": true
+      },
+      "gunshot": false,
+      "acceptance": "Pixels require paired inspection; no automatic match claim."
+    },
+    {
+      "class": "chakram",
+      "capture": "/Users/jon/src/kuluu/artifacts/ranged-pair-dd85/captures/range-chakram",
+      "complete": true,
+      "before": {
+        "own": {
+          "race": 1,
+          "ranged": 32795,
+          "main": 24597,
+          "horizontal": 368,
+          "vertical": -50.4713,
+          "index": 1024,
+          "sub": 28672,
+          "id": 9,
+          "x": -428,
+          "heading": 0,
+          "status": 0
+        },
+        "other": {
+          "race": 1,
+          "ranged": 32795,
+          "main": 24597,
+          "horizontal": 368,
+          "vertical": -50.2282,
+          "index": 1025,
+          "sub": 28672,
+          "id": 10,
+          "x": -432,
+          "heading": 0,
+          "status": 0
+        },
+        "level": 99,
+        "at": "1259326.969591000",
+        "zone": 100,
+        "job": 6,
+        "login": 2
+      },
+      "after": {
+        "level": 99,
+        "login": 2,
+        "own": {
+          "horizontal": 367.229,
+          "vertical": -50.2321,
+          "index": 1024,
+          "status": 0,
+          "heading": 2.78242,
+          "id": 9,
+          "sub": 28672,
+          "race": 1,
+          "x": -430.064,
+          "ranged": 32795,
+          "main": 24597
+        },
+        "at": "1259349.352817000",
+        "other": {
+          "horizontal": 367.068,
+          "vertical": -50.1546,
+          "index": 1025,
+          "status": 0,
+          "heading": 0.711767,
+          "id": 10,
+          "sub": 28672,
+          "race": 1,
+          "x": -430.544,
+          "ranged": 32795,
+          "main": 24597
+        },
+        "job": 6,
+        "zone": 100
+      },
+      "run": {
+        "root_marker_at": "1259329.565069000",
+        "key_up_at": "1259330.009550000",
+        "key_down_at": "1259329.565069000"
+      },
+      "resolution": {
+        "frames": 586,
+        "success": true,
+        "serials_strictly_incrementing": true,
+        "max_window_seconds": 0.0369480000808835,
+        "max_gap_seconds": 0.0369569999165833,
+        "median_window_seconds": 0.034184500109404325,
+        "median_gap_seconds": 0.03419699985533953,
+        "all_windows_and_gaps_under_0_1": true,
+        "unique_pixel_hashes": 586,
+        "timestamps": "Decimal strings from xi.clock monotonic nanosecond clock; avoids control JSON numeric rounding.",
+        "timing_valid": true
+      },
+      "gunshot": false,
+      "acceptance": "Pixels require paired inspection; no automatic match claim."
+    },
+    {
+      "class": "gun",
+      "capture": "/Users/jon/src/kuluu/artifacts/ranged-pair-dd85/captures/range-gun",
+      "complete": true,
+      "before": {
+        "level": 99,
+        "login": 2,
+        "own": {
+          "horizontal": 368,
+          "vertical": -50.4713,
+          "index": 1024,
+          "status": 0,
+          "heading": 0,
+          "id": 9,
+          "sub": 28672,
+          "race": 1,
+          "x": -428,
+          "ranged": 32911,
+          "main": 24576
+        },
+        "at": "1259420.758812000",
+        "other": {
+          "horizontal": 368,
+          "vertical": -50.2282,
+          "index": 1025,
+          "status": 0,
+          "heading": 0,
+          "id": 10,
+          "sub": 28672,
+          "race": 1,
+          "x": -432,
+          "ranged": 32911,
+          "main": 24576
+        },
+        "job": 17,
+        "zone": 100
+      },
+      "after": {
+        "own": {
+          "x": -430.06,
+          "heading": 2.78192,
+          "index": 1024,
+          "id": 9,
+          "sub": 28672,
+          "race": 1,
+          "ranged": 32911,
+          "main": 24576,
+          "horizontal": 367.231,
+          "vertical": -50.2327,
+          "status": 0
+        },
+        "other": {
+          "x": -430.787,
+          "heading": 0.687223,
+          "index": 1025,
+          "id": 10,
+          "sub": 28672,
+          "race": 1,
+          "ranged": 32911,
+          "main": 24576,
+          "horizontal": 367.228,
+          "vertical": -50.1676,
+          "status": 0
+        },
+        "level": 99,
+        "at": "1259443.613896000",
+        "zone": 100,
+        "job": 17,
+        "login": 2
+      },
+      "run": {
+        "root_marker_at": "1259423.256882000",
+        "key_up_at": "1259423.700706000",
+        "key_down_at": "1259423.256883000"
+      },
+      "resolution": {
+        "frames": 585,
+        "success": true,
+        "serials_strictly_incrementing": true,
+        "max_window_seconds": 0.03616999997757375,
+        "max_gap_seconds": 0.03617899981327355,
+        "median_window_seconds": 0.0342399999499321,
+        "median_gap_seconds": 0.034248000010848045,
+        "all_windows_and_gaps_under_0_1": true,
+        "unique_pixel_hashes": 585,
+        "timestamps": "Decimal strings from xi.clock monotonic nanosecond clock; avoids control JSON numeric rounding.",
+        "timing_valid": true
+      },
+      "gunshot": false,
+      "acceptance": "Pixels require paired inspection; no automatic match claim."
+    }
+  ],
+  "visual_observations": {
+    "bow": "Own and other full bodies at idle and running, no ranged ground prop. After stopping actors overlap.",
+    "crossbow": "Own idle and run visible; other actor partially occluded. Other visual acceptance remains open.",
+    "chakram": "Both full bodies and feet visible idle and running, no ranged ground prop.",
+    "gun": "Both full bodies and feet visible idle and running, no ranged ground prop."
+  },
+  "gunshot": {
+    "actor_id": 9,
+    "target_id": 17186881,
+    "target_index": 65,
+    "category": 16,
+    "at": "1259594.405304000",
+    "preceding_out015_at": "1259594.405291000",
+    "preceding_in037_at": "1259534.032638000",
+    "position_wire_xyz": [
+      -431.99993896484375,
+      -50.24243927001953,
+      367.99993896484375
+    ],
+    "status_animation_payload_0x2c": 0,
+    "scope": "Original outgoing action callback plus latest preceding actual incoming037 and outgoing015. Does not establish completed UDP send or server acknowledgement.",
+    "eligibility": {
+      "selected": true,
+      "hp": 100,
+      "x": -427.439,
+      "claim": 0,
+      "horizontal": 368.467,
+      "id": 17186881,
+      "index": 65,
+      "status": 0
+    },
+    "scheduled_utc": "2026-11-15T14:08:53.758111Z",
+    "artifact": "artifacts/ranged-pair-dd85/gun-shot-packets.json"
+  },
+  "cleanup": {
+    "normal_exit_code": 0,
+    "owned_pid": 22727,
+    "owned_pid_absent": true,
+    "account_offline": false,
+    "fixture_restore": "Pending natural reservation release; no restoration writes performed.",
+    "diagnosis": "Shutdown request arrived during retreat zoning and was rejected as AbnormalStatus. Application then exited normally. Wait actual in-zone identity and fresh render after retreat before next shutdown.",
+    "leases": "Account and port retained until offline/exact restoration. Root separately restored clock0 and released clock lease."
+  },
+  "remaining_acceptance": [
+    "Reference other crossbow body was occluded.",
+    "Kuluu gun request deadline expired before input. Current reference-only actual cat16 cannot close paired gunjoin.",
+    "Coordinating owner still investigates item phase differences; no timing acceptance closure."
+  ]
+}
