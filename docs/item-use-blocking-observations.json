@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.38.2",
+    "kuluu-next-f6s0.38.1"
+  ],
+  "reason_class": "needs-fix",
+  "scope": "Blocking item completion links, their clocks, destruction and target iteration. No Kuluu implementation changes in this research.",
+  "authority": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "original_validation": "The prior selector research proves original decompression equals this identified unpacked text. These regions have no reference byte patches.",
+    "method": "Independent PE section reading and Capstone decoding of identified original instructions. Generated C indexed function locations only.",
+    "research_script": "artifacts/ranged-dd85/item-blocking-dd85/probe.py",
+    "research_script_sha256": "a6c01de4055d2f913495bb7b78b0ef02d49e7531cbc7c8d9279abec8a5b91495",
+    "regions": [
+      {
+        "purpose": "linked_waiter_install",
+        "rva": "0x5dbea",
+        "size": 50,
+        "sha256": "73aaf35fa9f863d2d2b2c386396b3114484aaddf8385a857b862313df9515d9b",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "routine_executor",
+        "rva": "0x57e10",
+        "size": 410,
+        "sha256": "9fa6eb380521b025a6ecff39112023e659b94047463092df0797e35299b73d23",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "routine_destroy",
+        "rva": "0x574a0",
+        "size": 252,
+        "sha256": "0aaf3e01d1488524b606d8971cd9bbfd09dfe27d182c368887ac4ac9d0243b47",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "task_hold_increment",
+        "rva": "0x74a30",
+        "size": 32,
+        "sha256": "62da6681f4680dcdd468721953a605250cd756921303b05929cfdcee0977ef87",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "task_hold_release",
+        "rva": "0x74a50",
+        "size": 42,
+        "sha256": "b5ce3896978fd3b6bb9f157a07cd77f9b9a6321fdb5ae02b7ec8b11aee472fb0",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "held_task_dispatch",
+        "rva": "0x74c30",
+        "size": 111,
+        "sha256": "0d986d0ec68d800f52abee12d7531f05d2d25775243a8fd972a02ae6a62391fe",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "child_waiter_assignment",
+        "rva": "0x5e530",
+        "size": 13,
+        "sha256": "5fec85386ac9a1306bbd20f1a1f26a3f85b83efce2f9b2b8ba25d32920e90b2b",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "child_start",
+        "rva": "0x748c0",
+        "size": 37,
+        "sha256": "55d5351d541768f583361464d1dec8310f2ec2b14d4b0d034ffeae55d197a60b",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "default_child_context",
+        "rva": "0x56bb0",
+        "size": 192,
+        "sha256": "3b29725e062ee78a908aee5343f0a94f75af52f77bd3b49d11f9f2a80608ef49",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "action_child_context",
+        "rva": "0x56c70",
+        "size": 99,
+        "sha256": "d2fc0e54526ac6116ae448235ce064bada2e00ebb3ee2536885b2dfad1a2d497",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "routine_creation",
+        "rva": "0x573e0",
+        "size": 180,
+        "sha256": "9d61c0df9b536d9e838f291487bd61a3ead04ee6373e4461d321278e6e4770f3",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "duration_scale",
+        "rva": "0x5e590",
+        "size": 27,
+        "sha256": "e32bcfd3d926a8e271d4bf0e576b232ebebc2f18ec2ee49d7ca48598524cf2fa",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "delay_scale",
+        "rva": "0x5e550",
+        "size": 27,
+        "sha256": "49884dc70b44d6e7a1e7ccf33ebc5eca93c01265bb5e8bb1cb51c6d1a708440d",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "target_loop_end",
+        "rva": "0x5d8dd",
+        "size": 231,
+        "sha256": "9450e03bc598fc6cf307906c34a5038c822480bd96a9828a1e16c0ee28ccd27b",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "target_loop_begin",
+        "rva": "0x5ac96",
+        "size": 13,
+        "sha256": "8197699b833b71543e551728a674f72c619846ecd3c0b6f1094a3298166792a7",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "target_iterator_next",
+        "rva": "0x18e3e0",
+        "size": 105,
+        "sha256": "df6dca8e9d816526947fa21ff01eb5f2e77d2f5da990a7ef2368597b67106dbb",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "target_iterator_current",
+        "rva": "0x18dff0",
+        "size": 30,
+        "sha256": "7935d5c9b8dd53609e7af9c453e2cda8a0b9c8463f3c4a0c7e49a481934fbb0e",
+        "reference_byte_patch": false
+      },
+      {
+        "purpose": "busy_target_stage",
+        "rva": "0x5a3b4",
+        "size": 126,
+        "sha256": "00700213c07c462019e187792f42418bca7861595011a2d6c99877a9cfb701f1",
+        "reference_byte_patch": false
+      }
+    ]
+  },
+  "prior_evidence": [
+    "docs/item-use-motion-observations.json",
+    "docs/item-use-precision-observations.json",
+    "artifacts/ranged-dd85/items-ref1/selector-research.json"
+  ],
+  "current_kuluu_evidence": {
+    "source": "/private/tmp/kuluu-dd85-next at d71d3afd with recorded item, capture, nameplate and ranged patches; running source remains unchanged.",
+    "binary_sha256": "367d108812ee5a23aa341973162297ef81f0ea3f548b118d437a2b768a4219f1",
+    "artifacts": [
+      "artifacts/ranged-dd85/nat8/identity.json",
+      "artifacts/ranged-dd85/nat8/potion-action-join.json",
+      "artifacts/ranged-dd85/nat8/potion-contact.png",
+      "artifacts/ranged-dd85/nat8/potion-preparation-contact.png",
+      "artifacts/ranged-dd85/nat8/client.log"
+    ],
+    "receipt": "Potion start 2026-11-15T13:34:42.734028Z; finish 2026-11-15T13:34:43.713232Z. One ordered publication and consumption per phase.",
+    "diagnosis": "Kuluu has the finish motion and purple effect. Particle timing remains different; preparation renders despite coarse-contact aliasing.",
+    "limitation": "Projected EventLog consumption does not expose scheduler dispatch, child lifetime, or particle visibility identity."
+  },
+  "installed_resources": {
+    "game_version": "30261102_0",
+    "potion_file": 4942,
+    "potion_path": "ROM/16/70.DAT",
+    "potion_sha256": "5a0ad70ee4b50ba46c28c6825838b4f2e7ed79f208755c6a49cae0895e2943b6",
+    "pie_file": 4938,
+    "pie_path": "ROM/16/66.DAT",
+    "pie_sha256": "541544cdbbb40727dfa45b6852f15f06b4cd1690de62e48dfafd2aaec5bdf854",
+    "caster_file": 7072,
+    "caster_sha256": "876ac423db19a85fa2bbf8ca41f53bad09fb6a3c064f864572998cd33f91674f"
+  },
+  "authored_link_contract": [
+    "Potion main starts blocking caster routine shit at local frame 0. Its outgoing delay is 6 units.",
+    "Pie main starts the same blocking caster routine at local frame 0. Its outgoing delay is 1 unit.",
+    "Caster shit starts hwmg and ssit without blocking. It reaches blocking wash after 1 local unit.",
+    "Caster ssit starts mi2? at frame 0 and mi3? at frame 40. Its authored total delay is 120 units.",
+    "Global wash starts animation lock, target busy and movement lock at local frame 0. Each lasts 60 units.",
+    "Wash movement lock carries outgoing delay 60. The routine header also records total delay 60.",
+    "Wash therefore retains its blocking parent through its own 60-unit routine wait. The three lock tasks are separate owned tasks.",
+    "For an unscaled single-target context, 60 units equal one second at the established 60 FPS effect clock.",
+    "Creation performs an immediate routine update. Current-tick elapsed time and deferred destruction affect observed frame boundaries.",
+    "Parent lifetime depends on child destruction. It cannot be computed from the last child Motion stage or particle expiry."
+  ],
+  "blocking_execution": [
+    "A successfully resolved blocking call creates a distinct child routine instance.",
+    "The child records the waiting parent. The parent acquires one counted task hold.",
+    "The parent advances past the call and ends its current processing pass.",
+    "The dispatcher skips updates for held tasks. The parent delay countdown and elapsed routine clock stop advancing.",
+    "The child executes through its own scheduler clock. Independent nonblocking children continue while their caller waits.",
+    "Child destruction releases its recorded parent hold once. The parent resumes with its retained countdown and cursor.",
+    "Completion first marks a routine for disposal. Its next eligible update destroys it; resource durations alone omit this scheduling boundary.",
+    "An unresolved blocking child takes the ordinary no-child path. It acquires no parent hold.",
+    "Each hold belongs to specific routine instances. Another actor or another routine named main must not release it."
+  ],
+  "cancellation_and_overlap": [
+    "Destroying a child releases its waiting parent through the same destruction path used for completion.",
+    "Destroying a parent clears surviving child references to that parent. Later child destruction cannot access or release the destroyed parent.",
+    "Parent destruction does not itself destroy those independently registered child routines.",
+    "A nested blocked child keeps its own parent held. The original caller remains held until its immediate child is destroyed.",
+    "Unrelated concurrent routines retain their clocks and effects. Never model the wait as an actor-wide pause.",
+    "Zone, disconnect and actor cleanup must retire every item-owned instance without stale waiters or duplicate releases.",
+    "Existing interruption evidence concerns preparation before Finish. Active completion interruption policy remains unobserved."
+  ],
+  "current_flattened_potion_schedule": {
+    "meaning": "These are current Kuluu no-wait timestamps, not reference timing promises. main links tgt0 at frame 8.",
+    "stages": [
+      {
+        "name": "pik3",
+        "frame": 8,
+        "seconds_at_60_fps": 0.13333333333333333
+      },
+      {
+        "name": "pik4",
+        "frame": 14,
+        "seconds_at_60_fps": 0.23333333333333334
+      },
+      {
+        "name": "pik5",
+        "frame": 20,
+        "seconds_at_60_fps": 0.3333333333333333
+      },
+      {
+        "name": "enw0",
+        "frame": 38,
+        "seconds_at_60_fps": 0.6333333333333333
+      },
+      {
+        "name": "enw1",
+        "frame": 38,
+        "seconds_at_60_fps": 0.6333333333333333
+      },
+      {
+        "name": "juj1",
+        "frame": 88,
+        "seconds_at_60_fps": 1.4666666666666666
+      },
+      {
+        "name": "juj0",
+        "frame": 88,
+        "seconds_at_60_fps": 1.4666666666666666
+      },
+      {
+        "name": "une1",
+        "frame": 88,
+        "seconds_at_60_fps": 1.4666666666666666
+      },
+      {
+        "name": "une0",
+        "frame": 88,
+        "seconds_at_60_fps": 1.4666666666666666
+      },
+      {
+        "name": "po01",
+        "frame": 90,
+        "seconds_at_60_fps": 1.5
+      },
+      {
+        "name": "kir0",
+        "frame": 108,
+        "seconds_at_60_fps": 1.8
+      },
+      {
+        "name": "po00",
+        "frame": 116,
+        "seconds_at_60_fps": 1.9333333333333333
+      },
+      {
+        "name": "mdam",
+        "frame": 229,
+        "seconds_at_60_fps": 3.816666666666667
+      }
+    ],
+    "caster_motion": [
+      {
+        "name": "mi2?",
+        "frame": 0,
+        "seconds_at_60_fps": 0.0
+      },
+      {
+        "name": "mi3?",
+        "frame": 40,
+        "seconds_at_60_fps": 0.6666666666666666
+      }
+    ],
+    "source_defect": "compile_root and flatten_routine inline BlockingSubRoutine like SubRoutine. Neither retains a wait edge or pauses a parent clock."
+  },
+  "unknown_opcode_resolution": {
+    "0x31": "The identified original handler immediately returns. It is a target-iteration marker, not an authored wait.",
+    "0x32": "The original advances the target iterator. It rewinds to the prior 0x31 marker while another target remains.",
+    "0x32_timing": "Rewinding adjusts routine countdown bookkeeping. Single-target completion must not replay the target body.",
+    "0x56": "This original handler creates actor-busy tasks for action targets using the scaled duration. It does not replace blocking-child ownership.",
+    "kir0_setup_0x04": "Its detailed generator behavior remains unresolved. Current kir0 scheduling begins at frame 108, after the early central burst."
+  },
+  "multi_target_limit": {
+    "static_contract": "Action-context child creation applies timing scale 0.7 when target count exceeds one, except context types 14 and 15.",
+    "inheritance": "The generic child path carries an explicit parent timing scale when that scale is marked inheritable.",
+    "units": "Duration and delay readers multiply signed authored values by the routine timing scale.",
+    "acceptance": "Multi-target timing and context-type mapping lack an item witness. Preserve this uncertainty; do not impose a guessed fixed delay."
+  },
+  "implementation_direction": {
+    "owner": "Reuse SchedulerRuntimePlugin. Item presentation extraction remains kuluu-next-f6s0.38.3.",
+    "contract": "Retain per-instance parent waits, independent child clocks, cursor/countdown state, resource resolution and idempotent destruction.",
+    "ordering": "Consume action once, resolve resources, start child tasks, retire completed tasks, release holds, then resume eligible parents.",
+    "assets": "Retain each selected item resource and caster/global lookup until every dependent task retires.",
+    "profile": "Baseline uses authored waits. No timing enhancement is selected.",
+    "forbidden_shortcut": "Do not add a fixed one-second effect delay or pause every routine on the actor."
+  },
+  "acceptance": [
+    "Use synthetic nested blocking and nonblocking children to prove instance ownership, paused clocks, resume order and one release.",
+    "Cover missing child, child cancellation, parent cancellation, overlapping actors, same-named roots and teardown.",
+    "Run installed Potion and Pie main through actual ssit and wash resources. Assert authored child waits and complete particle tails.",
+    "Compare rendered self and remote Potion/Pie receipt-relative landmarks against the established 0.2-second tolerance.",
+    "Observe emitted generator identities before mapping a bright pixel landmark to one authored particle stage.",
+    "Keep preparation handoff, body-return timing and unknown generator setup behavior separate when evidence remains incomplete."
+  ],
+  "limitations": [
+    "Original static task semantics identify the missing wait. They do not establish exact rendered landmark times.",
+    "Immediate creation updates, frame ordering and next-pass disposal require executable validation.",
+    "The inspected central burst may represent different generator groups in each client. No exact uniform visual shift is established.",
+    "Current self body return and other-player body return may differ. Their cause remains unresolved."
+  ],
+  "provenance": "No generated game implementation, decompiled code, binary dumps, credentials or game assets are copied into this specification."
+}
