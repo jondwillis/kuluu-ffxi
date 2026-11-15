@@ -5133,10 +5133,29 @@
   {
    "family": "lobby",
    "scenario": "Create Character: nation stage and final confirm",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.27.3",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/cc10.png k2.png + artifacts/parity-survey-61fc/w13/view-proxy.log",
-   "reason": "Private survey server xi-survey accepts the November client (CLIENT_VER 30261102_0) but the reference raises FFXI-3322 after chmkpass without sending any view-port packet (proxy log), so the nation stage is never reached. Kuluu shows the nation as an inline row of one form with no final confirm (k2.png). Not a server limitation; reference-side cause under investigation in f6s0.27.3."
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "artifacts/parity-survey-61fc/w17/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows a separate nation stage (3 rows, heading, history text, city preview, crest, help 'Select a country to start in.'; Escape returns to race keeping choices); Kuluu has an inline Nation row in one form."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: final confirm 'Register \"<name>\" and begin play?' Yes/No, default No, No returns to the nation stage",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.4",
+   "evidence": "artifacts/parity-survey-61fc/w17/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu submits creation at once with no final confirmation."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: after Yes, 'Acquiring character list.' progress, 'Player data registered.' OK, then direct world entry in the chosen nation",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.4",
+   "evidence": "artifacts/parity-survey-61fc/w17/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows no registration notice and returns to its character list instead of entering the world."
   },
   {
    "family": "lobby",
