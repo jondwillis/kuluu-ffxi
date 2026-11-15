@@ -1,0 +1,457 @@
+{
+  "beads": [
+    "kuluu-next-lg9.13",
+    "kuluu-next-6vlq"
+  ],
+  "reason_class": "undecided",
+  "scope": "Reference-only host typed input smoke and current Ctrl+N rendered observation. No paired Kuluu mapping or shortcut acceptance.",
+  "provenance": {
+    "at": "2026-11-15T16:43:22.002597+00:00",
+    "reference_launch_authorized": true,
+    "native_ready": false,
+    "phase_gate": "No timed capture before root native READY and joint fresh visual gate",
+    "reference_root": "/private/tmp/xi-ref-vpad-15",
+    "reference_host_commit": "128034859f2465bf0c1cd0873df624cb9d85e738",
+    "base_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "expected_exe_sha256": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+    "pad_attached": false,
+    "no_shoot": true,
+    "no_clock_changes": true,
+    "diff_sha256": "d9b356eb06ff25c6367c3f7e5e7053ae7689bf0941773c59f1f582ec7c3eaac4",
+    "changed_paths": [
+      "docs/control-gamepad.md",
+      "host/addons/core.c",
+      "host/addons/host.h",
+      "host/addons/lua/control.lua",
+      "host/addons/lua_xi.c",
+      "tests/control_gamepad_test.lua"
+    ],
+    "git_dirty": "",
+    "runtime_stamp": {
+      "build": "2026-11-02",
+      "commit": "128034859f2465bf0c1cd0873df624cb9d85e738",
+      "format": "xi-runtime-stamp/1",
+      "version": "0.2.40"
+    },
+    "bundle_identifier": "com.rubymatrix.xi-on-mac",
+    "adapter_scope": "Host-only optional virtual gamepad adapter; no device created before explicit owning persistent-connection attach. No mapping fidelity claim."
+  },
+  "live_identity": {
+    "pid": 40703,
+    "driver_pid": 40581,
+    "exe": "/private/tmp/xi-ref-vpad-15/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI",
+    "binary_sha256": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+    "reference_commit": "128034859f2465bf0c1cd0873df624cb9d85e738",
+    "reference_dirty": "",
+    "account_id": 1004,
+    "character_id": 7,
+    "control_port": 54429,
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "game_root": "/Users/jon/src/kuluu/artifacts/ranged-dd85/nat10-ref1/game",
+    "settings": "/Users/jon/src/kuluu/artifacts/ranged-dd85/nat10-ref1/reference/launches/baseline-kpipns6j/runtime",
+    "profile": "baseline",
+    "flags": [
+      "--fps-divisor",
+      "2",
+      "--nameplates",
+      "off",
+      "--nameplate-scale",
+      "1",
+      "--ui-aspect",
+      "off",
+      "--draw-distance",
+      "1x1",
+      "--lod",
+      "game",
+      "--cexi",
+      "off",
+      "--textures",
+      "/Users/jon/src/kuluu/artifacts/ranged-dd85/nat10-ref1/reference/launches/baseline-kpipns6j/runtime/empty-overrides",
+      "--dats",
+      "/Users/jon/src/kuluu/artifacts/ranged-dd85/nat10-ref1/reference/launches/baseline-kpipns6j/runtime/empty-overrides"
+    ],
+    "window": [
+      1280,
+      720
+    ],
+    "muted": true,
+    "stage": {}
+  },
+  "effective_baseline": {
+    "effective": {
+      "fog_modern": 0,
+      "fps": 0,
+      "gameshadows": 0,
+      "aniso": 1,
+      "sat": 1,
+      "draw": 1,
+      "draw_entities": 1,
+      "debug": 0,
+      "fx": 0,
+      "filter": 0,
+      "rt": 0,
+      "scene": 0,
+      "scene_hdr": 0,
+      "tonemap": 0,
+      "aa": 0,
+      "sharpen": 0,
+      "grade": 0,
+      "contrast": 0,
+      "light": 0,
+      "sun": 0,
+      "ao": 0,
+      "gi": 0,
+      "shadow": 0,
+      "rays": 0,
+      "bloom": 0,
+      "water": 0,
+      "water_lift": 0,
+      "scene_shadows": 0,
+      "scene_lamps": 0,
+      "scene_lamp_shadows": 0,
+      "scene_gi": 0,
+      "scene_ao": 0,
+      "scene_spec": 0,
+      "post_bloom": 0,
+      "post_dof": 0,
+      "post_shafts": 0
+    },
+    "expected": {
+      "fx": 0,
+      "filter": 0,
+      "rt": 0,
+      "scene": 0,
+      "scene_hdr": 0,
+      "tonemap": 0,
+      "aa": 0,
+      "sharpen": 0,
+      "grade": 0,
+      "contrast": 0,
+      "light": 0,
+      "sun": 0,
+      "ao": 0,
+      "gi": 0,
+      "shadow": 0,
+      "rays": 0,
+      "bloom": 0,
+      "water": 0,
+      "water_lift": 0,
+      "scene_shadows": 0,
+      "scene_lamps": 0,
+      "scene_lamp_shadows": 0,
+      "scene_gi": 0,
+      "scene_ao": 0,
+      "scene_spec": 0,
+      "post_bloom": 0,
+      "post_dof": 0,
+      "post_shafts": 0,
+      "fog_modern": 0,
+      "fps": 0,
+      "debug": 0,
+      "gameshadows": 0,
+      "aniso": 1,
+      "sat": 1,
+      "draw": 1,
+      "draw_entities": 1
+    },
+    "match": true
+  },
+  "setup_live": {
+    "login": 2,
+    "actor": {
+      "Movement.LocalPosition.X": -244.4,
+      "Movement.LocalPosition.Z": -29.9559,
+      "Movement.LocalPosition.Y": 0.45,
+      "Heading": 0,
+      "Name": "Shadecheck",
+      "ServerId": 7,
+      "Race": 1,
+      "Look.Hair": 0,
+      "Look.Head": 4096,
+      "Look.Body": 8192,
+      "Look.Hands": 12288,
+      "Look.Legs": 16384,
+      "Look.Feet": 20480,
+      "Look.Main": 24576,
+      "Look.Sub": 28672,
+      "Look.Ranged": 32911,
+      "HPPercent": 100
+    },
+    "subjob": 3,
+    "sublevel": 49,
+    "at": "1269445.767211000",
+    "zone": 100,
+    "job": 20,
+    "index": 1026,
+    "level": 99
+  },
+  "keyboard": {
+    "inputs": [
+      "ctrl+a",
+      "ctrl+c",
+      "ctrl+k",
+      "ctrl+n",
+      "ctrl+o",
+      "ctrl+z"
+    ],
+    "method": "Existing control keys chord parser, hold_ms100/gap_ms100 on the same persistent GAME socket. Parent confirmed xi.input.inject is unchanged by the host patch.",
+    "ctrl_n": {
+      "first_observed_result": "Top strip labelled Help and Network becomes visible.",
+      "repeat_observed_result": "A second identical Ctrl+N closes the strip.",
+      "raw_frames": [
+        {
+          "role": "before",
+          "path": "/Users/jon/src/kuluu/artifacts/ranged-dd85/nat10-ref1/chord-ctrl-k.png",
+          "sha256": "f3f06d509a2eced2b37873c5d85a6d818c1340e59dca6be6c4dab22edbb60a68",
+          "width": 1280,
+          "height": 720,
+          "full_uncropped": true
+        },
+        {
+          "role": "open",
+          "path": "/Users/jon/src/kuluu/artifacts/ranged-dd85/nat10-ref1/chord-ctrl-n.png",
+          "sha256": "edc301924b7433c171473d3932b92f9260a93cda77294cd89811ee8c01c0f674",
+          "width": 1280,
+          "height": 720,
+          "full_uncropped": true
+        },
+        {
+          "role": "closed",
+          "path": "/Users/jon/src/kuluu/artifacts/ranged-dd85/nat10-ref1/chord-ctrl-n-repeat.png",
+          "sha256": "7f37168dca1f5ac07376f1a15a1130101876c2442782675b88135efa7f81088d",
+          "width": 1280,
+          "height": 720,
+          "full_uncropped": true
+        }
+      ],
+      "input_identity": [
+        {
+          "at_monotonic": 1230924.915396458,
+          "request": {
+            "action": "call",
+            "method": "keys",
+            "args": {
+              "keys": [
+                "ctrl+n"
+              ],
+              "hold_ms": 100,
+              "gap_ms": 100
+            }
+          }
+        },
+        {
+          "at_monotonic": 1231114.661572041,
+          "request": {
+            "action": "call",
+            "method": "keys",
+            "args": {
+              "keys": [
+                "ctrl+n"
+              ],
+              "hold_ms": 100,
+              "gap_ms": 100
+            },
+            "name": "chord-ctrl-n-repeat"
+          }
+        }
+      ],
+      "packet_scope": "These are exact control RPC requests. No FFXI network action or packet identifier is asserted.",
+      "getter_limit": "menu and chat_input remained empty, including when the strip was visibly open.",
+      "older_evidence": "Older no-effect rows are preserved unchanged. Their build/scenario/input path differs; this new observation requires a paired Kuluu check."
+    },
+    "other_chords": "No additional menu/chat transition was visible in the captured world frames for A,C,K,O,Z. Target, party, combat and text-entry branches remain unobserved."
+  },
+  "virtual_pad": {
+    "ownership": "One device attached through the driver persistent GAME connection; SDL observational ID3. No preference, saved config or swap setting was changed.",
+    "attach": {
+      "result": {
+        "buttons": {
+          "misc3": false,
+          "misc4": false,
+          "misc5": false,
+          "misc6": false,
+          "start": false,
+          "south": false,
+          "east": false,
+          "west": false,
+          "north": false,
+          "back": false,
+          "guide": false,
+          "left_stick": false,
+          "right_stick": false,
+          "left_shoulder": false,
+          "right_shoulder": false,
+          "dpad_up": false,
+          "dpad_down": false,
+          "dpad_left": false,
+          "dpad_right": false,
+          "misc1": false,
+          "right_paddle1": false,
+          "left_paddle1": false,
+          "right_paddle2": false,
+          "left_paddle2": false,
+          "touchpad": false,
+          "misc2": false
+        },
+        "id": 3,
+        "axes": {
+          "right_y": 0,
+          "left_trigger": 0,
+          "right_trigger": 0,
+          "left_x": 0,
+          "left_y": 0,
+          "right_x": 0
+        }
+      },
+      "ok": true
+    },
+    "left_shoulder": {
+      "result": {
+        "id": 3,
+        "buttons": {
+          "south": false,
+          "east": false,
+          "west": false,
+          "north": false,
+          "back": false,
+          "guide": false,
+          "left_stick": false,
+          "right_stick": false,
+          "right_shoulder": false,
+          "dpad_up": false,
+          "dpad_down": false,
+          "dpad_left": false,
+          "dpad_right": false,
+          "misc1": false,
+          "right_paddle1": false,
+          "left_paddle1": false,
+          "right_paddle2": false,
+          "left_paddle2": false,
+          "touchpad": false,
+          "misc2": false,
+          "misc3": false,
+          "misc4": false,
+          "misc5": false,
+          "misc6": false,
+          "start": false,
+          "left_shoulder": true
+        },
+        "axes": {
+          "right_trigger": 0,
+          "left_x": 0,
+          "left_y": 0,
+          "right_x": 0,
+          "right_y": 0,
+          "left_trigger": 0
+        }
+      },
+      "ok": true
+    },
+    "right_x_request_and_readback": [
+      0.25,
+      8191
+    ],
+    "right_y_request_and_readback": [
+      -0.25,
+      -8192
+    ],
+    "left_trigger_request_and_readback": [
+      0.5,
+      16383
+    ],
+    "invalid_axis": {
+      "request": {
+        "action": "call",
+        "method": "gamepad_axis",
+        "args": {
+          "axis": "right_x",
+          "value": 1.1
+        }
+      },
+      "response": {
+        "ok": false,
+        "error": "GameError('...launches/baseline-kpipns6j/runtime/xi/(built in control):419: gamepad axis: finite value in [-1,1] required')"
+      },
+      "producer_exit_code": 1
+    },
+    "rejection_state_unchanged": true,
+    "neutralize": {
+      "request": {
+        "action": "call",
+        "method": "gamepad_neutralize",
+        "args": {}
+      },
+      "response": {
+        "result": {
+          "buttons": {
+            "east": false,
+            "west": false,
+            "north": false,
+            "back": false,
+            "guide": false,
+            "left_stick": false,
+            "right_stick": false,
+            "left_shoulder": false,
+            "right_shoulder": false,
+            "dpad_up": false,
+            "dpad_down": false,
+            "dpad_left": false,
+            "start": false,
+            "misc1": false,
+            "right_paddle1": false,
+            "left_paddle1": false,
+            "right_paddle2": false,
+            "left_paddle2": false,
+            "touchpad": false,
+            "misc2": false,
+            "misc3": false,
+            "misc4": false,
+            "misc5": false,
+            "misc6": false,
+            "dpad_right": false,
+            "south": false
+          },
+          "id": 3,
+          "axes": {
+            "left_x": 0,
+            "left_y": 0,
+            "right_y": 0,
+            "left_trigger": 0,
+            "right_x": 0,
+            "right_trigger": 0
+          }
+        },
+        "ok": true
+      },
+      "producer_exit_code": 0
+    },
+    "detach": {
+      "request": {
+        "action": "call",
+        "method": "gamepad_detach",
+        "args": {}
+      },
+      "response": {
+        "result": true,
+        "ok": true
+      },
+      "producer_exit_code": 0
+    },
+    "after_detach": {
+      "request": {
+        "action": "call",
+        "method": "gamepad_state",
+        "args": {}
+      },
+      "response": {
+        "ok": false,
+        "error": "GameError('...launches/baseline-kpipns6j/runtime/xi/(built in control):365: gamepad: no device owned by this connection; attach first')"
+      },
+      "producer_exit_code": 1
+    },
+    "visible_result": "Held/post-detach frames showed no discernible camera/menu change at the tested inputs. Active game-device selection and default mapping are not established.",
+    "acceptance": "Native SDL typed state/rejection/lifecycle smoke only. This does not prove original game consumption or gamepad mapping fidelity."
+  },
+  "architecture": "Reuse the existing6vlq shortcut routing task. Identify the strip visibility owner before implementing Ctrl+N. No new owner or source change is proposed here.",
+  "cleanup": "Pad explicitly neutralized/detached. Client remains owned for the separately gated Nat10 item pair; full31 fixture restoration and normal shutdown are pending."
+}
