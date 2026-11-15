@@ -1,0 +1,168 @@
+{
+  "scope": "Reference-only gamepad observations under explicit launch-local controller seed. No whole-client or paired-default fidelity claim.",
+  "reference_commit": "128034859f2465bf0c1cd0873df624cb9d85e738",
+  "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "executable_sha256": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+  "game_build": "30261102_0",
+  "dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "settings": "Launcher baseline graphics: 1280x720, requested 30 FPS, empty texture/DAT overrides, control adapter enabled. Effective graphics readback matched. Third-person camera: Y Normal, X Inverted.",
+  "explicit_controller_seed": {
+    "source": "/private/tmp/xi-ref-vpad-15/build/Final Fantasy XI.app/Contents/Resources/ffxi.reg",
+    "source_sha256": "beea8ea0db6377ed5eb992d356393fc598664b04db5ff6069692d4cde9994e34",
+    "entries": [
+      "\"padsin000\"=\"8,9,13,12,10,0,1,3,2,15,-1,-1,14,-33,-33,32,32,-36,-36,35,35,6,7,5,4,11,-1\"",
+      "\"padmode000\"=\"1,1,0,0,0,1\""
+    ],
+    "entries_sha256": "b8d07afec354aca011e1f5e18673cbc731781a1f0b7d547ce3fa68b46730b12c",
+    "private_registry": "/private/tmp/xi-ref-vpad-15/build/milestone-evidence/launches/baseline-k3ju7kyr/windowed.reg",
+    "unseeded_sha256": "6c264f60d33535bdbe807f17b93bfd3a7b1ddafa2dce56e124d4b9e7fd4a4669",
+    "seeded_sha256": "2548368239f5f30fa65da24dcfcdedde7851ba2f08e9bdc3b2188ed22254b5f3",
+    "scope": "Two bundled original-registry request values only. Bundled provenance does not establish retail defaults or active mapping."
+  },
+  "seed_reason_class": "intentional",
+  "seed_boundary": "This host fixture enables original controller processing. Bundled entries do not establish retail defaults. The ignored wrapper used e904873 launcher bytes. A later launcher flag did not start this process.",
+  "unseeded_observation": "World-ready and early lobby attachments produced SDL values -21299 and 21298 for left Y requests -0.65 and 0.65. Neither moved the actor. Keyboard numpad8 moved it. Authenticated launch omitted the bundled padmode value.",
+  "seeded_consumption": "After the two-entry seed, WMI reported one controller and XInput polled it. Both left-stick axes moved the actor in either direction. Zeroing stopped movement. Both right-stick axes changed camera orientation without actor movement.",
+  "input_route": "One persistent GAME peer. Typed attach, neutralize and detach commands. Cases called documented xi.input.gamepad_* native bindings through control Lua to bound holds and capture during input. No FFI or guest writes.",
+  "timing": "Nominal axis holds of 0.25 seconds measured approximately 0.273-0.277 seconds. Nominal button holds of 0.2 seconds measured approximately 0.203-0.207 seconds. Qualified swap retries measured approximately 0.238 seconds.",
+  "mapping": [
+    {
+      "input": "west",
+      "prerequisite": "world no menu",
+      "observed": "Main menu opens; Status selected.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "south",
+      "prerequisite": "Main menu, Status selected",
+      "observed": "Status submenu opens, Profile selected.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "east",
+      "prerequisite": "Status submenu",
+      "observed": "Returns to Main menu.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "north",
+      "prerequisite": "Main menu",
+      "observed": "Active focus changes to Log Window; log panel visible.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "dpad_down",
+      "prerequisite": "Main menu Status",
+      "observed": "Equipment selected.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "dpad_up",
+      "prerequisite": "Main menu Equipment",
+      "observed": "Status selected.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "dpad_right",
+      "prerequisite": "Main menu page 1 Status",
+      "observed": "Page 2 Missions selected.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "dpad_left",
+      "prerequisite": "Main menu page 2 Missions",
+      "observed": "Page 1 Status selected.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "back",
+      "prerequisite": "Main menu with visible chrome",
+      "observed": "All menu and log chrome hides; actor/name remains.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "back repeat",
+      "prerequisite": "Hidden menus",
+      "observed": "Main menu/log chrome restores.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "guide",
+      "prerequisite": "World no menu",
+      "observed": "No visible game change; mapping unknown.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "left_shoulder",
+      "prerequisite": "World stationary no menu",
+      "observed": "No observed movement or menu transition. Moving-autorun branch remains unobserved.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "right_shoulder",
+      "prerequisite": "World no menu",
+      "observed": "No visible game change; do not infer Soft Keyboard behavior from host page label.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "left_trigger",
+      "prerequisite": "World no menu",
+      "observed": "Ctrl1 through Ctrl0 palette opens; remains after release/later sample; east dismisses.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "right_trigger",
+      "prerequisite": "World no menu",
+      "observed": "Alt1 through Alt0 palette opens; east dismisses.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "left_stick",
+      "prerequisite": "World no target, status 0",
+      "observed": "Later screenshot kneeling; status 33. Repeat returns standing/status 0.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "right_stick",
+      "prerequisite": "Third-person stationary",
+      "observed": "First-person view; repeat returns third-person.",
+      "reason_class": "undecided"
+    },
+    {
+      "input": "start",
+      "prerequisite": "World no menu",
+      "observed": "Log out? Yes/No opens with No highlighted; east cancels without logout.",
+      "reason_class": "undecided"
+    }
+  ],
+  "swap": "Keyboard Right changed Confirm from A to B and Cancel from B to A. East/B then opened Status; south/A returned. Keyboard Left restored the assignment. South/A then confirmed and east/B cancelled. All 32 effective entries matched the original 27 fields plus five None entries. The private seedfile stayed byte-identical.",
+  "focus_prerequisite": "After another client launched, a requested east press polled false and had no game result. These attempts are excluded. Focusing only the owned reference process restored true readback and successful swapped behavior. Require polled input and rendered outcomes per case.",
+  "uncertainties": [
+    "Kuluu paired-default and swap acceptance are separate and remain open until paired observations.",
+    "Guide and right shoulder showed no visible result in the tested world fixture; their functions remain unknown.",
+    "Left shoulder at rest caused no movement; its moving-autorun branch was not observed.",
+    "Original retail controller defaults and restart persistence were not established."
+  ],
+  "evidence": [
+    "artifacts/nat11-ref-dd85/pad-prerequisite-research.json",
+    "artifacts/nat11-ref-dd85/seeded/conditional-pad-observations.json",
+    "artifacts/nat11-ref-dd85/seeded/swap-observations.json"
+  ],
+  "cleanup": {
+    "all31_exact": true,
+    "baseline_and_restored_sha256": "38e845a31fe8ddbd2c53402354dad0355f1611f31524feab1efce5c9e6b8c537",
+    "normal_exit0": true,
+    "account_offline": true,
+    "gmlevel5_preserved": true,
+    "permission_writes": false,
+    "leases_released": [
+      "account:jwref1102",
+      "reference-port:54430",
+      "reference-port:54431",
+      "reference-port:54432",
+      "build:xi-ref-vpad-15",
+      "active:implement-dd85-ref11"
+    ],
+    "proof": "artifacts/nat11-ref-dd85/final-cleanup-proof.json"
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "scope": "Original-game observations on local xi-trial. Paired captures were collected separately. This document records reference outputs; it does not assert matched Kuluu behavior.",
+  "reference_commit": "128034859f2465bf0c1cd0873df624cb9d85e738",
+  "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "executable_sha256": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+  "game_build": "30261102_0",
+  "dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "settings": "Baseline graphics and effective readback matched: 1280x720, requested 30 FPS, no replacement textures or DAT overlays. The controller mapping remained restored; input stayed neutral.",
+  "participants": {
+    "own": {
+      "id": 7,
+      "name": "Shadecheck",
+      "main_job": 20,
+      "main_level": 99,
+      "sub_job": 3,
+      "sub_level": 49,
+      "race": 1,
+      "hair": 0,
+      "appearance": "All eight model parts zero after ordinary unequip; raw getter values retain slot-type bases."
+    },
+    "remote": {
+      "id": 10,
+      "name": "Surveynat",
+      "provider": "Kuluu peer. Its source identity and direct publication probes are recorded with the paired capture evidence."
+    }
+  },
+  "pose": {
+    "command": "!pos -264.5 -29.5 4.45 100",
+    "own_reference_getter": {
+      "x": -264.5,
+      "y": 4.45,
+      "z": -29.916
+    },
+    "remote_reference_getter_before_item_cases": {
+      "x": -259.98,
+      "y": 0.45,
+      "z": -29.7513
+    },
+    "observation": "Fresh frames showed normal floor and distinct whole bodies. The third command argument provided the lateral offset. The second argument was terrain-clamped.",
+    "excluded_collinear_command": "!pos -264.5 -33.5 0.45 100",
+    "excluded_reason": "The Kuluu view partly occluded the remote body; no item use occurred in that setup."
+  },
+  "fixture": {
+    "added_and_consumed_own": [
+      {
+        "item": 4112,
+        "quantity": 1,
+        "slot": 7
+      },
+      {
+        "item": 4413,
+        "quantity": 1,
+        "slot": 8
+      }
+    ],
+    "potion_prerequisite": "After ARM, server HP was set to 1296. Fresh client HP 1296/max 1356 satisfied the missing-HP band of 50..60. This allows observed passive regeneration.",
+    "item_input": "One ordinary original-game chat command per owned item. Observer cases sent no reference item command.",
+    "sequencing": "Coordinated drivers armed both views through phase-specific ARM files. Remote-use drivers waited for reference start.json before sending their item command.",
+    "failed_attempts": "The first Potion waiter failed before capture and before item input when regeneration moved HP outside its band. Its evidence is retained separately."
+  },
+  "clock_contract": "Packet callbacks and frame request/completion brackets use the same reference xi.clock strings. Images are scoped to these brackets; no exact GPU presentation time is asserted.",
+  "packet_contract": {
+    "provenance": "Pinned original DLL identity and reference control packet taps. Raw action packets remain in ignored evidence.",
+    "start": "Category 9, parameter 1953063267, first value equal to the item ID.",
+    "finish": "Category 5, parameter equal to the item ID.",
+    "interruption": "Category 9, parameter 1953067123, first value 0. No matching Finish appeared during 16 seconds after Start."
+  },
+  "tolerance": "The paired trial predefined fixed motion milestones and a 0.2-second timing tolerance. Capture and packet collection alone do not establish acceptance.",
+  "cases": [
+    {
+      "actor": 7,
+      "item": 4112,
+      "trigger_at": "1280537.944298000",
+      "begin_at": "1280536.873569000",
+      "end_at": "1280553.951617000",
+      "command_at": "1280537.421547000",
+      "packet_summaries": [
+        {
+          "at": "1280537.944287000",
+          "actor": 7,
+          "category": 9,
+          "param": 1953063267,
+          "first_value": 4112,
+          "bytes": 36
+        },
+        {
+          "at": "1280539.518563000",
+          "actor": 7,
+          "category": 5,
+          "param": 4112,
+          "first_value": 0,
+          "bytes": 36
+        }
+      ],
+      "frame_count": 498,
+      "max_request_gap": 0.079667,
+      "tail_after_start": 16.007319,
+      "matching_finish_at": 1280539.518563,
+      "tail_after_finish": 14.433054,
+      "all_readbacks_successful": true,
+      "capture_serials_strictly_advance": true,
+      "clock_scope": "Same reference-addon xi.clock strings for event taps and frame request/completion. Each image belongs to its bracket; no exact GPU presentation timestamp asserted.",
+      "phase": "r-potion2",
+      "evidence": "artifacts/nat11-ref-dd85/seeded/captures/r-potion2",
+      "role": "own reference item use",
+      "reason_class": "undecided",
+      "comparison": "Paired behavior acceptance requires review of both clients. This record contains reference outputs.",
+      "observed": "Whole-body preparation, hand movement and torso effect visible; returns to idle."
+    },
+    {
+      "actor": 10,
+      "item": 4112,
+      "trigger_at": "1280706.058827000",
+      "begin_at": "1280701.440045000",
+      "end_at": "1280722.066110000",
+      "command_at": null,
+      "packet_summaries": [
+        {
+          "at": "1280706.058769000",
+          "actor": 10,
+          "category": 9,
+          "param": 1953063267,
+          "first_value": 4112,
+          "bytes": 36
+        },
+        {
+          "at": "1280707.121729000",
+          "actor": 10,
+          "category": 5,
+          "param": 4112,
+          "first_value": 0,
+          "bytes": 36
+        }
+      ],
+      "frame_count": 603,
+      "max_request_gap": 0.048997,
+      "tail_after_start": 16.007283,
+      "matching_finish_at": 1280707.121729,
+      "tail_after_finish": 14.944381,
+      "all_readbacks_successful": true,
+      "capture_serials_strictly_advance": true,
+      "clock_scope": "Same reference-addon xi.clock strings for event taps and frame request/completion. Each image belongs to its bracket; no exact GPU presentation timestamp asserted.",
+      "phase": "k-potion",
+      "evidence": "artifacts/nat11-ref-dd85/seeded/captures/k-potion",
+      "role": "reference observes remote Kuluu actor",
+      "reason_class": "undecided",
+      "comparison": "Paired behavior acceptance requires review of both clients. This record contains reference outputs.",
+      "observed": "Remote whole-body preparation and purple circular/starburst envelope visible and unclipped."
+    },
+    {
+      "actor": 7,
+      "item": 4413,
+      "trigger_at": "1280780.129671000",
+      "begin_at": "1280779.107380000",
+      "end_at": "1280796.159333000",
+      "command_at": "1280779.653848000",
+      "packet_summaries": [
+        {
+          "at": "1280780.129660000",
+          "actor": 7,
+          "category": 9,
+          "param": 1953063267,
+          "first_value": 4413,
+          "bytes": 36
+        },
+        {
+          "at": "1280781.596331000",
+          "actor": 7,
+          "category": 5,
+          "param": 4413,
+          "first_value": 0,
+          "bytes": 36
+        }
+      ],
+      "frame_count": 499,
+      "max_request_gap": 0.035484,
+      "tail_after_start": 16.029662,
+      "matching_finish_at": 1280781.596331,
+      "tail_after_finish": 14.563002,
+      "all_readbacks_successful": true,
+      "capture_serials_strictly_advance": true,
+      "clock_scope": "Same reference-addon xi.clock strings for event taps and frame request/completion. Each image belongs to its bracket; no exact GPU presentation timestamp asserted.",
+      "phase": "r-pie",
+      "evidence": "artifacts/nat11-ref-dd85/seeded/captures/r-pie",
+      "role": "own reference item use",
+      "reason_class": "undecided",
+      "comparison": "Paired behavior acceptance requires review of both clients. This record contains reference outputs.",
+      "observed": "Whole-body preparation and white-blue torso starburst visible; Food icon appears."
+    },
+    {
+      "actor": 10,
+      "item": 4413,
+      "trigger_at": "1280933.797752000",
+      "begin_at": "1280929.914050000",
+      "end_at": "1280949.822379000",
+      "command_at": null,
+      "packet_summaries": [
+        {
+          "at": "1280933.797742000",
+          "actor": 10,
+          "category": 9,
+          "param": 1953063267,
+          "first_value": 4413,
+          "bytes": 36
+        },
+        {
+          "at": "1280934.856689000",
+          "actor": 10,
+          "category": 5,
+          "param": 4413,
+          "first_value": 0,
+          "bytes": 36
+        }
+      ],
+      "frame_count": 582,
+      "max_request_gap": 0.083824,
+      "tail_after_start": 16.024627,
+      "matching_finish_at": 1280934.856689,
+      "tail_after_finish": 14.96569,
+      "all_readbacks_successful": true,
+      "capture_serials_strictly_advance": true,
+      "clock_scope": "Same reference-addon xi.clock strings for event taps and frame request/completion. Each image belongs to its bracket; no exact GPU presentation timestamp asserted.",
+      "phase": "k-pie",
+      "evidence": "artifacts/nat11-ref-dd85/seeded/captures/k-pie",
+      "role": "reference observes remote Kuluu actor",
+      "reason_class": "undecided",
+      "comparison": "Paired behavior acceptance requires review of both clients. This record contains reference outputs.",
+      "observed": "Remote torso and white-blue effect visible. Wandering worm partly occluded lower legs during sampled frames."
+    },
+    {
+      "actor": 10,
+      "item": 4112,
+      "trigger_at": "1281171.929614000",
+      "begin_at": "1281167.698626000",
+      "end_at": "1281187.933901000",
+      "command_at": null,
+      "packet_summaries": [
+        {
+          "at": "1281171.929604000",
+          "actor": 10,
+          "category": 9,
+          "param": 1953063267,
+          "first_value": 4112,
+          "bytes": 36
+        },
+        {
+          "at": "1281173.157301000",
+          "actor": 10,
+          "category": 9,
+          "param": 1953067123,
+          "first_value": 0,
+          "bytes": 36
+        }
+      ],
+      "frame_count": 593,
+      "max_request_gap": 0.036339,
+      "tail_after_start": 16.004287,
+      "matching_finish_at": null,
+      "tail_after_finish": null,
+      "all_readbacks_successful": true,
+      "capture_serials_strictly_advance": true,
+      "clock_scope": "Same reference-addon xi.clock strings for event taps and frame request/completion. Each image belongs to its bracket; no exact GPU presentation timestamp asserted.",
+      "phase": "k-interrupt",
+      "evidence": "artifacts/nat11-ref-dd85/seeded/captures/k-interrupt",
+      "role": "reference observes remote Kuluu actor",
+      "reason_class": "undecided",
+      "comparison": "Paired behavior acceptance requires review of both clients. This record contains reference outputs.",
+      "observed": "Remote preparation changes to running, then standing. No matching Finish packet during the full observed interval."
+    }
+  ],
+  "uncertainties": [
+    "Precise motion and particle comparisons require review of both clients using the fixed milestones.",
+    "Remote Apple pie lower-leg timing cannot be established from occluded frames.",
+    "The interruption comparison is scoped to the observed remote actor and bounded interval."
+  ],
+  "cleanup": {
+    "at": "2026-11-15T20:13:01.063041+00:00",
+    "all31_exact": true,
+    "baseline_and_restored_sha256": "38e845a31fe8ddbd2c53402354dad0355f1611f31524feab1efce5c9e6b8c537",
+    "owned_client_and_driver_pids_absent": [
+      10237,
+      10184,
+      26057,
+      26000,
+      32910,
+      32862
+    ],
+    "all_three_normal_exit0": true,
+    "account1004_offline": true,
+    "gmlevel5_preserved": true,
+    "permission_writes": false,
+    "ports_without_listener": [
+      54430,
+      54431,
+      54432
+    ],
+    "binary_sha256_unchanged": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+    "host_clean": true,
+    "final_restored_operations": 24,
+    "total_restored_operations_across_phases": 41,
+    "inventory_before_equals_after": true,
+    "exact_items_added_and_consumed": [
+      {
+        "item": 4112,
+        "added": 1,
+        "consumed": 1
+      },
+      {
+        "item": 4413,
+        "added": 1,
+        "consumed": 1
+      }
+    ],
+    "food251_removed_by_guarded_restore": true,
+    "no_clock_changes": true
+  }
+}
