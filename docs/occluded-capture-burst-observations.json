@@ -1,0 +1,95 @@
+{
+  "scope": "Host-only opt-in occluded capture burst. This doesnot establish complete-run continuity, GPU presentation timing, or item fidelity.",
+  "owner": "CaptureFacilitiesPlugin and its existing OccludedCapture/provenance components",
+  "gates": [
+    "KULUU_SCREENSHOT_PROVENANCE=1",
+    "KULUU_SCREENSHOT_BURST=1"
+  ],
+  "baseline_omission": "HeadlessBevy checks cover omitted gates, visible capture, singleoffscreen capture, UIownership, feedback and cleanup. No ungated livebaseline comparison is claimed.",
+  "implementation": "Retain owned camera/image and implicit UI selection during requests; restore after200ms idle. Encode PNGs on AsyncComputeTaskPool while retaining bounded permits through publication or failure. Preserve replacement camera owners.",
+  "identity": {
+    "pid": 55008,
+    "driver_pid": 54968,
+    "exe": "/Users/jon/src/kuluu/target/idx-implement-dd85-ground/debug/kuluu",
+    "binary_sha256": "f8db05645163395ee5e6cab76f5b4ba9ecddc4f29d4a7215d4a5b3faccb64fc7",
+    "source_commit": "d71d3afd6191e1ae224590368650fb221af16a3a",
+    "source_description": "d71-item-b971-particle824a-routine5ac4-strict-capture-f808-source3c37f82e",
+    "source_manifest": "/Users/jon/src/kuluu/artifacts/item-next-dd85/frozen-source-routine-cpu.json",
+    "source_manifest_sha256": "4db9777608346fbba54bd9aaf638547c9aac1469c23af3a4a9dd405f04a32743",
+    "agent_peer_source": "scripts/owned_agent_peer.py",
+    "agent_peer_sha256": "330591c929f047304b18127028e3e66220e23a26341940a6a4cd9b59bbbeb0a5",
+    "driver_sha256": "86a01680989d9fa6392175d72994072d4e42bfd99db3c41b2fc72d9b2d6255af",
+    "account_id": 1007,
+    "character_id": 10,
+    "key_drive_port": 9631,
+    "agent_socket": "/tmp/ranged-dd85.sock",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "graphics_profile": "saved with private explicit 30FPS baseline settings",
+    "anim_log": true,
+    "screenshot_provenance": true,
+    "screenshot_burst": true,
+    "menu_profile": "baseline",
+    "requested_logical_window": [
+      640,
+      360
+    ],
+    "muted": true,
+    "stage": {
+      "pos_zone": 100,
+      "pos_prevzone": 230,
+      "pos_x": -259.98,
+      "pos_y": -29.75,
+      "pos_z": 0.45,
+      "pos_rot": 128,
+      "moghouse": 0
+    }
+  },
+  "source_manifest_sha256": "4db9777608346fbba54bd9aaf638547c9aac1469c23af3a4a9dd405f04a32743",
+  "checks": {
+    "targeted_total_passed": 660,
+    "failed": 0,
+    "explicit_ignored": 4,
+    "capture_tests_passed": 24,
+    "native_build": "passed",
+    "source_freeze": "unchanged through tests, build and live trial",
+    "four_integrated_capture_files": "Byte-identical to tested frozen candidate"
+  },
+  "before": {
+    "binary_sha256": "549b07bf681a21abbba3d1b3f3e279f3a19abbd536e0dd34f123de4f4bc6a452",
+    "warm_requested": 152,
+    "warm_verified": 44,
+    "maximum_source_gap_seconds": 0.60913,
+    "median_readback_to_publication_seconds": 0.888689
+  },
+  "after_warm": {
+    "requested": 152,
+    "verified": 145,
+    "missing": 7,
+    "maximum_source_gap_seconds": 0.06741189956665039,
+    "longest_consecutive_source_frames": 88,
+    "median_readback_to_publication_seconds": 0.014838933944702148,
+    "maximum_readback_to_publication_seconds": 0.022201061248779297,
+    "admission_limit_rejections": 0,
+    "idle_restore_after_last_request_seconds": 0.22821712493896484
+  },
+  "loaded_item_capture_scope": "Potion and Pie motion/bursts rendered for own and remote actors. Capture gaps near canonical milestones were reassessed with unchanged source bounds and0.2second tolerance. Publication timing doesnot prove absence of asset-task contention.",
+  "limitations": [
+    "Missing requests are never counted as frames.",
+    "Typing/control traffic can produce capture coverage gaps; one0.744783s gap occurred before ownPotionStart while animation ticks continued.",
+    "Complete-run source continuity is false.",
+    "A wandering enemy partly occluded remotePie lower legs in the reference view.",
+    "GPU presentation time remains unknown.",
+    "Behavior acceptance staysopen for tail differences and ambiguous hand landmarks."
+  ],
+  "cleanup": "Both clients exited normally. Kuluuall31 byte-exact restoration14 guardedoperations; referenceall31 byte-exact24 operations. See committed cleanup and reference observations.",
+  "evidence": {
+    "warm": "artifacts/ranged-dd85/nat11/warm-cadence-diagnosis.json",
+    "loaded_potion": "artifacts/ranged-dd85/nat11/review-binding-c4-gap-analysis.json",
+    "tests": "artifacts/item-next-dd85/unified-routine-cpu-results.json",
+    "native_cleanup": "docs/item-ranged-nat11-cleanup.json",
+    "reference": "docs/reference-item-use-nat11-observations.json"
+  },
+  "reassessment": "docs/item-use-c4-capture-assessment.json",
+  "verified_item_image_receipt_pairs": 4225,
+  "reassessment_scope": "Preparation departure, finish straightening and allfourburst onsets matched. Two selftailfailures and ambiguousposes remain in the behaviorBead."
+}

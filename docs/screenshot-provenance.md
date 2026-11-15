@@ -31,7 +31,8 @@ The completion observer joins the returned image to the same entity.
 
 Admission, extraction, readback observation, and image publication are separate stages.
 Readback observation is the main world's completion callback time, not the GPU completion time.
-Image encoding and publication run outside the simulation schedule.
+Image encoding and publication run on the existing async compute pool, outside the simulation schedule.
+The admission permit stays with that task until completion or failure, including after screenshot entity cleanup.
 `image_publication_unix_seconds` records successful image verification before receipt publication; it is not a receipt timestamp.
 GPU presentation time remains unknown and is serialized as `null`.
 A receipt does not establish visual correctness; inspect the image and compare the required scenario.
@@ -47,3 +48,25 @@ Missing source-clock resources also prevent a completion receipt.
 Capture files must reside on a filesystem supporting hard links.
 Atomic links publish complete files without replacing existing output names.
 These receipts describe completed writes, not power-loss durability.
+
+For dense occluded-window captures, also set `KULUU_SCREENSHOT_BURST=1`.
+Both gates are required; visible-window screenshots keep their window target.
+The first request still prepares the image target before capture.
+Subsequent requests reuse that target, permitting accepted screenshots in consecutive extractions.
+The existing eight-capture admission limit and duplicate-target rejection still apply.
+Request frequency and rendering load can still leave gaps; verify each receipt's source frame.
+
+The camera and implicit UI target stay pinned for 200 milliseconds after the last offscreen request.
+The next update after that deadline restores their original targets.
+Visibility, window replacement, size or scale changes, and lost cameras end the hold immediately on the next update.
+An independently replaced camera target is preserved instead of overwritten during restoration.
+Existing explicit UI camera markers remain unchanged.
+This hold uses host monotonic time, so paused simulation time cannot extend it.
+A stalled application cannot restore targets until its update schedule runs again.
+
+A bounded burst can still saturate after readback while all eight publication tasks remain pending.
+Observed publication delays do not distinguish task queueing, PNG encoding, and filesystem work.
+CPU encoding uses the async compute pool rather than the background I/O pool.
+Global effects, action DATs, and actor model preparation also use async compute tasks.
+Pool separation alone therefore does not prove unaffected asset readiness or sustained capture cadence.
+Check asset readiness, image receipts, and source-frame gaps in the same rendered trial.

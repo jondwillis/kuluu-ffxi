@@ -10,7 +10,7 @@ use bevy::diagnostic::FrameCount;
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
 use bevy::render::view::screenshot::{save_to_disk, Capturing, Screenshot, ScreenshotCaptured};
-use bevy::tasks::IoTaskPool;
+use bevy::tasks::AsyncComputeTaskPool;
 use sha2::{Digest, Sha256};
 
 const MAX_PENDING: usize = 8;
@@ -176,8 +176,8 @@ fn publish_capture(event: On<ScreenshotCaptured>, mut pending: Query<&mut Pendin
         image_bytes: 0,
         image_sha256: String::new(),
     };
-    // PNG encoding and disk publication must not stall the simulation clock being measured.
-    IoTaskPool::get()
+    // PNG encoding is CPU work; keep it off the background I/O pool and the measured simulation schedule.
+    AsyncComputeTaskPool::get()
         .spawn(async move {
             let _permit = permit;
             if let Err(error) = publish_image(&path, image, receipt) {
@@ -390,6 +390,63 @@ mod tests {
     }
 
     #[test]
+    fn actual_bevy_burst_extracts_consecutive_sources_without_retarget_gaps() {
+        let (mut app, _, camera) = super::super::burst_tests::capture_app(true, true);
+        app.insert_sub_app(RenderApp, SubApp::new());
+        app.add_plugins(ScreenshotPlugin);
+        app.world_mut()
+            .write_message(super::super::ScreenshotRequest::automation(
+                "unused-burst-initial.png".into(),
+            ));
+        app.update();
+        extract(&mut app);
+        let target = app
+            .world()
+            .get::<RenderTarget>(camera)
+            .unwrap()
+            .normalize(None);
+        let first_frame = app.world().resource::<FrameCount>().0 + 1;
+        for step in 0..4 {
+            app.world_mut()
+                .write_message(super::super::ScreenshotRequest::automation(
+                    format!("unused-burst-{step}.png").into(),
+                ));
+            app.update();
+            extract(&mut app);
+            assert_eq!(
+                app.world()
+                    .get::<RenderTarget>(camera)
+                    .unwrap()
+                    .normalize(None),
+                target
+            );
+            let mut frames: Vec<_> = app
+                .world_mut()
+                .query::<&PendingCapture>()
+                .iter(app.world())
+                .map(|pending| pending.source.as_ref().unwrap().frame)
+                .collect();
+            frames.sort_unstable();
+            assert_eq!(
+                frames,
+                (first_frame..=first_frame + step).collect::<Vec<_>>()
+            );
+            assert_eq!(
+                app.world()
+                    .resource::<CaptureProvenance>()
+                    .pending
+                    .load(Ordering::Acquire),
+                (step + 1) as usize
+            );
+            assert!(app
+                .world()
+                .resource::<Messages<kuluu_render::snapshot::ToastEvent>>()
+                .is_empty());
+        }
+        assert!(app.world().get::<IsDefaultUiCamera>(camera).is_some());
+    }
+
+    #[test]
     fn pending_budget_is_bounded_and_despawn_releases_admission() {
         let mut app = extraction_app();
         for _ in 0..MAX_PENDING + 3 {
@@ -503,6 +560,76 @@ mod tests {
         .unwrap()
         .to_rgb8()
         .into_raw()
+    }
+
+    #[test]
+    fn async_publication_releases_permit_after_success_or_failure_despite_entity_cleanup() {
+        for existing_output in [false, true] {
+            let mut app = extraction_app();
+            let directory = std::env::temp_dir().join(format!(
+                "kuluu-async-publication-{}-{}",
+                std::process::id(),
+                receipt().capture_id
+            ));
+            std::fs::create_dir(&directory).unwrap();
+            let path = directory.join("frame.png");
+            if existing_output {
+                std::fs::write(&path, b"existing image").unwrap();
+            }
+            let entity = request(&mut app, path.clone());
+            extract(&mut app);
+            let capture = app.world().get::<PendingCapture>(entity).unwrap();
+            let id = capture.id;
+            let source = serde_json::to_value(capture.source.as_ref().unwrap()).unwrap();
+            let state = app.world().resource::<CaptureProvenance>();
+            let pending = state.pending.clone();
+            let held: Vec<_> = (1..MAX_PENDING).map(|_| state.admit().unwrap()).collect();
+            assert!(state.admit().is_none());
+            app.world_mut().trigger(ScreenshotCaptured {
+                entity,
+                image: image(),
+            });
+            assert!(app
+                .world()
+                .get::<PendingCapture>(entity)
+                .unwrap()
+                .permit
+                .is_none());
+            app.world_mut().trigger(ScreenshotCaptured {
+                entity,
+                image: image(),
+            });
+            app.world_mut().despawn(entity);
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while pending.load(Ordering::Acquire) == MAX_PENDING {
+                assert!(Instant::now() < deadline, "publication task did not finish");
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            assert_eq!(pending.load(Ordering::Acquire), MAX_PENDING - 1);
+            if existing_output {
+                assert_eq!(std::fs::read(&path).unwrap(), b"existing image");
+                assert!(!receipt_path(&path).exists());
+                assert_eq!(std::fs::read_dir(&directory).unwrap().count(), 1);
+            } else {
+                let png = std::fs::read(&path).unwrap();
+                let metadata: serde_json::Value =
+                    serde_json::from_slice(&std::fs::read(receipt_path(&path)).unwrap()).unwrap();
+                assert_eq!(metadata["capture_id"], id);
+                assert_eq!(metadata["entity"], format!("{entity:?}"));
+                assert_eq!(metadata["source"], source);
+                assert_eq!(metadata["width"], 2);
+                assert_eq!(metadata["height"], 1);
+                assert_eq!(metadata["image_bytes"], png.len());
+                assert_eq!(metadata["image_sha256"], hex::encode(Sha256::digest(&png)));
+                assert_eq!(decode_png(&png), [30, 60, 90, 30, 60, 90]);
+                assert_eq!(std::fs::read_dir(&directory).unwrap().count(), 2);
+            }
+            drop(app.world().resource::<CaptureProvenance>().admit().unwrap());
+            assert_eq!(pending.load(Ordering::Acquire), MAX_PENDING - 1);
+            drop(held);
+            assert_eq!(pending.load(Ordering::Acquire), 0);
+            std::fs::remove_dir_all(directory).unwrap();
+        }
     }
 
     #[test]

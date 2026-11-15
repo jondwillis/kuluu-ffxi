@@ -1,5 +1,6 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::time::{Duration, Instant};
 
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::{ImageRenderTarget, RenderTarget};
@@ -13,6 +14,11 @@ use bevy::window::{PrimaryWindow, WindowOccluded, WindowRef};
 use kuluu_render::snapshot::ToastEvent;
 
 mod provenance;
+
+#[cfg(test)]
+mod burst_tests;
+
+const BURST_IDLE_GRACE: Duration = Duration::from_millis(200);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScreenshotFeedback {
@@ -77,11 +83,9 @@ pub(crate) fn trigger_screenshot_from_socket(
     }
 }
 
-/// Offscreen capture for an occluded primary window (kuluu-next-hn1). An
-/// occluded macOS window yields no swapchain texture, so Bevy skips its views
-/// and a window screenshot reads back black. While occluded, a capture moves
-/// the window's cameras to `image`, captures the next extraction, and restores
-/// their targets on the frame after that.
+/// Captures an occluded window through a temporary image target.
+/// Occluded macOS windows lack a swapchain texture, so their views cannot provide screenshot pixels.
+/// Cameras and implicit UI selection remain owned here until restoration.
 #[derive(Resource)]
 pub struct OccludedCapture {
     occluded: bool,
@@ -93,7 +97,7 @@ pub struct OccludedCapture {
     image: Option<Handle<Image>>,
     /// Requests waiting for the retargeted cameras to render one frame.
     waiting: Vec<PathBuf>,
-    /// Original targets, restored once the capture frame has been extracted.
+    /// Original targets, restored after extraction and any optional burst hold.
     restore: Vec<(Entity, RenderTarget)>,
     captured: bool,
     /// Keeps implicit UI selection stable while its camera targets the capture image.
@@ -101,6 +105,9 @@ pub struct OccludedCapture {
     /// The cameras' image target. A screenshot must name the same target,
     /// including its scale factor, to receive their output.
     target: Option<RenderTarget>,
+    target_window: Option<Entity>,
+    burst_enabled: bool,
+    hold_until: Option<Instant>,
 }
 
 impl Default for OccludedCapture {
@@ -114,7 +121,41 @@ impl Default for OccludedCapture {
             captured: false,
             pinned_ui_camera: None,
             target: None,
+            target_window: None,
+            burst_enabled: std::env::var("KULUU_SCREENSHOT_BURST").as_deref() == Ok("1"),
+            hold_until: None,
         }
+    }
+}
+
+impl OccludedCapture {
+    fn owns_target(&self, current: &RenderTarget) -> bool {
+        matches!((self.target.as_ref(), current),
+            (Some(RenderTarget::Image(expected)), RenderTarget::Image(actual)) if expected == actual)
+    }
+
+    fn restore_targets(&mut self, cameras: &mut Query<(Entity, &mut RenderTarget), With<Camera>>) {
+        let saved_cameras = self.restore.len();
+        let mut restored_cameras = 0;
+        for (entity, target) in std::mem::take(&mut self.restore) {
+            if let Ok((_, mut current)) = cameras.get_mut(entity) {
+                // A replacement owner may have already moved this camera elsewhere.
+                if self.owns_target(&current) {
+                    *current = target;
+                    restored_cameras += 1;
+                }
+            }
+        }
+        tracing::debug!(
+            cameras = restored_cameras,
+            saved_cameras,
+            "screenshot targets restored"
+        );
+        self.waiting.clear();
+        self.captured = false;
+        self.target = None;
+        self.target_window = None;
+        self.hold_until = None;
     }
 }
 
@@ -177,22 +218,29 @@ pub(crate) fn process_screenshot_requests(
     ui_markers: Query<(), With<IsDefaultUiCamera>>,
     provenance: Option<Res<provenance::CaptureProvenance>>,
 ) {
-    // Phase 3: the capture frame was extracted last frame; return the cameras.
-    if capture.captured {
-        let saved_cameras = capture.restore.len();
-        let mut restored_cameras = 0;
-        for (entity, target) in std::mem::take(&mut capture.restore) {
-            if let Ok((_, mut current)) = cameras.p1().get_mut(entity) {
-                *current = target;
-                restored_cameras += 1;
-            }
-        }
-        capture.captured = false;
-        tracing::debug!(
-            cameras = restored_cameras,
-            saved_cameras,
-            "screenshot targets restored"
-        );
+    let now = Instant::now();
+    let burst = capture.burst_enabled && provenance.is_some();
+    let target_valid = primary.single().is_ok_and(|(entity, window)| {
+        capture.target_window == Some(entity)
+            && capture.occluded
+            && matches!(capture.target.as_ref(), Some(RenderTarget::Image(target))
+                if Some(&target.handle) == capture.image.as_ref()
+                    && target.scale_factor == window.scale_factor())
+    }) && capture.restore.iter().all(|(entity, _)| {
+        cameras
+            .p1()
+            .get(*entity)
+            .is_ok_and(|(_, current)| capture.owns_target(current))
+    });
+    let new_window_camera = cameras.p1().iter().any(|(_, target)| match target {
+        RenderTarget::Window(WindowRef::Primary) => true,
+        RenderTarget::Window(WindowRef::Entity(entity)) => Some(*entity) == capture.target_window,
+        _ => false,
+    });
+    let target_valid = target_valid && !new_window_camera;
+    let holding = burst && capture.hold_until.is_some_and(|deadline| now < deadline);
+    if !capture.restore.is_empty() && (!target_valid || (capture.captured && !holding)) {
+        capture.restore_targets(&mut cameras.p1());
     }
     // Bevy renders this extraction into a fresh screenshot attachment, then copies its pixels.
     if !capture.restore.is_empty() && !capture.captured {
@@ -269,6 +317,7 @@ pub(crate) fn process_screenshot_requests(
                 }
             }
             capture.target = Some(target.clone());
+            capture.target_window = Some(primary_entity);
             capture.captured = false;
         }
         tracing::debug!(
@@ -277,6 +326,9 @@ pub(crate) fn process_screenshot_requests(
             retargeted_cameras = capture.restore.len(),
             "screenshot admitted"
         );
+        if burst {
+            capture.hold_until = Some(now + BURST_IDLE_GRACE);
+        }
         if capture.captured {
             // The cameras still target the image for this frame's extraction.
             provenance::spawn_capture(&mut commands, target, path, provenance.as_deref());
