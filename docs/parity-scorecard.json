@@ -4725,11 +4725,21 @@
   },
   {
    "family": "keyboard",
-   "scenario": "Ctrl+A, C, K, N, O, Z: no visible effect in the reference",
-   "status": "unverified",
-   "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/k-a.png, ref1/k-z.png",
-   "reason": "Kuluu side cannot be driven with a held Ctrl; source shows no binding. Blocked on input injection: kuluu-next-lg9.13.",
+   "scenario": "Ctrl+A, C, K, O, Z from idle world: no additional menu or chat transition",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/typed-input-reference-smoke-observations.json; docs/typed-input-kuluu-observations.json",
+   "reason": "Paired typed chords showed no additional menu or chat transition in this idle-world fixture. Target, party, combat and text-entry branches remain unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "keyboard",
+   "scenario": "Ctrl+N toggles the visible Help/Network strip",
+   "status": "different",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "docs/typed-input-reference-smoke-observations.json; docs/typed-input-kuluu-observations.json",
+   "reason_class": "undecided",
+   "reason": "The reference strip opened and closed on repeat; Kuluu showed no such change. Identify its original or host provider before choosing baseline behavior.",
    "identity": "november"
   },
   {
