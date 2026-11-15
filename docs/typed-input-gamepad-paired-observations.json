@@ -1,0 +1,355 @@
+{
+  "scope": "Bounded controller delivery and observed consumption in separate Nat11 and Nat12 trials. This does not close gameplay mapping or swap acceptance.",
+  "beads": {
+    "input_delivery": "kuluu-next-lg9.13",
+    "gameplay_mapping": "kuluu-next-g7j8.8"
+  },
+  "reference": {
+    "commit": "128034859f2465bf0c1cd0873df624cb9d85e738",
+    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+    "dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "settings": "Launcher baseline graphics: 1280x720, requested 30 FPS, empty texture/DAT overrides, control adapter enabled. Effective graphics readback matched. Third-person camera: Y Normal, X Inverted.",
+    "controller_fixture": "Explicit private seed of bundled padsin000 and padmode000. WMI and XInput polled the virtual pad; SDL readback alone was not treated as game consumption.",
+    "seed_source_sha256": "beea8ea0db6377ed5eb992d356393fc598664b04db5ff6069692d4cde9994e34",
+    "seed_entries_sha256": "b8d07afec354aca011e1f5e18673cbc731781a1f0b7d547ce3fa68b46730b12c",
+    "scope_limit": "The bundled values and seeded trial do not establish retail defaults. The unseeded host trial did not move despite SDL readback."
+  },
+  "kuluu": {
+    "nat11_binary_sha256": "f8db05645163395ee5e6cab76f5b4ba9ecddc4f29d4a7215d4a5b3faccb64fc7",
+    "nat11_source_manifest_sha256": "4db9777608346fbba54bd9aaf638547c9aac1469c23af3a4a9dd405f04a32743",
+    "nat12_binary_sha256": "216e137f676063a6cef7078af80d5858fc0e1582c9fb0c664da7f404c373b485",
+    "nat12_source_manifest_sha256": "f46eabd5b96e0cf0a8fe073224e36d4bc74c1a06650336617f77f82bbd5d286c",
+    "source_comparison": "Selected input injection, binding, gamepad consumer, camera, command menu and chat files match byte for byte. The manifest lists each hash and the five changed Rust files.",
+    "request_semantics": "A persistent peer sent bounded synthetic Bevy gamepad events, then releases and reset. Physical controls used Kuluu request names shown below.",
+    "nat11_result": "All listed cases except stick clicks were sent separately. Source-qualified frames and published state are recorded.",
+    "nat12_stick_clicks": "All four click and reverse cases completed without recorded errors. The later frames show kneeling, standing, first-person, and restored third-person views.",
+    "status_caution": "Kuluu Entity.status 0 is not equated with reference player status 33. The Kuluu kneeling claim comes from its rendered frame.",
+    "safety_gate": "All receipts published Entity HP at 100% with no battle target. Nat12 first-click party HP was 1347/1356 (99%); the remaining click cases showed full party HP. These publications differ in precision."
+  },
+  "button_cases": [
+    {
+      "control": "west",
+      "kuluu_request": "west",
+      "reference_context": "world no menu",
+      "reference_observed": "Main menu opens; Status selected.",
+      "kuluu_observed": "Opened Commands menu.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-west/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "south",
+      "kuluu_request": "south",
+      "reference_context": "Main menu, Status selected",
+      "reference_observed": "Status submenu opens, Profile selected.",
+      "kuluu_observed": "Opened Status from Commands.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-south/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "east",
+      "kuluu_request": "east",
+      "reference_context": "Status submenu",
+      "reference_observed": "Returns to Main menu.",
+      "kuluu_observed": "Returned from Status and closed Commands.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-east/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "north",
+      "kuluu_request": "north",
+      "reference_context": "Main menu",
+      "reference_observed": "Active focus changes to Log Window; log panel visible.",
+      "kuluu_observed": "No persistent visible change while Commands was open.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-north/result.json",
+      "reason_class": "needs-fix"
+    },
+    {
+      "control": "dpad_down",
+      "kuluu_request": "dpad_down",
+      "reference_context": "Main menu Status",
+      "reference_observed": "Equipment selected.",
+      "kuluu_observed": "Selected Equipment from Status.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-dpad-down/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "dpad_up",
+      "kuluu_request": "dpad_up",
+      "reference_context": "Main menu Equipment",
+      "reference_observed": "Status selected.",
+      "kuluu_observed": "Selected Status from Equipment.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-dpad-up/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "dpad_right",
+      "kuluu_request": "dpad_right",
+      "reference_context": "Main menu page 1 Status",
+      "reference_observed": "Page 2 Missions selected.",
+      "kuluu_observed": "Switched menu page right.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-dpad-right/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "dpad_left",
+      "kuluu_request": "dpad_left",
+      "reference_context": "Main menu page 2 Missions",
+      "reference_observed": "Page 1 Status selected.",
+      "kuluu_observed": "Switched menu page left.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-dpad-left/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "back",
+      "kuluu_request": "select",
+      "reference_context": "Main menu with visible chrome",
+      "reference_observed": "All menu and log chrome hides; actor/name remains.",
+      "kuluu_observed": "Hid HUD and menu; repeat restored them.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-back/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "guide",
+      "kuluu_request": "mode",
+      "reference_context": "World no menu",
+      "reference_observed": "No visible game change; mapping unknown.",
+      "kuluu_observed": "No persistent visible change in this world scenario.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-guide/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "start",
+      "kuluu_request": "start",
+      "reference_context": "World no menu",
+      "reference_observed": "Log out? Yes/No opens with No highlighted; east cancels without logout.",
+      "kuluu_observed": "No persistent visible change in this world scenario.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-start/result.json",
+      "reason_class": "needs-fix"
+    },
+    {
+      "control": "left_shoulder",
+      "kuluu_request": "left_trigger",
+      "reference_context": "World stationary no menu",
+      "reference_observed": "No observed movement or menu transition. Moving-autorun branch remains unobserved.",
+      "kuluu_observed": "At rest enabled autorun; a second press stopped it.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-left-shoulder/result.json",
+      "reason_class": "needs-fix"
+    },
+    {
+      "control": "right_shoulder",
+      "kuluu_request": "right_trigger",
+      "reference_context": "World no menu",
+      "reference_observed": "No visible game change; do not infer Soft Keyboard behavior from host page label.",
+      "kuluu_observed": "Screenshot toast appeared. File creation was not established.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-right-shoulder/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "left_trigger",
+      "kuluu_request": "left_trigger2",
+      "reference_context": "World no menu",
+      "reference_observed": "Ctrl1 through Ctrl0 palette opens; remains after release/later sample; east dismisses.",
+      "kuluu_observed": "No persistent visible change in this world scenario.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-left-trigger/result.json",
+      "reason_class": "needs-fix"
+    },
+    {
+      "control": "right_trigger",
+      "kuluu_request": "right_trigger2",
+      "reference_context": "World no menu",
+      "reference_observed": "Alt1 through Alt0 palette opens; east dismisses.",
+      "kuluu_observed": "Opened chat; Escape closed it.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat11/pad-right-trigger/result.json",
+      "reason_class": "needs-fix"
+    },
+    {
+      "control": "left_stick",
+      "kuluu_request": "left_thumb",
+      "reference_context": "World no target, status 0",
+      "reference_observed": "Later screenshot kneeling; status 33. Repeat returns standing/status 0.",
+      "kuluu_observed": "Later frame shows kneeling; repeat returned to standing.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat12/pad-left-thumb/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "right_stick",
+      "kuluu_request": "right_thumb",
+      "reference_context": "Third-person stationary",
+      "reference_observed": "First-person view; repeat returns third-person.",
+      "kuluu_observed": "Entered first-person view; repeat restored third-person.",
+      "kuluu_evidence": "artifacts/ranged-dd85/nat12/pad-right-thumb/result.json",
+      "reason_class": "undecided"
+    }
+  ],
+  "axis_cases": [
+    {
+      "control": "left_x",
+      "value": -0.65,
+      "reference_observed": "Actor moved.",
+      "kuluu_observed": "Published position changed.",
+      "kuluu_before": {
+        "x": -261.9803,
+        "y": 0.45,
+        "z": -29.875437
+      },
+      "kuluu_after": {
+        "x": -261.96054,
+        "y": -0.63255256,
+        "z": -29.874168
+      },
+      "evidence": "artifacts/ranged-dd85/nat11/pad-left-x-minus/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "left_x",
+      "value": 0.65,
+      "reference_observed": "Actor moved.",
+      "kuluu_observed": "Published position changed.",
+      "kuluu_before": {
+        "x": -261.96054,
+        "y": -0.63255256,
+        "z": -29.874168
+      },
+      "kuluu_after": {
+        "x": -262.15588,
+        "y": 0.34715697,
+        "z": -29.886375
+      },
+      "evidence": "artifacts/ranged-dd85/nat11/pad-left-x-plus/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "left_y",
+      "value": -0.65,
+      "reference_observed": "Actor moved.",
+      "kuluu_observed": "Published position changed.",
+      "kuluu_before": {
+        "x": -261.89676,
+        "y": 0.45,
+        "z": -29.87018
+      },
+      "kuluu_after": {
+        "x": -262.98013,
+        "y": 0.45,
+        "z": -29.937891
+      },
+      "evidence": "artifacts/ranged-dd85/nat11/pad-left-y-minus/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "left_y",
+      "value": 0.65,
+      "reference_observed": "Actor moved.",
+      "kuluu_observed": "Published position changed.",
+      "kuluu_before": {
+        "x": -262.98013,
+        "y": 0.45,
+        "z": -29.937891
+      },
+      "kuluu_after": {
+        "x": -261.9803,
+        "y": 0.45,
+        "z": -29.875437
+      },
+      "evidence": "artifacts/ranged-dd85/nat11/pad-left-y-plus/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "right_x",
+      "value": -0.65,
+      "reference_observed": "Camera changed; actor position stayed fixed.",
+      "kuluu_observed": "View changed; published actor position stayed fixed.",
+      "kuluu_before": {
+        "x": -262.15588,
+        "y": 0.34715697,
+        "z": -29.886375
+      },
+      "kuluu_after": {
+        "x": -262.15588,
+        "y": 0.34715697,
+        "z": -29.886375
+      },
+      "evidence": "artifacts/ranged-dd85/nat11/pad-right-x-minus/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "right_x",
+      "value": 0.65,
+      "reference_observed": "Camera changed; actor position stayed fixed.",
+      "kuluu_observed": "View changed; published actor position stayed fixed.",
+      "kuluu_before": {
+        "x": -262.15588,
+        "y": 0.34715697,
+        "z": -29.886375
+      },
+      "kuluu_after": {
+        "x": -262.15588,
+        "y": 0.34715697,
+        "z": -29.886375
+      },
+      "evidence": "artifacts/ranged-dd85/nat11/pad-right-x-plus/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "right_y",
+      "value": -0.65,
+      "reference_observed": "Camera changed; actor position stayed fixed.",
+      "kuluu_observed": "View changed; published actor position stayed fixed.",
+      "kuluu_before": {
+        "x": -262.15588,
+        "y": 0.34715697,
+        "z": -29.886375
+      },
+      "kuluu_after": {
+        "x": -262.15588,
+        "y": 0.34715697,
+        "z": -29.886375
+      },
+      "evidence": "artifacts/ranged-dd85/nat11/pad-right-y-minus/result.json",
+      "reason_class": "undecided"
+    },
+    {
+      "control": "right_y",
+      "value": 0.65,
+      "reference_observed": "Camera changed; actor position stayed fixed.",
+      "kuluu_observed": "View changed; published actor position stayed fixed.",
+      "kuluu_before": {
+        "x": -262.15588,
+        "y": 0.34715697,
+        "z": -29.886375
+      },
+      "kuluu_after": {
+        "x": -262.15588,
+        "y": 0.34715697,
+        "z": -29.886375
+      },
+      "evidence": "artifacts/ranged-dd85/nat11/pad-right-y-plus/result.json",
+      "reason_class": "undecided"
+    }
+  ],
+  "swap": {
+    "reference": "Keyboard changed Confirm A to B and Cancel B to A. East/B then confirmed and south/A cancelled; keyboard restored the prior assignment.",
+    "kuluu": "A Config gamepad swap or editor was not observed in the Kuluu trial. Source investigation remains under kuluu-next-g7j8.8. No live Kuluu swap is claimed."
+  },
+  "coverage_limits": [
+    "Button rows use the recorded context; untested branches remain unknown.",
+    "Reference left-shoulder moving autorun was not tested. Guide and right-shoulder reference functions remain unknown.",
+    "Kuluu screenshot file publication was not established; a preexisting file was preserved.",
+    "The rows describe coarse observed outcomes, not a complete direction, timing, or mapping equivalence assessment.",
+    "Kuluu input reset and peer closure were recorded. A separate device-state acknowledgement was not available."
+  ],
+  "cleanup": {
+    "reference": "Normal exit and exact 31-table restore; see docs/reference-input-pad-consumption.json.",
+    "nat11_kuluu": "Normal exit and exact 31-table restore; 14 guarded operations.",
+    "nat12_kuluu": "Normal exit, owned processes absent, account offline, all runtime leases released, and exact 31-table restore.",
+    "nat12_before_restored_sha256": "b51d2d6d57a26c2007a2d5fc32f102b49709d94eeec96d6dbc5cb7b98b230d59",
+    "nat12_operations": 15,
+    "final_input": "Release and reset were sent; the final frame shows standing third-person. Peer finalization records disconnected state."
+  },
+  "checked_evidence_manifest": {
+    "path": "artifacts/ranged-dd85/nat12/pad-paired-manifest.json",
+    "sha256": "79c449f6be0d33822ecd49b157ac275610f8f7e7b82bbabdd66a7ceb30164518",
+    "scope": "Hash-checked local evidence and source manifests. This ignored manifest is supplied separately."
+  }
+}

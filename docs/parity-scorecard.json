@@ -10727,12 +10727,13 @@
   },
   {
    "family": "input",
-   "scenario": "Gamepad function mapping defaults and swap rule",
-   "status": "unverified",
-   "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (no gamepad injection in either harness; unblocker in the Bead comment)",
+   "scenario": "Gamepad mapping and confirm/cancel swap with the documented controller seed",
+   "status": "different",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "docs/typed-input-gamepad-paired-observations.json; docs/reference-input-pad-consumption.json",
    "identity": "november",
-   "reason": "Blocked on input injection: kuluu-next-lg9.13."
+   "reason_class": "needs-fix",
+   "reason": "All 17 buttons and eight stick directions were delivered in both clients. Recorded differences include trigger palettes, active-window focus, logout, and autorun from rest. Reference swapping was observed; Kuluu swapping remains unverified. The seed does not establish retail defaults."
   },
   {
    "family": "auction",
