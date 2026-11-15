@@ -1,5 +1,5 @@
 {
-  "scope": "Nat11 Kuluu cleanup only; item fidelity and fullgamepad acceptance remainopen.",
+  "scope": "Nat11 Kuluu cleanup only. Item fidelity and full gamepad acceptance remain open.",
   "beads": [
     "kuluu-next-f6s0.38.2",
     "kuluu-next-lg9.13",
@@ -35,15 +35,15 @@
     "items_used_after": 7,
     "items_used_restored": 4
   },
-  "input_cleanup": "Worker closed all peers and stopped autorun. Two16second-separated poses matched. Root sent reset and W-up, then normalshutdown. Synthetic device lifetime ended with process.",
-  "foreign_artifact": "Existing screenshot-0.png retained its priorNov14mtime,size4186536; rightshoulder toast didnot establish successful filepublication.",
+  "input_cleanup": "The worker closed all peers and stopped autorun. Two poses sampled 16 seconds apart matched. Root reset input, released W, and shut down normally. Synthetic device state ended with the process.",
+  "foreign_artifact": "The existing screenshot-0.png retained its prior Nov 14 modification time and size of 4186536 bytes. The screenshot notification did not establish successful publication.",
   "leases_released": [
     "account:svnat1111",
     "key-drive-port:9631",
     "relay-port:9632",
     "agent-socket:/tmp/ranged-dd85.sock"
   ],
-  "build_lease": "Retained for next prepared codeverification; no liveclient remains.",
+  "build_lease": "Retained for the next code verification. No owned client remains.",
   "evidence_sha256": {
     "artifacts/ranged-dd85/nat11/identity.json": "4e6432010ed6e834a056c703a1202e5298afb206170f00abf128fca18fc8418c",
     "artifacts/ranged-dd85/nat11/cleanup.json": "80062c51a08b30ebef45a39b20628cb42ef1b8d297e23994307bdbdd710c05bc",

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "bead": "kuluu-next-f6s0.38.2",
-  "scope": "C4 paired Potion/Pie phase assessment. Item fidelity acceptance remains open.",
+  "scope": "C4 paired Potion and Pie phase assessment. Item fidelity acceptance remains open.",
   "reason_class": "needs-fix",
   "identity": {
     "pid": 55008,
@@ -748,8 +748,7 @@
       720
     ],
     "supports": "Advancing consecutive source-frame subsequences, byte/identity-verified item inspection, unchanged image bounds and logged bounded end restoration. Decided behavior failures prove capacity for meaningful timing decisions.",
-    "limits": "No complete-request continuity claim. Host capture acceptance remains separate from item fidelity.",
-    "task_direction": "Root may close host8mlk14 using its stated capacity/bounds criteria. Keep f6s0.38.2 open."
+    "limits": "No complete-request continuity claim. Host capture acceptance remains separate from item fidelity."
   },
   "evidence": {
     "path": "artifacts/ranged-dd85/nat11/review-item-timing/c4-phase-review.json",
@@ -757,8 +756,8 @@
   },
   "limits": [
     "Hand checkpoints and arm returns remain ambiguous.",
-    "SelfPotion tail is late; selfPie tail is early beyond0.2second tolerance after sensitivity expansion.",
-    "Reference remotePie feet were partly occluded by a wandering enemy.",
-    "Interruption doesnot establish an induced held-preparation transition."
+    "The self Potion tail is late; the self Pie tail is early beyond 0.2 seconds after uncertainty expansion.",
+    "A wandering enemy partly occluded the reference view of remote Pie feet.",
+    "The interruption capture does not establish an induced transition from held preparation."
   ]
 }

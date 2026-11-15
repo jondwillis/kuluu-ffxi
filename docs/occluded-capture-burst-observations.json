@@ -1,12 +1,12 @@
 {
-  "scope": "Host-only opt-in occluded capture burst. This doesnot establish complete-run continuity, GPU presentation timing, or item fidelity.",
+  "scope": "Host-only optional occluded capture bursts. Continuity across the full run, GPU presentation timing, and item fidelity remain unverified.",
   "owner": "CaptureFacilitiesPlugin and its existing OccludedCapture/provenance components",
   "gates": [
     "KULUU_SCREENSHOT_PROVENANCE=1",
     "KULUU_SCREENSHOT_BURST=1"
   ],
-  "baseline_omission": "HeadlessBevy checks cover omitted gates, visible capture, singleoffscreen capture, UIownership, feedback and cleanup. No ungated livebaseline comparison is claimed.",
-  "implementation": "Retain owned camera/image and implicit UI selection during requests; restore after200ms idle. Encode PNGs on AsyncComputeTaskPool while retaining bounded permits through publication or failure. Preserve replacement camera owners.",
+  "baseline_omission": "Headless Bevy checks cover omitted gates, visible capture, single offscreen capture, UI ownership, feedback, and cleanup. No ungated live comparison was collected.",
+  "implementation": "Retain camera targets and implicit UI selection during requests. Restore after 200 ms without requests. Encode PNGs on AsyncComputeTaskPool, retaining permits until publication or failure. Preserve replacement camera owners.",
   "identity": {
     "pid": 55008,
     "driver_pid": 54968,
@@ -72,7 +72,7 @@
     "admission_limit_rejections": 0,
     "idle_restore_after_last_request_seconds": 0.22821712493896484
   },
-  "loaded_item_capture_scope": "Potion and Pie motion/bursts rendered for own and remote actors. Capture gaps near canonical milestones were reassessed with unchanged source bounds and0.2second tolerance. Publication timing doesnot prove absence of asset-task contention.",
+  "loaded_item_capture_scope": "Potion and Pie motions and bursts rendered for own and remote actors. Phase checks retain the existing source bounds and 0.2-second tolerance. Publication timing does not prove absence of asset contention.",
   "limitations": [
     "Missing requests are never counted as frames.",
     "Typing/control traffic can produce capture coverage gaps; one0.744783s gap occurred before ownPotionStart while animation ticks continued.",
@@ -81,7 +81,7 @@
     "GPU presentation time remains unknown.",
     "Behavior acceptance staysopen for tail differences and ambiguous hand landmarks."
   ],
-  "cleanup": "Both clients exited normally. Kuluuall31 byte-exact restoration14 guardedoperations; referenceall31 byte-exact24 operations. See committed cleanup and reference observations.",
+  "cleanup": "Both clients exited normally. Kuluu restored all 31 fixture scopes through 14 guarded operations. The reference restored its 31 scopes through 24 operations. Before and restored files have identical bytes.",
   "evidence": {
     "warm": "artifacts/ranged-dd85/nat11/warm-cadence-diagnosis.json",
     "loaded_potion": "artifacts/ranged-dd85/nat11/review-binding-c4-gap-analysis.json",
@@ -91,5 +91,5 @@
   },
   "reassessment": "docs/item-use-c4-capture-assessment.json",
   "verified_item_image_receipt_pairs": 4225,
-  "reassessment_scope": "Preparation departure, finish straightening and allfourburst onsets matched. Two selftailfailures and ambiguousposes remain in the behaviorBead."
+  "reassessment_scope": "Preparation departure, finish straightening, and all four burst onsets matched. Two tail failures and ambiguous poses remain in the behavior Bead."
 }
