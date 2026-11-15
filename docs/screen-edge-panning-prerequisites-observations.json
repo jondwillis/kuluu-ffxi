@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-lg9.10",
+  "reason_class": "undecided",
+  "scope": "November original screen-edge prerequisites. Successful UI and read-only observations are separate from refused pointer delivery.",
+  "status": "Blocked by temporary normal host pointer focus/window admission. Matched edge OFF/ON consumption and internal boundary acceptance remain open.",
+  "authority": {
+    "pinned_reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "selected_reference_commit": "4738c55207cd4c55f9d3b787e403058c5095bd40",
+    "selected_reference_dirty": false,
+    "host_adapter_origins": [
+      "2c6085e",
+      "70efe818947510b54c99dc1be104a10d4a326fbd"
+    ],
+    "host_adapter_scope": "Bounded pointer provider and its lifecycle checks, reapplied privately to the November pin. No original game behavior was edited.",
+    "selected_root": "/private/tmp/xi-ref-edge-dd85",
+    "normal_app_identity": "Final Fantasy XI.app / Final Fantasy XI",
+    "executable_sha256": "d2a409f11311bd22a066688f3fb5a928ca5f7306f9ab13d5619953240dc5e3de",
+    "game_build": "30261102_0",
+    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "original_decompression_verified": true,
+    "method": "Unique entry searches and direct original-byte inspection reidentified six core routines. Metadata supplied ranges only. No October addresses were reused.",
+    "read_only_probe": "Ten byte windows guard the November descriptor. Bounded readable regions and stable pointers precede typed scalar reads. Addresses remain private.",
+    "regions": [
+      {
+        "meaning": "delta accumulator/clamp",
+        "bytes": 183,
+        "sha256": "ddb08a3ba9ae3f97d3e872753b7a357310792ae2dba9608b61498a7552587473"
+      },
+      {
+        "meaning": "position setter/conditional OS warp",
+        "bytes": 406,
+        "sha256": "38c792730e76dbf862837c00982e454764c2c184343f5b588c28b0fefd1d0ad4"
+      },
+      {
+        "meaning": "edge-direction producer",
+        "bytes": 743,
+        "sha256": "140a9569304dbfa2b25d9f4897db1d1c4850e5f362dff368a66883362e8c6ea2"
+      },
+      {
+        "meaning": "object predicate",
+        "bytes": 24,
+        "sha256": "af87ad166034450b20f3c3db794fd109d430120d42acb68126087f0b9a9f34b6"
+      },
+      {
+        "meaning": "config value getter",
+        "bytes": 26,
+        "sha256": "cbfe735e4813cf67f552a1439f3646ba07bda2c65b17d1929217bb447c2a976c"
+      },
+      {
+        "meaning": "44-byte config entry lookup",
+        "bytes": 28,
+        "sha256": "814e5307d9749d76c5affd1c09f2a457f72f957d325fac9867f00ad90bf28435"
+      }
+    ]
+  },
+  "baseline": {
+    "profile": "baseline",
+    "viewport": [
+      1280,
+      720
+    ],
+    "effective_managed_scalar_settings_match": true,
+    "requested_fps_divisor": 2,
+    "actual_cadence": "Not measured.",
+    "textures_and_fonts": "Bundled replacement textures disabled. Empty texture/DAT override directories and no shared provider roots. No replacement font pack selected.",
+    "addons": "Baseline control plus passive read-only cursor and temporary frame/mouse observers. No external addon selection or overlay.",
+    "initial_world": "Owned character7, WHM99, GM5 preserved, zone100, status0, empty menu/chat. Fresh whole-body normal-floor screenshot inspected.",
+    "coordinates": "Raw cursor rectangle was left0/top0/right1280/bottom720; original window selector1. Raw rectangle fractions do not qualify metric-adjusted boundaries."
+  },
+  "observed_prerequisites": {
+    "keyboard_size": {
+      "Full": {
+        "member": 0,
+        "suppressing_predicate": false
+      },
+      "Compact 1": {
+        "member": 1,
+        "suppressing_predicate": false
+      },
+      "Compact 2": {
+        "member": 2,
+        "suppressing_predicate": true
+      },
+      "method": "Changed only Keyboard Size through Config > Misc.2. Inspected each applied label and the original read-only object member.",
+      "scope": "The original edge branch rejects the Compact2 predicate. This does not qualify all camera behavior in any keyboard layout."
+    },
+    "screen_edge_panning": {
+      "ON": 0,
+      "OFF": 1,
+      "method": "Changed the visible Screen Edge Panning row through Config > Mouse/Cam. Confirmed matching original gate readbacks.",
+      "scope": "The original edge branch requires the value observed with ON. A visible ON setting alone does not prove input or camera consumption."
+    },
+    "view_and_mouse_scope": "Mouse Control remained Type1. Camera Normal and Chase selections, and one first/third-person toggle, did not change the keyboard-mode member.",
+    "original_static_contract": [
+      "Internal cursor coordinates, accumulated deltas, and OS cursor publication are distinct.",
+      "The producer clears four direction outputs before checking its enable gate.",
+      "The edge branch admits presentation kinds0 and2, requires the ON gate, and rejects Compact2.",
+      "It converts coordinates for some window modes before comparing signed rectangle edges with one-unit margins.",
+      "Additional predicates route primary or alternate direction outputs; output signs can be inverted."
+    ],
+    "runtime_limit": "The internal enable value remained0 in qualified samples. No pointer delivery, actual comparison boundary, nonzero direction, or rendered panning was established."
+  },
+  "refused_trials": [
+    {
+      "name": "full-off-right",
+      "settings": "Full keyboard, Screen Edge Panning OFF, third-person Camera Normal, Mouse Control Type1.",
+      "request": {
+        "x": 640,
+        "y": 360,
+        "to_x": 1279,
+        "to_y": 360,
+        "button": "none",
+        "frames": 30
+      },
+      "result": {
+        "phase": 5,
+        "frame": 0
+      },
+      "acceptance": false
+    },
+    {
+      "name": "full-on-right",
+      "settings": "Full keyboard, Screen Edge Panning ON; same admitted setting scope.",
+      "request": {
+        "x": 640,
+        "y": 360,
+        "to_x": 1279,
+        "to_y": 360,
+        "button": "none",
+        "frames": 30
+      },
+      "result": {
+        "phase": 5,
+        "frame": 0
+      },
+      "acceptance": false
+    }
+  ],
+  "delivery_diagnostic": {
+    "meaning": "Phase5 is the adapter focus/device admission refusal. It is not a gameplay result.",
+    "normal_focus_route": "Exact owned-process activation did not establish adapter admission.",
+    "window_route": "CUA listed normal-identity reference apps but exact owned app path returned cgWindowNotFound. OS metadata reported no CGS connection for the owned process.",
+    "environment": "Allowlisted inspection found no hidden-window or video-driver override. Only the launcher audio dummy request was present.",
+    "working_routes": "Internal backbuffer capture, keyboard control, world state, and ten-signature original cursor readback remained usable.",
+    "unblocker": "Provide normal focused-window/device admission for the owned app. Then repeat bounded OFF/ON trials while observing internal comparison coordinates, gates, directions and rendered camera response.",
+    "no_bypass": "No focus guard bypass, arbitrary native FFI, original function call, guest memory write, copied executable, or renamed app was used."
+  },
+  "evidence_reuse": {
+    "october": "Earlier sealed original research guided reidentification. October pointer trials remain scoped to their old build and adapter.",
+    "rejected_inference": "Earlier host endpoint completion and sparse matrices do not establish the internal cursor boundary. They were not promoted to November consumption evidence."
+  },
+  "adapter_checks": {
+    "host": "Bounds, coordinate conversion, deltas, ownership, release, lifecycle and late dispatch passed.",
+    "control": "Validation, completion, ownership, cancel, disconnect, unload, error and stalled-pump cases passed.",
+    "transport": "Three MCP tests establish no retry for pointer commands and preserved retry defaults elsewhere.",
+    "probe": "Readable zero, null/unmapped regions, changed roots/regions, signatures/base, invalid module sizes and nonfinite values fail closed.",
+    "build": "Private normal-identity app build passed. Independent November guest caches were copied with hashes, compiler flags, architecture and63 header checks. Host objects and libraries rebuilt."
+  },
+  "artifact_label_corrections": {
+    "keyboard-full-applied": "The inspected image actually applied Compact1. keyboard-full-confirmed is the Full witness.",
+    "screen-edge-on": "The inspected image still showed OFF. screen-edge-on-confirmed is the ON witness."
+  },
+  "cleanup": {
+    "completed_utc": "2026-11-15T21:44:23.288205+00:00",
+    "normal_exit_code": 0,
+    "normal_exit_errors": [],
+    "account_offline": true,
+    "all31_exact": true,
+    "before_sha256": "38e845a31fe8ddbd2c53402354dad0355f1611f31524feab1efce5c9e6b8c537",
+    "restored_sha256": "38e845a31fe8ddbd2c53402354dad0355f1611f31524feab1efce5c9e6b8c537",
+    "reviewed_update_operations": 8,
+    "exact_private_user_inventory_bytes_modes_mtimes": true,
+    "private_original_user_files": 3,
+    "owned_new_user_files_preserved_then_removed": 30,
+    "owned_pids_absent": [
+      86607,
+      86485
+    ],
+    "owned_leases_released": true,
+    "clock_changes": false,
+    "source_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "guard_bypass": false
+  },
+  "cleanup_detail": "UI restored OFF and Compact2 with readbacks; Camera Normal and third-person view restored. Three original private USER files restored exactly after preserving30 generated logout files.",
+  "remaining_acceptance": [
+    "Normal host pointer admission.",
+    "Matched OFF/ON with actual internal comparison-space boundary reached.",
+    "Host endpoint, returned Win32 coordinates, internal cursor and adjusted coordinates recorded separately.",
+    "Direction publication and rendered camera consumption in the same bounded observation.",
+    "Additional mouse/view/layout branches remain unqualified."
+  ],
+  "implementation_boundary": "No Kuluu camera policy or main source was changed. Parent lg9 and its broader fidelity acceptance remain open.",
+  "evidence": {
+    "root": "artifacts/edge-dd85",
+    "manifest": "artifacts/edge-dd85/evidence-manifest.json",
+    "manifest_sha256": "06fbae868a45c250f4c9578c21fdb3b1f44efc9eebfeabd53d30708ae08e9138",
+    "cleanup_sha256": "a992e527f6120a7b5be1bbdd315b562a5181df2a548c9b584d2135f97dddc0b6",
+    "inspected_settings_frames": [
+      "runtime/trial/mousecam-before.png",
+      "runtime/trial/misc2-before.png",
+      "runtime/trial/keyboard-full-applied.png",
+      "runtime/trial/keyboard-full-confirmed.png",
+      "runtime/trial/screen-edge-on-confirmed.png",
+      "runtime/trial/keyboard-restored-compact2.png"
+    ],
+    "private_descriptor": "cursor-descriptor-binding-private.json",
+    "build_receipt": "build-receipt.json",
+    "focus_diagnostic": "focus-admission-diagnostic.json"
+  }
+}
