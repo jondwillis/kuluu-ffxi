@@ -64,6 +64,15 @@ The scorecard's older paths under `ref2` and `nat2` do not name these cropped fi
 The uncropped files are `g1/ref2/l2r.png` and `g1/nat2/l2n.png`.
 `kuluu-next-zdd.60` owns the observed differences.
 
+A current-pin two-member trial used a newly created isolated shell.
+Its owner selected the Linkpearl holder in Link List.
+The member menu offered Tell, To Sack, and Kick.
+Selecting To Sack returned to the shell list and changed the member's item to a Pearlsack.
+The member menu then offered Tell, To Pearl, and Kick.
+Selecting To Pearl returned to the shell list and changed the item back to a Linkpearl.
+Evidence and trial identity are under `artifacts/ww3q-eq53/isolated/`.
+This establishes the owner's observed controls; other ranks and permissions remain untested.
+
 A separate November reference trial moved an existing equipped Linkshell from slot 1 to slot 2.
 The equipped row displayed a `2` marker, and the shell message appeared with a `[2]` prefix.
 The message was bright green in that capture; no calibrated color measurement was made.
@@ -91,8 +100,13 @@ Both cleanup records report an offline account and an absent owned process.
 The Drop trial used a newly added item 512 and removed it after selecting No.
 The remaining inventory, equipment, and position matched the pre-trial record.
 Its owned process exited normally and the account was offline.
+The isolated rank trial created one test shell and three temporary inventory items.
+After both clients exited and their accounts went offline, those items and their equipment rows were removed.
+The test shell row was removed after confirming no remaining item referred to it.
+The second character's vertical position changed by 0.007 and was restored offline.
+Inventory slots, equipment, and the checked positions then matched their pre-trial values.
 
-The recordings do not establish pearlsack behavior, rank changes, or confirmed Drop effects.
+The recordings do not establish confirmed Drop effects or all pearlsack permissions.
 They do not establish naming, equip, and Create Pearl packet contracts.
 The Linkshell window implementation remains missing in the recorded Kuluu builds.
 Each difference above is `needs-fix`; no enhancement is specified.
