@@ -228,7 +228,16 @@
     "live_trial": "Current pin and baseline settings, Shadecheck in Port San d Oria. Four half-second keypad holds moved the cursor and changed selection. A guarded frame observer recorded 722 callbacks with no errors and a 34.2 ms median interval.",
     "live_trial_sha256": "33be3fafa192e7b9fcb3fa1dfaf65f79fa6d81c74107dee188da2fe97cb5caeb",
     "cleanup": "Normal exit 0 and account offline. Sampled character fields matched; full 32-table snapshots differed only in login/playtime and recast timestamps.",
-    "limits": "These map-content coordinates are not screen positions. Projection, camera pan, marker eligibility, overlapping selection, input variants and most selected region screens remain unqualified."
+    "limits": "These map-content coordinates are not screen positions. Projection, camera pan, marker eligibility, overlapping selection, input variants and most selected region screens remain unqualified.",
+    "map_coordinate_followup": {
+      "scenario": "Current pin, baseline settings, Surveyref in Port San d Oria. Four half-second keypad holds, each followed by release.",
+      "observation": "A guarded passive observer recorded cursor, scale and scroll state for 704 frame callbacks without errors. The median callback interval was 34.24 ms. The identified lookup transform placed four prior selected-cursor samples inside their corresponding marker hitboxes.",
+      "motion": "In this trial, horizontal and upward movement changed about 2.61 map units on each of 16 moving callbacks at scale 5.75. Downward movement varied while the viewport panned.",
+      "samples_sha256": "608a3c9537250dfcca26f9b269c47b5ab3dbc2640a4a936cf6d7c7610fa73699",
+      "private_adapter_sha256": "4b9810a9c298d7ec0e0cb108bf6fa8d052a9777c57e02e11059ee20f3d5cd35f",
+      "cleanup": "Normal exit 0, account offline; a one-step rotation change was restored under an offline guard. Full 32-table snapshots differed only in login/playtime and recast timestamps.",
+      "limits": "One bounded path does not establish a general frame-rate-independent motion rule, scroll bounds or viewport behavior at other sizes."
+    }
   },
   "zone_selection": {
     "static": "The identified current original client looks up a zone in its installed map marker table. The table assigns Port San d Oria to the San d Oria city marker and West Ronfaure to the Ronfaure region marker.",
