@@ -590,6 +590,44 @@ mod tests {
         assert!(draft.editing.is_none());
     }
 
+    /// Enter on each line in turn keeps all six; the sixth ends the edit on
+    /// its row. Copy Line and Paste Line reach the sixth line too.
+    #[test]
+    fn all_six_lines_commit_and_the_last_ends_the_edit() {
+        use kuluu_render::hud::macro_editor::FIELD_LINE1;
+        use kuluu_render::input_mode::ChatBuffer;
+        let bindings = Bindings::default();
+        let mut draft = MacroEditDraft::default();
+        draft.editing = Some(ChatBuffer::with_prefix(""));
+        let mut field = FIELD_LINE1;
+        for n in 1..=6 {
+            let text = format!("/echo L{n}");
+            edit_field_key(
+                &Key::Character(text.as_str().into()),
+                &bindings,
+                &mut draft,
+                field,
+                |_| {},
+            );
+            let mut moved = None;
+            edit_field_key(&Key::Enter, &bindings, &mut draft, field, |f| {
+                moved = Some(f)
+            });
+            field = moved.unwrap_or(field);
+        }
+        assert_eq!(field, FIELD_LAST);
+        assert!(draft.editing.is_none());
+        let expected: Vec<String> = (1..=6).map(|n| format!("/echo L{n}")).collect();
+        assert_eq!(draft.draft.lines.to_vec(), expected);
+
+        let mut clipboard = MacroClipboard::default();
+        run_line_option(OPTION_COPY, FIELD_LAST, &mut draft, &mut clipboard);
+        run_line_option(2, FIELD_LAST, &mut draft, &mut clipboard);
+        assert_eq!(draft.draft.lines[5], "");
+        run_line_option(OPTION_PASTE, FIELD_LAST, &mut draft, &mut clipboard);
+        assert_eq!(draft.draft.lines[5], "/echo L6");
+    }
+
     /// Frames 54-56: Escape from the window saves and returns to the grid on
     /// that slot; the same Escape does not also close the grid.
     #[test]

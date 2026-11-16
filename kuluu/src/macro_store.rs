@@ -250,6 +250,9 @@ mod tests {
         let mut set = vec![Macro::default(); MACROS_PER_SET];
         set[14].name = "KTé".to_string();
         set[14].lines[0] = "/echo kuluu macro".to_string();
+        for (i, line) in set[3].lines.iter_mut().enumerate() {
+            *line = format!("/echo L{}", i + 1);
+        }
         let bytes = encode_set(&set);
         assert_eq!(bytes.len(), SET_FILE_LEN);
         assert_eq!(&bytes[..8], &[1, 0, 0, 0, 0x5b, 0x84, 0xa8, 0xc4]);
