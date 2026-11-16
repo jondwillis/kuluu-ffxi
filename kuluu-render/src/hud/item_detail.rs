@@ -53,6 +53,7 @@ pub(crate) fn lookup_static(
         flags: s.flags,
         max_charges: (s.max_charges != 0).then_some(s.max_charges),
         recast_base: (s.recast_base != 0).then_some(s.recast_base),
+        furnishing: s.furnishing,
     })
 }
 
@@ -84,9 +85,7 @@ pub(crate) fn detail_rows(detail: &ItemDetail) -> Vec<String> {
     };
 
     // Rare/Ex are badges beside the title, not a row (hud::detail_badges).
-    // Retail frames an equipment description with the race line above and the
-    // level+jobs line below, and shows a bare description for everything else
-    // (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
+    // Equipment may add race and job lines; furnishings add a storage footer.
     let equipment = s.slot_mask != 0;
     if equipment {
         rows.push(format!(
@@ -101,6 +100,11 @@ pub(crate) fn detail_rows(detail: &ItemDetail) -> Vec<String> {
     }
     if let Some(line) = format_charge_line(detail) {
         rows.push(line);
+    }
+    if let Some(furnishing) = s.furnishing {
+        if let Some(element) = crate::ui_font::element_stand_in_at(furnishing.element) {
+            rows.push(format!("<{element} STG:{}>", furnishing.storage));
+        }
     }
     rows
 }
@@ -678,6 +682,19 @@ mod tests {
             static_: Some(s),
             ..Default::default()
         })
+    }
+
+    #[test]
+    fn furnishing_detail_adds_the_observed_storage_footer() {
+        let rows = detail_of(ItemStatic {
+            description: "Furnishing:\nA sturdy wooden box.".into(),
+            furnishing: Some(ffxi_dat::item_dat::Furnishing {
+                element: 5,
+                storage: 5,
+            }),
+            ..Default::default()
+        });
+        assert_eq!(rows, ["Furnishing:", "A sturdy wooden box.", "<♒ STG:5>"]);
     }
 
     #[test]

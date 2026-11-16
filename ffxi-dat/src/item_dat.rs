@@ -114,6 +114,13 @@ pub const ITEM_FLAG_RARE: u16 = 0x8000;
 
 pub const ITEM_FLAG_EX: u16 = 0x4000;
 
+/// Element and storage shown in a furnishing's item detail.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Furnishing {
+    pub element: u8,
+    pub storage: u16,
+}
+
 #[derive(Debug, Clone)]
 pub struct ItemStatic {
     pub name: String,
@@ -145,6 +152,8 @@ pub struct ItemStatic {
     pub recast_base: u32,
 
     pub item_type: u8,
+
+    pub furnishing: Option<Furnishing>,
 
     /// How many of the item one inventory slot holds; 1 for an item that
     /// does not stack.
@@ -181,6 +190,19 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
     let stack_size = read_u16_le(block.get(stack_off..stack_off + 2)?);
     let type_off = ITEM_TYPE_OFFSET + layout.header_shift();
     let item_type = read_u16_le(block.get(type_off..type_off + 2)?);
+    // The qualified retail layout carries furnishing element and storage here.
+    // The older block layout has not been qualified for these fields.
+    let furnishing = if layout == ItemBlockLayout::Retail2026 && matches!(item_type, 10 | 12 | 14) {
+        let off = 0x0e + layout.header_shift();
+        let element = read_u16_le(block.get(off..off + 2)?);
+        let storage = read_u16_le(block.get(off + 2..off + 4)?);
+        u8::try_from(element)
+            .ok()
+            .filter(|value| *value < 8)
+            .map(|element| Furnishing { element, storage })
+    } else {
+        None
+    };
 
     let (slot_mask, races_mask, jobs_mask, level, skill, max_charges, recast_base) =
         if is_equipment(stored_id) {
@@ -239,6 +261,7 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
         max_charges,
         recast_base,
         item_type: item_type.min(u8::MAX as u16) as u8,
+        furnishing,
         stack_size,
         icon,
     })
@@ -609,6 +632,55 @@ fn read_u16_le(b: &[u8]) -> u16 {
 mod tests {
     use super::*;
     use crate::DatRoot;
+
+    #[test]
+    fn furnishing_fields_are_separate_from_ordinary_item_headers() {
+        for (kind, element, storage) in [(10u16, 5u16, 1u16), (12, 3, 1), (14, 6, 28)] {
+            let mut block = vec![0; 0x1400];
+            block[0..4].copy_from_slice(&2u32.to_le_bytes());
+            block[10..12].copy_from_slice(&kind.to_le_bytes());
+            block[16..18].copy_from_slice(&element.to_le_bytes());
+            block[18..20].copy_from_slice(&storage.to_le_bytes());
+            let item = decode_item_static(&block, ItemBlockLayout::Retail2026).unwrap();
+            assert_eq!(
+                item.furnishing,
+                Some(Furnishing {
+                    element: element as u8,
+                    storage
+                })
+            );
+            block[10..12].copy_from_slice(&11u16.to_le_bytes());
+            assert_eq!(
+                decode_item_static(&block, ItemBlockLayout::Retail2026)
+                    .unwrap()
+                    .furnishing,
+                None
+            );
+        }
+        let mut legacy = vec![0; 0xc00];
+        legacy[8..10].copy_from_slice(&10u16.to_le_bytes());
+        assert_eq!(
+            decode_item_static(&legacy, ItemBlockLayout::Legacy)
+                .unwrap()
+                .furnishing,
+            None
+        );
+    }
+
+    #[test]
+    #[ignore = "requires the qualified November game install"]
+    fn installed_furnishings_match_observed_details() {
+        let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+            .unwrap()
+            .with_overlays(Vec::new());
+        let table = ItemTable::open_from_root(&root);
+        for (id, element, storage) in [(2, 5, 1), (217, 3, 1), (46, 5, 5), (256, 6, 28)] {
+            assert_eq!(
+                table.lookup(id).unwrap().furnishing,
+                Some(Furnishing { element, storage })
+            );
+        }
+    }
 
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October item assets"]

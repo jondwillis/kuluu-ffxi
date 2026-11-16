@@ -1,0 +1,43 @@
+{
+  "scope": "Furnishing item details in the outside Mog Safe list.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "installed_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "settings": "Baseline; effective FX getters matched; 1280x720; original fonts and empty overrides."
+  },
+  "observations": [
+    {
+      "id": 2,
+      "name": "Simple Bed",
+      "element": "water-like",
+      "storage": 1,
+      "frame": "artifacts/storage-eq53/saferef/safe.png"
+    },
+    {
+      "id": 217,
+      "name": "Brass Flowerpot",
+      "element": "earth-like",
+      "storage": 1,
+      "frame": "artifacts/storage-eq53/saferef/selected.png"
+    },
+    {
+      "id": 46,
+      "name": "Armor Box",
+      "element": "water-like",
+      "storage": 5,
+      "frame": "artifacts/storage-furnish-eq53/trial/item46.png"
+    },
+    {
+      "id": 256,
+      "name": "Hume male Mannequin",
+      "element": "light-like",
+      "storage": 28,
+      "frame": "artifacts/storage-furnish-eq53/trial/item256.png"
+    }
+  ],
+  "data_correlation": "November item file ID 73 resolves to ROM/118/106.DAT. After the item block byte rotation, the observed ids have type words 10, 12, 10 and 14 and element/storage u16 pairs at block offsets 0x10/0x12 of 5/1, 3/1, 5/5 and 6/28 respectively. This is a file-format correlation, not proof of all item types or element states.",
+  "presentation": "The selected item detail includes its title and description. A final right-aligned footer has angle brackets, an element icon, and STG followed by a colon and storage value.",
+  "limits": "Four furnishings and three element appearances observed. Other item categories, values, and element states remain unverified.",
+  "data_sha256": "72c1ce149a09aae8710d9fe2df4923948f4674e50f2a8309895ae4b97ede4a23"
+}

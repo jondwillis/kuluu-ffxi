@@ -421,8 +421,10 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                         Text::new(""),
                         text_font(13.0),
                         LineHeight::Px(16.0),
+                        TextLayout::default(),
                         TextColor(theme::TEXT),
                         Node {
+                            width: Val::Percent(100.0),
                             min_width: Val::Px(0.0),
                             display: Display::None,
                             ..default()
@@ -675,7 +677,13 @@ fn update_detail(
     root: Res<ItemDatRoot>,
     mut cache: ResMut<ItemIconCache>,
     mut images: ResMut<Assets<Image>>,
-    mut texts: Query<(&DetailText, &mut Text, &mut Node, &mut TextFont)>,
+    mut texts: Query<(
+        &DetailText,
+        &mut Text,
+        &mut Node,
+        &mut TextFont,
+        &mut TextLayout,
+    )>,
     mut icon: Query<&mut ImageNode, With<DetailIcon>>,
     mut badges: Query<&mut DetailBadges, With<ViewHouseBadges>>,
 ) {
@@ -690,8 +698,8 @@ fn update_detail(
             rows.get(cursor)
         })
         .and_then(|item| live_item(item, &scene.as_ref()?.snapshot));
-    let (name, lines) = if let (Some(item), Some(scene)) = (item, scene.as_ref()) {
-        item_ui::focus_detail(
+    let (name, lines, footer) = if let (Some(item), Some(scene)) = (item, scene.as_ref()) {
+        item_ui::focus_detail_with_footer(
             Some(item.item_no),
             Some((item.container, item.index)),
             &scene.snapshot,
@@ -699,7 +707,7 @@ fn update_detail(
             &mut cache,
         )
     } else {
-        (String::new(), Vec::new())
+        (String::new(), Vec::new(), None)
     };
     let flags = item_ui::focus_flags(item.map(|item| item.item_no), &root, &mut cache);
     for mut badges in &mut badges {
@@ -707,13 +715,18 @@ fn update_detail(
     }
     let badge_count = super::detail_badges::badges(flags).len();
     let title_width = 306.0 - badge_count as f32 * 16.0 - if badge_count == 0 { 0.0 } else { 36.0 };
-    for (tag, mut text, mut node, mut font) in &mut texts {
+    for (tag, mut text, mut node, mut font, mut layout) in &mut texts {
         let value = if tag.0 == 0 {
             Some(name.as_str()).filter(|s| !s.is_empty())
         } else {
             lines.get(tag.0 - 1).map(String::as_str)
         };
         **text = value.unwrap_or_default().to_string();
+        layout.justify = if tag.0 > 0 && footer == Some(tag.0 - 1) {
+            Justify::Right
+        } else {
+            Justify::Left
+        };
         if tag.0 == 0 {
             node.width = Val::Px(title_width);
             node.overflow = Overflow::clip();
