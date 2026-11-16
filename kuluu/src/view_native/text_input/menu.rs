@@ -15,6 +15,9 @@ enum MenuDispatch {
 
     KeybindUpdate(KeybindUpdate),
 
+    /// A row the reference shows that opens nothing.
+    Inert,
+
     NotImplemented(String),
 }
 
@@ -93,6 +96,10 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
         (MenuKind::ConfigCategories, kuluu_render::hud::menu::CONFIG_ADVANCED) => {
             MenuDispatch::OpenSubmenu(MenuKind::Config)
         }
+        // The Gamepad page is a port addition replacing FFXiPadConfig.exe
+        // (kuluu-next-g7j8.8); the in-game row opened nothing in the
+        // reference trial (docs/config-page-observations.md).
+        (MenuKind::ConfigCategories, "Gamepad") => MenuDispatch::Inert,
         (MenuKind::ConfigCategories, label) => MenuDispatch::NotImplemented(label.to_string()),
         // Macros shell (kuluu-next-awa): the lists open; book and set options
         // stay unavailable until editing and execution are specified.
@@ -610,6 +617,7 @@ pub(super) fn confirm_menu_at_cursor(
                 Some(InputMode::World)
             }
         }
+        MenuDispatch::Inert => None,
         MenuDispatch::NotImplemented(label) => {
             push_system_chat_line(scene_state, format!("[menu] {label} — not implemented"));
             None
@@ -2551,6 +2559,14 @@ mod menu_key_tests {
         assert_eq!(
             resolve_menu_entry(MenuKind::Controls, "Compact 1"),
             MenuDispatch::KeybindUpdate(KeybindUpdate::Preset(Preset::Compact1))
+        );
+    }
+
+    #[test]
+    fn the_gamepad_config_row_opens_nothing_and_prints_nothing() {
+        assert_eq!(
+            resolve_menu_entry(MenuKind::ConfigCategories, "Gamepad"),
+            MenuDispatch::Inert
         );
     }
 
