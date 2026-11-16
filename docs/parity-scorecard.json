@@ -11854,10 +11854,10 @@
    "family": "config",
    "scenario": "Config > Log: Window 1 / Window 2 / Default routing lists (Chat, For Self, For Others, System) choose which log lines go to which window",
    "status": "different",
-   "bead": "kuluu-next-vxne.11",
+   "bead": "kuluu-next-vxne.14",
    "evidence": "Reference artifacts/vxne3-log-research (NOTES.md, frames2, frames3; pin 4cb22de, game 30261102_0, baseline, Shadecheck, Bibiki Bay, 2026-11-15/16); Kuluu artifacts/vxne3-kuluu (builds sha256 c686c8c9fdb328ea and 58f66419a91aaebf, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16) d1_c.png",
    "reason_class": "needs-fix",
-   "reason": "The lists exist and route chat lines by row; default routing matches (/say to Window 2, /echo and system lines to Window 1). Battle and system lines have no message class in Kuluu yet, so the For Self, For Others and System rows act as one switch for each window (Bead kuluu-next-vxne.11).",
+   "reason": "The lists route chat lines by row, and the player's hit, miss and recovery lines and the observed system messages by their own rows (kuluu-next-vxne.11). Seven rows and third-party battle lines are unobserved in the reference and still share one switch for each window (Bead kuluu-next-vxne.14).",
    "identity": "november"
   },
   {
