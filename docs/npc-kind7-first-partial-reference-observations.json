@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-48rn.1",
+  "scope": "Original reference first-partial kind7 observation. The planned following full7 was not sent. No Kuluu kind7 comparison was performed.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline, effective settings matched, private GAME/USER",
+    "settings": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/trial/effective-settings.json",
+      "sha256": "dfb333fe90d52296b3f3a897fb1674f4556ddaae05af13b0e8f0964c89f0db26"
+    },
+    "journal": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/journal.jsonl",
+      "sha256": "1f3f6b40dcb698696b8d67e5b505ee6bfc9e3e9fe171f047bef964beb7769e66"
+    }
+  },
+  "fixture": {
+    "zone": 210,
+    "character": 9,
+    "actor_server_id": 17639434,
+    "actor_index": 1802,
+    "server_owner_position": [
+      -12,
+      0,
+      1
+    ],
+    "admission": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/actor-admission.json",
+      "sha256": "85e393da029a0e6cfd417950d5bd8a3dcb2f5a64ef2518a5998e510cc2807d5f"
+    },
+    "pre_first_getter": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/trial/stage-evidence/pre-first-getter.json",
+      "sha256": "a3cc6eab4b4bf22110a395cfd4a2ea35e740fd037f2332cbab602d4a689f632a"
+    },
+    "pre_first_observer": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/trial/stage-evidence/pre-first-observer.json",
+      "sha256": "a9e5b3505d5d58986c7ee66f6abd36d8d603731642d8a9d3a8b8a93452571ada"
+    },
+    "pre_first_frame": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/trial/stage-evidence/pre-first.png",
+      "sha256": "b5337bb120b5f7fd552bf146a4c3934244f53d2e717161f6007e4c485a2127cc"
+    },
+    "pre_first_result": "The original by-ID getter reported not admitted. The installed observer recorded no selected packets or drops. Root inspected the empty fixture floor."
+  },
+  "first_partial": {
+    "packet": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/packet-first7-receipt.json",
+      "sha256": "ddeadf6d41a48060cd457a58fde7b9b352695666cb93c9d7f381fd6280ce901a"
+    },
+    "getter": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/trial/stage-evidence/first7-getter.json",
+      "sha256": "a3cc6eab4b4bf22110a395cfd4a2ea35e740fd037f2332cbab602d4a689f632a"
+    },
+    "frame": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/trial/stage-evidence/first7.png",
+      "sha256": "bd2586832f2e3a37c2ea7a8bdb8de6e43a2520ca9305d61591da59db49aabd26"
+    },
+    "result": "One kind7 flag 0x09 packet was received, 72 bytes, sequence 318. The by-ID getter then reported not admitted and the inspected frame showed no fixture figure. Their ordering relative to the later selected packet is not established. The getter result does not prove the original dispatcher made no internal allocation. The unused look-header bytes are opaque because the appearance update bit is absent."
+  },
+  "unsolicited_update": {
+    "observer": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/trial/full7-fail-observer.json",
+      "sha256": "16ab31e3a173cd09571d3b8099752adbe904c8874fb70b8a5ef81d7dc8a12a95"
+    },
+    "result": "A selected actor packet arrived about 0.4 seconds after first7: sequence 319, flag 0x0f, kind1, with the far server position. The full7 request returned AssertionError before any full7 attempt marker. No full7 was sent or retried. The extra packet prevents treating a later full7 as uncontaminated initialization; its cause is unproven.",
+    "binary_scope": {
+      "path": "artifacts/npc-kind7-dd85/admission-header-review/independent-observable-report.json",
+      "sha256": "34722688c2198bf9865c311f126b5edd01d7286af3d5c9848cf7f8ed36290e08"
+    }
+  },
+  "cleanup": {
+    "server_ack": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/npc-cleanup-confirmed.json",
+      "sha256": "fbf8bf69a4c69e6b7c238f79d002604be5dcdbd574ad1c1ade7676a9b9a7d509"
+    },
+    "observer_removed": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/observer-removed.json",
+      "sha256": "b59990f868f6e6a4337dd1392ba74a4313d0527544866cf8570773f5eab2f706"
+    },
+    "files_removed": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/files-removed.json",
+      "sha256": "14b6941a775ca1242c146749dc1c51e24c4d8f8187509251946cf7a0f6fab28d"
+    },
+    "process": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/trial/cleanup.json",
+      "sha256": "821a47d2f112172b260dd4d7b76efd4b275bfed2f76b6b526fcf94dabb143880"
+    },
+    "private_user": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/user-restoration.json",
+      "sha256": "5d1fa8f9acce08b24a0e7c341995bde0f99f80930d91851c146867d178e85145"
+    },
+    "shared_user": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/trial/shared-user-after.json",
+      "sha256": "54c0851e9108327169e0d6bd9aed5fc36e61ebdbbb20c9accae1b6cea8070b9b"
+    },
+    "result": "The server confirmed fixture absence and cleared the owner registry. No client debug despawn was sent. The initial cleanup response recorded ghost cleanup AssertionError; the final normal-shutdown receipt recorded ghost cleanup TypeError. Client ghost cleanup remains unconfirmed; the errors are retained and their cause is unknown. The client exited and the account was offline.",
+    "exact31": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/preparation/cleanup.json",
+      "sha256": "59cf83dabe52e978777fd0147dd67c0920fa8f1d4a3b7431dc2a7b27af39a48c"
+    },
+    "exact31_restored_sha256": "3f700b91c3c36434659cd9b5a8ef8a1c941f02e724024cb4c9904380884b542f",
+    "ghost_error": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/ghost-cleanup-unconfirmed.json",
+      "sha256": "3f95295ce886d802f639a5dd7af23f8e62c7167fab9c118336277de0fb468d2f"
+    },
+    "unsent_full7_response": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/B/reference/trial/full7-unsent-response.json",
+      "sha256": "72cb1a9e2f004651619db0bf5925858680497516a5e3476438a69a56a2465e30"
+    }
+  },
+  "limits": [
+    "No full7 or Kuluu comparison was performed.",
+    "The observed by-ID getter result does not rule out internal allocation.",
+    "No timing, font, color or model fidelity conclusion follows from this trial."
+  ]
+}
