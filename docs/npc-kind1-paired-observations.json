@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-48rn.1",
+  "scope": "Paired controlled kind1 initialized appearance and partial update trial. This does not establish kind7 or ordinary server movement.",
+  "reference": {
+    "observations": "docs/reference-npc-partial-look-observations.json",
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline; effective settings matched; no replacement textures or overlay paths. Font provenance was not qualified.",
+    "fixture": "Separate earlier controlled reference subject, same reviewed packet layout and appearance sequence; inspect source document for reference artifacts and cleanup."
+  },
+  "kuluu": {
+    "source_base": "d71d3afd6191e1ae224590368650fb221af16a3a",
+    "source_digest": "92465cce87740edc2b730d5d3c002cf6f94606bf4d869f57f8f1182b7a3959eb",
+    "source_manifest_sha256": "70345743da818e8beb001383442b70f09d681e1889b0632dcc6039b3e16ff41a",
+    "historical_executable_sha256": "512a77e9eff49055137c0227c0c50c91521ce199f2df6b6d7811d94e9400de9e",
+    "build_receipt_sha256": "a427bab83b5e8666300681c64a67f434a91fcb637140c45cc703c5ba99df871a",
+    "dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "graphics": "private saved profile, 30 FPS cap, antialiasing off; effective settings recorded",
+    "historical_binary_note": "The build target may have been reused after this trial. The recorded identity refers to the trial receipt, not its current path."
+  },
+  "fixture": {
+    "owned_character": 9,
+    "zone": 210,
+    "server_xyz": [
+      -12,
+      0,
+      1
+    ],
+    "actor_id": 17639431,
+    "actor_index": 1799,
+    "initial_position": [
+      -8,
+      0,
+      0
+    ],
+    "initial_face": 15,
+    "initial_race": 5,
+    "initial_equipment": [
+      18,
+      18,
+      0,
+      18,
+      18,
+      0,
+      0,
+      0
+    ],
+    "packet_delivery": "Nonce-owned actor outside normal render range; reviewed debug packets delivered only to the owned player. After selector activation, no selected actor packet preceded the first fixture packet. The earlier interval was constrained by far server placement and the later absence snapshot; it was not captured by the selected trace.",
+    "wire_scope": "Each selected received packet matched its reviewed body except sequence. One invocation each of spawn and despawn produced an additional identical same-sequence receipt."
+  },
+  "stages": [
+    {
+      "flag": "0x57",
+      "result": "Initial face15, race5 and eight equipment slots were published. The equipped figure became visible after model arrival.",
+      "kuluu_raw_receipt": {
+        "path": "artifacts/npc-one-session-dd85/native/packet-spawn-receipt.json",
+        "sha256": "93f63f30d3f1da319fb0f9a80fb6a3e38a11f52c9bdc738ed054f125917f6c39"
+      },
+      "kuluu_snapshot": {
+        "path": "artifacts/npc-one-session-dd85/native/spawn-snapshot.json",
+        "sha256": "cb458c298863e15df0c7a920e2f76a1919560e8e4d86ef175438ec8397e2e7c4"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/npc-one-session-dd85/native/trial/spawn-settled.png",
+        "sha256": "a11d4e55a1c4873985e4d989bf909d3e808e2780bed5458f74e2a0462ab50e16"
+      }
+    },
+    {
+      "flag": "0x09",
+      "result": "The name changed while the published face, race and eight equipment slots stayed unchanged.",
+      "kuluu_raw_receipt": {
+        "path": "artifacts/npc-one-session-dd85/native/packet-name-receipt.json",
+        "sha256": "96fb4530d9c2d9fc5e79833f97cb6406e895c848334d2ba3bfd3f1b10c10e4fd"
+      },
+      "kuluu_snapshot": {
+        "path": "artifacts/npc-one-session-dd85/native/name-snapshot.json",
+        "sha256": "eee18e6df1c8d90d963894c5f59a535f38a3e181e6daff7fe13100323ea83c77"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/npc-one-session-dd85/native/trial/name-stage.png",
+        "sha256": "b48030396a6b297ed8565431e8a21c09f16afb49f2bf51266e228ed847c7290f"
+      }
+    },
+    {
+      "flag": "0x01",
+      "result": "Published x changed from -8 to -6.5 while the appearance stayed unchanged.",
+      "kuluu_raw_receipt": {
+        "path": "artifacts/npc-one-session-dd85/native/packet-position-receipt.json",
+        "sha256": "5583a53052f67284523f35d39042330ea5e246fdfc2c2bd56b6898c0d2367ddd"
+      },
+      "kuluu_snapshot": {
+        "path": "artifacts/npc-one-session-dd85/native/position-snapshot.json",
+        "sha256": "7720d270d84e05098c4dcd2bddd5e4a611728d7c2160de3d61db84511a55a3c5"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/npc-one-session-dd85/native/trial/position-stage.png",
+        "sha256": "cea85978735d09e060cf4b79b16446630d03842ab1c75cd1c6327eab92fa0af3"
+      }
+    },
+    {
+      "flag": "0x57",
+      "result": "The eight equipment slots changed to zero. The rendered outfit changed after model arrival.",
+      "kuluu_raw_receipt": {
+        "path": "artifacts/npc-one-session-dd85/native/packet-replacement-receipt.json",
+        "sha256": "aae6009ce1f4e3f934329afa092e538a1a3a1c8a3cb6e06d64daa27cb62c4b9f"
+      },
+      "kuluu_snapshot": {
+        "path": "artifacts/npc-one-session-dd85/native/replacement-snapshot.json",
+        "sha256": "9bc8c160d186e79aec9942d34f20663cf79455d3fd3407ac50775f2ab1ed5ae5"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/npc-one-session-dd85/native/trial/replacement-settled.png",
+        "sha256": "38138ccb4f3f236ffd4a1acdab0987710d4674d4d56a1a52b16ebaa7d2febf50"
+      }
+    },
+    {
+      "flag": "0x30",
+      "result": "The selected actor disappeared from the snapshot and rendered frame.",
+      "kuluu_raw_receipt": {
+        "path": "artifacts/npc-one-session-dd85/native/packet-despawn-receipt.json",
+        "sha256": "36aa6ff228801756eecb957dff19e0e0f210cde922c22d7fdfb341c344049c31"
+      },
+      "kuluu_snapshot": {
+        "path": "artifacts/npc-one-session-dd85/native/despawn-snapshot.json",
+        "sha256": "4af4eb6c5446333fedb73a2783e0cf69f579025f3a0acc10709dae149692baf0"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/npc-one-session-dd85/native/trial/despawn-stage.png",
+        "sha256": "01bcdb1209e386beb6806135ef48b5f427d6f4ca874328e0eca2b3eacb8f240b"
+      }
+    }
+  ],
+  "visual_review": "The root reviewer inspected settled Kuluu frames and controlled original frames. The outfit remained through partial updates, changed on replacement, and disappeared on despawn. Immediate spawn and replacement frames were transitional and were not accepted as settled evidence. The position snapshot supplies numeric displacement; the frame alone does not.",
+  "cleanup": {
+    "client": "Agent shutdown exit0, no errors; owned process absent and account offline. Four owned server files were removed after a fresh owned actor/cache absence acknowledgement.",
+    "private_user": "Private USER was unchanged during the trial and restored exactly. The shared source USER inventory matched its baseline.",
+    "before": {
+      "path": "artifacts/npc-one-session-dd85/native/preparation/all-character-before.json",
+      "sha256": "3f700b91c3c36434659cd9b5a8ef8a1c941f02e724024cb4c9904380884b542f"
+    },
+    "restored": {
+      "path": "artifacts/npc-one-session-dd85/native/preparation/all-character-restored.json",
+      "sha256": "3f700b91c3c36434659cd9b5a8ef8a1c941f02e724024cb4c9904380884b542f"
+    },
+    "cleanup_receipt": {
+      "path": "artifacts/npc-one-session-dd85/native/preparation/cleanup.json",
+      "sha256": "9d2760b2893635a7e050e29b5c6a7b03e8d4dc65f62b6804849150a5fc55fc6a"
+    },
+    "client_cleanup": {
+      "path": "artifacts/npc-one-session-dd85/native/trial/cleanup.json",
+      "sha256": "cf5b22f1a5f9330bf4e8b287f305afa0ff57c1629d2e5ffeaa53a059a89411bc"
+    },
+    "user_restoration": {
+      "path": "artifacts/npc-one-session-dd85/native/trial/user-restoration.json",
+      "sha256": "aa0e9afe5748086b70003c0c7ac330e6e9532570b1d45a7e9fb8cdfb5b2a5b8e"
+    },
+    "server_absence": {
+      "path": "artifacts/npc-one-session-dd85/native/npc-cleanup-confirmed.json",
+      "sha256": "0a24f19c8fd60a320177d08da4881cb46443748d925a120a2af166cd4aa822f7"
+    },
+    "server_file_removal": {
+      "path": "artifacts/npc-one-session-dd85/native/files-removed.json",
+      "sha256": "0151742662b481587bfa925cefa01cc601821bf10e5239ee7404e3bf13667d9b"
+    },
+    "lease_release": "All eight owned trial leases were released after restoration."
+  },
+  "limits": [
+    "Kind7 appearance semantics, mode8 rendering and first-partial actor admission were not tested by this sequence.",
+    "The original and Kuluu fixtures ran in separate sessions; packet sequence and fixture identity differ.",
+    "No general claim is made for other actor types, races, equipment, animations, normal server movement or concurrent players.",
+    "A nameplate overlap in the replacement frame is outside this appearance observation."
+  ]
+}

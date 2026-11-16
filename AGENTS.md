@@ -14,6 +14,9 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 - A parity row is matched when a paired trial shows it within the 0.9 tolerance. Every row must reach matched.
 - Do not report matched rows divided by recorded rows as a score. New differing rows are progress, not regression.
 - Give every parity difference a reason class: `needs-fix`, `intentional`, or `undecided`.
+- A row's status is the observation. Its reason class is the decision. An `intentional` row is settled and stays `different`.
+- Give each `intentional` row an intent: `remaster-presentation`, `port-addition`, or `reference-defect`.
+- Score a presentation difference inside the tolerance as matched, not as intentional.
 - Match information, layout, emphasis, and behavior. Draw text and chrome from Kuluu-owned scalable assets, not reference fonts or bitmaps.
 - Lay out UI with Bevy UI flexbox or grid, shared spacing tokens, and scalable units. Do not copy pixel positions from reference frames.
 - Reference frames check order, grouping, and rough proportion. Windows with the same rows, order, and placement are within tolerance.
@@ -60,8 +63,12 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 - Write Kuluu code from that specification, not by transcribing recomp output, disassembly, or decompiled code.
 - Wire formats and file formats, such as packets and DATs, are interoperability contracts. Kuluu may encode them directly.
 - Prefer deriving such layouts from data at build or run time when practical. Record their provenance either way.
-- Verify matched scenarios in both clients before closing affected behavior acceptance.
-- Keep unverified comparisons open. Passing tests, source similarity, and plugin composition do not establish reference fidelity.
+- Close an implementation Bead on its tests and a Kuluu check against the recorded reference observation.
+- Closing the Bead does not match its scorecard rows. Only a paired comparison moves a row to matched.
+- Compare a new Kuluu capture with the stored reference evidence while the reference pin, game, settings, and scenario still apply.
+- Run a live reference trial when stored evidence does not cover the scenario, and for timing, motion, audio, and packet order.
+- Re-trial the rows of closed Beads in batches per family. `python3 scripts/parity_scorecard.py --check-beads` prints that queue.
+- Keep unverified comparisons open on the scorecard. Passing tests, source similarity, and plugin composition do not establish reference fidelity.
 - For host-only capabilities, document the absent reference counterpart and verify their contracts and unaffected baseline behavior.
 - Harness, documentation, and build-only changes use their direct checks when they change no observable game behavior.
 

@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Write a self-contained HTML dashboard of the parity scorecard, census gaps, and Beads.
+
+usage: parity_dashboard.py [--out artifacts/parity-dashboard/index.html] [--open]
+
+Reads docs/parity-scorecard.json, docs/feature-census-gaps.json, and `bd list --all --json`.
+The output embeds its data and needs no server.
+"""
+import argparse
+import datetime
+import json
+import pathlib
+import subprocess
+import sys
+import webbrowser
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TEMPLATE = pathlib.Path(__file__).with_name('parity_dashboard.html')
+BEAD_FIELDS = ('id', 'title', 'status', 'issue_type', 'priority', 'parent', 'created_at', 'closed_at', 'labels')
+
+
+def load_beads():
+    result = subprocess.run(
+        ['bd', 'list', '--all', '--json', '--limit', '0'], capture_output=True, text=True, cwd=ROOT)
+    if result.returncode:
+        sys.exit(f'bd list failed: {result.stderr.strip()}')
+    return [{key: bead.get(key) for key in BEAD_FIELDS} for bead in json.loads(result.stdout)]
+
+
+def build(out):
+    scorecard = json.loads((ROOT / 'docs/parity-scorecard.json').read_text())
+    gaps_path = ROOT / 'docs/feature-census-gaps.json'
+    gaps = json.loads(gaps_path.read_text())['gaps'] if gaps_path.exists() else []
+    commit = subprocess.run(
+        ['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    data = {
+        'generated': datetime.datetime.now().astimezone().isoformat(timespec='minutes'),
+        'commit': commit,
+        'method': scorecard.get('method', ''),
+        'limits': scorecard.get('limits', []),
+        'identities': scorecard.get('identities', {}),
+        'rows': scorecard['rows'],
+        'gaps': gaps,
+        'beads': load_beads(),
+    }
+    # "</" inside the JSON would end the script element early.
+    payload = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(TEMPLATE.read_text().replace('/*DATA*/null', payload))
+    return data
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--out', type=pathlib.Path, default=ROOT / 'artifacts/parity-dashboard/index.html')
+    parser.add_argument('--open', action='store_true', help='open the result in the default browser')
+    args = parser.parse_args()
+    data = build(args.out)
+    print(f"{args.out}: {len(data['rows'])} rows, {len(data['gaps'])} gaps, {len(data['beads'])} Beads")
+    if args.open:
+        webbrowser.open(args.out.resolve().as_uri())
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-48rn.1",
+  "scope": "Controlled reference-only kind7 initialized appearance, partial packets and a partial kind1 transition. No Kuluu kind7 paired comparison was performed.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline; effective settings matched; private game USER and empty overrides",
+    "settings": {
+      "path": "artifacts/npc-kind7-clinical-dd85/A/reference/trial/effective-settings.json",
+      "sha256": "1e8559f5cab4008fd5c60d8f8cf36984432446dad25ad1de8f7f13a7578848c5"
+    },
+    "font_scope": "The clinical observation does not establish font equivalence or nameplate fidelity."
+  },
+  "fixture": {
+    "zone": 210,
+    "character": 9,
+    "actor_server_id": 17639432,
+    "actor_index": 1800,
+    "server_owner_position": [
+      -12,
+      0,
+      1
+    ],
+    "packet_source": "Reviewed nonce-owned debug packet route to one player; actual packet receipts matched reviewed bytes except sequence.",
+    "pre_first": "The original getter reported actor absent and the installed observer had zero selected actor packets before the first full7.",
+    "full7_header_bytes": [
+      5,
+      0
+    ],
+    "appearance_storage_scope": "Original direct control getters read the identified entity appearance storage; these getters do not by themselves prove model readiness."
+  },
+  "stages": [
+    {
+      "stage": "full7",
+      "result": "Full kind7 wrote race5, raw first word5 and equipment 18,18,0,18,18,0,0,0. Name was empty. The settled figure wore a dark hat and robe.",
+      "received_packet": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/packet-full7-receipt.json",
+        "sha256": "c709fe8fa9923fabd9ca72409b338ee82aa4370c1d3f37532445589b60f9aa53"
+      },
+      "original_getter": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/trial/stage-evidence/full7-getter.json",
+        "sha256": "a6dadf30fdca695e64d3871f4e588c435ab6589daed62d48a2e66d351f860032"
+      },
+      "inspected_frame": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/trial/full7-settled.png",
+        "sha256": "3f4eac2818abdcb1e6221c5c78ec58e952a2d59eea98678d911e89f58fcf51c7"
+      }
+    },
+    {
+      "stage": "name7",
+      "result": "The name appeared; appearance storage remained unchanged.",
+      "received_packet": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/packet-name7-receipt.json",
+        "sha256": "80be8d46f27ba3eea82242f7257a1926b5368e9d8c5d602f22a0c098e4feedc3"
+      },
+      "original_getter": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/trial/stage-evidence/name7-getter.json",
+        "sha256": "944dd37ed175e08c18551e0060f44520a59d936b2689efe1df3341232dd73557"
+      },
+      "inspected_frame": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/trial/stage-evidence/name7.png",
+        "sha256": "87f424bb1a18e3475dae04b3f01f7036d38b85c1c23b3052acec275caa161f12"
+      }
+    },
+    {
+      "stage": "position7",
+      "result": "Appearance storage remained unchanged after the position packet. The rendered figure was displaced; numeric client position was not read.",
+      "received_packet": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/packet-position7-receipt.json",
+        "sha256": "71dc09ba0e972ba222365d142e0e4e9838f475580634d0f23d4ec60069b7ef16"
+      },
+      "original_getter": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/trial/stage-evidence/position7-getter.json",
+        "sha256": "e20a9ea7d00b866d35633bc59e43487dc428432a45f043ae0935b403dbb122aa"
+      },
+      "inspected_frame": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/trial/stage-evidence/position7.png",
+        "sha256": "c5d3edde55ae339c1f0c2d5846ba3504d8fc0d690461952ece21cc2e7c14c3d3"
+      }
+    },
+    {
+      "stage": "replace7",
+      "result": "Eight equipment words became zero while race and first word remained 5. The settled figure wore default clothing.",
+      "received_packet": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/packet-replace7-receipt.json",
+        "sha256": "c68a6c900239a9b0b4c09761b9a653438287ace9c7e3c14c86d44875d9febbdb"
+      },
+      "original_getter": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/trial/stage-evidence/replace7-getter.json",
+        "sha256": "992a4f95ad13f7cf9d9278246d50a843bd81c4304406a791dbc0b74625808281"
+      },
+      "inspected_frame": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/trial/replace7-settled.png",
+        "sha256": "9fb5aa0f7b9ce74cd339e3484507633d537f4ab169998515f838dc30f8c132f1"
+      }
+    },
+    {
+      "stage": "partial1",
+      "result": "A partial kind1 packet retained race5, first word5 and zero equipment; the Type getter changed from8 to1.",
+      "received_packet": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/packet-partial1-receipt.json",
+        "sha256": "87f16f6010c7735b65596de0d388affa452e82592d5278a3ec462dfccb320ab5"
+      },
+      "original_getter": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/trial/stage-evidence/partial1-getter.json",
+        "sha256": "75872b300851c83c75ea819c32aab406bf96c24e523e158b1f35702596ad058b"
+      },
+      "inspected_frame": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/trial/stage-evidence/partial1.png",
+        "sha256": "f33f50a03d7d094aa52025cd08cd3d04e05f689840d18925f3cc82bad39817d4"
+      }
+    },
+    {
+      "stage": "full1",
+      "result": "A full kind1 packet wrote race5, first word15 and equipment 18,18,0,18,18,0,0,0. The equipped figure was visible.",
+      "received_packet": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/packet-full1-receipt.json",
+        "sha256": "2ade69e06bf256640c451963c44313661ac3ae6c135da8084b8491562b6d778b"
+      },
+      "original_getter": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/trial/stage-evidence/full1-getter.json",
+        "sha256": "7b724b41d02d6917169ffb767441b40a7126986e2d311ad9a218158272243a54"
+      },
+      "inspected_frame": {
+        "path": "artifacts/npc-kind7-clinical-dd85/A/reference/trial/full1-settled.png",
+        "sha256": "a340752e3b2598cc18f738195cb600415dc915dc8df2924645f13b850d7af33b"
+      }
+    }
+  ],
+  "type_qualification": {
+    "scope": "The selected Type getter reads the raw entity byte used by the original model-form selector, according to independently identified original and clean host-binding evidence.",
+    "observed": "In this fixture it read 8 after full7 and replace7, and 1 after partial1 and full1.",
+    "limits": "The original kind1 assignment may be suppressed by existing render or Monstrosity state and can assign 0 or 1. Kind7 assigns 8 before the equipment-bit test. The getter does not prove model completion or rendered readiness.",
+    "proof": {
+      "path": "artifacts/npc-kind7-dd85/type-getter-independent-review.json",
+      "sha256": "e7312be7d712155115b04972dcaa7ac711e037203937d7c058d024268edfceac"
+    }
+  },
+  "inspection": "The root reviewer inspected settled or current full-body frames for each reported stage. Initial full7 and replace7 immediate frames preceded settled model arrival. Natural lighting changed during the session.",
+  "cleanup": {
+    "first_session": "The owned reference exited unexpectedly before fixture cleanup. Its launcher reported exit0, but this was not a requested normal shutdown.",
+    "recovery": "The expiry-requested owned actor was absent; an unchanged guarded cleanup in a fresh owned reference session produced an actual absence-and-owner-cleared acknowledgement. The recovery observer was removed and the four exact hash-verified server files were removed.",
+    "recovery_exit": "A shutdown request returned and the process and control port became absent. The execution tool process exit code was not retained; the host log reported GameStart return 0 and an exit-code value of -14. No normal exit or process exit0 is claimed.",
+    "private_user": "Both private USER roots were restored, and the shared source USER inventory remained unchanged.",
+    "before": {
+      "path": "artifacts/npc-kind7-clinical-dd85/A/reference/preparation/all-character-before.json",
+      "sha256": "3f700b91c3c36434659cd9b5a8ef8a1c941f02e724024cb4c9904380884b542f"
+    },
+    "restored": {
+      "path": "artifacts/npc-kind7-clinical-dd85/A/reference/preparation/all-character-restored.json",
+      "sha256": "3f700b91c3c36434659cd9b5a8ef8a1c941f02e724024cb4c9904380884b542f"
+    },
+    "restoration": {
+      "path": "artifacts/npc-kind7-clinical-dd85/A/reference/preparation/cleanup.json",
+      "sha256": "d59a28db07990f93cbbd106f36277cd5db650f60b2dfd6612cec06fcd0cd162b"
+    },
+    "first_user": {
+      "path": "artifacts/npc-kind7-clinical-dd85/A/reference/user-restoration.json",
+      "sha256": "ffe0e13cbb7976373abe0f00eb10c01364e603b3ad37514b53db358a2cd31169"
+    },
+    "recovery_user": {
+      "path": "artifacts/npc-kind7-clinical-dd85/A/reference/recovery/user-restoration.json",
+      "sha256": "7543b50e42ec3f76260d493df72e896c650f2e307a46525dcfa0f276b395a413"
+    },
+    "raw_cleanup_ack": {
+      "path": "artifacts/npc-kind7-clinical-dd85/A/reference/recovery/guarded-cleanup-result.json",
+      "sha256": "5d55b70cbcce06433ea156ea8b77c99cf3f1d0ebbc9dd63c6b28c00e49355aad"
+    },
+    "removed_files": {
+      "path": "artifacts/npc-kind7-clinical-dd85/A/reference/recovery/files-removed.json",
+      "sha256": "59e8f7340e6d150e31ffc78d17dab26dce26ba1324761730f0ae0dd441ca7867"
+    },
+    "leases": "All seven owned trial leases were released after exact31 restoration."
+  },
+  "limits": [
+    "The reverse partial7 transition and fresh-subject first-partial sequence were not collected. The clinical session ended before those cases.",
+    "This evidence does not establish Kuluu kind7 behavior, visual parity or broad actor lifecycle acceptance.",
+    "One despawn invocation produced a received packet during cleanup; duplicate count was not assessed. The initial cleanup invocation returned a client command error. Its exact cause was not established, and no despawn was replayed.",
+    "Earlier exact matcher failed to parse a SystemMessage prefix. The existing response was later verified without replay; a second read-only sole-player check refreshed the delivery gate."
+  ]
+}

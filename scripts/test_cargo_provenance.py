@@ -83,6 +83,22 @@ class SourceIdentity(unittest.TestCase):
             self.assertTrue((profile / ".fingerprint/dependency-012abc/lib-marker").exists())
             self.assertEqual(binary.read_bytes(), b"retained binary")
 
+    def test_only_local_fingerprints_are_removed_in_the_per_package_layout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory).resolve()
+            profile = target / "debug"
+            for package in ("local-crate", "dependency"):
+                unit = profile / "build" / package / "012abc"
+                (unit / "fingerprint").mkdir(parents=True)
+                (unit / "fingerprint/lib-marker").write_text("fingerprint")
+                (unit / "out").mkdir()
+                (unit / "out/liboutput.rlib").write_bytes(b"retained output")
+            (profile / ".cargo-build-lock").touch()
+            self.assertEqual(provenance.invalidate(target, {"local-crate"}), 1)
+            self.assertFalse((profile / "build/local-crate/012abc/fingerprint/lib-marker").exists())
+            self.assertTrue((profile / "build/local-crate/012abc/out/liboutput.rlib").exists())
+            self.assertTrue((profile / "build/dependency/012abc/fingerprint/lib-marker").exists())
+
     def test_symlinked_fingerprints_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
@@ -110,9 +126,15 @@ class SourceIdentity(unittest.TestCase):
             self.assertEqual(set(provenance.profiles(root)), wanted)
 
 
+def fixture_markers(profile):
+    """Find the fixture library's fingerprint in the layout of the installed Cargo."""
+    return [*profile.glob(".fingerprint/*/lib-provenance_fixture"),
+            *profile.glob("build/*/*/fingerprint/lib-provenance_fixture")]
+
+
 def setUpModule():
-    # These cases must not queue behind the builds of other sessions.
-    unittest.enterModuleContext(patch.dict(os.environ, {"KULUU_BUILD_SLOTS": "0"}))
+    # These cases must not queue behind other sessions or depend on an installed compiler cache.
+    unittest.enterModuleContext(patch.dict(os.environ, {"KULUU_BUILD_SLOTS": "0", "KULUU_BUILD_CACHE": "0"}))
 
 
 class WrapperContract(unittest.TestCase):
@@ -345,7 +367,7 @@ class CargoIntegration(unittest.TestCase):
         (self.base / "a/src/main.rs").write_text('fn main() {}\n')
         self.run_cargo("a", "build", "--offline")
         owner, owner_log, gate = self.start_gated_cargo("a")
-        markers = list((self.target / "debug/.fingerprint").glob("*/lib-provenance_fixture"))
+        markers = fixture_markers(self.target / "debug")
         self.assertTrue(markers)
         code = ('import sys;from pathlib import Path;from cargo_provenance import invalidate;'
                 'Path(sys.argv[3]).write_text("ready");'
@@ -394,7 +416,7 @@ class CargoIntegration(unittest.TestCase):
 
     def test_cargo_profile_lock_blocks_invalidation(self):
         self.run_cargo("a", "check", "--offline")
-        markers = list((self.target / "debug/.fingerprint").glob("*/lib-provenance_fixture"))
+        markers = fixture_markers(self.target / "debug")
         self.assertTrue(markers)
         with provenance.locked(self.target / "debug/.cargo-build-lock"):
             process = subprocess.Popen(self.command("b", "check", "--offline"), cwd=ROOT,

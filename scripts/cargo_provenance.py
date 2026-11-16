@@ -117,12 +117,15 @@ def locked(path):
         os.close(fd)
 
 
+LOCKS = (".cargo-build-lock", ".cargo-lock", ".cargo-artifact-lock")
+
+
 def profiles(root):
     for parent, dirs, _ in os.walk(root, followlinks=False):
         parent = Path(parent)
         if (parent / ".fingerprint").is_symlink():
             raise ProvenanceError(f"Refusing symlinked fingerprints: {parent}")
-        if ".fingerprint" in dirs:
+        if ".fingerprint" in dirs or ("build" in dirs and any((parent / name).exists() for name in LOCKS)):
             dirs[:] = []
             yield parent
         elif len(parent.relative_to(root).parts) < 2:
@@ -134,26 +137,45 @@ def profiles(root):
             dirs[:] = []
 
 
+def fingerprint_units(profile, packages):
+    """Yield the fingerprint directories of `packages` in either Cargo layout.
+
+    Cargo before 1.100 keeps `.fingerprint/<package>-<hash>`.
+    Later versions keep `build/<package>/<hash>/fingerprint`.
+    """
+    hexadecimal = set("0123456789abcdef")
+    legacy = profile / ".fingerprint"
+    if legacy.is_dir():
+        for entry in legacy.iterdir():
+            package, separator, suffix = entry.name.rpartition("-")
+            if separator and package in packages and suffix and set(suffix) <= hexadecimal:
+                yield entry
+    for package in sorted(packages):
+        units = profile / "build" / package
+        if units.is_symlink():
+            raise ProvenanceError(f"Refusing symlinked build units: {units}")
+        if units.is_dir():
+            for unit in units.iterdir():
+                if set(unit.name) <= hexadecimal and (unit / "fingerprint").exists():
+                    yield unit / "fingerprint"
+
+
 def invalidate(root, packages):
     count = 0
     for profile in profiles(root):
         with contextlib.ExitStack() as locks:
             found = False
-            for name in (".cargo-build-lock", ".cargo-lock", ".cargo-artifact-lock"):
+            for name in LOCKS:
                 path = profile / name
                 if path.exists() or path.is_symlink():
                     locks.enter_context(locked(path))
                     found = True
             if not found:
                 raise ProvenanceError(f"No Cargo lock protects {profile}")
-            directory = profile / ".fingerprint"
-            for entry in directory.iterdir():
-                package, separator, suffix = entry.name.rpartition("-")
-                if not separator or package not in packages or not suffix or any(c not in "0123456789abcdef" for c in suffix):
-                    continue
-                if entry.is_symlink() or not entry.is_dir():
-                    raise ProvenanceError(f"Invalid fingerprint directory: {entry}")
-                for marker in entry.iterdir():
+            for unit in fingerprint_units(profile, packages):
+                if unit.is_symlink() or not unit.is_dir():
+                    raise ProvenanceError(f"Invalid fingerprint directory: {unit}")
+                for marker in unit.iterdir():
                     if marker.is_symlink() or not marker.is_file():
                         raise ProvenanceError(f"Invalid fingerprint marker: {marker}")
                     marker.unlink()
