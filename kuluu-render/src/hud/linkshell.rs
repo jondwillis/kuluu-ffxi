@@ -11,6 +11,7 @@ use crate::{InputMode, MenuKind};
 
 pub const ROOT_HELP: &str = "Set up and equip linkshell items.";
 pub const EMPTY_HELP: &str = "Select a linkshell item.";
+const EQUIPPED_TEXT: Color = Color::srgb_u8(128, 255, 160);
 const EMPTY_TEXT: Color = Color::srgb_u8(255, 128, 160);
 
 #[derive(Resource)]
@@ -276,6 +277,8 @@ fn update_held_surface(
                 note: item.name.clone(),
                 enabled: entry.enabled,
                 leading_icon: true,
+                label_tint: item.equipped.map(|_| EQUIPPED_TEXT),
+                detail_column: item.name.is_some(),
                 ..MenuListRow::new(&entry.label)
             })
             .collect(),

@@ -140,6 +140,20 @@ fn empty_inventory_ready(snapshot: &SceneSnapshot) -> bool {
             .all(|item| !(512..=515).contains(&item.item_no))
 }
 
+fn supported_single(rows: &[HeldRow], snapshot: &SceneSnapshot) -> bool {
+    let ([row], Some(chat)) = (rows, snapshot.self_chat_sources.as_ref()) else {
+        return false;
+    };
+    match (row.kind, row.equipped) {
+        ("New Linkshell", None) => chat
+            .linkshells
+            .iter()
+            .all(|slot| slot.reference.value.index == 0),
+        ("Linkshell", Some(0)) => chat.linkshells[1].reference.value.index == 0,
+        _ => false,
+    }
+}
+
 fn publish(
     scene: Option<Res<SceneState>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
@@ -159,19 +173,9 @@ fn publish(
                 .as_ref()
                 .is_some_and(|scene| empty_inventory_ready(&scene.snapshot)))
         || (!rows.is_empty()
-            && (rows.len() != 1
-                || rows[0].kind != "New Linkshell"
-                || scene.as_ref().is_some_and(|scene| {
-                    scene
-                        .snapshot
-                        .self_chat_sources
-                        .as_ref()
-                        .is_some_and(|chat| {
-                            chat.linkshells
-                                .iter()
-                                .any(|slot| slot.reference.value.index != 0)
-                        })
-                })))
+            && !scene
+                .as_ref()
+                .is_some_and(|scene| supported_single(&rows, &scene.snapshot)))
     {
         providers.clear_route(MenuRoute::Linkshell);
         return;
@@ -344,6 +348,21 @@ mod tests {
             held_rows(&value).unwrap()[0].name.as_deref(),
             Some("Example")
         );
+        assert!(!supported_single(&held_rows(&value).unwrap(), &value));
+        value.self_chat_sources.as_mut().unwrap().linkshells[0]
+            .reference
+            .value
+            .index = 7;
+        assert!(supported_single(&held_rows(&value).unwrap(), &value));
+        value.self_chat_sources.as_mut().unwrap().linkshells[1]
+            .reference
+            .value
+            .index = 8;
+        assert!(!supported_single(&held_rows(&value).unwrap(), &value));
+        value.self_chat_sources.as_mut().unwrap().linkshells[1]
+            .reference
+            .value
+            .index = 0;
         value.held_linkshell_items.as_mut().unwrap().items[0]
             .item
             .value
