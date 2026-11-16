@@ -1,0 +1,502 @@
+//! Draws the open list page: a window of fixed-height rows, each with a
+//! pointer cell, a state icon and a label, and a scroll bar at the right edge.
+//!
+//! The window and its rows are spawned once. Cursor, values and scroll
+//! position restyle the existing nodes, so a long list costs a fixed number
+//! of nodes.
+
+use bevy::prelude::*;
+
+use super::list::{ListCursor, ListPage, ListPageCursors, STATE_HOLD, STATE_ON, VISIBLE_ROWS};
+use super::presenter::ConfigPageText;
+use super::{open_page, ConfigFieldValues, ConfigPageHelp, ConfigPageId, ConfigPagePresenterSet};
+use crate::hud::chrome::menu_frame;
+use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::menu_cell_art::{self, MenuCellCursor};
+use crate::hud::style::{self, theme, Length};
+use crate::input_mode::InputMode;
+
+/// The reference window spans a little under a third of a 1280 px frame.
+const PAGE_WIDTH: Length = Length::points(372.0);
+const ROW_HEIGHT: Length = Length::points(16.0);
+const HEADING_INDENT: Length = Length::points(8.0);
+/// Room left of the labels for the pointer hand.
+const POINTER_GUTTER: Length = Length::points(14.0);
+const ROW_GAP: Length = Length::points(2.0);
+const HAIRLINE: Length = Length::points(1.0);
+const LABEL_SIZE: Length = Length::points(12.0);
+const ICON_SIZE: Length = Length::points(9.0);
+const ICON_WIDTH: Length = Length::points(30.0);
+const ICON_HEIGHT: Length = Length::points(12.0);
+const ICON_GAP: Length = Length::points(6.0);
+const SOUND_SIZE: Length = Length::points(5.0);
+const SCROLL_WIDTH: Length = Length::points(6.0);
+
+const ICON_OFF: Color = Color::srgb_u8(122, 86, 52);
+const ICON_ON: Color = Color::srgb_u8(54, 96, 196);
+const ICON_HOLD: Color = Color::srgb_u8(54, 140, 74);
+const ICON_EDGE: Color = Color::srgb_u8(30, 34, 70);
+const HEADING_BAR: Color = Color::srgba_u8(115, 102, 140, 140);
+const SCROLL_TRACK: Color = Color::srgb_u8(51, 59, 107);
+const SCROLL_THUMB: Color = Color::srgb_u8(214, 150, 160);
+
+/// Spawns the list window in `spawn_schedule` and keeps it current. The
+/// window is an `InGameEntity`, so session cleanup removes it.
+pub struct ListPagePresenterPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl ListPagePresenterPlugin {
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for ListPagePresenterPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ListPageCursors>()
+            .init_resource::<ConfigFieldValues>()
+            .init_resource::<ConfigPageHelp>()
+            .init_resource::<ConfigPageText>()
+            .add_systems(self.spawn_schedule, spawn_list_window)
+            .add_systems(
+                Update,
+                (show_list_window, style_list_rows, publish_list_help)
+                    .chain()
+                    .in_set(ConfigPagePresenterSet),
+            );
+    }
+}
+
+#[derive(Component)]
+struct ListWindow;
+
+#[derive(Component)]
+struct ListTitle;
+
+#[derive(Component, Clone, Copy)]
+struct ListPointer(usize);
+
+#[derive(Component, Clone, Copy)]
+struct ListLabel(usize);
+
+#[derive(Component, Clone, Copy)]
+struct ListIcon(usize);
+
+#[derive(Component, Clone, Copy)]
+struct ListIconText(usize);
+
+#[derive(Component, Clone, Copy)]
+struct ListSoundMark(usize);
+
+#[derive(Component)]
+struct ListThumb;
+
+fn label(text: &str, color: Color) -> impl Bundle {
+    (
+        Text::new(text),
+        style::text_font(LABEL_SIZE),
+        TextColor(color),
+        style::text_outline(),
+        bevy::picking::Pickable::IGNORE,
+    )
+}
+
+fn spawn_list_window(mut commands: Commands) {
+    let (mut node, background, border) = menu_frame();
+    node.width = PAGE_WIDTH.val();
+    node.display = Display::None;
+    node.padding = UiRect::axes(Val::ZERO, ROW_GAP.val());
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            ListWindow,
+            HudPlace::at(HudRegion::LeftStack),
+            GlobalZIndex(style::WINDOW_Z),
+            node,
+            background,
+            border,
+        ))
+        .with_children(|window| {
+            spawn_title(window);
+            window
+                .spawn(Node {
+                    flex_direction: FlexDirection::Row,
+                    padding: UiRect::right(HEADING_INDENT.val()),
+                    ..default()
+                })
+                .with_children(|body| {
+                    body.spawn(Node {
+                        flex_direction: FlexDirection::Column,
+                        flex_grow: 1.0,
+                        row_gap: ROW_GAP.val(),
+                        ..default()
+                    })
+                    .with_children(|rows| {
+                        for slot in 0..VISIBLE_ROWS {
+                            spawn_row(rows, slot);
+                        }
+                    });
+                    spawn_scroll_bar(body);
+                });
+        });
+}
+
+fn spawn_title(window: &mut ChildSpawnerCommands) {
+    window
+        .spawn((
+            Node {
+                padding: UiRect::axes(HEADING_INDENT.val(), HAIRLINE.val()),
+                margin: UiRect::bottom(ROW_GAP.val()),
+                ..default()
+            },
+            BackgroundGradient::from(LinearGradient::to_right(vec![
+                ColorStop::percent(HEADING_BAR, 0.0),
+                ColorStop::percent(HEADING_BAR.with_alpha(0.0), 100.0),
+            ])),
+        ))
+        .with_children(|strip| {
+            style::spawn_outlined(
+                strip,
+                Node::default(),
+                ListTitle,
+                "",
+                LABEL_SIZE,
+                theme::TEXT,
+            );
+        });
+}
+
+fn spawn_row(rows: &mut ChildSpawnerCommands, slot: usize) {
+    rows.spawn(Node {
+        height: ROW_HEIGHT.val(),
+        flex_direction: FlexDirection::Row,
+        align_items: AlignItems::Center,
+        ..default()
+    })
+    .with_children(|row| {
+        row.spawn((
+            ListPointer(slot),
+            MenuCellCursor::Hidden,
+            Node {
+                width: POINTER_GUTTER.val(),
+                height: ROW_HEIGHT.val(),
+                border: UiRect::all(HAIRLINE.val()),
+                flex_shrink: 0.0,
+                ..default()
+            },
+        ))
+        .with_children(menu_cell_art::spawn_pointer_anchor);
+        row.spawn((
+            ListIcon(slot),
+            Node {
+                width: ICON_WIDTH.val(),
+                height: ICON_HEIGHT.val(),
+                border: UiRect::all(HAIRLINE.val()),
+                border_radius: BorderRadius::all(Val::Percent(50.0)),
+                margin: UiRect::right(ICON_GAP.val()),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                flex_shrink: 0.0,
+                ..default()
+            },
+            BackgroundColor(ICON_OFF),
+            BorderColor::all(ICON_EDGE),
+        ))
+        .with_children(|icon| {
+            icon.spawn((
+                ListIconText(slot),
+                Text::new(""),
+                style::text_font(ICON_SIZE),
+                TextColor(theme::TEXT),
+                bevy::picking::Pickable::IGNORE,
+            ));
+        });
+        row.spawn((ListLabel(slot), label("", theme::TEXT)));
+        row.spawn((
+            ListSoundMark(slot),
+            Node {
+                width: SOUND_SIZE.val(),
+                height: SOUND_SIZE.val(),
+                margin: UiRect::left(ICON_GAP.val()),
+                border_radius: BorderRadius::all(Val::Percent(50.0)),
+                ..default()
+            },
+            BackgroundColor(theme::DANGER),
+            Visibility::Hidden,
+        ));
+    });
+}
+
+fn spawn_scroll_bar(body: &mut ChildSpawnerCommands) {
+    body.spawn((
+        Node {
+            width: SCROLL_WIDTH.val(),
+            margin: UiRect::left(ICON_GAP.val()),
+            flex_shrink: 0.0,
+            ..default()
+        },
+        BackgroundColor(SCROLL_TRACK),
+    ))
+    .with_child((
+        ListThumb,
+        Node {
+            position_type: PositionType::Absolute,
+            width: Val::Percent(100.0),
+            ..default()
+        },
+        BackgroundColor(SCROLL_THUMB),
+    ));
+}
+
+/// The open list page and its row list, if a list page is open.
+fn open_list(mode: &InputMode) -> Option<(ConfigPageId, &'static ListPage)> {
+    let page = open_page(mode)?;
+    page.list().map(|list| (page, list))
+}
+
+fn show_list_window(
+    mode: Res<InputMode>,
+    mut window: Query<&mut Node, With<ListWindow>>,
+    mut title: Query<&mut Text, With<ListTitle>>,
+) {
+    let open = open_list(&mode);
+    if let Ok(mut node) = window.single_mut() {
+        let want = if open.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    let (Some((page, _)), Ok(mut text)) = (open, title.single_mut()) else {
+        return;
+    };
+    let want = page.page().title;
+    if text.0 != want {
+        text.0 = want.to_string();
+    }
+}
+
+fn set_text(text: &mut Text, want: &str) {
+    if text.0 != want {
+        text.0 = want.to_string();
+    }
+}
+
+#[derive(bevy::ecs::system::SystemParam)]
+struct RowParts<'w, 's> {
+    pointers: Query<'w, 's, (&'static ListPointer, &'static mut MenuCellCursor)>,
+    labels: Query<'w, 's, (&'static ListLabel, &'static mut Text), Without<ListIconText>>,
+    icons: Query<'w, 's, (&'static ListIcon, &'static mut BackgroundColor)>,
+    icon_texts: Query<'w, 's, (&'static ListIconText, &'static mut Text), Without<ListLabel>>,
+    marks: Query<'w, 's, (&'static ListSoundMark, &'static mut Visibility)>,
+    thumb: Query<'w, 's, &'static mut Node, With<ListThumb>>,
+}
+
+fn style_list_rows(
+    mode: Res<InputMode>,
+    values: Res<ConfigFieldValues>,
+    cursors: Res<ListPageCursors>,
+    mut parts: RowParts,
+) {
+    let Some((page, list)) = open_list(&mode) else {
+        return;
+    };
+    let cursor = cursors.get(page);
+    let row_at = |slot: usize| list.row(cursor.top + slot);
+    for (pointer, mut cell) in &mut parts.pointers {
+        let here = cursor.top + pointer.0 == cursor.row && row_at(pointer.0).is_some();
+        let want = if here {
+            MenuCellCursor::Side
+        } else {
+            MenuCellCursor::Hidden
+        };
+        if *cell != want {
+            *cell = want;
+        }
+    }
+    for (slot, mut text) in &mut parts.labels {
+        set_text(&mut text, row_at(slot.0).map_or("", |row| row.label));
+    }
+    let state_of = |slot: usize| row_at(slot).map(|row| values.get(row.key));
+    for (slot, mut fill) in &mut parts.icons {
+        let want = match state_of(slot.0) {
+            Some(STATE_ON) => ICON_ON,
+            Some(STATE_HOLD) => ICON_HOLD,
+            _ => ICON_OFF,
+        };
+        if fill.0 != want {
+            fill.0 = want;
+        }
+    }
+    for (slot, mut text) in &mut parts.icon_texts {
+        let want = match state_of(slot.0) {
+            None => "",
+            Some(STATE_ON) => "ON",
+            Some(STATE_HOLD) => "Hold",
+            Some(_) => "OFF",
+        };
+        set_text(&mut text, want);
+    }
+    for (slot, mut visibility) in &mut parts.marks {
+        let want = if row_at(slot.0).is_some_and(|row| row.sound) {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
+    if let Ok(mut thumb) = parts.thumb.single_mut() {
+        let (top, height) = thumb_extent(cursor, list.rows.len());
+        if thumb.top != top || thumb.height != height {
+            thumb.top = top;
+            thumb.height = height;
+        }
+    }
+}
+
+/// The scroll thumb's top and height as shares of the track.
+fn thumb_extent(cursor: ListCursor, count: usize) -> (Val, Val) {
+    let count = count.max(VISIBLE_ROWS) as f32;
+    (
+        Val::Percent(cursor.top as f32 * 100.0 / count),
+        Val::Percent(VISIBLE_ROWS as f32 * 100.0 / count),
+    )
+}
+
+fn publish_list_help(
+    mode: Res<InputMode>,
+    text: Res<ConfigPageText>,
+    mut help: ResMut<ConfigPageHelp>,
+) {
+    let Some((page, list)) = open_list(&mode) else {
+        return;
+    };
+    let want = Some((
+        page.page().category.to_string(),
+        text.help.get(list.help.0).unwrap_or_default().to_string(),
+    ));
+    if help.0 != want {
+        help.0 = want;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::list_pages::CHAT_FILTERS;
+    use super::super::{ConfigKey, ConfigPagePresenterPlugin};
+    use super::*;
+    use crate::input_mode::{MenuKind, MenuStack};
+    use ffxi_dat::MenuTextTable;
+
+    fn app(page: ConfigPageId) -> App {
+        let mut app = App::new();
+        app.add_plugins(ConfigPagePresenterPlugin::new(Startup));
+        let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+        stack.push(MenuKind::ConfigPage(page));
+        app.insert_resource(InputMode::Menu(stack));
+        app.world_mut().resource_mut::<ConfigPageText>().help =
+            MenuTextTable::from_entries((0..1000).map(|i| format!("help {i}")).collect());
+        app.update();
+        app.update();
+        app
+    }
+
+    fn labels(app: &mut App) -> Vec<String> {
+        let mut query = app.world_mut().query::<(&ListLabel, &Text)>();
+        let mut rows: Vec<_> = query
+            .iter(app.world())
+            .map(|(s, t)| (s.0, t.0.clone()))
+            .collect();
+        rows.sort();
+        rows.into_iter().map(|(_, t)| t).collect()
+    }
+
+    fn pointed(app: &mut App) -> Vec<usize> {
+        let mut query = app.world_mut().query::<(&ListPointer, &MenuCellCursor)>();
+        query
+            .iter(app.world())
+            .filter(|(_, c)| **c == MenuCellCursor::Side)
+            .map(|(p, _)| p.0)
+            .collect()
+    }
+
+    #[test]
+    fn the_window_shows_the_first_rows_with_their_icons_and_one_help_line() {
+        let mut app = app(ConfigPageId::ChatFilters);
+        let shown = labels(&mut app);
+        assert_eq!(shown.len(), VISIBLE_ROWS);
+        assert_eq!(shown[0], "Say");
+        assert_eq!(shown[13], "Attacks by you");
+        assert_eq!(pointed(&mut app), [0]);
+        let mut icons = app.world_mut().query::<(&ListIconText, &Text)>();
+        let mut states: Vec<_> = icons
+            .iter(app.world())
+            .map(|(s, t)| (s.0, t.0.clone()))
+            .collect();
+        states.sort();
+        assert_eq!(states[5].1, "ON", "Assist J");
+        assert_eq!(states[0].1, "OFF");
+        assert_eq!(
+            app.world().resource::<ConfigPageHelp>().0,
+            Some(("Chat Filters".into(), "help 594".into()))
+        );
+        let mut window = app.world_mut().query_filtered::<&Node, With<ListWindow>>();
+        assert_eq!(window.single(app.world()).unwrap().display, Display::Flex);
+        let mut field_window = app
+            .world_mut()
+            .query_filtered::<&Node, With<super::super::presenter::ConfigPageWindow>>();
+        assert_eq!(
+            field_window.single(app.world()).unwrap().display,
+            Display::None
+        );
+    }
+
+    #[test]
+    fn scrolling_shows_the_last_rows_and_a_changed_state() {
+        let mut app = app(ConfigPageId::ChatFilters);
+        *app.world_mut()
+            .resource_mut::<ListPageCursors>()
+            .get_mut(ConfigPageId::ChatFilters) = ListCursor { row: 54, top: 41 };
+        app.world_mut()
+            .resource_mut::<ConfigFieldValues>()
+            .set(ConfigKey::new("chat_filter_system_lv_3_countdowns"), 2);
+        app.update();
+        let shown = labels(&mut app);
+        assert_eq!(shown[0], CHAT_FILTERS.rows[41].label);
+        assert_eq!(shown[13], "System Lv. 3 (Countdowns)");
+        assert_eq!(pointed(&mut app), [13]);
+        let mut icons = app.world_mut().query::<(&ListIconText, &Text)>();
+        let last = icons
+            .iter(app.world())
+            .find(|(s, _)| s.0 == 13)
+            .map(|(_, t)| t.0.clone());
+        assert_eq!(last.as_deref(), Some("Hold"));
+    }
+
+    #[test]
+    fn effects_draws_all_rows_and_hides_the_window_on_close() {
+        let mut app = app(ConfigPageId::Effects);
+        let shown = labels(&mut app);
+        assert_eq!(shown[0], "All effects during battle");
+        assert_eq!(shown[13], "Non-party PC \u{2192} you");
+        assert_eq!(
+            app.world().resource::<ConfigPageHelp>().0,
+            Some(("Effects".into(), "help 599".into()))
+        );
+        app.insert_resource(InputMode::Menu(MenuStack::direct(
+            MenuKind::ConfigCategories,
+        )));
+        app.update();
+        let mut window = app.world_mut().query_filtered::<&Node, With<ListWindow>>();
+        assert_eq!(window.single(app.world()).unwrap().display, Display::None);
+        assert_eq!(app.world().resource::<ConfigPageHelp>().0, None);
+    }
+}

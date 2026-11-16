@@ -10,6 +10,7 @@
 //! | Auto-target during battle | [`ClientOptions`] through [`OptionSwitchSet`] |
 //! | Sound Effects Volume, Music Volume | [`AudioMuteState`] (`audio.json`) |
 //! | Gamma R, G, B; Inventory Sort and Type | [`ConfigStore`], per character |
+//! | Chat Filters and Effects rows | [`ConfigStore`], per character |
 //!
 //! The stored fields show, edit and persist, but nothing consumes them yet
 //! (kuluu-next-vxne.5). Omitting this plugin leaves the Config category rows
@@ -25,7 +26,7 @@ use bevy::prelude::*;
 use kuluu_render::audio::AudioMuteState;
 use kuluu_render::hud::config_page::{
     open_page, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageCursors,
-    ConfigPagePresenterPlugin, ConfigPagePresenterSet, PageKey, PageOutcome,
+    ConfigPagePresenterPlugin, ConfigPagePresenterSet, ListPageCursors, PageKey, PageOutcome,
 };
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::snapshot::SceneState;
@@ -118,6 +119,7 @@ struct SliderHold {
 struct PageInput<'w> {
     mode: ResMut<'w, InputMode>,
     cursors: ResMut<'w, ConfigPageCursors>,
+    lists: ResMut<'w, ListPageCursors>,
     values: ResMut<'w, ConfigFieldValues>,
 }
 
@@ -130,11 +132,14 @@ impl PageInput<'_> {
         let Some(page) = open_page(&self.mode) else {
             return;
         };
-        match self
-            .cursors
-            .get_mut(page)
-            .press(page.page(), &self.values, key)
-        {
+        let outcome = match page.list() {
+            Some(list) => self.lists.get_mut(page).press(list, &self.values, key),
+            None => self
+                .cursors
+                .get_mut(page)
+                .press(page.page(), &self.values, key),
+        };
+        match outcome {
             PageOutcome::Stay => {}
             PageOutcome::Edit(edit) => {
                 // Later keys this frame see the new level.
