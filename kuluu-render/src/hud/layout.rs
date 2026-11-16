@@ -33,7 +33,8 @@ pub enum HudRegion {
     Window,
     /// Top row. The help bar fills it and the network panel ends it.
     TopBar,
-    /// Left cell, from the top, under the windows: the status icons.
+    /// Left cell, from the top, under the windows: the engaged HP, MP and TP
+    /// panel when it shows, then the status icons in the same row.
     StatusIcons,
     /// Left cell, from the top: windows side by side in a row.
     LeftStack,
@@ -64,6 +65,9 @@ impl HudRegion {
         Self::Centre,
     ];
 
+    /// Order of the engaged vitals panel in [`Self::StatusIcons`], before the
+    /// status icons.
+    pub const VITALS_ORDER: i8 = -1;
     /// Order of the chat log in [`Self::LowerLeft`].
     pub const CHAT_ORDER: i8 = 0;
     /// Order of the surfaces above [`Self::AboveChat`] in [`Self::LowerLeft`].
@@ -102,6 +106,8 @@ impl HudRegion {
             Self::StatusIcons => Node {
                 align_self: AlignSelf::Start,
                 justify_self: JustifySelf::Start,
+                align_items: AlignItems::FlexStart,
+                column_gap: space::GUTTER.val(),
                 ..cell(2, 1)
             },
             Self::LeftStack => Node {

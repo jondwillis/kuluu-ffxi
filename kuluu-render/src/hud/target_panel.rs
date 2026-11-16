@@ -25,8 +25,19 @@ pub struct TargetHpText;
 #[derive(Component)]
 pub struct TargetDistText;
 
+/// The "Engaged" text row. The reference marks engagement with the frame
+/// colour and the Locked tag only, so the row shows with the optional
+/// target details and never in the baseline.
 #[derive(Component)]
 pub struct TargetEngagedBadge;
+
+fn engaged_row_text(engaged: bool, details: bool) -> &'static str {
+    if engaged && details {
+        "⚔ Engaged"
+    } else {
+        ""
+    }
+}
 
 #[derive(Component)]
 pub struct TargetLockBadge;
@@ -693,12 +704,15 @@ pub fn update_target_panel_system(
         *panel_border = BorderColor::all(want_border);
     }
     if let Ok((mut text, mut node)) = engaged_q.single_mut() {
-        node.display = if engaged_on_this {
-            Display::Flex
-        } else {
+        let want = engaged_row_text(engaged_on_this, settings.show_target_details);
+        let display = if want.is_empty() {
             Display::None
+        } else {
+            Display::Flex
         };
-        let want = if engaged_on_this { "⚔ Engaged" } else { "" };
+        if node.display != display {
+            node.display = display;
+        }
         if text.as_str() != want {
             **text = want.to_string();
         }
@@ -1275,6 +1289,13 @@ mod tests {
         assert!(!shown(&mut world));
         world.resource_mut::<Target>().id = None;
         assert!(!shown(&mut world));
+    }
+
+    #[test]
+    fn the_engaged_row_needs_the_optional_target_details() {
+        assert_eq!(engaged_row_text(true, false), "");
+        assert_eq!(engaged_row_text(false, true), "");
+        assert_eq!(engaged_row_text(true, true), "⚔ Engaged");
     }
 
     #[test]

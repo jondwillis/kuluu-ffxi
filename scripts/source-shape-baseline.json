@@ -85,7 +85,7 @@
    "description": "allow/expect of too_many_arguments, too_many_lines, type_complexity in kuluu, kuluu-render, kuluu-session",
    "crates": {
     "kuluu": 32,
-    "kuluu-render": 95,
+    "kuluu-render": 94,
     "kuluu-session": 8
    },
    "files": {
@@ -104,7 +104,7 @@
     "kuluu-render/src/hud/catalogue_menu.rs": 1,
     "kuluu-render/src/hud/check_view.rs": 1,
     "kuluu-render/src/hud/chrome.rs": 2,
-    "kuluu-render/src/hud/combat_vitals_presentation.rs": 2,
+    "kuluu-render/src/hud/combat_vitals_presentation.rs": 1,
     "kuluu-render/src/hud/death_prompt.rs": 1,
     "kuluu-render/src/hud/delivery.rs": 2,
     "kuluu-render/src/hud/dialog.rs": 1,
@@ -168,7 +168,7 @@
    "description": "Lines that use Val::Px",
    "crates": {
     "kuluu": 179,
-    "kuluu-render": 980
+    "kuluu-render": 971
    },
    "files": {
     "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": 21,
@@ -183,7 +183,6 @@
     "kuluu-render/src/hud/chat_panel.rs": 28,
     "kuluu-render/src/hud/check_view.rs": 12,
     "kuluu-render/src/hud/chrome.rs": 23,
-    "kuluu-render/src/hud/combat_vitals_presentation.rs": 10,
     "kuluu-render/src/hud/compass.rs": 11,
     "kuluu-render/src/hud/compass/tests.rs": 3,
     "kuluu-render/src/hud/currencies.rs": 14,
@@ -200,7 +199,7 @@
     "kuluu-render/src/hud/event_query.rs": 10,
     "kuluu-render/src/hud/event_subtitle.rs": 2,
     "kuluu-render/src/hud/exchange_panes.rs": 22,
-    "kuluu-render/src/hud/gauge.rs": 7,
+    "kuluu-render/src/hud/gauge.rs": 8,
     "kuluu-render/src/hud/gil_panel.rs": 6,
     "kuluu-render/src/hud/graphics_debug.rs": 8,
     "kuluu-render/src/hud/help_desk.rs": 22,

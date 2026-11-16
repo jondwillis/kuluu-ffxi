@@ -145,8 +145,9 @@ pub struct PartyFrameSettings {
     /// baseline: the reference Solo frame has none, and the target panel
     /// already shows it.
     pub show_target_distance: bool,
-    /// Target panel kind tag, HP percent, and distance. Off in the baseline:
-    /// the reference target panel shows only its name and HP bar.
+    /// Target panel kind tag, HP percent, distance, and the "Engaged" row.
+    /// Off in the baseline: the reference target panel shows only its name,
+    /// HP bar and Locked tag.
     pub show_target_details: bool,
     /// Green-to-red HP ramp instead of the reference constant pink fill and
     /// stepped value colors (kuluu-next-vty).
