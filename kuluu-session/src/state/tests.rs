@@ -2794,6 +2794,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::EntityRemoved { .. } => (),
         AgentEvent::OwnPetSynced { .. } => (),
         AgentEvent::EntityMasterSet { .. } => (),
+        AgentEvent::EntityPetSet { .. } => (),
         AgentEvent::NameExtractionMiss { .. } => (),
         AgentEvent::EntityPatched { .. } => (),
         AgentEvent::ChatLine { .. } => (),
@@ -5302,6 +5303,77 @@ fn initialized_npc_appearance_survives_partial_updates_and_wire_projection() {
         assert_eq!(
             crate::wire_translate::state_to_snapshot(&state).entities[0].look,
             Some(crate::wire_translate::look_to_wire(expected))
+        );
+    }
+}
+
+#[test]
+fn player_pet_update_replaces_only_that_players_relationship() {
+    let mut state = SessionState::default();
+    let update = |owner, pet| AgentEvent::EntityPetSet {
+        owner_act_index: owner,
+        pet_act_index: pet,
+    };
+    assert!(state.apply_event(&update(1026, Some(63))));
+    assert!(!state.apply_event(&update(1026, Some(63))));
+    assert!(state.apply_event(&update(1027, Some(64))));
+    assert!(state.apply_event(&update(1026, Some(1809))));
+    assert_eq!(state.entity_masters, std::collections::BTreeMap::from([(64, 1027), (1809, 1026)]));
+    assert!(state.apply_event(&update(1026, None)));
+    assert_eq!(state.entity_masters, std::collections::BTreeMap::from([(64, 1027)]));
+    assert!(!state.apply_event(&update(1026, None)));
+}
+
+#[test]
+fn removed_pet_owner_index_cannot_name_a_replacement_player() {
+    let mut state = SessionState::default();
+    let mut owner = make_test_entity(16, Some("Surveyfoun"), EntityKind::Pc);
+    owner.act_index = 1026;
+    state.apply_event(&AgentEvent::EntityUpserted {
+        entity: owner,
+        pos_present: true,
+    });
+    state.apply_event(&AgentEvent::EntityPetSet {
+        owner_act_index: 1026,
+        pet_act_index: Some(63),
+    });
+    state.apply_event(&AgentEvent::EntityPetSet {
+        owner_act_index: 1027,
+        pet_act_index: Some(64),
+    });
+    assert!(state.apply_event(&AgentEvent::EntityRemoved { id: 16 }));
+    let mut replacement = make_test_entity(17, Some("Replacement"), EntityKind::Pc);
+    replacement.act_index = 1026;
+    state.apply_event(&AgentEvent::EntityUpserted {
+        entity: replacement,
+        pos_present: true,
+    });
+    assert_eq!(state.entity_masters, std::collections::BTreeMap::from([(64, 1027)]));
+}
+
+#[test]
+fn player_pet_relationships_end_at_zone_and_disconnect_boundaries() {
+    for boundary in [
+        AgentEvent::ZoneChanged {
+            from: Some(100),
+            to: 230,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+        AgentEvent::Disconnected {
+            reason: "trial".into(),
+        },
+    ] {
+        let mut state = SessionState::default();
+        state.apply_event(&AgentEvent::EntityPetSet {
+            owner_act_index: 1026,
+            pet_act_index: Some(1809),
+        });
+        state.apply_event(&boundary);
+        assert!(
+            crate::wire_translate::state_to_snapshot(&state)
+                .entity_masters
+                .is_empty()
         );
     }
 }

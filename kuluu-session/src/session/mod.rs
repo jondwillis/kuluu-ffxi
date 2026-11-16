@@ -1506,6 +1506,7 @@ fn handle_sub_packet(
             {
                 if decode::PosHead::is_entity_despawn(op, sub.data) {
                     claim_cache.remove(&head.unique_no);
+                    kind_cache.remove(&head.unique_no);
                     let _ = event_tx.send(AgentEvent::EntityRemoved { id: head.unique_no });
                     if head.unique_no == self_char_id {
                         spell_recasts.invalidate(std::time::Instant::now());
@@ -1530,6 +1531,10 @@ fn handle_sub_packet(
                             != 0;
                     let monster_flag =
                         sub.data.get(MONSTER_FLAG_OFFSET).copied().unwrap_or(0) & MONSTER_FLAG != 0;
+                    // Position-only packets omit the ownership flag; only a General update can revoke it.
+                    let owned_by_pc = owned_by_pc
+                        || (head.send_flag & UPDATE_HP == 0
+                            && kind_cache.get(&head.unique_no) == Some(&EntityKind::Pet));
                     let kind =
                         classify_char_npc(look_size, head.act_index, owned_by_pc, monster_flag);
                     if matches!(look_size, Some(0) | Some(5) | Some(6)) {
@@ -1772,6 +1777,14 @@ fn handle_sub_packet(
                     },
                     pos_present,
                 });
+                if op == s2c::CHAR_PC {
+                    if let Some(pet) = decode::PosHead::pc_pet_index(sub.data) {
+                        let _ = event_tx.send(AgentEvent::EntityPetSet {
+                            owner_act_index: head.act_index,
+                            pet_act_index: (pet != 0).then_some(pet),
+                        });
+                    }
+                }
             }
         }
         s2c::ENTITY_UPDATE1 => match sub.data.first().copied() {
@@ -6377,6 +6390,7 @@ pub async fn run_event_folder_with_action_receipts(
                 s.ability_recasts_received,
                 s.received_miscdata_job_operands,
             );
+            let pet_ownership = (s.self_pet_targid, s.entity_masters.len());
             let changed = s.apply_event(&event);
             if let Some(receipts) = receipts.as_mut() {
                 receipts.observe(&event, s, entry.context_epoch);
@@ -6384,6 +6398,7 @@ pub async fn run_event_folder_with_action_receipts(
             if changed {
                 // Self removal can clear scalar receipts and readiness, which an entity delta cannot represent.
                 let other_changed = !entity_only
+                    || pet_ownership != (s.self_pet_targid, s.entity_masters.len())
                     || vitals_ready != s.self_vitals_ready
                     || status_receipt != s.received_self_server_status
                     || mode_receipts != (s.received_self_login_form, s.received_clistatus_main_job)

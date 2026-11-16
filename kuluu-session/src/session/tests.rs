@@ -226,6 +226,16 @@ fn sub_packet_events_for_actor(
     names: &ffxi_dat::autotranslate_names::InstalledNames,
     self_char_id: u32,
 ) -> Vec<AgentEvent> {
+    sub_packet_events_with_kind_cache(opcode, body, names, self_char_id, &mut std::collections::HashMap::new())
+}
+
+fn sub_packet_events_with_kind_cache(
+    opcode: u16,
+    body: &[u8],
+    names: &ffxi_dat::autotranslate_names::InstalledNames,
+    self_char_id: u32,
+    kinds: &mut std::collections::HashMap<u32, EntityKind>,
+) -> Vec<AgentEvent> {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
     handle_sub_packet(
         &framing::SubPacket {
@@ -241,7 +251,7 @@ fn sub_packet_events_for_actor(
         &mut None,
         &mut std::collections::HashMap::new(),
         &mut std::collections::HashMap::new(),
-        &mut std::collections::HashMap::new(),
+        kinds,
         &mut std::collections::HashMap::new(),
         &mut std::collections::HashMap::new(),
         &mut 0,
@@ -7731,4 +7741,97 @@ fn item_search_reads_the_held_items() {
     assert_eq!(item_search_container_message(12), Some(305));
     assert_eq!(item_search_container_message(16), Some(322));
     assert_eq!(item_search_container_message(17), Some(323));
+}
+
+#[test]
+fn pc_pet_relationship_survives_position_updates_and_clears_with_zero() {
+    let captured = "100000000204019e6b87cec3eda664c2061fcd4308008000323200000000000000000000000000000000000000000040000000000000000011070000";
+    let mut body: Vec<u8> = captured
+        .as_bytes()
+        .chunks_exact(2)
+        .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
+        .collect();
+    let associations = |opcode, body: &[u8]| {
+        sub_packet_events(opcode, body)
+            .into_iter()
+            .filter_map(|event| match event {
+                AgentEvent::EntityPetSet {
+                    owner_act_index,
+                    pet_act_index,
+                } => Some((owner_act_index, pet_act_index)),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        associations(ffxi_proto::map::s2c::CHAR_PC, &body),
+        [(1026, Some(1809))]
+    );
+    assert!(associations(ffxi_proto::map::s2c::CHAR_NPC, &body).is_empty());
+    assert!(associations(ffxi_proto::map::s2c::CHAR_PC, &body[..0x39]).is_empty());
+    body[0x38..0x3a].fill(0);
+    assert_eq!(
+        associations(ffxi_proto::map::s2c::CHAR_PC, &body),
+        [(1026, None)]
+    );
+    body[6] = 0x20;
+    assert!(associations(ffxi_proto::map::s2c::CHAR_PC, &body).is_empty());
+}
+
+#[tokio::test]
+async fn pet_or_owner_removal_publishes_ownership_cleanup_in_a_full_snapshot() {
+    for own_pet in [false, true] {
+        let mut initial = crate::state::SessionState::default();
+        let mut body = [0u8; 60];
+        body[0..4].copy_from_slice(&16u32.to_le_bytes());
+        body[4..6].copy_from_slice(&1026u16.to_le_bytes());
+        for event in sub_packet_events(ffxi_proto::map::s2c::CHAR_PC, &body) {
+            initial.apply_event(&event);
+        }
+        if own_pet {
+            initial.self_pet_targid = Some(1026);
+        } else {
+            initial.entity_masters.insert(63, 1026);
+        }
+        initial.take_pending_entities();
+        let (state_tx, state_rx) = tokio::sync::watch::channel(initial);
+        let (events_tx, _observer) = EventSender::channel(1);
+        let fold_rx = events_tx.subscribe_fold();
+        let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
+        events_tx.send(AgentEvent::EntityRemoved { id: 16 }).unwrap();
+        drop(events_tx);
+        run_event_folder(fold_rx, state_tx, changes_tx).await;
+        assert!(changes_rx.try_recv().unwrap().other_changed);
+        let state = state_rx.borrow();
+        assert!(state.self_pet_targid.is_none() && state.entity_masters.is_empty());
+    }
+}
+
+#[test]
+fn pet_motion_retains_ownership_until_general_clear_or_despawn() {
+    let packet = |hex: &str| hex.as_bytes().chunks_exact(2).map(|pair| {
+        u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap()
+    }).collect::<Vec<u8>>();
+    let owned = packet("4040060140000f4e0dddcbc3a8bc6cc2ae05d243a51c00006428640000810000000b0008000100000000000000000c01466f726573745f48617265000000000000000000");
+    let motion = packet("404006014000014e8442ccc3f0576bc21cead043da1c0000642800000000000000000000000000000000000000000c01000000000000000000000000000000000000000000000000000000000000000000000000");
+    let mut kinds = std::collections::HashMap::new();
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    let mut feed = |body: &[u8]| sub_packet_events_with_kind_cache(
+        ffxi_proto::map::s2c::CHAR_NPC, body, &names, 0, &mut kinds,
+    ).into_iter().find_map(|event| match event {
+        AgentEvent::EntityUpserted { entity, .. } => Some(entity.kind),
+        _ => None,
+    });
+    assert_eq!(feed(&owned), Some(EntityKind::Pet));
+    assert_eq!(feed(&motion), Some(EntityKind::Pet));
+    let mut released = owned.clone();
+    released[6] = 4;
+    released[PET_OWNER_FLAGS_OFFSET] &= !PET_OWNED_BY_PC;
+    released[28] |= 1;
+    assert_eq!(feed(&released), Some(EntityKind::Mob));
+    assert_eq!(feed(&owned), Some(EntityKind::Pet));
+    let mut despawn = owned;
+    despawn[6] = 0x20;
+    assert_eq!(feed(&despawn), None);
+    assert_eq!(feed(&motion), Some(EntityKind::Npc));
 }

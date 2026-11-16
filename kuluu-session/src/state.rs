@@ -474,7 +474,7 @@ pub struct SessionState {
     #[serde(default)]
     pub self_vitals_ready: bool,
     pub self_pet_targid: Option<u16>,
-    /// Master act index by pet act index, from 0x067. Zone-scoped.
+    /// Zone-scoped master act index by pet act index, reconciled from entity ownership receipts.
     #[serde(default)]
     pub entity_masters: std::collections::BTreeMap<u16, u16>,
     pub character: Option<String>,
@@ -2268,6 +2268,7 @@ impl SessionState {
                     .map(|e| e.act_index)
                 {
                     self.clear_entity_master(act_index);
+                    self.entity_masters.retain(|_, master| *master != act_index);
                 }
                 let before = self.entities.len();
                 self.entities.retain(|e| e.id != *id);
@@ -2282,6 +2283,20 @@ impl SessionState {
                     self.pending_entity_removals.insert(*id);
                 }
                 self.entities.len() != before || readiness_changed
+            }
+            AgentEvent::EntityPetSet {
+                owner_act_index,
+                pet_act_index,
+            } => {
+                let previous = self.entity_masters.len();
+                self.entity_masters.retain(|pet, master| {
+                    master != owner_act_index || Some(*pet) == *pet_act_index
+                });
+                let removed = self.entity_masters.len() != previous;
+                let inserted = pet_act_index.is_some_and(|pet| {
+                    self.entity_masters.insert(pet, *owner_act_index) != Some(*owner_act_index)
+                });
+                removed || inserted
             }
             AgentEvent::EntityMasterSet {
                 act_index,
@@ -3585,6 +3600,13 @@ pub enum AgentEvent {
         act_index: u16,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         master_act_index: Option<u16>,
+    },
+
+    /// Replaces the pet association reported by one visible player.
+    EntityPetSet {
+        owner_act_index: u16,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pet_act_index: Option<u16>,
     },
 
     NameExtractionMiss {

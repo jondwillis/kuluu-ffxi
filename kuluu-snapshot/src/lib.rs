@@ -1010,8 +1010,8 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub self_pet_targid: Option<u16>,
 
-    /// The master of each pet or charmed monster that a 0x067 master index
-    /// named. The player's own pet is `self_pet_targid` instead.
+    /// Known masters of pets and charmed monsters, reconciled by the session.
+    /// The player's own pet also has the dedicated `self_pet_targid` receipt.
     #[serde(default)]
     pub entity_masters: Vec<EntityMaster>,
 
