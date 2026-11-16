@@ -35,6 +35,10 @@ Its selected incoming response differed from the 12,345-point response in two bo
 Those bytes held the respective values in the recorded observations.
 This is controlled correlation, not proof that every value or provider branch uses that encoding.
 The control observer recorded 292 callbacks without errors or drops, then removed its handlers.
+An identified November original-binary path registers the observed response family,
+copies its body into the available Conquest data, and reads the correlated value for the points display.
+The static path and the two live values support that field's role for this build.
+The binary evidence and its bounds remain in the reference research artifacts.
 
 The first attempt established the visible scenario, but its packet export was truncated.
 The separate retry produced the complete callback record above.
