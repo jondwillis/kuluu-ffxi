@@ -39,11 +39,31 @@ fn reset(mut providers: ResMut<MenuProviders>) {
     providers.clear_route(MenuRoute::Linkshell);
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum HeldKind {
+    New,
+    Shell,
+    Sack,
+    Pearl,
+}
+
+impl HeldKind {
+    fn label(self) -> &'static str {
+        match self {
+            Self::New => "New Linkshell",
+            Self::Shell => "Linkshell",
+            Self::Sack => "Pearlsack",
+            Self::Pearl => "Linkpearl",
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct HeldRow {
     index: u8,
-    kind: &'static str,
+    kind: HeldKind,
     name: Option<String>,
+    metadata: Option<[u8; 24]>,
     equipped: Option<usize>,
 }
 
@@ -72,22 +92,22 @@ fn held_rows(snapshot: &SceneSnapshot) -> Option<Vec<HeldRow>> {
         .filter(|item| (512..=515).contains(&item.item_no))
     {
         let kind = match item.item_no {
-            512 => "New Linkshell",
-            513 => "Linkshell",
-            514 => "Pearlsack",
-            515 => "Linkpearl",
+            512 => HeldKind::New,
+            513 => HeldKind::Shell,
+            514 => HeldKind::Sack,
+            515 => HeldKind::Pearl,
             _ => unreachable!(),
         };
-        let name = if item.item_no == 512 {
-            None
+        let (name, metadata) = if item.item_no == 512 {
+            (None, None)
         } else {
             let receipt = receipts.items.iter().find(|receipt| {
                 receipt.container == item.container
                     && receipt.index == item.index
                     && receipt.item.value.item_number == item.item_no
             })?;
-            receipt.item.value.metadata.current_bytes()?;
-            Some(receipt.item.value.name.clone()?)
+            let bytes = *receipt.item.value.metadata.current_bytes()?;
+            (Some(receipt.item.value.name.clone()?), Some(bytes))
         };
         let equipped = chat.linkshells.iter().position(|slot| {
             slot.reference.value.container == item.container
@@ -98,6 +118,7 @@ fn held_rows(snapshot: &SceneSnapshot) -> Option<Vec<HeldRow>> {
             index: item.index,
             kind,
             name,
+            metadata,
             equipped,
         });
     }
@@ -145,13 +166,31 @@ fn supported_single(rows: &[HeldRow], snapshot: &SceneSnapshot) -> bool {
         return false;
     };
     match (row.kind, row.equipped) {
-        ("New Linkshell", None) => chat
+        (HeldKind::New, None) => chat
             .linkshells
             .iter()
             .all(|slot| slot.reference.value.index == 0),
-        ("Linkshell", Some(0)) => chat.linkshells[1].reference.value.index == 0,
+        (HeldKind::Shell, Some(0)) => chat.linkshells[1].reference.value.index == 0,
         _ => false,
     }
+}
+
+fn supported_pair(rows: &[HeldRow], snapshot: &SceneSnapshot) -> bool {
+    let ([shell, pearl], Some(chat)) = (rows, snapshot.self_chat_sources.as_ref()) else {
+        return false;
+    };
+    let (Some(shell_bytes), Some(pearl_bytes)) = (&shell.metadata, &pearl.metadata) else {
+        return false;
+    };
+    shell.kind == HeldKind::Shell
+        && shell.equipped == Some(0)
+        && pearl.kind == HeldKind::Pearl
+        && pearl.equipped.is_none()
+        && chat.linkshells[1].reference.value.index == 0
+        && shell_bytes[..8] == pearl_bytes[..8]
+        && shell_bytes[8] == 1
+        && pearl_bytes[8] == 3
+        && shell_bytes[9..] == pearl_bytes[9..]
 }
 
 fn publish(
@@ -173,9 +212,9 @@ fn publish(
                 .as_ref()
                 .is_some_and(|scene| empty_inventory_ready(&scene.snapshot)))
         || (!rows.is_empty()
-            && !scene
-                .as_ref()
-                .is_some_and(|scene| supported_single(&rows, &scene.snapshot)))
+            && !scene.as_ref().is_some_and(|scene| {
+                supported_single(&rows, &scene.snapshot) || supported_pair(&rows, &scene.snapshot)
+            }))
     {
         providers.clear_route(MenuRoute::Linkshell);
         return;
@@ -183,7 +222,7 @@ fn publish(
     let views: Vec<_> = rows
         .iter()
         .map(|row| LinkshellItemView {
-            kind: row.kind.to_owned(),
+            kind: row.kind.label().to_owned(),
             name: row.name.clone(),
             equipped: row.equipped,
         })
@@ -197,9 +236,9 @@ fn publish(
         .iter()
         .map(|row| MenuProviderRow {
             id: MenuRowId(row.index.into()),
-            label: row.kind.into(),
+            label: row.kind.label().into(),
             help: "Select a Linkshell, Pearlsack, or Linkpearl.".into(),
-            enabled: true,
+            enabled: row.kind != HeldKind::Pearl,
             action: MenuRowAction::ReadOnly,
         })
         .collect();
@@ -308,8 +347,9 @@ mod tests {
             held_rows(&value),
             Some(vec![HeldRow {
                 index: 6,
-                kind: "New Linkshell",
+                kind: HeldKind::New,
                 name: None,
+                metadata: None,
                 equipped: None,
             }])
         );
@@ -374,6 +414,41 @@ mod tests {
             .item_number = 513;
         value.zone_generation += 1;
         assert!(held_rows(&value).is_none());
+    }
+
+    #[test]
+    fn observed_pair_requires_current_matching_item_metadata() {
+        let value = snapshot();
+        let mut shell_bytes = [0u8; 24];
+        shell_bytes[0] = 5;
+        shell_bytes[8] = 1;
+        shell_bytes[9] = 42;
+        let mut pearl_bytes = shell_bytes;
+        pearl_bytes[8] = 3;
+        let mut rows = vec![
+            HeldRow {
+                index: 9,
+                kind: HeldKind::Shell,
+                name: Some("Group".into()),
+                metadata: Some(shell_bytes),
+                equipped: Some(0),
+            },
+            HeldRow {
+                index: 14,
+                kind: HeldKind::Pearl,
+                name: Some("Group".into()),
+                metadata: Some(pearl_bytes),
+                equipped: None,
+            },
+        ];
+        assert!(supported_pair(&rows, &value));
+        rows[1].metadata.as_mut().unwrap()[2] = 1;
+        assert!(!supported_pair(&rows, &value));
+        rows[1].metadata = None;
+        assert!(!supported_pair(&rows, &value));
+        rows[1].metadata = Some(pearl_bytes);
+        rows[1].equipped = Some(1);
+        assert!(!supported_pair(&rows, &value));
     }
 
     #[test]
