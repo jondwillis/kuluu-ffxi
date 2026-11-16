@@ -11,7 +11,7 @@ fn decode_battle_message(
     kind_cache: &std::collections::HashMap<u32, crate::state::EntityKind>,
     is_029: bool,
 ) -> Option<ChatLine> {
-    super::decode_battle_message(data, name_cache, kind_cache, is_029, None)
+    super::decode_battle_message(data, name_cache, kind_cache, is_029, None, 0)
         .into_iter()
         .next()
 }
@@ -21,7 +21,7 @@ fn decode_battle2_action(
     name_cache: &std::collections::HashMap<u32, String>,
     kind_cache: &std::collections::HashMap<u32, crate::state::EntityKind>,
 ) -> Vec<ChatLine> {
-    super::decode_battle2_action(data, name_cache, kind_cache, None)
+    super::decode_battle2_action(data, name_cache, kind_cache, None, 0)
 }
 
 fn build_battle2_line(

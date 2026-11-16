@@ -799,6 +799,21 @@ pub enum ChatChannel {
     GameMessage { log_mode: Option<u8> },
 }
 
+impl ChatChannel {
+    /// Whether a line on this channel reports a battle action: a line of the
+    /// battle channel, or one the session moved onto the log mode of a hit,
+    /// a miss or a recovery (reference modes 20, 21, 28, 29 and 31).
+    pub fn is_battle_action(self) -> bool {
+        matches!(
+            self,
+            Self::Battle
+                | Self::GameMessage {
+                    log_mode: Some(20 | 21 | 28 | 29 | 31)
+                }
+        )
+    }
+}
+
 /// Which retail colour a run of a chat line takes. Retail renders some
 /// substitutions apart from the text around them — the item name in
 /// "You find a [lizard tail] on the Rock Lizard." is green against the rest

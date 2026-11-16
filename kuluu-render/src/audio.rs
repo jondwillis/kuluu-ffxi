@@ -1002,7 +1002,7 @@ pub fn fire_combat_sfx_events(
 
     let battle_count = crate::snapshot::rendered_chat(&scene)
         .iter()
-        .filter(|l| l.channel == kuluu_snapshot::ChatChannel::Battle)
+        .filter(|l| l.channel.is_battle_action())
         .count();
     if battle_count > state.prev_battle_count {
         if let Some(se_id) = table.swing_tick {

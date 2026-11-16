@@ -20,6 +20,7 @@ use crate::state::{
 };
 use ffxi_dat::sysmes::{self, MesBasicDat};
 
+mod battle_log_mode;
 mod codec;
 mod key_items;
 mod spell_recasts;
@@ -1854,18 +1855,28 @@ fn handle_sub_packet(
             }
         }
         s2c::BATTLE_MESSAGE => {
-            for line in
-                decode_battle_message(sub.data, name_cache, kind_cache, true, mes_basic.table())
-            {
+            for line in decode_battle_message(
+                sub.data,
+                name_cache,
+                kind_cache,
+                true,
+                mes_basic.table(),
+                self_char_id,
+            ) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
             emit_battle_message_audio_event(sub.data, true, event_tx);
             emit_engage_refusal_event(sub.data, self_char_id, event_tx);
         }
         s2c::BATTLE_MESSAGE2 => {
-            for line in
-                decode_battle_message(sub.data, name_cache, kind_cache, false, mes_basic.table())
-            {
+            for line in decode_battle_message(
+                sub.data,
+                name_cache,
+                kind_cache,
+                false,
+                mes_basic.table(),
+                self_char_id,
+            ) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
             emit_battle_message_audio_event(sub.data, false, event_tx);
@@ -1961,7 +1972,13 @@ fn handle_sub_packet(
                     std::time::Instant::now(),
                 );
             }
-            for line in decode_battle2_action(sub.data, name_cache, kind_cache, mes_basic.table()) {
+            for line in decode_battle2_action(
+                sub.data,
+                name_cache,
+                kind_cache,
+                mes_basic.table(),
+                self_char_id,
+            ) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
             if let Some((actor_id, hits)) = decode_battle2_knockbacks(sub.data) {
@@ -6748,7 +6765,27 @@ fn battle_line_channel(message_num: u16) -> ChatChannel {
     }
 }
 
+/// The lines of one battle message packet, each on the log mode the player
+/// `self_id` sees it under.
 fn decode_battle_message(
+    data: &[u8],
+    name_cache: &std::collections::HashMap<u32, String>,
+    kind_cache: &std::collections::HashMap<u32, crate::state::EntityKind>,
+    is_029: bool,
+    mes_basic: Option<&MesBasicTables>,
+    self_id: u32,
+) -> Vec<ChatLine> {
+    let mut lines = decode_battle_message_lines(data, name_cache, kind_cache, is_029, mes_basic);
+    if data.len() >= 24 {
+        let cas_id = u32::from_le_bytes(data[0..4].try_into().unwrap());
+        let tar_id = u32::from_le_bytes(data[4..8].try_into().unwrap());
+        let message_num = u16::from_le_bytes(data[20..22].try_into().unwrap());
+        battle_log_mode::classify(&mut lines, message_num, cas_id, tar_id, self_id);
+    }
+    lines
+}
+
+fn decode_battle_message_lines(
     data: &[u8],
     name_cache: &std::collections::HashMap<u32, String>,
     kind_cache: &std::collections::HashMap<u32, crate::state::EntityKind>,
@@ -7014,6 +7051,7 @@ fn decode_battle2_action(
     name_cache: &std::collections::HashMap<u32, String>,
     kind_cache: &std::collections::HashMap<u32, crate::state::EntityKind>,
     mes_basic: Option<&MesBasicTables>,
+    self_id: u32,
 ) -> Vec<ChatLine> {
     let mut out: Vec<ChatLine> = Vec::new();
 
@@ -7092,10 +7130,12 @@ fn decode_battle2_action(
                 if num == 0 {
                     continue;
                 }
-                out.extend(build_battle2_line(
+                let mut lines = build_battle2_line(
                     mes_basic, num, &cas_name, &tar_name, cas_is_pc, tar_is_pc, amount, cmd_arg,
                     cmd_no, numbers,
-                ));
+                );
+                battle_log_mode::classify(&mut lines, num, actor_id, target_id as u32, self_id);
+                out.extend(lines);
             }
         }
     }

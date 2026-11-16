@@ -791,7 +791,7 @@ pub fn detect_swing_pulse_system(
 ) {
     let count = crate::snapshot::rendered_chat(&state)
         .iter()
-        .filter(|l| l.channel == kuluu_snapshot::ChatChannel::Battle)
+        .filter(|l| l.channel.is_battle_action())
         .count();
     if count > pulse.prev_battle_count {
         pulse.last_swing_secs = time.elapsed_secs();
