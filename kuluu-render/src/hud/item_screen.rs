@@ -297,6 +297,10 @@ pub(crate) struct ItemIcon(IconSlot);
 #[derive(Component, Clone, Copy)]
 pub(crate) struct ItemListRow(usize);
 
+/// The top edge of list row `i`, in flow with the rows.
+#[derive(Component, Clone, Copy)]
+pub(crate) struct ItemRowAnchor(pub(crate) usize);
+
 /// The cursor bar behind list row `i`.
 #[derive(Component, Clone, Copy)]
 pub(crate) struct ItemRowBar(usize);
@@ -593,6 +597,18 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
             // The reference draws all ten rows, empty slots included
             // (artifacts/kuluu-swr-alpha-20261101/c1.png).
             for i in 0..ITEM_LIST_ROWS {
+                // A zero-height node at the row's top edge. A window that opens
+                // beside a row hangs from it, because the row clips overflow.
+                list.spawn((
+                    ItemRowAnchor(i),
+                    Pickable::IGNORE,
+                    Node {
+                        width: Val::Percent(100.0),
+                        height: Val::ZERO,
+                        flex_shrink: 0.0,
+                        ..default()
+                    },
+                ));
                 list_view::spawn_compact_item_row(
                     list,
                     placeholder.clone(),
@@ -625,10 +641,17 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
 
 fn spawn_options_box(root: &mut ChildSpawnerCommands) {
     let (mut n, bg, bd) = menu_frame();
-    n.width = Val::Px(OPTIONS_WIDTH_PX);
+    // The key hint stays on one line; a longer hint widens the box.
+    n.min_width = Val::Px(OPTIONS_WIDTH_PX);
     root.spawn((n, bg, bd)).with_children(|p| {
         spawn_text(p, ItemRole::OptionsTitle, 13.0, theme::TITLE);
-        spawn_text(p, ItemRole::OptionsSortLabel, 12.0, theme::MUTED);
+        p.spawn((
+            ItemText(ItemRole::OptionsSortLabel),
+            Text::new(""),
+            text_font(12.0),
+            TextColor(theme::MUTED),
+            TextLayout::no_wrap(),
+        ));
         for i in 0..SORT_OPTIONS.len() {
             p.spawn((
                 ItemText(ItemRole::OptionsRow(i)),
@@ -882,14 +905,10 @@ pub(crate) fn update_item_screen(
     }
     let title_size =
         crate::ui_font::fit_mono_font_size(&detail_name, DETAIL_FONT_PX, 10.0, title_width);
-    let pane_label = match screen_mode {
-        ItemScreenMode::Treasure => TREASURE_OPTIONS_LABEL,
-        _ => OPTIONS_SORT_LABEL,
-    };
-    let sort_label = match bindings.key_label(crate::keybinds::Action::SelectActiveWindow) {
-        Some(label) => format!("{label} :{pane_label}"),
-        None => pane_label.to_string(),
-    };
+    let sort_label = options_key_line(
+        bindings.key_label(crate::keybinds::Action::SelectActiveWindow),
+        screen_mode,
+    );
 
     let list_focused = matches!(*focus, ItemMenuFocus::List | ItemMenuFocus::Move { .. });
     for (bar, mut visibility) in bars.iter_mut() {
@@ -955,6 +974,20 @@ pub(crate) fn update_item_screen(
             }
             None => set_display(&mut node, false),
         }
+    }
+}
+
+/// The Options box's key hint, one line: "F :Sort", or "F :Spoils Options" in
+/// the pool window. The reference draws a "+" glyph for the key; Kuluu names
+/// the key bound to SelectActiveWindow in both windows.
+fn options_key_line(key: Option<&str>, mode: ItemScreenMode) -> String {
+    let pane_label = match mode {
+        ItemScreenMode::Treasure => TREASURE_OPTIONS_LABEL,
+        _ => OPTIONS_SORT_LABEL,
+    };
+    match key {
+        Some(key) => format!("{key} :{pane_label}"),
+        None => pane_label.to_string(),
     }
 }
 
@@ -1466,6 +1499,45 @@ mod tests {
             !value(ItemRole::ListRowText(0), &[]).visible,
             "an empty pool draws no placeholder text"
         );
+    }
+
+    #[test]
+    fn the_pool_option_box_has_one_hint_line_above_done() {
+        assert_eq!(
+            options_key_line(Some("F"), ItemScreenMode::Treasure),
+            "F :Spoils Options"
+        );
+        assert_eq!(
+            options_key_line(Some("F"), ItemScreenMode::Inventory),
+            "F :Sort"
+        );
+        assert_eq!(
+            options_key_line(None, ItemScreenMode::Treasure),
+            "Spoils Options"
+        );
+
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(spawn_options_box);
+        });
+        app.update();
+        let world = app.world_mut();
+        let hint = world
+            .query::<(&ItemText, &TextLayout)>()
+            .iter(world)
+            .find(|(text, _)| text.0 == ItemRole::OptionsSortLabel)
+            .map(|(_, layout)| layout.linebreak)
+            .expect("hint line");
+        assert_eq!(hint, bevy::text::LineBreak::NoWrap, "the hint never wraps");
+        let frame = world
+            .query_filtered::<&Node, With<crate::hud::chrome::PanelChrome>>()
+            .iter(world)
+            .next()
+            .expect("option frame");
+        assert_eq!(frame.width, Val::Auto, "a long hint widens the box");
+        assert_ne!(frame.min_width, Val::Auto, "the box keeps its least width");
     }
 
     #[test]

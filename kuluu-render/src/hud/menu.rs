@@ -908,6 +908,8 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
 
 pub(crate) fn generic_menu_suppressed(kind: MenuKind, dynamic: &DynamicMenu) -> bool {
     renders_bespoke_screen(kind)
+        // `treasure_window` hangs the Cast Lot / Pass rows beside the pool row.
+        || matches!(kind, MenuKind::TreasureAction { .. })
         || (dynamic.key_item_window && super::key_item_window::is_key_item_list(kind))
         || dynamic
             .provider_projection(kind)

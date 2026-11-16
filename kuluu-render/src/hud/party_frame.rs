@@ -114,7 +114,6 @@ const SUBTARGET_BG: Color = Color::srgba(0.95, 0.80, 0.25, 0.30);
 #[allow(dead_code)]
 const SUBTARGET_BORDER: Color = Color::srgb(1.00, 0.87, 0.40);
 const BAND_COLOR: Color = Color::srgba(0.35, 0.06, 0.06, 0.55);
-const TREASURE_FLAG: Color = Color::srgb(1.00, 0.84, 0.00);
 // Activity-flag marker colors (XIUI display.lua DrawCurrentTarget block).
 const FLAG_DC: Color = Color::srgb(0.60, 0.60, 0.60);
 const FLAG_GM: Color = Color::srgb(1.00, 0.20, 0.20);
@@ -283,10 +282,9 @@ pub struct PartyTargetDist;
 #[derive(Component)]
 pub struct MemberDistText(pub u32);
 
-/// "Treas." flag on the Party A title row (left of the title), lit while the
-/// party treasure pool holds items — XIUI DrawWindow title flanks.
-#[derive(Component)]
-pub struct PartyTreasureFlag;
+/// The pool marker on the Party A title row, left of the title. It shows
+/// while the party treasure pool holds items.
+pub use super::pool_marker::PoolMarker as PartyTreasureFlag;
 
 /// Container that holds the member rows for one window.
 #[derive(Component)]
@@ -522,26 +520,15 @@ pub fn spawn_party_frames(mut commands: Commands) {
             ))
             .with_children(|root| {
                 crate::hud::chrome::spawn_title_row(root, |holder| {
+                    if party_no == 0 {
+                        super::pool_marker::spawn_pool_marker(holder);
+                    }
                     style::spawn_title(
                         holder,
                         PartyTitle { party_no },
                         if party_no == 0 { "Solo" } else { "" },
                     );
                 });
-                if party_no == 0 {
-                    root.spawn((
-                        PartyTreasureFlag,
-                        Text::new(""),
-                        style::text_font(JOB_PX),
-                        TextColor(TREASURE_FLAG),
-                        Node {
-                            position_type: PositionType::Absolute,
-                            top: Val::Px(-TITLE_PX * 0.65),
-                            left: Val::Px(4.0),
-                            ..default()
-                        },
-                    ));
-                }
                 if party_no == 0 {
                     root.spawn((
                         PartyTargetDist,
@@ -798,7 +785,8 @@ pub fn update_party_frame_system(
     zone_names: Option<Res<crate::hud::zone_flash::ZoneNameResolver>>,
     short_names: Option<Res<ZoneShortNames>>,
     mut root_q: Query<(&PartyFrameRoot, &mut Node), Without<PartyRowsHost>>,
-    mut title_q: Query<(&mut Text, Option<&PartyTitle>, Option<&PartyTreasureFlag>)>,
+    mut title_q: Query<(&mut Text, &PartyTitle)>,
+    mut marker_q: Query<&mut Node, (With<PartyTreasureFlag>, Without<PartyFrameRoot>)>,
     host_q: Query<(Entity, &PartyRowsHost, Option<&Children>)>,
     mut last_key: Local<Option<PartyContentKey>>,
 ) {
@@ -861,34 +849,27 @@ pub fn update_party_frame_system(
         }
     }
 
-    for (mut text, title, treasure) in title_q.iter_mut() {
-        let want = if let Some(title) = title {
-            match title.party_no {
-                0 => {
-                    if self_in_party
-                        && (!solo || self_member.is_some_and(|member| member.is_party_leader))
-                    {
-                        "Party".to_string()
-                    } else {
-                        "Solo".to_string()
-                    }
+    for (mut text, title) in title_q.iter_mut() {
+        let want = match title.party_no {
+            0 => {
+                if self_in_party
+                    && (!solo || self_member.is_some_and(|member| member.is_party_leader))
+                {
+                    "Party"
+                } else {
+                    "Solo"
                 }
-                1 => "Party B".to_string(),
-                2 => "Party C".to_string(),
-                _ => String::new(),
             }
-        } else if treasure.is_some() {
-            if snap.treasure_pool.is_empty() {
-                String::new()
-            } else {
-                "Treas.".to_string()
-            }
-        } else {
-            continue;
+            1 => "Party B",
+            2 => "Party C",
+            _ => "",
         };
         if **text != want {
-            **text = want;
+            **text = want.to_string();
         }
+    }
+    for mut node in &mut marker_q {
+        super::pool_marker::set_pool_marker(&mut node, !snap.treasure_pool.is_empty());
     }
 
     for (host_entity, host, children) in host_q.iter() {
@@ -1278,6 +1259,7 @@ fn spawn_row_ref(
         PartyRowTarget(m.id),
         Hovered::default(),
     ));
+    row.with_children(super::treasure_roll::spawn_roll_slot);
     if s.selection_box && is_target {
         row.insert(BackgroundColor(TARGET_BG));
     }
@@ -1488,6 +1470,7 @@ fn spawn_row_l1(
         PartyRowTarget(m.id),
         Hovered::default(),
     ));
+    row.with_children(super::treasure_roll::spawn_roll_slot);
     if s.selection_box && is_target {
         row.insert((BackgroundColor(TARGET_BG), BorderColor::all(TARGET_BORDER)));
     } else if s.alternating_bands && m.act_index % 2 == 1 {
@@ -1654,6 +1637,7 @@ fn spawn_row_l2(
         PartyRowTarget(m.id),
         Hovered::default(),
     ));
+    row.with_children(super::treasure_roll::spawn_roll_slot);
     if s.selection_box && is_target {
         row.insert((BackgroundColor(TARGET_BG), BorderColor::all(TARGET_BORDER)));
     } else if s.alternating_bands && m.act_index % 2 == 1 {
