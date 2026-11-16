@@ -1784,12 +1784,11 @@
   {
    "family": "root-menu",
    "scenario": "Root menu row Config",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.2",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Config rows open no page in Kuluu; kuluu-next-vxne.2 adds the remaining pages after the vxne.1 presenter.",
-   "identity": "october"
+   "evidence": "Config family rows of 2026-11-16: category list (matched earlier) and every category page paired against artifacts/vxne2-spec and artifacts/vxne3-log-research (pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/vxne21-nat, vxne2-lists, vxne23-subm, vxne24-kuluu, vxne5-kuluu",
+   "reason": "The Config row opens the category list and every reference category opens its page or submenu in Kuluu. Differences inside single pages are scored on their own config rows.",
+   "identity": "november"
   },
   {
    "family": "root-menu",
