@@ -11257,7 +11257,8 @@
    "scenario": "Ferry docking announcement line count",
    "status": "different",
    "bead": "kuluu-next-0qi7",
-   "evidence": "pairs/fy-b.png",
+   "evidence": "artifacts/parity-survey-20261111/pairs/fy-b.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints the docking announcement once before the Area line; Kuluu prints the same line twice."
   },
@@ -11266,7 +11267,8 @@
    "scenario": "Ferry docking moves the player to Selbina",
    "status": "matched",
    "bead": "",
-   "evidence": "pairs/fy-b.png"
+   "evidence": "artifacts/parity-survey-20261111/pairs/fy-b.png",
+   "identity": "november"
   },
   {
    "family": "chat",
