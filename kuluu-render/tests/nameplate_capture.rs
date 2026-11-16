@@ -54,7 +54,7 @@ fn white_image() -> Image {
 
 fn save_ppm(path: &Path, rgba: &[u8]) {
     let mut bytes = format!("P6\n{SIZE} {SIZE}\n255\n").into_bytes();
-    for pixel in rgba.chunks_exact(4) {
+    for pixel in rgba.as_chunks::<4>().0 {
         bytes.extend_from_slice(&pixel[..3]);
     }
     std::fs::write(path, bytes).unwrap();
@@ -323,7 +323,7 @@ fn stable_nameplate_final_pass() {
         }
         if let Some(pixels) = output_pixels.lock().unwrap().take() {
             let white = pixels
-                .chunks_exact(4)
+                .as_chunks::<4>().0.iter()
                 .filter(|p| p[0] > 240 && p[1] > 240 && p[2] > 240)
                 .count();
             let dbg = NAMEPLATE_PASS_DEBUG.lock().unwrap().cur;
@@ -371,7 +371,7 @@ fn stable_nameplate_final_pass() {
         let mut missing = Vec::new();
         for (frame, pixels) in captures.iter() {
             let white = pixels
-                .chunks_exact(4)
+                .as_chunks::<4>().0.iter()
                 .filter(|p| p[0] > 240 && p[1] > 240 && p[2] > 240)
                 .count();
             receipts.push_str(&format!("{frame},{white}\n"));

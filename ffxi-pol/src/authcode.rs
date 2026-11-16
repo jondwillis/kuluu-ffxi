@@ -61,7 +61,7 @@ impl AssemblyCipher {
         }
 
         let mut table = [0u8; SCHEDULE_WORDS * 4];
-        for (w, chunk) in p.iter().zip(table.chunks_exact_mut(4)) {
+        for (w, chunk) in p.iter().zip(table.as_chunks_mut::<4>().0.iter_mut()) {
             chunk.copy_from_slice(&w.to_le_bytes());
         }
         Self {
@@ -118,8 +118,8 @@ impl AssemblyCipher {
     /// counter and folding each block into the running checksum.
     fn run(&mut self, data: &[u8]) -> Vec<u8> {
         let mut out = Vec::with_capacity(data.len());
-        for chunk in data.chunks_exact(8) {
-            let block: [u8; 8] = chunk.try_into().unwrap();
+        for chunk in data.as_chunks::<8>().0 {
+            let block: [u8; 8] = *chunk;
             let acc = self.cksum.wrapping_add(u32::from(block[0]));
             self.cksum = u32::from(block[4]).wrapping_add(acc);
             let mixed = self.block_substitute(self.block_mix(block));

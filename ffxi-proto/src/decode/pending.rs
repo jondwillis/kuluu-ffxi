@@ -109,7 +109,7 @@ mod tests {
     #[test]
     fn decodes_eight_little_endian_ints() {
         let mut body = [0u8; PendingNum::SIZE];
-        for (i, slot) in body.chunks_exact_mut(4).enumerate() {
+        for (i, slot) in body.as_chunks_mut::<4>().0.iter_mut().enumerate() {
             slot.copy_from_slice(&(i as i32 * 1000 - 500).to_le_bytes());
         }
         let decoded = PendingNum::decode(&body).unwrap();
@@ -138,7 +138,7 @@ mod tests {
             slot[..s.len()].copy_from_slice(s);
             slot
         });
-        for (slot, chunk) in body[36..].chunks_exact_mut(16).zip(strings) {
+        for (slot, chunk) in body[36..].as_chunks_mut::<16>().0.iter_mut().zip(strings) {
             slot.copy_from_slice(&chunk);
         }
         let decoded = PendingStr::decode(&body).unwrap();

@@ -46,7 +46,7 @@ const PRIME_BYTES: usize = 16;
 pub fn b64_encode(data: &[u8]) -> String {
     let mut out = Vec::with_capacity(data.len().div_ceil(3) * 4);
     let whole = (data.len() / 3) * 3;
-    for chunk in data[..whole].chunks_exact(3) {
+    for chunk in data[..whole].as_chunks::<3>().0 {
         let v = (u32::from(chunk[0]) << 16) | (u32::from(chunk[1]) << 8) | u32::from(chunk[2]);
         for shift in [18, 12, 6, 0] {
             out.push(B64_ALPHABET[((v >> shift) & 0x3F) as usize]);
@@ -82,7 +82,7 @@ pub fn b64_decode(text: &[u8], nchars: usize) -> Vec<u8> {
         chunk.push(B64_FILL);
     }
     let mut out = Vec::with_capacity(chunk.len() / 4 * 3);
-    for quartet in chunk.chunks_exact(4) {
+    for quartet in chunk.as_chunks::<4>().0 {
         let mut v = 0u32;
         for &c in quartet {
             v = (v << 6) | u32::from(b64_reverse(c));

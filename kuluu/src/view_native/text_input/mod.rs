@@ -3034,12 +3034,12 @@ mod cs_input_lock_tests {
                 press(&mut app, Key::Enter);
                 app.update();
                 assert!(matches!(
-                    &*app.world().resource::<InputMode>(),
+                    app.world().resource::<InputMode>(),
                     InputMode::Menu(stack) if stack.commands.is_some()
                 ));
             } else {
                 assert!(matches!(
-                    &*app.world().resource::<InputMode>(),
+                    app.world().resource::<InputMode>(),
                     InputMode::Menu(stack) if stack.commands.is_some()
                 ));
                 assert!(!commands

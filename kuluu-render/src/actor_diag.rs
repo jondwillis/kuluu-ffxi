@@ -63,7 +63,7 @@ fn probe_textures(node: &ChunkNode<'_>, out: &mut Vec<TextureProbe>) {
         let name = extract_texture_name(node.chunk.data).unwrap_or_else(|| "<unnamed>".into());
         match decode_texture(node.chunk.data) {
             Ok(t) => {
-                let max_alpha = t.rgba.chunks_exact(4).map(|px| px[3]).max().unwrap_or(0);
+                let max_alpha = t.rgba.as_chunks::<4>().0.iter().map(|px| px[3]).max().unwrap_or(0);
                 out.push(TextureProbe {
                     name,
                     detail: format!(

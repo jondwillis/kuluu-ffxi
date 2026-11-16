@@ -573,7 +573,7 @@ mod tests {
                     .get(&handle)
                     .and_then(|i| i.data.clone())
                     .expect("the bound texture carries its texels")
-                    .chunks_exact(4)
+                    .as_chunks::<4>().0.iter()
                     .map(|p| p[3])
                     .collect()
             };

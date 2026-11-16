@@ -2461,8 +2461,10 @@ mod tests {
                 zone_id: Some(self_zone),
                 ..Default::default()
             };
-            let mut short = ZoneShortNames::default();
-            short.names = vec![String::new(); 232];
+            let mut short = ZoneShortNames {
+                names: vec![String::new(); 232],
+                ..Default::default()
+            };
             short.names[230] = "SSandOria".into();
             short.names[231] = "NSandOria".into();
             commands.spawn(Node::default()).with_children(|host| {

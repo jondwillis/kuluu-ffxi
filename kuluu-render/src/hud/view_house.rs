@@ -1166,7 +1166,7 @@ mod tests {
                 .push(kuluu_snapshot::ContainerView {
                     id: 0,
                     capacity: 30,
-                    items: vec![carried.clone()],
+                    items: vec![carried],
                 });
             {
                 let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();

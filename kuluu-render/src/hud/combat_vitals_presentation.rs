@@ -1078,10 +1078,12 @@ mod tests {
             app.world().get::<Visibility>(foreign),
             Some(&Visibility::Visible)
         );
-        let mut art = Art::default();
-        art.gauge = Some(gauge());
-        art.labels = Some(labels());
-        art.epoch = 2;
+        let art = Art {
+            gauge: Some(gauge()),
+            labels: Some(labels()),
+            epoch: 2,
+            ..Default::default()
+        };
         // Missing providers clear cached art even when no source change has occurred.
         app.insert_resource(art).add_systems(FixedUpdate, load_art);
         app.world_mut().run_schedule(FixedUpdate);

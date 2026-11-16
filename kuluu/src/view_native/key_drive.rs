@@ -2270,7 +2270,7 @@ mod host_control_tests {
     #[test]
     fn host_control_protocol_is_explicit_and_rejects_invalid_requests() {
         assert!(
-            matches!(KeyMsg::from_json_line(r#"{"screenshot":"/tmp/frame.png"}"#), Some(KeyMsg::Screenshot(path)) if path == PathBuf::from("/tmp/frame.png"))
+            matches!(KeyMsg::from_json_line(r#"{"screenshot":"/tmp/frame.png"}"#), Some(KeyMsg::Screenshot(path)) if path == *"/tmp/frame.png")
         );
         assert!(matches!(
             KeyMsg::from_json_line(r#"{"close":true}"#),

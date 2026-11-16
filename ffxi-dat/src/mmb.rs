@@ -265,7 +265,7 @@ impl<'a> MmbSubRecord<'a> {
         }
         let leftover = &self.body[vert_bytes..];
         leftover
-            .chunks_exact(2)
+            .as_chunks::<2>().0.iter()
             .map(|b| u16::from_le_bytes([b[0], b[1]]))
             .collect()
     }
@@ -1271,7 +1271,7 @@ mod tests {
             assert_eq!(used.len(), model.vertices.len());
             assert!(model
                 .indices
-                .chunks_exact(3)
+                .as_chunks::<3>().0.iter()
                 .all(|t| t[0] != t[1] && t[1] != t[2] && t[0] != t[2]));
         }
         assert_eq!(&models[0].indices[..6], &[0, 1, 2, 2, 1, 3]);
@@ -1334,7 +1334,7 @@ mod tests {
         );
         assert!(models
             .iter()
-            .flat_map(|m| m.indices.chunks_exact(3))
+            .flat_map(|m| m.indices.as_chunks::<3>().0.iter())
             .all(|t| t[0] != t[1] && t[1] != t[2] && t[0] != t[2]));
     }
 }

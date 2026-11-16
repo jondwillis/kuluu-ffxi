@@ -49,7 +49,7 @@ fn stable_capture(app: &mut App, target: Handle<Image>) -> Vec<u8> {
         if let Some(pixels) = pixels {
             let background = &pixels[..3];
             let drawn = pixels
-                .chunks_exact(4)
+                .as_chunks::<4>().0.iter()
                 .filter(|pixel| &pixel[..3] != background)
                 .count();
             if drawn < 100 {
@@ -73,7 +73,7 @@ fn stable_capture(app: &mut App, target: Handle<Image>) -> Vec<u8> {
 fn save_ppm(path: &Path, rgba: &[u8]) {
     assert_eq!(rgba.len(), (SIZE * SIZE * 4) as usize);
     let mut bytes = format!("P6\n{SIZE} {SIZE}\n255\n").into_bytes();
-    for pixel in rgba.chunks_exact(4) {
+    for pixel in rgba.as_chunks::<4>().0 {
         bytes.extend_from_slice(&pixel[..3]);
     }
     std::fs::write(path, bytes).unwrap();

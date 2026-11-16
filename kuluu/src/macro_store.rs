@@ -37,7 +37,7 @@ fn body(bytes: &[u8], expected_len: usize) -> Result<&[u8]> {
 pub fn decode_set(bytes: &[u8]) -> Result<Vec<Macro>> {
     let body = body(bytes, SET_FILE_LEN)?;
     Ok(body
-        .chunks_exact(MACRO_LEN)
+        .as_chunks::<MACRO_LEN>().0.iter()
         .map(|m| {
             let mut lines: [String; MACRO_LINES] = Default::default();
             for (i, line) in lines.iter_mut().enumerate() {
@@ -94,7 +94,7 @@ pub fn encode_set(macros: &[Macro]) -> Vec<u8> {
 /// Decode `mcr.ttl` or `mcr_2.ttl`: 20 book names.
 pub fn decode_book_names(bytes: &[u8]) -> Result<Vec<String>> {
     let body = body(bytes, HEADER_LEN + BOOKS_PER_TITLE_FILE * BOOK_NAME_LEN)?;
-    Ok(body.chunks_exact(BOOK_NAME_LEN).map(latin1).collect())
+    Ok(body.as_chunks::<BOOK_NAME_LEN>().0.iter().map(|name| latin1(name)).collect())
 }
 
 pub fn set_file_name(index: u16) -> String {

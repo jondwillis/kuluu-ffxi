@@ -140,7 +140,7 @@ fn parse_flare_quads(b: &[u8]) -> Option<Vec<LensFlareQuad>> {
     }
     let mut quads = Vec::new();
     for (offset, frame) in offsets.into_iter().zip(&frames) {
-        for (i, corners) in frame.positions.chunks_exact(6).enumerate() {
+        for (i, corners) in frame.positions.as_chunks::<6>().0.iter().enumerate() {
             let base = i * 6;
             let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
             for p in corners {

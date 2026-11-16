@@ -1572,7 +1572,7 @@ mod tests {
                         after.after(stock).after(ByteSpaceUiPassSet),
                     ));
                 };
-                let mut scope = |world: &mut World, schedule: &mut Schedule| {
+                let scope = |world: &mut World, schedule: &mut Schedule| {
                     configure(schedule);
                     if selected {
                         assert!(replace_owner(
@@ -1587,11 +1587,11 @@ mod tests {
                 };
                 if use_2d {
                     world.add_schedule(Schedule::new(Core2d));
-                    world.schedule_scope(Core2d, &mut scope);
+                    world.schedule_scope(Core2d, scope);
                     world.run_schedule(Core2d);
                 } else {
                     world.add_schedule(Schedule::new(Core3d));
-                    world.schedule_scope(Core3d, &mut scope);
+                    world.schedule_scope(Core3d, scope);
                     world.run_schedule(Core3d);
                 }
                 assert!(world.resource::<Schedules>().contains(RegisteredDuringInit));

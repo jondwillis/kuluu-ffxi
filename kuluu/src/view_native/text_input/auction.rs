@@ -1195,12 +1195,11 @@ mod tests {
             item_no: 4570,
             quantity: 12,
         };
-        let price_set = || AhScreen::SellPrice {
+        screen.screen = AhScreen::SellPrice {
             sell,
             stack: false,
             spinner: DigitSpinner::with_value(auction::PRICE_CAP, 500),
         };
-        screen.screen = price_set();
         auction_confirm(&mut screen, &mut scene, &inv, &tx);
         assert!(matches!(
             screen.screen,

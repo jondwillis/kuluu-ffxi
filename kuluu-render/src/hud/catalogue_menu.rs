@@ -3942,7 +3942,6 @@ pub(super) mod tests {
                     rows,
                 )
                 .unwrap();
-            drop(providers);
             if retained {
                 let mut page = CataloguePage::new(CataloguePhase::Browse);
                 page.retain_categories = true;

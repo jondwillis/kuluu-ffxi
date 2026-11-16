@@ -680,7 +680,7 @@ mod tests {
             }
             assert!(
                 !matches!(
-                    &*app.world().resource::<InputMode>(),
+                    app.world().resource::<InputMode>(),
                     InputMode::Menu(stack) if stack.commands.is_some()
                 ),
                 "{invalidation}"

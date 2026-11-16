@@ -194,7 +194,7 @@ fn build_mesh(decrypted: &[u8]) -> Option<(Mesh, f32)> {
             uvs.push(v.uv);
             colors.push(mmb::vertex_color_to_linear(v.rgba));
         }
-        for t in m.indices.chunks_exact(3) {
+        for t in m.indices.as_chunks::<3>().0 {
             if t[0] < vert_count && t[1] < vert_count && t[2] < vert_count {
                 indices.push(base + t[0] as u32);
                 indices.push(base + t[1] as u32);
@@ -1017,7 +1017,7 @@ mod tests {
 
         let (suny, suny_texels) = canopy(*b"suny", "suny_a01");
         assert_eq!(suny.alpha_scale, ffxi_dat::texture::AlphaScale::Doubled);
-        let peak = suny_texels.chunks_exact(4).map(|p| p[3]).max();
+        let peak = suny_texels.as_chunks::<4>().0.iter().map(|p| p[3]).max();
         assert_eq!(peak, Some(0x71));
 
         let (clod, clod_texels) = canopy(*b"clod", "clod_a01");

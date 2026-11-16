@@ -2717,7 +2717,7 @@ mod tests {
 
         const SMALL_MOVE: f32 = 1.5;
         const PLACED_HEADING: u8 = 64;
-        assert!(SMALL_MOVE < PREDICTION_RESYNC_YALMS);
+        const { assert!(SMALL_MOVE < PREDICTION_RESYNC_YALMS) };
         app.world_mut()
             .resource_mut::<kuluu_render::snapshot::EventLog>()
             .push(kuluu_snapshot::ViewerEvent::SelfRepositioned {

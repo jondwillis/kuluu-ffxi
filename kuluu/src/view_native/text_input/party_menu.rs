@@ -177,7 +177,7 @@ mod tests {
             CommandFeedback::game_message(MessageResource::Notices, NOTICE_TREASURE_POOLED);
 
         let mut member = trial(false, PartyIntent::Distribution);
-        assert_eq!(notices(&mut member.app), [pooled.clone()]);
+        assert_eq!(notices(&mut member.app), std::slice::from_ref(&pooled));
         assert_eq!(top(&member.app), MenuKind::Party(PartyRole::Member));
         assert!(member.rx.try_recv().is_err());
 

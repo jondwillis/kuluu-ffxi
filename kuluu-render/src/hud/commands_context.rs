@@ -100,11 +100,12 @@ mod tests {
     use super::*;
 
     fn snapshot() -> kuluu_snapshot::SceneSnapshot {
-        let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
-        snapshot.stage = kuluu_snapshot::Stage::InZone;
-        snapshot.self_char_id = Some(3);
-        snapshot.zone_generation = 9;
-        snapshot
+        kuluu_snapshot::SceneSnapshot {
+            stage: kuluu_snapshot::Stage::InZone,
+            self_char_id: Some(3),
+            zone_generation: 9,
+            ..Default::default()
+        }
     }
 
     fn entity(id: u32, kind: kuluu_snapshot::EntityKind, x: f32) -> kuluu_snapshot::Entity {

@@ -545,7 +545,7 @@ mod tests {
         assert_eq!(texture.format_tag, TexFormat::Dxt3);
         assert!(texture
             .rgba
-            .chunks_exact(4)
+            .as_chunks::<4>().0.iter()
             .any(|p| p[3] > 0 && p[0] > p[1] && p[1] > p[2]));
     }
 

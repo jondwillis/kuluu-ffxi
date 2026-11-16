@@ -10773,8 +10773,8 @@ mod pose_resolution_tests {
             if tick != release_at {
                 continue;
             }
-            for slot in 0..3 {
-                let animator = actor.coordinator.animations[slot]
+            for (slot, animation) in actor.coordinator.animations.iter().enumerate().take(3) {
+                let animator = animation
                     .as_ref()
                     .expect("the side step runs every slot");
                 assert!(

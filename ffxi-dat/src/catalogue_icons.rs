@@ -115,8 +115,8 @@ impl OriginalCommandIconTable {
             });
         }
         let mut entries = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
-        for (ordinal, record) in records.chunks_exact(COMMAND_RECORD_WIDTH).enumerate() {
-            let mut decoded: [u8; COMMAND_RECORD_WIDTH] = record.try_into().unwrap();
+        for (ordinal, record) in records.as_chunks::<COMMAND_RECORD_WIDTH>().0.iter().enumerate() {
+            let mut decoded: [u8; COMMAND_RECORD_WIDTH] = *record;
             decode_command_record(&mut decoded);
             let record_id = u16::from_le_bytes([decoded[0], decoded[1]]);
             if usize::from(record_id) != ordinal {

@@ -348,7 +348,7 @@ pub fn load_mmb(root: &DatRoot, file_id: u32, chunk_idx: usize) -> Result<Loaded
         let vert_count = m.vertices.len() as u16;
         let indices: Vec<u32> = m
             .indices
-            .chunks_exact(3)
+            .as_chunks::<3>().0.iter()
             .filter(|t| t[0] < vert_count && t[1] < vert_count && t[2] < vert_count)
             .flat_map(|t| [t[0] as u32, t[1] as u32, t[2] as u32])
             .collect();
@@ -618,7 +618,7 @@ pub fn process_load_mmb_requests(
                         .filter(|nt| !nt.name.is_empty())
                         .map(|nt| {
                             let (mut amin, mut amax) = (255u8, 0u8);
-                            for px in nt.texture.rgba.chunks_exact(4) {
+                            for px in nt.texture.rgba.as_chunks::<4>().0 {
                                 amin = amin.min(px[3]);
                                 amax = amax.max(px[3]);
                             }

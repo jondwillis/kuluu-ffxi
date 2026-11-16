@@ -8187,7 +8187,7 @@ mod tests {
             .get(handle)
             .and_then(|i| i.data.clone())
             .expect("the loaded texture carries its texels")
-            .chunks_exact(4)
+            .as_chunks::<4>().0.iter()
             .map(|p| p[3])
             .collect()
     }
@@ -8221,7 +8221,7 @@ mod tests {
             .expect("f_ro ships the lunar halo sheet");
         assert!(
             tex.rgba
-                .chunks_exact(4)
+                .as_chunks::<4>().0.iter()
                 .all(|p| p[3] == DITHER_LO || p[3] == DITHER_HI),
             "the shipped halo sheet is the nibble 7/8 dithered-opaque pair"
         );

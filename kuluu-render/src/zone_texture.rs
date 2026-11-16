@@ -15,7 +15,7 @@ const MASK_THRESHOLD_U8: u8 = 128;
 /// punchthrough cutouts whose "transparent" texels are authored as black RGB;
 /// such submeshes must alpha-test (Mask) or that black renders opaque.
 pub fn has_cutout_alpha(t: &DecodedTexture) -> bool {
-    t.rgba.chunks_exact(4).any(|p| p[3] < CUTOUT_ALPHA_RAW)
+    t.rgba.as_chunks::<4>().0.iter().any(|p| p[3] < CUTOUT_ALPHA_RAW)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -82,7 +82,7 @@ fn convert(t: &DecodedTexture, q: TextureQuality, undither: bool, remap_alpha: b
     // to a tightly-sized buffer so downstream assumptions hold.
     rgba.resize(expected, 0);
     if !remap_alpha {
-        for px in rgba.chunks_exact_mut(4) {
+        for px in rgba.as_chunks_mut::<4>().0 {
             px[3] = t.stored_alpha(px[3]);
         }
     }
@@ -92,7 +92,7 @@ fn convert(t: &DecodedTexture, q: TextureQuality, undither: bool, remap_alpha: b
         ffxi_dat::texture::resolve_dxt3_alpha_dither(&mut rgba, w, h);
     }
     if remap_alpha {
-        for px in rgba.chunks_exact_mut(4) {
+        for px in rgba.as_chunks_mut::<4>().0 {
             px[3] = ffxi_alpha_remap(px[3]);
         }
     }
@@ -255,7 +255,7 @@ fn alpha_coverage(rgba: &[u8]) -> f32 {
         return 0.0;
     }
     let passing = rgba
-        .chunks_exact(4)
+        .as_chunks::<4>().0.iter()
         .filter(|p| p[3] >= MASK_THRESHOLD_U8)
         .count();
     passing as f32 / n as f32
@@ -275,7 +275,7 @@ fn rescale_alpha_to_coverage(rgba: &mut [u8], target: f32) {
     for _ in 0..10 {
         scale = 0.5 * (lo + hi);
         let cov = rgba
-            .chunks_exact(4)
+            .as_chunks::<4>().0.iter()
             .filter(|p| (p[3] as f32 * scale).min(255.0) >= thresh)
             .count() as f32
             / n as f32;
@@ -285,7 +285,7 @@ fn rescale_alpha_to_coverage(rgba: &mut [u8], target: f32) {
             hi = scale;
         }
     }
-    for p in rgba.chunks_exact_mut(4) {
+    for p in rgba.as_chunks_mut::<4>().0 {
         p[3] = (p[3] as f32 * scale).min(255.0).round() as u8;
     }
 }
@@ -309,7 +309,7 @@ mod tests {
         img.data
             .as_ref()
             .unwrap()
-            .chunks_exact(4)
+            .as_chunks::<4>().0.iter()
             .map(|p| p[3])
             .collect()
     }

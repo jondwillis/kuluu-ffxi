@@ -1203,9 +1203,8 @@ mod tests {
         for slot in 0..n {
             assert_eq!(reg.alloc_skin(), slot);
             let skin = reg.skin_mut(slot);
-            for j in 0..8 {
-                skin.joints.matrices[j] =
-                    Mat4::from_translation(Vec3::splat(slot as f32 * 10.0 + j as f32));
+            for (j, matrix) in skin.joints.matrices.iter_mut().enumerate().take(8) {
+                *matrix = Mat4::from_translation(Vec3::splat(slot as f32 * 10.0 + j as f32));
             }
             skin.lighting.ambient = Vec4::splat(slot as f32);
         }

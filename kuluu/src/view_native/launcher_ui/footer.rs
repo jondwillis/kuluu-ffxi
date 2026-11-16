@@ -382,7 +382,7 @@ mod tests {
             // ImageNode::color multiplies, so only a white mask reproduces the
             // brand hex exactly. A black or tinted mask would render wrong.
             let data = image.data.as_ref().expect("decoded image has pixel data");
-            for px in data.chunks_exact(4) {
+            for px in data.as_chunks::<4>().0 {
                 if px[3] != 0 {
                     assert_eq!(
                         &px[..3],

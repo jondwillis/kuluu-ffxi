@@ -182,8 +182,10 @@ mod tests {
     fn eligibility_queries_collision_in_world_coordinates() {
         use crate::dat_mzb::{ground_tests::slab_block_at, MzbCollisionGeometry};
 
-        let mut state = crate::snapshot::SceneState::default();
-        state.snapshot = rigged();
+        let mut state = crate::snapshot::SceneState {
+            snapshot: rigged(),
+            ..Default::default()
+        };
         state.snapshot.self_pos.pos = kuluu_snapshot::Vec3 {
             x: -17.217,
             y: -43.797,

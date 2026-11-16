@@ -16,7 +16,7 @@ impl MovementLock {
     pub fn from_effects(effects: &[u16]) -> Self {
         if effects.iter().any(|id| matches!(id, 2 | 7 | 10 | 28)) {
             Self::NoMoveNoTurn
-        } else if effects.iter().any(|id| *id == 11) {
+        } else if effects.contains(&11) {
             Self::NoMove
         } else {
             Self::None

@@ -190,7 +190,7 @@ pub fn parse_spell_table(dat_bytes: &[u8]) -> Result<BTreeMap<u16, SpellStatic>,
     }
 
     let mut table = BTreeMap::new();
-    for (position, raw) in section.data.chunks_exact(SPELL_BLOCK_SIZE).enumerate() {
+    for (position, raw) in section.data.as_chunks::<SPELL_BLOCK_SIZE>().0.iter().enumerate() {
         let mut block = raw.to_vec();
         decode_block(&mut block);
         let spell_id = read_u16_le(&block, OFF_SPELL_ID).unwrap_or(0);
@@ -523,7 +523,7 @@ mod tests {
             .unwrap();
         assert_eq!(section.data.len(), 1024 * 100);
         assert_eq!(catalog.len(), 1023);
-        for (ordinal, raw) in section.data.chunks_exact(100).enumerate() {
+        for (ordinal, raw) in section.data.as_chunks::<100>().0.iter().enumerate() {
             let mut decoded = raw.to_vec();
             decode_block(&mut decoded);
             assert_eq!(

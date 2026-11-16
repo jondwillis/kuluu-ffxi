@@ -1399,13 +1399,15 @@ mod tests {
     }
 
     fn commands_on(target: u32) -> InputMode {
-        let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
-        snapshot.stage = kuluu_snapshot::Stage::InZone;
-        snapshot.self_char_id = Some(1);
-        snapshot.entities = vec![
-            partner(),
-            sub_target_pick_tests::ent(1, kuluu_snapshot::EntityKind::Pc, 0.0),
-        ];
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            stage: kuluu_snapshot::Stage::InZone,
+            self_char_id: Some(1),
+            entities: vec![
+                partner(),
+                sub_target_pick_tests::ent(1, kuluu_snapshot::EntityKind::Pc, 0.0),
+            ],
+            ..Default::default()
+        };
         let context = kuluu_render::hud::commands_context::CommandsContext::observe(
             &snapshot,
             Some(target),

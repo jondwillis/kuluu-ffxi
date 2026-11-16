@@ -1475,7 +1475,7 @@ mod tests {
         app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::Disconnected;
         app.update();
         assert!(
-            matches!(&*app.world().resource::<InputMode>(), InputMode::Menu(stack) if stack.current().is_some_and(|l|l.kind==MenuKind::Status))
+            matches!(app.world().resource::<InputMode>(), InputMode::Menu(stack) if stack.current().is_some_and(|l|l.kind==MenuKind::Status))
         );
     }
 
@@ -1529,7 +1529,7 @@ mod tests {
                 .data
                 .as_ref()
                 .unwrap()
-                .chunks_exact(4)
+                .as_chunks::<4>().0.iter()
                 .all(|pixel| pixel[3] == 194));
             if art.slot == Some(EquipmentIndex::Main) {
                 assert!(material.color.green < material.color.red);

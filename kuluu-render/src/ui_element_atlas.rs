@@ -434,7 +434,7 @@ impl UiElementAtlas {
 
 fn opaque_nonzero_alpha(image: &mut Image) {
     if let Some(data) = image.data.as_mut() {
-        for pixel in data.chunks_exact_mut(4) {
+        for pixel in data.as_chunks_mut::<4>().0 {
             if pixel[3] != 0 {
                 pixel[3] = u8::MAX;
             }
@@ -447,7 +447,7 @@ fn modulate_corner_gradient(sprite: &mut UiSprite, colors: [[u8; 4]; 4], dxt: bo
         let c = crate::nameplate_color::quad_color(raw).to_srgba();
         Vec4::new(c.red, c.green, c.blue, c.alpha)
     });
-    for (index, pixel) in sprite.rgba.chunks_exact_mut(4).enumerate() {
+    for (index, pixel) in sprite.rgba.as_chunks_mut::<4>().0.iter_mut().enumerate() {
         let x = (index as u32 % sprite.width) as f32 / sprite.width.saturating_sub(1).max(1) as f32;
         let y =
             (index as u32 / sprite.width) as f32 / sprite.height.saturating_sub(1).max(1) as f32;
@@ -469,7 +469,7 @@ fn modulate_corner_gradient(sprite: &mut UiSprite, colors: [[u8; 4]; 4], dxt: bo
 /// scale. Clamp after modulation so partially transparent vertices retain
 /// bright texels.
 fn modulate_dxt_ui_alpha(sprite: &mut UiSprite, vertex_alpha: f32) {
-    for pixel in sprite.rgba.chunks_exact_mut(4) {
+    for pixel in sprite.rgba.as_chunks_mut::<4>().0 {
         pixel[3] = (f32::from(pixel[3]) * vertex_alpha * UI_ALPHA_MODULATE_2X)
             .round()
             .min(f32::from(u8::MAX)) as u8;
@@ -951,7 +951,7 @@ mod tests {
         assert_eq!(merged.len(), 3);
         assert_eq!(merged[0].rect, Rect::new(0.0, 0.0, 3.0, 2.0));
         let data = images.get(&merged[0].image).unwrap().data.clone().unwrap();
-        let reds: Vec<u8> = data.chunks_exact(4).map(|p| p[0]).collect();
+        let reds: Vec<u8> = data.as_chunks::<4>().0.iter().map(|p| p[0]).collect();
         assert_eq!(reds, [10, 10, 20, 30, 30, 30]);
         assert_eq!(merged[1].rect, Rect::new(1.0, 1.0, 2.0, 2.0));
         assert_eq!(merged[2].color, Color::BLACK);
@@ -995,7 +995,7 @@ mod tests {
             .unwrap();
         assert_eq!(decoded.format_tag, TexFormat::Dxt3);
         let original = crop_sprite(&decoded, 0, 1, 32, 20, 0).unwrap();
-        assert!(original.rgba.chunks_exact(4).any(|pixel| pixel[3] > 0));
+        assert!(original.rgba.as_chunks::<4>().0.iter().any(|pixel| pixel[3] > 0));
         for alphas in [[1.0, 0.25], [0.25, 1.0]] {
             let mut atlas = UiElementAtlas::default();
             let mut images = Assets::<Image>::default();

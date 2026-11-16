@@ -439,7 +439,7 @@ fn render_blend_sampling_material_fixture(
             ),
         };
         if sampling != BlendFixtureSampling::Existing {
-            assert!(bytes.chunks_exact(4).all(|pixel| pixel[3] == 0));
+            assert!(bytes.as_chunks::<4>().0.iter().all(|pixel| pixel[3] == 0));
         }
         let source = Image::new(
             Extent3d {
@@ -1074,7 +1074,7 @@ fn observed_endpoints(use_hdr: bool) {
                     ..ImageNode::new(backdrop)
                 },
             ));
-            ordinary_probe = Some(parent.spawn(node(41.0, 66.0, 29.4400024, 6.0)).id());
+            ordinary_probe = Some(parent.spawn(node(41.0, 66.0, 29.440_002, 6.0)).id());
             for (name, tint_key, blend) in [
                 ("hp", "hp_modulation", ByteSpaceUiBlend::Opaque),
                 ("mp", "mp_modulation", ByteSpaceUiBlend::Opaque),
@@ -1446,7 +1446,7 @@ fn restore_markers(app: &mut App, markers: &[(Entity, ByteSpaceUiQuad)]) {
 }
 
 fn assert_flat_ordinary(pixels: &[u8]) {
-    for pixel in pixels.chunks_exact(4) {
+    for pixel in pixels.as_chunks::<4>().0 {
         assert_eq!(&pixel[..3], &[100, 50, 60]);
     }
 }
@@ -1944,7 +1944,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
                 "stock control: 2d={use_2d} hdr={use_hdr} Stretch with withheld cursor GPU images"
             ),
         );
-        for pixel in stretched.chunks_exact(4) {
+        for pixel in stretched.as_chunks::<4>().0 {
             assert_eq!(&pixel[..3], &[100, 50, 60]);
         }
         for x in [2.0, 8.0, 14.0] {
@@ -3283,9 +3283,9 @@ fn original_numeral_shape(use_hdr: bool) {
     );
     let mut changed = 0;
     let mut unchanged_inside = 0;
-    for pixel in 0..covered.len() {
+    for (pixel, &inside) in covered.iter().enumerate() {
         let index = pixel * 4;
-        if !covered[pixel] {
+        if !inside {
             assert_eq!(
                 &actual[index..index + 4],
                 &before[index..index + 4],

@@ -1383,7 +1383,7 @@ fn finish_plate(
 }
 
 fn premultiply_linear(pixels: &mut [u8]) {
-    for px in pixels.chunks_exact_mut(4) {
+    for px in pixels.as_chunks_mut::<4>().0 {
         let a = px[3] as f32 / 255.0;
         if px[3] == u8::MAX {
             continue;
@@ -1538,7 +1538,7 @@ mod icon_raster_tests {
                 let plate = rasterize_plate(&font, name, NAME_PX, WHITE, None, &[], WHITE, None);
                 let size = plate.image.texture_descriptor.size;
                 let pixels = plate.image.data.as_ref().unwrap();
-                assert!(pixels.chunks_exact(4).any(|p| p[3] > 0));
+                assert!(pixels.as_chunks::<4>().0.iter().any(|p| p[3] > 0));
                 for y in 0..size.height {
                     assert_eq!(
                         pixels[(y * size.width * 4 + 3) as usize],
@@ -1585,7 +1585,7 @@ mod icon_raster_tests {
         let data = plate.image.data.as_ref().expect("raster is CPU-side");
         let mip0 = (plate.image.width() * plate.image.height() * 4) as usize;
         let quantization_slack = 2.0 / 255.0;
-        for px in data[..mip0].chunks_exact(4) {
+        for px in data[..mip0].as_chunks::<4>().0 {
             let a = px[3] as f32 / 255.0;
             for &c in &px[..3] {
                 assert!(
@@ -1726,7 +1726,7 @@ mod icon_raster_tests {
             .data
             .as_ref()
             .expect("raster is CPU-side")
-            .chunks_exact(4)
+            .as_chunks::<4>().0.iter()
             .map(|p| u64::from(p[1]) * u64::from(p[3]))
             .sum();
         let green_untinted: u64 = untinted
@@ -1734,7 +1734,7 @@ mod icon_raster_tests {
             .data
             .as_ref()
             .expect("raster is CPU-side")
-            .chunks_exact(4)
+            .as_chunks::<4>().0.iter()
             .map(|p| u64::from(p[1]) * u64::from(p[3]))
             .sum();
         assert!(

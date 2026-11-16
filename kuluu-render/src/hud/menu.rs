@@ -3889,7 +3889,7 @@ mod equipment_storage_tests {
         stack.push(MenuKind::EquipmentStorage);
         stack.current_mut().unwrap().cursor = 8;
         app.update();
-        let InputMode::Menu(stack) = &*app.world().resource::<InputMode>() else {
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
             panic!("storage selector");
         };
         assert_eq!(stack.current().unwrap().cursor, 8);

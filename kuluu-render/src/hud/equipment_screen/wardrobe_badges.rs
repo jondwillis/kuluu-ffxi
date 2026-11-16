@@ -450,8 +450,8 @@ mod tests {
                 .data
                 .as_ref()
                 .unwrap();
-            assert_eq!(pixels.chunks_exact(4).map(|p| p[3]).min(), Some(0));
-            assert!(pixels.chunks_exact(4).map(|p| p[3]).max().unwrap() > 240);
+            assert_eq!(pixels.as_chunks::<4>().0.iter().map(|p| p[3]).min(), Some(0));
+            assert!(pixels.as_chunks::<4>().0.iter().map(|p| p[3]).max().unwrap() > 240);
         }
     }
 }

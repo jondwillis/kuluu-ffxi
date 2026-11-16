@@ -42,9 +42,9 @@ impl MapMarkerTable {
             return None;
         }
         let mut markers = Vec::new();
-        for record in bytes.chunks_exact(RECORD_LEN) {
+        for record in bytes.as_chunks::<RECORD_LEN>().0 {
             let entries = &record[RECORD_HEADER_LEN..][..ENTRIES_PER_RECORD * ENTRY_LEN];
-            for stored in entries.chunks_exact(ENTRY_LEN) {
+            for stored in entries.as_chunks::<ENTRY_LEN>().0 {
                 let mut entry = [0u8; ENTRY_LEN];
                 for (plain, byte) in entry.iter_mut().zip(stored) {
                     *plain = byte.rotate_right(BYTE_ROTATION);

@@ -85,7 +85,7 @@ pub fn ffxi_alpha_remap(raw: u8) -> u8 {
 
 /// Apply [`ffxi_alpha_remap`] across an RGBA buffer in place.
 pub fn apply_ffxi_alpha_remap(rgba: &mut [u8]) {
-    for px in rgba.chunks_exact_mut(4) {
+    for px in rgba.as_chunks_mut::<4>().0 {
         px[3] = ffxi_alpha_remap(px[3]);
     }
 }
@@ -590,7 +590,7 @@ pub fn resolve_dxt3_alpha_dither(rgba: &mut [u8], width: u32, height: u32) {
     // than on guessing. And a dither needs two levels exactly one nibble apart, so a single
     // level or a punch-through pair at opposite ends has nothing to resolve either.
     let mut present = [false; 16];
-    for px in rgba.chunks_exact(4) {
+    for px in rgba.as_chunks::<4>().0 {
         if px[3] % DXT3_ALPHA_DITHER_STEP != 0 {
             return;
         }
@@ -600,7 +600,7 @@ pub fn resolve_dxt3_alpha_dither(rgba: &mut [u8], width: u32, height: u32) {
         return;
     }
 
-    let alpha: Vec<u8> = rgba.chunks_exact(4).map(|p| p[3]).collect();
+    let alpha: Vec<u8> = rgba.as_chunks::<4>().0.iter().map(|p| p[3]).collect();
     for y in 0..h {
         for x in 0..w {
             let (mut lo, mut hi, mut sum, mut n) = (u8::MAX, u8::MIN, 0u32, 0u32);

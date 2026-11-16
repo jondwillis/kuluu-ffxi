@@ -1314,7 +1314,7 @@ fn mmb_sprite_mesh(data: &[u8]) -> Option<MmbSpriteMesh> {
                     .map(|c| c as f32 / ffxi_dat::mmb::VERTEX_COLOR_DIVISOR),
             );
         }
-        for tri in m.indices.chunks_exact(3) {
+        for tri in m.indices.as_chunks::<3>().0 {
             if tri.iter().all(|&i| i < vert_count) {
                 indices.extend(tri.iter().map(|&i| base + i as u32));
             }

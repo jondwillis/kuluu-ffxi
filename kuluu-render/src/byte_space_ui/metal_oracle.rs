@@ -631,7 +631,7 @@ fn gpu_pixels(
     let bgra = matches!(raw_format, TextureFormat::Bgra8Unorm);
     let mut storage = original.to_vec();
     if bgra {
-        for pixel in storage.chunks_exact_mut(4) {
+        for pixel in storage.as_chunks_mut::<4>().0 {
             pixel.swap(0, 2);
         }
     }
@@ -833,13 +833,13 @@ fn gpu_pixels(
     rx.recv().unwrap().unwrap();
     let bytes = readback.slice(..).get_mapped_range().unwrap();
     let mut result = Vec::new();
-    for row in bytes.chunks_exact(256) {
+    for row in bytes.as_chunks::<256>().0 {
         result.extend_from_slice(&row[..WIDTH as usize * 4]);
     }
     drop(bytes);
     readback.unmap();
     if bgra {
-        for pixel in result.chunks_exact_mut(4) {
+        for pixel in result.as_chunks_mut::<4>().0 {
             pixel.swap(0, 2);
         }
     }

@@ -266,12 +266,14 @@ mod tests {
                 vec![131.0, 123.0, 115.0, 107.0, 99.0],
             ),
         ] {
-            let mut art = OriginalNumericArt::default();
-            art.glyphs = Some(
-                std::iter::once(glyph(true))
-                    .chain((0..10).map(|_| glyph(false)))
-                    .collect(),
-            );
+            let art = OriginalNumericArt {
+                glyphs: Some(
+                    std::iter::once(glyph(true))
+                        .chain((0..10).map(|_| glyph(false)))
+                        .collect(),
+                ),
+                ..Default::default()
+            };
             let draws = art.emit(value, Vec2::new(139.0, 55.0)).unwrap();
             assert_eq!(
                 draws.iter().map(|draw| draw.element).collect::<Vec<_>>(),

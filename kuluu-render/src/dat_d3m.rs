@@ -201,7 +201,7 @@ mod tests {
             let alpha: Vec<u8> = img
                 .data
                 .expect("converted image carries its texels")
-                .chunks_exact(4)
+                .as_chunks::<4>().0.iter()
                 .map(|p| p[3])
                 .collect();
             let lo = *alpha.iter().min().expect("non-empty");

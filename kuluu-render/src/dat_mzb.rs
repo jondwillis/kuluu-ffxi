@@ -339,7 +339,7 @@ impl MzbCollisionGeometry {
             }
             let base = positions.len() as u32;
             positions.extend_from_slice(&block.positions);
-            for (i, t) in block.indices.chunks_exact(3).enumerate() {
+            for (i, t) in block.indices.as_chunks::<3>().0.iter().enumerate() {
                 if block.is_suppressed(i) {
                     continue;
                 }
@@ -468,7 +468,7 @@ impl MzbCollisionBlock {
             );
         }
         self.indices
-            .chunks_exact(3)
+            .as_chunks::<3>().0.iter()
             .enumerate()
             .filter(|(i, _)| desynced || !self.camera_skip.get(*i).copied().unwrap_or(false))
             .filter(|(i, _)| !self.is_suppressed(*i))
@@ -1045,7 +1045,7 @@ fn build_cell_index(
     indices: &[u32],
 ) -> std::collections::HashMap<(i32, i32), Vec<u32>> {
     let mut idx: std::collections::HashMap<(i32, i32), Vec<u32>> = std::collections::HashMap::new();
-    for (tri_id, tri) in indices.chunks_exact(3).enumerate() {
+    for (tri_id, tri) in indices.as_chunks::<3>().0.iter().enumerate() {
         let v0 = positions[tri[0] as usize];
         let v1 = positions[tri[1] as usize];
         let v2 = positions[tri[2] as usize];
@@ -2952,7 +2952,7 @@ fn spawn_mzb_overlay(
         }
 
         let mut vert_mat: Vec<u8> = vec![0u8; positions.len()];
-        for (tri_idx, tri) in indices.chunks_exact(3).enumerate() {
+        for (tri_idx, tri) in indices.as_chunks::<3>().0.iter().enumerate() {
             let m = tri_mat.get(tri_idx).copied().unwrap_or(0);
             vert_mat[tri[0] as usize] = m;
             vert_mat[tri[1] as usize] = m;

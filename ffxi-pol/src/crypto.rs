@@ -74,7 +74,7 @@ impl Md5 {
         self.update(&bits.to_le_bytes());
 
         let mut out = [0u8; 16];
-        for (word, chunk) in self.state.iter().zip(out.chunks_exact_mut(4)) {
+        for (word, chunk) in self.state.iter().zip(out.as_chunks_mut::<4>().0.iter_mut()) {
             chunk.copy_from_slice(&word.to_le_bytes());
         }
         // MD5Final ends in memset(ctx, 0, sizeof *ctx); the schedule reuses the
@@ -88,8 +88,8 @@ impl Md5 {
 
     fn transform(&mut self, block: &[u8; BLOCK_BYTES]) {
         let mut x = [0u32; 16];
-        for (word, chunk) in x.iter_mut().zip(block.chunks_exact(4)) {
-            *word = u32::from_le_bytes(chunk.try_into().unwrap());
+        for (word, chunk) in x.iter_mut().zip(block.as_chunks::<4>().0.iter()) {
+            *word = u32::from_le_bytes(*chunk);
         }
         let [mut a, mut b, mut c, mut d] = self.state;
         for i in 0..64 {
@@ -302,8 +302,8 @@ fn expand_key(key: &[u8]) -> [u8; EXPAND_BYTES] {
 pub fn checksum(data: &[u8], init: u32) -> u32 {
     let mut total = init;
     let whole = (data.len() / 4) * 4;
-    for chunk in data[..whole].chunks_exact(4) {
-        total = total.wrapping_add(u32::from_le_bytes(chunk.try_into().unwrap()));
+    for chunk in data[..whole].as_chunks::<4>().0 {
+        total = total.wrapping_add(u32::from_le_bytes(*chunk));
     }
     let mut tail = 0u32;
     for &b in &data[whole..] {

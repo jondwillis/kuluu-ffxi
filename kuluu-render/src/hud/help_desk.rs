@@ -452,10 +452,12 @@ mod tests {
                 },
             )
             .unwrap();
-        let mut dynamic = DynamicMenu::default();
-        dynamic.provider = providers
-            .projection(MenuRoute::HelpDesk, MenuPageId::ROOT)
-            .cloned();
+        let dynamic = DynamicMenu {
+            provider: providers
+                .projection(MenuRoute::HelpDesk, MenuPageId::ROOT)
+                .cloned(),
+            ..Default::default()
+        };
         let kind = MenuKind::Provided {
             route: MenuRoute::HelpDesk,
             page: MenuPageId::ROOT,

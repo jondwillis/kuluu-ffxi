@@ -3395,7 +3395,7 @@ mod tests {
         else {
             panic!("expected Magic page");
         };
-        app.world().resource::<CatalogueModels>().magic[&page].counters[0].clone()
+        app.world().resource::<CatalogueModels>().magic[&page].counters[0]
     }
     fn assert_magic_phase(app: &App, expected: CataloguePhase) {
         let Some(MenuKind::Provided {

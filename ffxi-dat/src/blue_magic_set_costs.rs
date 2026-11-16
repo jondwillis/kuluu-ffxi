@@ -100,8 +100,8 @@ mod tests {
     #[test]
     fn reordered_keys_are_searched_within_each_block() {
         let bytes: Vec<_> = fixture()
-            .chunks_exact(BLOCK_RECORDS * RECORD_BYTES)
-            .flat_map(|block| block.chunks_exact(RECORD_BYTES).rev().flatten().copied())
+            .as_chunks::<{ BLOCK_RECORDS * RECORD_BYTES }>().0.iter()
+            .flat_map(|block| block.as_chunks::<RECORD_BYTES>().0.iter().rev().flatten().copied())
             .collect();
         let table = synthetic(&bytes);
         for index in 0..=u8::MAX {
