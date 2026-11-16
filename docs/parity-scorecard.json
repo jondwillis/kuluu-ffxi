@@ -2744,6 +2744,7 @@
    "status": "different",
    "bead": "kuluu-next-iaz9",
    "evidence": "artifacts/parity-survey-61fc/w6/pairs/wr01.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Same text; reference draws the mode-121 restriction lines yellow and the mode-191 wear-off line white, Kuluu the reverse."
   },
@@ -2752,7 +2753,8 @@
    "scenario": "Level Sync status icon in the own status row",
    "status": "matched",
    "bead": "kuluu-next-f6s0.26",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/lv23.png"
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/lv23.png",
+   "identity": "november"
   },
   {
    "family": "party",
@@ -2769,6 +2771,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.26.2",
    "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-lv24n.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu shows 'SCH50 / WHM25' in white."
   },
@@ -2777,7 +2780,8 @@
    "scenario": "Level Sync off: 30-second warning lines (text and colour) and the wear-off line text",
    "status": "matched",
    "bead": "kuluu-next-f6s0.26",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-lv17n.png"
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-lv17n.png",
+   "identity": "november"
   },
   {
    "family": "party",
@@ -2801,14 +2805,16 @@
    "scenario": "/anon toggle line 'Your character information is now shown.'",
    "status": "matched",
    "bead": "kuluu-next-f6s0.26",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-an02n.png"
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-an02n.png",
+   "identity": "november"
   },
   {
    "family": "party",
    "scenario": "Alliance formation by '/acmd add' and '/join' between two two-member parties",
    "status": "matched",
    "bead": "kuluu-next-f6s0.26",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/al11.png"
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/al11.png",
+   "identity": "november"
   },
   {
    "family": "party",
@@ -2816,6 +2822,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.26.3",
    "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-al11n.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu titles it 'Party B', adds 'New' labels, green bars and a red leader tint, and stacks it above the party window."
   },
@@ -2842,7 +2849,8 @@
    "scenario": "'/acmd breakup' dissolves the alliance and removes the list",
    "status": "matched",
    "bead": "kuluu-next-f6s0.26",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/al12.png"
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/al12.png",
+   "identity": "november"
   },
   {
    "family": "party",
@@ -2885,7 +2893,8 @@
    "scenario": "Linkshell with a pearl: /l chat delivered both ways between two members",
    "status": "matched",
    "bead": "kuluu-next-ww3q",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-ls05r.png"
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-ls05r.png",
+   "identity": "november"
   },
   {
    "family": "communication",
@@ -2893,6 +2902,7 @@
    "status": "different",
    "bead": "kuluu-next-zdd.60",
    "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-ls01.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints '<Name> text' without the '[1]' slot prefix."
   },
@@ -5031,6 +5041,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.12",
    "evidence": "artifacts/parity-survey-61fc/w6/ref3/chk4.png; nat2/dw25.png; nat2/events.jsonl; ref4 and nat3 Mhaura lines (notes.md)",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints the announcements without the 'Humilitie : ' speaker name."
   },
@@ -5059,7 +5070,8 @@
    "scenario": "Ferry docks at Selbina and boarding area starts the departure into the ship zone",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/fe11.png; pairs/dw-ref3.png; pairs/dw-nat2.png"
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/fe11.png; pairs/dw-ref3.png; pairs/dw-nat2.png",
+   "identity": "november"
   },
   {
    "family": "transport",
@@ -5067,6 +5079,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.11",
    "evidence": "artifacts/parity-survey-61fc/w6/pairs/dw-ref3.png; pairs/dw-nat2.png; nat2/dw27.png; pairs/md-ref4.png; pairs/md-nat3.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu draws player characters and nameplates, omits the opening black fade and lacks the close ship shots (Selbina and Mhaura departures)."
   },
@@ -5076,6 +5089,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "artifacts/parity-survey-61fc/w6/ref3/dw38.png; nat2/dw38.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu camera is not behind the character and the download bar is drawn bottom right on black (faa5)."
   },
@@ -5084,7 +5098,8 @@
    "scenario": "Ship deck during the voyage: deck, rail, weather and sky",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/v1.png"
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/v1.png",
+   "identity": "november"
   },
   {
    "family": "transport",
@@ -5099,6 +5114,7 @@
    "status": "different",
    "bead": "kuluu-next-0qi7",
    "evidence": "artifacts/parity-survey-61fc/w6/pairs/ar25.png; nat2/events.jsonl; nat3/events.jsonl",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints the docking line twice on both arrivals; the reference shows it once."
   },
@@ -5108,6 +5124,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.11",
    "evidence": "artifacts/parity-survey-61fc/w6/pairs/ar-ref4.png; pairs/ar-nat3.png; pairs/ar2-ref4.png; pairs/ar2-nat3.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu uses raised camera shots instead of the water-level docking shots and returns control about 12 s earlier."
   },
@@ -5116,7 +5133,8 @@
    "scenario": "Ferry arrival moves the player to Selbina",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30",
-   "evidence": "artifacts/parity-survey-61fc/w6/ref4/ar25-state.json; pairs/ar25.png"
+   "evidence": "artifacts/parity-survey-61fc/w6/ref4/ar25-state.json; pairs/ar25.png",
+   "identity": "november"
   },
   {
    "family": "movement",
@@ -9238,6 +9256,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.37.2",
    "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-fk01.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints '...A command error occurred.'; the reference follows."
   },
@@ -10696,7 +10715,8 @@
    "scenario": "New-player '?' icon before own and other players' names",
    "status": "matched",
    "bead": "kuluu-next-zdd.7",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/np01.png"
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/np01.png",
+   "identity": "november"
   },
   {
    "family": "communication",
