@@ -10841,6 +10841,7 @@
    "status": "unverified",
    "bead": "kuluu-next-zm81.1",
    "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "identity": "november-instrumented-audio",
    "reason": "Reference ids recorded (footsteps 101005 stone in 230, 101006 grass and 101001 dirt in West Ronfaure; unarmed swing/hit 6028 then 6003+6029). Kuluu emits animation-keyed SFX but skips them at master 0 before any log, so its ids are not observable without the play_sfx_system id log of kuluu-next-zm81.1."
   },
   {
@@ -13720,6 +13721,7 @@
    "status": "unverified",
    "bead": "kuluu-next-zm81.1",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e6",
+   "identity": "november-instrumented-audio",
    "reason": "Reference se006084 then zone track; Kuluu sound effects are not logged at zero volume (kuluu-next-zm81.1)"
   },
   {
@@ -13728,6 +13730,7 @@
    "status": "unverified",
    "bead": "kuluu-next-zm81.1",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e7",
+   "identity": "november-instrumented-audio",
    "reason": "Reference ids recorded (Stone se005015, se005009, se003015, impact se248016; Cure se005032, se005017, se003037; melee se006028/se006003/se006029); Kuluu drops SFX before logging at zero volume. Weapon skill and ability not run"
   },
   {
@@ -13818,6 +13821,7 @@
    "status": "unverified",
    "bead": "kuluu-next-zm81.1",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e1",
+   "identity": "november-instrumented-audio",
    "reason": "Reference log shows music107 opens; Kuluu bgm log incomplete; not compared before session close"
   },
   {
