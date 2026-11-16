@@ -25,5 +25,11 @@
     "phase_capture": "Sixteen same-present captures show distinct light regions in the wedge. The callback state and captured draw can differ by an unmeasured phase offset.",
     "limits": "The capture does not establish opening phase, reset behavior, cadence at other frame rates, or a universal wall-clock period. It does not establish exact phase-to-pixel identity."
   },
-  "comparison": "Compare focus, relative placement, shape, and visible animation at matching viewport and UI scale. Owned scalable geometry may differ in detail."
+  "comparison": "Compare focus, relative placement, shape, and visible animation at matching viewport and UI scale. Owned scalable geometry may differ in detail.",
+  "item_list_observation": {
+    "scenario": "Ordinary Items and Mog Case inventory pane, Port San d’Oria.",
+    "focus": "The side pointer sits at the focused item slot. The row highlight extends across the list independently.",
+    "motion": "In 120 ordinary Items present callbacks, six art identities repeated in order, each for two callbacks. Median transition interval was 68.59 ms in this run. Sixteen same-present Case inventory captures show the same wedge and diamond light progression as the Magic category pointer.",
+    "limits": "The item pointer object also contains the row highlight. Its state-to-render phase offset and other item-list scenarios remain unmeasured."
+  }
 }

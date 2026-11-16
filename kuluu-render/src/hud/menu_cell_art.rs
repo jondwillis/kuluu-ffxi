@@ -101,13 +101,16 @@ struct OwnedCursorPhase(usize);
 #[derive(Component)]
 struct OwnedCursorDiamond;
 
-/// Selects the shared menu list side pointer art.
+/// Selects the shared menu and item list side pointer art.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum MenuListCursorArt {
+pub enum HudCursorArt {
     #[default]
     Owned,
     ClientDat,
 }
+
+/// Compatibility name for the shared cursor art selection.
+pub type MenuListCursorArt = HudCursorArt;
 
 #[derive(Component)]
 struct MenuPointer {
@@ -128,25 +131,37 @@ struct MenuCellArtVariant {
     focused: bool,
 }
 
+/// Supplies the shared owned pointer animation and art selection.
+pub(crate) struct SharedCursorArtPlugin;
+
+impl Plugin for SharedCursorArtPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<HudCursorArt>().add_systems(
+            Update,
+            animate_owned_list_pointer.after(update_owned_list_pointer),
+        );
+    }
+}
+
 /// Loads cell art and shows each cell's resting or focused sprite.
 pub(crate) struct MenuCellArtPlugin;
 
 impl Plugin for MenuCellArtPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<MenuPointerReady>()
-            .init_resource::<MenuListCursorArt>()
-            .add_systems(
-                Update,
-                (
-                    load_menu_cell_art,
-                    apply_menu_cell_focus,
-                    update_menu_pointer,
-                    update_owned_list_pointer,
-                    animate_owned_list_pointer,
-                )
-                    .chain()
-                    .after(super::menu_list::MenuListSet),
-            );
+        if !app.is_plugin_added::<SharedCursorArtPlugin>() {
+            app.add_plugins(SharedCursorArtPlugin);
+        }
+        app.init_resource::<MenuPointerReady>().add_systems(
+            Update,
+            (
+                load_menu_cell_art,
+                apply_menu_cell_focus,
+                update_menu_pointer,
+                update_owned_list_pointer,
+            )
+                .chain()
+                .after(super::menu_list::MenuListSet),
+        );
     }
 }
 
@@ -407,7 +422,7 @@ fn update_owned_list_pointer(
     anchors: Query<(Entity, &ChildOf, Has<ListMenuPointerAnchor>), With<MenuPointerAnchor>>,
     mut pointers: Query<(Entity, &ChildOf, &mut Visibility), With<OwnedListMenuPointer>>,
 ) {
-    use crate::hud::style::{theme, Length};
+    use crate::hud::style::Length;
     let target = selected_pointer_anchor(&cells, &anchors).and_then(|(anchor, side, list)| {
         (*art == MenuListCursorArt::Owned && side && list).then_some(anchor)
     });
@@ -428,106 +443,7 @@ fn update_owned_list_pointer(
                     Visibility::Inherited,
                     ChildOf(anchor),
                 ))
-                .with_children(|pointer| {
-                    let diamond = |size, left, top| Node {
-                        position_type: PositionType::Absolute,
-                        left: Length::points(left).val(),
-                        top: Length::points(top).val(),
-                        width: Length::points(size).val(),
-                        height: Length::points(size).val(),
-                        ..default()
-                    };
-                    let rotation =
-                        || UiTransform::from_rotation(Rot2::radians(std::f32::consts::FRAC_PI_4));
-                    pointer.spawn((
-                        diamond(6.0, 2.0, 4.0),
-                        BackgroundColor(theme::TEXT),
-                        rotation(),
-                    ));
-                    pointer.spawn((
-                        diamond(4.0, 3.0, 5.0),
-                        BackgroundColor(theme::FRAME_BG.with_alpha(1.0)),
-                        rotation(),
-                    ));
-                    pointer.spawn((
-                        OwnedCursorDiamond,
-                        diamond(4.0, 3.0, 5.0),
-                        BackgroundColor(theme::TEXT),
-                        rotation(),
-                    ));
-                    let wedge_node = || Node {
-                        position_type: PositionType::Absolute,
-                        width: Val::ZERO,
-                        height: Val::ZERO,
-                        border: UiRect {
-                            left: Length::points(14.0).val(),
-                            right: Val::ZERO,
-                            top: Length::points(7.0).val(),
-                            bottom: Length::points(7.0).val(),
-                        },
-                        ..default()
-                    };
-                    let wedge_color = |left| BorderColor {
-                        left,
-                        right: Color::NONE,
-                        top: Color::NONE,
-                        bottom: Color::NONE,
-                    };
-                    pointer
-                        .spawn(Node {
-                            position_type: PositionType::Absolute,
-                            left: Length::points(10.0).val(),
-                            top: Val::ZERO,
-                            ..default()
-                        })
-                        .with_children(|wedge| {
-                            wedge.spawn((wedge_node(), wedge_color(theme::TEXT.with_alpha(0.7))));
-                            let inner = || Node {
-                                left: Length::points(1.5).val(),
-                                top: Length::points(2.0).val(),
-                                border: UiRect {
-                                    left: Length::points(10.5).val(),
-                                    right: Val::ZERO,
-                                    top: Length::points(5.0).val(),
-                                    bottom: Length::points(5.0).val(),
-                                },
-                                ..wedge_node()
-                            };
-                            wedge.spawn((inner(), wedge_color(theme::FRAME_BG.with_alpha(1.0))));
-                            wedge.spawn((inner(), wedge_color(theme::CURSOR.with_alpha(0.35))));
-                            for (phase, top, height) in [
-                                (0, 6.0, 1.0),
-                                (1, 4.0, 5.0),
-                                (2, 2.0, 9.0),
-                                (3, 0.0, 14.0),
-                                (4, 0.0, 0.0),
-                                (5, 0.0, 7.0),
-                            ] {
-                                wedge
-                                    .spawn((
-                                        OwnedCursorPhase(phase),
-                                        Node {
-                                            position_type: PositionType::Absolute,
-                                            top: Length::points(top).val(),
-                                            width: Length::points(14.0).val(),
-                                            height: Length::points(height).val(),
-                                            overflow: Overflow::clip(),
-                                            ..default()
-                                        },
-                                        Visibility::Hidden,
-                                    ))
-                                    .with_children(|clip| {
-                                        clip.spawn((
-                                            Node {
-                                                top: Length::points(-top).val(),
-                                                ..wedge_node()
-                                            },
-                                            wedge_color(theme::TEXT.with_alpha(0.9)),
-                                        ));
-                                    });
-                            }
-                        });
-                });
+                .with_children(spawn_owned_pointer_graphic);
         }
         return;
     }
@@ -541,6 +457,108 @@ fn update_owned_list_pointer(
             *visibility = Visibility::Hidden;
         }
     }
+}
+
+/// Spawns the shared scalable pointer geometry.
+pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
+    use crate::hud::style::{theme, Length};
+    let diamond = |size, left, top| Node {
+        position_type: PositionType::Absolute,
+        left: Length::points(left).val(),
+        top: Length::points(top).val(),
+        width: Length::points(size).val(),
+        height: Length::points(size).val(),
+        ..default()
+    };
+    let rotation = || UiTransform::from_rotation(Rot2::radians(std::f32::consts::FRAC_PI_4));
+    pointer.spawn((
+        diamond(6.0, 2.0, 4.0),
+        BackgroundColor(theme::TEXT),
+        rotation(),
+    ));
+    pointer.spawn((
+        diamond(4.0, 3.0, 5.0),
+        BackgroundColor(theme::FRAME_BG.with_alpha(1.0)),
+        rotation(),
+    ));
+    pointer.spawn((
+        OwnedCursorDiamond,
+        diamond(4.0, 3.0, 5.0),
+        BackgroundColor(theme::TEXT),
+        rotation(),
+    ));
+    let wedge_node = || Node {
+        position_type: PositionType::Absolute,
+        width: Val::ZERO,
+        height: Val::ZERO,
+        border: UiRect {
+            left: Length::points(14.0).val(),
+            right: Val::ZERO,
+            top: Length::points(7.0).val(),
+            bottom: Length::points(7.0).val(),
+        },
+        ..default()
+    };
+    let wedge_color = |left| BorderColor {
+        left,
+        right: Color::NONE,
+        top: Color::NONE,
+        bottom: Color::NONE,
+    };
+    pointer
+        .spawn(Node {
+            position_type: PositionType::Absolute,
+            left: Length::points(10.0).val(),
+            top: Val::ZERO,
+            ..default()
+        })
+        .with_children(|wedge| {
+            wedge.spawn((wedge_node(), wedge_color(theme::TEXT.with_alpha(0.7))));
+            let inner = || Node {
+                left: Length::points(1.5).val(),
+                top: Length::points(2.0).val(),
+                border: UiRect {
+                    left: Length::points(10.5).val(),
+                    right: Val::ZERO,
+                    top: Length::points(5.0).val(),
+                    bottom: Length::points(5.0).val(),
+                },
+                ..wedge_node()
+            };
+            wedge.spawn((inner(), wedge_color(theme::FRAME_BG.with_alpha(1.0))));
+            wedge.spawn((inner(), wedge_color(theme::CURSOR.with_alpha(0.35))));
+            for (phase, top, height) in [
+                (0, 6.0, 1.0),
+                (1, 4.0, 5.0),
+                (2, 2.0, 9.0),
+                (3, 0.0, 14.0),
+                (4, 0.0, 0.0),
+                (5, 0.0, 7.0),
+            ] {
+                wedge
+                    .spawn((
+                        OwnedCursorPhase(phase),
+                        Node {
+                            position_type: PositionType::Absolute,
+                            top: Length::points(top).val(),
+                            width: Length::points(14.0).val(),
+                            height: Length::points(height).val(),
+                            overflow: Overflow::clip(),
+                            ..default()
+                        },
+                        Visibility::Hidden,
+                    ))
+                    .with_children(|clip| {
+                        clip.spawn((
+                            Node {
+                                top: Length::points(-top).val(),
+                                ..wedge_node()
+                            },
+                            wedge_color(theme::TEXT.with_alpha(0.9)),
+                        ));
+                    });
+            }
+        });
 }
 
 fn animate_owned_list_pointer(
