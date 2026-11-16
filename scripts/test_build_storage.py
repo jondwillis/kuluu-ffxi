@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -50,6 +51,56 @@ class StoragePolicy(unittest.TestCase):
         self.assertTrue((profile / 'deps/libfixture.rlib').exists())
         self.assertLessEqual(result['planned_bytes'], before)
         self.assertEqual(result['bytes_after'], before)
+
+    def objects(self, directory, unit, invocation, age, count=2):
+        directory.mkdir(parents=True, exist_ok=True)
+        paths = []
+        for index in range(count):
+            path = directory / f'{unit}.cgu{index}.{invocation}.rcgu.o'
+            path.write_bytes(b'x' * 16384)
+            os.utime(path, (time.time() - age, time.time() - age))
+            paths.append(path)
+        return paths
+
+    def test_superseded_debug_objects_are_removed_without_budget_pressure(self):
+        self.config = storage.DEFAULTS | {'cap_gib': 1, 'target_gib': 1, 'min_free_gib': 0}
+        profile = self.profile()
+        unit = 'fixture-0123456789abcdef'
+        deps, out = profile / 'deps', profile / 'build/fixture/fedcba9876543210/out'
+        old = self.objects(deps, unit, 'aaaaaaa', 300) + self.objects(out, unit, 'aaaaaaa', 300)
+        live = self.objects(deps, unit, 'bbbbbbb', 200) + self.objects(out, unit, 'bbbbbbb', 200)
+        for directory in (deps, out):
+            (directory / f'lib{unit}.rlib').write_bytes(b'x')
+        report = self.sweep(False)
+        self.assertEqual(report['profiles'][0]['actions'], [{'kind': 'stale-objects', 'items': 4, 'bytes': report['stale_object_bytes']}])
+        self.assertTrue(all(path.exists() for path in old))
+        result = self.sweep()
+        self.assertFalse(any(path.exists() for path in old))
+        self.assertTrue(all(path.exists() for path in live))
+        self.assertTrue((deps / 'libfixture.rlib').exists())
+        self.assertGreater(result['removed_bytes'], 0)
+
+    def test_objects_of_an_unfinished_invocation_keep_the_previous_set(self):
+        profile = self.profile()
+        unit = 'fixture-0123456789abcdef'
+        deps = profile / 'deps'
+        oldest = self.objects(deps, unit, 'aaaaaaa', 300)
+        linked = self.objects(deps, unit, 'bbbbbbb', 200)
+        output = deps / f'lib{unit}.rlib'
+        output.write_bytes(b'x')
+        os.utime(output, (time.time() - 150, time.time() - 150))
+        unfinished = self.objects(deps, unit, 'ccccccc', 10)
+        stale, _ = storage.stale_objects(profile)
+        self.assertEqual(sorted(stale), sorted(oldest))
+        self.assertTrue(all(path.exists() for path in linked + unfinished))
+
+    def test_busy_profile_keeps_superseded_debug_objects(self):
+        profile = self.profile()
+        old = self.objects(profile / 'deps', 'fixture-0123456789abcdef', 'aaaaaaa', 300)
+        self.objects(profile / 'deps', 'fixture-0123456789abcdef', 'bbbbbbb', 200)
+        with hygiene.exclusive(profile / '.cargo-lock'):
+            self.sweep()
+        self.assertTrue(all(path.exists() for path in old))
 
     def test_partial_incremental_plan_is_not_counted_again(self):
         profile = self.profile()

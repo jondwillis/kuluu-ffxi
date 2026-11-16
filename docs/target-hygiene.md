@@ -12,6 +12,19 @@ The wrapper runs shared maintenance before and after Cargo and preserves Cargo's
 The contract and installation runners use the same maintenance entry point.
 An hourly macOS LaunchAgent covers direct Cargo commands and other agent harnesses.
 
+## Build slots
+
+The wrapper limits how many Cargo compilations run at the same time on this machine.
+`build`, `check`, `test`, `clippy`, `bench`, `doc`, `rustc`, and `rustdoc` each wait for one of two slots.
+`run` takes no slot, because it would hold one for the lifetime of the program.
+A waiting command prints a `build slots:` line each minute, so output watchdogs do not end it.
+Each build gets an equal share of the processors through `CARGO_BUILD_JOBS`.
+An explicit `-j`, `--jobs`, or `CARGO_BUILD_JOBS` value is preserved.
+Set `KULUU_BUILD_SLOTS` to change the number of slots. The value `0` disables the limit.
+The slots are file locks in the lease directory, shared by all linked worktrees and harnesses.
+The operating system releases a slot when its wrapper process exits, including after a crash.
+Direct `cargo` commands bypass the limit.
+
 ## Budget
 
 The aggregate limit is 100 GiB. A cleanup triggered by size targets 80 GiB.
@@ -23,6 +36,14 @@ These include `deps`, `.fingerprint`, `build`, and `incremental`, including rele
 Eviction preserves final executables, bundles, examples, dynamic libraries, and symlinks.
 Dynamic libraries and their ancestor directories remain available for existing runnable outputs.
 The next affected build may require a cold compilation.
+
+Every sweep also deletes superseded debug objects, with or without budget pressure.
+rustc 1.88 and later keep one set of `*.rcgu.o` files for each invocation when split debug information is unpacked.
+That is the macOS default; see [rust-lang/rust#161824](https://github.com/rust-lang/rust/issues/161824).
+The sweep keeps the newest set for each compilation unit and deletes the older sets.
+It also keeps the previous set when the newest one is newer than the unit's other outputs.
+Cargo still reports the unit as fresh. Binaries from an older build of that unit lose line information in backtraces.
+A build lease does not prevent this step. A profile that Cargo has locked is skipped.
 
 Auxiliary workspace profiles are considered first, followed by worktree profiles and the main debug profile.
 Within each group, wrapper receipts establish least recent use.
@@ -140,6 +161,7 @@ The job requires this workspace and interpreter to remain at their installed pat
 ```sh
 python3 -m unittest discover -s scripts -p test_target_hygiene.py
 python3 -m unittest discover -s scripts -p test_build_storage.py
+python3 -m unittest discover -s scripts -p test_build_slots.py
 ```
 
 Fixtures verify real Cargo build locks, cold rebuilds, preserved runnable outputs, and unaffected profile reuse.

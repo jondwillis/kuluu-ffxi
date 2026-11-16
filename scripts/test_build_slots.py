@@ -1,0 +1,97 @@
+"""Verify the bound on concurrent Cargo compilations."""
+
+import io
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+
+import build_slots as slots
+import target_hygiene as hygiene
+
+
+class BuildSlots(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.directory = Path(self.temp.name) / "leases"
+
+    def test_holders_fill_distinct_slots_and_the_next_waits_for_a_release(self):
+        stream = io.StringIO()
+        acquired = threading.Event()
+        with slots.build_slot(self.directory, 2), slots.build_slot(self.directory, 2) as second:
+            self.assertIsNone(second)
+
+            def waiter():
+                with slots.build_slot(self.directory, 2, poll=0.01, stream=stream):
+                    acquired.set()
+            thread = threading.Thread(target=waiter)
+            thread.start()
+            self.assertFalse(acquired.wait(0.2))
+        thread.join(5)
+        self.assertTrue(acquired.is_set())
+        self.assertIn("build slots: all 2 busy", stream.getvalue())
+
+    def test_waiting_repeats_its_notice_for_output_watchdogs(self):
+        stream = io.StringIO()
+        release = threading.Event()
+
+        def holder():
+            with slots.build_slot(self.directory, 1):
+                release.wait(5)
+        thread = threading.Thread(target=holder)
+        thread.start()
+        while not (self.directory / "build-slot-0.lock").exists():
+            pass
+        threading.Timer(0.3, release.set).start()
+        with slots.build_slot(self.directory, 1, poll=0.01, notice=0.05, stream=stream):
+            pass
+        thread.join(5)
+        self.assertGreater(stream.getvalue().count("build slots:"), 1)
+
+    def test_slot_is_released_when_its_process_is_killed(self):
+        code = ("import sys, time, pathlib; sys.path.insert(0, sys.argv[1]); import build_slots\n"
+                "with build_slots.build_slot(pathlib.Path(sys.argv[2]), 1):\n"
+                "    print('held', flush=True); time.sleep(60)\n")
+        process = subprocess.Popen([sys.executable, "-c", code, str(Path(__file__).parent), str(self.directory)],
+                                   stdout=subprocess.PIPE, text=True)
+        self.addCleanup(process.stdout.close)
+        self.assertEqual(process.stdout.readline().strip(), "held")
+        with self.assertRaises(hygiene.Busy), hygiene.exclusive(self.directory / "build-slot-0.lock"):
+            pass
+        process.kill()
+        process.wait(5)
+        with slots.build_slot(self.directory, 1, poll=0.01, stream=io.StringIO()):
+            pass
+
+    def test_session_divides_processors_and_preserves_explicit_job_counts(self):
+        with patch.object(slots.storage, "build_lease_directory", return_value=self.directory), \
+                patch.object(slots.os, "cpu_count", return_value=10):
+            with slots.session(["build", "-p", "kuluu"], {"KULUU_BUILD_SLOTS": "2"}) as environment:
+                self.assertEqual(environment["CARGO_BUILD_JOBS"], "5")
+                self.assertTrue((self.directory / "build-slot-0.lock").exists())
+            for options, environment in ((["test", "-j", "3"], {}), (["check", "--jobs=3"], {}),
+                                         (["check"], {"CARGO_BUILD_JOBS": "7"})):
+                with slots.session(options, environment) as child:
+                    self.assertEqual(child.get("CARGO_BUILD_JOBS"), environment.get("CARGO_BUILD_JOBS"))
+
+    def test_disabled_and_noncompiling_commands_take_no_slot(self):
+        with patch.object(slots.storage, "build_lease_directory", return_value=self.directory):
+            with slots.session(["build"], {"KULUU_BUILD_SLOTS": "0"}) as environment:
+                self.assertNotIn("CARGO_BUILD_JOBS", environment)
+            for options in (["metadata"], ["run", "--bin", "kuluu"], ["fmt"]):
+                with slots.session(options, {}):
+                    pass
+        self.assertFalse(self.directory.exists())
+
+    def test_jobs_never_fall_below_one(self):
+        self.assertEqual(slots.jobs(4, cpus=2), 1)
+        with self.assertRaises(ValueError):
+            slots.slot_count({"KULUU_BUILD_SLOTS": "-1"})
+
+
+if __name__ == "__main__":
+    unittest.main()
