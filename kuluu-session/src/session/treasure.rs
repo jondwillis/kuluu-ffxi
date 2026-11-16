@@ -355,10 +355,15 @@ pub(super) fn handle_trophy_solution(
     let _ = event_tx.send(AgentEvent::TreasurePoolCleared { slot: t.slot });
 }
 
-/// Records the acting player's lot or pass. `EntryFlg` describes that player,
-/// so the local entry changes only when the acting name is our own.
+/// Records the acting player's lot or pass. The entry fields describe that
+/// player, so the local entry changes only when the acting name is our own.
+///
+/// A positive `EntryPoint` is a lot also when `EntryFlg` is clear: the
+/// reference shows the roll in the member's cell for such a packet from the
+/// trial server.
 fn record_decision(s: &mut TreasurePoolSlot, name: &str, t: &TrophySolution, self_name: &str) {
-    let lot = t.entry_lotted.then(|| t.entry_point.max(0) as u16);
+    let lotted = t.entry_lotted || t.entry_point > 0;
+    let lot = lotted.then(|| t.entry_point.max(0) as u16);
     match s.decisions.iter_mut().find(|d| d.name == name) {
         Some(d) => d.lot = lot,
         None => s.decisions.push(TreasureDecision {
@@ -610,6 +615,16 @@ mod tests {
             loot_name: None,
             entry_name: None,
         }
+    }
+
+    #[test]
+    fn a_roll_without_the_entry_flag_is_still_a_lot() {
+        let mut s = TreasurePoolSlot::default();
+        record_decision(&mut s, "Self", &action(false, 412), "Self");
+        assert_eq!(s.own_entry, TreasureEntry::Lotted);
+        assert_eq!(s.own_lot, Some(412));
+        record_decision(&mut s, "Ally", &action(false, 0), "Self");
+        assert_eq!(s.decisions[1].lot, None, "no points is a pass");
     }
 
     #[test]
