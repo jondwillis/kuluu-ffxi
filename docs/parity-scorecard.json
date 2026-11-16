@@ -1842,12 +1842,11 @@
   {
    "family": "config",
    "scenario": "Config page Gameplay opens with reference fields",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.1",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work. Bead kuluu-next-vxne.1 is closed; the row needs a paired re-trial.",
-   "identity": "october"
+   "evidence": "Reference artifacts/vxne1-gameplay-ref/g00.png and artifacts/parity-survey-61fc/g3/ref1/c2.png (pin 4cb22de, game 30261102_0, baseline, 2026-11-15); Kuluu frames artifacts/vxne5-kuluu (build sha256 c730b130bc218702, source f2f18dbd, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16) g_before.png",
+   "reason": "Same title, groups, rows, order, option sets, applied underlines and help bar; layout within tolerance (re-trial 2026-11-16, Bead kuluu-next-vxne.1).",
+   "identity": "november"
   },
   {
    "family": "config",
@@ -11914,20 +11913,20 @@
   {
    "family": "config",
    "scenario": "Config > Gameplay: Auto-target during battle ON/OFF",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.5",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/c2.png, g9.png, g10.png)",
-   "reason_class": "needs-fix",
-   "reason": "Field absent in Kuluu (AgentCommand SetAutoTarget exists without a page). Reference control: Right moves the cursor to OFF with help text change, Enter applies and moves the underline. Effect in a fight not observed."
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/c2.png, g9.png, g10.png); paired Kuluu trial recorded in kuluu-next-vxne.1 (2026-11-15) and Kuluu frames artifacts/vxne5-kuluu (build sha256 c730b130bc218702, source f2f18dbd, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16) g_before.png",
+   "reason": "Control matches: Right moves the cursor to OFF with the help text change, Enter applies and moves the underline; the value persists per character. The effect in a fight is not observed in either client from this page; the /autotarget rows cover it.",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Gameplay: Sound Effects Volume and Music Volume sliders",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.5",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/s1*.png step measurements)",
-   "reason_class": "needs-fix",
-   "reason": "Sliders absent in Kuluu (audio.json master/bgm/sfx exist). Reference slider: 100 steps, clamp, hold-repeat, applied on change; audible level not observed (silent run)."
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/s1*.png step measurements); paired Kuluu trial recorded in kuluu-next-vxne.1 (2026-11-15) and Kuluu frames artifacts/vxne5-kuluu (build sha256 c730b130bc218702, source f2f18dbd, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16) g_before.png",
+   "reason": "Slider rows match: Min/Max labels, Enter grabs, 100 steps, clamp, hold repeat, applied on change, Escape releases and keeps the value. Audible level is not observed in either client (silent runs).",
+   "identity": "november"
   },
   {
    "family": "config",
@@ -11936,7 +11935,8 @@
    "bead": "kuluu-next-vxne.5",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/n15.png, ref1/n17.png, pairs/k3_61099.png)",
    "reason_class": "needs-fix",
-   "reason": "Reference Items order changed after Sort ON plus a new item; Kuluu keeps server order and has no setting."
+   "reason": "Kuluu now has the setting (Bead kuluu-next-vxne.5, closed). Paired 2026-11-16: Sort ON Type 1 puts an arriving Fire Crystal first (usable items, weapons, armor, rest) and Sort OFF appends the arrival, as in artifacts/vxne5-gameplay-research (items_t1_a.png, items_off_end.png); Kuluu artifacts/vxne5-kuluu/items_t1.png, items_offc.png. Not yet captured in Kuluu: Type 2 arrival and the outgoing 0x03A request. The row needs that capture before it is scored.",
+   "identity": "november"
   },
   {
    "family": "config",
