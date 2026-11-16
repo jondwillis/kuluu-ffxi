@@ -1,0 +1,66 @@
+{
+  "bead": "kuluu-next-zdd.27.7",
+  "scope": "November reference storage selector, Options plate draws, and two-row order persistence.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "installed_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "settings": "Baseline, effective FX getters matched, 1280x720, 30 FPS, original fonts, empty overrides."
+  },
+  "draws": {
+    "evidence": "artifacts/storage-au53/{safe,satchel,auto,manual,switch}-draws.txt and artifacts/parity-survey-20261111/ref-au53-storage2",
+    "plate": "Two 64x64-texture quads use UV (0.25,0)-(1,0.25) and (0,0.25)-(0.625,0.5).",
+    "available": "Selected ARGB a9613c20; unfocused a9616180; blend 5/2.",
+    "unavailable_satchel": "Selected ARGB 61613c20; unfocused 61616180; blend 5/6.",
+    "limits": "Single-frame emitted quads; exact runtime resource/frame binding, animation, and all states remain unqualified."
+  },
+  "descriptor_candidates": {
+    "file_id": 39542,
+    "path": "ROM/119/51.DAT",
+    "sha256": "e488c2ca6eb41547534faa56ac92ade7b3f7083e68d36aeda383debf7994bb57",
+    "mogcont": {
+      "safe": [
+        65
+      ],
+      "storage": [
+        505
+      ],
+      "locker": [
+        45
+      ],
+      "satchel": [
+        614,
+        615
+      ],
+      "safe2": [
+        769,
+        770
+      ]
+    },
+    "itmsortw": {
+      "auto": [
+        144
+      ],
+      "manual": [
+        145,
+        561
+      ],
+      "switch": [
+        825,
+        826
+      ]
+    },
+    "limits": "Static help and frame associations; numeric state meaning and runtime selection are unverified. The plate UV pair occurs in 466 windowps frames."
+  },
+  "restart_order": {
+    "character": "Surveyref",
+    "scenario": "Isolated USER copy; manual move of Hume M Boots below Hume Slacks, normal exit, new client and private USER clone.",
+    "before": "artifacts/storage-eq53/restart1/items.png",
+    "moved": "artifacts/storage-eq53/restart1/moved.png",
+    "items_after_restart": "artifacts/storage-eq53/restart2/items-after-restart.png",
+    "case_after_restart": "artifacts/storage-eq53/restart2/case.png",
+    "result": "Slacks remained above Boots after restart in Items and the Case inventory pane.",
+    "limits": "One two-row order only; does not establish Auto, duplicate slots, other containers, or general ordering policy.",
+    "cleanup": "Both clients exited normally; account offline and leases released. Source USER trees unchanged. All 32 charid-table contents were captured. Position rotation restored with a guard; login-related chars timestamps/playtime and nine recast times changed and remain preserved. Inventory and all other captured tables match. See Bead for snapshot scope."
+  }
+}
