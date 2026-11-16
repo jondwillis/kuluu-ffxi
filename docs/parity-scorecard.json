@@ -4730,9 +4730,9 @@
    "scenario": "Ctrl+N toggles the visible Help/Network strip",
    "status": "different",
    "bead": "kuluu-next-6vlq",
-   "evidence": "docs/typed-input-reference-smoke-observations.json; docs/typed-input-kuluu-observations.json",
-   "reason_class": "undecided",
-   "reason": "Reference Ctrl+N opens and closes a visible Help/Network strip; Kuluu shows no change. The provider of the strip is not identified (Bead kuluu-next-6vlq, 2026-11-15). Question: is the strip original game behaviour (needs-fix) or a reference-host addition (intentional, port-addition)?",
+   "evidence": "docs/typed-input-reference-smoke-observations.json; docs/typed-input-kuluu-observations.json; artifacts/parity-survey-61fc/u1/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference Ctrl+N shows and hides the Help bar and Network S/R box; Kuluu shows no change. The strip is drawn in the game's own chrome and the recomp host has no code for it, so it is original behaviour (Bead kuluu-next-6vlq).",
    "identity": "november"
   },
   {
@@ -6904,11 +6904,10 @@
   {
    "family": "combat",
    "scenario": "Treasure pool: obtain, requirements and lost lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-e8yk",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party; requirements line seen only in the reference, roles differed",
-   "reason_class": "undecided",
-   "reason": "After a pass the reference printed 'You do not meet the requirements to obtain the ice crystal.' before the lost line; Kuluu printed only the lost line, but the two clients held different roles (Bead kuluu-next-e8yk, 2026-11-14 re-check). Question: does a paired trial with the same roles still show a missing requirements line?",
+   "evidence": "artifacts/parity-survey-61fc/u1/notes.md",
+   "reason": "Same-role paired trial 2026-11-15: both clients passed and both printed the requirements line and the lost line.",
    "identity": "november"
   },
   {
@@ -6946,9 +6945,9 @@
    "scenario": "Combat log colours for party members",
    "status": "different",
    "bead": "kuluu-next-zdd.42",
-   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.42)",
-   "reason_class": "undecided",
-   "reason": "Kuluu draws all four combat lines of another party member yellow. The reference frame was the fighter's own view, so the reference colours for a party member's lines are not observed (Bead kuluu-next-zdd.42). Question: what does the reference show when the roles are swapped?",
+   "evidence": "artifacts/parity-survey-61fc/u1/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a party member's combat lines by type: 'starts casting' yellow, the member's hits and spells white, the mob's hits and spells on the member pale pink, 'defeats' pale yellow. Kuluu draws all combat lines yellow (Bead kuluu-next-zdd.42).",
    "identity": "november"
   },
   {
@@ -7160,11 +7159,9 @@
   {
    "family": "npc",
    "scenario": "Home Point: Other settings rows and viewport",
-   "status": "different",
-   "bead": "kuluu-next-vmkd",
+   "status": "matched",
    "evidence": "Survey trials ref-sh17 and nat-sh17, 2026-11-13, November build (kuluu-next-vmkd)",
-   "reason_class": "undecided",
-   "reason": "Rows, question and log line of Home Point 'Other settings.' match. The reference window shows the question and two rows at a time and scrolls; Kuluu grows to show all three rows (Bead kuluu-next-vmkd, trial sh17). Question: must Kuluu copy the reference's fixed two-row viewport, or is showing all rows inside the layout tolerance?",
+   "reason": "Within tolerance: rows, question and log line match; Kuluu shows all three rows where the reference scrolls a two-row viewport (user decision 2026-11-15, Bead kuluu-next-vmkd).",
    "identity": "november"
   },
   {
@@ -7528,9 +7525,9 @@
    "scenario": "Mount: status icon shown while riding",
    "status": "different",
    "bead": "kuluu-next-zdd.50",
-   "evidence": "Survey trials ref-sh27 and nat-sh27, 2026-11-13, November build, East Ronfaure; pair c2 (kuluu-next-f6s0.30)",
-   "reason_class": "undecided",
-   "reason": "Trial sh27 saw the yellow chocobo status icon in the reference and none in Kuluu, but the earlier trial sh4 saw the icon in both clients (Bead kuluu-next-zdd.50 records the conflict). Question: is the icon missing in Kuluu, or was the sh27 frame taken before the status list arrived?",
+   "evidence": "artifacts/parity-survey-61fc/u1/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Eight seconds after mounting, the reference shows the chocobo status icon; Kuluu shows none. Model and riding pose match (Bead kuluu-next-zdd.50).",
    "identity": "november"
   },
   {
@@ -7786,11 +7783,10 @@
   {
    "family": "world-render",
    "scenario": "Fort Ghelsba ambient brightness at dawn",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.1",
-   "evidence": "Survey trials ref-sh44 and nat-sh44, 2026-11-13, November build, Fort Ghelsba; sheet elev2 (kuluu-next-f6s0.31)",
-   "reason_class": "undecided",
-   "reason": "The reference scene looked darker than Kuluu at the same game time, but Kuluu ran without recorded matched graphics settings and the camera pose was not matched (Bead kuluu-next-fk50.1 calls the defect provisional). Question: does a matched-settings paired capture still show a brightness gap?",
+   "evidence": "artifacts/parity-survey-61fc/u1/notes.md",
+   "reason": "Within tolerance: with matched position and Kuluu on preset Low, scene mean luma is 57.7 vs 56.7 at 9:20 and 31.8 vs 34.7 at 6:20 (reference vs Kuluu).",
    "identity": "november"
   },
   {
@@ -12197,9 +12193,10 @@
    "scenario": "Enter on a target out of range prints Target out of range. and opens no menu",
    "status": "different",
    "bead": "kuluu-next-7m8.13.1",
-   "evidence": "artifacts/parity-survey-61fc/g3/pairs/q2_61987.png",
-   "reason_class": "undecided",
-   "reason": "Reference printed 'Target out of range.' for a distant NPC and opened no menu; Kuluu's target was adjacent, so its range gate was not exercised. Question: what does Kuluu do for a distant target in a matched trial?"
+   "evidence": "artifacts/parity-survey-61fc/u1/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Target out of range.' and opens no menu; Kuluu opens no menu but prints no line (Bead kuluu-next-7m8.13.1).",
+   "identity": "november"
   },
   {
    "family": "session",
