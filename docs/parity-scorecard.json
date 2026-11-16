@@ -4615,12 +4615,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Compass and clock hidden while the action menu is open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.32.28",
-   "evidence": "Reference trial ref-qa1 and user report, 2026-11-12 (Bead description)",
-   "identity": "october",
-   "reason_class": "needs-fix",
-   "reason": "With the action menu open the reference draws no compass, clock or chat log and puts the menu in their place; Kuluu draws the menu over the compass."
+   "evidence": "artifacts/zdd3228/sheet-after.png, artifacts/zdd3228/crop-log.png",
+   "identity": "november",
+   "reason": "Live paired trial with Kuluu 44781003, Port San d'Oria: with the action menu open and with Chat expanded neither client draws the compass or clock, and both return on close. Both keep a fresh log line under the menu."
   },
   {
    "family": "menus-level-2",
