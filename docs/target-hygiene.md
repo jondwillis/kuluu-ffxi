@@ -25,6 +25,35 @@ The slots are file locks in the lease directory, shared by all linked worktrees 
 The operating system releases a slot when its wrapper process exits, including after a crash.
 Direct `cargo` commands bypass the limit.
 
+## Compiler cache
+
+The wrapper puts [kache](https://github.com/kunobi-ninja/kache) in front of rustc when `kache` is on `PATH`.
+Install the tested version with `cargo install kache --locked --version 2.1.1`. Do not run `kache init` for this workspace.
+A build in another worktree or target directory then restores unchanged crates instead of compiling them.
+On a file system with copy-on-write clones, restored files share blocks with the cache.
+Keep the cache on the same volume as the target directories.
+In the trial of 2026-11-15, a cold client build took 21 min 35 s.
+A second worktree restored 625 of 637 crates in about 30 s, and its client binary linked in 5 s.
+
+The wrapper sets these values unless the environment already defines them:
+
+| Variable | Value | Reason |
+| --- | --- | --- |
+| `KACHE_CACHE_DIR` | `~/Library/Caches/kuluu-kache` on macOS, else `$XDG_CACHE_HOME/kuluu-kache` | One cache for this workspace only. |
+| `KACHE_MAX_SIZE` | `20GiB` | The kache default is 5% of the disk. |
+| `KACHE_CACHE_EXECUTABLES` | `false` | Executable caching runs `dsymutil` on each link. That took 7 minutes for the client. |
+| `KACHE_LOCAL_ONLY` | `1` | No remote cache or planner. |
+| `KACHE_AUTO_CLEAN_UNUSED_UNITS_DAYS`, `KACHE_AUTO_CLEAN_ORPHANED_TARGETS`, `KACHE_AUTO_CLEAN_IDLE_TARGETS_DAYS` | `0` | Target directories stay under this policy and the build leases. |
+| `KACHE_AUTO_RECOVER_TARGETS`, `KACHE_CLEAN_INCREMENTAL` | `false` | Same reason. |
+| `KACHE_SEPARATE_CHECK_TARGETS` | `0` | `check` and `clippy` keep the selected target directory. |
+
+kache starts a background daemon on first use. The daemon keeps the settings of the command that started it.
+After a settings change, run `KACHE_CACHE_DIR=<directory> kache daemon stop`; the next build starts a new one.
+The cache directory is outside the aggregate target budget. kache enforces its own size limit.
+An existing `RUSTC_WRAPPER` takes precedence. Set `KULUU_BUILD_CACHE=0` to build without the cache.
+Direct `cargo` commands do not use the cache.
+Use `kache stats --last-build` and `kache explain <crate>` with the same `KACHE_CACHE_DIR` to inspect hits and misses.
+
 ## Budget
 
 The aggregate limit is 100 GiB. A cleanup triggered by size targets 80 GiB.
@@ -162,6 +191,7 @@ The job requires this workspace and interpreter to remain at their installed pat
 python3 -m unittest discover -s scripts -p test_target_hygiene.py
 python3 -m unittest discover -s scripts -p test_build_storage.py
 python3 -m unittest discover -s scripts -p test_build_slots.py
+python3 -m unittest discover -s scripts -p test_build_cache.py
 ```
 
 Fixtures verify real Cargo build locks, cold rebuilds, preserved runnable outputs, and unaffected profile reuse.
