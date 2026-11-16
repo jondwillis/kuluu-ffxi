@@ -31,7 +31,10 @@ Frames are under `artifacts/parity-survey-20261111/sheets/`.
 The naming field accepted 20 characters in `ref-sh11`.
 Escape returned through the observed menu states.
 The paired Kuluu trial had a disabled root row, so it did not reach these states.
-The no-item observation used an older reference pin and needs current-pin qualification.
+The empty state was rechecked with the November reference in Port San d'Oria.
+With no Linkshell items held, the enabled row opened a window with two empty-state messages.
+Enter kept that window open; Escape returned to the focused root row.
+The trial identity, effective settings, screenshots, and cleanup are under `artifacts/ww3q-eq53/empty2/`.
 
 ## Chat and membership
 
@@ -57,6 +60,12 @@ The scorecard's older paths under `ref2` and `nat2` do not name these cropped fi
 The uncropped files are `g1/ref2/l2r.png` and `g1/nat2/l2n.png`.
 `kuluu-next-zdd.60` owns the observed differences.
 
+A separate November reference trial moved an existing equipped Linkshell from slot 1 to slot 2.
+The equipped row displayed a `2` marker, and the shell message appeared with a `[2]` prefix.
+The message was bright green in that capture; no calibrated color measurement was made.
+The trial then returned the same shell to slot 1.
+Screenshots and identity are under `artifacts/ww3q-eq53-slot2/trial/`.
+
 ## Limits and fixture record
 
 `ref-ls1` and `ref-sh11` cleanup records report normal exit and offline accounts.
@@ -66,7 +75,12 @@ The `g1/ref2` cleanup record reports normal exit and an offline account.
 These records do not prove that all shell inventory or database mutations were reversed.
 Consult the trial notes and current leases before reusing those characters.
 
-The recordings do not establish slot 2 equip feedback, pearlsack behavior, rank changes, or Drop confirmation.
+The new empty-state trial changed no fixture fields and exited normally.
+The slot 2 trial restored the original slot 1 equipment and exited normally.
+Its inventory item IDs and slots matched their pre-trial values.
+Both cleanup records report an offline account and an absent owned process.
+
+The recordings do not establish pearlsack behavior, rank changes, or Drop confirmation.
 They do not establish naming, equip, and Create Pearl packet contracts.
 The Linkshell window implementation remains missing in the recorded Kuluu builds.
 Each difference above is `needs-fix`; no enhancement is specified.
