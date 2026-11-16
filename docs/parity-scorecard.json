@@ -1678,6 +1678,7 @@
    "status": "missing",
    "bead": "kuluu-next-zdd.23.5",
    "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.23.5)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -1723,6 +1724,7 @@
    "status": "missing",
    "bead": "kuluu-next-mwmc.2",
    "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -1732,6 +1734,7 @@
    "status": "missing",
    "bead": "kuluu-next-zdd.23.6",
    "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -1749,6 +1752,7 @@
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
    "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.26)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -1758,6 +1762,7 @@
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
    "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.26)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -1783,6 +1788,7 @@
    "status": "missing",
    "bead": "kuluu-next-rutj",
    "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-rutj)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -4385,14 +4391,16 @@
    "scenario": "Magic: school menu rows, dim state and help",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)"
+   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)",
+   "identity": "october"
   },
   {
    "family": "menus-level-2",
    "scenario": "Magic: spell list, help line, MP Cost and Next boxes, Options",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)"
+   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)",
+   "identity": "october"
   },
   {
    "family": "menus-level-2",
@@ -4400,6 +4408,7 @@
    "status": "different",
    "bead": "kuluu-next-8hwe",
    "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "In the Mog House the reference refuses Cure with 'You cannot use that command here.' and stays in the spell list; Kuluu opens target selection."
   },
@@ -4438,6 +4447,7 @@
    "status": "missing",
    "bead": "kuluu-next-zdd.23.6",
    "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -4447,6 +4457,7 @@
    "status": "missing",
    "bead": "kuluu-next-zdd.23.6",
    "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -4607,6 +4618,7 @@
    "status": "different",
    "bead": "kuluu-next-zdd.32.28",
    "evidence": "Reference trial ref-qa1 and user report, 2026-11-12 (Bead description)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "With the action menu open the reference draws no compass, clock or chat log and puts the menu in their place; Kuluu draws the menu over the compass."
   },
