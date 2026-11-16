@@ -164,9 +164,6 @@ pub struct DeliveryScreenState {
     /// free when the pick lands.
     pub pick_slot: Option<usize>,
     pub viewport: ListViewport,
-    /// The dispatch control is armed and waiting for a second, deliberate
-    /// press. Sending is irreversible: the parcel leaves the bag at once.
-    pub confirm_send: bool,
     pub last_out_slot: usize,
     pub last_in_slot: usize,
     pub last_inv_row: usize,
@@ -680,7 +677,6 @@ enum Role {
     InvRow(usize),
     InvQty(usize),
     Button(BtnId),
-    ConfirmPrompt,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -884,8 +880,8 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                     });
             });
 
-            // The staging counter and the send confirmation have no observed
-            // reference place yet; they follow the panes.
+            // The staging counter has no observed reference place yet; it
+            // follows the panes.
             let (mut n, bg, bd) = menu_frame();
             n.display = Display::None;
             root.spawn((DeliveryFrame(FrameId::SpinnerBox), n, bg, bd))
@@ -894,7 +890,6 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                         DeliveryText(Role::Spinner(s))
                     });
                 });
-            spawn_row_hidden(root, Role::ConfirmPrompt, 13.0, theme::CURSOR);
         });
 }
 
@@ -1160,11 +1155,6 @@ pub(crate) fn update_delivery_screen(
 
     let outgoing = d.box_no == DeliveryBoxNo::Outgoing;
     let focus = screen.focus;
-    let any_sent = d
-        .slots
-        .iter()
-        .flatten()
-        .any(|s| s.stat == ffxi_proto::map::pbx::stat::SENT);
     let staged_gil: u32 = d
         .slots
         .iter()
@@ -1218,7 +1208,6 @@ pub(crate) fn update_delivery_screen(
             d,
             &screen,
             outgoing,
-            any_sent,
             staged_gil,
             button_art,
             &inv.rows,
@@ -1359,15 +1348,12 @@ pub(crate) fn update_delivery_screen(
     }
 }
 
-/// Dispatch takes a second, deliberate press: the parcels leave the bag the
-/// moment it lands and only the recipient can send them back.
 #[allow(clippy::too_many_arguments)]
 fn text_value(
     role: Role,
     d: &DeliveryBoxState,
     screen: &DeliveryScreenState,
     outgoing: bool,
-    any_sent: bool,
     staged_gil: u32,
     button_art: bool,
     rows: &[InvRow],
@@ -1378,9 +1364,12 @@ fn text_value(
 ) -> (String, Color, bool) {
     match role {
         Role::RecipientLabel => (
-            if any_sent {
-                "Recipient (sent)".to_string()
-            } else if d.slots.iter().flatten().any(|s| s.item_no != 0) {
+            // Sent slots only dim their icon; the label keeps its plain form.
+            if d.slots
+                .iter()
+                .flatten()
+                .any(|s| s.item_no != 0 && s.stat != ffxi_proto::map::pbx::stat::SENT)
+            {
                 "Recipient (preparing)".to_string()
             } else {
                 "Recipient".to_string()
@@ -1457,25 +1446,6 @@ fn text_value(
             None => (String::new(), theme::TEXT, false),
         },
         Role::Button(id) => (id.caption().to_string(), theme::TEXT, !button_art),
-        Role::ConfirmPrompt => {
-            let staged = d
-                .slots
-                .iter()
-                .flatten()
-                .filter(|it| it.stat != ffxi_proto::map::pbx::stat::SENT)
-                .count();
-            if screen.confirm_send && staged > 0 {
-                let name = d.recipient.as_deref().unwrap_or("");
-                let plural = if staged == 1 { "item" } else { "items" };
-                (
-                    format!("Send {staged} {plural} to {name}?"),
-                    theme::CURSOR,
-                    true,
-                )
-            } else {
-                (String::new(), theme::CURSOR, false)
-            }
-        }
     }
 }
 
@@ -1912,7 +1882,6 @@ mod tests {
             &state,
             &DeliveryScreenState::default(),
             false,
-            false,
             0,
             button_art,
             &[],
@@ -2331,7 +2300,6 @@ mod tests {
                 &d,
                 screen,
                 true,
-                false,
                 0,
                 false,
                 &[],
@@ -2348,7 +2316,7 @@ mod tests {
     }
 
     #[test]
-    fn the_label_reads_preparing_while_an_item_is_staged() {
+    fn the_label_reads_preparing_only_while_an_item_is_staged_unsent() {
         let mut d = status_of(
             Some("Shadenative"),
             RecipientStatus::Ok {
@@ -2357,13 +2325,12 @@ mod tests {
         );
         d.slots = vec![None; GRID_SLOTS];
         let screen = DeliveryScreenState::default();
-        let label = |d: &DeliveryBoxState, sent: bool| {
+        let label = |d: &DeliveryBoxState| {
             text_value(
                 Role::RecipientLabel,
                 d,
                 &screen,
                 true,
-                sent,
                 0,
                 false,
                 &[],
@@ -2374,14 +2341,16 @@ mod tests {
             )
             .0
         };
-        assert_eq!(label(&d, false), "Recipient");
+        assert_eq!(label(&d), "Recipient");
         d.slots[0] = Some(DeliverySlot {
             item_no: 9,
             quantity: 1,
             ..Default::default()
         });
-        assert_eq!(label(&d, false), "Recipient (preparing)");
-        assert_eq!(label(&d, true), "Recipient (sent)");
+        assert_eq!(label(&d), "Recipient (preparing)");
+        // A sent slot dims its icon; the label returns to its plain form.
+        d.slots[0].as_mut().unwrap().stat = ffxi_proto::map::pbx::stat::SENT;
+        assert_eq!(label(&d), "Recipient");
     }
 
     /// Dimming follows the Ex tag. A Rare-only item stays bright; an equipped
