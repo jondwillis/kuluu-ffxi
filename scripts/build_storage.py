@@ -299,6 +299,32 @@ def stale_objects(profile):
     return stale, size
 
 
+LEGACY_UNIT = re.compile(r'.+-[0-9a-f]{16}')
+
+
+def newest(paths):
+    return max((path.lstat().st_mtime for path in paths), default=None)
+
+
+def superseded_layout(profile):
+    """Select the pre-1.100 Cargo layout of a profile that last built in the current layout.
+
+    Cargo 1.100 keeps each unit in `build/<package>/<hash>`. It no longer reads `deps`,
+    `.fingerprint`, or `build/<package>-<hash>`, so these stay behind after a toolchain update.
+    An older toolchain that builds into the profile again makes its own layout the newer one.
+    """
+    build = profile / 'build'
+    legacy = profile / '.fingerprint'
+    if build.is_symlink() or legacy.is_symlink() or not build.is_dir() or not legacy.is_dir():
+        return []
+    current = newest(build.glob('*/*/fingerprint'))
+    previous = newest(legacy.iterdir())
+    if current is None or (previous is not None and previous >= current):
+        return []
+    units = [entry for entry in build.iterdir() if LEGACY_UNIT.fullmatch(entry.name)]
+    return [path for path in (legacy, profile / 'deps', *units) if not path.is_symlink() and path.exists()]
+
+
 def ordered(candidates, state):
     def key(entry):
         last = read_json(receipt_path(state, entry['path']), {}).get('last_used')
@@ -354,7 +380,7 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
     protected = protected_paths(config)
     result = {'apply': apply, 'cap_bytes': cap, 'target_bytes': target, 'min_free_bytes': min_free,
               'profiles': [], 'skipped': list(skipped), 'removed_bytes': 0, 'planned_bytes': 0,
-              'stale_object_bytes': 0}
+              'stale_object_bytes': 0, 'superseded_layout_bytes': 0}
     with contextlib.ExitStack() as stack:
         if apply:
             state.mkdir(parents=True, exist_ok=True)
@@ -381,9 +407,22 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
                 if apply and not hygiene.local_filesystem(profile):
                     raise ValueError('Refusing network or unrecognized filesystem')
                 try:
-                    # Cargo reports these units as fresh afterward, so a build lease does not apply.
+                    # Neither step removes anything the profile's latest build reads, so a build lease does not apply.
                     with hygiene.profile_locks(profile, owner):
-                        objects, size = stale_objects(profile)
+                        pieces = [piece for path in superseded_layout(profile)
+                                  for piece in removable(hygiene.contained(path, owner))]
+                        if pieces:
+                            size = allocated_many(pieces)
+                            entry['actions'].append({'kind': 'superseded-layout', 'items': len(pieces), 'bytes': size,
+                                                     'preserves_runtime_libraries_and_symlinks': True})
+                            result['superseded_layout_bytes'] += size
+                            if apply:
+                                for path in pieces:
+                                    hygiene.remove_cache(path, owner)
+                                result['removed_bytes'] += size
+                        objects, _ = stale_objects(profile)
+                        objects = [path for path in objects if not any(path.is_relative_to(piece) for piece in pieces)]
+                        size = sum(path.lstat().st_blocks * 512 for path in objects)
                         if objects:
                             entry['actions'].append({'kind': 'stale-objects', 'items': len(objects), 'bytes': size})
                             result['stale_object_bytes'] += size

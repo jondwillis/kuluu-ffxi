@@ -74,6 +74,11 @@ It also keeps the previous set when the newest one is newer than the unit's othe
 Cargo still reports the unit as fresh. Binaries from an older build of that unit lose line information in backtraces.
 A build lease does not prevent this step. A profile that Cargo has locked is skipped.
 
+Every sweep also deletes the Cargo layout from before 1.100 in a profile whose latest build used the current layout.
+Cargo 1.100 keeps each unit in `build/<package>/<hash>` and no longer reads `deps`, `.fingerprint`, or `build/<package>-<hash>`.
+The fingerprint times of the two layouts establish which one built last, so an older toolchain keeps its own output.
+Runtime libraries and symlinks in the old layout stay. A build lease does not prevent this step.
+
 Auxiliary workspace profiles are considered first, followed by worktree profiles and the main debug profile.
 Within each group, wrapper receipts establish least recent use.
 Profiles without receipts precede recorded profiles, with larger profiles first.

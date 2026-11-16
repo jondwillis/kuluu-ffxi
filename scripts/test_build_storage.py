@@ -102,6 +102,58 @@ class StoragePolicy(unittest.TestCase):
             self.sweep()
         self.assertTrue(all(path.exists() for path in old))
 
+    def current_unit(self, profile, age):
+        unit = profile / 'build/fixture/0123456789abcdef'
+        for name in ('fingerprint/lib-fixture', 'out/libfixture.rlib'):
+            (unit / name).parent.mkdir(parents=True, exist_ok=True)
+            (unit / name).write_bytes(b'x' * 16384)
+        os.utime(unit / 'fingerprint', (time.time() - age, time.time() - age))
+        return unit
+
+    def age_legacy(self, profile, age):
+        for entry in (profile / '.fingerprint').iterdir():
+            os.utime(entry, (time.time() - age, time.time() - age))
+
+    def test_layout_before_cargo_1_100_is_removed_after_a_build_in_the_current_layout(self):
+        self.config = storage.DEFAULTS | {'cap_gib': 1, 'target_gib': 1, 'min_free_gib': 0}
+        profile = self.profile()
+        legacy_unit = profile / 'build/native-0123456789abcdef/out/value'
+        legacy_unit.parent.mkdir(parents=True)
+        legacy_unit.write_bytes(b'x' * 16384)
+        (profile / 'deps/libruntime.dylib').write_text('preserve')
+        (profile / 'app').write_text('preserve')
+        self.age_legacy(profile, 300)
+        unit = self.current_unit(profile, 100)
+        report = self.sweep(False)
+        self.assertEqual([a['kind'] for a in report['profiles'][0]['actions']], ['superseded-layout'])
+        self.assertTrue((profile / '.fingerprint').exists())
+        result = self.sweep()
+        self.assertGreater(result['superseded_layout_bytes'], 0)
+        self.assertFalse((profile / '.fingerprint').exists())
+        self.assertFalse((profile / 'deps/libfixture.rlib').exists())
+        self.assertFalse(legacy_unit.exists())
+        self.assertEqual((profile / 'deps/libruntime.dylib').read_text(), 'preserve')
+        self.assertEqual((profile / 'app').read_text(), 'preserve')
+        self.assertTrue((unit / 'out/libfixture.rlib').exists())
+        self.assertTrue((profile / 'build/fixture/out/value').exists())
+        self.assertTrue((profile / 'incremental/fixture/state').exists())
+
+    def test_legacy_layout_stays_when_it_is_the_newer_one_or_the_only_one(self):
+        self.config = storage.DEFAULTS | {'cap_gib': 1, 'target_gib': 1, 'min_free_gib': 0}
+        only = self.profile('target/only')
+        mixed = self.profile('target/mixed')
+        self.current_unit(mixed, 300)
+        self.age_legacy(mixed, 100)
+        busy = self.profile('target/busy')
+        self.age_legacy(busy, 300)
+        self.current_unit(busy, 100)
+        with hygiene.exclusive(busy / '.cargo-lock'):
+            result = self.sweep()
+        self.assertEqual(result['superseded_layout_bytes'], 0)
+        for profile in (only, mixed, busy):
+            self.assertTrue((profile / 'deps/libfixture.rlib').exists())
+            self.assertTrue((profile / '.fingerprint/fixture/lib.json').exists())
+
     def test_partial_incremental_plan_is_not_counted_again(self):
         profile = self.profile()
         (profile / 'incremental/runtime.so').write_bytes(b'x' * 4096)
