@@ -840,6 +840,30 @@ fn tall_wall_blocks_with_standoff() {
     assert!(x < 2.0 - 0.35 && x > 2.0 - 0.65, "standoff: x={x:.3}");
 }
 
+/// The reference holds still against a flat wall while the key is held: its
+/// position varied by under 0.02 in the head-on trace.
+#[test]
+fn head_on_wall_contact_holds_one_position() {
+    for hz in [30.0, 60.0] {
+        let g = flat_with_wall(2.0, 3.0, NO_SUB_AREA_LINK);
+        let t = walk(
+            &g,
+            &ObstacleSet::default(),
+            (-2.0, 0.0, 0.0),
+            (1.0, 0.0),
+            6.0,
+            hz,
+            RUN,
+        );
+        let held = &t[t.len() / 2..];
+        let xs: Vec<f32> = held.iter().map(|(p, _)| p.0).collect();
+        let (lo, hi) = xs
+            .iter()
+            .fold((f32::MAX, f32::MIN), |(lo, hi), &x| (lo.min(x), hi.max(x)));
+        assert!(hi - lo <= 0.02, "{hz} Hz: x spans {lo:.3}..{hi:.3}");
+    }
+}
+
 #[test]
 fn fence_with_level_ground_behind_blocks() {
     let g = flat_with_wall(2.0, 0.7, NO_SUB_AREA_LINK);
