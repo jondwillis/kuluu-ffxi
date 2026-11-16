@@ -462,6 +462,20 @@ fn party_windows(
     windows
 }
 
+/// The member on a row of the own party's list, counted from zero. Row
+/// zero is the player. Keyboard party targeting uses this so that it
+/// follows the drawn rows, not the server's roster order.
+pub fn own_party_row_member(
+    party: &[kuluu_snapshot::PartyMember],
+    self_id: Option<u32>,
+    row: usize,
+) -> Option<u32> {
+    if row == 0 {
+        return self_id;
+    }
+    party_windows(party, self_id)[0].get(row).map(|m| m.id)
+}
+
 fn hp_value_text(m: &kuluu_snapshot::PartyMember, mode: u8) -> String {
     match mode {
         1 => format!("{}%", m.hp_pct),
@@ -2870,6 +2884,18 @@ mod tests {
             party_no,
             in_mog_house: false,
         }
+    }
+
+    #[test]
+    fn own_party_rows_start_with_the_player_whoever_leads() {
+        let mut leader = member(7, 0);
+        leader.is_party_leader = true;
+        let party = [leader, member(9, 0)];
+        assert_eq!(own_party_row_member(&party, Some(9), 0), Some(9));
+        assert_eq!(own_party_row_member(&party, Some(9), 1), Some(7));
+        assert_eq!(own_party_row_member(&party, Some(9), 2), None);
+        assert_eq!(own_party_row_member(&[], Some(9), 0), Some(9));
+        assert_eq!(own_party_row_member(&[], Some(9), 1), None);
     }
 
     #[test]

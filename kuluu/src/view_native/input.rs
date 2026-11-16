@@ -774,28 +774,25 @@ pub fn handle_input_system(
         }
     }
 
-    let party_slot = if bindings.just_pressed(Action::TargetSelf, keys) {
-        Some(1)
-    } else if bindings.just_pressed(Action::TargetParty2, keys) {
-        Some(2)
-    } else if bindings.just_pressed(Action::TargetParty3, keys) {
-        Some(3)
-    } else if bindings.just_pressed(Action::TargetParty4, keys) {
-        Some(4)
-    } else if bindings.just_pressed(Action::TargetParty5, keys) {
-        Some(5)
-    } else if bindings.just_pressed(Action::TargetParty6, keys) {
-        Some(6)
-    } else {
-        None
-    };
-    if let Some(slot) = party_slot.filter(|_| !target_pinned) {
-        let id = if slot == 1 {
-            state.snapshot.self_char_id
-        } else {
-            state.snapshot.party.get((slot - 1) as usize).map(|p| p.id)
-        };
-        if let Some(id) = id {
+    // The keys follow the rows of the party list: the player, then the
+    // other members as drawn.
+    let party_row = [
+        Action::TargetSelf,
+        Action::TargetParty2,
+        Action::TargetParty3,
+        Action::TargetParty4,
+        Action::TargetParty5,
+        Action::TargetParty6,
+    ]
+    .into_iter()
+    .position(|action| bindings.just_pressed(action, keys));
+    if let Some(row) = party_row.filter(|_| !target_pinned) {
+        let snapshot = &state.snapshot;
+        if let Some(id) = kuluu_render::hud::party_frame::own_party_row_member(
+            &snapshot.party,
+            snapshot.self_char_id,
+            row,
+        ) {
             target.id = Some(id);
         }
     }
