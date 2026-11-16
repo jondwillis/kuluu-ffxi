@@ -601,12 +601,14 @@ fn update_rows(
                 rows.get(start.saturating_add(tag.slot))
             })
             .and_then(|item| live_item(item, &scene.as_ref()?.snapshot));
+        let metadata = item.and_then(|item| {
+            cache.table(&root).and_then(|t| t.lookup(item.item_no))
+        });
         **text = item
             .map(|item| {
-                cache
-                    .table(&root)
-                    .and_then(|t| t.lookup(item.item_no))
-                    .map(|s| s.name)
+                metadata
+                    .as_ref()
+                    .map(|s| s.name.clone())
                     .filter(|name| !name.is_empty())
                     .or_else(|| ffxi_vocab::item_names::lookup(item.item_no).map(str::to_string))
                     .unwrap_or_else(|| format!("Item #{}", item.item_no))
@@ -617,6 +619,10 @@ fn update_rows(
         color.0 = if item.is_some_and(|item| {
             blocked
                 || item.unselectable
+                || dim_locked_safe_furnishing(
+                    item,
+                    metadata.as_ref().is_some_and(|s| s.furnishing.is_some()),
+                )
                 || (tag.pane == StoragePane::Inventory
                     && scene
                         .as_ref()
@@ -669,6 +675,10 @@ fn update_rows(
             Visibility::Hidden
         };
     }
+}
+
+fn dim_locked_safe_furnishing(item: &InventoryItem, is_furnishing: bool) -> bool {
+    item.container == ffxi_proto::map::container::LOC_MOGSAFE && item.locked && is_furnishing
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -874,6 +884,17 @@ mod tests {
             use_delay_end_vana_ts: None,
             ready: None,
         }
+    }
+
+    #[test]
+    fn locked_furnishings_dim_only_in_the_safe() {
+        let mut slot = item();
+        assert!(!dim_locked_safe_furnishing(&slot, true));
+        slot.locked = true;
+        assert!(dim_locked_safe_furnishing(&slot, true));
+        assert!(!dim_locked_safe_furnishing(&slot, false));
+        slot.container = ffxi_proto::map::container::LOC_INVENTORY;
+        assert!(!dim_locked_safe_furnishing(&slot, true));
     }
 
     fn screen() -> ViewHouseScreen {

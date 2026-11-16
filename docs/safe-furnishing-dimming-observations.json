@@ -1,0 +1,26 @@
+{
+  "scope": "Mog Safe furnishing row color in one own-house fixture.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "installed_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "settings": "Baseline; effective FX getters matched; 1280x720; original fonts and empty overrides."
+  },
+  "baseline": {
+    "frame": "artifacts/storage-inside-safe-eq53/reference/safe.png",
+    "fixture": "Surveytwor in own Mog House; Simple Bed and Brass Flowerpot rows dim; Maple Table bright."
+  },
+  "controlled_observation": {
+    "change": "Clear only 0x40 in byte 1 of the Bed server inventory extra while offline.",
+    "frame": "artifacts/storage-inside-safe-eq53/dim-cleared/safe.png",
+    "result": "The Bed row became bright. Unchanged Flowerpot stayed dim and Maple Table stayed bright.",
+    "cleanup": "Exact original Bed row restored under a full-row guard after normal client exit; complete before/after inventory matched. Other login-related table changes were preserved."
+  },
+  "kuluu_receipt": {
+    "baseline": "artifacts/storage-inside-safe-eq53/native/events.jsonl",
+    "changed": "artifacts/storage-inside-safe-eq53/lock-cleared/events.jsonl",
+    "result": "Received Bed locked true became false under the same bit change. Flowerpot stayed true; Maple Table stayed false."
+  },
+  "overlay": "A red mark visible near the first row was already present at the same screen position in the pre-menu world frame. Its source is unqualified.",
+  "limits": "One bit and one Bed fixture were varied. These observations do not establish all lock causes, movement admission, other containers, or original client memory layouts."
+}
