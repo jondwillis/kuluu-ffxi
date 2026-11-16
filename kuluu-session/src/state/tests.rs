@@ -3175,6 +3175,83 @@ fn a_master_index_lasts_until_cleared_or_the_pet_leaves() {
     assert!(s.entity_masters.is_empty());
 }
 
+#[test]
+fn retired_pet_index_does_not_transfer_ownership_to_a_new_entity() {
+    let mut s = SessionState::default();
+    let mut pet = make_test_entity(42, Some("Carbuncle"), EntityKind::Pet);
+    pet.act_index = 0x0111;
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: pet,
+        pos_present: true,
+    });
+    s.apply_event(&AgentEvent::OwnPetSynced {
+        targid: Some(0x0111),
+    });
+    s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0111,
+        master_act_index: Some(0x0400),
+    });
+    assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 42 }));
+    let mut replacement = make_test_entity(43, Some("Forest Hare"), EntityKind::Mob);
+    replacement.act_index = 0x0111;
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: replacement,
+        pos_present: true,
+    });
+    let snapshot = crate::wire_translate::state_to_snapshot(&s);
+    assert_eq!(snapshot.self_pet_targid, None);
+    assert!(snapshot.entity_masters.is_empty());
+    assert_eq!(snapshot.entities[0].id, 43);
+}
+
+#[test]
+fn explicit_pet_master_clear_retires_own_fallback_without_a_master_map_entry() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::OwnPetSynced {
+        targid: Some(0x0111),
+    });
+    let clear = AgentEvent::EntityMasterSet {
+        act_index: 0x0111,
+        master_act_index: None,
+    };
+    assert!(s.apply_event(&clear));
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&s).self_pet_targid,
+        None
+    );
+    assert!(!s.apply_event(&clear));
+}
+
+#[test]
+fn another_pet_retirement_preserves_own_pet_and_unrelated_masters() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::OwnPetSynced {
+        targid: Some(0x0111),
+    });
+    s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0111,
+        master_act_index: Some(0x0400),
+    });
+    let mut other = make_test_entity(42, Some("Forest Hare"), EntityKind::Pet);
+    other.act_index = 0x0112;
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: other,
+        pos_present: true,
+    });
+    s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0112,
+        master_act_index: Some(0x0401),
+    });
+    assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 42 }));
+    assert!(!s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0112,
+        master_act_index: None,
+    }));
+    assert_eq!(s.self_pet_targid, Some(0x0111));
+    assert_eq!(s.entity_masters.len(), 1);
+    assert_eq!(s.entity_masters[&0x0111], 0x0400);
+}
+
 /// After zoning, the pet returns only through a fresh owner sync.
 #[test]
 fn pet_index_returns_with_the_next_owner_sync() {

@@ -1804,6 +1804,15 @@ impl SessionState {
         changed
     }
 
+    fn clear_entity_master(&mut self, act_index: u16) -> bool {
+        let mapped = self.entity_masters.remove(&act_index).is_some();
+        let own_pet = self.self_pet_targid == Some(act_index);
+        if own_pet {
+            self.self_pet_targid = None;
+        }
+        mapped || own_pet
+    }
+
     fn clear_spell_recasts(&mut self) -> bool {
         // Keep the epoch floor after clear, including same-zone replacement and self removal.
         self.spell_recast_version.1 = u64::MAX;
@@ -2252,8 +2261,13 @@ impl SessionState {
                     self.clear_self_effect_receipt();
                     self.clear_spell_recasts();
                 }
-                if let Some(gone) = self.entities.iter().find(|e| e.id == *id) {
-                    self.entity_masters.remove(&gone.act_index);
+                if let Some(act_index) = self
+                    .entities
+                    .iter()
+                    .find(|e| e.id == *id)
+                    .map(|e| e.act_index)
+                {
+                    self.clear_entity_master(act_index);
                 }
                 let before = self.entities.len();
                 self.entities.retain(|e| e.id != *id);
@@ -2274,7 +2288,7 @@ impl SessionState {
                 master_act_index,
             } => match master_act_index {
                 Some(master) => self.entity_masters.insert(*act_index, *master) != Some(*master),
-                None => self.entity_masters.remove(act_index).is_some(),
+                None => self.clear_entity_master(*act_index),
             },
             AgentEvent::OwnPetSynced { targid } => {
                 let changed = self.self_pet_targid != *targid;
