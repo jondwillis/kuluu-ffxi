@@ -396,8 +396,10 @@ Differences and limits:
   window shows every line without a Log > Chat row when any For Self, For
   Others or System row is ON for it.
 - A routing change also redraws the window. Only the Log > Default reset
-  was observed to do that. Leaving two windows does not redraw; that case
-  was not observed.
+  was observed to do that.
+- Every Multi-window switch redraws the windows. The reference frames show
+  them drawn at once after Vertical, Horizontal and OFF; the row count was
+  measured for Vertical only.
 - At full Window Width the window keeps the stack width the HUD grid gives
   it. Lower levels take the observed share of the screen width.
 - Window Type and Window Effect are stored only.

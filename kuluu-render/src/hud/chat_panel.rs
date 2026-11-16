@@ -153,16 +153,15 @@ impl ChatPanelDecay {
     /// Takes the panel's current view. A change of the window's settings or
     /// route redraws it at its maximum and restarts the timer, as the
     /// reference does for any value change on a Window page. Switching
-    /// Reactive ON therefore starts the shrink. Entering a two-window layout
-    /// redraws both windows, as selecting Vertical did. Other layout changes
-    /// were not observed and do not redraw.
+    /// Reactive ON therefore starts the shrink. A Multi-window switch
+    /// redraws the windows too: the reference showed them at once after
+    /// Vertical, Horizontal and OFF.
     pub fn view(&mut self, view: PanelView, cap: usize, now: f32) {
         self.window = view.settings;
         let changed = self.seen_view.is_some_and(|seen| {
-            let same_split = seen.route.is_some() == view.route.is_some();
-            let edited = same_split && seen.window == view.window && seen != view;
-            let split = seen.route.is_none() && view.route.is_some();
-            edited || split
+            let switched = seen.multi_window != view.multi_window;
+            let edited = seen.window == view.window && seen != view;
+            switched || edited
         });
         self.seen_view = Some(view);
         if changed {

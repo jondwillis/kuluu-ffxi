@@ -22,7 +22,35 @@ fn view(settings: LogWindowSettings) -> PanelView {
         window: Some(LogWindow::One),
         settings,
         route: None,
+        multi_window: MultiWindow::Off,
     }
+}
+
+#[test]
+fn every_multi_window_switch_redraws_the_window() {
+    let window = LogWindowSettings::default();
+    let rows = cap(window);
+    let mut decay = decay_for(window);
+    assert_eq!(decay.shown_rows, 0);
+    let mut now = 1.0;
+    for multi_window in [
+        MultiWindow::Vertical,
+        MultiWindow::Horizontal,
+        MultiWindow::Off,
+    ] {
+        decay.shown_rows = 0;
+        decay.view(
+            PanelView {
+                multi_window,
+                ..view(window)
+            },
+            rows,
+            now,
+        );
+        assert_eq!(decay.shown_rows, rows, "{multi_window:?}");
+        now += 1.0;
+    }
+    assert_eq!(MultiWindow::of(ChatLayout::Tabbed), MultiWindow::Off);
 }
 
 /// The row cap when the screen has room: Maximum lines.
@@ -143,23 +171,25 @@ fn a_settings_change_redraws_at_maximum_and_restarts_the_timer() {
 }
 
 #[test]
-fn entering_two_windows_redraws_both_and_leaving_does_not() {
+fn each_layout_switch_redraws_both_panels() {
     let one = ChatLogSettings::default();
     for kind in [ChatKind::Battle, ChatKind::Social] {
         let mut decay = ChatPanelDecay::default();
         decay.view(one.panel_view(kind, ChatLayout::Unified), 10, 0.0);
         run(&mut decay, 10, 0.0, 1.0);
         assert_eq!(decay.shown_rows, 0);
-        decay.view(one.panel_view(kind, ChatLayout::Vertical), 10, 1.0);
-        assert_eq!(decay.shown_rows, 10, "{kind:?} redrawn on Vertical");
-        decay.view(one.panel_view(kind, ChatLayout::SideBySide), 10, 1.5);
-        run(&mut decay, 10, 1.5, 60.0);
-        assert_eq!(decay.shown_rows, 0);
-        decay.view(one.panel_view(kind, ChatLayout::Unified), 10, 60.0);
-        assert_eq!(
-            decay.shown_rows, 0,
-            "{kind:?}: OFF was not observed to redraw"
-        );
+        let mut now = 1.0;
+        for layout in [
+            ChatLayout::Vertical,
+            ChatLayout::SideBySide,
+            ChatLayout::Unified,
+        ] {
+            decay.view(one.panel_view(kind, layout), 10, now);
+            assert_eq!(decay.shown_rows, 10, "{kind:?} redrawn on {layout:?}");
+            run(&mut decay, 10, now, now + 60.0);
+            assert_eq!(decay.shown_rows, 0);
+            now += 60.0;
+        }
     }
 }
 

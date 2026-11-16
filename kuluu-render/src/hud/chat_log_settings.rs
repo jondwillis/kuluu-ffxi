@@ -205,6 +205,28 @@ pub struct PanelView {
     pub settings: LogWindowSettings,
     /// `None` where the panel does not route by window.
     pub route: Option<LogRoute>,
+    /// Whether the log shows as one window, stacked or side by side.
+    pub multi_window: MultiWindow,
+}
+
+/// The Multi-window state a panel draws under.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum MultiWindow {
+    #[default]
+    Off,
+    Vertical,
+    Horizontal,
+}
+
+impl MultiWindow {
+    /// Kuluu's Tabbed layout counts as one window.
+    pub fn of(layout: ChatLayout) -> Self {
+        match layout {
+            ChatLayout::Vertical => Self::Vertical,
+            ChatLayout::SideBySide => Self::Horizontal,
+            ChatLayout::Unified | ChatLayout::Tabbed => Self::Off,
+        }
+    }
 }
 
 impl ChatLogSettings {
@@ -233,6 +255,7 @@ impl ChatLogSettings {
             route: window
                 .filter(|_| is_multi_window(layout))
                 .map(|w| *self.route(w)),
+            multi_window: MultiWindow::of(layout),
         }
     }
 
