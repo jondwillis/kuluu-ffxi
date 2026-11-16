@@ -11273,7 +11273,8 @@
    "scenario": "No client operator lines in the baseline chat log during events",
    "status": "different",
    "bead": "kuluu-next-t6c4.1",
-   "evidence": "pairs/fy-b.png",
+   "evidence": "artifacts/parity-survey-20261111/pairs/fy-b.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints the operator line 'auto-released pinned event after 10s grace ...' in the chat log; the reference prints no client line."
   },
@@ -11513,7 +11514,8 @@
    "scenario": "Escape cancels a sub-target pick and leaves no target",
    "status": "matched",
    "bead": "",
-   "evidence": "pairs/sn-sheet.png"
+   "evidence": "artifacts/parity-survey-20261111/pairs/sn-sheet.png",
+   "identity": "november"
   },
   {
    "family": "status",
