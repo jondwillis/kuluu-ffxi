@@ -318,6 +318,9 @@ pub struct SliderSpec {
     /// The level as a number at the right end of the label line, as on the
     /// Windows line-count sliders.
     pub value_text: bool,
+    /// A name for each level, drawn after the Max mark, as the Background
+    /// Aspect Ratio slider shows "(16:9)". Its length is `max + 1`.
+    pub level_labels: Option<&'static [&'static str]>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -696,6 +699,20 @@ mod tests {
                 "Macro Palette Position",
             ]
         );
+        let aspect = ConfigKey::new("background_aspect_ratio");
+        let ConfigControl::Slider(slider) = ConfigPageId::Misc2
+            .page()
+            .fields()
+            .find(|field| field.key == aspect)
+            .unwrap()
+            .control
+        else {
+            panic!("Background Aspect Ratio is a slider");
+        };
+        let ratios = slider.level_labels.expect("each level has a name");
+        assert_eq!(ratios.len(), usize::from(slider.max) + 1);
+        assert_eq!(ratios[usize::from(slider.initial)], "(16:9)");
+        assert_eq!((ratios[0], ratios[5]), ("(4:3)", "(5:4)"));
         assert_eq!(
             labels(ConfigPageId::MouseCam),
             [

@@ -13,6 +13,7 @@ const fn volume(key: ConfigKey, label: &'static str, help: u16) -> ConfigField {
             end_marks: true,
             label_tint: None,
             value_text: false,
+            level_labels: None,
         }),
     }
 }
@@ -31,6 +32,7 @@ const fn gamma(key: ConfigKey, label: &'static str, tint: LabelTint, help: u16) 
             end_marks: false,
             label_tint: Some(tint),
             value_text: false,
+            level_labels: None,
         }),
     }
 }

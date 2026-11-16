@@ -13,6 +13,7 @@ Observable specification for the original Config pages that Kuluu draws through
 | Gameplay consumers | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-15 |
 | Misc. to Misc. 4 | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-15 |
 | Mouse/Cam., Global | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Surveyref, West Ronfaure, 2026-11-15 |
+| Background Aspect Ratio levels | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-16 |
 | Font Colors groups, colour editor, Default rows, Log lists, Windows slider scales | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-16 |
 | Chat log consumers | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-15 and 2026-11-16 |
 | Field enumeration | feca21f0 | 30261006_0 | baseline | `docs/feature-census-october-config-controls.json` |
@@ -143,7 +144,7 @@ rows, where ON is 1.
 | Footstep Effects | heading | ON / OFF | ON | 207 / 208 |
 | Animation Frame Rate | heading | slider, Min/Max | full | 209 |
 | Keyboard Size | heading | Full / Compact 1 / Compact 2 | Compact 2 | 145 / 146 / 686 |
-| Background Aspect Ratio | heading | slider, Min/Max, value text "(16:9)" | about 60% | 212 |
+| Background Aspect Ratio | heading | slider, Min/Max, six levels with value text (4:3), (15:9), (15:10), (16:9), (16:10), (5:4) | (16:9) | 212 |
 | Key Assignment | heading | Movement / Commands / Default buttons | none | 151 / 152 / 153 |
 | Macro Palette Size | heading | Full / Compact | Full | 687 / 687 |
 | Macro Palette Position | heading | Dynamic / Static | Dynamic | 688 / 689 |
@@ -416,7 +417,6 @@ Differences and limits:
   `/autotarget` sends.
 - Whether a Config field and the slash command for the same switch, such as
   Timer Display and `/statustimers`, share one state.
-- The Background Aspect Ratio value text at other levels.
 - Enter on the greyed Software Keyboard Compact option.
 - Submenu categories: Enter on a grabbed colour bar; the stored colour
   levels behind the bar lengths; the Log list cursor on reopen; the full

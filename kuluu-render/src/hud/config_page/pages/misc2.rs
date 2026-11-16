@@ -28,11 +28,20 @@ pub static MISC_2: ConfigPage = ConfigPage {
                 2
             ),
         ),
-        // The reference opened at about 60% fill.
+        // Six levels; the reference opened on "(16:9)".
         headed!(
             "background_aspect_ratio",
             "Background Aspect Ratio",
-            slider(212, 60)
+            ConfigControl::Slider(SliderSpec {
+                min: 0,
+                max: 5,
+                initial: 3,
+                help: HelpEntry(212),
+                end_marks: true,
+                label_tint: None,
+                value_text: false,
+                level_labels: Some(&["(4:3)", "(15:9)", "(15:10)", "(16:9)", "(16:10)", "(5:4)"]),
+            })
         ),
         headed!(
             "key_assignment",

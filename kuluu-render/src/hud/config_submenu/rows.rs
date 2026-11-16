@@ -86,6 +86,7 @@ const fn color_field(key: &'static str, label: &'static str, initial: u16) -> Co
             end_marks: false,
             label_tint: None,
             value_text: false,
+            level_labels: None,
         }),
     )
 }

@@ -574,6 +574,7 @@ const fn slider(
         end_marks: true,
         label_tint: None,
         value_text,
+        level_labels: None,
     })
 }
 
