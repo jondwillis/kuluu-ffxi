@@ -11614,12 +11614,11 @@
    "reason": "Ctrl+2 sends the macro line to the party channel and prints the no-party-members reply in both clients; Ctrl+3 sends a say line in both. Token text differs, scored in its own row."
   },
   {
-   "family": "macros",
    "scenario": "Macro execution: Alt+number runs the macro and its command line",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Alt+number not run)",
-   "reason": "Neither character has a macro stored in the Alt row (the reference Alt row is empty); Alt+number execution was not exercised. Needs an Alt macro staged in both clients (editor fixture); the Alt palette display is matched in the held-key row."
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 1; r1/ax2.png, n1/ax2.png, pairs/m5.png)",
+   "family": "macros"
   },
   {
    "family": "macros",
@@ -11763,20 +11762,21 @@
    "reason": "Text 'Surveysixr bows.' and 'Surveysixr cheers!' identical in Kuluu; a bent bow pose is drawn in both clients (bw-sheet.png)."
   },
   {
-   "family": "communication",
    "scenario": "Emote motions for the remaining gestures of the 48",
    "status": "unverified",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "artifacts/parity-survey-61fc/g6/emo-sheet.png",
-   "reason": "Sampled 8 gestures (bow, wave, laugh, cheer, clap, dance, shocked, cry) with 2-frame bursts in both clients (r6/em-*.png, n3/em-*.png). Both characters stood at the same spot seen from behind, so the two figures overlap and most poses are hidden; only the reference wave and cheer show a raised arm. The other 40 gestures are unsampled. Unblock: stand the characters 4 yalms apart facing the camera, send each gesture with a 3 s burst per client, and add an animation id probe."
+   "reason": "Twelve more gestures sent to both characters (salute point shrug sigh think joy panic no yes psych kneel poke, 3-4 frame bursts). Kuluu own-view bursts show the poses (salute and poke arm motion, emo-sheet4.png); the reference camera frames show the other character, not the emoting one, so no paired pose could be compared. Unblock: in the reference turn the camera onto the emoting character (control-port target plus lock-on) and frame both clients on the same actor.",
+   "evidence": "artifacts/parity-survey-61fc/g9/emo-sheet4.png",
+   "family": "communication"
   },
   {
-   "family": "communication",
    "scenario": "Linkshell: create a linkshell from the NPC-bought item through to first equip",
-   "status": "unverified",
+   "status": "missing",
    "bead": "kuluu-next-mwmc.3",
-   "evidence": "artifacts/parity-survey-61fc/g6/r6/lk6.png",
-   "reason": "Reference: !additem 512 gives Obtained: New linkshell.; Items > New Linkshell (card Unopened.) > Use again produced no window, line or state change (r6/lk6.png), repeating the earlier g1 result. The server creates the shell from a client name-entry packet (0x0C4 linkshell active with a name); the reference name-entry dialog did not open from the menu route tried. Unblock: find the client route that sends the 0x0C4 request with a name (possibly equip from the Linkshell menu rather than Items > Use) or send the packet from a harness."
+   "reason_class": "needs-fix",
+   "reason": "Reference names a New Linkshell through Linkshell > item > Name Link. form and equips it with Set as No.1; Kuluu root Linkshell row is dim.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 8; r1/lk9c.png lk11c.png lk1213.png)",
+   "family": "communication"
   },
   {
    "family": "communication",
@@ -11828,12 +11828,20 @@
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-23); ref2/ri1.png-ri4.png; nat2/ch2.png ch4.png"
   },
   {
-   "family": "macros",
    "scenario": "Macro editor: button Options Delete and the line Options Copy Line/Paste Line/Delete Line",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Not re-run in this pass; earlier worker reference Delete left the slot unchanged and line options were not driven. Unblock: macro editor focus order trial with key events Ctrl+direction and Options key in both clients."
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 3; r1/e8c.png e10c.png d4c.png, n2/k34.png)",
+   "family": "macros"
+  },
+  {
+   "scenario": "Macro editor: the sixth line of a macro is kept when committed",
+   "status": "different",
+   "bead": "kuluu-next-zdd.66",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps text typed on the sixth line; Kuluu drops it on commit.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 3; r1/r6dc.png, n2/k1314.png)",
+   "family": "macros"
   },
   {
    "family": "macros",
@@ -11853,12 +11861,13 @@
    "reason": "Reference prints 'Surveysixr : Help! I'm being chased by Surveysixn at: (M-5)!'; Kuluu sends the tokens literally. Bead kuluu-next-1yjl.28."
   },
   {
-   "family": "macros",
    "scenario": "Macro lines: <st> and <stpc> open a sub-target pick",
-   "status": "unverified",
-   "bead": "kuluu-next-zdd.20",
-   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (token substitution); r1/sq3.png sq4.png",
-   "reason": "Reference typed and chat-action '/wave <st>' showed no sub-target prompt and no emote in this trial (chat_input kept the text), so the pick behaviour was not observed. Needs a macro line with <st> in the reference editor and a prompt-capable command such as a spell; tracked as an unobserved branch in kuluu-next-zdd.20."
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.28",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens a sub-target pick on Enter and confirms with a second Enter; Kuluu sends the literal <st>/<stpc> token and prints a command error.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 2; r1/st3.png, pairs/st1.png)",
+   "family": "macros"
   },
   {
    "family": "macros",
@@ -12098,12 +12107,20 @@
    "reason": "Click on the Equipment row opened Equipment in both clients (same title, help, grid and list); clicks on buttons and the Commands list in sub-pages were not tried."
   },
   {
-   "family": "input",
-   "scenario": "Mouse: click on menu buttons and sub-page lists (not tried)",
-   "status": "unverified",
+   "scenario": "Mouse: left click on menu buttons and list rows",
+   "status": "matched",
    "bead": "kuluu-next-lg9",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Not run in this pass; pointer events per artifacts/parity-survey-61fc/w7/notes.md. Unblock: send SDL mouse events to both clients over each menu button and sub-page list."
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 4; pairs/mc1.png mc2.png)",
+   "family": "input"
+  },
+  {
+   "scenario": "Mouse: right click cancels one menu level",
+   "status": "different",
+   "bead": "kuluu-next-lg9.15",
+   "reason_class": "needs-fix",
+   "reason": "Reference cancels the item side menu on right click; Kuluu keeps it open.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 4; pairs/mc3.png, n2/mc4c.png)",
+   "family": "input"
   },
   {
    "family": "menus-level-2",
@@ -12476,12 +12493,12 @@
    "reason": "Same text in both."
   },
   {
-   "family": "combat",
    "scenario": "Shield block and guard presentation",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.19",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Second attempt: Mandraguard (shield size 1) equipped as Sub, SHIELD skill 300, SHIELDBLOCKRATE 100, godmode off, a Lv1 hare attacking both clients for 40 s: only hit and miss lines in either client (r6 chat_log, n3 events), no block line. The block roll on this LSB build needs a condition not found (shield skill job gate or attacker facing). Guard (MNK GUARD_PERCENT) not re-run. Unblock: read the server battleutils block and guard preconditions in the map container and stage them."
+   "reason": "No block line in 60 s in either client even with PLD99, Mandraguard sub, SHIELD skill 300, SHIELDBLOCKRATE 100. Server preconditions (scripts/combat/physical_utilities.lua canBlock) need the defender facing the attacker, a shield rank above 0 (SMN has none, hence earlier trials) and a shield in the Sub slot; the engaged characters logged Unable to see the hare (not facing). Needs a facing-controlled fixture: place the mob in front of a stationary character with a known heading.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 7; pairs/bl1.png)",
+   "family": "combat"
   },
   {
    "family": "combat",
@@ -12531,12 +12548,19 @@
    "evidence": "artifacts/parity-survey-61fc/g6/notes.md"
   },
   {
-   "family": "equipment",
-   "scenario": "Style held through an equipment change (observer view)",
+   "scenario": "Style held through an equipment change: Kuluu wearer seen by the reference observer",
+   "status": "matched",
+   "bead": "kuluu-next-2td1",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 6; pairs/sk.png)",
+   "family": "equipment"
+  },
+  {
+   "scenario": "Style held through an equipment change: reference wearer seen by the Kuluu observer",
    "status": "unverified",
    "bead": "kuluu-next-2td1",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Both own views stay unchanged after Equipment menu > Body > Hume Tunic with style lock on (r5/le3r.png, n2/le4.png); the observer view needs a second camera on the other character and was not framed in this pass. Unblock: stand the characters 3 yalms apart facing each other, then repeat."
+   "reason": "Reference lock on plus GM equipItem was driven but the Kuluu camera did not frame the reference character after the observer refresh (pairs/sl.png); needs a Kuluu camera turn toward the wearer (Kuluu has no camera readout) and a fresh paired run.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 6; pairs/sl.png)",
+   "family": "equipment"
   },
   {
    "family": "equipment",
@@ -12599,12 +12623,12 @@
    "reason": "Reference leader (Lv99) with a Lv30 party member: Party menu last row Level Sync opens a member list with help \"Please select the player to whom you would like to synchronize your level.\" (r6/ls2.png). Kuluu prints [menu] Level Sync not implemented (g2 ls2.png) and has no window."
   },
   {
-   "family": "party",
    "scenario": "Level Sync: designate and remove with confirmation prompts",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.26.1",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Both member rows were drawn dim in the reference list and Enter on the first row (the Lv30 member) did nothing (r6/ls3.png), so the confirmation prompt was not reached: likely a requirement on this server (Master level or synced-level conditions) that was not identified. Unblock: read the server Level Sync requirements (leader level or master level checks) and stage them, then repeat."
+   "reason": "Party of two formed (leader Surveythrr, member WAR30, same zone, Party menu shows Level Sync enabled); the Level Sync list opens with the prompt text but both rows are dim with blank job/level brackets, so no designate or confirmation prompt can be reached. Cause not identified (member job/level data missing in the reference party record on this server); server source is not in the map container (binary only).",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 5; r1/ls13c.png)",
+   "family": "party"
   },
   {
    "family": "party",
@@ -13405,6 +13429,38 @@
    "bead": "kuluu-next-7m8.25",
    "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
    "reason": "No skip route found in the reference by worker g4 (Escape on a waiting line does nothing in either client); worker g6 did not research further. Needs a search of the reference for how a skip is requested and whether this LSB build flags any event as skippable."
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk through another player",
+   "status": "matched",
+   "bead": "kuluu-next-qsxo",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mv-a2.json mv-a3.json mv-a4.json mv-a5.json mv-b1.json mv-b2.json)"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk through a town NPC",
+   "status": "different",
+   "bead": "kuluu-next-qsxo",
+   "reason_class": "needs-fix",
+   "reason": "Reference blocks the walking character at a town NPC (stops about 0.6 yd short, 2 of 2 runs); this Kuluu build walks through it.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mv-n1.json mv-n3.json reference, mv-n2.json Kuluu)"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk through an idle monster",
+   "status": "unverified",
+   "bead": "kuluu-next-qsxo",
+   "reason": "Monsters drift after !mobhere and ignore setSpeed(0), so no trial placed one exactly on the walking line; needs a stationary monster fixture (see Bead comment).",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mm-c4.json)"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk through the engaged monster",
+   "status": "unverified",
+   "bead": "kuluu-next-qsxo",
+   "reason": "Not run: needs the stationary monster fixture first (see Bead comment).",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement)"
   }
  ]
 }
