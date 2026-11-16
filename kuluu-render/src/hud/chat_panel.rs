@@ -19,6 +19,9 @@ use crate::input_mode::{InputMode, PassiveCursorFocus};
 use crate::mouse::MousePointer;
 use crate::snapshot::{rendered_chat, SceneState};
 
+/// The log's layer: one under the right-column panels.
+pub const CHAT_LOG_Z: i32 = super::style::WINDOW_Z - 2;
+
 pub const VISIBLE_ROWS: usize = 12;
 
 /// Rows shown when the focused log is expanded to the full-screen window
@@ -515,8 +518,10 @@ pub fn spawn_chat_panels_as_children(p: &mut ChildSpawnerCommands) {
         ChatPanelGroup,
         ChatArea::default(),
         // Above the full-screen map, below windows: the reference draws its
-        // chat log over the map.
-        GlobalZIndex(super::style::WINDOW_Z - 1),
+        // chat log over the map. Below the target and party panels too: a
+        // second log window that runs into the right column passes under
+        // them in the reference.
+        GlobalZIndex(CHAT_LOG_Z),
         Node {
             width: Val::Percent(100.0),
             flex_direction: FlexDirection::Column,
