@@ -77,7 +77,8 @@ A claim, priority, or ready status does not satisfy the evidence prerequisite.
 Implement from the recorded observable specification, not by transcribing recomp output or disassembly. See the source rules in `AGENTS.md`.
 Record host-only boundaries explicitly instead of inventing reference equivalents.
 
-Before closing reference-fidelity acceptance, apply [paired verification](../verify/SKILL.md#compare-against-the-observed-specification).
+Before scoring a scorecard row as matched, apply [paired verification](../verify/SKILL.md#compare-against-the-observed-specification).
+Closing an implementation Bead needs its tests and a Kuluu check against the recorded reference observation, not a new reference trial.
 Close proven Kuluu corrections using their Kuluu acceptance checks, without claiming unverified reference fidelity.
 Keep unmet behavior acceptance open, with the specific blocker and evidence scope.
 Do not close behavior work solely because its refactor, unit tests, or composition checks pass.

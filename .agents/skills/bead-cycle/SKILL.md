@@ -8,7 +8,7 @@ description: Run the Kuluu fidelity loop on Beads in `survey` or `implement` mod
 Two roles share one backlog. Each session runs one mode:
 
 - `survey`: observe both clients, research FFXI features, and write implementation-ready Beads. Do not edit client source.
-- `implement`: take ready Beads, implement them, verify them in both clients, commit, and close them.
+- `implement`: take ready Beads, implement them, verify them against the recorded reference observation, commit, and close them.
 
 The [handoff contract](#handoff-contract) connects the two modes. Survey writes to it; implement checks against it.
 The fidelity target and the way-forward rules are in `AGENTS.md`. Apply them in both modes.
@@ -95,6 +95,8 @@ Harness messaging tools can supplement this. They are not visible to other harne
 - Use the reference source, binary research, and web research for FFXI features. Record provenance for each claim.
 - Re-verify rows that are unverified or contentious. Prefer a decided state over a carried-over doubt.
 - For each difference, record the reason class: `needs-fix`, `intentional`, or `undecided`, with the reasoning.
+- Give an `intentional` row an intent: `remaster-presentation`, `port-addition`, or `reference-defect`. State what makes it deliberate.
+- Score a presentation difference inside the 0.9:1 tolerance as matched. State the question for the user on an `undecided` row.
 - Write the architecture into `design`: plugin boundary, semantic contracts, ordering, profile, and layout units.
 - Group findings under epics so the implementer can work related Beads back to back.
 
@@ -103,9 +105,25 @@ Harness messaging tools can supplement this. They are not visible to other harne
 1. Confirm the Bead meets the handoff contract. If it does not, fill the gap yourself when evidence allows. Otherwise create a `survey-request`.
 2. Implement through Bevy Plugins, as [client-plugins](../client-plugins/SKILL.md) describes.
 3. Restructure code the change touches when it improves clarity, performance, or fidelity. Preserve other sessions' work.
-4. Verify with [verify](../verify/SKILL.md): targeted tests, rendered output, and paired trials for fidelity acceptance.
+4. Verify with [verify](../verify/SKILL.md): targeted tests, and Kuluu rendered output against the Bead's recorded reference observation.
 5. Review your own comments against `docs/comment-policy.md`. Commit locally with only your files.
-6. Close the Bead with the evidence scope. Keep unverified acceptance open.
+6. Close the Bead with the evidence scope. Leave its scorecard rows as they are; the [re-trial pass](#re-trial-pass) scores them.
+
+Do not launch the reference to close a Bead when its recorded observation covers the scenario.
+Launch it when the observation is missing, stale against the pin, or too thin to implement from.
+
+## Re-trial pass
+
+Closing a Bead does not change a scorecard row. A row moves to matched only after a paired comparison.
+Run `python3 scripts/parity_scorecard.py --check-beads`. It prints the rows whose owning Bead is closed, grouped by family.
+Take one family at a time. One fixture and one Kuluu launch can cover every queued row in that family.
+
+1. Capture each queued scenario in Kuluu on the baseline profile.
+2. Compare it with the row's stored reference evidence. Check that the reference pin, game, settings, and scenario still apply.
+3. Launch the reference only when the stored evidence does not apply, or the row depends on timing, motion, audio, or packet order.
+4. Score the row. For a row that still differs, record what differs and reopen its Bead or create a follow-up Bead.
+
+Either mode can run this pass. Run it when a family has several queued rows, or once a day.
 
 ## Handoff contract
 
@@ -114,7 +132,7 @@ A Bead is ready to implement when it records:
 - Observed reference baseline, with evidence identity, settings, and scenario.
 - Reason class and intended enhancements, if any.
 - Architecture in `design`: current owner, target plugin, contracts, system ordering, cleanup, and profile selection.
-- Acceptance checks, including the paired scenario that will close fidelity acceptance.
+- Acceptance checks for closure, and the paired scenario that the re-trial pass will use to score the row.
 - Parent epic and dependencies.
 
 ## Subagents

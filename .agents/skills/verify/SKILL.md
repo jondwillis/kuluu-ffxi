@@ -111,7 +111,12 @@ Confirm the reference used the baseline profile and recorded effective enhanceme
 The port's Config > Advanced additions and replacement fonts are not automatically faithful retail behavior.
 Revalidate appearance/timing evidence with unknown or enhanced settings before making the Kuluu baseline match it.
 
-Replay the affected scenarios in the reference and Kuluu clients with matched prerequisites, inputs, and settings.
+Two events use these checks. Closing an implementation Bead needs the Kuluu half only.
+Scoring a scorecard row as matched needs both halves; see the [re-trial pass](../bead-cycle/SKILL.md#re-trial-pass).
+Reuse a stored reference half when its reference pin, game, settings, and scenario still apply. The reference does not change under one pin.
+Capture a new reference half when stored evidence does not apply, and for timing, motion, audio, and packet order.
+
+Replay the affected scenarios in Kuluu, and in the reference when a new half is needed, with matched prerequisites, inputs, and settings.
 Coordinate account ownership before either login; sequential trials can reuse one released account.
 Record both build identities and compare resulting state, visible output, timing, and packets where relevant.
 For visible changes, inspect matched frames or crops at controlled viewport, DPI, UI scale, font, and skin settings.
@@ -124,8 +129,9 @@ Image similarity cannot excuse overlapping text, clipped values, unreadable outp
 Use the feature's predefined tolerance; do not claim numerical fidelity without a defined and measured method.
 Headless tests and composition checks supplement paired observations; they do not replace them.
 
-If a required comparison is blocked, record its cause and leave that behavior acceptance open.
-Do not close affected behavior work as verified while required reference comparisons remain failed or unverified.
+If a required comparison is blocked, record its cause and leave the scorecard row unmatched.
+Close the implementation Bead when its tests pass and Kuluu agrees with the recorded reference observation.
+State in the close reason that the rows await the re-trial pass. Do not report them as matched.
 Host-only capabilities use their specified contracts and unaffected-baseline checks instead of inventing a reference equivalent.
 Report the evidence scope and remaining gaps explicitly; do not turn a partial match into a whole-client parity claim.
 
