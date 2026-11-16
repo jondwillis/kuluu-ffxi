@@ -103,7 +103,6 @@
   "limits": [
     "The reference state.target adapter returned an invalid index; rendered selection identifies these headers.",
     "Loaded-entity lists establish nearby identities separately from target selection.",
-    "Kuluu rendered acceptance is still pending.",
     "No scorecard row is changed by these observations."
   ],
   "evidence_root": "artifacts/pet-owner-e2ce/ref1",
@@ -161,5 +160,6 @@
       "result": "After successful Charm, 0x00E General+position updates carry ownership. Following position-only updates zero those omitted flag bytes without ending pet ownership.",
       "implementation": "Preserve known pet classification until a General update revokes ownership or the entity despawns."
     }
-  }
+  },
+  "kuluu_acceptance": "docs/pet-target-owner-acceptance.json"
 }

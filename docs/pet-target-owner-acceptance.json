@@ -1,0 +1,263 @@
+{
+  "bead": "kuluu-next-f6s0.22.3.2",
+  "candidate": {
+    "executable": "/Users/jon/src/kuluu/target/idx-jw/debug/kuluu",
+    "sha256": "8fc67e7ca13aa36ec7eb889b93e3112ff2e437ac5d124d8dfbb03a3dbd406397",
+    "source_manifest": "artifacts/menu-e2ce/frozen-source-final.json",
+    "source_manifest_sha256": "e20cffa8d64a9c89982cde8ac68c167388833467a171130c02a6878bb23d13a1",
+    "cargo_digest": "b1bb27d7e1adc6db0184fc059010c5986953ef2ddbd6750bb944b6d25624d060",
+    "features": [
+      "native-window",
+      "relay"
+    ],
+    "build_exit": 0,
+    "warning": "Linker compact unwind table exceeds16MB.",
+    "runtime_lease_owner": "implement-e2ce",
+    "target_frozen": true
+  },
+  "runtime_identity": {
+    "pid": 23529,
+    "driver_pid": 23495,
+    "exe": "/Users/jon/src/kuluu/target/idx-jw/debug/kuluu",
+    "binary_sha256": "8fc67e7ca13aa36ec7eb889b93e3112ff2e437ac5d124d8dfbb03a3dbd406397",
+    "source_commit": "bdbaa31d+e20cffa8d64a9c89982cde8ac68c167388833467a171130c02a6878bb23d13a1",
+    "account_id": 1013,
+    "character_id": 16,
+    "key_drive_port": 9651,
+    "agent_socket": "/tmp/pet-e2ce.sock",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "graphics_profile": "minimal-ui",
+    "menu_profile": "baseline",
+    "window": [
+      1280,
+      720
+    ],
+    "muted": true,
+    "stage": {}
+  },
+  "reference_spec": "docs/pet-target-owner-observations.json",
+  "reference_supplement": "artifacts/pet-owner-e2ce/ref4/supplemental-observations.json",
+  "scope": "Selected owner lines, active pet nameplate style, and ownership cleanup. No animation or frame-timing parity claim.",
+  "viewport": {
+    "logical": [
+      1280,
+      720
+    ],
+    "kuluu_capture": [
+      2560,
+      1440
+    ],
+    "reference_capture": [
+      1280,
+      720
+    ],
+    "comparison": "Compare order, grouping, emphasis, and rough proportion at the same logical viewport."
+  },
+  "results": {
+    "own_charm": "Owner line and uncovered pale-blue plate match; Leave removes owner.",
+    "other_charm": "Owner Surveyfour appears from typed mapping62\u21921027; uncovered pale-blue plate matches; Leave removes owner before the next owner receipt.",
+    "own_avatar": "Carbuncle owner line and uncovered pale-blue plate match; ordinary Release removes owner.",
+    "own_wyvern": "Wyvern owner line and uncovered pale-blue plate match; ordinary Dismiss removes owner.",
+    "other_avatar": "Carbuncle owner line and pale-blue plate present; Release removes owner.",
+    "other_wyvern": "Initial immediate selection had no owner mapping. After ordinary owner movement, mapping1816\u21921027 and owner line appear. Successful Dismiss clears the target/header; subsequent owner movement leaves an empty mapping."
+  },
+  "limits": [
+    "Released avatars and wyverns briefly use yellow names in Kuluu; the original recorded frames use grey. Fade presentation remains outside this corrective acceptance.",
+    "The first other-wyvern selection preceded ownership publication. No exact onset-delay parity is claimed.",
+    "The reference selected-target getter is invalid; visible headers identify selection.",
+    "The Kuluu /target command resolves literal names; /target <pet> did not select. Existing command expansion scope remains separate.",
+    "Zone/disconnect and act-index reuse cleanup are covered by semantic regression tests, not fresh visual transitions in this run.",
+    "No scorecard rows were changed."
+  ],
+  "frames": [
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/05-avatar-selected-name.png",
+      "sha256": "3318105623b50b1b491b635dc13165b962a1cf336a748e6302d8b95be1633120",
+      "target_id": 17188884,
+      "target_kind": "pet",
+      "self_pet_targid": 1812,
+      "entity_masters": [],
+      "inspected": true
+    },
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/06-avatar-release.png",
+      "sha256": "69d7caa1dee61b47b44f347eb1932521c89d2f06a7e98c04fd557e6a487388e4",
+      "target_id": 17188884,
+      "target_kind": "mob",
+      "self_pet_targid": null,
+      "entity_masters": [],
+      "inspected": true
+    },
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/11-wyvern-full-plate.png",
+      "sha256": "bd734a3026125c9b2a70c5becc733f1dc1b3f0cd9b1da0c9375ef4cfe4e08b16",
+      "target_id": 17188885,
+      "target_kind": "pet",
+      "self_pet_targid": 1813,
+      "entity_masters": [],
+      "inspected": true
+    },
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/12-wyvern-dismiss.png",
+      "sha256": "b1c14568719f98f6e5b22abd02eb3700765d8f94f56a571ec79bb08cd80760f7",
+      "target_id": 17188885,
+      "target_kind": "mob",
+      "self_pet_targid": null,
+      "entity_masters": [],
+      "inspected": true
+    },
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/17-own-charm-stable.png",
+      "sha256": "0e3359b5fe92adffaf89cfbb6eb4fa867316cd547f787a8984056cefc7aba989",
+      "target_id": 17186878,
+      "target_kind": "pet",
+      "self_pet_targid": 62,
+      "entity_masters": [],
+      "inspected": true
+    },
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/18-own-leave.png",
+      "sha256": "aad00c35f05295251e7f03d8d88260102053e717a19c843c65d746e74638c510",
+      "target_id": 17186878,
+      "target_kind": "mob",
+      "self_pet_targid": null,
+      "entity_masters": [],
+      "inspected": true
+    },
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/21-other-charm-uncovered.png",
+      "sha256": "e8cdec4bb9f78d41ab7b73ce7f0176bbdc64778ed18bd2d8885753288ff1d767",
+      "target_id": 17186878,
+      "target_kind": "pet",
+      "self_pet_targid": null,
+      "entity_masters": [
+        {
+          "act_index": 62,
+          "master_act_index": 1027
+        }
+      ],
+      "inspected": true
+    },
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/22-other-leave.png",
+      "sha256": "b10155649b5044ab02471edcfc1b9a907f1f4652972d4c2e74e2fe787d0aa94e",
+      "target_id": 17186878,
+      "target_kind": "mob",
+      "self_pet_targid": null,
+      "entity_masters": [
+        {
+          "act_index": 62,
+          "master_act_index": 1027
+        }
+      ],
+      "inspected": true
+    },
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/23-other-avatar.png",
+      "sha256": "f54b7879c0c481a65308b8c6211f7a2180c5f7fc91bc2284d631c6600b2e07c9",
+      "target_id": 17188886,
+      "target_kind": "pet",
+      "self_pet_targid": null,
+      "entity_masters": [
+        {
+          "act_index": 1814,
+          "master_act_index": 1027
+        }
+      ],
+      "inspected": true
+    },
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/24-other-avatar-release.png",
+      "sha256": "1bcc660ba4fa520be4786f8fb69948b3893ac15a7f3f62d8a48e806da1390184",
+      "target_id": 17188886,
+      "target_kind": "mob",
+      "self_pet_targid": null,
+      "entity_masters": [
+        {
+          "act_index": 1814,
+          "master_act_index": 1027
+        }
+      ],
+      "inspected": true
+    },
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/25-other-wyvern.png",
+      "sha256": "a744fc74b26cadb00cf881d7a0de35a3c81eb31c93496aa9d26d227a2a385807",
+      "target_id": 17188887,
+      "target_kind": "pet",
+      "self_pet_targid": null,
+      "entity_masters": [],
+      "inspected": true
+    },
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/27-other-wyvern-after-owner-move.png",
+      "sha256": "181ec9b090485809ecb5f2b47bf503a1433b59d42fd582009d8bfbd8a68acf1a",
+      "target_id": 17188888,
+      "target_kind": "pet",
+      "self_pet_targid": null,
+      "entity_masters": [
+        {
+          "act_index": 1816,
+          "master_act_index": 1027
+        }
+      ],
+      "inspected": true
+    },
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/28-other-wyvern-stable.png",
+      "sha256": "6e19e8f72672047702cabf54dfccc957ffb152152eea2a5b119b72a3f8e0bb11",
+      "target_id": 17188888,
+      "target_kind": "pet",
+      "self_pet_targid": null,
+      "entity_masters": [
+        {
+          "act_index": 1816,
+          "master_act_index": 1027
+        }
+      ],
+      "inspected": true
+    },
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/31-other-wyvern-final-clear.png",
+      "sha256": "d3f43120374366352b1d9d785157987cac7e0f3ebfd3a42c012bb99f6df9db90",
+      "target_id": null,
+      "target_kind": null,
+      "self_pet_targid": null,
+      "entity_masters": [],
+      "inspected": true
+    },
+    {
+      "frame": "artifacts/pet-owner-e2ce/nat-final/32-final-owner-zero.png",
+      "sha256": "10fa388ded410374108603b5a6fb0a608c50809d3a5ed05cd226e2846a24329f",
+      "target_id": null,
+      "target_kind": null,
+      "self_pet_targid": null,
+      "entity_masters": [],
+      "inspected": false
+    }
+  ],
+  "cleanup": {
+    "normal_exit_codes": {
+      "kuluu_pid23529": 0,
+      "reference_pid51223": 0
+    },
+    "errors": [],
+    "exact_pids_absent": true,
+    "accounts_offline": true,
+    "restored_tables_per_character": 31,
+    "reference_restore": "artifacts/pet-owner-e2ce/reference-cycle3-restored.json",
+    "reference_sha256": "ca4a06ab208aec479e30cb285c0e687d248d6fd5eadbe02f772f3ce1279e836b",
+    "kuluu_restore": "artifacts/pet-owner-e2ce/kuluu-cycle2-restored.json",
+    "kuluu_sha256": "549f2d1155d1571533c97c56d34fc37180a048ecd77e31fb43f077ce12133519",
+    "verification": "Both complete restored snapshots equal their original before snapshots exactly."
+  },
+  "followups": {
+    "released_color": "kuluu-next-f6s0.22.3.3",
+    "ownership_plugin_extraction": "kuluu-next-f6s0.22.3.2.1"
+  },
+  "excluded_trials": [
+    "nat-final/04-avatar-selected used unsupported placeholder selection; literal-name selection05 establishes the case.",
+    "nat-final/29-other-wyvern-clear and30-owner-map-cleared were captured after a rejected Dismiss on recast. They are not cleanup evidence.",
+    "nat-final/25-other-wyvern had no published owner relationship and is retained as a publication-lag observation."
+  ]
+}
