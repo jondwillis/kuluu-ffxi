@@ -10710,11 +10710,20 @@
   },
   {
    "family": "input",
-   "scenario": "Scroll-wheel zoom",
-   "status": "unverified",
-   "bead": "kuluu-next-lg9.12",
-   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (reference wheel +3 zoomed slightly, rb2/p04.png; Kuluu key-drive has no wheel command)",
-   "identity": "november"
+   "scenario": "Scroll-wheel zoom: each notch moves the camera in or out",
+   "status": "matched",
+   "bead": "kuluu-next-lg9",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Scroll-wheel zoom); r1/wz*.png, n1/wz*.png, wheel-crops.png",
+   "reason": "Wheel up zooms in and wheel down zooms out gradually in both clients, notch by notch, delivered by SDL wheel events (reference) and {\"wheel\":[0,y]} (Kuluu, kuluu-next-lg9.12 harness)."
+  },
+  {
+   "family": "input",
+   "scenario": "Scroll-wheel zoom: step size and far limit",
+   "status": "different",
+   "bead": "kuluu-next-lg9.14",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Scroll-wheel zoom); r1/wz00..wz12.png wzmax.png; n1/wz00..wz12.png wzmax.png; wheel-crops.png",
+   "reason_class": "needs-fix",
+   "reason": "On screen the reference far limit shows the own character about 95 px high and each notch grows it about 7 percent; Kuluu far limit is about 185 px and about 2.5 percent per notch (camera range about half). Constants not measured numerically; Bead kuluu-next-lg9.14 requires that."
   },
   {
    "family": "input",
@@ -11591,18 +11600,26 @@
   {
    "family": "macros",
    "scenario": "Macro execution: /wait N delays the following line; a new macro cancels a running one",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-3); reference timing in notes; ref1/mr1.png",
-   "reason": "Reference observed: lines run in order, '/wait N' delays later lines N s, a second macro start cancels the waiting first. Kuluu cannot run a macro: key-drive has no Ctrl/Alt chords (kuluu-next-lg9.13)."
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Macro /wait and cancel); r1 chat_log timings, n1/cancel-shot-times.txt, n-cancel-sheet.png",
+   "reason": "Paired: six-line macro with /wait 3 and /wait 2 shows L1 at once, L2 and L3 after the 3 s wait, L4 after 2 s more in both clients; a second Ctrl+5 1.2 s later cancels the first run in both (L1 twice, then one L2, L3, L4). Harness evidence kuluu-next-lg9.13 (chord input)."
   },
   {
    "family": "macros",
-   "scenario": "Macro execution: Ctrl/Alt+number runs the macro and its command line",
-   "status": "unverified",
+   "scenario": "Macro execution: Ctrl+number runs the macro and its command line",
+   "status": "matched",
    "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-4); ref1/mx1.png mx2.png",
-   "reason": "Reference observed: Ctrl+2 and Ctrl+3 run the macro lines (position and help chat lines, <t> and <pos> filled). Kuluu side needs Ctrl/Alt chords on the key drive (kuluu-next-lg9.13)."
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Ctrl+2/Ctrl+3); r1/mx1.png mx2.png; n1/mx1.png mx2.png",
+   "reason": "Ctrl+2 sends the macro line to the party channel and prints the no-party-members reply in both clients; Ctrl+3 sends a say line in both. Token text differs, scored in its own row."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: Alt+number runs the macro and its command line",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Alt+number not run)",
+   "reason": "Neither character has a macro stored in the Alt row (the reference Alt row is empty); Alt+number execution was not exercised. Needs an Alt macro staged in both clients (editor fixture); the Alt palette display is matched in the held-key row."
   },
   {
    "family": "macros",
@@ -11614,10 +11631,10 @@
   {
    "family": "macros",
    "scenario": "Macro execution: six-line macro runs lines in order",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-5); ref L1,L2,L3,L4 order and timing",
-   "reason": "Reference ran six lines in order with two waits. Kuluu cannot run a macro until the key drive sends Ctrl chords (kuluu-next-lg9.13)."
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (six-line order); n1/bt*.png; r1 chat_log",
+   "reason": "Paired: /echo L1, /wait 3, /echo L2, /echo L3, /wait 2, /echo L4 print L1, L2, L3, L4 in order with the same timing in both clients. Note: a macro pasted through the Kuluu Options menu lost its sixth line (stored as five lines), seen in the stored mcr.dat; a directly typed sixth line persists. Copy/Paste is not part of this row."
   },
   {
    "family": "macros",
@@ -11631,10 +11648,10 @@
   {
    "family": "macros",
    "scenario": "Macro palette: holding Ctrl or Alt shows the ten-slot bar with the set title",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-6); ref1/mb1c.png, shot1.png",
-   "reason": "Reference bar observed (title 'Macro Set Book01 (#1)', slot labels). Kuluu cannot hold Ctrl (kuluu-next-lg9.13)."
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (palette on held Ctrl/Alt); r1/hb9.png ha1.png; n1/hb2.png ha1.png; alt-sheet.png",
+   "reason": "Held Ctrl shows the ten-slot bar with title Macro Set Book01 (#N) and slot labels in both clients; held Alt shows the Alt row in both. Reference uses an arrow cursor, Kuluu a highlight (presentation within tolerance)."
   },
   {
    "family": "chat",
@@ -11704,10 +11721,11 @@
   {
    "family": "chat",
    "scenario": "Reply to the last tell (Ctrl+R / reply target) sends to the last sender",
-   "status": "unverified",
-   "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-13); ref1/rp1c.png",
-   "reason": "Reference Ctrl+R opens the Tell line prefilled '/tell <last incoming sender> ' (chat_input '/tell Surveysixn '). Kuluu cannot send Ctrl chords (kuluu-next-lg9.13)."
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Ctrl+R reply); r1/rp3.png; n1/rp4.png rp5.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference Ctrl+R opens the Tell line prefilled '/tell Surveysixn ' after an incoming tell; Kuluu Ctrl+R does nothing (no Ctrl+letter bindings). Tracked by kuluu-next-6vlq."
   },
   {
    "family": "communication",
@@ -11788,11 +11806,19 @@
   },
   {
    "family": "macros",
-   "scenario": "Macro bar navigation: Ctrl+Up/Down changes set, Ctrl+Left/Right changes book while held",
-   "status": "unverified",
+   "scenario": "Macro bar navigation: Ctrl+Up/Down changes set with wrap while held",
+   "status": "matched",
    "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-22); ref1/mc-sheet.png, mb-sheet.png",
-   "reason": "Reference: Ctrl held, Down/Up change the set (10 to 1 wraps, label '#N'), Left/Right move the slot cursor; the book does not change. Kuluu cannot hold Ctrl (kuluu-next-lg9.13)."
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (bar navigation); ref-nav-sheet.png; nat-nav-sheet.png; alt-sheet.png",
+   "reason": "With Ctrl held, Down raises and Up lowers the set number with wrap (#10 to #1) in both; the set persists after release; the title stays Book01. Kuluu wrap Up #1 to #10 shown by sequence #2,#1,#10,#9."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro bar navigation: Ctrl+Left/Right moves the slot cursor while held (the book does not change)",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (bar navigation); ref-nav-sheet.png; nat-nav-sheet.png",
+   "reason": "With Ctrl held, Right and Left move the slot cursor and the book title is unchanged in both clients. The original row text said Left/Right change the book; both clients show cursor movement instead."
   },
   {
    "family": "macros",
@@ -11819,11 +11845,20 @@
   },
   {
    "family": "macros",
-   "scenario": "Macro execution: <t>, <me>, <st> and <stpc> in macro lines (sub-target pick from a macro)",
+   "scenario": "Macro and typed lines: <t>, <me> and <pos> are replaced when the line is sent",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.28",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (token substitution); r1/mx1.png mx2.png; n1/mx1.png mx2.png ne1.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Surveysixr : Help! I'm being chased by Surveysixn at: (M-5)!'; Kuluu sends the tokens literally. Bead kuluu-next-1yjl.28."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro lines: <st> and <stpc> open a sub-target pick",
    "status": "unverified",
-   "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-25); ref1/mx1.png mx2.png",
-   "reason": "Reference fills <t>/<pos> (and prints '(Surveysixr) Current position: (M-5)!' / 'Help! I'm being chased by Surveysixn at: (M-5)!'). Kuluu needs Ctrl chords on the key drive (kuluu-next-lg9.13)."
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (token substitution); r1/sq3.png sq4.png",
+   "reason": "Reference typed and chat-action '/wave <st>' showed no sub-target prompt and no emote in this trial (chat_input kept the text), so the pick behaviour was not observed. Needs a macro line with <st> in the reference editor and a prompt-capable command such as a spell; tracked as an unobserved branch in kuluu-next-zdd.20."
   },
   {
    "family": "macros",
@@ -12032,11 +12067,27 @@
   },
   {
    "family": "input",
-   "scenario": "Gamepad: analog movement, camera stick and menu navigation in play",
-   "status": "unverified",
-   "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "No gamepad injection exists in either harness: the reference control port has no pad action and Kuluu key drive only takes keyboard and text events. Unblock: virtual SDL joystick or a pad event action in the key-drive and control port (kuluu-next-lg9.13)."
+   "scenario": "Gamepad: left stick moves the actor (four directions)",
+   "status": "matched",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "docs/typed-input-gamepad-paired-observations.json (axis_cases left_x/left_y +-0.65); docs/reference-input-pad-consumption.json; not re-run by g7",
+   "reason": "Scored from the implement session paired Nat11/Nat12 record (Beads lg9.13 closure; reference patched host d18fd7a2 with explicit padsin000 seed, Kuluu synthetic pad): all four left-stick directions moved the actor in both clients. Direction and speed were compared only coarsely; the seed is not a retail default (g7j8.8)."
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: right stick turns the camera without moving the actor (four directions)",
+   "status": "matched",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "docs/typed-input-gamepad-paired-observations.json (axis_cases right_x/right_y +-0.65); not re-run by g7",
+   "reason": "Scored from the implement session record: all four right-stick directions changed the view while the actor position stayed fixed in both clients. Axis inversion/direction not compared (lg9.5)."
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: D-pad and confirm/cancel buttons navigate the main menu",
+   "status": "matched",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "docs/typed-input-gamepad-paired-observations.json (button_cases west, south, east, dpad_*); not re-run by g7",
+   "reason": "Scored from the implement session record: West opens the menu, D-pad up/down moves between rows and left/right switches pages, South opens Status, East returns, with the same outcomes in both clients under the documented controller seed. Remaining button differences (north, start, shoulders, triggers) are in the existing row Gamepad mapping and confirm/cancel swap."
   },
   {
    "family": "input",
