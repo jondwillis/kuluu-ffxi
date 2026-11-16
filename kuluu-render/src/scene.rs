@@ -153,6 +153,26 @@ pub fn auto_clear_target_system(
     }
 }
 
+/// Holds no target while the shop window has the input.
+///
+/// The reference draws no Target panel and no target cursor from the
+/// Buy/Sell menu on, and reports no target after the shop closes.
+pub fn clear_shop_target_system(
+    mode: Option<Res<crate::InputMode>>,
+    mut target: ResMut<Target>,
+    mut lock_on: ResMut<crate::lock_on::LockOn>,
+) {
+    if !matches!(mode.as_deref(), Some(crate::InputMode::Shop)) {
+        return;
+    }
+    if target.id.is_some() {
+        target.id = None;
+    }
+    if lock_on.target_id.is_some() {
+        lock_on.target_id = None;
+    }
+}
+
 /// Drops the target when the event of the targeted NPC ends.
 ///
 /// The pinned reference reports no target after a Home Point event ends, by
@@ -1581,6 +1601,25 @@ mod tests {
         app.world_mut()
             .resource_mut::<crate::snapshot::EventLog>()
             .push(ev);
+    }
+
+    #[test]
+    fn the_shop_window_holds_no_target_and_other_modes_keep_theirs() {
+        let mut app = App::new();
+        app.insert_resource(Target { id: Some(7) })
+            .insert_resource(crate::lock_on::LockOn { target_id: Some(7) })
+            .insert_resource(crate::InputMode::World)
+            .add_systems(Update, clear_shop_target_system);
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(7));
+
+        app.insert_resource(crate::InputMode::Shop);
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, None);
+        assert_eq!(
+            app.world().resource::<crate::lock_on::LockOn>().target_id,
+            None
+        );
     }
 
     fn event_target_app() -> App {

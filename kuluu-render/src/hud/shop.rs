@@ -455,6 +455,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
         .spawn((
             crate::components::InGameEntity,
             ShopPanel,
+            super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             Node {
                 row_gap: Val::Px(FRAME_GAP_PX),
@@ -581,6 +582,9 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
             .spawn((
                 crate::components::InGameEntity,
                 ShopList(region),
+                // The reference draws no compass or clock from the Buy/Sell
+                // menu on.
+                super::item_screen::CoversCompassClock,
                 HudPlace::at(HudRegion::AboveChat),
                 list,
                 n,

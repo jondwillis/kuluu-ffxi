@@ -2034,6 +2034,74 @@ fn self_cast_bar_receipts_do_not_create_or_release_nonspell_actions() {
     }
 }
 
+/// A 0x036 line takes its speaker from the entity it names, unless the
+/// hide-name flag is set or the entity has no known name.
+#[test]
+fn a_talknum_line_is_attributed_to_its_named_entity() {
+    const NPC: u32 = 0x0100_E00A;
+    let names = std::collections::HashMap::from([(NPC, "Lucretia".to_string())]);
+    let sender_of = |entity: u32, mes_num: u16| {
+        let mut ds = crate::event_dialog::DialogSession::new(None, "Tester".into());
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(4);
+        let mut body = vec![0u8; decode::TalkNum::SIZE];
+        body[0..4].copy_from_slice(&entity.to_le_bytes());
+        body[6..8].copy_from_slice(&mes_num.to_le_bytes());
+        emit_zone_message_chat(
+            ffxi_proto::map::s2c::TALKNUM,
+            &body,
+            &mut ds,
+            231,
+            "Tester",
+            &names,
+            &tx,
+        );
+        let AgentEvent::ChatLine { line } = rx.try_recv().expect("the line must emit") else {
+            panic!("expected ChatLine");
+        };
+        (line.sender, line.channel)
+    };
+    assert_eq!(
+        sender_of(NPC, 42),
+        ("Lucretia".to_string(), ChatChannel::Say)
+    );
+    let hidden = 42 | decode::TalkNumWork::MESNUM_HIDE_NAME_FLAG;
+    assert_eq!(sender_of(NPC, hidden).0, "");
+    assert_eq!(sender_of(NPC + 1, 42).0, "");
+}
+
+/// A 0x02A line with an empty name field takes its speaker from the entity
+/// it names. A name in the packet wins, and the hide-name flag hides both.
+#[test]
+fn a_talknumwork_line_without_a_name_is_attributed_to_its_entity() {
+    const NPC: u32 = 0x0100_E637;
+    let names = std::collections::HashMap::from([(NPC, "Ostalie".to_string())]);
+    let sender_of = |mes_num: u16, name: &[u8]| {
+        let mut ds = crate::event_dialog::DialogSession::new(None, "Tester".into());
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(4);
+        let mut body = vec![0u8; decode::TalkNumWork::SIZE];
+        body[0..4].copy_from_slice(&NPC.to_le_bytes());
+        body[22..24].copy_from_slice(&mes_num.to_le_bytes());
+        body[26..26 + name.len()].copy_from_slice(name);
+        emit_zone_message_chat(
+            ffxi_proto::map::s2c::TALKNUMWORK,
+            &body,
+            &mut ds,
+            230,
+            "Tester",
+            &names,
+            &tx,
+        );
+        let AgentEvent::ChatLine { line } = rx.try_recv().expect("the line must emit") else {
+            panic!("expected ChatLine");
+        };
+        line.sender
+    };
+    assert_eq!(sender_of(42, b""), "Ostalie");
+    assert_eq!(sender_of(42, b"Azette"), "Azette");
+    let hidden = 42 | decode::TalkNumWork::MESNUM_HIDE_NAME_FLAG;
+    assert_eq!(sender_of(hidden, b""), "");
+}
+
 /// A zone message buffered during the zone-in flood must replay as a chat
 /// line once the keepalive loop's DialogSession exists — degrading to the
 /// placeholder without a DAT, never dropping silently.
@@ -2049,6 +2117,7 @@ fn buffered_flood_talknumwork_replays_as_chat_line() {
         &mut ds,
         230,
         "Tester",
+        &Default::default(),
         &tx,
     );
     let AgentEvent::ChatLine { line } = rx.try_recv().expect("replay must emit an event") else {
@@ -2084,7 +2153,15 @@ fn every_zone_message_opcode_emits_a_chat_line() {
         let (tx, mut rx) = crate::event_bus::EventSender::channel(4);
         let mut body = vec![0u8; size];
         body[mes_num_off..mes_num_off + 2].copy_from_slice(&MES_NUM.to_le_bytes());
-        emit_zone_message_chat(opcode, &body, &mut ds, 230, "Tester", &tx);
+        emit_zone_message_chat(
+            opcode,
+            &body,
+            &mut ds,
+            230,
+            "Tester",
+            &Default::default(),
+            &tx,
+        );
 
         let AgentEvent::ChatLine { line } = rx
             .try_recv()
@@ -2173,6 +2250,7 @@ fn ferry_fishing_chat_replays_reported_catches_with_installed_dat() {
             &mut dialog,
             FERRY_ZONE,
             "Observer",
+            &Default::default(),
             &tx,
         );
         let AgentEvent::ChatLine { line } = rx.try_recv().unwrap() else {

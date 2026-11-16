@@ -3352,6 +3352,7 @@ async fn keepalive_loop(
             &mut dialog_session,
             current_zone_id,
             &character_name,
+            &name_cache,
             &event_tx,
         );
     }
@@ -6025,6 +6026,7 @@ async fn keepalive_loop(
                                     &mut dialog_session,
                                     current_zone_id,
                                     &character_name,
+                                    &name_cache,
                                     &event_tx,
                                 );
                                 continue;
@@ -6487,23 +6489,33 @@ fn emit_zone_message_chat(
     dialog_session: &mut crate::event_dialog::DialogSession,
     zone_id: u16,
     character_name: &str,
+    names: &std::collections::HashMap<u32, String>,
     event_tx: &EventSender,
 ) {
     use ffxi_proto::map::s2c;
 
     let decoded = match opcode {
+        // The reference prints a shop greeting as "Ostalie : ..." although
+        // its 0x02A name field is empty: the speaker is then the entity the
+        // packet names.
         s2c::TALKNUMWORK => decode::TalkNumWork::decode(body).map(|t| ZoneMessage {
             message_index: t.message_index(),
-            speaker: (!t.hide_name()).then(|| t.speaker_name()).flatten(),
+            speaker: (!t.hide_name())
+                .then(|| {
+                    t.speaker_name()
+                        .or_else(|| names.get(&t.unique_no).cloned())
+                })
+                .flatten(),
             actor: t.speaker_name(),
             nums: t.num.to_vec(),
         }),
-        // 0x036 carries no name field: retail resolves the entity from
-        // UniqueNo, and for every fishing line that is the angler whose name
-        // the dialog string already embeds.
+        // 0x036 has no name field. A fishing line has the hide-name flag, and
+        // its text names the angler.
         s2c::TALKNUM => decode::TalkNum::decode(body).map(|t| ZoneMessage {
             message_index: t.message_index(),
-            speaker: None,
+            speaker: (!t.hide_name())
+                .then(|| names.get(&t.unique_no).cloned())
+                .flatten(),
             actor: None,
             nums: Vec::new(),
         }),

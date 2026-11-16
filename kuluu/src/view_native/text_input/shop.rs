@@ -338,6 +338,10 @@ fn activate_row(
         return;
     }
     let gil = kuluu_render::hud::delivery::current_gil(&scene_state.snapshot);
+    // The reference leaves the list as it is when the gil does not cover one.
+    if matches!(screen.mode, ShopMode::Buy) && row.price > gil {
+        return;
+    }
     match begin_quantity(screen.mode, &row, gil) {
         Some(count) => {
             screen.quantity = Some(count);
@@ -945,6 +949,31 @@ mod tests {
             assert!(!screen.dismissed);
             assert_eq!(notices(&scene), 1);
         }
+    }
+
+    #[test]
+    fn enter_on_a_ware_the_gil_does_not_cover_leaves_the_list() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+        let mut screen = ShopScreenState {
+            mode: ShopMode::Buy,
+            focus: ShopFocus::List,
+            ..Default::default()
+        };
+        let row = ShopRow {
+            index: 4,
+            item_no: 4096,
+            quantity: 1,
+            price: 10,
+            sellable: true,
+        };
+        let mut scene = shop_scene(245, Some(0));
+
+        activate_row(&mut screen, &mut scene, &tx, &[row]);
+
+        assert!(matches!(screen.focus, ShopFocus::List));
+        assert!(screen.pending_buy.is_none() && screen.quantity.is_none());
+        assert!(rx.try_recv().is_err());
+        assert_eq!(notices(&scene), 0);
     }
 
     /// A rejected purchase keeps its confirmation; the retry sends it once.
