@@ -13,7 +13,11 @@
 
 use bevy::prelude::*;
 
-use super::style::{self, bar::row_bands, Length};
+use super::style::{
+    self,
+    bar::{row_bands, row_bands_with_opacity},
+    Length,
+};
 
 /// Which art a gauge draws.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -126,6 +130,9 @@ pub enum GaugePaint {
     Reference,
     /// The `hp_ramp_colors` restyle: one fill colour on a plain track.
     Flat { fill: Color, track: Color },
+    /// The measured track and caps with the fill shaded from one colour, for
+    /// a resource that has no measured fill rows of its own.
+    Tinted { fill: Color },
 }
 
 impl GaugePaint {
@@ -133,17 +140,60 @@ impl GaugePaint {
     /// in child nodes, so these stay clear in the reference paint.
     pub fn backgrounds(self) -> (Color, Color) {
         match self {
-            Self::Reference => (Color::NONE, Color::NONE),
+            Self::Reference | Self::Tinted { .. } => (Color::NONE, Color::NONE),
             Self::Flat { fill, track } => (track, fill),
         }
     }
 
     pub fn bands_display(self) -> Display {
         match self {
-            Self::Reference => Display::Flex,
+            Self::Reference | Self::Tinted { .. } => Display::Flex,
             Self::Flat { .. } => Display::None,
         }
     }
+
+    /// Row shading of the fill at full opacity.
+    fn fill_bands(self, kind: GaugeKind) -> BackgroundGradient {
+        match self {
+            Self::Tinted { fill } => tinted_fill_bands(kind, fill, 1.0),
+            Self::Reference | Self::Flat { .. } => row_bands(kind.art().fill),
+        }
+    }
+}
+
+/// Row shading for a fill of `kind` in another colour. The first and last
+/// rows are the track-coloured edge of the measured fill and stay as they
+/// are. Each row between keeps its brightness relative to the flat fill.
+pub fn tinted_fill_bands(kind: GaugeKind, fill: Color, opacity: f32) -> BackgroundGradient {
+    let art = kind.art();
+    let peak = |[r, g, b]: [u8; 3]| f32::from(r.max(g).max(b));
+    let flat = art.flat_fill.to_srgba();
+    let flat_peak = (flat.red.max(flat.green).max(flat.blue) * 255.0).max(1.0);
+    let tint = fill.to_srgba();
+    let last = art.fill.len().saturating_sub(1);
+    let rows: Vec<[u8; 3]> = art
+        .fill
+        .iter()
+        .enumerate()
+        .map(|(row, measured)| {
+            if row == 0 || row == last {
+                return *measured;
+            }
+            let shade = peak(*measured) / flat_peak;
+            [tint.red, tint.green, tint.blue]
+                .map(|part| (part * shade * 255.0).round().clamp(0.0, 255.0) as u8)
+        })
+        .collect();
+    row_bands_with_opacity(&rows, opacity)
+}
+
+/// A second fill drawn over the first, for a resource shown in two layers.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GaugeOverlay {
+    /// Filled part, 0-100.
+    pub percent: f32,
+    pub fill: Color,
+    pub opacity: f32,
 }
 
 /// Marks the body node: the empty track, parent of the fill.
@@ -164,6 +214,8 @@ pub struct GaugeParts {
     pub track: Entity,
     pub fill: Entity,
     pub bands: [Entity; 2],
+    /// Fill and row shading of the second layer, when the gauge has one.
+    pub overlay: Option<[Entity; 2]>,
 }
 
 /// A gauge to spawn. Callers place it with `margin` inside a flex row.
@@ -176,6 +228,9 @@ pub struct Gauge {
     pub percent: f32,
     pub paint: GaugePaint,
     pub margin: UiRect,
+    /// Take the free width of the parent row instead of the measured span.
+    pub stretch: bool,
+    pub overlay: Option<GaugeOverlay>,
 }
 
 impl Gauge {
@@ -186,6 +241,24 @@ impl Gauge {
             percent,
             paint: GaugePaint::Reference,
             margin: UiRect::default(),
+            stretch: false,
+            overlay: None,
+        }
+    }
+
+    /// Fills the free width of the parent flex row, so gauges in a column of
+    /// rows share both edges.
+    pub fn stretch(self) -> Self {
+        Self {
+            stretch: true,
+            ..self
+        }
+    }
+
+    pub fn overlay(self, overlay: GaugeOverlay) -> Self {
+        Self {
+            overlay: Some(overlay),
+            ..self
         }
     }
 
@@ -204,19 +277,29 @@ impl Gauge {
             percent,
             paint,
             margin,
+            stretch,
+            overlay,
         } = self;
         let art = kind.art();
+        let (width, flex_grow, flex_shrink) = if stretch {
+            (Val::Auto, 1.0, 1.0)
+        } else {
+            (art.width.times(scale).val(), 0.0, 0.0)
+        };
+        let mut overlay_parts = None;
         let (track_bg, fill_bg) = paint.backgrounds();
         let mut track = Entity::PLACEHOLDER;
         let mut fill = Entity::PLACEHOLDER;
         let mut bands = [Entity::PLACEHOLDER; 2];
         let root = parent
             .spawn(Node {
-                width: art.width.times(scale).val(),
+                width,
+                min_width: Val::Px(0.0),
                 height: Length::points(art.rows as f32).times(scale).val(),
                 margin,
                 flex_direction: FlexDirection::Row,
-                flex_shrink: 0.0,
+                flex_grow,
+                flex_shrink,
                 ..default()
             })
             .with_children(|gauge| {
@@ -233,24 +316,27 @@ impl Gauge {
                         BackgroundColor(track_bg),
                     ))
                     .with_children(|body| {
-                        bands[0] = spawn_bands(body, art.track, paint);
+                        bands[0] = spawn_bands(body, row_bands(art.track), paint);
                         fill = body
-                            .spawn((
-                                GaugeFill,
-                                Node {
-                                    position_type: PositionType::Absolute,
-                                    left: Val::Px(0.0),
-                                    top: Val::Px(0.0),
-                                    bottom: Val::Px(0.0),
-                                    width: Val::Percent(percent.clamp(0.0, 100.0)),
-                                    ..default()
-                                },
-                                BackgroundColor(fill_bg),
-                            ))
+                            .spawn((GaugeFill, fill_node(percent), BackgroundColor(fill_bg)))
                             .with_children(|f| {
-                                bands[1] = spawn_bands(f, art.fill, paint);
+                                bands[1] = spawn_bands(f, paint.fill_bands(kind), paint);
                             })
                             .id();
+                        if let Some(layer) = overlay {
+                            let mut layer_bands = Entity::PLACEHOLDER;
+                            let layer_fill = body
+                                .spawn(fill_node(layer.percent))
+                                .with_children(|f| {
+                                    layer_bands = spawn_bands(
+                                        f,
+                                        tinted_fill_bands(kind, layer.fill, layer.opacity),
+                                        GaugePaint::Reference,
+                                    );
+                                })
+                                .id();
+                            overlay_parts = Some([layer_fill, layer_bands]);
+                        }
                     })
                     .id();
                 spawn_cap(gauge, art, scale, art.right_cap, false);
@@ -261,7 +347,19 @@ impl Gauge {
             track,
             fill,
             bands,
+            overlay: overlay_parts,
         }
+    }
+}
+
+fn fill_node(percent: f32) -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: Val::Px(0.0),
+        top: Val::Px(0.0),
+        bottom: Val::Px(0.0),
+        width: Val::Percent(percent.clamp(0.0, 100.0)),
+        ..default()
     }
 }
 
@@ -290,7 +388,7 @@ fn spawn_cap(
 
 fn spawn_bands(
     parent: &mut ChildSpawnerCommands,
-    rows: &'static [[u8; 3]],
+    shading: BackgroundGradient,
     paint: GaugePaint,
 ) -> Entity {
     parent
@@ -305,7 +403,7 @@ fn spawn_bands(
                 display: paint.bands_display(),
                 ..default()
             },
-            row_bands(rows),
+            shading,
         ))
         .id()
 }
@@ -354,6 +452,59 @@ mod tests {
         let fill = world.get::<Node>(parts.fill).unwrap();
         assert_eq!(fill.width, Val::Percent(40.0));
         assert!(world.get::<GaugeTrack>(parts.track).is_some());
+    }
+
+    #[test]
+    fn a_stretched_gauge_takes_the_row_width_and_keeps_its_height() {
+        use bevy::ecs::world::CommandQueue;
+        let mut world = World::new();
+        let mut queue = CommandQueue::default();
+        let mut parts = None;
+        Commands::new(&mut queue, &world)
+            .spawn(Node::default())
+            .with_children(|p| {
+                let overlay = GaugeOverlay {
+                    percent: 25.0,
+                    fill: Color::WHITE,
+                    opacity: 0.5,
+                };
+                parts = Some(
+                    Gauge::new(GaugeKind::Hp, 1.0, 100.0)
+                        .stretch()
+                        .overlay(overlay)
+                        .spawn(p),
+                );
+            });
+        queue.apply(&mut world);
+        let parts = parts.unwrap();
+        let root = world.get::<Node>(parts.root).unwrap();
+        assert_eq!((root.width, root.flex_grow), (Val::Auto, 1.0));
+        assert_eq!(root.height, Length::points(8.0).val());
+        let [layer, _] = parts.overlay.unwrap();
+        assert_eq!(world.get::<Node>(layer).unwrap().width, Val::Percent(25.0));
+        assert!(world.get::<GaugeFill>(layer).is_none());
+    }
+
+    #[test]
+    fn a_tinted_fill_keeps_the_edge_rows_and_the_measured_shading() {
+        let art = GaugeKind::Hp.art();
+        assert_eq!(
+            tinted_fill_bands(GaugeKind::Hp, art.flat_fill, 1.0),
+            row_bands(&[
+                [116, 129, 161],
+                [178, 108, 108],
+                [255, 155, 155],
+                [255, 155, 155],
+                [255, 155, 155],
+                [255, 155, 155],
+                [208, 126, 126],
+                [132, 141, 181],
+            ])
+        );
+        assert_ne!(
+            tinted_fill_bands(GaugeKind::Hp, Color::WHITE, 1.0),
+            tinted_fill_bands(GaugeKind::Hp, Color::WHITE, 0.5)
+        );
     }
 
     #[test]

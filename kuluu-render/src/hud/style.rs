@@ -382,13 +382,20 @@ pub mod bar {
 
     /// Hard-stop vertical gradient with one band per row.
     pub fn row_bands(rows: &[[u8; 3]]) -> bevy::ui::BackgroundGradient {
+        row_bands_with_opacity(rows, 1.0)
+    }
+
+    /// [`row_bands`] with one opacity for every row, for a layer that fades
+    /// over the layer below it.
+    pub fn row_bands_with_opacity(rows: &[[u8; 3]], opacity: f32) -> bevy::ui::BackgroundGradient {
         use bevy::ui::{ColorStop, LinearGradient};
         let n = rows.len() as f32;
+        let alpha = (opacity.clamp(0.0, 1.0) * 255.0).round() as u8;
         let stops = rows
             .iter()
             .enumerate()
             .flat_map(|(i, [r, g, b])| {
-                let color = Color::srgb_u8(*r, *g, *b);
+                let color = Color::srgba_u8(*r, *g, *b, alpha);
                 [
                     ColorStop::percent(color, i as f32 / n * 100.0),
                     ColorStop::percent(color, (i + 1) as f32 / n * 100.0),
@@ -396,6 +403,32 @@ pub mod bar {
             })
             .collect();
         LinearGradient::to_bottom(stops).into()
+    }
+
+    pub fn rgb([r, g, b]: [u8; 3]) -> Color {
+        Color::srgb_u8(r, g, b)
+    }
+
+    /// Fills and label colours of the HP, MP and TP panel that shows while
+    /// the character is engaged. Each row has its own colour class in the
+    /// reference: pink, orange and blue fills behind pink, yellow and blue
+    /// labels. The HP fill is [`HP_FILL`].
+    pub mod vitals {
+        pub const MP_FILL: [u8; 3] = [255, 195, 154];
+        /// TP below 1000, and the pulsing base from 1000 to 1999.
+        pub const TP_LOW: [u8; 3] = [126, 162, 237];
+        /// The layer that grows from 1000 TP and pulses from 2000. Derived
+        /// from [`TP_LOW`] with the green and blue parts exchanged, as the
+        /// reference tints exchange them; not sampled from a reference frame.
+        pub const TP_MIDDLE: [u8; 3] = [126, 202, 197];
+        /// The layer that grows from 2000 TP and pulses at 3000. Derived like
+        /// [`TP_MIDDLE`], with more blue and a little red; not sampled from a
+        /// reference frame.
+        pub const TP_HIGH: [u8; 3] = [138, 162, 251];
+
+        pub const HP_LABEL: [u8; 3] = [224, 140, 150];
+        pub const MP_LABEL: [u8; 3] = [214, 208, 130];
+        pub const TP_LABEL: [u8; 3] = [140, 140, 228];
     }
 
     /// The reference "white" HP value is a light gray.

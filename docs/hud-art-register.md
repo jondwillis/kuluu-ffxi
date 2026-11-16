@@ -25,6 +25,11 @@ Art preparation must precede presentation, and profile/source teardown must inva
 Existing feature owners keep input, timing, visibility, and state ownership.
 The replacement Beads retain reference observation and paired-render acceptance.
 
+## Changes since the audit
+
+The engaged HP, MP and TP panel (`hud/combat_vitals_presentation.rs`) no longer reads client art.
+It draws HUD text and the shared `hud::gauge` widget, so it left the lettering and gauge rows below.
+
 ## Size and source notation
 
 `U` means static UI DAT IDs `13`, `39542`, `39551`, and `39560`, resolved through the selected `DatRoot`.
@@ -52,7 +57,7 @@ One replacement Bead can own several consumers of the same family.
 | Actor and target identity markers | `nameplate_marker.rs`, `nameplate_icons.rs`, `nameplate_billboard.rs`, `hud/target_panel.rs`; overhead and target labels | U, `font    fontshp`, marker codes `0x8e..0xb1`; per-marker crop and span | Vector or higher-resolution redraw; `ArtRole::Marker`; `kuluu-next-zqlo.3` as the marker follow-up permitted by `kuluu-next-zqlo.1` |
 | Ordinary catalogue text | `catalogue_art.rs`, `hud/catalogue_menu.rs`; magic/ability lists | ID 39542, qualified 1024×2048 `font    moji` payload; per-glyph UV cell and `ORDINARY_ADVANCES` | Open-licence font; `FontRole::Body`; `kuluu-next-zqlo.4` |
 | Catalogue counters, status text, and captions | `catalogue_art.rs`, `hud/catalogue_menu.rs`; counters, categories, chat status/modes, context commands | `font    fontshp`, `font    font`, `menu    keytops3`, `windowps`, `comwin`; `font    font` sheet is validated as 256×256; variable crops | Open-licence fonts; `FontRole::{Body,Title,Number}`; `kuluu-next-zqlo.4` |
-| Numeric HUD lettering | `original_numeric_art.rs`, `hud/combat_vitals_presentation.rs`, `hud/casting_time.rs`, `hud/item_grid/count_art.rs`, `hud/equipment_screen/wardrobe_badges.rs`; vitals, countdowns, item stacks, wardrobe numbers | U, `font    fontshp`; numeric cells 16..25 and space 0; variable component crops; numeric advances 8 and space 3 | Open-licence font; `FontRole::Number`; `kuluu-next-zqlo.4` |
+| Numeric HUD lettering | `original_numeric_art.rs`, `hud/casting_time.rs`, `hud/item_grid/count_art.rs`, `hud/equipment_screen/wardrobe_badges.rs`; countdowns, item stacks, wardrobe numbers | U, `font    fontshp`; numeric cells 16..25 and space 0; variable component crops; numeric advances 8 and space 3 | Open-licence font; `FontRole::Number`; `kuluu-next-zqlo.4` |
 | Equipment and target raster captions | `hud/equipment_screen/captions.rs`, `hud/equipment_screen.rs`, `hud/target_panel.rs`; equipment titles and Locked label | U, `framesus`, `windowps`, `menu2fon`, `font`, `keytop`; variable cropped quads | Open-licence font; `FontRole::Title`; `kuluu-next-zqlo.4` |
 | Window bodies and borders | `catalogue_art.rs`, `hud/catalogue_menu.rs`; list/category/confirmation/casting/quick/chat surfaces | Static IDs 1/39542, selected skins 14..21; `win00`, `frames`, `framesus`, `windowps`, `comwin`; `newtex`, `hfr1`, `corner`, `vfr1` textures; variable crops | Vector redraw; `ArtRole::PanelFrame`; `kuluu-next-zqlo.3` |
 | Buttons, menu cells, quantity fields, and gil plate | `hud/menu_cell_art.rs`, `hud/trade.rs`, `hud/delivery.rs`, `hud/list_view/plates.rs`, `hud/gil_panel.rs`, `hud/item_grid/count_art.rs`; lists and transaction windows | U, `keytops3`, `numctrl`, `framesus`, `itemslot`; variable crops | Vector redraw; `ArtRole::{Button,PanelFrame}`; `kuluu-next-zqlo.3` |
@@ -60,7 +65,7 @@ One replacement Bead can own several consumers of the same family.
 | List and equipment pointers | `hud/list_view.rs`, `hud/menu_cell_art.rs`, `hud/equipment_screen/reticle.rs`; cursor, scroll/quantity controls, equipment highlight | U, `anc_s`, `anc_equi`, `anc`, `gauge`, `keytops3`, `numctrl`; variable crops and rotated quads | Vector redraw; `ArtRole::{ListCursor,ScrollBar}`; `kuluu-next-zqlo.3` |
 | Party pointers and invitation sign | `hud/party_frame.rs`; party rows and invitation state | U, `anc` cells 32×20; `keytops3` element 69, invitation cell 12×12 | Vector redraw; `ArtRole::{ListCursor,MenuBadge}`; `kuluu-next-zqlo.3` |
 | Detail and wardrobe badges | `hud/detail_badges.rs`, `hud/equipment_screen/wardrobe_badges.rs`; Rare/Ex/Alt and wardrobe frames | U, `windowps`, `framesus`/`itemslot`; variable crops; digits belong to typography | Vector redraw; `ArtRole::MenuBadge`; `kuluu-next-zqlo.3` |
-| Vitals, target, and casting gauges | `hud/combat_vitals_presentation.rs`, `hud/party_frame.rs`, `hud/target_panel.rs`, `hud/casting_time.rs`; HP/MP/TP, target, cast bar | U and catalogue preparations; `windowps`, `framesus`, `gauge`, `colorbal`; variable crops | Vector redraw; `ArtRole::Gauge`; `kuluu-next-zqlo.3` |
+| Vitals, target, and casting gauges | `hud/party_frame.rs`, `hud/target_panel.rs`, `hud/casting_time.rs`; HP/MP/TP, target, cast bar | U and catalogue preparations; `windowps`, `framesus`, `gauge`, `colorbal`; variable crops | Vector redraw; `ArtRole::Gauge`; `kuluu-next-zqlo.3` |
 | World target arrow | `target_cursor.rs`; animated overhead target/subtarget cursor | U, `anc     anc_l`; per-frame component crops and authored bounds | Vector redraw; `ArtRole::TargetArrow`; `kuluu-next-zqlo.3`; behavior remains with `kuluu-next-5gx` |
 | Network arrows | `hud/network_status.rs`; help-bar network readout | U, `menu    netmeter`, four phases; per-component crops | Vector redraw; `ArtRole::NetworkIndicator`; `kuluu-next-zqlo.3` |
 | Compass rose and cardinal labels | `hud/compass.rs`; compass | U, `menu    compass`; rose element 0 and four cardinal elements; variable crops; cardinal widget size is 16 | Vector rose and open-licence text; `ArtRole::CompassRose`, `FontRole::Body`; `kuluu-next-zqlo.5` |
@@ -135,7 +140,6 @@ hud/casting_time.rs
 hud/casting_time/tests.rs
 hud/catalogue_menu.rs
 hud/check_view.rs
-hud/combat_vitals_presentation.rs
 hud/compass.rs
 hud/compass/tests.rs
 hud/death_prompt.rs
