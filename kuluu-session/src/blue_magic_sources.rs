@@ -27,7 +27,7 @@ impl BlueMagicReceiptScope {
     pub(crate) fn new(fresh: bool) -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(1);
         let context = NEXT
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
                 value.checked_add(1)
             })
             .expect("Blue Magic source context exhausted");

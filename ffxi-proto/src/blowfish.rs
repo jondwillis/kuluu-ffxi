@@ -17,18 +17,16 @@ impl State {
             s: [0u32; 1024],
         };
 
-        for i in 0..18 {
-            let off = i * 4;
-            state.p[i] = u32::from_le_bytes(SUBKEY[off..off + 4].try_into().unwrap());
+        for (p, bytes) in state.p.iter_mut().zip(SUBKEY.as_chunks::<4>().0) {
+            *p = u32::from_le_bytes(*bytes);
         }
 
-        for i in 0..1024 {
-            let off = 72 + i * 4;
-            state.s[i] = u32::from_le_bytes(SUBKEY[off..off + 4].try_into().unwrap());
+        for (s, bytes) in state.s.iter_mut().zip(SUBKEY[72..].as_chunks::<4>().0) {
+            *s = u32::from_le_bytes(*bytes);
         }
 
         let mut j = 0;
-        for i in 0..(N + 2) {
+        for p in state.p.iter_mut().take(N + 2) {
             let mut data: u32 = 0;
             for _ in 0..4 {
                 let signed = key[j] as i8 as i32 as u32;
@@ -38,7 +36,7 @@ impl State {
                     j = 0;
                 }
             }
-            state.p[i] ^= data;
+            *p ^= data;
         }
 
         let mut datal: u32 = 0;

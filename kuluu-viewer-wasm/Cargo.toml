@@ -41,7 +41,6 @@ bevy = { version = "0.20", default-features = false, features = [
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
 gloo-net = { version = "0.7", features = ["websocket"] }
-gloo-utils = "0.2"
 postcard = { version = "1", features = ["use-std"] }
 flume = { version = "0.12", default-features = false }
 futures-util = { version = "0.3", default-features = false, features = ["std", "sink"] }

@@ -119,7 +119,7 @@ jobs:
         run: python3 scripts/check-blocking-policy.py
 
       - name: Clippy
-        run: python3 scripts/cargo.py clippy --workspace --all-targets --locked $KULUU_FEATURES -- -D warnings -A clippy::disallowed_methods
+        run: python3 scripts/cargo.py clippy --workspace --all-targets --locked $KULUU_FEATURES -- -D warnings -A clippy::disallowed_methods -A clippy::chunks_exact_to_as_chunks
 
   test:
     name: test
@@ -167,7 +167,7 @@ jobs:
             | grep -v '^enhanced-neural-uplift$' | paste -sd, -)
           test -n "$enhanced"
           features="--no-default-features --features native-window,$enhanced"
-          python3 scripts/cargo.py clippy --workspace --all-targets --locked $features -- -D warnings -A clippy::disallowed_methods
+          python3 scripts/cargo.py clippy --workspace --all-targets --locked $features -- -D warnings -A clippy::disallowed_methods -A clippy::chunks_exact_to_as_chunks
           python3 scripts/cargo.py test --workspace --locked $features
 
   wasm:

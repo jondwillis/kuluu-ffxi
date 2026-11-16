@@ -13,12 +13,8 @@ num-integer.workspace = true
 rand = { workspace = true, features = ["std_rng"] }
 sha1.workspace = true
 thiserror.workspace = true
-tokio = { workspace = true, optional = true }
 tracing.workspace = true
 
 [features]
 default = ["client"]
-client = ["dep:tokio"]
-
-[dev-dependencies]
-tokio = { workspace = true }
+client = []

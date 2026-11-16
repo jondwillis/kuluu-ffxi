@@ -20,9 +20,9 @@ impl PendingNum {
         let mut num = [0i32; 8];
         for (slot, chunk) in num
             .iter_mut()
-            .zip(body.chunks_exact(std::mem::size_of::<i32>()))
+            .zip(body.as_chunks::<{ std::mem::size_of::<i32>() }>().0)
         {
-            *slot = i32::from_le_bytes(chunk.try_into().unwrap());
+            *slot = i32::from_le_bytes(*chunk);
         }
         Ok(Self { num })
     }
@@ -46,8 +46,8 @@ impl PendingStr {
         }
         let nums = 9 * std::mem::size_of::<i32>();
         let mut strings = [[0u8; 16]; 4];
-        for (slot, chunk) in strings.iter_mut().zip(body[nums..].chunks_exact(16)) {
-            slot.copy_from_slice(chunk);
+        for (slot, chunk) in strings.iter_mut().zip(body[nums..].as_chunks::<16>().0) {
+            *slot = *chunk;
         }
         Ok(Self { strings })
     }

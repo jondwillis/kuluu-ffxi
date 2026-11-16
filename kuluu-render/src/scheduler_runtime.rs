@@ -876,7 +876,7 @@ static RANDOM_PICK_STATE: std::sync::atomic::AtomicU64 = std::sync::atomic::Atom
 fn next_random_pick(len: usize) -> usize {
     use std::sync::atomic::Ordering;
     let next = RANDOM_PICK_STATE
-        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |s| Some(lcg_next(s)))
+        .try_update(Ordering::Relaxed, Ordering::Relaxed, |s| Some(lcg_next(s)))
         .unwrap_or(1);
     if len == 0 {
         0

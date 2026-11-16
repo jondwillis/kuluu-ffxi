@@ -1,4 +1,3 @@
-use bevy::prelude::*;
 use ffxi_dat::KeyItemTextTable;
 
 use super::*;

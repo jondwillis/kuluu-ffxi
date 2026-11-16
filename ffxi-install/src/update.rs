@@ -162,8 +162,9 @@ pub fn plan(root: &Path, manifest: &Manifest, report: &Reporter) -> Result<Updat
                     if start >= total || failure.lock().is_ok_and(|f| f.is_some()) {
                         break;
                     }
-                    for i in start..(start + SCAN_BATCH).min(total) {
-                        let history = &manifest.files[i];
+                    let end = (start + SCAN_BATCH).min(total);
+                    for (i, history) in manifest.files[start..end].iter().enumerate() {
+                        let i = start + i;
                         let local_path = root.join(&history.path);
                         let local = if local_path.is_file() {
                             match FileSig::of_path(&local_path) {

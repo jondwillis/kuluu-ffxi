@@ -24,7 +24,7 @@ impl ActionReceiptReceiver {
     /// Starts a new consumer context. Already enqueued events retain their previous token.
     pub fn renew_context(&mut self) -> u64 {
         self.context
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |value| {
                 value.checked_add(1)
             })
             .expect("action receipt context exhausted")
@@ -63,7 +63,7 @@ pub fn subscribe(
 ) {
     static NEXT_SOURCE: AtomicU64 = AtomicU64::new(1);
     let source_id = NEXT_SOURCE
-        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+        .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
             value.checked_add(1)
         })
         .expect("action receipt source identity exhausted");
