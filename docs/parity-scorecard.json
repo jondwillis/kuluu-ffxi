@@ -1846,7 +1846,7 @@
    "bead": "kuluu-next-vxne.1",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Feature absent in Kuluu; the linked Bead tracks the work. Bead kuluu-next-vxne.1 is closed; the row needs a paired re-trial.",
    "identity": "october"
   },
   {
@@ -2084,7 +2084,7 @@
    "bead": "kuluu-next-8gw8",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Match the reference: keep the Locked tag (reference shows it, ref-sh96); remove only Kuluu's Engaged row.",
+   "reason": "Reference Target panel shows the 'Locked' tag and no 'Engaged' row while engaged (trial ref-sh96); Kuluu adds an 'Engaged' row.",
    "identity": "october"
   },
   {
@@ -2645,7 +2645,7 @@
    "bead": "kuluu-next-f6s0.22.3",
    "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
    "reason_class": "needs-fix",
-   "reason": "Prior paired trial ref-sh63/nat-sh63 and sh84 (cited in notes): Kuluu lists raw pacts and has no pet box; not re-run here.",
+   "reason": "Reference Pet Command lists Assault, Retreat, Release and the pact categories and shows a pet box with name and HP bar; Kuluu lists raw blood pacts and has no pet box (trials sh63 and sh84; not re-run by survey-61fc).",
    "identity": "november"
   },
   {
@@ -2655,7 +2655,7 @@
    "bead": "kuluu-next-f6s0.22.5",
    "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
    "reason_class": "needs-fix",
-   "reason": "Prior paired trial ref-sh84/nat-sh84 (cited in notes).",
+   "reason": "Prior paired trial ref-sh84/nat-sh84 (cited in notes). Bead kuluu-next-f6s0.22.5 is closed; the row needs a paired re-trial.",
    "identity": "november"
   },
   {
@@ -4908,7 +4908,7 @@
    "bead": "kuluu-next-8gw8",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Match the reference: keep the Locked tag (reference shows it, ref-sh96); remove only Kuluu's Engaged row.",
+   "reason": "Reference Target panel shows the 'Locked' tag and no 'Engaged' row while engaged (trial ref-sh96); Kuluu adds an 'Engaged' row.",
    "identity": "october"
   },
   {
@@ -8539,7 +8539,7 @@
    "bead": "kuluu-next-f6s0.31.5",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/lift-seq.png, pairs/lf0.png, pairs/lv10.png, pairs/lv13.png + notes.md",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the deck at the opposite end: empty pit when the reference shows the deck at the bottom, and the deck when the reference shows it gone (16:42 build 27a2f450806fcb38)."
+   "reason": "Kuluu draws the deck at the opposite end: empty pit when the reference shows the deck at the bottom, and the deck when the reference shows it gone (16:42 build 27a2f450806fcb38). Bead kuluu-next-f6s0.31.5 is closed; the row needs a paired re-trial."
   },
   {
    "family": "world-render",
@@ -8557,7 +8557,7 @@
    "bead": "kuluu-next-f6s0.31.5",
    "evidence": "artifacts/parity-survey-61fc/w12/notes.md",
    "reason_class": "needs-fix",
-   "reason": "Reference carries the player -28.0 to -52.2 and back; Kuluu deck phase inverted, player stays at -25.8 and is never carried"
+   "reason": "Reference carries the player -28.0 to -52.2 and back; Kuluu deck phase inverted, player stays at -25.8 and is never carried. Bead kuluu-next-f6s0.31.5 is closed; the row needs a paired re-trial."
   },
   {
    "family": "world-render",
@@ -8951,7 +8951,7 @@
    "bead": "kuluu-next-f6s0.35.7",
    "evidence": "artifacts/parity-survey-61fc/w10/lock-traces.jsonl + pairs/sl1.png",
    "reason_class": "needs-fix",
-   "reason": "Reference holds at 0.00 under sleep; Kuluu moves 7.5 yalms (three runs)."
+   "reason": "Reference holds at 0.00 under sleep; Kuluu moves 7.5 yalms (three runs). Bead kuluu-next-f6s0.35.7 is closed; the row needs a paired re-trial."
   },
   {
    "family": "status",
@@ -8960,7 +8960,7 @@
    "bead": "kuluu-next-f6s0.35.7",
    "evidence": "artifacts/parity-survey-61fc/w10/turn-traces.jsonl",
    "reason_class": "needs-fix",
-   "reason": "Reference turns the body under bind only; Kuluu does not turn under bind and turns and moves under sleep."
+   "reason": "Reference turns the body under bind only; Kuluu does not turn under bind and turns and moves under sleep. Bead kuluu-next-f6s0.35.7 is closed; the row needs a paired re-trial."
   },
   {
    "family": "status",
@@ -9648,7 +9648,7 @@
    "bead": "kuluu-next-f6s0.22.5",
    "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p9.png, artifacts/parity-survey-61fc/w4/pairs/b26.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws no automaton.",
+   "reason": "Kuluu draws no automaton. Bead kuluu-next-f6s0.22.5 is closed; the row needs a paired re-trial.",
    "identity": "november"
   },
   {
@@ -10001,7 +10001,7 @@
    "bead": "kuluu-next-fk50.3",
    "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/am2.png, artifacts/parity-survey-61fc/w4/pairs/am3.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu snapped to the upper terrace in Mhaura.",
+   "reason": "Kuluu snapped to the upper terrace in Mhaura. Bead kuluu-next-fk50.3 is closed; the row needs a paired re-trial.",
    "identity": "november"
   },
   {
@@ -10446,7 +10446,7 @@
    "bead": "kuluu-next-fk50.3",
    "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/dg1.png, artifacts/parity-survey-61fc/w4/pairs/dg2.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu self height rises without bound; only sky drawn.",
+   "reason": "Kuluu self height rises without bound; only sky drawn. Bead kuluu-next-fk50.3 is closed; the row needs a paired re-trial.",
    "identity": "november"
   },
   {
@@ -11025,7 +11025,7 @@
    "bead": "kuluu-next-f6s0.22.5",
    "evidence": "pairs/pup1.png, pup2.jpg",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Feature absent in Kuluu; the linked Bead tracks the work. Bead kuluu-next-f6s0.22.5 is closed; the row needs a paired re-trial."
   },
   {
    "family": "pets",
