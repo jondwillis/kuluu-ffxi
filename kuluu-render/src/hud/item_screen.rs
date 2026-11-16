@@ -1032,7 +1032,7 @@ fn plain(text: String, color: Color) -> RoleValue {
     }
 }
 
-fn stack_count_label(item_no: u16, quantity: u32) -> Option<String> {
+pub(crate) fn stack_count_label(item_no: u16, quantity: u32) -> Option<String> {
     (quantity > 1 || (quantity == 1 && ffxi_vocab::item_flags::stack_size(item_no) > 1))
         .then(|| quantity.to_string())
 }
