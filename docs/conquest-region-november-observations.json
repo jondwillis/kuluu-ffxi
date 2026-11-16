@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.23.6.1",
+  "scope": "One November reference login and direct Conquest view. The observations are build and fixture specific.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "reference_local_changes": "",
+    "baseline_effective_settings_match": true,
+    "window": [
+      1280,
+      720
+    ],
+    "addons": "Control plus one temporary passive packet observer and read-only probes.",
+    "character": "Shadecheck, Port San d Oria, private USER, muted audio."
+  },
+  "observation": {
+    "packet": "One selected inbound Conquest response was captured after title observer installation. Its body exactly matched the client copied response sampled in both region views.",
+    "observer": "891 contiguous callbacks exported, with zero reported errors, drops, marker drops, or short selected payloads. All three temporary handlers were removed.",
+    "ronfaure": {
+      "selected_region": "Ronfaure",
+      "control": "Beastmen",
+      "help": "This region is under the control of the beastmen.",
+      "influence": "The beastmen are dominant.",
+      "tally": "146 days in this fixture.",
+      "matched_region_source_entry": 0
+    },
+    "norvallen": {
+      "selected_region": "Norvallen",
+      "control": "Neutral",
+      "help": "This region is not under any country's control.",
+      "influence": "Minimal for San d Oria, Bastok, and Windurst.",
+      "tally": "146 days in this fixture.",
+      "matched_region_source_entry": 2
+    },
+    "association": "The response probe guards current-build instruction signatures. A separate read-only menu probe follows the reference control adapter. The selected marker identity matched one response-fed descriptor in each view.",
+    "request_scope": "The observer was frozen before the second region selection. Do not infer later request absence or refresh policy from that interval."
+  },
+  "evidence": {
+    "packet_events_sha256": "776669dbd5967d5b585a6a44e7a6daf57450c1cbfd5105aae49188420ea8c212",
+    "observer_summary_sha256": "1245e3107801a926f749424984ee288fdeb41ac75440dcc97665fcd157a9ef70",
+    "ronfaure_screenshot_sha256": "1396b7c7b01ae75b001bf22b7416ca5063a491225b87b24ca07afb676e133168",
+    "norvallen_screenshot_sha256": "571b413b9fe910665bd57ddc1727f91c338f0072f292915630c7f9f427aa9a7f",
+    "private_evidence": "artifacts/conquest-a53b/trial1; raw response, original-binary details and guarded probes remain outside Git."
+  },
+  "cleanup": "Normal exit 0; account offline; checked character fields unchanged. Of 32 captured character tables, only playtime/login and recast save timestamps changed.",
+  "limits": [
+    "Two selected regions and two control outcomes do not qualify all region or nation values.",
+    "Tied rankings do not identify country lanes.",
+    "Missing and delayed data, response replacement, zoning, and disconnect lifecycle remain open.",
+    "The later second-region screen used the same sampled client buffer after the observer was frozen.",
+    "No Kuluu implementation or paired fidelity conclusion is included."
+  ]
+}
