@@ -13876,6 +13876,67 @@
    "bead": "kuluu-next-qsxo",
    "reason": "Not run: needs the stationary monster fixture first (see Bead comment).",
    "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Attack swing: torso and leg motion during the strike",
+   "status": "unverified",
+   "bead": "kuluu-next-qt5o",
+   "evidence": "User report 2026-11-11 and 2026-11-16 (jw, live play; no capture retained); bursts artifacts/parity-survey-61fc/g2/ref1/sw-00..09.png and nat1/sw-00..09.png (not compared)",
+   "reason": "User sees strange torso motion during the strike in Kuluu. The 2026-11-15 pairing compared the idle stance and cadence only. Needs a frame comparison of one swing with the same weapon in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Movement input during and after browsing another player's Bazaar",
+   "status": "unverified",
+   "bead": "kuluu-next-7m8.13.1.1",
+   "evidence": "User report 2026-11-09 and 2026-11-16 (jw, live play; no capture retained); kuluu-next-7m8.13.1.1",
+   "reason": "User reports that movement input stays blocked in Kuluu when another player's Bazaar opens. No paired trial yet: needs movement checked before, during and after each window layer in both clients."
+  },
+  {
+   "family": "movement",
+   "scenario": "Run animation stride rate follows movement speed changes (Flee, slow effects)",
+   "status": "unverified",
+   "bead": "kuluu-next-fk50.11",
+   "evidence": "User report 2026-11-16 (jw, live play; no capture retained); kuluu-next-fk50.11",
+   "reason": "User reports that the run animation speed does not change with movement speed in Kuluu. No reference observation of stride rate under a speed effect yet."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Windows > Shared: Window Type 1-8 changes the background pattern of every window",
+   "status": "missing",
+   "bead": "kuluu-next-zqlo.6",
+   "evidence": "Reference artifacts/vxne3-log-research/NOTES.md B.4 (frames2/wt0-wt8, wtr; pin 4cb22de, game 30261102_0, baseline, Shadecheck, 2026-11-16); Kuluu: value stored with no reader (kuluu-next-zqlo.6) and user report 2026-11-16 (jw, live play; no capture retained)",
+   "reason_class": "needs-fix",
+   "reason": "Reference repaints the Config page, submenu, help bar, log window and target and party frames at once. Kuluu stores the value and no window changes. User direction 2026-11-16: every window, the NPC dialog panel included, takes the pattern from one shared chrome.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Windows > Shared: Window Effect ON/OFF opening and closing animation",
+   "status": "missing",
+   "bead": "kuluu-next-zqlo.6",
+   "evidence": "Reference artifacts/vxne3-log-research/NOTES.md B.4 (frames2/we0-we6, effoff*, effon*; pin 4cb22de, game 30261102_0, baseline, Shadecheck, 2026-11-16); Kuluu: value stored with no reader (kuluu-next-zqlo.6) and user report 2026-11-16 (jw, live play; no capture retained)",
+   "reason_class": "needs-fix",
+   "reason": "Reference ON opens a page as an empty frame growing from its centre and OFF shows the full page on the first frame. Kuluu stores the value and windows open the same way for both. Effect duration not measured in the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Weather forecaster NPC: forecast line names the weather and the chance weather",
+   "status": "unverified",
+   "bead": "kuluu-next-yxn4.18",
+   "evidence": "User report 2026-11-16 (jw, live play; screenshots seen in session, files not retained); kuluu-next-yxn4.18",
+   "reason": "Kuluu prints 'Today, that area's weather will be  with a chance of .' for Shashan-Mishan in the dialog panel and the chat log: both weather names are empty. Reference wording for the same NPC and day is not yet observed."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep visual effect by terrain while running",
+   "status": "unverified",
+   "bead": "kuluu-next-vdua",
+   "evidence": "User report 2026-11-16 (jw, live play; no capture retained); kuluu-next-vdua",
+   "reason": "User reports footstep effects wrong or absent in Kuluu, visual and audio. Terrain-dependent dust and footfall are not yet observed in the reference (kuluu-next-vdua). Footstep sound ids are on the audio row owned by kuluu-next-zm81.1."
   }
  ]
 }
