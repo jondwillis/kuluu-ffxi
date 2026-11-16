@@ -132,8 +132,21 @@ fn wire_to_client_box(
 const RECIPIENT_NAME_MAX: usize = 15;
 
 /// The system line for a staged item taken back out; `slot` is 0-based.
-fn take_out_line(log_name: &str, slot: usize) -> String {
-    format!("You take the {log_name} out of delivery slot {}.", slot + 1)
+fn take_out_line(log_name: &str, slot: usize) -> kuluu_snapshot::ChatLine {
+    use kuluu_snapshot::{ChatSpan, ChatSpanKind};
+    let span = |text: String, kind| ChatSpan { text, kind };
+    let spans = vec![
+        span("You take the ".into(), ChatSpanKind::Text),
+        span(log_name.to_string(), ChatSpanKind::Item),
+        span(
+            format!(" out of delivery slot {}.", slot + 1),
+            ChatSpanKind::Text,
+        ),
+    ];
+    let mut line =
+        kuluu_render::snapshot::system_chat_line(spans.iter().map(|s| s.text.as_str()).collect());
+    line.spans = spans;
+    line
 }
 
 /// Keys for the quantity/gil spinner: Enter places the staged amount, Escape
@@ -174,9 +187,6 @@ fn handle_spinner_key(
 /// `DeliveryScreenState` + deliverable inventory, drives focus/spinner/recipient
 /// entry, and emits delivery `AgentCommand`s. Mode transitions are owned by
 /// `delivery_mode_sync_system`, so this never changes `InputMode` directly.
-/// Moving the cursor disarms a pending dispatch confirmation so it can't be
-/// answered by accident later. Dispatch is irreversible, so it takes a second
-/// press: the first arms the confirmation, the second sends.
 pub(super) fn handle_delivery_key(
     key: &Key,
     bindings: &Bindings,
@@ -271,7 +281,6 @@ pub(super) fn handle_delivery_key(
     }
 
     if bindings.matches_logical(Action::NavUp, key) {
-        screen.confirm_send = false;
         let from_recipient = screen.focus == DeliveryFocus::Recipient;
         delivery::focus_up(screen, &ctx);
         // The reference prints this on each entry into the grid while no
@@ -282,29 +291,25 @@ pub(super) fn handle_delivery_key(
         return;
     }
     if bindings.matches_logical(Action::NavDown, key) {
-        screen.confirm_send = false;
         delivery::focus_down(screen, &ctx);
         return;
     }
     if bindings.matches_logical(Action::NavLeft, key) {
-        screen.confirm_send = false;
         delivery::focus_left(screen, &ctx);
         return;
     }
     if bindings.matches_logical(Action::NavRight, key) {
-        screen.confirm_send = false;
         delivery::focus_right(screen, &ctx);
         return;
     }
     // Esc unwinds one level: the item list to the slot it was entered from,
-    // Take/Return to the grid, an armed dispatch to unarmed. The Send grid
+    // Take/Return to the grid. The Send grid
     // returns to the Recipient field, and the Recipient pane closes the box.
     // The Receive grid closes it.
     if bindings.matches_logical(Action::NavCancel, key) {
         match screen.focus {
             DeliveryFocus::TakeBtn | DeliveryFocus::RejectBtn => screen.leave_parcel_actions(),
             DeliveryFocus::InvRow(_) => screen.leave_item_list(),
-            _ if screen.confirm_send => screen.confirm_send = false,
             DeliveryFocus::Slot(_)
             | DeliveryFocus::Gil
             | DeliveryFocus::SendOk
@@ -360,7 +365,7 @@ pub(super) fn handle_delivery_key(
                     .cloned()
                     .flatten()
                     .unwrap_or_else(|| format!("item #{}", item.item_no));
-                push_system_chat_line(scene_state, take_out_line(&name, i));
+                scene_state.push_local_toast(take_out_line(&name, i));
             }
         },
         DeliveryFocus::Slot(i) => {
@@ -423,13 +428,11 @@ pub(super) fn handle_delivery_key(
                 .collect();
             if staged.is_empty() {
                 notice(scene_state, "Place an item in the delivery box first.");
-            } else if !screen.confirm_send {
-                screen.confirm_send = true;
             } else {
-                screen.confirm_send = false;
                 for slot in staged {
                     send(kuluu_session::state::DeliveryBoxOp::Send { slot });
                 }
+                screen.focus = DeliveryFocus::Recipient;
             }
         }
         // Observed: OK with a committed name checks it, and the result moves
@@ -836,10 +839,61 @@ mod plugin_tests {
             toasts.last().map(|line| line.text.as_str()),
             Some("You take the fire crystal out of delivery slot 1.")
         );
+        let line = toasts.last().unwrap();
         assert_eq!(
-            take_out_line("adventurer coupon", 2),
+            line.spans
+                .iter()
+                .map(|s| (s.text.as_str(), s.kind))
+                .collect::<Vec<_>>(),
+            vec![
+                ("You take the ", kuluu_snapshot::ChatSpanKind::Text),
+                ("fire crystal", kuluu_snapshot::ChatSpanKind::Item),
+                (
+                    " out of delivery slot 1.",
+                    kuluu_snapshot::ChatSpanKind::Text
+                ),
+            ]
+        );
+        assert_eq!(
+            take_out_line("adventurer coupon", 2).text,
             "You take the adventurer coupon out of delivery slot 3."
         );
+    }
+
+    /// Enter on the grid OK sends every staged slot at once, with no prompt,
+    /// and returns the cursor to the Recipient field with the name kept.
+    #[test]
+    fn ok_sends_the_staged_slots_with_one_enter() {
+        use kuluu_render::hud::delivery::DeliveryFocus;
+        let (mut app, mut rx) = app(true);
+        open_outgoing_box(&mut app);
+        stage_one_item_and_open_the_box(&mut app, 1, false);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            let slots = &mut scene.snapshot.delivery_box.as_mut().unwrap().slots;
+            for i in [0, 2] {
+                slots[i] = Some(kuluu_snapshot::DeliverySlot {
+                    item_no: 4096,
+                    quantity: 1,
+                    ..Default::default()
+                });
+            }
+        }
+        app.world_mut().resource_mut::<DeliveryScreenState>().focus = DeliveryFocus::SendOk;
+        press(&mut app, Key::Enter);
+        let sent: Vec<u8> = drain(&mut rx)
+            .into_iter()
+            .filter_map(|c| match c {
+                AgentCommand::DeliveryBox {
+                    op: kuluu_session::state::DeliveryBoxOp::Send { slot },
+                } => Some(slot),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(sent, vec![0, 2], "one Send per staged slot");
+        let screen = app.world().resource::<DeliveryScreenState>();
+        assert_eq!(screen.focus, DeliveryFocus::Recipient);
+        assert!(screen.recipient_buf.is_none(), "the name is not reopened");
     }
 
     #[test]
