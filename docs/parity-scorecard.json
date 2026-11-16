@@ -4500,12 +4500,11 @@
   {
    "family": "slash-commands",
    "scenario": "Compass and clock hidden while a storage command window is open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.27.16",
-   "evidence": "docs/storage-retrial-20261112.json",
-   "reason_class": "needs-fix",
-   "reason": "With a storage command window open the reference draws no compass or clock; Kuluu keeps both above the detail strip.",
-   "identity": "october"
+   "evidence": "artifacts/zdd2716/sheet-sack.png",
+   "reason": "Live paired trial 2026-11-16, Port San d'Oria, baseline: with /sack open neither client draws the compass or the clock, and both return after Escape.",
+   "identity": "november"
   },
   {
    "family": "quests-roe",
