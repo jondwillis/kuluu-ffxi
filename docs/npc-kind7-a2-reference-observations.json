@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-48rn.1",
+  "scope": "Original reference-only initialized kind1 to partial kind7 observation. No Kuluu kind7 comparison was performed.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline, effective settings matched, private game USER",
+    "effective_settings": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/trial/effective-settings.json",
+      "sha256": "ab037e2ac3c24f53dc1cdf1d8903cb5656eae955d57e3e2ce05c88f36ec2aab4"
+    },
+    "supervisor": {
+      "path": "artifacts/npc-kind7-dd85/supervisor-v5/design.json",
+      "sha256": "a312cd1984eb4bc004a89239b9c82efe60c02e474878a11a1d69a88e55b03e58"
+    },
+    "supervisor_review": {
+      "path": "artifacts/npc-kind7-dd85/supervisor-v5-independent-review.json",
+      "sha256": "d44a8e67d01a0f8f7cf6164a68892d13e38f48cd6498f0ac5546dd39102b5e51"
+    },
+    "session_journal": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/journal.jsonl",
+      "sha256": "0c1158f92a79ead93e576f75f590356fa9ab974559df80b0e0a73d7c094c6f9f"
+    },
+    "scope_limit": "No font, color, timing or nameplate parity is established."
+  },
+  "fixture": {
+    "zone": 210,
+    "character": 9,
+    "actor_server_id": 17639433,
+    "actor_index": 1801,
+    "owner_server_position": [
+      -12,
+      0,
+      1
+    ],
+    "source": "Nonce-owned per-recipient debug packets; received bytes matched each reviewed payload except sequence.",
+    "admission": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/actor-admission.json",
+      "sha256": "c549cdd2baa16badad8c06650e604ff2515361cd7da8a044d85293d96e791be5"
+    },
+    "pre_first_getter": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/trial/stage-evidence/pre-first-getter.json",
+      "sha256": "b785ae43eca0665622d3d06678681a3b30ff721ba5b00c77cd567ec1f1ae5414"
+    },
+    "pre_first_observer": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/trial/stage-evidence/pre-first-observer.json",
+      "sha256": "beb7fb1c762ff773ba1bba030fdbfaa1d700f03b78c4ea57e3bd4856913eb80a"
+    },
+    "pre_first_frame": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/trial/stage-evidence/pre-first.png",
+      "sha256": "3ebd22943f464dc39b92a6e6e9f4d357b4390349aeaf3c52fde75a1935d85baa"
+    },
+    "pre_first_result": "The original getter reported not admitted. The installed observer recorded zero selected packets and zero drops. Root inspected the unobstructed floor and own figure."
+  },
+  "stages": [
+    {
+      "stage": "full1",
+      "result": "Received flag 0x57, 88 bytes, sequence 550. Original storage reported Type1, Race5, Hair15 and equipment 18,18,0,18,18,0,0,0. The initial frame preceded model readiness. Root inspected a later settled pointed-hat, robed whole figure.",
+      "packet": {
+        "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/packet-full1-receipt.json",
+        "sha256": "6800bb4f1532ac260a4fdd35332f6f8fdf5c966ebf6b75fc58265bf34923806e"
+      },
+      "getter": {
+        "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/trial/stage-evidence/full1-getter.json",
+        "sha256": "9cbe4ec8e118418bb96a023ada19d3af4481aaeb1596ab5df2ab88b1297279a3"
+      },
+      "settled_frame": {
+        "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/trial/full1-settled.png",
+        "sha256": "5be66627dbcd798a45c7a0b7e993f955abcdb431c4d35d9934e76c5038e7fa6b"
+      }
+    },
+    {
+      "stage": "partial7",
+      "result": "Received flag 0x09, 72 bytes, sequence 691, without the appearance update bit. Original Type changed from 1 to 8. Race5, Hair15, all eight equipment words and name remained unchanged; ModelUpdateFlags was 0. Root inspected the same whole figure after the update. Natural lighting changed.",
+      "packet": {
+        "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/packet-partial7-receipt.json",
+        "sha256": "27994600c7c5ea816916df2dd6ed5c386c3f0cf8c759d1f110b395c8c7e1f2f0"
+      },
+      "getter": {
+        "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/trial/stage-evidence/partial7-getter.json",
+        "sha256": "be986073b5ba3e95ce8194e6235c5e067061ce0b94245a8823063d6562b7f48a"
+      },
+      "settled_frame": {
+        "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/trial/partial7-settled.png",
+        "sha256": "61ca0547832d3f7691bdf46055168012e0cfb86fcee36f5ae614254c60fe44d6"
+      }
+    }
+  ],
+  "interpretation": {
+    "type_scope": "Type is the identified original raw model-form selector. It is not independent proof of model readiness.",
+    "binary_evidence": [
+      {
+        "path": "docs/npc-kind7-equipped-storage-observations.json",
+        "sha256": "8ca8777bd67586b56d526e4082dcd220abbb2cb23043037b5be1925f9eac8020"
+      },
+      {
+        "path": "docs/npc-kind7-mode8-resource-observations.json",
+        "sha256": "438023e5b8cf765495ff0fc673ad6607e35592a8a5e4b435c43e3fecb1838ec4"
+      },
+      {
+        "path": "artifacts/npc-kind7-dd85/type-getter-independent-review.json",
+        "sha256": "e7312be7d712155115b04972dcaa7ac711e037203937d7c058d024268edfceac"
+      },
+      {
+        "path": "artifacts/npc-kind7-dd85/admission-header-review/independent-observable-report.json",
+        "sha256": "34722688c2198bf9865c311f126b5edd01d7286af3d5c9848cf7f8ed36290e08"
+      }
+    ],
+    "limits": "This observation covers an already initialized subject. It does not establish first-partial behavior from a live trial, or Kuluu kind7 behavior."
+  },
+  "cleanup": {
+    "despawn_packet": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/packet-despawn-receipt.json",
+      "sha256": "8cd48b3807c544dd6755dd34f0dca6902d0ef90bfd1ded710e8778a89fde2802"
+    },
+    "server_ack": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/npc-cleanup-confirmed.json",
+      "sha256": "8e90335bc685083be3c63cd6783dd54b7fa73958dd62b118a8dac6f5528be2b2"
+    },
+    "observer_removed": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/observer-removed.json",
+      "sha256": "00a9b8b1856f128b80c0e2e302f714189ea753a9658971a3ffd4218250bf0e58"
+    },
+    "files_removed": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/files-removed.json",
+      "sha256": "a96f0a85e2c0e49692ce175256761a36d55fde80830c6b3a843f8ad0e5231ced"
+    },
+    "after_frame": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/trial/after-despawn.png",
+      "sha256": "164e69c9e517535581d1d073b9355132c797db26fb0cb2f5b6ddee019b522b91"
+    },
+    "after_getter": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/trial/after-despawn-response.json",
+      "sha256": "46f03f56c3e107424e08754d1e26cefc8a9f890f1f06ad28fa12d42ee0746848"
+    },
+    "result": "The server confirmed fixture absence and cleared its owned registry. Root inspected a frame without the fixture figure. The original getter still reported admitted, stale name and Type8 with zero Race and look; this does not prove client storage absence.",
+    "process": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/trial/cleanup.json",
+      "sha256": "c41a55e40c1b780c72648e29295c704991c3130721e11bb9a991789b41fdcc3e"
+    },
+    "private_user": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/user-restoration.json",
+      "sha256": "fe4b0d19096b113a92327cccefdb7d41d012b51fe8de4e39b0388909722f2fcf"
+    },
+    "shared_user": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/trial/shared-user-after.json",
+      "sha256": "54c0851e9108327169e0d6bd9aed5fc36e61ebdbbb20c9accae1b6cea8070b9b"
+    },
+    "exact31": {
+      "path": "artifacts/npc-kind7-short-supervised-dd85/A/reference/preparation/cleanup.json",
+      "sha256": "4d21882acbe18c1bb38a326a0baa9d62f6756eb0c7a571b8365d07e7b230837f"
+    },
+    "exact31_restored_sha256": "3f700b91c3c36434659cd9b5a8ef8a1c941f02e724024cb4c9904380884b542f",
+    "lifecycle": "Client and detached driver exited normally with code 0. Private USER was restored; shared USER was unchanged. Exact31 restored and account offline. The build lease remained held for shared readers."
+  }
+}
