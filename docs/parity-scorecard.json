@@ -1850,11 +1850,10 @@
   {
    "family": "config",
    "scenario": "Config page Chat Filters opens with reference fields",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.2",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "The list page now opens with the reference rows, order and defaults (artifacts/vxne2-lists against vxne2-spec cf0, cf_l2, ef0, compared 2026-11-16). The stored Kuluu frames predate the help title fix ('Filter'); the row needs one new Kuluu frame before it is scored.",
+   "evidence": "Reference artifacts/vxne2-spec/frames cf0, cf_l2, ef0, ef_end (pin 4cb22de, game 30261102_0, baseline, 2026-11-15); Kuluu artifacts/zdd67-kuluu (build sha256 5d4c5746ed9b38f1, source 2e9361f5, baseline menu profile, Shadenative, 2026-11-16) cf_top.png, cf_bottom.png, ef_top.png",
+   "reason": "Help title 'Filter', help line, rows, order, defaults and the clamp at both ends match (re-trial 2026-11-16). Filter effects are separate rows.",
    "identity": "november"
   },
   {
@@ -1924,11 +1923,10 @@
   {
    "family": "config",
    "scenario": "Config page Effects opens with reference fields",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.2",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "The list page now opens with the reference rows, order and defaults (artifacts/vxne2-lists against vxne2-spec cf0, cf_l2, ef0, compared 2026-11-16). The stored Kuluu frames predate the help title fix ('Filter'); the row needs one new Kuluu frame before it is scored.",
+   "evidence": "Reference artifacts/vxne2-spec/frames cf0, cf_l2, ef0, ef_end (pin 4cb22de, game 30261102_0, baseline, 2026-11-15); Kuluu artifacts/zdd67-kuluu (build sha256 5d4c5746ed9b38f1, source 2e9361f5, baseline menu profile, Shadenative, 2026-11-16) cf_top.png, cf_bottom.png, ef_top.png",
+   "reason": "Help title 'Filter', help line, rows, order, defaults and the clamp at both ends match (re-trial 2026-11-16). Filter effects are separate rows.",
    "identity": "november"
   },
   {
@@ -6213,10 +6211,10 @@
    "family": "delivery",
    "scenario": "Deliveries: type a recipient, send an item, receive it, return it",
    "status": "different",
-   "bead": "kuluu-next-zdd.67",
+   "bead": "kuluu-next-zdd.40",
    "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.39)",
    "reason_class": "needs-fix",
-   "reason": "The recipient check and the send now work in Kuluu (kuluu-next-zdd.39, closed; server rows created and cancelled 2026-11-16, artifacts/zdd39-kuluu). The send step still differs (kuluu-next-zdd.67) and the receive and return on the recipient side are not yet paired.",
+   "reason": "The recipient check and the send match in Kuluu (kuluu-next-zdd.39 and kuluu-next-zdd.67, artifacts/zdd67-kuluu). The receive and the return on the recipient side are not yet paired.",
    "identity": "november"
   },
   {
@@ -6779,11 +6777,10 @@
   {
    "family": "delivery",
    "scenario": "Deliveries: recipient check and item send",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.67",
-   "evidence": "Reference trial ref-sh11 and artifacts/zdd39-delivery-research (reference pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/a40b-int-kuluu (k_sheet.png, k6_removed.png) and artifacts/zdd39-kuluu (main 4ac54f93, 2026-11-16)",
-   "reason_class": "needs-fix",
-   "reason": "Now equal: Enter commits the name, OK checks it, a refusal is silent and returns the cursor to the field with the name kept, an accepted name moves to slot 1, a single item places at once, the take-out line prints, and the send creates the server rows. Still different at the send step: Kuluu asks 'Send 1 item to <name>?' first, shows 'Recipient (sent)' and leaves the cursor on OK (Bead kuluu-next-zdd.67).",
+   "evidence": "Reference trial ref-sh11 and artifacts/zdd39-delivery-research (pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/zdd67-kuluu (build sha256 5d4c5746ed9b38f1, source 2e9361f5, baseline menu profile, Shadenative, 2026-11-16) s_sheet.png, c_sheet.png; server delivery_box rows read after the send",
+   "reason": "Enter commits the name, OK checks it, a refusal is silent, an accepted name moves to slot 1, a single item places at once, OK sends with one Enter, the icon dims, the label returns to 'Recipient' and the cursor to the field; the server rows are created (re-trial 2026-11-16).",
    "identity": "november"
   },
   {
