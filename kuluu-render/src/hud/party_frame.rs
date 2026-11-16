@@ -157,7 +157,8 @@ pub struct PartyFrameSettings {
     pub box_chrome: bool,
     /// Alternating dark-red band on odd L1 rows.
     pub alternating_bands: bool,
-    /// Target/subtarget selection box around rows.
+    /// Tinted box on the targeted row. The reference marks that row with
+    /// the cursor arrow only, so the baseline leaves this off.
     pub selection_box: bool,
     /// HP value display mode: 0 number, 1 percent, 2 current/max.
     pub hp_display_mode: u8,
@@ -182,7 +183,7 @@ impl Default for PartyFrameSettings {
             box_chrome: false,
             hp_ramp_colors: false,
             alternating_bands: true,
-            selection_box: true,
+            selection_box: false,
             hp_display_mode: 0,
             min_rows: 1,
             scale: 1.0,
