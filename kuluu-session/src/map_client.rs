@@ -271,12 +271,78 @@ impl MapClient {
     }
 }
 
-// This opt-in trace captures movement/action payloads without login tickets or unrelated chat.
-// Outbound receipts are emitted only after the complete datagram is written.
+fn parse_npc_trace_actor(value: &str) -> Option<u32> {
+    if value.is_empty() || !value.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    value.parse::<u32>().ok().filter(|id| *id != 0)
+}
+
+// Ten decimal digits and one optional newline contain any u32 actor ID.
+const MAX_NPC_TRACE_SELECTOR_BYTES: u64 = 11;
+
+fn read_npc_trace_selector(path: &std::path::Path) -> Option<u32> {
+    use std::io::Read;
+    if !path.is_absolute() {
+        return None;
+    }
+    let before = std::fs::symlink_metadata(path).ok()?;
+    if !before.is_file() || before.len() > MAX_NPC_TRACE_SELECTOR_BYTES {
+        return None;
+    }
+    let file = std::fs::File::open(path).ok()?;
+    let opened = file.metadata().ok()?;
+    if !opened.is_file() || opened.len() != before.len() {
+        return None;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if before.dev() != opened.dev() || before.ino() != opened.ino() {
+            return None;
+        }
+    }
+    let mut bytes = Vec::with_capacity(MAX_NPC_TRACE_SELECTOR_BYTES as usize + 1);
+    file.take(MAX_NPC_TRACE_SELECTOR_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    if bytes.len() as u64 > MAX_NPC_TRACE_SELECTOR_BYTES {
+        return None;
+    }
+    let value = std::str::from_utf8(&bytes).ok()?;
+    parse_npc_trace_actor(value.strip_suffix('\n').unwrap_or(value))
+}
+
+fn selected_npc_trace_actor(
+    fixed: Option<&std::ffi::OsStr>,
+    selector: Option<&std::ffi::OsStr>,
+) -> Option<u32> {
+    match (fixed, selector) {
+        (Some(value), None) => parse_npc_trace_actor(value.to_str()?),
+        (None, Some(path)) => read_npc_trace_selector(std::path::Path::new(path)),
+        _ => None,
+    }
+}
+
+fn trace_owned_npc_packet(direction: &str, opcode: u16, body: &[u8], actor: Option<u32>) -> bool {
+    let Some(actor) = actor else { return false };
+    direction == "in"
+        && opcode == 0x00E
+        && body
+            .get(..4)
+            .is_some_and(|bytes| bytes == actor.to_le_bytes())
+}
+
+// Trace movement, action, and explicitly selected NPC packets without login or chat payloads.
+// Outbound receipts follow the completed datagram write.
 fn trace_map_packets(direction: &str, payload: &[u8], datagram_sequence: u16) {
     if !tracing::enabled!(target: "map_packet", tracing::Level::TRACE) {
         return;
     }
+    let actor = selected_npc_trace_actor(
+        std::env::var_os("KULUU_TRACE_NPC_ACTOR").as_deref(),
+        std::env::var_os("KULUU_TRACE_NPC_ACTOR_FILE").as_deref(),
+    );
     let mut offset = 0;
     for packet in framing::walk_sub_packets(payload) {
         let Ok(packet) = packet else { break };
@@ -284,7 +350,8 @@ fn trace_map_packets(direction: &str, payload: &[u8], datagram_sequence: u16) {
         if matches!(
             (direction, packet.opcode),
             ("out", 0x015 | 0x01A) | ("in", 0x037)
-        ) {
+        ) || trace_owned_npc_packet(direction, packet.opcode, packet.data, actor)
+        {
             tracing::trace!(
                 target: "map_packet",
                 direction,
@@ -370,6 +437,99 @@ fn _unused() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn npc_trace_filter_requires_valid_owned_incoming_packet() {
+        assert_eq!(parse_npc_trace_actor("17639427"), Some(17639427));
+        for value in ["", "0", "-1", "0x10", " 1", "4294967296"] {
+            assert_eq!(parse_npc_trace_actor(value), None);
+        }
+        let actor = 17639427u32;
+        let body = actor.to_le_bytes();
+        assert!(trace_owned_npc_packet("in", 0x00E, &body, Some(actor)));
+        assert!(!trace_owned_npc_packet("in", 0x00E, &body, None));
+        assert!(!trace_owned_npc_packet(
+            "in",
+            0x00E,
+            &body[..3],
+            Some(actor)
+        ));
+        assert!(!trace_owned_npc_packet("in", 0x00E, &body, Some(actor + 1)));
+        assert!(!trace_owned_npc_packet("in", 0x037, &body, Some(actor)));
+        assert!(!trace_owned_npc_packet("out", 0x00E, &body, Some(actor)));
+    }
+
+    #[test]
+    fn npc_trace_selector_is_bounded_and_conflicting_configuration_selects_nothing() {
+        use std::ffi::OsStr;
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("owned-actor");
+        let actor = "17639427";
+        let select = || selected_npc_trace_actor(None, Some(path.as_os_str()));
+        assert_eq!(select(), None);
+        assert_eq!(selected_npc_trace_actor(None, None), None);
+        assert_eq!(
+            selected_npc_trace_actor(Some(OsStr::new(actor)), None),
+            Some(17639427)
+        );
+        assert_eq!(
+            selected_npc_trace_actor(Some(OsStr::new("bad")), None),
+            None
+        );
+        std::fs::write(&path, format!("{actor}\n")).unwrap();
+        assert_eq!(select(), Some(17639427));
+        assert_eq!(
+            selected_npc_trace_actor(Some(OsStr::new(actor)), Some(path.as_os_str())),
+            None
+        );
+        assert_eq!(
+            selected_npc_trace_actor(Some(OsStr::new("bad")), Some(path.as_os_str())),
+            None
+        );
+        for value in [
+            "",
+            "0",
+            "-1",
+            " 1",
+            "1 ",
+            "1\n\n",
+            "4294967296",
+            "123456789012",
+        ] {
+            std::fs::write(&path, value).unwrap();
+            assert_eq!(select(), None, "{value:?}");
+        }
+        assert_eq!(read_npc_trace_selector(directory.path()), None);
+        assert_eq!(
+            read_npc_trace_selector(std::path::Path::new("relative")),
+            None
+        );
+    }
+
+    #[test]
+    fn npc_trace_selector_follows_atomic_replacement_without_retaining_the_old_actor() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("owned-actor");
+        let pending = directory.path().join("next-actor");
+        std::fs::write(&path, "17639427").unwrap();
+        assert_eq!(read_npc_trace_selector(&path), Some(17639427));
+        std::fs::write(&pending, "17639428").unwrap();
+        std::fs::rename(&pending, &path).unwrap();
+        assert_eq!(read_npc_trace_selector(&path), Some(17639428));
+        std::fs::remove_file(&path).unwrap();
+        assert_eq!(read_npc_trace_selector(&path), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn npc_trace_selector_rejects_symlinks() {
+        let directory = tempfile::tempdir().unwrap();
+        let real = directory.path().join("actor");
+        let link = directory.path().join("link");
+        std::fs::write(&real, "17639427").unwrap();
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        assert_eq!(read_npc_trace_selector(&link), None);
+    }
 
     #[test]
     fn rotate_session_key_seed_increments_last_u32_by_two() {
