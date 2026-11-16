@@ -98,6 +98,8 @@ pub(super) fn spawn_quick_commands(mut commands: Commands) {
             QuickCommandsRoot,
             // The panel must not take the chat space its place comes from.
             CataloguePanel,
+            // The reference draws no compass or clock while this panel is open.
+            super::item_screen::CoversCompassClock,
             Pickable::IGNORE,
             Node {
                 position_type: PositionType::Absolute,

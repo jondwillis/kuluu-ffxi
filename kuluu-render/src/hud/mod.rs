@@ -495,6 +495,9 @@ impl Plugin for HudPlugin {
             Update,
             (
                 item_screen::update_item_screen_layout,
+                item_screen::yield_compass_and_clock
+                    .after(item_screen::update_item_screen_layout)
+                    .after(menu_list::MenuListSet),
                 item_screen::update_item_screen.after(menu::refresh_dynamic_menu_rows),
                 item_screen::update_item_scrollbar.after(item_screen::update_item_screen),
                 item_screen::update_bag_tabs.after(item_screen::update_item_screen),

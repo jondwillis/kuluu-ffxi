@@ -393,7 +393,7 @@ impl Plugin for BaselineEventHudPlugin {
     }
 }
 
-/// Writes only `Visibility`; the item screen owns the cluster's `Display`.
+/// Writes only `Visibility`; `yield_compass_and_clock` owns the cluster's `Display`.
 fn hide_compass_and_clock_during_events(
     mode: Option<Res<CutsceneMode>>,
     mut clusters: Query<&mut Visibility, With<crate::hud::item_screen::CompassClockCluster>>,

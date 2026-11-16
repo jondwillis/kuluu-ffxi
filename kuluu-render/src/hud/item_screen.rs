@@ -281,10 +281,40 @@ pub(crate) struct ItemDetailTitleClip;
 #[derive(Component)]
 pub(crate) struct ItemDetailBadges;
 
-/// Compass + clock wrapper in the bottom-left stack, hidden while the item card
-/// takes their place.
+/// The compass and clock wrapper above the chat log.
 #[derive(Component)]
 pub struct CompassClockCluster;
+
+/// A surface that takes the place of the compass and clock while its node is
+/// displayed. The surface owner adds this mark; only
+/// [`yield_compass_and_clock`] changes the cluster.
+#[derive(Component)]
+pub struct CoversCompassClock;
+
+/// Removes the compass and clock from the layout while a
+/// [`CoversCompassClock`] surface or the map is displayed. It must run after
+/// the systems that show those surfaces.
+pub(crate) fn yield_compass_and_clock(
+    mode: Option<Res<InputMode>>,
+    covers: Query<&Node, (With<CoversCompassClock>, Without<CompassClockCluster>)>,
+    mut cluster: Query<&mut Node, With<CompassClockCluster>>,
+) {
+    // The reference map screen draws no compass or clock.
+    #[cfg(not(target_arch = "wasm32"))]
+    let map_open = mode
+        .as_deref()
+        .is_some_and(crate::hud::map_screen::map_open);
+    // Wasm omits the map presenter, so it cannot cover the cluster.
+    #[cfg(target_arch = "wasm32")]
+    let map_open = {
+        let _ = mode;
+        false
+    };
+    let covered = map_open || covers.iter().any(|node| node.display != Display::None);
+    for mut node in &mut cluster {
+        set_display(&mut node, !covered);
+    }
+}
 
 #[derive(Component, Clone, Copy)]
 pub(crate) struct ItemText(ItemRole);
@@ -461,7 +491,7 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
     // Offset the card toward the log without changing its parent's intrinsic height.
     n.top = Val::Px(2.0);
     n.display = Display::None;
-    col.spawn((ItemDetailCard, n, bg, bd)).with_children(|p| {
+    col.spawn((ItemDetailCard, CoversCompassClock, n, bg, bd)).with_children(|p| {
         p.spawn((ItemDetailBadges, DetailBadges::node()));
         p.spawn(Node {
             flex_direction: FlexDirection::Row,
@@ -707,10 +737,9 @@ pub fn option_label(id: SortOptionId) -> &'static str {
     }
 }
 
-/// Shows/hides the window's three surfaces (list, Options box, item card) and
-/// swaps the compass/clock cluster out for the card while the list is up.
-/// The Options box belongs to the full inventory browser only; the per-item
-/// submenu takes its screen slot while open.
+/// Shows or hides the window's three surfaces: list, Options box and item
+/// card. The Options box belongs to the full inventory browser only; the
+/// per-item submenu takes its screen slot while open.
 pub(crate) fn update_item_screen_layout(
     mode: Res<InputMode>,
     mut focus: ResMut<ItemMenuFocus>,
@@ -729,16 +758,6 @@ pub(crate) fn update_item_screen_layout(
             With<ItemDetailCard>,
             Without<ItemWindowRoot>,
             Without<ItemOptionsRoot>,
-            Without<CompassClockCluster>,
-        ),
-    >,
-    mut cluster_q: Query<
-        &mut Node,
-        (
-            With<CompassClockCluster>,
-            Without<ItemWindowRoot>,
-            Without<ItemOptionsRoot>,
-            Without<ItemDetailCard>,
         ),
     >,
 ) {
@@ -749,15 +768,6 @@ pub(crate) fn update_item_screen_layout(
     }
     if let Ok(mut node) = card_q.single_mut() {
         set_display(&mut node, open);
-    }
-    // The reference map screen draws no compass or clock (reference-v23-map 84-pos0-a).
-    #[cfg(not(target_arch = "wasm32"))]
-    let map_open = crate::hud::map_screen::map_open(&mode);
-    // Wasm omits the map presenter, so it cannot cover the cluster.
-    #[cfg(target_arch = "wasm32")]
-    let map_open = false;
-    if let Ok(mut node) = cluster_q.single_mut() {
-        set_display(&mut node, !open && !map_open);
     }
     let options_visible = matches!(
         screen_mode,
@@ -1767,3 +1777,36 @@ mod tests {
 #[cfg(test)]
 #[path = "item_screen/pointer_tests.rs"]
 mod pointer_tests;
+
+#[cfg(test)]
+mod cover_tests {
+    use super::*;
+
+    #[test]
+    fn the_compass_and_clock_yield_only_while_a_cover_is_displayed() {
+        let mut app = App::new();
+        app.insert_resource(InputMode::World)
+            .add_systems(Update, yield_compass_and_clock);
+        let cluster = app
+            .world_mut()
+            .spawn((CompassClockCluster, Node::default()))
+            .id();
+        let hidden = Node {
+            display: Display::None,
+            ..default()
+        };
+        let cover = app.world_mut().spawn((CoversCompassClock, hidden)).id();
+        let display = |app: &App| app.world().get::<Node>(cluster).unwrap().display;
+
+        app.update();
+        assert_eq!(display(&app), Display::Flex);
+
+        app.world_mut().get_mut::<Node>(cover).unwrap().display = Display::Flex;
+        app.update();
+        assert_eq!(display(&app), Display::None);
+
+        app.world_mut().get_mut::<Node>(cover).unwrap().display = Display::None;
+        app.update();
+        assert_eq!(display(&app), Display::Flex);
+    }
+}
