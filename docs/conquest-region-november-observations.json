@@ -249,5 +249,14 @@
     "private_result_sha256": "a4b9fe91c1f14a699c4419f95e636f0ad43e56b803aad52d4683a4959280cb68",
     "cleanup": "Normal exit 0 and account offline. Guarded restoration returned the staged position and zone fields exactly. Full 32-table snapshots differed only in login/playtime and recast timestamps.",
     "limits": "Other starting zones, unsupported-zone fallback, locality selection and influence-panel transitions are not live-qualified."
+  },
+  "locality_content": {
+    "static": "The installed original binary pairs 146 zone association entries with map-content coordinates and resolves locality names through installed English DAT file 55661.",
+    "live_scope": "The current-pin West Ronfaure frame shows eight locality names and positions consistent with the Ronfaure entries. Other localities are static findings.",
+    "position_verifier_sha256": "68b005f77292df58fbab0465d389e0280a24197b823eb91de07e3f1fc3e323c5",
+    "position_result_sha256": "31230ee9d8b66fc74040f1fc67e1caac58ec3bc3e88a7f32a426b6e299379271",
+    "label_verifier_sha256": "3276eec51cb2b7e632804c426b2cce0b2018494cb13c4a24af4e45d071634299",
+    "label_result_sha256": "999f9618ecc06cd5a9859266d14be658c787a46301edd72966004d20ce1fd8af",
+    "limits": "The visibility, selection and interaction rules remain unqualified. Coordinates are map content, not screen positions."
   }
 }
