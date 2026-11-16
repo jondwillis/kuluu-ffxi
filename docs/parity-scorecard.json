@@ -5385,31 +5385,28 @@
   {
    "family": "vendor",
    "scenario": "Vendor: greeting line carries the NPC name prefix",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fl0l",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fl0l)",
-   "reason_class": "needs-fix",
-   "reason": "Reference logs the greeting as 'Lucretia : Blacksmiths' Guild shop, at your service!'; Kuluu logs it without the 'Lucretia : ' prefix.",
+   "evidence": "artifacts/fl0l/sheet-pair-a.png",
+   "reason": "Live paired trial 2026-11-16, Southern San d'Oria, vendor Ostalie, baseline: both log 'Ostalie : Welcome, customer. Please have a look.'.",
    "identity": "november"
   },
   {
    "family": "vendor",
    "scenario": "Vendor: HUD groups hidden while the shop is open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fl0l",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fl0l)",
-   "reason_class": "needs-fix",
-   "reason": "While a shop is open the reference hides the compass, clock, Target panel and target marker; Kuluu keeps all of them and the Buy/Sell menu overlaps the compass.",
+   "evidence": "artifacts/fl0l/sheet-pair-a.png, sheet-pair-b.png",
+   "reason": "Live paired trial 2026-11-16, Southern San d'Oria, vendor Ostalie, baseline: on the Buy/Sell menu, the Buy list and the Buy/Cancel box neither client draws the compass, clock or Target panel; both return the compass and clock after Escape. The Sell list was not re-trialled; it uses the same surfaces.",
    "identity": "november"
   },
   {
    "family": "vendor",
    "scenario": "Vendor: target released after leaving the shop",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fl0l",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fl0l)",
-   "reason_class": "needs-fix",
-   "reason": "After leaving the shop the reference character has no target; Kuluu keeps the NPC targeted.",
+   "evidence": "artifacts/fl0l/sheet-pair-b.png",
+   "reason": "Live paired trial 2026-11-16, Southern San d'Oria, vendor Ostalie, baseline: after Escape to the world neither client has a target (Kuluu world_input reports no_target; the reference draws no Target panel).",
    "identity": "november"
   },
   {
@@ -5539,11 +5536,10 @@
   {
    "family": "vendor",
    "scenario": "NPC shop greeting line prefixed with the NPC name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fl0l",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/gs1.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference 'Gibol : Welcome ...'; Kuluu prints the text without the name prefix.",
+   "evidence": "artifacts/fl0l/sheet-pair-a.png",
+   "reason": "Live paired trial 2026-11-16, Southern San d'Oria, vendor Ostalie, baseline: both log 'Ostalie : Welcome, customer. Please have a look.'; lines of passing NPCs carry the prefix too. Gibol in Selbina was not re-trialled.",
    "identity": "november"
   },
   {
@@ -6320,7 +6316,7 @@
    "family": "delivery",
    "scenario": "Deliveries send window: HUD groups hidden and NPC name prefix",
    "status": "different",
-   "bead": "kuluu-next-fl0l",
+   "bead": "kuluu-next-tbel.2",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-fl0l)",
    "reason_class": "needs-fix",
    "reason": "In the Deliveries send window the reference hides the compass and Target panel and logs 'Lanqueron : ...'; Kuluu keeps them, draws a target ring and logs the line without the name.",
@@ -13194,12 +13190,11 @@
   {
    "family": "vendor",
    "scenario": "Vendor refusal with insufficient gil: shop window state after Enter",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fl0l",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Insufficient gil (5 gil, Leather Belt 442): both print no refusal line and keep the list; reference keeps the Current Gil box and cursor, Kuluu drops the Current Gil box and row cursor after Enter"
+   "evidence": "artifacts/fl0l/sheet-pair-c.png",
+   "reason": "Live paired trial 2026-11-16, Southern San d'Oria, vendor Ostalie, baseline: with 5 gil, Enter on Leather Belt (442 G) leaves the list, the row cursor and the Current Gil box in both clients and prints no line.",
+   "identity": "november"
   },
   {
    "family": "items",
