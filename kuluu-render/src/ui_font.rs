@@ -41,8 +41,7 @@ pub fn apply_ui_font(
 /// Monochrome stand-ins for the game's coloured element icons, in
 /// [`ffxi_dat::dmsg::ELEMENT_ICON_BASE`] order. The bundled font draws each.
 const ELEMENT_STAND_INS: [char; ffxi_dat::dmsg::ELEMENT_ICON_COUNT as usize] = [
-    '\u{2668}', '\u{2744}', '\u{224B}', '\u{25C6}', '\u{26A1}', '\u{2652}', '\u{263C}',
-    '\u{263D}',
+    '\u{2668}', '\u{2744}', '\u{224B}', '\u{25C6}', '\u{26A1}', '\u{2652}', '\u{263C}', '\u{263D}',
 ];
 
 fn element_stand_in(ch: char) -> Option<char> {
@@ -54,6 +53,10 @@ fn element_stand_in(ch: char) -> Option<char> {
 /// draws. Game text uses these in English lines: an ideographic space
 /// becomes two spaces, a full-width ASCII form becomes its ASCII character
 /// at single width, and an element icon becomes its stand-in symbol.
+///
+/// A full-width bracket keeps the blank half of its cell as a space: the
+/// reference draws `Teleport where?（Southern San d'Oria）` with a gap before
+/// the opening parenthesis. A closing bracket that ends the text adds none.
 pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
     const IDEOGRAPHIC_SPACE: char = '\u{3000}';
     const FULL_WIDTH_FORMS: std::ops::RangeInclusive<char> = '\u{FF01}'..='\u{FF5E}';
@@ -68,12 +71,29 @@ pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
         if ch == IDEOGRAPHIC_SPACE {
             out.push_str("  ");
         } else if FULL_WIDTH_FORMS.contains(&ch) {
-            out.push(char::from_u32(ch as u32 - FULL_WIDTH_OFFSET).unwrap_or(ch));
+            let ascii = char::from_u32(ch as u32 - FULL_WIDTH_OFFSET).unwrap_or(ch);
+            match ascii {
+                '(' | '[' | '{' => {
+                    out.push(' ');
+                    out.push(ascii);
+                }
+                ')' | ']' | '}' => {
+                    out.push(ascii);
+                    out.push(' ');
+                }
+                _ => out.push(ascii),
+            }
         } else if let Some(stand_in) = element_stand_in(ch) {
             out.push(stand_in);
         } else {
             out.push(ch);
         }
+    }
+    if matches!(
+        text.chars().last(),
+        Some('\u{FF09}' | '\u{FF3D}' | '\u{FF5D}')
+    ) {
+        out.pop();
     }
     out.into()
 }
@@ -151,6 +171,11 @@ mod tests {
         let stand_ins = drawable_text(&icons);
         assert_eq!(stand_ins.chars().count(), 8);
         assert!(stand_ins.chars().all(|ch| font.glyph_id(ch).0 != 0));
+        assert_eq!(
+            drawable_text("Teleport where?\u{FF08}Southern San d'Oria\u{FF09}"),
+            "Teleport where? (Southern San d'Oria)"
+        );
+        assert_eq!(drawable_text("a\u{FF09}b"), "a) b");
         assert!(matches!(
             drawable_text("plain"),
             std::borrow::Cow::Borrowed("plain")
