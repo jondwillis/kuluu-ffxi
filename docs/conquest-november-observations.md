@@ -30,10 +30,16 @@ All three handlers were removed after export.
 Callbacks are observation points; they do not prove network delivery or guest consumption.
 The ten-second wait is one warm-path sample, not a cache-expiry measurement.
 
+A same-build control repeated entry with the same character and zero points.
+Its selected incoming response differed from the 12,345-point response in two body bytes.
+Those bytes held the respective values in the recorded observations.
+This is controlled correlation, not proof that every value or provider branch uses that encoding.
+The control observer recorded 292 callbacks without errors or drops, then removed its handlers.
+
 The first attempt established the visible scenario, but its packet export was truncated.
 The separate retry produced the complete callback record above.
 The trial images, identity, settings, callback analysis, and cleanup are under `artifacts/conquest-eq53/`.
-The original points and checked character position were restored after both reference runs exited.
+The original points and checked character position were restored after the staged reference runs.
 The account was offline, and the isolated launcher used a private `USER` directory.
 
 Unresolved cases include distinct region owners, untied nation ranks, delayed or missing data,
