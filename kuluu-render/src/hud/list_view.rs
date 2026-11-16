@@ -585,6 +585,47 @@ mod tests {
     }
 
     #[test]
+    fn dat_pointer_selection_loads_frames_and_releases_them_on_replacement() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<crate::ui_element_atlas::UiElementAtlas>()
+            .insert_resource(crate::ui_element_atlas::UiElementDatRoot(Some(
+                std::sync::Arc::new(root),
+            )))
+            .insert_resource(super::super::HudCursorArt::ClientDat)
+            .add_systems(Update, load_list_pointer);
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query::<&ListPointerFrame>()
+                .iter(app.world())
+                .count(),
+            POINTER_FRAMES
+        );
+        *app.world_mut().resource_mut::<super::super::HudCursorArt>() =
+            super::super::HudCursorArt::Owned;
+        app.update();
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query::<&ListPointerFrame>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+        let provider = app
+            .world_mut()
+            .query::<&ListPointerProvider>()
+            .single(app.world())
+            .unwrap();
+        assert_eq!(provider.0, super::super::HudCursorArt::Owned);
+    }
+
+    #[test]
     fn pointer_provider_replaces_owned_art_when_selection_changes() {
         let mut app = App::new();
         app.init_resource::<super::super::HudCursorArt>()
