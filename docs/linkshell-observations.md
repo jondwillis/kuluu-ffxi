@@ -1,0 +1,72 @@
+# Linkshell observations
+
+This register collects existing local trials for `kuluu-next-ww3q`.
+It does not establish behavior outside the recorded scenarios.
+
+## Reference identity
+
+The `ref-ls1`, `ref-sh11`, `w6/ref1`, and `g1/ref2` trials used baseline 1280 × 720 output.
+Their identity files report clean reference commit `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`.
+The executable SHA-256 was `34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36`.
+The game `FFXiMain.dll` SHA-256 was `d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb`.
+Each trial's `effective-settings.json` reports a baseline match.
+The launcher flags select empty texture and DAT overrides.
+These identities match `reference/baseline.json` at the time of this register.
+
+## Menu states
+
+The following observations come from the comments on `kuluu-next-ww3q`.
+The `ref-ls1` fixture held item 512, an unopened New Linkshell.
+Frames are under `artifacts/parity-survey-20261111/sheets/`.
+
+| State | Observed result | Evidence | Implementation owner |
+| --- | --- | --- | --- |
+| Held unopened shell | The enabled root row opens a Linkshell window with a New Linkshell row. | `ls-14.png` | `kuluu-next-mwmc.2` |
+| Shell side menu | The row opens Name Link. and Drop. | `ls-16.png` | `kuluu-next-mwmc.3` |
+| Naming form | The form has a name field, R/G/B sliders, OK and Cancel. | `ls-20.png`, `nl-01.png` | `kuluu-next-mwmc.3` |
+| Named shell | The row shows Linkshell and the name; its side menu offers Set as No.1, Set as No.2 and Drop. | `u53_55.png` | `kuluu-next-mwmc.3` |
+| Equipped shell | The row turns green; its side menu offers Link List, Unequip and Create Pearl. | `u56_59.png` | `kuluu-next-mwmc.3` |
+| Members and pearl | Link List shows members; Create Pearl adds a Linkpearl row. | `u60_63.png`, `u64.png` | `kuluu-next-mwmc.3` |
+
+The naming field accepted 20 characters in `ref-sh11`.
+Escape returned through the observed menu states.
+The paired Kuluu trial had a disabled root row, so it did not reach these states.
+The no-item observation used an older reference pin and needs current-pin qualification.
+
+## Chat and membership
+
+`artifacts/parity-survey-61fc/w6/notes.md` records a two-client slot 1 trial.
+Both characters held the same shell; the reference member list showed six members.
+Reference-to-Kuluu and Kuluu-to-reference messages were delivered.
+The reference displayed the `[1]` prefix; the Kuluu capture omitted it.
+Reference zone-in displayed the shell message; Kuluu did not.
+The reference `/lsmes` displayed that message; Kuluu reported the command unsupported.
+Frames: `w6/pairs/c-ls01.png`, `c-ls05r.png`, `c-ls06n.png`, and `p00.png`.
+The menu and member frames are `w6/ref1/ls11.png` and `ls13.png`.
+Kuluu build identity and fixture details are in the notes.
+`kuluu-next-zdd.60` owns the prefix and zone-in differences.
+`kuluu-next-1yjl.23` owns the message command.
+
+`artifacts/parity-survey-61fc/g1/notes.md` records a two-client slot 2 trial.
+Both held a Linkpearl staged into slot 2 of the same second shell.
+The reference printed `[2]` for its own and received messages, and delivery worked both ways.
+Kuluu omitted the prefix and used a different own-echo format.
+Reference modes were 213 and 214 for the observed chat lines and 217 for the zone-in message.
+The screenshots are `g1/l2rc.png` and `g1/l2nc.png`.
+The scorecard's older paths under `ref2` and `nat2` do not name these cropped files.
+The uncropped files are `g1/ref2/l2r.png` and `g1/nat2/l2n.png`.
+`kuluu-next-zdd.60` owns the observed differences.
+
+## Limits and fixture record
+
+`ref-ls1` and `ref-sh11` cleanup records report normal exit and offline accounts.
+The first naming trial left the named shell and pearl on its survey character.
+The `w6` and `g1` notes record cloned and staged shell fixtures.
+The `g1/ref2` cleanup record reports normal exit and an offline account.
+These records do not prove that all shell inventory or database mutations were reversed.
+Consult the trial notes and current leases before reusing those characters.
+
+The recordings do not establish slot 2 equip feedback, pearlsack behavior, rank changes, or Drop confirmation.
+They do not establish naming, equip, and Create Pearl packet contracts.
+The Linkshell window implementation remains missing in the recorded Kuluu builds.
+Each difference above is `needs-fix`; no enhancement is specified.

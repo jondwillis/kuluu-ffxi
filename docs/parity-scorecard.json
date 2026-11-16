@@ -3766,7 +3766,25 @@
    "status": "matched",
    "bead": "kuluu-next-gs5u",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/hud3.png, artifacts/parity-survey-61fc/w8/pairs/hud4.png, artifacts/parity-survey-61fc/w8/pairs/tpr-gauge.png",
-   "reason": "Engaged with the battle action menu open, both draw the HP / MP / TP gauge panel at the upper left under the help bar with numbers (1755/254/... ); same rows, order and placement. Escape does not close the battle menu in either. Kuluu MP bar is pinker than the reference orange (minor art)."
+   "reason": "Engaged with the battle action menu open, both draw the HP / MP / TP gauge panel at the upper left under the help bar with numbers (1755/254/... ); same rows, order and placement. Escape does not close the battle menu in either. Kuluu MP bar is pinker than the reference orange (minor art). The MP fill colour is scored in its own row. Remaster to owned text and shared gauges: kuluu-next-zqlo.7; re-trial this row after it closes."
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged self gauge: MP fill colour differs from HP",
+   "status": "different",
+   "bead": "kuluu-next-zqlo.7",
+   "evidence": "artifacts/parity-survey-61fc/w8/pairs/tpr-gauge.png, artifacts/parity-survey-61fc/w8/pairs/hud3.png",
+   "reason_class": "needs-fix",
+   "reason": "WAR99 engaged, MP 63: the reference MP fill is peach orange beside the pink HP fill; Kuluu's MP fill is pink like HP, so the two rows lose their colour distinction.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged self gauge at 1000 to 3000 TP: tier colours and pulsing base layer",
+   "status": "unverified",
+   "bead": "kuluu-next-mt6g",
+   "evidence": "docs/combat-vitals-high-tp-observations.json (reference only, October pin); artifacts/parity-survey-61fc/w8/pairs/ws1.png (both at TP 3000, one still)",
+   "reason": "Not paired: tiers and the pulse are motion, and no November reference capture covers 1000 to 2999 TP. Needs a live reference and Kuluu run at 1000, 2000 and 3000 TP (kuluu-next-mt6g)."
   },
   {
    "family": "combat",
@@ -10769,12 +10787,12 @@
   },
   {
    "family": "movement",
-   "scenario": "Run head-on into a flat wall: hold position",
+   "scenario": "Run head-on into a flat wall: contact and facing",
    "status": "different",
    "bead": "kuluu-next-0cy.9",
-   "evidence": "ref-sh79/nat-sh77 rot 192 traces",
+   "evidence": "ref-sh79/nat-sh77 rot 192; per-frame reference and Kuluu wall observations in kuluu-next-0cy.9",
    "reason_class": "needs-fix",
-   "reason": "Reference stops at the wall and holds position; Kuluu alternates between two positions (bounce) while the key is held.",
+   "reason": "Per-frame reference evidence shows alternating contact positions with a steady heading. Kuluu's model facing flips during wall contact; a same-wall comparison remains open.",
    "identity": "november"
   },
   {
