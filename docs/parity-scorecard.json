@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "bead": "kuluu-next-obdg.1",
- "method": "One row per player-visible behaviour. Goal (user, 2026-11-12): every feature of the game has a row, and every row is matched. matched means that a paired trial on the baseline profile shows the native behaviour is about 0.9 similar to the reference: same content, order, wording, states and outcomes, with about 0.1 of room for remastered presentation (owned vector art, scalable layout, higher resolution). It does not mean identical pixels. The printed ratio matched / in-scope rows is progress toward all rows matched; 0.9 is not a pass mark for that ratio. excluded rows are out of scope. coverage = non-matched in-scope rows that name an open Bead / non-matched in-scope rows.",
+ "method": "One row per player-visible behaviour. Goal (user, 2026-11-12): every feature of the game has a row, and every row is matched. matched means that a paired trial on the baseline profile shows the native behaviour is about 0.9 similar to the reference: same content, order, wording, states and outcomes, with about 0.1 of room for remastered presentation (owned vector art, scalable layout, higher resolution). It does not mean identical pixels. The printed ratio matched / in-scope rows is progress toward all rows matched; 0.9 is not a pass mark for that ratio. excluded rows are out of scope. coverage = non-matched in-scope rows that name an open Bead / non-matched in-scope rows. status is the observation; reason_class is the decision on a different or missing row: needs-fix (information, order, wording, states, emphasis, timing or behaviour differ, or a feature is absent), intentional (a deliberate departure beyond the tolerance, with an intent of remaster-presentation, port-addition or reference-defect and a reason that names who decided), or undecided (the recorded evidence or a human preference leaves the question open; the reason states it). Intentional rows count as settled with matched rows. A presentation-only difference inside the tolerance is scored matched with a reason that starts 'Within tolerance:'.",
  "limits": [
   "Seeded from one survey session; most rows rest on one trial.",
   "Slash-command rows cover the no-argument outdoor case only; emote rows compare chat text, not motion.",
@@ -106,7 +106,7 @@
    "bead": "kuluu-next-1yjl.3",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-1yjl.3 records it as a defect: Format the /random result instead of showing raw template tokens.",
+   "reason": "Reference prints 'Dice roll! <name> rolls 975!'; Kuluu prints unprintable boxes and the raw template 'string2 <name> string3 975'.",
    "identity": "october"
   },
   {
@@ -140,7 +140,7 @@
    "bead": "kuluu-next-1yjl.16",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-1yjl.16 records it as a defect: Resolve <t> for /check when a target is selected.",
+   "reason": "Reference bare /attack prints nothing; Kuluu prints '/attack: no target'.",
    "identity": "october"
   },
   {
@@ -184,7 +184,7 @@
    "bead": "kuluu-next-1yjl.10",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-1yjl.10 records missing behaviour to add: Support /targetpc, /targetopp, /automove and /focustarget.",
+   "reason": "Reference bare /targetbnpc prints nothing; Kuluu prints '/targetenemy: no enemy nearby'.",
    "identity": "october"
   },
   {
@@ -370,7 +370,7 @@
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; refusal line is pink in the reference and yellow in Kuluu (kuluu-next-f6s0.29.3)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.29.3 records it as a defect: Match the reference fishing location check, refusal colour and waiting panel.",
+   "reason": "Kuluu refuses /fish on dry ground with 'You cannot fish here.' in yellow where the reference line is pink, and accepts positions the reference refuses.",
    "identity": "november"
   },
   {
@@ -388,7 +388,7 @@
    "bead": "kuluu-next-1yjl.2",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-1yjl.2 records it as a defect: Give /help, /clock and /bank their reference meaning.",
+   "reason": "Reference /help is Call for Help and prints 'You cannot call for help at this time.' outside battle; Kuluu prints a list of its own commands.",
    "identity": "october"
   },
   {
@@ -488,7 +488,7 @@
    "bead": "kuluu-next-1yjl.2",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-1yjl.2 records it as a defect: Give /help, /clock and /bank their reference meaning.",
+   "reason": "Reference /clock prints the Vana'diel date, moon phase and Earth time lines and changes no HUD; Kuluu toggles its clock widget and prints '/clock: hidden'.",
    "identity": "october"
   },
   {
@@ -584,7 +584,7 @@
    "bead": "kuluu-next-1yjl.12",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-1yjl.12 records missing behaviour to add: Support /invite, /alliancecmd, /autogroup, /recruit, /partyrequestcmd and party polls.",
+   "reason": "Reference bare /partycmd prints nothing; Kuluu prints '/partycmd: usage: /partycmd add <name> | leave | breakup'.",
    "identity": "october"
   },
   {
@@ -828,7 +828,7 @@
    "bead": "kuluu-next-1yjl.2",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-1yjl.2 records it as a defect: Give /help, /clock and /bank their reference meaning.",
+   "reason": "Reference /bank opens the Mog Safe item window; Kuluu prints '/bank: usage `/bank <threshold> <mog_house_zoneline>`', an automation helper.",
    "identity": "october"
   },
   {
@@ -1614,7 +1614,7 @@
    "bead": "kuluu-next-1yjl.13",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-1yjl.13 records it as a defect: Match emote text variants for /point, /aim and /jobemote.",
+   "reason": "Reference /aim on MNK1 without a ranged weapon prints 'Failed to execute command.'; Kuluu prints 'readies his weapon.'.",
    "identity": "october"
   },
   {
@@ -1632,7 +1632,7 @@
    "bead": "kuluu-next-6cdn",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-6cdn records it as a defect: Show the reference Profile contents on Status > Profile.",
+   "reason": "Reference Status > Profile lists Title, Nation, Race, Home Point, Rank, Rank Points, Mastery Rank, Mentor and Monstrosity beside the sidebar; Kuluu shows a stat summary page and no sidebar.",
    "identity": "october"
   },
   {
@@ -1654,11 +1654,9 @@
   {
    "family": "root-menu",
    "scenario": "Root menu row Items: first-level window",
-   "status": "different",
-   "bead": "kuluu-next-eww3.4",
+   "status": "matched",
    "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
-   "reason_class": "intentional",
-   "reason": "User decision 2026-11-14: same rows, order and place with a different window shape is accepted within the 0.9 target.",
+   "reason": "Within tolerance: window shape differs; rows, order and screen place are the same (user decision 2026-11-14, Bead kuluu-next-eww3.4 comment).",
    "identity": "october"
   },
   {
@@ -1685,7 +1683,7 @@
    "bead": "kuluu-next-zdd.51",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-zdd.51 tracks the Seek Party toggle and re-checks the solo row labels.",
+   "reason": "Reference Seek Party sets the seek flag, changes the name icon and relabels the row 'Play Solo'; Kuluu prints '[menu] Seek Party — not implemented'.",
    "identity": "october"
   },
   {
@@ -1695,17 +1693,15 @@
    "bead": "kuluu-next-1fs",
    "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-1fs records it as a defect: Native lacks the /trade text command and the Trust entry in the command....",
+   "reason": "Kuluu's command menu lacks the Trust row that the reference lists (Chat, Magic, Abilities, Trust, Items, Trade, Check), and '/trade <name>' prints 'unknown command'.",
    "identity": "october"
   },
   {
    "family": "root-menu",
    "scenario": "Root menu row Search: first-level window",
-   "status": "different",
-   "bead": "kuluu-next-eww3.4",
+   "status": "matched",
    "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
-   "reason_class": "intentional",
-   "reason": "User decision 2026-11-14: same rows, order and place with a different window shape is accepted within the 0.9 target.",
+   "reason": "Within tolerance: window shape differs; rows, order and screen place are the same (user decision 2026-11-14, Bead kuluu-next-eww3.4 comment).",
    "identity": "october"
   },
   {
@@ -1729,11 +1725,9 @@
   {
    "family": "root-menu",
    "scenario": "Root menu row Map: first-level window",
-   "status": "different",
-   "bead": "kuluu-next-eww3.6",
+   "status": "matched",
    "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
-   "reason_class": "intentional",
-   "reason": "User decision 2026-11-14: same rows, order and place with a different window shape is accepted within the 0.9 target.",
+   "reason": "Within tolerance: window shape differs; rows, order and screen place are the same (user decision 2026-11-14, Bead kuluu-next-eww3.4 comment).",
    "identity": "october"
   },
   {
@@ -1812,7 +1806,7 @@
    "bead": "kuluu-next-y4cz",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-y4cz records it as a defect: Print Current Time in the reference format and take Earth time from the....",
+   "reason": "Reference prints three lines (\"Vana'diel: 1516/8/28, Lightningday, 17:32\", moon phase, \"Earth: 2026, Nov. 11 18:20:31\"); Kuluu prints two lines in another format with Earth time 52 min ahead of the host and a different help text.",
    "identity": "october"
   },
   {
@@ -1832,7 +1826,7 @@
    "bead": "kuluu-next-vtci",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-vtci records it as a defect: Confirm Log Out with the reference Yes/No prompt and drop the native logout....",
+   "reason": "Reference Shut Down shows help 'Log out from FINAL FANTASY XI and PlayOnline.' and a 'Shut down?' Yes/No with the cursor on No; Kuluu shows 'Shut down and exit the game.' and starts the countdown at once with a client line.",
    "identity": "october"
   },
   {
@@ -1842,7 +1836,7 @@
    "bead": "kuluu-next-vtci",
    "evidence": "Paired frames, survey trials ref-j1 and nat-j1, 2026-11-11 (kuluu-next-vtci)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-vtci records it as a defect: Confirm Log Out with the reference Yes/No prompt and drop the native logout....",
+   "reason": "Reference Log Out opens a 'Log out?' Yes/No window with the cursor on No; Kuluu starts the logout at once and prints '[menu] Log Out requested ...'.",
    "identity": "october"
   },
   {
@@ -1980,7 +1974,7 @@
    "bead": "kuluu-next-zdd.51",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-zdd.51 tracks the Seek Party toggle and re-checks the solo row labels.",
+   "reason": "Party submenu rows are listed, but Kuluu's Seek Party row prints '[menu] Seek Party — not implemented' where the reference toggles the seek flag and the row label.",
    "identity": "october"
   },
   {
@@ -1990,7 +1984,7 @@
    "bead": "kuluu-next-zdd.51",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-zdd.51 tracks the Seek Party toggle and re-checks the solo row labels.",
+   "reason": "Reference Seek Party sets the seek flag, shows the green seek icon and relabels the row 'Play Solo'; Kuluu prints '[menu] Seek Party — not implemented'.",
    "identity": "october"
   },
   {
@@ -2000,7 +1994,7 @@
    "bead": "kuluu-next-9c7g",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-9c7g records it as a defect: Present the Emote List as the reference scroll list with per-emote help.",
+   "reason": "Reference Emote List is a 12-row lower-left scroll window of slash names in alphabetical order with icons, per-emote help and a Sort option; Kuluu shows a 22-row list at the right in another order with one help text, no icons and no sort.",
    "identity": "october"
   },
   {
@@ -2060,7 +2054,7 @@
    "bead": "kuluu-next-1yjl.16",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-1yjl.16 records it as a defect: Resolve <t> for /check when a target is selected.",
+   "reason": "Reference '/attack <t>' engages the selected Tunnel Worm (battle menu, gauge, Locked frame); Kuluu does not resolve <t> and nothing happens.",
    "identity": "october"
   },
   {
@@ -2070,7 +2064,7 @@
    "bead": "kuluu-next-ynvc",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ynvc records it as a defect: Colour combat log lines by message class and use lower-case skill names.",
+   "reason": "Reference colours combat lines by class (own hits white, damage taken salmon, skill rise cream, defeat yellow); Kuluu draws every line yellow.",
    "identity": "october"
   },
   {
@@ -2080,7 +2074,7 @@
    "bead": "kuluu-next-ynvc",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ynvc records it as a defect: Colour combat log lines by message class and use lower-case skill names.",
+   "reason": "Reference prints \"guard skill rises 0.1 points.\" in lower case; Kuluu prints 'Guard skill', 'Evasion skill', 'Hand-to-Hand skill'.",
    "identity": "october"
   },
   {
@@ -2096,11 +2090,9 @@
   {
    "family": "combat",
    "scenario": "Mob action menu presentation and rows",
-   "status": "different",
-   "bead": "kuluu-next-eww3.4",
+   "status": "matched",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "intentional",
-   "reason": "User decision 2026-11-14: same rows, order and place with a different window shape is accepted within the 0.9 target.",
+   "reason": "Within tolerance: window shape differs; rows, order and screen place are the same (user decision 2026-11-14, Bead kuluu-next-eww3.4 comment).",
    "identity": "october"
   },
   {
@@ -2151,7 +2143,7 @@
    "bead": "kuluu-next-iaz9",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-iaz9 records it as a defect: Match chat line colours per channel and the incoming tell format.",
+   "reason": "Tell, shout, party and emote text colours differ: for example party is cyan (88,248,248) in the reference and blue (120,160,248) in Kuluu.",
    "identity": "october"
   },
   {
@@ -2161,7 +2153,7 @@
    "bead": "kuluu-next-iaz9",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-iaz9 records it as a defect: Match chat line colours per channel and the incoming tell format.",
+   "reason": "Reference shows a received tell as 'Name>> text'; Kuluu shows '>>Name : text'.",
    "identity": "october"
   },
   {
@@ -2179,7 +2171,7 @@
    "bead": "kuluu-next-yv5j",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-yv5j records it as a defect: Match NPC dialogue presentation: hide target marks and show one line at a....",
+   "reason": "During NPC dialogue the reference hides the target arrow, Target panel and ground mark; Kuluu keeps all three.",
    "identity": "october"
   },
   {
@@ -2189,7 +2181,7 @@
    "bead": "kuluu-next-yv5j",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-yv5j records it as a defect: Match NPC dialogue presentation: hide target marks and show one line at a....",
+   "reason": "Reference shows one dialogue line at a time, the second replacing the first; Kuluu grows the bar to two lines and keeps the first.",
    "identity": "october"
   },
   {
@@ -2199,7 +2191,7 @@
    "bead": "kuluu-next-zft9",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Kuluu draws the selected character almost solid white with a ground ring; the reference shows the selected character with normal shading.",
    "identity": "october"
   },
   {
@@ -2209,7 +2201,7 @@
    "bead": "kuluu-next-pso6",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-pso6 records it as a defect: Keep the target selected when Escape closes its action menu.",
+   "reason": "Reference Escape closes the action menu and keeps the target; Kuluu closes the menu and clears the target.",
    "identity": "october"
   },
   {
@@ -2219,7 +2211,7 @@
    "bead": "kuluu-next-1yjl.16",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-1yjl.16 records it as a defect: Resolve <t> for /check when a target is selected.",
+   "reason": "Reference '/check <t>' on a selected player opens the Check window and the other player sees 'examines you.'; Kuluu prints '/check: no target'.",
    "identity": "october"
   },
   {
@@ -2229,7 +2221,7 @@
    "bead": "kuluu-next-079e",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-079e records it as a defect: Isolate why native nameplates vanish in some menu and dialogue frames.",
+   "reason": "Reference keeps own and NPC nameplates with the player action menu, Emote List and Current Time open; Kuluu drew no nameplates in those three frames (trigger not isolated).",
    "identity": "october"
   },
   {
@@ -2445,7 +2437,7 @@
    "bead": "kuluu-next-f6s0.22.2",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.22.2 records it as a defect: Play the ranged attack wind-up and throw animation.",
+   "reason": "Reference draws the idle chakram at the hip; Kuluu draws it through the chest.",
    "identity": "november"
   },
   {
@@ -2473,7 +2465,7 @@
    "bead": "kuluu-next-f6s0.22.2",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.22.2 records it as a defect: Play the ranged attack wind-up and throw animation.",
+   "reason": "Reference hides the bow while idle and shows it in the hands only for the shot; Kuluu draws the bow and arrow shafts at the leg all the time.",
    "identity": "november"
   },
   {
@@ -2499,7 +2491,7 @@
    "bead": "kuluu-next-vvao",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-vvao records it as a defect: Obtain lines print the menu item name: use the log name and its....",
+   "reason": "Reference obtain lines use the log name and plural by count; Kuluu prints the menu name with no plural for Judge's bow and arrows.",
    "identity": "november"
   },
   {
@@ -2549,7 +2541,7 @@
    "bead": "kuluu-next-xfej",
    "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-gun-equip.png",
    "reason_class": "needs-fix",
-   "reason": "'Lv 0 None'; names in kuluu-next-ikm2; dim rows kuluu-next-sh9s; gil comma kuluu-next-zdd.46.",
+   "reason": "Kuluu's Equipment status shows 'Lv 0 None' on the job line; list names, dim rows and the gil format also differ from the reference (Beads kuluu-next-ikm2, kuluu-next-sh9s, kuluu-next-zdd.46).",
    "identity": "november"
   },
   {
@@ -2585,7 +2577,7 @@
    "bead": "kuluu-next-f6s0.22.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.22.3 records missing behaviour to add: Add the Pet Command menu, pet status box and /pet actions.",
+   "reason": "Abilities rows match, but Kuluu's help bar is empty on Job Traits; the reference shows 'View bonuses and other traits of current jobs.'.",
    "identity": "november"
   },
   {
@@ -2595,7 +2587,7 @@
    "bead": "kuluu-next-f6s0.22.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.22.3 records missing behaviour to add: Add the Pet Command menu, pet status box and /pet actions.",
+   "reason": "Reference Pet Command lists Assault, Retreat, Release, Blood Pact: Rage, Blood Pact: Ward and Avatar's Favor with help text; Kuluu lists nine raw blood pacts and none of those rows.",
    "identity": "november"
   },
   {
@@ -2625,7 +2617,7 @@
    "bead": "kuluu-next-f6s0.22.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.22.3 records missing behaviour to add: Add the Pet Command menu, pet status box and /pet actions.",
+   "reason": "Reference shows a pet box with the pet name and HP bar above the Target box, plus 'Next 0:00' with the list open; Kuluu shows only 'Next 0:00' while the list is open and no box otherwise.",
    "identity": "november"
   },
   {
@@ -2635,7 +2627,7 @@
    "bead": "kuluu-next-f6s0.22.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.22.3 records missing behaviour to add: Add the Pet Command menu, pet status box and /pet actions.",
+   "reason": "Reference Carbuncle has a soft round glow sprite; Kuluu's Carbuncle is darker and its glow is a blue quad with a hard straight edge.",
    "identity": "november"
   },
   {
@@ -3034,7 +3026,7 @@
    "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix.",
+   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
    "identity": "october"
   },
   {
@@ -3044,7 +3036,7 @@
    "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix.",
+   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
    "identity": "october"
   },
   {
@@ -3054,7 +3046,7 @@
    "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix.",
+   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
    "identity": "october"
   },
   {
@@ -3162,7 +3154,7 @@
    "bead": "kuluu-next-1yjl.17",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-1yjl.17 records it as a defect: Send or refuse linkshell chat commands instead of leaving the text in the....",
+   "reason": "Reference prints '[2]<Name> hello' then 'You do not have a linkshell item equipped.' and returns to the world; Kuluu leaves 'Say> /l2 hello_' in the chat input.",
    "identity": "october"
   },
   {
@@ -3172,7 +3164,7 @@
    "bead": "kuluu-next-1yjl.17",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-1yjl.17 records it as a defect: Send or refuse linkshell chat commands instead of leaving the text in the....",
+   "reason": "Reference prints '[1]<Name> hello' then 'You do not have a linkshell item equipped.' and returns to the world; Kuluu leaves the text in the chat input.",
    "identity": "october"
   },
   {
@@ -3182,7 +3174,7 @@
    "bead": "kuluu-next-1yjl.17",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-1yjl.17 records it as a defect: Send or refuse linkshell chat commands instead of leaving the text in the....",
+   "reason": "Reference prints '[2]<Name> hello' then 'You do not have a linkshell item equipped.' and returns to the world; Kuluu leaves the text in the chat input.",
    "identity": "october"
   },
   {
@@ -3192,7 +3184,7 @@
    "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix.",
+   "reason": "With no linkshell item the reference prints 'No linkshell items equipped.'; Kuluu prints '<alias target>: not supported yet'.",
    "identity": "october"
   },
   {
@@ -3202,7 +3194,7 @@
    "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix.",
+   "reason": "With no linkshell item the reference prints 'No linkshell items equipped.'; Kuluu prints '<alias target>: not supported yet'.",
    "identity": "october"
   },
   {
@@ -3220,7 +3212,7 @@
    "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix.",
+   "reason": "With no linkshell item the reference prints 'No linkshell items equipped.'; Kuluu prints '<alias target>: not supported yet'.",
    "identity": "october"
   },
   {
@@ -3230,7 +3222,7 @@
    "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix.",
+   "reason": "With no linkshell item the reference prints 'No linkshell items equipped.'; Kuluu prints '<alias target>: not supported yet'.",
    "identity": "october"
   },
   {
@@ -3240,7 +3232,7 @@
    "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix.",
+   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
    "identity": "october"
   },
   {
@@ -3250,7 +3242,7 @@
    "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix.",
+   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
    "identity": "october"
   },
   {
@@ -3260,7 +3252,7 @@
    "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix.",
+   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
    "identity": "october"
   },
   {
@@ -3270,7 +3262,7 @@
    "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix.",
+   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
    "identity": "october"
   },
   {
@@ -3280,7 +3272,7 @@
    "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix.",
+   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
    "identity": "october"
   },
   {
@@ -3290,7 +3282,7 @@
    "bead": "kuluu-next-1yjl.23",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Linkshell command words; Bead kuluu-next-1yjl.23 records the no-shell reference outcome and tracks the fix.",
+   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
    "identity": "october"
   },
   {
@@ -3454,7 +3446,7 @@
    "bead": "kuluu-next-iaz9",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-iaz9 records it as a defect: Match chat line colours per channel and the incoming tell format.",
+   "reason": "Reference draws the shout line in pale pink (248,200,200); Kuluu draws it orange (248,160,112).",
    "identity": "october"
   },
   {
@@ -3464,7 +3456,7 @@
    "bead": "kuluu-next-iaz9",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-iaz9 records it as a defect: Match chat line colours per channel and the incoming tell format.",
+   "reason": "Reference draws the shout line in pale pink (248,200,200); Kuluu draws it orange (248,160,112).",
    "identity": "october"
   },
   {
@@ -3526,7 +3518,7 @@
    "bead": "kuluu-next-8nu9",
    "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-8nu9 records it as a defect: Match the party panel rows: name truncation, leader mark and row height.",
+   "reason": "Reference party rows cut names to seven letters with an ellipsis, show a yellow leader mark and are compact; Kuluu shows full names, no leader mark and taller rows.",
    "identity": "october"
   },
   {
@@ -3570,7 +3562,7 @@
    "bead": "kuluu-next-18or",
    "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-18or records it as a defect: Show incoming trade requests and return to the world after a trade is....",
+   "reason": "Reference hides the compass and Target panel while the trade window is open; Kuluu keeps the Target panel, compass and ground ring.",
    "identity": "october"
   },
   {
@@ -3580,7 +3572,7 @@
    "bead": "kuluu-next-18or",
    "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-18or records it as a defect: Show incoming trade requests and return to the world after a trade is....",
+   "reason": "After the other side cancels, the reference returns to the world; Kuluu opens the root Commands menu on Trade and prints 'You cannot trade with <name> at this time.'.",
    "identity": "october"
   },
   {
@@ -3598,7 +3590,7 @@
    "bead": "kuluu-next-18or",
    "evidence": "Paired frames, survey trials ref-i1 and nat-i1, 2026-11-11 (kuluu-next-18or and kuluu-next-8nu9 comments)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-18or records it as a defect: Show incoming trade requests and return to the world after a trade is....",
+   "reason": "After a completed trade the reference returns to the world with no menu; Kuluu reopens the Commands menu with the cursor on Trade.",
    "identity": "october"
   },
   {
@@ -3616,7 +3608,7 @@
    "bead": "kuluu-next-ynvc",
    "evidence": "Paired frames, survey trials ref-i1 and nat-i1, 2026-11-11 (kuluu-next-18or and kuluu-next-8nu9 comments)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ynvc records it as a defect: Colour combat log lines by message class and use lower-case skill names.",
+   "reason": "The party invitation line colour differs: Kuluu draws it in its single yellow log colour, not the reference colour for that message class.",
    "identity": "october"
   },
   {
@@ -3626,7 +3618,7 @@
    "bead": "kuluu-next-vtci",
    "evidence": "Paired frames, survey trials ref-j1 and nat-j1, 2026-11-11 (kuluu-next-vtci)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-vtci records it as a defect: Confirm Log Out with the reference Yes/No prompt and drop the native logout....",
+   "reason": "Both kneel and print the countdown, but Kuluu adds '/logout: requested (30s LeaveGame timer ...)' lines and draws the countdown white where the reference is pale yellow.",
    "identity": "october"
   },
   {
@@ -3636,7 +3628,7 @@
    "bead": "kuluu-next-ziwc",
    "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11 (kuluu-next-ziwc)",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Reference Item menu for an equipment piece is a styled menu with Use and Drop; Kuluu shows a plain list with Use only, so the item cannot be dropped from the menu.",
    "identity": "october"
   },
   {
@@ -3678,7 +3670,7 @@
    "bead": "kuluu-next-8nzq.1",
    "evidence": "ref-sh85/nat-sh85 pairs/rs-c.png, 2026-11-14 re-score; town list matched, field list differs",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-8nzq.1 records it as a defect: Wide Scan in a field zone: drop non-creature rows and the '(LvN)' suffix.",
+   "reason": "Reference Wide Scan in a field zone lists only creatures with no level text; Kuluu lists 'Planar Rift' first and adds '(LvN)' to each row.",
    "identity": "november"
   },
   {
@@ -3698,7 +3690,7 @@
    "bead": "kuluu-next-z9kp",
    "evidence": "Separately driven frames, survey trials ref-l1 and nat-l1, 2026-11-11 (kuluu-next-z9kp)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-z9kp records it as a defect: Match the Map title text and the Markers list and marker menu.",
+   "reason": "Reference map help bar reads 'Northern San d'Oria'; Kuluu reads 'Northern San dOria' (apostrophe lost).",
    "identity": "october"
   },
   {
@@ -3708,7 +3700,7 @@
    "bead": "kuluu-next-z9kp",
    "evidence": "Separately driven frames, survey trials ref-l1 and nat-l1, 2026-11-11 (kuluu-next-z9kp)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-z9kp records it as a defect: Match the Map title text and the Markers list and marker menu.",
+   "reason": "Reference Markers is a styled list of ten slots with a Mark / Markers / Change Name menu; Kuluu opens a plain panel with one empty row that goes straight to a 'Name: _' entry.",
    "identity": "october"
   },
   {
@@ -3718,7 +3710,7 @@
    "bead": "kuluu-next-7m8.20.1",
    "evidence": "Separately driven frames, survey trials ref-m1 and nat-m1, 2026-11-11 (kuluu-next-7m8.20.1 comment)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7m8.20.1 tracks a gap to close: Match empty Markers and grouped Change Map navigation.",
+   "reason": "Reference Change Map starts on Current Area with region rows and counts; Kuluu builds a flat floor and zone list.",
    "identity": "october"
   },
   {
@@ -3769,7 +3761,7 @@
    "bead": "kuluu-next-o9ra",
    "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-o9ra records it as a defect: Level up: show the effect on every levelling character and match the line....",
+   "reason": "Reference floats 'Level Up !!' with gold sparkles and a body glow over every levelling character and prints the line in bold white-yellow; Kuluu shows the text over the other character only, with no sparkles or glow, and a yellow line.",
    "identity": "november"
   },
   {
@@ -3779,7 +3771,7 @@
    "bead": "kuluu-next-ynvc",
    "evidence": "Survey trials ref-n1 and nat-o1, 2026-11-11 (kuluu-next-f6s0.19 comments)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ynvc records it as a defect: Colour combat log lines by message class and use lower-case skill names.",
+   "reason": "Reference prints 'The Wild Rabbit is too far away.'; Kuluu prints 'Tunnel Worm is too far away.' without the article.",
    "identity": "october"
   },
   {
@@ -3814,7 +3806,7 @@
    "bead": "kuluu-next-q9fn",
    "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-q9fn records it as a defect: Refuse the Mog House root row in another person's Mog House.",
+   "reason": "In another person's Mog House the reference dims the Mog House row with help 'You cannot open the Mog House menu while in another person's Mog House.'; Kuluu opens the menu.",
    "identity": "october"
   },
   {
@@ -3824,7 +3816,7 @@
    "bead": "kuluu-next-smjg.1",
    "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-smjg.1 records it as a defect: Show the Storage chooser as a full container menu with per-row help.",
+   "reason": "Reference Storage opens a 15-row container menu with dim unavailable rows and per-row help; Kuluu shows a three-row dialog with an overflowing prompt and an empty help bar.",
    "identity": "october"
   },
   {
@@ -3834,7 +3826,7 @@
    "bead": "kuluu-next-smjg.2",
    "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-smjg.2 records it as a defect: Open Mog Safe as a two-pane transfer window.",
+   "reason": "Reference Mog Safe opens a two-pane window 'Mog Safe 0/50' with Options '+ :Sort', Auto, Manual, Switch and a Moogle line; Kuluu opens its Items window on a Safe tab with '[mog] Browsing Mog Safe.'.",
    "identity": "october"
   },
   {
@@ -3844,7 +3836,7 @@
    "bead": "kuluu-next-smjg.3",
    "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-smjg.3 records it as a defect: Match the Delivery Box chooser: Receive and Send rows with help, no Cancel....",
+   "reason": "Reference Delivery Box is a two-row menu (Receive, Send) with help 'Delivery Box | Receive items.'; Kuluu shows a dialog 'Use the delivery system.' with an extra Cancel row and an empty help bar.",
    "identity": "october"
   },
   {
@@ -3862,7 +3854,7 @@
    "bead": "kuluu-next-smjg.4",
    "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-smjg.4 records it as a defect: Match Change Jobs: Main Job and Support Job chooser, job grid, Moogle line....",
+   "reason": "Reference Change Jobs is a Main Job / Support Job menu and a two-column grid of 22 slots with 'L.n' and '???'; Kuluu shows a dialog with Main Job and Cancel, then a three-row list ('Monk Lv.2 (main)').",
    "identity": "october"
   },
   {
@@ -3880,7 +3872,7 @@
    "bead": "kuluu-next-smjg.4",
    "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-smjg.4 records it as a defect: Match Change Jobs: Main Job and Support Job chooser, job grid, Moogle line....",
+   "reason": "Reference prints 'Moogle : Chaaange...job! Kupopopooo!' and plays a light-pillar effect, then returns to the job menu; Kuluu prints no Moogle line, shows no effect and returns to Commands.",
    "identity": "october"
   },
   {
@@ -3911,7 +3903,7 @@
    "bead": "kuluu-next-smjg.6",
    "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-smjg.6 records it as a defect: Keep the Mog House menu stack: Escape returns one level, the log and....",
+   "reason": "Reference Escape returns one level (Mog Safe to Storage chooser to Mog House menu); Kuluu's first Escape returns to Commands and the second to the world.",
    "identity": "october"
   },
   {
@@ -3921,7 +3913,7 @@
    "bead": "kuluu-next-smjg.6",
    "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-smjg.6 records it as a defect: Keep the Mog House menu stack: Escape returns one level, the log and....",
+   "reason": "Reference keeps the chat log, compass and clock visible with Mog House menus open; Kuluu hides all three and the log is empty after the menu closes.",
    "identity": "october"
   },
   {
@@ -3941,7 +3933,7 @@
    "bead": "kuluu-next-f6s0.24.1",
    "evidence": "Survey trials ref-sh41 and nat-sh41, 2026-11-13, November build, own Mog Houses; sheets safe and safe2. The move works in both; the route and view differ (kuluu-next-f6s0.24.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.1 records it as a defect: Mog House > Storage: container list and two-pane Mog Safe view.",
+   "reason": "Reference moves items in a two-pane Mog Safe view (safe slots left, inventory right); Kuluu uses its one-pane Items view on a 'Safe' tab.",
    "identity": "november"
   },
   {
@@ -3969,7 +3961,7 @@
    "bead": "kuluu-next-f6s0.24.5",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.5 records it as a defect: Mog House exit door: name, target box and 'Heading outside, kupo?' confirm.",
+   "reason": "Reference Tab from the room centre reaches the door ('Door: / Back to Town'); Kuluu's Tab cycles only the Moogle.",
    "identity": "november"
   },
   {
@@ -3979,7 +3971,7 @@
    "bead": "kuluu-next-f6s0.24.5",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.5 records it as a defect: Mog House exit door: name, target box and 'Heading outside, kupo?' confirm.",
+   "reason": "With exit quests done the reference opens a two-level destination list ('Which area do you want to exit to?'); Kuluu could not reach the door by Tab and offers a different 'Where to?' list.",
    "identity": "november"
   },
   {
@@ -4142,7 +4134,7 @@
    "bead": "kuluu-next-0a68",
    "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-0a68 records it as a defect: Match Status pages: Guarding label, Play Time line and the Unity submenu.",
+   "reason": "Reference Combat Skills label is 'Guarding'; Kuluu prints 'Guard'.",
    "identity": "october"
   },
   {
@@ -4186,7 +4178,7 @@
    "bead": "kuluu-next-0a68",
    "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-0a68 records it as a defect: Match Status pages: Guarding label, Play Time line and the Unity submenu.",
+   "reason": "Reference prints 'Total time played is: 2 days, 1 hour, 59 minutes and 46 seconds.'; Kuluu prints 'Play time: 0m' with a wrong value.",
    "identity": "october"
   },
   {
@@ -4236,7 +4228,7 @@
    "bead": "kuluu-next-sh9s",
    "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-sh9s records it as a defect: Equipment list: show items the job cannot equip as dim rows, including for....",
+   "reason": "Reference lists items the job cannot equip as dim rows (Onion Sword for a Monk); Kuluu leaves the Main slot list empty and draws the overview row white.",
    "identity": "october"
   },
   {
@@ -4246,7 +4238,7 @@
    "bead": "kuluu-next-smjg.6",
    "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-smjg.6 records it as a defect: Keep the Mog House menu stack: Escape returns one level, the log and....",
+   "reason": "Reference keeps a shortened chat log with the Equipment window open; Kuluu hides the log.",
    "identity": "october"
   },
   {
@@ -4290,7 +4282,7 @@
    "bead": "kuluu-next-w53c",
    "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-w53c records it as a defect: Show the client default macro set when a character has no saved macros.",
+   "reason": "Reference help title shows the hovered macro name ('Find | Macro Set Book01 (#1)'); Kuluu shows 'Edit Macros'.",
    "identity": "october"
   },
   {
@@ -4300,7 +4292,7 @@
    "bead": "kuluu-next-w53c",
    "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-w53c records it as a defect: Show the client default macro set when a character has no saved macros.",
+   "reason": "Reference keeps the book list drawn beside the book Options box; Kuluu replaces the list with the Options box.",
    "identity": "october"
   },
   {
@@ -4334,7 +4326,7 @@
    "bead": "kuluu-next-8hwe",
    "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-8hwe records it as a defect: Refuse spell use inside the Mog House with the reference line."
+   "reason": "In the Mog House the reference refuses Cure with 'You cannot use that command here.' and stays in the spell list; Kuluu opens target selection."
   },
   {
    "family": "menus-level-2",
@@ -4343,7 +4335,7 @@
    "bead": "kuluu-next-7m8.9.18",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7m8.9.18 tracks a gap to close: Match the baseline Casting Time gauge during a self-cast.",
+   "reason": "Reference shows a small upper-left Casting Time gauge with a filling track and percent during a self-cast; Kuluu's cast bar is gated as an enhancement and absent on the baseline.",
    "identity": "october"
   },
   {
@@ -4352,8 +4344,8 @@
    "status": "different",
    "bead": "kuluu-next-erhs",
    "evidence": "User report with native screenshot, 2026-11-12 (kuluu-next-erhs)",
-   "reason_class": "intentional",
-   "reason": "Hover card is a deliberate Kuluu enhancement; user direction 2026-11-12 (memory native-only-hud-behind-plugins, Bead kuluu-next-erhs) moves it to an optional plugin."
+   "reason_class": "needs-fix",
+   "reason": "Reference shows no card on mouse hover; Kuluu's baseline profile draws a hover card ('<name> [pc] HP 100%'). User direction 2026-11-12 (bd memory native-only-hud-behind-plugins, Bead kuluu-next-erhs) moves it to an optional plugin; that work is open."
   },
   {
    "family": "targeting",
@@ -4362,7 +4354,8 @@
    "bead": "kuluu-next-zqlo.1",
    "evidence": "User report with native screenshot, 2026-11-12 (kuluu-next-zqlo.1)",
    "reason_class": "intentional",
-   "reason": "Owned scalable nameplate art is deliberate; user direction 2026-11-12 targets 0.9:1 with Kuluu-owned art (memory presentation-parity-owned-art, epic kuluu-next-zqlo)."
+   "intent": "remaster-presentation",
+   "reason": "Kuluu draws nameplate lettering from an owned vector face instead of the reference letter cells. User direction 2026-11-12 (bd memory presentation-parity-owned-art, Bead kuluu-next-zqlo.1, AGENTS.md owned-asset rule). The Bead's paired geometry acceptance is still open."
   },
   {
    "family": "menus-level-2",
@@ -4424,7 +4417,7 @@
    "bead": "kuluu-next-zdd.27.16",
    "evidence": "docs/storage-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-zdd.27.16 records it as a defect: Hide the compass and clock while a storage command window is open.",
+   "reason": "With a storage command window open the reference draws no compass or clock; Kuluu keeps both above the detail strip.",
    "identity": "october"
   },
   {
@@ -4514,7 +4507,7 @@
    "bead": "kuluu-next-cgwc",
    "evidence": "docs/epic-command-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-cgwc records it as a defect: Retire old chat log rows as the reference does between commands.",
+   "reason": "After each refused command the reference log shows only that command's two lines; Kuluu keeps the last six lines in a taller log.",
    "identity": "october"
   },
   {
@@ -4538,7 +4531,7 @@
    "bead": "kuluu-next-zdd.32.28",
    "evidence": "Reference trial ref-qa1 and user report, 2026-11-12 (Bead description)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-zdd.32.28 records it as a defect: Hide the compass and clock while the action menu is open."
+   "reason": "With the action menu open the reference draws no compass, clock or chat log and puts the menu in their place; Kuluu draws the menu over the compass."
   },
   {
    "family": "menus-level-2",
@@ -4547,7 +4540,7 @@
    "bead": "kuluu-next-zdd.32.29",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-zdd.32.29 records it as a defect: Open the usable-items list from Items in the action menu.",
+   "reason": "Reference action menu Items lists usable items only ('Items 1/7') with no Options panel; Kuluu opens the full Items window (8/30) with the Options panel.",
    "identity": "october"
   },
   {
@@ -4557,7 +4550,7 @@
    "bead": "kuluu-next-zdd.32.28",
    "evidence": "Survey trials ref-sh27 and nat-sh27, 2026-11-13, November build, East Ronfaure; sheets wz0 and wz1 (kuluu-next-zdd.32.28)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-zdd.32.28 records it as a defect: Hide the compass and clock while the action menu is open.",
+   "reason": "Reference draws the weather icon above the compass group; Kuluu draws a text chip to the right of the clock line.",
    "identity": "november"
   },
   {
@@ -4575,7 +4568,7 @@
    "bead": "kuluu-next-kdo9",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-kdo9 records missing behaviour to add: Build the equipment set editor behind Macros > Edit Equip. Set > Edit.",
+   "reason": "Reference keeps the equipment set list visible beside the Options box; Kuluu replaces the set list with Options.",
    "identity": "october"
   },
   {
@@ -4605,7 +4598,7 @@
    "bead": "kuluu-next-uz2z",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-uz2z records missing behaviour to add: Draw actors that stand at the camera as see-through, as the reference does.",
+   "reason": "In first person the reference draws another actor at the camera see-through; Kuluu draws the head solid and hides the scene.",
    "identity": "october"
   },
   {
@@ -4642,7 +4635,7 @@
    "bead": "kuluu-next-0v2r",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-0v2r records missing behaviour to add: Match the Log Window mode and the full-screen log.",
+   "reason": "Reference F opens Log Window mode with the title 'Log Window' and the help line 'Press the confirm button to display full-screen log window.'; Kuluu grows the log with a yellow outline and shows no title or help line.",
    "identity": "october"
   },
   {
@@ -4652,7 +4645,7 @@
    "bead": "kuluu-next-0v2r",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-0v2r records missing behaviour to add: Match the Log Window mode and the full-screen log.",
+   "reason": "Reference Enter opens a full-height log with a tab strip (Window 1, Say, Tell, Party, ...); Kuluu grows the log to about 24 rows with no tab strip.",
    "identity": "october"
   },
   {
@@ -4738,8 +4731,8 @@
    "status": "different",
    "bead": "kuluu-next-6vlq",
    "evidence": "docs/typed-input-reference-smoke-observations.json; docs/typed-input-kuluu-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference strip opened and closed on repeat; Kuluu showed no such change. Identify its original or host provider before choosing baseline behavior.",
+   "reason_class": "undecided",
+   "reason": "Reference Ctrl+N opens and closes a visible Help/Network strip; Kuluu shows no change. The provider of the strip is not identified (Bead kuluu-next-6vlq, 2026-11-15). Question: is the strip original game behaviour (needs-fix) or a reference-host addition (intentional, port-addition)?",
    "identity": "november"
   },
   {
@@ -4767,7 +4760,7 @@
    "bead": "kuluu-next-vmkd",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-vmkd records it as a defect: Hide the event menu rows that the reference hides in the Home Point....",
+   "reason": "Reference region list for a one-crystal character has three rows; Kuluu showed a scrolling list with extra region rows. A Bead kuluu-next-vmkd comment of 2026-11-14 records this case as fixed in 900b15e; the row needs a paired re-trial.",
    "identity": "october"
   },
   {
@@ -4785,7 +4778,7 @@
    "bead": "kuluu-next-nhp9",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-nhp9 tracks a gap to close: Measure the Tab target cycle set and order against the reference.",
+   "reason": "From no target the reference Tab cycle visits seven different actors in seven presses; Kuluu returns to the first actor on the third press, so the set and order differ.",
    "identity": "october"
   },
   {
@@ -4795,7 +4788,7 @@
    "bead": "kuluu-next-nhp9",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-nhp9 tracks a gap to close: Measure the Tab target cycle set and order against the reference.",
+   "reason": "Reference /targetnpc selected Trisvain; Kuluu selected Home Point #2 from the same spot.",
    "identity": "october"
   },
   {
@@ -4837,7 +4830,7 @@
    "bead": "kuluu-next-xfej",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-xfej records it as a defect: Equipment sidebar shows 'Lv 0 None' and no item level line for the....",
+   "reason": "Reference Equipment sidebar reads 'Lv99 White Mage' and 'ILv ---/ Su 0'; Kuluu reads 'Lv 0 None' and 'ILv —'.",
    "identity": "october"
   },
   {
@@ -4895,7 +4888,7 @@
    "bead": "kuluu-next-6iaa",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-6iaa records it as a defect: Place and size the status effect icons as the reference does.",
+   "reason": "Reference draws the status icon right of the menu-name box, about 1.4 times larger, with an italic count; Kuluu draws it at the left edge under the box. The place differs, not only the size.",
    "identity": "october"
   },
   {
@@ -4925,7 +4918,7 @@
    "bead": "kuluu-next-nhp9",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-nhp9 tracks a gap to close: Measure the Tab target cycle set and order against the reference.",
+   "reason": "Reference /targetbnpc selected nothing at 18 and at 2 yalms from a Tunnel Worm; Kuluu selected the worm both times.",
    "identity": "october"
   },
   {
@@ -4990,7 +4983,7 @@
    "bead": "kuluu-next-f6s0.29.1",
    "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.29.1 records it as a defect: Logging: point effect, tool prop, item-name line, stack quantity step and menu left....",
+   "reason": "Gathering flow matches, but Kuluu draws a large pale dome at the point, prints the hint without the article ('if you have  Hatchet.'), keeps the target and leaves the root menu open after the trade.",
    "identity": "november"
   },
   {
@@ -5294,7 +5287,7 @@
    "bead": "kuluu-next-fl0l",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fl0l)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-fl0l records it as a defect: Shop mode: hide compass, Target panel and target marker; clear the target on....",
+   "reason": "Reference logs the greeting as 'Lucretia : Blacksmiths' Guild shop, at your service!'; Kuluu logs it without the 'Lucretia : ' prefix.",
    "identity": "november"
   },
   {
@@ -5304,7 +5297,7 @@
    "bead": "kuluu-next-fl0l",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fl0l)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-fl0l records it as a defect: Shop mode: hide compass, Target panel and target marker; clear the target on....",
+   "reason": "While a shop is open the reference hides the compass, clock, Target panel and target marker; Kuluu keeps all of them and the Buy/Sell menu overlaps the compass.",
    "identity": "november"
   },
   {
@@ -5314,7 +5307,7 @@
    "bead": "kuluu-next-fl0l",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fl0l)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-fl0l records it as a defect: Shop mode: hide compass, Target panel and target marker; clear the target on....",
+   "reason": "After leaving the shop the reference character has no target; Kuluu keeps the NPC targeted.",
    "identity": "november"
   },
   {
@@ -5342,7 +5335,7 @@
    "bead": "kuluu-next-sir4",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-sir4)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-sir4 records it as a defect: Shop Buy list: use short item names, the guild rank column and rank....",
+   "reason": "Reference dims rows above the character's guild rank and shows a rank column; Kuluu shows no rank column, dims only unaffordable rows and acts on Enter.",
    "identity": "november"
   },
   {
@@ -5352,7 +5345,7 @@
    "bead": "kuluu-next-sir4",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-sir4)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-sir4 records it as a defect: Shop Buy list: use short item names, the guild rank column and rank....",
+   "reason": "Reference Current Gil box has a coin icon and a three-line description box; Kuluu has no coin icon and wraps the same description to six lines in a narrower box.",
    "identity": "november"
   },
   {
@@ -5386,7 +5379,7 @@
    "bead": "kuluu-next-5s9k",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-5s9k)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-5s9k records it as a defect: Shop Sell list: show the whole inventory and remove a sold row at....",
+   "reason": "Reference Sell list shows every inventory item in bag order with unsellable rows dim; Kuluu lists only the items it judges sellable, then empty slot boxes.",
    "identity": "november"
   },
   {
@@ -5420,7 +5413,7 @@
    "bead": "kuluu-next-5s9k",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-5s9k)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-5s9k records it as a defect: Shop Sell list: show the whole inventory and remove a sold row at....",
+   "reason": "Reference Buy/Sell menu reopens on the last used row; Kuluu resets the cursor.",
    "identity": "november"
   },
   {
@@ -5483,7 +5476,7 @@
    "bead": "kuluu-next-45l",
    "evidence": "Survey trials ref-sh2 and nat-sh2, 2026-11-12, November build; user report the same day (kuluu-next-45l)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-45l records it as a defect: Lamps and point lights differ from reference in North and South San d....",
+   "reason": "Kuluu's night street lamps and distance haze in Northern San d'Oria do not match the reference lamp glow and haze (rendering defect, Bead kuluu-next-45l).",
    "identity": "november"
   },
   {
@@ -5493,7 +5486,7 @@
    "bead": "kuluu-next-7m8.9.6.1",
    "evidence": "Survey trials ref-sh2 and nat-sh2, 2026-11-12, November build; user report the same day (kuluu-next-7m8.9.6.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7m8.9.6.1 records it as a defect: Draw Solo, party and Target gauges with the reference bar art and MP....",
+   "reason": "Reference MP gauge is pale yellow-green and as wide as the HP gauge, with rounded caps; Kuluu drew a flat blue half-width MP gauge with square caps. Bead kuluu-next-7m8.9.6.1 is closed; the row needs a paired re-trial.",
    "identity": "november"
   },
   {
@@ -5503,7 +5496,7 @@
    "bead": "kuluu-next-7m8.9.6.1",
    "evidence": "Survey trials ref-sh2 and nat-sh2, 2026-11-12, November build; user report the same day (kuluu-next-7m8.9.6.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7m8.9.6.1 records it as a defect: Draw Solo, party and Target gauges with the reference bar art and MP....",
+   "reason": "Reference MP gauge is about as wide as the HP gauge and aligned with it; Kuluu drew it at half width. Bead kuluu-next-7m8.9.6.1 is closed; the row needs a paired re-trial.",
    "identity": "november"
   },
   {
@@ -5513,7 +5506,7 @@
    "bead": "kuluu-next-xgt2",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build; user report the same day (kuluu-next-xgt2)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-xgt2 tracks a gap to close: Match original network indicator tints and health bands.",
+   "reason": "Reference draws the title 'Network' on the box border while the Help bar shows and reads about S 160-190 / R 110-140 idle; Kuluu draws no title, larger arrows and text, bright green '100%' and about three times the S/R values.",
    "identity": "november"
   },
   {
@@ -5539,7 +5532,7 @@
    "bead": "kuluu-next-fnn6",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fnn6)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-fnn6 records it as a defect: Auction: help texts, confirmation wording, stray chat line and return level after a....",
+   "reason": "Reference help in Bid > Food reads 'View meals on auction.' and 'View ingredients on auction.'; Kuluu shows 'Select a category.' for each row.",
    "identity": "november"
   },
   {
@@ -5559,7 +5552,7 @@
    "bead": "kuluu-next-h71r",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-h71r)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-h71r records it as a defect: Auction Bid list: add the stack rows and use short item names.",
+   "reason": "Reference Bid list uses short names ('San d'Or. Flour', 'Dst. Knuckles'); Kuluu uses long log names ('Bag of San Dorian Flour', 'Darksteel Knuckles').",
    "identity": "november"
   },
   {
@@ -5577,7 +5570,7 @@
    "bead": "kuluu-next-g0ha",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-g0ha)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-g0ha records it as a defect: Auction item menu: dim Bid when the reference dims it, and show the....",
+   "reason": "With no listing of the item the reference dims Bid and Enter does nothing; Kuluu keeps Bid bright and opens Price Set.",
    "identity": "november"
   },
   {
@@ -5587,7 +5580,7 @@
    "bead": "kuluu-next-g0ha",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-g0ha)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-g0ha records it as a defect: Auction item menu: dim Bid when the reference dims it, and show the....",
+   "reason": "Reference Price History with no sales shows the pink line 'No applicable entries.' and keeps the item description box; Kuluu shows a header with no empty-state line and no description box.",
    "identity": "november"
   },
   {
@@ -5597,7 +5590,7 @@
    "bead": "kuluu-next-g0ha",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-g0ha)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-g0ha records it as a defect: Auction item menu: dim Bid when the reference dims it, and show the....",
+   "reason": "Reference keeps the frame title 'Auction' on every side menu; Kuluu shows the category name ('Weapons', 'Food') or no title.",
    "identity": "november"
   },
   {
@@ -5607,7 +5600,7 @@
    "bead": "kuluu-next-psyi",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-psyi)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-psyi records it as a defect: AH Sell list hides unsellable items; reference lists the whole inventory with them....",
+   "reason": "Reference Sell list shows every inventory item with unsellable rows dim; Kuluu lists only auctionable items ('(nothing sellable)' when none).",
    "identity": "november"
   },
   {
@@ -5617,7 +5610,7 @@
    "bead": "kuluu-next-fnn6",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fnn6)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-fnn6 records it as a defect: Auction: help texts, confirmation wording, stray chat line and return level after a....",
+   "reason": "Reference Price Set shows 'All < 0 G > 0' with plus and minus arrows, '/999,999,999 G' and a coin icon on Current Gil; Kuluu omits the arrows, the right label and the 'G'.",
    "identity": "november"
   },
   {
@@ -5635,7 +5628,7 @@
    "bead": "kuluu-next-fnn6",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fnn6)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-fnn6 records it as a defect: Auction: help texts, confirmation wording, stray chat line and return level after a....",
+   "reason": "Reference asks 'Place a slice of hare meat up on auction for 5 gil?'; Kuluu asks 'Place Rabbit Hide up on auction for 5 gil?' with the menu name and no article.",
    "identity": "november"
   },
   {
@@ -5653,7 +5646,7 @@
    "bead": "kuluu-next-3ke",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3ke)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-3ke records it as a defect: Print the auction fee chat line when the fee prompt opens.",
+   "reason": "Reference prints 'You have to pay a transaction fee of N gil.' when the fee prompt opens; Kuluu prints the fee line only after the listing is placed.",
    "identity": "november"
   },
   {
@@ -5663,7 +5656,7 @@
    "bead": "kuluu-next-fnn6",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fnn6)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-fnn6 records it as a defect: Auction: help texts, confirmation wording, stray chat line and return level after a....",
+   "reason": "After a listing the reference returns to the Auction root with the cursor on Sell; Kuluu stays in the Sell list.",
    "identity": "november"
   },
   {
@@ -5681,7 +5674,7 @@
    "bead": "kuluu-next-fnn6",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fnn6)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-fnn6 records it as a defect: Auction: help texts, confirmation wording, stray chat line and return level after a....",
+   "reason": "Opening Sales Status, Kuluu prints 'You have 0 items listed for sale.'; the reference prints no such line.",
    "identity": "november"
   },
   {
@@ -5803,7 +5796,7 @@
    "bead": "kuluu-next-3bnz",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3bnz)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-3bnz records it as a defect: Bazaar browse and Check window: placement, cursor default, ghost grid and purchase confirmation.",
+   "reason": "Reference Check window sits at the upper left with the cursor on 'View Wares'; Kuluu centres it and starts the cursor on 'Main' with a 'Main: -' line.",
    "identity": "november"
   },
   {
@@ -5813,7 +5806,7 @@
    "bead": "kuluu-next-3bnz",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3bnz)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-3bnz records it as a defect: Bazaar browse and Check window: placement, cursor default, ghost grid and purchase confirmation.",
+   "reason": "Kuluu's bazaar wares list shows the Check grid slot labels faintly through it; the reference draws the list alone.",
    "identity": "november"
   },
   {
@@ -5823,7 +5816,7 @@
    "bead": "kuluu-next-3bnz",
    "evidence": "Survey trials ref-sh3/nat-sh3 and ref-sh4/nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-3bnz records it as a defect: Bazaar browse and Check window: placement, cursor default, ghost grid and purchase confirmation.",
+   "reason": "Reference shows a Buy / Cancel menu before a bazaar purchase; Kuluu writes 'Purchase 1 Onion Sword for 3 gil?' to the chat line, changes the Current Gil box to '3 G?' and buys on a second Enter.",
    "identity": "november"
   },
   {
@@ -5841,7 +5834,7 @@
    "bead": "kuluu-next-3bnz",
    "evidence": "Survey trials ref-sh3/nat-sh3 and ref-sh4/nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-3bnz records it as a defect: Bazaar browse and Check window: placement, cursor default, ghost grid and purchase confirmation.",
+   "reason": "Buyer and seller chat lines of a bazaar purchase differ from the reference lines (Bead kuluu-next-3bnz, trials sh3 and sh4).",
    "identity": "november"
   },
   {
@@ -5877,7 +5870,7 @@
    "bead": "kuluu-next-faa5",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-faa5 records it as a defect: Zone arrival: show the Downloading data bar, the self fade-in and the staged....",
+   "reason": "Reference fades the own character in and shows zone NPCs about 12 s after the first world frame; Kuluu draws the character solid at once with NPCs present in the first frame.",
    "identity": "november"
   },
   {
@@ -5887,7 +5880,7 @@
    "bead": "kuluu-next-faa5",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-faa5 records it as a defect: Zone arrival: show the Downloading data bar, the self fade-in and the staged....",
+   "reason": "While streaming the reference hides the compass and shows the Network box below 100 percent; Kuluu shows the compass at once.",
    "identity": "november"
   },
   {
@@ -5913,7 +5906,7 @@
    "bead": "kuluu-next-d5xd",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-d5xd records it as a defect: Map view: use the standard menu skin, the reference position marker and hide....",
+   "reason": "Reference map side menu uses the normal menu frame with the title 'Map' on its border and the hand cursor; Kuluu draws a flat dark box with 'Map' as a first text row and a '>' text cursor.",
    "identity": "november"
   },
   {
@@ -5923,7 +5916,7 @@
    "bead": "kuluu-next-d5xd",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-d5xd records it as a defect: Map view: use the standard menu skin, the reference position marker and hide....",
+   "reason": "Reference marks the own position with a small red marker; Kuluu draws a large cyan dot.",
    "identity": "november"
   },
   {
@@ -5933,7 +5926,7 @@
    "bead": "kuluu-next-d5xd",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-d5xd records it as a defect: Map view: use the standard menu skin, the reference position marker and hide....",
+   "reason": "Reference hides the chat log and nameplates while the map is open; Kuluu keeps the log over the map and another player's nameplate shows through.",
    "identity": "november"
   },
   {
@@ -5943,7 +5936,7 @@
    "bead": "kuluu-next-8nzq.1",
    "evidence": "ref-sh85/nat-sh85 pairs/rs-c.png, 2026-11-14 re-score; town list matched, field list differs",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-8nzq.1 records it as a defect: Wide Scan in a field zone: drop non-creature rows and the '(LvN)' suffix.",
+   "reason": "Reference Wide Scan lists creatures only and puts the crosshair on the first creature; Kuluu adds a 'Planar Rift' row and '(LvN)' suffixes and collapses the chat log.",
    "identity": "november"
   },
   {
@@ -5953,7 +5946,7 @@
    "bead": "kuluu-next-7m8.20.1",
    "evidence": "Survey trials ref-sh16 and nat-sh15, 2026-11-12, November build (kuluu-next-7m8.20.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7m8.20.1 tracks a gap to close: Match empty Markers and grouped Change Map navigation.",
+   "reason": "Reference Markers shows ten blank marker slots with a per-slot menu; Kuluu shows one empty-marker hint and a named-marker list.",
    "identity": "november"
   },
   {
@@ -6041,7 +6034,7 @@
    "bead": "kuluu-next-mq8x",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-mq8x records it as a defect: Auction bid: add the Yes/No bid question, the mini log line and the....",
+   "reason": "Reference result lines use the green log-form name ('You buy the rabbit hide for 6 gil.'); Kuluu prints the menu-form name with no item colour ('You buy the Slice of Hare Meat for 6 gil.').",
    "identity": "november"
   },
   {
@@ -6051,7 +6044,7 @@
    "bead": "kuluu-next-mq8x",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-mq8x records it as a defect: Auction bid: add the Yes/No bid question, the mini log line and the....",
+   "reason": "Reference keeps the last log line visible at the bottom while a list menu is open; Kuluu shows no log line there and draws the compass.",
    "identity": "november"
   },
   {
@@ -6061,7 +6054,7 @@
    "bead": "kuluu-next-3bnz",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-3bnz records it as a defect: Bazaar browse and Check window: placement, cursor default, ghost grid and purchase confirmation.",
+   "reason": "Reference buyer view has the wares list at the upper left, a Buy / Cancel menu and result lines; Kuluu centres the list, has no Buy / Cancel menu and differs in the result lines.",
    "identity": "november"
   },
   {
@@ -6141,7 +6134,7 @@
    "bead": "kuluu-next-faa5",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-faa5)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-faa5 records it as a defect: Zone arrival: show the Downloading data bar, the self fade-in and the staged....",
+   "reason": "Reference draws 'Downloading data ...' italic between animated dots on the help bar for at least 8 s after the black screen; Kuluu shows plain static text only on the black screen.",
    "identity": "november"
   },
   {
@@ -6151,7 +6144,7 @@
    "bead": "kuluu-next-faa5",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-faa5)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-faa5 records it as a defect: Zone arrival: show the Downloading data bar, the self fade-in and the staged....",
+   "reason": "Reference fades other players and NPCs in after arrival; Kuluu shows them at once in the first world frame.",
    "identity": "november"
   },
   {
@@ -6187,7 +6180,7 @@
    "bead": "kuluu-next-45l",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-45l)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-45l records it as a defect: Lamps and point lights differ from reference in North and South San d....",
+   "reason": "Tunnel lamp glow size, lamp glass and wall light pool differ: Kuluu draws amber light pools the reference frame does not show.",
    "identity": "november"
   },
   {
@@ -6223,7 +6216,7 @@
    "bead": "kuluu-next-fl0l",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-fl0l)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-fl0l records it as a defect: Shop mode: hide compass, Target panel and target marker; clear the target on....",
+   "reason": "In the Deliveries send window the reference hides the compass and Target panel and logs 'Lanqueron : ...'; Kuluu keeps them, draws a target ring and logs the line without the name.",
    "identity": "november"
   },
   {
@@ -6233,7 +6226,7 @@
    "bead": "kuluu-next-zdd.39",
    "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.39)",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Reference checks the typed recipient on OK and then accepts items in the slots; Kuluu's recipient field stays on '(checking...)' and no slot accepts an item, so nothing can be sent.",
    "identity": "november"
   },
   {
@@ -6243,7 +6236,7 @@
    "bead": "kuluu-next-zdd.40",
    "evidence": "Survey trials ref-sh13 and nat-sh12, 2026-11-12, November build (kuluu-next-zdd.40)",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Reference Receive shows the title and help bar on every focus, 'Sender:' above a yellow name, a slot message in the log and 'You take the 6 gil out of delivery slot 1.'; Kuluu drops the title and help on a filled slot, prints no slot message and prefixes the take line with '[delivery]'.",
    "identity": "november"
   },
   {
@@ -6273,7 +6266,7 @@
    "bead": "kuluu-next-7nw4",
    "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-7nw4)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7nw4 records it as a defect: Port water: match the reference colour and opacity, and draw water when the....",
+   "reason": "Reference harbour water is saturated teal and nearly opaque; Kuluu draws pale grey-blue, more transparent water with a large ripple texture.",
    "identity": "november"
   },
   {
@@ -6283,7 +6276,7 @@
    "bead": "kuluu-next-vvao",
    "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-vvao)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-vvao records it as a defect: Obtain lines print the menu item name: use the log name and its....",
+   "reason": "Reference prints 'You obtain 3 wind crystals!' and 'Obtained: Willow fishing rod.'; Kuluu prints 'You obtain 3 Wind Crystal!' and 'Obtained: Willow Fishing Rod.'.",
    "identity": "november"
   },
   {
@@ -6358,7 +6351,7 @@
    "bead": "kuluu-next-sir4",
    "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-sir4)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-sir4 records it as a defect: Shop Buy list: use short item names, the guild rank column and rank....",
+   "reason": "Reference shop rows use the short name ('Eye Drops'); Kuluu uses the long log name ('Flask of Eye Drops').",
    "identity": "november"
   },
   {
@@ -6396,7 +6389,7 @@
    "bead": "kuluu-next-5wwh",
    "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build (kuluu-next-5wwh)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-5wwh records it as a defect: Options side box: use the menu button skin and the reference key hint.",
+   "reason": "Reference Options box has a frame with the title on its border, rows drawn as menu buttons and the hint '+ :Sort'; Kuluu has no frame, plain text rows and the hint 'F:Sort'.",
    "identity": "november"
   },
   {
@@ -6438,7 +6431,7 @@
    "bead": "kuluu-next-kege",
    "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-kege)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-kege records it as a defect: K.O. state: own nameplate colour, fall line colours, log during the Revival prompt,....",
+   "reason": "Reference draws the own nameplate grey while defeated; Kuluu keeps it blue.",
    "identity": "november"
   },
   {
@@ -6448,7 +6441,7 @@
    "bead": "kuluu-next-ynvc",
    "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-ynvc)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ynvc records it as a defect: Colour combat log lines by message class and use lower-case skill names.",
+   "reason": "Reference prints the own fall line pink and another player's white; Kuluu prints both yellow.",
    "identity": "november"
   },
   {
@@ -6458,7 +6451,7 @@
    "bead": "kuluu-next-kege",
    "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-kege)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-kege records it as a defect: K.O. state: own nameplate colour, fall line colours, log during the Revival prompt,....",
+   "reason": "Reference keeps the chat log visible above the Revival prompt; Kuluu hides the log and the prompt overlaps the clock line.",
    "identity": "november"
   },
   {
@@ -6502,7 +6495,7 @@
    "bead": "kuluu-next-ewrr.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ewrr.1 records it as a defect: Defeat: clear the target, grey the name, frame the body and ignore Up....",
+   "reason": "At timer expiry the reference removes the K.O. window and help text about 3 s before the zone change; Kuluu holds the window until the loading screen.",
    "identity": "november"
   },
   {
@@ -6512,7 +6505,7 @@
    "bead": "kuluu-next-byma",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-byma records it as a defect: Conquest update lines at zone-in: use the reference colour and no indent.",
+   "reason": "Reference draws the three conquest update lines grey and flush left; Kuluu draws them white and indents the second line.",
    "identity": "november"
   },
   {
@@ -6540,7 +6533,7 @@
    "bead": "kuluu-next-phx5",
    "evidence": "Survey trials ref-sh8 and nat-sh8, 2026-11-12, November build (kuluu-next-phx5)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-phx5 records it as a defect: Target stays Engaged and Locked on a monster that another party member defeated.",
+   "reason": "When a party member defeats the shared target the reference closes the Target panel and ends engage; Kuluu keeps 'Engaged' and 'Locked' on the dead monster and repeats 'is out of range.'.",
    "identity": "november"
   },
   {
@@ -6602,7 +6595,7 @@
    "bead": "kuluu-next-e8yk",
    "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-e8yk)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-e8yk records it as a defect: Treasure pool: remove the '0. Flint Stone' box and show the pool the....",
+   "reason": "The find line matches; the reference marks a filled pool with a chest icon above the Party title, Kuluu draws the yellow word 'Treas.'.",
    "identity": "november"
   },
   {
@@ -6620,7 +6613,7 @@
    "bead": "kuluu-next-o9ra",
    "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-o9ra records it as a defect: Level up: show the effect on every levelling character and match the line....",
+   "reason": "Reference prints the defeat and EXP lines before the weapon skill result and prints 'The Tunnel Worm uses Sandspin.'; Kuluu prints in cause-and-effect order and omits the Sandspin line.",
    "identity": "november"
   },
   {
@@ -6673,7 +6666,7 @@
    "bead": "kuluu-next-5wwh",
    "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-5wwh)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-5wwh records it as a defect: Options side box: use the menu button skin and the reference key hint.",
+   "reason": "Reference Items Options box shows a frame title, button rows and per-row help; Kuluu draws frameless text rows that turn red when focused.",
    "identity": "november"
   },
   {
@@ -6683,7 +6676,7 @@
    "bead": "kuluu-next-5wwh",
    "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-5wwh)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-5wwh records it as a defect: Options side box: use the menu button skin and the reference key hint.",
+   "reason": "Reference Magic Options box has a frame and button rows (Auto, Manual); Kuluu draws plain text without a frame.",
    "identity": "november"
   },
   {
@@ -6701,7 +6694,7 @@
    "bead": "kuluu-next-zdd.37",
    "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.37)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-zdd.37 records it as a defect: Item menu lists Put in Mog Case and Mog Wardrobe rows that the....",
+   "reason": "Reference Item menu for a field item shows Use and Drop only; Kuluu adds Put in Mog Case and Put in Mog Wardrobe (2 to 8) rows.",
    "identity": "november"
   },
   {
@@ -6711,7 +6704,7 @@
    "bead": "kuluu-next-zdd.38",
    "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.38)",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Reference reopens the Items list scrolled with the cursor on the last used row; Kuluu opens at the first row each time.",
    "identity": "november"
   },
   {
@@ -6781,7 +6774,7 @@
    "bead": "kuluu-next-7m8.13.2",
    "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-7m8.13.2)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7m8.13.2 records it as a defect: Resolve owned item names and eligible NPC exchanges through /item.",
+   "reason": "Reference /item resolves an owned item by name and prints the reference refusal for an unusable item; Kuluu's /item requires a numeric container and slot and rejects the name.",
    "identity": "november"
   },
   {
@@ -6791,7 +6784,7 @@
    "bead": "kuluu-next-xfej",
    "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-xfej)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-xfej records it as a defect: Equipment sidebar shows 'Lv 0 None' and no item level line for the....",
+   "reason": "After a job change without zoning the reference shows the new job and level; Kuluu's job and level line is not filled from the session state ('Lv 0 None').",
    "identity": "november"
   },
   {
@@ -6811,7 +6804,7 @@
    "bead": "kuluu-next-zdd.39",
    "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.39)",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "In the send window the reference draws stack counts on the icon and dims only equipped pieces; Kuluu shows an 'x3' column, dims other items too and titles an empty slot 'Cancel Delivery'.",
    "identity": "november"
   },
   {
@@ -6821,7 +6814,7 @@
    "bead": "kuluu-next-zdd.40",
    "evidence": "Survey trials ref-sh13 and nat-sh12, 2026-11-12, November build (kuluu-next-zdd.40)",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Receiving a player parcel works in both, but Kuluu drops the title and help bar on a filled slot, prints no slot message, prefixes the take line with '[delivery]' and the inventory row loses its count after the take.",
    "identity": "november"
   },
   {
@@ -6841,7 +6834,7 @@
    "bead": "kuluu-next-f6s0.18.48",
    "evidence": "Survey trials ref-sh13 and nat-sh12, 2026-11-12, November build (kuluu-next-f6s0.18.48)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.18.48 records it as a defect: Mog House first-talk cutscene: Moogle absent from shots, wrong camera cuts, stray effects....",
+   "reason": "Text and ceiling shots match, but Kuluu's cutscene has the Moogle in no shot, one shot inside the character model, a stray yellow sphere, and keeps the target ring, Target box, compass and clock that the reference hides.",
    "identity": "november"
   },
   {
@@ -6885,7 +6878,7 @@
    "bead": "kuluu-next-e8yk",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party; row exists, order differs",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-e8yk records it as a defect: Treasure pool: remove the '0. Flint Stone' box and show the pool the....",
+   "reason": "Reference target command menu orders ... Items, Trade, Treasure, Check; Kuluu orders ... Items, Treasure, Trade, Check.",
    "identity": "november"
   },
   {
@@ -6895,7 +6888,7 @@
    "bead": "kuluu-next-e8yk",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-e8yk records it as a defect: Treasure pool: remove the '0. Flint Stone' box and show the pool the....",
+   "reason": "Reference draws a chest icon above the Party title while the pool holds items; Kuluu draws the yellow word 'Treas.' instead.",
    "identity": "november"
   },
   {
@@ -6905,7 +6898,7 @@
    "bead": "kuluu-next-e8yk",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-e8yk records it as a defect: Treasure pool: remove the '0. Flint Stone' box and show the pool the....",
+   "reason": "Reference roll column has a 'roll' header and a boxed cell per member that stays while the pool has items; Kuluu shows a bare '?' and drops it after the first lot.",
    "identity": "november"
   },
   {
@@ -6914,8 +6907,8 @@
    "status": "different",
    "bead": "kuluu-next-e8yk",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party; requirements line seen only in the reference, roles differed",
-   "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-e8yk records it as a defect: Treasure pool: remove the '0. Flint Stone' box and show the pool the....",
+   "reason_class": "undecided",
+   "reason": "After a pass the reference printed 'You do not meet the requirements to obtain the ice crystal.' before the lost line; Kuluu printed only the lost line, but the two clients held different roles (Bead kuluu-next-e8yk, 2026-11-14 re-check). Question: does a paired trial with the same roles still show a missing requirements line?",
    "identity": "november"
   },
   {
@@ -6925,7 +6918,7 @@
    "bead": "kuluu-next-e8yk",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-e8yk records it as a defect: Treasure pool: remove the '0. Flint Stone' box and show the pool the....",
+   "reason": "When the pool becomes empty the reference closes the pool window and removes the Treasure row; Kuluu keeps an empty pool window with 'Select an item.'.",
    "identity": "november"
   },
   {
@@ -6935,7 +6928,7 @@
    "bead": "kuluu-next-e8yk",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-e8yk records it as a defect: Treasure pool: remove the '0. Flint Stone' box and show the pool the....",
+   "reason": "Reference attaches the Cast Lot / Pass popup to the right of the selected row, keeps the title and shows a one-line '+ :Spoils Options' box; Kuluu puts the popup at the top right, retitles the bar 'Items' and wraps 'F :Spoils Options' on two lines.",
    "identity": "november"
   },
   {
@@ -6945,7 +6938,7 @@
    "bead": "kuluu-next-zdd.41",
    "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.41)",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Reference target menu > Items lists only the items usable on the target ('Items 3/16', three rows); Kuluu lists the whole inventory ('Items 15/30').",
    "identity": "november"
   },
   {
@@ -6954,8 +6947,8 @@
    "status": "different",
    "bead": "kuluu-next-zdd.42",
    "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.42)",
-   "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason_class": "undecided",
+   "reason": "Kuluu draws all four combat lines of another party member yellow. The reference frame was the fighter's own view, so the reference colours for a party member's lines are not observed (Bead kuluu-next-zdd.42). Question: what does the reference show when the roles are swapped?",
    "identity": "november"
   },
   {
@@ -6965,7 +6958,7 @@
    "bead": "kuluu-next-98ra",
    "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-98ra)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-98ra records it as a defect: Ability use from the menu: own action line colour, kept self target, Asylum....",
+   "reason": "Reference draws the Asylum row icon and the Option hint '+ :Sort' with Manual as a button; Kuluu draws no Asylum icon, shows 'F:Sort' and plain text.",
    "identity": "november"
   },
   {
@@ -6991,7 +6984,7 @@
    "bead": "kuluu-next-f6s0.29.1",
    "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.29.1 records it as a defect: Logging: point effect, tool prop, item-name line, stack quantity step and menu left....",
+   "reason": "Reference draws no dome at the point and a hatchet in the hand during the motion; Kuluu draws a large pale yellow half-dome and a thin vertical line instead of the tool.",
    "identity": "november"
   },
   {
@@ -7001,7 +6994,7 @@
    "bead": "kuluu-next-f6s0.29.1",
    "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.29.1 records it as a defect: Logging: point effect, tool prop, item-name line, stack quantity step and menu left....",
+   "reason": "Reference hint reads 'Logging is possible here if you have a hatchet.' and then clears the target; Kuluu prints 'if you have  Hatchet.' and keeps the Target box.",
    "identity": "november"
   },
   {
@@ -7011,7 +7004,7 @@
    "bead": "kuluu-next-f6s0.29.1",
    "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.29.1 records it as a defect: Logging: point effect, tool prop, item-name line, stack quantity step and menu left....",
+   "reason": "Reference trade item list pages with Left/Right and draws stack counts and a scroll bar; Kuluu ignores Left/Right and shows neither.",
    "identity": "november"
   },
   {
@@ -7021,7 +7014,7 @@
    "bead": "kuluu-next-f6s0.29.1",
    "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.29.1 records it as a defect: Logging: point effect, tool prop, item-name line, stack quantity step and menu left....",
+   "reason": "After OK the reference returns to the world; Kuluu leaves the root menu open on Trade.",
    "identity": "november"
   },
   {
@@ -7051,7 +7044,7 @@
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.30.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.30.1 records it as a defect: Airship and ferry zones: route map view, hidden compass, '(?-?)' position and arrival....",
+   "reason": "On vessels the reference hides the compass, prints '(?-?)' as the position and draws the whole route chart opaque with no menu; Kuluu draws the compass, '(A-1)', and a half-transparent chart zoomed to its corner with the Map side menu and a cyan dot.",
    "identity": "november"
   },
   {
@@ -7061,7 +7054,7 @@
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.30.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.30.1 records it as a defect: Airship and ferry zones: route map view, hidden compass, '(?-?)' position and arrival....",
+   "reason": "After zone-in on the ferry the reference camera sits at the normal distance behind the character; Kuluu's camera starts very close behind the character facing the other way.",
    "identity": "november"
   },
   {
@@ -7071,7 +7064,7 @@
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.30.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.30.1 records it as a defect: Airship and ferry zones: route map view, hidden compass, '(?-?)' position and arrival....",
+   "reason": "Reference map title reads 'San d'Oria-Jeuno Airship'; Kuluu drops the apostrophe ('San dOria-Jeuno Airship').",
    "identity": "november"
   },
   {
@@ -7089,7 +7082,7 @@
    "bead": "kuluu-next-zdd.43",
    "evidence": "Survey trials ref-sh16 and nat-sh15, 2026-11-12, November build (kuluu-next-zdd.43)",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "During events the reference log shows up to nine lines, wraps after '...use a home point to' and indents continuation lines by one space; Kuluu shows four to five lines, wraps one word later and indents about two cells.",
    "identity": "november"
   },
   {
@@ -7129,7 +7122,7 @@
    "bead": "kuluu-next-zdd.44",
    "evidence": "Survey trials ref-sh18 and nat-sh18, 2026-11-13, November build (kuluu-next-zdd.44)",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Reference keeps the item list and Auction menu behind small prompt boxes above the log, returns to the item list on price 0 and to the Auction menu after a listing; Kuluu hides the list, draws a wide box in the log area and returns to the item list.",
    "identity": "november"
   },
   {
@@ -7170,8 +7163,8 @@
    "status": "different",
    "bead": "kuluu-next-vmkd",
    "evidence": "Survey trials ref-sh17 and nat-sh17, 2026-11-13, November build (kuluu-next-vmkd)",
-   "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-vmkd records it as a defect: Hide the event menu rows that the reference hides in the Home Point....",
+   "reason_class": "undecided",
+   "reason": "Rows, question and log line of Home Point 'Other settings.' match. The reference window shows the question and two rows at a time and scrolls; Kuluu grows to show all three rows (Bead kuluu-next-vmkd, trial sh17). Question: must Kuluu copy the reference's fixed two-row viewport, or is showing all rows inside the layout tolerance?",
    "identity": "november"
   },
   {
@@ -7181,7 +7174,7 @@
    "bead": "kuluu-next-zdd.45",
    "evidence": "Survey trials ref-sh19 and nat-sh19, 2026-11-13, November build (kuluu-next-zdd.45)",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Reference teleport menus list zone rows, tag the entry '(E)', name the zone in the title and fade the zone map in behind the menu; Kuluu shows blank zone rows, no '(E)' tag or zone title, and its map preview takes over the event.",
    "identity": "november"
   },
   {
@@ -7201,7 +7194,7 @@
    "bead": "kuluu-next-zdd.44",
    "evidence": "Survey trials ref-sh19 and nat-sh19, 2026-11-13, November build (kuluu-next-zdd.44)",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Reference Stop Sale is a side-menu row that opens 'Remove merchandise from auction?' Yes / No above the log and removes the listing with no log line; Kuluu asks 'Remove the <item> from auction? Yes / No' at once from the row and has no side menu.",
    "identity": "november"
   },
   {
@@ -7235,7 +7228,7 @@
    "bead": "kuluu-next-zdd.46",
    "evidence": "Survey trials ref-sh20 and nat-sh20, 2026-11-13, November build (kuluu-next-zdd.46)",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Reference Current Gil box has a gold coin icon after the label and the amount right-aligned in italics; Kuluu has no coin icon and left-aligns an upright amount (user report 2026-11-13).",
    "identity": "november"
   },
   {
@@ -7265,7 +7258,7 @@
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pairs f19-f26 (kuluu-next-f6s0.29.3)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.29.3 records it as a defect: Match the reference fishing location check, refusal colour and waiting panel.",
+   "reason": "Reference accepts fishing only where the character stands in shallow water; Kuluu starts fishing about 9 units from the water.",
    "identity": "november"
   },
   {
@@ -7275,7 +7268,7 @@
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pair f19; Kuluu shows a key-hint panel (kuluu-next-f6s0.29.3)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.29.3 records it as a defect: Match the reference fishing location check, refusal colour and waiting panel.",
+   "reason": "Reference shows no panel while waiting for a bite; Kuluu shows a 'Waiting for a bite... Num4/Num6 react - Enter confirm - Esc give up' panel.",
    "identity": "november"
   },
   {
@@ -7285,7 +7278,7 @@
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina shallows; sheets fbite and fbite2 (kuluu-next-f6s0.29.3)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.29.3 records it as a defect: Match the reference fishing location check, refusal colour and waiting panel.",
+   "reason": "On a bite the reference shows 'Something caught the hook!', a feeling line, a pink 'Fish' stamina bar, gold arc direction prompts and a closer camera; Kuluu's bite and fight presentation was not reached and its waiting panel differs (Bead kuluu-next-f6s0.29.3).",
    "identity": "november"
   },
   {
@@ -7305,7 +7298,7 @@
    "bead": "kuluu-next-f6s0.33",
    "evidence": "Survey trials ref-sh22, nat-sh22, ref-sh23 and nat-sh23, 2026-11-13; pairs f8-f15 and z2 (kuluu-next-f6s0.33)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.33 records it as a defect: Zone-in at a position below the ground: character falls without limit and the....",
+   "reason": "After a GM move to Carpenters' Landing the reference draws the zone and stands on the ground; Kuluu draws a flat beige background and the self height rises without limit.",
    "identity": "november"
   },
   {
@@ -7323,7 +7316,7 @@
    "bead": "kuluu-next-f6s0.31.7",
    "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pair f19; star flare in the reference, round halo and dark lantern in Kuluu (kuluu-next-f6s0.31)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31.7 records it as a defect: dark lanterns with round halos instead of lit faces with star flares.",
+   "reason": "Reference lamps at dusk show lit lantern faces with star flares; Kuluu draws dark lanterns with round halos.",
    "identity": "november"
   },
   {
@@ -7333,7 +7326,7 @@
    "bead": "kuluu-next-zdd.47",
    "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Zeruhn Mines; pair m2 (kuluu-next-zdd.47)",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Reference prints 'You obtain 12 pickaxes!' (green, lower case, plural); Kuluu prints 'You obtain 12 Pickaxe!'.",
    "identity": "november"
   },
   {
@@ -7343,7 +7336,7 @@
    "bead": "kuluu-next-f6s0.34",
    "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Zeruhn Mines; pairs m2 and m5 (kuluu-next-f6s0.34)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.34 records it as a defect: Zeruhn Mines floor patch draws bright orange where the reference is dark.",
+   "reason": "Kuluu draws a raised floor area in Zeruhn Mines bright orange; the reference draws the same surface dark brown.",
    "identity": "november"
   },
   {
@@ -7363,7 +7356,7 @@
    "bead": "kuluu-next-f6s0.29.1",
    "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Zeruhn Mines; pair m2; Kuluu draws a pale blue sheet (kuluu-next-f6s0.29.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.29.1 records it as a defect: Logging: point effect, tool prop, item-name line, stack quantity step and menu left....",
+   "reason": "Kuluu draws the mining point effect as a large pale blue sheet with sparkles; the reference frame shows no such shape.",
    "identity": "november"
   },
   {
@@ -7373,7 +7366,7 @@
    "bead": "kuluu-next-f6s0.31.1",
    "evidence": "Survey trials ref-sh22 (pair f8) and nat-sh23 (m7-m9, z2b, z2c), 2026-11-13 (kuluu-next-f6s0.31.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31.1 records it as a defect: Camera moves inside the character model near walls and vegetation.",
+   "reason": "Reference keeps the normal camera distance among reeds and beside walls; Kuluu's camera sits inside or under the character model.",
    "identity": "november"
   },
   {
@@ -7407,7 +7400,7 @@
    "bead": "kuluu-next-f6s0.29.2",
    "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina; sheet dawn2 (kuluu-next-f6s0.29.2)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.29.2 records it as a defect: Draw the fishing rod and fishing animations for self and other players.",
+   "reason": "Reference shows another player in the normal idle pose after fishing and a re-zone; Kuluu shows a tilted pose with no rod.",
    "identity": "november"
   },
   {
@@ -7435,7 +7428,7 @@
    "bead": "kuluu-next-f6s0.20.1",
    "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; pair g6 (kuluu-next-f6s0.20.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.20.1 records it as a defect: Survival Guide: chapter list rows and wall lantern glow differ.",
+   "reason": "Reference draws wall lanterns with a small glow; Kuluu draws a large solid orange disc behind each lantern.",
    "identity": "november"
   },
   {
@@ -7453,7 +7446,7 @@
    "bead": "kuluu-next-0qi7",
    "evidence": "ref-sh86/nat-sh86 pairs/fy-b.png: automatic zone matches; docking line prints twice in Kuluu",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-0qi7 records it as a defect: Ferry arrival line 'We are now docking in Selbina.' prints twice.",
+   "reason": "Automatic zone to the port matches; reference prints 'We are now docking in Selbina.' once, Kuluu prints it twice.",
    "identity": "november"
   },
   {
@@ -7463,7 +7456,7 @@
    "bead": "kuluu-next-2td1",
    "evidence": "Survey trials ref-sh25 and nat-sh25, 2026-11-13; sheet q24 (kuluu-next-2td1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-2td1 records missing behaviour to add: Support /equip <slot> \"item\" from the chat line.",
+   "reason": "Reference /equip <slot> \"item\" equips and prints 'Equipment changed.' (nothing when already equipped); Kuluu prints '/equip: not supported yet'.",
    "identity": "november"
   },
   {
@@ -7481,7 +7474,7 @@
    "bead": "kuluu-next-f6s0.20.1",
    "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; sheet g1011 (kuluu-next-f6s0.20.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.20.1 records it as a defect: Survival Guide: chapter list rows and wall lantern glow differ.",
+   "reason": "Reference lists 'None.', 'Teleportation Assistance.', 'Other mysteries.' and returns the cursor to 'None.'; Kuluu lists 'Field Support.' as the third row and keeps the cursor on 'Teleportation Assistance.'.",
    "identity": "november"
   },
   {
@@ -7499,7 +7492,7 @@
    "bead": "kuluu-next-f6s0.22.1",
    "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; pair t3 (kuluu-next-f6s0.22.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.22.1 records it as a defect: Trust summon: print the trust's own line and show its name in the....",
+   "reason": "Reference prints the trust's greeting in cyan party style ('(Kupipi) You can entrust e~verything to the meticulous Kupipi!'); Kuluu prints the raw table text 'Special lookup for various trust party messages.'.",
    "identity": "november"
   },
   {
@@ -7509,7 +7502,7 @@
    "bead": "kuluu-next-f6s0.22.1",
    "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; pair t3 (kuluu-next-f6s0.22.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.22.1 records it as a defect: Trust summon: print the trust's own line and show its name in the....",
+   "reason": "Reference party row reads 'Kupipi 1108 747'; Kuluu shows the bars and numbers with no name.",
    "identity": "november"
   },
   {
@@ -7519,7 +7512,7 @@
    "bead": "kuluu-next-zdd.43",
    "evidence": "Survey trials ref-sh27 and nat-sh27, 2026-11-13, November build, East Ronfaure; sheets wz0 and wz1 (kuluu-next-zdd.43)",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Reference prints a GM reply as two purple lines, '----== SystemMessage ==----' then the text; Kuluu prints only the text line.",
    "identity": "november"
   },
   {
@@ -7536,8 +7529,8 @@
    "status": "different",
    "bead": "kuluu-next-zdd.50",
    "evidence": "Survey trials ref-sh27 and nat-sh27, 2026-11-13, November build, East Ronfaure; pair c2 (kuluu-next-f6s0.30)",
-   "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-zdd.50 records it as a defect: no mount status icon in the sh27 capture.",
+   "reason_class": "undecided",
+   "reason": "Trial sh27 saw the yellow chocobo status icon in the reference and none in Kuluu, but the earlier trial sh4 saw the icon in both clients (Bead kuluu-next-zdd.50 records the conflict). Question: is the icon missing in Kuluu, or was the sh27 frame taken before the status list arrived?",
    "identity": "november"
   },
   {
@@ -7555,7 +7548,7 @@
    "bead": "kuluu-next-f6s0.31.2",
    "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; sheet door2 (kuluu-next-f6s0.31.2)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31.2 records it as a defect: Doors: Enter opens directly, out-of-range prints a chat line, and the target box....",
+   "reason": "Reference Enter on a door in range opens it at once with no menu and releases the target; Kuluu opens a one-row 'Open' Commands menu and keeps the menu and target.",
    "identity": "november"
   },
   {
@@ -7565,7 +7558,7 @@
    "bead": "kuluu-next-f6s0.31.2",
    "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; pair d2 (kuluu-next-f6s0.31.2)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31.2 records it as a defect: Doors: Enter opens directly, out-of-range prints a chat line, and the target box....",
+   "reason": "Out of range the reference prints 'Target out of range.' in the chat log and opens nothing; Kuluu opens the Commands menu and shows the text inside the 'Open' row with no chat line.",
    "identity": "november"
   },
   {
@@ -7575,7 +7568,7 @@
    "bead": "kuluu-next-f6s0.31.2",
    "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; pair d2 (kuluu-next-f6s0.31.2)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31.2 records it as a defect: Doors: Enter opens directly, out-of-range prints a chat line, and the target box....",
+   "reason": "Reference door target box shows 'Door: / Blacksmiths' / Guild' wrapped at spaces and no HP bar; Kuluu wraps inside a word ('Door:Blacksmi / ths' Guild') and draws an HP bar.",
    "identity": "november"
   },
   {
@@ -7619,7 +7612,7 @@
    "bead": "kuluu-next-o9ra",
    "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; sheet lc (kuluu-next-ewrr)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-o9ra records it as a defect: level-up line and effect appear about 3 s early and in yellow.",
+   "reason": "Reference shows the level-up effect and line about 4 s after the EXP line, in white; Kuluu shows both within about 1 s, in yellow.",
    "identity": "november"
   },
   {
@@ -7637,7 +7630,7 @@
    "bead": "kuluu-next-ewrr.1",
    "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; pair k5 (kuluu-next-ewrr.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ewrr.1 records it as a defect: Defeat: clear the target, grey the name, frame the body and ignore Up....",
+   "reason": "Reference releases the target on defeat and greys defeated players' names; Kuluu keeps the target, ring and 'Locked' marker and keeps the own name blue.",
    "identity": "november"
   },
   {
@@ -7647,7 +7640,7 @@
    "bead": "kuluu-next-ewrr.1",
    "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; pair k5 (kuluu-next-ewrr.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ewrr.1 records it as a defect: Defeat: clear the target, grey the name, frame the body and ignore Up....",
+   "reason": "Reference keeps the fallen body in the centre of the view; Kuluu shows the body at the bottom edge, partly off screen.",
    "identity": "november"
   },
   {
@@ -7657,7 +7650,7 @@
    "bead": "kuluu-next-ewrr.1",
    "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; sheets ko2 and k6c (kuluu-next-ewrr.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ewrr.1 records it as a defect: Defeat: clear the target, grey the name, frame the body and ignore Up....",
+   "reason": "In the horizontal Yes/No confirm the reference ignores Up and Down; Kuluu moves the cursor from No to Yes on Up.",
    "identity": "november"
   },
   {
@@ -7667,7 +7660,7 @@
    "bead": "kuluu-next-zdd.37",
    "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; pair mh4 (kuluu-next-zdd.37); visitor state (moghouse staged to another id)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-zdd.37 records it as a defect: Item menu lists Put in Mog Case and Mog Wardrobe rows that the....",
+   "reason": "As a visitor in another Mog House the reference Items list is one list with no container tabs; Kuluu draws a tab grid (Inv, Safe, Case, Wdr1-8, Temp) and ten 'Put in Mog ...' rows.",
    "identity": "november"
   },
   {
@@ -7685,7 +7678,7 @@
    "bead": "kuluu-next-zdd.37",
    "evidence": "Survey trials ref-sh40 and nat-sh39, 2026-11-13, November build, Kuluu build ff679b40, own Mog House; pair q4; the Moogle nameplate shows in both as owner",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-zdd.37 records it as a defect: Item menu lists Put in Mog Case and Mog Wardrobe rows that the....",
+   "reason": "In the Mog House the reference clock line has no map position; Kuluu prints '(I-8)' after the clock.",
    "identity": "november"
   },
   {
@@ -7703,7 +7696,7 @@
    "bead": "kuluu-next-f6s0.24.1",
    "evidence": "Survey trials ref-sh40 and nat-sh39, 2026-11-13, November build, Kuluu build ff679b40, own Mog House; pair q5 (kuluu-next-f6s0.24.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.1 records it as a defect: Mog House > Storage: container list and two-pane Mog Safe view.",
+   "reason": "Reference Storage opens a menu list of 15 containers with dim states and help text; Kuluu opens a dialog box with three rows (Mog Safe, Mog Safe 2, Mog Case).",
    "identity": "november"
   },
   {
@@ -7713,7 +7706,7 @@
    "bead": "kuluu-next-f6s0.24.1",
    "evidence": "Survey trials ref-sh40 and nat-sh39, 2026-11-13, November build, Kuluu build ff679b40, own Mog House; pair q6 (kuluu-next-f6s0.24.1)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.1 records it as a defect: Mog House > Storage: container list and two-pane Mog Safe view.",
+   "reason": "Reference Mog Safe is a two-pane view titled 'Mog Safe 0/50' with Options 'Sort: Auto, Manual, Switch' and the line 'Moogle : I'll look after your items, kupo!'; Kuluu opens a one-pane Items tab with Auto, Manual, Recycle Bin.",
    "identity": "november"
   },
   {
@@ -7723,7 +7716,7 @@
    "bead": "kuluu-next-zdd.37",
    "evidence": "Survey trials ref-sh38 and nat-sh38, 2026-11-13; pair n5 (kuluu-next-zdd.37)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-zdd.37 records it as a defect: Item menu lists Put in Mog Case and Mog Wardrobe rows that the....",
+   "reason": "In another person's Mog House the reference refuses the Mog House row with 'You cannot open the Mog House menu while in another person's Mog House.'; Kuluu opens the full Mog House list.",
    "identity": "november"
   },
   {
@@ -7733,7 +7726,7 @@
    "bead": "kuluu-next-f6s0.24.2",
    "evidence": "Survey trials ref-sh42 and nat-sh42, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; sheet job (kuluu-next-f6s0.24.2)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.2 records it as a defect: Mog House > Change Jobs: Main/Support menu, two-column job grid and Moogle line.",
+   "reason": "Reference Change Jobs opens a 'Main Job' / 'Support Job' menu with help and prints 'Moogle : Chaaange...job! Kupopopooo!'; Kuluu shows a dialog box with 'Main Job' and 'Cancel', no Moogle line and a hidden log.",
    "identity": "november"
   },
   {
@@ -7743,7 +7736,7 @@
    "bead": "kuluu-next-f6s0.24.2",
    "evidence": "Survey trials ref-sh42 and nat-sh42, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; sheet job (kuluu-next-f6s0.24.2)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.2 records it as a defect: Mog House > Change Jobs: Main/Support menu, two-column job grid and Moogle line.",
+   "reason": "Reference Main Job is a two-column grid of 22 cells with levels ('Warrior L.2') and '???' for locked jobs; Kuluu shows a one-column list of unlocked jobs only ('Warrior Lv.2').",
    "identity": "november"
   },
   {
@@ -7753,7 +7746,7 @@
    "bead": "kuluu-next-f6s0.24.2",
    "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r1 (kuluu-next-f6s0.24.2)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.2 records it as a defect: Mog House > Change Jobs: Main/Support menu, two-column job grid and Moogle line.",
+   "reason": "Reference Delivery Box is a menu 'Receive', 'Send' with help 'Receive items.'; Kuluu shows a dialog box 'Use the delivery system.' with Receive, Send and an extra Cancel row.",
    "identity": "november"
   },
   {
@@ -7779,7 +7772,7 @@
    "bead": "kuluu-next-f6s0.24.2",
    "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r4 (kuluu-next-f6s0.24.2)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.2 records it as a defect: Mog House > Change Jobs: Main/Support menu, two-column job grid and Moogle line.",
+   "reason": "Reference Layout camera is lower with strong perspective and the compass is hidden; Kuluu's camera is higher and flatter and the compass stays visible.",
    "identity": "november"
   },
   {
@@ -7796,8 +7789,8 @@
    "status": "different",
    "bead": "kuluu-next-fk50.1",
    "evidence": "Survey trials ref-sh44 and nat-sh44, 2026-11-13, November build, Fort Ghelsba; sheet elev2 (kuluu-next-f6s0.31)",
-   "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-fk50.1 records it as a provisional defect; a matched-settings paired capture comes first.",
+   "reason_class": "undecided",
+   "reason": "The reference scene looked darker than Kuluu at the same game time, but Kuluu ran without recorded matched graphics settings and the camera pose was not matched (Bead kuluu-next-fk50.1 calls the defect provisional). Question: does a matched-settings paired capture still show a brightness gap?",
    "identity": "november"
   },
   {
@@ -7841,7 +7834,7 @@
    "bead": "kuluu-next-f6s0.24.2",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-i; Kuluu closes every menu",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.2 records it as a defect: Mog House > Change Jobs: Main/Support menu, two-column job grid and Moogle line.",
+   "reason": "After a job change the reference returns to the Main Job / Support Job menu with the cursor kept; Kuluu closes every menu.",
    "identity": "november"
   },
   {
@@ -7851,7 +7844,7 @@
    "bead": "kuluu-next-f6s0.24.2",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-e; Kuluu omits the row",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.2 records it as a defect: Mog House > Change Jobs: Main/Support menu, two-column job grid and Moogle line.",
+   "reason": "With the support job locked the reference shows a dim 'Support Job' row that refuses Enter; Kuluu omits the row.",
    "identity": "november"
   },
   {
@@ -7861,7 +7854,7 @@
    "bead": "kuluu-next-f6s0.24.2",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m48-c2; Kuluu one-column list",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.2 records it as a defect: Mog House > Change Jobs: Main/Support menu, two-column job grid and Moogle line.",
+   "reason": "Reference Support Job grid is the same 22-cell grid with the main job level in yellow; Kuluu lists one column under 'Select a support job.' and appends '(main)' to the current job.",
    "identity": "november"
   },
   {
@@ -7929,7 +7922,7 @@
    "bead": "kuluu-next-f6s0.24.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m46-b",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.3 records it as a defect: Mog House > Layout: furnishing list, placement grid, placed furniture and placed-item menu.",
+   "reason": "Reference Layout view shows no target box or ring for the Moogle; Kuluu keeps both.",
    "identity": "november"
   },
   {
@@ -7989,7 +7982,7 @@
    "bead": "kuluu-next-4m38",
    "evidence": "artifacts/parity-survey-20261111 nat-sh47/client.log: one ~50 ms spike per second in the debug build; no reference counterpart measured",
    "reason_class": "needs-fix",
-   "reason": "Kuluu-only contract row; the linked Bead records it as a defect."
+   "reason": "Kuluu-only row with no reference counterpart: the debug build shows one frame spike of about 50 ms every second while idle."
   },
   {
    "family": "mog-house",
@@ -7998,7 +7991,7 @@
    "bead": "kuluu-next-f6s0.24.5",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-k",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.5 records it as a defect: Mog House exit door: name, target box and 'Heading outside, kupo?' confirm.",
+   "reason": "Reference target box shows two lines 'Door:' / 'Back to Town' and no HP bar; Kuluu names the door 'Door: To Town' and shows an HP bar.",
    "identity": "november"
   },
   {
@@ -8008,7 +8001,7 @@
    "bead": "kuluu-next-f6s0.24.5",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-k; Kuluu shows a 'Where to?' list",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.5 records it as a defect: Mog House exit door: name, target box and 'Heading outside, kupo?' confirm.",
+   "reason": "Reference Enter on the door opens 'Moogle: Heading outside, kupo?' Yes / No with the cursor on No; Kuluu opens a 'Where to?' list with 'Stay in your room.', 'Area you entered from.', 'Mog Garden.'.",
    "identity": "november"
   },
   {
@@ -8026,7 +8019,7 @@
    "bead": "kuluu-next-f6s0.24.5",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-n; one sample",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.24.5 records it as a defect: Mog House exit door: name, target box and 'Heading outside, kupo?' confirm.",
+   "reason": "After the exit the reference camera kept its heading and showed the character's front; Kuluu placed the camera behind the character (one sample).",
    "identity": "november"
   },
   {
@@ -8036,7 +8029,7 @@
    "bead": "kuluu-next-f6s0.31.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-h",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31.1 records it as a defect: Camera moves inside the character model near walls and vegetation.",
+   "reason": "At a Mog House wall the reference camera stays inside the room behind the character; Kuluu's camera enters the character model or leaves the room.",
    "identity": "november"
   },
   {
@@ -8072,7 +8065,7 @@
    "bead": "kuluu-next-f6s0.32.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; Kuluu lists expansions as a sentence; names malformed (kuluu-next-7m8.27.2)",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.32.1 records it as a defect: Lobby baseline: title menu, character list, login confirm and title Config.",
+   "reason": "Reference title screen shows the logo, eleven expansion banners and 'ver.30261102_0' over a rotating scene; Kuluu's launcher has no title screen and only a 'Server expansions' sentence.",
    "identity": "november"
   },
   {
@@ -8130,7 +8123,7 @@
    "bead": "kuluu-next-faa5",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-o..q vs nat-tt1/tt-u..w",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-faa5 records it as a defect: Zone arrival: show the Downloading data bar, the self fade-in and the staged....",
+   "reason": "Reference shows a 'Setting up PlayOnline active character.' box with a progress bar, then the Downloading data banner over the world; Kuluu shows a black screen with 'Downloading data' and then the world with no banner.",
    "identity": "november"
   },
   {
@@ -8140,7 +8133,7 @@
    "bead": "kuluu-next-f6s0.32.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-i.png; Kuluu has a Delete button per row; confirm not driven",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.32.1 records it as a defect: Lobby baseline: title menu, character list, login confirm and title Config.",
+   "reason": "Reference Delete Character shows the character list with a warning help line; Kuluu has a Delete button on its launcher row.",
    "identity": "november"
   },
   {
@@ -8160,7 +8153,7 @@
    "bead": "kuluu-next-f6s0.32.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; pairs/tt-y.png; Kuluu returns to its character panel",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.32.1 records it as a defect: Lobby baseline: title menu, character list, login confirm and title Config.",
+   "reason": "Reference /logout returns to the title menu (Logout Destination setting); Kuluu returns to its 'Select character' launcher panel.",
    "identity": "november"
   },
   {
@@ -8170,7 +8163,7 @@
    "bead": "kuluu-next-7m8.27.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-d.png vs nat-tt1/tt-g.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7m8.27.1 tracks a gap to close: Present character creation as ordered preview stages on the baseline profile.",
+   "reason": "Reference starts character creation with a race and gender stage over an animated preview; Kuluu shows one form with all appearance fields.",
    "identity": "november"
   },
   {
@@ -8180,7 +8173,7 @@
    "bead": "kuluu-next-7m8.27.2",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; nat-tt1/tt-r..t, tt-g",
    "reason_class": "needs-fix",
-   "reason": "Kuluu-only contract row; the linked Bead records it as a defect.",
+   "reason": "Kuluu-only launcher row: Tab focus and the blue fill disagree next to Delete, arrow keys do not move focus, expansion names are misspelt and race buttons overflow the form.",
    "identity": "november"
   },
   {
@@ -8242,7 +8235,7 @@
    "bead": "kuluu-next-7m8.20.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; ref-sh50/mp-h, mp-i vs nat-sh50/mp-o",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7m8.20.1 tracks a gap to close: Match empty Markers and grouped Change Map navigation.",
+   "reason": "Reference places a marker with a cursor, fixes it with Enter and then asks for the name; Kuluu asks for the name first in a separate prompt.",
    "identity": "november"
   },
   {
@@ -8270,7 +8263,7 @@
    "bead": "kuluu-next-f6s0.31.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; -9.98 vs -9.40; pairs/el-l",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31.3 records it as a defect: Lift ride: character stands 0.6 below the deck, camera turns top-down, other player....",
+   "reason": "Reference stands on the lift deck (height -9.98); Kuluu stands 0.6 lower (-9.40), sunk to the waist in the deck.",
    "identity": "november"
   },
   {
@@ -8280,7 +8273,7 @@
    "bead": "kuluu-next-f6s0.31.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; pairs/el-l",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31.3 records it as a defect: Lift ride: character stands 0.6 below the deck, camera turns top-down, other player....",
+   "reason": "Kuluu draws the other player on the deck with only the head above the planks; the reference draws the player standing on the deck.",
    "identity": "november"
   },
   {
@@ -8290,7 +8283,7 @@
    "bead": "kuluu-next-f6s0.31.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; pairs/el-l; Kuluu top-down",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31.3 records it as a defect: Lift ride: character stands 0.6 below the deck, camera turns top-down, other player....",
+   "reason": "Reference keeps the chase view during the lift ride; Kuluu's camera looks almost straight down at the bottom.",
    "identity": "november"
   },
   {
@@ -8300,7 +8293,7 @@
    "bead": "kuluu-next-f6s0.31.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; side coordinate drifts in the reference only",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31.3 records it as a defect: Lift ride: character stands 0.6 below the deck, camera turns top-down, other player....",
+   "reason": "Pushing against the closed lift gate, the reference character slides along it; Kuluu's character does not move.",
    "identity": "november"
   },
   {
@@ -8310,7 +8303,7 @@
    "bead": "kuluu-next-f6s0.31.5",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh56 vs nat-sh56 Palborough Mines, Kuluu build 29e27e452c081f50; pairs/pl-b, pl-i",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31.5 records it as a defect: Palborough Mines lift: Kuluu draws the deck at the opposite end of the....",
+   "reason": "Reference shows the lift deck at the top before the lever pull and leaving after it; Kuluu drew an empty shaft, then the deck arriving. Bead kuluu-next-f6s0.31.5 is closed; the row needs a paired re-trial.",
    "identity": "november"
   },
   {
@@ -8320,7 +8313,7 @@
    "bead": "kuluu-next-f6s0.31.4",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; crops of el-c",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31.4 records it as a defect: Metalworks: opaque black quad under the lower-floor apparatus and dense pale smoke columns.",
+   "reason": "Kuluu draws an opaque black and violet rectangle under the lower-floor apparatus and tall pale smoke columns in the upper hall; the reference shows neither.",
    "identity": "november"
   },
   {
@@ -8338,7 +8331,7 @@
    "bead": "kuluu-next-ewrr.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-e; Kuluu yellow for both",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ewrr.1 records it as a defect: Defeat: clear the target, grey the name, frame the body and ignore Up....",
+   "reason": "Reference prints the own 'falls to the ground' line pink and another player's white; Kuluu prints both yellow.",
    "identity": "november"
   },
   {
@@ -8348,7 +8341,7 @@
    "bead": "kuluu-next-ewrr.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-h; one line in Kuluu",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ewrr.1 records it as a defect: Defeat: clear the target, grey the name, frame the body and ignore Up....",
+   "reason": "Reference keeps four chat log lines while the K.O. window is open; Kuluu shrinks the log to one line.",
    "identity": "november"
   },
   {
@@ -8374,7 +8367,7 @@
    "bead": "kuluu-next-ewrr.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-h; Kuluu sends the text",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ewrr.1 records it as a defect: Defeat: clear the target, grey the name, frame the body and ignore Up....",
+   "reason": "Reference refuses /say while unconscious with the pink 'You cannot use that command while unconscious.' and sends nothing; Kuluu sends the say text.",
    "identity": "november"
   },
   {
@@ -8384,7 +8377,7 @@
    "bead": "kuluu-next-ewrr.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-i",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ewrr.1 records it as a defect: Defeat: clear the target, grey the name, frame the body and ignore Up....",
+   "reason": "During the Return to Home Point confirm the reference keeps the chat log and fades the help bar; Kuluu hides the chat log and shows an empty help bar frame.",
    "identity": "november"
   },
   {
@@ -8418,7 +8411,7 @@
    "bead": "kuluu-next-ewrr.2",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-j vs rs-p",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ewrr.2 records it as a defect: Other players: second defeat not shown, grey nameplate kept after revival, nameplate apart....",
+   "reason": "Reference draws the remaining time ('4m') under the weakness icon; Kuluu draws no time.",
    "identity": "november"
   },
   {
@@ -8428,7 +8421,7 @@
    "bead": "kuluu-next-ewrr.2",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-m, rs-n",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ewrr.2 records it as a defect: Other players: second defeat not shown, grey nameplate kept after revival, nameplate apart....",
+   "reason": "After a second defeat the reference shows the other player lying down; Kuluu keeps the model standing.",
    "identity": "november"
   },
   {
@@ -8438,7 +8431,7 @@
    "bead": "kuluu-next-ewrr.2",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-j",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ewrr.2 records it as a defect: Other players: second defeat not shown, grey nameplate kept after revival, nameplate apart....",
+   "reason": "Reference shows a revived player's name in the normal colour at the model; Kuluu keeps the nameplate grey and draws it about one body length from the model.",
    "identity": "november"
   },
   {
@@ -8448,7 +8441,7 @@
    "bead": "kuluu-next-ewrr.2",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-g, rs-h",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-ewrr.2 records it as a defect: Other players: second defeat not shown, grey nameplate kept after revival, nameplate apart....",
+   "reason": "Reference prints '<caster> casts Raise on <name>.' and shows the spell target; Kuluu showed no target box for the spell target and its log was not visible during the cast.",
    "identity": "november"
   },
   {
@@ -8458,7 +8451,7 @@
    "bead": "kuluu-next-dl34",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; !hp 0 acted on the earlier spell target",
    "reason_class": "needs-fix",
-   "reason": "Kuluu-only contract row; the linked Bead records it as a defect.",
+   "reason": "Kuluu-only row: after a name-targeted spell the HUD shows no target, but the server still holds the old cursor target and applied a GM command to it; the reference was not tested for this sequence.",
    "identity": "november"
   },
   {
@@ -8468,7 +8461,7 @@
    "bead": "kuluu-next-7m8.27.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; ref-tt2/cc-b..e; Kuluu shows one form",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7m8.27.1 tracks a gap to close: Present character creation as ordered preview stages on the baseline profile.",
+   "reason": "Reference presents face, hair, size and job as separate stages with help text; Kuluu puts them in one form.",
    "identity": "november"
   },
   {
@@ -8488,7 +8481,7 @@
    "bead": "kuluu-next-7m8.27.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; ref-tt2/cc-f.png; Kuluu has a plain Name field",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7m8.27.1 tracks a gap to close: Present character creation as ordered preview stages on the baseline profile.",
+   "reason": "Reference has a name stage with a random-name callout and scrolling help; Kuluu has a name field in the single form.",
    "identity": "november"
   },
   {
@@ -8498,7 +8491,7 @@
    "bead": "kuluu-next-7m8.27.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; menu ids chmkname > chmkjobs > chmksize > chmkhair > chmkface > chmkrace > loby2win; Kuluu Escape leaves the form",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7m8.27.1 tracks a gap to close: Present character creation as ordered preview stages on the baseline profile.",
+   "reason": "Reference Escape steps back one creation stage at a time; Kuluu's single form has no stages to step through.",
    "identity": "november"
   },
   {
@@ -8508,7 +8501,7 @@
    "bead": "kuluu-next-2okx",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh55 vs nat-sh55, Kuluu build 29e27e452c081f50; pairs/hf-b, hf-e, hf-h",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-2okx records it as a defect: Event choice menu: place it above the chat log, keep the log, hide....",
+   "reason": "Reference puts the event choice box above the chat log, keeps the log and hides the target box and marker; Kuluu puts the box in the log's place, shrinks or hides the log and keeps the target box and marker.",
    "identity": "november"
   },
   {
@@ -8518,7 +8511,7 @@
    "bead": "kuluu-next-f6s0.37.1",
    "evidence": "ref-sh103/nat-sh102 pairs/lj-e.png: Enter with no target picks the NPC in the reference and the player in Kuluu",
    "reason_class": "needs-fix",
-   "reason": "Kuluu orders candidates differently; no deliberate choice is recorded.",
+   "reason": "With a player and an NPC at the same spot the reference and Kuluu select them in a different Tab order.",
    "identity": "november"
   },
   {
@@ -8536,7 +8529,7 @@
    "bead": "kuluu-next-f6s0.31.6",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh56 vs nat-sh56 Palborough Mines, Kuluu build 29e27e452c081f50; pairs/pl-e",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31.6 records it as a defect: Lever and similar event objects: Enter starts the event directly; no one-row 'Open'....",
+   "reason": "Reference Enter on a lever opens 'Pull lever?' at once with no target box; Kuluu first opens a one-row 'Open' action menu and shows the lever with an HP bar.",
    "identity": "november"
   },
   {
@@ -8617,7 +8610,7 @@
    "bead": "kuluu-next-kdo9",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh57 vs nat-sh57, Kuluu build 29e27e452c081f50; pairs/es-e",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-kdo9 records missing behaviour to add: Build the equipment set editor behind Macros > Edit Equip. Set > Edit.",
+   "reason": "Reference keeps the set list visible beside Equip. Set Options; Kuluu's Options replaces the list.",
    "identity": "november"
   },
   {
@@ -8647,7 +8640,7 @@
    "bead": "kuluu-next-f6s0.31.7",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh58 vs nat-sh58, Kuluu build 29e27e452c081f50; pairs/wx-a, wx-c",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.31.7 records it as a defect: Wall lamps at night: large blocky glow discs cut by straight edges.",
+   "reason": "Reference wall lamps have a lit lantern face and a small soft light pool; Kuluu draws glow discs about six lamp heights wide with square texels and straight cut edges.",
    "identity": "november"
   },
   {
@@ -8723,7 +8716,7 @@
    "bead": "kuluu-next-2okx",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh60 vs nat-sh60, Kuluu build 29e27e452c081f50; Kuluu draws it over the first log line",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-2okx records it as a defect: Event choice menu: place it above the chat log, keep the log, hide....",
+   "reason": "Reference places the Revival prompt above the chat log and keeps the log; Kuluu puts the prompt in the log's place (same defect as the event choice menu).",
    "identity": "november"
   },
   {
@@ -8733,7 +8726,7 @@
    "bead": "kuluu-next-f6s0.23.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-d",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.23.1 records missing behaviour to add: Status > Merit Points and Job Points: enable the rows and build the....",
+   "reason": "With the unlock key items the reference lists Merit Points and Job Points as active rows that open their menus; Kuluu keeps both rows dim.",
    "identity": "november"
   },
   {
@@ -8816,7 +8809,7 @@
    "bead": "kuluu-next-0x8c.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-b, mq-d",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-0x8c.1 records it as a defect: key item name case and colour differ.",
+   "reason": "Reference prints 'Obtained key item: Job breaker.' with the name in pale blue; Kuluu prints 'Job Breaker.' in the green item colour.",
    "identity": "november"
   },
   {
@@ -8896,7 +8889,7 @@
    "bead": "kuluu-next-f6s0.35.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.35.1 records it as a defect: Print the 'is no longer <ailment>' lines and use the reference colour and....",
+   "reason": "Reference prints enhancement wear-off lines white with the lower-case name ('slow effect wears off'); Kuluu prints them yellow with 'Slow' capitalised.",
    "identity": "november"
   },
   {
@@ -8932,7 +8925,7 @@
    "bead": "kuluu-next-f6s0.35.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.35.3 records it as a defect: Invisible: draw the own character translucent and hide the own nameplate.",
+   "reason": "With Invisible the reference draws the own character translucent and hides the own nameplate; Kuluu draws the character opaque with its nameplate.",
    "identity": "november"
   },
   {
@@ -9128,7 +9121,7 @@
    "bead": "kuluu-next-f6s0.37.1",
    "evidence": "ref-sh84, ref-sh91: <stpc> matches; <stnpc> starts on a different creature; <st>, <stal> not driven",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.37.1 records it as a defect: <stnpc> sub-target: start on the same creature as the reference.",
+   "reason": "<stpc> matches; for <stnpc> the reference cursor starts on the Forest Hare and Kuluu on the Wild Sheep, so the start or order rule differs.",
    "identity": "november"
   },
   {
@@ -9293,7 +9286,7 @@
    "bead": "kuluu-next-f6s0.38.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.38.1 records it as a defect: Item use: play the finish motion after the ready pose.",
+   "reason": "After the ready pose the reference stands and raises the arm (finish motion) before idle; Kuluu holds the ready pose about 2.2 s and snaps to idle.",
    "identity": "november"
   },
   {
@@ -9311,7 +9304,7 @@
    "bead": "kuluu-next-vvao",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-vvao records it as a defect: Obtain lines print the menu item name: use the log name and its....",
+   "reason": "Reference prints 'You obtain 6 servings of salmon eggs!' (log name, plural); Kuluu prints the menu-form name without the plural.",
    "identity": "november"
   },
   {
@@ -9321,7 +9314,7 @@
    "bead": "kuluu-next-7m8.13.2",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7m8.13.2 records it as a defect: Resolve owned item names and eligible NPC exchanges through /item.",
+   "reason": "Reference '/item \"Name\" <me>' uses an equipped item by name; Kuluu rejects the name as a bad container.",
    "identity": "november"
   },
   {
@@ -10362,7 +10355,7 @@
    "bead": "kuluu-next-nz4q",
    "evidence": "ref-sh92/nat-sh92 pairs/wp-sheet.jpg, wp-after.png: Warp flow matches, white disc in the effect; other teleports not driven",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Warp flow matches, but one Kuluu vortex frame shows a solid white eight-sided disc that hides the ground and Kuluu prints 'casts Warp.' and 'vanishes.' before the zone; the reference shows a translucent purple vortex and only the 'starts casting' line. Escape, Retrace, Recall and outpost teleports were not compared.",
    "identity": "november"
   },
   {
@@ -10463,7 +10456,7 @@
    "bead": "kuluu-next-f6s0.29.1",
    "evidence": "artifacts/parity-survey-20261111/sheets/l2.png",
    "reason_class": "needs-fix",
-   "reason": "Earlier paired trial (f6s0.29.1): point effect, hint text, quantity step, tool prop."
+   "reason": "Kuluu draws a large pale dome at the logging point, prints the hint without the article ('if you have  Hatchet.'), has no stack quantity step and draws no tool in the hand."
   },
   {
    "family": "craft",
@@ -10472,7 +10465,7 @@
    "bead": "kuluu-next-f6s0.29.1",
    "evidence": "artifacts/parity-survey-20261111/sheets/p4_7.png",
    "reason_class": "needs-fix",
-   "reason": "Earlier trial: Kuluu point effect disc; /item on the point rejected (kuluu-next-7m8.13.2)."
+   "reason": "Kuluu draws a large pale disc at the mining point and rejects '/item \"Pickaxe\" <t>' on the point; the reference shows no such effect and accepts the command."
   },
   {
    "family": "craft",
@@ -10751,7 +10744,7 @@
    "bead": "kuluu-next-zdd.48",
    "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Reference Enter on a Sell row opens Price Set directly and derives single or stack from the count; Kuluu opens a 'Single' / 'Stack (n)' chooser.",
    "identity": "november"
   },
   {
@@ -10771,7 +10764,7 @@
    "bead": "kuluu-next-zdd.48",
    "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n",
    "reason_class": "needs-fix",
-   "reason": "Filed as a bug in the linked Bead; no deliberate choice is recorded.",
+   "reason": "Reference Sell list shows every item with unsellable rows dim, the count on the icon and short names; Kuluu hides unsellable rows and appends 'xN' to the name.",
    "identity": "november"
   },
   {
@@ -10781,7 +10774,7 @@
    "bead": "kuluu-next-g0ha",
    "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-g0ha records it as a defect: Auction item menu: dim Bid when the reference dims it, and show the....",
+   "reason": "Reference Price Set history panel reads 'No applicable entries.' with no history; Kuluu shows no empty-state text.",
    "identity": "november"
   },
   {
@@ -10800,7 +10793,7 @@
    "bead": "kuluu-next-faa5.1",
    "evidence": "user report 2026-11-14; faa5 reference frames; cycle not yet measured",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-faa5.1 records it as a defect: Animate the 'Downloading data' indicator in every place that shows it.",
+   "reason": "Reference draws the 'Downloading data' label italic between animated dots; Kuluu draws plain static text.",
    "identity": "november"
   },
   {
@@ -10810,7 +10803,7 @@
    "bead": "kuluu-next-0cy.9",
    "evidence": "ref-sh79/nat-sh77 rot 192 traces",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-0cy.9 records it as a defect: Wall contact: stop the bounce and the erratic facing when the player runs....",
+   "reason": "Reference stops at the wall and holds position; Kuluu alternates between two positions (bounce) while the key is held.",
    "identity": "november"
   },
   {
@@ -10820,7 +10813,7 @@
    "bead": "kuluu-next-0cy.9",
    "evidence": "ref-sh79/nat-sh77 rot 215 traces; user recording 06:28",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-0cy.9 records it as a defect: Wall contact: stop the bounce and the erratic facing when the player runs....",
+   "reason": "Reference slides along the wall and turns its heading during the slide; Kuluu stalls about 0.4 s, then slides with the published heading unchanged.",
    "identity": "november"
   },
   {
@@ -10830,7 +10823,7 @@
    "bead": "kuluu-next-0cy.9",
    "evidence": "ref-sh79/nat-sh77 rot 165/215; both jitter, Kuluu amplitude larger, heading constant",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-0cy.9 records it as a defect: Wall contact: stop the bounce and the erratic facing when the player runs....",
+   "reason": "Both clients jitter in a concave corner, but Kuluu's position and facing swing wider than the reference (Bead kuluu-next-0cy.9 traces).",
    "identity": "november"
   },
   {
@@ -10840,7 +10833,7 @@
    "bead": "kuluu-next-f6s0.22.4",
    "evidence": "ref-sh71..73; user screenshot 2026-11-14",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.22.4 records it as a defect: Ranged weapon is always drawn, and at the model's feet.",
+   "reason": "Reference draws no ranged weapon while idle or running; Kuluu draws the bow at ground level under the model all the time.",
    "identity": "november"
   },
   {
@@ -10868,7 +10861,7 @@
    "bead": "kuluu-next-f6s0.22.4",
    "evidence": "ref-sh80/nat-sh80 gun-a.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.22.4 records it as a defect: Ranged weapon is always drawn, and at the model's feet.",
+   "reason": "Reference hides the gun while idle; Kuluu draws it at the model's feet.",
    "identity": "november"
   },
   {
@@ -10886,7 +10879,7 @@
    "bead": "kuluu-next-7m8.13.2",
    "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7m8.13.2 records it as a defect: Resolve owned item names and eligible NPC exchanges through /item.",
+   "reason": "Reference '/item \"<name>\" <me>' uses the owned item; Kuluu's /item rejects item names (numeric container and slot only).",
    "identity": "november"
   },
   {
@@ -10970,7 +10963,7 @@
    "bead": "kuluu-next-f6s0.39.1",
    "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.39.1 records it as a defect: Weather indicator: draw the icon above the compass, not a text chip beside....",
+   "reason": "Reference draws a small weather icon above the compass with no text; Kuluu draws a bordered chip with an icon and the word 'Rain', 'Snow' or 'Thunder' right of the clock.",
    "identity": "november"
   },
   {
@@ -10988,7 +10981,7 @@
    "bead": "kuluu-next-f6s0.39.2",
    "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.39.2 records it as a defect: Server system messages: print the '----== SystemMessage ==----' header and the reference colour.",
+   "reason": "Reference prints two purple lines, '----== SystemMessage ==----' then the text; Kuluu prints the text only, in yellow.",
    "identity": "november"
   },
   {
@@ -10998,7 +10991,7 @@
    "bead": "kuluu-next-d9g",
    "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-d9g records it as a defect: Match compass clock placement and entity distance fading.",
+   "reason": "Reference compass dots stay faintly visible beyond the compass circle and fade with distance; Kuluu draws brighter dots and a framed clock in a different place.",
    "identity": "november"
   },
   {
@@ -11073,7 +11066,7 @@
    "bead": "kuluu-next-7x9q",
    "evidence": "pairs/rs-h.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-7x9q records it as a defect: Own character shadow climbs the wall indoors."
+   "reason": "Reference draws only a small blob shadow on the floor; Kuluu adds a dark vertical streak on the wall behind the character."
   },
   {
    "family": "transport",
@@ -11082,7 +11075,7 @@
    "bead": "kuluu-next-t6c4.1",
    "evidence": "pairs/fy-c.png, ref-sh86/fy-d.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-t6c4.1 records it as a defect: Events: remove the 10 s auto-release and its client lines from the baseline.",
+   "reason": "On the airship the reference keeps the server event open for the ride; Kuluu ends it after about 10 s and the server moves the character to Port Jeuno.",
    "identity": "november"
   },
   {
@@ -11092,7 +11085,7 @@
    "bead": "kuluu-next-0qi7",
    "evidence": "pairs/fy-b.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-0qi7 records it as a defect: Ferry arrival line 'We are now docking in Selbina.' prints twice."
+   "reason": "Reference prints the docking announcement once before the Area line; Kuluu prints the same line twice."
   },
   {
    "family": "transport",
@@ -11108,7 +11101,7 @@
    "bead": "kuluu-next-t6c4.1",
    "evidence": "pairs/fy-b.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-t6c4.1 records it as a defect: Events: remove the 10 s auto-release and its client lines from the baseline."
+   "reason": "Kuluu prints the operator line 'auto-released pinned event after 10s grace ...' in the chat log; the reference prints no client line."
   },
   {
    "family": "pets",
@@ -11217,7 +11210,7 @@
    "bead": "kuluu-next-f6s0.22.1",
    "evidence": "ref-sh88/nat-sh88 pairs/tr-a.png, tr-b.png, tr-c.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.22.1 records it as a defect: Trust summon: print the trust's own line and show its name in the....",
+   "reason": "Reference prints the trust's own summon line; Kuluu prints 'Special lookup for various trust party messages.'.",
    "identity": "november"
   },
   {
@@ -11235,7 +11228,7 @@
    "bead": "kuluu-next-gv06",
    "evidence": "ref-sh88/nat-sh88 pairs/tr-a.png, tr-b.png, tr-c.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-gv06 records it as a defect: Job Levels window: 'Puppermaster' spelling and support-job colour.",
+   "reason": "Reference row reads 'Puppetmaster' and the support job row is blue; Kuluu reads 'Puppermaster' and does not colour the support job row.",
    "identity": "november"
   },
   {
@@ -11286,7 +11279,7 @@
    "bead": "kuluu-next-f6s0.39.1",
    "evidence": "ref-sh89/nat-sh89 pairs/gl-a.png, gl-b.png, gl-zoom.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-f6s0.39.1 records it as a defect: Weather indicator: draw the icon above the compass, not a text chip beside....",
+   "reason": "Reference draws the weather icon above the compass with no text for Gloom and Blizzards; Kuluu draws a text chip beside the clock.",
    "identity": "november"
   },
   {
@@ -11333,7 +11326,7 @@
    "bead": "kuluu-next-upe3",
    "evidence": "ref-sh91/nat-sh91 pairs/star-zoom.png",
    "reason_class": "needs-fix",
-   "reason": "Bead kuluu-next-upe3 records it as a defect: Nameplate: draw the job master stars above the name.",
+   "reason": "Reference draws three gold stars centred above a mastered player's name; Kuluu draws one small star at the left behind the '?' mark and no stars above the name.",
    "identity": "november"
   },
   {
@@ -11502,7 +11495,7 @@
    "bead": "kuluu-next-ne5l",
    "evidence": "ref-sh104/nat-sh104 pairs/ws-a.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu drops the apostrophe; no deliberate choice is recorded.",
+   "reason": "Reference map help bar shows the zone name with its apostrophe; Kuluu drops the apostrophe.",
    "identity": "november"
   },
   {
@@ -11520,7 +11513,7 @@
    "bead": "kuluu-next-zdd.29.64",
    "evidence": "ref-sh105/nat-sh105 pairs/cor-h.png, cor-i.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu flattens grouped abilities into the top list; no deliberate choice is recorded.",
+   "reason": "Reference groups Phantom Roll and Quick Draw as submenus in Job Abil.; Kuluu flattens the grouped abilities into the top list.",
    "identity": "november"
   },
   {
@@ -11530,7 +11523,7 @@
    "bead": "kuluu-next-zdd.29.64",
    "evidence": "pairs/cor-a.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu prints only the error line; no deliberate choice is recorded."
+   "reason": "Reference echoes the failed typed command line before the error line; Kuluu prints only the error line."
   },
   {
    "family": "jobs",
@@ -12205,8 +12198,8 @@
    "status": "different",
    "bead": "kuluu-next-7m8.13.1",
    "evidence": "artifacts/parity-survey-61fc/g3/pairs/q2_61987.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference printed the refusal for the distant NPC; Kuluu opened the Commands menu for its (adjacent) target, so the range gate was not exercised in Kuluu: compare with a distant target when the Bead is implemented."
+   "reason_class": "undecided",
+   "reason": "Reference printed 'Target out of range.' for a distant NPC and opened no menu; Kuluu's target was adjacent, so its range gate was not exercised. Question: what does Kuluu do for a distant target in a matched trial?"
   },
   {
    "family": "session",
