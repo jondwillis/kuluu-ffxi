@@ -10716,31 +10716,28 @@
   {
    "family": "auction",
    "scenario": "Sell: Enter on a full stack opens Price Set directly (no Single/Stack chooser)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.48",
-   "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n",
-   "reason_class": "needs-fix",
-   "reason": "Reference Enter on a Sell row opens Price Set directly and derives single or stack from the count; Kuluu opens a 'Single' / 'Stack (n)' chooser.",
+   "evidence": "Reference artifacts/parity-survey-20261111/pairs/ah-cd.png, ah-hi.png (trial ref-sh76, pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/zdd48-kuluu (build sha256 e54092682ae1d3b0, main 58277fda, baseline menu profile, Shadenative, West Ronfaure, !ah, 2026-11-16) b1_full_row.png, b2_full_price.png",
+   "reason": "Enter on Fire Crystal 12 opens Price Set at once in both clients; Kuluu marks the offer as a stack of 12 (re-trial 2026-11-16). The history panel text is scored on its own row (kuluu-next-g0ha).",
    "identity": "november"
   },
   {
    "family": "auction",
    "scenario": "Sell: partial stack is posted as a single item with the 'single item or a set of 12' line",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.48",
-   "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "evidence": "Reference artifacts/parity-survey-20261111/pairs/ah-cd.png, ah-hi.png (trial ref-sh76, pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/zdd48-kuluu (build sha256 e54092682ae1d3b0, main 58277fda, baseline menu profile, Shadenative, West Ronfaure, !ah, 2026-11-16) b3_partial_row.png, b4_partial_price.png",
+   "reason": "Enter on a stack of 6 opens Price Set for one item and prints 'You can only place a single item or a set of 12 such items on auction.' in the refusal pink in both clients (re-trial 2026-11-16).",
    "identity": "november"
   },
   {
    "family": "auction",
    "scenario": "Sell list rows: unsellable rows dim, icon count, short names",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.48",
-   "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n",
-   "reason_class": "needs-fix",
-   "reason": "Reference Sell list shows every item with unsellable rows dim, the count on the icon and short names; Kuluu hides unsellable rows and appends 'xN' to the name.",
+   "evidence": "Reference artifacts/parity-survey-20261111/pairs/ah-cd.png, ah-hi.png (trial ref-sh76, pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/zdd48-kuluu (build sha256 e54092682ae1d3b0, main 58277fda, baseline menu profile, Shadenative, West Ronfaure, !ah, 2026-11-16) a2_sell_list.png, b5_dim_enter.png",
+   "reason": "Every inventory item is listed, unsellable rows are dim, counts are on the icons and names are the short forms in both clients (re-trial 2026-11-16). Enter on a dim row does nothing in Kuluu; the reference was not observed for that key.",
    "identity": "november"
   },
   {
@@ -11912,11 +11909,10 @@
   {
    "family": "config",
    "scenario": "Config > Gameplay: Inventory Sort ON and Type 1/2 reorder items as they enter",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.5",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/n15.png, ref1/n17.png, pairs/k3_61099.png)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu now has the setting (Bead kuluu-next-vxne.5, closed). Paired 2026-11-16: Sort ON Type 1 puts an arriving Fire Crystal first (usable items, weapons, armor, rest) and Sort OFF appends the arrival, as in artifacts/vxne5-gameplay-research (items_t1_a.png, items_off_end.png); Kuluu artifacts/vxne5-kuluu/items_t1.png, items_offc.png. Not yet captured in Kuluu: Type 2 arrival and the outgoing 0x03A request. The row needs that capture before it is scored.",
+   "evidence": "Reference artifacts/vxne5-gameplay-research (pin 4cb22de, game 30261102_0, baseline, Shadecheck, 2026-11-15: items_t1_a.png, items_off_end.png, items_t2_ores.png, packets.txt); Kuluu artifacts/vxne5-kuluu and artifacts/vxne5-retrial (build sha256 e54092682ae1d3b0, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16: i1_type2_items.png, i2_type1_items.png, client.log)",
+   "reason": "Sort ON sends ITEM_STACK (0x03A) on each arrival for Type 1 and Type 2; Type 1 orders usable items, weapons, armor by id, then the rest; Type 2 and Sort OFF append the arrival. Within tolerance: Kuluu sends on the arrival frame, the reference about 0.4 s later. Type 2 retail name sort is not observable on this server in either client.",
    "identity": "november"
   },
   {
