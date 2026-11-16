@@ -494,6 +494,73 @@ mod tests {
     }
 
     #[test]
+    fn typed_attack_off_does_not_submit_a_following_target_change() {
+        let (mut app, mut rx) = commands_app();
+        app.add_systems(
+            Update,
+            crate::view_native::input::dispatch_target_change_system
+                .after(super::super::chat::ChatInputDispatchSet)
+                .after(super::super::mouse_nav_dispatch_system),
+        );
+        app.update();
+        open_on(&mut app, Some(MOB));
+        choose(&mut app, C::Attack);
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Engage { target_id: MOB }
+        );
+        accept(&mut app);
+        assert!(rx.try_recv().is_err());
+
+        key(&mut app, Key::Character("/".into()));
+        key(&mut app, Key::Character("attack off".into()));
+        key(&mut app, Key::Enter);
+
+        let commands: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok()).collect();
+        assert_eq!(commands, [AgentCommand::Cancel]);
+        app.update();
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn a_typed_target_change_still_reaches_the_target_dispatcher() {
+        let (mut app, mut rx) = commands_app();
+        app.add_systems(
+            Update,
+            crate::view_native::input::dispatch_target_change_system
+                .after(super::super::chat::ChatInputDispatchSet)
+                .after(super::super::mouse_nav_dispatch_system),
+        );
+        app.world_mut().resource_mut::<Target>().id = Some(MOB);
+        app.update();
+        {
+            let mut scene = mob_mut(&mut app);
+            scene
+                .snapshot
+                .entities
+                .iter_mut()
+                .find(|entity| entity.id == PLAYER)
+                .unwrap()
+                .name = Some("Partner".into());
+        }
+        accept(&mut app);
+        assert!(rx.try_recv().is_err());
+        app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("/target Partner")));
+        key(&mut app, Key::Enter);
+
+        assert_eq!(app.world().resource::<Target>().id, Some(PLAYER));
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::Action {
+                target_id: PLAYER,
+                kind: ActionKind::ChangeTarget,
+                ..
+            })
+        ));
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
     fn world_editor_attack_on_sends_once_then_opens_the_engaged_list_and_escape_keeps_it() {
         let (mut app, mut rx) = slash_app(true, true);
         key(&mut app, Key::Space);

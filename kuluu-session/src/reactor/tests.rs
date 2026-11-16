@@ -565,13 +565,64 @@ fn cancel_while_engaged_sends_attack_off_to_the_wire() {
         matches!(
             routing.forward,
             Some(AgentCommand::Action {
-                target_id: 99,
-                target_index: 7,
+                target_id: 1,
+                target_index: 1,
                 kind: ActionKind::AttackOff,
             })
         ),
         "the wire disengage is AttackOff; a goal-only cancel leaves the server auto-swinging"
     );
+}
+
+#[test]
+fn cancel_after_target_removal_still_sends_attack_off() {
+    for accepted in [false, true] {
+        let mut r = reactor_with_mob_99();
+        r.handle_command(AgentCommand::Engage { target_id: 99 });
+        if accepted {
+            r.observe_event(&AgentEvent::TargetChanged {
+                target_id: Some(99),
+            });
+        }
+        r.observe_event(&AgentEvent::EntityRemoved { id: 99 });
+
+        let routing = r.handle_command(AgentCommand::Cancel);
+        assert!(matches!(r.current_goal(), Goal::Idle));
+        assert!(emits_idle_goal(&routing.derived_events));
+        assert!(matches!(
+            routing.forward,
+            Some(AgentCommand::Action {
+                target_id: 1,
+                target_index: 1,
+                kind: ActionKind::AttackOff,
+            })
+        ));
+        assert!(r.tick().commands.is_empty());
+    }
+}
+
+#[test]
+fn cancel_after_missing_target_tick_stops_the_authoritative_attack_stance() {
+    let mut r = reactor_with_mob_99();
+    r.handle_command(AgentCommand::Engage { target_id: 99 });
+    r.observe_event(&AgentEvent::SelfServerStatus {
+        status: ffxi_proto::decode::animation::ATTACK,
+        mount_id: 0,
+    });
+    r.observe_event(&AgentEvent::EntityRemoved { id: 99 });
+    r.tick();
+    assert!(matches!(r.current_goal(), Goal::Idle));
+
+    let routing = r.handle_command(AgentCommand::Cancel);
+    assert!(matches!(
+        routing.forward,
+        Some(AgentCommand::Action {
+            target_id: 1,
+            target_index: 1,
+            kind: ActionKind::AttackOff,
+        })
+    ));
+    assert!(emits_idle_goal(&routing.derived_events));
 }
 
 #[test]
@@ -774,7 +825,6 @@ fn snapshot_emits_scene_summary_and_forwards() {
 
 #[test]
 fn goal_commands_are_absorbed_no_forward() {
-    let mut r = Reactor::new(ReactorConfig::default());
     for cmd in [
         AgentCommand::Follow {
             target_id: 1,
@@ -789,6 +839,7 @@ fn goal_commands_are_absorbed_no_forward() {
         },
         AgentCommand::Cancel,
     ] {
+        let mut r = Reactor::new(ReactorConfig::default());
         let routing = r.handle_command(cmd);
         assert!(routing.forward.is_none());
     }
@@ -974,7 +1025,13 @@ fn cancel_clears_goal_emits_idle_event() {
     let _ = r.handle_command(AgentCommand::Engage { target_id: 1 });
 
     let routing = r.handle_command(AgentCommand::Cancel);
-    assert!(routing.forward.is_none());
+    assert!(matches!(
+        routing.forward,
+        Some(AgentCommand::Action {
+            kind: ActionKind::AttackOff,
+            ..
+        })
+    ));
     assert!(matches!(
         routing.derived_events.as_slice(),
         [AgentEvent::ReactorGoalChanged {

@@ -833,10 +833,13 @@ fn format_header(ent: &WireEntity, master: Option<&str>) -> String {
 }
 
 /// The name of the entity that controls `ent`: the player for the own pet,
-/// otherwise the master that 0x067 named, if that entity is known.
+/// otherwise its known master. A released monster must not retain a stale owner line.
 fn master_name<'a>(snap: &'a kuluu_snapshot::SceneSnapshot, ent: &WireEntity) -> Option<&'a str> {
     if snap.self_pet_targid == Some(ent.act_index) {
         return snap.char_name.as_deref();
+    }
+    if ent.kind != EntityKind::Pet {
+        return None;
     }
     let master = snap
         .entity_masters
@@ -1285,7 +1288,7 @@ mod tests {
 
     #[test]
     fn a_controlled_target_names_its_master_on_a_second_line() {
-        let mut hare = ent("Forest Hare", EntityKind::Mob, Some(90), 0.0);
+        let mut hare = ent("Forest Hare", EntityKind::Pet, Some(90), 0.0);
         hare.act_index = 0x0111;
         let mut owner = ent("Surveyref", EntityKind::Pc, Some(100), 1.0);
         owner.act_index = 0x0400;
@@ -1302,6 +1305,9 @@ mod tests {
         let master = master_name(&snap, &hare);
         assert_eq!(format_header(&hare, master), "Forest Hare\n(Surveyref)");
 
+        hare.kind = EntityKind::Mob;
+        assert_eq!(master_name(&snap, &hare), None);
+        hare.kind = EntityKind::Pet;
         snap.entity_masters.clear();
         snap.char_name = Some("Shadenative".into());
         snap.self_pet_targid = Some(0x0111);

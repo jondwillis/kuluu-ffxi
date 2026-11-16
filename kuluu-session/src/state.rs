@@ -474,7 +474,7 @@ pub struct SessionState {
     #[serde(default)]
     pub self_vitals_ready: bool,
     pub self_pet_targid: Option<u16>,
-    /// Master act index by pet act index, from 0x067. Zone-scoped.
+    /// Zone-scoped master act index by pet act index, reconciled from entity ownership receipts.
     #[serde(default)]
     pub entity_masters: std::collections::BTreeMap<u16, u16>,
     pub character: Option<String>,
@@ -1804,6 +1804,15 @@ impl SessionState {
         changed
     }
 
+    fn clear_entity_master(&mut self, act_index: u16) -> bool {
+        let mapped = self.entity_masters.remove(&act_index).is_some();
+        let own_pet = self.self_pet_targid == Some(act_index);
+        if own_pet {
+            self.self_pet_targid = None;
+        }
+        mapped || own_pet
+    }
+
     fn clear_spell_recasts(&mut self) -> bool {
         // Keep the epoch floor after clear, including same-zone replacement and self removal.
         self.spell_recast_version.1 = u64::MAX;
@@ -2252,8 +2261,14 @@ impl SessionState {
                     self.clear_self_effect_receipt();
                     self.clear_spell_recasts();
                 }
-                if let Some(gone) = self.entities.iter().find(|e| e.id == *id) {
-                    self.entity_masters.remove(&gone.act_index);
+                if let Some(act_index) = self
+                    .entities
+                    .iter()
+                    .find(|e| e.id == *id)
+                    .map(|e| e.act_index)
+                {
+                    self.clear_entity_master(act_index);
+                    self.entity_masters.retain(|_, master| *master != act_index);
                 }
                 let before = self.entities.len();
                 self.entities.retain(|e| e.id != *id);
@@ -2269,12 +2284,26 @@ impl SessionState {
                 }
                 self.entities.len() != before || readiness_changed
             }
+            AgentEvent::EntityPetSet {
+                owner_act_index,
+                pet_act_index,
+            } => {
+                let previous = self.entity_masters.len();
+                self.entity_masters.retain(|pet, master| {
+                    master != owner_act_index || Some(*pet) == *pet_act_index
+                });
+                let removed = self.entity_masters.len() != previous;
+                let inserted = pet_act_index.is_some_and(|pet| {
+                    self.entity_masters.insert(pet, *owner_act_index) != Some(*owner_act_index)
+                });
+                removed || inserted
+            }
             AgentEvent::EntityMasterSet {
                 act_index,
                 master_act_index,
             } => match master_act_index {
                 Some(master) => self.entity_masters.insert(*act_index, *master) != Some(*master),
-                None => self.entity_masters.remove(act_index).is_some(),
+                None => self.clear_entity_master(*act_index),
             },
             AgentEvent::OwnPetSynced { targid } => {
                 let changed = self.self_pet_targid != *targid;
@@ -3571,6 +3600,13 @@ pub enum AgentEvent {
         act_index: u16,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         master_act_index: Option<u16>,
+    },
+
+    /// Replaces the pet association reported by one visible player.
+    EntityPetSet {
+        owner_act_index: u16,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pet_act_index: Option<u16>,
     },
 
     NameExtractionMiss {

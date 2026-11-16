@@ -706,29 +706,26 @@ impl Reactor {
                 }
             }
             AgentCommand::Cancel => {
-                // The wire's disengage is AttackOff (vendor/server/src/map/packets/c2s/
-                // 0x01a_action.cpp GP_CLI_COMMAND_ACTION_ACTIONID::AttackOff routes to
-                // CPlayerController::Disengage); a goal-only cancel would leave the
-                // server auto-swinging on the abandoned target.
-                // AttackOff on a pending engage is dropped by the validator
-                // (packets/c2s/0x01a_action.cpp AttackOff .isEngaged()) if
-                // the accept never came, and disengages if it raced in.
-                if let Goal::Engaged { target_id, .. } | Goal::Engaging { target_id, .. } =
-                    self.goal
-                {
-                    if let Some((act_index, _, _)) = self.entity_target_info(target_id) {
-                        self.goal = Goal::Idle;
-                        return CommandRouting::forward_with_goal(
-                            AgentCommand::Action {
-                                target_id,
-                                target_index: act_index,
-                                kind: ActionKind::AttackOff,
-                            },
-                            snapshot_goal(&self.goal),
-                        );
-                    }
-                }
+                // Disengage acts on the player, including after target removal
+                // has ended the local goal before the server's stance clears.
+                let disengage = matches!(self.goal, Goal::Engaged { .. } | Goal::Engaging { .. })
+                    || self.state.self_server_status == ffxi_proto::decode::animation::ATTACK;
                 self.goal = Goal::Idle;
+                if disengage {
+                    let target_id = self.state.char_id.unwrap_or(0);
+                    let target_index = self
+                        .entity_target_info(target_id)
+                        .map(|(index, _, _)| index)
+                        .unwrap_or(0);
+                    return CommandRouting::forward_with_goal(
+                        AgentCommand::Action {
+                            target_id,
+                            target_index,
+                            kind: ActionKind::AttackOff,
+                        },
+                        snapshot_goal(&self.goal),
+                    );
+                }
                 CommandRouting::absorbed_with_goal(snapshot_goal(&self.goal))
             }
             AgentCommand::BankWhenFull {

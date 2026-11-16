@@ -3,12 +3,18 @@
 use crate::archive::DatRoot;
 use crate::menu_text::{parse_menu_text, MenuTextTable};
 pub use crate::qualified_text::QualifiedTextError as CatalogueTextError;
-use crate::qualified_text::{qualify_hash, read_resource};
+use crate::qualified_text::{digest, read_resource};
 
 pub const CATALOGUE_HELP_FILE_ID: u32 = 55651;
 pub const CATALOGUE_HEADERS_FILE_ID: u32 = 55652;
-const HELP_SHA256: &str = "9a9e84766a959ca2d5641d06f8b12aeeab8be7c8babf74bf31d958ad46139fec";
-const HEADERS_SHA256: &str = "ac0aa1aff5bf77e1d4bb8c84141b4e302616d9cf98c75a263ea9ba16a3e9aeb0";
+const HELP_SHA256: &[&str] = &[
+    "9a9e84766a959ca2d5641d06f8b12aeeab8be7c8babf74bf31d958ad46139fec",
+    "29de04d74f67ec7c6c2f041fc9e25925ce8f7f0497fed0abc59bfd51f87ad38b",
+];
+const HEADERS_SHA256: &[&str] = &[
+    "ac0aa1aff5bf77e1d4bb8c84141b4e302616d9cf98c75a263ea9ba16a3e9aeb0",
+    "ebd5bea49e55e89c74b19309c60f2835fad0f6fc089846838cc8fb9a57cc8217",
+];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum CatalogueCategoryHelp {
@@ -168,9 +174,12 @@ pub struct OriginalCatalogueTextResources {
 fn qualified(
     bytes: &[u8],
     file_id: u32,
-    sha256: &str,
+    accepted: &[&str],
 ) -> Result<MenuTextTable, CatalogueTextError> {
-    qualify_hash(bytes, file_id, sha256)?;
+    let sha256 = digest(bytes);
+    if !accepted.contains(&sha256.as_str()) {
+        return Err(CatalogueTextError::WrongResource { file_id, sha256 });
+    }
     parse_menu_text(bytes).map_err(|source| CatalogueTextError::Parse { file_id, source })
 }
 fn lookup(
@@ -194,12 +203,16 @@ impl OriginalCatalogueTextResources {
         Self { help, headers }
     }
     pub fn from_bytes(help: &[u8], headers: &[u8]) -> Self {
-        Self::with_hashes(help, headers, HELP_SHA256, HEADERS_SHA256)
+        Self {
+            help: qualified(help, CATALOGUE_HELP_FILE_ID, HELP_SHA256),
+            headers: qualified(headers, CATALOGUE_HEADERS_FILE_ID, HEADERS_SHA256),
+        }
     }
+    #[cfg(test)]
     fn with_hashes(help: &[u8], headers: &[u8], help_hash: &str, header_hash: &str) -> Self {
         Self {
-            help: qualified(help, CATALOGUE_HELP_FILE_ID, help_hash),
-            headers: qualified(headers, CATALOGUE_HEADERS_FILE_ID, header_hash),
+            help: qualified(help, CATALOGUE_HELP_FILE_ID, &[help_hash]),
+            headers: qualified(headers, CATALOGUE_HEADERS_FILE_ID, &[header_hash]),
         }
     }
     /// Empty literals remain present; missing indices and rejected resources remain distinct.
@@ -229,7 +242,6 @@ mod tests {
     use crate::key_item_text::{
         ENTRY_COUNT_OFFSET, ENTRY_SIZE_OFFSET, HEADER_SIZE_OFFSET, INDEX_SIZE_OFFSET, MAGIC,
     };
-    use crate::qualified_text::digest;
 
     fn indexed(count: usize, values: &[(usize, &str)]) -> Vec<u8> {
         let mut bytes = vec![0; 0x40];
@@ -437,7 +449,7 @@ mod tests {
         }
     }
     #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October catalogue text assets"]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified catalogue text assets"]
     fn canonical_catalogue_text_has_all_fourteen_hints_and_three_distinct_headers() {
         let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
             .unwrap()

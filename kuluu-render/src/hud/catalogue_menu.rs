@@ -1,20 +1,24 @@
 //! Concrete root Magic and Abilities surfaces. Shared navigation owns their input.
 
+mod categories;
+mod controls;
+
 use super::catalogue_layout::{
     CatalogueChatAnchor, CatalogueLayoutPlugin, CataloguePanel, CATALOGUE_HEIGHT, CATALOGUE_WIDTH,
 };
 use super::item_dat_root::ItemDatRoot;
 use super::menu::{DynamicMenu, MenuRowActivated};
+use super::menu_list::{MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProjectionKey, MenuProviderHovered, MenuRoute,
     MenuRowSelection,
 };
-use super::{chrome, list_view, style};
+use super::{chrome, list_view, menu_list, style};
 use crate::byte_space_ui::{ByteSpaceUiAvailable, ByteSpaceUiQuad};
 use crate::catalogue_art::{
     CatalogueArt, CatalogueArtTheme, CatalogueBody, CatalogueBodyProfile, CatalogueBodyStyle,
-    CatalogueCaption, CatalogueKind, CatalogueOrdinaryFace, CatalogueOrdinaryFaceSelection,
-    CatalogueTheme, PreparedCatalogueElement, PreparedCatalogueSurface,
+    CatalogueOrdinaryFace, CatalogueOrdinaryFaceSelection, CatalogueTheme,
+    PreparedCatalogueElement,
 };
 use crate::catalogue_panel_gate::{
     CataloguePanelGateAvailable, CataloguePanelImageDependencies, CataloguePanelRequest,
@@ -207,44 +211,10 @@ impl CatalogueArtAccess<'_> {
         }
         let identity = self.identity()?;
         let art = self.art.as_deref()?;
-        let kind = match route {
-            MenuRoute::Magic => CatalogueKind::Magic,
-            MenuRoute::Abilities => CatalogueKind::Abilities,
-            _ => return None,
-        };
+        if !matches!(route, MenuRoute::Magic | MenuRoute::Abilities) {
+            return None;
+        }
         let profile = identity.appearance.body_profile;
-        let categories = if model.phase == CataloguePhase::Categories || model.retain_categories {
-            let style = if model.phase == CataloguePhase::Categories {
-                CatalogueBodyStyle::Highlighted
-            } else {
-                CatalogueBodyStyle::Standard
-            };
-            Some(OwnedArtSurface::from(
-                art.categories(kind, Some(style), profile).ok()?,
-            ))
-        } else {
-            None
-        };
-        let category_header = if categories.is_some() && route == MenuRoute::Abilities {
-            Some(art.ability_category_header().ok()?.clone())
-        } else {
-            None
-        };
-        let options = if model.phase != CataloguePhase::Categories
-            && model.options != CatalogueOptions::None
-            && model.authored_options
-        {
-            let style = if model.phase == CataloguePhase::SortOptions {
-                CatalogueBodyStyle::Highlighted
-            } else {
-                CatalogueBodyStyle::Standard
-            };
-            Some(OwnedArtSurface::from(
-                art.options(kind, Some(style), profile).ok()?,
-            ))
-        } else {
-            None
-        };
         let list = if model.phase != CataloguePhase::Categories {
             let style = match model.phase {
                 CataloguePhase::Browse
@@ -263,34 +233,6 @@ impl CatalogueArtAccess<'_> {
         } else {
             None
         };
-        let confirmation = if model.phase == CataloguePhase::SortConfirmation {
-            Some(OwnedArtSurface {
-                body: art
-                    .body(
-                        CatalogueBody::Confirmation,
-                        Some(CatalogueBodyStyle::Highlighted),
-                        profile,
-                    )
-                    .ok()?
-                    .clone(),
-                captions: vec![
-                    (
-                        Vec2::new(15.0, 6.0),
-                        art.caption(CatalogueCaption::Yes).ok()?.clone(),
-                    ),
-                    (
-                        Vec2::new(15.0, 22.0),
-                        art.caption(CatalogueCaption::No).ok()?.clone(),
-                    ),
-                    (
-                        Vec2::ZERO,
-                        art.caption(CatalogueCaption::Commands).ok()?.clone(),
-                    ),
-                ],
-            })
-        } else {
-            None
-        };
         let counter = if !counter_lines(model).is_empty() {
             Some(
                 art.body(
@@ -305,18 +247,8 @@ impl CatalogueArtAccess<'_> {
             None
         };
         let images = self.images.as_deref()?;
-        for element in [&counter, &list, &category_header].into_iter().flatten() {
+        for element in [&counter, &list].into_iter().flatten() {
             if !element_present(element, images) {
-                return None;
-            }
-        }
-        for surface in [&categories, &options, &confirmation].into_iter().flatten() {
-            if !element_present(&surface.body, images)
-                || surface
-                    .captions
-                    .iter()
-                    .any(|(_, caption)| !element_present(caption, images))
-            {
                 return None;
             }
         }
@@ -328,17 +260,17 @@ impl CatalogueArtAccess<'_> {
                 .as_ref()
                 .map_or(rows, |sort| sort.list_rows.as_slice());
             for row in rows {
-                let icon =
-                    match art.icon(*selectors.get(&row.id)?, identity.appearance.icon_option) {
-                        Ok(icon) => icon,
-                        // An icon in a material this client cannot draw leaves
-                        // its row without an icon. The row and its page stay
-                        // usable: Asylum has such an icon.
-                        Err(crate::catalogue_art::CatalogueArtError::UnsupportedMaterial(_)) => {
-                            continue
-                        }
-                        Err(_) => return None,
-                    };
+                let icon = match art.icon(*selectors.get(&row.id)?, identity.appearance.icon_option)
+                {
+                    Ok(icon) => icon,
+                    // An icon in a material this client cannot draw leaves
+                    // its row without an icon. The row and its page stay
+                    // usable: Asylum has such an icon.
+                    Err(crate::catalogue_art::CatalogueArtError::UnsupportedMaterial(_)) => {
+                        continue
+                    }
+                    Err(_) => return None,
+                };
                 if !element_present(icon, images) {
                     return None;
                 }
@@ -364,13 +296,9 @@ impl CatalogueArtAccess<'_> {
             .map(|(index, line)| prepare_counter_line(art, images, line, index))
             .collect::<Option<Vec<_>>>()?;
         Some(ResolvedArt {
-            categories,
-            category_header,
-            options,
             icons,
             counter,
             list,
-            confirmation,
             counter_lines,
             ordinary_rows,
         })
@@ -382,22 +310,6 @@ fn element_present(element: &PreparedCatalogueElement, images: &Assets<Image>) -
             .parts()
             .iter()
             .all(|part| images.contains(part.prepared.image.id()))
-}
-struct OwnedArtSurface {
-    body: PreparedCatalogueElement,
-    captions: Vec<(Vec2, PreparedCatalogueElement)>,
-}
-impl From<PreparedCatalogueSurface<'_>> for OwnedArtSurface {
-    fn from(surface: PreparedCatalogueSurface<'_>) -> Self {
-        Self {
-            body: surface.body.clone(),
-            captions: surface
-                .captions
-                .into_iter()
-                .map(|caption| (caption.resting_origin, caption.element.clone()))
-                .collect(),
-        }
-    }
 }
 struct CounterLine {
     label: &'static str,
@@ -524,13 +436,9 @@ fn prepare_counter_line(
 }
 
 struct ResolvedArt {
-    categories: Option<OwnedArtSurface>,
-    category_header: Option<PreparedCatalogueElement>,
-    options: Option<OwnedArtSurface>,
     icons: BTreeMap<super::menu_navigation::MenuRowId, PreparedCatalogueElement>,
     counter: Option<PreparedCatalogueElement>,
     list: Option<PreparedCatalogueElement>,
-    confirmation: Option<OwnedArtSurface>,
     counter_lines: Vec<CounterLineArt>,
     ordinary_rows: BTreeMap<super::menu_navigation::MenuRowId, OrdinaryLineArt>,
 }
@@ -790,6 +698,9 @@ impl Plugin for CataloguePresentationCorePlugin {
         if !app.is_plugin_added::<CatalogueLayoutPlugin>() {
             app.add_plugins(CatalogueLayoutPlugin);
         }
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
         app.init_resource::<CatalogueModels>()
             .init_resource::<CataloguePresentationAvailable>()
             .init_resource::<CursorArt>()
@@ -804,6 +715,7 @@ impl Plugin for CataloguePresentationCorePlugin {
                 Update,
                 paint
                     .after(MenuNavigationSet::Presentation)
+                    .before(MenuListSet)
                     .before(chrome::apply_panel_chrome),
             );
     }
@@ -865,6 +777,7 @@ struct Surface {
     prepared_art: CatalogueArtIdentity,
     page: CataloguePage,
     self_top: Option<f32>,
+    category: Option<(MenuProjectionKey, MenuList)>,
 }
 #[derive(Component)]
 #[require(Hovered)]
@@ -939,16 +852,6 @@ pub(super) fn spawn_prepared(
             entity.insert(test);
         }
         required.push(entity.id());
-    }
-}
-
-// Disabled styling follows native capability status; it does not establish original admission policy.
-pub(super) fn caption_status(selected: bool, enabled: bool) -> (Vec2, u32) {
-    match (selected, enabled) {
-        (true, true) => (Vec2::splat(-1.0), 0x80805020),
-        (true, false) => (Vec2::ONE, 0x40402810),
-        (false, false) => (Vec2::ZERO, 0x40404040),
-        (false, true) => (Vec2::ZERO, 0x80808080),
     }
 }
 
@@ -1126,156 +1029,23 @@ fn counter_row(parent: &mut ChildSpawnerCommands, index: usize, label: &str, val
             }
         });
 }
-fn section_heading(
-    parent: &mut ChildSpawnerCommands,
-    label: &str,
-    left: f32,
-    top: f32,
-    width: f32,
-) {
-    parent.spawn((
-        super::typography::CatalogueItalic,
-        Text::new(label),
-        style::text_font(10.0),
-        style::text_outline(),
-        TextColor(Color::WHITE),
-        TextLayout {
-            linebreak: bevy::text::LineBreak::NoWrap,
-            ..default()
-        },
-        Node {
-            position_type: PositionType::Absolute,
-            left: Val::Px(left),
-            top: Val::Px(top),
-            width: Val::Px(width),
-            height: Val::Px(12.0),
-            ..default()
-        },
-    ));
-}
-
-fn compatibility_options(
-    parent: &mut ChildSpawnerCommands,
-    route: MenuRoute,
-    key: MenuProjectionKey,
-    model: &CataloguePage,
-    frames: &[Vec<UiElementQuad>],
-    cursor_subtrees: &mut Vec<Entity>,
-) {
-    parent
-        .spawn((
-            CataloguePanel,
-            // The reference draws this box with the menu window body.
-            crate::hud::chrome::PanelChrome::MENU,
-            BackgroundColor(style::theme::FRAME_BG),
-            Node {
-                position_type: PositionType::Absolute,
-                right: Val::Px(16.0),
-                top: Val::Px(48.0),
-                width: Val::Px(112.0),
-                flex_direction: FlexDirection::Column,
-                // Room for the heading on the top rule.
-                padding: UiRect::top(Val::Px(9.0)),
-                // The hint row and one row for each control.
-                height: Val::Px(if model.options == CatalogueOptions::AutoManual {
-                    58.0
-                } else {
-                    42.0
-                }),
-                ..default()
-            },
-        ))
-        .with_children(|panel| {
-            // The reference titles the box Option in the ability lists
-            // (docs/mighty-strikes-menu-observations.json). The Magic box
-            // title was not compared.
-            let title = if route == MenuRoute::Abilities {
-                "Option"
-            } else {
-                "Options"
-            };
-            section_heading(panel, title, 20.0, -5.0, 92.0);
-            let mut hint = panel.spawn(Node {
-                height: Val::Px(16.0),
-                ..default()
-            });
-            if route == MenuRoute::Magic && model.sort.is_none() {
-                hint.insert((
-                    Button,
-                    Row {
-                        sort: true,
-                        inactive: false,
-                        slot: 0,
-                        selection: MenuRowSelection {
-                            projection: key,
-                            row: super::menu_navigation::MenuRowId(0),
-                        },
-                    },
-                ));
-            }
-            hint.with_children(|hint| {
-                text(
-                    hint,
-                    model.sort_hint.as_deref().unwrap_or("Sort"),
-                    4.0,
-                    0.0,
-                    108.0,
-                    Color::WHITE,
-                )
-            });
-            let controls = model.sort.as_ref().filter(|sort| !sort.confirmation);
-            let labels: &[&str] = if model.options == CatalogueOptions::AutoManual {
-                &["Auto", "Manual"]
-            } else {
-                &["Manual"]
-            };
-            for (index, label) in labels.iter().enumerate() {
-                // The reference draws each control on a pill.
-                let mut button = panel.spawn(Node {
-                    height: Val::Px(16.0),
-                    align_items: AlignItems::Center,
-                    padding: UiRect::new(Val::Px(14.0), Val::Px(4.0), Val::ZERO, Val::ZERO),
-                    ..default()
-                });
-                if let Some(row) = controls.and_then(|sort| sort.controls.get(index)) {
-                    button.insert((
-                        Button,
-                        Row {
-                            sort: false,
-                            inactive: false,
-                            slot: index,
-                            selection: MenuRowSelection {
-                                projection: key,
-                                row: row.id,
-                            },
-                        },
-                    ));
-                }
-                let focused = controls.is_some_and(|sort| sort.control_cursor == index);
-                button.with_children(|button| {
-                    button
-                        .spawn(super::menu_list::focus_cell(focused))
-                        .with_child((
-                            Text::new(*label),
-                            style::text_font(super::menu_list::LABEL_SIZE),
-                            style::text_outline(),
-                            TextColor(if focused { selected_color() } else { Color::WHITE }),
-                            TextLayout {
-                                linebreak: bevy::text::LineBreak::NoWrap,
-                                ..default()
-                            },
-                        ));
-                });
-            }
-            if let Some(sort) = controls {
-                spawn_cursor_frames(
-                    panel,
-                    frames,
-                    Vec2::new(-16.0, 20.0 + 16.0 * sort.control_cursor as f32),
-                    cursor_subtrees,
-                );
-            }
-        });
+fn category_list(
+    rows: &[super::menu_navigation::MenuProviderRow],
+    cursor: usize,
+    focused: bool,
+) -> MenuList {
+    MenuList {
+        rows: rows
+            .iter()
+            .map(|row| MenuListRow {
+                enabled: row.enabled,
+                ..MenuListRow::new(&row.label)
+            })
+            .collect(),
+        cursor: (!rows.is_empty()).then_some(cursor),
+        focused,
+        ..default()
+    }
 }
 
 fn selected_color() -> Color {
@@ -1346,6 +1116,7 @@ fn paint(
     mode: Option<Res<InputMode>>,
     dynamic: Option<Res<DynamicMenu>>,
     models: Res<CatalogueModels>,
+    providers: Option<Res<super::menu_navigation::MenuProviders>>,
     anchor: Res<CatalogueChatAnchor>,
     ready: Res<CatalogueCursorReady>,
     art: Res<CursorArt>,
@@ -1420,6 +1191,34 @@ fn paint(
             first
         }
     };
+    let root_cursor = stack
+        .levels
+        .iter()
+        .find(|l| {
+            l.kind
+                == MenuKind::Provided {
+                    route,
+                    page: MenuPageId::ROOT,
+                }
+        })
+        .map_or(0, |l| l.cursor);
+    let category = (model.phase == CataloguePhase::Categories || model.retain_categories)
+        .then(|| providers.as_ref()?.projection(route, MenuPageId::ROOT))
+        .flatten()
+        .map(|root| {
+            (
+                root.key,
+                category_list(
+                    &root.rows,
+                    if page == MenuPageId::ROOT {
+                        cursor
+                    } else {
+                        root_cursor
+                    },
+                    page == MenuPageId::ROOT,
+                ),
+            )
+        });
     let unchanged = surfaces.iter().any(|(_, s)| {
         s.key == projection.key
             && s.cursor == cursor
@@ -1428,6 +1227,7 @@ fn paint(
             && s.prepared_art == prepared_identity
             && s.page == model
             && s.self_top == self_top
+            && s.category == category
     });
     if unchanged {
         let index = time.map_or(0, |t| {
@@ -1445,17 +1245,6 @@ fn paint(
     for (entity, _) in &surfaces {
         commands.entity(entity).despawn();
     }
-    let root_cursor = stack
-        .levels
-        .iter()
-        .find(|l| {
-            l.kind
-                == MenuKind::Provided {
-                    route,
-                    page: MenuPageId::ROOT,
-                }
-        })
-        .map_or(0, |l| l.cursor);
     let key = projection.key;
     let mut required = Vec::new();
     let mut cursor_subtrees = Vec::new();
@@ -1470,6 +1259,7 @@ fn paint(
             prepared_art: prepared_identity,
             page: model.clone(),
             self_top,
+            category: category.clone(),
         },
         Node {
             position_type: PositionType::Absolute,
@@ -1480,81 +1270,19 @@ fn paint(
         GlobalZIndex(style::WINDOW_Z),
     ));
     surface_entity.with_children(|surface| {
-        if let Some(categories) = &resolved.categories {
-            surface
-                .spawn((
-                    CataloguePanel,
-                    Node {
-                        position_type: PositionType::Absolute,
-                        right: Val::Px(16.0),
-                        top: Val::Px(48.0),
-                        width: Val::Px(112.0),
-                        height: Val::Px(if route == MenuRoute::Magic {
-                            138.0
-                        } else {
-                            106.0
-                        }),
-                        ..default()
-                    },
-                ))
-                .with_children(|panel| {
-                    spawn_prepared(
-                        panel,
-                        &categories.body,
-                        Vec2::ZERO,
-                        0x80808080,
-                        &mut required,
-                    );
-                    for (index, (origin, caption)) in categories.captions.iter().enumerate() {
-                        let selected = if page == MenuPageId::ROOT {
-                            cursor
-                        } else {
-                            root_cursor
-                        } == index;
-                        let row = projection
-                            .rows
-                            .get(index)
-                            .filter(|_| page == MenuPageId::ROOT);
-                        let (offset, tint) =
-                            caption_status(selected, row.is_none_or(|row| row.enabled));
-                        spawn_prepared(panel, caption, *origin + offset, tint, &mut required);
-                        let mut hit = panel.spawn(Node {
-                            position_type: PositionType::Absolute,
-                            left: Val::Px(2.0),
-                            top: Val::Px(4.0 + index as f32 * 16.0),
-                            width: Val::Px(108.0),
-                            height: Val::Px(16.0),
-                            ..default()
-                        });
-                        if let Some(row) = row {
-                            hit.insert((
-                                Button,
-                                Row {
-                                    sort: false,
-                                    inactive: false,
-                                    slot: index,
-                                    selection: MenuRowSelection {
-                                        projection: key,
-                                        row: row.id,
-                                    },
-                                },
-                            ));
-                        }
-                        if selected && page == MenuPageId::ROOT {
-                            hit.with_children(|r| {
-                                spawn_cursor_frames(
-                                    r,
-                                    art.frames.as_ref().expect("ready cursor"),
-                                    Vec2::new(-18.0, 0.0),
-                                    &mut cursor_subtrees,
-                                )
-                            });
-                        }
-                    }
-                    if let Some(header) = &resolved.category_header {
-                        spawn_prepared(panel, header, Vec2::ZERO, 0x80808080, &mut required);
-                    }
-                });
+        if let Some(root) = providers
+            .as_ref()
+            .and_then(|p| p.projection(route, MenuPageId::ROOT))
+            .filter(|_| model.phase == CataloguePhase::Categories || model.retain_categories)
+        {
+            let focused = page == MenuPageId::ROOT;
+            categories::spawn(
+                surface,
+                route,
+                root,
+                if focused { cursor } else { root_cursor },
+                focused,
+            );
         }
         if page != MenuPageId::ROOT {
             let node = Node {
@@ -1689,155 +1417,7 @@ fn paint(
                         }
                     }
                 });
-            if model.options != CatalogueOptions::None && !model.authored_options {
-                compatibility_options(
-                    surface,
-                    route,
-                    key,
-                    &model,
-                    art.frames.as_ref().expect("ready cursor"),
-                    &mut cursor_subtrees,
-                );
-            }
-            if let Some(options) = &resolved.options {
-                surface
-                    .spawn((
-                        CataloguePanel,
-                        Node {
-                            position_type: PositionType::Absolute,
-                            right: Val::Px(16.0),
-                            top: Val::Px(48.0),
-                            width: Val::Px(112.0),
-                            height: Val::Px(if route == MenuRoute::Magic {
-                                58.0
-                            } else {
-                                42.0
-                            }),
-                            ..default()
-                        },
-                    ))
-                    .with_children(|panel| {
-                        spawn_prepared(panel, &options.body, Vec2::ZERO, 0x80808080, &mut required);
-                        if route == MenuRoute::Magic && model.sort.is_none() {
-                            panel.spawn((
-                                Button,
-                                Row {
-                                    sort: true,
-                                    inactive: false,
-                                    slot: 0,
-                                    selection: MenuRowSelection {
-                                        projection: key,
-                                        row: super::menu_navigation::MenuRowId(0),
-                                    },
-                                },
-                                Node {
-                                    position_type: PositionType::Absolute,
-                                    left: Val::Px(0.0),
-                                    top: Val::Px(9.0),
-                                    width: Val::Px(112.0),
-                                    height: Val::Px(16.0),
-                                    ..default()
-                                },
-                            ));
-                        }
-                        let controls = model.sort.as_ref().filter(|s| !s.confirmation);
-                        for (index, (origin, caption)) in options.captions.iter().enumerate() {
-                            let selected = controls.is_some_and(|s| s.control_cursor == index);
-                            let (offset, tint) = caption_status(selected, true);
-                            spawn_prepared(panel, caption, *origin + offset, tint, &mut required);
-                            if let Some(row) = controls.and_then(|s| s.controls.get(index)) {
-                                panel.spawn((
-                                    Button,
-                                    Row {
-                                        sort: false,
-                                        inactive: false,
-                                        slot: index,
-                                        selection: MenuRowSelection {
-                                            projection: key,
-                                            row: row.id,
-                                        },
-                                    },
-                                    Node {
-                                        position_type: PositionType::Absolute,
-                                        left: Val::Px(0.0),
-                                        top: Val::Px(25.0 + index as f32 * 16.0),
-                                        width: Val::Px(112.0),
-                                        height: Val::Px(16.0),
-                                        ..default()
-                                    },
-                                ));
-                            }
-                        }
-                        if let Some(sort) = controls {
-                            spawn_cursor_frames(
-                                panel,
-                                art.frames.as_ref().expect("ready cursor"),
-                                Vec2::new(-16.0, 20.0 + 16.0 * sort.control_cursor as f32),
-                                &mut cursor_subtrees,
-                            );
-                        }
-                    });
-            }
-            if let Some(sort) = model.sort.as_ref().filter(|sort| sort.confirmation) {
-                let confirmation = resolved
-                    .confirmation
-                    .as_ref()
-                    .expect("qualified confirmation art");
-                surface
-                    .spawn((
-                        CataloguePanel,
-                        Node {
-                            position_type: PositionType::Absolute,
-                            right: Val::Px(16.0),
-                            top: Val::Px(124.0),
-                            width: Val::Px(112.0),
-                            height: Val::Px(42.0),
-                            ..default()
-                        },
-                    ))
-                    .with_children(|panel| {
-                        spawn_prepared(
-                            panel,
-                            &confirmation.body,
-                            Vec2::ZERO,
-                            0x80808080,
-                            &mut required,
-                        );
-                        for (index, (origin, caption)) in confirmation.captions.iter().enumerate() {
-                            let selected = index < 2 && sort.control_cursor == index;
-                            let (offset, tint) = caption_status(selected, true);
-                            spawn_prepared(panel, caption, *origin + offset, tint, &mut required);
-                        }
-                        for (index, row) in sort.controls.iter().enumerate() {
-                            panel.spawn((
-                                Button,
-                                Row {
-                                    sort: false,
-                                    inactive: false,
-                                    slot: index,
-                                    selection: MenuRowSelection {
-                                        projection: key,
-                                        row: row.id,
-                                    },
-                                },
-                                Node {
-                                    position_type: PositionType::Absolute,
-                                    left: Val::Px(0.0),
-                                    top: Val::Px(6.0 + 16.0 * index as f32),
-                                    width: Val::Px(112.0),
-                                    height: Val::Px(16.0),
-                                    ..default()
-                                },
-                            ));
-                        }
-                        spawn_cursor_frames(
-                            panel,
-                            art.frames.as_ref().expect("ready cursor"),
-                            Vec2::new(-17.0, 4.0 + 16.0 * sort.control_cursor as f32),
-                            &mut cursor_subtrees,
-                        );
-                    });
-            }
+            controls::spawn_controls(surface, route, key, &model);
             if let Some(self_top) = self_top {
                 let lines = &resolved.counter_lines;
                 if !lines.is_empty() {
@@ -1941,6 +1521,7 @@ fn pointer_intents(
 #[cfg(test)]
 pub(super) mod tests {
     use super::*;
+    use crate::catalogue_art::CatalogueKind;
     pub(crate) fn synthetic_art(
         app: &mut App,
     ) -> (
@@ -2690,7 +2271,7 @@ pub(super) mod tests {
     }
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October UI assets; CPU layout only"]
-    fn canonical_cursor_completed_ui_vertices_match_category_and_list_anchors() {
+    fn canonical_cursor_completed_ui_vertices_match_list_anchors() {
         use super::super::menu_navigation::{
             MenuNavigationPlugin, MenuProviderId, MenuProviderRow, MenuProviders, MenuRowAction,
             MenuRowId, MenuVerticalPolicy,
@@ -2853,7 +2434,7 @@ pub(super) mod tests {
                     .abilities
                     .insert(AbilityCategory::Traits.page(), page);
             }
-            for (categories, selected) in [(true, 0), (false, 0), (false, 1), (false, 10)] {
+            for (categories, selected) in [(false, 0), (false, 1), (false, 10)] {
                 let mut stack = crate::MenuStack::direct(MenuKind::Provided {
                     route: if categories {
                         MenuRoute::Magic
@@ -2903,7 +2484,7 @@ pub(super) mod tests {
         }
     }
     #[test]
-    fn ability_heading_is_required_only_when_its_category_pane_is_present() {
+    fn owned_categories_do_not_require_bitmap_heading_art() {
         use crate::catalogue_art::CatalogueArtKey;
         for missing in [false, true] {
             let mut app = App::new();
@@ -2916,24 +2497,18 @@ pub(super) mod tests {
             let art = params.get(app.world()).unwrap();
             let categories = CataloguePage::new(CataloguePhase::Categories);
             assert!(art.page_ready(MenuRoute::Magic, &categories, &[]));
-            assert_eq!(
-                art.page_ready(MenuRoute::Abilities, &categories, &[]),
-                !missing
-            );
+            assert_eq!(art.page_ready(MenuRoute::Abilities, &categories, &[]), true);
             let mut retained = CataloguePage::new(CataloguePhase::Browse);
             retained.icons = Some(BTreeMap::new());
             retained.retain_categories = true;
-            assert_eq!(
-                art.page_ready(MenuRoute::Abilities, &retained, &[]),
-                !missing
-            );
+            assert_eq!(art.page_ready(MenuRoute::Abilities, &retained, &[]), true);
             retained.retain_categories = false;
             assert!(art.page_ready(MenuRoute::Abilities, &retained, &[]));
         }
     }
 
     #[test]
-    fn secondary_chrome_requires_each_body_and_complete_confirmation_captions() {
+    fn content_chrome_requires_each_body_and_counter_glyph() {
         use crate::catalogue_art::CatalogueArtKey;
         for missing in [
             CatalogueArtKey::Body(
@@ -2946,14 +2521,6 @@ pub(super) mod tests {
                 CatalogueBodyStyle::Standard,
                 CatalogueBodyProfile::NormalFramed,
             ),
-            CatalogueArtKey::Body(
-                CatalogueBody::Confirmation,
-                CatalogueBodyStyle::Highlighted,
-                CatalogueBodyProfile::NormalFramed,
-            ),
-            CatalogueArtKey::Caption(CatalogueCaption::Yes),
-            CatalogueArtKey::Caption(CatalogueCaption::No),
-            CatalogueArtKey::Caption(CatalogueCaption::Commands),
             CatalogueArtKey::Glyph(crate::catalogue_art::CatalogueGlyph::from_char('x').unwrap()),
         ] {
             let mut app = App::new();
@@ -2993,250 +2560,7 @@ pub(super) mod tests {
             assert!(art.page_ready(MenuRoute::Magic, &model, &[]));
         }
     }
-    #[test]
-    fn full_confirmation_preserves_part_order_anchors_and_one_focused_cursor_candidate() {
-        use super::super::menu_navigation::{
-            MenuNavigationPlugin, MenuProviderId, MenuProviderRow, MenuProviders, MenuRowAction,
-            MenuRowId, MenuVerticalPolicy,
-        };
-        let mut app = App::new();
-        app.add_plugins(MenuNavigationPlugin)
-            .init_resource::<CatalogueModels>()
-            .init_resource::<CursorArt>()
-            .insert_resource(CatalogueCursorReady(true))
-            .insert_resource(super::super::menu_navigation::ProviderMenuInputAvailable)
-            .insert_resource(CatalogueChatAnchor {
-                revision: 1,
-                geometry: Some(super::super::catalogue_layout::CatalogueChatGeometry {
-                    viewport: Vec2::new(1280.0, 720.0),
-                    exposed_top: None,
-                    collapsed_bottom: 704.0,
-                }),
-            })
-            .insert_resource(InputMode::Menu(crate::MenuStack::direct(
-                MenuKind::Provided {
-                    route: MenuRoute::Magic,
-                    page: MenuPageId(257),
-                },
-            )))
-            .add_systems(Update, paint.after(MenuNavigationSet::Presentation));
-        let (source, token) = synthetic_art(&mut app);
-        synthetic_cursor(&mut app);
-        app.world_mut().spawn((
-            super::super::party_frame::PartyFrameRoot { party_no: 0 },
-            Node::default(),
-            ComputedNode {
-                size: Vec2::new(112.0, 32.0),
-                ..default()
-            },
-            UiGlobalTransform::from(bevy::math::Affine2::from_translation(Vec2::new(
-                1208.0, 688.0,
-            ))),
-            Visibility::Inherited,
-            InheritedVisibility::VISIBLE,
-        ));
-        let row = |id, label: &str| MenuProviderRow {
-            id: MenuRowId(id),
-            label: label.into(),
-            help: String::new(),
-            enabled: true,
-            action: MenuRowAction::ReadOnly,
-        };
-        let list = vec![row(77, "Spell")];
-        for (phase, page, selected, labels, target, count) in [
-            (
-                CataloguePhase::SortOptions,
-                MenuPageId(257),
-                0,
-                ["Auto", "Manual"],
-                Vec2::new(-16.0, 20.0),
-                36,
-            ),
-            (
-                CataloguePhase::SortConfirmation,
-                MenuPageId(513),
-                1,
-                ["Yes", "No"],
-                Vec2::new(-17.0, 20.0),
-                72,
-            ),
-        ] {
-            let rows = vec![row(1, labels[0]), row(2, labels[1])];
-            let mut model = CataloguePage::new(phase);
-            model.authored_options = true;
-            model.options = CatalogueOptions::AutoManual;
-            model.icons = Some(
-                [(
-                    MenuRowId(77),
-                    CatalogueIconSelectors {
-                        primary: 1,
-                        alternate: 1,
-                    },
-                )]
-                .into_iter()
-                .collect(),
-            );
-            model.counters = vec![CatalogueCounter::Magic {
-                cost: Some(8),
-                next: Some(5),
-            }];
-            model.sort = Some(CatalogueSortView {
-                list_rows: list.clone(),
-                list_cursor: 0,
-                controls: rows.clone(),
-                control_cursor: selected,
-                confirmation: phase == CataloguePhase::SortConfirmation,
-            });
-            app.world_mut()
-                .resource_mut::<CatalogueModels>()
-                .magic
-                .insert(page, model);
-            {
-                let mut providers = app.world_mut().resource_mut::<MenuProviders>();
-                if providers.owner(MenuRoute::Magic).is_none() {
-                    providers
-                        .register(MenuRoute::Magic, MenuProviderId("secondary-test"))
-                        .unwrap();
-                }
-                providers
-                    .publish(
-                        MenuRoute::Magic,
-                        MenuProviderId("secondary-test"),
-                        page,
-                        MenuVerticalPolicy::Wrap,
-                        "".into(),
-                        rows,
-                    )
-                    .unwrap();
-            }
-            {
-                let mut mode = app.world_mut().resource_mut::<InputMode>();
-                let InputMode::Menu(stack) = &mut *mode else {
-                    panic!("catalogue")
-                };
-                let level = stack.current_mut().unwrap();
-                level.kind = MenuKind::Provided {
-                    route: MenuRoute::Magic,
-                    page,
-                };
-                level.cursor = selected;
-            }
-            app.update();
-            let world = app.world_mut();
-            let mut roots =
-                world.query::<(&CataloguePanelRequest, &CataloguePanelImageDependencies)>();
-            let (required, subtrees) = {
-                let (request, images) = roots.single(world).unwrap();
-                (request.required_quads.clone(), images.subtrees.clone())
-            };
-            assert_eq!(required.len(), count);
-            assert_eq!(subtrees.len(), 2);
-            for entity in required.iter().take(9) {
-                assert_eq!(
-                    world
-                        .get::<ByteSpaceUiQuad>(*entity)
-                        .unwrap()
-                        .prepared
-                        .loaded_colors[0][0],
-                    40
-                );
-            }
-            let frame = subtrees
-                .iter()
-                .find(|entity| world.get::<CursorFrame>(**entity).unwrap().0 == 0)
-                .unwrap();
-            let node = world.get::<Node>(*frame).unwrap();
-            let (Val::Px(x), Val::Px(y)) = (node.left, node.top) else {
-                panic!("absolute cursor")
-            };
-            let corner =
-                pointer_first_corner(&world.resource::<CursorArt>().frames.as_ref().unwrap()[0])
-                    .unwrap();
-            assert!((Vec2::new(x, y) + corner - target).abs().max_element() < 0.00001);
-            let pane = world.get::<ChildOf>(*frame).unwrap().parent();
-            assert_eq!(
-                world.get::<Node>(pane).unwrap().top,
-                Val::Px(if phase == CataloguePhase::SortOptions {
-                    48.0
-                } else {
-                    124.0
-                })
-            );
-            let mut visible = world.query::<(&CursorFrame, &Visibility)>();
-            assert_eq!(
-                visible
-                    .iter(world)
-                    .filter(|(_, v)| **v == Visibility::Inherited)
-                    .count(),
-                1
-            );
-            if phase == CataloguePhase::SortConfirmation {
-                let confirm = &required[13..49];
-                assert_eq!(confirm.len(), 36);
-                for (index, entity) in confirm.iter().enumerate() {
-                    let quad = world.get::<ByteSpaceUiQuad>(*entity).unwrap();
-                    assert_eq!(
-                        quad.tint_argb,
-                        if (19..25).contains(&index) {
-                            0x80805020
-                        } else {
-                            0x80808080
-                        }
-                    );
-                    if index == 11 {
-                        let node = world.get::<Node>(*entity).unwrap();
-                        assert_eq!((node.left, node.top), (Val::Px(14.0), Val::Px(8.0)));
-                    }
-                    if index == 19 {
-                        let node = world.get::<Node>(*entity).unwrap();
-                        assert_eq!((node.left, node.top), (Val::Px(13.0), Val::Px(23.0)));
-                    }
-                }
-                assert_eq!(
-                    world
-                        .query::<&Text>()
-                        .iter(world)
-                        .filter(
-                            |text| ["Commands", "Yes", "No", "Options", "Auto", "Manual"]
-                                .contains(&text.0.as_str())
-                        )
-                        .count(),
-                    0
-                );
-            }
-            let mut labels = world.query_filtered::<&Node, With<CounterLabel>>();
-            assert_eq!(labels.iter(world).count(), 0);
-            for entity in required.iter().rev().take(16) {
-                let glyph = world.get::<ByteSpaceUiQuad>(*entity).unwrap();
-                assert_eq!(glyph.tint_argb, 0x80808080);
-                assert_eq!(glyph.prepared.loaded_colors, [[128, 128, 128, 192]; 4]);
-            }
-        }
-        app.world_mut()
-            .resource_mut::<CatalogueArt>()
-            .publish(
-                &token,
-                crate::catalogue_art::CatalogueArtPublication::Unavailable {
-                    error: crate::catalogue_art::CatalogueArtError::MissingSource,
-                    command_icons: None,
-                },
-            )
-            .unwrap();
-        app.update();
-        let world = app.world_mut();
-        assert_eq!(world.query::<&Surface>().iter(world).count(), 0);
-        assert_eq!(
-            world
-                .query::<&CataloguePanelImageDependencies>()
-                .iter(world)
-                .count(),
-            0
-        );
-        assert!(Arc::ptr_eq(
-            world.resource::<ItemDatRoot>().0.as_ref().unwrap(),
-            &source
-        ));
-    }
+
     #[test]
     fn row_art_requires_complete_stable_identity_and_isolates_missing_icon_frames() {
         use super::super::menu_navigation::{MenuProviderRow, MenuRowAction, MenuRowId};
@@ -3557,7 +2881,7 @@ pub(super) mod tests {
             .resource_mut::<Assets<Image>>()
             .remove(image.id());
         app.update();
-        assert!(!app.world().resource::<ArtProbe>().categories);
+        assert!(app.world().resource::<ArtProbe>().categories);
         assert!(!app.world().resource::<ArtProbe>().browse);
         app.world_mut()
             .resource_mut::<CatalogueArt>()
@@ -3576,320 +2900,40 @@ pub(super) mod tests {
             initial,
             app.world().resource::<ArtProbe>().identity.unwrap()
         );
-        assert!(!app.world().resource::<ArtProbe>().categories);
+        assert!(app.world().resource::<ArtProbe>().categories);
         assert!(!app.world().resource::<ArtProbe>().browse);
         assert!(!app.world().resource::<ArtProbe>().focused);
     }
     #[test]
-    fn phase_selects_qualified_body_without_inferring_style_from_row_color_or_options_focus() {
+    fn content_phase_selects_body_style_independently_of_owned_controls() {
         let mut app = App::new();
         synthetic_art(&mut app);
         let mut params = bevy::ecs::system::SystemState::<CatalogueArtAccess>::new(app.world_mut());
-        let art = params
-            .get(app.world())
-            .expect("synthetic art fixture provides valid system resources");
+        let art = params.get(app.world()).unwrap();
         for (phase, expected) in [
-            (CataloguePhase::Browse, 40),
-            (CataloguePhase::SortOptions, 90),
+            (CataloguePhase::Browse, 90),
+            (CataloguePhase::SortOptions, 40),
             (CataloguePhase::SortConfirmation, 40),
-            (CataloguePhase::ManualSource, 40),
-            (CataloguePhase::ManualDestination, 40),
+            (CataloguePhase::ManualSource, 90),
+            (CataloguePhase::ManualDestination, 90),
         ] {
-            let mut model = CataloguePage::new(phase);
-            model.options = CatalogueOptions::AutoManual;
-            model.icons = Some(BTreeMap::new());
-            model.authored_options = true;
-            model.manual_picked = Some(super::super::menu_navigation::MenuRowId(1));
-            let resolved = art.resolve(MenuRoute::Magic, &model, &[]).unwrap();
+            let mut page = CataloguePage::new(phase);
+            page.icons = Some(BTreeMap::new());
+            let resolved = art.resolve(MenuRoute::Magic, &page, &[]).unwrap();
             assert_eq!(
-                resolved.options.unwrap().body.parts()[0]
-                    .prepared
-                    .loaded_colors[0][0],
+                resolved.list.unwrap().parts()[0].prepared.loaded_colors[0][0],
                 expected
             );
         }
-        let mut retained = CataloguePage::new(CataloguePhase::Browse);
-        retained.retain_categories = true;
-        retained.icons = Some(BTreeMap::new());
-        let resolved = art.resolve(MenuRoute::Abilities, &retained, &[]).unwrap();
-        assert_eq!(
-            resolved.categories.unwrap().body.parts()[0]
-                .prepared
-                .loaded_colors[0][0],
-            40
-        );
-        assert_eq!(caption_status(true, true), (Vec2::splat(-1.0), 0x80805020));
-        retained.phase = CataloguePhase::Categories;
-        let resolved = art.resolve(MenuRoute::Abilities, &retained, &[]).unwrap();
-        assert_eq!(
-            resolved.categories.unwrap().body.parts()[0]
-                .prepared
-                .loaded_colors[0][0],
-            90
-        );
     }
+
     #[test]
-    fn retained_traits_keeps_orange_category_but_only_focused_pane_owns_the_pointer() {
+    fn category_rows_keep_provider_identity_focus_and_source_lifetime() {
         use super::super::menu_navigation::{
             MenuNavigationPlugin, MenuProviderId, MenuProviderRow, MenuProviders, MenuRowAction,
             MenuRowId, MenuVerticalPolicy,
         };
-        let mut app = App::new();
-        app.add_plugins(MenuNavigationPlugin)
-            .init_resource::<CatalogueModels>()
-            .init_resource::<CursorArt>()
-            .insert_resource(CatalogueCursorReady(true))
-            .insert_resource(super::super::menu_navigation::ProviderMenuInputAvailable)
-            .insert_resource(CatalogueChatAnchor {
-                revision: 1,
-                geometry: Some(super::super::catalogue_layout::CatalogueChatGeometry {
-                    viewport: Vec2::new(1280.0, 720.0),
-                    exposed_top: None,
-                    collapsed_bottom: 704.0,
-                }),
-            })
-            .insert_resource(InputMode::Menu(crate::MenuStack::direct(
-                MenuKind::Provided {
-                    route: MenuRoute::Abilities,
-                    page: MenuPageId::ROOT,
-                },
-            )))
-            .add_systems(Update, paint.after(MenuNavigationSet::Presentation));
-        synthetic_art(&mut app);
-        synthetic_cursor(&mut app);
-        let owner = MenuProviderId("retained-traits-test");
-        {
-            let mut providers = app.world_mut().resource_mut::<MenuProviders>();
-            providers.register(MenuRoute::Abilities, owner).unwrap();
-            providers
-                .publish(
-                    MenuRoute::Abilities,
-                    owner,
-                    MenuPageId::ROOT,
-                    MenuVerticalPolicy::Wrap,
-                    "Abilities".into(),
-                    AbilityCategory::ALL
-                        .iter()
-                        .enumerate()
-                        .map(|(index, category)| MenuProviderRow {
-                            id: MenuRowId(index as u64),
-                            label: category.label().into(),
-                            help: String::new(),
-                            enabled: true,
-                            action: MenuRowAction::OpenPage(category.page()),
-                        })
-                        .collect(),
-                )
-                .unwrap();
-            providers
-                .publish(
-                    MenuRoute::Abilities,
-                    owner,
-                    AbilityCategory::Traits.page(),
-                    MenuVerticalPolicy::Wrap,
-                    "Abilities".into(),
-                    vec![MenuProviderRow {
-                        id: MenuRowId(1559),
-                        label: "Trait".into(),
-                        help: String::new(),
-                        enabled: true,
-                        action: MenuRowAction::ReadOnly,
-                    }],
-                )
-                .unwrap();
-        }
-        let mut trait_page = CataloguePage::new(CataloguePhase::Browse);
-        trait_page.retain_categories = true;
-        trait_page.icons = Some(
-            [(
-                MenuRowId(1559),
-                CatalogueIconSelectors {
-                    primary: 1,
-                    alternate: 1,
-                },
-            )]
-            .into_iter()
-            .collect(),
-        );
-        {
-            let mut models = app.world_mut().resource_mut::<CatalogueModels>();
-            models.abilities.insert(
-                MenuPageId::ROOT,
-                CataloguePage::new(CataloguePhase::Categories),
-            );
-            models
-                .abilities
-                .insert(AbilityCategory::Traits.page(), trait_page);
-        }
-        for page in [
-            MenuPageId::ROOT,
-            AbilityCategory::Traits.page(),
-            MenuPageId::ROOT,
-        ] {
-            {
-                let mut mode = app.world_mut().resource_mut::<InputMode>();
-                let InputMode::Menu(stack) = &mut *mode else {
-                    panic!("catalogue")
-                };
-                if page == AbilityCategory::Traits.page() {
-                    stack.push(MenuKind::Provided {
-                        route: MenuRoute::Abilities,
-                        page,
-                    });
-                } else if stack.current().unwrap().kind
-                    != (MenuKind::Provided {
-                        route: MenuRoute::Abilities,
-                        page,
-                    })
-                {
-                    assert!(stack.pop());
-                }
-                assert_eq!(stack.levels[0].cursor, 0);
-            }
-            app.update();
-            let world = app.world_mut();
-            let mut panels =
-                world.query::<(&CataloguePanelRequest, &CataloguePanelImageDependencies)>();
-            let (request, images) = panels.single(world).unwrap();
-            let orange = request.required_quads[1];
-            assert_eq!(
-                world.get::<ByteSpaceUiQuad>(orange).unwrap().tint_argb,
-                0x80805020
-            );
-            let subtrees = images.subtrees.clone();
-            assert_eq!(subtrees.len(), 2);
-            for frame in subtrees {
-                let row = world.get::<ChildOf>(frame).unwrap().parent();
-                assert_eq!(
-                    world.get::<Row>(row).unwrap().selection.projection.page,
-                    page
-                );
-            }
-            let mut pointers = world.query::<(&CursorFrame, &Visibility)>();
-            assert_eq!(pointers.iter(world).count(), 2);
-            assert_eq!(
-                pointers
-                    .iter(world)
-                    .filter(|(_, visible)| **visible == Visibility::Inherited)
-                    .count(),
-                1
-            );
-        }
-    }
-    #[test]
-    fn prepared_category_draws_preserve_parts_and_are_all_members_of_one_surface_request() {
-        use super::super::menu_navigation::{
-            MenuNavigationPlugin, MenuProviderId, MenuProviders, MenuVerticalPolicy,
-        };
-        let mut app = App::new();
-        app.add_plugins(MenuNavigationPlugin)
-            .init_resource::<CatalogueModels>()
-            .init_resource::<CursorArt>()
-            .insert_resource(CatalogueCursorReady(true))
-            .insert_resource(super::super::menu_navigation::ProviderMenuInputAvailable)
-            .insert_resource(CatalogueChatAnchor {
-                revision: 1,
-                geometry: Some(super::super::catalogue_layout::CatalogueChatGeometry {
-                    viewport: Vec2::new(1280.0, 720.0),
-                    exposed_top: None,
-                    collapsed_bottom: 704.0,
-                }),
-            })
-            .insert_resource(InputMode::Menu(crate::MenuStack::direct(
-                MenuKind::Provided {
-                    route: MenuRoute::Magic,
-                    page: MenuPageId::ROOT,
-                },
-            )))
-            .add_systems(Update, paint.after(MenuNavigationSet::Presentation));
-        synthetic_art(&mut app);
-        synthetic_cursor(&mut app);
-        let model = CataloguePage::new(CataloguePhase::Categories);
-        app.world_mut()
-            .resource_mut::<CatalogueModels>()
-            .magic
-            .insert(MenuPageId::ROOT, model);
-        let rows = MagicCategory::ALL
-            .iter()
-            .enumerate()
-            .map(|(i, c)| super::super::menu_navigation::MenuProviderRow {
-                id: super::super::menu_navigation::MenuRowId(i as u64),
-                label: c.label().into(),
-                help: String::new(),
-                enabled: i != 0,
-                action: super::super::menu_navigation::MenuRowAction::OpenPage(c.page()),
-            })
-            .collect();
-        let mut providers = app.world_mut().resource_mut::<MenuProviders>();
-        let owner = MenuProviderId("prepared-surface");
-        providers.register(MenuRoute::Magic, owner).unwrap();
-        providers
-            .publish(
-                MenuRoute::Magic,
-                owner,
-                MenuPageId::ROOT,
-                MenuVerticalPolicy::Clamp,
-                "Magic List".into(),
-                rows,
-            )
-            .unwrap();
-        app.update();
-        let world = app.world_mut();
-        let mut roots = world.query::<(Entity, &CataloguePanelRequest, &Visibility)>();
-        let (root, request, visibility) = roots.single(world).unwrap();
-        assert_eq!(*visibility, Visibility::Hidden);
-        assert_eq!(request.required_quads.len(), 9);
-        for (index, entity) in request.required_quads.iter().enumerate() {
-            let quad = world.get::<ByteSpaceUiQuad>(*entity).unwrap();
-            let mut expected = [[91, 82, 73, 64]; 4];
-            if index == 0 {
-                expected[0][0] = 90;
-            }
-            assert_eq!(quad.prepared.loaded_colors, expected);
-            assert_eq!(quad.prepared.uvs[3], Vec2::new(1.0, 138.0 / 128.0));
-            assert_eq!(quad.prepared.rotation, Rot2::radians(0.25));
-            let node = world.get::<Node>(*entity).unwrap();
-            assert_eq!(node.width, Val::Px(8.0));
-            assert_eq!(node.height, Val::Px(4.0));
-            assert_eq!(
-                world.get::<UiTransform>(*entity).unwrap().rotation,
-                quad.prepared.rotation
-            );
-            if index == 0 {
-                assert_eq!((node.left, node.top), (Val::Px(-1.0), Val::Px(2.0)));
-            } else if index == 1 {
-                assert_eq!((node.left, node.top), (Val::Px(16.0), Val::Px(9.0)));
-            }
-            assert_eq!(
-                quad.blend,
-                crate::byte_space_ui::ByteSpaceUiBlend::SourceAlphaReverseSubtract
-            );
-            assert_eq!(
-                quad.tint_argb,
-                if index == 1 { 0x40402810 } else { 0x80808080 }
-            );
-            assert_eq!(
-                world.get::<Visibility>(*entity),
-                Some(&Visibility::Inherited)
-            );
-            assert!(world.get::<ChildOf>(*entity).is_some());
-        }
-        assert!(world.get::<Surface>(root).is_some());
-        assert_eq!(world.query::<&Text>().iter(world).count(), 0);
-        assert_eq!(world.query::<&Row>().iter(world).count(), 8);
-        world.remove_resource::<CatalogueAppearance>();
-        app.update();
-        let world = app.world_mut();
-        let mut surfaces = world.query::<&Surface>();
-        assert_eq!(surfaces.iter(world).count(), 0);
-    }
-    #[test]
-    fn ability_heading_preserves_twelve_layers_and_surface_lifetime_in_both_category_states() {
-        use super::super::menu_navigation::{
-            MenuNavigationPlugin, MenuProviderId, MenuProviders, MenuVerticalPolicy,
-        };
-        for (retained, source_loss) in [(false, false), (true, false), (false, true), (true, true)]
-        {
+        for route in [MenuRoute::Magic, MenuRoute::Abilities] {
             let mut app = App::new();
             app.add_plugins(MenuNavigationPlugin)
                 .init_resource::<CatalogueModels>()
@@ -3906,122 +2950,126 @@ pub(super) mod tests {
                 })
                 .insert_resource(InputMode::Menu(crate::MenuStack::direct(
                     MenuKind::Provided {
-                        route: MenuRoute::Abilities,
+                        route,
                         page: MenuPageId::ROOT,
                     },
                 )))
                 .add_systems(Update, paint.after(MenuNavigationSet::Presentation));
             synthetic_art(&mut app);
             synthetic_cursor(&mut app);
-            let model = CataloguePage::new(CataloguePhase::Categories);
-            app.world_mut()
-                .resource_mut::<CatalogueModels>()
-                .abilities
-                .insert(MenuPageId::ROOT, model);
-            let rows = AbilityCategory::ALL
+            let labels: Vec<_> = match route {
+                MenuRoute::Magic => MagicCategory::ALL.iter().map(|c| c.label()).collect(),
+                _ => AbilityCategory::ALL.iter().map(|c| c.label()).collect(),
+            };
+            let rows: Vec<_> = labels
                 .iter()
                 .enumerate()
-                .map(|(i, c)| super::super::menu_navigation::MenuProviderRow {
-                    id: super::super::menu_navigation::MenuRowId(i as u64),
-                    label: c.label().into(),
+                .map(|(i, label)| MenuProviderRow {
+                    id: MenuRowId(100 + i as u64),
+                    label: (*label).into(),
                     help: String::new(),
-                    enabled: i != 0,
-                    action: super::super::menu_navigation::MenuRowAction::OpenPage(c.page()),
+                    enabled: i != 1,
+                    action: MenuRowAction::OpenPage(MenuPageId(1)),
                 })
                 .collect();
-            let mut providers = app.world_mut().resource_mut::<MenuProviders>();
-            let owner = MenuProviderId("prepared-surface");
-            providers.register(MenuRoute::Abilities, owner).unwrap();
-            providers
-                .publish(
-                    MenuRoute::Abilities,
-                    owner,
-                    MenuPageId::ROOT,
-                    MenuVerticalPolicy::Clamp,
-                    "Abilities".into(),
-                    rows,
-                )
-                .unwrap();
-            if retained {
-                let mut page = CataloguePage::new(CataloguePhase::Browse);
-                page.retain_categories = true;
-                page.icons = Some(BTreeMap::new());
-                app.world_mut()
-                    .resource_mut::<CatalogueModels>()
-                    .abilities
-                    .insert(AbilityCategory::Traits.page(), page);
-                app.world_mut()
-                    .resource_mut::<MenuProviders>()
+            let owner = MenuProviderId("shared-categories");
+            {
+                let mut providers = app.world_mut().resource_mut::<MenuProviders>();
+                providers.register(route, owner).unwrap();
+                providers
                     .publish(
-                        MenuRoute::Abilities,
+                        route,
                         owner,
-                        AbilityCategory::Traits.page(),
-                        MenuVerticalPolicy::Clamp,
-                        "Abilities".into(),
+                        MenuPageId::ROOT,
+                        MenuVerticalPolicy::Wrap,
+                        "Categories".into(),
+                        rows.clone(),
+                    )
+                    .unwrap();
+                providers
+                    .publish(
+                        route,
+                        owner,
+                        MenuPageId(1),
+                        MenuVerticalPolicy::Wrap,
+                        "Content".into(),
                         vec![],
                     )
                     .unwrap();
-                let mut mode = app.world_mut().resource_mut::<InputMode>();
-                let InputMode::Menu(stack) = &mut *mode else {
-                    panic!()
+            }
+            {
+                let mut models = app.world_mut().resource_mut::<CatalogueModels>();
+                let pages = match route {
+                    MenuRoute::Magic => &mut models.magic,
+                    _ => &mut models.abilities,
                 };
-                stack.push(MenuKind::Provided {
-                    route: MenuRoute::Abilities,
-                    page: AbilityCategory::Traits.page(),
-                });
-            }
-            app.update();
-            let header = app
-                .world()
-                .resource::<CatalogueArt>()
-                .ability_category_header()
-                .unwrap()
-                .clone();
-            let image = header.parts()[0].prepared.image.id();
-            let world = app.world_mut();
-            let request = world
-                .query::<&CataloguePanelRequest>()
-                .single(world)
-                .unwrap();
-            let emitted: Vec<_> = request
-                .required_quads
-                .iter()
-                .filter_map(|entity| {
-                    let quad = world.get::<ByteSpaceUiQuad>(*entity).unwrap();
-                    (quad.prepared.image.id() == image).then_some((*entity, quad.clone()))
-                })
-                .collect();
-            assert_eq!(emitted.len(), 12);
-            for (index, (entity, quad)) in emitted.iter().enumerate() {
-                let expected = &header.parts()[index];
-                assert_eq!(quad.prepared.loaded_colors, expected.prepared.loaded_colors);
-                assert_eq!(quad.prepared.uvs, expected.prepared.uvs);
-                assert_eq!(quad.prepared.rotation, expected.prepared.rotation);
-                assert_eq!(quad.blend, expected.blend);
-                assert_eq!(quad.tint_argb, 0x80808080);
-                assert_eq!(world.get::<Node>(*entity).unwrap().top, Val::Px(-3.0));
-                assert_eq!(
-                    world.get::<Node>(*entity).unwrap().left,
-                    Val::Px(22.0 + index as f32)
+                pages.insert(
+                    MenuPageId::ROOT,
+                    CataloguePage::new(CataloguePhase::Categories),
                 );
+                let mut retained = CataloguePage::new(CataloguePhase::Browse);
+                retained.retain_categories = true;
+                retained.icons = Some(BTreeMap::new());
+                pages.insert(MenuPageId(1), retained);
+            }
+            for retained in [false, true, false] {
+                {
+                    let mut mode = app.world_mut().resource_mut::<InputMode>();
+                    let InputMode::Menu(stack) = &mut *mode else {
+                        panic!("menu")
+                    };
+                    if retained {
+                        stack.push(MenuKind::Provided {
+                            route,
+                            page: MenuPageId(1),
+                        });
+                    } else if stack.levels.len() > 1 {
+                        assert!(stack.pop());
+                    }
+                    stack.levels[0].cursor = 2;
+                }
+                app.update();
+                let world = app.world_mut();
+                let list = world.query::<&MenuList>().single(world).unwrap();
                 assert_eq!(
-                    world.get::<Visibility>(*entity),
-                    Some(&Visibility::Inherited)
+                    list.rows
+                        .iter()
+                        .map(|r| r.label.as_str())
+                        .collect::<Vec<_>>(),
+                    labels
                 );
+                assert_eq!(list.cursor, Some(2));
+                assert_eq!(list.focused, !retained);
+                assert!(!list.rows[1].enabled);
+                let hits: Vec<_> = world.query::<&Row>().iter(world).collect();
+                assert_eq!(hits.len(), rows.len());
+                for hit in hits {
+                    assert_eq!(hit.selection.projection.route, route);
+                    assert_eq!(hit.selection.projection.page, MenuPageId::ROOT);
+                    assert_eq!(hit.selection.row, rows[hit.slot].id);
+                    assert_eq!(hit.inactive, retained);
+                }
+                assert!(world.query::<&Text>().iter(world).any(|t| t.0
+                    == if route == MenuRoute::Magic {
+                        "Magic Spells"
+                    } else {
+                        "Abilities"
+                    }));
+                if !retained {
+                    assert!(world
+                        .query::<&CataloguePanelRequest>()
+                        .single(world)
+                        .unwrap()
+                        .required_quads
+                        .is_empty());
+                }
             }
-            if source_loss {
-                app.world_mut().resource_mut::<UiElementDatRoot>().0 = None;
-            } else {
-                app.world_mut()
-                    .resource_mut::<Assets<Image>>()
-                    .remove(image);
-            }
+            app.world_mut().resource_mut::<UiElementDatRoot>().0 = None;
             app.update();
             let world = app.world_mut();
             assert_eq!(world.query::<&Surface>().iter(world).count(), 0);
-            assert!(emitted
-                .iter()
-                .all(|(entity, _)| world.get_entity(*entity).is_err()));
+            assert_eq!(world.query::<&MenuList>().iter(world).count(), 0);
+            assert_eq!(world.query::<&Row>().iter(world).count(), 0);
         }
     }
 
@@ -4353,6 +3401,7 @@ pub(super) mod tests {
     #[test]
     fn selectable_presenters_do_not_imply_cursor_or_chat_readiness() {
         let mut app = App::new();
+        app.init_resource::<Time>();
         app.add_plugins(MagicMenuPresentationPlugin);
         app.update();
         let available = app.world().resource::<CataloguePresentationAvailable>();
@@ -4448,7 +3497,10 @@ pub(super) mod tests {
             let world = app.world_mut();
             let mut q = world.query::<(Entity, &Surface)>();
             let (entity, surface) = q.single(world).unwrap();
-            assert_eq!(surface.self_top, Some(672.0 - style::space::TITLE_PROTRUSION.pt()));
+            assert_eq!(
+                surface.self_top,
+                Some(672.0 - style::space::TITLE_PROTRUSION.pt())
+            );
             entity
         };
         {
@@ -4476,7 +3528,10 @@ pub(super) mod tests {
             let mut q = world.query::<(Entity, &Surface)>();
             let (entity, surface) = q.single(world).unwrap();
             assert_ne!(entity, first);
-            assert_eq!(surface.self_top, Some(664.0 - style::space::TITLE_PROTRUSION.pt()));
+            assert_eq!(
+                surface.self_top,
+                Some(664.0 - style::space::TITLE_PROTRUSION.pt())
+            );
         }
         let expected = 664.0 - style::space::TITLE_PROTRUSION.pt();
         let pane_top = expected - COUNTER_PANE_HEIGHT - 2.0;

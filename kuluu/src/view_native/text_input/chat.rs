@@ -238,7 +238,7 @@ fn chat_input_system(
             &entities,
             self_pos,
             current_target,
-            &mut target,
+            target.bypass_change_detection(),
             &cmd_tx.0,
             &mut scene_state,
             &mut navmesh.visible,
@@ -252,6 +252,10 @@ fn chat_input_system(
             &mut slash_writers,
             &mut draw_distance,
         );
+        // Editing or submitting chat must not request a retarget when the selection stays unchanged.
+        if target.id != current_target {
+            target.set_changed();
+        }
     }
 }
 

@@ -2794,6 +2794,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::EntityRemoved { .. } => (),
         AgentEvent::OwnPetSynced { .. } => (),
         AgentEvent::EntityMasterSet { .. } => (),
+        AgentEvent::EntityPetSet { .. } => (),
         AgentEvent::NameExtractionMiss { .. } => (),
         AgentEvent::EntityPatched { .. } => (),
         AgentEvent::ChatLine { .. } => (),
@@ -3173,6 +3174,83 @@ fn a_master_index_lasts_until_cleared_or_the_pet_leaves() {
     );
     assert!(s.apply_event(&master(0x0111, None)));
     assert!(s.entity_masters.is_empty());
+}
+
+#[test]
+fn retired_pet_index_does_not_transfer_ownership_to_a_new_entity() {
+    let mut s = SessionState::default();
+    let mut pet = make_test_entity(42, Some("Carbuncle"), EntityKind::Pet);
+    pet.act_index = 0x0111;
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: pet,
+        pos_present: true,
+    });
+    s.apply_event(&AgentEvent::OwnPetSynced {
+        targid: Some(0x0111),
+    });
+    s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0111,
+        master_act_index: Some(0x0400),
+    });
+    assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 42 }));
+    let mut replacement = make_test_entity(43, Some("Forest Hare"), EntityKind::Mob);
+    replacement.act_index = 0x0111;
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: replacement,
+        pos_present: true,
+    });
+    let snapshot = crate::wire_translate::state_to_snapshot(&s);
+    assert_eq!(snapshot.self_pet_targid, None);
+    assert!(snapshot.entity_masters.is_empty());
+    assert_eq!(snapshot.entities[0].id, 43);
+}
+
+#[test]
+fn explicit_pet_master_clear_retires_own_fallback_without_a_master_map_entry() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::OwnPetSynced {
+        targid: Some(0x0111),
+    });
+    let clear = AgentEvent::EntityMasterSet {
+        act_index: 0x0111,
+        master_act_index: None,
+    };
+    assert!(s.apply_event(&clear));
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&s).self_pet_targid,
+        None
+    );
+    assert!(!s.apply_event(&clear));
+}
+
+#[test]
+fn another_pet_retirement_preserves_own_pet_and_unrelated_masters() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::OwnPetSynced {
+        targid: Some(0x0111),
+    });
+    s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0111,
+        master_act_index: Some(0x0400),
+    });
+    let mut other = make_test_entity(42, Some("Forest Hare"), EntityKind::Pet);
+    other.act_index = 0x0112;
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: other,
+        pos_present: true,
+    });
+    s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0112,
+        master_act_index: Some(0x0401),
+    });
+    assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 42 }));
+    assert!(!s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0112,
+        master_act_index: None,
+    }));
+    assert_eq!(s.self_pet_targid, Some(0x0111));
+    assert_eq!(s.entity_masters.len(), 1);
+    assert_eq!(s.entity_masters[&0x0111], 0x0400);
 }
 
 /// After zoning, the pet returns only through a fresh owner sync.
@@ -5225,6 +5303,77 @@ fn initialized_npc_appearance_survives_partial_updates_and_wire_projection() {
         assert_eq!(
             crate::wire_translate::state_to_snapshot(&state).entities[0].look,
             Some(crate::wire_translate::look_to_wire(expected))
+        );
+    }
+}
+
+#[test]
+fn player_pet_update_replaces_only_that_players_relationship() {
+    let mut state = SessionState::default();
+    let update = |owner, pet| AgentEvent::EntityPetSet {
+        owner_act_index: owner,
+        pet_act_index: pet,
+    };
+    assert!(state.apply_event(&update(1026, Some(63))));
+    assert!(!state.apply_event(&update(1026, Some(63))));
+    assert!(state.apply_event(&update(1027, Some(64))));
+    assert!(state.apply_event(&update(1026, Some(1809))));
+    assert_eq!(state.entity_masters, std::collections::BTreeMap::from([(64, 1027), (1809, 1026)]));
+    assert!(state.apply_event(&update(1026, None)));
+    assert_eq!(state.entity_masters, std::collections::BTreeMap::from([(64, 1027)]));
+    assert!(!state.apply_event(&update(1026, None)));
+}
+
+#[test]
+fn removed_pet_owner_index_cannot_name_a_replacement_player() {
+    let mut state = SessionState::default();
+    let mut owner = make_test_entity(16, Some("Surveyfoun"), EntityKind::Pc);
+    owner.act_index = 1026;
+    state.apply_event(&AgentEvent::EntityUpserted {
+        entity: owner,
+        pos_present: true,
+    });
+    state.apply_event(&AgentEvent::EntityPetSet {
+        owner_act_index: 1026,
+        pet_act_index: Some(63),
+    });
+    state.apply_event(&AgentEvent::EntityPetSet {
+        owner_act_index: 1027,
+        pet_act_index: Some(64),
+    });
+    assert!(state.apply_event(&AgentEvent::EntityRemoved { id: 16 }));
+    let mut replacement = make_test_entity(17, Some("Replacement"), EntityKind::Pc);
+    replacement.act_index = 1026;
+    state.apply_event(&AgentEvent::EntityUpserted {
+        entity: replacement,
+        pos_present: true,
+    });
+    assert_eq!(state.entity_masters, std::collections::BTreeMap::from([(64, 1027)]));
+}
+
+#[test]
+fn player_pet_relationships_end_at_zone_and_disconnect_boundaries() {
+    for boundary in [
+        AgentEvent::ZoneChanged {
+            from: Some(100),
+            to: 230,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+        AgentEvent::Disconnected {
+            reason: "trial".into(),
+        },
+    ] {
+        let mut state = SessionState::default();
+        state.apply_event(&AgentEvent::EntityPetSet {
+            owner_act_index: 1026,
+            pet_act_index: Some(1809),
+        });
+        state.apply_event(&boundary);
+        assert!(
+            crate::wire_translate::state_to_snapshot(&state)
+                .entity_masters
+                .is_empty()
         );
     }
 }

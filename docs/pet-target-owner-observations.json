@@ -1,0 +1,165 @@
+{
+  "scope": "Selected own and other-player pet headers, styles, and ownership cleanup in the pinned November reference.",
+  "reference": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_dirty": "",
+    "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline",
+    "window": [
+      1280,
+      720
+    ]
+  },
+  "settings": {
+    "effective_match": true,
+    "fps": 30,
+    "texture_and_dat_overrides": "Empty private directories.",
+    "replacement_nameplates": false,
+    "nameplate_scale": 1,
+    "addons": "Baseline control adapters plus read-only packet observers for 0x00D,0x00E,0x067,0x068.",
+    "capture": "Internal backbuffer; successful readback serial19 advanced to20,1280x720."
+  },
+  "fixture": {
+    "character": "Surveyfour",
+    "character_id": 15,
+    "zone": 100,
+    "server": "Local xi-trial",
+    "starting_position": [
+      -432,
+      -50,
+      368
+    ],
+    "hare_position": [
+      -409,
+      -51,
+      373
+    ]
+  },
+  "observations": [
+    {
+      "scenario": "Own avatar",
+      "inputs": [
+        "!changejob SMN 99",
+        "/ma \"Carbuncle\" <me>",
+        "/target <pet>"
+      ],
+      "frame": "05-avatar-selected.png",
+      "result": "Target header shows Carbuncle, followed by (Surveyfour). The uncovered nameplate is pale blue."
+    },
+    {
+      "scenario": "Avatar release",
+      "inputs": [
+        "/pet \"Release\" <me>"
+      ],
+      "frame": "06-avatar-release.png",
+      "result": "Release logs success. During disappearance, the selected grey Carbuncle header remains without its owner line."
+    },
+    {
+      "scenario": "Own wyvern",
+      "inputs": [
+        "!changejob DRG 75",
+        "/ja \"Call Wyvern\" <me>",
+        "/target <pet>"
+      ],
+      "frame": "09-wyvern-selected.png",
+      "result": "Target header shows Wyvern, followed by (Surveyfour). The visible overhead text is pale blue."
+    },
+    {
+      "scenario": "Wyvern dismiss",
+      "inputs": [
+        "/ja \"Dismiss\" <me>"
+      ],
+      "frame": "11-wyvern-dismiss.png",
+      "result": "Dismiss logs success. The grey selected Wyvern header remains without its owner line. Received 0x068 clears the pet index."
+    },
+    {
+      "scenario": "Own charmed monster",
+      "inputs": [
+        "!changejob BST 75",
+        "Tab selects nearby Forest Hare",
+        "/ja \"Charm\" <t>"
+      ],
+      "frame": "15-charm.png",
+      "result": "Charm succeeds. The Forest Hare header adds (Surveyfour), and its uncovered yellow nameplate changes to pale blue."
+    },
+    {
+      "scenario": "Charmed monster leave",
+      "inputs": [
+        "/ja \"Leave\" <me>"
+      ],
+      "frame": "16-hare-leave.png",
+      "result": "Leave logs success. The retained Forest Hare target loses its owner line. Received 0x068 clears the pet index."
+    }
+  ],
+  "comparison_contract": {
+    "exact": [
+      "Pet name and parenthesized owner occupy two ordered lines.",
+      "A target without ownership has one name line.",
+      "Leave, Release and Dismiss remove the owner line."
+    ],
+    "tolerance": "Kuluu-owned scalable text and flex layout may differ in shape while retaining grouping, emphasis and rough proportion."
+  },
+  "limits": [
+    "The reference state.target adapter returned an invalid index; rendered selection identifies these headers.",
+    "Loaded-entity lists establish nearby identities separately from target selection.",
+    "No scorecard row is changed by these observations."
+  ],
+  "evidence_root": "artifacts/pet-owner-e2ce/ref1",
+  "frame_sha256": {
+    "05-avatar-selected.png": "802dc1c69dc007e7516178c2f1f83a2483636a26e8db2bfeadd8b2bdf11716ab",
+    "06-avatar-release.png": "a8264883fff1ded5b90e451060fb78eb4809d4a3a1bf7d0b9f9274083344fc65",
+    "09-wyvern-selected.png": "d4293319e183bf825ed9d59668c16752d1b5eb088e2bd5ba23c779ed7bac2939",
+    "11-wyvern-dismiss.png": "6bf74c800ce4dbea7249210d7806551069a8f15f48577df265a71119da840e55",
+    "14-hare-selected.png": "a71646018370d6782de81db22f505a04c0f10915e1c0cdf6f3d3605ef1d01a33",
+    "15-charm.png": "272fdfd24317bb3749c79029e8c764b04ae473c950e6fbc65303af751b44410e",
+    "16-hare-leave.png": "836c12d3938fbacdfae69ff70a42393d9ca15230ac34f2e547ed2140cd922dda"
+  },
+  "packet_log_sha256": "df72a742855cc59795e9a10df75135c5a80fa45a3ebd0c978e79555d2df19255",
+  "other_player": {
+    "observer": "Surveyfour",
+    "owner": "Surveyfoun",
+    "owner_character_id": 16,
+    "owner_act_index": 1026,
+    "evidence_root": "artifacts/pet-owner-e2ce/ref2",
+    "observations": [
+      {
+        "frame": "06-other-pet-selected.png",
+        "result": "Ordinary peer Charm changes selected ForestHare to a pale-blue pet and adds (Surveyfoun) below its name."
+      },
+      {
+        "frame": "07-other-pet-cleared.png",
+        "result": "Peer Leave returns the selected hare to yellow and removes the owner line."
+      }
+    ],
+    "wire_contract": {
+      "packet": "0x00D CHAR_PC",
+      "body_offset": 56,
+      "width": 2,
+      "encoding": "unsigned little-endian",
+      "scope": "Every non-despawn PC update with sufficient bytes, including position-only SendFlg1.",
+      "observed_values": [
+        {
+          "pet_index": 1809,
+          "getter": "PetTargetIndex=1809",
+          "field_hex": "1107",
+          "packet_log": "14-avatar-owner-move-packets.json"
+        },
+        {
+          "pet_index": 0,
+          "getter": "PetTargetIndex=0",
+          "field_hex": "0000",
+          "packet_log": "15-avatar-owner-clear-packets.json"
+        }
+      ],
+      "cleanup": "Zero clears this owner association. The pet flag can clear before the owner PC packet changes; a released monster shows no owner line.",
+      "limitations": "No ownership inferred from position-only NPC bytes. The reference target getter was invalid; rendered headers establish selected targets."
+    },
+    "npc_motion_contract": {
+      "packet_log": "09-other-charm-entity-packets.json",
+      "result": "After successful Charm, 0x00E General+position updates carry ownership. Following position-only updates zero those omitted flag bytes without ending pet ownership.",
+      "implementation": "Preserve known pet classification until a General update revokes ownership or the entity despawns."
+    }
+  },
+  "kuluu_acceptance": "docs/pet-target-owner-acceptance.json"
+}

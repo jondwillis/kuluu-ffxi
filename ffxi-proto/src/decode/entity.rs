@@ -86,6 +86,14 @@ impl PosHead {
         })
     }
 
+    /// The pet index in a non-despawn CHAR_PC packet, including position-only updates.
+    /// Zero clears ownership; a short packet supplies no update.
+    /// See `docs/pet-target-owner-observations.json` for the captured wire contract.
+    pub fn pc_pet_index(body: &[u8]) -> Option<u16> {
+        let bytes = body.get(0x38..0x3a)?;
+        Some(u16::from_le_bytes([bytes[0], bytes[1]]))
+    }
+
     // Head-look target = the targid the entity has selected, packed into Flags0
     // bits 17..31. Both 0x0D (char_update.cpp `Flags0.facetarget = m_TargID`) and
     // 0x0E (entity_update.cpp `ref<uint16>(0x1A) = m_TargID << 1`) write it here.
