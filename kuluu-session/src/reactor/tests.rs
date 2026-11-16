@@ -565,8 +565,8 @@ fn cancel_while_engaged_sends_attack_off_to_the_wire() {
         matches!(
             routing.forward,
             Some(AgentCommand::Action {
-                target_id: 99,
-                target_index: 7,
+                target_id: 1,
+                target_index: 1,
                 kind: ActionKind::AttackOff,
             })
         ),
@@ -592,13 +592,37 @@ fn cancel_after_target_removal_still_sends_attack_off() {
         assert!(matches!(
             routing.forward,
             Some(AgentCommand::Action {
-                target_id: 99,
-                target_index: 0,
+                target_id: 1,
+                target_index: 1,
                 kind: ActionKind::AttackOff,
             })
         ));
         assert!(r.tick().commands.is_empty());
     }
+}
+
+#[test]
+fn cancel_after_missing_target_tick_stops_the_authoritative_attack_stance() {
+    let mut r = reactor_with_mob_99();
+    r.handle_command(AgentCommand::Engage { target_id: 99 });
+    r.observe_event(&AgentEvent::SelfServerStatus {
+        status: ffxi_proto::decode::animation::ATTACK,
+        mount_id: 0,
+    });
+    r.observe_event(&AgentEvent::EntityRemoved { id: 99 });
+    r.tick();
+    assert!(matches!(r.current_goal(), Goal::Idle));
+
+    let routing = r.handle_command(AgentCommand::Cancel);
+    assert!(matches!(
+        routing.forward,
+        Some(AgentCommand::Action {
+            target_id: 1,
+            target_index: 1,
+            kind: ActionKind::AttackOff,
+        })
+    ));
+    assert!(emits_idle_goal(&routing.derived_events));
 }
 
 #[test]

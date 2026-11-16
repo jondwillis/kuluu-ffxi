@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "scope": "Accepted engage cancellation and target death lifecycle.",
+  "reference": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_dirty": "",
+    "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline"
+  },
+  "settings": {
+    "path": "artifacts/phx5-e2ce/ref-party/effective-settings.json",
+    "effective_getters_match": true,
+    "font_texture_addon_provenance": "Launcher baseline disables enhancement textures and fonts. Built-in control remains active. A later read-only action observer records target identity."
+  },
+  "target_identity": {
+    "id": 17186822,
+    "index": 6,
+    "name": "Wild Rabbit",
+    "selection": "Supported target command uses index6, resolved through fresh loaded-entity publication. Rendered selection confirms the name.",
+    "limit": "The built-in target getter returns an invalid index. Its result is excluded."
+  },
+  "cases": [
+    {
+      "scenario": "Accepted engage at range, then /attack off",
+      "before": {
+        "status": 1,
+        "menu": "playermo",
+        "locked_tag": true,
+        "capture": {
+          "path": "artifacts/phx5-e2ce/ref-party/11-clear-engage.png",
+          "sha256": "8465a559846f62c49946aa5c1fec8778e7b6317471aaf5486cc493558f8ba937"
+        }
+      },
+      "after": {
+        "status": 0,
+        "battle_menu": false,
+        "locked_tag": false,
+        "target_panel": true,
+        "capture": {
+          "path": "artifacts/phx5-e2ce/ref-party/12-clear-disengage.png",
+          "sha256": "abfc7d1d7d2889e1bb5c50628dd3f92241fcd9bbda26d0bc3924d63ac29d2b6c"
+        }
+      },
+      "tolerance": "Exact state transitions and visible presence. Sub-frame timing remains unmeasured."
+    },
+    {
+      "scenario": "Solo kill with two ordinary melee hits",
+      "killer": 13,
+      "damage": [
+        24,
+        25
+      ],
+      "target_hp_percent_after": 0,
+      "after": {
+        "status": 0,
+        "battle_menu": false,
+        "locked_tag": false,
+        "target_panel": false,
+        "capture": {
+          "path": "artifacts/phx5-e2ce/ref-party/17-solo-outcome.png",
+          "sha256": "d6c61be12aec552329af47c3045c09d048fe310a1df8cc97e69281861094f3db"
+        }
+      },
+      "tolerance": "Exact target identity, defeat result, and visible cleanup. Sub-frame timing remains unmeasured."
+    },
+    {
+      "scenario": "Disengage wire subject",
+      "observer": "Read-only packet_out metadata through the existing control addon. No packet edits.",
+      "attack": {
+        "action_id": 2,
+        "target_id": 17186822,
+        "target_index": 6
+      },
+      "attack_off": {
+        "action_id": 4,
+        "target_id": 13,
+        "target_index": 1024
+      },
+      "interpretation": "Disengage addresses the player, independently of the selected enemy.",
+      "artifact": "artifacts/phx5-e2ce/ref-party/attack-wire-observation.json",
+      "sha256": "e5ccb5b526f586af44c055ffe179e171d2b23f97eac766ed44d8202487680fac"
+    }
+  ],
+  "unverified": [
+    "Party non-killer lifecycle awaits the paired Kuluu trial."
+  ]
+}

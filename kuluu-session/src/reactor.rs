@@ -706,16 +706,17 @@ impl Reactor {
                 }
             }
             AgentCommand::Cancel => {
-                // Local cancellation must also stop server auto-attacks, even when
-                // the target has already left the published entity list.
-                if let Goal::Engaged { target_id, .. } | Goal::Engaging { target_id, .. } =
-                    self.goal
-                {
+                // Disengage acts on the player, including after target removal
+                // has ended the local goal before the server's stance clears.
+                let disengage = matches!(self.goal, Goal::Engaged { .. } | Goal::Engaging { .. })
+                    || self.state.self_server_status == ffxi_proto::decode::animation::ATTACK;
+                self.goal = Goal::Idle;
+                if disengage {
+                    let target_id = self.state.char_id.unwrap_or(0);
                     let target_index = self
                         .entity_target_info(target_id)
                         .map(|(index, _, _)| index)
                         .unwrap_or(0);
-                    self.goal = Goal::Idle;
                     return CommandRouting::forward_with_goal(
                         AgentCommand::Action {
                             target_id,
@@ -725,7 +726,6 @@ impl Reactor {
                         snapshot_goal(&self.goal),
                     );
                 }
-                self.goal = Goal::Idle;
                 CommandRouting::absorbed_with_goal(snapshot_goal(&self.goal))
             }
             AgentCommand::BankWhenFull {
