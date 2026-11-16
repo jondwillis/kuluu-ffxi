@@ -1,6 +1,5 @@
 use super::*;
 use bevy::app::PluginGroupBuilder;
-use kuluu_render::combat_vitals_panel_gate::CombatVitalsPanelGatePlugin;
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageId, MenuProviderHovered, MenuProviders, MenuRoute,
     MenuRowAction, MenuRowSelection, MenuVerticalPolicy, ProviderMenuInputAvailable,
@@ -37,7 +36,6 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(kuluu_render::hud::combat_vitals_driver::CombatVitalsPulseDriverPlugin)
             .add(kuluu_render::byte_space_ui::ByteSpaceUiPlugin)
             .add(kuluu_render::original_numeric_art::OriginalNumericArtPlugin)
-            .add(CombatVitalsPanelGatePlugin)
             .add(kuluu_render::hud::combat_vitals_presentation::CombatVitalsPresentationPlugin)
             .add(
                 kuluu_render::hud::view_house::ViewHousePresentationPlugin::new(OnEnter(
@@ -1793,7 +1791,7 @@ pub(super) mod tests {
         use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
         use kuluu_render::hud::menu_navigation::MenuNavigationPlugin;
         for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
-            for omitted in 0..18 {
+            for omitted in 0..17 {
                 let mut app = App::new();
                 app.add_plugins((StatesPlugin, bevy::time::TimePlugin))
                     .init_state::<crate::view_native::AppPhase>()
@@ -1812,51 +1810,48 @@ pub(super) mod tests {
                     group = group.disable::<kuluu_render::byte_space_ui::ByteSpaceUiPlugin>();
                 }
                 if omitted == 4 {
-                    group = group.disable::<CombatVitalsPanelGatePlugin>();
-                }
-                if omitted == 5 {
                     group = group
                         .disable::<kuluu_render::original_numeric_art::OriginalNumericArtPlugin>();
                 }
-                if omitted == 6 {
+                if omitted == 5 {
                     group = group.disable::<kuluu_render::hud::combat_vitals_driver::CombatVitalsPulseDriverPlugin>();
                 }
-                if omitted == 7 {
+                if omitted == 6 {
                     group = group.disable::<kuluu_render::hud::combat_vitals_presentation::CombatVitalsPresentationPlugin>();
                 }
-                if omitted == 8 {
+                if omitted == 7 {
                     group =
                         group.disable::<kuluu_render::command_text::OriginalCommandTextPlugin>();
                 }
-                if omitted == 9 {
+                if omitted == 8 {
                     group =
                         group.disable::<kuluu_render::spell_catalog::OriginalSpellCatalogPlugin>();
                 }
-                if omitted == 10 {
+                if omitted == 9 {
                     group = group
                         .disable::<kuluu_render::catalogue_text::OriginalCatalogueTextPlugin>();
                 }
-                if omitted == 11 {
+                if omitted == 10 {
                     group = group
                         .disable::<kuluu_render::hud::catalogue_menu::CatalogueAppearancePlugin>();
                 }
-                if omitted == 12 {
+                if omitted == 11 {
                     group = group.disable::<kuluu_render::catalogue_art::CatalogueArtPlugin>();
                 }
-                if omitted == 13 {
+                if omitted == 12 {
                     group = group
                         .disable::<kuluu_render::catalogue_panel_gate::CataloguePanelGatePlugin>();
                 }
-                if omitted == 14 {
+                if omitted == 13 {
                     group = group.disable::<kuluu_render::hud::catalogue_menu::CatalogueOrdinaryTypographyPlugin>();
                 }
-                if omitted == 15 {
+                if omitted == 14 {
                     group = group.disable::<super::super::world_commands::WorldCommandsPlugin>();
                 }
-                if omitted == 16 {
+                if omitted == 15 {
                     group = group.disable::<kuluu_render::hud::world_commands::WorldCommandsPresentationPlugin>();
                 }
-                if omitted == 17 {
+                if omitted == 16 {
                     group =
                         group.disable::<super::super::chat_availability::ChatAvailabilityPlugin>();
                 }
@@ -1865,56 +1860,52 @@ pub(super) mod tests {
                     app.world()
                         .contains_resource::<super::super::chat_availability::SelfChatAvailability>(
                         ),
-                    omitted != 17
+                    omitted != 16
                 );
-                assert_eq!(app.world().contains_resource::<kuluu_render::hud::world_commands::WorldCommandsPresentationAvailable>(), omitted != 16);
+                assert_eq!(app.world().contains_resource::<kuluu_render::hud::world_commands::WorldCommandsPresentationAvailable>(), omitted != 15);
                 assert_eq!(
                     app.is_plugin_added::<super::super::world_commands::WorldCommandsPlugin>(),
-                    omitted != 15
+                    omitted != 14
                 );
-                assert_eq!(app.world().contains_resource::<kuluu_render::catalogue_art::CatalogueOrdinaryFaceSelection>(), omitted != 14);
-                assert_eq!(app.world().contains_resource::<kuluu_render::hud::catalogue_menu::CatalogueAppearance>(), omitted != 11);
+                assert_eq!(app.world().contains_resource::<kuluu_render::catalogue_art::CatalogueOrdinaryFaceSelection>(), omitted != 13);
+                assert_eq!(app.world().contains_resource::<kuluu_render::hud::catalogue_menu::CatalogueAppearance>(), omitted != 10);
                 assert_eq!(
                     app.world()
                         .contains_resource::<kuluu_render::catalogue_art::CatalogueArt>(),
-                    omitted != 12
+                    omitted != 11
                 );
-                assert_eq!(app.is_plugin_added::<kuluu_render::catalogue_panel_gate::CataloguePanelGatePlugin>(), omitted != 13);
+                assert_eq!(app.is_plugin_added::<kuluu_render::catalogue_panel_gate::CataloguePanelGatePlugin>(), omitted != 12);
                 assert!(!app.world().contains_resource::<kuluu_render::catalogue_panel_gate::CataloguePanelGateAvailable>());
                 assert_eq!(
                     app.world()
                         .contains_resource::<kuluu_render::catalogue_text::OriginalCatalogueText>(),
-                    omitted != 10
-                );
-                assert_eq!(
-                    app.world()
-                        .contains_resource::<kuluu_render::spell_catalog::OriginalSpellCatalog>(),
                     omitted != 9
                 );
                 assert_eq!(
                     app.world()
-                        .contains_resource::<kuluu_render::command_text::OriginalCommandText>(),
+                        .contains_resource::<kuluu_render::spell_catalog::OriginalSpellCatalog>(),
                     omitted != 8
                 );
                 assert_eq!(
-                    app.is_plugin_added::<kuluu_render::hud::combat_vitals_presentation::CombatVitalsPresentationPlugin>(),
+                    app.world()
+                        .contains_resource::<kuluu_render::command_text::OriginalCommandText>(),
                     omitted != 7
                 );
                 assert_eq!(
-                    app.world().contains_resource::<kuluu_render::hud::combat_vitals_driver::CombatVitalsPulseFrame>(),
+                    app.is_plugin_added::<kuluu_render::hud::combat_vitals_presentation::CombatVitalsPresentationPlugin>(),
                     omitted != 6
                 );
                 assert_eq!(
-                    app.world().contains_resource::<kuluu_render::original_numeric_art::OriginalNumericArt>(),
+                    app.world().contains_resource::<kuluu_render::hud::combat_vitals_driver::CombatVitalsPulseFrame>(),
                     omitted != 5
+                );
+                assert_eq!(
+                    app.world().contains_resource::<kuluu_render::original_numeric_art::OriginalNumericArt>(),
+                    omitted != 4
                 );
                 assert_eq!(
                     app.is_plugin_added::<kuluu_render::byte_space_ui::ByteSpaceUiPlugin>(),
                     omitted != 3
-                );
-                assert_eq!(
-                    app.is_plugin_added::<CombatVitalsPanelGatePlugin>(),
-                    omitted != 4
                 );
                 assert!(app
                     .is_plugin_added::<super::super::combat_vitals::CombatVitalsProjectionPlugin>(

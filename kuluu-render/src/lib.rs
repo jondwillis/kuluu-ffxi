@@ -15,7 +15,6 @@ pub mod atmosphere;
 pub mod audio;
 pub mod byte_space_ui;
 pub mod original_numeric_art;
-pub mod combat_vitals_panel_gate;
 pub mod camera;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod local_mount_view_visibility;
