@@ -92,6 +92,13 @@ enum RowPart {
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) struct MenuListSet;
 
+#[derive(Component, Clone, Copy, Default, PartialEq, Eq)]
+pub(super) enum AnswerLayout {
+    #[default]
+    Horizontal,
+    Stacked,
+}
+
 pub(super) struct MenuListPlugin;
 
 impl Plugin for MenuListPlugin {
@@ -110,12 +117,7 @@ impl Plugin for MenuListPlugin {
 
 /// The frame of a menu list, hidden until [`present`] shows it. The frame is
 /// one column wide at least, and a longer row widens it.
-pub(super) fn frame() -> (
-    MenuList,
-    Node,
-    BackgroundColor,
-    (BorderColor, PanelChrome),
-) {
+pub(super) fn frame() -> (MenuList, Node, BackgroundColor, (BorderColor, PanelChrome)) {
     let (mut node, fill, border) = menu_frame();
     node.display = Display::None;
     node.min_width = style::space::PANEL_WIDTH.val();
@@ -126,6 +128,20 @@ pub(super) fn frame() -> (
 /// Shows `want` in a list frame, or hides the frame. A hidden list keeps no
 /// cursor, so the shared pointer cannot stay on it.
 pub(super) fn present(node: &mut Node, list: &mut MenuList, want: Option<MenuList>) {
+    let width = if want.as_ref().is_some_and(|list| list.question.is_some()) {
+        style::space::PANEL_WIDTH.times(2.0).val()
+    } else {
+        style::space::PANEL_WIDTH.val()
+    };
+    present_with_min_width(node, list, want, width);
+}
+
+pub(super) fn present_with_min_width(
+    node: &mut Node,
+    list: &mut MenuList,
+    want: Option<MenuList>,
+    width: Val,
+) {
     set_display(
         node,
         if want.is_some() {
@@ -134,16 +150,10 @@ pub(super) fn present(node: &mut Node, list: &mut MenuList, want: Option<MenuLis
             Display::None
         },
     );
-    let want = want.unwrap_or_default();
-    // A question and its answers need more room than a list.
-    let width = if want.question.is_some() {
-        style::space::PANEL_WIDTH.times(2.0).val()
-    } else {
-        style::space::PANEL_WIDTH.val()
-    };
     if node.min_width != width {
         node.min_width = width;
     }
+    let want = want.unwrap_or_default();
     if *list != want {
         *list = want;
     }
@@ -284,8 +294,12 @@ fn set_text(text: &mut Text, want: &str) {
 #[allow(clippy::type_complexity)]
 fn draw_menu_lists(
     mut lists: Query<
-        (&MenuList, &mut Node, &Children),
-        (Changed<MenuList>, Without<MenuListSlot>, Without<RowPart>),
+        (&MenuList, &mut Node, &Children, Option<&AnswerLayout>),
+        (
+            Or<(Changed<MenuList>, Changed<AnswerLayout>)>,
+            Without<MenuListSlot>,
+            Without<RowPart>,
+        ),
     >,
     mut slots: Query<(&MenuListSlot, &mut Node, &Children), (Without<RowPart>, Without<MenuList>)>,
     mut cells: Query<
@@ -293,24 +307,32 @@ fn draw_menu_lists(
         (Without<MenuListSlot>, Without<RowPart>, Without<MenuList>),
     >,
     mut parts: Query<(&RowPart, &mut Node, &mut Text, &mut TextColor), Without<MenuList>>,
-    holders: Query<&Children, (Without<MenuCellCursor>, Without<MenuListSlot>, Without<RowPart>)>,
+    holders: Query<
+        &Children,
+        (
+            Without<MenuCellCursor>,
+            Without<MenuListSlot>,
+            Without<RowPart>,
+        ),
+    >,
 ) {
-    for (list, mut list_node, list_children) in &mut lists {
-        let (direction, wrap, justify, gap) = if list.question.is_some() {
-            (
-                FlexDirection::Row,
-                FlexWrap::Wrap,
-                JustifyContent::Center,
-                QUESTION_GAP.val(),
-            )
-        } else {
-            (
-                FlexDirection::Column,
-                FlexWrap::NoWrap,
-                JustifyContent::FlexStart,
-                Val::ZERO,
-            )
-        };
+    for (list, mut list_node, list_children, answer_layout) in &mut lists {
+        let (direction, wrap, justify, gap) =
+            if list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked) {
+                (
+                    FlexDirection::Row,
+                    FlexWrap::Wrap,
+                    JustifyContent::Center,
+                    QUESTION_GAP.val(),
+                )
+            } else {
+                (
+                    FlexDirection::Column,
+                    FlexWrap::NoWrap,
+                    JustifyContent::FlexStart,
+                    Val::ZERO,
+                )
+            };
         let have = (
             list_node.flex_direction,
             list_node.flex_wrap,
@@ -338,6 +360,15 @@ fn draw_menu_lists(
                 continue;
             };
             let slot = slot.0;
+            let row_width =
+                if list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked) {
+                    style::space::PANEL_WIDTH.times(0.65).val()
+                } else {
+                    Val::ZERO
+                };
+            if node.min_width != row_width {
+                node.min_width = row_width;
+            }
             let row = list.rows.get(slot);
             set_display(
                 &mut node,
@@ -370,8 +401,7 @@ fn draw_menu_lists(
                         .filter_map(|holder| holders.get(holder).ok())
                         .flat_map(|layers| layers.iter());
                     for label in labels {
-                        if let Ok((RowPart::Label, _, mut text, mut color)) = parts.get_mut(label)
-                        {
+                        if let Ok((RowPart::Label, _, mut text, mut color)) = parts.get_mut(label) {
                             set_text(&mut text, &row.label);
                             let want = label_color(list, slot, row);
                             if color.0 != want {
@@ -435,7 +465,11 @@ pub(super) mod probe {
             .get::<Children>(list)?
             .iter()
             .find(|child| matches!(world.get::<RowPart>(*child), Some(RowPart::Question)))
-            .filter(|child| world.get::<Node>(*child).is_some_and(|n| n.display != Display::None))
+            .filter(|child| {
+                world
+                    .get::<Node>(*child)
+                    .is_some_and(|n| n.display != Display::None)
+            })
             .map(|child| world.get::<Text>(child).expect("question text").0.clone())
     }
 
@@ -444,8 +478,11 @@ pub(super) mod probe {
         let part = |entity: Entity, want: fn(&RowPart) -> bool| {
             world.get::<RowPart>(entity).is_some_and(want)
         };
-        let displayed =
-            |entity: Entity| world.get::<Node>(entity).is_some_and(|n| n.display != Display::None);
+        let displayed = |entity: Entity| {
+            world
+                .get::<Node>(entity)
+                .is_some_and(|n| n.display != Display::None)
+        };
         let mut rows: Vec<Shown> = world
             .get::<Children>(list)
             .into_iter()
@@ -509,7 +546,10 @@ mod tests {
     }
 
     fn rows(labels: &[&str]) -> Vec<MenuListRow> {
-        labels.iter().map(|label| MenuListRow::new(*label)).collect()
+        labels
+            .iter()
+            .map(|label| MenuListRow::new(*label))
+            .collect()
     }
 
     /// The focus bar each visible row draws, by slot.
@@ -524,7 +564,11 @@ mod tests {
                     .iter()
                     .find(|child| world.get::<MenuCellCursor>(*child).is_some())
                     .expect("label cell");
-                !world.get::<BackgroundGradient>(cell).expect("cell fill").0.is_empty()
+                !world
+                    .get::<BackgroundGradient>(cell)
+                    .expect("cell fill")
+                    .0
+                    .is_empty()
             })
             .collect()
     }
@@ -534,7 +578,11 @@ mod tests {
         let mut disabled = MenuListRow::new("Bazaar");
         disabled.enabled = false;
         let mut list = MenuList {
-            rows: vec![MenuListRow::new("Missions"), disabled, MenuListRow::new("Macros")],
+            rows: vec![
+                MenuListRow::new("Missions"),
+                disabled,
+                MenuListRow::new("Macros"),
+            ],
             cursor: Some(0),
             focused: true,
             ..default()
@@ -557,7 +605,10 @@ mod tests {
         });
         let shown = shown(app.world(), list);
         assert_eq!(
-            shown.iter().map(|row| row.label.as_str()).collect::<Vec<_>>(),
+            shown
+                .iter()
+                .map(|row| row.label.as_str())
+                .collect::<Vec<_>>(),
             ["Status", "Equipment"]
         );
         assert_eq!(shown[0].color, theme::TEXT);
@@ -595,7 +646,10 @@ mod tests {
         let (app, list) = app(list);
         let shown = shown(app.world(), list);
         assert_eq!(shown[0].color, theme::MUTED);
-        assert!(shown[0].pointer, "the pointer still shows where the cursor is");
+        assert!(
+            shown[0].pointer,
+            "the pointer still shows where the cursor is"
+        );
         assert_eq!(shown[0].note.as_deref(), Some("not yet"));
         assert!(!shown[0].sideways);
         assert!(shown[1].sideways);
@@ -637,10 +691,27 @@ mod tests {
             cursor: Some(1),
             focused: true,
         });
-        assert_eq!(probe::question(app.world(), list).as_deref(), Some("Dismount?"));
+        assert_eq!(
+            probe::question(app.world(), list).as_deref(),
+            Some("Dismount?")
+        );
         let node = app.world().get::<Node>(list).expect("list node");
         assert_eq!(node.flex_direction, FlexDirection::Row);
         assert_eq!(node.flex_wrap, FlexWrap::Wrap);
+        app.world_mut()
+            .entity_mut(list)
+            .insert(AnswerLayout::Stacked);
+        app.update();
+        let node = app.world().get::<Node>(list).expect("list node");
+        assert_eq!(node.flex_direction, FlexDirection::Column);
+        app.world_mut()
+            .entity_mut(list)
+            .insert(AnswerLayout::Horizontal);
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(list).unwrap().flex_direction,
+            FlexDirection::Row
+        );
         app.world_mut()
             .get_mut::<MenuList>(list)
             .expect("list")
