@@ -11855,11 +11855,12 @@
   {
    "family": "config",
    "scenario": "Config > Log: Window 1 / Window 2 / Default routing lists (Chat, For Self, For Others, System) choose which log lines go to which window",
-   "status": "missing",
-   "bead": "kuluu-next-vxne.3",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/x1b.png, x2b.png, x3.png)",
+   "status": "different",
+   "bead": "kuluu-next-vxne.11",
+   "evidence": "Reference artifacts/vxne3-log-research (NOTES.md, frames2, frames3; pin 4cb22de, game 30261102_0, baseline, Shadecheck, Bibiki Bay, 2026-11-15/16); Kuluu artifacts/vxne3-kuluu (builds sha256 c686c8c9fdb328ea and 58f66419a91aaebf, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16) d1_c.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu has one log window and no routing lists; reference Window 2 Chat list shows 12 channel rows all ON."
+   "reason": "The lists exist and route chat lines by row; default routing matches (/say to Window 2, /echo and system lines to Window 1). Battle and system lines have no message class in Kuluu yet, so the For Self, For Others and System rows act as one switch for each window (Bead kuluu-next-vxne.11).",
+   "identity": "november"
   },
   {
    "family": "config",
@@ -11918,29 +11919,29 @@
   {
    "family": "config",
    "scenario": "Config > Windows > Window 1: Maximum/Minimum lines displayed and Window Width resize the chat log",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.3",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/w1.png, w2.png, w3.png, w5.png)",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Maximum 10 to 7 (3 Left steps) shows 7 rows; Window Width slider narrows the frame; Kuluu has no such settings (znz covers only the fixed row count)."
+   "evidence": "Reference artifacts/vxne3-log-research (NOTES.md, frames2, frames3; pin 4cb22de, game 30261102_0, baseline, Shadecheck, Bibiki Bay, 2026-11-15/16); Kuluu artifacts/vxne3-kuluu (builds sha256 c686c8c9fdb328ea and 58f66419a91aaebf, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16) a_sheet.png, b_sheet.png",
+   "reason": "A burst shows Maximum rows; Maximum 7 redraws the log at 7 rows; Window Width narrows the frame from a fixed left edge; Reactive OFF holds the rows while idle, as the reference does (re-trial 2026-11-16). Minimum lines and the Resize Time rates are covered by unit tests against the measured table, not by a Kuluu frame.",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Windows > Shared: Multi-window Vertical/Horizontal/OFF splits the log into two windows",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.3",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/mw3.png, mw4.png)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Vertical shows upper Window2 (chat) and lower Window1 (system); Kuluu has one window. Horizontal not observed."
+   "evidence": "Reference artifacts/vxne3-log-research (NOTES.md, frames2, frames3; pin 4cb22de, game 30261102_0, baseline, Shadecheck, Bibiki Bay, 2026-11-15/16); Kuluu artifacts/vxne3-kuluu (builds sha256 c686c8c9fdb328ea and 58f66419a91aaebf, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16) b_sheet.png, d1_c.png, g_sheet.png against frames2 vb1, h7",
+   "reason": "Vertical shows 'Window2' above 'Window1:Say' with /say in the upper and /echo in the lower frame; Horizontal puts Window 1 at the left and starts Window 2 at its right edge; OFF merges the lines; each switch redraws at once (re-trial 2026-11-16).",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Windows > Shared: Timestamp OFF / 00:00 / 00:00:00 field",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.3",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/x5.png, t1.png)",
-   "reason_class": "needs-fix",
-   "reason": "Field is on Windows > Shared (not Log); Kuluu has no Config field."
+   "evidence": "Reference artifacts/vxne3-log-research (NOTES.md, frames2, frames3; pin 4cb22de, game 30261102_0, baseline, Shadecheck, Bibiki Bay, 2026-11-15/16); Kuluu artifacts/vxne3-kuluu (builds sha256 c686c8c9fdb328ea and 58f66419a91aaebf, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16) d1_c.png",
+   "reason": "The field shares its state with /timestamp; 00:00 prefixes new lines '[04:10] ' on every line type and OFF removes the prefix for later lines (re-trial 2026-11-16).",
+   "identity": "november"
   },
   {
    "family": "config",
