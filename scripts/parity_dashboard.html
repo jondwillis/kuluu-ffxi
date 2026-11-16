@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuluu parity dashboard</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f4f3f0; --surface: #fcfcfb; --line: #e3e2dd; --track: #eceae5;
+  --text: #0b0b0b; --text-2: #52514e; --text-3: #7d7c77;
+  --matched: #0ca30c; --different: #fab219; --missing: #d03b3b; --unverified: #8a8984; --excluded: #c9c7c0;
+  --series-1: #2a78d6; --series-2: #eb6834; --accent: #2a78d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #121211; --surface: #1a1a19; --line: #32322f; --track: #2a2a28;
+    --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86;
+    --unverified: #8f8e86; --excluded: #4b4b47;
+    --series-1: #3987e5; --series-2: #d95926; --accent: #3987e5;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1280px; margin: 0 auto; padding: 24px 20px 80px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 4px; }
+.sub { color: var(--text-2); font-size: 13px; margin: 0 0 12px; }
+header .sub { margin-top: 4px; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-top: 16px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+.grid2 > section { margin-top: 16px; min-width: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.tile:hover, .tile.on { border-color: var(--accent); }
+.tile .n { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tile .l { color: var(--text-2); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.tile .d { color: var(--text-3); font-size: 12px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--text-2); font-size: 12px; margin: 6px 0 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.bar { display: flex; gap: 2px; height: 14px; }
+.bar i { display: block; height: 100%; min-width: 2px; border-radius: 2px; }
+.bar.big { height: 22px; }
+.frow { display: grid; grid-template-columns: 150px 1fr 64px; gap: 10px; align-items: center; padding: 3px 6px; border-radius: 6px; cursor: pointer; }
+.frow:hover, .frow.on { background: var(--track); }
+.frow .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frow .tot { text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.scroll { max-height: 520px; overflow: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: left; color: var(--text-2); font-weight: 600; position: sticky; top: 0; background: var(--surface); border-bottom: 1px solid var(--line); padding: 6px 8px; white-space: nowrap; }
+td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--track); }
+.pill { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; font-size: 12px; white-space: nowrap; color: var(--text-2); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.muted { color: var(--text-3); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; align-items: center; }
+select, input[type=search], button.plain { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+input[type=search] { flex: 1; min-width: 200px; }
+button.plain { cursor: pointer; }
+.meter { height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; min-width: 90px; }
+.meter i { display: block; height: 100%; background: var(--series-1); border-radius: 4px; }
+#tip { position: fixed; pointer-events: none; background: var(--text); color: var(--page); padding: 6px 9px; border-radius: 6px; font-size: 12px; white-space: pre-line; z-index: 10; display: none; max-width: 320px; }
+svg text { fill: var(--text-2); font-size: 11px; }
+details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
+details li { margin: 4px 0; color: var(--text-2); }
+.reason { color: var(--text-2); margin-top: 2px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Kuluu parity dashboard</h1>
+  <p class="sub" id="meta"></p>
+</header>
+
+<div class="tiles" id="tiles"></div>
+
+<section>
+  <h2>All scorecard rows</h2>
+  <p class="sub">One row per player-visible behaviour. The target is every row matched; a growing "different" count is survey progress, not regression.</p>
+  <div class="bar big" id="overall"></div>
+  <div class="legend" id="legend"></div>
+  <details><summary>Method and limits</summary><p class="sub" id="method"></p><ul id="limits"></ul></details>
+</section>
+
+<div class="grid2">
+  <section>
+    <h2>Rows by family</h2>
+    <p class="sub">Bar length is the row count. Select a family to filter the row table.</p>
+    <div class="scroll" id="families"></div>
+  </section>
+  <section>
+    <h2>Beads opened and closed</h2>
+    <p class="sub">Cumulative count by day.</p>
+    <div class="legend"><span><i class="sw" style="background:var(--series-1)"></i>Created</span><span><i class="sw" style="background:var(--series-2)"></i>Closed</span></div>
+    <div id="trend"></div>
+    <div class="legend" id="beadstats" style="margin-top:12px"></div>
+  </section>
+</div>
+
+<div class="grid2">
+  <section>
+    <h2>Epics and Bead trees</h2>
+    <p class="sub">Each top-level Bead with children. "Open rows" counts non-matched rows owned inside the tree. Select one to filter rows.</p>
+    <div class="scroll"><table id="epics"></table></div>
+  </section>
+  <section>
+    <h2>Beads that own the most open rows</h2>
+    <p class="sub">Closing one of these moves the most rows. Select one to filter rows.</p>
+    <div class="scroll"><table id="owners"></table></div>
+  </section>
+</div>
+
+<section id="rows-section">
+  <h2>Scorecard rows</h2>
+  <div class="filters">
+    <select id="f-status"></select>
+    <select id="f-family"></select>
+    <select id="f-reason"></select>
+    <select id="f-owner"></select>
+    <input type="search" id="f-q" placeholder="Search scenario, reason, Bead, evidence">
+    <button class="plain" id="f-clear">Clear</button>
+    <span class="muted" id="f-count"></span>
+  </div>
+  <div class="scroll" style="max-height:720px"><table id="rows"></table></div>
+  <p><button class="plain" id="more">Show more</button></p>
+</section>
+
+<section>
+  <h2>Census gaps</h2>
+  <p class="sub">Behaviours from the feature census. "Open" gaps have no scorecard row yet.</p>
+  <div class="filters">
+    <select id="g-state"></select>
+    <select id="g-family"></select>
+    <span class="muted" id="g-count"></span>
+  </div>
+  <div class="scroll"><table id="gaps"></table></div>
+</section>
+</main>
+<div id="tip"></div>
+
+<script>
+const DATA = /*DATA*/null;
+const STATUSES = ['matched', 'different', 'missing', 'unverified', 'excluded'];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const count = (items, key) => items.reduce((m, x) => { const k = key(x); m[k] = (m[k] || 0) + 1; return m; }, {});
+const sw = (s) => `<i class="sw" style="background:var(--${s})"></i>`;
+
+const beads = new Map(DATA.beads.map((b) => [b.id, b]));
+const parentOf = (id) => {
+  const b = beads.get(id);
+  if (b && b.parent) return b.parent;
+  const dot = id.lastIndexOf('.');
+  return dot > 0 && beads.has(id.slice(0, dot)) ? id.slice(0, dot) : null;
+};
+const rootOf = (id) => { let cur = id, seen = 0; for (let p; (p = parentOf(cur)) && seen++ < 20;) cur = p; return cur; };
+const rows = DATA.rows.map((r) => {
+  const bead = r.bead ? beads.get(r.bead) : null;
+  return { ...r, beadStatus: bead ? bead.status : (r.bead ? 'unknown' : ''), root: r.bead ? rootOf(r.bead) : '' };
+});
+const isOpenRow = (r) => r.status !== 'matched' && r.status !== 'excluded';
+const staleOwner = (r) => isOpenRow(r) && (r.beadStatus === 'closed' || r.beadStatus === 'unknown');
+
+const filter = { status: '', family: '', reason: '', owner: '', q: '', bead: '', root: '' };
+let shown = 150;
+
+// Tooltip shared by every mark.
+const tip = $('tip');
+document.addEventListener('mousemove', (e) => {
+  const t = e.target.closest('[data-tip]');
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.textContent = t.dataset.tip;
+  tip.style.display = 'block';
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(e.clientX + 12, innerWidth - w - 8) + 'px';
+  tip.style.top = (e.clientY + 16 + h > innerHeight ? e.clientY - h - 8 : e.clientY + 16) + 'px';
+});
+
+function stacked(counts, total, label) {
+  return STATUSES.filter((s) => counts[s]).map((s) =>
+    `<i style="flex:${counts[s]} 0 0;background:var(--${s})" data-tip="${esc(label)}\n${s}: ${counts[s]} of ${total}"></i>`).join('');
+}
+
+function renderHeader() {
+  const ids = Object.entries(DATA.identities).map(([k, v]) => `${k}: ${typeof v === 'string' ? v : Object.values(v).join(' / ')}`).join(' · ');
+  $('meta').textContent = `Generated ${DATA.generated.replace('T', ' ')} at commit ${DATA.commit}. Evidence identities — ${ids}`;
+  $('method').textContent = DATA.method;
+  $('limits').innerHTML = DATA.limits.map((l) => `<li>${esc(l)}</li>`).join('');
+  const c = count(rows, (r) => r.status);
+  const openGaps = DATA.gaps.filter((g) => g.state === 'open').length;
+  const stale = rows.filter(staleOwner).length;
+  const tiles = [
+    ['matched', c.matched || 0, 'Matched', 'within 0.9 in a paired trial'],
+    ['different', c.different || 0, 'Different', 'present, behaves differently'],
+    ['missing', c.missing || 0, 'Missing', 'absent in Kuluu'],
+    ['unverified', c.unverified || 0, 'Unverified', 'no paired trial yet'],
+    ['excluded', c.excluded || 0, 'Excluded', 'out of scope'],
+  ].map(([s, n, l, d]) => `<button class="tile" data-status="${s}"><div class="l">${sw(s)}${l}</div><div class="n">${n}</div><div class="d">${d}</div></button>`);
+  tiles.push(`<button class="tile" data-jump="gaps"><div class="l">Uncharted gaps</div><div class="n">${openGaps}</div><div class="d">census behaviours with no row</div></button>`);
+  tiles.push(`<button class="tile" data-owner="stale"><div class="l">Stale owners</div><div class="n">${stale}</div><div class="d">open rows on a closed Bead</div></button>`);
+  $('tiles').innerHTML = tiles.join('');
+  $('overall').innerHTML = stacked(c, rows.length, 'All rows');
+  $('legend').innerHTML = STATUSES.map((s) => `<span>${sw(s)}${s} ${c[s] || 0}</span>`).join('');
+  const bs = count(DATA.beads, (b) => b.status);
+  $('beadstats').innerHTML = Object.entries(bs).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="pill">${esc(k)} ${v}</span>`).join('');
+}
+
+function renderFamilies() {
+  const fam = {};
+  for (const r of rows) (fam[r.family] ||= { total: 0 })[r.status] = (fam[r.family][r.status] || 0) + 1, fam[r.family].total++;
+  const list = Object.entries(fam).sort((a, b) => b[1].total - a[1].total);
+  const max = list[0][1].total;
+  $('families').innerHTML = list.map(([name, c]) =>
+    `<div class="frow${filter.family === name ? ' on' : ''}" data-family="${esc(name)}">
+      <span class="name">${esc(name)}</span>
+      <span class="bar" style="width:${Math.max(2, (c.total / max) * 100)}%">${stacked(c, c.total, name)}</span>
+      <span class="tot">${c.matched || 0}/${c.total}</span></div>`).join('');
+}
+
+function renderTrend() {
+  const day = (s) => s && s.slice(0, 10);
+  const created = count(DATA.beads.filter((b) => b.created_at), (b) => day(b.created_at));
+  const closed = count(DATA.beads.filter((b) => b.closed_at), (b) => day(b.closed_at));
+  const days = [...new Set([...Object.keys(created), ...Object.keys(closed)])].sort();
+  if (days.length < 2) { $('trend').textContent = 'Not enough history.'; return; }
+  const first = new Date(days[0]), last = new Date(days[days.length - 1]);
+  const pts = [];
+  let a = 0, b = 0;
+  for (let d = new Date(first); d <= last; d.setUTCDate(d.getUTCDate() + 1)) {
+    const k = d.toISOString().slice(0, 10);
+    a += created[k] || 0; b += closed[k] || 0;
+    pts.push({ k, a, b });
+  }
+  const W = 560, H = 240, L = 40, R = 56, T = 10, B = 24, max = a;
+  const x = (i) => L + (i / (pts.length - 1)) * (W - L - R);
+  const y = (v) => T + (1 - v / max) * (H - T - B);
+  const path = (f) => pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(f(p)).toFixed(1)}`).join('');
+  const step = [50, 100, 250, 500, 1000, 2500].find((s) => max / s <= 6) || 5000;
+  const ticks = Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
+  const end = pts[pts.length - 1];
+  $('trend').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Cumulative Beads created and closed">
+    ${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join('')}
+    <text x="${L}" y="${H - 6}">${pts[0].k}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${end.k}</text>
+    <path d="${path((p) => p.a)}" fill="none" stroke="var(--series-1)" stroke-width="2"/>
+    <path d="${path((p) => p.b)}" fill="none" stroke="var(--series-2)" stroke-width="2"/>
+    <text x="${W - R + 6}" y="${y(end.a) + 4}">${end.a}</text><text x="${W - R + 6}" y="${y(end.b) + 4}">${end.b}</text>
+    <line id="xh" y1="${T}" y2="${H - B}" stroke="var(--text-3)" stroke-dasharray="3 3" visibility="hidden"/>
+    <rect id="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg>`;
+  const svg = $('trend').querySelector('svg'), hit = svg.querySelector('#hit'), xh = svg.querySelector('#xh');
+  hit.addEventListener('mousemove', (e) => {
+    const box = hit.getBoundingClientRect();
+    const i = Math.max(0, Math.min(pts.length - 1, Math.round(((e.clientX - box.left) / box.width) * (pts.length - 1))));
+    const p = pts[i];
+    xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('visibility', 'visible');
+    hit.dataset.tip = `${p.k}\nCreated: ${p.a}\nClosed: ${p.b}\nOpen: ${p.a - p.b}`;
+  });
+  hit.addEventListener('mouseleave', () => xh.setAttribute('visibility', 'hidden'));
+}
+
+function renderEpics() {
+  const trees = {};
+  for (const b of DATA.beads) {
+    const root = rootOf(b.id);
+    const t = (trees[root] ||= { total: 0, closed: 0, rows: 0, matched: 0 });
+    if (b.id !== root) { t.total++; if (b.status === 'closed') t.closed++; }
+  }
+  for (const r of rows) if (r.root && trees[r.root]) { if (isOpenRow(r)) trees[r.root].rows++; else if (r.status === 'matched') trees[r.root].matched++; }
+  const list = Object.entries(trees).filter(([, t]) => t.total > 0).sort((a, b) => b[1].rows - a[1].rows || b[1].total - a[1].total);
+  $('epics').innerHTML = `<tr><th>Bead tree</th><th>Children closed</th><th class="num">Open rows</th><th class="num">Matched</th></tr>` +
+    list.map(([id, t]) => {
+      const b = beads.get(id) || {};
+      return `<tr class="click" data-root="${esc(id)}"><td><div>${esc(b.title || id)}</div><span class="mono muted">${esc(id)} · ${esc(b.issue_type || '')} · ${esc(b.status || '')}</span></td>
+        <td><div class="meter" data-tip="${t.closed} of ${t.total} child Beads closed"><i style="width:${(t.closed / t.total) * 100}%"></i></div><span class="muted">${t.closed}/${t.total}</span></td>
+        <td class="num">${t.rows}</td><td class="num">${t.matched}</td></tr>`;
+    }).join('');
+}
+
+function renderOwners() {
+  const own = {};
+  for (const r of rows) if (r.bead && isOpenRow(r)) (own[r.bead] ||= {})[r.status] = (own[r.bead][r.status] || 0) + 1;
+  const list = Object.entries(own).map(([id, c]) => [id, c, Object.values(c).reduce((a, b) => a + b, 0)]).sort((a, b) => b[2] - a[2]).slice(0, 40);
+  const max = list.length ? list[0][2] : 1;
+  $('owners').innerHTML = `<tr><th>Bead</th><th>Open rows</th><th class="num"></th></tr>` + list.map(([id, c, n]) => {
+    const b = beads.get(id) || {};
+    return `<tr class="click" data-bead="${esc(id)}"><td><div>${esc(b.title || '(unknown Bead)')}</div><span class="mono muted">${esc(id)} · P${b.priority ?? '?'} · ${esc(b.status || 'unknown')}</span></td>
+      <td style="width:38%"><span class="bar" style="width:${(n / max) * 100}%">${stacked(c, n, id)}</span></td><td class="num">${n}</td></tr>`;
+  }).join('');
+}
+
+function options(el, label, values, current) {
+  el.innerHTML = `<option value="">${label}</option>` + values.map((v) => `<option${v === current ? ' selected' : ''}>${esc(v)}</option>`).join('');
+}
+
+function matches(r) {
+  if (filter.status && r.status !== filter.status) return false;
+  if (filter.family && r.family !== filter.family) return false;
+  if (filter.reason && (r.reason_class || 'none') !== filter.reason) return false;
+  if (filter.owner === 'stale' && !staleOwner(r)) return false;
+  if (filter.owner && filter.owner !== 'stale' && r.beadStatus !== filter.owner) return false;
+  if (filter.bead && r.bead !== filter.bead) return false;
+  if (filter.root && r.root !== filter.root) return false;
+  if (filter.q) {
+    const hay = `${r.scenario} ${r.reason || ''} ${r.bead || ''} ${r.evidence || ''} ${r.family}`.toLowerCase();
+    if (!filter.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) return false;
+  }
+  return true;
+}
+
+function renderRows() {
+  options($('f-status'), 'Any status', STATUSES, filter.status);
+  options($('f-family'), 'Any family', [...new Set(rows.map((r) => r.family))].sort(), filter.family);
+  options($('f-reason'), 'Any reason class', ['needs-fix', 'intentional', 'undecided', 'none'], filter.reason);
+  options($('f-owner'), 'Any owner state', ['open', 'in_progress', 'blocked', 'deferred', 'closed', 'stale'], filter.owner);
+  const hit = rows.filter(matches);
+  const scope = [filter.bead && `Bead ${filter.bead}`, filter.root && `tree ${filter.root}`].filter(Boolean).join(', ');
+  $('f-count').textContent = `${hit.length} of ${rows.length} rows${scope ? ' in ' + scope : ''}`;
+  $('rows').innerHTML = `<tr><th>Status</th><th>Family</th><th>Scenario and reason</th><th>Owner Bead</th><th>Evidence</th></tr>` +
+    hit.slice(0, shown).map((r) => {
+      const b = r.bead ? beads.get(r.bead) : null;
+      return `<tr><td><span class="pill">${sw(r.status)}${r.status}</span>${r.reason_class ? `<div class="muted">${esc(r.reason_class)}</div>` : ''}</td>
+        <td>${esc(r.family)}</td>
+        <td>${esc(r.scenario)}${r.reason ? `<div class="reason">${esc(r.reason)}</div>` : ''}</td>
+        <td>${r.bead ? `<span class="mono" data-tip="${esc(b ? b.title : 'Bead not found')}">${esc(r.bead)}</span><div class="muted">${esc(r.beadStatus)}</div>` : ''}</td>
+        <td class="mono muted" style="max-width:220px;overflow-wrap:anywhere">${esc(r.evidence)}${r.identity ? `<div>${esc(r.identity)}</div>` : ''}</td></tr>`;
+    }).join('');
+  $('more').style.display = hit.length > shown ? '' : 'none';
+  $('more').textContent = `Show more (${hit.length - shown} hidden)`;
+  document.querySelectorAll('.tile').forEach((t) => t.classList.toggle('on',
+    Boolean((t.dataset.status && t.dataset.status === filter.status) || (t.dataset.owner && t.dataset.owner === filter.owner))));
+  document.querySelectorAll('.frow').forEach((f) => f.classList.toggle('on', f.dataset.family === filter.family));
+}
+
+const gfilter = { state: 'open', family: '' };
+function renderGaps() {
+  options($('g-state'), 'Any state', [...new Set(DATA.gaps.map((g) => g.state))].sort(), gfilter.state);
+  options($('g-family'), 'Any family', [...new Set(DATA.gaps.map((g) => g.family))].sort(), gfilter.family);
+  const hit = DATA.gaps.filter((g) => (!gfilter.state || g.state === gfilter.state) && (!gfilter.family || g.family === gfilter.family));
+  $('g-count').textContent = `${hit.length} of ${DATA.gaps.length} gaps`;
+  $('gaps').innerHTML = `<tr><th>Family</th><th>Behaviour</th><th>Reachability</th><th>Owner Bead</th><th class="num">P</th><th>State</th></tr>` +
+    hit.map((g) => `<tr><td>${esc(g.family)}</td><td>${esc(g.scenario)}<div class="reason mono">${esc(g.basis)}</div></td><td class="muted">${esc(g.reachability)}</td>
+      <td class="mono">${esc(g.owner_bead)}</td><td class="num">${esc(g.priority)}</td><td>${esc(g.state)}</td></tr>`).join('');
+}
+
+function apply(patch, scroll) {
+  Object.assign(filter, patch); shown = 150; renderRows();
+  if (scroll) $('rows-section').scrollIntoView({ behavior: 'smooth' });
+}
+const toggle = (key, value) => apply({ [key]: filter[key] === value ? '' : value }, key !== 'status' && key !== 'family');
+
+$('tiles').addEventListener('click', (e) => {
+  const t = e.target.closest('.tile'); if (!t) return;
+  if (t.dataset.jump) $('gaps').scrollIntoView({ behavior: 'smooth' });
+  else if (t.dataset.status) toggle('status', t.dataset.status);
+  else toggle('owner', t.dataset.owner);
+});
+$('families').addEventListener('click', (e) => { const f = e.target.closest('.frow'); if (f) toggle('family', f.dataset.family); });
+$('epics').addEventListener('click', (e) => { const r = e.target.closest('[data-root]'); if (r) apply({ root: r.dataset.root, bead: '' }, true); });
+$('owners').addEventListener('click', (e) => { const r = e.target.closest('[data-bead]'); if (r) apply({ bead: r.dataset.bead, root: '' }, true); });
+for (const [id, key] of [['f-status', 'status'], ['f-family', 'family'], ['f-reason', 'reason'], ['f-owner', 'owner']])
+  $(id).addEventListener('change', (e) => apply({ [key]: e.target.value }));
+$('f-q').addEventListener('input', (e) => apply({ q: e.target.value }));
+$('f-clear').addEventListener('click', () => { $('f-q').value = ''; apply({ status: '', family: '', reason: '', owner: '', q: '', bead: '', root: '' }); });
+$('more').addEventListener('click', () => { shown += 300; renderRows(); });
+$('g-state').addEventListener('change', (e) => { gfilter.state = e.target.value; renderGaps(); });
+$('g-family').addEventListener('change', (e) => { gfilter.family = e.target.value; renderGaps(); });
+
+renderHeader(); renderFamilies(); renderTrend(); renderEpics(); renderOwners(); renderRows(); renderGaps();
+</script>
+</body>
+</html>
