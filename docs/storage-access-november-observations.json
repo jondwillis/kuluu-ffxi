@@ -22,5 +22,15 @@
     "satchel": "Both clients focus the unavailable Mog Satchel row. Confirm leaves the selector open.",
     "limits": "This establishes visible behavior for the existing character, not the raw wide or legacy bounds, expansion-bit boundaries, positive Satchel, unavailable Safe 2, inside-house composition or lifecycle."
   },
-  "cleanup": "Both clients exited normally and the account was offline. Sampled character fields and inventory rows matched their prior state. The separate Surveyref trial restored one changed rotation field with an offline guard."
+  "cleanup": "Both clients exited normally and the account was offline. Sampled character fields and inventory rows matched their prior state. The separate Surveyref trial restored one changed rotation field with an offline guard. Positive Satchel and negative Safe2 accounts were offline after normal exit; sampled character and inventory rows were unchanged.",
+  "positive_satchel": {
+    "character": "Surveyfour, account 1012, same existing outside character in sequential clients.",
+    "observation": "Both clients focus Mog Satchel and open Satchel 0/50 with two panes. Right focuses inventory and shows item detail; Left returns to storage. Escape retains the Satchel selector row.",
+    "limit": "This does not establish the boundary capacity or packet predicate independently."
+  },
+  "negative_safe2": {
+    "character": "Shadecheck, account 1004, same existing outside character in sequential clients.",
+    "observation": "Both clients focus the unavailable Mog Safe 2 row. Confirmation leaves the selector open.",
+    "limit": "This one fixture does not establish upper-bit handling or inside-house behavior."
+  }
 }
