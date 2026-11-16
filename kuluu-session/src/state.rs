@@ -1562,6 +1562,10 @@ pub struct DeliveryBoxState {
     pub recipient: Option<String>,
     /// Outgoing: recipient name resolution state.
     pub recipient_status: RecipientStatus,
+    /// Outgoing: how many recipient checks the server has answered since the
+    /// box opened. A reader tells a new answer from the previous one by it;
+    /// the server can answer within one snapshot of the request.
+    pub recipient_checks: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -2717,6 +2721,7 @@ impl SessionState {
                             queued: 0,
                             recipient: None,
                             recipient_status: RecipientStatus::Unset,
+                            recipient_checks: 0,
                         };
                     }
                     DeliveryBoxUpdate::Closed => {
@@ -2738,6 +2743,7 @@ impl SessionState {
                         dbox.recipient_status = RecipientStatus::Pending;
                     }
                     DeliveryBoxUpdate::RecipientCheck { ok, same_account } => {
+                        dbox.recipient_checks = dbox.recipient_checks.wrapping_add(1);
                         if *ok {
                             dbox.recipient_status = RecipientStatus::Ok {
                                 same_account: *same_account,

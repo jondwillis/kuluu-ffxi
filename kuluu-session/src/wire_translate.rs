@@ -448,6 +448,7 @@ fn delivery_box_to_wire(d: &crate::state::DeliveryBoxState) -> Option<wire::Deli
             }
             crate::state::RecipientStatus::NoSuchChar => wire::RecipientStatus::NoSuchChar,
         },
+        recipient_checks: d.recipient_checks,
     })
 }
 

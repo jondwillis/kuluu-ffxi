@@ -194,6 +194,7 @@ pub(super) fn handle_delivery_key(
     let gil = delivery::current_gil(&scene_state.snapshot);
     let outgoing = d.box_no == WireBox::Outgoing;
     let recipient_ok = matches!(d.recipient_status, RecipientStatus::Ok { .. });
+    let recipient_checks = d.recipient_checks;
     screen.reclamp(inv.rows.len());
     let ctx = DeliveryCtx {
         box_no: d.box_no,
@@ -436,7 +437,7 @@ pub(super) fn handle_delivery_key(
         // the cursor to the field.
         DeliveryFocus::RecipientOk => match screen.recipient_draft.clone() {
             Some(name) => {
-                screen.begin_recipient_check(name.clone());
+                screen.begin_recipient_check(name.clone(), recipient_checks);
                 send(kuluu_session::state::DeliveryBoxOp::Query { recipient: name });
             }
             // Not observed: OK again after a confirmed check.
@@ -582,9 +583,10 @@ mod plugin_tests {
         ));
     }
 
-    /// OK moves the cursor to slot 1 and sends the Query. A refusal returns
-    /// it to the field only after this check's Pending, keeps the typed name,
-    /// and prints nothing. A confirmed name leaves the cursor on slot 1.
+    /// OK moves the cursor to slot 1 and sends the Query. The answer to that
+    /// Query moves it again, also when no Pending snapshot came between: a
+    /// refusal returns it to the field, keeps the typed name and prints
+    /// nothing. A confirmed name leaves the cursor on slot 1.
     #[test]
     fn the_recipient_check_result_moves_the_cursor() {
         use kuluu_render::hud::delivery::DeliveryFocus;
@@ -592,15 +594,16 @@ mod plugin_tests {
         let (mut app, mut rx) = app(true);
         open_outgoing_box(&mut app);
         let focus = |app: &App| app.world().resource::<DeliveryScreenState>().focus;
-        let publish = |app: &mut App, name: Option<&str>, status: RecipientStatus| {
+        let publish = |app: &mut App, name: Option<&str>, status: RecipientStatus, answers| {
             let mut scene = app.world_mut().resource_mut::<SceneState>();
             let d = scene.snapshot.delivery_box.as_mut().unwrap();
             d.recipient = name.map(str::to_string);
             d.recipient_status = status;
+            d.recipient_checks = answers;
             app.update();
         };
         let toasts = |app: &App| app.world().resource::<SceneState>().local_toasts.len();
-        publish(&mut app, None, RecipientStatus::NoSuchChar);
+        publish(&mut app, None, RecipientStatus::NoSuchChar, 1);
         press(&mut app, Key::Enter);
         press(&mut app, Key::Character("Bob".into()));
         press(&mut app, Key::Enter);
@@ -610,11 +613,10 @@ mod plugin_tests {
         assert_eq!(focus(&app), DeliveryFocus::Slot(0), "OK moves to slot 1");
         let before = toasts(&app);
 
-        // An earlier refusal does not count; this check's Pending then refusal do.
-        publish(&mut app, None, RecipientStatus::NoSuchChar);
+        // The earlier refusal does not count; the next answer does.
+        publish(&mut app, None, RecipientStatus::NoSuchChar, 1);
         assert_eq!(focus(&app), DeliveryFocus::Slot(0));
-        publish(&mut app, Some("Bob"), RecipientStatus::Pending);
-        publish(&mut app, None, RecipientStatus::NoSuchChar);
+        publish(&mut app, None, RecipientStatus::NoSuchChar, 2);
         assert_eq!(focus(&app), DeliveryFocus::Recipient);
         assert_eq!(toasts(&app), before, "a refusal prints no chat line");
         assert_eq!(
@@ -630,13 +632,14 @@ mod plugin_tests {
         press(&mut app, Key::ArrowDown);
         press(&mut app, Key::Enter);
         assert_eq!(drain(&mut rx).len(), 1);
-        publish(&mut app, Some("Bob"), RecipientStatus::Pending);
+        publish(&mut app, Some("Bob"), RecipientStatus::Pending, 2);
         publish(
             &mut app,
             Some("Bob"),
             RecipientStatus::Ok {
                 same_account: false,
             },
+            3,
         );
         assert_eq!(focus(&app), DeliveryFocus::Slot(0));
     }

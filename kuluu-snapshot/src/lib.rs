@@ -2084,6 +2084,11 @@ pub struct DeliveryBoxState {
     /// Outgoing: recipient name resolution state.
     #[serde(default)]
     pub recipient_status: RecipientStatus,
+    /// Outgoing: how many recipient checks the server has answered since the
+    /// box opened. It changes with every answer, also when two answers are
+    /// equal.
+    #[serde(default)]
+    pub recipient_checks: u32,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

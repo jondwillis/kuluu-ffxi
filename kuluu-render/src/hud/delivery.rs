@@ -176,8 +176,9 @@ pub struct DeliveryScreenState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RecipientCheck {
     pub name: String,
-    /// The session has published Pending for this name.
-    pub pending_seen: bool,
+    /// The session's answer count when the check began. The answer to this
+    /// check is the first one that changes it.
+    pub answers_before: u32,
 }
 
 impl DeliveryScreenState {
@@ -206,10 +207,10 @@ impl DeliveryScreenState {
 
     /// OK under the field: the cursor goes to slot 1 while the check runs.
     /// [`Self::follow_recipient_check`] returns it to the field on refusal.
-    pub fn begin_recipient_check(&mut self, name: String) {
+    pub fn begin_recipient_check(&mut self, name: String, answers_before: u32) {
         self.recipient_check = Some(RecipientCheck {
             name,
-            pending_seen: false,
+            answers_before,
         });
         self.focus = DeliveryFocus::Slot(0);
     }
@@ -249,25 +250,23 @@ impl DeliveryScreenState {
     /// The status can still hold an earlier result when the check starts, so
     /// a refusal counts only after this check's Pending was seen.
     pub fn follow_recipient_check(&mut self, d: &DeliveryBoxState) {
-        let Some(check) = self.recipient_check.as_mut() else {
+        let Some(check) = self.recipient_check.as_ref() else {
             return;
         };
-        let same_name = d
-            .recipient
-            .as_deref()
-            .is_some_and(|name| name.eq_ignore_ascii_case(&check.name));
+        if d.recipient_checks == check.answers_before {
+            return;
+        }
         match d.recipient_status {
-            RecipientStatus::Pending if same_name => check.pending_seen = true,
-            RecipientStatus::Ok { .. } if same_name => {
+            RecipientStatus::Ok { .. } => {
                 self.recipient_check = None;
                 self.recipient_draft = None;
                 self.focus = DeliveryFocus::Slot(0);
             }
-            RecipientStatus::NoSuchChar if check.pending_seen => {
+            RecipientStatus::NoSuchChar => {
                 self.recipient_check = None;
                 self.focus = DeliveryFocus::Recipient;
             }
-            _ => {}
+            RecipientStatus::Pending | RecipientStatus::Unset => {}
         }
     }
 
@@ -2261,7 +2260,7 @@ mod tests {
         let mut screen = DeliveryScreenState::default();
         screen.open(DeliveryBoxNo::Outgoing);
         screen.recipient_draft = Some(name.to_string());
-        screen.begin_recipient_check(name.to_string());
+        screen.begin_recipient_check(name.to_string(), 0);
         screen
     }
 
@@ -2284,7 +2283,16 @@ mod tests {
         assert_eq!(screen.focus, DeliveryFocus::Slot(0), "OK moves to slot 1");
 
         screen.follow_recipient_check(&pending);
-        let refused = status_of(None, RecipientStatus::NoSuchChar);
+        // The answer of an earlier check is still published: no move yet.
+        let stale = status_of(None, RecipientStatus::NoSuchChar);
+        screen.follow_recipient_check(&stale);
+        assert_eq!(screen.focus, DeliveryFocus::Slot(0));
+        // The server can answer before a Pending snapshot is seen.
+        let mut screen = named_check("Zzqxnobody");
+        let refused = DeliveryBoxState {
+            recipient_checks: 1,
+            ..stale
+        };
         screen.follow_recipient_check(&refused);
         assert_eq!(screen.focus, DeliveryFocus::Recipient);
         assert!(screen.recipient_check.is_none());
@@ -2304,6 +2312,10 @@ mod tests {
             },
         );
         screen.follow_recipient_check(&status_of(Some("Shadenative"), RecipientStatus::Pending));
+        let ok = DeliveryBoxState {
+            recipient_checks: 1,
+            ..ok
+        };
         screen.follow_recipient_check(&ok);
         assert_eq!(screen.focus, DeliveryFocus::Slot(0));
         assert_eq!(recipient_value_text(&ok, &screen), "Shadenative");
