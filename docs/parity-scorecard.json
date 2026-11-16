@@ -12482,12 +12482,11 @@
   {
    "family": "combat",
    "scenario": "/attackoff while engaged: stance, gauge and lock return",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.7",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/d5.png, artifacts/parity-survey-61fc/g2/pairs/d7b-nat.png",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/d5.png, artifacts/ptu47/b.png, artifacts/ptu47/e.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Stance and gauge return in both, but Kuluu keeps the Locked tag and orange Target frame after /attackoff."
+   "reason": "After /attackoff both return to the idle stance, hide the gauge and show a plain Target box with no Locked tag. Kuluu re-trial on commit 067346fc (Shadenative, West Ronfaure, Orcish Fodder) against the stored reference frames; the lock returns on re-engage."
   },
   {
    "family": "combat",
