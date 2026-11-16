@@ -7,6 +7,10 @@ use crate::config_store::ConfigStore;
 use crate::view_native::gamepad_input::PadKeyEvent;
 
 fn app() -> App {
+    app_on(ConfigPageId::Gameplay)
+}
+
+fn app_on(page: ConfigPageId) -> App {
     let mut app = App::new();
     app.add_message::<KeyboardInput>()
         .add_message::<PadKeyEvent>()
@@ -14,6 +18,7 @@ fn app() -> App {
         .add_message::<OptionSwitchSet>()
         .init_resource::<Bindings>()
         .init_resource::<ConfigPageCursors>()
+        .init_resource::<ListPageCursors>()
         .init_resource::<ConfigFieldValues>()
         .init_resource::<WorldKeyClaims>()
         .init_resource::<ClientOptions>()
@@ -29,11 +34,12 @@ fn app() -> App {
                 apply_config_edits,
                 sync_config_store,
                 publish_config_values,
+                apply_camera_axes,
             )
                 .chain(),
         );
     let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
-    stack.push(MenuKind::ConfigPage(ConfigPageId::Gameplay));
+    stack.push(MenuKind::ConfigPage(page));
     app.insert_resource(InputMode::Menu(stack));
     app
 }
@@ -72,7 +78,7 @@ fn press(app: &mut App, keys: &[Key]) {
 fn music(app: &App) -> u16 {
     app.world()
         .resource::<ConfigFieldValues>()
-        .get(ConfigKey::MusicVolume)
+        .get(ConfigKey::MUSIC_VOLUME)
 }
 
 #[test]
@@ -144,7 +150,7 @@ fn a_grabbed_music_slider_sets_the_music_gain_and_shows_it() {
     assert_eq!(
         app.world()
             .resource::<ConfigFieldValues>()
-            .get(ConfigKey::MusicVolume),
+            .get(ConfigKey::MUSIC_VOLUME),
         97
     );
 }
@@ -187,7 +193,7 @@ fn unowned_fields_are_kept_per_character_across_a_restart() {
         app.update();
         app.world()
             .resource::<ConfigFieldValues>()
-            .get(ConfigKey::InventorySort)
+            .get(ConfigKey::INVENTORY_SORT)
     };
     // Up wraps to Type, Up again to Sort; Enter applies ON.
     assert_eq!(run(&[Key::ArrowUp, Key::ArrowUp, Key::Enter]), 1);
@@ -208,6 +214,101 @@ fn stored_values_outside_a_field_are_dropped() {
     let saved = ConfigStore::new(&path).load_for(5).unwrap();
     assert_eq!(
         saved.into_iter().collect::<Vec<_>>(),
-        [(ConfigKey::GammaRed, 30)]
+        [(ConfigKey::GAMMA_RED, 30)]
     );
+}
+
+#[test]
+fn timer_display_off_goes_to_the_status_timer_switch() {
+    let mut app = app_on(ConfigPageId::Misc3);
+    // Weapon Effect, Style Lock, Area Display, Target Expressions, Party Icon
+    // Display, then Timer Display.
+    let mut keys = vec![Key::ArrowDown; 5];
+    keys.extend([Key::ArrowRight, Key::Enter]);
+    press(&mut app, &keys);
+    assert_eq!(
+        switch_sets(&mut app),
+        [OptionSwitchSet {
+            switch: Switch::StatusTimers,
+            value: false
+        }]
+    );
+}
+
+#[test]
+fn the_axis_rows_drive_the_camera_axes() {
+    let mut app = app_on(ConfigPageId::MouseCam);
+    app.update();
+    assert_eq!(
+        *app.world().resource::<CameraAxes>(),
+        CameraAxes::default(),
+        "the initial rows match a fresh character"
+    );
+    // Third-Person Y Axis: Normal.
+    let mut keys = vec![Key::ArrowDown; 3];
+    keys.push(Key::Enter);
+    press(&mut app, &keys);
+    app.update();
+    let axes = *app.world().resource::<CameraAxes>();
+    assert_eq!(axes.third_person_y, AxisSense::Normal);
+    assert_eq!(axes.third_person_x, AxisSense::Inverted);
+}
+
+fn list_app(page: ConfigPageId) -> App {
+    let mut app = app();
+    let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+    stack.push(MenuKind::ConfigPage(page));
+    app.insert_resource(InputMode::Menu(stack));
+    app
+}
+
+fn value(app: &App, key: ConfigKey) -> u16 {
+    app.world().resource::<ConfigFieldValues>().get(key)
+}
+
+#[test]
+fn a_list_page_cycles_a_row_and_escape_returns_to_the_category_row() {
+    let mut app = list_app(ConfigPageId::ChatFilters);
+    let say = ConfigKey::new("chat_filter_say");
+    press(&mut app, &[Key::Enter]);
+    assert_eq!(value(&app, say), 1);
+    press(&mut app, &[Key::Enter]);
+    assert_eq!(value(&app, say), 2, "Hold");
+    press(&mut app, &[Key::Enter]);
+    assert_eq!(value(&app, say), 0);
+    press(&mut app, &[Key::ArrowDown, Key::ArrowDown, Key::Escape]);
+    let mode = app.world().resource::<InputMode>();
+    let InputMode::Menu(stack) = mode else {
+        panic!("{mode:?}");
+    };
+    assert_eq!(stack.current().unwrap().kind, MenuKind::ConfigCategories);
+    let cursor = app
+        .world()
+        .resource::<ListPageCursors>()
+        .get(ConfigPageId::ChatFilters);
+    assert_eq!(cursor.row, 2, "the page keeps its cursor");
+}
+
+#[test]
+fn list_rows_are_kept_per_character_across_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("client-config.json");
+    let shaking = ConfigKey::new("effect_screen_shaking");
+    let run = |keys: &[Key]| {
+        let mut app = list_app(ConfigPageId::Effects);
+        app.insert_resource(ConfigStoreRes::new(Some(ConfigStore::new(&path))));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(21);
+        app.update();
+        press(&mut app, keys);
+        app.update();
+        value(&app, shaking)
+    };
+    let mut keys = vec![Key::ArrowDown; 20];
+    keys.push(Key::Enter);
+    assert_eq!(run(&keys), 1);
+    assert_eq!(run(&[]), 1, "the next session restores Screen shaking ON");
+    assert!(ConfigStore::new(&path).load_for(22).unwrap().is_empty());
 }

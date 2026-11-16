@@ -19,22 +19,46 @@
 //! - The help line follows the field, and on a choice row the option, under
 //!   the cursor.
 
+mod list;
+mod list_pages;
+mod list_presenter;
+mod pages;
 mod presenter;
 
 use std::collections::BTreeMap;
 
 use bevy::prelude::*;
 
+pub use list::{ListCursor, ListPage, ListPageCursors, ListRow, ListStates};
+pub use list_presenter::ListPagePresenterPlugin;
 pub use presenter::{ConfigPagePresenterPlugin, ConfigPagePresenterSet, ConfigPageText};
 
 /// A Config page that opens from a category row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum ConfigPageId {
     Gameplay,
+    Misc,
+    Misc2,
+    Misc3,
+    Misc4,
+    MouseCam,
+    Global,
+    ChatFilters,
+    Effects,
 }
 
 impl ConfigPageId {
-    pub const ALL: [Self; 1] = [Self::Gameplay];
+    pub const ALL: [Self; 9] = [
+        Self::Gameplay,
+        Self::Misc,
+        Self::Misc2,
+        Self::Misc3,
+        Self::Misc4,
+        Self::MouseCam,
+        Self::Global,
+        Self::ChatFilters,
+        Self::Effects,
+    ];
 
     /// The page a Config category row opens, if it has one.
     pub fn for_category(label: &str) -> Option<Self> {
@@ -45,79 +69,98 @@ impl ConfigPageId {
 
     pub fn page(self) -> &'static ConfigPage {
         match self {
-            Self::Gameplay => &GAMEPLAY,
+            Self::Gameplay => &pages::GAMEPLAY,
+            Self::Misc => &pages::MISC,
+            Self::Misc2 => &pages::MISC_2,
+            Self::Misc3 => &pages::MISC_3,
+            Self::Misc4 => &pages::MISC_4,
+            Self::MouseCam => &pages::MOUSE_CAM,
+            Self::Global => &pages::GLOBAL,
+            Self::ChatFilters => &list_pages::CHAT_FILTERS_PAGE,
+            Self::Effects => &list_pages::EFFECTS_PAGE,
+        }
+    }
+
+    /// The row list, for the pages that are lists rather than fields.
+    pub fn list(self) -> Option<&'static ListPage> {
+        match self {
+            Self::ChatFilters => Some(&list_pages::CHAT_FILTERS),
+            Self::Effects => Some(&list_pages::EFFECTS),
+            _ => None,
         }
     }
 }
 
-/// A setting that a Config field edits. The host binds each key to its owner.
+/// A setting that a Config field edits, by its name in a settings file.
+/// The host binds each key to its owner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum ConfigKey {
-    AutoTarget,
-    EffectsVolume,
-    MusicVolume,
-    GammaRed,
-    GammaGreen,
-    GammaBlue,
-    InventorySort,
-    InventorySortType,
-}
+pub struct ConfigKey(&'static str);
 
 impl ConfigKey {
-    pub const ALL: [Self; 8] = [
-        Self::AutoTarget,
-        Self::EffectsVolume,
-        Self::MusicVolume,
-        Self::GammaRed,
-        Self::GammaGreen,
-        Self::GammaBlue,
-        Self::InventorySort,
-        Self::InventorySortType,
-    ];
+    pub const AUTO_TARGET: Self = Self("auto_target");
+    pub const EFFECTS_VOLUME: Self = Self("effects_volume");
+    pub const MUSIC_VOLUME: Self = Self("music_volume");
+    pub const GAMMA_RED: Self = Self("gamma_red");
+    pub const GAMMA_GREEN: Self = Self("gamma_green");
+    pub const GAMMA_BLUE: Self = Self("gamma_blue");
+    pub const INVENTORY_SORT: Self = Self("inventory_sort");
+    pub const INVENTORY_SORT_TYPE: Self = Self("inventory_sort_type");
+
+    /// A key for page data. Each name must belong to one field.
+    pub const fn new(name: &'static str) -> Self {
+        Self(name)
+    }
 
     /// The key's name in a settings file.
     pub const fn name(self) -> &'static str {
-        match self {
-            Self::AutoTarget => "auto_target",
-            Self::EffectsVolume => "effects_volume",
-            Self::MusicVolume => "music_volume",
-            Self::GammaRed => "gamma_red",
-            Self::GammaGreen => "gamma_green",
-            Self::GammaBlue => "gamma_blue",
-            Self::InventorySort => "inventory_sort",
-            Self::InventorySortType => "inventory_sort_type",
-        }
+        self.0
+    }
+
+    /// Every key, in page and cursor order.
+    pub fn all() -> impl Iterator<Item = Self> {
+        all_fields().map(|field| field.key).chain(list::keys())
     }
 
     pub fn from_name(name: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|key| key.name() == name)
+        Self::all().find(|key| key.0 == name)
     }
 
     /// The field that edits this key.
     pub fn field(self) -> Option<&'static ConfigField> {
-        ConfigPageId::ALL
-            .into_iter()
-            .flat_map(|page| page.page().fields())
-            .find(|field| field.key == self)
+        all_fields().find(|field| field.key == self)
     }
 
     /// The value before any edit: the state the reference trial characters
     /// showed on their first visit.
     pub fn initial(self) -> u16 {
-        self.field().map_or(0, |field| field.control.initial())
+        match (self.field(), list::row_for(self)) {
+            (Some(field), _) => field.control.initial(),
+            (None, Some((_, row))) => row.initial,
+            (None, None) => 0,
+        }
     }
 
     /// Clamps a stored value to the values the field can hold.
     pub fn admit(self, value: u16) -> Option<u16> {
-        let field = self.field()?;
+        let Some(field) = self.field() else {
+            let (list, _) = list::row_for(self)?;
+            return list.states.admits(value).then_some(value);
+        };
         match field.control {
             ConfigControl::Choice { options, .. } => options
                 .iter()
                 .any(|option| option.value == value)
                 .then_some(value),
             ConfigControl::Slider(slider) => Some(value.min(slider.max)),
+            ConfigControl::Actions(_) => None,
         }
     }
+}
+
+fn all_fields() -> impl Iterator<Item = &'static ConfigField> {
+    ConfigPageId::ALL
+        .into_iter()
+        .flat_map(|page| page.page().fields())
 }
 
 /// An entry of the install's menu help table (`ffxi_dat::menu_text`
@@ -168,8 +211,11 @@ pub enum LabelPlacement {
     BesideHeading,
     /// On its own line in the control column.
     OwnLine,
-    /// At the control's left end instead of the slider's Min mark.
+    /// At the control's left end: in place of a slider's Min mark, or
+    /// before a choice row's options.
     AtControl,
+    /// The section heading is the label; no other line shows it.
+    Heading,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -182,12 +228,25 @@ pub struct ConfigField {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ConfigControl {
-    /// Options side by side.
+    /// Options side by side. Enter applies one; an underline marks it.
     Choice {
         options: &'static [ChoiceOption],
         initial: u16,
+        size: PillSize,
     },
     Slider(SliderSpec),
+    /// Buttons side by side that act on Enter and hold no value.
+    Actions(&'static [ChoiceOption]),
+}
+
+/// The width of a choice row's option pills.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PillSize {
+    Wide,
+    /// Short labels, such as the seven Auto-Disconnect times.
+    Narrow,
+    /// Round buttons with one character, such as Icon Type 1 and 2.
+    Dot,
 }
 
 impl ConfigControl {
@@ -195,6 +254,15 @@ impl ConfigControl {
         match self {
             Self::Choice { initial, .. } => initial,
             Self::Slider(slider) => slider.initial,
+            Self::Actions(_) => 0,
+        }
+    }
+
+    /// The options a Left or Right press moves between.
+    pub const fn options(self) -> Option<&'static [ChoiceOption]> {
+        match self {
+            Self::Choice { options, .. } | Self::Actions(options) => Some(options),
+            Self::Slider(_) => None,
         }
     }
 }
@@ -205,6 +273,17 @@ pub struct ChoiceOption {
     /// The value the key holds while this option is applied.
     pub value: u16,
     pub help: HelpEntry,
+    /// Drawn in grey. The cursor still rests on it and shows its help.
+    pub greyed: bool,
+}
+
+impl ChoiceOption {
+    pub const fn greyed(self) -> Self {
+        Self {
+            greyed: true,
+            ..self
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -226,142 +305,6 @@ pub enum LabelTint {
     Green,
     Blue,
 }
-
-/// One press steps a volume slider by about 1.9 px of a 192 px bar, so the
-/// range has about 100 levels.
-const VOLUME_LEVELS: u16 = 100;
-
-const ON_OFF_AUTO_TARGET: &[ChoiceOption] = &[
-    ChoiceOption {
-        label: "ON",
-        value: 1,
-        help: HelpEntry(155),
-    },
-    ChoiceOption {
-        label: "OFF",
-        value: 0,
-        help: HelpEntry(156),
-    },
-];
-
-const SORT: &[ChoiceOption] = &[
-    ChoiceOption {
-        label: "ON",
-        value: 1,
-        help: HelpEntry(671),
-    },
-    ChoiceOption {
-        label: "OFF",
-        value: 0,
-        help: HelpEntry(672),
-    },
-];
-
-const SORT_TYPE: &[ChoiceOption] = &[
-    ChoiceOption {
-        label: "Type 1",
-        value: 0,
-        help: HelpEntry(988),
-    },
-    ChoiceOption {
-        label: "Type 2",
-        value: 1,
-        help: HelpEntry(989),
-    },
-];
-
-const fn volume(key: ConfigKey, label: &'static str, help: u16) -> ConfigField {
-    ConfigField {
-        key,
-        label,
-        placement: LabelPlacement::OwnLine,
-        control: ConfigControl::Slider(SliderSpec {
-            max: VOLUME_LEVELS,
-            initial: VOLUME_LEVELS,
-            help: HelpEntry(help),
-            end_marks: true,
-            label_tint: None,
-        }),
-    }
-}
-
-/// Gamma sliders open at half fill; 50 presses empty the red one.
-const fn gamma(key: ConfigKey, label: &'static str, tint: LabelTint, help: u16) -> ConfigField {
-    ConfigField {
-        key,
-        label,
-        placement: LabelPlacement::AtControl,
-        control: ConfigControl::Slider(SliderSpec {
-            max: VOLUME_LEVELS,
-            initial: VOLUME_LEVELS / 2,
-            help: HelpEntry(help),
-            end_marks: false,
-            label_tint: Some(tint),
-        }),
-    }
-}
-
-/// The reference Gameplay page: rows, labels and option sets from
-/// docs/feature-census-october-config-controls.json.
-pub static GAMEPLAY: ConfigPage = ConfigPage {
-    category: "Gameplay",
-    title: "Game Settings",
-    sections: &[
-        ConfigSection {
-            heading: "Controls",
-            fields: &[ConfigField {
-                key: ConfigKey::AutoTarget,
-                label: "Auto-target during battle",
-                placement: LabelPlacement::AfterHeading,
-                control: ConfigControl::Choice {
-                    options: ON_OFF_AUTO_TARGET,
-                    initial: 1,
-                },
-            }],
-        },
-        ConfigSection {
-            heading: "Sound",
-            fields: &[
-                ConfigField {
-                    placement: LabelPlacement::BesideHeading,
-                    ..volume(ConfigKey::EffectsVolume, "Sound Effects Volume", 159)
-                },
-                volume(ConfigKey::MusicVolume, "Music Volume", 160),
-            ],
-        },
-        ConfigSection {
-            heading: "Gamma Adjustment",
-            fields: &[
-                gamma(ConfigKey::GammaRed, "R", LabelTint::Red, 162),
-                gamma(ConfigKey::GammaGreen, "G", LabelTint::Green, 163),
-                gamma(ConfigKey::GammaBlue, "B", LabelTint::Blue, 164),
-            ],
-        },
-        ConfigSection {
-            heading: "Inventory",
-            fields: &[
-                ConfigField {
-                    key: ConfigKey::InventorySort,
-                    label: "Sort",
-                    placement: LabelPlacement::OwnLine,
-                    control: ConfigControl::Choice {
-                        options: SORT,
-                        initial: 0,
-                    },
-                },
-                ConfigField {
-                    key: ConfigKey::InventorySortType,
-                    label: "Type",
-                    placement: LabelPlacement::OwnLine,
-                    control: ConfigControl::Choice {
-                        options: SORT_TYPE,
-                        initial: 0,
-                    },
-                },
-            ],
-        },
-    ],
-};
 
 /// The current value of every key, as the owners report it. The host writes
 /// it before the presenter runs; a key it does not report shows its initial
@@ -400,6 +343,8 @@ pub struct PageCursor {
 pub enum PageOutcome {
     Stay,
     Edit(ConfigFieldEdited),
+    /// Enter on an action button: the field's key and the button's value.
+    Action(ConfigFieldEdited),
     Close,
 }
 
@@ -476,7 +421,7 @@ impl PageCursor {
             PageKey::Up => self.move_to(page, (self.field + count - 1) % count),
             PageKey::Down => self.move_to(page, (self.field + 1) % count),
             PageKey::Left | PageKey::Right => {
-                if let ConfigControl::Choice { options, .. } = field.control {
+                if let Some(options) = field.control.options() {
                     let count = options.len().max(1);
                     self.option = if key == PageKey::Left {
                         (self.option + count - 1) % count
@@ -495,6 +440,14 @@ impl PageCursor {
                     }
                 }
                 ConfigControl::Slider(_) => self.grabbed = true,
+                ConfigControl::Actions(options) => {
+                    if let Some(option) = options.get(self.option) {
+                        return PageOutcome::Action(ConfigFieldEdited {
+                            key: field.key,
+                            value: option.value,
+                        });
+                    }
+                }
             },
             PageKey::Cancel => return PageOutcome::Close,
         }
@@ -505,9 +458,10 @@ impl PageCursor {
     /// to the new row. From a slider it lands on the first option, even
     /// where another option is applied.
     fn move_to(&mut self, page: &'static ConfigPage, field: usize) {
-        let options = |index: usize| match page.field(index).map(|f| f.control) {
-            Some(ConfigControl::Choice { options, .. }) => Some(options.len()),
-            _ => None,
+        let options = |index: usize| {
+            page.field(index)
+                .and_then(|f| f.control.options())
+                .map(<[_]>::len)
         };
         self.option = match (options(self.field), options(field)) {
             (Some(_), Some(count)) => self.option.min(count.saturating_sub(1)),
@@ -520,10 +474,13 @@ impl PageCursor {
     pub fn help(&self, page: &'static ConfigPage) -> Option<HelpEntry> {
         let field = page.field(self.field)?;
         match field.control {
-            ConfigControl::Choice { options, .. } => options
-                .get(self.option.min(options.len().saturating_sub(1)))
-                .map(|option| option.help),
             ConfigControl::Slider(slider) => Some(slider.help),
+            control => {
+                let options = control.options()?;
+                options
+                    .get(self.option.min(options.len().saturating_sub(1)))
+                    .map(|option| option.help)
+            }
         }
     }
 }
@@ -532,6 +489,11 @@ impl PageCursor {
 /// is open. The help bar shows it instead of the menu's own help.
 #[derive(Resource, Debug, Clone, Default, PartialEq, Eq)]
 pub struct ConfigPageHelp(pub Option<(String, String)>);
+
+/// The open page, from the menu stack, if it is a field page.
+pub fn open_field_page(mode: &crate::input_mode::InputMode) -> Option<ConfigPageId> {
+    open_page(mode).filter(|page| page.list().is_none())
+}
 
 /// The open page, from the menu stack.
 pub fn open_page(mode: &crate::input_mode::InputMode) -> Option<ConfigPageId> {
@@ -546,6 +508,7 @@ pub fn open_page(mode: &crate::input_mode::InputMode) -> Option<ConfigPageId> {
 
 #[cfg(test)]
 mod tests {
+    use super::pages::GAMEPLAY;
     use super::*;
 
     fn press(cursor: &mut PageCursor, values: &ConfigFieldValues, key: PageKey) -> PageOutcome {
@@ -577,12 +540,8 @@ mod tests {
 
     #[test]
     fn every_key_has_one_field() {
-        for key in ConfigKey::ALL {
-            let fields = ConfigPageId::ALL
-                .into_iter()
-                .flat_map(|page| page.page().fields())
-                .filter(|field| field.key == key)
-                .count();
+        for key in all_fields().map(|field| field.key) {
+            let fields = all_fields().filter(|field| field.key == key).count();
             assert_eq!(fields, 1, "{key:?}");
             assert_eq!(ConfigKey::from_name(key.name()), Some(key));
         }
@@ -624,7 +583,7 @@ mod tests {
         assert_eq!(
             press(&mut cursor, &values, PageKey::Confirm),
             PageOutcome::Edit(ConfigFieldEdited {
-                key: ConfigKey::AutoTarget,
+                key: ConfigKey::AUTO_TARGET,
                 value: 0
             })
         );
@@ -653,11 +612,11 @@ mod tests {
         assert_eq!(
             edit,
             PageOutcome::Edit(ConfigFieldEdited {
-                key: ConfigKey::MusicVolume,
+                key: ConfigKey::MUSIC_VOLUME,
                 value: 99
             })
         );
-        values.set(ConfigKey::MusicVolume, 0);
+        values.set(ConfigKey::MUSIC_VOLUME, 0);
         assert_eq!(
             press(&mut cursor, &values, PageKey::Left),
             PageOutcome::Stay
@@ -690,10 +649,87 @@ mod tests {
 
     #[test]
     fn stored_values_are_admitted_only_when_the_field_can_hold_them() {
-        assert_eq!(ConfigKey::InventorySortType.admit(1), Some(1));
-        assert_eq!(ConfigKey::InventorySortType.admit(7), None);
-        assert_eq!(ConfigKey::GammaRed.admit(500), Some(100));
-        assert_eq!(ConfigKey::GammaRed.initial(), 50);
-        assert_eq!(ConfigKey::AutoTarget.initial(), 1);
+        assert_eq!(ConfigKey::INVENTORY_SORT_TYPE.admit(1), Some(1));
+        assert_eq!(ConfigKey::INVENTORY_SORT_TYPE.admit(7), None);
+        assert_eq!(ConfigKey::GAMMA_RED.admit(500), Some(100));
+        assert_eq!(ConfigKey::GAMMA_RED.initial(), 50);
+        assert_eq!(ConfigKey::AUTO_TARGET.initial(), 1);
+    }
+
+    fn labels(page: ConfigPageId) -> Vec<&'static str> {
+        page.page().fields().map(|f| f.label).collect()
+    }
+
+    #[test]
+    fn the_misc_and_camera_pages_list_the_reference_rows() {
+        assert_eq!(
+            labels(ConfigPageId::Misc2),
+            [
+                "Clipping Plane",
+                "Footstep Effects",
+                "Animation Frame Rate",
+                "Keyboard Size",
+                "Background Aspect Ratio",
+                "Key Assignment",
+                "Macro Palette Size",
+                "Macro Palette Position",
+            ]
+        );
+        assert_eq!(
+            labels(ConfigPageId::MouseCam),
+            [
+                "Mouse Control",
+                "Screen Edge Panning",
+                "Camera View",
+                "Y Axis",
+                "X Axis",
+                "Y Axis",
+                "X Axis",
+            ]
+        );
+        for (category, page) in [
+            ("Misc.", ConfigPageId::Misc),
+            ("Misc. 3", ConfigPageId::Misc3),
+            ("Misc. 4", ConfigPageId::Misc4),
+            ("Mouse/Cam.", ConfigPageId::MouseCam),
+            ("Global", ConfigPageId::Global),
+        ] {
+            assert_eq!(ConfigPageId::for_category(category), Some(page));
+        }
+        assert_eq!(ConfigPageId::MouseCam.page().title, "Mouse/Camera");
+    }
+
+    #[test]
+    fn an_action_button_acts_and_holds_no_value() {
+        let values = ConfigFieldValues::default();
+        let page = ConfigPageId::Misc2.page();
+        let mut cursor = PageCursor {
+            field: 5,
+            ..default()
+        };
+        cursor.press(page, &values, PageKey::Right);
+        assert_eq!(
+            cursor.press(page, &values, PageKey::Confirm),
+            PageOutcome::Action(ConfigFieldEdited {
+                key: ConfigKey::new("key_assignment"),
+                value: 1
+            })
+        );
+        assert_eq!(cursor.help(page), Some(HelpEntry(152)));
+        assert_eq!(ConfigKey::new("key_assignment").admit(0), None);
+        // Down from Default (third) to the two-option row clamps to Compact.
+        cursor.press(page, &values, PageKey::Right);
+        cursor.press(page, &values, PageKey::Down);
+        assert_eq!((cursor.field, cursor.option), (6, 1));
+    }
+
+    #[test]
+    fn a_greyed_option_takes_the_cursor_and_shows_its_help() {
+        let values = ConfigFieldValues::default();
+        let page = ConfigPageId::Misc4.page();
+        let mut cursor = PageCursor::default();
+        cursor.press(page, &values, PageKey::Left);
+        assert_eq!(cursor.option, 2, "Left wraps to the greyed Compact");
+        assert_eq!(cursor.help(page), Some(HelpEntry(148)));
     }
 }
