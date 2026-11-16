@@ -46,6 +46,8 @@ const PAGE_MIN_HEIGHT: Length = Length::points(248.0);
 const NARROW_PILL_WIDTH: Length = Length::points(28.0);
 const NARROW_PILL_GAP: Length = Length::points(8.0);
 const DOT_SIZE: Length = Length::points(13.0);
+/// Eight dots fit the window width (Windows > Shared, Window Type).
+const DOT_GAP: Length = Length::points(19.0);
 const PILL_HEIGHT: Length = Length::points(13.0);
 const PILL_GAP: Length = Length::points(28.0);
 const UNDERLINE_HEIGHT: Length = Length::points(2.0);
@@ -376,7 +378,7 @@ fn spawn_pills(
         PillSize::Wide if options.len() >= 3 => (ROW3_PILL_WIDTH, PILL_HEIGHT, ROW3_PILL_GAP),
         PillSize::Wide => (PILL_WIDTH, PILL_HEIGHT, PILL_GAP),
         PillSize::Narrow => (NARROW_PILL_WIDTH, PILL_HEIGHT, NARROW_PILL_GAP),
-        PillSize::Dot => (DOT_SIZE, DOT_SIZE, PILL_GAP),
+        PillSize::Dot => (DOT_SIZE, DOT_SIZE, DOT_GAP),
     };
     let at_control = field.placement == LabelPlacement::AtControl;
     let mut outer = control_row();
