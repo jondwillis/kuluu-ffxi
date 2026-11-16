@@ -50,6 +50,7 @@ const fn volume(key: ConfigKey, label: &'static str, help: u16) -> ConfigField {
             help: HelpEntry(help),
             end_marks: true,
             label_tint: None,
+            value_text: false,
         }),
     }
 }
@@ -66,6 +67,7 @@ const fn gamma(key: ConfigKey, label: &'static str, tint: LabelTint, help: u16) 
             help: HelpEntry(help),
             end_marks: false,
             label_tint: Some(tint),
+            value_text: false,
         }),
     }
 }

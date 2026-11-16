@@ -272,7 +272,10 @@ fn update_menu_pointer(
     if ready.0 != !pointers.is_empty() {
         ready.0 = !pointers.is_empty();
     }
-    if pointers.is_empty() {
+    // A pointer goes with its anchor when a window rebuilds its cells, so
+    // a missing kind spawns again when a cell asks for it.
+    let missing = |side: bool| !pointers.iter().any(|(_, kind, _, _)| kind.side == side);
+    if target.is_some_and(|(_, side)| missing(side)) {
         let (Some((anchor, _)), Some(mut atlas), Some(dat_root), Some(mut images)) =
             (target, atlas, dat_root, images)
         else {
@@ -282,6 +285,9 @@ fn update_menu_pointer(
             return;
         }
         for (list, side) in [(POINTER_FRAMED, false), (POINTER_SIDE, true)] {
+            if !missing(side) {
+                continue;
+            }
             let groups: Option<Vec<_>> = (0..POINTER_FRAMES)
                 .map(|i| atlas.ensure_element(list, i, &dat_root, &mut images))
                 .collect();

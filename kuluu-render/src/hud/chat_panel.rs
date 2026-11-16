@@ -658,7 +658,7 @@ pub fn update_chat_panel(
         With<ChatRowBody>,
     >,
     mut span_q: Query<(&mut TextSpan, &mut TextColor), With<ChatRowSpan>>,
-    graphics: Res<GraphicsSettings>,
+    (graphics, palette): (Res<GraphicsSettings>, Option<Res<ChatPalette>>),
     area: Query<&ChatArea>,
     prompt: Option<Res<ChatPromptLine>>,
 ) {
@@ -675,6 +675,7 @@ pub fn update_chat_panel(
         || battle_scroll.is_changed()
         || debug_scroll.is_changed()
         || graphics.is_changed()
+        || palette.as_ref().is_some_and(|palette| palette.is_changed())
         || prompt.as_ref().is_some_and(|prompt| prompt.is_changed());
     let held = prompt.as_ref().and_then(|prompt| prompt.0.as_ref());
 
@@ -861,7 +862,7 @@ pub fn update_chat_panel(
                 }
 
                 let mut segments: Vec<(String, Color)> = match line {
-                    Some(l) => segment_line(l),
+                    Some(l) => line_runs(l, palette.as_deref()),
                     None => Vec::new(),
                 };
                 if let (Some(l), Some(marked)) = (line, marked) {
@@ -990,7 +991,22 @@ const BLANK_ROW: &str = " ";
 /// green against the channel colour); anything else takes the channel colour
 /// with autotranslate phrases picked out.
 pub fn segment_line(l: &ChatLine) -> Vec<(String, Color)> {
-    line_runs(l)
+    line_runs(l, None)
+}
+
+/// Chat colours set in Config > Font Colors, by channel. A channel without an
+/// entry keeps [`channel_color`]. The host writes it; the log redraws when it
+/// changes.
+#[derive(bevy::prelude::Resource, Debug, Clone, Default, PartialEq)]
+pub struct ChatPalette(pub Vec<(ChatChannel, Color)>);
+
+impl ChatPalette {
+    pub fn color(&self, channel: ChatChannel) -> Color {
+        self.0
+            .iter()
+            .find(|(c, _)| *c == channel)
+            .map_or_else(|| channel_color(channel), |(_, color)| *color)
+    }
 }
 
 /// The indent the reference gives every line of one message after the first,
@@ -1013,8 +1029,8 @@ fn continuation_indent_px(channel: ChatChannel) -> f32 {
 /// whatever the line's channel (docs/option-command-observations.json).
 const STAMP_COLOR: Color = ECHO_TEXT_COLOR;
 
-fn line_runs(l: &ChatLine) -> Vec<(String, Color)> {
-    let runs = unstamped_line_runs(l);
+fn line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(String, Color)> {
+    let runs = unstamped_line_runs(l, palette);
     if l.stamp.is_empty() {
         return runs;
     }
@@ -1023,8 +1039,8 @@ fn line_runs(l: &ChatLine) -> Vec<(String, Color)> {
         .collect()
 }
 
-fn unstamped_line_runs(l: &ChatLine) -> Vec<(String, Color)> {
-    let base = channel_color(l.channel);
+fn unstamped_line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(String, Color)> {
+    let base = palette.map_or_else(|| channel_color(l.channel), |p| p.color(l.channel));
     if l.spans.is_empty() {
         let formatted = format_chat_line(l.channel, &l.sender, &l.text);
         if formatted.trim().is_empty() {

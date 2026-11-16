@@ -9,6 +9,7 @@
 //! | --- | --- |
 //! | Auto-target during battle | [`ClientOptions`] through [`OptionSwitchSet`] |
 //! | Sound Effects Volume, Music Volume | [`AudioMuteState`] (`audio.json`) |
+//! | Windows > Timestamp | `SceneState::chat_timestamp`, shared with `/timestamp` |
 //! | Gamma R, G, B; Inventory Sort and Type | [`ConfigStore`], per character |
 //!
 //! The stored fields show, edit and persist, but nothing consumes them yet
@@ -27,6 +28,7 @@ use kuluu_render::hud::config_page::{
     open_page, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageCursors,
     ConfigPagePresenterPlugin, ConfigPagePresenterSet, PageKey, PageOutcome,
 };
+use kuluu_render::hud::config_submenu::CHAT_TIMESTAMP;
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::snapshot::SceneState;
 use kuluu_render::{Action, Bindings};
@@ -34,6 +36,7 @@ use kuluu_render::{Action, Bindings};
 use crate::config_store::ConfigStore;
 
 use super::client_options::{ClientOptions, OptionConsumers, OptionSwitchSet, Switch};
+use super::config_submenus::{timestamp_from_value, timestamp_value};
 use super::input::handle_input_system;
 use super::text_input::{text_input_system, KeyEventStreams, WorldKeyClaims};
 use super::{AppPhase, DatRootRes};
@@ -85,7 +88,7 @@ fn load_config_text(
     };
 }
 
-fn page_key(bindings: &Bindings, key: &bevy::input::keyboard::Key) -> Option<PageKey> {
+pub(super) fn page_key(bindings: &Bindings, key: &bevy::input::keyboard::Key) -> Option<PageKey> {
     [
         (Action::NavUp, PageKey::Up),
         (Action::NavDown, PageKey::Down),
@@ -208,11 +211,12 @@ fn config_page_input_system(
     *hold = Some(current);
 }
 
-fn apply_config_edits(
+pub(super) fn apply_config_edits(
     mut edits: MessageReader<ConfigFieldEdited>,
     mut switches: MessageWriter<OptionSwitchSet>,
     mut audio: ResMut<AudioMuteState>,
     mut store: ResMut<ConfigStoreRes>,
+    mut scene: ResMut<SceneState>,
 ) {
     for edit in edits.read() {
         match edit.key {
@@ -224,6 +228,7 @@ fn apply_config_edits(
             }
             ConfigKey::EFFECTS_VOLUME => audio.effects = f32::from(edit.value) / VOLUME_LEVELS,
             ConfigKey::MUSIC_VOLUME => audio.music = f32::from(edit.value) / VOLUME_LEVELS,
+            CHAT_TIMESTAMP => scene.chat_timestamp = timestamp_from_value(edit.value),
             key => {
                 store.values.insert(key, edit.value);
             }
@@ -232,10 +237,11 @@ fn apply_config_edits(
 }
 
 /// Writes every key's current value from its owner, before the page draws.
-fn publish_config_values(
+pub(super) fn publish_config_values(
     options: Res<ClientOptions>,
-    // Both read the audio state: the switch consumers hold it mutably.
-    mut owners: ParamSet<(OptionConsumers, Res<AudioMuteState>)>,
+    // These read the audio and scene state: the switch consumers hold them
+    // mutably.
+    mut owners: ParamSet<(OptionConsumers, Res<AudioMuteState>, Res<SceneState>)>,
     store: Res<ConfigStoreRes>,
     mut values: ResMut<ConfigFieldValues>,
 ) {
@@ -245,11 +251,13 @@ fn publish_config_values(
         let audio = owners.p1();
         (audio.effects, audio.music)
     };
+    let timestamp = owners.p2().chat_timestamp;
     for key in ConfigKey::all() {
         let value = match key {
             ConfigKey::AUTO_TARGET => u16::from(auto_target),
             ConfigKey::EFFECTS_VOLUME => level(effects),
             ConfigKey::MUSIC_VOLUME => level(music),
+            CHAT_TIMESTAMP => timestamp_value(timestamp),
             key => store.values.get(&key).copied().unwrap_or(key.initial()),
         };
         if values.get(key) != value {
@@ -298,7 +306,7 @@ impl ConfigStoreRes {
 }
 
 /// Loads the character's values on login or switch, then saves each change.
-fn sync_config_store(scene: Res<SceneState>, mut res: ResMut<ConfigStoreRes>) {
+pub(super) fn sync_config_store(scene: Res<SceneState>, mut res: ResMut<ConfigStoreRes>) {
     let Some(id) = scene.snapshot.self_char_id else {
         return;
     };

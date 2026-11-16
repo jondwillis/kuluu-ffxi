@@ -3,6 +3,7 @@
 mod app_icon;
 pub mod auto_target;
 pub mod config_pages;
+pub mod config_submenus;
 pub mod bridge;
 pub mod camera_collision;
 mod camera_trace;
@@ -608,6 +609,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         key_items::KeyItemsUiPlugin,
         currencies::CurrenciesUiPlugin,
         config_pages::ConfigPagesPlugin,
+        config_submenus::ConfigSubmenusPlugin,
         equipment_status::EquipmentStatusPlugin,
         text_input::DialogUiPlugin,
         text_input::ChatInputPlugin,

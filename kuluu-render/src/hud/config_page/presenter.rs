@@ -94,7 +94,12 @@ impl Plugin for ConfigPagePresenterPlugin {
             .add_systems(self.spawn_schedule, spawn_config_page)
             .add_systems(
                 Update,
-                (rebuild_config_page, style_config_page, publish_config_help)
+                (
+                    rebuild_config_page,
+                    style_config_page,
+                    style_slider_values,
+                    publish_config_help,
+                )
                     .chain()
                     .in_set(ConfigPagePresenterSet),
             );
@@ -130,6 +135,12 @@ pub struct ConfigOptionUnderline {
 /// The cell left of a slider track. The pointer hangs from it.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ConfigSliderMark {
+    pub field: usize,
+}
+
+/// A slider's level as a number, on sliders with value text.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ConfigSliderValue {
     pub field: usize,
 }
 
@@ -277,6 +288,16 @@ fn spawn_field(body: &mut ChildSpawnerCommands, index: usize, field: &ConfigFiel
     if field.placement == LabelPlacement::OwnLine {
         body.spawn(control_row()).with_children(|row| {
             row.spawn(label(field.label, theme::TEXT));
+            if matches!(field.control, ConfigControl::Slider(s) if s.value_text) {
+                row.spawn((
+                    ConfigSliderValue { field: index },
+                    Node {
+                        margin: UiRect::left(PILL_GAP.val()),
+                        ..default()
+                    },
+                    label("", theme::TEXT),
+                ));
+            }
         });
     }
     match field.control {
@@ -457,6 +478,13 @@ fn style_config_page(
     mut fills: Query<(&ConfigSliderFill, &mut Node)>,
 ) {
     let Some(page) = open_page(&mode) else {
+        // A closed page leaves the one pointer to the other windows.
+        for (_, mut pointer, _) in &mut options {
+            pointer.set_if_neq(MenuCellCursor::Hidden);
+        }
+        for (_, mut pointer) in &mut marks {
+            pointer.set_if_neq(MenuCellCursor::Hidden);
+        }
         return;
     };
     let cursor = cursors.get(page);
@@ -516,6 +544,25 @@ fn style_config_page(
         let want = Val::Percent(f32::from(level) * 100.0 / f32::from(slider.max.max(1)));
         if node.width != want {
             node.width = want;
+        }
+    }
+}
+
+fn style_slider_values(
+    mode: Res<InputMode>,
+    values: Res<ConfigFieldValues>,
+    mut texts: Query<(&ConfigSliderValue, &mut Text)>,
+) {
+    let Some(page) = open_page(&mode) else {
+        return;
+    };
+    for (value, mut text) in &mut texts {
+        let Some(field) = page.page().field(value.field) else {
+            continue;
+        };
+        let want = values.get(field.key).to_string();
+        if text.0 != want {
+            text.0 = want;
         }
     }
 }

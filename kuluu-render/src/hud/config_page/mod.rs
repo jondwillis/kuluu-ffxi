@@ -32,13 +32,27 @@ pub use presenter::{ConfigPagePresenterPlugin, ConfigPagePresenterSet, ConfigPag
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum ConfigPageId {
     Gameplay,
+    /// Windows > Shared, Window 1 and Window 2, opened from the Windows
+    /// submenu (`hud::config_submenu`).
+    WindowsShared,
+    WindowsOne,
+    WindowsTwo,
 }
 
 impl ConfigPageId {
-    pub const ALL: [Self; 1] = [Self::Gameplay];
+    pub const ALL: [Self; 4] = [
+        Self::Gameplay,
+        Self::WindowsShared,
+        Self::WindowsOne,
+        Self::WindowsTwo,
+    ];
 
-    /// The page a Config category row opens, if it has one.
+    /// The page a Config category row opens, if it has one. A category with
+    /// a submenu opens the submenu instead.
     pub fn for_category(label: &str) -> Option<Self> {
+        if crate::hud::config_submenu::ConfigSubmenuId::for_category(label).is_some() {
+            return None;
+        }
         Self::ALL
             .into_iter()
             .find(|page| page.page().category == label)
@@ -47,6 +61,9 @@ impl ConfigPageId {
     pub fn page(self) -> &'static ConfigPage {
         match self {
             Self::Gameplay => &pages::GAMEPLAY,
+            Self::WindowsShared => &crate::hud::config_submenu::WINDOWS_SHARED,
+            Self::WindowsOne => &crate::hud::config_submenu::WINDOWS_ONE,
+            Self::WindowsTwo => &crate::hud::config_submenu::WINDOWS_TWO,
         }
     }
 }
@@ -113,6 +130,7 @@ fn all_fields() -> impl Iterator<Item = &'static ConfigField> {
     ConfigPageId::ALL
         .into_iter()
         .flat_map(|page| page.page().fields())
+        .chain(crate::hud::config_submenu::list_fields())
 }
 
 /// An entry of the install's menu help table (`ffxi_dat::menu_text`
@@ -213,6 +231,9 @@ pub struct SliderSpec {
     /// Tint of a label drawn at the control: the red, green and blue gamma
     /// letters.
     pub label_tint: Option<LabelTint>,
+    /// The level as a number at the right end of the label line, as on the
+    /// Windows line-count sliders.
+    pub value_text: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

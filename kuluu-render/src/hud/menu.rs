@@ -283,6 +283,9 @@ pub struct DynamicMenu {
     /// The Config page presenter is installed, so category rows with a page
     /// open it.
     pub(crate) config_pages: bool,
+    /// The Config submenu presenter is installed, so Windows, Log and Font
+    /// Colors open their submenus.
+    pub(crate) config_submenus: bool,
     /// The install's name for the last Status row
     /// ([`super::status_text::StatusTextPlugin`] sets it).
     pub(crate) status_alter_ego_row: super::status_text::AlterEgoRow,
@@ -304,6 +307,21 @@ impl DynamicMenu {
         self.config_pages
             .then(|| super::config_page::ConfigPageId::for_category(label))
             .flatten()
+    }
+
+    /// The level a Config category or submenu row opens: a submenu, page or
+    /// list. `None` leaves the row inert.
+    pub fn config_row_opens(&self, kind: MenuKind, label: &str) -> Option<MenuKind> {
+        let submenu = self
+            .config_submenus
+            .then(|| super::config_submenu::row_opens(kind, label))
+            .flatten();
+        submenu.or_else(|| {
+            (kind == MenuKind::ConfigCategories)
+                .then(|| self.config_page_for(label))
+                .flatten()
+                .map(MenuKind::ConfigPage)
+        })
     }
 
     /// Installed ownership survives an unavailable root projection.
@@ -742,6 +760,9 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Config => &[],
         // The page's own cursor model owns its rows (hud::config_page).
         MenuKind::ConfigPage(_) => &[],
+        MenuKind::ConfigSubmenu(id) => id.labels(),
+        // The list's own window draws its rows (hud::config_submenu).
+        MenuKind::ConfigList(_) => &[],
         MenuKind::Controls => CONTROLS_ENTRIES,
         MenuKind::Debug => DEBUG_ENTRIES,
         MenuKind::Graphics => &[],
@@ -798,6 +819,8 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::Root => "Commands",
         MenuKind::Config => "Config",
         MenuKind::ConfigPage(page) => page.page().category,
+        MenuKind::ConfigSubmenu(_) => "Config",
+        MenuKind::ConfigList(list) => list.title(),
         MenuKind::Controls => "Controls",
         MenuKind::Debug => "Debug",
         MenuKind::Graphics => "Graphics",
@@ -877,6 +900,7 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
             | MenuKind::Map
             | MenuKind::Currencies { .. }
             | MenuKind::ConfigPage(_)
+            | MenuKind::ConfigList(_)
             | MenuKind::MacroEditor { .. }
             | MenuKind::MacroEdit { .. }
     )
@@ -933,6 +957,7 @@ fn is_root_column(kind: MenuKind) -> bool {
             | MenuKind::PartyDistribution
             | MenuKind::Search
             | MenuKind::ConfigCategories
+            | MenuKind::ConfigSubmenu(_)
             | MenuKind::Macros
             | MenuKind::MacroBooks { .. }
             | MenuKind::MacroBookOptions { .. }
@@ -1675,14 +1700,21 @@ fn retained_currency_status(stack: &MenuStack) -> Option<PaneView> {
     })
 }
 
-/// A Config page keeps its category list drawn, with the cursor on the row
-/// that opened it.
+/// A Config page or list keeps the category list or submenu that opened it
+/// drawn, with the cursor on the row that opened it.
 fn retained_config_categories(stack: &MenuStack) -> Option<PaneView> {
-    if !matches!(stack.current()?.kind, MenuKind::ConfigPage(_)) {
+    if !matches!(
+        stack.current()?.kind,
+        MenuKind::ConfigPage(_) | MenuKind::ConfigList(_)
+    ) {
         return None;
     }
     let level = &stack.levels[stack.levels.len().checked_sub(2)?];
-    (level.kind == MenuKind::ConfigCategories).then_some(PaneView {
+    matches!(
+        level.kind,
+        MenuKind::ConfigCategories | MenuKind::ConfigSubmenu(_)
+    )
+    .then_some(PaneView {
         kind: level.kind,
         cursor: level.cursor,
     })

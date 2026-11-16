@@ -374,6 +374,14 @@ pub enum MenuKind {
     /// beside it as a read-only backdrop.
     ConfigPage(crate::hud::config_page::ConfigPageId),
 
+    /// A submenu that replaces the Config category list (Windows, Log,
+    /// Font Colors), drawn as a list under the "Config" title.
+    ConfigSubmenu(crate::hud::config_submenu::ConfigSubmenuId),
+
+    /// A list page opened from a Config submenu row; its window keeps the
+    /// submenu drawn beside it.
+    ConfigList(crate::hud::config_submenu::ConfigListId),
+
     Controls,
 
     Debug,

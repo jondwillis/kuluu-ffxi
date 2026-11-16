@@ -545,12 +545,9 @@ pub(super) fn confirm_menu_at_cursor(
         stack.pop();
         return None;
     }
-    // ConfigPagesPlugin owns the page's keys once it is open.
-    if let Some(page) = (kind == MenuKind::ConfigCategories)
-        .then(|| dynamic.config_page_for(label))
-        .flatten()
-    {
-        stack.push(MenuKind::ConfigPage(page));
+    // The Config plugins own the keys of the pages and lists this opens.
+    if let Some(next) = dynamic.config_row_opens(kind, label) {
+        stack.push(next);
         return None;
     }
     match resolve_menu_entry(kind, label) {

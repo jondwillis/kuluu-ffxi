@@ -724,6 +724,24 @@ pub fn update_menu_help_bar(
                     }
                     // The page names its category and helps the field or
                     // option under its own cursor.
+                    // Config submenus and lists read their help from the
+                    // install's menu help table.
+                    None if matches!(
+                        l.kind,
+                        MenuKind::ConfigSubmenu(_) | MenuKind::ConfigList(_)
+                    ) =>
+                    {
+                        let (title, hint) = sources
+                            .config_submenu
+                            .as_ref()
+                            .and_then(|help| help.0.clone())
+                            .unwrap_or_default();
+                        BarContent {
+                            title,
+                            counter: None,
+                            hint,
+                        }
+                    }
                     None if matches!(l.kind, MenuKind::ConfigPage(_)) => {
                         let (title, hint) = sources
                             .config_page
@@ -1062,6 +1080,7 @@ pub struct HelpSources<'w> {
     macro_bar: Option<Res<'w, crate::hud::macro_bar::MacroBarHelp>>,
     macro_editor: Option<Res<'w, crate::hud::macro_editor::MacroEditorHelp>>,
     config_page: Option<Res<'w, crate::hud::config_page::ConfigPageHelp>>,
+    config_submenu: Option<Res<'w, crate::hud::config_submenu::ConfigSubmenuHelp>>,
     death: Option<Res<'w, crate::hud::death_prompt::DeathPromptHelp>>,
     map: Option<Res<'w, crate::hud::map_screen::MapScreenState>>,
     zone_names: Option<Res<'w, crate::hud::zone_flash::ZoneNameResolver>>,

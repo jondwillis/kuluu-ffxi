@@ -78,6 +78,64 @@ Window title "Game Settings". Fields in cursor order:
 The initial values are the values the trial characters showed on their first
 visit. They are not proven defaults of a new character.
 
+## Submenu categories
+
+Windows, Log and Font Colors replace the category list at the right with a
+submenu under the same "Config" title. Up and Down wrap. The first open puts
+the cursor on the first row. Escape from a page or list returns to the
+submenu row that opened it; a second Escape returns to the category row.
+Evidence: pin 4cb22de, game 30261102_0, launcher baseline, 1280x720,
+Surveyref, West Ronfaure, 2026-11-15.
+
+| Submenu | Help title | Rows (help 75.DAT) |
+| --- | --- | --- |
+| Windows | Windows | Shared 894, Window 1 895, Window 2 895 |
+| Log | Log Settings | Window 1 905, Window 2 905, Default 906 |
+| Log > Window 1 or 2 | Log Settings | Chat 901, For Self 902, For Others 903, System 904 |
+| Font Colors | Font Colors | Chat 234, For Self 235, For Others 236, System 237, Default 238 |
+
+For Self and System help: the table spells "Desginate"; the screen spelling
+was not legible.
+
+### Windows pages
+
+"Window Settings (Shared)": Log Window: Multi-window Vertical / Horizontal /
+OFF (914, 915, 897; OFF applied) and Timestamp 00:00 / 00:00:00 / OFF (924,
+925, 899; OFF applied), each label on its own line. Window Type: eight small
+round pills 1 to 8 (198 to 205; 1 applied); the heading is the label. Window
+Effect: ON / OFF (710, 711; ON applied). Down from Timestamp 00:00:00 landed
+on Window Type 4.
+
+"Window Settings (Window 1)" and "(Window 2)": Log Window: Reactive window
+sizing ON / OFF (184, 185; ON), then sliders with Min and Max marks:
+Maximum lines displayed (683; value text "10", about half fill), Minimum
+lines displayed (684; "0", empty), Window Width (685; full, no value text),
+Resize Time (197; about 6 % fill, no value text).
+
+### Log Chat list
+
+Title strip "Log Settings (Window 2)" with a red arrow at each end. Left and
+Right switch between Window 1 and Window 2 and keep the row. Thirteen rows,
+each with an ON or OFF chip: Immediate vicinity ("Say"), Tell target only
+("Tell"), All party members ("Party"), Linkshell group ("Linkshell"),
+Linkshell group 2 ("Linkshell 2"), Assistance in Japanese ("Assist J"),
+Assistance in English ("Assist E"), Unity group ("Unity"), Emotes, Messages
+("Message"), NPC conversations, Wide area ("Shout"), Extremely wide area
+("Yell"). Help 907 on every row. Down at the last row stays. The trial
+character showed every Window 1 row OFF and every Window 2 row ON.
+
+### Font Colors Chat list
+
+The same thirteen rows, ten visible, with a scroll bar; Down clamps. A frame
+above the list shows a sample line in the row's colour, for example
+`Player: Color of "say" text` (white) and `Player: Color of "yell" text`
+(salmon). Help 488. Enter opens the RGB editor in that frame: the sample cut
+to "Player: Color of ...", R, G and B bars with red, green and blue fills,
+an OK button and a Cancel button. Help 489 on the bars, 490 on OK, 491 on
+Cancel. Down cycles R, G, B and back to R. Right from a bar goes to OK, Right
+again to Cancel, Left back to OK. Up on OK stays. Enter on Cancel closes the
+editor with no change. Escape from the list returns to the submenu.
+
 ## Not observed
 
 - Mouse drag and click on pills and sliders.
@@ -87,3 +145,7 @@ visit. They are not proven defaults of a new character.
 - Whether changing Auto-target on the page sends the server flag that
   `/autotarget` sends.
 - The Gamepad row, which opened nothing in the trial.
+- Submenu categories: For Self, For Others and System pages; both Default
+  rows; Enter on a Log list row; the RGB slider grab, its range and step;
+  Left from OK; Escape inside the editor; the Window Width and Resize Time
+  scales; the Maximum lines range.
