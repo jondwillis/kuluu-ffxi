@@ -1310,11 +1310,12 @@ fn paint(
                             style::text_outline(),
                             TextColor(Color::WHITE),
                             Node {
-                                position_type: PositionType::Absolute,
-                                left: Val::Px(33.0),
-                                top: Val::Px(4.0),
-                                width: Val::Px(146.0),
-                                height: Val::Px(68.0),
+                                margin: UiRect {
+                                    left: menu_list::FRAME_PADDING.times(2.0).val(),
+                                    right: menu_list::FRAME_PADDING.times(2.0).val(),
+                                    top: menu_list::ROW_HEIGHT.val(),
+                                    ..default()
+                                },
                                 ..default()
                             },
                         ));
