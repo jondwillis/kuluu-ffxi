@@ -34,6 +34,15 @@ const MARK_GAP: Length = Length::points(4.0);
 const LABEL_INSET: Length = Length::points(6.0);
 const LABEL_SIZE: Length = Length::points(12.0);
 const PILL_WIDTH: Length = Length::points(84.0);
+/// Rows of three or more options draw narrower pills on a tighter stride.
+const ROW3_PILL_WIDTH: Length = Length::points(62.0);
+const ROW3_PILL_GAP: Length = Length::points(33.0);
+/// Labels longer than this draw smaller, so a long option such as "Display
+/// Name Only" keeps its row inside the window, as in the reference.
+const LONG_LABEL_CHARS: usize = 12;
+const SMALL_LABEL_SIZE: Length = Length::points(9.0);
+/// The reference keeps short pages at this height, blank below the rows.
+const PAGE_MIN_HEIGHT: Length = Length::points(248.0);
 const NARROW_PILL_WIDTH: Length = Length::points(28.0);
 const NARROW_PILL_GAP: Length = Length::points(8.0);
 const DOT_SIZE: Length = Length::points(13.0);
@@ -146,6 +155,7 @@ pub struct ConfigSliderFill {
 fn spawn_config_page(mut commands: Commands) {
     let (mut node, background, border) = menu_frame();
     node.width = PAGE_WIDTH.val();
+    node.min_height = PAGE_MIN_HEIGHT.val();
     node.display = Display::None;
     node.padding = UiRect::axes(Val::ZERO, ROW_GAP.val());
     commands
@@ -194,11 +204,16 @@ fn spawn_config_page(mut commands: Commands) {
 }
 
 fn label(text: &str, color: Color) -> impl Bundle {
+    sized_label(text, color, LABEL_SIZE)
+}
+
+fn sized_label(text: &str, color: Color, size: Length) -> impl Bundle {
     (
         Text::new(text),
-        style::text_font(LABEL_SIZE),
+        style::text_font(size),
         TextColor(color),
         style::text_outline(),
+        TextLayout::no_wrap(),
         bevy::picking::Pickable::IGNORE,
     )
 }
@@ -336,95 +351,132 @@ fn spawn_pills(
     underlined: bool,
 ) {
     let (width, height, gap) = match size {
+        PillSize::Wide if options.len() >= 3 => (ROW3_PILL_WIDTH, PILL_HEIGHT, ROW3_PILL_GAP),
         PillSize::Wide => (PILL_WIDTH, PILL_HEIGHT, PILL_GAP),
         PillSize::Narrow => (NARROW_PILL_WIDTH, PILL_HEIGHT, NARROW_PILL_GAP),
         PillSize::Dot => (DOT_SIZE, DOT_SIZE, PILL_GAP),
     };
     let at_control = field.placement == LabelPlacement::AtControl;
-    let mut row_node = Node {
-        column_gap: gap.val(),
-        ..control_row()
-    };
+    let mut outer = control_row();
     if at_control {
-        // The label ends at the control column, as a slider's Min mark does.
-        row_node.padding = UiRect::left(CONTROL_INDENT.plus(-SLIDER_MARK_WIDTH).val());
+        outer.padding = UiRect::left(HEADING_INDENT.val());
     }
-    body.spawn(row_node).with_children(|row| {
+    body.spawn(outer).with_children(|outer| {
         if at_control {
-            row.spawn((
-                Node {
-                    width: SLIDER_MARK_WIDTH.val(),
-                    margin: UiRect::right(gap.plus(-ROW_GAP).val()),
-                    justify_content: JustifyContent::FlexEnd,
-                    flex_shrink: 0.0,
-                    ..default()
-                },
-                bevy::picking::Pickable::IGNORE,
-            ))
-            .with_child(label(field.label, theme::TEXT));
+            // The label ends where the options start, at the control column.
+            outer
+                .spawn((
+                    Node {
+                        width: CONTROL_INDENT.plus(-HEADING_INDENT).val(),
+                        padding: UiRect::right(MARK_GAP.val()),
+                        justify_content: JustifyContent::FlexEnd,
+                        flex_shrink: 0.0,
+                        ..default()
+                    },
+                    bevy::picking::Pickable::IGNORE,
+                ))
+                .with_child(label(field.label, theme::TEXT));
         }
-        for (option, choice) in options.iter().enumerate() {
-            row.spawn(Node {
-                flex_direction: FlexDirection::Column,
-                row_gap: HAIRLINE.val(),
-                ..default()
-            })
-            .with_children(|column| {
-                column
-                    .spawn((
-                        ConfigOptionCell {
-                            field: index,
-                            option,
-                        },
-                        MenuCellCursor::Hidden,
-                        Node {
-                            width: width.val(),
-                            height: height.val(),
-                            border: UiRect::all(HAIRLINE.val()),
-                            border_radius: BorderRadius::all(Val::Percent(50.0)),
-                            padding: if size == PillSize::Wide {
-                                UiRect::left(LABEL_INSET.val())
-                            } else {
-                                UiRect::ZERO
-                            },
-                            justify_content: if size == PillSize::Wide {
-                                JustifyContent::FlexStart
-                            } else {
-                                JustifyContent::Center
-                            },
-                            align_items: AlignItems::Center,
-                            ..default()
-                        },
-                        BackgroundColor(PILL_FILL),
-                        BorderColor::all(PILL_EDGE),
-                    ))
-                    .with_children(|pill| {
-                        menu_cell_art::spawn_pointer_anchor(pill);
-                        let color = if choice.greyed {
-                            theme::FAINT
-                        } else {
-                            theme::TEXT
-                        };
-                        pill.spawn(label(choice.label, color));
-                    });
-                if underlined {
-                    column.spawn((
-                        ConfigOptionUnderline {
-                            field: index,
-                            option,
-                        },
-                        Node {
-                            width: width.val(),
-                            height: UNDERLINE_HEIGHT.val(),
-                            ..default()
-                        },
-                        BackgroundColor(UNDERLINE),
-                        Visibility::Hidden,
-                    ));
-                }
-            });
+        let mut pills = Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            column_gap: gap.val(),
+            ..default()
+        };
+        if size == PillSize::Wide && options.len() >= 3 {
+            // A fixed row width: a grown pill takes space from the gaps, so
+            // the last pill keeps its place.
+            let count = options.len() as f32;
+            pills.width = ROW3_PILL_WIDTH
+                .times(count)
+                .plus(ROW3_PILL_GAP.times(count - 1.0))
+                .val();
+            pills.justify_content = JustifyContent::SpaceBetween;
+            pills.column_gap = HAIRLINE.val();
         }
+        outer.spawn(pills).with_children(|row| {
+            spawn_pill_cells(row, index, options, size, (width, height), underlined);
+        });
     });
+}
+
+/// The pills of one row. A wide pill grows past its width to fit a long
+/// label; the underline spans the pill.
+fn spawn_pill_cells(
+    row: &mut ChildSpawnerCommands,
+    index: usize,
+    options: &[ChoiceOption],
+    size: PillSize,
+    (width, height): (Length, Length),
+    underlined: bool,
+) {
+    let wide = size == PillSize::Wide;
+    for (option, choice) in options.iter().enumerate() {
+        row.spawn(Node {
+            flex_direction: FlexDirection::Column,
+            row_gap: HAIRLINE.val(),
+            ..default()
+        })
+        .with_children(|column| {
+            column
+                .spawn((
+                    ConfigOptionCell {
+                        field: index,
+                        option,
+                    },
+                    MenuCellCursor::Hidden,
+                    Node {
+                        min_width: width.val(),
+                        height: height.val(),
+                        border: UiRect::all(HAIRLINE.val()),
+                        border_radius: BorderRadius::all(Val::Percent(50.0)),
+                        padding: if wide {
+                            UiRect::horizontal(LABEL_INSET.val())
+                        } else {
+                            UiRect::ZERO
+                        },
+                        justify_content: if wide {
+                            JustifyContent::FlexStart
+                        } else {
+                            JustifyContent::Center
+                        },
+                        align_items: AlignItems::Center,
+                        ..default()
+                    },
+                    BackgroundColor(PILL_FILL),
+                    BorderColor::all(PILL_EDGE),
+                ))
+                .with_children(|pill| {
+                    menu_cell_art::spawn_pointer_anchor(pill);
+                    let color = if choice.greyed {
+                        theme::FAINT
+                    } else {
+                        theme::TEXT
+                    };
+                    let size = if choice.label.chars().count() > LONG_LABEL_CHARS {
+                        SMALL_LABEL_SIZE
+                    } else {
+                        LABEL_SIZE
+                    };
+                    pill.spawn(sized_label(choice.label, color, size));
+                });
+            if underlined {
+                column.spawn((
+                    ConfigOptionUnderline {
+                        field: index,
+                        option,
+                    },
+                    Node {
+                        width: Val::Percent(100.0),
+                        height: UNDERLINE_HEIGHT.val(),
+                        ..default()
+                    },
+                    BackgroundColor(UNDERLINE),
+                    Visibility::Hidden,
+                ));
+            }
+        });
+    }
 }
 
 fn spawn_track(row: &mut ChildSpawnerCommands, field: usize) {
