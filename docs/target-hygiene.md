@@ -59,6 +59,7 @@ Use `kache stats --last-build` and `kache explain <crate>` with the same `KACHE_
 The aggregate limit is 100 GiB. A cleanup triggered by size targets 80 GiB.
 Maintenance also targets 60 GiB of available space on the workspace filesystem.
 Incremental caches have a separate 16 GiB limit and are reclaimed first.
+A profile's incremental caches are `incremental` and each `incremental.*` directory, such as the `incremental.kache-auto` that kache selects.
 
 When pressure remains, maintenance evicts intermediate artifacts from idle Cargo profiles.
 These include `deps`, `.fingerprint`, `build`, and `incremental`, including release and custom profiles.

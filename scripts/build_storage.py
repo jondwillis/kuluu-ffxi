@@ -245,6 +245,15 @@ def runtime_library(path):
     return name.endswith(('.dylib', '.so', '.dll', '.framework', '.bundle', '.app')) or '.so.' in name
 
 
+def incremental_names(profile):
+    """Name the profile's incremental caches, including the `incremental.kache-auto` that kache selects."""
+    names = ['incremental']
+    if profile.is_dir():
+        names += sorted(child.name for child in profile.iterdir()
+                        if child.name.startswith('incremental.') and child.is_dir() and not child.is_symlink())
+    return names
+
+
 def removable(path):
     """Retain dynamic libraries and their ancestors for existing runnable outputs."""
     if runtime_library(path):
@@ -433,7 +442,7 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
                 except hygiene.Busy:
                     pass
                 entry['bytes'] = allocated_many([profile])
-                entry['incremental_bytes'] = allocated_many([profile / 'incremental'])
+                entry['incremental_bytes'] = allocated_many([profile / name for name in incremental_names(profile)])
                 entries.append(entry)
             except (OSError, ValueError) as error:
                 result['skipped'].append({'path': str(profile), 'reason': str(error)})
@@ -458,7 +467,8 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
                         if leased:
                             entry['skipped'] = leased
                             continue
-                        names = ('incremental',) if phase == 'incremental' else INTERMEDIATES
+                        caches = incremental_names(profile)
+                        names = caches if phase == 'incremental' else caches + list(INTERMEDIATES[1:])
                         pieces = []
                         for name in names:
                             path = hygiene.contained(profile / name, owner)
@@ -483,7 +493,7 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
                             total -= size
                             free += size
                         if phase == 'incremental':
-                            planned.add(profile / 'incremental')
+                            planned.update(profile / name for name in caches)
                             incremental -= entry['incremental_bytes']
                             entry['incremental_bytes'] = 0
                 except (OSError, ValueError, hygiene.Busy) as error:
