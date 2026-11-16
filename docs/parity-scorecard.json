@@ -10716,31 +10716,28 @@
   {
    "family": "auction",
    "scenario": "Sell: Enter on a full stack opens Price Set directly (no Single/Stack chooser)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.48",
-   "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n",
-   "reason_class": "needs-fix",
-   "reason": "Reference Enter on a Sell row opens Price Set directly and derives single or stack from the count; Kuluu opens a 'Single' / 'Stack (n)' chooser.",
+   "evidence": "Reference artifacts/parity-survey-20261111/pairs/ah-cd.png, ah-hi.png (trial ref-sh76, pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/zdd48-kuluu (build sha256 e54092682ae1d3b0, main 58277fda, baseline menu profile, Shadenative, West Ronfaure, !ah, 2026-11-16) b1_full_row.png, b2_full_price.png",
+   "reason": "Enter on Fire Crystal 12 opens Price Set at once in both clients; Kuluu marks the offer as a stack of 12 (re-trial 2026-11-16). The history panel text is scored on its own row (kuluu-next-g0ha).",
    "identity": "november"
   },
   {
    "family": "auction",
    "scenario": "Sell: partial stack is posted as a single item with the 'single item or a set of 12' line",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.48",
-   "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "evidence": "Reference artifacts/parity-survey-20261111/pairs/ah-cd.png, ah-hi.png (trial ref-sh76, pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/zdd48-kuluu (build sha256 e54092682ae1d3b0, main 58277fda, baseline menu profile, Shadenative, West Ronfaure, !ah, 2026-11-16) b3_partial_row.png, b4_partial_price.png",
+   "reason": "Enter on a stack of 6 opens Price Set for one item and prints 'You can only place a single item or a set of 12 such items on auction.' in the refusal pink in both clients (re-trial 2026-11-16).",
    "identity": "november"
   },
   {
    "family": "auction",
    "scenario": "Sell list rows: unsellable rows dim, icon count, short names",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.48",
-   "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n",
-   "reason_class": "needs-fix",
-   "reason": "Reference Sell list shows every item with unsellable rows dim, the count on the icon and short names; Kuluu hides unsellable rows and appends 'xN' to the name.",
+   "evidence": "Reference artifacts/parity-survey-20261111/pairs/ah-cd.png, ah-hi.png (trial ref-sh76, pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/zdd48-kuluu (build sha256 e54092682ae1d3b0, main 58277fda, baseline menu profile, Shadenative, West Ronfaure, !ah, 2026-11-16) a2_sell_list.png, b5_dim_enter.png",
+   "reason": "Every inventory item is listed, unsellable rows are dim, counts are on the icons and names are the short forms in both clients (re-trial 2026-11-16). Enter on a dim row does nothing in Kuluu; the reference was not observed for that key.",
    "identity": "november"
   },
   {
