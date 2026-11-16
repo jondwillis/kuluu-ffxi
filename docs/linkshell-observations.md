@@ -65,6 +65,11 @@ The equipped row displayed a `2` marker, and the shell message appeared with a `
 The message was bright green in that capture; no calibrated color measurement was made.
 The trial then returned the same shell to slot 1.
 Screenshots and identity are under `artifacts/ww3q-eq53-slot2/trial/`.
+A second trial equipped the same shell's Linkpearl as No.2.
+The pearl row gained the `2` marker and the shell message appeared with a `[2]` prefix.
+The matching Linkshell row was dim while that pearl was equipped.
+The trial then unequipped the pearl and restored the Linkshell to No.1.
+Screenshots and identity are under `artifacts/ww3q-eq53-slot2/pearl/`.
 
 ## Limits and fixture record
 
@@ -76,8 +81,8 @@ These records do not prove that all shell inventory or database mutations were r
 Consult the trial notes and current leases before reusing those characters.
 
 The new empty-state trial changed no fixture fields and exited normally.
-The slot 2 trial restored the original slot 1 equipment and exited normally.
-Its inventory item IDs and slots matched their pre-trial values.
+Both slot 2 trials restored the original slot 1 equipment and exited normally.
+Their inventory item IDs and slots matched their pre-trial values.
 Both cleanup records report an offline account and an absent owned process.
 
 The recordings do not establish pearlsack behavior, rank changes, or Drop confirmation.
