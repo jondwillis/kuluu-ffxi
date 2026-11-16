@@ -4840,6 +4840,7 @@ async fn keepalive_loop(
                                     });
                                 }
                                 Ok(payload) => {
+                                    tracing::info!(container, "sending 0x03A ITEM_STACK");
                                     sub_seq = sub_seq.wrapping_add(1);
                                     if let Err(e) = map
                                         .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
