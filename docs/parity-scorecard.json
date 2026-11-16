@@ -31,6 +31,12 @@
   "november": {
    "reference_commit": "4cb22de",
    "game": "30261102_0"
+  },
+  "november-instrumented-audio": {
+   "reference_commit": "4cb22de",
+   "game": "30261102_0",
+   "reference_app_sha256": "ab6b8cd72409654cbfebe09b56b33e5d71aba051e37e1c03c12e5f5eb0e007df",
+   "host_changes": "Null audio sink and sound logging; see g4 and w18 evidence notes."
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3).",
@@ -6157,6 +6163,7 @@
    "status": "matched",
    "bead": "kuluu-next-zm81.1",
    "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "identity": "november-instrumented-audio",
    "reason": "West Ronfaure: !chocobo -> both start 212 (reference fades 109 first, 212 about 2.4 s after the command); dismount -> both return to 109."
   },
   {
@@ -6202,6 +6209,7 @@
    "status": "matched",
    "bead": "kuluu-next-zm81.1",
    "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "identity": "november-instrumented-audio",
    "reason": "Paired run with the silent instrumented reference: login 230 -> 107, !zone 100 -> 109, !zone 230 -> 107, repeated at Vana'diel night (!addtime): 109 / 107. Kuluu selected the same tracks at every step (day slot 0, night slot 1)."
   },
   {
@@ -6210,6 +6218,7 @@
    "status": "different",
    "bead": "kuluu-next-zm81.4",
    "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "230 matches (se1081). West Ronfaure: reference se1056 at day and night; Kuluu se1005 (day) / se1007 (night)."
   },
@@ -13312,6 +13321,7 @@
    "status": "matched",
    "bead": "kuluu-next-r2sp",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e4 (pairs/players-crop.png, nat1/rot1.png, pairs/pc5_64304.png)",
+   "identity": "november-instrumented-audio",
    "reason": "Hume male race, face, hair and starter gear drawn alike in both; Elvaan armoured NPC alike"
   },
   {
@@ -13320,6 +13330,7 @@
    "status": "different",
    "bead": "kuluu-next-fk50.8",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e19 (pairs/dsp1-sheet.png, pairs/dsp3-sheet.png)",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "Zone-out: reference hides the nameplate a sample before the model (no fade); Kuluu removes both in one frame. Logout not run."
   },
@@ -13329,6 +13340,7 @@
    "status": "matched",
    "bead": "kuluu-next-rvly",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e11 (ref1/mk_pageup.png, nat1/mk_pageup.png)",
+   "identity": "november-instrumented-audio",
    "reason": "Same zoom steps on PageUp/PageDown"
   },
   {
@@ -13337,6 +13349,7 @@
    "status": "different",
    "bead": "kuluu-next-rvly.1",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e11 (ref1/mk_numpad8.png, mk_w.png, mk_a.png, nat1/mk_d.png)",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "Kuluu does not pan; W/D move the character behind the map"
   },
@@ -13346,6 +13359,7 @@
    "status": "different",
    "bead": "kuluu-next-rvly.2",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e10 (pairs/nomap_65010.png)",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "Kuluu draws the full map without the key item and prints no line; reference shows NO MAP parchment and the message"
   },
@@ -13355,6 +13369,7 @@
    "status": "different",
    "bead": "kuluu-next-y646",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e8 (pairs/map2f_65432.png)",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "Reference switches sub-map at 255,0,19 in Garlaige (K-8); Kuluu keeps the zone-in map (O-11)"
   },
@@ -13364,6 +13379,7 @@
    "status": "different",
    "bead": "kuluu-next-rvly.3",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e8 (pairs/chmap_65063.png, chmap2_65088.png)",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "Kuluu lists Floor 1-5 plus unrelated zones; reference lists Current Area and owned-map regions with counts"
   },
@@ -13373,6 +13389,7 @@
    "status": "matched",
    "bead": "kuluu-next-rvly",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e12 (pairs/ws3_65268.png)",
+   "identity": "november-instrumented-audio",
    "reason": "Same two-row menu after picking a creature"
   },
   {
@@ -13381,6 +13398,7 @@
    "status": "different",
    "bead": "kuluu-next-rvly.4",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e12 (pairs/ws4_65288.png, ws5-compass.png)",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "Kuluu keeps the map open, magenta blip, no name label"
   },
@@ -13398,6 +13416,7 @@
    "status": "different",
    "bead": "kuluu-next-n2df.3",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e13 (ref1/npminus.png)",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "Reference default is Full keyboard (numpad move, numpad minus menu); Kuluu default Compact2 ignores numpad 4; no preset binds numpad minus"
   },
@@ -13407,6 +13426,7 @@
    "status": "different",
    "bead": "kuluu-next-fk50.2",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e21 (pairs/wxt-ref-sheet.png, wxt-nat-sheet.png, wx9b_66199.png)",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "Sunshine to Sand Storm: reference scene unchanged; Kuluu fades in a dense brown fog the reference never draws"
   },
@@ -13416,6 +13436,7 @@
    "status": "different",
    "bead": "kuluu-next-fk50.2",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e22 (pairs/wx9b_66199.png)",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "Kuluu dense brown haze over scene and character; reference none"
   },
@@ -13425,6 +13446,7 @@
    "status": "different",
    "bead": "kuluu-next-fk50.9",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e22 (pairs/wxid5_66239.png)",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "Kuluu draws a grey translucent polygon; reference no visible effect"
   },
@@ -13434,6 +13456,7 @@
    "status": "matched",
    "bead": "kuluu-next-67jg",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e22 (pairs/wx-cycle-sheet.png)",
+   "identity": "november-instrumented-audio",
    "reason": "No visible scene effect in either client at the same spot; only the weather indicator changes"
   },
   {
@@ -13459,6 +13482,7 @@
    "status": "matched",
    "bead": "kuluu-next-7m8.21",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e5 (ref1/client.log sound log; nat1/client.log audio::bgm transitions)",
+   "identity": "november-instrumented-audio",
    "reason": "West Ronfaure: both 109 -> 101 on engage and 101 -> 109 after the kill"
   },
   {
@@ -13467,6 +13491,7 @@
    "status": "different",
    "bead": "kuluu-next-zm81.5",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e6 (pairs/ko_67817.png)",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "Reference switches to music 111 about 2.4 s after K.O.; Kuluu keeps the zone track"
   },
@@ -13501,6 +13526,7 @@
    "status": "different",
    "bead": "kuluu-next-ptu4.12",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e20 (pairs/stone-aura-crop.png)",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "Reference tall yellow-green light column while casting; Kuluu only a low ground glow; pose and target spike match"
   },
@@ -13510,6 +13536,7 @@
    "status": "matched",
    "bead": "kuluu-next-ptu4",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e20 (pairs/cure-sheet.png)",
+   "identity": "november-instrumented-audio",
    "reason": "Sparkles during cast, tall white-blue column on completion in both"
   },
   {
@@ -13518,6 +13545,7 @@
    "status": "matched",
    "bead": "kuluu-next-fk50",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e3 (pairs/mob0_67190.png, eng3_66877.png, wxsky_66479.png)",
+   "identity": "november-instrumented-audio",
    "reason": "Same models and idle stance in both views"
   },
   {
@@ -13534,6 +13562,7 @@
    "status": "matched",
    "bead": "kuluu-next-7m8.13.2",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md",
+   "identity": "november-instrumented-audio",
    "reason": "Event 36 text, 'Obtained 100 gil.' and stack 6 -> 2 match; Kuluu offer sent by agent npc_trade because its UI cannot set a quantity (tbel.1)"
   },
   {
@@ -13541,7 +13570,8 @@
    "scenario": "Quest NPC trade: refusal of a wrong item (no scripted reaction; item kept; Commands menu reopens with Trade focused)",
    "status": "matched",
    "bead": "kuluu-next-7m8.13.2",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md"
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md",
+   "identity": "november-instrumented-audio"
   },
   {
    "family": "npc",
@@ -13558,6 +13588,7 @@
    "status": "matched",
    "bead": "kuluu-next-7m8.25",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e1 (pairs/cs10_69173.png, cs13, cs20-cs35)",
+   "identity": "november-instrumented-audio",
    "reason": "Shots, pans, actor placement, gestures, text, choice and fade to black match"
   },
   {
@@ -13566,6 +13597,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.15",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e1 (pairs/cs1_69122.png, cs14_69232.png, cs16_69243.png, cs21_69293.png)",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "Kuluu draws the NPC nameplate, hard-cuts instead of dissolving, shows compass at start, clears the log after the choice"
   },
@@ -13583,6 +13615,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.16",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e15 (pairs/cs16-cs19, cs37_69442.png, cs39)",
+   "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
    "reason": "Timed lines advance in both, but Kuluu passed a player-paced line and stayed one message ahead"
   },
@@ -13592,6 +13625,7 @@
    "status": "matched",
    "bead": "kuluu-next-7m8.25",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e14 (pairs/cs26_69359.png)",
+   "identity": "november-instrumented-audio",
    "reason": "No effect in either client"
   },
   {
