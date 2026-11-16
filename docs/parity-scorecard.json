@@ -2683,7 +2683,8 @@
    "scenario": "Other player's charmed pet seen in log ('<name> uses Charm. The Forest Hare is now under <name>'s control.')",
    "status": "matched",
    "bead": "kuluu-next-1yjl.11",
-   "evidence": "artifacts/parity-survey-61fc/w6/notes.md"
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md",
+   "identity": "november"
   },
   {
    "family": "pets",
@@ -2691,6 +2692,7 @@
    "status": "different",
    "bead": "kuluu-next-ptu4.1",
    "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/geo02.png, artifacts/parity-survey-61fc/w11/pairs/geo03.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Luopan glow effect is missing; Kuluu draws a different ribbon effect."
   },
@@ -2776,7 +2778,8 @@
    "scenario": "Level Sync restricted equipment (gear above the cap adjusted)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.26",
-   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/c-ls10r.png, artifacts/parity-survey-61fc/w11/pairs/c-lk06n.png"
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/c-ls10r.png, artifacts/parity-survey-61fc/w11/pairs/c-lk06n.png",
+   "identity": "november"
   },
   {
    "family": "party",
@@ -2841,6 +2844,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.26.3",
    "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/c-al03r.png, artifacts/parity-survey-61fc/w11/pairs/c-al04n.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference: Surveytwor invites you to form an alliance with their party.; Kuluu prints the party text Surveytwor invites you to join a party. (0x0DC Kind ignored)."
   },
@@ -4023,7 +4027,8 @@
    "scenario": "Mog House 2F room and the Change floors action",
    "status": "matched",
    "bead": "kuluu-next-f6s0.24",
-   "evidence": "artifacts/parity-survey-61fc/w12/notes.md"
+   "evidence": "artifacts/parity-survey-61fc/w12/notes.md",
+   "identity": "november"
   },
   {
    "family": "mog-house",
@@ -5029,6 +5034,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.4",
    "evidence": "artifacts/parity-survey-61fc/w6/notes.md row 512",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu shows an unresolved '[minute/minutes]' token and no continue prompt."
   },
@@ -5038,6 +5044,7 @@
    "status": "different",
    "bead": "kuluu-next-0x8c.1",
    "evidence": "artifacts/parity-survey-61fc/w6/notes.md row 512",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints 'Ferry Ticket' (reference 'Ferry ticket') and before the GM echo line."
   },
@@ -5195,6 +5202,7 @@
    "status": "different",
    "bead": "kuluu-next-7m8.27.1",
    "evidence": "artifacts/parity-survey-61fc/w17/notes.md",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shows a separate nation stage (3 rows, heading, history text, city preview, crest, help 'Select a country to start in.'; Escape returns to race keeping choices); Kuluu has an inline Nation row in one form."
   },
@@ -5213,6 +5221,7 @@
    "status": "different",
    "bead": "kuluu-next-7m8.27.4",
    "evidence": "artifacts/parity-survey-61fc/w17/notes.md",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu shows no registration notice and returns to its character list instead of entering the world."
   },
@@ -8578,6 +8587,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.31.5",
    "evidence": "artifacts/parity-survey-61fc/w12/notes.md",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference carries the player -28.0 to -52.2 and back; Kuluu deck phase inverted, player stays at -25.8 and is never carried. Bead kuluu-next-f6s0.31.5 is closed; the row needs a paired re-trial."
   },
@@ -8806,6 +8816,7 @@
    "status": "matched",
    "bead": "kuluu-next-u0c9",
    "evidence": "artifacts/parity-survey-61fc/w15/notes.md (pairs/st1.png, st1-crops.png)",
+   "identity": "november",
    "reason": "Both clients show name, 'Lv99 Scholar', 'Lv49 White Mage', ILv ---/ Su 0, same HP/MP/attributes and 'Level 99' (SCH99/WHM49). Kuluu binary kuluu-1642."
   },
   {
@@ -8822,7 +8833,8 @@
    "scenario": "Status sidebar: each job line fits on one line",
    "status": "matched",
    "bead": "kuluu-next-ucg3.5",
-   "evidence": "artifacts/ucg3.5/ (implement session, Kuluu 1be93bf1 on game 30261102_0, against the reference one-line frame of 2026-11-14; kuluu-next-ucg3.5 close reason). Not re-run by the survey: its binary kuluu-1642 predates the fix (artifacts/parity-survey-61fc/w15/notes.md)."
+   "evidence": "artifacts/ucg3.5/ (implement session, Kuluu 1be93bf1 on game 30261102_0, against the reference one-line frame of 2026-11-14; kuluu-next-ucg3.5 close reason). Not re-run by the survey: its binary kuluu-1642 predates the fix (artifacts/parity-survey-61fc/w15/notes.md).",
+   "identity": "november"
   },
   {
    "family": "chat-log",
@@ -9198,6 +9210,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.37.2",
    "evidence": "artifacts/parity-survey-61fc/w6/notes.md",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu keeps following to about 65-70 yalms, then stops silently."
   },
@@ -10766,6 +10779,7 @@
    "status": "matched",
    "bead": "kuluu-next-lg9",
    "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Scroll-wheel zoom); r1/wz*.png, n1/wz*.png, wheel-crops.png",
+   "identity": "november",
    "reason": "Wheel up zooms in and wheel down zooms out gradually in both clients, notch by notch, delivered by SDL wheel events (reference) and {\"wheel\":[0,y]} (Kuluu, kuluu-next-lg9.12 harness)."
   },
   {
@@ -10774,6 +10788,7 @@
    "status": "different",
    "bead": "kuluu-next-lg9.14",
    "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Scroll-wheel zoom); r1/wz00..wz12.png wzmax.png; n1/wz00..wz12.png wzmax.png; wheel-crops.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "On screen the reference far limit shows the own character about 95 px high and each notch grows it about 7 percent; Kuluu far limit is about 185 px and about 2.5 percent per notch (camera range about half). Constants not measured numerically; Bead kuluu-next-lg9.14 requires that."
   },
@@ -11216,7 +11231,8 @@
    "scenario": "Another player's charmed pet in combat: reference draws its name pale blue (195,255,255), not orange",
    "status": "matched",
    "bead": "kuluu-next-f6s0.36.1",
-   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/po03.png, artifacts/parity-survey-61fc/w11/pairs/po09.png"
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/po03.png, artifacts/parity-survey-61fc/w11/pairs/po09.png",
+   "identity": "november"
   },
   {
    "family": "pets",
@@ -11655,6 +11671,7 @@
    "status": "matched",
    "bead": "kuluu-next-lg9.13",
    "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Macro /wait and cancel); r1 chat_log timings, n1/cancel-shot-times.txt, n-cancel-sheet.png",
+   "identity": "november",
    "reason": "Paired: six-line macro with /wait 3 and /wait 2 shows L1 at once, L2 and L3 after the 3 s wait, L4 after 2 s more in both clients; a second Ctrl+5 1.2 s later cancels the first run in both (L1 twice, then one L2, L3, L4). Harness evidence kuluu-next-lg9.13 (chord input)."
   },
   {
@@ -11663,6 +11680,7 @@
    "status": "matched",
    "bead": "kuluu-next-lg9.13",
    "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Ctrl+2/Ctrl+3); r1/mx1.png mx2.png; n1/mx1.png mx2.png",
+   "identity": "november",
    "reason": "Ctrl+2 sends the macro line to the party channel and prints the no-party-members reply in both clients; Ctrl+3 sends a say line in both. Token text differs, scored in its own row."
   },
   {
@@ -11670,6 +11688,7 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.20",
    "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 1; r1/ax2.png, n1/ax2.png, pairs/m5.png)",
+   "identity": "november",
    "family": "macros"
   },
   {
@@ -11686,6 +11705,7 @@
    "status": "matched",
    "bead": "kuluu-next-lg9.13",
    "evidence": "artifacts/parity-survey-61fc/g7/notes.md (six-line order); n1/bt*.png; r1 chat_log",
+   "identity": "november",
    "reason": "Paired: /echo L1, /wait 3, /echo L2, /echo L3, /wait 2, /echo L4 print L1, L2, L3, L4 in order with the same timing in both clients. Note: a macro pasted through the Kuluu Options menu lost its sixth line (stored as five lines), seen in the stored mcr.dat; a directly typed sixth line persists. Copy/Paste is not part of this row."
   },
   {
@@ -11704,6 +11724,7 @@
    "status": "matched",
    "bead": "kuluu-next-lg9.13",
    "evidence": "artifacts/parity-survey-61fc/g7/notes.md (palette on held Ctrl/Alt); r1/hb9.png ha1.png; n1/hb2.png ha1.png; alt-sheet.png",
+   "identity": "november",
    "reason": "Held Ctrl shows the ten-slot bar with title Macro Set Book01 (#N) and slot labels in both clients; held Alt shows the Alt row in both. Reference uses an arrow cursor, Kuluu a highlight (presentation within tolerance)."
   },
   {
@@ -11874,6 +11895,7 @@
    "status": "matched",
    "bead": "kuluu-next-lg9.13",
    "evidence": "artifacts/parity-survey-61fc/g7/notes.md (bar navigation); ref-nav-sheet.png; nat-nav-sheet.png; alt-sheet.png",
+   "identity": "november",
    "reason": "With Ctrl held, Down raises and Up lowers the set number with wrap (#10 to #1) in both; the set persists after release; the title stays Book01. Kuluu wrap Up #1 to #10 shown by sequence #2,#1,#10,#9."
   },
   {
@@ -11882,6 +11904,7 @@
    "status": "matched",
    "bead": "kuluu-next-lg9.13",
    "evidence": "artifacts/parity-survey-61fc/g7/notes.md (bar navigation); ref-nav-sheet.png; nat-nav-sheet.png",
+   "identity": "november",
    "reason": "With Ctrl held, Right and Left move the slot cursor and the book title is unchanged in both clients. The original row text said Left/Right change the book; both clients show cursor movement instead."
   },
   {
@@ -11897,6 +11920,7 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.20",
    "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 3; r1/e8c.png e10c.png d4c.png, n2/k34.png)",
+   "identity": "november",
    "family": "macros"
   },
   {
@@ -11905,6 +11929,7 @@
    "bead": "kuluu-next-zdd.66",
    "reason": "Both keep text typed on the sixth line after Enter, leaving and reopening the slot. Kuluu re-trial on main 4b47cc32 (Shadenative, Ctrl2): the line stays, also with a doubled Enter, and is in the saved mcr.dat. The survey's loss did not reproduce.",
    "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 3; r1/r6dc.png), artifacts/zdd66/f.png, artifacts/zdd66/g.png",
+   "identity": "november",
    "family": "macros"
   },
   {
@@ -12187,6 +12212,7 @@
    "status": "matched",
    "bead": "kuluu-next-lg9",
    "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 4; pairs/mc1.png mc2.png)",
+   "identity": "november",
    "family": "input"
   },
   {
@@ -12196,6 +12222,7 @@
    "reason_class": "needs-fix",
    "reason": "Reference cancels the item side menu on right click; Kuluu keeps it open.",
    "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 4; pairs/mc3.png, n2/mc4c.png)",
+   "identity": "november",
    "family": "input"
   },
   {
@@ -12299,6 +12326,7 @@
    "status": "different",
    "bead": "kuluu-next-vtci",
    "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference: typed /logout while engaged (mob Lv150 attacking, godmode) does nothing: no countdown, no kneel, no chat line, stays in game (r3/lo3.png). Kuluu logs out within seconds and returns to character select (n1/n-e3.png, events.jsonl disconnected server logout state=1)."
   },
@@ -12630,13 +12658,15 @@
    "scenario": "Style held through an equipment change (self view)",
    "status": "matched",
    "bead": "kuluu-next-2td1",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md"
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "identity": "november"
   },
   {
    "scenario": "Style held through an equipment change: Kuluu wearer seen by the reference observer",
    "status": "matched",
    "bead": "kuluu-next-2td1",
    "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 6; pairs/sk.png)",
+   "identity": "november",
    "family": "equipment"
   },
   {
@@ -12831,7 +12861,8 @@
    "scenario": "Trust summon refusal: maximum companions",
    "status": "matched",
    "bead": "kuluu-next-1fs",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md"
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "identity": "november"
   },
   {
    "family": "trust",
@@ -12849,6 +12880,7 @@
    "status": "different",
    "bead": "kuluu-next-zdd.64",
    "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Items > Options > Sort Auto prompts 'Sort items?' Yes/No in both, but Kuluu orders weapons first (Bronze Dagger, Judge's Bow, Chakram, ammo...) while reference orders crystals, pickaxe, potions, antidote, hare meat, apple pie"
   },
@@ -13070,6 +13102,7 @@
    "status": "different",
    "bead": "kuluu-next-fk50.10",
    "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/rbp2.png reference observer, n1/bn5.png Kuluu observer)",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference observer shows the red ? marker with stars on an open-bazaar seller; Kuluu draws a star plus green bazaar glyph instead."
   },
@@ -13124,6 +13157,7 @@
    "status": "different",
    "bead": "kuluu-next-0x8c.5",
    "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/rbp1.png, n3/events.jsonl)",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference names the record in 'You have undertaken the limited-time Records of Eminence challenge'; Kuluu prints 'the timed record 0.'"
   },
@@ -13132,7 +13166,8 @@
    "scenario": "Records of Eminence: timed record cleared line after completion",
    "status": "matched",
    "bead": "kuluu-next-f6s0.21",
-   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1 chat_log seq 13-18, n3/events.jsonl)"
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1 chat_log seq 13-18, n3/events.jsonl)",
+   "identity": "november"
   },
   {
    "family": "quests-roe",
@@ -13140,6 +13175,7 @@
    "status": "different",
    "bead": "kuluu-next-0x8c.5",
    "evidence": "artifacts/parity-survey-61fc/g8/notes.md",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu omits 'You have completed the following Records of Eminence objective' line."
   },
@@ -13182,7 +13218,8 @@
    "scenario": "Equip directly from a wardrobe bag",
    "status": "matched",
    "bead": "kuluu-next-7m8.26",
-   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r2/w11.png, n4/wn10s.png)"
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r2/w11.png, n4/wn10s.png)",
+   "identity": "november"
   },
   {
    "family": "mog-house",
@@ -13208,6 +13245,7 @@
    "status": "different",
    "bead": "kuluu-next-smjg.9",
    "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r6 chat_log, n6/events.jsonl)",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Moogle lease lines: Kuluu prints the expired text for a valid lease with a raw {Item:0}, and drops the article and item colour in the expired line."
   },
@@ -13216,7 +13254,8 @@
    "scenario": "Auction sale notice when an item sells",
    "status": "matched",
    "bead": "kuluu-next-f6s0.28",
-   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r1 chat_log after sale to Kuluu buyer, r1/as21.png; n3/events.jsonl after sale to reference buyer)"
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r1 chat_log after sale to Kuluu buyer, r1/as21.png; n3/events.jsonl after sale to reference buyer)",
+   "identity": "november"
   },
   {
    "family": "auction",
@@ -13224,6 +13263,7 @@
    "status": "different",
    "bead": "kuluu-next-mq8x",
    "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r1/bd15.png, bd17.png; n3/ad5s.png, ad6s.png)",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference asks 'Make a bid of N gil' Yes/No and prints a buy line; Kuluu buys on Enter with no question and no line."
   },
@@ -13567,7 +13607,8 @@
    "scenario": "Walk through another player",
    "status": "matched",
    "bead": "kuluu-next-qsxo",
-   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mv-a2.json mv-a3.json mv-a4.json mv-a5.json mv-b1.json mv-b2.json)"
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mv-a2.json mv-a3.json mv-a4.json mv-a5.json mv-b1.json mv-b2.json)",
+   "identity": "november"
   },
   {
    "family": "movement",
@@ -13576,7 +13617,8 @@
    "bead": "kuluu-next-qsxo",
    "reason_class": "needs-fix",
    "reason": "Reference blocks the walking character at a town NPC (stops about 0.6 yd short, 2 of 2 runs); this Kuluu build walks through it.",
-   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mv-n1.json mv-n3.json reference, mv-n2.json Kuluu)"
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mv-n1.json mv-n3.json reference, mv-n2.json Kuluu)",
+   "identity": "november"
   },
   {
    "family": "movement",
