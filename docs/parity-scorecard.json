@@ -11862,11 +11862,10 @@
   },
   {
    "scenario": "Macro editor: the sixth line of a macro is kept when committed",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.66",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps text typed on the sixth line; Kuluu drops it on commit.",
-   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 3; r1/r6dc.png, n2/k1314.png)",
+   "reason": "Both keep text typed on the sixth line after Enter, leaving and reopening the slot. Kuluu re-trial on main 4b47cc32 (Shadenative, Ctrl2): the line stays, also with a doubled Enter, and is in the saved mcr.dat. The survey's loss did not reproduce.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 3; r1/r6dc.png), artifacts/zdd66/f.png, artifacts/zdd66/g.png",
    "family": "macros"
   },
   {
