@@ -1,9 +1,10 @@
-//! Empty Linkshell presentation owned by its menu provider.
+//! Linkshell presentation owned by its menu provider.
 
 use bevy::prelude::*;
 
 use super::chrome::menu_frame;
 use super::menu::DynamicMenu;
+use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
 use super::style::{self, space, text_size};
 use crate::{InputMode, MenuKind};
@@ -15,6 +16,27 @@ const EMPTY_TEXT: Color = Color::srgb_u8(255, 128, 160);
 #[derive(Resource)]
 pub struct LinkshellPresentationReady;
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LinkshellItemView {
+    pub kind: String,
+    pub name: Option<String>,
+    pub equipped: Option<usize>,
+}
+
+#[derive(Resource, Default, Clone, Debug, PartialEq, Eq)]
+pub struct LinkshellScreen {
+    pub items: Vec<LinkshellItemView>,
+}
+
+#[derive(Component)]
+struct HeldLinkshellSurface;
+
+#[derive(Component)]
+struct HeldLinkshellHeader;
+
+#[derive(Component)]
+struct HeldLinkshellList;
+
 #[derive(Component)]
 struct EmptyLinkshellSurface;
 
@@ -22,12 +44,17 @@ pub struct LinkshellPresentationPlugin;
 
 impl Plugin for LinkshellPresentationPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(LinkshellPresentationReady).add_systems(
-            Update,
-            update_surface
-                .after(MenuNavigationSet::Presentation)
-                .before(super::chrome::apply_panel_chrome),
-        );
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
+        app.insert_resource(LinkshellPresentationReady)
+            .init_resource::<LinkshellScreen>()
+            .add_systems(
+                Update,
+                (update_surface, update_held_surface.before(MenuListSet))
+                    .after(MenuNavigationSet::Presentation)
+                    .before(super::chrome::apply_panel_chrome),
+            );
     }
 }
 
@@ -117,4 +144,161 @@ fn update_surface(
                     ));
                 });
         });
+}
+
+fn spawn_shell_icon(parent: &mut ChildSpawnerCommands, size: Val, overlay: bool) {
+    parent
+        .spawn((
+            Node {
+                position_type: if overlay {
+                    PositionType::Absolute
+                } else {
+                    PositionType::Relative
+                },
+                left: if overlay {
+                    space::MARGIN.val()
+                } else {
+                    Val::Auto
+                },
+                width: size,
+                height: size,
+                align_items: AlignItems::Stretch,
+                justify_content: JustifyContent::SpaceEvenly,
+                padding: UiRect::all(space::GUTTER.val()),
+                border: UiRect::all(space::GUTTER.times(0.5).val()),
+                border_radius: BorderRadius::all(Val::Percent(45.0)),
+                ..default()
+            },
+            BackgroundColor(Color::srgb_u8(151, 120, 109)),
+            BorderColor::all(Color::srgb_u8(221, 202, 181)),
+        ))
+        .with_children(|shell| {
+            for _ in 0..3 {
+                shell.spawn((
+                    Node {
+                        width: Val::Percent(8.0),
+                        height: Val::Percent(100.0),
+                        ..default()
+                    },
+                    BackgroundColor(Color::srgb_u8(224, 205, 186)),
+                ));
+            }
+        });
+}
+
+fn update_held_surface(
+    mut commands: Commands,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    screen: Res<LinkshellScreen>,
+    surfaces: Query<Entity, With<HeldLinkshellSurface>>,
+    mut lists: Query<(&mut MenuList, &mut Node), With<HeldLinkshellList>>,
+    mut headers: Query<&mut Text, With<HeldLinkshellHeader>>,
+) {
+    let kind = MenuKind::Provided {
+        route: MenuRoute::Linkshell,
+        page: MenuPageId::ROOT,
+    };
+    let cursor = mode.as_deref().and_then(|mode| match mode {
+        InputMode::Menu(stack) => stack
+            .current()
+            .filter(|level| level.kind == kind)
+            .map(|level| level.cursor),
+        _ => None,
+    });
+    let projection = dynamic
+        .as_ref()
+        .and_then(|dynamic| dynamic.provider_projection(kind));
+    let active = cursor
+        .zip(projection)
+        .filter(|(_, projection)| !projection.rows.is_empty());
+    let Some((cursor, projection)) = active else {
+        for entity in &surfaces {
+            commands.entity(entity).despawn();
+        }
+        return;
+    };
+    if surfaces.is_empty() {
+        let (mut header, header_fill, header_border) = menu_frame();
+        header.width = Val::Percent(100.0);
+        header.min_height = space::TOP_ROW.times(1.75).val();
+        header.flex_direction = FlexDirection::Row;
+        header.align_items = AlignItems::Center;
+        header.column_gap = space::MARGIN.times(1.5).val();
+        header.padding = UiRect::all(space::GUTTER.times(2.0).val());
+        let (list, mut body, fill, border) = menu_list::frame();
+        body.width = Val::Percent(100.0);
+        body.flex_grow = 1.0;
+        commands
+            .spawn((
+                HeldLinkshellSurface,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: space::MARGIN.val(),
+                    top: space::BELOW_TOP_ROW.val(),
+                    width: space::PANEL_WIDTH.times(3.25).val(),
+                    height: space::PANEL_WIDTH.times(2.2).val(),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: space::GUTTER.val(),
+                    ..default()
+                },
+                GlobalZIndex(style::WINDOW_Z),
+            ))
+            .with_children(|root| {
+                root.spawn((header, header_fill, header_border))
+                    .with_children(|row| {
+                        spawn_shell_icon(row, space::TOP_ROW.val(), false);
+                        row.spawn((
+                            HeldLinkshellHeader,
+                            Text::new(""),
+                            style::text_font(text_size::BODY),
+                            style::text_outline(),
+                            TextColor(style::theme::TEXT),
+                        ));
+                    });
+                root.spawn((HeldLinkshellList, list, body, fill, border))
+                    .with_children(|list| {
+                        menu_list::spawn_slots(list, 15, |row, _| {
+                            row.with_children(|children| {
+                                spawn_shell_icon(children, space::TOP_ROW.times(0.5).val(), true);
+                            });
+                        });
+                    });
+            });
+        return;
+    }
+    let want = MenuList {
+        rows: projection
+            .rows
+            .iter()
+            .zip(&screen.items)
+            .map(|(entry, item)| MenuListRow {
+                note: item.name.clone(),
+                enabled: entry.enabled,
+                leading_icon: true,
+                ..MenuListRow::new(&entry.label)
+            })
+            .collect(),
+        cursor: Some(cursor),
+        focused: true,
+        ..default()
+    };
+    for (mut list, mut node) in &mut lists {
+        menu_list::present_with_min_width(
+            &mut node,
+            &mut list,
+            Some(want.clone()),
+            space::PANEL_WIDTH.times(3.25).val(),
+        );
+    }
+    let detail = screen
+        .items
+        .get(cursor)
+        .and_then(|item| item.name.as_deref())
+        .unwrap_or("");
+    for mut header in &mut headers {
+        if header.0 != detail {
+            header.0 = detail.to_owned();
+        }
+    }
 }

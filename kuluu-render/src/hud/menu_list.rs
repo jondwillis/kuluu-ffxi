@@ -63,6 +63,7 @@ pub(super) struct MenuListRow {
     pub note: Option<String>,
     pub enabled: bool,
     pub sideways: bool,
+    pub leading_icon: bool,
 }
 
 impl MenuListRow {
@@ -72,6 +73,7 @@ impl MenuListRow {
             note: None,
             enabled: true,
             sideways: false,
+            leading_icon: false,
         }
     }
 }
@@ -303,10 +305,18 @@ fn draw_menu_lists(
     >,
     mut slots: Query<(&MenuListSlot, &mut Node, &Children), (Without<RowPart>, Without<MenuList>)>,
     mut cells: Query<
-        (&mut MenuCellCursor, &Children, &mut BackgroundGradient),
+        (
+            &mut MenuCellCursor,
+            &Children,
+            &mut BackgroundGradient,
+            &mut Node,
+        ),
         (Without<MenuListSlot>, Without<RowPart>, Without<MenuList>),
     >,
-    mut parts: Query<(&RowPart, &mut Node, &mut Text, &mut TextColor), Without<MenuList>>,
+    mut parts: Query<
+        (&RowPart, &mut Node, &mut Text, &mut TextColor),
+        (Without<MenuList>, Without<MenuCellCursor>),
+    >,
     holders: Query<
         &Children,
         (
@@ -384,13 +394,23 @@ fn draw_menu_lists(
                 MenuCellCursor::Hidden
             };
             for &child in children {
-                if let Ok((mut cursor, cell_children, mut fill)) = cells.get_mut(child) {
+                if let Ok((mut cursor, cell_children, mut fill, mut cell_node)) =
+                    cells.get_mut(child)
+                {
                     if *cursor != pointer {
                         *cursor = pointer;
                     }
                     let Some(row) = row else {
                         continue;
                     };
+                    let inset = if row.leading_icon {
+                        style::space::TOP_ROW.times(1.25).val()
+                    } else {
+                        LABEL_INSET.val()
+                    };
+                    if cell_node.padding.left != inset {
+                        cell_node.padding.left = inset;
+                    }
                     let want = focus_fill(list.cursor == Some(slot));
                     if *fill != want {
                         *fill = want;
@@ -571,6 +591,43 @@ mod tests {
                     .is_empty()
             })
             .collect()
+    }
+
+    #[test]
+    fn leading_icon_inset_is_scoped_and_resets() {
+        let mut list = MenuList {
+            rows: rows(&["Shell"]),
+            ..default()
+        };
+        let (mut app, entity) = app(list.clone());
+        let cell = {
+            let world = app.world();
+            let row = shown(world, entity)[0].entity;
+            world
+                .get::<Children>(row)
+                .unwrap()
+                .iter()
+                .find(|child| world.get::<MenuCellCursor>(*child).is_some())
+                .unwrap()
+        };
+        assert_eq!(
+            app.world().get::<Node>(cell).unwrap().padding.left,
+            LABEL_INSET.val()
+        );
+        list.rows[0].leading_icon = true;
+        *app.world_mut().get_mut::<MenuList>(entity).unwrap() = list.clone();
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(cell).unwrap().padding.left,
+            style::space::TOP_ROW.times(1.25).val()
+        );
+        list.rows[0].leading_icon = false;
+        *app.world_mut().get_mut::<MenuList>(entity).unwrap() = list;
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(cell).unwrap().padding.left,
+            LABEL_INSET.val()
+        );
     }
 
     #[test]
