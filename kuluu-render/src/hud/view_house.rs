@@ -380,6 +380,9 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         .spawn((
             crate::components::InGameEntity,
             Surface::Detail,
+            // Shown with every storage window, which the reference draws
+            // without the compass and clock.
+            super::item_screen::CoversCompassClock,
             detail,
             bg,
             border,
