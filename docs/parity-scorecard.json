@@ -12836,8 +12836,8 @@
    "scenario": "Sanction / Sigil / Ionis: guard NPC dialogue grants the effect",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.28",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Effect granted by GM !addeffect only. The NPC routes (Whitegate Sanction NPC, past-nation Sigil NPCs, Adoulin Ionis NPC) need zone moves plus Besieged or campaign state and conversation menus not driven in this pass. Unblock: !pos to the NPC, !exec to set the besieged/sigil prerequisites, then trade/talk in both."
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md",
+   "reason": "Ionis route tried: Western Adoulin Ruth with SOA mission LIFE_ON_THE_FRONTIER (7) and quest 75 accepted (verified by !exec prints) gave only the generic line in both clients and no Ionis effect, so the event that grants it was not reached; Sanction needs ToAU mercenary rank plus the Whitegate imperial NPC cutscene menu and Sigil needs a campaign medal rank plus the allied NPC menu (server scripts globals/besieged.lua, globals/campaign.lua). Unblock: kuluu-next-f6s0.28 follow-up with a scripted event option stimulus."
   },
   {
    "family": "vendor",
@@ -12979,10 +12979,11 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar icon on the seller's nameplate while the bazaar is open",
-   "status": "unverified",
-   "bead": "kuluu-next-7m8.18",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Not run in this pass; earlier worker saw no nameplate icon in the Kuluu observer view and no database bazaar state. Needs offline SQL staging of char_inventory.bazaar prices plus a bazaar flag then observation from the other client in both directions (artifacts/parity-survey-20261111/fixture-bazaar-20261112.json). Unblock: stage the fixture with both characters in one zone, nameplates on."
+   "status": "different",
+   "bead": "kuluu-next-fk50.10",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/rbp2.png reference observer, n1/bn5.png Kuluu observer)",
+   "reason_class": "needs-fix",
+   "reason": "Reference observer shows the red ? marker with stars on an open-bazaar seller; Kuluu draws a star plus green bazaar glyph instead."
   },
   {
    "family": "quests-roe",
@@ -13031,11 +13032,37 @@
   },
   {
    "family": "quests-roe",
-   "scenario": "Records of Eminence: timed records and their notice",
-   "status": "unverified",
+   "scenario": "Records of Eminence: limited-time record notice at login",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/rbp1.png, n3/events.jsonl)",
+   "reason_class": "needs-fix",
+   "reason": "Reference names the record in 'You have undertaken the limited-time Records of Eminence challenge'; Kuluu prints 'the timed record 0.'"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: timed record cleared line after completion",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.21",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Server enables timed records (settings ENABLE_ROE_TIMED=1; schedule ids 4008-4021 in globals/roe.lua; GM !completerecord <id>) but the reference Objective List offers no timed page in this session (earlier worker: Tutorial and Other only) and the menu route to Objective List was not found again in Commands page 2 (Missions leads to Nations/Zilart/...; r6/roe1.png). Unblock: locate Objective List in the reference menu, then !completerecord 4008 (timed id of the current JST slot) and watch the clear notice."
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1 chat_log seq 13-18, n3/events.jsonl)"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: completion line for a timed record",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu omits 'You have completed the following Records of Eminence objective' line."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: timed record in the Current list of the Quests window",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/m6.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu Quests row is dim; the reference lists Vanquish Undead 0/20 with a bar."
   },
   {
    "family": "jobs",
@@ -13065,10 +13092,9 @@
   {
    "family": "items",
    "scenario": "Equip directly from a wardrobe bag",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-7m8.26",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Staged Hume Slacks (12883) in Mog Wardrobe slot 0 (char_inventory location 8) for both characters; Kuluu received it (cat=8 slot=0 in n3/events.jsonl) but the reference Equipment > Legs > Storage Options > Mog Wardrobe list was empty (r6/wd5.png), so slot 0 was not a valid wardrobe slot for the reference client. Unblock: restage with slot 1 and repeat the Equipment > storage selection in both."
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r2/w11.png, n4/wn10s.png)"
   },
   {
    "family": "mog-house",
@@ -13081,19 +13107,37 @@
   },
   {
    "family": "mog-house",
-   "scenario": "Mog Locker: access with an unlocked lease and lease expiry",
-   "status": "unverified",
+   "scenario": "Mog Locker: Locker bag with a staged lease opens as an empty 30-slot window",
+   "status": "missing",
    "bead": "kuluu-next-smjg.8",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Unlocked state staged in the reference by !exec xi.moghouse.unlockMogLocker(player) but the Locker window was not re-opened (reference menu cursor memory landed on Mog Case, r6/ml2.png); Kuluu has no Locker bag to open. Expiry needs a timestamp edit of char var mog-locker-expiry-timestamp. Unblock: smjg.8 first, then paired run."
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r6/k12.png, n6/nl1s.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no Locker bag; reference opens Locker 0/30 with the access refusal line."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Locker: access with an unlocked lease and lease expiry",
+   "status": "different",
+   "bead": "kuluu-next-smjg.9",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r6 chat_log, n6/events.jsonl)",
+   "reason_class": "needs-fix",
+   "reason": "Moogle lease lines: Kuluu prints the expired text for a valid lease with a raw {Item:0}, and drops the article and item colour in the expired line."
   },
   {
    "family": "auction",
    "scenario": "Auction sale notice when an item sells",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Not run: needs the Auction House counter in both clients (San d'Oria auction NPC) with one character listing and the other buying, in each direction; the Kuluu AH sell flow is covered by kuluu-next-56mk rows not yet matched. Unblock: !pos to the Auction Counter, list with one, buy with the other."
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r1 chat_log after sale to Kuluu buyer, r1/as21.png; n3/events.jsonl after sale to reference buyer)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid: confirm question and 'You buy the <item> for <n> gil.' line",
+   "status": "different",
+   "bead": "kuluu-next-mq8x",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r1/bd15.png, bd17.png; n3/ad5s.png, ad6s.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference asks 'Make a bid of N gil' Yes/No and prints a buy line; Kuluu buys on Enter with no question and no line."
   },
   {
    "family": "craft",
