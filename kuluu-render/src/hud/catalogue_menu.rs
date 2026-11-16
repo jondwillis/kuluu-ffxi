@@ -924,24 +924,10 @@ const COUNTER_PANE_HEIGHT: f32 = 42.0;
 const COUNTER_CELL_GAP: f32 = 6.0;
 const COUNTER_FONT_SIZE: f32 = 11.0;
 
-#[derive(Debug, Clone, Copy)]
-struct CounterCells {
-    label_width: f32,
-    value_left: f32,
-    value_width: f32,
-    font_size: f32,
-}
-fn counter_cells(label: &str, value: &str) -> CounterCells {
+fn counter_font_size(label: &str, value: &str) -> f32 {
     let label_width = crate::ui_font::text_width_px(label, COUNTER_FONT_SIZE);
-    let value_left = label_width + COUNTER_CELL_GAP;
-    let value_width = COUNTER_CONTENT_WIDTH - value_left;
-    let font_size = crate::ui_font::fit_mono_font_size(value, COUNTER_FONT_SIZE, 1.0, value_width);
-    CounterCells {
-        label_width,
-        value_left,
-        value_width,
-        font_size,
-    }
+    let value_width = COUNTER_CONTENT_WIDTH - label_width - COUNTER_CELL_GAP;
+    crate::ui_font::fit_mono_font_size(value, COUNTER_FONT_SIZE, 1.0, value_width)
 }
 #[derive(Component)]
 struct CounterLabel;
@@ -980,53 +966,48 @@ fn counter_lines(model: &CataloguePage) -> Vec<CounterLine> {
         .collect()
 }
 // Unsupported roles, unavailable values and oversized layouts retain the native text-fit compatibility path.
-fn counter_row(parent: &mut ChildSpawnerCommands, index: usize, label: &str, value: &str) {
-    let cells = counter_cells(label, value);
+fn counter_row(parent: &mut ChildSpawnerCommands, label: &str, value: &str) {
+    let font_size = counter_font_size(label, value);
     parent
         .spawn(Node {
-            position_type: PositionType::Absolute,
-            left: Val::Px(5.0),
-            top: Val::Px(8.0 + index as f32 * 18.0),
-            width: Val::Px(COUNTER_CONTENT_WIDTH),
-            height: Val::Px(14.0),
+            width: Val::Percent(100.0),
+            height: menu_list::ROW_HEIGHT.val(),
+            flex_shrink: 0.0,
+            column_gap: menu_list::ROW_END.val(),
             ..default()
         })
         .with_children(|row| {
-            for (is_value, content, left, width, justify) in [
-                (false, label, 0.0, cells.label_width, Justify::Left),
-                (
-                    true,
-                    value,
-                    cells.value_left,
-                    cells.value_width,
-                    Justify::Right,
-                ),
-            ] {
-                let mut cell = row.spawn((
+            row.spawn((
+                CounterLabel,
+                super::typography::CatalogueItalic,
+                Text::new(label),
+                style::text_font(font_size),
+                style::text_outline(),
+                TextColor(Color::WHITE),
+                TextLayout {
+                    justify: Justify::Left,
+                    linebreak: bevy::text::LineBreak::NoWrap,
+                },
+            ));
+            row.spawn(Node {
+                flex_grow: 1.0,
+                justify_content: JustifyContent::FlexEnd,
+                ..default()
+            })
+            .with_children(|cell| {
+                cell.spawn((
+                    CounterValue,
                     super::typography::CatalogueItalic,
-                    Text::new(content),
-                    style::text_font(cells.font_size),
+                    Text::new(value),
+                    style::text_font(font_size),
                     style::text_outline(),
                     TextColor(Color::WHITE),
                     TextLayout {
-                        justify,
+                        justify: Justify::Right,
                         linebreak: bevy::text::LineBreak::NoWrap,
                     },
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: Val::Px(left),
-                        top: Val::Px(0.0),
-                        width: Val::Px(width),
-                        height: Val::Px(14.0),
-                        ..default()
-                    },
                 ));
-                if is_value {
-                    cell.insert(CounterValue);
-                } else {
-                    cell.insert(CounterLabel);
-                }
-            }
+            });
         });
 }
 fn category_list(
@@ -1446,24 +1427,48 @@ fn paint(
                                 0x80808080,
                                 &mut required,
                             );
-                            for (index, line) in lines.iter().enumerate() {
-                                match line {
-                                    CounterLineArt::Glyphs(glyphs) => {
-                                        for glyph in glyphs {
-                                            spawn_prepared(
-                                                panel,
-                                                &glyph.element,
-                                                glyph.origin,
-                                                0x80808080,
-                                                &mut required,
-                                            );
-                                        }
-                                    }
-                                    CounterLineArt::Compatibility { label, value } => {
-                                        counter_row(panel, index, label, value)
+                            for line in lines {
+                                if let CounterLineArt::Glyphs(glyphs) = line {
+                                    for glyph in glyphs {
+                                        spawn_prepared(
+                                            panel,
+                                            &glyph.element,
+                                            glyph.origin,
+                                            0x80808080,
+                                            &mut required,
+                                        );
                                     }
                                 }
                             }
+                            panel
+                                .spawn(Node {
+                                    width: Val::Percent(100.0),
+                                    flex_direction: FlexDirection::Column,
+                                    row_gap: style::space::GUTTER.val(),
+                                    padding: UiRect {
+                                        left: menu_list::FRAME_PADDING.val(),
+                                        right: menu_list::FRAME_PADDING.val(),
+                                        top: menu_list::FRAME_PADDING.times(2.0).val(),
+                                        ..default()
+                                    },
+                                    ..default()
+                                })
+                                .with_children(|rows| {
+                                    for line in lines {
+                                        match line {
+                                            CounterLineArt::Glyphs(_) => {
+                                                rows.spawn(Node {
+                                                    height: menu_list::ROW_HEIGHT.val(),
+                                                    flex_shrink: 0.0,
+                                                    ..default()
+                                                });
+                                            }
+                                            CounterLineArt::Compatibility { label, value } => {
+                                                counter_row(rows, label, value);
+                                            }
+                                        }
+                                    }
+                                });
                         });
                 }
             }
@@ -3728,17 +3733,12 @@ pub(super) mod tests {
             ("Next", "--:--"),
             ("TP", "4294967295"),
         ] {
-            let cells = counter_cells(label, value);
-            assert_eq!(COUNTER_PANE_WIDTH, 112.0);
-            assert!(cells.label_width + COUNTER_CELL_GAP <= cells.value_left);
-            assert!((cells.value_left + cells.value_width - COUNTER_CONTENT_WIDTH).abs() < 0.001);
-            assert!(
-                crate::ui_font::text_width_px(label, cells.font_size) <= cells.label_width + 0.001
-            );
-            assert!(
-                crate::ui_font::text_width_px(value, cells.font_size) <= cells.value_width + 0.001
-            );
-            assert!(cells.font_size >= 10.0);
+            let font_size = counter_font_size(label, value);
+            let label_width = crate::ui_font::text_width_px(label, COUNTER_FONT_SIZE);
+            let value_width = COUNTER_CONTENT_WIDTH - label_width - COUNTER_CELL_GAP;
+            assert!(crate::ui_font::text_width_px(label, font_size) <= label_width + 0.001);
+            assert!(crate::ui_font::text_width_px(value, font_size) <= value_width + 0.001);
+            assert!(font_size >= 10.0);
             assert!(!label.ends_with(' ') && !value.starts_with(' '));
         }
     }
@@ -3751,14 +3751,14 @@ pub(super) mod tests {
                     width: Val::Px(COUNTER_PANE_WIDTH),
                     ..default()
                 })
-                .with_children(|panel| counter_row(panel, 0, "Next", "71582788:15"));
+                .with_children(|panel| counter_row(panel, "Next", "71582788:15"));
         });
         app.update();
         let world = app.world_mut();
         let mut labels=world.query_filtered::<(&Text,&Node,Has<super::super::typography::CatalogueItalic>),With<CounterLabel>>();
         let (label, node, italic) = labels.single(world).unwrap();
         assert_eq!(label.0, "Next");
-        assert_eq!(node.left, Val::Px(0.0));
+        assert_eq!(node.position_type, PositionType::Relative);
         assert!(italic);
         let mut values = world.query_filtered::<(
             &Text,
@@ -3771,9 +3771,15 @@ pub(super) mod tests {
         assert_eq!(value.0, "71582788:15");
         assert_eq!(layout.justify, Justify::Right);
         assert!(italic && !help_writer);
-        let cells = counter_cells("Next", "71582788:15");
-        assert_eq!(node.left, Val::Px(cells.value_left));
-        assert_eq!(node.width, Val::Px(cells.value_width));
+        assert_eq!(node.position_type, PositionType::Relative);
         assert_eq!(node.overflow, Overflow::default());
+        let value_entity = {
+            let mut entities = world.query_filtered::<Entity, With<CounterValue>>();
+            entities.single(world).unwrap()
+        };
+        let parent = world.get::<ChildOf>(value_entity).unwrap().parent();
+        let container = world.get::<Node>(parent).unwrap();
+        assert_eq!(container.flex_grow, 1.0);
+        assert_eq!(container.justify_content, JustifyContent::FlexEnd);
     }
 }

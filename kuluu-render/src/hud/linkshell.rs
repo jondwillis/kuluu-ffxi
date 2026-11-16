@@ -38,6 +38,18 @@ struct HeldLinkshellHeader;
 #[derive(Component)]
 struct HeldLinkshellList;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum IconKind {
+    Shell,
+    Pearl,
+}
+
+#[derive(Component)]
+struct HeldIcon {
+    row: Option<usize>,
+    kind: IconKind,
+}
+
 #[derive(Component)]
 struct EmptyLinkshellSurface;
 
@@ -147,10 +159,20 @@ fn update_surface(
         });
 }
 
-fn spawn_shell_icon(parent: &mut ChildSpawnerCommands, size: Val, overlay: bool) {
+fn spawn_shell_icon(
+    parent: &mut ChildSpawnerCommands,
+    size: Val,
+    overlay: bool,
+    row: Option<usize>,
+) {
     parent
         .spawn((
+            HeldIcon {
+                row,
+                kind: IconKind::Shell,
+            },
             Node {
+                display: Display::None,
                 position_type: if overlay {
                     PositionType::Absolute
                 } else {
@@ -187,6 +209,40 @@ fn spawn_shell_icon(parent: &mut ChildSpawnerCommands, size: Val, overlay: bool)
         });
 }
 
+fn spawn_pearl_icon(
+    parent: &mut ChildSpawnerCommands,
+    size: Val,
+    overlay: bool,
+    row: Option<usize>,
+) {
+    parent.spawn((
+        HeldIcon {
+            row,
+            kind: IconKind::Pearl,
+        },
+        Node {
+            display: Display::None,
+            position_type: if overlay {
+                PositionType::Absolute
+            } else {
+                PositionType::Relative
+            },
+            left: if overlay {
+                space::MARGIN.val()
+            } else {
+                Val::Auto
+            },
+            width: size,
+            height: size,
+            border: UiRect::all(space::GUTTER.times(0.5).val()),
+            border_radius: BorderRadius::all(Val::Percent(50.0)),
+            ..default()
+        },
+        BackgroundColor(Color::srgb_u8(224, 214, 190)),
+        BorderColor::all(Color::srgb_u8(255, 245, 210)),
+    ));
+}
+
 fn update_held_surface(
     mut commands: Commands,
     mode: Option<Res<InputMode>>,
@@ -195,6 +251,7 @@ fn update_held_surface(
     surfaces: Query<Entity, With<HeldLinkshellSurface>>,
     mut lists: Query<(&mut MenuList, &mut Node), With<HeldLinkshellList>>,
     mut headers: Query<&mut Text, With<HeldLinkshellHeader>>,
+    mut icons: Query<(&HeldIcon, &mut Node), Without<HeldLinkshellList>>,
 ) {
     let kind = MenuKind::Provided {
         route: MenuRoute::Linkshell,
@@ -248,7 +305,8 @@ fn update_held_surface(
             .with_children(|root| {
                 root.spawn((header, header_fill, header_border))
                     .with_children(|row| {
-                        spawn_shell_icon(row, space::TOP_ROW.val(), false);
+                        spawn_shell_icon(row, space::TOP_ROW.val(), false, None);
+                        spawn_pearl_icon(row, space::TOP_ROW.val(), false, None);
                         row.spawn((
                             HeldLinkshellHeader,
                             Text::new(""),
@@ -259,9 +317,20 @@ fn update_held_surface(
                     });
                 root.spawn((HeldLinkshellList, list, body, fill, border))
                     .with_children(|list| {
-                        menu_list::spawn_slots(list, 15, |row, _| {
+                        menu_list::spawn_slots(list, 15, |row, slot| {
                             row.with_children(|children| {
-                                spawn_shell_icon(children, space::TOP_ROW.times(0.5).val(), true);
+                                spawn_shell_icon(
+                                    children,
+                                    space::TOP_ROW.times(0.5).val(),
+                                    true,
+                                    Some(slot),
+                                );
+                                spawn_pearl_icon(
+                                    children,
+                                    space::TOP_ROW.times(0.5).val(),
+                                    true,
+                                    Some(slot),
+                                );
                             });
                         });
                     });
@@ -293,6 +362,17 @@ fn update_held_surface(
             Some(want.clone()),
             space::PANEL_WIDTH.times(3.25).val(),
         );
+    }
+    for (icon, mut node) in &mut icons {
+        let item = screen.items.get(icon.row.unwrap_or(cursor));
+        let want = item.is_some_and(|item| match icon.kind {
+            IconKind::Shell => matches!(item.kind.as_str(), "New Linkshell" | "Linkshell"),
+            IconKind::Pearl => item.kind == "Linkpearl",
+        });
+        let display = if want { Display::Flex } else { Display::None };
+        if node.display != display {
+            node.display = display;
+        }
     }
     let detail = screen
         .items

@@ -257,6 +257,17 @@
     "position_result_sha256": "31230ee9d8b66fc74040f1fc67e1caac58ec3bc3e88a7f32a426b6e299379271",
     "label_verifier_sha256": "3276eec51cb2b7e632804c426b2cce0b2018494cb13c4a24af4e45d071634299",
     "label_result_sha256": "999f9618ecc06cd5a9859266d14be658c787a46301edd72966004d20ce1fd8af",
-    "limits": "The visibility, selection and interaction rules remain unqualified. Coordinates are map content, not screen positions."
+    "visibility": "The identified original client filters named locality entries by selected parent. Current-pin frames show Ronfaure and Norvallen locality groups while selected, and hide Ronfaure localities after leaving its marker.",
+    "visibility_verifier_sha256": "8c7f0d6f1b7748b6605ffd55dc2a7022c374eba1033593d84e7c38e12405972c",
+    "visibility_result_sha256": "5f0d400f2de17e5e9162224d6af24bb1aef2b802810b84e3636265193ab4cdf1",
+    "limits": "Other visibility edge cases, locality selection and interaction remain unqualified. Coordinates are map content, not screen positions."
+  },
+  "influence_panel_research": {
+    "current_context": "The identified original branch checks the selected marker against the saved current marker and requires a current-zone locality entry with a non-sentinel label. An available actor context is also required.",
+    "live_scope": "Selecting Ronfaure from Port San d Oria showed dominant text. Direct entry from West Ronfaure selected Ronfaure and showed four bars. These two cases agree with the static branch.",
+    "tally_sample": "A response byte feeding the original tally formatting path is 146 in one captured response. The contemporaneous Ronfaure and Norvallen panels show 146 days.",
+    "private_verifier_sha256": "fbb4600b6f4c31a1b8786703b5666790ec9c4c71caa72064ee8dc2971db3a88c",
+    "private_result_sha256": "fa82582286683b845bc183eef3b5d3b8bd543da6659f8e6409843011a45b2a19",
+    "limits": "Graph fraction inputs, unavailable actor behavior, other tally values and localization remain unqualified."
   }
 }
