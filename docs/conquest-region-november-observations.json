@@ -214,5 +214,20 @@
     "private_verifier_sha256": "180a9885daf3efacd1fcccdc6d60e6d8417aa1e2175fc7d1686660a2dc3e4e04",
     "private_result_sha256": "b6b50651c938a4e09bb5fad59dbfc7a786189fe46da993894b06cdcebc66ce94",
     "limits": "Localized alternatives, marker geometry and complete navigation are not qualified."
+  },
+  "marker_and_cursor_research": {
+    "marker_data": "The current original DLL stores four city and 19 region marker coordinate pairs on the map texture basis. Its static bytes match the independently unpacked image. All 19 region pairs also match a guarded live reference descriptor snapshot.",
+    "city_labels": "The identified installed English table associates the city entries with San d Oria, Bastok, Windurst and Jeuno. The initial current-pin screen separately shows San d Oria and Jeuno.",
+    "city_proof_sha256": "9ed8f444984ac1c7dc395d9a53cb76b622eacc402f59ae02713174ffa5dc4e88",
+    "city_result_sha256": "38e31b3ea532ef0ade5653564a991355c665288046b8c7aad7a8a0c97027273b",
+    "region_proof_sha256": "f119f5bd1e052a9491d5a5cd1995a130f3f8ce376e3a02ddb915c4424d9211e9",
+    "region_result_sha256": "4a00e7c54c0be93dd5eefbf6934464abcd6d11ce71f4a1cdfb0725c2461a7e38",
+    "selection": "A uniquely matched November original-instruction span uses a strict square test: both absolute map-coordinate differences must be less than five units. Eligibility and overlap handling remain unqualified.",
+    "selection_proof_sha256": "d6e7ab0df2eaf85b7553ee0eec38a7fd6f11ca467143b0fdda8a95ae6c1144bf",
+    "selection_result_sha256": "f0fe3c4d2add33af6aa229792e22d68cdf538e1c7b4c75a0d8c8f56f017c479e",
+    "live_trial": "Current pin and baseline settings, Shadecheck in Port San d Oria. Four half-second keypad holds moved the cursor and changed selection. A guarded frame observer recorded 722 callbacks with no errors and a 34.2 ms median interval.",
+    "live_trial_sha256": "33be3fafa192e7b9fcb3fa1dfaf65f79fa6d81c74107dee188da2fe97cb5caeb",
+    "cleanup": "Normal exit 0 and account offline. Sampled character fields matched; full 32-table snapshots differed only in login/playtime and recast timestamps.",
+    "limits": "These map-content coordinates are not screen positions. Projection, camera pan, marker eligibility, overlapping selection, input variants and most selected region screens remain unqualified."
   }
 }
