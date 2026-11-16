@@ -35,19 +35,34 @@
       "matched_region_source_entry": 2
     },
     "association": "The response probe guards current-build instruction signatures. A separate read-only menu probe follows the reference control adapter. The selected marker identity matched one response-fed descriptor in each view.",
-    "request_scope": "The observer was frozen before the second region selection. Do not infer later request absence or refresh policy from that interval."
+    "request_scope": "The observer was frozen before the second region selection. Do not infer later request absence or refresh policy from that interval.",
+    "rank_lanes": {
+      "lane_order": [
+        "San d Oria",
+        "Bastok",
+        "Windurst"
+      ],
+      "method": "The identified original painter initializes three English frame resources in this order. Their decoded labels match the inspected tied-ranking screen. Controlled original-instruction execution placed six permutations of ranks 1, 2, and 3 in rank order, and placed three tied first ranks in lane order.",
+      "limits": "This validates these three values under controlled providers and one tied live fixture. It does not validate zero, malformed, or other rank inputs."
+    }
   },
   "evidence": {
     "packet_events_sha256": "776669dbd5967d5b585a6a44e7a6daf57450c1cbfd5105aae49188420ea8c212",
     "observer_summary_sha256": "1245e3107801a926f749424984ee288fdeb41ac75440dcc97665fcd157a9ef70",
     "ronfaure_screenshot_sha256": "1396b7c7b01ae75b001bf22b7416ca5063a491225b87b24ca07afb676e133168",
     "norvallen_screenshot_sha256": "571b413b9fe910665bd57ddc1727f91c338f0072f292915630c7f9f427aa9a7f",
-    "private_evidence": "artifacts/conquest-a53b/trial1; raw response, original-binary details and guarded probes remain outside Git."
+    "private_evidence": "artifacts/conquest-a53b/trial1; raw response, original-binary details and guarded probes remain outside Git.",
+    "rank_oracle_sha256": "a63438d21d2edb9d1410ce368efef75db1593b5d1921e256fd3d707e65d9902f",
+    "rank_oracle_result_sha256": "90cbc553daabc9316e69650863e4f25a92e975154f0db69739b1f113395edc2e",
+    "reference_resource_file_sha256": "e488c2ca6eb41547534faa56ac92ade7b3f7083e68d36aeda383debf7994bb57",
+    "private_decoded_labels_sha256": "28602ffeff44a63b94d34a0b6148419b74075d699d2d8e821caf8841724c06ea",
+    "rank_resource_verifier_sha256": "a48b68aaaa987b6629eac96d2d12709f527199b148015b0698910ba2ec242239",
+    "resource_probe_source_sha256": "08ab8a76b5b060a2d6a32ff6a028feff11379d5b831b0310265f24d8334d674e"
   },
   "cleanup": "Normal exit 0; account offline; checked character fields unchanged. Of 32 captured character tables, only playtime/login and recast save timestamps changed.",
   "limits": [
     "Two selected regions and two control outcomes do not qualify all region or nation values.",
-    "Tied rankings do not identify country lanes.",
+    "Rank values outside the controlled 1, 2, and 3 cases remain unqualified.",
     "Missing and delayed data, response replacement, zoning, and disconnect lifecycle remain open.",
     "The later second-region screen used the same sampled client buffer after the observer was frozen.",
     "No Kuluu implementation or paired fidelity conclusion is included."
