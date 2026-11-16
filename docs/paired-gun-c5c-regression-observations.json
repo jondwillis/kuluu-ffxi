@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.22.10",
+  "reason_class": "undecided",
+  "scope": "Fresh C5c gun observations and cleanup. Successful paired gun and throwing acceptance remain open.",
+  "provenance": {
+    "kuluu_binary_sha256": "216e137f676063a6cef7078af80d5858fc0e1582c9fb0c664da7f404c373b485",
+    "kuluu_source_digest": "62762e32c673e4e675baa3247050fec1d7a288b6f515f4855566322c885429ab",
+    "kuluu_base_commit": "d71d3afd6191e1ae224590368650fb221af16a3a",
+    "reference_binary_sha256": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+    "reference_commit": "128034859f2465bf0c1cd0873df624cb9d85e738",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "settings": "Reference baseline effective getters matched, empty overrides, no addons or controller seed. Kuluu saved explicit baseline graphics, 30 FPS and baseline menu. Both captures1280x720.",
+    "identities": {
+      "kuluu": {
+        "path": "artifacts/ranged-dd85/gun-regression-prep/kuluu/identity.json",
+        "sha256": "17941bd8a9f0ecd7e973f1e931101f377ebd42bab1cf4d276adb1a8207075d90",
+        "bytes": 1272
+      },
+      "reference": {
+        "path": "artifacts/ranged-dd85/gun-regression-prep/reference2/identity.json",
+        "sha256": "a599011746a7f24ddc7a577681b019c437ea49601e48ed4a0329f9e7b9401616",
+        "bytes": 1261
+      },
+      "handoffs": {
+        "path": "artifacts/ranged-dd85/gun-regression-prep/runtime-handoffs.json",
+        "sha256": "ba6c5be6061e8bfa2b7861b07f8cedf0d6dd91bca0e5a3830931cb7958098254",
+        "bytes": 722
+      },
+      "reference_adapter": "Existing middle control adapter supports retry=False; d18 app bytes were unchanged."
+    }
+  },
+  "reference_gun": {
+    "result": "success",
+    "actor": 11,
+    "target_id": 17186884,
+    "target_index": 68,
+    "target": "Carrion Worm",
+    "job": "COR99/WHM49",
+    "range_item": 21272,
+    "ammo_item": 17343,
+    "input": "One ordinary slash-parser /ra <t> invocation. No user retry.",
+    "ammo_before": 95,
+    "ammo_after": 94,
+    "distance": 5.54123,
+    "heading_dot": 0.986706,
+    "heading_difference_degrees": 9.352931859011923,
+    "hook_scope": "Three byte-identical observations share the same sequence. They do not prove completed UDP sends or three user commands.",
+    "result_lines": [
+      "Surveytwor's ranged attack strikes true, pummeling the Carrion Worm for 70 points of damage!",
+      "Surveytwor defeats the Carrion Worm."
+    ],
+    "pixels": "Selected source samples show preparation, held gun, release and return to idle. No paired hand timing match is claimed."
+  },
+  "kuluu_gun": {
+    "result": "visibility_refused",
+    "actor": 12,
+    "target_id": 17186882,
+    "target_index": 66,
+    "target": "Carrion Worm",
+    "job": "Received COR99/WHM49",
+    "range_item": 21272,
+    "ammo_item": 17343,
+    "input": "One ordinary typed /ra <t>, Enter after a verified fresh idle extraction. No retry.",
+    "ammo_before": 96,
+    "ammo_after": 96,
+    "fresh_received_party_hp_pct": 100,
+    "retained_self_entity_hp_pct": 94,
+    "hp_scope": "Fresh party vitals reflected the owned HP fixture. The retained self-entity percentage remained stale94; the discrepancy is preserved.",
+    "distance": 15.69069288529031,
+    "heading_dot": 0.5467474663869835,
+    "heading_difference_degrees": 56.85583955555209,
+    "result_line": "You cannot see the Carrion Worm."
+  },
+  "comparison": "Nonmatched eligibility: reference distance5.54 and heading difference9.35degrees; Kuluu distance15.69 and heading difference56.85degrees. These are the recorded client-probe metrics.",
+  "packet_scope": {
+    "reference": "One slash-parser invocation, three byte-identical outgoing-hook observations sharing sequence1308. No completed UDP-send proof. Two distinct received action packets, each observed twice.",
+    "kuluu": "One typed command, one completed category16 UDP request targeting17186882/index66. Latest completed015 precedes it by0.033433914s. No actor12 ranged Start or Finish joined.",
+    "request_positions_wire_xyz": {
+      "reference": [
+        -471.1454162597656,
+        -49.5,
+        362.2615051269531
+      ],
+      "kuluu": [
+        -468.2446594238281,
+        -49.5,
+        358.0794677734375
+      ]
+    },
+    "wire_heading_bytes": {
+      "reference": 133,
+      "kuluu": 109
+    },
+    "wire_coordinate_contract": "x, vertical, horizontal. Heading occupies full015 byte20.",
+    "latest_actual037_animation": 0,
+    "actual037_ages_seconds": {
+      "reference": 514.8387080000248,
+      "kuluu": 1205.774218082428
+    },
+    "status_limitation": "The latest037 bytes are old. Current actor/status and received vitals have separate scope.",
+    "target_getter": "Reference generic selected-target getter is invalid. Rendered HUD and actual outgoing request identify the selected target. Setter success alone is insufficient.",
+    "outcome_limit": "Kuluu packet trace omitted raw028/029. Received chat and full event joins retain their own scope."
+  },
+  "capture_method": {
+    "reference": {
+      "frames": 179,
+      "sampling": "Every second reference callback, with original request/completion clock brackets.",
+      "archive": "All completed XIF frames verified, then losslessly gzipped with decompressed equality. Fifteen PNG conversions checked RGB-exact and inspected."
+    },
+    "kuluu": {
+      "requests": 300,
+      "verified_png_receipt_pairs": 299,
+      "missing": 1,
+      "max_extraction_gap_seconds": 0.15664219856262207
+    },
+    "clock_scope": "Source update/extraction identifies samples. File publication is neither simulation nor GPU time.",
+    "render_scope": "Reference frames show preparation, held gun, release and idle. Kuluu remained standing. No paired hand timing acceptance follows.",
+    "transport_limit": "A final Kuluu frame showed networkS0. Complete transport liveness throughout capture is not established."
+  },
+  "throw_regression": {
+    "result": "unrun",
+    "reason": "Reference driver deadline and cleanup reserve arrived before a fresh paired throw case was qualified. No BLU/Chakram fixture or shot was applied."
+  },
+  "nonacceptance": {
+    "first_reference_launch": "Adapter mismatch prevented readiness and shots. Owned process termination was forced; normal exit is not claimed.",
+    "guards": "Reference hare and two Kuluu guard failures sent no ranged command.",
+    "late_release": "A post-deadline Wup-only request timed out unconsumed. Earlier movement releases completed; normal exit clears synthetic input."
+  },
+  "cleanup": {
+    "proof": {
+      "artifact": "artifacts/ranged-dd85/gun-regression-prep/final-cleanup-proof.json",
+      "sha256": "70176090933db7697d1647ca2bf5083a80c2faaa04e3a22eadd3597846dc78e3"
+    },
+    "normal_sessions": [
+      "Corrected reference session exited0 with no errors, exact processes absent and account offline.",
+      "Kuluu session exited0 with no errors, exact processes absent and account offline."
+    ],
+    "restoration": {
+      "reference": {
+        "account": 1008,
+        "character": 11,
+        "all31_exact": true,
+        "before_and_restored_sha256": "f0556cc081ecd392aa72efce369d1421c1652ddfc8c36fdf99bfb206e29a340b",
+        "operations": 18,
+        "chars_update_only": true
+      },
+      "kuluu": {
+        "account": 1009,
+        "character": 12,
+        "all31_exact": true,
+        "before_and_restored_sha256": "8f2db0d311261edc67305b8baef2833f84223155a1359535c6863d30835ed5b3",
+        "operations": 17,
+        "chars_update_only": true
+      }
+    },
+    "private_user": "Both launch-local USER inputs were restored empty, including metadata. Generated files were preserved separately.",
+    "input": "Successful key holds released; final samples show standing third-person. Late release delivery is unproven.",
+    "leases": "All owned runtime, account and port leases released.",
+    "source": "Both executable hashes rechecked unchanged; frozen C5c source manifest retained."
+  },
+  "evidence": {
+    "result": {
+      "artifact": "artifacts/ranged-dd85/gun-regression-prep/result.json",
+      "sha256": "dac8235e2d5ae8fad824b1cc20f4cd2c9f59cb951734661954c3d9864be2d23f"
+    },
+    "reference_request": {
+      "path": "artifacts/ranged-dd85/gun-regression-prep/reference2/gun-worm/actual-request-join.json",
+      "sha256": "e300143ed34d882bb31ec73e0b86a0d26231076bd48896b02dd49e2ec7c88c6d",
+      "bytes": 6086
+    },
+    "reference_actions": {
+      "path": "artifacts/ranged-dd85/gun-regression-prep/reference2/gun-worm/actions.json",
+      "sha256": "5421e7dc80dd18f94eb777dd5a243279e57326a8c1382b28c0d9d495b48c62e2",
+      "bytes": 1451
+    },
+    "reference_capture": {
+      "trace": {
+        "path": "artifacts/ranged-dd85/gun-regression-prep/reference2/gun-worm/trace.json",
+        "sha256": "b74c1412952be8f45692b8e7be2fb15358a55b9720c4aa6c9f95caeff459c913",
+        "bytes": 64191
+      },
+      "frames": 179,
+      "sampling": "Every second reference frame callback; actual request/completion clocks retained.",
+      "lossless_archive": {
+        "path": "artifacts/ranged-dd85/gun-regression-prep/reference2/gun-worm/lossless-archive.json",
+        "sha256": "bf576974e0fc09c2247280b95c4a37173f3696887073a4c4f3fe8c15d046834f",
+        "bytes": 149410
+      },
+      "selected_rgb_exact_pngs": 15,
+      "selected_conversion": {
+        "path": "artifacts/ranged-dd85/gun-regression-prep/reference2/gun-worm/selected-conversion.json",
+        "sha256": "4b7f5cc14913f5e918567278fcee383c78558c2c50b25a8603628c0ce876c8d0",
+        "bytes": 9757
+      }
+    },
+    "kuluu_receipt": {
+      "path": "artifacts/ranged-dd85/gun-regression-prep/kuluu/gun-case3/result.json",
+      "sha256": "2ffc49db1a3a53275b30b7d56b5de22ded1b91791cf1fea21f57550c3e0794e7",
+      "bytes": 9926
+    },
+    "kuluu_capture": {
+      "manifest": {
+        "path": "artifacts/ranged-dd85/gun-regression-prep/kuluu/gun-capture/capture-brackets.json",
+        "sha256": "5010adf3ccfdc31c5fb78d7b9e6b470d1ee4f5feb2d254498f0774b38620e667",
+        "bytes": 348672
+      },
+      "requests": 300,
+      "verified_png_receipt_pairs": 299,
+      "missing": 1,
+      "max_extraction_gap_seconds": 0.15664219856262207,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "clock_scope": "Source update/extraction bounds identify samples. Publication is not simulation or GPU time."
+    },
+    "kuluu_action_join": {
+      "path": "artifacts/ranged-dd85/gun-regression-prep/actor12-action-joins.json",
+      "sha256": "33f477c85fb38667d64629c72136c9b1d500cf6273df0459b2e8ef286232a8ea",
+      "bytes": 329
+    },
+    "reference_actions_remote": {
+      "path": "artifacts/ranged-dd85/gun-regression-prep/actor11-action-joins.json",
+      "sha256": "b5f23368eb4cd0ea314a821752b3ff0b9edf2730bc09c28f70159a9a141a156b",
+      "bytes": 2035
+    }
+  },
+  "next_eligibility": {
+    "distance_yalms": [
+      5,
+      6
+    ],
+    "maximum_heading_difference_degrees": 10,
+    "basis": "Fresh loaded target position and actual outgoing015 wire position/heading; camera or lock visuals cannot satisfy this gate.",
+    "scope": "New trial eligibility only. These gates do not establish line of sight or change historical measurements.",
+    "budget": "At most one gun and one Chakram command per client, no retries. Fresh exact31 restoration is required."
+  },
+  "conclusion": "This trial establishes a successful reference gun path and a Kuluu visibility refusal under different geometry. No default client fix is justified. No fidelity closure or matched score is claimed."
+}
