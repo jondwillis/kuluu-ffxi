@@ -229,5 +229,16 @@
     "live_trial_sha256": "33be3fafa192e7b9fcb3fa1dfaf65f79fa6d81c74107dee188da2fe97cb5caeb",
     "cleanup": "Normal exit 0 and account offline. Sampled character fields matched; full 32-table snapshots differed only in login/playtime and recast timestamps.",
     "limits": "These map-content coordinates are not screen positions. Projection, camera pan, marker eligibility, overlapping selection, input variants and most selected region screens remain unqualified."
+  },
+  "zone_selection": {
+    "static": "The identified current original client looks up a zone in its installed map marker table. The table assigns Port San d Oria to the San d Oria city marker and West Ronfaure to the Ronfaure region marker.",
+    "live": "In separate current-pin baseline trials, direct Conquest selected San d Oria from Port San d Oria and Ronfaure from West Ronfaure. Each returned to World with one Escape.",
+    "west_ronfaure_context": "Surveyref, zone 100, CP0. Ronfaure was under Beastmen control, next tally 144 days. The regional panel displayed four influence bars. Their encoding and the conditions for the alternate dominant-text display remain unqualified.",
+    "west_ronfaure_map_sha256": "d6390937ff39ea893b979b9597c9fb376bfca81bfadc0359d0e94920bfd00105",
+    "west_ronfaure_probe_sha256": "38a1253598d52712c8657c4f74ff4a9025ec2083c73e99aa659fdb664f72866f",
+    "private_verifier_sha256": "a8b88a62e5e7714e0936d8d6e18dcba6a64d29f9389c05fae15af9cdced053cf",
+    "private_result_sha256": "a4b9fe91c1f14a699c4419f95e636f0ad43e56b803aad52d4683a4959280cb68",
+    "cleanup": "Normal exit 0 and account offline. Guarded restoration returned the staged position and zone fields exactly. Full 32-table snapshots differed only in login/playtime and recast timestamps.",
+    "limits": "Other starting zones, unsupported-zone fallback, locality selection and influence-panel transitions are not live-qualified."
   }
 }
