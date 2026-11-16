@@ -9061,22 +9061,20 @@
   {
    "family": "status",
    "scenario": "Move while asleep: position held",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.7",
-   "evidence": "artifacts/parity-survey-61fc/w10/lock-traces.jsonl + pairs/sl1.png",
+   "evidence": "docs/status-movement-retrial-20261116.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference holds at 0.00 under sleep; Kuluu moves 7.5 yalms (three runs). Bead kuluu-next-f6s0.35.7 is closed; the row needs a paired re-trial."
+   "reason": "Fresh paired trial: sleep I held position over three forward inputs in both clients. The effect was published before input."
   },
   {
    "family": "status",
    "scenario": "Turn in place while bound (body turns; no turn under sleep, petrification, stun or terror)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.7",
-   "evidence": "artifacts/parity-survey-61fc/w10/turn-traces.jsonl",
+   "evidence": "docs/status-movement-retrial-20261116.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference turns the body under bind only; Kuluu does not turn under bind and turns and moves under sleep. Bead kuluu-next-f6s0.35.7 is closed; the row needs a paired re-trial."
+   "reason": "Fresh paired trial: A and D turned the body under bind, while sleep I, petrification, stun and terror held heading and position."
   },
   {
    "family": "status",
