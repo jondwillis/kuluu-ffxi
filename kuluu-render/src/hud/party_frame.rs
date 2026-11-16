@@ -53,7 +53,7 @@ const L1_ROW_BORDER_PX: f32 = 1.0;
 
 // Reference row (docs/hud-reference-baseline.md, 1:1 UI pixels).
 const REF_BAR_GAP: f32 = 1.0;
-/// Right inset of the HP value and the name budget; MP draws in this column.
+/// Right inset of the HP value and of the room the name line shares with it.
 const REF_MP_COLUMN: f32 = 10.0;
 /// Right insets of the gauges in the row. The HP gauge ends where the
 /// Target HP gauge ends; the MP gauge ends 5 px further right.
@@ -64,11 +64,21 @@ const REF_TP_RIGHT_PX: f32 = REF_MP_GAUGE_RIGHT_PX + GaugeKind::Mp.art().width.p
 /// The reference name line overlaps the HP bar top; measured against the
 /// baseline-profile fight frames (kuluu-next-vty).
 const REF_NAME_BAR_TOUCH_PX: f32 = 5.0;
-const REF_NAME_VALUE_GAP_PX: f32 = 4.0;
+/// Least room between the name cells and the value cells. The glyph ink is
+/// narrower than its cell, so a four-digit value still stands clear of a
+/// seven-letter name, as on the reference.
+const REF_NAME_VALUE_GAP_PX: f32 = 0.5;
 /// The reference HP value sits about 2 px lower than the name glyphs.
 const REF_VALUE_DROP_PX: f32 = 2.0;
-/// The reference MP digit hangs about 3 px below the MP bar.
-const REF_MP_DROP_PX: f32 = 3.0;
+/// The MP gauge sits this far below the HP gauge line, beyond the row gap.
+const REF_MP_GAUGE_DROP_PX: f32 = 2.0;
+/// The MP and TP numerals hang this far below the row's content box. Their
+/// glyphs then straddle the gap between the two gauges, as on the reference.
+const REF_MP_DROP_PX: f32 = 1.0;
+/// A shortened name keeps at most this many cells, the ellipsis included.
+/// The reference cuts every observed long name to seven letters, whatever
+/// the width of the HP value beside it.
+const REF_SHORT_NAME_CELLS: usize = 8;
 const REF_PAD_X: f32 = 4.0;
 const REF_PAD_TOP: f32 = 1.0;
 const REF_PAD_BOTTOM: f32 = 5.0;
@@ -1229,12 +1239,15 @@ pub fn load_zone_short_names_system(
     }
 }
 
-/// Reserves one monospaced cell for the ellipsis so names retain the available prefix.
+/// A name that fits `max_chars` shows whole. A longer one is cut to the
+/// smaller of that room and [`REF_SHORT_NAME_CELLS`]; the ellipsis takes one
+/// monospaced cell.
 fn reference_name(name: &str, max_chars: usize) -> String {
     if name.chars().count() <= max_chars {
         name.to_string()
     } else {
-        let head: String = name.chars().take(max_chars.saturating_sub(1)).collect();
+        let cells = max_chars.min(REF_SHORT_NAME_CELLS);
+        let head: String = name.chars().take(cells.saturating_sub(1)).collect();
         format!("{head}…")
     }
 }
@@ -1395,14 +1408,20 @@ fn spawn_row_ref(
         });
         Gauge::new(GaugeKind::Mp, sc, m.mp_pct as f32)
             .paint(paint(GaugeKind::Mp.art().flat_fill))
-            .margin(UiRect::right(Val::Px(REF_MP_GAUGE_RIGHT_PX * sc)))
+            .margin(UiRect::px(
+                0.0,
+                REF_MP_GAUGE_RIGHT_PX * sc,
+                REF_MP_GAUGE_DROP_PX * sc,
+                0.0,
+            ))
             .spawn(row);
         // Absolute numerals cannot move the gauge when their width or visibility changes.
+        // The MP numeral ends where the HP gauge ends and overlaps the MP gauge.
         style::spawn_outlined(
             row,
             Node {
                 position_type: PositionType::Absolute,
-                right: Val::Px(0.0),
+                right: Val::Px(REF_HP_GAUGE_RIGHT_PX * sc),
                 bottom: Val::Px(-REF_MP_DROP_PX * sc),
                 ..default()
             },
@@ -2417,8 +2436,9 @@ mod tests {
         assert_eq!(reference_name("Launchtwo", 10), "Launchtwo");
         assert_eq!(reference_name("Launchtwo", 9), "Launchtwo");
         assert_eq!(reference_name("Launchtwo", 8), "Launcht…");
-        assert_eq!(reference_name("Shadenative", 9), "Shadenat…");
-        assert_eq!(reference_name("Shadechase", 9), "Shadecha…");
+        assert_eq!(reference_name("Shadenative", 9), "Shadena…");
+        assert_eq!(reference_name("Shadecheck", 9), "Shadech…");
+        assert_eq!(reference_name("Shadecheck", 7), "Shadec…");
     }
 
     #[test]
@@ -2602,15 +2622,15 @@ mod tests {
             .collect();
         for kind in [GaugeKind::Hp, GaugeKind::Mp] {
             let art = kind.art();
-            let right = match kind {
-                GaugeKind::Hp => REF_HP_GAUGE_RIGHT_PX,
-                GaugeKind::Mp => REF_MP_GAUGE_RIGHT_PX,
+            let margin = match kind {
+                GaugeKind::Hp => UiRect::right(Val::Px(REF_HP_GAUGE_RIGHT_PX)),
+                GaugeKind::Mp => UiRect::px(0.0, REF_MP_GAUGE_RIGHT_PX, REF_MP_GAUGE_DROP_PX, 0.0),
             };
             assert!(
                 gauges.contains(&(
                     art.width.val(),
                     style::Length::points(art.rows as f32).val(),
-                    UiRect::right(Val::Px(right))
+                    margin
                 )),
                 "{kind:?} gauge at its measured span and inset: {gauges:?}"
             );
@@ -2746,7 +2766,7 @@ mod tests {
                         assert_eq!(text.0, mp.to_string());
                         assert_eq!(color.0, theme::TEXT);
                         assert_eq!(node.position_type, PositionType::Absolute);
-                        assert_eq!(node.right, Val::Px(0.0));
+                        assert_eq!(node.right, Val::Px(REF_HP_GAUGE_RIGHT_PX));
                         assert_eq!(node.bottom, Val::Px(-REF_MP_DROP_PX));
                     }
                     RefRowText::Tp => {
