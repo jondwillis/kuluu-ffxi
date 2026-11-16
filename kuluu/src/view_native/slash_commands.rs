@@ -10,8 +10,7 @@ use kuluu_session::state::{
 use crate::view_native::client_options::{OptionCommand, OptionRequest, Switch};
 use crate::view_native::command_surface::{
     self, error_message, system_message, CommandFeedback, CommandSet, CommandSurface,
-    MessageResource, Surface,
-    EXTENSION_HELP_NAMES, EXTENSION_PREFIX, FIRST_PARTY_OWNER,
+    MessageResource, Surface, EXTENSION_HELP_NAMES, EXTENSION_PREFIX, FIRST_PARTY_OWNER,
 };
 
 const MAX_ZONE_ID: u16 = 600;
@@ -237,35 +236,155 @@ macro_rules! option_commands {
 /// Client option commands (docs/option-command-observations.json). Omitting
 /// the option commands plugin leaves these words unclaimed.
 pub(crate) const OPTION_COMMANDS: &[Command] = option_commands![
-    (["autotarget"], OptionCommand::Switch(Switch::AutoTarget), "[on|off]", "target the next attacker when the target falls"),
-    (["areaeffect"], OptionCommand::Switch(Switch::AreaEffect), "[on|off]", "show area-of-effect ranges"),
-    (["ignorepet"], OptionCommand::Switch(Switch::IgnorePets), "[on|off]", "skip other players' pets when targeting"),
-    (["ignoretrust", "ignorefaith"], OptionCommand::Switch(Switch::IgnoreAlterEgos), "[on|off]", "skip other players' alter egos when targeting"),
-    (["hidetrust", "hidefaith"], OptionCommand::Switch(Switch::HideAlterEgos), "[on|off]", "hide other players' alter egos"),
-    (["emotetrust", "emotefaith"], OptionCommand::Switch(Switch::AlterEgoEmotes), "[on|off]", "link alter ego emotes to your own"),
-    (["statusparty"], OptionCommand::Switch(Switch::PartyStatusIcons), "[on|off]", "show party members' status icons"),
-    (["statustimer"], OptionCommand::Switch(Switch::StatusTimers), "[on|off]", "show the countdown on status icons"),
-    (["targetcharaeffect"], OptionCommand::Switch(Switch::TargetEffects), "[on|off]", "show the target's visual effects"),
-    (["furcc"], OptionCommand::Switch(Switch::FurnishingCameraCollision), "[on|off]", "let furnishings block the camera"),
-    (["yellsw"], OptionCommand::Switch(Switch::YellFilter), "[on|off]", "filter /yell chat"),
-    (["assistjsw"], OptionCommand::Switch(Switch::AssistJFilter), "[on|off]", "filter /assistj chat"),
-    (["assistesw"], OptionCommand::Switch(Switch::AssistEFilter), "[on|off]", "filter /assiste chat"),
-    (["blockhelp"], OptionCommand::Switch(Switch::BlockHelp), "[on|off]", "block the Call for Help command"),
-    (["battlebgm"], OptionCommand::Switch(Switch::BattleMusicSelfOnly), "[on|off]", "play battle music only for your own battles"),
-    (["bellsw"], OptionCommand::Switch(Switch::BellSounds), "[on|off]", "play bell sounds"),
-    (["mutebgm"], OptionCommand::Switch(Switch::MuteBgm), "[on|off]", "mute background music"),
-    (["mutese"], OptionCommand::Switch(Switch::MuteSfx), "[on|off]", "mute sound effects"),
-    (["names"], OptionCommand::Switch(Switch::Names), "[on|off]", "show or hide overhead names"),
-    (["jobmasterdisp"], OptionCommand::Switch(Switch::JobMasteryDisplay), "[on|off]", "show the job mastery stars"),
-    (["timestamp"], OptionCommand::Timestamp, "[off]", "step chat timestamps: minutes, seconds, off"),
-    (["groundtargetst"], OptionCommand::SubtargetStep, "[1-100]", "set the ground-target cursor step"),
-    (["layoutctrl"], OptionCommand::LayoutControl, "", "report the layout control style"),
+    (
+        ["autotarget"],
+        OptionCommand::Switch(Switch::AutoTarget),
+        "[on|off]",
+        "target the next attacker when the target falls"
+    ),
+    (
+        ["areaeffect"],
+        OptionCommand::Switch(Switch::AreaEffect),
+        "[on|off]",
+        "show area-of-effect ranges"
+    ),
+    (
+        ["ignorepet"],
+        OptionCommand::Switch(Switch::IgnorePets),
+        "[on|off]",
+        "skip other players' pets when targeting"
+    ),
+    (
+        ["ignoretrust", "ignorefaith"],
+        OptionCommand::Switch(Switch::IgnoreAlterEgos),
+        "[on|off]",
+        "skip other players' alter egos when targeting"
+    ),
+    (
+        ["hidetrust", "hidefaith"],
+        OptionCommand::Switch(Switch::HideAlterEgos),
+        "[on|off]",
+        "hide other players' alter egos"
+    ),
+    (
+        ["emotetrust", "emotefaith"],
+        OptionCommand::Switch(Switch::AlterEgoEmotes),
+        "[on|off]",
+        "link alter ego emotes to your own"
+    ),
+    (
+        ["statusparty"],
+        OptionCommand::Switch(Switch::PartyStatusIcons),
+        "[on|off]",
+        "show party members' status icons"
+    ),
+    (
+        ["statustimer"],
+        OptionCommand::Switch(Switch::StatusTimers),
+        "[on|off]",
+        "show the countdown on status icons"
+    ),
+    (
+        ["targetcharaeffect"],
+        OptionCommand::Switch(Switch::TargetEffects),
+        "[on|off]",
+        "show the target's visual effects"
+    ),
+    (
+        ["furcc"],
+        OptionCommand::Switch(Switch::FurnishingCameraCollision),
+        "[on|off]",
+        "let furnishings block the camera"
+    ),
+    (
+        ["yellsw"],
+        OptionCommand::Switch(Switch::YellFilter),
+        "[on|off]",
+        "filter /yell chat"
+    ),
+    (
+        ["assistjsw"],
+        OptionCommand::Switch(Switch::AssistJFilter),
+        "[on|off]",
+        "filter /assistj chat"
+    ),
+    (
+        ["assistesw"],
+        OptionCommand::Switch(Switch::AssistEFilter),
+        "[on|off]",
+        "filter /assiste chat"
+    ),
+    (
+        ["blockhelp"],
+        OptionCommand::Switch(Switch::BlockHelp),
+        "[on|off]",
+        "block the Call for Help command"
+    ),
+    (
+        ["battlebgm"],
+        OptionCommand::Switch(Switch::BattleMusicSelfOnly),
+        "[on|off]",
+        "play battle music only for your own battles"
+    ),
+    (
+        ["bellsw"],
+        OptionCommand::Switch(Switch::BellSounds),
+        "[on|off]",
+        "play bell sounds"
+    ),
+    (
+        ["mutebgm"],
+        OptionCommand::Switch(Switch::MuteBgm),
+        "[on|off]",
+        "mute background music"
+    ),
+    (
+        ["mutese"],
+        OptionCommand::Switch(Switch::MuteSfx),
+        "[on|off]",
+        "mute sound effects"
+    ),
+    (
+        ["names"],
+        OptionCommand::Switch(Switch::Names),
+        "[on|off]",
+        "show or hide overhead names"
+    ),
+    (
+        ["jobmasterdisp"],
+        OptionCommand::Switch(Switch::JobMasteryDisplay),
+        "[on|off]",
+        "show the job mastery stars"
+    ),
+    (
+        ["timestamp"],
+        OptionCommand::Timestamp,
+        "[off]",
+        "step chat timestamps: minutes, seconds, off"
+    ),
+    (
+        ["groundtargetst"],
+        OptionCommand::SubtargetStep,
+        "[1-100]",
+        "set the ground-target cursor step"
+    ),
+    (
+        ["layoutctrl"],
+        OptionCommand::LayoutControl,
+        "",
+        "report the layout control style"
+    ),
 ];
 
 /// A command that raises, lowers or toggles one config flag. The reference
 /// toggled for the command alone and sent nothing for a word other than `on`
 /// or `off` (docs/social-status-observations.json).
-fn config_flag_switch(c: &SlashCtx, flag: ConfigFlag, on: FlagChange, off: FlagChange) -> SlashOutcome {
+fn config_flag_switch(
+    c: &SlashCtx,
+    flag: ConfigFlag,
+    on: FlagChange,
+    off: FlagChange,
+) -> SlashOutcome {
     let change = match c.rest.split_whitespace().next() {
         None => FlagChange::Toggle,
         Some("on") => on,
@@ -312,21 +431,37 @@ pub(crate) const SOCIAL_STATUS_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "[on|off]",
         summary: "hide your job and level from other players",
-        handler: |c| config_flag_switch(c, ConfigFlag::Anonymous, FlagChange::Raise, FlagChange::Lower),
+        handler: |c| {
+            config_flag_switch(
+                c,
+                ConfigFlag::Anonymous,
+                FlagChange::Raise,
+                FlagChange::Lower,
+            )
+        },
     },
     Command {
         names: &["displayhead"],
         set: CommandSet::Retail,
         usage: "[on|off]",
         summary: "show or hide your headgear",
-        handler: |c| config_flag_switch(c, ConfigFlag::HideHeadgear, FlagChange::Lower, FlagChange::Raise),
+        handler: |c| {
+            config_flag_switch(
+                c,
+                ConfigFlag::HideHeadgear,
+                FlagChange::Lower,
+                FlagChange::Raise,
+            )
+        },
     },
     Command {
         names: &["mentor"],
         set: CommandSet::Retail,
         usage: "[on|off]",
         summary: "show or hide your mentor status",
-        handler: |c| config_flag_switch(c, ConfigFlag::Mentor, FlagChange::Raise, FlagChange::Lower),
+        handler: |c| {
+            config_flag_switch(c, ConfigFlag::Mentor, FlagChange::Raise, FlagChange::Lower)
+        },
     },
     Command {
         names: &["online"],
@@ -663,18 +798,16 @@ fn macro_palette(c: &SlashCtx) -> SlashOutcome {
     }
 }
 
-pub(crate) const HELP_DESK_COMMANDS: &[Command] = &[
-    Command {
-        names: &["supportdesk"],
-        set: CommandSet::Retail,
-        usage: "",
-        summary: "open Help Desk",
-        handler: |_| SlashOutcome::OpenProviderDirect {
-            route: kuluu_render::hud::menu_navigation::MenuRoute::HelpDesk,
-            page: kuluu_render::hud::menu_navigation::MenuPageId::ROOT,
-        },
+pub(crate) const HELP_DESK_COMMANDS: &[Command] = &[Command {
+    names: &["supportdesk"],
+    set: CommandSet::Retail,
+    usage: "",
+    summary: "open Help Desk",
+    handler: |_| SlashOutcome::OpenProviderDirect {
+        route: kuluu_render::hud::menu_navigation::MenuRoute::HelpDesk,
+        page: kuluu_render::hud::menu_navigation::MenuPageId::ROOT,
     },
-];
+}];
 
 /// Owns party slash input: registers [`PARTY_COMMANDS`] with the shared
 /// dispatcher. Submission order is the dispatcher's: one command per line.
@@ -733,9 +866,7 @@ fn target_by_name(c: &SlashCtx) -> SlashOutcome {
         .min_by(|a, b| sq_dist(a.pos, c.self_pos).total_cmp(&sq_dist(b.pos, c.self_pos)));
     match nearest {
         Some(e) => SlashOutcome::SetTarget(Some(e.id)),
-        None => {
-            extension_text(format!("{EXTENSION_PREFIX}{}: no {name} in sight", c.cmd))
-        }
+        None => extension_text(format!("{EXTENSION_PREFIX}{}: no {name} in sight", c.cmd)),
     }
 }
 
@@ -2321,9 +2452,7 @@ fn parse_reqlogout(rest: &str, shutdown: bool) -> SlashOutcome {
         ("on", true) => ReqLogoutKind::ShutdownOn,
         ("off", true) => ReqLogoutKind::ShutdownOff,
         (other, _) => {
-            return extension_text(format!(
-                "{label}: usage `{label} [on|off]` (got `{other}`)"
-            ));
+            return extension_text(format!("{label}: usage `{label} [on|off]` (got `{other}`)"));
         }
     };
     let arms = matches!(
@@ -2721,9 +2850,11 @@ fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
     };
     // The reference refuses a spell the player has not learned as it refuses
     // an unknown name, and sends nothing.
-    if ctx.facts.spells_known.is_some_and(|known| {
-        !u16::try_from(spell_id).is_ok_and(|id| known.contains(&id))
-    }) {
+    if ctx
+        .facts
+        .spells_known
+        .is_some_and(|known| !u16::try_from(spell_id).is_ok_and(|id| known.contains(&id)))
+    {
         return command_error(ctx);
     }
     let ((target_id, target_index), used) = match resolve_command_target(&args[1..], ctx) {
@@ -2989,7 +3120,13 @@ fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
         container: item.container,
         container_index: item.index,
     };
-    if gear.equipped.get(usize::from(equip_slot)).copied().flatten() == Some(held) {
+    if gear
+        .equipped
+        .get(usize::from(equip_slot))
+        .copied()
+        .flatten()
+        == Some(held)
+    {
         return SILENT;
     }
     // Without the job yet, the server decides.
@@ -3075,9 +3212,7 @@ fn parse_endcutscene(rest: &str) -> SlashOutcome {
     }
     match trimmed.parse::<u16>() {
         Ok(n) => SlashOutcome::EndCutscene { event_num: Some(n) },
-        Err(_) => extension_text(format!(
-            "/endcutscene: bad CSID `{trimmed}` (expected u16)"
-        )),
+        Err(_) => extension_text(format!("/endcutscene: bad CSID `{trimmed}` (expected u16)")),
     }
 }
 
@@ -3500,9 +3635,7 @@ fn parse_devhud(rest: &str) -> SlashOutcome {
         "on" | "true" | "1" => Some(true),
         "off" | "false" | "0" => Some(false),
         other => {
-            return extension_text(format!(
-                "/devhud: bad arg `{other}` (use on|off|toggle)"
-            ));
+            return extension_text(format!("/devhud: bad arg `{other}` (use on|off|toggle)"));
         }
     };
     SlashOutcome::SetDevHud(setting)
@@ -3515,9 +3648,7 @@ fn parse_debugchat(rest: &str) -> SlashOutcome {
         "on" | "true" | "1" => Some(true),
         "off" | "false" | "0" => Some(false),
         other => {
-            return extension_text(format!(
-                "/debugchat: bad arg `{other}` (use on|off|toggle)"
-            ));
+            return extension_text(format!("/debugchat: bad arg `{other}` (use on|off|toggle)"));
         }
     };
     SlashOutcome::SetDebugChat(setting)
@@ -3530,9 +3661,7 @@ fn parse_noclip(rest: &str) -> SlashOutcome {
         "on" | "true" | "1" => Some(true),
         "off" | "false" | "0" => Some(false),
         other => {
-            return extension_text(format!(
-                "/noclip: bad arg `{other}` (use on|off|toggle)"
-            ));
+            return extension_text(format!("/noclip: bad arg `{other}` (use on|off|toggle)"));
         }
     };
     SlashOutcome::SetNoClip(setting)
@@ -3545,9 +3674,7 @@ fn parse_netstat(rest: &str) -> SlashOutcome {
         "on" | "true" | "1" => Some(true),
         "off" | "false" | "0" => Some(false),
         other => {
-            return extension_text(format!(
-                "/netstat: bad arg `{other}` (use on|off|toggle)"
-            ));
+            return extension_text(format!("/netstat: bad arg `{other}` (use on|off|toggle)"));
         }
     };
     SlashOutcome::SetNetStatus(setting)
@@ -3560,9 +3687,7 @@ fn parse_clock(rest: &str) -> SlashOutcome {
         "on" | "show" => Some(true),
         "off" | "hide" => Some(false),
         other => {
-            return extension_text(format!(
-                "/clock: bad arg `{other}` (use show|hide|toggle)"
-            ));
+            return extension_text(format!("/clock: bad arg `{other}` (use show|hide|toggle)"));
         }
     };
     SlashOutcome::SetVanaClock(setting)
@@ -3736,9 +3861,7 @@ fn parse_screenshot(rest: &str) -> SlashOutcome {
 fn parse_fps(rest: &str) -> SlashOutcome {
     let mut parts = rest.split_whitespace();
     let Some(arg) = parts.next() else {
-        return extension_text(
-            "/fps: usage `/fps <max>` (0 or `off` disables the cap)".into(),
-        );
+        return extension_text("/fps: usage `/fps <max>` (0 or `off` disables the cap)".into());
     };
     if arg.eq_ignore_ascii_case("off") {
         return SlashOutcome::SetTargetFps(None);
@@ -3815,9 +3938,7 @@ fn parse_load_mmb(rest: &str, self_pos: WireVec3) -> SlashOutcome {
     let file_str = parts.next().unwrap_or("");
     let chunk_str = parts.next().unwrap_or("");
     if file_str.is_empty() || chunk_str.is_empty() {
-        return extension_text(
-            "/load_mmb: usage `/load_mmb <file_id> <chunk_idx>`".into(),
-        );
+        return extension_text("/load_mmb: usage `/load_mmb <file_id> <chunk_idx>`".into());
     }
     let file_id: u32 = match file_str.parse() {
         Ok(n) => n,
@@ -3852,9 +3973,7 @@ fn parse_load_mmb_on(rest: &str) -> SlashOutcome {
     let entity_id: u32 = match entity_str.parse() {
         Ok(n) => n,
         Err(_) => {
-            return extension_text(format!(
-                "/load_mmb_on: bad entity_id `{entity_str}`"
-            ));
+            return extension_text(format!("/load_mmb_on: bad entity_id `{entity_str}`"));
         }
     };
     let file_id: u32 = match file_str.parse() {
@@ -3866,9 +3985,7 @@ fn parse_load_mmb_on(rest: &str) -> SlashOutcome {
     let chunk_idx: usize = match chunk_str.parse() {
         Ok(n) => n,
         Err(_) => {
-            return extension_text(format!(
-                "/load_mmb_on: bad chunk_idx `{chunk_str}`"
-            ));
+            return extension_text(format!("/load_mmb_on: bad chunk_idx `{chunk_str}`"));
         }
     };
     SlashOutcome::LoadMmb {
@@ -3888,9 +4005,7 @@ fn parse_load_mzb(rest: &str, self_pos: WireVec3) -> SlashOutcome {
     let mut parts = rest.split_whitespace();
     let file_str = parts.next().unwrap_or("");
     if file_str.is_empty() {
-        return extension_text(
-            "/load_mzb: usage `/load_mzb <file_id> [chunk_idx]`".into(),
-        );
+        return extension_text("/load_mzb: usage `/load_mzb <file_id> [chunk_idx]`".into());
     }
     let file_id: u32 = match file_str.parse() {
         Ok(n) => n,
@@ -4435,9 +4550,21 @@ mod tests {
         let registry = app.world().resource::<SlashCommandRegistry>();
         for (line, change, entry) in [
             ("/away", FlagChange::Raise, system_message::FRIEND_LIST_AWAY),
-            ("/away zzz", FlagChange::Raise, system_message::FRIEND_LIST_AWAY),
-            ("/online", FlagChange::Lower, system_message::FRIEND_LIST_ONLINE),
-            ("/hide", FlagChange::Lower, system_message::FRIEND_LIST_INVISIBLE),
+            (
+                "/away zzz",
+                FlagChange::Raise,
+                system_message::FRIEND_LIST_AWAY,
+            ),
+            (
+                "/online",
+                FlagChange::Lower,
+                system_message::FRIEND_LIST_ONLINE,
+            ),
+            (
+                "/hide",
+                FlagChange::Lower,
+                system_message::FRIEND_LIST_INVISIBLE,
+            ),
         ] {
             let SlashOutcome::CommandWithFeedback { command, feedback } =
                 parse_with_registry(line, registry)
@@ -4478,7 +4605,12 @@ mod tests {
                 "{line}"
             );
         }
-        for line in ["/seacom", "/seacom hello there", "/seacom 0 zzz", "/seacomup zzz"] {
+        for line in [
+            "/seacom",
+            "/seacom hello there",
+            "/seacom 0 zzz",
+            "/seacomup zzz",
+        ] {
             assert!(
                 matches!(
                     parse_with_registry(line, registry),
@@ -4620,10 +4752,7 @@ mod tests {
 
     #[test]
     fn equip_sends_the_change_and_prints_the_notice() {
-        for line in [
-            "/equip body \"Hume Tunic\"",
-            "/equip Body \"hume tunic\"",
-        ] {
+        for line in ["/equip body \"Hume Tunic\"", "/equip Body \"hume tunic\""] {
             match parse_equipping(line) {
                 SlashOutcome::CommandWithFeedback {
                     command:
@@ -5007,11 +5136,15 @@ mod tests {
     fn targetname_reports_misses() {
         let entities = vec![ent(1, "Goblin", EntityKind::Mob, 3.0, 0.0)];
         match parse_slash_t("//targetname Mairee", &entities, origin(), None, None) {
-            SlashOutcome::Feedback(CommandFeedback::ExtensionText(msg)) => assert!(msg.contains("no Mairee"), "{msg}"),
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(msg)) => {
+                assert!(msg.contains("no Mairee"), "{msg}")
+            }
             other => panic!("expected a system message, got {other:?}"),
         }
         match parse_slash_t("//targetname", &entities, origin(), None, None) {
-            SlashOutcome::Feedback(CommandFeedback::ExtensionText(msg)) => assert!(msg.contains("usage"), "{msg}"),
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(msg)) => {
+                assert!(msg.contains("usage"), "{msg}")
+            }
             other => panic!("expected a usage message, got {other:?}"),
         }
     }
@@ -6069,7 +6202,13 @@ mod tests {
             ent(7, "on", EntityKind::Mob, 1.0, 0.0),
         ];
         assert_eq!(
-            too_far_target(parse_slash_t("/attack on", &entities, origin(), Some(42), None)),
+            too_far_target(parse_slash_t(
+                "/attack on",
+                &entities,
+                origin(),
+                Some(42),
+                None
+            )),
             "Bao Bat"
         );
     }
@@ -6089,7 +6228,13 @@ mod tests {
     fn attack_out_of_engage_range_stays_local() {
         let entities = vec![ent(42, "Bao Bat", EntityKind::Mob, 40.0, 0.0)];
         assert_eq!(
-            too_far_target(parse_slash_t("/attack", &entities, origin(), Some(42), None)),
+            too_far_target(parse_slash_t(
+                "/attack",
+                &entities,
+                origin(),
+                Some(42),
+                None
+            )),
             "Bao Bat"
         );
     }
@@ -6379,7 +6524,9 @@ mod tests {
                 None,
                 None,
             ) {
-                SlashOutcome::Feedback(CommandFeedback::ExtensionText(msg)) => assert!(msg.contains("finite"), "{msg}"),
+                SlashOutcome::Feedback(CommandFeedback::ExtensionText(msg)) => {
+                    assert!(msg.contains("finite"), "{msg}")
+                }
                 other => panic!("two-axis {bad}: expected rejection, got {other:?}"),
             }
         }
@@ -6404,7 +6551,15 @@ mod tests {
     #[test]
     fn weaponskill_basic() {
         let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
-        match parse_slash_as("/weaponskill 16 7", &entities, Some(7), None, &[], Some(7), None) {
+        match parse_slash_as(
+            "/weaponskill 16 7",
+            &entities,
+            Some(7),
+            None,
+            &[],
+            Some(7),
+            None,
+        ) {
             SlashOutcome::Command(AgentCommand::Action {
                 kind: ActionKind::Weaponskill { skill_id },
                 target_id,
@@ -6693,7 +6848,10 @@ mod tests {
             other => panic!("expected CastMagic, got {other:?}"),
         }
         let not_engaged = parse_slash_as("/ma Dia <bt>", &entities, Some(7), None, &[], None, None);
-        assert!(is_command_error(&not_engaged, "/ma Dia <bt>"), "{not_engaged:?}");
+        assert!(
+            is_command_error(&not_engaged, "/ma Dia <bt>"),
+            "{not_engaged:?}"
+        );
     }
 
     #[test]
@@ -6898,7 +7056,9 @@ mod tests {
             None,
             Some(231),
         ) {
-            SlashOutcome::Feedback(CommandFeedback::ExtensionText(msg)) => assert!(msg.to_lowercase().contains("bad csid")),
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(msg)) => {
+                assert!(msg.to_lowercase().contains("bad csid"))
+            }
             other => panic!("expected SystemMessage, got {other:?}"),
         }
     }
@@ -7296,9 +7456,15 @@ mod tests {
     /// Retail commands whose own lines are the subject of other open work.
     /// Remove a name when its command prints only what the reference prints.
     const NATIVE_TEXT_EXEMPTIONS: &[(&str, &str)] = &[
-        ("help", "kuluu-next-1yjl.2: /help lists commands instead of calling for help"),
+        (
+            "help",
+            "kuluu-next-1yjl.2: /help lists commands instead of calling for help",
+        ),
         ("?", "kuluu-next-1yjl.2"),
-        ("clock", "kuluu-next-1yjl.2: /clock toggles a widget instead of printing the time"),
+        (
+            "clock",
+            "kuluu-next-1yjl.2: /clock toggles a widget instead of printing the time",
+        ),
         ("logout", "kuluu-next-vtci: logout prompt and status lines"),
         ("shutdown", "kuluu-next-vtci"),
     ];
@@ -7314,14 +7480,32 @@ mod tests {
             ent(7, "Mob", EntityKind::Mob, 1.0, 0.0),
         ];
         let probes = [
-            "", "zzz", "zzz qqq", "on", "off", "toggle", "<t>", "<me>", "<nope>", "1 2", "Cure",
-            "Cure <t>", "\"Fast Blade\" <t>", "add", "war bogus", "c4 bogus", "1 2 3 4 5 6 7",
+            "",
+            "zzz",
+            "zzz qqq",
+            "on",
+            "off",
+            "toggle",
+            "<t>",
+            "<me>",
+            "<nope>",
+            "1 2",
+            "Cure",
+            "Cure <t>",
+            "\"Fast Blade\" <t>",
+            "add",
+            "war bogus",
+            "c4 bogus",
+            "1 2 3 4 5 6 7",
         ];
         let contexts = [(None, None), (Some(7), Some(7))];
         let mut checked = 0;
         for command in commands(&registry).filter(|c| c.set.is_retail()) {
             for name in command.names {
-                if NATIVE_TEXT_EXEMPTIONS.iter().any(|(exempt, _)| exempt == name) {
+                if NATIVE_TEXT_EXEMPTIONS
+                    .iter()
+                    .any(|(exempt, _)| exempt == name)
+                {
                     continue;
                 }
                 for probe in probes {
@@ -7351,7 +7535,10 @@ mod tests {
                 }
             }
         }
-        assert!(checked > 500, "the retail set was not exercised ({checked})");
+        assert!(
+            checked > 500,
+            "the retail set was not exercised ({checked})"
+        );
     }
 
     /// An exemption that names no retail command hides nothing and should go.
@@ -7666,7 +7853,10 @@ mod tests {
     fn overlay_rejects_bad_input_instead_of_guessing() {
         for bad in ["add", "remove", "remove 0", "remove x", "wat"] {
             assert!(
-                matches!(parse_overlay(bad), SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))),
+                matches!(
+                    parse_overlay(bad),
+                    SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
+                ),
                 "`/overlay {bad}` must explain itself, not act"
             );
         }

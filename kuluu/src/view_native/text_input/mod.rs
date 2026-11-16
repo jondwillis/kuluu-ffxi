@@ -55,8 +55,8 @@ pub mod combat_vitals;
 pub mod engaged_action_menu;
 use engaged_action_menu::EngagedActionMenuOwner;
 
-pub mod provider_menu;
 pub mod help_desk;
+pub mod provider_menu;
 pub mod view_house;
 use menu::{confirm_menu_at_cursor, handle_menu_key};
 use provider_menu::ProviderMenuBridge;
@@ -68,8 +68,8 @@ mod trade;
 pub use trade::TradeUiPlugin;
 
 pub(super) mod chat_availability;
-pub mod world_commands;
 mod target_action;
+pub mod world_commands;
 use target_action::handle_world_key;
 
 /// The one key map for every amount the game asks for — auction price, shop and
@@ -109,7 +109,8 @@ pub struct SlashWriters<'w, 's> {
     pub command_surface: Res<'w, crate::view_native::command_surface::CommandSurface>,
     pub feedback: MessageWriter<'w, crate::view_native::command_feedback::CommandFeedbackEmitted>,
     pub option_commands: MessageWriter<'w, crate::view_native::client_options::OptionCommandIssued>,
-    pub storage_commands: MessageWriter<'w, crate::view_native::slash_commands::StorageCommandIssued>,
+    pub storage_commands:
+        MessageWriter<'w, crate::view_native::slash_commands::StorageCommandIssued>,
     pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
     pub item_icons: Option<ResMut<'w, kuluu_render::hud::item_dat_root::ItemIconCache>>,
     pub item_root: Option<Res<'w, kuluu_render::hud::item_dat_root::ItemDatRoot>>,
@@ -136,7 +137,6 @@ pub struct SlashWriters<'w, 's> {
     pub graphics: ResMut<'w, kuluu_render::GraphicsSettings>,
 
     pub hud_verbosity: ResMut<'w, kuluu_render::hud::HudVerbosity>,
-
 
     pub hud_panels: ResMut<'w, kuluu_render::hud::HudPanels>,
 
@@ -168,7 +168,6 @@ pub struct SlashWriters<'w, 's> {
     /// and menu paths both funnel through here, so the writer rides the bundle
     /// (text_input_system is at the 16-param cap on unix).
     pub lock_on: ResMut<'w, kuluu_render::LockOn>,
-
 
     pub status_page: ResMut<'w, kuluu_render::hud::status_panel::StatusPageOpen>,
 
@@ -314,7 +313,9 @@ pub(crate) fn text_input_system(
 ) {
     // Taken first so claims never outlive their frame.
     let claimed = std::mem::take(&mut world_key_claims.0);
-    if let Some(handoff) = slash_writers.chat_handoff.as_deref_mut() { handoff.begin_frame(); }
+    if let Some(handoff) = slash_writers.chat_handoff.as_deref_mut() {
+        handoff.begin_frame();
+    }
     let entities = scene_state.snapshot.entities.clone();
     let self_pos = scene_state.snapshot.self_pos.pos;
     let current_target = target.id;
@@ -352,7 +353,9 @@ pub(crate) fn text_input_system(
     let mut deferred_chat = false;
     for (index, ev) in events.keyboard.read().chain(pad_synth.iter()).enumerate() {
         seen = index + 1;
-        if deferred_chat { continue; }
+        if deferred_chat {
+            continue;
+        }
         if matches!(*mode, InputMode::Chat(_)) {
             chat_from.get_or_insert(index);
             continue;
@@ -426,7 +429,11 @@ pub(crate) fn text_input_system(
                         continue;
                     }
                 }
-                let chat_opener = slash_writers.provider_menu.chat_opener_candidate(&ev.logical_key, &bindings, stack);
+                let chat_opener = slash_writers.provider_menu.chat_opener_candidate(
+                    &ev.logical_key,
+                    &bindings,
+                    stack,
+                );
                 if let Some(next) = slash_writers.provider_menu.key(
                     &ev.logical_key,
                     &bindings,
@@ -436,7 +443,9 @@ pub(crate) fn text_input_system(
                     if let Some(next) = next {
                         *mode = next;
                     }
-                    if let (Some(selection), Some(handoff)) = (chat_opener, slash_writers.chat_handoff.as_deref_mut()) {
+                    if let (Some(selection), Some(handoff)) =
+                        (chat_opener, slash_writers.chat_handoff.as_deref_mut())
+                    {
                         handoff.defer(selection, index + 1);
                         deferred_chat = true;
                     }
@@ -708,9 +717,15 @@ mod frame_id_tests {
             ..first.clone()
         };
         let mut cursors = DialogCursors::default();
-        assert_eq!(cursors.switch(Some(frame_id(&first)), 0, 0, Some(0)), Some(0));
+        assert_eq!(
+            cursors.switch(Some(frame_id(&first)), 0, 0, Some(0)),
+            Some(0)
+        );
         assert_eq!(cursors.switch(Some(frame_id(&first)), 1, 0, Some(0)), None);
-        assert_eq!(cursors.switch(Some(frame_id(&again)), 1, 0, Some(0)), Some(0));
+        assert_eq!(
+            cursors.switch(Some(frame_id(&again)), 1, 0, Some(0)),
+            Some(0)
+        );
     }
 }
 
@@ -868,30 +883,47 @@ fn apply_chat_action(
                 .filter(|checkpoint| {
                     // The list returns only while its own target is selected.
                     current_target == checkpoint.stack.commands.and_then(|context| context.target)
-                        && slash_writers.provider_menu.chat_return_valid(checkpoint, &scene_state.snapshot)
+                        && slash_writers
+                            .provider_menu
+                            .chat_return_valid(checkpoint, &scene_state.snapshot)
                 })
-                .map_or(InputMode::World, |checkpoint| InputMode::Menu(checkpoint.stack));
+                .map_or(InputMode::World, |checkpoint| {
+                    InputMode::Menu(checkpoint.stack)
+                });
         }
         ChatAction::Submit => {
             if let Some(owner) = slash_writers.engaged_menu.as_deref_mut() {
                 owner.clear_pending();
             }
             let plain_kind = if let InputMode::Chat(buffer) = mode {
-                let channel = buffer.channel.or_else(|| slash_writers.default_chat_mode.as_ref().map(|mode| mode.0)).unwrap_or_default();
+                let channel = buffer
+                    .channel
+                    .or_else(|| slash_writers.default_chat_mode.as_ref().map(|mode| mode.0))
+                    .unwrap_or_default();
                 if !buffer.text.trim().is_empty() && !buffer.text.trim().starts_with('/') {
-                    match chat::compose_kind(channel, slash_writers.chat_availability.as_deref(), &scene_state.snapshot) {
+                    match chat::compose_kind(
+                        channel,
+                        slash_writers.chat_availability.as_deref(),
+                        &scene_state.snapshot,
+                    ) {
                         Ok(kind) => Some(kind),
                         Err(reason) => {
-                            tracing::warn!(prefix = channel.command_prefix(), ?reason, "chat route unavailable; editor retained");
+                            tracing::warn!(
+                                prefix = channel.command_prefix(),
+                                ?reason,
+                                "chat route unavailable; editor retained"
+                            );
                             return;
                         }
                     }
-                } else { None }
-            } else { return };
+                } else {
+                    None
+                }
+            } else {
+                return;
+            };
             let (buffer, origin) = match mode {
-                InputMode::Chat(b) => (
-                    std::mem::take(&mut b.text), b.origin,
-                ),
+                InputMode::Chat(b) => (std::mem::take(&mut b.text), b.origin),
                 _ => return,
             };
             let trimmed = buffer.trim();
@@ -968,7 +1000,12 @@ fn apply_chat_action(
 
                 match &outcome {
                     SlashOutcome::Command(AgentCommand::Chat { kind, text }) => {
-                        echo_sent_chat(scene_state, &mut slash_writers.feedback, *kind, text.clone());
+                        echo_sent_chat(
+                            scene_state,
+                            &mut slash_writers.feedback,
+                            *kind,
+                            text.clone(),
+                        );
                     }
 
                     SlashOutcome::Command(AgentCommand::Tell { to, text }) => {
@@ -1032,7 +1069,9 @@ fn apply_chat_action(
                     draw_distance,
                 );
                 if receipt.chat_retained {
-                    if let InputMode::Chat(buffer_state) = mode { buffer_state.text = buffer; }
+                    if let InputMode::Chat(buffer_state) = mode {
+                        buffer_state.text = buffer;
+                    }
                     return;
                 }
                 if origin == kuluu_render::input_mode::ChatOrigin::World {
@@ -1045,8 +1084,14 @@ fn apply_chat_action(
             } else {
                 tracing::debug!(text = %trimmed, "chat submit: selected channel");
 
-                let kind = plain_kind.expect("nonempty ordinary chat is qualified before consuming editor text");
-                echo_sent_chat(scene_state, &mut slash_writers.feedback, kind, trimmed.to_string());
+                let kind = plain_kind
+                    .expect("nonempty ordinary chat is qualified before consuming editor text");
+                echo_sent_chat(
+                    scene_state,
+                    &mut slash_writers.feedback,
+                    kind,
+                    trimmed.to_string(),
+                );
                 let send_result = cmd_tx.try_send(AgentCommand::Chat {
                     kind,
                     text: trimmed.to_string(),
@@ -1086,9 +1131,14 @@ fn echo_sent_chat(
     use kuluu_snapshot::{ChatChannel, ChatLine};
     // A roster of one is the solo player.
     if kind == 4 && scene_state.snapshot.party.len() <= 1 {
-        feedback.write(crate::view_native::command_feedback::CommandFeedbackEmitted(
-            CommandFeedback::game_message(MessageResource::System, system_message::NO_PARTY_MEMBERS),
-        ));
+        feedback.write(
+            crate::view_native::command_feedback::CommandFeedbackEmitted(
+                CommandFeedback::game_message(
+                    MessageResource::System,
+                    system_message::NO_PARTY_MEMBERS,
+                ),
+            ),
+        );
     }
     let channel = match kind {
         0 => ChatChannel::Say,

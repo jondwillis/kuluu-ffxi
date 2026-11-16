@@ -1450,10 +1450,11 @@ mod tests {
         {
             let mut scene = app.world_mut().resource_mut::<SceneState>();
             scene.snapshot.self_char_id = Some(1);
-            scene
-                .snapshot
-                .entities
-                .push(sub_target_pick_tests::ent(1, kuluu_snapshot::EntityKind::Pc, 0.0));
+            scene.snapshot.entities.push(sub_target_pick_tests::ent(
+                1,
+                kuluu_snapshot::EntityKind::Pc,
+                0.0,
+            ));
         }
         for (listed, requested) in [(1, PARTNER), (1, 1)] {
             app.insert_resource(commands_on(listed));

@@ -409,9 +409,8 @@ impl OptionConsumers<'_> {
     /// The kept options as the commands would report them now.
     pub fn kept(&mut self, options: &ClientOptions) -> KeptOptions {
         KeptOptions {
-            switches: Switch::ALL.map(|switch| {
-                switch.saved_key().is_some() && self.read(options, switch)
-            }),
+            switches: Switch::ALL
+                .map(|switch| switch.saved_key().is_some() && self.read(options, switch)),
             timestamp: self.timestamp(options),
             subtarget_step: options.subtarget_step,
         }
@@ -452,7 +451,11 @@ impl OptionConsumers<'_> {
 }
 
 /// The state a switch form leaves and the line it prints.
-fn answer_switch(switch: Switch, current: bool, request: &OptionRequest) -> (bool, CommandFeedback) {
+fn answer_switch(
+    switch: Switch,
+    current: bool,
+    request: &OptionRequest,
+) -> (bool, CommandFeedback) {
     let grammar = switch.grammar();
     let act = match request.word.as_deref() {
         None => grammar.bare,
@@ -484,7 +487,10 @@ fn answer_switch(switch: Switch, current: bool, request: &OptionRequest) -> (boo
 }
 
 /// Every form but `off` steps the mode; `on` from seconds turns stamps off.
-fn answer_timestamp(current: ChatTimestamp, word: Option<&str>) -> (ChatTimestamp, CommandFeedback) {
+fn answer_timestamp(
+    current: ChatTimestamp,
+    word: Option<&str>,
+) -> (ChatTimestamp, CommandFeedback) {
     let next = match word {
         Some("off") => ChatTimestamp::Off,
         _ => current.next(),
@@ -702,14 +708,10 @@ mod tests {
     fn autotarget_refuses_an_unknown_word_with_the_command_error() {
         let mut app = app();
         let got = trial(&mut app, Switch::AutoTarget, "autotarget");
-        let on = CommandFeedback::game_message(
-            MessageResource::System,
-            system_message::AUTO_TARGET_ON,
-        );
-        let off = CommandFeedback::game_message(
-            MessageResource::System,
-            system_message::AUTO_TARGET_OFF,
-        );
+        let on =
+            CommandFeedback::game_message(MessageResource::System, system_message::AUTO_TARGET_ON);
+        let off =
+            CommandFeedback::game_message(MessageResource::System, system_message::AUTO_TARGET_OFF);
         let error = |line: &str| CommandFeedback::CommandError { echo: line.into() };
         let want = [
             on.clone(),
@@ -821,7 +823,11 @@ mod tests {
             ("/timestamp off", &off, ChatTimestamp::Off),
             ("/timestamp off", &off, ChatTimestamp::Off),
         ] {
-            assert_eq!(&send(&mut app, OptionCommand::Timestamp, line), want, "{line}");
+            assert_eq!(
+                &send(&mut app, OptionCommand::Timestamp, line),
+                want,
+                "{line}"
+            );
             assert_eq!(app.world().resource::<SceneState>().chat_timestamp, mode);
         }
     }
@@ -841,7 +847,11 @@ mod tests {
             ("/groundtargetst 999", numbered(SUBTARGET_STEP_SET, 100)),
             ("/groundtargetst", numbered(SUBTARGET_STEP_REPORT, 100)),
         ] {
-            assert_eq!(send(&mut app, OptionCommand::SubtargetStep, line), want, "{line}");
+            assert_eq!(
+                send(&mut app, OptionCommand::SubtargetStep, line),
+                want,
+                "{line}"
+            );
         }
     }
 
@@ -850,7 +860,11 @@ mod tests {
         let mut app = app();
         // No consumer: the command still toggles and reports.
         assert_eq!(
-            send(&mut app, OptionCommand::Switch(Switch::StatusTimers), "/statustimer"),
+            send(
+                &mut app,
+                OptionCommand::Switch(Switch::StatusTimers),
+                "/statustimer"
+            ),
             notice(317)
         );
         assert!(!app
@@ -863,13 +877,25 @@ mod tests {
         app.insert_resource(AudioMuteState::default());
         app.insert_resource(AutoAttack::default());
         assert_eq!(
-            send(&mut app, OptionCommand::Switch(Switch::StatusTimers), "/statustimer"),
+            send(
+                &mut app,
+                OptionCommand::Switch(Switch::StatusTimers),
+                "/statustimer"
+            ),
             notice(317)
         );
         assert!(!app.world().resource::<StatusTimerDisplay>().0);
-        send(&mut app, OptionCommand::Switch(Switch::MuteSfx), "/mutese on");
+        send(
+            &mut app,
+            OptionCommand::Switch(Switch::MuteSfx),
+            "/mutese on",
+        );
         assert!(app.world().resource::<AudioMuteState>().sfx);
-        send(&mut app, OptionCommand::Switch(Switch::AutoTarget), "/autotarget off");
+        send(
+            &mut app,
+            OptionCommand::Switch(Switch::AutoTarget),
+            "/autotarget off",
+        );
         assert!(!app.world().resource::<AutoAttack>().enabled);
     }
 
@@ -879,9 +905,9 @@ mod tests {
     #[test]
     fn the_install_words_every_switch_line_as_observed() {
         use crate::view_native::command_feedback::{chat_lines, FeedbackTables};
-        let Some(root) = ffxi_dat::archive::open_test_install().filter(|root| {
-            ffxi_dat::menu_text::MENU_TEXT_CLIENTS.contains(&root.profile().name())
-        }) else {
+        let Some(root) = ffxi_dat::archive::open_test_install()
+            .filter(|root| ffxi_dat::menu_text::MENU_TEXT_CLIENTS.contains(&root.profile().name()))
+        else {
             eprintln!("skipping: the test install is not a qualified build");
             return;
         };
@@ -894,7 +920,11 @@ mod tests {
         };
         // Per switch: the state lines off then on, then the set lines.
         let observed: [(Switch, [&str; 2], Option<[&str; 2]>); 19] = [
-            (Switch::AutoTarget, ["Auto-target: OFF. ", "Auto-target: ON. "], None),
+            (
+                Switch::AutoTarget,
+                ["Auto-target: OFF. ", "Auto-target: ON. "],
+                None,
+            ),
             (
                 Switch::AreaEffect,
                 ["Area of effect display off", "Area of effect display on"],
@@ -935,7 +965,10 @@ mod tests {
             ),
             (
                 Switch::AlterEgoEmotes,
-                ["Alter ego emotions: not linked.", "Alter ego emotions: linked."],
+                [
+                    "Alter ego emotions: not linked.",
+                    "Alter ego emotions: linked.",
+                ],
                 None,
             ),
             (
@@ -956,7 +989,10 @@ mod tests {
             ),
             (
                 Switch::TargetEffects,
-                ["Visual effects are disabled.", "Visual effects are enabled."],
+                [
+                    "Visual effects are disabled.",
+                    "Visual effects are enabled.",
+                ],
                 None,
             ),
             (
@@ -1012,7 +1048,10 @@ mod tests {
             ),
             (
                 Switch::BellSounds,
-                ["Bell sounds have been disabled.", "Bell sounds have been enabled."],
+                [
+                    "Bell sounds have been disabled.",
+                    "Bell sounds have been enabled.",
+                ],
                 None,
             ),
             (
@@ -1037,7 +1076,10 @@ mod tests {
             for (value, want) in state.iter().enumerate() {
                 let (resource, index) = entries[value];
                 let got = text(CommandFeedback::game_message(resource, index));
-                assert!(got[0].starts_with(want), "{switch:?} state {value}: {got:?}");
+                assert!(
+                    got[0].starts_with(want),
+                    "{switch:?} state {value}: {got:?}"
+                );
             }
             assert_eq!(set.is_some(), grammar.set.is_some(), "{switch:?}");
             if let (Some(set), Some(entries)) = (set, grammar.set) {
@@ -1048,8 +1090,14 @@ mod tests {
                 }
             }
         }
-        assert_eq!(text(notice(324)), ["Job mastery display (\u{2605}) is disabled."]);
-        assert_eq!(text(notice(323)), ["Job mastery display (\u{2605}) is enabled."]);
+        assert_eq!(
+            text(notice(324)),
+            ["Job mastery display (\u{2605}) is disabled."]
+        );
+        assert_eq!(
+            text(notice(323)),
+            ["Job mastery display (\u{2605}) is enabled."]
+        );
         // A line break in an entry starts a second chat line.
         assert_eq!(
             text(notice(232)),
@@ -1084,15 +1132,13 @@ mod tests {
         app.insert_resource(AudioMuteState::default());
         app.update();
         app.update();
-        let before = app
-            .world()
-            .resource_ref::<AudioMuteState>()
-            .last_changed();
-        send(&mut app, OptionCommand::Switch(Switch::MuteBgm), "/mutebgm zzz");
-        let after = app
-            .world()
-            .resource_ref::<AudioMuteState>()
-            .last_changed();
+        let before = app.world().resource_ref::<AudioMuteState>().last_changed();
+        send(
+            &mut app,
+            OptionCommand::Switch(Switch::MuteBgm),
+            "/mutebgm zzz",
+        );
+        let after = app.world().resource_ref::<AudioMuteState>().last_changed();
         assert_eq!(before, after);
     }
 }

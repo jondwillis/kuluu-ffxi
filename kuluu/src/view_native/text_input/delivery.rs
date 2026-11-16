@@ -312,7 +312,10 @@ pub(super) fn handle_delivery_key(
     };
     match screen.focus {
         DeliveryFocus::Recipient => {
-            let current = screen.recipient_draft.clone().or_else(|| d.recipient.clone());
+            let current = screen
+                .recipient_draft
+                .clone()
+                .or_else(|| d.recipient.clone());
             screen.recipient_buf = Some(current.unwrap_or_default());
         }
         DeliveryFocus::Slot(i) if outgoing => match d.slots.get(i).and_then(|c| c.as_ref()) {
@@ -580,7 +583,11 @@ mod plugin_tests {
         press(&mut app, Key::ArrowDown);
         press(&mut app, Key::Enter);
         assert_eq!(drain(&mut rx).len(), 1);
-        assert_eq!(focus(&app), DeliveryFocus::RecipientOk, "an earlier refusal");
+        assert_eq!(
+            focus(&app),
+            DeliveryFocus::RecipientOk,
+            "an earlier refusal"
+        );
 
         publish(&mut app, Some("Bob"), RecipientStatus::Pending);
         publish(&mut app, None, RecipientStatus::NoSuchChar);
@@ -594,7 +601,13 @@ mod plugin_tests {
         press(&mut app, Key::Enter);
         press(&mut app, Key::ArrowDown);
         press(&mut app, Key::Enter);
-        publish(&mut app, Some("bob"), RecipientStatus::Ok { same_account: false });
+        publish(
+            &mut app,
+            Some("bob"),
+            RecipientStatus::Ok {
+                same_account: false,
+            },
+        );
         assert_eq!(focus(&app), DeliveryFocus::Slot(0));
     }
 

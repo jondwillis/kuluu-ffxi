@@ -256,8 +256,7 @@ impl Lifecycle<'_> {
             providers
                 .projection(MenuRoute::WorldCommands, MenuPageId::ROOT)
                 .is_some()
-        })
-            && self.scene.is_some()
+        }) && self.scene.is_some()
             && self.target.is_some()
             && self.mode.is_some();
         let trade_open = self.trade.as_ref().is_some_and(|trade| trade.open);
@@ -665,9 +664,7 @@ mod tests {
                 "scene" => {
                     app.world_mut().remove_resource::<SceneState>();
                 }
-                "stage" => {
-                    mob_mut(&mut app).snapshot.stage = kuluu_snapshot::Stage::Disconnected
-                }
+                "stage" => mob_mut(&mut app).snapshot.stage = kuluu_snapshot::Stage::Disconnected,
                 _ => unreachable!(),
             }
             if invalidation == "scene" {
@@ -965,9 +962,7 @@ mod tests {
                 "index" => set_mob(&mut app, |mob| mob.act_index += 1),
                 "zone" => mob_mut(&mut app).snapshot.zone_generation += 1,
                 "self" => mob_mut(&mut app).snapshot.self_char_id = Some(4),
-                "session" => {
-                    mob_mut(&mut app).snapshot.stage = kuluu_snapshot::Stage::Disconnected
-                }
+                "session" => mob_mut(&mut app).snapshot.stage = kuluu_snapshot::Stage::Disconnected,
                 "route" => lose_route(&mut app),
                 "capability" => {
                     app.world_mut().remove_resource::<EngagedActionMenuOwner>();
@@ -1081,10 +1076,7 @@ mod tests {
             for opener in [Key::Space, Key::Character("/".into())] {
                 key(&mut app, opener);
                 assert!(
-                    matches!(
-                        *app.world().resource::<InputMode>(),
-                        InputMode::Menu(_)
-                    ),
+                    matches!(*app.world().resource::<InputMode>(), InputMode::Menu(_)),
                     "{branch}"
                 );
                 assert!(rx.try_recv().is_err());

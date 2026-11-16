@@ -13,16 +13,16 @@ use kuluu_render::hud::catalogue_layout::CatalogueChatAnchor;
 use kuluu_render::hud::catalogue_menu::{
     AbilityCategory, CatalogueArtAccess, CatalogueArtIdentity, CatalogueCommandMetadataId,
     CatalogueCounter, CatalogueCursorReady, CatalogueModels, CatalogueOptions, CataloguePage,
-    CataloguePhase, CataloguePageContext, CataloguePresentationAvailable, CatalogueSortRequested, CatalogueSortView,
-    MagicCategory,
+    CataloguePageContext, CataloguePhase, CataloguePresentationAvailable, CatalogueSortRequested,
+    CatalogueSortView, MagicCategory,
 };
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuRowSelection,
     MenuSurface, MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
-use kuluu_render::spell_catalog::OriginalSpellCatalog;
 use kuluu_render::hud::world_commands::WorldCommandsSurface;
+use kuluu_render::spell_catalog::OriginalSpellCatalog;
 use kuluu_snapshot::{SceneSnapshot, Stage};
 
 const MAGIC: MenuProviderId = MenuProviderId("native-root-magic");

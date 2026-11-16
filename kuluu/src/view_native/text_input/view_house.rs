@@ -693,8 +693,8 @@ fn open_from_command(
         }
         let snapshot = &scene.snapshot;
         let drawable = runtime.available && !runtime.suppress_keys && ready(snapshot);
-        if let Some(refusal) = command_refusal(snapshot, container, &request.line)
-            .filter(|_| drawable)
+        if let Some(refusal) =
+            command_refusal(snapshot, container, &request.line).filter(|_| drawable)
         {
             feedback.write(CommandFeedbackEmitted(refusal));
             continue;
@@ -1001,12 +1001,12 @@ mod tests {
         app.add_message::<ProviderMenuAction>()
             .add_message::<CommandFeedbackEmitted>()
             .add_systems(
-            Update,
-            (restore_container_selection, open_container, publish)
-                .chain()
-                .in_set(NativeProviderMenuSet::Effects)
-                .after(MenuNavigationSet::Providers),
-        );
+                Update,
+                (restore_container_selection, open_container, publish)
+                    .chain()
+                    .in_set(NativeProviderMenuSet::Effects)
+                    .after(MenuNavigationSet::Providers),
+            );
         app.update();
         (app, path)
     }
@@ -1127,13 +1127,20 @@ mod tests {
         };
         assert_eq!(stack.levels.len(), 1, "the window has no parent menu");
         {
-            let view = app.world().resource::<ViewHouseScreen>().active.clone().unwrap();
+            let view = app
+                .world()
+                .resource::<ViewHouseScreen>()
+                .active
+                .clone()
+                .unwrap();
             assert_eq!(view.origin, StorageOrigin::Command);
             assert_eq!(view.composition, StorageComposition::Bank);
             assert_eq!(view.caption, "Mog Sack");
         }
         assert_eq!(
-            app.world().resource::<ViewHouseRuntime>().remembered_container,
+            app.world()
+                .resource::<ViewHouseRuntime>()
+                .remembered_container,
             None,
             "a command leaves the container list's memory alone"
         );
@@ -1170,7 +1177,12 @@ mod tests {
         ] {
             let (mut app, path) = command_app(snapshot(false, false));
             assert!(issue(&mut app, container, "/x").is_empty(), "{title}");
-            let view = app.world().resource::<ViewHouseScreen>().active.clone().unwrap();
+            let view = app
+                .world()
+                .resource::<ViewHouseScreen>()
+                .active
+                .clone()
+                .unwrap();
             assert_eq!(
                 view.composition,
                 if container <= 4 {
@@ -1314,7 +1326,12 @@ mod tests {
         ] {
             let (mut app, path) = command_app(snapshot(inside, leased));
             assert_eq!(issue(&mut app, 4, "/locker"), expected, "{inside} {leased}");
-            let view = app.world().resource::<ViewHouseScreen>().active.clone().unwrap();
+            let view = app
+                .world()
+                .resource::<ViewHouseScreen>()
+                .active
+                .clone()
+                .unwrap();
             assert_eq!(
                 view.composition,
                 if leased {
