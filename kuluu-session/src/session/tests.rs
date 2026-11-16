@@ -6237,6 +6237,34 @@ fn party_invite_target_matches_known_names_but_never_self() {
     assert_eq!(party_invite_target("Nobodyhere", &names, Some(5)), None);
 }
 
+/// The bytes the reference sent for `/pcmd kick shadenative extra` and
+/// `/pcmd leader sHADEnative`, apart from the sequence word, and the cut of
+/// a 20-letter name.
+#[test]
+fn party_kick_and_leader_match_the_reference_bytes() {
+    let kick = build_subpacket_group_kick(0x0157, "shadenative");
+    assert_eq!(
+        kick,
+        [
+            &[0x71, 0x0e, 0x57, 0x01, 0, 0, 0, 0, 0, 0, 0, 0][..],
+            b"Shadenative\0\0\0\0\0",
+        ]
+        .concat()
+    );
+    let leader = build_subpacket_group_leader(0x00f3, "sHADEnative");
+    assert_eq!(
+        leader,
+        [
+            &[0x77, 0x0c, 0xf3, 0x00][..],
+            b"Shadenative\0\0\0\0\0",
+            &[0, 0, 0, 0],
+        ]
+        .concat()
+    );
+    let long = build_subpacket_group_kick(0, "Abcdefghijklmnopqrst");
+    assert_eq!(&long[12..28], b"Abcdefghijklmno\0");
+}
+
 /// kuluu-next-zdd.9.2: the Currencies requests are header-only (one word).
 #[test]
 fn currencies_requests_are_header_only() {

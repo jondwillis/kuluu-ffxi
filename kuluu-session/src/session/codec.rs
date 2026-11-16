@@ -10,7 +10,9 @@ pub(crate) const BUFFCANCEL: u16 = 0x0F1;
 pub(crate) const GROUP_SOLICIT_REQ: u16 = 0x06E;
 pub(crate) const GROUP_LEAVE: u16 = 0x06F;
 pub(crate) const GROUP_BREAKUP: u16 = 0x070;
+pub(crate) const GROUP_STRIKE: u16 = 0x071;
 pub(crate) const GROUP_SOLICIT_RES: u16 = 0x074;
+pub(crate) const GROUP_CHANGE2: u16 = 0x077;
 /// vendor/server/src/map/enums/party_kind.h PartyKind::Party.
 const PARTY_KIND_PARTY: u8 = 0;
 
@@ -48,6 +50,42 @@ pub fn build_subpacket_group_breakup(sync: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_BREAKUP, 2, sync));
     buf[4] = PARTY_KIND_PARTY;
+    buf
+}
+
+/// A character name as the reference writes it into a party command: the
+/// first letter upper case, the others lower case, cut to 15 bytes and
+/// padded with NUL to 16 (reference capture, kuluu-next-1yjl.27).
+fn party_command_name(name: &str) -> [u8; 16] {
+    let mut out = [0u8; 16];
+    for (i, byte) in name.bytes().take(15).enumerate() {
+        out[i] = if i == 0 {
+            byte.to_ascii_uppercase()
+        } else {
+            byte.to_ascii_lowercase()
+        };
+    }
+    out
+}
+
+// GP_CLI_COMMAND_GROUP_STRIKE (0x071), `/pcmd kick <name>`: six zero bytes,
+// Kind u8, padding u8, then the name. The reference sends it for any name,
+// a party member or not (reference capture, kuluu-next-1yjl.27).
+pub fn build_subpacket_group_kick(sync: u16, name: &str) -> Vec<u8> {
+    let mut buf = vec![0u8; 28];
+    buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_STRIKE, 7, sync));
+    buf[10] = PARTY_KIND_PARTY;
+    buf[12..28].copy_from_slice(&party_command_name(name));
+    buf
+}
+
+// GP_CLI_COMMAND_GROUP_CHANGE2 (0x077), `/pcmd leader <name>`: the name,
+// then four zero bytes. The reference sends it for any name (reference
+// capture, kuluu-next-1yjl.27).
+pub fn build_subpacket_group_leader(sync: u16, name: &str) -> Vec<u8> {
+    let mut buf = vec![0u8; 24];
+    buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_CHANGE2, 6, sync));
+    buf[4..20].copy_from_slice(&party_command_name(name));
     buf
 }
 

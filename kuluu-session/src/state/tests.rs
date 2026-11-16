@@ -2612,6 +2612,8 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::PartyRespond { .. } => (),
         AgentCommand::PartyLeave { .. } => (),
         AgentCommand::PartyBreakup { .. } => (),
+        AgentCommand::PartyKick { .. } => (),
+        AgentCommand::PartyLeader { .. } => (),
         AgentCommand::RequestCurrencies { .. } => (),
         AgentCommand::NpcTrade { .. } => (),
         AgentCommand::TradeRequest { .. } => (),
@@ -3367,6 +3369,22 @@ fn party_commands_use_snake_case_wire_names() {
     assert_eq!(leave, AgentCommand::PartyLeave);
     let breakup: AgentCommand = serde_json::from_str(r#"{"cmd":"party_breakup"}"#).unwrap();
     assert_eq!(breakup, AgentCommand::PartyBreakup);
+    let kick: AgentCommand =
+        serde_json::from_str(r#"{"cmd":"party_kick","name":"Readability"}"#).unwrap();
+    assert_eq!(
+        kick,
+        AgentCommand::PartyKick {
+            name: "Readability".into()
+        }
+    );
+    let leader: AgentCommand =
+        serde_json::from_str(r#"{"cmd":"party_leader","name":"Readability"}"#).unwrap();
+    assert_eq!(
+        leader,
+        AgentCommand::PartyLeader {
+            name: "Readability".into()
+        }
+    );
 }
 
 #[test]

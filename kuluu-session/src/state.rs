@@ -4764,6 +4764,18 @@ pub enum AgentCommand {
     /// Dissolve the party as its leader (c2s 0x070).
     PartyBreakup,
 
+    /// Remove a member from the party as its leader (c2s 0x071). The name
+    /// goes to the server as typed; the server ignores a name it cannot use.
+    PartyKick {
+        name: String,
+    },
+
+    /// Pass party leadership to a member (c2s 0x077). The name goes to the
+    /// server as typed.
+    PartyLeader {
+        name: String,
+    },
+
     /// Ask a player to trade (c2s 0x032).
     TradeRequest {
         target_id: u32,

@@ -193,7 +193,7 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "add <name> | leave | breakup",
         summary: "invite a player, leave, or disband the party",
-        handler: |c| parse_party_command(c.rest),
+        handler: parse_party_command,
     },
     Command {
         names: &["join"],
@@ -2153,10 +2153,25 @@ pub fn parse_slash_with(
     }
 }
 
-fn parse_party_command(rest: &str) -> SlashOutcome {
-    let mut args = rest.split_whitespace();
+fn parse_party_command(c: &SlashCtx) -> SlashOutcome {
+    let mut args = c.rest.split_whitespace();
     let operation = args.next().unwrap_or_default();
     let name = args.next();
+    // Kick and leader take the first name and ignore later words. The
+    // reference sends them for any name and refuses the form with no name.
+    let named: Option<fn(String) -> AgentCommand> = if operation.eq_ignore_ascii_case("kick") {
+        Some(|name| AgentCommand::PartyKick { name })
+    } else if operation.eq_ignore_ascii_case("leader") {
+        Some(|name| AgentCommand::PartyLeader { name })
+    } else {
+        None
+    };
+    if let Some(command) = named {
+        return match name {
+            Some(name) => SlashOutcome::Command(command(name.into())),
+            None => command_error(c),
+        };
+    }
     if args.next().is_none() {
         if operation.eq_ignore_ascii_case("add") {
             if let Some(name) = name {
@@ -5057,6 +5072,26 @@ mod tests {
     }
 
     #[test]
+    fn kick_and_leader_send_the_first_name_and_refuse_a_missing_one() {
+        for input in ["/pcmd kick One", "/pcmd kick One Two"] {
+            assert!(matches!(
+                parse_slash_t(input, &[], origin(), None, None),
+                SlashOutcome::Command(AgentCommand::PartyKick { name }) if name == "One"
+            ));
+        }
+        assert!(matches!(
+            parse_slash_t("/pcmd leader one", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyLeader { name }) if name == "one"
+        ));
+        for input in ["/pcmd kick", "/pcmd leader"] {
+            assert!(matches!(
+                parse_slash_t(input, &[], origin(), None, None),
+                SlashOutcome::Feedback(CommandFeedback::CommandError { echo }) if echo == input
+            ));
+        }
+    }
+
+    #[test]
     fn malformed_party_commands_cannot_send_a_different_operation() {
         for input in [
             "/pcmd",
@@ -5064,7 +5099,6 @@ mod tests {
             "/pcmd add One Two",
             "/pcmd leave One",
             "/pcmd breakup One",
-            "/pcmd kick One",
             "/join One",
             "/decline One",
         ] {

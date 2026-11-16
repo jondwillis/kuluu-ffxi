@@ -4628,7 +4628,9 @@ async fn keepalive_loop(
                         command @ (AgentCommand::PartyInvite { .. }
                         | AgentCommand::PartyRespond { .. }
                         | AgentCommand::PartyLeave
-                        | AgentCommand::PartyBreakup),
+                        | AgentCommand::PartyBreakup
+                        | AgentCommand::PartyKick { .. }
+                        | AgentCommand::PartyLeader { .. }),
                     ) => {
                         // Party commands (kuluu-next-5te). The wire layouts and the
                         // silent unknown-name case follow the reference capture.
@@ -4646,6 +4648,12 @@ async fn keepalive_loop(
                                 Some(build_subpacket_group_response(sub_seq, *accept))
                             }
                             AgentCommand::PartyLeave => Some(build_subpacket_group_leave(sub_seq)),
+                            AgentCommand::PartyKick { name } => {
+                                Some(build_subpacket_group_kick(sub_seq, name))
+                            }
+                            AgentCommand::PartyLeader { name } => {
+                                Some(build_subpacket_group_leader(sub_seq, name))
+                            }
                             _ => Some(build_subpacket_group_breakup(sub_seq)),
                         };
                         if let Some(payload) = payload {
