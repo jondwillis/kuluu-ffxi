@@ -2708,6 +2708,7 @@
    "status": "different",
    "bead": "kuluu-next-ptu4.1",
    "evidence": "artifacts/parity-survey-61fc/w11/pairs/geo03.png, artifacts/parity-survey-61fc/w11/pairs/c-geo02n.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu adds a nameplate the reference does not draw."
   },
@@ -2797,6 +2798,7 @@
    "status": "different",
    "bead": "kuluu-next-ucg3.8",
    "evidence": "artifacts/parity-survey-61fc/w11/pairs/c-ls10r.png, artifacts/parity-survey-61fc/w11/pairs/c-lk06n.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Detail card shows the equipped item name in white and the badges in a different order; information order must match the reference."
   },
@@ -2867,7 +2869,8 @@
    "scenario": "Alliance invite: green invite icon on the invited leader party box",
    "status": "matched",
    "bead": "kuluu-next-f6s0.26.3",
-   "evidence": "artifacts/parity-survey-61fc/w11/pairs/c-al03r.png, artifacts/parity-survey-61fc/w11/pairs/c-al04n.png"
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/c-al03r.png, artifacts/parity-survey-61fc/w11/pairs/c-al04n.png",
+   "identity": "november"
   },
   {
    "family": "instances",
@@ -2976,6 +2979,7 @@
    "status": "different",
    "bead": "kuluu-next-ptu4.6",
    "evidence": "artifacts/parity-survey-61fc/w11/pairs/sc2-ref-sheet.png, artifacts/parity-survey-61fc/w11/pairs/sc2-nat-sheet.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Effect colour and shape differ from the reference."
   },
@@ -4052,6 +4056,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.24.5",
    "evidence": "artifacts/parity-survey-61fc/w12/pairs/mh4-crop.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prompt 'Where to?', extra top-level 'Mog Garden.' row, three-row scroll, no help bar, cursor kept on the last row"
   },
@@ -4069,7 +4074,8 @@
    "scenario": "Area line on login inside the Mog House 1F",
    "status": "matched",
    "bead": "kuluu-next-f6s0.24",
-   "evidence": "artifacts/parity-survey-61fc/w12/pairs/mh0.png"
+   "evidence": "artifacts/parity-survey-61fc/w12/pairs/mh0.png",
+   "identity": "november"
   },
   {
    "family": "mog-house",
@@ -8628,6 +8634,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.31.6",
    "evidence": "artifacts/parity-survey-61fc/w12/pairs/fg5.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints 'Target out of range.' where the reference pulls the lever"
   },
@@ -8636,7 +8643,8 @@
    "scenario": "Metalworks timed lift: ride heights and leg timing",
    "status": "matched",
    "bead": "kuluu-next-f6s0.31",
-   "evidence": "artifacts/parity-survey-61fc/w12/mw1.json"
+   "evidence": "artifacts/parity-survey-61fc/w12/mw1.json",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -8644,6 +8652,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.31.3",
    "evidence": "artifacts/parity-survey-61fc/w12/pairs/lift-metalworks-sheet.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu camera ends under the deck at the top stop and on departure"
   },
@@ -8653,6 +8662,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.31.3",
    "evidence": "artifacts/parity-survey-61fc/w12/pairs/lwr6.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu draws the other player below the deck during travel"
   },
@@ -8856,6 +8866,7 @@
    "status": "different",
    "bead": "kuluu-next-ucg3.9",
    "evidence": "artifacts/parity-survey-61fc/w15/pairs/st1-crops.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference draws 'Lv99 Scholar' and 'Level 99' blue; Kuluu draws them white."
   },
@@ -10770,7 +10781,8 @@
    "scenario": "New Adventurer status cancelled (reference Help Desk Config): the ? icon disappears in another player's view",
    "status": "matched",
    "bead": "kuluu-next-p67v",
-   "evidence": "artifacts/parity-survey-61fc/w11/pairs/np02.png, artifacts/parity-survey-61fc/w11/ref1/m07.png"
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/np02.png, artifacts/parity-survey-61fc/w11/ref1/m07.png",
+   "identity": "november"
   },
   {
    "family": "audio",
@@ -11282,7 +11294,8 @@
    "scenario": "Mob fighting a party member's charmed pet: name drawn in the party-claim red (reference 248,128,128; Kuluu 216,112,112, same hue)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.36.1",
-   "evidence": "artifacts/parity-survey-61fc/w11/pairs/po03.png, artifacts/parity-survey-61fc/w11/pairs/po09.png"
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/po03.png, artifacts/parity-survey-61fc/w11/pairs/po09.png",
+   "identity": "november"
   },
   {
    "family": "pets",
@@ -11353,6 +11366,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.23.1",
    "evidence": "artifacts/parity-survey-61fc/w15/pairs/st1.png, mp2.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference rows are active and Enter on Merit Points opens Categories / Mode Switch; Kuluu rows stay dim (static enabled:false in STATUS_ENTRIES) and Enter does nothing, even with the job state now correct (u0c9 closed)."
   },
@@ -12254,6 +12268,7 @@
    "status": "matched",
    "bead": "kuluu-next-lg9",
    "evidence": "artifacts/parity-survey-61fc/g3/ref1/ms2.png, nat3/ms2n.png",
+   "identity": "november",
    "reason": "Click on the Equipment row opened Equipment in both clients (same title, help, grid and list); clicks on buttons and the Commands list in sub-pages were not tried."
   },
   {
@@ -12280,6 +12295,7 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.50",
    "evidence": "artifacts/parity-survey-61fc/g3/ref1/mt11.png, nat3/mt10n.png (equivalent Kuluu frame in mt1n.png)",
+   "identity": "november",
    "reason": "Both show the empty list text and the Option box (Manual); !addkeyitem 138 (then deleted) did not populate the list in either."
   },
   {
@@ -12297,6 +12313,7 @@
    "status": "matched",
    "bead": "kuluu-next-1fs",
    "evidence": "artifacts/parity-survey-61fc/g3/ref1/u4.png, ts7.png; nat3/tn1.png",
+   "identity": "november",
    "reason": "Both list Shantotto and Kupipi, help line Calls an alter ego of <name>., MP cost 0, and Enter shows the title Shantotto with Select target of spell. (not cast). Reference cursor opened on the second row, Kuluu on the first; summoning outcome not observed."
   },
   {
@@ -12305,6 +12322,7 @@
    "status": "matched",
    "bead": "kuluu-next-98ra",
    "evidence": "artifacts/parity-survey-61fc/g3/ref1/mgw2.png; nat3 frames ng3/ng4",
+   "identity": "november",
    "reason": "Same two choices, help Automatically rearrange spells and songs by type., and Manual then reads Select a spell or song to move. in both; no filter choices exist in either."
   },
   {
@@ -12313,6 +12331,7 @@
    "status": "different",
    "bead": "kuluu-next-98ra",
    "evidence": "artifacts/parity-survey-61fc/g3/ref1/mgw1.png; pairs/ng4_*.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu shows the bound key F:Sort and plain text (matches the existing 98ra finding)."
   },
@@ -12331,6 +12350,7 @@
    "status": "matched",
    "bead": "kuluu-next-7m8.13.1",
    "evidence": "artifacts/parity-survey-61fc/g3/pairs/q3_62009.png",
+   "identity": "november",
    "reason": "Both clients list the same seven rows in the same order with Chat focused and Magic marked as a submenu; the scenario text listed Macros, which neither shows."
   },
   {
@@ -12339,6 +12359,7 @@
    "status": "different",
    "bead": "kuluu-next-7m8.13.1",
    "evidence": "artifacts/parity-survey-61fc/g3/pairs/q3_62009.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "The reference fills the help line for the focused row; Kuluu leaves it empty."
   },
@@ -12348,6 +12369,7 @@
    "status": "different",
    "bead": "kuluu-next-7m8.13.1",
    "evidence": "artifacts/parity-survey-61fc/g3/pairs/q1_61956.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Same spot, same fixture: the reference targeted the NPC and left the adjacent player unselected; Kuluu selected the player. Selection rule unresolved, observed outcome differs."
   },
@@ -12367,6 +12389,7 @@
    "status": "matched",
    "bead": "kuluu-next-vtci",
    "evidence": "artifacts/parity-survey-61fc/g3/pairs/lq1_62280.png, lq2_*.png, lm1_*.png, lm3_*.png",
+   "identity": "november",
    "reason": "Same two lines at 30 s and 25 s in both; after a 0.5 s move key hold neither client logged out within 35 s. No cancel line was visible in either log window. Kuluu also prints the extra /logout: requested line (kuluu-next-vtci)."
   },
   {
@@ -12385,6 +12408,7 @@
    "status": "matched",
    "bead": "kuluu-next-vtci",
    "evidence": "artifacts/parity-survey-61fc/g3/pairs/sd1_63678.png; ref1/client.log",
+   "identity": "november",
    "reason": "Kuluu printed Executing shutdown in 30 seconds. plus the cancel hint and exited after the countdown; the reference unloaded its control addon on /shutdown and the process exited after about 30 s, but its log lines could not be captured (control port closed first). The Shut Down menu row was not exercised."
   },
   {
@@ -13028,7 +13052,8 @@
    "scenario": "Sanction, Sigil and Ionis effect icons shown (granted by GM !addeffect 256/268/512)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.28",
-   "evidence": "artifacts/parity-survey-61fc/g6/ef1-sheet.png"
+   "evidence": "artifacts/parity-survey-61fc/g6/ef1-sheet.png",
+   "identity": "november"
   },
   {
    "family": "status",
@@ -13036,6 +13061,7 @@
    "status": "different",
    "bead": "kuluu-next-7m8.9.15.1",
    "evidence": "artifacts/parity-survey-61fc/g6/ef1-sheet.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference draws 59m under each of the three icons; Kuluu draws the same icons with no countdown text."
   },
@@ -13544,6 +13570,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.39.1",
    "evidence": "artifacts/parity-survey-61fc/g6/tb-crop.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "!setweather 15: reference shows the thunderstorm icon above the compass with no text; Kuluu shows the icon plus the word Thunderstorms in a chip beside the clock."
   },
