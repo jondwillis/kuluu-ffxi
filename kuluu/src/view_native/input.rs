@@ -940,23 +940,24 @@ pub fn dispatch_target_change_system(
     });
 }
 
-/// /attack locks the camera the moment the server accepts the engage — a
-/// purely client-side effect: the server keeps no camera-lock state (0x058
-/// only moves the target, vendor/server/src/map/packets/s2c/0x058_assist.cpp).
-/// The acceptance is the server's own animation byte flipping to ATTACK (the
-/// 0x058 battle-target push; the server never sends its own 0x0E), so a
-/// "wait longer" rejection never locks. Re-engaging on a different target
-/// moves the lock, which is what makes Switch Target commit the camera at
-/// once, with no swing-delay validation: the swing delay only gates the
-/// weapon-draw transition (idle -> battle stance), and a switch happens with
-/// the weapon already out. H stays the in-fight release — leaving Engaged
-/// never clears the lock, and a repeat for the same target re-applies nothing.
+/// The engage lock follows the server's own status.
+///
+/// The server's animation byte turning to ATTACK is its acceptance of the
+/// engage, so a "wait longer" refusal never locks. A re-engage on another
+/// target moves the lock at once, which commits Switch Target. The lock
+/// toggle releases the camera during the fight, and a repeat for the same
+/// target does not lock again. The status leaving ATTACK ends the lock by
+/// every route: `/attackoff`, the Disengage row and the server.
 pub fn engage_locks_target_system(
     state: Res<SceneState>,
     mut lock_on: ResMut<LockOn>,
     mut last_engaged: Local<Option<u32>>,
+    mut was_engaged: Local<bool>,
 ) {
     let server_engaged = state.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK;
+    if std::mem::replace(&mut *was_engaged, server_engaged) && !server_engaged {
+        lock_on.target_id = None;
+    }
     let engaged_target = if server_engaged {
         match &state.snapshot.current_goal {
             Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => Some(*target_id),
@@ -3015,7 +3016,8 @@ mod tests {
     /// the lock; the in-fight H release is not re-applied while the goal
     /// stays Engaged; a re-engage onto a different target moves the lock at
     /// once (the Switch Target commit, with no swing-delay validation); the
-    /// goal leaving Engaged does not clear the lock — H is the release.
+    /// goal leaving Engaged keeps the lock while the server still reports
+    /// the fight, and the server status leaving ATTACK clears it.
     #[test]
     fn engage_locks_on_server_accept() {
         let (mut app, _rx) = movement_app();
@@ -3066,6 +3068,24 @@ mod tests {
             .current_goal = Some(kuluu_snapshot::ReactorGoal::Idle);
         app.update();
         assert_eq!(app.world().resource::<LockOn>().target_id, Some(3));
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_server_status = ffxi_proto::decode::animation::NONE;
+        app.update();
+        assert!(
+            app.world().resource::<LockOn>().target_id.is_none(),
+            "the server ending the fight must release the lock"
+        );
+
+        app.world_mut().resource_mut::<LockOn>().target_id = Some(3);
+        app.update();
+        assert_eq!(
+            app.world().resource::<LockOn>().target_id,
+            Some(3),
+            "a lock taken outside a fight must stay"
+        );
     }
 
     #[test]

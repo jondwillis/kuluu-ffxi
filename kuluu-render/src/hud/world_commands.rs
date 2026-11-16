@@ -170,6 +170,12 @@ impl WorldCommand {
     pub fn opens_sideways(self) -> bool {
         matches!(self, Self::Chat | Self::Magic)
     }
+    /// The row carries the side arrow. Disengage carries it in the
+    /// reference although Enter acts at once; what Right does there is
+    /// unobserved.
+    pub fn shows_side_arrow(self) -> bool {
+        self.opens_sideways() || self == Self::Disengage
+    }
 }
 
 /// A row as the list shows it in one context.
@@ -407,7 +413,7 @@ pub(super) fn panes(
         let rows = stack.commands.as_ref().map(command_rows).unwrap_or_default();
         let sideways: Vec<_> = WorldCommand::ALL
             .into_iter()
-            .filter(|command| command.opens_sideways())
+            .filter(|command| command.shows_side_arrow())
             .map(WorldCommand::id)
             .collect();
         let notes: Vec<_> = rows
@@ -725,6 +731,18 @@ mod tests {
         assert_eq!(pane.cursor, 1);
         let marks: Vec<_> = pane.rows.iter().map(|row| row.sideways).collect();
         assert_eq!(marks, [true, true, false, false, false]);
+        let arrows: Vec<_> = WorldCommand::ALL
+            .into_iter()
+            .filter(|command| command.shows_side_arrow())
+            .collect();
+        assert_eq!(
+            arrows,
+            [
+                WorldCommand::Chat,
+                WorldCommand::Magic,
+                WorldCommand::Disengage
+            ]
+        );
         assert!(pane
             .rows
             .iter()

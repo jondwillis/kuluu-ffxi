@@ -450,7 +450,6 @@ struct CommandEffects<'w> {
     cmd_tx: Res<'w, CommandTx>,
     check_target: ResMut<'w, kuluu_render::hud::check_view::CheckTarget>,
     trade_requests: Option<ResMut<'w, Messages<kuluu_render::hud::trade::TradeRequest>>>,
-    lock_on: ResMut<'w, kuluu_render::LockOn>,
     engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
     bag: Option<ResMut<'w, kuluu_render::hud::item_screen::ItemScreenContainer>>,
     default_chat: Option<ResMut<'w, DefaultChatMode>>,
@@ -543,8 +542,6 @@ fn run_context_command(
             )
         }
         WorldCommand::Disengage => {
-            // Disengage releases the camera lock, like the lock toggle.
-            writers.lock_on.target_id = None;
             send(&writers.cmd_tx, scene, "Disengage", AgentCommand::Cancel);
             Some(InputMode::World)
         }
@@ -1415,9 +1412,6 @@ mod tests {
     fn disengage_cancels_the_fight_and_closes_the_list() {
         let (mut app, mut rx) = commands_app();
         engage(&mut app, MOB);
-        app.world_mut()
-            .resource_mut::<kuluu_render::LockOn>()
-            .target_id = Some(MOB);
         open_on(&mut app, Some(MOB));
         choose(&mut app, C::Disengage);
         assert!(matches!(rx.try_recv(), Ok(AgentCommand::Cancel)));
@@ -1426,10 +1420,6 @@ mod tests {
             app.world().resource::<InputMode>(),
             InputMode::World
         ));
-        assert_eq!(
-            app.world().resource::<kuluu_render::LockOn>().target_id,
-            None
-        );
     }
 
     #[test]
