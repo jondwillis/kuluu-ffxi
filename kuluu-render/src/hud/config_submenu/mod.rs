@@ -31,43 +31,18 @@ use bevy::prelude::*;
 
 pub use presenter::{rgb as level_color, ConfigSubmenuHelp, ConfigSubmenuPresenterPlugin};
 pub use rows::{all_rows, LogRow, RowGroup, CHAT_ROWS};
-pub use windows::{line_limit_follow, CHAT_TIMESTAMP, WINDOWS_ONE, WINDOWS_SHARED, WINDOWS_TWO};
+pub use windows::{
+    line_limit_follow, LogWindowKeys, CHAT_TIMESTAMP, LOG_WINDOW_KEYS, MULTI_WINDOW, WINDOWS_ONE,
+    WINDOWS_SHARED, WINDOWS_TWO,
+};
+
+pub use crate::hud::chat_log_settings::LogWindow;
 
 use crate::hud::config_page::{
     ChoiceOption, ConfigControl, ConfigField, ConfigFieldEdited, ConfigFieldValues, ConfigKey,
     ConfigPageId, HelpEntry, LabelPlacement, PageKey, PillSize, SliderSpec,
 };
 use crate::input_mode::{InputMode, MenuKind};
-
-/// One of the two log windows.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum LogWindow {
-    One,
-    Two,
-}
-
-impl LogWindow {
-    pub const fn index(self) -> usize {
-        match self {
-            Self::One => 0,
-            Self::Two => 1,
-        }
-    }
-
-    pub const fn other(self) -> Self {
-        match self {
-            Self::One => Self::Two,
-            Self::Two => Self::One,
-        }
-    }
-
-    pub const fn label(self) -> &'static str {
-        match self {
-            Self::One => "Window 1",
-            Self::Two => "Window 2",
-        }
-    }
-}
 
 /// A submenu that replaces the Config category list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]

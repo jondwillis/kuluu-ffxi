@@ -8,6 +8,10 @@ use bevy::ui_widgets::Button;
 use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpanKind, SceneSnapshot, Stage};
 
 use crate::graphics_settings::{ChatLayout, GraphicsSettings};
+use crate::hud::chat_log_settings::{
+    row_hide_secs, ChatLogSettings, LogWindowSettings, PanelView, DEFAULT_RESIZE_LEVEL,
+    WIDTH_LEVELS,
+};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::apply_wheel_delta;
 use crate::hud::style::{self, theme};
@@ -23,24 +27,30 @@ pub const VISIBLE_ROWS: usize = 12;
 /// simply clipped until an expand reveals them.
 pub const EXPANDED_ROWS: usize = 24;
 
-/// Rows the compact log holds before older lines scroll away. The reference
-/// baseline shows 10 rows at a 16 px pitch with default settings.
+/// Rows the compact log holds before older lines scroll away: the default
+/// Maximum lines displayed. The reference baseline shows 10 rows at a 16 px
+/// pitch with default settings.
 pub const COMPACT_ROWS: usize = 10;
 
 /// Full compact chat log height: [`COMPACT_ROWS`] rows plus the frame chrome.
-pub const PANEL_MAX_HEIGHT_PX: f32 = COMPACT_ROWS as f32 * FALLBACK_ROW_PX + PANEL_CHROME_PX;
+pub const PANEL_MAX_HEIGHT_PX: f32 = panel_max_height_px(COMPACT_ROWS as u16);
 pub const PANEL_EXPANDED_HEIGHT_PX: f32 = 440.0;
 
-/// Reference idle hide (kuluu-next-g54, artifacts/chat-autohide-ref-20261029):
-/// the oldest shown row goes this long after the last line, then again at each
-/// further interval, until the log is hidden.
-pub const ROW_HIDE_SECS: f32 = 5.1;
+/// Reference idle hide at the default Resize Time: the oldest shown row goes
+/// this long after the last line, then again at each further interval, until
+/// the log is hidden. See [`row_hide_secs`] for the other levels.
+pub const ROW_HIDE_SECS: f32 = row_hide_secs(DEFAULT_RESIZE_LEVEL);
 /// Duration of one row's removal.
 pub const ROW_STEP_SECS: f32 = 0.3;
 /// Padding plus border, top and bottom.
 const PANEL_CHROME_PX: f32 = 6.0;
 /// Row height before the first layout pass.
 const FALLBACK_ROW_PX: f32 = 16.0;
+
+/// A compact log's height at `max_lines` one-line rows plus the frame chrome.
+pub const fn panel_max_height_px(max_lines: u16) -> f32 {
+    max_lines as f32 * FALLBACK_ROW_PX + PANEL_CHROME_PX
+}
 
 /// Owns the chat log windows: tab and unread state, wheel scrolling, the
 /// layout region, and the row and idle-hide presentation. The HUD stack
@@ -51,6 +61,7 @@ pub struct ChatPanelPlugin;
 impl Plugin for ChatPanelPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ActiveChatTab>()
+            .init_resource::<ChatLogSettings>()
             .init_resource::<ChatAutoSwitch>()
             .init_resource::<ChatUnread>()
             .init_resource::<ChatActivityTracker>()
@@ -99,7 +110,8 @@ impl ZoneEntry {
 }
 
 /// Per-panel idle hide: lines add shown rows, and an idle panel drops its
-/// oldest row every [`ROW_HIDE_SECS`].
+/// oldest row every [`LogWindowSettings::secs_per_row`] down to its Minimum
+/// lines. A panel without reactive sizing always shows every row that fits.
 #[derive(Component, Debug, Default, Clone, Copy)]
 pub struct ChatPanelDecay {
     /// Absolute session chat lines already counted.
@@ -116,6 +128,10 @@ pub struct ChatPanelDecay {
     pub filled_rows: usize,
     /// Zone entry this panel last opened for.
     pub seen_zone_entry: Option<ZoneEntry>,
+    /// The log window settings the idle hide follows.
+    pub window: LogWindowSettings,
+    /// The view this panel last drew under; a change redraws it.
+    pub seen_view: Option<PanelView>,
 }
 
 impl ChatPanelDecay {
@@ -125,13 +141,33 @@ impl ChatPanelDecay {
             return;
         }
         self.shown_rows = (self.shown_rows + lines).min(cap);
-        self.next_drop_secs = now + ROW_HIDE_SECS;
+        self.next_drop_secs = now + self.window.secs_per_row();
     }
 
     /// Interaction shows every row that fits and restarts the timer.
     pub fn hold(&mut self, cap: usize, now: f32) {
         self.shown_rows = cap;
-        self.next_drop_secs = now + ROW_HIDE_SECS;
+        self.next_drop_secs = now + self.window.secs_per_row();
+    }
+
+    /// Takes the panel's current view. A change of the window's settings or
+    /// route redraws it at its maximum and restarts the timer, as the
+    /// reference does for any value change on a Window page. Switching
+    /// Reactive ON therefore starts the shrink. Entering a two-window layout
+    /// redraws both windows, as selecting Vertical did. Other layout changes
+    /// were not observed and do not redraw.
+    pub fn view(&mut self, view: PanelView, cap: usize, now: f32) {
+        self.window = view.settings;
+        let changed = self.seen_view.is_some_and(|seen| {
+            let same_split = seen.route.is_some() == view.route.is_some();
+            let edited = same_split && seen.window == view.window && seen != view;
+            let split = seen.route.is_none() && view.route.is_some();
+            edited || split
+        });
+        self.seen_view = Some(view);
+        if changed {
+            self.hold(cap, now);
+        }
     }
 
     /// A zone entry opens the whole window once, as the reference does at
@@ -146,15 +182,20 @@ impl ChatPanelDecay {
 
     /// Keeps the rows that show now and restarts the timer.
     pub fn keep(&mut self, now: f32) {
-        self.next_drop_secs = now + ROW_HIDE_SECS;
+        self.next_drop_secs = now + self.window.secs_per_row();
     }
 
     /// Removes due rows and advances the drawn height. Growth is immediate.
     pub fn tick(&mut self, cap: usize, now: f32, dt: f32) {
-        self.shown_rows = self.shown_rows.min(cap);
-        while self.shown_rows > 0 && now >= self.next_drop_secs {
-            self.shown_rows -= 1;
-            self.next_drop_secs += ROW_HIDE_SECS;
+        if self.window.reactive {
+            let floor = usize::from(self.window.min_lines).min(cap);
+            self.shown_rows = self.shown_rows.clamp(floor, cap);
+            while self.shown_rows > floor && now >= self.next_drop_secs {
+                self.shown_rows -= 1;
+                self.next_drop_secs += self.window.secs_per_row();
+            }
+        } else {
+            self.shown_rows = cap;
         }
         let target = self.shown_rows as f32;
         self.drawn_rows = if self.drawn_rows <= target {
@@ -658,10 +699,15 @@ pub fn update_chat_panel(
         With<ChatRowBody>,
     >,
     mut span_q: Query<(&mut TextSpan, &mut TextColor), With<ChatRowSpan>>,
-    (graphics, palette): (Res<GraphicsSettings>, Option<Res<ChatPalette>>),
+    (graphics, palette, log_settings): (
+        Res<GraphicsSettings>,
+        Option<Res<ChatPalette>>,
+        Option<Res<ChatLogSettings>>,
+    ),
     area: Query<&ChatArea>,
     prompt: Option<Res<ChatPromptLine>>,
 ) {
+    let log = log_settings.as_deref().copied().unwrap_or_default();
     let now = time.elapsed_secs();
     let dt = time.delta_secs();
     let height_limit = area
@@ -676,6 +722,7 @@ pub fn update_chat_panel(
         || debug_scroll.is_changed()
         || graphics.is_changed()
         || palette.as_ref().is_some_and(|palette| palette.is_changed())
+        || log_settings.as_ref().is_some_and(|log| log.is_changed())
         || prompt.as_ref().is_some_and(|prompt| prompt.is_changed());
     let held = prompt.as_ref().and_then(|prompt| prompt.0.as_ref());
 
@@ -720,7 +767,9 @@ pub fn update_chat_panel(
                 }
             }
         }
-        let compact_height_limit = height_limit.clamp(0.0, PANEL_MAX_HEIGHT_PX);
+        let view = log.panel_view(panel.kind, graphics.chat_layout);
+        let compact_height_limit =
+            height_limit.clamp(0.0, panel_max_height_px(view.settings.max_lines));
         let compact_limit = compact_height_limit - PANEL_CHROME_PX;
         let mut cap = row_px
             .iter()
@@ -731,9 +780,7 @@ pub fn update_chat_panel(
             .count();
 
         let accepts = |l: &ChatLine| {
-            panel
-                .kind
-                .accepts_in_layout(l.channel, graphics.chat_layout)
+            log.panel_accepts(panel.kind, l.channel, graphics.chat_layout)
                 && crate::snapshot::chat_line_visible(l.channel, graphics.debug_chat)
         };
         // A positive viewport can clip the newest line when no complete row fits.
@@ -750,27 +797,21 @@ pub fn update_chat_panel(
         {
             cap = 1;
         }
+        decay.view(view, cap, now);
         if refill {
             let arrived = new_panel_lines(&state, &decay, accepts);
             decay.seen_server = state.snapshot.chat_base_seq + state.snapshot.chat.len() as u64;
             decay.seen_toasts = state.local_toasts_pushed;
             decay.lines_arrived(arrived, cap, now);
         }
-        if let Some(entry) = ZoneEntry::current(&state.snapshot).filter(|_| {
-            panel
-                .kind
-                .accepts_in_layout(ChatChannel::Say, graphics.chat_layout)
-        }) {
+        let shows_say = log.panel_accepts(panel.kind, ChatChannel::Say, graphics.chat_layout);
+        if let Some(entry) = ZoneEntry::current(&state.snapshot).filter(|_| shows_say) {
             decay.zone_entered(entry, cap, now);
         }
         let interacted = rel_cursor.cursor_over() || scroll_offset != 0 || focused || chat_expanded;
         if interacted {
             decay.hold(cap, now);
-        } else if held.is_some()
-            && panel
-                .kind
-                .accepts_in_layout(ChatChannel::Say, graphics.chat_layout)
-        {
+        } else if held.is_some() && shows_say {
             // The held message is the only prompt on screen, so its rows must
             // not idle out before the player answers. Whether the reference
             // log idles during a hold was not observed.
@@ -1140,7 +1181,7 @@ pub fn chat_wheel_scroll_system(
     mut battle_accum: ResMut<BattleScrollAccum>,
     mut debug_accum: ResMut<DebugScrollAccum>,
     mut pointer: ResMut<MousePointer>,
-    graphics: Res<GraphicsSettings>,
+    (graphics, log): (Res<GraphicsSettings>, Option<Res<ChatLogSettings>>),
 ) {
     let mut delta: f32 = 0.0;
     for ev in wheel.read() {
@@ -1165,8 +1206,11 @@ pub fn chat_wheel_scroll_system(
     let buffer_len = all
         .iter()
         .filter(|l| {
-            kind.accepts_in_layout(l.channel, graphics.chat_layout)
-                && crate::snapshot::chat_line_visible(l.channel, graphics.debug_chat)
+            log.as_deref().copied().unwrap_or_default().panel_accepts(
+                kind,
+                l.channel,
+                graphics.chat_layout,
+            ) && crate::snapshot::chat_line_visible(l.channel, graphics.debug_chat)
         })
         .count();
     match kind {
@@ -1207,7 +1251,7 @@ pub fn chat_tab_click_system(
 }
 
 pub fn apply_chat_layout(
-    graphics: Res<GraphicsSettings>,
+    (graphics, log): (Res<GraphicsSettings>, Option<Res<ChatLogSettings>>),
     ui_scale: Res<UiScale>,
     mode: Res<InputMode>,
     windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
@@ -1224,6 +1268,7 @@ pub fn apply_chat_layout(
             Without<super::BottomLeftStack>,
             Without<ChatPanelGroup>,
             Without<ChatTabBar>,
+            Without<ChatPanel>,
         ),
     >,
     tools: Query<&ComputedNode, With<super::ChatTools>>,
@@ -1238,19 +1283,26 @@ pub fn apply_chat_layout(
             )>,
         ),
     >,
+    mut panels: Query<
+        (&ChatPanel, &mut Node),
+        (
+            Without<super::BottomLeftStack>,
+            Without<ChatPanelGroup>,
+            Without<ChatTabBar>,
+        ),
+    >,
 ) {
     let Ok(window) = windows.single() else {
         return;
     };
+    let log = log.as_deref().copied().unwrap_or_default();
     let viewport = Vec2::new(window.width(), window.height()) / ui_scale.0;
     let obstacles: Vec<Rect> = obstacles
         .iter()
         .filter_map(|(node, computed, transform, visibility, place)| {
             // The chat stack gives way to the surfaces of the right column.
-            if !matches!(
-                place.region,
-                HudRegion::RightColumn | HudRegion::RightMenus
-            ) || node.display == Display::None
+            if !matches!(place.region, HudRegion::RightColumn | HudRegion::RightMenus)
+                || node.display == Display::None
                 || visibility.is_some_and(|v| !v.get())
                 || computed.size().min_element() <= 0.0
             {
@@ -1274,20 +1326,27 @@ pub fn apply_chat_layout(
             .map(|node| node.size().y * node.inverse_scale_factor())
             .fold(0.0_f32, f32::max);
     let tabbed = graphics.chat_layout == ChatLayout::Tabbed;
-    let window_count =
-        ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat).len();
     let expanded = matches!(&*mode, InputMode::PassiveCursor(state) if state.chat_expanded);
-    let preferred_height = if expanded {
-        PANEL_EXPANDED_HEIGHT_PX
-    } else {
-        PANEL_MAX_HEIGHT_PX
-    };
+    // Each window's preferred height follows its Maximum lines.
+    let preferred: Vec<f32> =
+        ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat)
+            .iter()
+            .map(|&kind| {
+                if expanded {
+                    PANEL_EXPANDED_HEIGHT_PX
+                } else {
+                    let view = log.panel_view(kind, graphics.chat_layout);
+                    panel_max_height_px(view.settings.max_lines)
+                }
+            })
+            .collect();
+    let tallest = preferred.iter().copied().fold(0.0_f32, f32::max);
     let mut horizontal = horizontal_chat_layout(graphics.chat_layout, viewport.x);
     let layout_region = |horizontal: bool| {
         let rows = if tabbed || horizontal {
             1
         } else {
-            window_count
+            preferred.len()
         };
         let reserved = tools_height
             + if tabbed {
@@ -1296,12 +1355,21 @@ pub fn apply_chat_layout(
                 0.0
             }
             + CHAT_WINDOW_GAP_PX * rows as f32;
-        let wanted = preferred_height * rows as f32 + reserved;
-        let region = available_chat_region(viewport, wanted, reserved, &obstacles);
-        (
-            region,
-            ((region.height() - reserved) / rows as f32).max(0.0),
-        )
+        let stacked = if rows == 1 {
+            tallest
+        } else {
+            preferred.iter().sum()
+        };
+        let region = available_chat_region(viewport, stacked + reserved, reserved, &obstacles);
+        let room = region.height() - reserved;
+        // Stacked windows of different heights each clamp to their own
+        // maximum when all fit; otherwise they share the room equally.
+        let panel_height = if rows > 1 && room + 0.5 >= stacked {
+            tallest
+        } else {
+            room / rows as f32
+        };
+        (region, panel_height.max(0.0))
     };
     let (mut region, mut panel_height) = layout_region(horizontal);
     if horizontal && !horizontal_chat_layout(graphics.chat_layout, region.width()) {
@@ -1324,6 +1392,54 @@ pub fn apply_chat_layout(
             node.max_width = Val::Auto;
         }
     }
+    let width_percent = |kind: ChatKind| {
+        let level = log
+            .panel_view(kind, graphics.chat_layout)
+            .settings
+            .width_level;
+        panel_width_percent(level, viewport.x, region.width())
+    };
+    let first_width = width_percent(ChatKind::Battle);
+    for (panel, mut node) in &mut panels {
+        let routed = panel.kind != ChatKind::Debug;
+        // Horizontal: Window 1 at the left at its own width, Window 2 from
+        // Window 1's right edge, also where that runs past the screen.
+        let second = horizontal && panel.kind == ChatKind::Social;
+        let mut want = node.clone();
+        want.width = Val::Percent(if routed {
+            width_percent(panel.kind)
+        } else {
+            100.0
+        });
+        want.flex_shrink = if horizontal && routed { 0.0 } else { 1.0 };
+        // The left edge stays fixed when Window Width narrows a window.
+        want.align_self = if horizontal {
+            AlignSelf::Auto
+        } else {
+            AlignSelf::FlexStart
+        };
+        (want.position_type, want.left, want.bottom) = if second {
+            (
+                PositionType::Absolute,
+                Val::Percent(first_width),
+                Val::Percent(0.0),
+            )
+        } else {
+            (PositionType::Relative, Val::Auto, Val::Auto)
+        };
+        node.set_if_neq(want);
+    }
+}
+
+/// A log window's width as a percentage of the chat stack, from its
+/// Window Width level. The full level keeps the whole stack, which the HUD
+/// grid already ends short of the right column.
+pub fn panel_width_percent(width_level: u16, viewport_width: f32, stack_width: f32) -> f32 {
+    if width_level >= WIDTH_LEVELS || stack_width <= 0.0 {
+        return 100.0;
+    }
+    let width = crate::hud::chat_log_settings::width_fraction(width_level) * viewport_width;
+    (width / stack_width * 100.0).min(100.0)
 }
 
 fn available_chat_region(
@@ -1558,7 +1674,10 @@ mod tests {
             text,
             "Gumbah : Is there anything you want to do?\nMaybe I can help."
         );
-        assert_eq!(continuation_indent_px(ChatChannel::Say), CONTINUATION_INDENT_PX);
+        assert_eq!(
+            continuation_indent_px(ChatChannel::Say),
+            CONTINUATION_INDENT_PX
+        );
         assert_eq!(continuation_indent_px(ChatChannel::Echo), 0.0);
     }
 
@@ -2236,7 +2355,10 @@ mod tests {
         let viewport = Vec2::new(1920.0, 1080.0);
         let menu = Rect::from_corners(Vec2::new(1200.0, 48.0), Vec2::new(1912.0, 700.0));
         let compact = available_chat_region(viewport, 220.0, 0.0, &[menu]);
-        assert_eq!(compact.width(), viewport.x - 2.0 * style::space::MARGIN.pt());
+        assert_eq!(
+            compact.width(),
+            viewport.x - 2.0 * style::space::MARGIN.pt()
+        );
         let expanded = available_chat_region(viewport, 700.0, 100.0, &[menu]);
         assert!(expanded.max.x <= menu.min.x || expanded.min.y >= menu.max.y);
         assert!(expanded.height() > 100.0);
@@ -2758,7 +2880,10 @@ mod tests {
         assert_eq!(channel_color(plain), Color::WHITE);
         assert_eq!(channel_color(faint), Color::srgb_u8(220, 214, 222));
         assert_eq!(channel_color(refusal), Color::srgb_u8(255, 127, 177));
-        assert_eq!(channel_color(unobserved), channel_color(ChatChannel::System));
+        assert_eq!(
+            channel_color(unobserved),
+            channel_color(ChatChannel::System)
+        );
         for channel in [plain, faint, refusal, unobserved] {
             assert_eq!(format_chat_line(channel, "", "text"), "text");
             assert_eq!(

@@ -9,20 +9,27 @@
 //!
 //! | Rows | Owner |
 //! | --- | --- |
-//! | Log Window 1 and 2 switches | [`ConfigStore`](crate::config_store::ConfigStore) only; the chat log does not filter by window yet |
+//! | Log Window 1 and 2 switches | [`ConfigStore`](crate::config_store::ConfigStore), applied to the routes of [`ChatLogSettings`] |
+//! | Windows > Window 1 and Window 2 fields | `ConfigStore`, applied to the windows of [`ChatLogSettings`] |
 //! | Font Colors levels | `ConfigStore`, applied to [`ChatPalette`] for the chat channels Kuluu has; the For Self, For Others and System colours are stored only |
 //! | Windows > Timestamp | `SceneState::chat_timestamp`, shared with `/timestamp` |
+//! | Windows > Multi-window | the graphics settings' chat layout |
+//! | Windows > Window Type, Window Effect | `ConfigStore` only |
 //!
-//! Omitting this plugin leaves the Windows, Log and Font Colors rows inert.
+//! Omitting this plugin leaves the Windows, Log and Font Colors rows inert
+//! and the chat log on its built-in settings.
 
 use bevy::input::ButtonState;
 use bevy::prelude::*;
-use kuluu_render::hud::chat_panel::ChatPalette;
+use kuluu_render::graphics_settings::ChatLayout;
+use kuluu_render::hud::chat_log_settings::{ChatLogSettings, LogRoute, LogWindowSettings};
+use kuluu_render::hud::chat_panel::{apply_chat_layout, ChatPalette};
 use kuluu_render::hud::config_page::{
     ConfigFieldEdited, ConfigFieldValues, ConfigPagePresenterSet,
 };
 use kuluu_render::hud::config_submenu::{
     all_rows, level_color, open_list, ConfigListCursors, ConfigSubmenuPresenterPlugin, ListOutcome,
+    LogWindow, RowGroup, LOG_WINDOW_KEYS,
 };
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::snapshot::ChatTimestamp;
@@ -40,6 +47,7 @@ impl Plugin for ConfigSubmenusPlugin {
         app.add_plugins(ConfigSubmenuPresenterPlugin::new(OnEnter(AppPhase::InGame)))
             .add_message::<ConfigFieldEdited>()
             .init_resource::<ChatPalette>()
+            .init_resource::<ChatLogSettings>()
             .add_systems(
                 Update,
                 (
@@ -48,6 +56,9 @@ impl Plugin for ConfigSubmenusPlugin {
                         .before(text_input_system)
                         .before(ConfigPagePresenterSet),
                     sync_chat_palette.after(ConfigPagePresenterSet),
+                    sync_chat_log
+                        .after(ConfigPagePresenterSet)
+                        .before(apply_chat_layout),
                 )
                     .run_if(in_state(AppPhase::InGame)),
             );
@@ -68,6 +79,66 @@ pub(super) fn timestamp_from_value(value: u16) -> ChatTimestamp {
         0 => ChatTimestamp::Minutes,
         1 => ChatTimestamp::Seconds,
         _ => ChatTimestamp::Off,
+    }
+}
+
+/// The Multi-window field's value for a chat layout: its option position.
+/// Kuluu's own Tabbed layout reads as OFF.
+pub(super) fn multi_window_value(layout: ChatLayout) -> u16 {
+    match layout {
+        ChatLayout::Vertical => 0,
+        ChatLayout::SideBySide => 1,
+        ChatLayout::Unified | ChatLayout::Tabbed => 2,
+    }
+}
+
+pub(super) fn multi_window_layout(value: u16) -> ChatLayout {
+    match value {
+        0 => ChatLayout::Vertical,
+        1 => ChatLayout::SideBySide,
+        _ => ChatLayout::Unified,
+    }
+}
+
+/// The chat log settings the Windows and Log fields give. A window shows a
+/// chat channel when its Log > Chat row is ON for that window, and every
+/// other line when any For Self, For Others or System row is ON for it.
+pub(super) fn chat_log_settings(values: &ConfigFieldValues) -> ChatLogSettings {
+    let on = |key| values.get(key) == 1;
+    ChatLogSettings {
+        windows: LogWindow::ALL.map(|window| {
+            let keys = LOG_WINDOW_KEYS[window.index()];
+            LogWindowSettings {
+                reactive: on(keys.reactive),
+                max_lines: values.get(keys.max_lines),
+                min_lines: values.get(keys.min_lines),
+                width_level: values.get(keys.width),
+                resize_level: values.get(keys.resize_time),
+            }
+        }),
+        routes: LogWindow::ALL.map(|window| {
+            let shown = |group: RowGroup| {
+                group
+                    .rows()
+                    .iter()
+                    .filter(move |row| on(row.log[window.index()]))
+            };
+            let others = [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System]
+                .into_iter()
+                .any(|group| shown(group).next().is_some());
+            let chat: Vec<_> = shown(RowGroup::Chat)
+                .filter_map(|row| row.channel)
+                .collect();
+            LogRoute::new(|channel| chat.contains(&channel), others)
+        }),
+    }
+}
+
+/// Applies the Windows and Log fields to the chat log, also while Config is
+/// open.
+fn sync_chat_log(values: Res<ConfigFieldValues>, mut log: ResMut<ChatLogSettings>) {
+    if values.is_changed() {
+        log.set_if_neq(chat_log_settings(&values));
     }
 }
 

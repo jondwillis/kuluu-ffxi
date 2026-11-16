@@ -1,7 +1,9 @@
 //! The Windows pages: Shared, Window 1 and Window 2.
 //!
-//! The chat log does not read these fields yet except Timestamp, which the
-//! host binds to the `/timestamp` state.
+//! The host binds Timestamp to the `/timestamp` state, Multi-window to the
+//! graphics settings' chat layout, and the Window 1 and Window 2 fields to
+//! [`ChatLogSettings`](crate::hud::chat_log_settings::ChatLogSettings).
+//! Window Type and Window Effect are stored only.
 //!
 //! Observed slider scales: Maximum lines 4 to 20 and Minimum lines 0 to 20,
 //! one line for each press, with the number shown; Window Width 11 levels,
@@ -9,16 +11,21 @@
 //! sliders push each other: see [`line_limit_follow`].
 
 use super::{choice, field, option, slider};
+use crate::hud::chat_log_settings::{DEFAULT_RESIZE_LEVEL, RESIZE_LEVELS, WIDTH_LEVELS};
 use crate::hud::config_page::{
     ChoiceOption, ConfigControl, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPage,
     ConfigSection, LabelPlacement, PillSize,
 };
 
+/// The Shared page's Multi-window field. Values are option positions:
+/// 0 Vertical, 1 Horizontal, 2 OFF.
+pub const MULTI_WINDOW: ConfigKey = ConfigKey::new("multi_window");
+
 /// The Shared page's Timestamp field. Values are option positions:
 /// 0 minutes, 1 seconds, 2 off.
 pub const CHAT_TIMESTAMP: ConfigKey = ConfigKey::new("chat_timestamp");
 
-const MULTI_WINDOW: &[ChoiceOption] = &[
+const MULTI_WINDOW_OPTIONS: &[ChoiceOption] = &[
     option("Vertical", 0, 914),
     option("Horizontal", 1, 915),
     option("OFF", 2, 897),
@@ -43,8 +50,33 @@ const REACTIVE: &[ChoiceOption] = &[option("ON", 1, 184), option("OFF", 0, 185)]
 
 const MAX_LINES: (u16, u16) = (4, 20);
 const MIN_LINES: (u16, u16) = (0, 20);
-const WIDTH_LEVELS: u16 = 10;
-const RESIZE_LEVELS: u16 = 27;
+
+/// The keys of one log window's page.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LogWindowKeys {
+    pub reactive: ConfigKey,
+    pub max_lines: ConfigKey,
+    pub min_lines: ConfigKey,
+    pub width: ConfigKey,
+    pub resize_time: ConfigKey,
+}
+
+macro_rules! log_window_keys {
+    ($prefix:literal) => {
+        LogWindowKeys {
+            reactive: ConfigKey::new(concat!($prefix, "_reactive")),
+            max_lines: ConfigKey::new(concat!($prefix, "_max_lines")),
+            min_lines: ConfigKey::new(concat!($prefix, "_min_lines")),
+            width: ConfigKey::new(concat!($prefix, "_width")),
+            resize_time: ConfigKey::new(concat!($prefix, "_resize_time")),
+        }
+    };
+}
+
+/// The keys of the Window 1 and Window 2 pages, by
+/// [`LogWindow::index`](crate::hud::chat_log_settings::LogWindow::index).
+pub const LOG_WINDOW_KEYS: [LogWindowKeys; 2] =
+    [log_window_keys!("log1"), log_window_keys!("log2")];
 
 /// The edit that keeps a window's line limits in order after `edited`
 /// changed. Raising Minimum above Maximum raises Maximum to it; lowering
@@ -54,13 +86,8 @@ pub fn line_limit_follow(
     edited: ConfigKey,
     values: &ConfigFieldValues,
 ) -> Option<ConfigFieldEdited> {
-    [
-        ("log1_max_lines", "log1_min_lines"),
-        ("log2_max_lines", "log2_min_lines"),
-    ]
-    .into_iter()
-    .find_map(|(max, min)| {
-        let (max, min) = (ConfigKey::new(max), ConfigKey::new(min));
+    LOG_WINDOW_KEYS.into_iter().find_map(|keys| {
+        let (max, min) = (keys.max_lines, keys.min_lines);
         let (most, least) = (values.get(max), values.get(min));
         if most >= least {
             return None;
@@ -89,10 +116,10 @@ pub static WINDOWS_SHARED: ConfigPage = ConfigPage {
             heading: "Log Window",
             fields: &[
                 field(
-                    "multi_window",
+                    MULTI_WINDOW.name(),
                     "Multi-window",
                     LabelPlacement::OwnLine,
-                    choice(MULTI_WINDOW, 2),
+                    choice(MULTI_WINDOW_OPTIONS, 2),
                 ),
                 field(
                     CHAT_TIMESTAMP.name(),
@@ -164,7 +191,7 @@ macro_rules! window_page {
                         concat!($prefix, "_resize_time"),
                         "Resize Time",
                         LabelPlacement::OwnLine,
-                        slider((0, RESIZE_LEVELS), 2, 197, false),
+                        slider((0, RESIZE_LEVELS), DEFAULT_RESIZE_LEVEL, 197, false),
                     ),
                 ],
             }],

@@ -25,6 +25,7 @@ fn list_app(list: ConfigListId, store: Option<ConfigStore>) -> App {
         .init_resource::<ConfigFieldValues>()
         .init_resource::<WorldKeyClaims>()
         .init_resource::<ChatPalette>()
+        .init_resource::<ChatLogSettings>()
         .init_resource::<super::super::client_options::ClientOptions>()
         .init_resource::<kuluu_render::audio::AudioMuteState>()
         .init_resource::<SceneState>()
@@ -37,6 +38,7 @@ fn list_app(list: ConfigListId, store: Option<ConfigStore>) -> App {
                 sync_config_store,
                 publish_config_values,
                 sync_chat_palette,
+                sync_chat_log,
             )
                 .chain(),
         );
@@ -250,4 +252,133 @@ fn the_timestamp_field_and_the_command_share_one_state() {
     ] {
         assert_eq!(timestamp_from_value(timestamp_value(mode)), mode);
     }
+}
+
+#[test]
+fn the_multi_window_field_and_the_chat_layout_share_one_state() {
+    use kuluu_render::graphics_settings::{ChatLayout, GraphicsSettings};
+    let mut app = list_app(ConfigListId::Log(LogWindow::One, RowGroup::Chat), None);
+    app.insert_resource(GraphicsSettings {
+        chat_layout: ChatLayout::Tabbed,
+        ..Default::default()
+    });
+    app.update();
+    let layout = |app: &App| app.world().resource::<GraphicsSettings>().chat_layout;
+    assert_eq!(value(&app, "multi_window"), 2, "Tabbed reads as OFF");
+    assert_eq!(
+        layout(&app),
+        ChatLayout::Tabbed,
+        "reading does not overwrite"
+    );
+    let edit = |app: &mut App, value: u16| {
+        app.world_mut()
+            .resource_mut::<Messages<ConfigFieldEdited>>()
+            .write(ConfigFieldEdited {
+                key: kuluu_render::hud::config_submenu::MULTI_WINDOW,
+                value,
+            });
+        app.update();
+    };
+    for (option, want) in [
+        (0, ChatLayout::Vertical),
+        (1, ChatLayout::SideBySide),
+        (2, ChatLayout::Unified),
+    ] {
+        edit(&mut app, option);
+        assert_eq!(layout(&app), want);
+        assert_eq!(value(&app, "multi_window"), option);
+    }
+    app.world_mut()
+        .resource_mut::<GraphicsSettings>()
+        .chat_layout = ChatLayout::SideBySide;
+    app.update();
+    assert_eq!(
+        value(&app, "multi_window"),
+        1,
+        "the graphics menu edits it too"
+    );
+    for layout in [
+        ChatLayout::Unified,
+        ChatLayout::Vertical,
+        ChatLayout::SideBySide,
+    ] {
+        assert_eq!(multi_window_layout(multi_window_value(layout)), layout);
+    }
+}
+
+#[test]
+fn initial_fields_give_the_built_in_chat_log_settings() {
+    assert_eq!(
+        chat_log_settings(&ConfigFieldValues::default()),
+        ChatLogSettings::default()
+    );
+}
+
+#[test]
+fn window_fields_set_their_log_window() {
+    let mut values = ConfigFieldValues::default();
+    values.set(ConfigKey::new("log1_max_lines"), 7);
+    values.set(ConfigKey::new("log1_min_lines"), 3);
+    values.set(ConfigKey::new("log1_width"), 4);
+    values.set(ConfigKey::new("log1_resize_time"), 10);
+    values.set(ConfigKey::new("log2_reactive"), 0);
+    let log = chat_log_settings(&values);
+    assert_eq!(
+        *log.window(LogWindow::One),
+        LogWindowSettings {
+            reactive: true,
+            max_lines: 7,
+            min_lines: 3,
+            width_level: 4,
+            resize_level: 10,
+        }
+    );
+    assert_eq!(
+        *log.window(LogWindow::Two),
+        LogWindowSettings {
+            reactive: false,
+            ..Default::default()
+        }
+    );
+}
+
+#[test]
+fn log_rows_route_each_window() {
+    let mut values = ConfigFieldValues::default();
+    values.set(ConfigKey::new("log_window1_say"), 1);
+    let log = chat_log_settings(&values);
+    assert!(log.route(LogWindow::One).shows(ChatChannel::Say));
+    assert!(log.route(LogWindow::Two).shows(ChatChannel::Say), "in both");
+    assert!(!log.route(LogWindow::One).shows(ChatChannel::Tell));
+    assert!(log.route(LogWindow::One).shows(ChatChannel::Battle));
+    assert!(!log.route(LogWindow::Two).shows(ChatChannel::Battle));
+
+    // Window 1 keeps the other lines while any of its three groups has a row ON.
+    for group in [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System] {
+        for row in group.rows() {
+            values.set(row.log[LogWindow::One.index()], 0);
+        }
+    }
+    values.set(ConfigKey::new("log_window1_system_help"), 1);
+    assert!(chat_log_settings(&values)
+        .route(LogWindow::One)
+        .shows(ChatChannel::System));
+    values.set(ConfigKey::new("log_window1_system_help"), 0);
+    let log = chat_log_settings(&values);
+    assert!(!log.route(LogWindow::One).shows(ChatChannel::System));
+    assert!(!log.route(LogWindow::One).shows(ChatChannel::Echo));
+}
+
+#[test]
+fn a_list_switch_reaches_the_chat_log_at_once() {
+    let mut app = list_app(ConfigListId::Log(LogWindow::One, RowGroup::Chat), None);
+    let shows_say = |app: &App| {
+        app.world()
+            .resource::<ChatLogSettings>()
+            .route(LogWindow::One)
+            .shows(ChatChannel::Say)
+    };
+    assert!(!shows_say(&app));
+    press(&mut app, &[Key::Enter]);
+    assert!(shows_say(&app), "Say ON in Window 1");
 }

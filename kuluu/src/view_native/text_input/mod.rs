@@ -102,6 +102,7 @@ pub struct CaptureMode {
 
 #[derive(SystemParam)]
 pub struct SlashWriters<'w, 's> {
+    pub chat_log: Option<Res<'w, kuluu_render::hud::chat_log_settings::ChatLogSettings>>,
     pub chat_availability: Option<Res<'w, chat_availability::SelfChatAvailability>>,
     pub default_chat_mode: Option<Res<'w, kuluu_render::input_mode::DefaultChatMode>>,
     pub provider_menu: ProviderMenuBridge<'w>,
@@ -508,6 +509,11 @@ pub(crate) fn text_input_system(
                     scroll_rows,
                     &mut slash_writers.active_chat_tab,
                     slash_writers.graphics.chat_layout,
+                    &slash_writers
+                        .chat_log
+                        .as_deref()
+                        .copied()
+                        .unwrap_or_default(),
                     slash_writers.graphics.debug_chat,
                     &scene_state,
                     &cmd_tx.0,
@@ -2185,6 +2191,7 @@ fn handle_passive_cursor_key(
     scroll_rows: &mut usize,
     active_chat_tab: &mut ActiveChatTab,
     layout: kuluu_render::graphics_settings::ChatLayout,
+    chat_log: &kuluu_render::hud::chat_log_settings::ChatLogSettings,
     debug_chat: bool,
     scene_state: &SceneState,
     cmd_tx: &Sender<AgentCommand>,
@@ -2217,7 +2224,7 @@ fn handle_passive_cursor_key(
             let max_back = kuluu_render::snapshot::rendered_chat(scene_state)
                 .iter()
                 .filter(|line| {
-                    active_chat_tab.0.accepts_in_layout(line.channel, layout)
+                    chat_log.panel_accepts(active_chat_tab.0, line.channel, layout)
                         && kuluu_render::snapshot::chat_line_visible(line.channel, debug_chat)
                 })
                 .count();
@@ -2330,6 +2337,7 @@ mod chat_window_tests {
                 &mut rows,
                 &mut active,
                 ChatLayout::Unified,
+                &Default::default(),
                 true,
                 &scene,
                 &tx,
@@ -2344,6 +2352,7 @@ mod chat_window_tests {
                 &mut rows,
                 &mut active,
                 ChatLayout::Unified,
+                &Default::default(),
                 true,
                 &scene,
                 &tx,
@@ -2370,6 +2379,7 @@ mod chat_window_tests {
                 &mut rows,
                 &mut active,
                 layout,
+                &Default::default(),
                 false,
                 &scene,
                 &tx
@@ -2384,6 +2394,7 @@ mod chat_window_tests {
                     &mut rows,
                     &mut active,
                     layout,
+                    &Default::default(),
                     false,
                     &scene,
                     &tx
@@ -2418,6 +2429,7 @@ mod chat_window_tests {
                 &mut rows,
                 &mut active,
                 ChatLayout::SideBySide,
+                &Default::default(),
                 false,
                 &scene,
                 &tx,
@@ -2431,6 +2443,7 @@ mod chat_window_tests {
             &mut rows,
             &mut active,
             ChatLayout::SideBySide,
+            &Default::default(),
             false,
             &scene,
             &tx,

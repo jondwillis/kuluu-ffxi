@@ -1,0 +1,251 @@
+//! The chat log's per-window settings and routing, owned by the chat log
+//! plugin ([`ChatPanelPlugin`](super::chat_panel::ChatPanelPlugin)).
+//!
+//! [`ChatLogSettings`] holds what Config > Windows and Log edit: for each log
+//! window the reactive sizing switch, the line limits, the width and the
+//! resize time, and which messages it shows. Its default equals the chat
+//! log's behaviour without the Config plugins, so omitting them changes
+//! nothing. The host writes it from the Config fields.
+//!
+//! Window 1 is the [`ChatKind::Battle`] panel and Window 2 the
+//! [`ChatKind::Social`] panel. With one window (Kuluu's Unified and Tabbed
+//! layouts) every panel takes Window 1's settings. The Debug panel always
+//! keeps the defaults.
+//!
+//! Observed rules (docs/config-page-observations.md, "Chat log consumers"):
+//! - Reactive ON: each new line adds a row up to Maximum; an idle window
+//!   drops its oldest row each [`row_hide_secs`] down to Minimum, and is
+//!   hidden at zero rows.
+//! - Reactive OFF: the window always shows Maximum rows.
+//! - A change of a window's settings redraws it at its maximum and restarts
+//!   the shrink timer.
+
+use bevy::prelude::*;
+use kuluu_snapshot::ChatChannel;
+
+use super::chat_panel::ChatKind;
+use crate::graphics_settings::ChatLayout;
+
+/// One of the two log windows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum LogWindow {
+    One,
+    Two,
+}
+
+impl LogWindow {
+    pub const ALL: [Self; 2] = [Self::One, Self::Two];
+
+    pub const fn index(self) -> usize {
+        match self {
+            Self::One => 0,
+            Self::Two => 1,
+        }
+    }
+
+    pub const fn other(self) -> Self {
+        match self {
+            Self::One => Self::Two,
+            Self::Two => Self::One,
+        }
+    }
+
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::One => "Window 1",
+            Self::Two => "Window 2",
+        }
+    }
+}
+
+/// The highest Window Width level: the full width.
+pub const WIDTH_LEVELS: u16 = 10;
+/// The highest Resize Time level.
+pub const RESIZE_LEVELS: u16 = 27;
+/// The Resize Time level a window starts at.
+pub const DEFAULT_RESIZE_LEVEL: u16 = 2;
+
+/// Seconds between two row removals of an idle reactive window at a Resize
+/// Time level. Measured 3.07, 5.13, 13.3 and 30.8 s at levels 0, 2, 10 and
+/// 27: about 3 s plus 1 s for each level, each about 2.7 % long.
+pub const fn row_hide_secs(resize_level: u16) -> f32 {
+    3.07 + 1.027 * resize_level as f32
+}
+
+/// The share of the HUD width a log window spans at a Window Width level,
+/// from its fixed left edge. At 1280 px the frame measured 351 px wide at
+/// level 0 and grew about 76.5 px for each level.
+pub fn width_fraction(width_level: u16) -> f32 {
+    (351.0 + 76.5 * f32::from(width_level.min(WIDTH_LEVELS))) / 1280.0
+}
+
+/// One log window's Config > Windows page.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LogWindowSettings {
+    /// Reactive window sizing: grow with new lines and shrink when idle.
+    pub reactive: bool,
+    /// Maximum lines displayed, 4 to 20.
+    pub max_lines: u16,
+    /// Minimum lines displayed, 0 to 20. A reactive window does not shrink
+    /// below it.
+    pub min_lines: u16,
+    /// Window Width level, 0 to [`WIDTH_LEVELS`].
+    pub width_level: u16,
+    /// Resize Time level, 0 to [`RESIZE_LEVELS`].
+    pub resize_level: u16,
+}
+
+impl Default for LogWindowSettings {
+    fn default() -> Self {
+        Self {
+            reactive: true,
+            max_lines: super::chat_panel::COMPACT_ROWS as u16,
+            min_lines: 0,
+            width_level: WIDTH_LEVELS,
+            resize_level: DEFAULT_RESIZE_LEVEL,
+        }
+    }
+}
+
+impl LogWindowSettings {
+    /// The rows a redraw shows: the larger line limit.
+    pub fn redraw_lines(&self) -> usize {
+        usize::from(self.max_lines.max(self.min_lines))
+    }
+
+    pub fn secs_per_row(&self) -> f32 {
+        row_hide_secs(self.resize_level)
+    }
+}
+
+/// The chat channels that have a row in the Log > Chat list. Other channels
+/// follow [`LogRoute::others`].
+pub const ROUTED_CHAT_CHANNELS: [ChatChannel; 7] = [
+    ChatChannel::Say,
+    ChatChannel::Tell,
+    ChatChannel::Party,
+    ChatChannel::Linkshell,
+    ChatChannel::Emote,
+    ChatChannel::Shout,
+    ChatChannel::Yell,
+];
+
+/// Which lines one log window shows while two windows are drawn.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LogRoute {
+    /// One bit for each [`ROUTED_CHAT_CHANNELS`] entry, in order.
+    chat: u8,
+    /// Lines of every channel without a Log > Chat row. Kuluu has no message
+    /// class for battle, system and game lines yet, so they show when any
+    /// For Self, For Others or System row is ON for the window.
+    pub others: bool,
+}
+
+impl LogRoute {
+    /// Window 1 starts with no chat and the other lines; Window 2 with all
+    /// chat and no other lines.
+    pub const fn initial(window: LogWindow) -> Self {
+        match window {
+            LogWindow::One => Self {
+                chat: 0,
+                others: true,
+            },
+            LogWindow::Two => Self {
+                chat: (1 << ROUTED_CHAT_CHANNELS.len()) - 1,
+                others: false,
+            },
+        }
+    }
+
+    /// A route that shows the chat channels `chat` accepts.
+    pub fn new(chat: impl Fn(ChatChannel) -> bool, others: bool) -> Self {
+        let chat = ROUTED_CHAT_CHANNELS
+            .iter()
+            .enumerate()
+            .filter(|(_, channel)| chat(**channel))
+            .fold(0, |bits, (i, _)| bits | 1 << i);
+        Self { chat, others }
+    }
+
+    pub fn shows(&self, channel: ChatChannel) -> bool {
+        match ROUTED_CHAT_CHANNELS.iter().position(|c| *c == channel) {
+            Some(i) => self.chat & (1 << i) != 0,
+            None => self.others,
+        }
+    }
+}
+
+/// What Config > Windows and Log set for the chat log. Read every frame by
+/// the chat panel systems; a change applies at once, also while Config is
+/// open.
+#[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ChatLogSettings {
+    pub windows: [LogWindowSettings; 2],
+    pub routes: [LogRoute; 2],
+}
+
+impl Default for ChatLogSettings {
+    fn default() -> Self {
+        Self {
+            windows: [LogWindowSettings::default(); 2],
+            routes: LogWindow::ALL.map(LogRoute::initial),
+        }
+    }
+}
+
+/// Whether `layout` draws the two log windows of Config's Multi-window.
+pub fn is_multi_window(layout: ChatLayout) -> bool {
+    matches!(layout, ChatLayout::Vertical | ChatLayout::SideBySide)
+}
+
+/// What one panel draws under: its log window, settings and route.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PanelView {
+    pub window: Option<LogWindow>,
+    pub settings: LogWindowSettings,
+    /// `None` where the panel does not route by window.
+    pub route: Option<LogRoute>,
+}
+
+impl ChatLogSettings {
+    pub fn window(&self, window: LogWindow) -> &LogWindowSettings {
+        &self.windows[window.index()]
+    }
+
+    pub fn route(&self, window: LogWindow) -> &LogRoute {
+        &self.routes[window.index()]
+    }
+
+    /// The log window a panel is in `layout`. The Debug panel is in none.
+    pub fn panel_window(kind: ChatKind, layout: ChatLayout) -> Option<LogWindow> {
+        match (kind, is_multi_window(layout)) {
+            (ChatKind::Debug, _) => None,
+            (ChatKind::Social, true) => Some(LogWindow::Two),
+            _ => Some(LogWindow::One),
+        }
+    }
+
+    pub fn panel_view(&self, kind: ChatKind, layout: ChatLayout) -> PanelView {
+        let window = Self::panel_window(kind, layout);
+        PanelView {
+            window,
+            settings: window.map(|w| *self.window(w)).unwrap_or_default(),
+            route: window
+                .filter(|_| is_multi_window(layout))
+                .map(|w| *self.route(w)),
+        }
+    }
+
+    /// Whether a panel shows lines of `channel`. With two windows each
+    /// window shows what its route allows, so a line can show in both;
+    /// otherwise the panel keeps its layout's own split.
+    pub fn panel_accepts(&self, kind: ChatKind, channel: ChatChannel, layout: ChatLayout) -> bool {
+        match self.panel_view(kind, layout).route {
+            Some(route) => route.shows(channel),
+            None => kind.accepts_in_layout(channel, layout),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

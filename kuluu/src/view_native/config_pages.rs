@@ -10,6 +10,7 @@
 //! | Auto-target, Area Display, Target Expressions, Party Icon Display, Timer Display, Furniture Camera Collision | [`ClientOptions`] through [`OptionSwitchSet`] |
 //! | Sound Effects Volume, Music Volume | [`AudioMuteState`] (`audio.json`) |
 //! | Windows > Timestamp | `SceneState::chat_timestamp`, shared with `/timestamp` |
+//! | Windows > Multi-window | [`GraphicsSettings::chat_layout`], shared with the graphics menu |
 //! | Every other field | [`ConfigStore`], per character |
 //! | Chat Filters and Effects rows | [`ConfigStore`], per character |
 //!
@@ -28,11 +29,12 @@ use bevy::input::ButtonState;
 use bevy::prelude::*;
 use kuluu_render::audio::AudioMuteState;
 use kuluu_render::camera::{AxisSense, CameraAxes};
+use kuluu_render::graphics_settings::GraphicsSettings;
 use kuluu_render::hud::config_page::{
     open_page, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageCursors,
     ConfigPagePresenterPlugin, ConfigPagePresenterSet, ListPageCursors, PageKey, PageOutcome,
 };
-use kuluu_render::hud::config_submenu::{line_limit_follow, CHAT_TIMESTAMP};
+use kuluu_render::hud::config_submenu::{line_limit_follow, CHAT_TIMESTAMP, MULTI_WINDOW};
 use kuluu_render::hud::item_detail::{ItemAutoSort, ItemSortType};
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::snapshot::SceneState;
@@ -41,7 +43,9 @@ use kuluu_render::{Action, Bindings};
 use crate::config_store::ConfigStore;
 
 use super::client_options::{ClientOptions, OptionConsumers, OptionSwitchSet, Switch};
-use super::config_submenus::{timestamp_from_value, timestamp_value};
+use super::config_submenus::{
+    multi_window_layout, multi_window_value, timestamp_from_value, timestamp_value,
+};
 use super::input::handle_input_system;
 use super::text_input::{text_input_system, KeyEventStreams, WorldKeyClaims};
 use super::{AppPhase, DatRootRes};
@@ -235,6 +239,7 @@ pub(super) fn apply_config_edits(
     mut audio: ResMut<AudioMuteState>,
     mut store: ResMut<ConfigStoreRes>,
     mut scene: ResMut<SceneState>,
+    mut graphics: Option<ResMut<GraphicsSettings>>,
 ) {
     for edit in edits.read() {
         if let Some(switch) = switch_for(edit.key) {
@@ -248,6 +253,16 @@ pub(super) fn apply_config_edits(
             ConfigKey::EFFECTS_VOLUME => audio.effects = f32::from(edit.value) / VOLUME_LEVELS,
             ConfigKey::MUSIC_VOLUME => audio.music = f32::from(edit.value) / VOLUME_LEVELS,
             CHAT_TIMESTAMP => scene.chat_timestamp = timestamp_from_value(edit.value),
+            // Only an edit writes the layout, so Tabbed survives until the
+            // player picks a Multi-window option.
+            MULTI_WINDOW => {
+                if let Some(graphics) = graphics.as_mut() {
+                    let layout = multi_window_layout(edit.value);
+                    if graphics.chat_layout != layout {
+                        graphics.chat_layout = layout;
+                    }
+                }
+            }
             key => {
                 store.values.insert(key, edit.value);
             }
@@ -345,6 +360,7 @@ pub(super) fn publish_config_values(
     mut owners: ParamSet<(OptionConsumers, Res<AudioMuteState>, Res<SceneState>)>,
     store: Res<ConfigStoreRes>,
     mut values: ResMut<ConfigFieldValues>,
+    graphics: Option<Res<GraphicsSettings>>,
 ) {
     let level = |gain: f32| (gain.clamp(0.0, 1.0) * VOLUME_LEVELS).round() as u16;
     let switches: BTreeMap<ConfigKey, bool> = {
@@ -364,6 +380,12 @@ pub(super) fn publish_config_values(
             ConfigKey::EFFECTS_VOLUME => level(effects),
             ConfigKey::MUSIC_VOLUME => level(music),
             CHAT_TIMESTAMP => timestamp_value(timestamp),
+            MULTI_WINDOW => multi_window_value(
+                graphics
+                    .as_ref()
+                    .map(|graphics| graphics.chat_layout)
+                    .unwrap_or_default(),
+            ),
             key => store.values.get(&key).copied().unwrap_or(key.initial()),
         };
         if values.get(key) != value {

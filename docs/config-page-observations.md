@@ -14,6 +14,7 @@ Observable specification for the original Config pages that Kuluu draws through
 | Misc. to Misc. 4 | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-15 |
 | Mouse/Cam., Global | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Surveyref, West Ronfaure, 2026-11-15 |
 | Font Colors groups, colour editor, Default rows, Log lists, Windows slider scales | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-16 |
+| Chat log consumers | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-15 and 2026-11-16 |
 | Field enumeration | feca21f0 | 30261006_0 | baseline | `docs/feature-census-october-config-controls.json` |
 
 Help text comes from the install's menu help table, `ffxi_dat::menu_text`
@@ -325,6 +326,83 @@ System rows, pink-violet for Calls for help.
   any group.
 - The header sample is cut by drawn width with "...", for example
   "Player starts cas...".
+
+### Chat log consumers
+
+Trial: pin 4cb22de, game 30261102_0, launcher baseline, 1280x720, Shadecheck
+(charid 7), Bibiki Bay, 2026-11-15 and 2026-11-16. Frames and measurements
+are listed in kuluu-next-vxne.3.
+
+Multi-window:
+
+- The field applies at once, also while Config is open.
+- OFF: one log window with every line. Its frame label is the chat mode,
+  for example "Say".
+- Vertical: two frames at their own widths on the same bottom-left anchor.
+  The upper frame is labelled "Window2", the lower "Window1:Say".
+- Horizontal: Window 1 at the left at its width. Window 2 starts at
+  Window 1's right edge; at full widths it runs off the screen.
+- Back to OFF shows every line merged again. Wrapping done at arrival stays.
+- Selecting Vertical redraws both windows at their maximum lines; each then
+  grows and shrinks on its own lines and timer.
+- No Config change sends a packet. Opening and closing Config sends none.
+
+Log routing:
+
+- With two windows, a window shows a chat line when the Log > Chat row of
+  its channel is ON for that window. A line can show in both windows.
+- Defaults: Window 1 shows For Self, For Others and System and no chat;
+  Window 2 shows chat only. /echo, /random, /check, area and login lines
+  went to Window 1.
+- Routing is a view filter: a line leaves a window's history when its row
+  goes OFF.
+
+Window 1 and Window 2 pages, Reactive window sizing ON:
+
+- Each new line adds one row, up to Maximum lines: rows = min(Maximum,
+  current rows + new lines). The window shows the newest lines.
+- An idle window removes its oldest row at a fixed interval, with the bottom
+  edge fixed, down to Minimum lines. At zero rows the window is not drawn.
+  The interval restarts at each new line. Text does not fade.
+- Seconds for each row: 3.07, 5.13, 13.3 and 30.8 at Resize Time levels 0,
+  2, 10 and 27, that is about 3.07 + 1.027 x level.
+- Idle and busy rows: Min 0 Max 10, 0 and 10; Min 3 Max 10, 3 and 10;
+  Min 0 Max 4, 0 and 4; Min 3 Max 4, 3 and 4; Min 10 Max 20, 10 and 20.
+
+Reactive window sizing OFF:
+
+- The window is fixed at Maximum rows, idle or busy, with Config open or
+  closed. Minimum has no effect.
+- Switching Reactive ON starts the shrink timer.
+
+Value changes and width:
+
+- Any value change on a Window N page redraws Window N at once at
+  max(Maximum, Minimum) rows; it then shrinks on the normal timer. Opening
+  the page without a change draws nothing.
+- Log > Default Yes redraws both windows at their maximum lines.
+- Window Width moves the right edge about 76.5 px a level at 1280 px, from
+  x 367 at level 0 to x 1132 at level 10. The left edge stays at x 16.
+  Existing lines are clipped; new lines wrap at the new width.
+
+Kuluu applies these rules through `hud::chat_log_settings::ChatLogSettings`.
+Differences and limits:
+
+- Window 1 is the Battle panel and Window 2 the Social panel. The Unified
+  and Tabbed layouts take Window 1's settings. Multi-window OFF writes
+  Unified; Kuluu's Tabbed layout reads as OFF until the player edits the
+  field.
+- Kuluu has no message class for battle, system and game lines yet. A
+  window shows every line without a Log > Chat row when any For Self, For
+  Others or System row is ON for it.
+- A routing change also redraws the window. Only the Log > Default reset
+  was observed to do that. Leaving two windows does not redraw; that case
+  was not observed.
+- At full Window Width the window keeps the stack width the HUD grid gives
+  it. Lower levels take the observed share of the screen width.
+- Window Type and Window Effect are stored only.
+- Not observed: the effect of an open chat input line on the log size.
+  Kuluu keeps its own behaviour there.
 
 ## Not observed
 
