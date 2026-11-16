@@ -2215,14 +2215,16 @@
    "scenario": "Waypoint (Lower Jeuno): examine text without the charter permit ('An enigmatic contrivance hovers in silence...')",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp1.png (private survey server xi-survey)"
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp1.png (private survey server xi-survey)",
+   "identity": "november"
   },
   {
    "family": "menu",
    "scenario": "Waypoint (Lower Jeuno): destination menu rows and order (What will you do? (Kinetic Units: 0), Nothing., Read an explanation., Go to Western Adoulin., Decline destination confirmation.)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp6-crop.png wp7-crop.png"
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp6-crop.png wp7-crop.png",
+   "identity": "november"
   },
   {
    "family": "menu",
@@ -2230,6 +2232,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.2",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp6-crop.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints '(15 unit[/s])'; the reference resolves the plural to '(15 units)'."
   },
@@ -2238,7 +2241,8 @@
    "scenario": "Waypoint (Lower Jeuno): warp confirmation (Warp to your destination? Yes./No., cursor on No.) and Yes with 0 units ends the event without a warp",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp8-crop.png wp10.png"
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp8-crop.png wp10.png",
+   "identity": "november"
   },
   {
    "family": "menu",
@@ -2332,6 +2336,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.2",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/un4.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints 'objective[/s]' where the reference resolves 'objectives'; other lines and speaker match."
   },
@@ -2341,6 +2346,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.4",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/uj2.png uj16.png uj19.png uj21.png uj37.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Menus, rows and line order match; Kuluu drops the highlighted names 'All for One', 'a concordoll', 'Concordolls' from the dialogue."
   },
@@ -2350,6 +2356,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.13",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/uj30.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu attributes the cutscene-only actor's lines to '???' instead of 'Pieuje'."
   },
@@ -2358,7 +2365,8 @@
    "scenario": "Unity: member menu (Any actions to take? rows)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/um1.png um-menus.png"
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/um1.png um-menus.png",
+   "identity": "november"
   },
   {
    "family": "social",
@@ -2366,6 +2374,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.10",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/um5.png um6-crop.png um7.png um8-crop.png um9.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Same rows and order, but Kuluu uses a centred panel with title-case uncoloured names, no item preview box, no prompt wait, and '10 accolade[/s]'."
   },
@@ -5202,6 +5211,7 @@
    "status": "different",
    "bead": "kuluu-next-7m8.27.4",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/f1.png f2.png f4.png f5.png f6.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference uses two confirmations, a D-key hold gate, a cancellable countdown and a post-delete notice; Kuluu has a single 'Delete character ...?' Confirm delete / Cancel step (w7)."
   },
@@ -5457,7 +5467,8 @@
    "scenario": "Regional merchant shop (xi.shop.handleRegionalShop)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/ap5.png ap6.png ap7.png ap8.png"
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/ap5.png ap6.png ap7.png ap8.png",
+   "identity": "november"
   },
   {
    "family": "vendor",
@@ -5465,6 +5476,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.12",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/ap2.png ap4.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints mode-142 NPC lines as 'Apairemant : text'; Kuluu drops the speaker name (same gap as transport announcements)."
   },
@@ -10057,7 +10069,8 @@
    "scenario": "Mog Bonanza Moogle: top menu (What would you like to do? See winning numbers. / Learn how to claim a prize. / Nothing.)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb1.png mb2.png (private survey server xi-survey, MogBonanza dates moved into November 2026)"
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb1.png mb2.png (private survey server xi-survey, MogBonanza dates moved into November 2026)",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -10065,6 +10078,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.4",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb1.png mb3.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference names '21st Vana'versary Nomad Mog Bonanza'; Kuluu prints 'for the  here, kupo.' with the name parameter dropped."
   },
@@ -10074,6 +10088,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.4",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb3.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu shows the raw token 'Rank 1 \"{Num}' and wraps '01\"' onto a second line; the reference prints the zero-padded number 'Rank 1 \"001\"'."
   },
@@ -10082,7 +10097,8 @@
    "scenario": "Login Campaign: login message and daily points ('The November 2026 Login Campaign is currently underway!', 500 points)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/ap1.png ap2.png"
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/ap1.png ap2.png",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -10090,6 +10106,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.2",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/gm11.png gm12.png gm16.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Rows and lines match; Kuluu prints 'pt[/s]' and 'point[/s]' where the reference resolves 'pts.' and 'points'."
   },
@@ -10099,6 +10116,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.10",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/gm13.png gm14-crop.png gm15.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu uses a centred panel without the item preview box and prints 'Beastmens Seal' instead of the green log name 'Beastmen's seal'."
   },
@@ -10116,7 +10134,8 @@
    "scenario": "Seasonal event NPCs: Egg Hunt Moogle greeting and initial egg (Southern San d'Oria)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/eg5.png eg6.png eg9.png"
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/eg5.png eg6.png eg9.png",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -10124,6 +10143,7 @@
    "status": "different",
    "bead": "kuluu-next-vvao",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/eg9.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints the menu name 'S Egg' where the reference prints the log form '\"L\" egg'."
   },
@@ -10184,7 +10204,8 @@
    "scenario": "Synergy furnace: claimed-furnace menu (Relinquish claim? Yes. / No., cursor on No.)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf8-crop.png sf73.png sf3.png (private survey server xi-survey, ENABLE_SYNERGY=true)"
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf8-crop.png sf73.png sf3.png (private survey server xi-survey, ENABLE_SYNERGY=true)",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -10192,6 +10213,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.12",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf2.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prefixes the player as speaker ('Surveythrr : '), uses the lower-case key item form 'Synergy crucible' and 'minute'; Kuluu has no speaker, 'Synergy Crucible' and 'minute[/s]' (also yxn4.4, yxn4.2)."
   },
@@ -10201,6 +10223,7 @@
    "status": "different",
    "bead": "kuluu-next-1vn2",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf3-crop.png sf8-crop.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference draws eight coloured element icons flush left; Kuluu draws monochrome stand-in glyphs with a two-cell indent."
   },
@@ -10210,6 +10233,7 @@
    "status": "different",
    "bead": "kuluu-next-fk50.5",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf1.png sf2.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shows the furnace open with the lid raised; Kuluu shows it closed with a base glow and a dark floor plate."
   },
