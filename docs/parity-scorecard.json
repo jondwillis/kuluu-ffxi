@@ -1861,32 +1861,29 @@
   {
    "family": "config",
    "scenario": "Config page Font Colors opens with reference fields",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.2",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "evidence": "Reference artifacts/vxne2-spec and artifacts/vxne3-log-research/frames2 (reference pin 4cb22de, game 30261102_0, baseline, 2026-11-15/16); Kuluu artifacts/vxne23-subm, artifacts/vxne5-kuluu/dots.png and artifacts/vxne24-kuluu (main 3d738824, build sha256 d4a9f9d3c2e3c1ab, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16)",
+   "reason": "Submenu rows, the four lists, samples, the RGB editor and the Default box match in rows, order, labels, help and cursor start. Within tolerance: the reference list window keeps a fixed height and cuts the editor header one character earlier (re-trial 2026-11-16).",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config page Windows opens with reference fields",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.2",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "evidence": "Reference artifacts/vxne2-spec and artifacts/vxne3-log-research/frames2 (reference pin 4cb22de, game 30261102_0, baseline, 2026-11-15/16); Kuluu artifacts/vxne23-subm, artifacts/vxne5-kuluu/dots.png and artifacts/vxne24-kuluu (main 3d738824, build sha256 d4a9f9d3c2e3c1ab, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16)",
+   "reason": "Submenu and the Shared, Window 1 and Window 2 pages match in fields, order, options and applied values; slider scales follow the observation of 2026-11-16 (unit tests). The chat log consumers are separate rows.",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config page Log opens with reference fields",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.2",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "evidence": "Reference artifacts/vxne2-spec and artifacts/vxne3-log-research/frames2 (reference pin 4cb22de, game 30261102_0, baseline, 2026-11-15/16); Kuluu artifacts/vxne23-subm, artifacts/vxne5-kuluu/dots.png and artifacts/vxne24-kuluu (main 3d738824, build sha256 d4a9f9d3c2e3c1ab, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16)",
+   "reason": "Submenu, the Window 1 and Window 2 submenus, the four ON/OFF lists and the Default box match in rows, order, labels, help and defaults (re-trial 2026-11-16). Routing effects are separate rows.",
+   "identity": "november"
   },
   {
    "family": "config",
@@ -6222,10 +6219,10 @@
    "family": "delivery",
    "scenario": "Deliveries: type a recipient, send an item, receive it, return it",
    "status": "different",
-   "bead": "kuluu-next-zdd.39",
+   "bead": "kuluu-next-zdd.67",
    "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.39)",
    "reason_class": "needs-fix",
-   "reason": "Reference checks the typed recipient on OK and then accepts items in the slots; Kuluu's recipient field stays on '(checking...)' and no slot accepts an item, so nothing can be sent.",
+   "reason": "The recipient check and the send now work in Kuluu (kuluu-next-zdd.39, closed; server rows created and cancelled 2026-11-16, artifacts/zdd39-kuluu). The send step still differs (kuluu-next-zdd.67) and the receive and return on the recipient side are not yet paired.",
    "identity": "november"
   },
   {
@@ -6590,11 +6587,10 @@
   {
    "family": "combat",
    "scenario": "Party loot: find line and pool marker on the Party panel",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-e8yk",
-   "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-e8yk)",
-   "reason_class": "needs-fix",
-   "reason": "The find line matches; the reference marks a filled pool with a chest icon above the Party title, Kuluu draws the yellow word 'Treas.'.",
+   "evidence": "Reference artifacts/parity-survey-20261111/ref-sh14 (t13r-t17r.png) and ref-sh66 (reference pin 4cb22de, game 30261102_0, baseline); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu t1_marker.png",
+   "reason": "Find line matched before; the Party title now carries a chest marker while the pool holds items (Kuluu-owned vector art, re-trial 2026-11-16, Bead kuluu-next-e8yk).",
    "identity": "november"
   },
   {
@@ -6789,21 +6785,20 @@
   {
    "family": "delivery",
    "scenario": "Deliveries: recipient check and item send",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.39",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.39)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.67",
+   "evidence": "Reference trial ref-sh11 and artifacts/zdd39-delivery-research (reference pin 4cb22de, game 30261102_0, baseline); Kuluu artifacts/a40b-int-kuluu (k_sheet.png, k6_removed.png) and artifacts/zdd39-kuluu (main 4ac54f93, 2026-11-16)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Now equal: Enter commits the name, OK checks it, a refusal is silent and returns the cursor to the field with the name kept, an accepted name moves to slot 1, a single item places at once, the take-out line prints, and the send creates the server rows. Still different at the send step: Kuluu asks 'Send 1 item to <name>?' first, shows 'Recipient (sent)' and leaves the cursor on OK (Bead kuluu-next-zdd.67).",
    "identity": "november"
   },
   {
    "family": "delivery",
    "scenario": "Deliveries: send window item rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.39",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.39)",
-   "reason_class": "needs-fix",
-   "reason": "In the send window the reference draws stack counts on the icon and dims only equipped pieces; Kuluu shows an 'x3' column, dims other items too and titles an empty slot 'Cancel Delivery'.",
+   "evidence": "Reference artifacts/zdd39-delivery-research (reference pin 4cb22de, game 30261102_0, baseline, Surveyref, Port San d'Oria, 2026-11-15); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu/d1_open.png, k_sheet.png",
+   "reason": "Counts are drawn on the icons, rows dim by the Ex tag only and a Rare-only item stays bright in both clients (re-trial 2026-11-16). Beastmen's Seal and New Linkshell rows were not in either inventory.",
    "identity": "november"
   },
   {
@@ -6873,31 +6868,28 @@
   {
    "family": "combat",
    "scenario": "Treasure pool: Treasure row in the target command menu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-e8yk",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party; row exists, order differs",
-   "reason_class": "needs-fix",
-   "reason": "Reference target command menu orders ... Items, Trade, Treasure, Check; Kuluu orders ... Items, Treasure, Trade, Check.",
+   "evidence": "Reference artifacts/parity-survey-20261111/ref-sh14 (t13r-t17r.png) and ref-sh66 (reference pin 4cb22de, game 30261102_0, baseline); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu t3_menu.png",
+   "reason": "On a party member the rows read Items, Trade, Treasure, Check in both clients (re-trial 2026-11-16).",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Treasure pool: chest icon on the party list",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-e8yk",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a chest icon above the Party title while the pool holds items; Kuluu draws the yellow word 'Treas.' instead.",
+   "evidence": "Reference artifacts/parity-survey-20261111/ref-sh14 (t13r-t17r.png) and ref-sh66 (reference pin 4cb22de, game 30261102_0, baseline); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu t1_marker.png, u4_lotted.png",
+   "reason": "A chest sits at the left of the Party title while the pool holds items and goes when it empties; Kuluu draws its own vector chest (re-trial 2026-11-16).",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Treasure pool: roll column on the party list",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-e8yk",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party",
-   "reason_class": "needs-fix",
-   "reason": "Reference roll column has a 'roll' header and a boxed cell per member that stays while the pool has items; Kuluu shows a bare '?' and drops it after the first lot.",
+   "evidence": "Reference artifacts/parity-survey-20261111/ref-sh14 (t13r-t17r.png) and ref-sh66 (reference pin 4cb22de, game 30261102_0, baseline); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu t6_lotted.png, u4_lotted.png, t910.png",
+   "reason": "'roll' header and one boxed cell for each member: '?' before a decision, the roll after a lot, '---' after a pass; the column stays through lots and awards while the window is open (re-trial 2026-11-16). Cell text shadow is tracked in kuluu-next-yxn4.17.",
    "identity": "november"
   },
   {
@@ -6912,21 +6904,19 @@
   {
    "family": "combat",
    "scenario": "Treasure pool: window closes when the pool is empty",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-e8yk",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party",
-   "reason_class": "needs-fix",
-   "reason": "When the pool becomes empty the reference closes the pool window and removes the Treasure row; Kuluu keeps an empty pool window with 'Select an item.'.",
+   "evidence": "Reference artifacts/parity-survey-20261111/ref-sh14 (t13r-t17r.png) and ref-sh66 (reference pin 4cb22de, game 30261102_0, baseline); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu t10_empty.png",
+   "reason": "When the last item resolves the window closes to Commands without the Treasure row, cursor on Check, in both clients (re-trial 2026-11-16).",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Treasure pool: Cast Lot / Pass popup placement and Option box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-e8yk",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh66 vs nat-sh66, Kuluu build 684f2f58f294bb42, two-member party",
-   "reason_class": "needs-fix",
-   "reason": "Reference attaches the Cast Lot / Pass popup to the right of the selected row, keeps the title and shows a one-line '+ :Spoils Options' box; Kuluu puts the popup at the top right, retitles the bar 'Items' and wraps 'F :Spoils Options' on two lines.",
+   "evidence": "Reference artifacts/parity-survey-20261111/ref-sh14 (t13r-t17r.png) and ref-sh66 (reference pin 4cb22de, game 30261102_0, baseline); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu t5_popup.png, t6_lotted.png",
+   "reason": "The popup attaches to the right of the selected row and the bar title stays; the Option box is one hint line and Done. Within tolerance: Kuluu prints its bound key 'F' where the reference prints '+', and Done is a text row (kuluu-next-yxn4.17 keeps that question).",
    "identity": "november"
   },
   {
