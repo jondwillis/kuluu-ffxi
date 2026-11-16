@@ -87,13 +87,16 @@ pub fn help_bar_content(
             Some(SEND_HELP)
         }
         DeliveryFocus::Slot(slot) if no_recipient && empty(slot) => Some(CANCEL_DELIVERY_HELP),
-        // An empty slot with a confirmed recipient keeps the window's own
-        // title and help; the cancel-mode text belongs to the no-recipient grid.
-        DeliveryFocus::Slot(slot) if empty(slot) => Some(SEND_HELP),
         DeliveryFocus::SendOk | DeliveryFocus::GridCancel if no_recipient => {
             Some(CANCEL_DELIVERY_HELP)
         }
-        _ => None,
+        // A filled slot without a recipient shows its item; no help was
+        // observed there.
+        DeliveryFocus::Slot(_) if no_recipient => None,
+        // With a confirmed recipient the window keeps its own title and help.
+        // Observed on empty and filled slots; assumed for the buttons and
+        // the field. The cancel text belongs to the no-recipient grid.
+        _ => Some(SEND_HELP),
     }
 }
 
@@ -1558,8 +1561,28 @@ mod tests {
             Some(SEND_HELP),
             "not Cancel Delivery"
         );
-        screen.focus = DeliveryFocus::SendOk;
-        assert_eq!(help_bar_content(&screen, Some(&named)), None);
+        // Every other stop keeps it too once the recipient is confirmed.
+        for focus in [
+            DeliveryFocus::SendOk,
+            DeliveryFocus::Recipient,
+            DeliveryFocus::RecipientOk,
+        ] {
+            screen.focus = focus;
+            assert_eq!(help_bar_content(&screen, Some(&named)), Some(SEND_HELP));
+        }
+        let mut staged = named.clone();
+        staged.slots[0] = Some(DeliverySlot::default());
+        screen.focus = DeliveryFocus::Slot(0);
+        assert_eq!(
+            help_bar_content(&screen, Some(&staged)),
+            Some(SEND_HELP),
+            "a filled slot keeps the title"
+        );
+        let unnamed = DeliveryBoxState {
+            recipient_status: RecipientStatus::Unset,
+            ..staged
+        };
+        assert_eq!(help_bar_content(&screen, Some(&unnamed)), None);
         let incoming = DeliveryBoxState {
             box_no: DeliveryBoxNo::Incoming,
             ..outgoing.clone()
