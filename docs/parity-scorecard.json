@@ -7146,20 +7146,20 @@
    "family": "npc",
    "scenario": "Home Point: teleport menus and map preview",
    "status": "different",
-   "bead": "kuluu-next-zdd.45",
-   "evidence": "Survey trials ref-sh19 and nat-sh19, 2026-11-13, November build (kuluu-next-zdd.45)",
+   "bead": "kuluu-next-zdd.68",
+   "evidence": "Reference trial ref-sh19 (pin 4cb22de, game 30261102_0, baseline; artifacts/parity-survey-20261111/sheets hr4_6, hr7_10, hs1_7); Kuluu artifacts/zdd45-kuluu (build sha256 8e86e223f270137d, main 8d9b5718, baseline menu profile, Surveynat, Southern San d'Oria, 2026-11-16) r_sheet.png, u_sheet.png, u5_point_row.png",
    "reason_class": "needs-fix",
-   "reason": "Reference teleport menus list zone rows, tag the entry '(E)', name the zone in the title and fade the zone map in behind the menu; Kuluu shows blank zone rows, no '(E)' tag or zone title, and its map preview takes over the event.",
+   "reason": "Now equal: zone rows carry their names, the crystal in use is not listed, the row carries its tag, the map preview shows only on home point rows and the menu keeps the keys, the 'Teleport?' prompt and the fee line appear. Still different: the title lacks the space before '(zone)', and the preview has a plain marker and no fade (Bead kuluu-next-zdd.68).",
    "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Home Point: teleport effect and arrival",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.45",
-   "evidence": "Survey trials ref-sh19 and nat-sh19, 2026-11-13, November build (kuluu-next-zdd.45)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.68",
+   "evidence": "Reference trial ref-sh19 (pin 4cb22de, game 30261102_0, baseline; artifacts/parity-survey-20261111/sheets hr4_6, hr7_10, hs1_7); Kuluu artifacts/zdd45-kuluu (build sha256 8e86e223f270137d, main 8d9b5718, baseline menu profile, Surveynat, Southern San d'Oria, 2026-11-16) s_sheet.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Kuluu plays the light effect and arrives at the chosen crystal in the same zone with no area line. It arrives within about 3 s; the reference takes about 10 s (Bead kuluu-next-zdd.68).",
    "identity": "november"
   },
   {
