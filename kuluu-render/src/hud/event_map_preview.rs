@@ -173,20 +173,27 @@ fn spawn_preview_when_first_shown(
                 },
             ))
             .with_children(|marker| {
+                // The reference marks a home point with a small pale crystal
+                // and a grey bold oblique name. The crystal here is Kuluu's
+                // own: a tall rounded shape in title-text units.
                 marker.spawn((
                     Node {
-                        width: style::text_size::SMALL.val(),
-                        height: style::text_size::SMALL.val(),
+                        width: style::text_size::SMALL.times(0.5).val(),
+                        height: style::text_size::SMALL.times(1.3).val(),
+                        border: UiRect::all(style::Length::points(1.0).val()),
                         border_radius: BorderRadius::MAX,
                         ..default()
                     },
-                    BackgroundColor(theme::MUTED),
+                    BackgroundColor(theme::TEXT),
+                    BorderColor::all(theme::FAINT),
                 ));
                 marker.spawn((
                     PreviewLabel,
+                    crate::hud::typography::MenuLabelFace,
                     Text::new(""),
                     style::text_font(style::text_size::BODY),
-                    TextColor(theme::MAP_BACKING),
+                    TextColor(theme::FAINT),
+                    style::text_outline(),
                 ));
             });
         });
@@ -241,7 +248,11 @@ fn load_preview_map(
         Some(shown) if shown.map == map => Some((shown.image, shown.full)),
         _ => calib
             .ensure_dll(root.root())
-            .and_then(|dll| dll.zone_maps(entry.zone).get(usize::from(entry.sub_map)).copied())
+            .and_then(|dll| {
+                dll.zone_maps(entry.zone)
+                    .get(usize::from(entry.sub_map))
+                    .copied()
+            })
             .and_then(|record| load_zone_map_image(root, &record, &mut images)),
     };
     let Some((image, full)) = loaded else {
@@ -269,7 +280,10 @@ fn load_preview_map(
 
 /// The marker and area tables of the install at `root`, read once for each
 /// install.
-fn preview_data(preview: &mut EventMapPreview, root: &ffxi_dat::DatRoot) -> Option<Arc<PreviewData>> {
+fn preview_data(
+    preview: &mut EventMapPreview,
+    root: &ffxi_dat::DatRoot,
+) -> Option<Arc<PreviewData>> {
     if let Some((path, data)) = &preview.data {
         if path == root.root() {
             return Some(data.clone());
@@ -380,7 +394,10 @@ mod tests {
         let marker = EventMapMarker { category: 0, id: 3 };
         let mut app = app_with_dialog(vec![None, Some(marker)], 1);
         app.update();
-        assert_eq!(app.world().resource::<EventMapPreview>().marker, Some(marker));
+        assert_eq!(
+            app.world().resource::<EventMapPreview>().marker,
+            Some(marker)
+        );
 
         // A row without a marker shows no map.
         *app.world_mut().resource_mut::<InputMode>() = InputMode::Dialog(DialogCursor::default());
