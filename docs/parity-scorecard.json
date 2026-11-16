@@ -2245,14 +2245,16 @@
    "scenario": "Waypoint: paid warp Lower Jeuno -> Western Adoulin (Choose a destination. (Kinetic Units: 500) list, Warp to your destination? Yes/No cursor No, arrival at Platea Triumphus, 15 units deducted)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wp3-crop.png wp4.png wp5-crop.png wp6.png wp8.png"
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wp3-crop.png wp4.png wp5-crop.png wp6.png wp8.png",
+   "identity": "november"
   },
   {
    "family": "menu",
    "scenario": "Waypoint (Western Adoulin): What will you do? (Kinetic Units: 485) rows and order (Nothing., Read an explanation!, Go to Jeuno. (15 units), Decline destination confirmation.)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wa1.png wa2-crop.png"
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wa1.png wa2-crop.png",
+   "identity": "november"
   },
   {
    "family": "menu",
@@ -2260,6 +2262,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.2",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wp4.png wp6.png wa2-crop.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints 'unit[/s]' in the destination list, the expended message and the Adoulin menu; the reference prints 'units'."
   },
@@ -2269,6 +2272,7 @@
    "status": "different",
    "bead": "kuluu-next-fk50.6",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wa1-crop.png wp8.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference draws the ring upright with a blue orb inside; Kuluu draws the ring tilted without the orb and a blue glow on the ground under the player."
   },
@@ -10128,14 +10132,16 @@
    "scenario": "Seasonal event NPCs: Starlight Celebration - Starlight NPC greeting (Chanpau event 32691, Southern San d'Oria: 'Well, looky here, if it isn't a Starlight Celebration present! ...')",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/ch1.png"
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/ch1.png",
+   "identity": "november"
   },
   {
    "family": "content",
    "scenario": "Seasonal event NPCs: Starlight Celebration decorations (Starlight trees as nameless dynamic NPCs, Southern San d'Oria)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/st0.png artifacts/parity-survey-61fc/w16/pairs/ch1.png"
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/st0.png artifacts/parity-survey-61fc/w16/pairs/ch1.png",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -10212,7 +10218,8 @@
    "scenario": "Synergy furnace: first synergy (trade ingredients, fewell, End synergy) - trade Galley Kitchen ingredients to the claimed furnace, 'Commence synergy?' Yes./No. cursor Yes, 'Commencing synergy process.'",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2.png artifacts/parity-survey-61fc/w16/pairs/sy3-crop.png artifacts/parity-survey-61fc/w16/pairs/sy4.png"
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2.png artifacts/parity-survey-61fc/w16/pairs/sy3-crop.png artifacts/parity-survey-61fc/w16/pairs/sy4.png",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -10220,6 +10227,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.10",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2.png artifacts/parity-survey-61fc/w16/pairs/sy2-crop.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shows an item preview box (icon, name, Furnishing, description, STG) beside the objective; Kuluu shows only the log lines."
   },
@@ -10228,14 +10236,16 @@
    "scenario": "Synergy furnace: action menu rows (Select an action. Lv.0: Feed fewell./Operate furnace./View furnace readings./End synergy./Review objective./Toggle command confirmation off./Close menu.)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sa-sheet.png artifacts/parity-survey-61fc/w16/pairs/se2-crop.png"
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sa-sheet.png artifacts/parity-survey-61fc/w16/pairs/se2-crop.png",
+   "identity": "november"
   },
   {
    "family": "content",
    "scenario": "Synergy furnace: 'Feed which fewell? (current stock)' rows and return to the action menu",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sf1-crop.png artifacts/parity-survey-61fc/w16/pairs/sf2.png"
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sf1-crop.png artifacts/parity-survey-61fc/w16/pairs/sf2.png",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -10243,6 +10253,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.14",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sf2.png artifacts/parity-survey-61fc/w16/pairs/so4.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints 'The effect of Heating Smarts wears off.' and 'You do not have enough fewell.' instead of the fire leak and leak-stopped lines."
   },
@@ -10252,6 +10263,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.10",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/so1.png artifacts/parity-survey-61fc/w16/pairs/so1-crop.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference uses the lower-left three-row scrolling window; Kuluu opens a centred tall panel titled 'Synergy Furnace'. Rows match."
   },
@@ -10260,7 +10272,8 @@
    "scenario": "Synergy furnace: action description and 'Perform action?' Yes./No. confirm",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/so2.png"
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/so2.png",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -10268,6 +10281,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.4",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/so2.png artifacts/parity-survey-61fc/w16/pairs/se4-crop.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints '[portion/portions]' and '[ponze/ponzes]' unresolved."
   },
@@ -10276,7 +10290,8 @@
    "scenario": "Synergy furnace: View furnace readings (Internal pressure, Impurity ratio, Internal elemental balance values)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sv1-crop.png artifacts/parity-survey-61fc/w16/pairs/sv2-crop.png artifacts/parity-survey-61fc/w16/pairs/sv3.png"
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sv1-crop.png artifacts/parity-survey-61fc/w16/pairs/sv2-crop.png artifacts/parity-survey-61fc/w16/pairs/sv3.png",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -10284,6 +10299,7 @@
    "status": "different",
    "bead": "kuluu-next-zdd.43",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2-crop.png artifacts/parity-survey-61fc/w16/pairs/so2.png artifacts/parity-survey-61fc/w16/pairs/sv1-crop.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu indents second lines ('  Objective:', '  Cost:', '  Impurity ratio:'); the reference does not."
   },
@@ -10293,6 +10309,7 @@
    "status": "different",
    "bead": "kuluu-next-vvao",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/se4-crop.png artifacts/parity-survey-61fc/w16/pairs/se6.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu uses 'Galley Kitchen' and drops the article ('You remove  Galley Kitchen ...')."
   },
@@ -10302,6 +10319,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.12",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy4.png artifacts/parity-survey-61fc/w16/pairs/sf2.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prefixes 'Surveythrr : '; Kuluu prints no speaker."
   },
@@ -10311,6 +10329,7 @@
    "status": "different",
    "bead": "kuluu-next-fk50.7",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy4.png artifacts/parity-survey-61fc/w16/pairs/sf2.png artifacts/parity-survey-61fc/w16/pairs/so4.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference plays steam and a flame aura; Kuluu plays no effect."
   },
@@ -10320,6 +10339,7 @@
    "status": "different",
    "bead": "kuluu-next-fk50.5",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/se5.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference opens the lid after End synergy; Kuluu keeps the closed model with base glow and floor plate."
   },
