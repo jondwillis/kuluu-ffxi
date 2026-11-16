@@ -1895,11 +1895,9 @@
   {
    "family": "config",
    "scenario": "Config page Misc. 2 opens with reference fields",
-   "status": "different",
-   "bead": "kuluu-next-vxne.12",
-   "evidence": "Reference artifacts/vxne2-spec/frames (pin 4cb22de, game 30261102_0, baseline, 2026-11-15); Kuluu artifacts/vxne21-nat (Shadenative, baseline pages of main 83aaaa09, 2026-11-15); compared 2026-11-16 (misc2-v3.png vs misc2_a00.png)",
-   "reason_class": "needs-fix",
-   "reason": "Rows, order, options and applied values match. Kuluu does not show the Background Aspect Ratio value text '(16:9)' (Bead kuluu-next-vxne.12).",
+   "status": "matched",
+   "evidence": "Reference artifacts/vxne2-spec/frames/misc2_a00.png and artifacts/a40b-research3/vxne.12 (pin 4cb22de, game 30261102_0, baseline, Shadecheck, 2026-11-15/16); Kuluu artifacts/vxne12-kuluu (build sha256 8e86e223f270137d, baseline menu profile, Shadenative, 2026-11-16)",
+   "reason": "Rows, order, options and applied values match; the Background Aspect Ratio slider has six levels with the value text (4:3) to (5:4) and opens on (16:9). Within tolerance: Kuluu draws the value beside the Max mark, the reference under it.",
    "identity": "november"
   },
   {
