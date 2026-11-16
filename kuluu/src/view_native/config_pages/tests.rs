@@ -35,6 +35,7 @@ fn app_on(page: ConfigPageId) -> App {
                 sync_config_store,
                 publish_config_values,
                 apply_camera_axes,
+                apply_item_auto_sort,
             )
                 .chain(),
         );
@@ -311,4 +312,26 @@ fn list_rows_are_kept_per_character_across_a_restart() {
     assert_eq!(run(&keys), 1);
     assert_eq!(run(&[]), 1, "the next session restores Screen shaking ON");
     assert!(ConfigStore::new(&path).load_for(22).unwrap().is_empty());
+}
+
+#[test]
+fn the_inventory_rows_drive_item_auto_sort() {
+    let mut app = app_on(ConfigPageId::Gameplay);
+    app.update();
+    assert_eq!(
+        *app.world().resource::<ItemAutoSort>(),
+        ItemAutoSort::default(),
+        "a fresh character has Sort OFF and Type 1"
+    );
+    let mut store = app.world_mut().resource_mut::<ConfigStoreRes>();
+    store.values.insert(ConfigKey::INVENTORY_SORT, 1);
+    store.values.insert(ConfigKey::INVENTORY_SORT_TYPE, 1);
+    app.update();
+    assert_eq!(
+        *app.world().resource::<ItemAutoSort>(),
+        ItemAutoSort {
+            enabled: true,
+            kind: ItemSortType::Two,
+        }
+    );
 }

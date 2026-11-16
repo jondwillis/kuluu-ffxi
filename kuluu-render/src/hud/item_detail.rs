@@ -397,76 +397,84 @@ pub struct InventorySortRequested {
     pub container: u8,
 }
 
-/// What the inventory looked like the last time auto-sort asked the server to
-/// consolidate it, so a sort the server declines is not re-sent every tick.
+/// Config > Gameplay > Inventory. `enabled` is the Sort row and `kind` the
+/// Type row. The host writes it from the character's stored values.
+#[derive(Resource, Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ItemAutoSort {
+    pub enabled: bool,
+    pub kind: ItemSortType,
+}
+
+/// Type 1 re-sorts the Items list when an item arrives. Type 2 leaves the
+/// list as it is (docs/config-page-observations.md, "Gameplay consumers").
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ItemSortType {
+    #[default]
+    One,
+    Two,
+}
+
+/// The Inventory as last seen in a zone, to tell an arriving item from a
+/// repeated snapshot. `None` until the first look after a zone change.
 #[derive(Resource, Debug, Default)]
-pub struct AutoSortedInventory {
-    slots: Vec<(u8, u16, u32)>,
+pub struct InventoryArrivals {
+    seen: Option<Vec<(u8, u16, u32)>>,
 }
 
-pub fn drain_auto_sorted_inventory(mut asked: ResMut<AutoSortedInventory>) {
-    *asked = AutoSortedInventory::default();
+pub fn drain_inventory_arrivals(mut arrivals: ResMut<InventoryArrivals>) {
+    *arrivals = InventoryArrivals::default();
 }
 
-/// Whether the server's sort pass would move anything: it tops off every pair of
-/// same-item slots that are both under their stack size
-/// (vendor/server/src/map/packets/c2s/0x03a_item_stack.cpp
-/// GP_CLI_COMMAND_ITEM_STACK::process). Freeing a slot is not the test — 11 + 3
-/// of a 12-stack merges to 12 + 2 and still occupies two slots. A slot carrying
-/// any lock byte is left out: the server skips an item some transaction owns
-/// (vendor/server/src/map/items/item.cpp CItem::isBusy), and treating every lock
-/// as that one only costs an ask we did not need to make.
-fn consolidates(items: &[kuluu_snapshot::InventoryItem]) -> bool {
-    let mut partial: std::collections::HashSet<u16> = std::collections::HashSet::new();
-    items
-        .iter()
-        .filter(|s| !s.locked && !s.unselectable)
-        .filter(|s| s.quantity < u32::from(ffxi_vocab::item_flags::stack_size(s.item_no)))
-        .any(|s| !partial.insert(s.item_no))
+/// Whether `now` holds an item or a quantity that `before` did not.
+fn item_arrived(before: &[(u8, u16, u32)], now: &[(u8, u16, u32)]) -> bool {
+    now.iter().any(|&(index, item, quantity)| {
+        !before
+            .iter()
+            .any(|&(i, n, q)| i == index && n == item && q >= quantity)
+    })
 }
 
-/// Auto-sort's standing half: retail's Options box calls it "Auto-sort /
-/// Automatically rearrange items", and the rearranging is the server's
-/// ITEM_STACK (c2s 0x03A, research/XiPackets/world/client/0x003A/README.md) —
-/// so newly obtained items landing in a fresh slot beside a partial stack of
-/// the same item have to be consolidated without the player re-confirming the
-/// option. Only asks when a sort would actually free a slot, and only once per
-/// inventory it has not already asked about, so a sort the server declines does
-/// not repeat.
+/// Inventory Sort ON: each item arrival sends ITEM_STACK (c2s 0x03A), and
+/// Type 1 also rewrites the display order to the Auto order. With Sort OFF
+/// the new item follows the saved order, at the end of the list
+/// (docs/config-page-observations.md, "Gameplay consumers").
 ///
-/// Unverified against retail: the observation record has the Options box and
-/// its help strings but never confirmed a sort
-/// (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
-/// The InZone/dialog gate: an ITEM_STACK mid-event is refused by the transport,
-/// and a container read before the bootstrap finishes is not the real inventory.
-pub fn auto_consolidate_inventory_system(
-    sort: Res<SortOptions>,
+/// The reference sends the request about 0.4 s after the arrival; this sends
+/// it on the frame the arrival shows. The Inventory is not compared during an
+/// event, because the transport refuses ITEM_STACK there; the arrival is
+/// handled when the event ends.
+pub fn sort_arriving_items_system(
+    auto_sort: Option<Res<ItemAutoSort>>,
     scene: Res<crate::snapshot::SceneState>,
-    mut asked: ResMut<AutoSortedInventory>,
+    mut arrivals: ResMut<InventoryArrivals>,
+    mut sort: ResMut<SortOptions>,
     mut sort_req: MessageWriter<InventorySortRequested>,
 ) {
     const CONTAINER: u8 = ffxi_proto::map::container::LOC_INVENTORY;
-    if !scene.is_changed() && !sort.is_changed() {
+    if !scene.is_changed() {
         return;
     }
     let snap = &scene.snapshot;
-    if !sort.auto || snap.stage != kuluu_snapshot::Stage::InZone || snap.dialog.is_some() {
+    if snap.stage != kuluu_snapshot::Stage::InZone || snap.dialog.is_some() {
         return;
     }
     let Some(items) = snap.container(CONTAINER).map(|c| c.items.as_slice()) else {
         return;
     };
-    if !consolidates(items) {
-        return;
-    }
-    let slots: Vec<(u8, u16, u32)> = items
+    let now: Vec<(u8, u16, u32)> = items
         .iter()
         .map(|s| (s.index, s.item_no, s.quantity))
         .collect();
-    if asked.slots == slots {
+    let Some(before) = arrivals.seen.replace(now.clone()) else {
+        return;
+    };
+    let auto_sort = auto_sort.map(|auto_sort| *auto_sort).unwrap_or_default();
+    if !auto_sort.enabled || !item_arrived(&before, &now) {
         return;
     }
-    asked.slots = slots;
+    if auto_sort.kind == ItemSortType::One {
+        sort.order = super::menu::items_auto_order(snap);
+    }
     sort_req.write(InventorySortRequested {
         container: CONTAINER,
     });
@@ -486,21 +494,6 @@ pub fn item_detail_open(mode: &InputMode) -> bool {
 mod tests {
     use super::*;
 
-    /// Any item the scraped table says stacks, and any it says does not — the
-    /// predicate is about stack arithmetic, not about which item it is.
-    fn stacking() -> (u16, u32) {
-        let id = (1..=u16::MAX)
-            .find(|&id| ffxi_vocab::item_flags::stack_size(id) > 1)
-            .expect("some item stacks");
-        (id, u32::from(ffxi_vocab::item_flags::stack_size(id)))
-    }
-
-    fn unstacking() -> u16 {
-        (1..=u16::MAX)
-            .find(|&id| ffxi_vocab::item_flags::stack_size(id) == 1)
-            .expect("some item does not stack")
-    }
-
     fn slot(index: u8, item_no: u16, quantity: u32) -> kuluu_snapshot::InventoryItem {
         kuluu_snapshot::InventoryItem {
             container: ffxi_proto::map::container::LOC_INVENTORY,
@@ -517,53 +510,88 @@ mod tests {
     }
 
     #[test]
-    fn a_second_partial_stack_is_worth_consolidating() {
-        let (id, stack) = stacking();
-        let part = stack / 2;
-        assert!(consolidates(&[
-            slot(0, id, part),
-            slot(1, id, stack - part)
-        ]));
-        assert!(
-            !consolidates(&[slot(0, id, stack), slot(1, id, part)]),
-            "a full stack beside a partial one cannot merge into fewer slots"
-        );
-        assert!(
-            !consolidates(&[slot(0, id, part)]),
-            "one stack is already consolidated"
-        );
+    fn an_arrival_is_a_new_slot_or_a_larger_stack() {
+        let before = [(1, 4096, 3), (2, 640, 1)];
+        assert!(!item_arrived(&before, &before));
+        assert!(!item_arrived(&before, &[(1, 4096, 2), (2, 640, 1)]));
+        assert!(!item_arrived(&before, &[(2, 640, 1)]));
+        assert!(item_arrived(&before, &[(1, 4096, 4), (2, 640, 1)]));
+        assert!(item_arrived(
+            &before,
+            &[(1, 4096, 3), (2, 640, 1), (3, 642, 1)]
+        ));
+        assert!(item_arrived(&before, &[(1, 4097, 3), (2, 640, 1)]));
+    }
+
+    fn arrival_app(auto_sort: ItemAutoSort) -> App {
+        let mut app = App::new();
+        app.add_message::<InventorySortRequested>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<InventoryArrivals>()
+            .init_resource::<SortOptions>()
+            .insert_resource(auto_sort)
+            .add_systems(Update, sort_arriving_items_system);
+        set_inventory(&mut app, &[slot(1, 12631, 1), slot(2, 640, 1)]);
+        app.update();
+        app
+    }
+
+    fn set_inventory(app: &mut App, items: &[kuluu_snapshot::InventoryItem]) {
+        let mut scene = app
+            .world_mut()
+            .resource_mut::<crate::snapshot::SceneState>();
+        scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+        scene.snapshot.containers = vec![kuluu_snapshot::ContainerView {
+            id: ffxi_proto::map::container::LOC_INVENTORY,
+            capacity: 30,
+            items: items.to_vec(),
+        }];
+    }
+
+    fn sort_requests(app: &mut App) -> usize {
+        app.world_mut()
+            .resource_mut::<Messages<InventorySortRequested>>()
+            .drain()
+            .count()
+    }
+
+    /// Tunic, Copper Ore, then a Fire Crystal arriving in slot 3.
+    fn crystal_arrives(app: &mut App) {
+        set_inventory(app, &[slot(1, 12631, 1), slot(2, 640, 1), slot(3, 4096, 1)]);
+        app.update();
     }
 
     #[test]
-    fn partial_stacks_are_topped_off_even_when_no_slot_is_freed() {
-        let (id, stack) = stacking();
-        assert!(
-            consolidates(&[slot(0, id, stack - 1), slot(1, id, 1)]),
-            "a near-full stack beside a remainder still merges, into a full stack and a smaller remainder"
-        );
+    fn sort_on_type_1_sorts_the_list_and_asks_the_server_on_arrival() {
+        let mut app = arrival_app(ItemAutoSort {
+            enabled: true,
+            kind: ItemSortType::One,
+        });
+        assert_eq!(sort_requests(&mut app), 0, "the first look is no arrival");
+        crystal_arrives(&mut app);
+        assert_eq!(sort_requests(&mut app), 1);
+        assert_eq!(app.world().resource::<SortOptions>().order, [3, 1, 2]);
+        app.update();
+        assert_eq!(sort_requests(&mut app), 0, "one request for one arrival");
     }
 
     #[test]
-    fn a_slot_an_action_owns_is_never_the_reason_to_ask() {
-        let (id, stack) = stacking();
-        let mut busy = slot(0, id, stack / 2);
-        busy.unselectable = true;
-        assert!(!consolidates(&[busy, slot(1, id, stack / 2)]));
+    fn sort_on_type_2_asks_the_server_and_keeps_the_list() {
+        let mut app = arrival_app(ItemAutoSort {
+            enabled: true,
+            kind: ItemSortType::Two,
+        });
+        crystal_arrives(&mut app);
+        assert_eq!(sort_requests(&mut app), 1);
+        assert!(app.world().resource::<SortOptions>().order.is_empty());
     }
 
     #[test]
-    fn a_locked_slot_is_never_the_reason_to_ask() {
-        let (id, stack) = stacking();
-        let mut locked = slot(0, id, stack / 2);
-        locked.locked = true;
-        assert!(!consolidates(&[locked, slot(1, id, stack / 2)]));
-    }
-
-    /// Two of the same non-stacking item occupy two slots however they sort.
-    #[test]
-    fn unstackable_duplicates_are_not_worth_consolidating() {
-        let id = unstacking();
-        assert!(!consolidates(&[slot(0, id, 1), slot(1, id, 1)]));
+    fn sort_off_sends_nothing_and_keeps_the_list() {
+        let mut app = arrival_app(ItemAutoSort::default());
+        crystal_arrives(&mut app);
+        assert_eq!(sort_requests(&mut app), 0);
+        assert!(app.world().resource::<SortOptions>().order.is_empty());
     }
 
     #[test]

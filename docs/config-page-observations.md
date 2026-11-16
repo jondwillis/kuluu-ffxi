@@ -10,6 +10,7 @@ Observable specification for the original Config pages that Kuluu draws through
 | --- | --- | --- | --- | --- |
 | Control vocabulary | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Surveyfivr, Southern San d'Oria, 2026-11-15 |
 | Gameplay help and cursor | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Surveyref, West Ronfaure, 2026-11-15 |
+| Gameplay consumers | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-15 |
 | Misc. to Misc. 4 | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-15 |
 | Mouse/Cam., Global | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Surveyref, West Ronfaure, 2026-11-15 |
 | Field enumeration | feca21f0 | 30261006_0 | baseline | `docs/feature-census-october-config-controls.json` |
@@ -81,6 +82,36 @@ Window title "Game Settings". Fields in cursor order:
 
 The initial values are the values the trial characters showed on their first
 visit. They are not proven defaults of a new character.
+
+### Gameplay consumers
+
+Trial: pin 4cb22de, game 30261102_0, launcher baseline, 1280x720, Shadecheck
+(charid 7), Bibiki Bay, 2026-11-15. Frames and the packet log are listed in
+kuluu-next-vxne.5.
+
+- No Gameplay field change sends a packet. Opening and closing Config sends
+  none either.
+- Values persist per character in `USER/<charid hex>/cnf.dat`, written at
+  shutdown. Gamma R, G and B are u32 LE at 0xB0, 0xB4 and 0xB8 (0 to 100,
+  default 50). Inventory Sort is a u32 at 0x228 (1 = ON). The Type offset is
+  not isolated.
+- The Items list shows a client display order. Server slots never change.
+  The order persists per character in `USER/<charid hex>/is.dat`.
+- Sort ON: each item arrival sends ITEM_STACK (c2s 0x03A, container byte 0,
+  three zero bytes) about 0.4 s after the server's 0x020/0x01D. Sort OFF
+  sends nothing on arrival; the new item is appended to the display order.
+- Items > Options > Auto > Yes sends the same 0x03A, with Sort ON or OFF.
+  Manual moves send nothing.
+- Type 1 re-sorts the display order on arrival and on Auto. Category order:
+  general items (crystals first), weapons, armor, then materials. Inside a
+  category the order is ascending item id.
+- Type 2 sends the same 0x03A but did not change the display order, on
+  arrival or on Auto. New items were appended. Its name sort and stacking
+  were not observable against this LSB server.
+- Selecting Sort ON or a Type does not re-sort until the next arrival or Auto.
+- Gamma changes the 3D scene only. UI windows, text and slider fills keep
+  their pixels. Lowering R lowers the red channel of the scene; all three at
+  maximum lighten it. The change is live while the slider is grabbed.
 
 ## Other field pages
 

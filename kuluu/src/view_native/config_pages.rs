@@ -13,7 +13,8 @@
 //! | Every other field | [`ConfigStore`], per character |
 //! | Chat Filters and Effects rows | [`ConfigStore`], per character |
 //!
-//! The Mouse/Cam. axis rows are stored and drive [`CameraAxes`]. Other
+//! The Mouse/Cam. axis rows are stored and drive [`CameraAxes`]. The
+//! Inventory Sort and Type rows are stored and drive [`ItemAutoSort`]. Other
 //! stored fields show, edit and persist, but nothing consumes them yet; each
 //! has a follow-up Bead under kuluu-next-vxne. Action buttons do nothing
 //! yet. Omitting this plugin leaves the Config category rows inert.
@@ -32,6 +33,7 @@ use kuluu_render::hud::config_page::{
     ConfigPagePresenterPlugin, ConfigPagePresenterSet, ListPageCursors, PageKey, PageOutcome,
 };
 use kuluu_render::hud::config_submenu::CHAT_TIMESTAMP;
+use kuluu_render::hud::item_detail::{ItemAutoSort, ItemSortType};
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::snapshot::SceneState;
 use kuluu_render::{Action, Bindings};
@@ -71,6 +73,7 @@ impl Plugin for ConfigPagesPlugin {
                     sync_config_store,
                     publish_config_values,
                     apply_camera_axes,
+                    apply_item_auto_sort,
                 )
                     .chain()
                     .before(ConfigPagePresenterSet)
@@ -299,6 +302,31 @@ fn apply_camera_axes(
         Some(mut axes) => {
             if *axes != want {
                 *axes = want;
+            }
+        }
+        None => commands.insert_resource(want),
+    }
+}
+
+/// Writes the stored Inventory rows into [`ItemAutoSort`], which the Items
+/// plugin reads when an item arrives. Type 2 is the second option.
+pub(super) fn apply_item_auto_sort(
+    values: Res<ConfigFieldValues>,
+    auto_sort: Option<ResMut<ItemAutoSort>>,
+    mut commands: Commands,
+) {
+    let want = ItemAutoSort {
+        enabled: values.get(ConfigKey::INVENTORY_SORT) == 1,
+        kind: if values.get(ConfigKey::INVENTORY_SORT_TYPE) == 1 {
+            ItemSortType::Two
+        } else {
+            ItemSortType::One
+        },
+    };
+    match auto_sort {
+        Some(mut auto_sort) => {
+            if *auto_sort != want {
+                *auto_sort = want;
             }
         }
         None => commands.insert_resource(want),

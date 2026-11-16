@@ -25,8 +25,8 @@ impl EquipmentItemOrder {
             .copied()
             .flatten()
             .unwrap_or_else(|| match super::super::menu::item_auto_sort_key(item).0 {
-                0 => 0,
-                1 => 50000,
+                super::super::menu::SORT_GROUP_WEAPON => 0,
+                super::super::menu::SORT_GROUP_ARMOR => 50000,
                 _ => 65000,
             });
         (value, item)

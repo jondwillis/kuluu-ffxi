@@ -547,7 +547,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             drain_zone_sfx,
             drain_weather_particles,
             kuluu_render::cutscene::release_cutscene_control,
-            kuluu_render::hud::item_detail::drain_auto_sorted_inventory,
+            kuluu_render::hud::item_detail::drain_inventory_arrivals,
         ),
     );
 

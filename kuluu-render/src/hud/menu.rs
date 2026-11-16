@@ -1399,21 +1399,26 @@ pub fn emote_command_word(id: u8) -> String {
         .unwrap_or_else(|| format!("emote{id}"))
 }
 
-/// Items Auto order: weapons, then armor, then everything else, each by item
-/// id (artifacts/zdd16-sort-20261031 frame 29: Onion Sword, armor ascending,
-/// Adventurer Cpn.). Groups follow the item DAT id ranges; the order among
-/// other categories (usable items, crystals, ...) is unobserved and stays by id.
+/// Items Auto order: usable items, then weapons, then armor, then everything
+/// else, each by item id (docs/config-page-observations.md, "Gameplay
+/// consumers": crystals, medicine and food, Onion Sword, armor ascending,
+/// ores). Groups follow the item DAT id ranges. Only ids 4096 to 4509 were
+/// seen in the first group; the rest of its range is assumed.
 fn items_auto_sort_key(row: &DynamicMenuRow) -> (u8, u16) {
     item_auto_sort_key(item_row_sort_key(row))
 }
+
+pub(super) const SORT_GROUP_WEAPON: u8 = 1;
+pub(super) const SORT_GROUP_ARMOR: u8 = 2;
 
 /// Shared category/item order for Items Auto and Equipment.
 /// Equipment ignores the Items window's saved display order.
 pub(super) fn item_auto_sort_key(id: u16) -> (u8, u16) {
     let group = match id {
-        0x4000..=0x59FF => 0,
-        0x2800..=0x3FFF | 0x5A00..=0x6FFF => 1,
-        _ => 2,
+        0x1000..=0x1FFF => 0,
+        0x4000..=0x59FF => SORT_GROUP_WEAPON,
+        0x2800..=0x3FFF | 0x5A00..=0x6FFF => SORT_GROUP_ARMOR,
+        _ => 3,
     };
     (group, id)
 }
@@ -2879,10 +2884,11 @@ mod tests {
     }
 
     #[test]
-    fn items_auto_orders_weapons_then_armor_then_items() {
+    fn items_auto_orders_usables_weapons_armor_then_the_rest() {
         // zdd16-sort inventory: slots 1-6 Boots, Slacks, Tunic, Gloves,
-        // Onion Sword, Adventurer Cpn.; frame 29 is the Auto order.
-        let mut rows: Vec<DynamicMenuRow> = [13005u16, 12883, 12631, 12754, 16534, 536]
+        // Onion Sword, Adventurer Cpn.; frame 29 is the Auto order. Meat
+        // Jerky and Fire Crystal lead it in the Gameplay consumers trial.
+        let mut rows: Vec<DynamicMenuRow> = [13005u16, 12883, 12631, 12754, 16534, 536, 4376, 4096]
             .into_iter()
             .enumerate()
             .map(|(i, item_no)| DynamicMenuRow {
@@ -2896,7 +2902,7 @@ mod tests {
             .collect();
         rows.sort_by_key(items_auto_sort_key);
         let ids: Vec<u16> = rows.iter().map(item_row_sort_key).collect();
-        assert_eq!(ids, [16534, 12631, 12754, 12883, 13005, 536]);
+        assert_eq!(ids, [4096, 4376, 16534, 12631, 12754, 12883, 13005, 536]);
     }
 
     fn slot_rows(slots: &[u8]) -> Vec<DynamicMenuRow> {
