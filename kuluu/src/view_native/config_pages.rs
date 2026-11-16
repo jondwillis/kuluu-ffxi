@@ -10,6 +10,7 @@
 //! | Auto-target, Area Display, Target Expressions, Party Icon Display, Timer Display, Furniture Camera Collision | [`ClientOptions`] through [`OptionSwitchSet`] |
 //! | Sound Effects Volume, Music Volume | [`AudioMuteState`] (`audio.json`) |
 //! | Every other field | [`ConfigStore`], per character |
+//! | Chat Filters and Effects rows | [`ConfigStore`], per character |
 //!
 //! The Mouse/Cam. axis rows are stored and drive [`CameraAxes`]. Other
 //! stored fields show, edit and persist, but nothing consumes them yet; each
@@ -27,7 +28,7 @@ use kuluu_render::audio::AudioMuteState;
 use kuluu_render::camera::{AxisSense, CameraAxes};
 use kuluu_render::hud::config_page::{
     open_page, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageCursors,
-    ConfigPagePresenterPlugin, ConfigPagePresenterSet, PageKey, PageOutcome,
+    ConfigPagePresenterPlugin, ConfigPagePresenterSet, ListPageCursors, PageKey, PageOutcome,
 };
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::snapshot::SceneState;
@@ -121,6 +122,7 @@ struct SliderHold {
 struct PageInput<'w> {
     mode: ResMut<'w, InputMode>,
     cursors: ResMut<'w, ConfigPageCursors>,
+    lists: ResMut<'w, ListPageCursors>,
     values: ResMut<'w, ConfigFieldValues>,
 }
 
@@ -133,11 +135,14 @@ impl PageInput<'_> {
         let Some(page) = open_page(&self.mode) else {
             return;
         };
-        match self
-            .cursors
-            .get_mut(page)
-            .press(page.page(), &self.values, key)
-        {
+        let outcome = match page.list() {
+            Some(list) => self.lists.get_mut(page).press(list, &self.values, key),
+            None => self
+                .cursors
+                .get_mut(page)
+                .press(page.page(), &self.values, key),
+        };
+        match outcome {
             PageOutcome::Stay => {}
             PageOutcome::Action(action) => {
                 tracing::debug!(?action, "Config: action button has no owner yet");

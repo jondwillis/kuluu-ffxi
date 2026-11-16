@@ -18,6 +18,7 @@ fn app_on(page: ConfigPageId) -> App {
         .add_message::<OptionSwitchSet>()
         .init_resource::<Bindings>()
         .init_resource::<ConfigPageCursors>()
+        .init_resource::<ListPageCursors>()
         .init_resource::<ConfigFieldValues>()
         .init_resource::<WorldKeyClaims>()
         .init_resource::<ClientOptions>()
@@ -251,4 +252,63 @@ fn the_axis_rows_drive_the_camera_axes() {
     let axes = *app.world().resource::<CameraAxes>();
     assert_eq!(axes.third_person_y, AxisSense::Normal);
     assert_eq!(axes.third_person_x, AxisSense::Inverted);
+}
+
+fn list_app(page: ConfigPageId) -> App {
+    let mut app = app();
+    let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+    stack.push(MenuKind::ConfigPage(page));
+    app.insert_resource(InputMode::Menu(stack));
+    app
+}
+
+fn value(app: &App, key: ConfigKey) -> u16 {
+    app.world().resource::<ConfigFieldValues>().get(key)
+}
+
+#[test]
+fn a_list_page_cycles_a_row_and_escape_returns_to_the_category_row() {
+    let mut app = list_app(ConfigPageId::ChatFilters);
+    let say = ConfigKey::new("chat_filter_say");
+    press(&mut app, &[Key::Enter]);
+    assert_eq!(value(&app, say), 1);
+    press(&mut app, &[Key::Enter]);
+    assert_eq!(value(&app, say), 2, "Hold");
+    press(&mut app, &[Key::Enter]);
+    assert_eq!(value(&app, say), 0);
+    press(&mut app, &[Key::ArrowDown, Key::ArrowDown, Key::Escape]);
+    let mode = app.world().resource::<InputMode>();
+    let InputMode::Menu(stack) = mode else {
+        panic!("{mode:?}");
+    };
+    assert_eq!(stack.current().unwrap().kind, MenuKind::ConfigCategories);
+    let cursor = app
+        .world()
+        .resource::<ListPageCursors>()
+        .get(ConfigPageId::ChatFilters);
+    assert_eq!(cursor.row, 2, "the page keeps its cursor");
+}
+
+#[test]
+fn list_rows_are_kept_per_character_across_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("client-config.json");
+    let shaking = ConfigKey::new("effect_screen_shaking");
+    let run = |keys: &[Key]| {
+        let mut app = list_app(ConfigPageId::Effects);
+        app.insert_resource(ConfigStoreRes::new(Some(ConfigStore::new(&path))));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(21);
+        app.update();
+        press(&mut app, keys);
+        app.update();
+        value(&app, shaking)
+    };
+    let mut keys = vec![Key::ArrowDown; 20];
+    keys.push(Key::Enter);
+    assert_eq!(run(&keys), 1);
+    assert_eq!(run(&[]), 1, "the next session restores Screen shaking ON");
+    assert!(ConfigStore::new(&path).load_for(22).unwrap().is_empty());
 }

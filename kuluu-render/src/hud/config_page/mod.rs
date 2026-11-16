@@ -19,6 +19,9 @@
 //! - The help line follows the field, and on a choice row the option, under
 //!   the cursor.
 
+mod list;
+mod list_pages;
+mod list_presenter;
 mod pages;
 mod presenter;
 
@@ -26,6 +29,8 @@ use std::collections::BTreeMap;
 
 use bevy::prelude::*;
 
+pub use list::{ListCursor, ListPage, ListPageCursors, ListRow, ListStates};
+pub use list_presenter::ListPagePresenterPlugin;
 pub use presenter::{ConfigPagePresenterPlugin, ConfigPagePresenterSet, ConfigPageText};
 
 /// A Config page that opens from a category row.
@@ -38,10 +43,12 @@ pub enum ConfigPageId {
     Misc4,
     MouseCam,
     Global,
+    ChatFilters,
+    Effects,
 }
 
 impl ConfigPageId {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 9] = [
         Self::Gameplay,
         Self::Misc,
         Self::Misc2,
@@ -49,6 +56,8 @@ impl ConfigPageId {
         Self::Misc4,
         Self::MouseCam,
         Self::Global,
+        Self::ChatFilters,
+        Self::Effects,
     ];
 
     /// The page a Config category row opens, if it has one.
@@ -67,6 +76,17 @@ impl ConfigPageId {
             Self::Misc4 => &pages::MISC_4,
             Self::MouseCam => &pages::MOUSE_CAM,
             Self::Global => &pages::GLOBAL,
+            Self::ChatFilters => &list_pages::CHAT_FILTERS_PAGE,
+            Self::Effects => &list_pages::EFFECTS_PAGE,
+        }
+    }
+
+    /// The row list, for the pages that are lists rather than fields.
+    pub fn list(self) -> Option<&'static ListPage> {
+        match self {
+            Self::ChatFilters => Some(&list_pages::CHAT_FILTERS),
+            Self::Effects => Some(&list_pages::EFFECTS),
+            _ => None,
         }
     }
 }
@@ -98,7 +118,7 @@ impl ConfigKey {
 
     /// Every key, in page and cursor order.
     pub fn all() -> impl Iterator<Item = Self> {
-        all_fields().map(|field| field.key)
+        all_fields().map(|field| field.key).chain(list::keys())
     }
 
     pub fn from_name(name: &str) -> Option<Self> {
@@ -113,12 +133,19 @@ impl ConfigKey {
     /// The value before any edit: the state the reference trial characters
     /// showed on their first visit.
     pub fn initial(self) -> u16 {
-        self.field().map_or(0, |field| field.control.initial())
+        match (self.field(), list::row_for(self)) {
+            (Some(field), _) => field.control.initial(),
+            (None, Some((_, row))) => row.initial,
+            (None, None) => 0,
+        }
     }
 
     /// Clamps a stored value to the values the field can hold.
     pub fn admit(self, value: u16) -> Option<u16> {
-        let field = self.field()?;
+        let Some(field) = self.field() else {
+            let (list, _) = list::row_for(self)?;
+            return list.states.admits(value).then_some(value);
+        };
         match field.control {
             ConfigControl::Choice { options, .. } => options
                 .iter()
@@ -463,6 +490,11 @@ impl PageCursor {
 #[derive(Resource, Debug, Clone, Default, PartialEq, Eq)]
 pub struct ConfigPageHelp(pub Option<(String, String)>);
 
+/// The open page, from the menu stack, if it is a field page.
+pub fn open_field_page(mode: &crate::input_mode::InputMode) -> Option<ConfigPageId> {
+    open_page(mode).filter(|page| page.list().is_none())
+}
+
 /// The open page, from the menu stack.
 pub fn open_page(mode: &crate::input_mode::InputMode) -> Option<ConfigPageId> {
     match mode {
@@ -508,7 +540,7 @@ mod tests {
 
     #[test]
     fn every_key_has_one_field() {
-        for key in ConfigKey::all() {
+        for key in all_fields().map(|field| field.key) {
             let fields = all_fields().filter(|field| field.key == key).count();
             assert_eq!(fields, 1, "{key:?}");
             assert_eq!(ConfigKey::from_name(key.name()), Some(key));

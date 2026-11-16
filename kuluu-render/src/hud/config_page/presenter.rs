@@ -11,8 +11,8 @@ use bevy::prelude::*;
 use ffxi_dat::MenuTextTable;
 
 use super::{
-    open_page, ChoiceOption, ConfigControl, ConfigField, ConfigFieldValues, ConfigPageCursors,
-    ConfigPageHelp, ConfigPageId, LabelPlacement, LabelTint, PillSize,
+    open_field_page, open_page, ChoiceOption, ConfigControl, ConfigField, ConfigFieldValues,
+    ConfigPageCursors, ConfigPageHelp, ConfigPageId, LabelPlacement, LabelTint, PillSize,
 };
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -104,6 +104,7 @@ impl Plugin for ConfigPagePresenterPlugin {
                 Update,
                 ConfigPagePresenterSet.before(crate::hud::menu_help_bar::MenuHelpContentSet),
             )
+            .add_plugins(super::ListPagePresenterPlugin::new(self.spawn_schedule))
             .add_systems(self.spawn_schedule, spawn_config_page)
             .add_systems(
                 Update,
@@ -528,7 +529,7 @@ fn rebuild_config_page(
     mut body: Query<(Entity, &mut ConfigPageBody)>,
     mut title: Query<&mut Text, With<ConfigPageTitle>>,
 ) {
-    let open = open_page(&mode);
+    let open = open_field_page(&mode);
     if let Ok(mut node) = window.single_mut() {
         let want = if open.is_some() {
             Display::Flex
@@ -567,7 +568,7 @@ fn style_config_page(
     mut underlines: Query<(&ConfigOptionUnderline, &mut Visibility)>,
     mut fills: Query<(&ConfigSliderFill, &mut Node)>,
 ) {
-    let Some(page) = open_page(&mode) else {
+    let Some(page) = open_field_page(&mode) else {
         return;
     };
     let cursor = cursors.get(page);
@@ -646,7 +647,11 @@ fn publish_config_help(
     text: Res<ConfigPageText>,
     mut help: ResMut<ConfigPageHelp>,
 ) {
-    let want = open_page(&mode).map(|page| {
+    if open_page(&mode).is_some_and(|page| page.list().is_some()) {
+        // The list page's presenter owns the help line.
+        return;
+    }
+    let want = open_field_page(&mode).map(|page| {
         let hint = cursors
             .get(page)
             .help(page.page())
