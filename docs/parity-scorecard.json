@@ -13218,7 +13218,8 @@
    "scenario": "Merit Points: spend and lower a merit, insufficient points refusal",
    "status": "missing",
    "bead": "kuluu-next-f6s0.23.1",
-   "evidence": "notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (partial reference observation)",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference Status > Merit Points: Categories list (Max HP, Max MP, Maximum Merit Points with NEXT 1 P); Enter outside the Mog House prints 'That command cannot be used outside of your Mog House.' (mode 123); inside, Raise/Lower box and horizontal Yes/No 'Use 1 merit point to raise your \"Maximum Merit Points\" by one level?'. Result line after Yes and the insufficient-points refusal not captured. Kuluu Merit Points row is dim in and out of the Mog House"
   },
@@ -13247,7 +13248,8 @@
    "scenario": "Synthesis: HQ result line and HQ flash",
    "status": "missing",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (partial reference observation)",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference with woodworking skill set to 600 (!exec setSkillLevel): Wind Crystal + one Arrowwood Log gives 'You synthesized 2 pieces of arrowwood lumber.' (mode 121; recipe HQ1 yields 2 against NQ 1). No skill-up line when skill exceeds the recipe. HQ flash visual not captured. Kuluu Synthesis row dim"
   },
@@ -13266,7 +13268,8 @@
    "scenario": "Synthesis animation: crystal colour by element and observer view",
    "status": "missing",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (partial reference observation)",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Crystal colour and observer view not observable in Kuluu: Synthesis row dim and no synthesis animation. Reference crystal Wind/Fire flows reachable (Commands > Synthesis > Crystal Synthesis; Heat/Carve windows)"
   },
@@ -13295,7 +13298,8 @@
    "scenario": "Quest progress: accept, update and complete an ordinary quest and re-open the journal",
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (partial reference observation)",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference Quests (page 2 > Quests): Current / Completed rows plus Records of Eminence block (Current 0/30, Objective List, Vana'Bout, Sparks 3000, Unity Accolades, Deeds, Number Completed) ; Current opens 'San d'Oria: Current Quests' (A Sentry's Peril, Father and Son after !addquest 0 0); Enter shows 'Client: Glenne (Pikeman's Way, Southern San d'Oria) Summary: Take ointment to the sentry Aaveleon...'. Quest accept/update/complete log lines not produced by GM add (system lines only). Kuluu Quests row is dim"
   },
@@ -13372,7 +13376,8 @@
    "scenario": "Bard: Songs list, song effects and song status icons on party",
    "status": "missing",
    "bead": "kuluu-next-zdd.29.28",
-   "evidence": "notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (partial reference observation)",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference Magic Spells box (White Magic, Black Magic, Songs, Ninjutsu, Summoning, Blue Magic, Geomancy, Trust) opens a spell list with help text (BRD99: Songs list present, e.g. help 'Deals sonic damage to enemies.'). Kuluu Magic row is dim and Enter does nothing, so no Songs list, song cast or party song icons"
   },
@@ -13381,7 +13386,8 @@
    "scenario": "Summoner: blood pact list and avatar dismissal (Release)",
    "status": "missing",
    "bead": "kuluu-next-zdd.29.28",
-   "evidence": "notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (partial reference observation)",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference Abilities row enabled and Magic > Summoning category present; Kuluu Abilities and Magic rows are dim (no blood pact list, no Release). Summon cast not driven because no list exists in Kuluu"
   },
