@@ -12312,11 +12312,10 @@
   {
    "family": "party",
    "scenario": "Party list: HP numeral colour thresholds",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.11",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/th-sheet.png, artifacts/parity-survey-61fc/g2/pairs/hp1-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference: 75% white, 50% yellow, 25% orange; Kuluu one band lower at each boundary (yellow, orange, red). Mid-band values match."
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/th-sheet.png, artifacts/parity-survey-61fc/g2/pairs/hp1-crop.png, artifacts/ucg311/sheet.png",
+   "reason": "Both: white from 75%, yellow from 50%, orange from 25%, red below. Kuluu captured at 75/74/50/49/25/24% on the Solo row (commit 565591f0), which shares the party rows' numeral colour call; compared with the stored reference party-list frames (same pin, game and baseline profile)."
   },
   {
    "family": "party",
