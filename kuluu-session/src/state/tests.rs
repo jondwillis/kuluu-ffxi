@@ -2615,6 +2615,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::PartyKick { .. } => (),
         AgentCommand::PartyLeader { .. } => (),
         AgentCommand::RequestCurrencies { .. } => (),
+        AgentCommand::RequestConquest => (),
         AgentCommand::NpcTrade { .. } => (),
         AgentCommand::TradeRequest { .. } => (),
         AgentCommand::TradeRespond { .. } => (),
@@ -2792,6 +2793,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::TradeLeft => (),
         AgentEvent::TradeSlot { .. } => (),
         AgentEvent::CurrenciesUpdated { .. } => (),
+        AgentEvent::ConquestUpdated { .. } => (),
         AgentEvent::EntityUpserted { .. } => (),
         AgentEvent::EntityRemoved { .. } => (),
         AgentEvent::OwnPetSynced { .. } => (),
@@ -5394,4 +5396,40 @@ fn player_pet_relationships_end_at_zone_and_disconnect_boundaries() {
                 .is_empty()
         );
     }
+}
+
+#[test]
+fn conquest_receipts_preserve_unknown_and_clear_on_disconnect() {
+    use kuluu_snapshot::{ConquestControl, ConquestData};
+    let mut state = SessionState::default();
+    let mut controls = [ConquestControl::Neutral; 19];
+    controls[0] = ConquestControl::Unknown(7);
+    let data = ConquestData {
+        ranks: [1, 2, 3],
+        controls,
+        influence: [0; 19],
+        points: 0,
+        tally_days: 146,
+    };
+    let event = AgentEvent::ConquestUpdated { data };
+    assert!(state.conquest_world.is_none());
+    assert!(state.conquest_points.is_none());
+    assert!(state.apply_event(&event));
+    let snapshot = crate::wire_translate::state_to_snapshot(&state);
+    let world = snapshot.conquest_world.unwrap();
+    let points = snapshot.conquest_points.unwrap();
+    assert_eq!(world.controls[0], ConquestControl::Unknown(7));
+    assert_eq!(world.tally_days, 146);
+    assert_eq!(points.value, 0);
+    assert_eq!(world.receipt, points.receipt);
+    assert!(state.apply_event(&event));
+    assert_ne!(
+        state.conquest_world.as_ref().unwrap().receipt,
+        world.receipt
+    );
+    assert!(state.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into()
+    }));
+    assert!(state.conquest_world.is_none());
+    assert!(state.conquest_points.is_none());
 }

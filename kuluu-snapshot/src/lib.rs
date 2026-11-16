@@ -154,7 +154,8 @@ pub use self_chat::*;
 // v77: SceneSnapshot.entity_masters - the master of each pet or charmed monster (s2c 0x067).
 // v78: Preserve separate and initialized NPC appearance forms.
 // v79: Publish scoped Linkshell item receipts for inventory consumers.
-pub const PROTOCOL_VERSION: u32 = 79;
+// v80: Publish independent Conquest world and points receipts.
+pub const PROTOCOL_VERSION: u32 = 80;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1299,6 +1300,49 @@ pub struct SceneSnapshot {
     /// Complete subtype-five word source. None is unknown and does not establish original source absence.
     #[serde(default)]
     pub received_miscdata_job_operands: Option<[u16; 24]>,
+
+    /// Received regional controls, nation ranks and tally days; None is unknown.
+    #[serde(default)]
+    pub conquest_world: Option<ConquestWorld>,
+    /// Received player points; None is unknown.
+    #[serde(default)]
+    pub conquest_points: Option<ConquestPoints>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ConquestControl {
+    Neutral,
+    SanDOria,
+    Bastok,
+    Windurst,
+    Beastmen,
+    Unknown(u8),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConquestWorld {
+    pub ranks: [u8; 3],
+    pub controls: [ConquestControl; 19],
+    /// The influence summary byte of each region, as received.
+    pub influence: [u8; 19],
+    pub tally_days: u8,
+    /// Advances for each complete response in the current session.
+    pub receipt: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConquestPoints {
+    pub value: u32,
+    pub receipt: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConquestData {
+    pub ranks: [u8; 3],
+    pub controls: [ConquestControl; 19],
+    pub influence: [u8; 19],
+    pub points: u32,
+    pub tally_days: u8,
 }
 
 /// Four job bytes received together from one successfully decoded CLISTATUS body.
@@ -2871,6 +2915,8 @@ mod tests {
             skill_base: Vec::new(),
             currencies_1: Vec::new(),
             currencies_2: Vec::new(),
+            conquest_world: None,
+            conquest_points: None,
             containers: Vec::new(),
             stats: None,
             bazaar: None,
@@ -3114,7 +3160,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 79;
+        const VERSION: u32 = 80;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3574,6 +3620,8 @@ mod tests {
             "held_linkshell_items",
             "self_blue_magic_sources",
             "received_miscdata_job_operands",
+            "conquest_world",
+            "conquest_points",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -3728,7 +3776,34 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+
+    #[test]
+    fn conquest_receipts_roundtrip_and_legacy_json_is_unknown() {
+        let mut snapshot = SceneSnapshot::default();
+        let mut controls = [ConquestControl::Neutral; 19];
+        controls[2] = ConquestControl::Unknown(7);
+        snapshot.conquest_world = Some(ConquestWorld {
+            ranks: [1, 2, 3],
+            controls,
+            influence: [0x40; 19],
+            tally_days: 146,
+            receipt: 4,
+        });
+        snapshot.conquest_points = Some(ConquestPoints {
+            value: 0,
+            receipt: 4,
+        });
+        let bytes = postcard::to_allocvec(&snapshot).unwrap();
+        let restored: SceneSnapshot = postcard::from_bytes(&bytes).unwrap();
+        assert_eq!(restored.conquest_world, snapshot.conquest_world);
+        assert_eq!(restored.conquest_points, snapshot.conquest_points);
+        let mut json = serde_json::to_value(&snapshot).unwrap();
+        json.as_object_mut().unwrap().remove("conquest_world");
+        let legacy: SceneSnapshot = serde_json::from_value(json).unwrap();
+        assert!(legacy.conquest_world.is_none());
+        assert_eq!(legacy.conquest_points, snapshot.conquest_points);
+    }
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these
@@ -3986,6 +4061,8 @@ mod tests {
                 "received_clistatus_jobs",
                 "ability_recasts_received",
                 "received_miscdata_job_operands",
+                "conquest_world",
+                "conquest_points",
             ] {
                 json.as_object_mut().unwrap().remove(key);
             }

@@ -22,6 +22,9 @@ pub use death_menu::*;
 mod trade;
 pub use trade::*;
 
+mod conquest;
+pub use conquest::*;
+
 mod widescan;
 pub use widescan::*;
 

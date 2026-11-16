@@ -604,6 +604,13 @@ pub struct SessionState {
     pub currencies_2: Vec<u8>,
 
     #[serde(default)]
+    pub conquest_world: Option<kuluu_snapshot::ConquestWorld>,
+    #[serde(default)]
+    pub conquest_points: Option<kuluu_snapshot::ConquestPoints>,
+    #[serde(default)]
+    pub conquest_receipt: u64,
+
+    #[serde(default)]
     pub spells_known: Vec<u16>,
 
     #[serde(default)]
@@ -1922,6 +1929,11 @@ impl SessionState {
                 let mode_receipts_cleared = clears_status && self.clear_magic_mode_receipts();
                 let recasts_cleared = clears_status && self.clear_spell_recasts();
                 let effects_cleared = clears_status && self.clear_self_effect_receipt();
+                let conquest_cleared = if clears_status {
+                    self.conquest_world.take().is_some() | self.conquest_points.take().is_some()
+                } else {
+                    false
+                };
                 // Bootstrap attributes can precede InZone; repeated stage notifications preserve their readiness.
                 let clears_vitals = !matches!(stage, Stage::InZone)
                     && (self.stage != *stage
@@ -1933,6 +1945,7 @@ impl SessionState {
                     || mode_receipts_cleared
                     || recasts_cleared
                     || effects_cleared
+                    || conquest_cleared
                     || (clears_vitals && self.self_vitals_ready);
                 if clears_vitals {
                     self.self_vitals_ready = false;
@@ -1997,6 +2010,8 @@ impl SessionState {
                 self.clear_magic_mode_receipts();
                 self.clear_self_effect_receipt();
                 self.clear_spell_recasts();
+                self.conquest_world = None;
+                self.conquest_points = None;
                 self.cs_mount_armed = false;
                 self.clear_zone_scoped_interactions();
 
@@ -2105,6 +2120,22 @@ impl SessionState {
                 let changed = self.skill_base != *skill_base;
                 self.skill_base.clone_from(skill_base);
                 changed
+            }
+            AgentEvent::ConquestUpdated { data } => {
+                self.conquest_receipt = self.conquest_receipt.wrapping_add(1);
+                let receipt = self.conquest_receipt;
+                self.conquest_world = Some(kuluu_snapshot::ConquestWorld {
+                    ranks: data.ranks,
+                    controls: data.controls,
+                    influence: data.influence,
+                    tally_days: data.tally_days,
+                    receipt,
+                });
+                self.conquest_points = Some(kuluu_snapshot::ConquestPoints {
+                    value: data.points,
+                    receipt,
+                });
+                true
             }
             AgentEvent::CurrenciesUpdated { page, body } => {
                 let slot = if *page == 2 {
@@ -2450,7 +2481,11 @@ impl SessionState {
                     || self.storage_access.is_some()
                     || self.mh_2f_unlocked.is_some()
                     || self.mh_guest.is_some()
-                    || self.cs_mount_armed;
+                    || self.cs_mount_armed
+                    || self.conquest_world.is_some()
+                    || self.conquest_points.is_some();
+                self.conquest_world = None;
+                self.conquest_points = None;
                 self.cs_mount_armed = false;
                 self.received_self_server_status = None;
                 self.self_vitals_ready = false;
@@ -4284,6 +4319,9 @@ pub enum AgentEvent {
         event_para: u16,
         cancel_armed: bool,
     },
+    ConquestUpdated {
+        data: kuluu_snapshot::ConquestData,
+    },
 }
 
 pub const GROUND_CORRECTION_XY_EPSILON_YALMS: f32 = 0.05;
@@ -4907,6 +4945,7 @@ pub enum AgentCommand {
     SetJobMasteryDisplay {
         shown: bool,
     },
+    RequestConquest,
 }
 
 impl AgentCommand {

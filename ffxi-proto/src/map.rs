@@ -7,6 +7,7 @@ include!(concat!(env!("OUT_DIR"), "/map_settings_table.rs"));
 pub const MAX_DATAGRAM: usize = 2500;
 
 pub mod c2s {
+    pub const CONQUEST: u16 = 0x05A;
     pub const LOGIN: u16 = 0x00A;
 
     // GP_CLI_COMMAND_CLISTATUS, vendor/server/src/map/packets/c2s/0x061_clistatus.h.
@@ -534,6 +535,7 @@ pub mod chat_kind {
 }
 
 pub mod s2c {
+    pub const CONQUEST: u16 = 0x05E;
     pub const ENTERZONE: u16 = 0x008;
     pub const MESSAGE: u16 = 0x009;
     pub const LOGIN: u16 = 0x00A;

@@ -9,6 +9,7 @@ pub mod catalogue_icons;
 pub mod catalogue_text;
 pub mod chunk;
 pub mod command_text;
+pub mod conquest_regions;
 mod qualified_text;
 pub mod spell_catalog;
 pub mod cib;

@@ -1,0 +1,867 @@
+//! The Conquest view: the scrolled map with its markers and free cursor,
+//! the panel for the cursor's context, and the Conquest Points box.
+//!
+//! The observed reference view is recorded in
+//! `docs/conquest-region-november-observations.json` under `kuluu_view`.
+//! The map geography is game content. Markers, labels, the cursor and the
+//! panels are Kuluu-drawn.
+
+use bevy::ecs::system::SystemParam;
+use bevy::prelude::*;
+use bevy::text::LineBreak;
+use bevy::window::PrimaryWindow;
+use ffxi_dat::conquest_regions::{ConquestMarker, LabelSide};
+
+use crate::components::InGameEntity;
+use crate::snapshot::SceneState;
+use crate::ui_element_atlas::UiElementDatRoot;
+use crate::{InputMode, MenuKind};
+
+use super::conquest_cursor::{MapView, MAP_SIDE};
+use super::conquest_map::{
+    ConquestHelp, ConquestMapContent, ConquestMapLocations, ConquestPresentationReady,
+    CONQUEST_PAGE,
+};
+use super::layout::{HudPlace, HudRegion};
+use super::menu_navigation::{MenuNavigationSet, MenuRoute};
+use super::style::Length;
+use super::{chrome, style};
+use kuluu_snapshot::{ConquestControl, ConquestPoints, ConquestWorld};
+
+/// The three nations in response lane order, which is also city order.
+const NATIONS: [(&str, ConquestControl); 3] = [
+    ("San d'Oria", ConquestControl::SanDOria),
+    ("Bastok", ConquestControl::Bastok),
+    ("Windurst", ConquestControl::Windurst),
+];
+
+/// The influence byte that the reference showed as beastman dominance.
+const INFLUENCE_BEASTMEN_DOMINANT: u8 = 0x40;
+/// The influence byte that the reference showed as three "Minimal" rows.
+const INFLUENCE_ALL_MINIMAL: u8 = 0;
+
+/// City labels are purple on the reference: the title colour turned toward violet.
+fn city_label_color() -> Color {
+    style::theme::TITLE.rotate_hue(55.0)
+}
+
+const BADGE: Length = Length::points(12.0);
+const DOT: Length = Length::points(8.0);
+/// From a marker's middle to its label or to the cursor's hand.
+const LABEL_OFFSET: Length = Length::points(9.0);
+
+/// The open map's cursor and scroll. Empty while the map is closed.
+#[derive(Resource, Default)]
+struct ConquestView(Option<MapView>);
+
+/// What the spawned surface shows. The surface respawns when it changes.
+#[derive(Clone, PartialEq)]
+struct SurfaceKey {
+    world: Option<ConquestWorld>,
+    points: Option<ConquestPoints>,
+    image: Handle<Image>,
+    selected: Option<ConquestMarker>,
+    current: Option<ConquestMarker>,
+    current_locality: bool,
+    panel_on_left: bool,
+}
+
+#[derive(Component)]
+struct Surface(SurfaceKey);
+
+#[derive(Component)]
+struct MapNode;
+
+#[derive(Component)]
+struct CursorNode;
+
+pub struct ConquestPresentationPlugin;
+
+impl Plugin for ConquestPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<super::menu_cell_art::SharedCursorArtPlugin>() {
+            app.add_plugins(super::menu_cell_art::SharedCursorArtPlugin);
+        }
+        app.init_resource::<ConquestPresentationReady>()
+            .init_resource::<ConquestHelp>()
+            .init_resource::<ConquestView>()
+            .add_systems(
+                Update,
+                sync_surface
+                    .after(MenuNavigationSet::Presentation)
+                    .before(chrome::apply_panel_chrome),
+            );
+    }
+}
+
+fn map_open(mode: &InputMode) -> bool {
+    matches!(mode, InputMode::Menu(stack) if stack.current().is_some_and(|level|
+        level.kind == MenuKind::Provided { route: MenuRoute::RegionInfo, page: CONQUEST_PAGE }))
+}
+
+/// The held cursor direction. The reference moves the cursor with the
+/// numeric pad; the arrow keys are Kuluu's other menu direction keys.
+fn held_direction(keys: &ButtonInput<KeyCode>) -> Vec2 {
+    let axis = |negative: [KeyCode; 2], positive: [KeyCode; 2]| {
+        f32::from(i8::from(keys.any_pressed(positive)) - i8::from(keys.any_pressed(negative)))
+    };
+    Vec2::new(
+        axis(
+            [KeyCode::ArrowLeft, KeyCode::Numpad4],
+            [KeyCode::ArrowRight, KeyCode::Numpad6],
+        ),
+        axis(
+            [KeyCode::ArrowUp, KeyCode::Numpad8],
+            [KeyCode::ArrowDown, KeyCode::Numpad2],
+        ),
+    )
+}
+
+fn control_of(marker: ConquestMarker, world: Option<&ConquestWorld>) -> Option<ConquestControl> {
+    match marker {
+        ConquestMarker::City(index) => NATIONS.get(index).map(|(_, control)| *control),
+        ConquestMarker::Region(index) => world.and_then(|world| world.controls.get(index).copied()),
+    }
+}
+
+fn nation_name(control: ConquestControl) -> Option<&'static str> {
+    NATIONS
+        .iter()
+        .find_map(|(name, nation)| (*nation == control).then_some(*name))
+}
+
+/// The help line for the cursor's context. Only the observed sentences are
+/// given; Jeuno and unrecognized control values have none.
+fn help_for(selected: Option<ConquestMarker>, world: Option<&ConquestWorld>) -> String {
+    match selected.and_then(|marker| control_of(marker, world)) {
+        Some(ConquestControl::Beastmen) => {
+            "This region is under the control of the beastmen.".into()
+        }
+        Some(ConquestControl::Neutral) => "This region is not under any country's control.".into(),
+        Some(control) => nation_name(control)
+            .map(|name| format!("This region is currently under the control of {name}."))
+            .unwrap_or_default(),
+        None => String::new(),
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+enum PanelLine {
+    Heading(String),
+    Value(String),
+    /// A nation's influence bar. Its fill encoding is not yet qualified, so
+    /// the bar shows its track only.
+    Bar(String),
+}
+
+/// The context panel's lines: the nation ranking away from every marker,
+/// and regional control on a region. A city has no panel.
+fn panel_lines(
+    selected: Option<ConquestMarker>,
+    world: Option<&ConquestWorld>,
+    in_selected_region: bool,
+) -> Vec<PanelLine> {
+    use PanelLine::{Bar, Heading, Value};
+    let Some(world) = world else {
+        return Vec::new();
+    };
+    match selected {
+        None => {
+            if world.ranks.iter().any(|rank| !(1..=3).contains(rank)) {
+                return Vec::new();
+            }
+            let mut lanes: Vec<_> = NATIONS.iter().zip(world.ranks).collect();
+            lanes.sort_by_key(|(_, rank)| *rank);
+            std::iter::once(Heading("Balance of Power".into()))
+                .chain(
+                    lanes
+                        .into_iter()
+                        .map(|((name, _), rank)| Value(format!("{rank}. {name}"))),
+                )
+                .collect()
+        }
+        Some(ConquestMarker::City(_)) => Vec::new(),
+        Some(ConquestMarker::Region(index)) => {
+            let mut lines = vec![Heading("Regional Control".into())];
+            match world.controls.get(index) {
+                Some(ConquestControl::Beastmen) => lines.push(Value("Beastmen".into())),
+                Some(ConquestControl::Neutral) => lines.push(Value("Neutral".into())),
+                Some(control) => lines.extend(nation_name(*control).map(|name| Value(name.into()))),
+                None => {}
+            }
+            lines.push(Heading("Next tally in".into()));
+            lines.push(Value(format!("{} days.", world.tally_days)));
+            lines.push(Heading("Regional Influence".into()));
+            if in_selected_region {
+                lines.extend(NATIONS.iter().map(|(name, _)| Bar((*name).into())));
+                lines.push(Bar("Beastmen".into()));
+            } else {
+                match world.influence.get(index) {
+                    Some(&INFLUENCE_BEASTMEN_DOMINANT) => {
+                        lines.push(Value("The beastmen are dominant.".into()));
+                    }
+                    Some(&INFLUENCE_ALL_MINIMAL) => {
+                        for (name, _) in NATIONS {
+                            lines.push(Heading(name.into()));
+                            lines.push(Value("Minimal ▼".into()));
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            lines
+        }
+    }
+}
+
+/// The install content and the frame's context for the map.
+#[derive(SystemParam)]
+struct MapSources<'w, 's> {
+    mode: Res<'w, InputMode>,
+    scene: Res<'w, SceneState>,
+    source: Option<Res<'w, UiElementDatRoot>>,
+    content: Option<ResMut<'w, ConquestMapContent>>,
+    images: Option<ResMut<'w, Assets<Image>>>,
+    windows: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
+    time: Option<Res<'w, Time>>,
+    keys: Option<Res<'w, ButtonInput<KeyCode>>>,
+}
+
+/// What the presenter publishes and keeps between frames.
+#[derive(SystemParam)]
+struct MapOutputs<'w> {
+    ready: ResMut<'w, ConquestPresentationReady>,
+    help: ResMut<'w, ConquestHelp>,
+    view: ResMut<'w, ConquestView>,
+}
+
+type MapNodes<'w, 's> = Query<'w, 's, &'static mut Node, (With<MapNode>, Without<CursorNode>)>;
+type CursorNodes<'w, 's> = Query<'w, 's, &'static mut Node, (With<CursorNode>, Without<MapNode>)>;
+
+fn sync_surface(
+    mut commands: Commands,
+    sources: MapSources,
+    outputs: MapOutputs,
+    surfaces: Query<(Entity, &Surface)>,
+    mut maps: MapNodes,
+    mut cursors: CursorNodes,
+) {
+    let MapSources {
+        mode,
+        scene,
+        source,
+        content,
+        images,
+        windows,
+        time,
+        keys,
+    } = sources;
+    let MapOutputs {
+        mut ready,
+        mut help,
+        mut view,
+    } = outputs;
+    let root = source.as_ref().and_then(|source| source.0.clone());
+    let loaded = content
+        .zip(root)
+        .zip(images)
+        .and_then(|((mut content, root), mut images)| {
+            let image = content.image(Some(&root), &mut images)?;
+            Some((image, content.locations(Some(&root))?.clone()))
+        });
+    ready.set_if_neq(ConquestPresentationReady(loaded.is_some()));
+    let aspect = windows
+        .single()
+        .ok()
+        .filter(|window| window.height() > 0.0)
+        .map(|window| window.width() / window.height());
+    let (Some((image, locations)), Some(aspect), true) = (loaded, aspect, map_open(&mode)) else {
+        view.0 = None;
+        help.set_if_neq(ConquestHelp::default());
+        for (entity, _) in &surfaces {
+            commands.entity(entity).despawn();
+        }
+        return;
+    };
+    let snapshot = &scene.snapshot;
+    let map_view = view
+        .0
+        .get_or_insert_with(|| MapView::open(&locations, snapshot.zone_id, aspect));
+    let direction = keys.as_deref().map_or(Vec2::ZERO, held_direction);
+    let seconds = time.as_deref().map_or(0.0, Time::delta_secs);
+    map_view.advance(&locations, direction, seconds, aspect);
+
+    let world = snapshot.conquest_world.as_ref();
+    let selected = map_view.cursor.unique_candidate();
+    help.set_if_neq(ConquestHelp(help_for(selected, world)));
+    let key = SurfaceKey {
+        world: world.cloned(),
+        points: snapshot.conquest_points.clone(),
+        image,
+        selected,
+        current: snapshot
+            .zone_id
+            .and_then(|zone| locations.marker_for_zone(zone)),
+        current_locality: snapshot
+            .zone_id
+            .is_some_and(|zone| locations.localities.iter().any(|entry| entry.zone == zone)),
+        panel_on_left: map_view.cursor_screen().x >= 0.5 * aspect,
+    };
+    if surfaces.iter().all(|(_, surface)| surface.0 == key) && !surfaces.is_empty() {
+        for mut node in &mut maps {
+            place_map(&mut node, map_view);
+        }
+        for mut node in &mut cursors {
+            place_anchor(&mut node, map_view.cursor.position);
+        }
+        return;
+    }
+    for (entity, _) in &surfaces {
+        commands.entity(entity).despawn();
+    }
+    spawn_map(&mut commands, &locations, &key, map_view);
+    spawn_points(&mut commands, &key);
+    spawn_panel(&mut commands, &key);
+}
+
+fn place_map(node: &mut Node, view: &MapView) {
+    let (left, top) = (
+        Val::Vh(view.origin.x * 100.0),
+        Val::Vh(view.origin.y * 100.0),
+    );
+    if (node.left, node.top) != (left, top) {
+        node.left = left;
+        node.top = top;
+    }
+}
+
+fn place_anchor(node: &mut Node, position: Vec2) {
+    let (left, top) = (
+        Val::Percent(position.x * 100.0),
+        Val::Percent(position.y * 100.0),
+    );
+    if (node.left, node.top) != (left, top) {
+        node.left = left;
+        node.top = top;
+    }
+}
+
+/// A point on the map. Its children are centred on the point.
+fn anchor(position: Vec2) -> Node {
+    let mut node = Node {
+        position_type: PositionType::Absolute,
+        width: Val::ZERO,
+        height: Val::ZERO,
+        justify_content: JustifyContent::Center,
+        align_items: AlignItems::Center,
+        ..default()
+    };
+    place_anchor(&mut node, position);
+    node
+}
+
+/// A zero-size box at its anchor's point whose one child hangs off `side`.
+fn side_box(side: LabelSide) -> Node {
+    let (flex_direction, justify_content) = match side {
+        LabelSide::Above => (FlexDirection::Column, JustifyContent::FlexEnd),
+        LabelSide::Below => (FlexDirection::Column, JustifyContent::FlexStart),
+        LabelSide::Left => (FlexDirection::Row, JustifyContent::FlexEnd),
+        LabelSide::Right => (FlexDirection::Row, JustifyContent::FlexStart),
+    };
+    Node {
+        position_type: PositionType::Absolute,
+        left: Val::ZERO,
+        top: Val::ZERO,
+        width: Val::ZERO,
+        height: Val::ZERO,
+        flex_direction,
+        justify_content,
+        align_items: AlignItems::Center,
+        ..default()
+    }
+}
+
+/// The margin that holds a `side_box` child clear of the marker.
+fn side_margin(side: LabelSide) -> UiRect {
+    let offset = LABEL_OFFSET.val();
+    match side {
+        LabelSide::Above => UiRect::bottom(offset),
+        LabelSide::Below => UiRect::top(offset),
+        LabelSide::Left => UiRect::right(offset),
+        LabelSide::Right => UiRect::left(offset),
+    }
+}
+
+/// Red, blue and yellow for the three nations, as on the reference's
+/// emblems. The blue is the red token turned to blue.
+fn control_color(control: Option<ConquestControl>) -> Color {
+    match control {
+        Some(ConquestControl::SanDOria) => style::theme::DANGER,
+        Some(ConquestControl::Bastok) => style::theme::DANGER.rotate_hue(225.0),
+        Some(ConquestControl::Windurst) => style::theme::WARN,
+        Some(ConquestControl::Beastmen) => style::theme::FAINT.darker(0.15),
+        Some(ConquestControl::Neutral) => style::theme::MUTED,
+        Some(ConquestControl::Unknown(_)) | None => style::theme::FAINT.with_alpha(0.35),
+    }
+}
+
+struct MarkerStyle {
+    size: Length,
+    round: bool,
+    color: Color,
+    label: Color,
+}
+
+fn spawn_marker(
+    map: &mut ChildSpawnerCommands,
+    position: Vec2,
+    name: &str,
+    side: LabelSide,
+    marker: MarkerStyle,
+) {
+    map.spawn(anchor(position)).with_children(|point| {
+        point.spawn((
+            Node {
+                width: marker.size.val(),
+                height: marker.size.val(),
+                flex_shrink: 0.0,
+                border: UiRect::all(Length::points(1.0).val()),
+                border_radius: if marker.round {
+                    BorderRadius::MAX
+                } else {
+                    BorderRadius::all(Length::points(2.0).val())
+                },
+                ..default()
+            },
+            BackgroundColor(marker.color),
+            BorderColor::all(Color::BLACK.with_alpha(0.7)),
+        ));
+        point.spawn(side_box(side)).with_children(|label| {
+            label.spawn((
+                Text::new(name),
+                style::text_font(Length::points(12.0)),
+                style::text_outline(),
+                TextColor(marker.label),
+                TextLayout {
+                    linebreak: LineBreak::NoWrap,
+                    ..default()
+                },
+                Node {
+                    flex_shrink: 0.0,
+                    margin: side_margin(side),
+                    ..default()
+                },
+            ));
+        });
+    });
+}
+
+/// The hand to the left of the cursor's point, and a hollow square on the
+/// point while it selects nothing.
+fn spawn_cursor(map: &mut ChildSpawnerCommands, position: Vec2, selecting: bool) {
+    map.spawn((CursorNode, anchor(position)))
+        .with_children(|point| {
+            if !selecting {
+                point.spawn((
+                    Node {
+                        width: BADGE.val(),
+                        height: BADGE.val(),
+                        flex_shrink: 0.0,
+                        border: UiRect::all(Length::points(1.0).val()),
+                        ..default()
+                    },
+                    BorderColor::all(style::theme::CURSOR),
+                ));
+            }
+            point
+                .spawn(side_box(LabelSide::Left))
+                .with_children(|hand| {
+                    hand.spawn(Node {
+                        width: Length::points(24.0).val(),
+                        height: Length::points(14.0).val(),
+                        flex_shrink: 0.0,
+                        margin: side_margin(LabelSide::Left),
+                        ..default()
+                    })
+                    .with_children(super::menu_cell_art::spawn_owned_pointer_graphic);
+                });
+        });
+}
+
+fn spawn_map(
+    commands: &mut Commands,
+    locations: &ConquestMapLocations,
+    key: &SurfaceKey,
+    view: &MapView,
+) {
+    let world = key.world.as_ref();
+    let mut map_node = Node {
+        position_type: PositionType::Absolute,
+        width: Val::Vh(MAP_SIDE * 100.0),
+        height: Val::Vh(MAP_SIDE * 100.0),
+        ..default()
+    };
+    place_map(&mut map_node, view);
+    commands
+        .spawn((
+            InGameEntity,
+            Surface(key.clone()),
+            HudPlace::at(HudRegion::Window),
+            Node {
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                overflow: Overflow::clip(),
+                ..default()
+            },
+            ZIndex(style::WINDOW_Z - 2),
+        ))
+        .with_children(|root| {
+            root.spawn((
+                MapNode,
+                ImageNode {
+                    image: key.image.clone(),
+                    image_mode: NodeImageMode::Stretch,
+                    color: Color::WHITE.with_alpha(0.8),
+                    ..default()
+                },
+                map_node,
+            ))
+            .with_children(|map| {
+                if let Some(ConquestMarker::Region(region)) = key.selected {
+                    let color = control_color(control_of(ConquestMarker::Region(region), world));
+                    for locality in locations
+                        .localities
+                        .iter()
+                        .filter(|entry| entry.region == region)
+                    {
+                        spawn_marker(
+                            map,
+                            locality.map_position,
+                            &locality.name,
+                            locality.label_side,
+                            MarkerStyle {
+                                size: DOT,
+                                round: true,
+                                color,
+                                label: style::theme::TEXT,
+                            },
+                        );
+                    }
+                }
+                for (index, region) in locations.regions.iter().enumerate() {
+                    let control = control_of(ConquestMarker::Region(index), world);
+                    spawn_marker(
+                        map,
+                        region.map_position,
+                        &region.name,
+                        region.label_side,
+                        MarkerStyle {
+                            size: BADGE,
+                            round: control == Some(ConquestControl::Neutral),
+                            color: control_color(control),
+                            label: style::theme::TEXT,
+                        },
+                    );
+                }
+                for (index, city) in locations.cities.iter().enumerate() {
+                    let control = control_of(ConquestMarker::City(index), world);
+                    spawn_marker(
+                        map,
+                        city.map_position,
+                        &city.name,
+                        city.label_side,
+                        MarkerStyle {
+                            size: BADGE,
+                            round: false,
+                            color: control.map_or(style::theme::TEXT, |c| control_color(Some(c))),
+                            label: city_label_color(),
+                        },
+                    );
+                }
+                spawn_cursor(map, view.cursor.position, key.selected.is_some());
+            });
+        });
+}
+
+fn panel_frame(key: &SurfaceKey, place: HudPlace) -> impl Bundle {
+    let (mut node, background, border) = chrome::menu_frame();
+    node.min_width = style::space::PANEL_WIDTH.val();
+    node.flex_direction = FlexDirection::Column;
+    node.align_items = AlignItems::Stretch;
+    node.padding = UiRect::all(style::space::GUTTER.val());
+    (
+        InGameEntity,
+        Surface(key.clone()),
+        place,
+        GlobalZIndex(style::WINDOW_Z - 1),
+        node,
+        background,
+        border,
+    )
+}
+
+fn panel_text(text: impl Into<String>, color: Color, node: Node) -> impl Bundle {
+    (
+        Text::new(text),
+        style::text_font(Length::points(11.0)),
+        TextColor(color),
+        TextLayout {
+            linebreak: LineBreak::NoWrap,
+            ..default()
+        },
+        node,
+    )
+}
+
+fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
+    commands
+        .spawn(panel_frame(
+            key,
+            HudPlace::at(HudRegion::RightColumn).order(0),
+        ))
+        .with_children(|panel| {
+            panel.spawn(panel_text(
+                "Conquest Points",
+                style::theme::TITLE,
+                Node::default(),
+            ));
+            if let Some(points) = &key.points {
+                panel.spawn(panel_text(
+                    points.value.to_string(),
+                    style::theme::TEXT,
+                    Node {
+                        align_self: AlignSelf::End,
+                        ..default()
+                    },
+                ));
+            }
+        });
+}
+
+fn spawn_panel(commands: &mut Commands, key: &SurfaceKey) {
+    let in_selected_region =
+        key.selected.is_some() && key.selected == key.current && key.current_locality;
+    let lines = panel_lines(key.selected, key.world.as_ref(), in_selected_region);
+    if lines.is_empty() {
+        return;
+    }
+    let region = if key.panel_on_left {
+        HudRegion::LeftStack
+    } else {
+        HudRegion::RightMenus
+    };
+    let indent = || Node {
+        margin: UiRect::left(style::space::GUTTER.val()),
+        ..default()
+    };
+    commands
+        .spawn(panel_frame(key, HudPlace::at(region)))
+        .with_children(|panel| {
+            for line in lines {
+                match line {
+                    PanelLine::Heading(text) => {
+                        panel.spawn(panel_text(text, style::theme::TITLE, Node::default()));
+                    }
+                    PanelLine::Value(text) => {
+                        panel.spawn(panel_text(text, style::theme::TEXT, indent()));
+                    }
+                    PanelLine::Bar(name) => {
+                        panel.spawn(panel_text(name, style::theme::TEXT, indent()));
+                        panel.spawn((
+                            Node {
+                                height: Length::points(3.0).val(),
+                                ..indent()
+                            },
+                            BackgroundColor(style::theme::FAINT.with_alpha(0.5)),
+                        ));
+                    }
+                }
+            }
+        });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::input_mode::MenuStack;
+    use std::sync::Arc;
+
+    fn world() -> ConquestWorld {
+        let mut controls = [ConquestControl::Neutral; 19];
+        controls[0] = ConquestControl::Beastmen;
+        controls[8] = ConquestControl::Bastok;
+        let mut influence = [0; 19];
+        influence[0] = INFLUENCE_BEASTMEN_DOMINANT;
+        influence[8] = 0x15;
+        ConquestWorld {
+            ranks: [2, 1, 2],
+            controls,
+            influence,
+            tally_days: 146,
+            receipt: 1,
+        }
+    }
+
+    fn page(page: super::super::menu_navigation::MenuPageId) -> InputMode {
+        InputMode::Menu(MenuStack::direct(MenuKind::Provided {
+            route: MenuRoute::RegionInfo,
+            page,
+        }))
+    }
+
+    #[test]
+    fn omitted_content_keeps_the_presenter_unavailable() {
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .init_resource::<SceneState>()
+            .add_plugins(ConquestPresentationPlugin);
+        app.update();
+        assert!(!app.world().resource::<ConquestPresentationReady>().0);
+    }
+
+    #[test]
+    fn map_page_is_distinct_from_the_region_selector() {
+        assert!(map_open(&page(CONQUEST_PAGE)));
+        assert!(!map_open(&page(
+            super::super::menu_navigation::MenuPageId::ROOT
+        )));
+        assert!(!map_open(&InputMode::World));
+    }
+
+    #[test]
+    fn help_names_the_controller_under_the_cursor() {
+        let world = world();
+        let help = |marker| help_for(marker, Some(&world));
+        assert_eq!(help(None), "");
+        assert_eq!(
+            help(Some(ConquestMarker::City(0))),
+            "This region is currently under the control of San d'Oria."
+        );
+        assert_eq!(help(Some(ConquestMarker::City(3))), "");
+        assert_eq!(
+            help(Some(ConquestMarker::Region(0))),
+            "This region is under the control of the beastmen."
+        );
+        assert_eq!(
+            help(Some(ConquestMarker::Region(2))),
+            "This region is not under any country's control."
+        );
+        assert_eq!(
+            help(Some(ConquestMarker::Region(8))),
+            "This region is currently under the control of Bastok."
+        );
+        assert_eq!(help_for(Some(ConquestMarker::Region(8)), None), "");
+    }
+
+    #[test]
+    fn the_ranking_lists_nations_by_rank_and_ties_in_lane_order() {
+        use PanelLine::{Heading, Value};
+        assert_eq!(
+            panel_lines(None, Some(&world()), false),
+            [
+                Heading("Balance of Power".into()),
+                Value("1. Bastok".into()),
+                Value("2. San d'Oria".into()),
+                Value("2. Windurst".into()),
+            ]
+        );
+        let mut unranked = world();
+        unranked.ranks = [0, 1, 2];
+        assert!(panel_lines(None, Some(&unranked), false).is_empty());
+        assert!(panel_lines(None, None, false).is_empty());
+    }
+
+    #[test]
+    fn a_region_panel_shows_only_the_observed_influence_forms() {
+        use PanelLine::{Bar, Heading, Value};
+        let world = world();
+        let lines = |region, inside| {
+            panel_lines(Some(ConquestMarker::Region(region)), Some(&world), inside)
+        };
+        assert_eq!(
+            lines(0, false),
+            [
+                Heading("Regional Control".into()),
+                Value("Beastmen".into()),
+                Heading("Next tally in".into()),
+                Value("146 days.".into()),
+                Heading("Regional Influence".into()),
+                Value("The beastmen are dominant.".into()),
+            ]
+        );
+        assert_eq!(lines(2, false).len(), 11);
+        assert_eq!(lines(2, false)[6], Value("Minimal ▼".into()));
+        // An influence byte outside the two observed values shows no rows.
+        assert_eq!(
+            lines(8, false).last(),
+            Some(&Heading("Regional Influence".into()))
+        );
+        assert_eq!(
+            lines(0, true)[5..],
+            [
+                Bar("San d'Oria".into()),
+                Bar("Bastok".into()),
+                Bar("Windurst".into()),
+                Bar("Beastmen".into()),
+            ]
+        );
+        assert!(panel_lines(Some(ConquestMarker::City(0)), Some(&world), false).is_empty());
+    }
+
+    #[test]
+    fn held_keys_on_both_sides_of_an_axis_cancel() {
+        let mut keys = ButtonInput::<KeyCode>::default();
+        keys.press(KeyCode::Numpad6);
+        keys.press(KeyCode::ArrowUp);
+        assert_eq!(held_direction(&keys), Vec2::new(1.0, -1.0));
+        keys.press(KeyCode::ArrowLeft);
+        assert_eq!(held_direction(&keys), Vec2::new(0.0, -1.0));
+    }
+
+    #[test]
+    fn the_installed_map_opens_on_the_current_zone_and_closes_cleanly() {
+        let Some(root) = super::super::conquest_map::install_with_localities() else {
+            return;
+        };
+        let mut app = App::new();
+        let mut scene = SceneState::default();
+        scene.snapshot.zone_id = Some(232);
+        scene.snapshot.conquest_world = Some(world());
+        app.insert_resource(page(CONQUEST_PAGE))
+            .insert_resource(scene)
+            .insert_resource(UiElementDatRoot(Some(Arc::new(root))))
+            .init_resource::<ConquestMapContent>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .add_plugins(ConquestPresentationPlugin);
+        app.world_mut().spawn((
+            Window {
+                resolution: (1280, 720).into(),
+                ..default()
+            },
+            PrimaryWindow,
+        ));
+        app.update();
+        assert!(app.world().resource::<ConquestPresentationReady>().0);
+        assert_eq!(
+            app.world().resource::<ConquestHelp>().0,
+            "This region is currently under the control of San d'Oria."
+        );
+        let surfaces = |app: &mut App| {
+            app.world_mut()
+                .query::<&Surface>()
+                .iter(app.world())
+                .count()
+        };
+        // The map and the points box. A city has no context panel.
+        assert_eq!(surfaces(&mut app), 2);
+        app.update();
+        assert_eq!(surfaces(&mut app), 2);
+
+        app.insert_resource(InputMode::World);
+        app.update();
+        assert_eq!(surfaces(&mut app), 0);
+        assert_eq!(app.world().resource::<ConquestHelp>().0, "");
+        assert!(app.world().resource::<ConquestView>().0.is_none());
+    }
+}

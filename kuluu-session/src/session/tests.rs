@@ -7941,3 +7941,27 @@ fn pet_motion_retains_ownership_until_general_clear_or_despawn() {
     assert_eq!(feed(&despawn), None);
     assert_eq!(feed(&motion), Some(EntityKind::Npc));
 }
+
+#[test]
+fn conquest_packet_emits_only_complete_semantic_receipts() {
+    let mut body = [0_u8; 176];
+    body[0] = 0b11_10_01;
+    body[25] = 4;
+    body[136] = 146;
+    body[140..144].copy_from_slice(&12345_u32.to_le_bytes());
+    let events = sub_packet_events(ffxi_proto::map::s2c::CONQUEST, &body);
+    assert!(matches!(events.as_slice(), [AgentEvent::ConquestUpdated { data }]
+        if data.ranks == [1, 2, 3]
+            && data.controls[0] == kuluu_snapshot::ConquestControl::Beastmen
+            && data.points == 12345
+            && data.tally_days == 146));
+    assert!(sub_packet_events(ffxi_proto::map::s2c::CONQUEST, &body[..175]).is_empty());
+}
+
+#[test]
+fn conquest_request_has_the_observed_header_only_shape() {
+    let bytes = build_subpacket_conquest(0x1234);
+    assert_eq!(&bytes[2..], &[0x34, 0x12]);
+    assert_eq!(u16::from_le_bytes([bytes[0], bytes[1]]),
+        ffxi_proto::framing::subpacket_header_word(ffxi_proto::map::c2s::CONQUEST, 1));
+}

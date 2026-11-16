@@ -105,6 +105,8 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         skill_base: s.skill_base.clone(),
         currencies_1: s.currencies_1.clone(),
         currencies_2: s.currencies_2.clone(),
+        conquest_world: s.conquest_world.clone(),
+        conquest_points: s.conquest_points.clone(),
 
         containers: project_containers(s),
         inventory_initial_load_complete: s.inventory.all_loaded,

@@ -798,6 +798,17 @@ fn macro_palette(c: &SlashCtx) -> SlashOutcome {
     }
 }
 
+pub(crate) const REGION_INFO_COMMANDS: &[Command] = &[Command {
+    names: &["regionmap", "rmap"],
+    set: CommandSet::Retail,
+    usage: "",
+    summary: "open the Conquest map",
+    handler: |_| SlashOutcome::OpenProviderDirect {
+        route: kuluu_render::hud::menu_navigation::MenuRoute::RegionInfo,
+        page: kuluu_render::hud::conquest_map::CONQUEST_PAGE,
+    },
+}];
+
 pub(crate) const HELP_DESK_COMMANDS: &[Command] = &[Command {
     names: &["supportdesk"],
     set: CommandSet::Retail,
@@ -4396,6 +4407,50 @@ mod tests {
         CommandSurface::new(CommandTable::from_entries(entries)).with_mount_names(
             ffxi_dat::MenuTextTable::from_entries(vec!["Chocobo".into(), "Raptor".into()]),
         )
+    }
+
+    #[test]
+    fn conquest_region_map_aliases_share_a_direct_provider_intent() {
+        use ffxi_dat::main_dll::{ClientCommand, CommandTable};
+        use kuluu_render::hud::menu_navigation::MenuRoute;
+        let surface = CommandSurface::new(CommandTable::from_entries(
+            ["regionmap", "rmap"]
+                .into_iter()
+                .map(|name| ClientCommand {
+                    name: name.into(),
+                    id: 42,
+                    flags: 0,
+                })
+                .collect(),
+        ));
+        let mut registry = SlashCommandRegistry::default();
+        registry
+            .register("Region Info", REGION_INFO_COMMANDS)
+            .unwrap();
+        for word in ["regionmap", "rmap"] {
+            let outcome = parse_slash_with(
+                &format!("/{word}"),
+                &registry,
+                &surface,
+                &[],
+                origin(),
+                None,
+                None,
+                None,
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts::default(),
+            );
+            assert!(matches!(
+                outcome,
+                SlashOutcome::OpenProviderDirect {
+                    route: MenuRoute::RegionInfo,
+                    page: kuluu_render::hud::conquest_map::CONQUEST_PAGE
+                }
+            ));
+        }
     }
 
     #[test]

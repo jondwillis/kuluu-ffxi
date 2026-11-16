@@ -428,6 +428,11 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
                     == Some(super::menu_navigation::MenuRoute::HelpDesk)
             {
                 super::help_desk::ROOT_HELP.into()
+            } else if !dynamic.root_entry_disabled_at(cursor)
+                && dynamic.root_provider_route(cursor)
+                    == Some(super::menu_navigation::MenuRoute::RegionInfo)
+            {
+                super::conquest_map::ROOT_HELP.into()
             } else {
                 root_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string()
             }

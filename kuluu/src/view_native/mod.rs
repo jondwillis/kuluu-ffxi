@@ -10,6 +10,7 @@ mod camera_trace;
 pub mod collision_bvh;
 pub mod client_options;
 pub mod command_feedback;
+pub mod conquest;
 pub mod command_surface;
 pub mod cutscene_motion_done;
 pub mod debug_heights;

@@ -982,6 +982,10 @@ pub(crate) fn build_subpacket_clistatus(sync: u16) -> Vec<u8> {
     buf
 }
 
+pub(crate) fn build_subpacket_conquest(sync: u16) -> [u8; 4] {
+    build_subpacket_header(ffxi_proto::map::c2s::CONQUEST, 1, sync)
+}
+
 // c2s 0x10F / 0x115 GP_CLI_COMMAND_CURRENCIES_1 / _2: header only
 // (vendor/server/src/map/packets/c2s/0x10f_currencies_1.h, 0x115_currencies_2.h).
 pub(crate) fn build_subpacket_currencies(sync: u16, page: u8) -> Vec<u8> {

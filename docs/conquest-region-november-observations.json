@@ -269,5 +269,17 @@
     "private_verifier_sha256": "fbb4600b6f4c31a1b8786703b5666790ec9c4c71caa72064ee8dc2971db3a88c",
     "private_result_sha256": "fa82582286683b845bc183eef3b5d3b8bd543da6659f8e6409843011a45b2a19",
     "limits": "Graph fraction inputs, unavailable actor behavior, other tally values and localization remain unqualified."
+  },
+  "kuluu_view": {
+    "scope": "Readings of the stored current-pin baseline frames at 1280 by 720, used as Kuluu's view specification (kuluu-next-zdd.23.6). They are single-fixture readings, not general rules.",
+    "open": "From Port San d Oria the map opens with the cursor on the San d Oria marker at about (503, 363), 0.39 of the width and half the height. From West Ronfaure it opens on the Ronfaure marker.",
+    "scale": "The observer reported scale 5.75: one map unit covers 5.75 screen pixels at 720 lines, so the 512-unit map is larger than the window and scrolls.",
+    "cursor": "A hand pointer stands left of the cursor point. Away from every marker a hollow orange square marks the point. A held keypad direction moves the cursor about 2.61 map units per 34.2 ms callback.",
+    "pan": "After a downward move the cursor stood at about y 431, 0.6 of the height, while the map scrolled. No horizontal scroll occurred with the cursor at 0.66 of the width. Other band edges and scroll bounds are unobserved.",
+    "markers": "Nation-controlled markers are square emblems: red San d Oria, blue Bastok, yellow Windurst. City labels are purple. Locality dots and names appear only for the selected region.",
+    "label_sides": "The installed marker tables carry a side value for each label. Value 1 places the label below the marker, 2 left, 3 right and other values above. Frames agree: San d Oria above, Ronfaure right, W.Ronfaure left, E.Ronfaure right, K.Ranperre Tomb below.",
+    "panels": "Away from markers: Balance of Power with ranked nations, top right. On a region: Regional Control, Next tally in, Regional Influence. In the player's own region the influence section shows four nation bars; elsewhere it showed The beastmen are dominant. for influence byte 0x40 and three Minimal rows for byte 0. On a city no panel appeared. A Conquest Points box with the value stands above the party panel.",
+    "help": "City and nation regions: This region is currently under the control of <nation>. Beastmen region: This region is under the control of the beastmen. Uncontrolled region: This region is not under any country's control. Away from markers the help line is empty.",
+    "limits": "Bar fractions, other influence byte values, the Jeuno help line, the panel side rule with the cursor in the right half, and arrow-key movement are not observed. Kuluu shows empty bar tracks and accepts arrow keys as its own addition."
   }
 }

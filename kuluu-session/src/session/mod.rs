@@ -2210,6 +2210,31 @@ fn handle_sub_packet(
                 });
             }
         }
+        s2c::CONQUEST => {
+            if let Ok(response) = decode::ConquestResponse::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                use decode::ConquestControl as Source;
+                use kuluu_snapshot::ConquestControl as Target;
+                let controls = response.controls.map(|value| match value {
+                    Source::Neutral => Target::Neutral,
+                    Source::SanDOria => Target::SanDOria,
+                    Source::Bastok => Target::Bastok,
+                    Source::Windurst => Target::Windurst,
+                    Source::Beastmen => Target::Beastmen,
+                    Source::Unknown(raw) => Target::Unknown(raw),
+                });
+                let _ = event_tx.send(AgentEvent::ConquestUpdated {
+                    data: kuluu_snapshot::ConquestData {
+                        ranks: response.ranks,
+                        controls,
+                        influence: response.influence,
+                        points: response.points,
+                        tally_days: response.tally_days,
+                    },
+                });
+            }
+        }
         s2c::CURRENCIES_1 | s2c::CURRENCIES_2 => {
             let page = if sub.opcode == s2c::CURRENCIES_2 {
                 2
@@ -4746,6 +4771,16 @@ async fn keepalive_loop(
                             });
                         } else if left {
                             let _ = event_tx.send(AgentEvent::TradeLeft);
+                        }
+                    }
+                    Some(AgentCommand::RequestConquest) => {
+                        let payload = build_subpacket_conquest(sub_seq);
+                        sub_seq = sub_seq.wrapping_add(1);
+                        if let Err(error) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(%error, "conquest request send failed");
                         }
                     }
                     Some(AgentCommand::RequestCurrencies { page }) => {
