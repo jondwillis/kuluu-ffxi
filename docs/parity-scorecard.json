@@ -12606,12 +12606,11 @@
   {
    "family": "targeting",
    "scenario": "F2-F6 select party members in list order",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.1",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/f2-crop.png",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/f2-crop.png; artifacts/n2df1/sheet.png; artifacts/n2df1/sheet3.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "With the other member as leader, reference F2 targets that member; Kuluu F2 targets self (roster index). F3 with no third member: nothing in both."
+   "reason": "Kuluu 5274a038 against the stored reference frames: with the other member as leader, F1 targets self, F2 the other member and F3 nothing, with the arrow only on the row. Kuluu also follows the drawn rows as leader and in a three-member party (F4 nothing); the reference was not run with three members."
   },
   {
    "family": "targeting",
