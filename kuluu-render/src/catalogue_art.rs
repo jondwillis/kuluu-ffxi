@@ -46,6 +46,13 @@ const SOURCES: [(u32, &str); 5] = [
     ),
 ];
 
+// November appends catalogue records while preserving the consumed frames and textures.
+// See docs/catalogue-menu-owned-lists.md for the bounded resource comparison.
+const SOURCE_REVISIONS: [(u32, &str); 1] = [(
+    39542,
+    "e488c2ca6eb41547534faa56ac92ade7b3f7083e68d36aeda383debf7994bb57",
+)];
+
 // Qualified body skin identities; the selected theme remains explicit input.
 const SKINS: [(u32, &str); 8] = [
     (
@@ -1366,17 +1373,20 @@ fn catalogue_ui_dats(root: &DatRoot) -> Vec<(u32, Vec<u8>)> {
 }
 
 fn qualify(file: u32, dats: &[(u32, Vec<u8>)]) -> Result<(), CatalogueArtError> {
-    let expected = SOURCES
-        .iter()
-        .find(|(id, _)| *id == file)
-        .ok_or(CatalogueArtError::UnqualifiedDependency(file))?
-        .1;
+    if !SOURCES.iter().any(|(id, _)| *id == file) {
+        return Err(CatalogueArtError::UnqualifiedDependency(file));
+    }
     let bytes = &dats
         .iter()
         .find(|(id, _)| *id == file)
         .ok_or(CatalogueArtError::MissingResource(file))?
         .1;
-    if ffxi_dat::resource_sha256(bytes) != expected {
+    let digest = ffxi_dat::resource_sha256(bytes);
+    if !SOURCES
+        .iter()
+        .chain(&SOURCE_REVISIONS)
+        .any(|(id, expected)| *id == file && digest == *expected)
+    {
         return Err(CatalogueArtError::UnqualifiedResource(file));
     }
     Ok(())
@@ -2312,8 +2322,10 @@ fn refresh(
             CatalogueBodyStyle::Standard,
             CatalogueBodyStyle::Highlighted,
         ] {
-            if (matches!(body, CatalogueBody::QuickCommands | CatalogueBody::CastingTime)
-                && style != CatalogueBodyStyle::Standard)
+            if (matches!(
+                body,
+                CatalogueBody::QuickCommands | CatalogueBody::CastingTime
+            ) && style != CatalogueBodyStyle::Standard)
                 || (matches!(
                     body,
                     CatalogueBody::ChatModes
@@ -5612,7 +5624,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October art and metadata"]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified catalogue art and metadata"]
     fn canonical_catalogue_surfaces_and_known_icons_are_complete() {
         let root = Arc::new(
             DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))

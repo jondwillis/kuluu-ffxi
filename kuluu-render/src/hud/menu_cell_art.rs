@@ -79,8 +79,8 @@ pub(crate) enum MenuCellCursor {
     Side,
 }
 
-/// Whether the pointer sprites exist. A window draws its own focus mark on
-/// cells without art until they do.
+/// Whether both pointer kinds have sprites. A window keeps its fallback
+/// focus mark until both kinds are available.
 #[derive(Resource, Default)]
 pub(crate) struct MenuPointerReady(pub bool);
 
@@ -154,7 +154,12 @@ pub(crate) fn tint(quads: &mut [UiElementQuad], by: Color) {
 /// Multiplies each sRGB channel of `color` by `by`, keeping its alpha.
 pub(crate) fn tinted(color: Color, by: Color) -> Color {
     let (c, by) = (color.to_srgba(), by.to_srgba());
-    Color::srgba(c.red * by.red, c.green * by.green, c.blue * by.blue, c.alpha)
+    Color::srgba(
+        c.red * by.red,
+        c.green * by.green,
+        c.blue * by.blue,
+        c.alpha,
+    )
 }
 
 fn load_menu_cell_art(
@@ -251,7 +256,7 @@ fn apply_menu_cell_focus(
 #[allow(clippy::too_many_arguments)]
 fn update_menu_pointer(
     mut commands: Commands,
-    time: Res<Time>,
+    time: Option<Res<Time>>,
     atlas: Option<ResMut<UiElementAtlas>>,
     dat_root: Option<Res<UiElementDatRoot>>,
     images: Option<ResMut<Assets<Image>>>,
@@ -262,30 +267,32 @@ fn update_menu_pointer(
     mut pointers: Query<(Entity, &MenuPointer, &ChildOf, &mut Visibility)>,
     mut frames: Query<(&MenuPointerFrame, &mut Visibility), Without<MenuPointer>>,
 ) {
-    let target = anchors.iter().find_map(|(anchor, parent)| {
-        match cells.get(parent.parent()).ok()? {
-            MenuCellCursor::Hidden => None,
-            MenuCellCursor::Framed => Some((anchor, false)),
-            MenuCellCursor::Side => Some((anchor, true)),
-        }
-    });
-    if ready.0 != !pointers.is_empty() {
-        ready.0 = !pointers.is_empty();
+    let target =
+        anchors
+            .iter()
+            .find_map(|(anchor, parent)| match cells.get(parent.parent()).ok()? {
+                MenuCellCursor::Hidden => None,
+                MenuCellCursor::Framed => Some((anchor, false)),
+                MenuCellCursor::Side => Some((anchor, true)),
+            });
+    let mut present = [false; 2];
+    for (_, pointer, _, _) in &pointers {
+        present[usize::from(pointer.side)] = true;
     }
-    // A pointer goes with its anchor when a window rebuilds its cells, so
-    // a missing kind spawns again when a cell asks for it.
-    let missing = |side: bool| !pointers.iter().any(|(_, kind, _, _)| kind.side == side);
-    if target.is_some_and(|(_, side)| missing(side)) {
-        let (Some((anchor, _)), Some(mut atlas), Some(dat_root), Some(mut images)) =
-            (target, atlas, dat_root, images)
-        else {
-            return;
-        };
-        if dat_root.0.is_none() {
-            return;
-        }
+    let complete = present.into_iter().all(|kind| kind);
+    if ready.0 != complete {
+        ready.0 = complete;
+    }
+    // Pointer children disappear with temporary menu cells. Recreate each
+    // missing kind on demand, preserving the survivor.
+    if let (Some((anchor, _)), Some(mut atlas), Some(dat_root), Some(mut images)) = (
+        target.filter(|_| !complete),
+        atlas,
+        dat_root.filter(|root| root.0.is_some()),
+        images,
+    ) {
         for (list, side) in [(POINTER_FRAMED, false), (POINTER_SIDE, true)] {
-            if !missing(side) {
+            if present[usize::from(side)] {
                 continue;
             }
             let groups: Option<Vec<_>> = (0..POINTER_FRAMES)
@@ -323,7 +330,6 @@ fn update_menu_pointer(
                     }
                 });
         }
-        return;
     }
     for (pointer, kind, parent, mut visibility) in &mut pointers {
         let want = match target {
@@ -339,7 +345,9 @@ fn update_menu_pointer(
             *visibility = want;
         }
     }
-    let step = (time.elapsed_secs() / POINTER_FRAME_SECS) as usize % POINTER_FRAMES;
+    let step = time.as_deref().map_or(0, |time| {
+        (time.elapsed_secs() / POINTER_FRAME_SECS) as usize % POINTER_FRAMES
+    });
     for (frame, mut visibility) in &mut frames {
         let want = if frame.0 == step {
             Visibility::Inherited
@@ -357,11 +365,156 @@ mod tests {
     use super::*;
 
     #[test]
+    fn real_dat_pointer_recovers_after_its_temporary_owner_is_despawned() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<UiElementAtlas>()
+            .init_resource::<MenuPointerReady>()
+            .insert_resource(UiElementDatRoot(Some(std::sync::Arc::new(root))))
+            .add_systems(Update, update_menu_pointer);
+        let framed_cell = app.world_mut().spawn(MenuCellCursor::Framed).id();
+        let framed_anchor = app
+            .world_mut()
+            .spawn((MenuPointerAnchor, ChildOf(framed_cell)))
+            .id();
+        let temporary = app.world_mut().spawn_empty().id();
+        let side_cell = app
+            .world_mut()
+            .spawn((MenuCellCursor::Hidden, ChildOf(temporary)))
+            .id();
+        let side_anchor = app
+            .world_mut()
+            .spawn((MenuPointerAnchor, ChildOf(side_cell)))
+            .id();
+        app.update();
+        app.update();
+        let (framed, old_side) = {
+            let world = app.world_mut();
+            let pointers: Vec<_> = world
+                .query::<(Entity, &MenuPointer)>()
+                .iter(world)
+                .map(|(entity, kind)| (entity, kind.side))
+                .collect();
+            assert_eq!(pointers.len(), 2);
+            (
+                pointers.iter().find(|(_, side)| !side).unwrap().0,
+                pointers.iter().find(|(_, side)| *side).unwrap().0,
+            )
+        };
+        assert_eq!(
+            app.world().get::<ChildOf>(framed).unwrap().parent(),
+            framed_anchor
+        );
+        *app.world_mut()
+            .get_mut::<MenuCellCursor>(framed_cell)
+            .unwrap() = MenuCellCursor::Hidden;
+        *app.world_mut()
+            .get_mut::<MenuCellCursor>(side_cell)
+            .unwrap() = MenuCellCursor::Side;
+        app.update();
+        assert_eq!(
+            app.world().get::<ChildOf>(old_side).unwrap().parent(),
+            side_anchor
+        );
+        app.world_mut().despawn(temporary);
+        assert!(app.world().get_entity(old_side).is_err());
+        assert!(app.world().get::<MenuPointer>(framed).is_some());
+
+        let fresh_cell = app.world_mut().spawn(MenuCellCursor::Side).id();
+        let fresh_anchor = app
+            .world_mut()
+            .spawn((MenuPointerAnchor, ChildOf(fresh_cell)))
+            .id();
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        assert!(world.resource::<MenuPointerReady>().0);
+        let pointers: Vec<_> = world
+            .query::<(Entity, &MenuPointer, &Visibility)>()
+            .iter(world)
+            .map(|(entity, kind, visibility)| (entity, kind.side, *visibility))
+            .collect();
+        assert_eq!(pointers.len(), 2);
+        assert_eq!(pointers.iter().filter(|(_, side, _)| !side).count(), 1);
+        assert_eq!(pointers.iter().filter(|(_, side, _)| *side).count(), 1);
+        assert_eq!(
+            pointers.iter().find(|(_, side, _)| !side).unwrap().0,
+            framed
+        );
+        let visible: Vec<_> = pointers
+            .iter()
+            .filter(|(_, _, visibility)| *visibility == Visibility::Inherited)
+            .collect();
+        assert_eq!(visible.len(), 1);
+        let (recovered, side, _) = *visible[0];
+        assert!(side);
+        assert_ne!(recovered, old_side);
+        assert_eq!(
+            world.get::<ChildOf>(recovered).unwrap().parent(),
+            fresh_anchor
+        );
+        let step = (world.resource::<Time>().elapsed_secs() / POINTER_FRAME_SECS) as usize
+            % POINTER_FRAMES;
+        let visible_frames: Vec<_> = world
+            .query::<(&MenuPointerFrame, &Visibility, &ChildOf)>()
+            .iter(world)
+            .filter(|(_, visibility, parent)| {
+                **visibility == Visibility::Inherited && parent.parent() == recovered
+            })
+            .map(|(frame, _, _)| frame.0)
+            .collect();
+        assert_eq!(visible_frames, [step]);
+    }
+
+    #[test]
+    fn unavailable_recovery_art_keeps_existing_pointer_usable_without_false_readiness() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(MenuPointerReady(true))
+            .add_systems(Update, update_menu_pointer);
+        let cell = app.world_mut().spawn(MenuCellCursor::Side).id();
+        let anchor = app
+            .world_mut()
+            .spawn((MenuPointerAnchor, ChildOf(cell)))
+            .id();
+        let framed = app
+            .world_mut()
+            .spawn((
+                MenuPointer { side: false },
+                Visibility::Inherited,
+                ChildOf(anchor),
+            ))
+            .id();
+        app.update();
+        assert!(!app.world().resource::<MenuPointerReady>().0);
+        assert_eq!(
+            app.world().get::<Visibility>(framed),
+            Some(&Visibility::Hidden)
+        );
+        *app.world_mut().get_mut::<MenuCellCursor>(cell).unwrap() = MenuCellCursor::Framed;
+        app.update();
+        assert_eq!(
+            app.world().get::<Visibility>(framed),
+            Some(&Visibility::Inherited)
+        );
+        let world = app.world_mut();
+        assert_eq!(world.query::<&MenuPointer>().iter(world).count(), 1);
+        assert!(!world.resource::<MenuPointerReady>().0);
+    }
+
+    #[test]
     fn a_variant_shows_only_in_its_own_focus_state() {
         let mut app = App::new();
         app.add_systems(Update, apply_menu_cell_focus);
         let cell = app.world_mut().spawn(MenuCellFocus(false)).id();
-        let layer = app.world_mut().spawn((MenuCellArt::Slot, ChildOf(cell))).id();
+        let layer = app
+            .world_mut()
+            .spawn((MenuCellArt::Slot, ChildOf(cell)))
+            .id();
         let resting = app
             .world_mut()
             .spawn((
@@ -380,13 +533,25 @@ mod tests {
             .id();
 
         app.update();
-        assert_eq!(app.world().get::<Visibility>(resting), Some(&Visibility::Inherited));
-        assert_eq!(app.world().get::<Visibility>(focused), Some(&Visibility::Hidden));
+        assert_eq!(
+            app.world().get::<Visibility>(resting),
+            Some(&Visibility::Inherited)
+        );
+        assert_eq!(
+            app.world().get::<Visibility>(focused),
+            Some(&Visibility::Hidden)
+        );
 
         app.world_mut().get_mut::<MenuCellFocus>(cell).unwrap().0 = true;
         app.update();
-        assert_eq!(app.world().get::<Visibility>(resting), Some(&Visibility::Hidden));
-        assert_eq!(app.world().get::<Visibility>(focused), Some(&Visibility::Inherited));
+        assert_eq!(
+            app.world().get::<Visibility>(resting),
+            Some(&Visibility::Hidden)
+        );
+        assert_eq!(
+            app.world().get::<Visibility>(focused),
+            Some(&Visibility::Inherited)
+        );
     }
 
     /// Gated on a retail install (self-skips): a cell's art loads in both
@@ -441,7 +606,11 @@ mod tests {
         let (gil, gil_anchor) = cell(MenuCellCursor::Hidden);
         let mut pointer = |side: bool| {
             let pointer = world
-                .spawn((MenuPointer { side }, Visibility::Hidden, ChildOf(slot_anchor)))
+                .spawn((
+                    MenuPointer { side },
+                    Visibility::Hidden,
+                    ChildOf(slot_anchor),
+                ))
                 .id();
             let frames: Vec<_> = (0..POINTER_FRAMES)
                 .map(|i| {
@@ -471,7 +640,10 @@ mod tests {
         app.update();
         assert_eq!(vis(&app, framed), Visibility::Hidden);
         assert_eq!(vis(&app, side), Visibility::Inherited);
-        assert_eq!(app.world().get::<ChildOf>(side).unwrap().parent(), gil_anchor);
+        assert_eq!(
+            app.world().get::<ChildOf>(side).unwrap().parent(),
+            gil_anchor
+        );
 
         *app.world_mut().get_mut::<MenuCellCursor>(gil).unwrap() = MenuCellCursor::Hidden;
         app.update();

@@ -4,7 +4,9 @@ use crate::hud::item_dat_root::ItemDatRoot;
 use crate::hud::menu_navigation::MenuNavigationSet;
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
-pub use ffxi_dat::catalogue_text::{CatalogueCategoryHelp, CatalogueHeaderLiteral, WorldCommandsHelp};
+pub use ffxi_dat::catalogue_text::{
+    CatalogueCategoryHelp, CatalogueHeaderLiteral, WorldCommandsHelp,
+};
 use ffxi_dat::catalogue_text::{CatalogueTextLookupError, OriginalCatalogueTextResources};
 use ffxi_dat::DatRoot;
 use std::sync::Arc;
@@ -320,7 +322,7 @@ mod tests {
         input_unchanged(&app);
     }
     #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October catalogue and command text assets"]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified catalogue and command text assets"]
     fn canonical_text_is_ready_before_providers_and_independent_from_the_command_pair() {
         #[derive(Resource, Default)]
         struct Seen(bool);
