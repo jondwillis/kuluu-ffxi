@@ -401,12 +401,14 @@ pub mod bar {
     /// The reference "white" HP value is a light gray.
     pub const VALUE_WHITE: Color = Color::srgb(224.0 / 255.0, 224.0 / 255.0, 224.0 / 255.0);
 
-    /// HP value color by HP percent, as the reference steps it.
+    /// HP value color by HP percent, as the reference steps it: white from
+    /// 75, yellow from 50, orange from 25, red below. Observed on a party
+    /// member at exactly 75, 50 and 25 percent.
     pub fn hp_value_color(pct: u8) -> Color {
         match pct {
-            76..=u8::MAX => VALUE_WHITE,
-            51..=75 => Color::srgb(230.0 / 255.0, 220.0 / 255.0, 120.0 / 255.0),
-            26..=50 => Color::srgb(230.0 / 255.0, 176.0 / 255.0, 121.0 / 255.0),
+            75..=u8::MAX => VALUE_WHITE,
+            50..=74 => Color::srgb(230.0 / 255.0, 220.0 / 255.0, 120.0 / 255.0),
+            25..=49 => Color::srgb(230.0 / 255.0, 176.0 / 255.0, 121.0 / 255.0),
             _ => Color::srgb(238.0 / 255.0, 126.0 / 255.0, 127.0 / 255.0),
         }
     }
@@ -566,13 +568,13 @@ mod tests {
     #[test]
     fn hp_value_color_steps_at_the_reference_thresholds() {
         assert_eq!(bar::hp_value_color(100), bar::VALUE_WHITE);
-        assert_eq!(bar::hp_value_color(76), bar::VALUE_WHITE);
-        assert_ne!(bar::hp_value_color(75), bar::VALUE_WHITE);
-        assert_eq!(bar::hp_value_color(51), bar::hp_value_color(75));
-        assert_ne!(bar::hp_value_color(50), bar::hp_value_color(51));
-        assert_eq!(bar::hp_value_color(26), bar::hp_value_color(50));
-        assert_ne!(bar::hp_value_color(25), bar::hp_value_color(26));
-        assert_eq!(bar::hp_value_color(0), bar::hp_value_color(25));
+        assert_eq!(bar::hp_value_color(75), bar::VALUE_WHITE);
+        assert_ne!(bar::hp_value_color(74), bar::VALUE_WHITE);
+        assert_eq!(bar::hp_value_color(50), bar::hp_value_color(74));
+        assert_ne!(bar::hp_value_color(49), bar::hp_value_color(50));
+        assert_eq!(bar::hp_value_color(25), bar::hp_value_color(49));
+        assert_ne!(bar::hp_value_color(24), bar::hp_value_color(25));
+        assert_eq!(bar::hp_value_color(0), bar::hp_value_color(24));
     }
 
     #[derive(Component)]
