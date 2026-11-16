@@ -37,6 +37,13 @@
    "game": "30261102_0",
    "reference_app_sha256": "ab6b8cd72409654cbfebe09b56b33e5d71aba051e37e1c03c12e5f5eb0e007df",
    "host_changes": "Null audio sink and sound logging; see g4 and w18 evidence notes."
+  },
+  "november-virtual-gamepad": {
+   "reference_commit": "128034859f2465bf0c1cd0873df624cb9d85e738",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_app_sha256": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+   "host_changes": "Virtual gamepad adapter with explicit bundled controller seed; see typed-input-gamepad-paired-observations.json."
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3).",
@@ -3938,21 +3945,24 @@
    "scenario": "Gardening chooser",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey"
+   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey",
+   "identity": "october"
   },
   {
    "family": "mog-house",
    "scenario": "Layout mode and menu",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey"
+   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey",
+   "identity": "october"
   },
   {
    "family": "mog-house",
    "scenario": "Open Mog and Close Mog toggle",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey"
+   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey",
+   "identity": "october"
   },
   {
    "family": "mog-house",
@@ -4173,14 +4183,16 @@
    "scenario": "Status sidebar while the menu is open",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey"
+   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey",
+   "identity": "october"
   },
   {
    "family": "status",
    "scenario": "Escape from a Status page returns to the Status list",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey"
+   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey",
+   "identity": "october"
   },
   {
    "family": "status",
@@ -4463,7 +4475,8 @@
    "scenario": "Commands cursor memory across close, reopen and page change",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey"
+   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey",
+   "identity": "october"
   },
   {
    "family": "slash-commands",
@@ -4585,7 +4598,8 @@
    "scenario": "Left on an expanded action-menu submenu goes back one level",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trial reference-v85 and native-v216 (kuluu-next-zdd.32.27 close record, commit 24053c4); not re-run by the survey"
+   "evidence": "Implementer paired trial reference-v85 and native-v216 (kuluu-next-zdd.32.27 close record, commit 24053c4); not re-run by the survey",
+   "identity": "october"
   },
   {
    "family": "menus-level-2",
@@ -12282,6 +12296,7 @@
    "status": "matched",
    "bead": "kuluu-next-g7j8.8",
    "evidence": "docs/typed-input-gamepad-paired-observations.json (axis_cases left_x/left_y +-0.65); docs/reference-input-pad-consumption.json; not re-run by g7",
+   "identity": "november-virtual-gamepad",
    "reason": "Scored from the implement session paired Nat11/Nat12 record (Beads lg9.13 closure; reference patched host d18fd7a2 with explicit padsin000 seed, Kuluu synthetic pad): all four left-stick directions moved the actor in both clients. Direction and speed were compared only coarsely; the seed is not a retail default (g7j8.8)."
   },
   {
@@ -12290,6 +12305,7 @@
    "status": "matched",
    "bead": "kuluu-next-g7j8.8",
    "evidence": "docs/typed-input-gamepad-paired-observations.json (axis_cases right_x/right_y +-0.65); not re-run by g7",
+   "identity": "november-virtual-gamepad",
    "reason": "Scored from the implement session record: all four right-stick directions changed the view while the actor position stayed fixed in both clients. Axis inversion/direction not compared (lg9.5)."
   },
   {
@@ -12298,6 +12314,7 @@
    "status": "matched",
    "bead": "kuluu-next-g7j8.8",
    "evidence": "docs/typed-input-gamepad-paired-observations.json (button_cases west, south, east, dpad_*); not re-run by g7",
+   "identity": "november-virtual-gamepad",
    "reason": "Scored from the implement session record: West opens the menu, D-pad up/down moves between rows and left/right switches pages, South opens Status, East returns, with the same outcomes in both clients under the documented controller seed. Remaining button differences (north, start, shoulders, triggers) are in the existing row Gamepad mapping and confirm/cancel swap."
   },
   {
