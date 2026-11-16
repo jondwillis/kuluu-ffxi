@@ -189,7 +189,7 @@ pub(super) fn spawn_slots(
             // The pointer hangs from the label's left edge.
             row.spawn((MenuCellCursor::Hidden, label_cell(), focus_fill(false)))
                 .with_children(|cell| {
-                    menu_cell_art::spawn_pointer_anchor(cell);
+                    menu_cell_art::spawn_list_pointer_anchor(cell);
                     // The reference outlines its labels, which keeps them
                     // readable over a bright scene.
                     style::spawn_outlined(

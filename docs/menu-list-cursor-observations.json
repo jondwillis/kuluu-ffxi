@@ -1,0 +1,29 @@
+{
+  "scenario": "Magic category list, White Magic focused, Port San d'Oria",
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "ffxi_main_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline",
+    "viewport": [
+      1280,
+      720
+    ],
+    "fps": 30,
+    "effective_settings_match": true,
+    "texture_and_dat_overrides": "empty",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "fonts": "Original client fonts; baseline profile.",
+    "addons": "Only the built-in control addon loaded; a passive sampler captured pointer state.",
+    "overlays": "No additional overlay was enabled by the baseline profile.",
+    "local_reference_changes": "none"
+  },
+  "observation": {
+    "focus": "One side pointer follows the focused category. Retained categories do not own the pointer.",
+    "appearance": "A small diamond precedes an outlined, right-pointing wedge. Light moves within the wedge while the diamond changes emphasis.",
+    "timing": "One stable pointer object exposed six art identities in cyclic order. Each identity lasted two present callbacks in 120 consecutive samples. Median transition interval was 68.38 ms in this run.",
+    "phase_capture": "Sixteen same-present captures show distinct light regions in the wedge. The callback state and captured draw can differ by an unmeasured phase offset.",
+    "limits": "The capture does not establish opening phase, reset behavior, cadence at other frame rates, or a universal wall-clock period. It does not establish exact phase-to-pixel identity."
+  },
+  "comparison": "Compare focus, relative placement, shape, and visible animation at matching viewport and UI scale. Owned scalable geometry may differ in detail."
+}

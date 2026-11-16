@@ -90,6 +90,26 @@ pub(crate) struct MenuPointerReady(pub bool);
 struct MenuPointerAnchor;
 
 #[derive(Component)]
+struct ListMenuPointerAnchor;
+
+#[derive(Component)]
+struct OwnedListMenuPointer;
+
+#[derive(Component)]
+struct OwnedCursorPhase(usize);
+
+#[derive(Component)]
+struct OwnedCursorDiamond;
+
+/// Selects the shared menu list side pointer art.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MenuListCursorArt {
+    #[default]
+    Owned,
+    ClientDat,
+}
+
+#[derive(Component)]
 struct MenuPointer {
     side: bool,
 }
@@ -113,15 +133,20 @@ pub(crate) struct MenuCellArtPlugin;
 
 impl Plugin for MenuCellArtPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<MenuPointerReady>().add_systems(
-            Update,
-            (
-                load_menu_cell_art,
-                apply_menu_cell_focus,
-                update_menu_pointer,
-            )
-                .chain(),
-        );
+        app.init_resource::<MenuPointerReady>()
+            .init_resource::<MenuListCursorArt>()
+            .add_systems(
+                Update,
+                (
+                    load_menu_cell_art,
+                    apply_menu_cell_focus,
+                    update_menu_pointer,
+                    update_owned_list_pointer,
+                    animate_owned_list_pointer,
+                )
+                    .chain()
+                    .after(super::menu_list::MenuListSet),
+            );
     }
 }
 
@@ -133,6 +158,11 @@ pub(crate) fn spawn_art_layer(cell: &mut ChildSpawnerCommands, art: MenuCellArt)
 /// Spawns a pointer anchor in a cell that has a 1 px border and no art.
 pub(crate) fn spawn_pointer_anchor(cell: &mut ChildSpawnerCommands) {
     cell.spawn((MenuPointerAnchor, outer_origin()));
+}
+
+/// Spawns an anchor for a shared menu list side pointer.
+pub(crate) fn spawn_list_pointer_anchor(cell: &mut ChildSpawnerCommands) {
+    cell.spawn((MenuPointerAnchor, ListMenuPointerAnchor, outer_origin()));
 }
 
 fn outer_origin() -> Node {
@@ -263,18 +293,15 @@ fn update_menu_pointer(
     mut additive: Option<ResMut<Assets<UiAdditiveMaterial>>>,
     mut ready: ResMut<MenuPointerReady>,
     cells: Query<&MenuCellCursor>,
-    anchors: Query<(Entity, &ChildOf), With<MenuPointerAnchor>>,
+    anchors: Query<(Entity, &ChildOf, Has<ListMenuPointerAnchor>), With<MenuPointerAnchor>>,
+    art: Option<Res<MenuListCursorArt>>,
     mut pointers: Query<(Entity, &MenuPointer, &ChildOf, &mut Visibility)>,
     mut frames: Query<(&MenuPointerFrame, &mut Visibility), Without<MenuPointer>>,
 ) {
-    let target =
-        anchors
-            .iter()
-            .find_map(|(anchor, parent)| match cells.get(parent.parent()).ok()? {
-                MenuCellCursor::Hidden => None,
-                MenuCellCursor::Framed => Some((anchor, false)),
-                MenuCellCursor::Side => Some((anchor, true)),
-            });
+    let target = selected_pointer_anchor(&cells, &anchors).and_then(|(anchor, side, list)| {
+        (!(side && list && art.as_deref() != Some(&MenuListCursorArt::ClientDat)))
+            .then_some((anchor, side))
+    });
     let mut present = [false; 2];
     for (_, pointer, _, _) in &pointers {
         present[usize::from(pointer.side)] = true;
@@ -360,9 +387,327 @@ fn update_menu_pointer(
     }
 }
 
+fn selected_pointer_anchor(
+    cells: &Query<&MenuCellCursor>,
+    anchors: &Query<(Entity, &ChildOf, Has<ListMenuPointerAnchor>), With<MenuPointerAnchor>>,
+) -> Option<(Entity, bool, bool)> {
+    anchors.iter().find_map(
+        |(anchor, parent, list)| match cells.get(parent.parent()).ok()? {
+            MenuCellCursor::Hidden => None,
+            MenuCellCursor::Framed => Some((anchor, false, list)),
+            MenuCellCursor::Side => Some((anchor, true, list)),
+        },
+    )
+}
+
+fn update_owned_list_pointer(
+    mut commands: Commands,
+    art: Res<MenuListCursorArt>,
+    cells: Query<&MenuCellCursor>,
+    anchors: Query<(Entity, &ChildOf, Has<ListMenuPointerAnchor>), With<MenuPointerAnchor>>,
+    mut pointers: Query<(Entity, &ChildOf, &mut Visibility), With<OwnedListMenuPointer>>,
+) {
+    use crate::hud::style::{theme, Length};
+    let target = selected_pointer_anchor(&cells, &anchors).and_then(|(anchor, side, list)| {
+        (*art == MenuListCursorArt::Owned && side && list).then_some(anchor)
+    });
+    if pointers.is_empty() {
+        if let Some(anchor) = target {
+            commands
+                .spawn((
+                    OwnedListMenuPointer,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: Length::points(-26.0).val(),
+                        top: Length::points(2.0).val(),
+                        width: Length::points(24.0).val(),
+                        height: Length::points(14.0).val(),
+                        ..default()
+                    },
+                    GlobalZIndex(crate::hud::item_ui::WINDOW_Z + 1),
+                    Visibility::Inherited,
+                    ChildOf(anchor),
+                ))
+                .with_children(|pointer| {
+                    let diamond = |size, left, top| Node {
+                        position_type: PositionType::Absolute,
+                        left: Length::points(left).val(),
+                        top: Length::points(top).val(),
+                        width: Length::points(size).val(),
+                        height: Length::points(size).val(),
+                        ..default()
+                    };
+                    let rotation =
+                        || UiTransform::from_rotation(Rot2::radians(std::f32::consts::FRAC_PI_4));
+                    pointer.spawn((
+                        diamond(6.0, 2.0, 4.0),
+                        BackgroundColor(theme::TEXT),
+                        rotation(),
+                    ));
+                    pointer.spawn((
+                        diamond(4.0, 3.0, 5.0),
+                        BackgroundColor(theme::FRAME_BG.with_alpha(1.0)),
+                        rotation(),
+                    ));
+                    pointer.spawn((
+                        OwnedCursorDiamond,
+                        diamond(4.0, 3.0, 5.0),
+                        BackgroundColor(theme::TEXT),
+                        rotation(),
+                    ));
+                    let wedge_node = || Node {
+                        position_type: PositionType::Absolute,
+                        width: Val::ZERO,
+                        height: Val::ZERO,
+                        border: UiRect {
+                            left: Length::points(14.0).val(),
+                            right: Val::ZERO,
+                            top: Length::points(7.0).val(),
+                            bottom: Length::points(7.0).val(),
+                        },
+                        ..default()
+                    };
+                    let wedge_color = |left| BorderColor {
+                        left,
+                        right: Color::NONE,
+                        top: Color::NONE,
+                        bottom: Color::NONE,
+                    };
+                    pointer
+                        .spawn(Node {
+                            position_type: PositionType::Absolute,
+                            left: Length::points(10.0).val(),
+                            top: Val::ZERO,
+                            ..default()
+                        })
+                        .with_children(|wedge| {
+                            wedge.spawn((wedge_node(), wedge_color(theme::TEXT.with_alpha(0.7))));
+                            let inner = || Node {
+                                left: Length::points(1.5).val(),
+                                top: Length::points(2.0).val(),
+                                border: UiRect {
+                                    left: Length::points(10.5).val(),
+                                    right: Val::ZERO,
+                                    top: Length::points(5.0).val(),
+                                    bottom: Length::points(5.0).val(),
+                                },
+                                ..wedge_node()
+                            };
+                            wedge.spawn((inner(), wedge_color(theme::FRAME_BG.with_alpha(1.0))));
+                            wedge.spawn((inner(), wedge_color(theme::CURSOR.with_alpha(0.35))));
+                            for (phase, top, height) in [
+                                (0, 6.0, 1.0),
+                                (1, 4.0, 5.0),
+                                (2, 2.0, 9.0),
+                                (3, 0.0, 14.0),
+                                (4, 0.0, 0.0),
+                                (5, 0.0, 7.0),
+                            ] {
+                                wedge
+                                    .spawn((
+                                        OwnedCursorPhase(phase),
+                                        Node {
+                                            position_type: PositionType::Absolute,
+                                            top: Length::points(top).val(),
+                                            width: Length::points(14.0).val(),
+                                            height: Length::points(height).val(),
+                                            overflow: Overflow::clip(),
+                                            ..default()
+                                        },
+                                        Visibility::Hidden,
+                                    ))
+                                    .with_children(|clip| {
+                                        clip.spawn((
+                                            Node {
+                                                top: Length::points(-top).val(),
+                                                ..wedge_node()
+                                            },
+                                            wedge_color(theme::TEXT.with_alpha(0.9)),
+                                        ));
+                                    });
+                            }
+                        });
+                });
+        }
+        return;
+    }
+    for (pointer, parent, mut visibility) in &mut pointers {
+        if let Some(anchor) = target {
+            if parent.parent() != anchor {
+                commands.entity(pointer).insert(ChildOf(anchor));
+            }
+            *visibility = Visibility::Inherited;
+        } else {
+            *visibility = Visibility::Hidden;
+        }
+    }
+}
+
+fn animate_owned_list_pointer(
+    time: Option<Res<Time>>,
+    mut phases: Query<(&OwnedCursorPhase, &mut Visibility)>,
+    mut diamonds: Query<&mut BackgroundColor, With<OwnedCursorDiamond>>,
+) {
+    use crate::hud::style::theme;
+    let step = time.as_deref().map_or(0, |time| {
+        (time.elapsed_secs() / POINTER_FRAME_SECS) as usize % POINTER_FRAMES
+    });
+    for (phase, mut visibility) in &mut phases {
+        *visibility = if phase.0 == step {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+    }
+    let alpha = [0.25, 0.5, 0.75, 1.0, 0.0, 0.35][step];
+    for mut diamond in &mut diamonds {
+        diamond.0 = theme::TEXT.with_alpha(alpha);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn owned_list_cursor_tracks_focus_and_recovers_after_despawn() {
+        let mut app = App::new();
+        app.init_resource::<MenuListCursorArt>().add_systems(
+            Update,
+            (update_owned_list_pointer, animate_owned_list_pointer).chain(),
+        );
+        let cell = app.world_mut().spawn(MenuCellCursor::Side).id();
+        let anchor = app
+            .world_mut()
+            .spawn((MenuPointerAnchor, ListMenuPointerAnchor, ChildOf(cell)))
+            .id();
+        app.update();
+        let pointer = app
+            .world_mut()
+            .query_filtered::<Entity, With<OwnedListMenuPointer>>()
+            .single(app.world())
+            .unwrap();
+        assert_eq!(
+            app.world().get::<ChildOf>(pointer).unwrap().parent(),
+            anchor
+        );
+        *app.world_mut().get_mut::<MenuCellCursor>(cell).unwrap() = MenuCellCursor::Hidden;
+        app.update();
+        assert_eq!(
+            app.world().get::<Visibility>(pointer),
+            Some(&Visibility::Hidden)
+        );
+        *app.world_mut().resource_mut::<MenuListCursorArt>() = MenuListCursorArt::ClientDat;
+        *app.world_mut().get_mut::<MenuCellCursor>(cell).unwrap() = MenuCellCursor::Side;
+        app.update();
+        assert_eq!(
+            app.world().get::<Visibility>(pointer),
+            Some(&Visibility::Hidden)
+        );
+        *app.world_mut().resource_mut::<MenuListCursorArt>() = MenuListCursorArt::Owned;
+        app.world_mut().despawn(cell);
+        let next = app.world_mut().spawn(MenuCellCursor::Side).id();
+        let next_anchor = app
+            .world_mut()
+            .spawn((MenuPointerAnchor, ListMenuPointerAnchor, ChildOf(next)))
+            .id();
+        app.update();
+        let replacement = app
+            .world_mut()
+            .query_filtered::<Entity, With<OwnedListMenuPointer>>()
+            .single(app.world())
+            .unwrap();
+        assert_ne!(pointer, replacement);
+        assert_eq!(
+            app.world().get::<ChildOf>(replacement).unwrap().parent(),
+            next_anchor
+        );
+    }
+
+    #[test]
+    fn owned_list_cursor_changes_appearance_over_time() {
+        let mut app = App::new();
+        app.init_resource::<MenuListCursorArt>()
+            .init_resource::<Time>()
+            .add_systems(
+                Update,
+                (update_owned_list_pointer, animate_owned_list_pointer).chain(),
+            );
+        let cell = app.world_mut().spawn(MenuCellCursor::Side).id();
+        app.world_mut()
+            .spawn((MenuPointerAnchor, ListMenuPointerAnchor, ChildOf(cell)));
+        app.update();
+        app.update();
+        let visible_phase = |world: &mut World| {
+            world
+                .query::<(&OwnedCursorPhase, &Visibility)>()
+                .iter(world)
+                .find_map(|(phase, visibility)| {
+                    (*visibility == Visibility::Inherited).then_some(phase.0)
+                })
+        };
+        let first = visible_phase(app.world_mut());
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_millis(200));
+        app.update();
+        let next = visible_phase(app.world_mut());
+        assert!(first.is_some() && next.is_some());
+        assert_ne!(first, next);
+    }
+
+    #[test]
+    fn list_cursor_art_selection_has_one_visible_owner() {
+        let mut app = App::new();
+        app.init_resource::<MenuListCursorArt>()
+            .init_resource::<MenuPointerReady>()
+            .add_systems(
+                Update,
+                (
+                    update_menu_pointer,
+                    update_owned_list_pointer,
+                    animate_owned_list_pointer,
+                )
+                    .chain(),
+            );
+        let cell = app.world_mut().spawn(MenuCellCursor::Side).id();
+        let anchor = app
+            .world_mut()
+            .spawn((MenuPointerAnchor, ListMenuPointerAnchor, ChildOf(cell)))
+            .id();
+        let dat = app
+            .world_mut()
+            .spawn((
+                MenuPointer { side: true },
+                Visibility::Inherited,
+                ChildOf(anchor),
+            ))
+            .id();
+        app.update();
+        let owned = app
+            .world_mut()
+            .query_filtered::<Entity, With<OwnedListMenuPointer>>()
+            .single(app.world())
+            .unwrap();
+        assert_eq!(
+            app.world().get::<Visibility>(dat),
+            Some(&Visibility::Hidden)
+        );
+        assert_eq!(
+            app.world().get::<Visibility>(owned),
+            Some(&Visibility::Inherited)
+        );
+        *app.world_mut().resource_mut::<MenuListCursorArt>() = MenuListCursorArt::ClientDat;
+        app.update();
+        assert_eq!(
+            app.world().get::<Visibility>(dat),
+            Some(&Visibility::Inherited)
+        );
+        assert_eq!(
+            app.world().get::<Visibility>(owned),
+            Some(&Visibility::Hidden)
+        );
+    }
 
     #[test]
     fn real_dat_pointer_recovers_after_its_temporary_owner_is_despawned() {

@@ -45,6 +45,7 @@ pub mod layout;
 pub mod list_view;
 mod exchange_panes;
 mod menu_cell_art;
+pub use menu_cell_art::MenuListCursorArt;
 mod menu_list;
 #[cfg(feature = "enhanced-shutdown-counter")]
 pub mod logout_countdown;
