@@ -4,7 +4,7 @@ use crate::event_bus::EventSender;
 use crate::state::{AgentEvent, SessionState, Stage};
 use kuluu_snapshot::{
     ChatItemMetadata, ChatLinkshellItem, ChatLinkshellReference, ChatLinkshellSource,
-    ChatSourceValue, SelfChatSources,
+    ChatSourceValue, HeldLinkshellItem, HeldLinkshellItems, SelfChatSources,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -45,6 +45,7 @@ pub enum ChatReceiptUpdate {
 pub struct ChatReceiptState {
     floor: u64,
     items: BTreeMap<(u8, u8), ChatSourceValue<ChatLinkshellItem>>,
+    held_revision: u64,
     // Only admitted fresh initialization qualifies untouched records as known zero.
     table_initialized: bool,
 }
@@ -196,6 +197,20 @@ fn initialized_source(epoch: u64) -> SelfChatSources {
 }
 
 impl SessionState {
+    pub(crate) fn held_linkshell_items(&self) -> Option<HeldLinkshellItems> {
+        let source = self.self_chat_sources.as_ref()?;
+        if !self.chat_receipts.table_initialized {
+            return None;
+        }
+        Some(HeldLinkshellItems {
+            self_id: source.self_id,
+            zone_generation: source.zone_generation,
+            epoch: source.epoch,
+            revision: self.chat_receipts.held_revision,
+            items: held_items(&self.chat_receipts.items),
+        })
+    }
+
     fn clear_chat_sources(&mut self) -> bool {
         let Some(source) = self.self_chat_sources.take() else {
             return false;
@@ -283,6 +298,7 @@ impl SessionState {
             source.self_id = self_id;
             source.zone_generation = self.zone_generation;
             self.chat_receipts.items = items.iter().cloned().collect();
+            self.chat_receipts.held_revision = 0;
             self.chat_receipts.table_initialized = true;
             self.self_chat_sources = Some(source);
             return true;
@@ -296,13 +312,57 @@ impl SessionState {
         {
             return false;
         }
-        apply_current(
+        let key = match update {
+            ChatReceiptUpdate::FullItem {
+                container, index, ..
+            }
+            | ChatReceiptUpdate::BaseItem {
+                container, index, ..
+            }
+            | ChatReceiptUpdate::ItemRemoved { container, index } => Some((*container, *index)),
+            _ => None,
+        };
+        let before = key.and_then(|key| held_item(&self.chat_receipts.items, key).cloned());
+        let changed = apply_current(
             source,
             &mut self.chat_receipts.items,
             self.chat_receipts.table_initialized,
             update,
-        )
+        );
+        let held_changed =
+            before != key.and_then(|key| held_item(&self.chat_receipts.items, key).cloned());
+        if held_changed {
+            self.chat_receipts.held_revision = self
+                .chat_receipts
+                .held_revision
+                .checked_add(1)
+                .expect("held linkshell receipt revision exhausted");
+        }
+        changed || held_changed
     }
+}
+
+fn held_item(
+    items: &BTreeMap<(u8, u8), ChatSourceValue<ChatLinkshellItem>>,
+    key: (u8, u8),
+) -> Option<&ChatSourceValue<ChatLinkshellItem>> {
+    items
+        .get(&key)
+        .filter(|item| (512..=515).contains(&item.value.item_number))
+}
+
+fn held_items(
+    items: &BTreeMap<(u8, u8), ChatSourceValue<ChatLinkshellItem>>,
+) -> Vec<HeldLinkshellItem> {
+    items
+        .iter()
+        .filter(|(_, item)| (512..=515).contains(&item.value.item_number))
+        .map(|(&(container, index), item)| HeldLinkshellItem {
+            container,
+            index,
+            item: item.clone(),
+        })
+        .collect()
 }
 
 fn apply_current(
@@ -459,6 +519,65 @@ mod tests {
             item_number: number,
             extdata,
         }
+    }
+
+    #[test]
+    fn held_shell_projection_tracks_unequipped_receipts_and_scope() {
+        let mut state = state();
+        initialize(&mut state, 4);
+        let original_chat = state.self_chat_sources.clone();
+        assert!(state.apply_event(&event(4, item(3, 513))));
+        assert_eq!(state.self_chat_sources, original_chat);
+        let snapshot = crate::wire_translate::state_to_snapshot(&state);
+        let held = snapshot.held_linkshell_items.unwrap();
+        assert_eq!(held.revision, 1);
+        assert_eq!((held.items[0].container, held.items[0].index), (0, 3));
+        assert_eq!(held.items[0].item.value.item_number, 513);
+        assert!(matches!(
+            held.items[0].item.value.metadata,
+            ChatItemMetadata::Received(_)
+        ));
+
+        let mut restored = state.clone();
+        restored.chat_receipts = ChatReceiptState::default();
+        assert!(restored.held_linkshell_items().is_none());
+
+        assert!(!state.apply_event(&event(
+            4,
+            ChatReceiptUpdate::BaseItem {
+                container: 0,
+                index: 3,
+                item_number: 513,
+            }
+        )));
+        assert!(!state.apply_event(&event(3, item(4, 512))));
+        assert!(state.apply_event(&event(
+            4,
+            ChatReceiptUpdate::BaseItem {
+                container: 0,
+                index: 3,
+                item_number: 514,
+            }
+        )));
+        let replaced = state.held_linkshell_items().unwrap();
+        assert_eq!(replaced.revision, 2);
+        assert_eq!(
+            replaced.items[0].item.value.metadata,
+            ChatItemMetadata::ClearedZero
+        );
+        assert!(state.apply_event(&event(
+            4,
+            ChatReceiptUpdate::ItemRemoved {
+                container: 0,
+                index: 3,
+            }
+        )));
+        assert!(state.held_linkshell_items().unwrap().items.is_empty());
+        state.apply_event(&AgentEvent::Disconnected {
+            reason: "done".into(),
+        });
+        assert!(state.held_linkshell_items().is_none());
+        assert!(!state.apply_event(&event(4, item(3, 513))));
     }
     #[test]
     fn initialized_empty_is_explicit_and_snapshot_replay_preserves_origins_and_account() {

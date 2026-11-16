@@ -153,7 +153,8 @@ pub use self_chat::*;
 //      DialogState.query_serial counts the selections an event script opened.
 // v77: SceneSnapshot.entity_masters - the master of each pet or charmed monster (s2c 0x067).
 // v78: Preserve separate and initialized NPC appearance forms.
-pub const PROTOCOL_VERSION: u32 = 78;
+// v79: Publish scoped Linkshell item receipts for inventory consumers.
+pub const PROTOCOL_VERSION: u32 = 79;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1287,6 +1288,9 @@ pub struct SceneSnapshot {
     /// Explicit fresh local initialization and subsequent self chat getter receipts; omission is unknown.
     #[serde(default)]
     pub self_chat_sources: Option<SelfChatSources>,
+
+    #[serde(default)]
+    pub held_linkshell_items: Option<HeldLinkshellItems>,
 
     /// Missing source remains unknown; initialized markers and complete receipts retain distinct meanings.
     #[serde(default)]
@@ -2812,6 +2816,7 @@ mod tests {
             received_clistatus_jobs: None,
             ability_recasts_received: false,
             self_chat_sources: None,
+            held_linkshell_items: None,
             self_blue_magic_sources: None,
             received_miscdata_job_operands: None,
             spell_recasts: None,
@@ -3109,7 +3114,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 78;
+        const VERSION: u32 = 79;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3566,6 +3571,7 @@ mod tests {
             "received_clistatus_jobs",
             "ability_recasts_received",
             "self_chat_sources",
+            "held_linkshell_items",
             "self_blue_magic_sources",
             "received_miscdata_job_operands",
         ];
@@ -3722,7 +3728,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these
