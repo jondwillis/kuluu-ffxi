@@ -4738,7 +4738,7 @@
    "status": "different",
    "bead": "kuluu-next-6vlq",
    "evidence": "docs/typed-input-reference-smoke-observations.json; docs/typed-input-kuluu-observations.json",
-   "reason_class": "undecided",
+   "reason_class": "needs-fix",
    "reason": "The reference strip opened and closed on repeat; Kuluu showed no such change. Identify its original or host provider before choosing baseline behavior.",
    "identity": "november"
   },
