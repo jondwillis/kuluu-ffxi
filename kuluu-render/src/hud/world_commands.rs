@@ -257,11 +257,16 @@ pub fn command_rows(context: &CommandsContext) -> Vec<CommandRow> {
         .map(row)
         .to_vec(),
     };
-    // The reference shows Treasure after Items with an enemy targeted while
-    // the pool holds items. Other targets are not observed; they take the
-    // same place so that the pool stays reachable.
+    // While the pool holds items the reference lists Treasure after Items,
+    // and after Trade when Trade follows Items: "Items, Treasure, Check" on
+    // an enemy and "Items, Trade, Treasure, Check" on a party member. The
+    // untargeted list is not observed; Treasure is last there, after Items,
+    // so that the pool stays reachable.
     if context.treasure {
-        if let Some(at) = rows.iter().position(|row| row.command == C::Items) {
+        let after = rows
+            .iter()
+            .rposition(|row| matches!(row.command, C::Items | C::Trade));
+        if let Some(at) = after {
             rows.insert(at + 1, row(C::Treasure));
         }
     }
@@ -602,7 +607,7 @@ mod tests {
     }
 
     #[test]
-    fn a_full_treasure_pool_adds_its_row_after_items() {
+    fn a_full_treasure_pool_adds_its_row_after_items_and_trade() {
         use CommandsTargetKind as Kind;
         use WorldCommand as C;
         let mut on_mob = context(Kind::Mob);
@@ -619,9 +624,21 @@ mod tests {
                 C::Check
             ]
         );
+        let base = [C::Chat, C::Magic, C::Abilities, C::Trust, C::Items];
+        for kind in [Kind::SelfPc, Kind::Pc] {
+            let mut on_member = context(kind);
+            on_member.treasure = true;
+            assert_eq!(
+                commands_of(&on_member),
+                [base.as_slice(), &[C::Trade, C::Treasure, C::Check]].concat()
+            );
+        }
         let mut untargeted = context(Kind::None);
         untargeted.treasure = true;
-        assert_eq!(commands_of(&untargeted).last(), Some(&C::Treasure));
+        assert_eq!(
+            commands_of(&untargeted),
+            [base.as_slice(), &[C::Treasure]].concat()
+        );
     }
 
     #[test]

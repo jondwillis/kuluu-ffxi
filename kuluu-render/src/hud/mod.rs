@@ -71,6 +71,7 @@ pub mod stair_debug;
 pub mod currencies;
 pub mod party_frame;
 pub mod party_menu;
+pub mod pool_marker;
 pub mod self_fishing;
 pub mod shop;
 pub mod stack_count;
@@ -85,6 +86,7 @@ pub mod trade;
 #[cfg(feature = "enhanced-treasure-list")]
 pub mod treasure_pool;
 pub mod treasure_roll;
+pub mod treasure_window;
 pub mod typography;
 pub mod vana_clock;
 pub mod view_house;
@@ -320,6 +322,7 @@ impl Plugin for HudPlugin {
             list_view::ListCursorPlugin,
             item_grid::StackCountArtPlugin,
             treasure_roll::TreasureRollPlugin,
+            treasure_window::TreasureWindowPlugin,
         ));
         // The menu toggles this preference with or without the indicator plugin.
         app.init_resource::<network_status::NetStatusVisible>();

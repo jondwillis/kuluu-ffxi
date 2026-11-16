@@ -614,8 +614,11 @@ fn root_help_title(label: &str) -> &str {
 
 /// The bar keeps the list's title while the per-item submenu is up (retail:
 /// `Items | Use an item.`), even though the submenu pane itself says "Item".
+/// The Cast Lot / Pass submenu likewise keeps "Treasure Pool".
 fn help_bar_title(kind: MenuKind) -> &'static str {
-    if matches!(
+    if matches!(kind, MenuKind::TreasureAction { .. }) {
+        menu::menu_title(MenuKind::TreasurePool)
+    } else if matches!(
         kind,
         MenuKind::Equipment
             | MenuKind::EquipSlot(_)
@@ -1494,6 +1497,22 @@ mod tests {
                 .display,
             Display::None
         );
+    }
+
+    #[test]
+    fn the_treasure_decision_keeps_the_pool_title_in_the_bar() {
+        let decision = MenuKind::TreasureAction {
+            slot: 0,
+            item_no: 4096,
+        };
+        assert_eq!(help_bar_title(decision), "Treasure Pool");
+        assert_eq!(help_bar_title(MenuKind::TreasurePool), "Treasure Pool");
+        let item = MenuKind::ItemAction {
+            container: 0,
+            index: 1,
+            item_no: 4096,
+        };
+        assert_eq!(help_bar_title(item), "Items");
     }
 
     #[test]
