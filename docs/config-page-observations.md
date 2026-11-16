@@ -27,6 +27,8 @@ index below was matched to the text the reference showed.
 - Between two choice rows the cursor keeps its option column, clamped to the
   last option of a shorter row. From a slider row it lands on a choice row's
   first option, even where the second option is applied.
+- Enter on the Gamepad row opens nothing. The reference port's Gamepad page
+  replaces FFXiPadConfig.exe and is not original in-game UI.
 - Escape on a field row closes the page and returns to the same category row.
 - Each page remembers its cursor, also after other pages were opened.
 - The first open of a page in a session puts the cursor on the first field's
@@ -227,7 +229,6 @@ editor with no change. Escape from the list returns to the submenu.
   character.
 - Whether changing Auto-target on the page sends the server flag that
   `/autotarget` sends.
-- The Gamepad row, which opened nothing in the trial.
 - Whether a Config field and the slash command for the same switch, such as
   Timer Display and `/statustimers`, share one state.
 - The Background Aspect Ratio value text at other levels.

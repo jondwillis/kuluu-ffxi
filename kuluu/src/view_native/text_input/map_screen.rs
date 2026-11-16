@@ -148,8 +148,7 @@ pub(super) fn handle_map_key(
                 return None;
             }
             if let Some(dir) = page_dir(bindings, key) {
-                map_state.cursor =
-                    page_cursor(map_state.cursor, targets.len(), dir, PANEL_ROWS);
+                map_state.cursor = page_cursor(map_state.cursor, targets.len(), dir, PANEL_ROWS);
                 return None;
             }
             if bindings.matches_logical(Action::NavConfirm, key) {

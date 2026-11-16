@@ -40,13 +40,13 @@ impl Drop for Permit {
 impl CaptureProvenance {
     fn admit(&self) -> Option<(u64, Permit)> {
         self.pending
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |pending| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |pending| {
                 (pending < MAX_PENDING).then_some(pending + 1)
             })
             .ok()?;
         let permit = Permit(self.pending.clone());
         let id = NEXT_ID
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |id| id.checked_add(1))
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |id| id.checked_add(1))
             .ok()?;
         Some((id, permit))
     }

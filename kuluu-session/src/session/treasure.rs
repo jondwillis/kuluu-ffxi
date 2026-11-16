@@ -35,7 +35,8 @@ impl TitleText {
     /// the title, so an install with other entry numbers prints no line.
     fn open(root: &ffxi_dat::DatRoot) -> Option<Self> {
         use ffxi_dat::xistring::{format_text, XiStringTable, FORMAT_TEXT_FILE_ID};
-        let format = XiStringTable::open(root, FORMAT_TEXT_FILE_ID)?.text(format_text::TITLE_LINE)?;
+        let format =
+            XiStringTable::open(root, FORMAT_TEXT_FILE_ID)?.text(format_text::TITLE_LINE)?;
         let names = ffxi_dat::menu_text::MenuTextTable::open_from_root(
             root,
             ffxi_dat::menu_text::TITLE_NAME_FILE_ID,
@@ -621,7 +622,11 @@ mod tests {
         assert_eq!(s.own_lot, None);
         // A pass after a lot replaces that member's earlier decision.
         record_decision(&mut s, "Ally", &action(false, 0), "Self");
-        let decisions: Vec<_> = s.decisions.iter().map(|d| (d.name.as_str(), d.lot)).collect();
+        let decisions: Vec<_> = s
+            .decisions
+            .iter()
+            .map(|d| (d.name.as_str(), d.lot))
+            .collect();
         assert_eq!(decisions, [("Ally", None), ("Self", None)]);
     }
 

@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.38.2",
+  "related_beads": [
+    "kuluu-next-7m8.9.18.3",
+    "kuluu-next-2z6w.9.3"
+  ],
+  "reason_class": "needs-fix",
+  "scope": "November capped shared clock, read-only baseline publication sampling, and selected original particle integrator domains. Paired item fidelity remains open.",
+  "authority": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "reference_source": "128034859f2465bf0c1cd0873df624cb9d85e738",
+    "reference_binary_sha256": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+    "local_changes": "Host virtual pad patch above the pin; no pad, seed or pointer used. Source clean throughout trial.",
+    "method": "Direct identified original binary instructions; metadata supplies navigation only. Runtime uses bounded signature-bound read-only xi.memory reads.",
+    "regions": [
+      {
+        "purpose": "whole_original_element_dispatcher",
+        "size": 14011,
+        "sha256": "bc73cf8b7cf1c67ffdd0ce60761050e852dc1f08853faa4ce8d7219db6848e2a"
+      },
+      {
+        "purpose": "logical_effect_delta_accessor",
+        "size": 7,
+        "sha256": "87daed461d6b06c0bbe98e53f72d881b54d4e74c8ed9994ff1ba799997efc510"
+      },
+      {
+        "purpose": "pacer_owner",
+        "size": 5355,
+        "sha256": "4f5f111402e8ba1d95d2d5bd3ac64c95f1eb387987ada86cccfde429cbc46288"
+      },
+      {
+        "purpose": "timer_base",
+        "size": 20,
+        "sha256": "304a1b1b98082a5411046bbeb242052517138656f985fede33a773a02ff247e6"
+      },
+      {
+        "purpose": "timer_constructor",
+        "size": 45,
+        "sha256": "5d39f9e7bc819bd40639f14b0cf67b70b0f226b115d591af56d8e56e8de74c19"
+      },
+      {
+        "purpose": "timer_reset",
+        "size": 42,
+        "sha256": "53260465bfe2f4a3539bec9c84fe9956cf40fc70e1c442146ecc05e929b6ce48"
+      },
+      {
+        "purpose": "timer_rate",
+        "size": 59,
+        "sha256": "f14f9ce278e1c2342653f6d235882d9f5cd3fae4cf07e3c65d37f2be984577d5"
+      },
+      {
+        "purpose": "delta",
+        "size": 33,
+        "sha256": "39811e956cf03837f13b056ff4093f197958cd7874fe98c9c5d237766a552efc"
+      },
+      {
+        "purpose": "factory",
+        "size": 43,
+        "sha256": "618566419f8bbef7a4298e7e7c8f71e33b514ccccef8475cb8d8a755b1eea8a1"
+      }
+    ],
+    "host_source_provenance_sha256": "1a81274d43d98075a4169328c12127050f75d3f72730e43bee61101c846bdde8"
+  },
+  "baseline": {
+    "profile": "baseline",
+    "launcher": "scripts/run-reference.py current main, no controller seed option",
+    "manifest": "artifacts/ranged-dd85/clock-provider-dd85/trial/launch-manifest.json",
+    "effective_settings": "Fixed established gfx_fx_get allowlist matched every baseline value. Matching C signature/export verified in selected source and executable.",
+    "private_settings_unchanged": true,
+    "font_textures_overlays": "Empty texture/DAT overrides, replacement packs disabled, no automatic addons; existing host UI/font/control provenance recorded in launch manifest.",
+    "window": [
+      1280,
+      720
+    ],
+    "divisor": "Actual original divisor read2 throughout; this is not inferred from requested Graphics FPS.",
+    "scenario": "Unchanged character7/account1004 in zone4, main menu open/closed, character-only !zone100, normal shutdown. No items, jobs, permissions or server clock mutations."
+  },
+  "shared_domain": {
+    "provider": "The independently reidentified actor sampling and actor weight-retirement consumers call the same original getter as the effect clock updater. One process clock object and four-slot ring supply these consumers.",
+    "consumer_limits": "Shared acquisition does not prove interchangeable consumer semantics. Fixed one-key motion gates remain separate. Actor movement/animation changes require their own acceptance.",
+    "architecture": "Use one shared clock history. Reject independently composed actor and effect capped histories. Preserve explicit provider selection and typed logical/raw inputs."
+  },
+  "startup": {
+    "static": "Process image initializes four ring samples and index to zero. Clock constructor sets publication1, diagnostic-1, divisor2, counter0, budget0 and fractional carry0.",
+    "live": "Earliest live sample already has pacer counter1996 and in-zone status2. Initial observer installation failed before recording because an unavailable JSON module was requested. A local encoder repaired the host observer without rebuilding.",
+    "limit": "First startup publication and first four ring fills were not observed live. Static zero initialization is qualified separately."
+  },
+  "time_sources": {
+    "host": "timeGetTime returns low32 of integer rt_monotonic_ns()/1000000. xi.clock returns double rt_monotonic_ns()/1e9. Both use CLOCK_MONOTONIC through the same host function.",
+    "distinctions": "Epoch is unspecified, not Unix time. Reads occur at different instants. Millisecond truncation and uint32 wrap differ from floating seconds; do not equate individual timestamps.",
+    "timer": "The installed millisecond timer uses unsigned32 subtraction of current minus excluded minus last reset. Zero elapsed is replaced with1 for the stored1000/elapsed rate.",
+    "reset": "A separate current timestamp read accumulates unsigned elapsed minus excluded, stores last reset, then clears auxiliary start and excluded time.",
+    "effect_raw": "The effect updater maintains its own raw milliseconds/seconds. Its rollover branch substitutes16ms when current is below previous. This differs from the timer unsigned-wrap rule.",
+    "pause_fields": "Two original timer methods record an auxiliary timestamp and add current-minus-auxiliary to excluded time. Their actual pause/menu dispatch is not qualified by this trial."
+  },
+  "pacing_sequence": {
+    "finite_path": [
+      "Read timer multiplier and timer rate; derive a raw logical-unit pacing sample.",
+      "If below the actual divisor, sleep1ms and read again until ready.",
+      "Read timer rate again for integer budget plus retained fractional carry. This is a distinct measurement.",
+      "Read a new timestamp through timer reset.",
+      "Advance the four-slot ring and store the earlier ready raw pacing sample.",
+      "Sum four samples with float32 stores, multiply by one quarter, truncate toward zero, floor at divisor and cap at20.",
+      "Publish the logical delta, then increment the original pacer counter, replacing wrapped zero with1."
+    ],
+    "getter": "The shared getter returns at least1 from the publication. The effect updater separately copies that getter result into effect logical delta.",
+    "diagnostic": "The final diagnostic retains the ready raw pacing sample capped at20. It is not the ring average.",
+    "yield0": "A separate zero-millisecond-yield/recheck block exists. Its normal finite no-sleep guard contradicts the preceding comparison of the same retained values. No ordinary finite path or runtime witness reached it; do not invent a mandatory yield0 step.",
+    "ordering_limit": "Budget/reset/ring/counter order is direct original evidence. Exact indirect engine effect-dispatch order relative to resource polling remains unqualified by presentation sampling.",
+    "host_delegation": "With actual divisor2, selected host frame pacing replacement is disabled and frame getter wrapper delegates original. No FFXI_NO_FRAMEPACE or addon FPS request was used."
+  },
+  "live_observation": {
+    "files": {
+      "samples.jsonl": {
+        "rows": 8769,
+        "usable": 8769,
+        "span_seconds": 299.98449800000526,
+        "phases": {
+          "early-service": 4461,
+          "world-idle": 24,
+          "main-menu": 4284
+        },
+        "zones": {
+          "4": 8769
+        },
+        "published_delta_counts": {
+          "2": 8769
+        },
+        "divisor_counts": {
+          "2": 8769
+        },
+        "effect_getter_equality": {
+          "true": 8769
+        },
+        "timer_excluded_ms_counts": {
+          "0": 8769
+        },
+        "timer_auxiliary_counts": {
+          "0": 8769
+        },
+        "root_tuple_count": 1,
+        "pacer_counter_steps": {
+          "1": 8768
+        },
+        "callback_gap_seconds": {
+          "minimum": 0.003648000070825219,
+          "median": 0.03418700001202524,
+          "maximum": 0.07534400001168251
+        },
+        "first_pacer_counter": 1996,
+        "last_pacer_counter": 10764,
+        "stored_timer_effect_last_ms_equality": {
+          "true": 8726,
+          "false": 43
+        }
+      },
+      "samples-menu-zone.jsonl": {
+        "rows": 2030,
+        "usable": 2030,
+        "span_seconds": 69.71388599998318,
+        "phases": {
+          "early-service": 12,
+          "menu-command": 885,
+          "zone-command": 1133
+        },
+        "zones": {
+          "4": 1064,
+          "100": 966
+        },
+        "published_delta_counts": {
+          "2": 2026,
+          "4": 3,
+          "3": 1
+        },
+        "divisor_counts": {
+          "2": 2030
+        },
+        "effect_getter_equality": {
+          "true": 2030
+        },
+        "timer_excluded_ms_counts": {
+          "0": 2030
+        },
+        "timer_auxiliary_counts": {
+          "0": 2030
+        },
+        "root_tuple_count": 1,
+        "pacer_counter_steps": {
+          "1": 2029
+        },
+        "callback_gap_seconds": {
+          "minimum": 0.0016560000367462635,
+          "median": 0.03431400004774332,
+          "maximum": 0.1461350000463426
+        },
+        "first_pacer_counter": 12280,
+        "last_pacer_counter": 14309,
+        "stored_timer_effect_last_ms_equality": {
+          "true": 2010,
+          "false": 20
+        }
+      }
+    },
+    "field_alias_correction": "In these immutable raw samples, pacer.averaged_diagnostic is a legacy adapter label for the final RAW diagnostic. Interpret it as raw_diagnostic only. It does not equal the ring mean.",
+    "phase_correction": "First collector phase main-menu is only a host label: its numpadminus key was refused, so no menu opened then. Only second collector subtract input plus menu2-open-gate.png proves menu coverage.",
+    "ordinal": "observer_ordinal is a presentation-hook callback count. pacer_counter is the independently identified original counter. Each adjacent sampled pair increments pacer_counter by1. Neither label proves an engine task ordinal.",
+    "menu_zone": "The visually confirmed main menu and zone4\u2192100 preserved original clock/timer/effect roots and ring history. Published delta was2 except four larger second-collector values. Excluded and auxiliary timer fields remained0.",
+    "copy": "All10799 rows matched effect logicaldelta to the getter projection. Timer reset and effect raw timestamp differed in63 rows, so timestamp identity is not a universal requirement.",
+    "limits": "Presentation sampling observes completed publications. It does not intercept producer entry/exit. No actual game pause, background suspension, long wrap, divisor change or intentional stall was induced."
+  },
+  "particle_consumer_domains": {
+    "logical": "Position01/02, rotation04/05, scale07/08, accelerators03/06/09 and UV27/28 use the same effect logicaldelta. Original branches and opcode ordering remain required.",
+    "tracks": "Normalized rotation12..14, scale15..17 and color/alpha18..1b read progress derived from total and remaining logical lifetime. They do not receive raw wall age.",
+    "oscillation": "Oscillation29/2a/2b derives phase from logical lifetime age and scales displacement with the same logicaldelta.",
+    "damping": "Damping2c raises the authored dampening factor to the same logicaldelta.",
+    "raw_exception": "Color accelerator0c multiplies signed16 per-channel acceleration by effect RAW_SECONDS, truncates and adds low16 to each channel. A blanket logicaldelta substitution is incorrect.",
+    "setter": "Color0a/0b invoke a color setter with authored or allocation color and no delta argument.",
+    "admission": "Use typed logicaldelta and raw_seconds where supported. If the provider lacks a required domain, reject that unsupported case rather than fall back to guessed wall time.",
+    "scope": "This establishes clock domains for the identified cases, not full arithmetic fidelity or all100 dispatcher entries.",
+    "velocity_rotator": "Velocity rotator26 delegates through a math interface. Hidden clock access and interface implementation are unqualified; reject this case for scoped provider admission.",
+    "installed_items": [
+      {
+        "file_id": 4938,
+        "path": "ROM/16/66.DAT",
+        "sha256": "541544cdbbb40727dfa45b6852f15f06b4cd1690de62e48dfafd2aaec5bdf854",
+        "all_defined_generators": 15,
+        "forbidden_0b_0c_26": []
+      },
+      {
+        "file_id": 4942,
+        "path": "ROM/16/70.DAT",
+        "sha256": "5a0ad70ee4b50ba46c28c6825838b4f2e7ed79f208755c6a49cae0895e2943b6",
+        "all_defined_generators": 12,
+        "forbidden_0b_0c_26": []
+      }
+    ],
+    "installed_item_limit": "All defined item generators exclude section3 color0b/0c and velocity_rotator26. Linked actor/global resources need their own admission; no blanket graph claim."
+  },
+  "adapter": {
+    "guards": "16 original signature windows, module identity, mapped region bounds, typed/read-byte agreement, finite values, recognized timer implementation, root and region stability.15 fail-closed mock groups passed.",
+    "read_only": "No guest writes, original function calls, arbitrary native FFI or register hooks. Fixed gfx_fx_get allowlist is the separately authorized existing settings facade.",
+    "loaded_source": "Observer, descriptor and guard hashes are bound in the private evidence manifest. The second collector used a distinct file and preserved first evidence."
+  },
+  "cleanup": {
+    "owned_pid": 43501,
+    "normal_exit_code": 0,
+    "account_offline": true,
+    "all31_exact": true,
+    "before_sha256": "38e845a31fe8ddbd2c53402354dad0355f1611f31524feab1efce5c9e6b8c537",
+    "restored_sha256": "38e845a31fe8ddbd2c53402354dad0355f1611f31524feab1efce5c9e6b8c537",
+    "restoration_sha256": "da729c29ce510882268b43811a52121203ef5d053256d4093b43b4c6f3b048a0",
+    "private_user_restored": {
+      "empty": true,
+      "exact_mode": true,
+      "exact_mtime": true,
+      "shared_install_USER_untouched": true
+    },
+    "private_settings_unchanged": true,
+    "account_port_build_leases_released": true,
+    "source_clean": true,
+    "binary_sha256_after": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+    "default_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2"
+  },
+  "evidence": {
+    "root": "artifacts/ranged-dd85/clock-provider-dd85",
+    "manifest_sha256": "e757a038ccab30fd42accc0200ac9008db4ea0d3c594d51155bda5a34b9080ca",
+    "completion_proof_sha256": "10e02f20cae61430f1b6b7f586baaef55f17f784a69ed46e954572f1d1845d88",
+    "samples_sha256": "d7f9f0729ade37ed825baf6b4411c101ea84d5306b8df7b92ccd4a66056bcc01",
+    "menu_zone_samples_sha256": "2ee3ae77cc0315446ac4d255b4e006fe0e251c5c09b3722f2649d785597c42d7",
+    "integrator_private_sha256": "254f1f7ac832b17318971948b81cf20e17ae6572f84691978fc9afd4eda554ea",
+    "rendered_frames": [
+      "trial/00-world.png",
+      "trial/menu2-open-gate.png",
+      "trial/menu2-closed-gate.png",
+      "trial/zone100-gate.png",
+      "trial/final-world-gate.png"
+    ],
+    "item_domain_admission_sha256": "e5dcd1a5aefa24488f15246e62a61be2531eaaa05ad911e7bbe46cc8ac40465a",
+    "additional_private_domains_sha256": "8388c6bbf7fdf41ea093a41da8d5c3e4037e8767e599ffcf54b9a27bd2dee43a"
+  },
+  "remaining_acceptance": [
+    "Compare an explicitly selected Kuluu provider against the qualified publication sequence. Preserve one history across app lifetime and zone changes.",
+    "Collect paired successful Potion/Pie timing and visible complete tails after any provider or integrator change.",
+    "Keep first-startup live coverage, true pause, indirect resource-poll dispatch order and unsupported integrator branches explicitly open."
+  ]
+}

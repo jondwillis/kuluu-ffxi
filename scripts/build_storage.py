@@ -9,6 +9,7 @@ import math
 import os
 from pathlib import Path
 import plistlib
+import re
 import shutil
 import stat
 import subprocess
@@ -259,6 +260,45 @@ def removable(path):
     return pieces
 
 
+OBJECT = re.compile(r'(.+-[0-9a-f]{16})\..+\.([0-9a-z]+)\.rcgu\.o')
+
+
+def stale_objects(profile):
+    """Select unpacked debug objects that a later rustc invocation of the same unit replaced.
+
+    rustc 1.88 and later name these objects with a per-invocation suffix and keep every set.
+    A set newer than the unit's other outputs can belong to a failed invocation, so the set
+    before it also stays.
+    """
+    stale = []
+    size = 0
+    for directory in [profile / 'deps', *profile.glob('build/*/*/out')]:
+        if directory.is_symlink() or not directory.is_dir():
+            continue
+        units = {}
+        outputs = {}
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                if not entry.is_file(follow_symlinks=False):
+                    continue
+                info = entry.stat(follow_symlinks=False)
+                match = OBJECT.fullmatch(entry.name)
+                if match:
+                    files = units.setdefault(match[1], {}).setdefault(match[2], [])
+                    files.append((info.st_mtime, Path(entry.path), info.st_blocks * 512))
+                else:
+                    unit = re.match(r'(?:lib)?(.+-[0-9a-f]{16})(?:\.|$)', entry.name)
+                    if unit:
+                        outputs[unit[1]] = max(outputs.get(unit[1], 0), info.st_mtime)
+        for unit, invocations in units.items():
+            newest_first = sorted(invocations.values(), key=max, reverse=True)
+            keep = 2 if max(newest_first[0])[0] > outputs.get(unit, math.inf) else 1
+            for files in newest_first[keep:]:
+                stale.extend(path for _, path, _ in files)
+                size += sum(blocks for _, _, blocks in files)
+    return stale, size
+
+
 def ordered(candidates, state):
     def key(entry):
         last = read_json(receipt_path(state, entry['path']), {}).get('last_used')
@@ -313,7 +353,8 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
     inc_cap = hygiene.gib_bytes(config['incremental_cap_gib'])
     protected = protected_paths(config)
     result = {'apply': apply, 'cap_bytes': cap, 'target_bytes': target, 'min_free_bytes': min_free,
-              'profiles': [], 'skipped': list(skipped), 'removed_bytes': 0, 'planned_bytes': 0}
+              'profiles': [], 'skipped': list(skipped), 'removed_bytes': 0, 'planned_bytes': 0,
+              'stale_object_bytes': 0}
     with contextlib.ExitStack() as stack:
         if apply:
             state.mkdir(parents=True, exist_ok=True)
@@ -339,6 +380,19 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
                     raise ValueError('Profile is on a different filesystem')
                 if apply and not hygiene.local_filesystem(profile):
                     raise ValueError('Refusing network or unrecognized filesystem')
+                try:
+                    # Cargo reports these units as fresh afterward, so a build lease does not apply.
+                    with hygiene.profile_locks(profile, owner):
+                        objects, size = stale_objects(profile)
+                        if objects:
+                            entry['actions'].append({'kind': 'stale-objects', 'items': len(objects), 'bytes': size})
+                            result['stale_object_bytes'] += size
+                            if apply:
+                                for path in objects:
+                                    hygiene.contained(path, owner).unlink(missing_ok=True)
+                                result['removed_bytes'] += size
+                except hygiene.Busy:
+                    pass
                 entry['bytes'] = allocated_many([profile])
                 entry['incremental_bytes'] = allocated_many([profile / 'incremental'])
                 entries.append(entry)

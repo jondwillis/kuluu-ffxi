@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-48rn.1",
+  "reason_class": "needs-fix",
+  "scope": "November equipped NPC appearance-kind7 storage and narrow kind1 getter applicability. Runtime and full model acceptance remain open.",
+  "authority": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "method": "Direct identified original binary instructions. Metadata supplied navigation only. No generated game source was consulted.",
+    "complete_kind1_callee": {
+      "size": 1013,
+      "sha256": "41f914df5f0b22c4c96eddc8477b05d1060eabfe26d799ff01e4de036c666c6d"
+    },
+    "complete_kind7_callee": {
+      "size": 346,
+      "sha256": "6d36cfba30e3f743841667d6e3a9ee687443c94b051dbbb1a79af9b3eed2da99"
+    },
+    "reidentification": "Existing November gate hashes match. Complete callees and three external flag methods also match October normalized instruction structure."
+  },
+  "kind7_gate": {
+    "discriminator": "The low-three-bit appearance kind selects a distinct kind7 branch.",
+    "update_bit": "Equipment writes require update bit0x10. Without it, the appearance payload is not consumed.",
+    "mode_side_effect": "The branch assigns model mode8 before testing the equipment-update bit. A partial update is not a no-op for all entity state.",
+    "null_guard": "The called appearance updater returns without writes when its indexed entity pointer is absent. Earlier dispatch admission guards still apply."
+  },
+  "wire_contract": {
+    "basis": "Offsets below are relative to the selected appearance payload. The full wire packet passes this payload beginning at byte50.",
+    "consumed_bytes": 18,
+    "kind1_header": "On the ordinary non-sentinel path, payloadbyte0 is zero-extended into the first look word. Payloadbyte1 supplies race storage.",
+    "kind7_header": "Payloadbyte0 supplies race storage. The entire little-endian payloadword0 replaces the first look word.",
+    "following_words": "Payloadwords at byte2,4,6,8,10,12,14,16 replace the following eight look words for both kinds.",
+    "change_tracking": "Changed race storage ORs its model rebuild flag. Each changed look word ORs its corresponding appearance dirty bit. Unchanged comparisons preserve those masks.",
+    "signed_comparison_limit": "Race input is sign-extended during comparison against zero-extended stored race. Values at least128 need separate semantic qualification.",
+    "no_simple_swap": "Changing only the discriminator does not preserve a kind1 header interpretation. Face15/race5 becomes race15 and first look word1295.",
+    "required_fixture": "Use a separately reviewed kind7 header. Following equipment words may reuse the controlled kind1 word template as storage inputs.",
+    "header_limit": "The second kind7 header byte and the first raw look word are not established as a normal hair or face identifier. Do not guess their downstream model meaning."
+  },
+  "control_getter_contract": {
+    "source": "Selected d18 reference source128034859f2465bf0c1cd0873df624cb9d85e738; read-only xi.game entity paths.",
+    "root": "The host entity-map signature has one November match. It resolves the same entity table used by both original appearance callees.",
+    "storage": "Race, raw Look.Hair, Look.Head through Look.Ranged and ModelUpdateFlags read the exact appearance storage written by these callees.",
+    "bounds": "The host getter checks entity index bounds, mapped entity storage and field types. Validate ServerId and index for each fixture read.",
+    "meaning": "This establishes original appearance-storage readback. It does not establish parsed model processing, animation admission or rendered appearance.",
+    "actor_pointer": "ActorPointer and zero consumed dirty flags remain insufficient model-readiness evidence."
+  },
+  "kind1_external_applicability": {
+    "flag_helpers": "Three complete33-byte methods update a separate indexed flag table. They do not overwrite the appearance storage corroborated above.",
+    "optional_query": "The guarded optional query reads a scalar from an indexed global object. It does not write entity appearance.",
+    "override_branch": "A guarded optional branch can replace several gear words from a default table. Packet-to-storage equality is conditional.",
+    "runtime_scope": "The controlled kind1 trial remains applicable to its actual readbacks and inspected pixels. Do not extend it to kind7 or every configuration.",
+    "sentinel_limit": "A separate zero-third-argument and ranged-wordFFFF path normalizes that packet word, assigns mode2, copies the complete first look word and clears eight following words. It bypasses ordinary race handling."
+  },
+  "required_remaining": [
+    "Observe a full initialized kind7 packet, appearance readback and rendered actor with a qualified header.",
+    "Then observe ordinary name09, position01 and model-authorized replacement57 with actual packet receipts.",
+    "Observe first partial kind7 admission separately. Preserve earlier identity, allocation, name and lifecycle gates.",
+    "Keep existing Kuluu common-payload tests under review. They do not prove original kind7 header semantics."
+  ],
+  "evidence": {
+    "private_root": "artifacts/npc-kind7-dd85",
+    "qualification_sha256": "9d8c9dce2bcaaec36942798db102de8f1b36425f7bf5aee31433593eafbcc94c",
+    "manifest_sha256": "bdd1cca772e7299136fd1e8cd1ff03b3ee78f734e4ed9764d25f58ec8865d81d",
+    "host_getter_sources_sha256": {
+      "host/addons/game.c": "34022498d1f0440a69543c6912caf015519f0343d7c6aa6b259d9dec8fbe23e8",
+      "host/addons/game_fields.inc": "51838c326faecb2b782fa6aada3471ab6e9576171251af6f331c36719394746b",
+      "host/addons/game_lua.c": "93c543f03e395351713f884baee3b0370e1d5c8e1f21d0c6709b651abda5c10f"
+    }
+  },
+  "ownership_cleanup": {
+    "bead_owner_preserved": "implement-dd85-npclook",
+    "clients_started": false,
+    "accounts_ports_builds_or_server_clock_used": false,
+    "fixture_or_production_edits": false,
+    "reference_pin_changed": false
+  }
+}

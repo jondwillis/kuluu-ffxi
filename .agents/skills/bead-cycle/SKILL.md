@@ -76,6 +76,7 @@ Record fixture changes in Beads memories. The registry holds identities only.
 - Trial server clock: `!addtime` shifts time for every session. Lease `server-clock`, restore `!addtime 0`, and note it in Beads.
 - Build directories: build into `target/idx-$BEADS_ACTOR`, from a private worktree when the shared tree is unstable.
   Never rebuild a target directory while a client runs from it. Launch with `scripts/run-client.py --executable`.
+  `scripts/cargo.py` queues compilations in two machine-wide slots. A `build slots:` line means the build waits; do not restart it.
 - Shared working tree: stage only your own files. Never run `cargo fmt` there. Format your files with `rustfmt --edition 2021`.
 
 ### Messages between roles

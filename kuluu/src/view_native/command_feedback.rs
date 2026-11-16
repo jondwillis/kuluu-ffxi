@@ -307,9 +307,7 @@ mod tests {
     #[test]
     fn the_install_tables_word_each_indexed_message_as_observed() {
         let Some(root) = ffxi_dat::archive::open_test_install()
-            .filter(|root| {
-                ffxi_dat::menu_text::MENU_TEXT_CLIENTS.contains(&root.profile().name())
-            })
+            .filter(|root| ffxi_dat::menu_text::MENU_TEXT_CLIENTS.contains(&root.profile().name()))
         else {
             eprintln!("skipping: the test install is not a qualified build");
             return;
@@ -368,9 +366,15 @@ mod tests {
             Some("Bao Bat"),
         );
         assert_eq!(too_far.len(), 1);
-        assert!(too_far[0].1.ends_with("Bao Bat is too far away."), "{too_far:?}");
+        assert!(
+            too_far[0].1.ends_with("Bao Bat is too far away."),
+            "{too_far:?}"
+        );
         let claimed = line(MessageResource::Basic, basic_message::ALREADY_CLAIMED, None);
         let claimed: Vec<&str> = claimed.iter().map(|(_, text)| text.as_str()).collect();
-        assert_eq!(claimed, ["Cannot attack.", "Your target is already claimed."]);
+        assert_eq!(
+            claimed,
+            ["Cannot attack.", "Your target is already claimed."]
+        );
     }
 }

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-48rn.1",
+  "reason_class": "needs-fix",
+  "scope": "Narrow November Mode8 first-look resource selection. This supplements the sealed appearance-storage contract; live kind7 acceptance remains open.",
+  "authority": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "method": "Direct original PE instructions and initialized resource tables. Metadata supplied navigation only. No generated game source was consulted.",
+    "complete_resource_consumer_bytes": 4476,
+    "complete_resource_consumer_sha256": "9bb22560bfa6f20c56dbea7e7c290e8814aead69094c872d36f26264a6111a20",
+    "storage_contract": "docs/npc-kind7-equipped-storage-observations.json",
+    "storage_contract_private_commit": "0fdcba1240d9a723e185ff995ddc2dae145696d8"
+  },
+  "prerequisites": {
+    "route": "The resource consumer has an explicit Mode8 branch. Earlier actor-class and special-resource branches can bypass this route.",
+    "readback": "The selected normal character getters read separate race storage and the complete first look word from the entity.",
+    "override_limit": "The selected character getter override is zero. Other actor classes and nonzero overrides need separate qualification.",
+    "settings": "This is binary research. No live profile, rendered state or asynchronous resource completion was observed."
+  },
+  "first_word_contract": {
+    "width": "The first look value remains an unsigned 16-bit word into resource selection.",
+    "part": "The high four bits identify a part. A mismatch is normalized to the current loop slot; first-look selection uses slot 0.",
+    "index": "The low twelve bits select a model within the race-specific part table.",
+    "bounds": "The selected table contains up to six resource ranges. An index beyond their total count falls back to model index 0.",
+    "request": "An admitted index resolves within the selected range and requests that resource. Readiness controls immediate processing versus deferred work.",
+    "no_face_inference": "This branch does not extract the high header byte as an ordinary face identifier.",
+    "loop": "The Mode8 route requests the race base resource, then processes nine look words, including the first word and eight equipment words."
+  },
+  "reviewed_static_candidate": {
+    "race": 5,
+    "payload_header_bytes": [
+      5,
+      0
+    ],
+    "raw_first_look_word": 5,
+    "part0_model_count": 32,
+    "selected_part0_index": 5,
+    "initial_eight_equipment_words": [
+      18,
+      18,
+      0,
+      18,
+      18,
+      0,
+      0,
+      0
+    ],
+    "part_model_counts": [
+      32,
+      672,
+      672,
+      672,
+      672,
+      672,
+      1260,
+      1260,
+      256
+    ],
+    "all_nine_indices_within_original_bounds": true,
+    "base_resource": {
+      "file_id": 19776,
+      "volume": 1,
+      "path": "ROM/46/93.DAT",
+      "bytes": 1688832,
+      "sha256": "dffa0952e66dce219250a6bb5be7cdb345075fd6abe0031eae01b95e65869f21"
+    },
+    "first_resource": {
+      "file_id": 19789,
+      "volume": 1,
+      "path": "ROM/46/103.DAT",
+      "bytes": 40736,
+      "sha256": "24457c3a2b6758f31b5bab66fefd0070052dfa2cf7cf464bf52b3062069f542e"
+    },
+    "installed_table_sha256": {
+      "FTABLE.DAT": "81d657637e8c2492bfce8d73e263e5ba41c09a49ae91968d4c10acbdb7771f2e",
+      "VTABLE.DAT": "b671edc1084c1a726072b78cdaff4394994153d5f13f1360de21965b50ac2e5d"
+    },
+    "installed_limit": "All selected files exist and have recorded hashes. Installed table resolution is interoperability navigation, not proof of parsed or rendered model acceptance.",
+    "counterexample": "Header bytes [5,15] produce race 5 and raw word 3845. This exceeds the part0 table with 32 entries and falls back to 0, rather than selecting face 15."
+  },
+  "observable_trial_contract": {
+    "proposal": "artifacts/npc-kind7-dd85/mode8-fixture-proposal.json",
+    "proposal_sha256": "8b60b027562d1081687dd1ea79a7c75df1ff2111ed69f4cc6d12ddb8b1956407",
+    "status": "Prepared for owner review only; no resource acquisition, fixture mutation or client launch.",
+    "sequence": "Initialized 0x57, name 0x09, position 0x01, replacement 0x57 and despawn, with independent received subject packets, bound getters and fresh inspected frames.",
+    "exact_checks": "Match reviewed received bytes except server sequence. Match Race, raw first word and eight equipment words exactly.",
+    "visible_checks": "Require a complete visible subject before partial updates. Inspect retained appearance, position, replacement and disappearance independently.",
+    "ownership": "Preserve the existing NPC owner, nonce guards, sole-player route and one subject. Restore all 31 scopes exactly and private USER after normal client exit.",
+    "first_partial": "A fresh first-partial kind7 sequence remains separately unobserved and is outside this proposal."
+  },
+  "limits": [
+    "Original function reachability and table bounds establish a conditional resource-selection contract, not successful gameplay execution.",
+    "No fresh kind7 packet, model completion, visible actor or Kuluu paired comparison was observed.",
+    "Header bytes are coupled by the storage contract. Do not replace the full first word with an ordinary face byte.",
+    "Earlier actor-class branches, deferred lifetime and model cancellation require their own coverage where affected.",
+    "Initialized kind7, first-partial admission and broader NPC fidelity remain open."
+  ],
+  "evidence": {
+    "private_root": "artifacts/npc-kind7-dd85",
+    "downstream_qualification_sha256": "ac47907263a6b89b797a3a427d4f0c31f64ed8e4128c025bd82bdb95b3d6a88a",
+    "mode8_manifest_sha256": "e7e87c08130b6124992ea910826b26e68a3fa7bc950b95516c219ada179c1091",
+    "previous_storage_manifest_preserved": "bdd1cca772e7299136fd1e8cd1ff03b3ee78f734e4ed9764d25f58ec8865d81d"
+  },
+  "ownership_cleanup": {
+    "bead_owner_preserved": "implement-dd85-npclook",
+    "clients_started": false,
+    "accounts_ports_builds_or_server_clock_used": false,
+    "fixture_or_production_edits": false,
+    "reference_pin_changed": false
+  }
+}

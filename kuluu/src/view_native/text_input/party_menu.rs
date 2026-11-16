@@ -164,7 +164,10 @@ mod tests {
         assert_eq!(top(&member.app), MenuKind::Root);
 
         let mut leader = trial(true, PartyIntent::Disband);
-        assert!(matches!(leader.rx.try_recv(), Ok(AgentCommand::PartyBreakup)));
+        assert!(matches!(
+            leader.rx.try_recv(),
+            Ok(AgentCommand::PartyBreakup)
+        ));
         assert_eq!(top(&leader.app), MenuKind::Root);
     }
 

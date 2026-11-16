@@ -4,7 +4,10 @@ use super::*;
 
 #[derive(Debug, Clone, PartialEq)]
 enum MenuDispatch {
-    CommandWithToast { cmd: AgentCommand, toast: String },
+    CommandWithToast {
+        cmd: AgentCommand,
+        toast: String,
+    },
 
     /// Hands a Party row's intent to the party command owner.
     PartyRequest(kuluu_render::hud::party_menu::PartyIntent),
@@ -14,6 +17,9 @@ enum MenuDispatch {
     OpenMogHouse,
 
     KeybindUpdate(KeybindUpdate),
+
+    /// A row the reference shows that opens nothing.
+    Inert,
 
     NotImplemented(String),
 }
@@ -93,6 +99,10 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
         (MenuKind::ConfigCategories, kuluu_render::hud::menu::CONFIG_ADVANCED) => {
             MenuDispatch::OpenSubmenu(MenuKind::Config)
         }
+        // The Gamepad page is a port addition replacing FFXiPadConfig.exe
+        // (kuluu-next-g7j8.8); the in-game row opened nothing in the
+        // reference trial (docs/config-page-observations.md).
+        (MenuKind::ConfigCategories, "Gamepad") => MenuDispatch::Inert,
         (MenuKind::ConfigCategories, label) => MenuDispatch::NotImplemented(label.to_string()),
         // Macros shell (kuluu-next-awa): the lists open; book and set options
         // stay unavailable until editing and execution are specified.
@@ -189,9 +199,7 @@ pub(super) fn confirm_menu_at_cursor(
         return None;
     }
 
-    if kind == MenuKind::Root
-        && dynamic.root_entry_disabled_at(cursor)
-    {
+    if kind == MenuKind::Root && dynamic.root_entry_disabled_at(cursor) {
         return None;
     }
 
@@ -239,7 +247,11 @@ pub(super) fn confirm_menu_at_cursor(
             // zdd92 frames c000, d000: the lists open over the left panel; any
             // Status page closes (zdd9 frame 15).
             StatusEntryKind::Currencies | StatusEntryKind::Currencies2 => {
-                let page = if entry.kind == StatusEntryKind::Currencies2 { 2 } else { 1 };
+                let page = if entry.kind == StatusEntryKind::Currencies2 {
+                    2
+                } else {
+                    1
+                };
                 *status_page = kuluu_render::hud::status_panel::StatusPageOpen::None;
                 stack.push(MenuKind::Currencies { page });
             }
@@ -459,7 +471,11 @@ pub(super) fn confirm_menu_at_cursor(
             // a seen one opens its detail directly (kuluu-next-zdd.3/zdd.5,
             // artifacts/zdd-menus-20261029 frame 40, dif-root-20261030 20/26).
             if let A::KeyItem { id } = action {
-                let seen = scene_state.snapshot.key_items_seen.binary_search(&id).is_ok();
+                let seen = scene_state
+                    .snapshot
+                    .key_items_seen
+                    .binary_search(&id)
+                    .is_ok();
                 stack.push(if seen {
                     MenuKind::KeyItemDetail { id }
                 } else {
@@ -607,6 +623,7 @@ pub(super) fn confirm_menu_at_cursor(
                 Some(InputMode::World)
             }
         }
+        MenuDispatch::Inert => None,
         MenuDispatch::NotImplemented(label) => {
             push_system_chat_line(scene_state, format!("[menu] {label} — not implemented"));
             None
@@ -1329,7 +1346,6 @@ pub(super) fn handle_menu_key(
     None
 }
 
-
 /// Sends the Cast Lot or Pass request for pool `slot`, unless the slot no
 /// longer holds `item_no`. A refused lot prints its reason and sends nothing.
 fn treasure_decision(
@@ -1363,7 +1379,10 @@ fn treasure_decision(
         _ => return,
     };
     if let Err(e) = cmd_tx.try_send(cmd) {
-        push_system_chat_line(scene_state, format!("[menu] treasure dispatch dropped: {e}"));
+        push_system_chat_line(
+            scene_state,
+            format!("[menu] treasure dispatch dropped: {e}"),
+        );
     }
 }
 
@@ -1974,7 +1993,10 @@ mod menu_key_tests {
         assert!(harness._cmd_rx.try_recv().is_err(), "a move sends nothing");
 
         press(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
-        assert_eq!(harness.item_menu_focus, ItemMenuFocus::Sort(SortOptionId::Manual));
+        assert_eq!(
+            harness.item_menu_focus,
+            ItemMenuFocus::Sort(SortOptionId::Manual)
+        );
     }
 
     /// Reference frames 40-47: Enter -> Examine (cursor on Yes); Yes replaces
@@ -2000,7 +2022,10 @@ mod menu_key_tests {
         let kinds = |stack: &MenuStack| stack.levels.iter().map(|l| l.kind).collect::<Vec<_>>();
 
         assert!(press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter).is_none());
-        assert_eq!(stack.current().unwrap().kind, MenuKind::KeyItemExamine { id: 1738 });
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::KeyItemExamine { id: 1738 }
+        );
         assert_eq!(stack.current().unwrap().cursor, 0, "cursor opens on Yes");
 
         press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
@@ -2013,10 +2038,16 @@ mod menu_key_tests {
             ]
         );
         press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-        assert_eq!(stack.current().unwrap().kind, MenuKind::KeyItemDetail { id: 1738 });
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::KeyItemDetail { id: 1738 }
+        );
 
         press(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
-        assert_eq!(kinds(&stack), [MenuKind::Root, MenuKind::KeyItems { section: Some(1) }]);
+        assert_eq!(
+            kinds(&stack),
+            [MenuKind::Root, MenuKind::KeyItems { section: Some(1) }]
+        );
         assert_eq!(stack.current().unwrap().cursor, 1, "list cursor kept");
 
         press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
@@ -2028,7 +2059,10 @@ mod menu_key_tests {
             "No returns"
         );
         assert_eq!(stack.current().unwrap().cursor, 1);
-        assert!(harness._cmd_rx.try_recv().is_err(), "the router sends nothing");
+        assert!(
+            harness._cmd_rx.try_recv().is_err(),
+            "the router sends nothing"
+        );
         assert!(harness.scene_state.local_toasts.is_empty(), "no chat echo");
 
         harness.scene_state.snapshot.key_items_seen = vec![1738];
@@ -2049,17 +2083,51 @@ mod menu_key_tests {
         let mut world = marker_world();
         let mut stack = MenuStack::root();
         stack.current_mut().unwrap().cursor = 6;
-        harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
-        assert_eq!(stack.current().unwrap().kind, MenuKind::Party(PartyRole::Solo));
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::Party(PartyRole::Solo)
+        );
         assert_eq!(stack.current().unwrap().cursor, 0, "opens on Seek Party");
         for _ in 0..PartyRole::Solo.rows().len() {
-            harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
-            assert_eq!(stack.current().unwrap().kind, MenuKind::Party(PartyRole::Solo), "rows stay inert");
-            harness.key(&Key::ArrowDown, KeyCode::ArrowDown, &mut stack, world.resource_mut::<MapMarkers>());
+            harness.key(
+                &Key::Enter,
+                KeyCode::Enter,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
+            assert_eq!(
+                stack.current().unwrap().kind,
+                MenuKind::Party(PartyRole::Solo),
+                "rows stay inert"
+            );
+            harness.key(
+                &Key::ArrowDown,
+                KeyCode::ArrowDown,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
         }
-        assert_eq!(stack.current().unwrap().cursor, 0, "Down wraps to Seek Party");
-        assert!(harness._cmd_rx.try_recv().is_err(), "no party command is sent");
-        harness.key(&Key::Escape, KeyCode::Escape, &mut stack, world.resource_mut::<MapMarkers>());
+        assert_eq!(
+            stack.current().unwrap().cursor,
+            0,
+            "Down wraps to Seek Party"
+        );
+        assert!(
+            harness._cmd_rx.try_recv().is_err(),
+            "no party command is sent"
+        );
+        harness.key(
+            &Key::Escape,
+            KeyCode::Escape,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
         assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
         assert_eq!(stack.current().unwrap().cursor, 6, "back on Party");
     }
@@ -2092,16 +2160,37 @@ mod menu_key_tests {
         harness.scene_state.snapshot.party = vec![member(1, true), member(2, false)];
         let mut stack = MenuStack::root();
         stack.current_mut().unwrap().cursor = 6;
-        harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
-        assert_eq!(stack.current().unwrap().kind, MenuKind::Party(PartyRole::Member));
-        harness.key(&Key::ArrowUp, KeyCode::ArrowUp, &mut stack, world.resource_mut::<MapMarkers>());
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::Party(PartyRole::Member)
+        );
+        harness.key(
+            &Key::ArrowUp,
+            KeyCode::ArrowUp,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
         assert_eq!(stack.current().unwrap().cursor, 6, "Up wraps to Disband");
-        harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
         assert_eq!(
             stack.party_request,
             Some(kuluu_render::hud::party_menu::PartyIntent::Leave)
         );
-        assert!(harness._cmd_rx.try_recv().is_err(), "the party owner sends the command");
+        assert!(
+            harness._cmd_rx.try_recv().is_err(),
+            "the party owner sends the command"
+        );
     }
 
     #[test]
@@ -2110,14 +2199,45 @@ mod menu_key_tests {
         let mut world = marker_world();
         let mut stack = MenuStack::root();
         stack.current_mut().unwrap().cursor = 8;
-        harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
         assert_eq!(stack.current().unwrap().kind, MenuKind::Search);
-        harness.key(&Key::ArrowUp, KeyCode::ArrowUp, &mut stack, world.resource_mut::<MapMarkers>());
-        assert_eq!(stack.current().unwrap().cursor, 16, "Up wraps to Edit Comment");
-        harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
-        assert_eq!(stack.current().unwrap().kind, MenuKind::Search, "rows stay inert");
-        assert!(harness._cmd_rx.try_recv().is_err(), "no search request is sent");
-        harness.key(&Key::Escape, KeyCode::Escape, &mut stack, world.resource_mut::<MapMarkers>());
+        harness.key(
+            &Key::ArrowUp,
+            KeyCode::ArrowUp,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(
+            stack.current().unwrap().cursor,
+            16,
+            "Up wraps to Edit Comment"
+        );
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::Search,
+            "rows stay inert"
+        );
+        assert!(
+            harness._cmd_rx.try_recv().is_err(),
+            "no search request is sent"
+        );
+        harness.key(
+            &Key::Escape,
+            KeyCode::Escape,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
         assert_eq!(stack.current().unwrap().cursor, 8, "back on Search");
     }
 
@@ -2185,12 +2305,26 @@ mod menu_key_tests {
             let mut stack = MenuStack::root();
             stack.push(MenuKind::Status);
             stack.current_mut().unwrap().cursor = row;
-            harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+            harness.key(
+                &Key::Enter,
+                KeyCode::Enter,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
             assert_eq!(harness.status_page, page);
             assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
-            harness.key(&Key::Escape, KeyCode::Escape, &mut stack, world.resource_mut::<MapMarkers>());
+            harness.key(
+                &Key::Escape,
+                KeyCode::Escape,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
             assert_eq!(harness.status_page, StatusPageOpen::None);
-            assert_eq!(stack.current().unwrap().kind, MenuKind::Status, "list stays");
+            assert_eq!(
+                stack.current().unwrap().kind,
+                MenuKind::Status,
+                "list stays"
+            );
         }
         assert!(harness.scene_state.local_toasts.is_empty(), "no chat line");
     }
@@ -2211,16 +2345,49 @@ mod menu_key_tests {
             let mut stack = MenuStack::root();
             stack.push(MenuKind::Status);
             stack.current_mut().unwrap().cursor = row;
-            harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+            harness.key(
+                &Key::Enter,
+                KeyCode::Enter,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
             assert_eq!(stack.current().unwrap().kind, MenuKind::Currencies { page });
             assert_eq!(stack.current().unwrap().cursor, 0);
-            harness.key(&Key::ArrowUp, KeyCode::ArrowUp, &mut stack, world.resource_mut::<MapMarkers>());
-            assert_eq!(stack.current().unwrap().cursor, rows - 1, "Up wraps to the last row");
-            harness.key(&Key::ArrowDown, KeyCode::ArrowDown, &mut stack, world.resource_mut::<MapMarkers>());
+            harness.key(
+                &Key::ArrowUp,
+                KeyCode::ArrowUp,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
+            assert_eq!(
+                stack.current().unwrap().cursor,
+                rows - 1,
+                "Up wraps to the last row"
+            );
+            harness.key(
+                &Key::ArrowDown,
+                KeyCode::ArrowDown,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
             assert_eq!(stack.current().unwrap().cursor, 0, "Down wraps to the top");
-            harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
-            assert_eq!(stack.current().unwrap().kind, MenuKind::Currencies { page }, "inert");
-            harness.key(&Key::Escape, KeyCode::Escape, &mut stack, world.resource_mut::<MapMarkers>());
+            harness.key(
+                &Key::Enter,
+                KeyCode::Enter,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
+            assert_eq!(
+                stack.current().unwrap().kind,
+                MenuKind::Currencies { page },
+                "inert"
+            );
+            harness.key(
+                &Key::Escape,
+                KeyCode::Escape,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
             assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
             assert_eq!(stack.current().unwrap().cursor, row);
         }
@@ -2244,7 +2411,12 @@ mod menu_key_tests {
             let mut stack = MenuStack::root();
             stack.push(MenuKind::Status);
             stack.current_mut().unwrap().cursor = row;
-            harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+            harness.key(
+                &Key::Enter,
+                KeyCode::Enter,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
             assert_eq!(stack.current().unwrap().kind, MenuKind::Status, "{kind:?}");
             assert_eq!(stack.current().unwrap().cursor, row, "{kind:?}");
             assert_eq!(harness.status_page, StatusPageOpen::None, "{kind:?}");
@@ -2324,18 +2496,44 @@ mod menu_key_tests {
         key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
         assert_eq!(top(&stack), (MenuKind::MacroBooks { page: 0 }, 0));
         key(&mut harness, &mut stack, Key::ArrowUp, KeyCode::ArrowUp);
-        assert_eq!(top(&stack), (MenuKind::MacroBooks { page: 0 }, 19), "Up wraps in the page");
-        key(&mut harness, &mut stack, Key::ArrowRight, KeyCode::ArrowRight);
-        assert_eq!(top(&stack), (MenuKind::MacroBooks { page: 1 }, 19), "Right keeps the row");
-        key(&mut harness, &mut stack, Key::ArrowRight, KeyCode::ArrowRight);
-        assert_eq!(top(&stack), (MenuKind::MacroBooks { page: 0 }, 19), "pages wrap");
+        assert_eq!(
+            top(&stack),
+            (MenuKind::MacroBooks { page: 0 }, 19),
+            "Up wraps in the page"
+        );
+        key(
+            &mut harness,
+            &mut stack,
+            Key::ArrowRight,
+            KeyCode::ArrowRight,
+        );
+        assert_eq!(
+            top(&stack),
+            (MenuKind::MacroBooks { page: 1 }, 19),
+            "Right keeps the row"
+        );
+        key(
+            &mut harness,
+            &mut stack,
+            Key::ArrowRight,
+            KeyCode::ArrowRight,
+        );
+        assert_eq!(
+            top(&stack),
+            (MenuKind::MacroBooks { page: 0 }, 19),
+            "pages wrap"
+        );
         key(&mut harness, &mut stack, Key::ArrowLeft, KeyCode::ArrowLeft);
         key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
         assert_eq!(top(&stack), (MenuKind::MacroBookOptions { book: 39 }, 0));
         key(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
         for _ in 1..5 {
             key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-            assert_eq!(top(&stack).0, MenuKind::MacroBookOptions { book: 39 }, "inert");
+            assert_eq!(
+                top(&stack).0,
+                MenuKind::MacroBookOptions { book: 39 },
+                "inert"
+            );
             key(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
         }
         assert_eq!(top(&stack).1, 0, "five options wrap");
@@ -2343,11 +2541,20 @@ mod menu_key_tests {
         key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
         assert_eq!(top(&stack), (MenuKind::MacroEditor { book: 39, set: 0 }, 0));
         key(&mut harness, &mut stack, Key::ArrowUp, KeyCode::ArrowUp);
-        assert_eq!(top(&stack), (MenuKind::MacroEditor { book: 39, set: 9 }, 10));
+        assert_eq!(
+            top(&stack),
+            (MenuKind::MacroEditor { book: 39, set: 9 }, 10)
+        );
         key(&mut harness, &mut stack, Key::ArrowLeft, KeyCode::ArrowLeft);
-        assert_eq!(top(&stack), (MenuKind::MacroEditor { book: 39, set: 9 }, 19));
+        assert_eq!(
+            top(&stack),
+            (MenuKind::MacroEditor { book: 39, set: 9 }, 19)
+        );
         key(&mut harness, &mut stack, Key::PageDown, KeyCode::PageDown);
-        assert_eq!(top(&stack), (MenuKind::MacroEditor { book: 39, set: 9 }, 19));
+        assert_eq!(
+            top(&stack),
+            (MenuKind::MacroEditor { book: 39, set: 9 }, 19)
+        );
         // Enter opens the slot's edit window on Prev (frames 21-22).
         key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
         assert_eq!(
@@ -2383,9 +2590,15 @@ mod menu_key_tests {
             harness.key(&k, code, stack, world.resource_mut::<MapMarkers>());
         };
         key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipSets { page: 0 });
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::EquipSets { page: 0 }
+        );
         key(&mut harness, &mut stack, Key::ArrowLeft, KeyCode::ArrowLeft);
-        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipSets { page: 9 });
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::EquipSets { page: 9 }
+        );
         key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
         assert_eq!(
             stack.current().unwrap().kind,
@@ -2415,12 +2628,22 @@ mod menu_key_tests {
         let mut stack = MenuStack::root();
         stack.push(MenuKind::KeyItemCategories);
         stack.current_mut().unwrap().cursor = 1;
-        harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
         assert_eq!(
             stack.current().unwrap().kind,
             MenuKind::KeyItems { section: Some(1) }
         );
-        harness.key(&Key::Escape, KeyCode::Escape, &mut stack, world.resource_mut::<MapMarkers>());
+        harness.key(
+            &Key::Escape,
+            KeyCode::Escape,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
         assert_eq!(stack.current().unwrap().kind, MenuKind::KeyItemCategories);
         assert_eq!(stack.current().unwrap().cursor, 1);
     }
@@ -2466,8 +2689,13 @@ mod menu_key_tests {
             if profile == CommandMenuProfile::Enhanced {
                 stack.push(MenuKind::ConfigCategories);
                 stack.current_mut().unwrap().cursor = kuluu_render::hud::menu::entries_for(
-                    MenuKind::ConfigCategories, false, &harness.dynamic,
-                ).iter().position(|label| *label == "Graphics").unwrap();
+                    MenuKind::ConfigCategories,
+                    false,
+                    &harness.dynamic,
+                )
+                .iter()
+                .position(|label| *label == "Graphics")
+                .unwrap();
                 harness.key(
                     &Key::Enter,
                     KeyCode::Enter,
@@ -2548,6 +2776,14 @@ mod menu_key_tests {
         assert_eq!(
             resolve_menu_entry(MenuKind::Controls, "Compact 1"),
             MenuDispatch::KeybindUpdate(KeybindUpdate::Preset(Preset::Compact1))
+        );
+    }
+
+    #[test]
+    fn the_gamepad_config_row_opens_nothing_and_prints_nothing() {
+        assert_eq!(
+            resolve_menu_entry(MenuKind::ConfigCategories, "Gamepad"),
+            MenuDispatch::Inert
         );
     }
 

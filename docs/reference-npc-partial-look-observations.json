@@ -1,0 +1,165 @@
+{
+  "scope": "Reference-only controlled packet-consumption observation. The server allocator was outside its normal render radius; the visible actor came from bounded packets sent only to the owned player. This does not establish ordinary server movement or Kuluu parity.",
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline",
+    "effective_fx_matches_baseline": true,
+    "fps_divisor": 2,
+    "replacement_textures": false,
+    "overlays": "empty texture and DAT overrides; empty addon configuration",
+    "fonts": "not qualified by this trial"
+  },
+  "fixture": {
+    "zone": 210,
+    "owned_character": 9,
+    "server_position_xyz": [
+      -12,
+      0,
+      1
+    ],
+    "fixture_position_xyz": [
+      -8,
+      0,
+      0
+    ],
+    "floor": 0,
+    "allocator": "nonce-owned dynamic NPC beyond the 50-unit server render radius",
+    "packet_source": "Captured 0x57 and 0x1F reference templates with reviewed fixture identity, name, position and equipment fields. Server debug packet API sends only to the owned player.",
+    "kind": 1,
+    "initial_equipment_slots": [
+      18,
+      18,
+      0,
+      18,
+      18,
+      0,
+      0,
+      0
+    ],
+    "reconciled_wire": "Each packet matched its reviewed bytes except the server-assigned sequence. No unsolicited subject update preceded the first packet."
+  },
+  "observations": [
+    {
+      "flag": "0x57",
+      "result": "Initial equipped figure became visible. Reference control Look fields matched the initial equipment."
+    },
+    {
+      "flag": "0x09",
+      "result": "Name changed. The visible equipped figure and reference control Look fields remained unchanged."
+    },
+    {
+      "flag": "0x01",
+      "result": "The figure moved. The visible equipped figure and reference control Look fields remained unchanged."
+    },
+    {
+      "flag": "0x57",
+      "result": "The replacement set the equipment slots to zero. The visible figure and reference control Look fields changed accordingly."
+    },
+    {
+      "flag": "0x30",
+      "result": "The figure disappeared. One control invocation produced two byte-identical same-sequence received records; no second invocation was made."
+    }
+  ],
+  "limits": [
+    "The relationship of the reference control Look getter to original retained model state is not independently established.",
+    "This trial covers type 1 only, not type 7 or initial partial packets.",
+    "Kuluu has not yet completed the paired controlled-packet trial.",
+    "The frames establish visible changes in this scenario, not pixel parity or a general timing contract."
+  ],
+  "cleanup": {
+    "server_actor": "absent; nonce global and owned files cleared",
+    "observer": "removed",
+    "reference_exit_code": 0,
+    "private_user": "restored with mode and times",
+    "owned_31_table_before_and_after_sha256": "3f700b91c3c36434659cd9b5a8ef8a1c941f02e724024cb4c9904380884b542f",
+    "gm_level": "5 unchanged"
+  },
+  "artifact_manifest": [
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/packet-spawn-receipt.json",
+      "sha256": "d44ceec57b6ba27984241c95d7ceaa3601d6187355fc14e2a7afaf512ec21ff1"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/packet-name-receipt.json",
+      "sha256": "8443131508124754d1a40bcd274ac04d59c6a903a19eb6a50fcd9ec9097c9606"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/packet-position-receipt.json",
+      "sha256": "31ce34f7217fcc43cd733dafdeff06531e674046430134864d259d1ba3229d82"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/packet-replacement-receipt.json",
+      "sha256": "ce2b922c4bded633b87efe33dfc94ca19bcab6c8881e5c790d9cae4c277f3262"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/packet-despawn-receipt.json",
+      "sha256": "c70691d900b58f389750c291e78f0f608114f4bd419fa1426037bdb72d33cbd7"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/spawn-look.json",
+      "sha256": "67824457904dd76cd81864b609ec3a211a7190860cc2208a5c794ef0dec7b3b5"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/name-look.json",
+      "sha256": "3c9036feb6f6fdb3084e8a285ccf61db81c64d78d72e3ea67364c7eb7e947aca"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/position-look.json",
+      "sha256": "07769a8bfed889f6e4c79435d5002bd82131c809fbf6340b7329cb6d11146311"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/replacement-look.json",
+      "sha256": "7016e3c1f57ccfa9cc2bbc204662402f3f958a16294863a332f8431d07190b4c"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/trial/spawn-look.png",
+      "sha256": "be5f68a227942bb3d5900fe277bb3f1c01f8f05ba6d75ab0d5a2fbf0380a06d4"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/trial/name-look.png",
+      "sha256": "5dfc61b56189d2e0d63b1b0c254ced0990d80b6c677a54befc8e06bbae79f6d0"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/trial/position-look.png",
+      "sha256": "747fc0457a88b543487067cfd1ed68330aefa6e3aa1cdfd1607cfa89960c7058"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/trial/replacement-look.png",
+      "sha256": "e0dff87ab7578471c6eb4d42b48d4125f1ebea523ef9f5270d603104dfe188b7"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/trial/despawn-check.png",
+      "sha256": "4614fff42ea7cfc5355c62f5bb9b89ef437781c0ddd17efede89135438bed4ec"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/trial/effective-settings.json",
+      "sha256": "1e8559f5cab4008fd5c60d8f8cf36984432446dad25ad1de8f7f13a7578848c5"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/trial/launch-manifest.json",
+      "sha256": "6ef2268b97f6e08d0187c00ef6701d5c3ed606611c9b720943bd85f8aabc42c2"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/preparation/all-character-before.json",
+      "sha256": "3f700b91c3c36434659cd9b5a8ef8a1c941f02e724024cb4c9904380884b542f"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/preparation/all-character-restored.json",
+      "sha256": "3f700b91c3c36434659cd9b5a8ef8a1c941f02e724024cb4c9904380884b542f"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/user-restoration.json",
+      "sha256": "6dd89258bbc3a97cb6cdd84fe6f5b0d2ed6dd45b97b14bf6fc6474ad6ecb0d03"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/npc-cleanup-confirmed.json",
+      "sha256": "3faad668a7d184627b9ccc853c2a915c3d4b2fc7d688c792ba05d0a79e6980b0"
+    },
+    {
+      "path": "artifacts/npc-packet-trial3-dd85/reference/files-removed.json",
+      "sha256": "78fa280dcc7b3f24ab2ccd464a5a3e4eba5c103b5e66f509bd778adcfbc03b52"
+    }
+  ]
+}

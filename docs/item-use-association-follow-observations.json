@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.38.2",
+  "reason_class": "undecided",
+  "scope": "November association coefficient and installed item records. Full attachment matrices and update admission remain unqualified.",
+  "authority": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "method": "Direct identified original instructions and existing hash-bound DAT parser records. No generated game source was used.",
+    "regions": [
+      {
+        "label": "section1_association_handler",
+        "size": 40,
+        "sha256": "776589580507fd98f1e3ee9938884daa85f0089358c60a597e54a9f1cc488233"
+      },
+      {
+        "label": "association_follow_helper",
+        "size": 325,
+        "sha256": "3966cfb8382745e07a1219994b1ece46257e4314c40108e5eadb4cc7dc0203be"
+      },
+      {
+        "label": "factor_multiplier",
+        "size": 4,
+        "sha256": "52c37b242f7ae8185a2b223b5b9d0b8772d97180a46b1d6a4d6c8b018c803d64"
+      }
+    ]
+  },
+  "observable_contract": {
+    "record": "Section1 opcode17 selects association follow. The config stores position and facing flags plus an eight-bit coefficient factor.",
+    "coefficient": "Convert the factor to floating point, multiply by float32(1/255), then store the result as float32.",
+    "application": "Each eligible helper invocation replaces selected matrix components with current plus coefficient times rebuilt-minus-current.",
+    "translation": "Position selection updates four translation-row components.",
+    "facing": "Facing selection updates twelve orientation components. Complete matrix reconstruction and facing interpretation remain outside this supplement.",
+    "clock": "The helper reads neither effect logical delta nor raw seconds. It does not exponentiate its coefficient by elapsed frames.",
+    "snap": "Factor255 produces coefficient1 after the recorded float32 store. Translation snaps to the rebuilt position on each eligible invocation.",
+    "admission_limit": "The handler requires an available association provider. Actual pause, source-publication and producer-phase admission were not observed.",
+    "implementation_boundary": "Do not scale this coefficient with logical delta. Keep acquisition, eligibility and interpolation ownership separate."
+  },
+  "installed_items": [
+    {
+      "file_id": 4938,
+      "path": "ROM/16/66.DAT",
+      "sha256": "541544cdbbb40727dfa45b6852f15f06b4cd1690de62e48dfafd2aaec5bdf854",
+      "without_association": [
+        "sf00"
+      ],
+      "association_word": "0x3fd",
+      "follow_position": true,
+      "follow_facing": false,
+      "factor": 255,
+      "generators": [
+        "enw1",
+        "enw0",
+        "pik4",
+        "pik3",
+        "pik2",
+        "tet1",
+        "pou2",
+        "kir2",
+        "tet0",
+        "pou1",
+        "kir1",
+        "cro0",
+        "cro1",
+        "kir3"
+      ]
+    },
+    {
+      "file_id": 4942,
+      "path": "ROM/16/70.DAT",
+      "sha256": "5a0ad70ee4b50ba46c28c6825838b4f2e7ed79f208755c6a49cae0895e2943b6",
+      "without_association": [],
+      "association_word": "0x3fd",
+      "follow_position": true,
+      "follow_facing": false,
+      "factor": 255,
+      "generators": [
+        "enw1",
+        "enw0",
+        "pik5",
+        "pik4",
+        "pik3",
+        "juj1",
+        "juj0",
+        "kir0",
+        "po00",
+        "une0",
+        "po01",
+        "une1"
+      ]
+    }
+  ],
+  "kuluu_scope": {
+    "current_owner": "particle_sim::track_attached_origins retains the existing host follow policy.",
+    "difference": "Partial follow compounds with host frames in the existing policy. This differs from the identified coefficient application.",
+    "reason": "undecided until complete attachment and eligibility coverage is qualified.",
+    "unchanged_scope": "No production caller was changed. Full snap records make these installed item coefficients independent of positive frame magnitude.",
+    "not_claimed": "This does not establish source-paused behavior, complete facing parity, or the visible item tail cause."
+  },
+  "evidence": {
+    "root": "artifacts/association-follow-dd85",
+    "original_private_sha256": "777ceb85b828b4b287576fd4ee1a9f8c9eebbf948f1a8c710569f64d3964777f",
+    "installed_records_sha256": "37d10a5efe96495ffab063788395e4bf4061803040d85a092b5ce4848df68d0d",
+    "reused_parser_records": "artifacts/ranged-dd85/item-particle-lifetime-dd85/data-observations.json",
+    "reused_parser_records_sha256": "f1df26819c3328a6ca706fba89b863b336ce4621ced634e190457878a76a8808"
+  },
+  "cleanup": {
+    "live_clients_started": false,
+    "accounts_ports_builds_or_clock_used": false,
+    "source_edits": false,
+    "reference_pin_changed": false
+  }
+}

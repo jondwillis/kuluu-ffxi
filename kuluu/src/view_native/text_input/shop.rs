@@ -2,11 +2,11 @@ use super::*;
 
 use tokio::sync::mpsc::error::TrySendError;
 
-use kuluu_render::hud::stack_count::StackCount;
 use kuluu_render::hud::shop::{
     self, ShopFocus, ShopMode, ShopRegion, ShopRow, ShopRowActivated, ShopScreenState, SHOP_NO,
     VENDOR_RANGE_YALMS,
 };
+use kuluu_render::hud::stack_count::StackCount;
 
 /// Owns the vendor shop window's mode reconciliation, key and pointer
 /// actions, and logout cleanup (kuluu-next-7m8.5). The session keeps
@@ -442,22 +442,21 @@ fn answer_confirm(
         decline(screen);
         return;
     }
-    let command = match screen.mode {
-        ShopMode::Buy => screen.pending_buy.map(|buy| AgentCommand::ShopBuy {
-            shop_no: SHOP_NO,
-            shop_index: buy.shop_index,
-            qty: buy.quantity,
-        }),
-        ShopMode::Sell => {
-            screen
-                .pending_sell
-                .map(|(item_index, item_no, qty)| AgentCommand::ShopSellConfirm {
+    let command =
+        match screen.mode {
+            ShopMode::Buy => screen.pending_buy.map(|buy| AgentCommand::ShopBuy {
+                shop_no: SHOP_NO,
+                shop_index: buy.shop_index,
+                qty: buy.quantity,
+            }),
+            ShopMode::Sell => screen.pending_sell.map(|(item_index, item_no, qty)| {
+                AgentCommand::ShopSellConfirm {
                     qty,
                     item_no,
                     item_index,
-                })
-        }
-    };
+                }
+            }),
+        };
     // Only an accepted command leaves the answers; a retry sends it once.
     if command.is_none_or(|command| submit(cmd_tx, scene_state, command)) {
         decline(screen);
@@ -624,7 +623,11 @@ mod tests {
         screen.quantity = None;
         screen.cursor = 0;
         handle_list_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx, &rows);
-        assert_eq!(screen.focus, ShopFocus::Confirm, "a lone item needs no count");
+        assert_eq!(
+            screen.focus,
+            ShopFocus::Confirm,
+            "a lone item needs no count"
+        );
         assert_eq!(screen.pending_sell, Some((6, 4148, 1)));
     }
 
@@ -710,8 +713,14 @@ mod tests {
             price: 328,
             sellable: true,
         };
-        assert_eq!(begin_quantity(ShopMode::Buy, &row, 5_000), Some(StackCount::new(12)));
-        assert_eq!(begin_quantity(ShopMode::Buy, &row, 700), Some(StackCount::new(2)));
+        assert_eq!(
+            begin_quantity(ShopMode::Buy, &row, 5_000),
+            Some(StackCount::new(12))
+        );
+        assert_eq!(
+            begin_quantity(ShopMode::Buy, &row, 700),
+            Some(StackCount::new(2))
+        );
     }
 
     /// A rejected sale keeps its answers; the retry sends it once.
@@ -982,7 +991,6 @@ mod tests {
             "an accepted purchase is not repeated"
         );
     }
-
 }
 
 #[cfg(test)]

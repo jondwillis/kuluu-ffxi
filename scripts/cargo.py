@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Run Cargo with source provenance checks and opportunistic cache maintenance."""
+"""Run Cargo with a build slot, source provenance checks, and opportunistic cache maintenance."""
 
 import subprocess
 import sys
 
+from build_slots import session as slot_session
 from target_hygiene import ROOT, managed_session
 from cargo_provenance import ProvenanceError, source_session
 
@@ -17,11 +18,11 @@ def main():
     guarded = enabled and any(arg in {"build", "b", "check", "c", "test", "t", "run", "r",
                                       "clippy", "bench", "doc", "rustc", "rustdoc"} for arg in options)
     try:
-        with managed_session(sys.argv[1:], enabled=enabled):
+        with managed_session(sys.argv[1:], enabled=enabled), slot_session(options if enabled else []) as environment:
             if guarded:
                 with source_session(sys.argv[1:], ROOT):
-                    return subprocess.call(["cargo", *sys.argv[1:]], cwd=ROOT)
-            return subprocess.call(["cargo", *sys.argv[1:]], cwd=ROOT)
+                    return subprocess.call(["cargo", *sys.argv[1:]], cwd=ROOT, env=environment)
+            return subprocess.call(["cargo", *sys.argv[1:]], cwd=ROOT, env=environment)
     except (OSError, ValueError, subprocess.SubprocessError, ProvenanceError) as error:
         print(f"cargo provenance: {error}", file=sys.stderr)
         return 2

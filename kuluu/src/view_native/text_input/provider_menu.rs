@@ -128,7 +128,8 @@ pub struct ProviderMenuBridge<'w> {
     actions: Option<ResMut<'w, Messages<ProviderMenuAction>>>,
     magic_sort:
         Option<ResMut<'w, Messages<kuluu_render::hud::catalogue_menu::CatalogueSortRequested>>>,
-    world_right: Option<ResMut<'w, Messages<kuluu_render::hud::world_commands::WorldCommandsRight>>>,
+    world_right:
+        Option<ResMut<'w, Messages<kuluu_render::hud::world_commands::WorldCommandsRight>>>,
 }
 
 #[derive(Clone, Copy)]
@@ -200,8 +201,11 @@ fn activate(
         MenuRowAction::OpenPage(page) => {
             let route = selection.projection.route;
             if providers.projection(route, page).is_some() {
-                if route == MenuRoute::Magic && selection.projection.page == kuluu_render::hud::world_commands::MAGIC_CATEGORIES
-                    && stack.world_commands_caller == Some(kuluu_render::input_mode::WorldCommandsCaller::MagicCategories)
+                if route == MenuRoute::Magic
+                    && selection.projection.page
+                        == kuluu_render::hud::world_commands::MAGIC_CATEGORIES
+                    && stack.world_commands_caller
+                        == Some(kuluu_render::input_mode::WorldCommandsCaller::MagicCategories)
                 {
                     stack.pop();
                 }
@@ -243,8 +247,8 @@ fn navigate(
         | NavigationInput::Right => {
             let count = projection.rows.len();
             let side_by_side = projection.vertical == MenuVerticalPolicy::SideBySide;
-            let along = side_by_side
-                == matches!(input, NavigationInput::Left | NavigationInput::Right);
+            let along =
+                side_by_side == matches!(input, NavigationInput::Left | NavigationInput::Right);
             if count > 0 && along {
                 let cursor = level.cursor.min(count - 1);
                 let back = matches!(input, NavigationInput::Up | NavigationInput::Left);
@@ -570,11 +574,23 @@ impl ProviderMenuBridge<'_> {
             }
         }
         if bindings.matches_logical(Action::NavRight, key)
-            && stack.current().is_some_and(|level| level.kind == MenuKind::Provided { route: MenuRoute::WorldCommands, page: MenuPageId::ROOT })
+            && stack.current().is_some_and(|level| {
+                level.kind
+                    == MenuKind::Provided {
+                        route: MenuRoute::WorldCommands,
+                        page: MenuPageId::ROOT,
+                    }
+            })
         {
-            if let (Some(events), Some(providers), Some(_)) = (&mut self.world_right, self.providers.as_deref(), self.available.as_deref()) {
+            if let (Some(events), Some(providers), Some(_)) = (
+                &mut self.world_right,
+                self.providers.as_deref(),
+                self.available.as_deref(),
+            ) {
                 if let Some(selection) = active_selection(providers, stack) {
-                    events.write(kuluu_render::hud::world_commands::WorldCommandsRight(selection));
+                    events.write(kuluu_render::hud::world_commands::WorldCommandsRight(
+                        selection,
+                    ));
                 }
             }
             return Some(None);
@@ -1839,12 +1855,21 @@ pub(super) mod tests {
                     group = group.disable::<kuluu_render::hud::world_commands::WorldCommandsPresentationPlugin>();
                 }
                 if omitted == 17 {
-                    group = group.disable::<super::super::chat_availability::ChatAvailabilityPlugin>();
+                    group =
+                        group.disable::<super::super::chat_availability::ChatAvailabilityPlugin>();
                 }
                 app.add_plugins(group);
-                assert_eq!(app.world().contains_resource::<super::super::chat_availability::SelfChatAvailability>(), omitted != 17);
+                assert_eq!(
+                    app.world()
+                        .contains_resource::<super::super::chat_availability::SelfChatAvailability>(
+                        ),
+                    omitted != 17
+                );
                 assert_eq!(app.world().contains_resource::<kuluu_render::hud::world_commands::WorldCommandsPresentationAvailable>(), omitted != 16);
-                assert_eq!(app.is_plugin_added::<super::super::world_commands::WorldCommandsPlugin>(), omitted != 15);
+                assert_eq!(
+                    app.is_plugin_added::<super::super::world_commands::WorldCommandsPlugin>(),
+                    omitted != 15
+                );
                 assert_eq!(app.world().contains_resource::<kuluu_render::catalogue_art::CatalogueOrdinaryFaceSelection>(), omitted != 14);
                 assert_eq!(app.world().contains_resource::<kuluu_render::hud::catalogue_menu::CatalogueAppearance>(), omitted != 11);
                 assert_eq!(

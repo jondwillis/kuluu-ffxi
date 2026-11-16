@@ -1,0 +1,519 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.22.10",
+  "reason_class": "undecided",
+  "scope": "Four bounded ordinary ranged commands, no retries. Both gun paths and Kuluu throwing succeeded. No matched score or whole ranged acceptance.",
+  "identity": {
+    "kuluu": {
+      "artifact": "artifacts/ranged-dd85/gun-matched-prep/kuluu/identity.json",
+      "sha256": "96623d4479a17d4c12c56b76bc08767061a19b866b08d208cc4db611a9a422c5",
+      "bytes": 1198
+    },
+    "reference": {
+      "artifact": "artifacts/ranged-dd85/gun-matched-prep/reference2/identity.json",
+      "sha256": "81ac08be826f6f625a0fbcc0ea76a9cc3842029fcab97aa591dac98d9b286c46",
+      "bytes": 1257
+    },
+    "c5c_source_digest": "62762e32c673e4e675baa3247050fec1d7a288b6f515f4855566322c885429ab"
+  },
+  "fixture_plan": {
+    "artifact": "artifacts/ranged-dd85/gun-matched-prep/plan.json",
+    "sha256": "60b60f5c83f3f6b297f32999ec7ea253dc5ed917ee8005ce50277d0d44bcc15c",
+    "bytes": 3004
+  },
+  "ammo": {
+    "kuluu_bullets": [
+      96,
+      95
+    ],
+    "reference_bullets": [
+      95,
+      94
+    ],
+    "Chakram_quantity_each": [
+      1,
+      1
+    ],
+    "inventory_additions": 0,
+    "basis": "Fresh offline31-scope before/after snapshots and reviewed restoration."
+  },
+  "action_publications": {
+    "kuluu": {
+      "artifact": "artifacts/ranged-dd85/gun-matched-prep/actor12-ranged-action-joins.json",
+      "sha256": "537255d9acb6e38d52aa87ee8b917d8e356b09f9b2fedd7659d0e4ed8add3bc1",
+      "bytes": 3738
+    },
+    "reference_seen_remotely": {
+      "artifact": "artifacts/ranged-dd85/gun-matched-prep/actor11-ranged-action-joins.json",
+      "sha256": "2fa9e5239a7321a8d3a27381234b0d3c6f50c17c1a244554b95f0105453b5bdd",
+      "bytes": 2032
+    },
+    "kuluu_unique_actions": 4,
+    "reference_unique_actions": 2
+  },
+  "qualification_limits": [
+    "The helper pixel/HUD booleans were manual declarations. They did not automatically validate the rendered scene.",
+    "The fresh reference throw did not establish clear intervening terrain. It is not a successful paired throw or a defect reproduction.",
+    "All fired commands passed cardinal128, actual5\u20136yalms and maximum10degree geometric gates. Those gates do not prove line of sight.",
+    "Reference outgoing hooks remain hooks. Separate nonce server readbacks and loaded client publications do not prove completed UDP writes.",
+    "Several preflights failed before ranged input. Their chat-length, clock-rounding, stale-source, missing-target and delayed-nonce receipts remain nonacceptance.",
+    "Case helpers were iterated between preflights. No per-case helper source-freeze claim follows. Immutable client identities, wire events and source samples retain their own guarantees."
+  ],
+  "throw_reuse_audit": {
+    "artifact": "artifacts/ranged-dd85/gun-matched-prep/prior-throw-reuse-audit.json",
+    "sha256": "28e3ce2bafe4dd0c9bc67edd23c576e5fd0ac54b3d4947645b617b03e291380b",
+    "bytes": 4694
+  },
+  "render_scope": "Functional successes do not resolve f6s0.22.2 aim, release or attachment fidelity.",
+  "cleanup": {
+    "artifact": "artifacts/ranged-dd85/gun-matched-prep/final-cleanup-proof.json",
+    "sha256": "06604a2e9874a01e40abce95f597df5c32b02a0ffd4673f5e84d0e5d98c0bded",
+    "bytes": 4271
+  },
+  "conclusion": "No default client fix is justified. Historical reference throw supports only its audited scope. New reference throw failed. Keep closure decisions separate.",
+  "future_visual_gate": "Root must inspect actual fresh full pre-shot reference/Kuluu frames and direct eligibility state before any future shot.",
+  "result_manifest": {
+    "artifact": "artifacts/ranged-dd85/gun-matched-prep/result.json",
+    "sha256": "e6a24bd4f59372f98ceb107956ae3b7b8a6c3c65c51cdf89e00b787c4773080c",
+    "bytes": 21185
+  },
+  "cases": {
+    "kuluu_gun": {
+      "actor": 12,
+      "job": 17,
+      "level": 99,
+      "range_item": 21272,
+      "ammo_item": 17343,
+      "actions": [
+        {
+          "decoded_log_utc": "2026-11-16T00:37:48.934662Z",
+          "event": {
+            "actor_id": 12,
+            "action_id": 1735156067,
+            "action_kind": 12,
+            "target_id": 12,
+            "animation": 0,
+            "first_value": 0,
+            "outcome": {
+              "info": 0,
+              "hit_distortion": 0,
+              "knockback": 0
+            }
+          },
+          "unique_ordered_consumption": true
+        },
+        {
+          "decoded_log_utc": "2026-11-16T00:37:55.298746Z",
+          "event": {
+            "actor_id": 12,
+            "action_id": 1735157875,
+            "action_kind": 2,
+            "target_id": 17186884,
+            "animation": 0,
+            "first_value": 87,
+            "outcome": {
+              "info": 3,
+              "hit_distortion": 3,
+              "knockback": 0
+            }
+          },
+          "unique_ordered_consumption": true
+        }
+      ],
+      "input": "One ordinary typed /ra <t>, single Enter after FIFO barrier and byte-verified idle extraction.",
+      "capture": {
+        "manifest": {
+          "artifact": "artifacts/ranged-dd85/gun-matched-prep/kuluu/gun5-capture/capture-brackets.json",
+          "sha256": "986bcc6870aabbab7589d68604589a0da6d617f2ff28779f68e870f7ce80d617",
+          "bytes": 233124
+        },
+        "validation": {
+          "artifact": "artifacts/ranged-dd85/gun-matched-prep/kuluu/gun5-cadence.json",
+          "sha256": "12a4dc9c9eb5aa15e15b76eb67dd6d85e49e39827d8d5abc6a5a60ac3983638f",
+          "bytes": 162458
+        },
+        "requested": 200,
+        "verified_pairs": 199,
+        "missing": 1,
+        "dimensions": [
+          2560,
+          1440
+        ],
+        "max_extraction_gap_seconds": 0.20566797256469727
+      },
+      "result": "Critical87 and defeat.",
+      "render": "Selected source samples remain idle; no ranged animation fidelity acceptance follows.",
+      "receipt": {
+        "artifact": "artifacts/ranged-dd85/gun-matched-prep/kuluu/gun5/result.json",
+        "sha256": "5c32175a43424b8a7f8cb9090619c8c650c89d5b70021389a55fc3a191f3149a",
+        "bytes": 66496
+      },
+      "geometry": {
+        "distance_yalms": 5.499972265625642,
+        "heading_difference_degrees": 2.665907355963277e-05,
+        "wire_heading": 128,
+        "wire_position_xyz": [
+          -516.138427734375,
+          -49.83662796020508,
+          362.20562744140625
+        ],
+        "target_wire_xyz": [
+          -521.6384,
+          -50.336628,
+          362.20563
+        ],
+        "target_minus_shooter_vertical": -0.5000000397949194,
+        "target_id": 17186884,
+        "target_index": 68,
+        "transport_scope": "completed_full_udp_write"
+      },
+      "actual_request": {
+        "target_id": 17186884,
+        "target_index": 68,
+        "action_category": 16,
+        "position_xyz_wire": [
+          -516.138427734375,
+          -49.83662796020508,
+          362.20562744140625
+        ],
+        "heading": 128,
+        "position_age_seconds": 0.099191,
+        "completed_udp_write_utc": "2026-11-16T00:37:48.443953Z"
+      }
+    },
+    "reference_gun": {
+      "actor": 11,
+      "job": 17,
+      "level": 99,
+      "range_item": 21272,
+      "ammo_item": 17343,
+      "actions": {
+        "scope": "Full first-target BATTLE2 projection from captured complete original packets, using the existing interoperability layout. Duplicate callbacks retained.",
+        "observations": [
+          {
+            "at": "1297565.709672000",
+            "raw_sha256": "073662df0d3daa077f103b3cb8eee5c0539cbb7c972f55ced87a85b68b4e5480",
+            "actor_id": 11,
+            "info": 0,
+            "action_id": 1735156067,
+            "action_kind": 12,
+            "primary_target_id": 11,
+            "first_value": 0,
+            "first_result": null,
+            "animation": 0,
+            "first_outcome": {
+              "info": 0,
+              "hit_distortion": 0,
+              "knockback": 0
+            },
+            "first_message": 0,
+            "resolution": 0,
+            "result_kind": 0
+          },
+          {
+            "at": "1297571.492332000",
+            "raw_sha256": "21db1cbd03b7169ba376e741307a420d4849a2088b3442a032541bda7680ebe0",
+            "actor_id": 11,
+            "info": 0,
+            "action_id": 1735157875,
+            "action_kind": 2,
+            "primary_target_id": 17186882,
+            "first_value": 87,
+            "first_result": null,
+            "animation": 0,
+            "first_outcome": {
+              "info": 2,
+              "hit_distortion": 2,
+              "knockback": 0
+            },
+            "first_message": 353,
+            "resolution": 0,
+            "result_kind": 2
+          },
+          {
+            "at": "1297571.526514000",
+            "raw_sha256": "21db1cbd03b7169ba376e741307a420d4849a2088b3442a032541bda7680ebe0",
+            "actor_id": 11,
+            "info": 0,
+            "action_id": 1735157875,
+            "action_kind": 2,
+            "primary_target_id": 17186882,
+            "first_value": 87,
+            "first_result": null,
+            "animation": 0,
+            "first_outcome": {
+              "info": 2,
+              "hit_distortion": 2,
+              "knockback": 0
+            },
+            "first_message": 353,
+            "resolution": 0,
+            "result_kind": 2
+          }
+        ],
+        "distinct_raw_packets": 2
+      },
+      "request_join": {
+        "artifact": "artifacts/ranged-dd85/gun-matched-prep/reference2/gun4/actual-request-join.json",
+        "sha256": "e4ce73068d54aa276e2b1ce7818652745023fd39f2ecf2423236e74cd3e1a365",
+        "bytes": 1152
+      },
+      "input": "One ordinary xi.chat.run slash-parser /ra <t> invocation, no retry.",
+      "capture": {
+        "trace": {
+          "artifact": "artifacts/ranged-dd85/gun-matched-prep/reference2/gun4/trace.json",
+          "sha256": "8e22f85c596772d49ba80d782bd93ce74ff71b4544099a125a72f5ad3c537dab",
+          "bytes": 61525
+        },
+        "frames": 173,
+        "dimensions": [
+          1280,
+          720
+        ],
+        "lossless_archive": {
+          "artifact": "artifacts/ranged-dd85/gun-matched-prep/reference2/gun4/lossless-archive.json",
+          "sha256": "3536910e31380fd767ed2e919565643eb9954513a17946535d7d1d3e37cc05f4",
+          "bytes": 121331
+        },
+        "selected_rgb_exact": {
+          "artifact": "artifacts/ranged-dd85/gun-matched-prep/reference2/gun4/selected-conversion.json",
+          "sha256": "ed155d461125c23107c3943e39f1cbcac974fd4005468fd599f5715a2824d218",
+          "bytes": 12873
+        }
+      },
+      "result": "Critical87; target survived at86percent.",
+      "render": "Aim, release and idle visible in checked source samples.",
+      "geometry": {
+        "distance_yalms": 5.499985351562925,
+        "heading_difference_degrees": 2.28932362645666e-05,
+        "wire_heading": 128,
+        "wire_position_xyz": [
+          -495.8900146484375,
+          -46.592254638671875,
+          356.4960021972656
+        ],
+        "target_wire_xyz": [
+          -501.39,
+          -46.1975,
+          356.496
+        ],
+        "target_minus_shooter_vertical": 0.394754638671877,
+        "target_id": 17186882,
+        "target_index": 66,
+        "transport_scope": "original_outgoing_hook"
+      }
+    },
+    "kuluu_throw": {
+      "actor": 12,
+      "job": 16,
+      "level": 99,
+      "range_item": 17284,
+      "ammo_item": null,
+      "actions": [
+        {
+          "decoded_log_utc": "2026-11-16T00:45:40.888242Z",
+          "event": {
+            "actor_id": 12,
+            "action_id": 1735156067,
+            "action_kind": 12,
+            "target_id": 12,
+            "animation": 0,
+            "first_value": 0,
+            "outcome": {
+              "info": 0,
+              "hit_distortion": 0,
+              "knockback": 0
+            }
+          },
+          "unique_ordered_consumption": true
+        },
+        {
+          "decoded_log_utc": "2026-11-16T00:45:43.075442Z",
+          "event": {
+            "actor_id": 12,
+            "action_id": 1735157875,
+            "action_kind": 2,
+            "target_id": 17186881,
+            "animation": 0,
+            "first_value": 110,
+            "outcome": {
+              "info": 1,
+              "hit_distortion": 3,
+              "knockback": 0
+            }
+          },
+          "unique_ordered_consumption": true
+        }
+      ],
+      "input": "One ordinary typed /ra <t>, single Enter after FIFO barrier and byte-verified idle extraction.",
+      "capture": {
+        "manifest": {
+          "artifact": "artifacts/ranged-dd85/gun-matched-prep/kuluu/throw3-capture/capture-brackets.json",
+          "sha256": "3f21f379dd7c4d33f47366f187af74c8528408ad5de8d11228ff86305909a51e",
+          "bytes": 233597
+        },
+        "validation": {
+          "artifact": "artifacts/ranged-dd85/gun-matched-prep/kuluu/throw3-cadence.json",
+          "sha256": "b1053430fbd7c23f27ef2acc77e297d43be8d49947dfc758be0eb19dc1b67956",
+          "bytes": 162895
+        },
+        "requested": 200,
+        "verified_pairs": 199,
+        "missing": 1,
+        "dimensions": [
+          2560,
+          1440
+        ],
+        "max_extraction_gap_seconds": 0.18808984756469727
+      },
+      "result": "Hit110 and defeat.",
+      "render": "Selected source samples remain idle; no ranged animation fidelity acceptance follows.",
+      "receipt": {
+        "artifact": "artifacts/ranged-dd85/gun-matched-prep/kuluu/throw3/result.json",
+        "sha256": "fac6fb6ee77e5fac1c66a15fd4eaedaa1617109abf21746c5f220d82b0763b27",
+        "bytes": 75129
+      },
+      "geometry": {
+        "distance_yalms": 5.499997216798648,
+        "heading_difference_degrees": 4.58739500205784e-05,
+        "wire_heading": 128,
+        "wire_position_xyz": [
+          -468.2678527832031,
+          -49.54477310180664,
+          323.8522644042969
+        ],
+        "target_wire_xyz": [
+          -473.76785,
+          -50.044773,
+          323.85226
+        ],
+        "target_minus_shooter_vertical": -0.49999989819335866,
+        "target_id": 17186881,
+        "target_index": 65,
+        "transport_scope": "completed_full_udp_write"
+      },
+      "actual_request": {
+        "target_id": 17186881,
+        "target_index": 65,
+        "action_category": 16,
+        "position_xyz_wire": [
+          -468.2678527832031,
+          -49.54477310180664,
+          323.8522644042969
+        ],
+        "heading": 128,
+        "position_age_seconds": 0.003389,
+        "completed_udp_write_utc": "2026-11-16T00:45:39.450704Z"
+      }
+    },
+    "reference_throw": {
+      "actor": 11,
+      "job": 16,
+      "level": 99,
+      "range_item": 17284,
+      "ammo_item": null,
+      "actions": {
+        "scope": "Full first-target BATTLE2 projection from captured complete original packets, using the existing interoperability layout. Duplicate callbacks retained.",
+        "observations": [],
+        "distinct_raw_packets": 0
+      },
+      "request_join": {
+        "artifact": "artifacts/ranged-dd85/gun-matched-prep/reference2/throw2/actual-request-join.json",
+        "sha256": "7b91c1afafbf89ed58d82d0fb05e98ffacd3932c30983935c6032aa3838854e0",
+        "bytes": 4131
+      },
+      "input": "One ordinary xi.chat.run slash-parser /ra <t> invocation, no retry.",
+      "capture": {
+        "trace": {
+          "artifact": "artifacts/ranged-dd85/gun-matched-prep/reference2/throw2/trace.json",
+          "sha256": "6f6b4831d53dcb02d63ec2b875885fd572c918cd2821844bba8e56a0762b7d2c",
+          "bytes": 103029
+        },
+        "frames": 292,
+        "dimensions": [
+          1280,
+          720
+        ],
+        "lossless_archive": {
+          "artifact": "artifacts/ranged-dd85/gun-matched-prep/reference2/throw2/lossless-archive.json",
+          "sha256": "bdba43a11ebdd9d432ff38eb0a067b4f840cc57c6101b32286b9b26bf42b333a",
+          "bytes": 206282
+        },
+        "selected_rgb_exact": {
+          "artifact": "artifacts/ranged-dd85/gun-matched-prep/reference2/throw2/selected-conversion.json",
+          "sha256": "f46a834d4a8657e9255584b60f0d5590b267c7bdff4b74628165fd315ccc4fb5",
+          "bytes": 12971
+        }
+      },
+      "result": "Cannot perform; no received ranged Start or Finish.",
+      "render": "Idle samples with clipped ground. Clear intervening terrain was not established.",
+      "geometry": {
+        "distance_yalms": 5.499987548842783,
+        "heading_difference_degrees": 0.00013225502190488433,
+        "wire_heading": 128,
+        "wire_position_xyz": [
+          -504.5190124511719,
+          -50.68339920043945,
+          301.2869873046875
+        ],
+        "target_wire_xyz": [
+          -510.019,
+          -51.1834,
+          301.287
+        ],
+        "target_minus_shooter_vertical": -0.5000007995605458,
+        "target_id": 17186961,
+        "target_index": 145,
+        "transport_scope": "original_outgoing_hook"
+      }
+    }
+  },
+  "cleanup_summary": {
+    "kuluu": "Normal exit0, no errors, account offline and exact process absent.",
+    "reference": "Exit0 and account offline after forced owned termination. Normal shutdown is not claimed.",
+    "fixtures": {
+      "reference": {
+        "all31_exact": true,
+        "before_and_restored_sha256": "f0556cc081ecd392aa72efce369d1421c1652ddfc8c36fdf99bfb206e29a340b",
+        "restoration": {
+          "artifact": "artifacts/ranged-dd85/gun-matched-prep/reference-restoration.json",
+          "sha256": "6cfe282e6d0686daa436f1fe1313f2459005acd6248cd1e08dc24585e69d4ff3",
+          "bytes": 155
+        },
+        "review": {
+          "artifact": "artifacts/ranged-dd85/gun-matched-prep/reference-review.json",
+          "sha256": "45757bf9ffc9ed06e981a4af546e52565e9fcd2751d6ec89c68fdcc01586fa4c",
+          "bytes": 25525
+        },
+        "operations": 18,
+        "chars_update_only": true
+      },
+      "kuluu": {
+        "all31_exact": true,
+        "before_and_restored_sha256": "8f2db0d311261edc67305b8baef2833f84223155a1359535c6863d30835ed5b3",
+        "restoration": {
+          "artifact": "artifacts/ranged-dd85/gun-matched-prep/kuluu-restoration.json",
+          "sha256": "ecc8576d25b3ca86565265c23716a6043bb75b85d5868547d8f4d159cd74b88c",
+          "bytes": 155
+        },
+        "review": {
+          "artifact": "artifacts/ranged-dd85/gun-matched-prep/kuluu-review.json",
+          "sha256": "165fb336e7b89da7278e2e6839f0af67f2ca422044218d466ee0370123e075e9",
+          "bytes": 26515
+        },
+        "operations": 19,
+        "chars_update_only": true
+      }
+    },
+    "private_user": "Empty launch-local USER restored with metadata; generated files retained.",
+    "inputs": {
+      "kuluu": "No movement holds were used. Final commands left world input; normal bounded exit clears synthetic input.",
+      "reference": "No movement holds were used. Driver requested release_keys and shutdown. Forced owned termination remains explicit."
+    },
+    "leases": "All owned runtime, account and port leases released.",
+    "binary_hashes_unchanged": {
+      "reference": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+      "kuluu": "216e137f676063a6cef7078af80d5858fc0e1582c9fb0c664da7f404c373b485"
+    }
+  }
+}

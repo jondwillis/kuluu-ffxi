@@ -1,0 +1,113 @@
+{
+  "schema": "reference-host-capability/1",
+  "bead": "kuluu-next-lg9.9.1.3",
+  "recorded_utc": "2026-11-15T22:07:11.169168+00:00",
+  "scope": "Bounded middle-button input in the reference host. No original-game behavior acceptance.",
+  "reason_class": "intentional",
+  "reference": {
+    "primary_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "private_base": "4738c55207cd4c55f9d3b787e403058c5095bd40",
+    "private_commit": "e9cf775b9aa39bb7b6b976e3e257db527740883b",
+    "reused_source_commits": [
+      "610a6e11d9b5cd4c63e708b42dc0f01589f08b8b",
+      "8e689dd2eb95b296a67f5122c1a2528051d65a48",
+      "83eef6429b779782e5f8d94f3683f5a37a86959d"
+    ],
+    "reused_source_scope": "Existing chord lifecycle, physical event-order masks, and explicit middle-button path. The unrelated entity-name change was omitted.",
+    "original_game_build": "2026-11-02",
+    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "original_unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+  },
+  "contract": {
+    "owner": "Existing exclusive host pointer provider and owning control connection.",
+    "selection": [
+      "none",
+      "left",
+      "right",
+      "both",
+      "middle"
+    ],
+    "middle_contract": "One explicit middle press and release; no left/right substitution or simultaneous middle chord.",
+    "bounds": "Raw client coordinates remain inside the current focused viewport; duration remains 1 through 60 host frames.",
+    "translation": "Existing overlay admission, DirectInput channel 2, WM_MBUTTONDOWN/UP and MK_MBUTTON message semantics.",
+    "release_records": "Two fixed provider records remain sufficient: middle uses one; both uses two.",
+    "release_ownership": "Only admitted Down owns an Up. Blocked/unposted Down cannot emit an orphan window release.",
+    "lifecycle": "Cancel, error, disconnect, unload, focus/viewport loss, timeout and destination destruction preserve admitted release ownership.",
+    "late_callbacks": "Each entered release retains its endpoint. New owners wait for all callbacks and the following host frame.",
+    "physical_handoff": "DirectInput third-channel state is retained or released through the existing physical replay path.",
+    "physical_mask_fix": "The required existing fix derives admitted physical message masks in event order, preserving Shift/Control and relative motion/wheel data.",
+    "transport": "Pointer mutation commands never retry transport failures. Existing SDK default and single-button requests remain supported."
+  },
+  "verification": {
+    "model_and_native": "Passed translation, admitted release ownership, physical handoff, blocked Down, lifecycle, delayed callback, and conflicting-owner cases.",
+    "existing_selections": "None, left, right, and both regression cases pass.",
+    "sanitizers": "AddressSanitizer and UndefinedBehaviorSanitizer pass.",
+    "mcp": "Four schema and no-retry cases pass.",
+    "additional_checks": "Strict C syntax, Lua syntax, Python compilation, and whitespace checks pass.",
+    "normal_test_binary_sha256": "201aabe10f7a0bffa5961488c15073cbaaa5ce4d83fc9cf0fb004b76c0ec9c19",
+    "sanitized_test_binary_sha256": "78a57d5a2ca5ea0595ac75b28e946c318356cb61a9297c23e7a9fc3e4299885b",
+    "normal_log_sha256": "3919c3d65da5a52d9cc43d67fe7788b536b4b79e9dc6399d54ade65ebc2f9a1c",
+    "sanitized_log_sha256": "51d030d307685563be1c5adf2c92d057576295b0fc6ee85881ebd29322699057"
+  },
+  "build": {
+    "executable_sha256": "971cb6703adc09b292c7f8b08d379ccf61b1610c73c0ea95ce8c61caed94bbb8",
+    "executable_bytes": 37641312,
+    "normal_bundle_identifier": "com.rubymatrix.xi-on-mac",
+    "architecture": "arm64",
+    "codesign_verified": true,
+    "runtime_stamp_matches": true,
+    "embedded_control_matches": true,
+    "pointer_exports_verified": true,
+    "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin\n",
+    "compiler_sha256": "fc5e3cbba6ad54059295cad716aacb05ace8235f5f7a6031f1d8c15d24bd6d66",
+    "sdkroot": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk",
+    "sdk_settings_sha256": "82165b15ee21419d4cffaba8895797391b908ac9499ba70f561f3e1bd16758d6",
+    "generated_source_reuse": "Seventy-two verified November generated source/image files. No inherited compiled cache.",
+    "concurrency": "Initial four-worker scheduler stopped. Its compilers finished naturally. Same-source compilation resumed with one worker at nice 19.",
+    "build_exit_code": 0,
+    "source_clean": true
+  },
+  "runtime_limits": {
+    "runtime_performed": false,
+    "settings": "No runtime profile or effective game settings were sampled in this host-only build.",
+    "admission": "The completed edge trial could not obtain normal owned host pointer focus/window admission. No guard was bypassed.",
+    "november_research": "A read-only held/released, activation, reference and configuration probe is statically prepared against 54 original windows. Live LuaJIT and actor-vector qualification remain open.",
+    "remaining_acceptance": "Obtain legitimate pointer admission. Qualify the November read-only adapter. Observe held input, internal displacement, actor-vector acceptance, movement, packets, state, and pixels.",
+    "game_behavior_reason_class": "undecided"
+  },
+  "cleanup": {
+    "new_live_client": false,
+    "account_port_fixture_database_clock_setting_mutation": false,
+    "owned_processes_remaining": 0,
+    "owned_leases_remaining": 0,
+    "prior_exact31_cleanup_proof_sha256": "a992e527f6120a7b5be1bbdd315b562a5181df2a548c9b584d2135f97dddc0b6",
+    "protected_prior_executables_and_primary_pin_unchanged": true
+  },
+  "evidence": {
+    "build_receipt_sha256": "7872b9c1899be9c9c272ccde0983bc41f5a8093d5405b24ca5e0d5381f18cf4c",
+    "resource_proof_sha256": "caee7a9386f7cfe84c9f2497e35ce700fae67cdc5f33e799d883752aa6b44a4c",
+    "source_files": {
+      "docs/pointer-control.md": "56906a6b696280fb03ff635b03a10b9498fa2c5d97b0f14f87e32d9da5695b11",
+      "host/addons/lua/control.lua": "fd3b766dad859e9073a4b731300863b4529ed7d8250e8dcdc3fe77c7b7278176",
+      "host/addons/lua_xi.c": "4acef4cd1f0e0ce83f7acf897652575e1a1bd168b2a1eb9cccbe97533adf40fd",
+      "runtime/portable/user32.c": "9d06219e157e08e982597d6cfdeb582be3e6955790721170fad8c83cf208491a",
+      "runtime/portable/user32.h": "407eca51df84fd9a965509699c8b18d9a340ca2175c90c0469902aae98b35c26",
+      "tests/control_pointer_test.lua": "4bdc409591986366d279ee59eb200fcd79cfbe7263124a3f08f3f7716600a692",
+      "tests/pointer_control_test.c": "6391d2027dc64e8611bde726637350895e4b03a833b9be79e21383a9cc418b63",
+      "tests/pointer_mcp_test.py": "ab123a32ba0e80cabf5e74bb71e7adaf2490bea66bd509e2109d885a8ea5ee7d",
+      "tools/xi_mcp.py": "a50717e95573f7e98bb9b30dabfeac2bc44bd61178e8f553fe94824a8a718d23"
+    }
+  },
+  "acceptance": "Host build and model checks pass. Full Bead acceptance remains open pending the bounded original-client trial.",
+  "read_only_probe_preparation": {
+    "recorded_utc": "2026-11-15T22:21:43.388868+00:00",
+    "qualification_path": "artifacts/middle-dd85/november-probe/qualification.json",
+    "qualification_sha256": "2e269c130565bb7867dcb248855f89bb60ab3b5758d5268cf770707976343d28",
+    "signature_count": 54,
+    "signature_bytes": 3320,
+    "mock_groups": 25,
+    "mock_runtime": "System Lua 5.4; no live LuaJIT trial.",
+    "availability": "Actor-vector availability remains false. Presentation polling does not establish producer phase or actor ownership.",
+    "remaining_boundary": "Qualify a typed producer-completion observer or an equivalent fresh, actor-identified publication. No original function call or guest write was performed."
+  }
+}

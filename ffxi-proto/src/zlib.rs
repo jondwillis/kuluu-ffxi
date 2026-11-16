@@ -30,8 +30,10 @@ impl DecompressTable {
             return Err(ZlibError::MalformedTable);
         }
         let mut raw: Vec<u32> = DECOMPRESS_RAW
-            .chunks_exact(4)
-            .map(|c| u32::from_le_bytes(c.try_into().unwrap()))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|c| u32::from_le_bytes(*c))
             .collect();
 
         let base = raw[0].wrapping_sub(4);
@@ -100,8 +102,10 @@ impl CompressTable {
             return Err(ZlibError::MalformedTable);
         }
         let raw: Vec<u32> = COMPRESS_RAW
-            .chunks_exact(4)
-            .map(|c| u32::from_le_bytes(c.try_into().unwrap()))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|c| u32::from_le_bytes(*c))
             .collect();
         if raw.len() < COMPRESS_TABLE_MIN_ENTRIES {
             return Err(ZlibError::MalformedTable);

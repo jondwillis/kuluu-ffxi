@@ -689,13 +689,12 @@ pub fn composed_subtree(
 }
 
 pub fn neck_subtree(skeleton: &Skeleton, neck: usize) -> Vec<usize> {
-    let n = skeleton.joints.len();
     let mut out = vec![neck];
     let mut i = 0;
     while i < out.len() {
         let cur = out[i];
-        for c in 0..n {
-            if skeleton.joints[c].parent == Some(cur) {
+        for (c, joint) in skeleton.joints.iter().enumerate() {
+            if joint.parent == Some(cur) {
                 out.push(c);
             }
         }

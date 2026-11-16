@@ -19,6 +19,7 @@ pub use marquee::MenuHelpScrollSet;
 
 use crate::hud::item_detail::{ItemMenuFocus, SortOptionId};
 use crate::hud::layout::{HudPlace, HudRegion};
+#[cfg(not(target_arch = "wasm32"))]
 use crate::hud::map_screen::MapSubMode;
 use crate::hud::menu::{self, DynamicMenu, DynamicMenuAction};
 use crate::hud::style::{self, theme};
@@ -772,9 +773,12 @@ pub fn update_menu_help_bar(
                                 // An event-opened map has an empty title cell
                                 // (reference-v15-mines-shots 40-adv-25).
                                 String::new()
-                            } else if l.kind == MenuKind::Map && sources.map_wide_scan() {
+                            } else if let Some(title) = (l.kind == MenuKind::Map)
+                                .then(|| sources.map_wide_scan_title())
+                                .flatten()
+                            {
                                 // The reference titles this submode Wide Scan.
-                                MapSubMode::WideScan.title().to_string()
+                                title.to_string()
                             } else {
                                 help_bar_title(l.kind).to_string()
                             },
@@ -1082,38 +1086,72 @@ pub struct HelpSources<'w> {
     config_page: Option<Res<'w, crate::hud::config_page::ConfigPageHelp>>,
     config_submenu: Option<Res<'w, crate::hud::config_submenu::ConfigSubmenuHelp>>,
     death: Option<Res<'w, crate::hud::death_prompt::DeathPromptHelp>>,
+    // Map presentation providers are not installed on wasm.
+    #[cfg(not(target_arch = "wasm32"))]
     map: Option<Res<'w, crate::hud::map_screen::MapScreenState>>,
+    #[cfg(not(target_arch = "wasm32"))]
     zone_names: Option<Res<'w, crate::hud::zone_flash::ZoneNameResolver>>,
     mog_house: Option<Res<'w, crate::hud::mog_house_menu::MogHouseMenuHelp>>,
     delivery: Option<Res<'w, crate::hud::delivery::DeliveryScreenState>>,
+    #[cfg(not(target_arch = "wasm32"))]
     event_map: Option<Res<'w, crate::hud::event_map_preview::EventMapPreview>>,
     key_items: Option<Res<'w, crate::hud::key_item_detail::KeyItemDescriptions>>,
 }
 
 impl HelpSources<'_> {
     fn map_event_view(&self) -> bool {
-        self.map.as_ref().is_some_and(|map| map.event_view)
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.map.as_ref().is_some_and(|map| map.event_view)
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            false
+        }
     }
 
-    fn map_wide_scan(&self) -> bool {
-        self.map
-            .as_ref()
-            .is_some_and(|map| map.mode == MapSubMode::WideScan)
+    fn map_wide_scan_title(&self) -> Option<&'static str> {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.map
+                .as_ref()
+                .filter(|map| map.mode == MapSubMode::WideScan)
+                .map(|_| MapSubMode::WideScan.title())
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            None
+        }
     }
 
     fn event_map_zone_name(&self) -> Option<String> {
-        let preview = self.event_map.as_ref()?;
-        let zone = preview.zone()?;
-        match preview.area_name() {
-            Some(name) => Some(name.to_string()),
-            None => Some((self.zone_names.as_ref()?.0)(zone)?.replace('_', " ")),
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let preview = self.event_map.as_ref()?;
+            let zone = preview.zone()?;
+            match preview.area_name() {
+                Some(name) => Some(name.to_string()),
+                None => Some((self.zone_names.as_ref()?.0)(zone)?.replace('_', " ")),
+            }
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            None
         }
     }
 
     fn map_zone_name(&self, live_zone: Option<u16>) -> Option<String> {
-        self.map
-            .as_ref()?
-            .viewed_zone_name(live_zone, self.zone_names.as_ref()?)
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.map
+                .as_ref()?
+                .viewed_zone_name(live_zone, self.zone_names.as_ref()?)
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = live_zone;
+            None
+        }
     }
 }
 

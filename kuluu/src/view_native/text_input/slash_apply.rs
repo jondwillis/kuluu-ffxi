@@ -58,12 +58,25 @@ pub(super) fn apply_slash_outcome(
     let _ = session_event_tx;
     let outcome = match outcome {
         SlashOutcome::SendChatChannel { channel, text } => {
-            if text.is_empty() { return SlashApplyReceipt::default(); }
-            let kind = match super::chat::compose_kind(channel, slash_writers.chat_availability.as_deref(), &scene_state.snapshot) {
+            if text.is_empty() {
+                return SlashApplyReceipt::default();
+            }
+            let kind = match super::chat::compose_kind(
+                channel,
+                slash_writers.chat_availability.as_deref(),
+                &scene_state.snapshot,
+            ) {
                 Ok(kind) => kind,
                 Err(reason) => {
-                    tracing::warn!(prefix = channel.command_prefix(), ?reason, "chat route unavailable; editor retained");
-                    return SlashApplyReceipt { chat_retained: true, ..default() };
+                    tracing::warn!(
+                        prefix = channel.command_prefix(),
+                        ?reason,
+                        "chat route unavailable; editor retained"
+                    );
+                    return SlashApplyReceipt {
+                        chat_retained: true,
+                        ..default()
+                    };
                 }
             };
             echo_sent_chat(scene_state, &mut slash_writers.feedback, kind, text.clone());
@@ -90,17 +103,22 @@ pub(super) fn apply_slash_outcome(
             if let Some(message) = gate.refusal() {
                 push_system_chat_line(scene_state, message.to_string());
             } else if let Err(err) = cmd_tx.try_send(AgentCommand::Fish) {
-                push_system_chat_line(scene_state, format!("command dropped (channel issue): {err}"));
+                push_system_chat_line(
+                    scene_state,
+                    format!("command dropped (channel issue): {err}"),
+                );
             }
         }
         // The reference refuses to rest from a sit and stays seated.
         SlashOutcome::Command(AgentCommand::Heal { .. })
             if slash_writers.rest_stance.kind == kuluu_render::combat_stance::RestKind::Sit =>
         {
-            slash_writers.feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
-                MessageResource::Errors,
-                error_message::WHILE_SITTING,
-            )));
+            slash_writers
+                .feedback
+                .write(CommandFeedbackEmitted(CommandFeedback::game_message(
+                    MessageResource::Errors,
+                    error_message::WHILE_SITTING,
+                )));
         }
         SlashOutcome::Command(cmd) => {
             if let Some(toast) = reqlogout_ack_text(&cmd) {
@@ -124,7 +142,9 @@ pub(super) fn apply_slash_outcome(
             if let Err(e) = cmd_tx.try_send(command) {
                 push_system_chat_line(scene_state, format!("command dropped (channel issue): {e}"));
             } else {
-                slash_writers.feedback.write(CommandFeedbackEmitted(feedback));
+                slash_writers
+                    .feedback
+                    .write(CommandFeedbackEmitted(feedback));
             }
         }
         SlashOutcome::Commands(cmds) => {
@@ -153,7 +173,9 @@ pub(super) fn apply_slash_outcome(
                 .write(crate::view_native::logout_flow::ExitNowRequested);
         }
         SlashOutcome::Feedback(feedback) => {
-            slash_writers.feedback.write(CommandFeedbackEmitted(feedback));
+            slash_writers
+                .feedback
+                .write(CommandFeedbackEmitted(feedback));
         }
         // An empty /echo is unobserved in the reference; it prints nothing.
         SlashOutcome::Echo(text) if text.is_empty() => {}
@@ -175,10 +197,12 @@ pub(super) fn apply_slash_outcome(
             // The reference refuses to sit from a rest and keeps resting. A
             // sit or a stand prints nothing.
             if slash_writers.rest_stance.kind == RestKind::Heal {
-                slash_writers.feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
-                    MessageResource::Errors,
-                    error_message::WHILE_HEALING,
-                )));
+                slash_writers.feedback.write(CommandFeedbackEmitted(
+                    CommandFeedback::game_message(
+                        MessageResource::Errors,
+                        error_message::WHILE_HEALING,
+                    ),
+                ));
                 return receipt;
             }
             let (kind, mode) = match toggle {
@@ -192,7 +216,10 @@ pub(super) fn apply_slash_outcome(
             // The server owns the pose that other players see. The reference
             // sends the request for each command, also when the pose is the same.
             if let Err(err) = cmd_tx.try_send(AgentCommand::Sit { mode }) {
-                push_system_chat_line(scene_state, format!("command dropped (channel issue): {err}"));
+                push_system_chat_line(
+                    scene_state,
+                    format!("command dropped (channel issue): {err}"),
+                );
             }
             slash_writers.rest_stance.kind = kind;
         }
@@ -716,7 +743,9 @@ pub(super) fn apply_slash_outcome(
             push_system_chat_line(scene_state, chat);
         }
         SlashOutcome::ClientOption(request) => {
-            slash_writers.option_commands.write(OptionCommandIssued(request));
+            slash_writers
+                .option_commands
+                .write(OptionCommandIssued(request));
         }
         SlashOutcome::OpenStorage(request) => {
             slash_writers.storage_commands.write(request);

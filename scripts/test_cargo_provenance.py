@@ -110,6 +110,11 @@ class SourceIdentity(unittest.TestCase):
             self.assertEqual(set(provenance.profiles(root)), wanted)
 
 
+def setUpModule():
+    # These cases must not queue behind the builds of other sessions.
+    unittest.enterModuleContext(patch.dict(os.environ, {"KULUU_BUILD_SLOTS": "0"}))
+
+
 class WrapperContract(unittest.TestCase):
     def load(self):
         spec = importlib.util.spec_from_file_location("cargo_wrapper", WRAPPER)
@@ -126,7 +131,7 @@ class WrapperContract(unittest.TestCase):
                     with patch.object(module.subprocess, "call", return_value=101) as call:
                         self.assertEqual(module.main(), 101)
         guard.assert_called_once_with(arguments, module.ROOT)
-        call.assert_called_once_with(["cargo", *arguments], cwd=module.ROOT)
+        call.assert_called_once_with(["cargo", *arguments], cwd=module.ROOT, env=dict(os.environ))
 
     def test_guard_failure_prevents_cargo(self):
         module = self.load()

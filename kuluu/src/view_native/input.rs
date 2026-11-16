@@ -915,10 +915,7 @@ pub fn dispatch_target_change_system(
 
     if !matches!(
         *mode,
-        InputMode::World
-            | InputMode::Menu(_)
-            | InputMode::Trade
-            | InputMode::PassiveCursor(_)
+        InputMode::World | InputMode::Menu(_) | InputMode::Trade | InputMode::PassiveCursor(_)
     ) {
         return;
     }
@@ -1213,9 +1210,7 @@ pub fn dispatch_movement_system(
 
     let in_picker = matches!(
         *mode,
-        InputMode::Menu(_)
-            | InputMode::Trade
-            | InputMode::PassiveCursor(_)
+        InputMode::Menu(_) | InputMode::Trade | InputMode::PassiveCursor(_)
     );
 
     // Pad sticks stay live where keyboard is muted or repurposed: retail keeps
@@ -1281,12 +1276,14 @@ pub fn dispatch_movement_system(
                 (i32::from(pitch_up) - i32::from(pitch_down)) as f32 * signs.y + pad_cam_signed.y;
             let height_d = camera_height_pitch_rate_rad_per_sec(height_axis, chase.pitch, aim_rig);
             if height_d != 0.0 {
-                chase.pitch = (chase.pitch + height_d * time.delta_secs()).clamp(pitch_lo, pitch_hi);
+                chase.pitch =
+                    (chase.pitch + height_d * time.delta_secs()).clamp(pitch_lo, pitch_hi);
             }
         }
 
-        let yaw_step = camera_orbit_yaw_rate_rad_per_sec(1.0, FOLLOW_ACTOR_FREE_RUN_DEFAULT, aim_rig)
-            * time.delta_secs();
+        let yaw_step =
+            camera_orbit_yaw_rate_rad_per_sec(1.0, FOLLOW_ACTOR_FREE_RUN_DEFAULT, aim_rig)
+                * time.delta_secs();
         // The eye orbits toward +yaw, which turns the view left: a normal left key turns it right.
         let yaw_left = camera_keys && bindings.pressed(Action::CameraYawLeft, keys);
         let yaw_right = camera_keys && bindings.pressed(Action::CameraYawRight, keys);
@@ -1763,21 +1760,17 @@ pub fn dispatch_movement_system(
         }
     }
 
-    let turn_heading = if fp_turn != 0.0
-        && !snapshot_driven
-        && !locked
-        && forward == 0
-        && strafe == 0
-    {
-        let heading = authored_facing
-            .or(previous_fp_facing)
-            .unwrap_or(self_pos.heading)
-            .wrapping_add(player_rotate_u8.rem_euclid(256) as u8);
-        locals.fp_facing = Some((heading, time.elapsed()));
-        Some(heading)
-    } else {
-        None
-    };
+    let turn_heading =
+        if fp_turn != 0.0 && !snapshot_driven && !locked && forward == 0 && strafe == 0 {
+            let heading = authored_facing
+                .or(previous_fp_facing)
+                .unwrap_or(self_pos.heading)
+                .wrapping_add(player_rotate_u8.rem_euclid(256) as u8);
+            locals.fp_facing = Some((heading, time.elapsed()));
+            Some(heading)
+        } else {
+            None
+        };
 
     if forward == 0 && strafe == 0 && player_rotate_u8 == 0 && !steer_in_chase && !shoved {
         // Standing Q/E turns the body in place and the camera owes the same
@@ -1897,9 +1890,9 @@ pub fn dispatch_movement_system(
             _ => None,
         };
         let motion_yaw = if qe != 0.0 {
-            let yaw = latched.unwrap_or_else(|| {
-                camera_relative_motion_yaw(chase.yaw, chase.pitch, pf, ps)
-            }) + qe;
+            let yaw = latched
+                .unwrap_or_else(|| camera_relative_motion_yaw(chase.yaw, chase.pitch, pf, ps))
+                + qe;
             locals.steer_latch = Some((pf_sign, yaw));
             chase.turn_owed += qe;
             yaw
@@ -1907,9 +1900,7 @@ pub fn dispatch_movement_system(
             camera_relative_motion_yaw(chase.yaw, chase.pitch, pf, ps)
         } else {
             latched.unwrap_or_else(|| {
-                let yaw = camera_relative_motion_yaw(
-                    chase.yaw, chase.pitch, pf_sign as f32, 0.0,
-                );
+                let yaw = camera_relative_motion_yaw(chase.yaw, chase.pitch, pf_sign as f32, 0.0);
                 locals.steer_latch = Some((pf_sign, yaw));
                 yaw
             })
@@ -2883,7 +2874,10 @@ mod tests {
                 }
             }
         }
-        assert!(headings.len() >= 4, "turn must emit multiple movement ticks");
+        assert!(
+            headings.len() >= 4,
+            "turn must emit multiple movement ticks"
+        );
         let total = (headings.last().copied().unwrap() as i8).unsigned_abs();
         assert!(total >= 8, "turns were lost before feedback: {headings:?}");
         app.world_mut()
@@ -5670,13 +5664,11 @@ mod tests {
             steer: f32,
             heading: f32,
         }
-        let samples: Vec<Sample> = serde_json::from_str(include_str!(
-            "testdata/reference_movement_basis.json"
-        )).unwrap();
+        let samples: Vec<Sample> =
+            serde_json::from_str(include_str!("testdata/reference_movement_basis.json")).unwrap();
         for (index, sample) in samples.into_iter().enumerate() {
-            let yaw = camera_relative_motion_yaw(
-                sample.yaw, sample.pitch, sample.forward, sample.steer,
-            );
+            let yaw =
+                camera_relative_motion_yaw(sample.yaw, sample.pitch, sample.forward, sample.steer);
             let heading = -yaw - std::f32::consts::FRAC_PI_2;
             let error = wrap_signed_pi(heading - sample.heading).abs();
             assert!(error.to_degrees() < 0.05, "sample {index}: {error}");

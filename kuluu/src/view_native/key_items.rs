@@ -56,7 +56,9 @@ fn is_key_item_pane(kind: MenuKind) -> bool {
 
 /// Ends key-item navigation with its character session, including category and list parents.
 pub fn close_key_item_navigation(mut mode: ResMut<InputMode>) {
-    let InputMode::Menu(stack) = &*mode else { return };
+    let InputMode::Menu(stack) = &*mode else {
+        return;
+    };
     if stack.levels.iter().any(|level| {
         matches!(
             level.kind,
@@ -111,9 +113,13 @@ pub fn key_items_mark_seen_system(
     };
     match examined {
         Some(id) => {
-            let missing = texts.is_some_and(|t| t.0.get(id).is_none_or(|t| t.description.is_empty()));
+            let missing =
+                texts.is_some_and(|t| t.0.get(id).is_none_or(|t| t.description.is_empty()));
             if missing && logged_missing.insert(id) {
-                tracing::info!(id, "key item has no retail description; showing the name only");
+                tracing::info!(
+                    id,
+                    "key item has no retail description; showing the name only"
+                );
             }
             if scene.snapshot.key_items_seen.binary_search(&id).is_err() {
                 viewed.0.insert(id);
@@ -295,14 +301,24 @@ mod tests {
     #[test]
     fn hovering_or_declining_does_not_mark_seen() {
         let (mut app, mut rx) = app_with_queue(4);
-        set_menu(&mut app, &[MenuKind::Root, MenuKind::KeyItems { section: None }]);
+        set_menu(
+            &mut app,
+            &[MenuKind::Root, MenuKind::KeyItems { section: None }],
+        );
         app.update();
         set_menu(
             &mut app,
-            &[MenuKind::Root, MenuKind::KeyItems { section: None }, MenuKind::KeyItemExamine { id: 5 }],
+            &[
+                MenuKind::Root,
+                MenuKind::KeyItems { section: None },
+                MenuKind::KeyItemExamine { id: 5 },
+            ],
         );
         app.update();
-        set_menu(&mut app, &[MenuKind::Root, MenuKind::KeyItems { section: None }]);
+        set_menu(
+            &mut app,
+            &[MenuKind::Root, MenuKind::KeyItems { section: None }],
+        );
         app.update();
         assert!(pending(&app).is_empty());
         assert!(sent(&mut rx).is_empty());
@@ -313,12 +329,19 @@ mod tests {
         let (mut app, mut rx) = app_with_queue(4);
         set_menu(
             &mut app,
-            &[MenuKind::Root, MenuKind::KeyItems { section: None }, MenuKind::KeyItemDetail { id: 5 }],
+            &[
+                MenuKind::Root,
+                MenuKind::KeyItems { section: None },
+                MenuKind::KeyItemDetail { id: 5 },
+            ],
         );
         app.update();
         assert_eq!(pending(&app), [5]);
         assert!(sent(&mut rx).is_empty(), "held while the detail is open");
-        set_menu(&mut app, &[MenuKind::Root, MenuKind::KeyItems { section: None }]);
+        set_menu(
+            &mut app,
+            &[MenuKind::Root, MenuKind::KeyItems { section: None }],
+        );
         app.update();
         assert_eq!(sent(&mut rx), [(0, vec![5])]);
     }
@@ -326,7 +349,11 @@ mod tests {
     #[test]
     fn zone_change_and_logout_close_key_item_navigation() {
         let (mut app, _rx) = phased_app(true);
-        let detail = [MenuKind::Root, MenuKind::KeyItems { section: None }, MenuKind::KeyItemDetail { id: 5 }];
+        let detail = [
+            MenuKind::Root,
+            MenuKind::KeyItems { section: None },
+            MenuKind::KeyItemDetail { id: 5 },
+        ];
         let kinds = |app: &App| match app.world().resource::<InputMode>() {
             InputMode::Menu(stack) => stack.levels.iter().map(|l| l.kind).collect::<Vec<_>>(),
             _ => Vec::new(),
@@ -339,17 +366,27 @@ mod tests {
             .snapshot
             .zone_generation += 1;
         app.update();
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
 
         set_menu(
             &mut app,
-            &[MenuKind::Root, MenuKind::KeyItems { section: None }, MenuKind::KeyItemExamine { id: 5 }],
+            &[
+                MenuKind::Root,
+                MenuKind::KeyItems { section: None },
+                MenuKind::KeyItemExamine { id: 5 },
+            ],
         );
         app.world_mut()
             .resource_mut::<NextState<AppPhase>>()
             .set(AppPhase::Launcher);
         app.update();
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
     }
 
     #[test]
@@ -383,7 +420,11 @@ mod tests {
                         panic!("unowned navigation must remain unchanged");
                     };
                     assert_eq!(
-                        stack.levels.iter().map(|level| level.kind).collect::<Vec<_>>(),
+                        stack
+                            .levels
+                            .iter()
+                            .map(|level| level.kind)
+                            .collect::<Vec<_>>(),
                         levels,
                     );
                 }
@@ -485,7 +526,10 @@ mod tests {
             .set(AppPhase::Launcher);
         app.update();
         assert!(pending(&app).is_empty());
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
 
         let (tx, mut new_rx) = tokio::sync::mpsc::channel(4);
         app.insert_resource(CommandTx(tx));
@@ -499,7 +543,10 @@ mod tests {
             .resource_mut::<NextState<AppPhase>>()
             .set(AppPhase::InGame);
         app.update();
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
         assert!(sent(&mut new_rx).is_empty());
         assert!(pending(&app).is_empty());
 

@@ -383,7 +383,10 @@ fn session(
         }
     }
     let mount = scene.snapshot.self_mount;
-    let riding = (mount.is_some(), mount.is_some_and(|mount| mount.is_chocobo()));
+    let riding = (
+        mount.is_some(),
+        mount.is_some_and(|mount| mount.is_chocobo()),
+    );
     let stale = owned_stack(&mode)
         .and_then(|stack| stack.commands)
         .is_some_and(|context| (context.mounted, context.chocobo) != riding);
@@ -1117,13 +1120,9 @@ mod tests {
             scene.snapshot.zone_generation = 7;
         }
         route(&mut world.resource_mut::<MenuProviders>());
-        let context = CommandsContext::observe(
-            &world.resource::<SceneState>().snapshot,
-            None,
-            false,
-            false,
-        )
-        .unwrap();
+        let context =
+            CommandsContext::observe(&world.resource::<SceneState>().snapshot, None, false, false)
+                .unwrap();
         world.insert_resource(InputMode::Menu(MenuStack::commands(context)));
         world
     }
@@ -1232,18 +1231,41 @@ mod tests {
         open_on(&mut app, Some(SELF));
         assert_eq!(
             listed(&app),
-            [C::Chat, C::Magic, C::Abilities, C::Trust, C::Items, C::Trade, C::Check]
+            [
+                C::Chat,
+                C::Magic,
+                C::Abilities,
+                C::Trust,
+                C::Items,
+                C::Trade,
+                C::Check
+            ]
         );
         open_on(&mut app, Some(MOB));
         assert_eq!(
             listed(&app),
-            [C::Attack, C::Magic, C::Abilities, C::Trust, C::Items, C::Check]
+            [
+                C::Attack,
+                C::Magic,
+                C::Abilities,
+                C::Trust,
+                C::Items,
+                C::Check
+            ]
         );
         engage(&mut app, MOB);
         open_on(&mut app, Some(MOB));
         assert_eq!(
             listed(&app),
-            [C::SwitchTarget, C::Magic, C::Abilities, C::Trust, C::Items, C::Disengage, C::Check]
+            [
+                C::SwitchTarget,
+                C::Magic,
+                C::Abilities,
+                C::Trust,
+                C::Items,
+                C::Disengage,
+                C::Check
+            ]
         );
         disengage(&mut app);
         app.world_mut()
@@ -1269,19 +1291,28 @@ mod tests {
         open_on(&mut app, Some(MOB));
         app.world_mut().resource_mut::<Target>().id = Some(FAR_MOB);
         app.update();
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
         // The target leaves the scene and the selection clears.
         open_on(&mut app, Some(MOB));
         app.world_mut().resource_mut::<Target>().id = None;
         app.update();
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
         // The fight ends under a list that was opened in it.
         engage(&mut app, MOB);
         open_on(&mut app, Some(MOB));
         assert_eq!(listed(&app)[0], C::SwitchTarget);
         disengage(&mut app);
         app.update();
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
     }
 
     #[test]
@@ -1307,7 +1338,15 @@ mod tests {
         mount(&mut app, None);
         assert_eq!(
             listed(&app),
-            [C::Chat, C::Magic, C::Abilities, C::Trust, C::Items, C::Trade, C::Check]
+            [
+                C::Chat,
+                C::Magic,
+                C::Abilities,
+                C::Trust,
+                C::Items,
+                C::Trade,
+                C::Check
+            ]
         );
         let level = stack(&app).unwrap().current().unwrap();
         assert_eq!((level.kind, level.cursor), (ROOT, 2));
@@ -1355,14 +1394,20 @@ mod tests {
                 ..
             })
         ));
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::Check));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::Check
+        ));
         open_on(&mut app, Some(MOB));
         choose(&mut app, C::Check);
         assert!(matches!(
             rx.try_recv(),
             Ok(AgentCommand::CheckTarget { target_id: MOB, .. })
         ));
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
         assert!(rx.try_recv().is_err());
     }
 
@@ -1370,13 +1415,21 @@ mod tests {
     fn disengage_cancels_the_fight_and_closes_the_list() {
         let (mut app, mut rx) = commands_app();
         engage(&mut app, MOB);
-        app.world_mut().resource_mut::<kuluu_render::LockOn>().target_id = Some(MOB);
+        app.world_mut()
+            .resource_mut::<kuluu_render::LockOn>()
+            .target_id = Some(MOB);
         open_on(&mut app, Some(MOB));
         choose(&mut app, C::Disengage);
         assert!(matches!(rx.try_recv(), Ok(AgentCommand::Cancel)));
         assert!(rx.try_recv().is_err());
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
-        assert_eq!(app.world().resource::<kuluu_render::LockOn>().target_id, None);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert_eq!(
+            app.world().resource::<kuluu_render::LockOn>().target_id,
+            None
+        );
     }
 
     #[test]
@@ -1419,7 +1472,10 @@ mod tests {
         open_on(&mut app, None);
         choose(&mut app, C::Dismount);
         let level = stack(&app).unwrap().current().unwrap();
-        assert_eq!((level.kind, level.cursor), (confirm, DismountAnswer::No as usize));
+        assert_eq!(
+            (level.kind, level.cursor),
+            (confirm, DismountAnswer::No as usize)
+        );
         // No returns to the list on Dismount.
         key(&mut app, Key::Enter);
         let level = stack(&app).unwrap().current().unwrap();
@@ -1495,7 +1551,10 @@ mod tests {
             })
         ));
         assert!(rx.try_recv().is_err());
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
     }
 
     #[test]
@@ -1897,8 +1956,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue text"]
-    fn canonical_positive_membership_uses_truthful_rows_and_existing_composer_without_sending(
-    ) {
+    fn canonical_positive_membership_uses_truthful_rows_and_existing_composer_without_sending() {
         use kuluu_snapshot::{
             ChatItemMetadata, ChatLinkshellItem, ChatLinkshellReference, ChatSourceValue,
         };
@@ -2003,8 +2061,7 @@ mod tests {
     }
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue text"]
-    fn canonical_missing_family_owners_keep_the_list_closed_but_unready_owned_sources_do_not()
-    {
+    fn canonical_missing_family_owners_keep_the_list_closed_but_unready_owned_sources_do_not() {
         for (magic, abilities) in [(false, true), (true, false), (true, true)] {
             let (mut app, mut rx) = canonical_chat_app_with_families(magic, abilities);
             open_on(&mut app, None);
@@ -2451,5 +2508,4 @@ mod tests {
         );
         assert!(rx.try_recv().is_err());
     }
-
 }

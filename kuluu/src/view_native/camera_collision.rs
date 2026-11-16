@@ -2217,7 +2217,8 @@ mod tests {
             .init_resource::<ChaseCamera>()
             .add_systems(Update, resolve_camera);
         app.world_mut().spawn((IsSelf, Transform::default()));
-        app.world_mut().spawn((OperatorCamera, Transform::default()));
+        app.world_mut()
+            .spawn((OperatorCamera, Transform::default()));
         let enter = |app: &mut App, heading: u8, stage| {
             let mut state = app.world_mut().resource_mut::<SceneState>();
             state.snapshot.self_pos.heading = heading;

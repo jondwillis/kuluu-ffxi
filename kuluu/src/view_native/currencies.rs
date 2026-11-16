@@ -12,8 +12,7 @@ use super::input::CommandTx;
 use super::{AppPhase, DatRootRes};
 use kuluu_session::state::AgentCommand;
 
-pub const CURRENCIES_UNAVAILABLE: &str =
-    "[menu] Currencies — not observed for this client build";
+pub const CURRENCIES_UNAVAILABLE: &str = "[menu] Currencies — not observed for this client build";
 
 /// Owns the currency text table and the per-open request. Omitting it leaves
 /// the Status Currencies rows closing at once with the chat line above.
@@ -125,7 +124,10 @@ mod tests {
         system.initialize(&mut world);
         system.run((), &mut world).unwrap();
         system.run((), &mut world).unwrap();
-        assert_eq!(rx.try_recv().ok(), Some(AgentCommand::RequestCurrencies { page: 2 }));
+        assert_eq!(
+            rx.try_recv().ok(),
+            Some(AgentCommand::RequestCurrencies { page: 2 })
+        );
         assert!(rx.try_recv().is_err(), "held open: no repeat");
     }
 

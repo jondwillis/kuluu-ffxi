@@ -4725,11 +4725,21 @@
   },
   {
    "family": "keyboard",
-   "scenario": "Ctrl+A, C, K, N, O, Z: no visible effect in the reference",
-   "status": "unverified",
-   "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/k-a.png, ref1/k-z.png",
-   "reason": "Kuluu side cannot be driven with a held Ctrl; source shows no binding. Blocked on input injection: kuluu-next-lg9.13.",
+   "scenario": "Ctrl+A, C, K, O, Z from idle world: no additional menu or chat transition",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/typed-input-reference-smoke-observations.json; docs/typed-input-kuluu-observations.json",
+   "reason": "Paired typed chords showed no additional menu or chat transition in this idle-world fixture. Target, party, combat and text-entry branches remain unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "keyboard",
+   "scenario": "Ctrl+N toggles the visible Help/Network strip",
+   "status": "different",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "docs/typed-input-reference-smoke-observations.json; docs/typed-input-kuluu-observations.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference strip opened and closed on repeat; Kuluu showed no such change. Identify its original or host provider before choosing baseline behavior.",
    "identity": "november"
   },
   {
@@ -10700,11 +10710,20 @@
   },
   {
    "family": "input",
-   "scenario": "Scroll-wheel zoom",
-   "status": "unverified",
-   "bead": "kuluu-next-lg9.12",
-   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (reference wheel +3 zoomed slightly, rb2/p04.png; Kuluu key-drive has no wheel command)",
-   "identity": "november"
+   "scenario": "Scroll-wheel zoom: each notch moves the camera in or out",
+   "status": "matched",
+   "bead": "kuluu-next-lg9",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Scroll-wheel zoom); r1/wz*.png, n1/wz*.png, wheel-crops.png",
+   "reason": "Wheel up zooms in and wheel down zooms out gradually in both clients, notch by notch, delivered by SDL wheel events (reference) and {\"wheel\":[0,y]} (Kuluu, kuluu-next-lg9.12 harness)."
+  },
+  {
+   "family": "input",
+   "scenario": "Scroll-wheel zoom: step size and far limit",
+   "status": "different",
+   "bead": "kuluu-next-lg9.14",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Scroll-wheel zoom); r1/wz00..wz12.png wzmax.png; n1/wz00..wz12.png wzmax.png; wheel-crops.png",
+   "reason_class": "needs-fix",
+   "reason": "On screen the reference far limit shows the own character about 95 px high and each notch grows it about 7 percent; Kuluu far limit is about 185 px and about 2.5 percent per notch (camera range about half). Constants not measured numerically; Bead kuluu-next-lg9.14 requires that."
   },
   {
    "family": "input",
@@ -10717,12 +10736,13 @@
   },
   {
    "family": "input",
-   "scenario": "Gamepad function mapping defaults and swap rule",
-   "status": "unverified",
-   "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (no gamepad injection in either harness; unblocker in the Bead comment)",
+   "scenario": "Gamepad mapping and confirm/cancel swap with the documented controller seed",
+   "status": "different",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "docs/typed-input-gamepad-paired-observations.json; docs/reference-input-pad-consumption.json",
    "identity": "november",
-   "reason": "Blocked on input injection: kuluu-next-lg9.13."
+   "reason_class": "needs-fix",
+   "reason": "All 17 buttons and eight stick directions were delivered in both clients. Recorded differences include trigger palettes, active-window focus, logout, and autorun from rest. Reference swapping was observed; Kuluu swapping remains unverified. The seed does not establish retail defaults."
   },
   {
    "family": "auction",
@@ -11580,18 +11600,25 @@
   {
    "family": "macros",
    "scenario": "Macro execution: /wait N delays the following line; a new macro cancels a running one",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-3); reference timing in notes; ref1/mr1.png",
-   "reason": "Reference observed: lines run in order, '/wait N' delays later lines N s, a second macro start cancels the waiting first. Kuluu cannot run a macro: key-drive has no Ctrl/Alt chords (kuluu-next-lg9.13)."
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Macro /wait and cancel); r1 chat_log timings, n1/cancel-shot-times.txt, n-cancel-sheet.png",
+   "reason": "Paired: six-line macro with /wait 3 and /wait 2 shows L1 at once, L2 and L3 after the 3 s wait, L4 after 2 s more in both clients; a second Ctrl+5 1.2 s later cancels the first run in both (L1 twice, then one L2, L3, L4). Harness evidence kuluu-next-lg9.13 (chord input)."
   },
   {
    "family": "macros",
-   "scenario": "Macro execution: Ctrl/Alt+number runs the macro and its command line",
-   "status": "unverified",
+   "scenario": "Macro execution: Ctrl+number runs the macro and its command line",
+   "status": "matched",
    "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-4); ref1/mx1.png mx2.png",
-   "reason": "Reference observed: Ctrl+2 and Ctrl+3 run the macro lines (position and help chat lines, <t> and <pos> filled). Kuluu side needs Ctrl/Alt chords on the key drive (kuluu-next-lg9.13)."
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Ctrl+2/Ctrl+3); r1/mx1.png mx2.png; n1/mx1.png mx2.png",
+   "reason": "Ctrl+2 sends the macro line to the party channel and prints the no-party-members reply in both clients; Ctrl+3 sends a say line in both. Token text differs, scored in its own row."
+  },
+  {
+   "scenario": "Macro execution: Alt+number runs the macro and its command line",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 1; r1/ax2.png, n1/ax2.png, pairs/m5.png)",
+   "family": "macros"
   },
   {
    "family": "macros",
@@ -11603,10 +11630,10 @@
   {
    "family": "macros",
    "scenario": "Macro execution: six-line macro runs lines in order",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-5); ref L1,L2,L3,L4 order and timing",
-   "reason": "Reference ran six lines in order with two waits. Kuluu cannot run a macro until the key drive sends Ctrl chords (kuluu-next-lg9.13)."
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (six-line order); n1/bt*.png; r1 chat_log",
+   "reason": "Paired: /echo L1, /wait 3, /echo L2, /echo L3, /wait 2, /echo L4 print L1, L2, L3, L4 in order with the same timing in both clients. Note: a macro pasted through the Kuluu Options menu lost its sixth line (stored as five lines), seen in the stored mcr.dat; a directly typed sixth line persists. Copy/Paste is not part of this row."
   },
   {
    "family": "macros",
@@ -11620,10 +11647,10 @@
   {
    "family": "macros",
    "scenario": "Macro palette: holding Ctrl or Alt shows the ten-slot bar with the set title",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-6); ref1/mb1c.png, shot1.png",
-   "reason": "Reference bar observed (title 'Macro Set Book01 (#1)', slot labels). Kuluu cannot hold Ctrl (kuluu-next-lg9.13)."
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (palette on held Ctrl/Alt); r1/hb9.png ha1.png; n1/hb2.png ha1.png; alt-sheet.png",
+   "reason": "Held Ctrl shows the ten-slot bar with title Macro Set Book01 (#N) and slot labels in both clients; held Alt shows the Alt row in both. Reference uses an arrow cursor, Kuluu a highlight (presentation within tolerance)."
   },
   {
    "family": "chat",
@@ -11693,10 +11720,11 @@
   {
    "family": "chat",
    "scenario": "Reply to the last tell (Ctrl+R / reply target) sends to the last sender",
-   "status": "unverified",
-   "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-13); ref1/rp1c.png",
-   "reason": "Reference Ctrl+R opens the Tell line prefilled '/tell <last incoming sender> ' (chat_input '/tell Surveysixn '). Kuluu cannot send Ctrl chords (kuluu-next-lg9.13)."
+   "status": "missing",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Ctrl+R reply); r1/rp3.png; n1/rp4.png rp5.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference Ctrl+R opens the Tell line prefilled '/tell Surveysixn ' after an incoming tell; Kuluu Ctrl+R does nothing (no Ctrl+letter bindings). Tracked by kuluu-next-6vlq."
   },
   {
    "family": "communication",
@@ -11734,20 +11762,21 @@
    "reason": "Text 'Surveysixr bows.' and 'Surveysixr cheers!' identical in Kuluu; a bent bow pose is drawn in both clients (bw-sheet.png)."
   },
   {
-   "family": "communication",
    "scenario": "Emote motions for the remaining gestures of the 48",
    "status": "unverified",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-17)",
-   "reason": "No per-gesture animation readback in either client and the third-person camera hides poses; each gesture needs an animation-id probe in both clients."
+   "reason": "Twelve more gestures sent to both characters (salute point shrug sigh think joy panic no yes psych kneel poke, 3-4 frame bursts). Kuluu own-view bursts show the poses (salute and poke arm motion, emo-sheet4.png); the reference camera frames show the other character, not the emoting one, so no paired pose could be compared. Unblock: in the reference turn the camera onto the emoting character (control-port target plus lock-on) and frame both clients on the same actor.",
+   "evidence": "artifacts/parity-survey-61fc/g9/emo-sheet4.png",
+   "family": "communication"
   },
   {
-   "family": "communication",
    "scenario": "Linkshell: create a linkshell from the NPC-bought item through to first equip",
-   "status": "unverified",
+   "status": "missing",
    "bead": "kuluu-next-mwmc.3",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-18); ref3/ln4c.png ln5c.png ln6c.png ln7c.png",
-   "reason": "Reference: '!additem 512' gives 'Obtained: New linkshell.' (Items list, card 'These widely popular magical shells allow communication at long distances. Unopened.'), Enter shows Use/Drop, Enter on Use did nothing visible (no log line, menu stays) in two tries, so the naming form was not reached; no server script exists for item 512 under the trial scripts. Kuluu side not run. Needs the server path that opens the form (kuluu-next-mwmc.3 owns the form row)."
+   "reason_class": "needs-fix",
+   "reason": "Reference names a New Linkshell through Linkshell > item > Name Link. form and equips it with Set as No.1; Kuluu root Linkshell row is dim.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 8; r1/lk9c.png lk11c.png lk1213.png)",
+   "family": "communication"
   },
   {
    "family": "communication",
@@ -11777,11 +11806,19 @@
   },
   {
    "family": "macros",
-   "scenario": "Macro bar navigation: Ctrl+Up/Down changes set, Ctrl+Left/Right changes book while held",
-   "status": "unverified",
+   "scenario": "Macro bar navigation: Ctrl+Up/Down changes set with wrap while held",
+   "status": "matched",
    "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-22); ref1/mc-sheet.png, mb-sheet.png",
-   "reason": "Reference: Ctrl held, Down/Up change the set (10 to 1 wraps, label '#N'), Left/Right move the slot cursor; the book does not change. Kuluu cannot hold Ctrl (kuluu-next-lg9.13)."
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (bar navigation); ref-nav-sheet.png; nat-nav-sheet.png; alt-sheet.png",
+   "reason": "With Ctrl held, Down raises and Up lowers the set number with wrap (#10 to #1) in both; the set persists after release; the title stays Book01. Kuluu wrap Up #1 to #10 shown by sequence #2,#1,#10,#9."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro bar navigation: Ctrl+Left/Right moves the slot cursor while held (the book does not change)",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.13",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (bar navigation); ref-nav-sheet.png; nat-nav-sheet.png",
+   "reason": "With Ctrl held, Right and Left move the slot cursor and the book title is unchanged in both clients. The original row text said Left/Right change the book; both clients show cursor movement instead."
   },
   {
    "family": "macros",
@@ -11791,12 +11828,20 @@
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-23); ref2/ri1.png-ri4.png; nat2/ch2.png ch4.png"
   },
   {
-   "family": "macros",
    "scenario": "Macro editor: button Options Delete and the line Options Copy Line/Paste Line/Delete Line",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-23); nat2/ch5.png; ref2/ri5.png",
-   "reason": "Kuluu Delete cleared the slot; in the reference the Delete trial (ri5) left the slot unchanged and line options were not driven (focus order after Paste). Re-trial needs a settled cursor path in the reference."
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 3; r1/e8c.png e10c.png d4c.png, n2/k34.png)",
+   "family": "macros"
+  },
+  {
+   "scenario": "Macro editor: the sixth line of a macro is kept when committed",
+   "status": "different",
+   "bead": "kuluu-next-zdd.66",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps text typed on the sixth line; Kuluu drops it on commit.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 3; r1/r6dc.png, n2/k1314.png)",
+   "family": "macros"
   },
   {
    "family": "macros",
@@ -11808,11 +11853,21 @@
   },
   {
    "family": "macros",
-   "scenario": "Macro execution: <t>, <me>, <st> and <stpc> in macro lines (sub-target pick from a macro)",
-   "status": "unverified",
-   "bead": "kuluu-next-lg9.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-25); ref1/mx1.png mx2.png",
-   "reason": "Reference fills <t>/<pos> (and prints '(Surveysixr) Current position: (M-5)!' / 'Help! I'm being chased by Surveysixn at: (M-5)!'). Kuluu needs Ctrl chords on the key drive (kuluu-next-lg9.13)."
+   "scenario": "Macro and typed lines: <t>, <me> and <pos> are replaced when the line is sent",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.28",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (token substitution); r1/mx1.png mx2.png; n1/mx1.png mx2.png ne1.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Surveysixr : Help! I'm being chased by Surveysixn at: (M-5)!'; Kuluu sends the tokens literally. Bead kuluu-next-1yjl.28."
+  },
+  {
+   "scenario": "Macro lines: <st> and <stpc> open a sub-target pick",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.28",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens a sub-target pick on Enter and confirms with a second Enter; Kuluu sends the literal <st>/<stpc> token and prints a command error.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 2; r1/st3.png, pairs/st1.png)",
+   "family": "macros"
   },
   {
    "family": "macros",
@@ -12021,11 +12076,27 @@
   },
   {
    "family": "input",
-   "scenario": "Gamepad: analog movement, camera stick and menu navigation in play",
-   "status": "unverified",
-   "bead": "kuluu-next-7m8.3",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (no pad route)",
-   "reason": "No controller is attached and the reference control port has no pad action; a virtual SDL joystick route was not built. Unblock: add a virtual-joystick action to the reference harness (kuluu-next-7m8.3 acceptance)."
+   "scenario": "Gamepad: left stick moves the actor (four directions)",
+   "status": "matched",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "docs/typed-input-gamepad-paired-observations.json (axis_cases left_x/left_y +-0.65); docs/reference-input-pad-consumption.json; not re-run by g7",
+   "reason": "Scored from the implement session paired Nat11/Nat12 record (Beads lg9.13 closure; reference patched host d18fd7a2 with explicit padsin000 seed, Kuluu synthetic pad): all four left-stick directions moved the actor in both clients. Direction and speed were compared only coarsely; the seed is not a retail default (g7j8.8)."
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: right stick turns the camera without moving the actor (four directions)",
+   "status": "matched",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "docs/typed-input-gamepad-paired-observations.json (axis_cases right_x/right_y +-0.65); not re-run by g7",
+   "reason": "Scored from the implement session record: all four right-stick directions changed the view while the actor position stayed fixed in both clients. Axis inversion/direction not compared (lg9.5)."
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: D-pad and confirm/cancel buttons navigate the main menu",
+   "status": "matched",
+   "bead": "kuluu-next-g7j8.8",
+   "evidence": "docs/typed-input-gamepad-paired-observations.json (button_cases west, south, east, dpad_*); not re-run by g7",
+   "reason": "Scored from the implement session record: West opens the menu, D-pad up/down moves between rows and left/right switches pages, South opens Status, East returns, with the same outcomes in both clients under the documented controller seed. Remaining button differences (north, start, shoulders, triggers) are in the existing row Gamepad mapping and confirm/cancel swap."
   },
   {
    "family": "input",
@@ -12036,12 +12107,20 @@
    "reason": "Click on the Equipment row opened Equipment in both clients (same title, help, grid and list); clicks on buttons and the Commands list in sub-pages were not tried."
   },
   {
-   "family": "input",
-   "scenario": "Mouse: click on menu buttons and sub-page lists (not tried)",
-   "status": "unverified",
+   "scenario": "Mouse: left click on menu buttons and list rows",
+   "status": "matched",
    "bead": "kuluu-next-lg9",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md",
-   "reason": "Only the root-row click was run; the remaining click targets need another paired pass."
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 4; pairs/mc1.png mc2.png)",
+   "family": "input"
+  },
+  {
+   "scenario": "Mouse: right click cancels one menu level",
+   "status": "different",
+   "bead": "kuluu-next-lg9.15",
+   "reason_class": "needs-fix",
+   "reason": "Reference cancels the item side menu on right click; Kuluu keeps it open.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 4; pairs/mc3.png, n2/mc4c.png)",
+   "family": "input"
   },
   {
    "family": "menus-level-2",
@@ -12054,10 +12133,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Abilities > Mount list with an owned mount and summoning it",
-   "status": "unverified",
-   "bead": "kuluu-next-zdd.50",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md",
-   "reason": "Key item 138 gave no entry in either client; the mount fixture (which key item or flag the list reads) was not found. Unblock: find the mount list source in the server scripts and stage it."
+   "status": "missing",
+   "bead": "kuluu-next-zdd.29.28",
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference after !addallmounts: Commands > Abilities lists Job Traits, Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command; Mount lists Chocobo, Raptor, Tiger, Crab, Red Crab, Bomb, Sheep, Morbol, Crawler, Fenrir, Beetle, Moogle with Option Sort Manual; Enter on Chocobo mounts (r5/mt2.png, mt3.png). Kuluu has the Abilities row dim, so no Mount list or summon from the menu (n2/mn2.png); remote mounted rider drawn correctly."
   },
   {
    "family": "menus-level-2",
@@ -12087,10 +12167,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Manual sort move of a spell confirms with Sort list? Yes/No",
-   "status": "unverified",
-   "bead": "kuluu-next-98ra",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md",
-   "reason": "Reference showed a Sort list? Yes/No box after the first Enter; the Kuluu equivalent and the resulting order were not observed in a clean paired run."
+   "status": "missing",
+   "bead": "kuluu-next-zdd.29.28",
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference Option > Sort Manual move shows Sort list? Yes/No (earlier worker trial, reference Magic list). Kuluu 0144 has Commands > Magic dim, so no spell list and no sort mode exists to confirm (n2/mn2.png). Owner zdd.29.28 implements Magic and Abilities list UI; add Sort Manual with Yes/No to its acceptance."
   },
   {
    "family": "menus-level-2",
@@ -12138,10 +12219,11 @@
   {
    "family": "session",
    "scenario": "/logout refused while engaged in battle",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-vtci",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md",
-   "reason": "No engaged fixture was run in this pass. Unblock: spawn a mob and engage in both, then type /logout."
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference: typed /logout while engaged (mob Lv150 attacking, godmode) does nothing: no countdown, no kneel, no chat line, stays in game (r3/lo3.png). Kuluu logs out within seconds and returns to character select (n1/n-e3.png, events.jsonl disconnected server logout state=1)."
   },
   {
    "family": "session",
@@ -12275,8 +12357,8 @@
    "scenario": "F9-F11 select alliance members",
    "status": "unverified",
    "bead": "kuluu-next-m3lx",
-   "evidence": "artifacts/parity-survey-61fc/g2/notes.md",
-   "reason": "An alliance needs two parties (four characters); not staged in this session. Unblock: lease sv6ref1114/sv6nat1114 plus a fourth account."
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason": "Needs an alliance of two parties (at least four clients). This pass held two clients (sv3 pair) under the four-client cap with other sessions running; sv5/sv6 pairs were not launched. Unblock: lease sv5 and sv6 pairs for a four-client run with a quiet machine, form two parties, then /acmd add."
   },
   {
    "family": "combat",
@@ -12411,12 +12493,12 @@
    "reason": "Same text in both."
   },
   {
-   "family": "combat",
    "scenario": "Shield block and guard presentation",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.19",
-   "evidence": "artifacts/parity-survey-61fc/g2/notes.md",
-   "reason": "No block or guard line appeared in either client in 25 s each (PLD + Hatchling Shield with SHIELDBLOCKRATE 95; MNK with GUARD_PERCENT 95). LSB reports these through the hit reaction, so the observable is an animation; needs dense frame capture."
+   "reason": "No block line in 60 s in either client even with PLD99, Mandraguard sub, SHIELD skill 300, SHIELDBLOCKRATE 100. Server preconditions (scripts/combat/physical_utilities.lua canBlock) need the defender facing the attacker, a shield rank above 0 (SMN has none, hence earlier trials) and a shield in the Sub slot; the engaged characters logged Unable to see the hare (not facing). Needs a facing-controlled fixture: place the mob in front of a stationary character with a known heading.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 7; pairs/bl1.png)",
+   "family": "combat"
   },
   {
    "family": "combat",
@@ -12460,11 +12542,25 @@
   },
   {
    "family": "equipment",
-   "scenario": "Style held through an equipment change (self and observer)",
+   "scenario": "Style held through an equipment change (self view)",
+   "status": "matched",
+   "bead": "kuluu-next-2td1",
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md"
+  },
+  {
+   "scenario": "Style held through an equipment change: Kuluu wearer seen by the reference observer",
+   "status": "matched",
+   "bead": "kuluu-next-2td1",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 6; pairs/sk.png)",
+   "family": "equipment"
+  },
+  {
+   "scenario": "Style held through an equipment change: reference wearer seen by the Kuluu observer",
    "status": "unverified",
    "bead": "kuluu-next-2td1",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/lk2-crop.png",
-   "reason": "Reference: body removed under style lock, tunic still drawn on self and Kuluu draws the reference character still in the tunic (observer matched). Kuluu self not tested: '/equip body' gives a command error (kuluu-next-2td1) and the inventory was full for a second body piece."
+   "reason": "Reference lock on plus GM equipItem was driven but the Kuluu camera did not frame the reference character after the observer refresh (pairs/sl.png); needs a Kuluu camera turn toward the wearer (Kuluu has no camera readout) and a fresh paired run.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 6; pairs/sl.png)",
+   "family": "equipment"
   },
   {
    "family": "equipment",
@@ -12519,11 +12615,20 @@
   },
   {
    "family": "party",
+   "scenario": "Level Sync: member window opened from Party Leader menu",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.26.1",
+   "evidence": "artifacts/parity-survey-61fc/g6/r6/ls2.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference leader (Lv99) with a Lv30 party member: Party menu last row Level Sync opens a member list with help \"Please select the player to whom you would like to synchronize your level.\" (r6/ls2.png). Kuluu prints [menu] Level Sync not implemented (g2 ls2.png) and has no window."
+  },
+  {
    "scenario": "Level Sync: designate and remove with confirmation prompts",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.26.1",
-   "evidence": "artifacts/parity-survey-61fc/g2/notes.md",
-   "reason": "Not driven: both characters are level 99 and Kuluu has no window to drive; needs a lower-level member and the Kuluu window first."
+   "reason": "Party of two formed (leader Surveythrr, member WAR30, same zone, Party menu shows Level Sync enabled); the Level Sync list opens with the prompt text but both rows are dim with blank job/level brackets, so no designate or confirmation prompt can be reached. Cause not identified (member job/level data missing in the reference party record on this server); server source is not in the map container (binary only).",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 5; r1/ls13c.png)",
+   "family": "party"
   },
   {
    "family": "party",
@@ -12637,10 +12742,9 @@
   {
    "family": "trust",
    "scenario": "Trust summon refusal: maximum companions",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-1fs",
-   "evidence": "artifacts/parity-survey-61fc/g2/notes.md",
-   "reason": "Needs several trust spells and repeated casts; Kuluu's long cast gate (ptu4.11) made the run too slow in this session. Unblock: !addspell more trusts, or fix ptu4.11 first."
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md"
   },
   {
    "family": "trust",
@@ -12713,11 +12817,27 @@
   },
   {
    "family": "status",
-   "scenario": "Sanction / Sigil / Ionis: guard NPC grants the effect and icon",
+   "scenario": "Sanction, Sigil and Ionis effect icons shown (granted by GM !addeffect 256/268/512)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "artifacts/parity-survey-61fc/g6/ef1-sheet.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Sanction, Sigil and Ionis icons carry a minutes countdown under the icon",
+   "status": "different",
+   "bead": "kuluu-next-7m8.9.15.1",
+   "evidence": "artifacts/parity-survey-61fc/g6/ef1-sheet.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws 59m under each of the three icons; Kuluu draws the same icons with no countdown text."
+  },
+  {
+   "family": "status",
+   "scenario": "Sanction / Sigil / Ionis: guard NPC dialogue grants the effect",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.28",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
-   "reason": "Needs Besieged, Aht Urhgan Sigil or Adoulin Ionis NPCs; only Signet (San d'Oria) was driven. Unblock by !pos to Whitegate / Adoulin NPC with a Sanction or Sigil grant"
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md",
+   "reason": "Ionis route tried: Western Adoulin Ruth with SOA mission LIFE_ON_THE_FRONTIER (7) and quest 75 accepted (verified by !exec prints) gave only the generic line in both clients and no Ionis effect, so the event that grants it was not reached; Sanction needs ToAU mercenary rank plus the Whitegate imperial NPC cutscene menu and Sigil needs a campaign medal rank plus the allied NPC menu (server scripts globals/besieged.lua, globals/campaign.lua). Unblock: kuluu-next-f6s0.28 follow-up with a scripted event option stimulus."
   },
   {
    "family": "vendor",
@@ -12781,8 +12901,8 @@
    "scenario": "Full inventory: loot pool item stays and trade result refused",
    "status": "unverified",
    "bead": "kuluu-next-0x8c.2",
-   "evidence": "notes.md",
-   "reason": "Treasure pool loot and NPC trade refusals with a full bag not driven: needs two-player kill with a drop; unblock with a staged mob and drop table (!exec treasure pool) for both characters"
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason": "Full-bag refusal seen for GM !additem ('Unable to execute that command. Your inventory is full.' and 'You cannot obtain ... Come back after sorting your inventory.' in the reference, r3 chat log) but treasure pool and NPC trade refusal need a two-player drop kill with a staged drop table; not run. Unblock: !exec drop table on a mob (setDropID) and kill with both characters in a party with full bags."
   },
   {
    "family": "slash-commands",
@@ -12823,10 +12943,11 @@
   {
    "family": "craft",
    "scenario": "Synthesis refused: in combat",
-   "status": "unverified",
+   "status": "missing",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "notes.md",
-   "reason": "In-combat synthesis refusal not driven (needs an engaged state during Synthesis); unblock with a spawned mob engaging both characters then opening Synthesis"
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens Commands > Synthesis > Crystal Synthesis while engaged (r5/sa3.png) and an invalid recipe returns the recipe refusal line (r5/sa10.png); no in-combat refusal line is produced by this server for that path, so the in-combat refusal itself is not observable. Kuluu has no Synthesis route (row dim, g5 pairs/mi1n.png), so engaged synthesis is unreachable. Valid-recipe in-combat attempt not tried."
   },
   {
    "family": "craft",
@@ -12858,10 +12979,11 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar icon on the seller's nameplate while the bazaar is open",
-   "status": "unverified",
-   "bead": "kuluu-next-7m8.18",
-   "evidence": "notes.md",
-   "reason": "Reference Set Prices accepted a price (Fire Crystal shown orange) but no seller nameplate icon appeared in the Kuluu observer view and the database bazaar column stayed 0, so the bazaar never opened; needs a second reference client (sv7ref1114) as observer and the confirm step after Set Prices. Kuluu cannot open its own bazaar (Bazaar row dim, kuluu-next-rutj)"
+   "status": "different",
+   "bead": "kuluu-next-fk50.10",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/rbp2.png reference observer, n1/bn5.png Kuluu observer)",
+   "reason_class": "needs-fix",
+   "reason": "Reference observer shows the red ? marker with stars on an open-bazaar seller; Kuluu draws a star plus green bazaar glyph instead."
   },
   {
    "family": "quests-roe",
@@ -12910,11 +13032,37 @@
   },
   {
    "family": "quests-roe",
-   "scenario": "Records of Eminence: timed records and their notice",
-   "status": "unverified",
+   "scenario": "Records of Eminence: limited-time record notice at login",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/rbp1.png, n3/events.jsonl)",
+   "reason_class": "needs-fix",
+   "reason": "Reference names the record in 'You have undertaken the limited-time Records of Eminence challenge'; Kuluu prints 'the timed record 0.'"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: timed record cleared line after completion",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.21",
-   "evidence": "notes.md",
-   "reason": "Reference Objective List shows only Tutorial (Basics) and Other ('No objectives are available at this time.') pages; the timed-record page is not offered (needs the server hidden unlock record or a schedule slot that exposes records 4008-4021). Unblock: complete the Tutorial record chain or set the timed hidden record via !exec xi.roe, then re-open Objective List; Kuluu has no Quests window to compare"
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1 chat_log seq 13-18, n3/events.jsonl)"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: completion line for a timed record",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu omits 'You have completed the following Records of Eminence objective' line."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: timed record in the Current list of the Quests window",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/m6.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu Quests row is dim; the reference lists Vanquish Undead 0/20 with a bar."
   },
   {
    "family": "jobs",
@@ -12944,34 +13092,60 @@
   {
    "family": "items",
    "scenario": "Equip directly from a wardrobe bag",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-7m8.26",
-   "evidence": "notes.md",
-   "reason": "Equipping an item directly from a wardrobe bag not driven: GM !additem only targets Inventory; unblock by offline SQL insert of an equippable into char_inventory location 8 for charids 20/21 then Equipment > Storage Options > Mog Wardrobe"
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r2/w11.png, n4/wn10s.png)"
   },
   {
    "family": "mog-house",
-   "scenario": "Mog Locker: access, lease expiry and refusal",
-   "status": "unverified",
-   "bead": "kuluu-next-zdd.27.8",
-   "evidence": "notes.md",
-   "reason": "Mog Locker needs an unlocked lease (server char var mog-locker-expiry-timestamp, set via !exec xi.moghouse.unlockMogLocker) and a Mog House visit; not driven within the budget. Unblock: unlock the locker via !exec, enter the Mog House (!exec setPos 159 -2 158.7 227 230 + W), open Mog Locker from the Mog House menu in both, then let expiry via setCharVar"
+   "scenario": "Mog Locker: access refusal without a lease",
+   "status": "missing",
+   "bead": "kuluu-next-smjg.8",
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason_class": "needs-fix",
+   "reason": "Reference Mog House > Storage lists Mog Locker; without a lease it prints \"You do not currently have access to a Mog Locker.\" (mode 123) and opens an empty Locker 0/0 window (r6/ml1.png). Kuluu Storage browser has no Locker tab (Inv, Safe, Safe2, Storage, Satchel, Case, Wdr1-8, Temp: n3/mh5n.png, ml1n.png)."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Locker: Locker bag with a staged lease opens as an empty 30-slot window",
+   "status": "missing",
+   "bead": "kuluu-next-smjg.8",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r6/k12.png, n6/nl1s.png)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no Locker bag; reference opens Locker 0/30 with the access refusal line."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Locker: access with an unlocked lease and lease expiry",
+   "status": "different",
+   "bead": "kuluu-next-smjg.9",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r6 chat_log, n6/events.jsonl)",
+   "reason_class": "needs-fix",
+   "reason": "Moogle lease lines: Kuluu prints the expired text for a valid lease with a raw {Item:0}, and drops the article and item colour in the expired line."
   },
   {
    "family": "auction",
    "scenario": "Auction sale notice when an item sells",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28",
-   "evidence": "notes.md",
-   "reason": "Needs one client listing an item through the Auction House counter and a second selling client to receive the sale notice; only one pair of accounts was available (sv7 pair unused but the sell flow was not driven). Server auction counter NPC exists (Auction_Counter.lua in S. San d'Oria). Unblock: list an item with the reference char at the counter, buy it with Kuluu char, observe the seller's chat"
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r1 chat_log after sale to Kuluu buyer, r1/as21.png; n3/events.jsonl after sale to reference buyer)"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid: confirm question and 'You buy the <item> for <n> gil.' line",
+   "status": "different",
+   "bead": "kuluu-next-mq8x",
+   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r1/bd15.png, bd17.png; n3/ad5s.png, ad6s.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference asks 'Make a bid of N gil' Yes/No and prints a buy line; Kuluu buys on Enter with no question and no line."
   },
   {
    "family": "craft",
    "scenario": "Fishing: line break, rod break, lost catch and monster catch",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.29",
-   "evidence": "notes.md",
-   "reason": "Needs a bite on the trial server; /fish outside water gives 'You cannot fish here.' in both clients (Port San d'Oria dock position unknown). Unblock: find the dock coordinates by walking to the water, use FISHING_ENABLE, !exec player:equipItem(17391) rod and 17396 bait, and /fish repeatedly with Kuluu and reference"
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason": "Same blocker as the catch row: these outcomes happen only after a bite and a failed or monster fight, which are random on this server (Selbina shallows staged, reference /fish accepted, first cast returned no bite). Kuluu typed /equip with a quoted rod name did not equip the rod in this pass. Unblock: force the fight outcome with the server fishing tables or !exec, plus a scripted fight loop."
   },
   {
    "family": "craft",
@@ -12985,24 +13159,24 @@
    "scenario": "Fishing: successful catch line and fish added",
    "status": "unverified",
    "bead": "kuluu-next-f6s0.29",
-   "evidence": "notes.md",
-   "reason": "Successful catch line and fish added not reached: needs a fishable spot (see b5-2 unblock)"
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason": "Staged both at Selbina shallows (!pos 46 -2.5 -47.5 248) with Willow Fishing Rod and Little Worm; the reference accepts /fish there and returns \"You didn't catch anything.\" on the first cast, but a catch needs a random bite plus a reel fight with timed key input; bite rate is low and a fight needs a scripted Num4/Num6 loop that was not built. Unblock: server-side !exec to force a bite or a fixed fishing_catch table row, then a scripted fight loop (kuluu-next-f6s0.29.3 owns the fight presentation)."
   },
   {
    "family": "content",
    "scenario": "Battlefield loss: expulsion, time-up and KO wipe lines",
    "status": "unverified",
    "bead": "kuluu-next-ucg3.4",
-   "evidence": "notes.md",
-   "reason": "Battlefield loss lines need an entered battlefield (orb/ key item, party of the required size) and a timer or KO wipe; none staged. Unblock: !exec to enter a BCNM (e.g. Ghelsba Chamber orb) with both chars then let time run out; or private survey server lease survey-private-server"
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason": "Not run: see w4/w8 notes for the Balga's Dais setup (orb, three-member party, zone entry); needs a party of the required size entering together. Unblock: lease sv5 and sv6 pairs plus this pair, run entry in both client types."
   },
   {
    "family": "content",
    "scenario": "Battlefield win: reward chest and exit",
    "status": "unverified",
    "bead": "kuluu-next-ucg3.4",
-   "evidence": "notes.md",
-   "reason": "Battlefield win and reward chest need the same entered battlefield as b6-2 plus a kill of the boss; not staged. Same unblock"
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason": "Not run: same setup as the loss row (entered battlefield, boss kill). Unblock: same as the loss row."
   },
   {
    "family": "world-render",
@@ -13087,8 +13261,8 @@
    "scenario": "Wide Scan: tracked actor lost by distance and reacquired",
    "status": "unverified",
    "bead": "kuluu-next-rvly.4",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e12",
-   "reason": "Not run: same-zone !pos re-zone cleared tracking in both; needs a walk out of scan range"
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason": "Not run in this pass: Kuluu Track still differs at the first step (keeps the map open, kuluu-next-rvly.4) so a loss/reacquire comparison would not be paired. Needs a walk or !pos out of scan range and back with the reference tracking a mob. Unblock: land rvly.4, then repeat with !pos moves of 60+ yalms in one zone."
   },
   {
    "family": "movement",
@@ -13136,11 +13310,20 @@
   },
   {
    "family": "world-render",
-   "scenario": "Weather visuals: thunderstorm lightning and aurora sky",
+   "scenario": "Thunderstorms weather indicator while the weather is thunderstorms",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.39.1",
+   "evidence": "artifacts/parity-survey-61fc/g6/tb-crop.png",
+   "reason_class": "needs-fix",
+   "reason": "!setweather 15: reference shows the thunderstorm icon above the compass with no text; Kuluu shows the icon plus the word Thunderstorms in a chip beside the clock."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Thunderstorm lightning flash and aurora sky",
    "status": "unverified",
    "bead": "kuluu-next-67jg",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e22",
-   "reason": "No flash in 14-15 s bursts in either client and no open sky in view; needs a longer open-sky watch (e.g. Konschtat or Altepa dunes at night)"
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason": "!setweather 15 in West Ronfaure under tree cover: 25-frame bursts per client (about 10 s) show no brightness spike in either (mean luma range 60.5-61.1 ref, 60.7-60.9 Kuluu) and the sky was not in view. Aurora (!setweather 16) not run. Unblock: open-sky spot (camera pitched up or Konschtat Highlands) with a 60 s capture at 2 frames per second, then weather 16 at night."
   },
   {
    "family": "audio",
@@ -13214,8 +13397,8 @@
    "scenario": "Monster families: walk, attack and special-move animations",
    "status": "unverified",
    "bead": "kuluu-next-fk50",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e3",
-   "reason": "Reference hare attack/miss seen, but no paired Kuluu view of a monster attacking: Kuluu camera collapsed into the character and one-hit kills ended fights; needs a paired fight with a tougher mob (!setmoblevel) and a fixed camera"
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason": "Not run in this pass (two clients stayed in West Ronfaure with Forest Hare only). Unblock: !mobhere three families (hare, crab, goblin), dense bursts of walk, attack and a weapon skill in both clients."
   },
   {
    "family": "npc",
@@ -13288,8 +13471,40 @@
    "scenario": "Cutscene skip feedback message (system message 117 candidate)",
    "status": "unverified",
    "bead": "kuluu-next-7m8.25",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e14",
-   "reason": "No skip trigger identified in the reference; Escape does nothing; needs the skip input route or a skippable server event"
+   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "reason": "No skip route found in the reference by worker g4 (Escape on a waiting line does nothing in either client); worker g6 did not research further. Needs a search of the reference for how a skip is requested and whether this LSB build flags any event as skippable."
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk through another player",
+   "status": "matched",
+   "bead": "kuluu-next-qsxo",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mv-a2.json mv-a3.json mv-a4.json mv-a5.json mv-b1.json mv-b2.json)"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk through a town NPC",
+   "status": "different",
+   "bead": "kuluu-next-qsxo",
+   "reason_class": "needs-fix",
+   "reason": "Reference blocks the walking character at a town NPC (stops about 0.6 yd short, 2 of 2 runs); this Kuluu build walks through it.",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mv-n1.json mv-n3.json reference, mv-n2.json Kuluu)"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk through an idle monster",
+   "status": "unverified",
+   "bead": "kuluu-next-qsxo",
+   "reason": "Monsters drift after !mobhere and ignore setSpeed(0), so no trial placed one exactly on the walking line; needs a stationary monster fixture (see Bead comment).",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mm-c4.json)"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk through the engaged monster",
+   "status": "unverified",
+   "bead": "kuluu-next-qsxo",
+   "reason": "Not run: needs the stationary monster fixture first (see Bead comment).",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement)"
   }
  ]
 }

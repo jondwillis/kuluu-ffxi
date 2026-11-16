@@ -806,16 +806,23 @@ mod plugin_tests {
         use kuluu_render::hud::menu_navigation::MenuNavigationPlugin;
         let (mut app, rx) = map_app();
         app.insert_resource(crate::view_native::slash_commands::SlashCommandRegistry::default())
-            .insert_resource(kuluu_render::hud::help_desk::HelpDeskPresentationReady(true))
+            .insert_resource(kuluu_render::hud::help_desk::HelpDeskPresentationReady(
+                true,
+            ))
             .add_plugins((
                 MenuNavigationPlugin,
                 super::super::provider_menu::NativeProviderMenuInputPlugin,
                 super::super::help_desk::HelpDeskMenuPlugin,
             ));
         // Synthetic family identity exercises alias dispatch without asserting an original command ID.
-        let entries = ["supportdesk", "sd", "helpdesk"].into_iter().map(|name| {
-            ffxi_dat::main_dll::ClientCommand { name: name.into(), id: 42, flags: 0 }
-        }).collect();
+        let entries = ["supportdesk", "sd", "helpdesk"]
+            .into_iter()
+            .map(|name| ffxi_dat::main_dll::ClientCommand {
+                name: name.into(),
+                id: 42,
+                flags: 0,
+            })
+            .collect();
         app.insert_resource(crate::view_native::command_surface::CommandSurface::new(
             ffxi_dat::main_dll::CommandTable::from_entries(entries),
         ));
@@ -836,7 +843,13 @@ mod plugin_tests {
         for word in ["supportdesk", "sd", "helpdesk"] {
             let (mut app, mut rx) = help_desk_app();
             type_menu_command(&mut app, word);
-            assert_eq!(menu_kinds(&app), [MenuKind::Provided { route: MenuRoute::HelpDesk, page: MenuPageId::ROOT }]);
+            assert_eq!(
+                menu_kinds(&app),
+                [MenuKind::Provided {
+                    route: MenuRoute::HelpDesk,
+                    page: MenuPageId::ROOT
+                }]
+            );
             assert_eq!(help_desk_cursor(&app), 0);
             map_key(&mut app, KeyCode::Enter, Key::Enter);
             assert_eq!(help_desk_cursor(&app), 0);
@@ -845,8 +858,14 @@ mod plugin_tests {
             map_key(&mut app, KeyCode::ArrowDown, Key::ArrowDown);
             assert_eq!(help_desk_cursor(&app), 1);
             map_key(&mut app, KeyCode::Escape, Key::Escape);
-            assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
-            assert!(app.world().resource::<SceneState>().local_toasts.is_empty(), "{word}");
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+            assert!(
+                app.world().resource::<SceneState>().local_toasts.is_empty(),
+                "{word}"
+            );
             assert!(sent(&mut rx).is_empty(), "{word}");
         }
     }
@@ -864,11 +883,16 @@ mod plugin_tests {
                 map_key(&mut app, KeyCode::Enter, Key::Enter);
             }
             assert_eq!(help_desk_cursor(&app), 0);
-            for _ in 0..6 { map_key(&mut app, KeyCode::ArrowDown, Key::ArrowDown); }
+            for _ in 0..6 {
+                map_key(&mut app, KeyCode::ArrowDown, Key::ArrowDown);
+            }
             assert_eq!(help_desk_cursor(&app), 5);
             map_key(&mut app, KeyCode::Enter, Key::Enter);
             if direct {
-                assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+                assert!(matches!(
+                    app.world().resource::<InputMode>(),
+                    InputMode::World
+                ));
             } else {
                 assert_eq!(menu_kinds(&app), [MenuKind::Root]);
                 assert_eq!(help_desk_cursor(&app), 19);
@@ -877,7 +901,10 @@ mod plugin_tests {
                 map_key(&mut app, KeyCode::Escape, Key::Escape);
                 assert_eq!(help_desk_cursor(&app), 19);
                 map_key(&mut app, KeyCode::Escape, Key::Escape);
-                assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+                assert!(matches!(
+                    app.world().resource::<InputMode>(),
+                    InputMode::World
+                ));
             }
             assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
             assert!(sent(&mut rx).is_empty());
@@ -887,10 +914,15 @@ mod plugin_tests {
     #[test]
     fn unavailable_help_desk_presentation_cannot_open_a_dangling_direct_stack() {
         let (mut app, mut rx) = help_desk_app();
-        app.world_mut().resource_mut::<kuluu_render::hud::help_desk::HelpDeskPresentationReady>().0 = false;
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::help_desk::HelpDeskPresentationReady>()
+            .0 = false;
         app.update();
         type_menu_command(&mut app, "supportdesk");
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
         assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
         type_menu_command(&mut app, "map");
         assert_eq!(menu_kinds(&app), [MenuKind::Map]);
@@ -1083,7 +1115,9 @@ mod plugin_tests {
         write(&mut app, Key::Character("i".into()));
         app.update();
         assert_eq!(chat_text(&app).as_deref(), Some("hi"));
-        assert!(matches!(app.world().resource::<InputMode>(), InputMode::Chat(buffer) if buffer.key_transfer.is_none()));
+        assert!(
+            matches!(app.world().resource::<InputMode>(), InputMode::Chat(buffer) if buffer.key_transfer.is_none())
+        );
         assert!(app.world().resource::<ChatKeyHandoff>().ready.is_none());
     }
 
