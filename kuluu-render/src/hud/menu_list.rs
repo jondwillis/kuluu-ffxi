@@ -64,6 +64,8 @@ pub(super) struct MenuListRow {
     pub enabled: bool,
     pub sideways: bool,
     pub leading_icon: bool,
+    pub label_tint: Option<Color>,
+    pub detail_column: bool,
 }
 
 impl MenuListRow {
@@ -74,6 +76,8 @@ impl MenuListRow {
             enabled: true,
             sideways: false,
             leading_icon: false,
+            label_tint: None,
+            detail_column: false,
         }
     }
 }
@@ -243,6 +247,8 @@ pub(super) fn spawn_slots(
 fn label_color(list: &MenuList, slot: usize, row: &MenuListRow) -> Color {
     if !row.enabled {
         theme::MUTED
+    } else if let Some(tint) = row.label_tint {
+        tint
     } else if list.cursor == Some(slot) {
         FOCUS_TINT
     } else {
@@ -431,7 +437,8 @@ fn draw_menu_lists(
                     }
                     continue;
                 }
-                let (Some(row), Ok((part, mut node, mut text, _))) = (row, parts.get_mut(child))
+                let (Some(row), Ok((part, mut node, mut text, mut color))) =
+                    (row, parts.get_mut(child))
                 else {
                     continue;
                 };
@@ -439,6 +446,16 @@ fn draw_menu_lists(
                     RowPart::Note => match row.note.as_deref() {
                         Some(note) => {
                             set_display(&mut node, Display::Flex);
+                            node.width = if row.detail_column {
+                                Val::Percent(50.0)
+                            } else {
+                                Val::Auto
+                            };
+                            color.0 = if row.detail_column {
+                                theme::TEXT
+                            } else {
+                                theme::FAINT
+                            };
                             set_text(&mut text, note);
                         }
                         None => set_display(&mut node, Display::None),
@@ -591,6 +608,32 @@ mod tests {
                     .is_empty()
             })
             .collect()
+    }
+
+    #[test]
+    fn detail_column_and_label_tint_are_opt_in() {
+        let tint = Color::srgb_u8(128, 255, 160);
+        let mut row = MenuListRow::new("Linkshell");
+        row.note = Some("Group".into());
+        row.label_tint = Some(tint);
+        row.detail_column = true;
+        let (app, entity) = app(MenuList {
+            rows: vec![row],
+            cursor: Some(0),
+            focused: true,
+            ..default()
+        });
+        let world = app.world();
+        let shown_row = &shown(world, entity)[0];
+        assert_eq!(shown_row.color, tint);
+        let note = world
+            .get::<Children>(shown_row.entity)
+            .unwrap()
+            .iter()
+            .find(|child| matches!(world.get::<RowPart>(*child), Some(RowPart::Note)))
+            .unwrap();
+        assert_eq!(world.get::<Node>(note).unwrap().width, Val::Percent(50.0));
+        assert_eq!(world.get::<TextColor>(note).unwrap().0, theme::TEXT);
     }
 
     #[test]

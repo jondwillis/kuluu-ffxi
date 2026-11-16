@@ -663,15 +663,11 @@ fn headless_app(selected: bool) -> App {
 
 #[derive(Clone, Copy)]
 enum PanelGateKind {
-    Combat,
     Catalogue,
 }
 impl PanelGateKind {
     fn install(self, app: &mut App) {
         match self {
-            Self::Combat => {
-                app.add_plugins(crate::combat_vitals_panel_gate::CombatVitalsPanelGatePlugin);
-            }
             Self::Catalogue => {
                 app.add_plugins(crate::catalogue_panel_gate::CataloguePanelGatePlugin);
             }
@@ -679,15 +675,6 @@ impl PanelGateKind {
     }
     fn request(self, app: &mut App, root: Entity, required_quads: Vec<Entity>) {
         match self {
-            Self::Combat => {
-                app.world_mut().entity_mut(root).insert(
-                    crate::combat_vitals_panel_gate::CombatVitalsPanelRequest {
-                        instance: 1,
-                        source_revision: 1,
-                        required_quads,
-                    },
-                );
-            }
             Self::Catalogue => {
                 app.world_mut()
                     .entity_mut(root)
@@ -695,22 +682,8 @@ impl PanelGateKind {
             }
         }
     }
-    fn revision(self, app: &mut App, root: Entity, revision: u64) {
-        if let Self::Combat = self {
-            app.world_mut()
-                .get_mut::<crate::combat_vitals_panel_gate::CombatVitalsPanelRequest>(root)
-                .unwrap()
-                .source_revision = revision;
-        }
-    }
     fn required(self, app: &mut App, root: Entity, required_quads: Vec<Entity>) {
         match self {
-            Self::Combat => {
-                app.world_mut()
-                    .get_mut::<crate::combat_vitals_panel_gate::CombatVitalsPanelRequest>(root)
-                    .unwrap()
-                    .required_quads = required_quads;
-            }
             Self::Catalogue => {
                 app.world_mut()
                     .get_mut::<crate::catalogue_panel_gate::CataloguePanelRequest>(root)
@@ -721,11 +694,6 @@ impl PanelGateKind {
     }
     fn remove(self, app: &mut App, root: Entity) {
         match self {
-            Self::Combat => {
-                app.world_mut()
-                    .entity_mut(root)
-                    .remove::<crate::combat_vitals_panel_gate::CombatVitalsPanelRequest>();
-            }
             Self::Catalogue => {
                 app.world_mut()
                     .entity_mut(root)
@@ -736,7 +704,7 @@ impl PanelGateKind {
 }
 
 fn headless_with_panel_gate(selected: bool, gate: bool) -> App {
-    headless_with_selected_gate(selected, gate.then_some(PanelGateKind::Combat))
+    headless_with_selected_gate(selected, gate.then_some(PanelGateKind::Catalogue))
 }
 
 fn headless_with_selected_gate(selected: bool, gate: Option<PanelGateKind>) -> App {
@@ -1661,12 +1629,6 @@ fn assert_hdr_outside(
 
 #[test]
 #[ignore = "Requires the root owner's explicit Metal GPU lease"]
-fn actual_bevy_combat_panel_gate_warms_and_suppresses_complete_owned_surface() {
-    exercise_complete_panel_gate(PanelGateKind::Combat);
-}
-
-#[test]
-#[ignore = "Requires the root owner's explicit Metal GPU lease"]
 fn actual_bevy_catalogue_panel_gate_warms_and_suppresses_complete_owned_surface() {
     exercise_complete_panel_gate(PanelGateKind::Catalogue);
 }
@@ -1733,7 +1695,7 @@ fn delay_cursor_pipeline(
     }
 }
 
-fn assert_cursor_combat_probe(pixels: &[u8], selected: bool) {
+fn assert_neighbour_panel_probe(pixels: &[u8], selected: bool) {
     if selected {
         let offset = ((25 * SIZE.x + 55) * 4) as usize;
         assert_eq!(&pixels[offset..offset + 3], &[0, 0, 255]);
@@ -1771,7 +1733,7 @@ fn exercise_pending_cursor_pipeline(app: &mut App, target: Handle<Image>, cursor
         "cursor exact pipeline pending",
     );
     assert_complete_panel(&pending, false);
-    assert_cursor_combat_probe(&pending, true);
+    assert_neighbour_panel_probe(&pending, true);
     assert!(
         app.sub_app(RenderApp)
             .world()
@@ -1790,16 +1752,12 @@ fn exercise_pending_cursor_pipeline(app: &mut App, target: Handle<Image>, cursor
         "cursor exact pipeline recovered",
     );
     assert_complete_panel(&ready, true);
-    assert_cursor_combat_probe(&ready, true);
+    assert_neighbour_panel_probe(&ready, true);
 }
 
 fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
     for (use_2d, use_hdr) in [(true, false), (false, false), (false, true)] {
-        let gates: &[_] = if dependencies {
-            &[PanelGateKind::Catalogue, PanelGateKind::Combat]
-        } else {
-            &[PanelGateKind::Catalogue]
-        };
+        let gates: &[_] = &[PanelGateKind::Catalogue];
         let mut app = headless_with_selected_gates(true, gates, None);
         let image = |bytes, format| {
             Image::new(
@@ -1987,16 +1945,15 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
             );
         }
         if dependencies {
-            let combat = app
+            let neighbour = app
                 .world_mut()
                 .spawn((node(54.0, 24.0, 4.0, 4.0), UiTargetCamera(camera)))
                 .id();
             app.world_mut().spawn((
                 node(0.0, 0.0, 4.0, 4.0),
                 BackgroundColor(Color::srgb(0.0, 0.0, 1.0)),
-                ChildOf(combat),
+                ChildOf(neighbour),
             ));
-            PanelGateKind::Combat.request(&mut app, combat, vec![]);
         }
         let before = capture_labelled(
             &mut app,
@@ -2008,7 +1965,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
             ),
         );
         assert_complete_panel(&before, !dependencies);
-        assert_cursor_combat_probe(&before, dependencies);
+        assert_neighbour_panel_probe(&before, dependencies);
         let rgb = |pixels: &[u8], x, y| {
             let offset = ((y * SIZE.x + x) * 4) as usize;
             <[u8; 3]>::try_from(&pixels[offset..offset + 3]).unwrap()
@@ -2053,7 +2010,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
             &format!("cursor before: 2d={use_2d} hdr={use_hdr} active GPU image restored"),
         );
         assert_complete_panel(&after, !dependencies);
-        assert_cursor_combat_probe(&after, dependencies);
+        assert_neighbour_panel_probe(&after, dependencies);
         assert_eq!(
             rgb(&after, 41, 5),
             if dependencies {
@@ -2082,7 +2039,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
             &format!("cursor before: 2d={use_2d} hdr={use_hdr} all GPU images restored"),
         );
         assert_complete_panel(&restored, true);
-        assert_cursor_combat_probe(&restored, dependencies);
+        assert_neighbour_panel_probe(&restored, dependencies);
         assert_eq!(rgb(&restored, 41, 5), [0, 255, 255]);
         assert_eq!(rgb(&restored, 49, 5), rgb(&restored, 0, 0));
         if dependencies {
@@ -2113,7 +2070,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
             &format!("cursor before: 2d={use_2d} hdr={use_hdr} second frame selected"),
         );
         assert_complete_panel(&switched, true);
-        assert_cursor_combat_probe(&switched, dependencies);
+        assert_neighbour_panel_probe(&switched, dependencies);
         assert_eq!(rgb(&switched, 41, 5), rgb(&switched, 0, 0));
         assert_eq!(rgb(&switched, 49, 5), [255, 255, 0]);
         if dependencies {
@@ -2130,7 +2087,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
                 "cursor fully clipped retains ready panel",
             );
             assert_complete_panel(&clipped, true);
-            assert_cursor_combat_probe(&clipped, true);
+            assert_neighbour_panel_probe(&clipped, true);
             assert_eq!(rgb(&clipped, 49, 5), [100, 50, 60]);
             app.world_mut().get_mut::<Node>(frames[1]).unwrap().overflow = Overflow::default();
             app.world_mut()
@@ -2145,7 +2102,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
                 "cursor outside camera retains ready panel",
             );
             assert_complete_panel(&outside, true);
-            assert_cursor_combat_probe(&outside, true);
+            assert_neighbour_panel_probe(&outside, true);
             assert_eq!(rgb(&outside, 49, 5), [100, 50, 60]);
             app.world_mut()
                 .get_mut::<Node>(cursor_nodes[1])
@@ -2172,7 +2129,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
                 "cursor active GPU image lost with CPU source retained",
             );
             assert_complete_panel(&lost, false);
-            assert_cursor_combat_probe(&lost, dependencies);
+            assert_neighbour_panel_probe(&lost, dependencies);
             assert_eq!(rgb(&lost, 49, 5), [100, 50, 60]);
             for handle in [&cursor_image, &inactive_image] {
                 assert_eq!(
@@ -2214,7 +2171,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
                 "cursor same active GPU image restored",
             );
             assert_complete_panel(&returned, true);
-            assert_cursor_combat_probe(&returned, dependencies);
+            assert_neighbour_panel_probe(&returned, dependencies);
             assert_eq!(rgb(&returned, 49, 5), [255, 255, 0]);
             assert_eq!(
                 app.sub_app(RenderApp)
@@ -2239,7 +2196,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
                     "cursor duplicate or foreign subtree rejected",
                 );
                 assert_complete_panel(&invalid, false);
-                assert_cursor_combat_probe(&invalid, true);
+                assert_neighbour_panel_probe(&invalid, true);
             }
             app.world_mut()
                 .get_mut::<crate::catalogue_panel_gate::CataloguePanelImageDependencies>(root)
@@ -2275,7 +2232,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
                 );
             }
             assert_complete_panel(&inherited_camera, true);
-            assert_cursor_combat_probe(&inherited_camera, true);
+            assert_neighbour_panel_probe(&inherited_camera, true);
             app.world_mut()
                 .entity_mut(frames[1])
                 .remove::<UiTargetCamera>();
@@ -2287,7 +2244,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
                 "cursor declaration recovered",
             );
             assert_complete_panel(&recovered, true);
-            assert_cursor_combat_probe(&recovered, true);
+            assert_neighbour_panel_probe(&recovered, true);
             app.world_mut()
                 .remove_resource::<crate::catalogue_panel_gate::CataloguePanelGateAvailable>();
             let unavailable = capture_labelled(
@@ -2298,7 +2255,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
                 "catalogue gate availability omitted",
             );
             assert_complete_panel(&unavailable, false);
-            assert_cursor_combat_probe(&unavailable, true);
+            assert_neighbour_panel_probe(&unavailable, true);
             app.world_mut()
                 .insert_resource(crate::catalogue_panel_gate::CataloguePanelGateAvailable);
             let available = capture_labelled(
@@ -2309,7 +2266,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
                 "catalogue gate availability restored",
             );
             assert_complete_panel(&available, true);
-            assert_cursor_combat_probe(&available, true);
+            assert_neighbour_panel_probe(&available, true);
         }
     }
 }
@@ -2427,7 +2384,6 @@ fn exercise_complete_panel_gate(kind: PanelGateKind) {
             .unwrap()
             .prepared
             .image = source.clone();
-        kind.revision(&mut app, root, 2);
         let selected = adapter && gate;
         let visible = capture(&mut app, target.clone(), selected, Some([100, 50, 60]));
         assert_complete_panel(&visible, selected);
@@ -2439,7 +2395,6 @@ fn exercise_complete_panel_gate(kind: PanelGateKind) {
             .unwrap()
             .prepared
             .image = missing.clone();
-        kind.revision(&mut app, root, 3);
         assert_complete_panel(
             &capture(&mut app, target.clone(), false, Some([100, 50, 60])),
             false,
