@@ -11148,14 +11148,16 @@
    "scenario": "Call Wyvern: wyvern model appears",
    "status": "matched",
    "bead": "",
-   "evidence": "pairs/wy2.png"
+   "evidence": "artifacts/parity-survey-20261111/pairs/wy2.png",
+   "identity": "november"
   },
   {
    "family": "pets",
    "scenario": "Wyvern pet box",
    "status": "missing",
    "bead": "kuluu-next-f6s0.22.3",
-   "evidence": "pairs/wy2.png",
+   "evidence": "artifacts/parity-survey-20261111/pairs/wy2.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -11164,7 +11166,8 @@
    "scenario": "Activate: automaton model and nameplate",
    "status": "missing",
    "bead": "kuluu-next-f6s0.22.5",
-   "evidence": "pairs/pup1.png, pup2.jpg",
+   "evidence": "artifacts/parity-survey-20261111/pairs/pup1.png, artifacts/parity-survey-20261111/pairs/pup2.jpg",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work. Bead kuluu-next-f6s0.22.5 is closed; the row needs a paired re-trial."
   },
@@ -11173,7 +11176,8 @@
    "scenario": "Automaton pet box",
    "status": "missing",
    "bead": "kuluu-next-f6s0.22.3",
-   "evidence": "pairs/pup1.png",
+   "evidence": "artifacts/parity-survey-20261111/pairs/pup1.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -11182,7 +11186,8 @@
    "scenario": "Job ability log line for Call Wyvern and Activate",
    "status": "matched",
    "bead": "",
-   "evidence": "pairs/wy2.png, pup1.png"
+   "evidence": "artifacts/parity-survey-20261111/pairs/wy2.png, artifacts/parity-survey-20261111/pairs/pup1.png",
+   "identity": "november"
   },
   {
    "family": "map",
@@ -11205,7 +11210,8 @@
    "scenario": "Own shadow stays on the floor near a wall",
    "status": "different",
    "bead": "kuluu-next-7x9q",
-   "evidence": "pairs/rs-h.png",
+   "evidence": "artifacts/parity-survey-20261111/pairs/rs-h.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference draws only a small blob shadow on the floor; Kuluu adds a dark vertical streak on the wall behind the character."
   },
@@ -11515,7 +11521,8 @@
    "scenario": "Warp arrival beside the Home Point crystal",
    "status": "matched",
    "bead": "",
-   "evidence": "pairs/wp-after.png"
+   "evidence": "artifacts/parity-survey-20261111/pairs/wp-after.png",
+   "identity": "november"
   },
   {
    "family": "movement",
@@ -11670,7 +11677,8 @@
    "scenario": "Failed typed command echoes the line before the error",
    "status": "different",
    "bead": "kuluu-next-zdd.29.64",
-   "evidence": "pairs/cor-a.png",
+   "evidence": "artifacts/parity-survey-20261111/pairs/cor-a.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference echoes the failed typed command line before the error line; Kuluu prints only the error line."
   },
