@@ -4077,6 +4077,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.24.7",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/mh2.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints '=== Area: Mog House 1F ===' on entering from town; Kuluu prints '=== Area: Southern San d'Oria ===' again."
   },
@@ -6173,6 +6174,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.30",
    "evidence": "artifacts/parity-survey-61fc/w10/ride-traces.jsonl + pairs/cb1.png + notes.md",
+   "identity": "november",
    "reason": "Mounted ('!chocobo'), W held, positions polled every 0.25-0.3 s over 5 s in West Ronfaure: steady-window mean 7.97 and 7.97 u/s (reference) vs 7.97 and 7.84 u/s (Kuluu 16:42 build 27a2f450806fcb38), two runs."
   },
   {
@@ -8596,6 +8598,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.31.5",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/lift-seq.png, pairs/lf0.png, pairs/lv10.png, pairs/lv13.png + notes.md",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu draws the deck at the opposite end: empty pit when the reference shows the deck at the bottom, and the deck when the reference shows it gone (16:42 build 27a2f450806fcb38). Bead kuluu-next-f6s0.31.5 is closed; the row needs a paired re-trial."
   },
@@ -8605,6 +8608,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.31.2",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/lv10.png, pairs/lv12.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference pulls the lever on Enter; Kuluu opens a one-row 'Open' menu first."
   },
@@ -8897,6 +8901,7 @@
    "status": "matched",
    "bead": "kuluu-next-g7j8.11",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/tb4.png, pairs/tb5.png + notes.md",
+   "identity": "november",
    "reason": "Enter on the dim last Status row opens no page in either client (Kuluu 16:42 build 27a2f450806fcb38)."
   },
   {
@@ -8914,6 +8919,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.23.2",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/tb4.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "WAR99/WHM49: reference draws Magic Skl. enabled, Kuluu dims it (main-job-only rule)."
   },
@@ -9003,6 +9009,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.35.4",
    "evidence": "artifacts/parity-survey-61fc/w10/lock-traces.jsonl + notes.md",
+   "identity": "november",
    "reason": "Both 0.00 yalms in three runs each (Kuluu 16:42 build 27a2f450806fcb38, contains 061216be plus implement WIP)."
   },
   {
@@ -9011,6 +9018,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.35.7",
    "evidence": "artifacts/parity-survey-61fc/w10/lock-traces.jsonl + pairs/sl1.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference holds at 0.00 under sleep; Kuluu moves 7.5 yalms (three runs). Bead kuluu-next-f6s0.35.7 is closed; the row needs a paired re-trial."
   },
@@ -9020,6 +9028,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.35.7",
    "evidence": "artifacts/parity-survey-61fc/w10/turn-traces.jsonl",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference turns the body under bind only; Kuluu does not turn under bind and turns and moves under sleep. Bead kuluu-next-f6s0.35.7 is closed; the row needs a paired re-trial."
   },
@@ -9173,6 +9182,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.22.3.1",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/ch6.png, pairs/ch7.png, pairs/rf2-log.png + notes.md",
+   "identity": "november",
    "reason": "Own success and own failure text identical in both clients: '<name> uses Charm.' then 'The Forest Hare is now under <name>'s control.' or '<name> fails to charm the Forest Hare.' Line colour difference belongs to kuluu-next-ynvc."
   },
   {
@@ -9654,6 +9664,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.40",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/tr10.png, pairs/ke8.png + notes.md",
+   "identity": "november",
    "reason": "Same UI route (Commands > Trade, key, OK) in both; both print 'You unlock the chest!' then the obtain line (reference item, Kuluu gil: server random). Kuluu 16:42 build 27a2f450806fcb38."
   },
   {
@@ -9662,6 +9673,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.40.1",
    "evidence": "artifacts/parity-survey-61fc/w10/ref1/tr7.png, pairs/ke6.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference keeps the list at the placed key and marks it red; Kuluu scrolls the list back to the top."
   },
@@ -9671,6 +9683,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.40.1",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/tr10.png, pairs/ke8.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference closes all menus after the trade; Kuluu returns to the Commands menu with Trade focused."
   },
@@ -11217,6 +11230,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.22.3.1",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/ch6.png, pairs/ch7.png, pairs/rt-boxes.png + notes.md",
+   "identity": "november",
    "reason": "Own charmed pet: two-line Target box 'Forest Hare' / '(owner)' in both (Kuluu 16:42 build 27a2f450806fcb38 with implement WIP). Another player's pet cannot be Tab-targeted in either client."
   },
   {
@@ -11294,6 +11308,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.22.3.1",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/ch7.png, pairs/ch6.png + notes.md",
+   "identity": "november",
    "reason": "After Charm both show 'Forest Hare' (space) in nameplate and Target box; pet plate style is tracked by kuluu-next-f6s0.22.3.2."
   },
   {
@@ -11534,6 +11549,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.22.6",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/eb2.png, pairs/ec1.png + notes.md",
+   "identity": "november",
    "reason": "Same Carrion Worm at about 14 yalms: both engage at once with engaged stance, orange frame, Locked tag and gauge (Kuluu 16:42 build 27a2f450806fcb38). Kuluu's extra Engaged row belongs to kuluu-next-8gw8."
   },
   {
@@ -11542,6 +11558,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.22.12",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/eb2.png + nat1/client.log + notes.md",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference got 'Unable to see' then 'The Carrion Worm is out of range.' twice; Kuluu received and printed only 'Unable to see the Carrion Worm.' (server facing check, likely Kuluu's reported heading)."
   },
@@ -11551,6 +11568,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.22.6",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/eb2-stance.png + notes.md",
+   "identity": "november",
    "reason": "Both clients draw the other player in the engaged stance while both are engaged 14 yalms from the worm."
   },
   {
@@ -11640,6 +11658,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.35.4",
    "evidence": "artifacts/parity-survey-61fc/w10/lock-traces.jsonl + notes.md",
+   "identity": "november",
    "reason": "Both 0.00 yalms in three runs each; free running 7.5-7.6 in both (Kuluu 16:42 build 27a2f450806fcb38)."
   },
   {
@@ -11665,6 +11684,7 @@
    "status": "different",
    "bead": "kuluu-next-y646",
    "evidence": "artifacts/parity-survey-61fc/w10/pairs/gc1.png + pairs/gc1-clock.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Rechecked with the 16:42 build (27a2f450806fcb38, contains f745119a): reference (G-6), Kuluu still (J-7) at the Treasure Coffer -127.756 0 379.906."
   },
