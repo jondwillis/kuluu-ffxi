@@ -28,3 +28,22 @@ The reference and Kuluu clients exited normally and their accounts went offline.
 Each character's checked position and other staged fields were restored.
 The reference probe, screenshots, settings, identities, and cleanup are recorded on the Bead.
 The Kuluu build predates the current source; current-source verification remains open.
+
+## Current Kuluu keyboard witness
+
+Kuluu source `313488ed3e05cf21a4c7958ff87c3edd999d3034` used executable SHA-256
+`d411024361463fe072ba8767247e2d18de7a15659ca9ce21c64063dc77a83499` and the same game DLL.
+The private profile selected Standard, matching the reference keyboard witness.
+At the same West Ronfaure position, each Enter key selected the same nearby actor.
+After additional camera turning, each key opened Commands with no target selected.
+Both captures show Chat, Magic, Abilities, Trust, and Items, with Chat focused.
+Escape closed the menu between presses.
+The earlier Kuluu comparison used Compact 2, which lacks the Standard Numpad Enter alternate.
+It does not establish a Standard-keyboard discrepancy.
+
+These are matching observed acquisition and fallback outcomes, not identical scene replays.
+Kuluu required an additional turn, and the dynamic actors differed between runs.
+Neither witness establishes the full targeting predicate or exact camera heading.
+The broader Commands presentation and routing acceptance remains open.
+The client exited normally; staged character fields were restored under an offline guard.
+Inventory and progression matched their saved state; login and recast timestamps advanced.
