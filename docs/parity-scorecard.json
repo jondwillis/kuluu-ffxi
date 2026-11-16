@@ -12874,22 +12874,20 @@
   {
    "family": "party",
    "scenario": "Leader kicks a member (/pcmd kick): lists update",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.27",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/kk5-crop.png, artifacts/parity-survey-61fc/g2/pairs/kk2b-nat.png",
+   "evidence": "artifacts/1yjl27/sheet-ref-kick.png, artifacts/1yjl27/sheet-kuluu-leader.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference kick removes the member (Kuluu list goes Solo); Kuluu '/pcmd kick <name>' does nothing."
+   "reason": "Live paired trial with Kuluu c5fd1e17: each leader's kick returns the other client to Solo and the kicker keeps a one-member Party. Kuluu sends the 0x071 bytes captured from the reference."
   },
   {
    "family": "party",
    "scenario": "Leader passes leadership (/pcmd leader): leader mark moves",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.27",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/ld1-crop.png, artifacts/parity-survey-61fc/g2/pairs/ld2-crop.png",
+   "evidence": "artifacts/1yjl27/sheet-ref-leader.png, artifacts/1yjl27/sheet-kuluu-leader.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference pass moves the dot in both lists (Kuluu displays it correctly); Kuluu '/pcmd leader <name>' does nothing."
+   "reason": "Live paired trial with Kuluu c5fd1e17: the leader mark moves in both lists whichever client passes leadership. Kuluu sends the 0x077 bytes captured from the reference."
   },
   {
    "family": "party",
