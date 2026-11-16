@@ -11912,11 +11912,10 @@
   {
    "family": "config",
    "scenario": "Config > Gameplay: Inventory Sort ON and Type 1/2 reorder items as they enter",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.5",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/n15.png, ref1/n17.png, pairs/k3_61099.png)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu now has the setting (Bead kuluu-next-vxne.5, closed). Paired 2026-11-16: Sort ON Type 1 puts an arriving Fire Crystal first (usable items, weapons, armor, rest) and Sort OFF appends the arrival, as in artifacts/vxne5-gameplay-research (items_t1_a.png, items_off_end.png); Kuluu artifacts/vxne5-kuluu/items_t1.png, items_offc.png. Not yet captured in Kuluu: Type 2 arrival and the outgoing 0x03A request. The row needs that capture before it is scored.",
+   "evidence": "Reference artifacts/vxne5-gameplay-research (pin 4cb22de, game 30261102_0, baseline, Shadecheck, 2026-11-15: items_t1_a.png, items_off_end.png, items_t2_ores.png, packets.txt); Kuluu artifacts/vxne5-kuluu and artifacts/vxne5-retrial (build sha256 e54092682ae1d3b0, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16: i1_type2_items.png, i2_type1_items.png, client.log)",
+   "reason": "Sort ON sends ITEM_STACK (0x03A) on each arrival for Type 1 and Type 2; Type 1 orders usable items, weapons, armor by id, then the rest; Type 2 and Sort OFF append the arrival. Within tolerance: Kuluu sends on the arrival frame, the reference about 0.4 s later. Type 2 retail name sort is not observable on this server in either client.",
    "identity": "november"
   },
   {
