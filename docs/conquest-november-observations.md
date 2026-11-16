@@ -20,6 +20,14 @@ After closing the map and waiting ten seconds, `/regionmap` opened it again.
 The ordinary Down input did not visibly select a different region in this trial.
 The evidence does not establish all map navigation bindings or region ownership mappings.
 
+In a later baseline trial, Numpad 4, 2, 2 moved the map cursor off a marker.
+The help text cleared and a Balance of Power panel showed all three nations in first place.
+Numpad 6 then selected Ronfaure and exposed its nearby locations.
+The help and Regional Control panel identified beastmen control and dominant influence.
+That frame showed the next tally in 148 days and zero Conquest Points.
+One Escape returned to the world.
+The trial did not record packet callbacks or establish ownership-field encoding.
+
 A passive reference-host observer was installed at the title before character selection.
 It recorded 394 packet callbacks with contiguous ordinals: 137 outgoing and 257 incoming.
 The selected Conquest packet families appeared once each during world entry.
@@ -43,9 +51,10 @@ The binary evidence and its bounds remain in the reference research artifacts.
 The first attempt established the visible scenario, but its packet export was truncated.
 The separate retry produced the complete callback record above.
 The trial images, identity, settings, callback analysis, and cleanup are under `artifacts/conquest-eq53/`.
+The later navigation trial is under `artifacts/ww3q-eq53/regions/`.
 The original points and checked character position were restored after the staged reference runs.
 The account was offline, and the isolated launcher used a private `USER` directory.
 
-Unresolved cases include distinct region owners, untied nation ranks, delayed or missing data,
+Unresolved cases include ownership-field mapping, untied nation ranks, delayed or missing data,
 cache expiry, zone or reconnect behavior, and the mapping of every response field.
 Do not infer those values from a uniform ownership fixture.
