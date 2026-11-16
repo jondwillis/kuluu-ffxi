@@ -11,8 +11,8 @@ use bevy::prelude::*;
 use ffxi_dat::MenuTextTable;
 
 use super::{
-    open_page, ConfigControl, ConfigField, ConfigFieldValues, ConfigPageCursors, ConfigPageHelp,
-    ConfigPageId, LabelPlacement, LabelTint,
+    open_field_page, open_page, ChoiceOption, ConfigControl, ConfigField, ConfigFieldValues,
+    ConfigPageCursors, ConfigPageHelp, ConfigPageId, LabelPlacement, LabelTint, PillSize,
 };
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -34,6 +34,18 @@ const MARK_GAP: Length = Length::points(4.0);
 const LABEL_INSET: Length = Length::points(6.0);
 const LABEL_SIZE: Length = Length::points(12.0);
 const PILL_WIDTH: Length = Length::points(84.0);
+/// Rows of three or more options draw narrower pills on a tighter stride.
+const ROW3_PILL_WIDTH: Length = Length::points(62.0);
+const ROW3_PILL_GAP: Length = Length::points(33.0);
+/// Labels longer than this draw smaller, so a long option such as "Display
+/// Name Only" keeps its row inside the window, as in the reference.
+const LONG_LABEL_CHARS: usize = 12;
+const SMALL_LABEL_SIZE: Length = Length::points(9.0);
+/// The reference keeps short pages at this height, blank below the rows.
+const PAGE_MIN_HEIGHT: Length = Length::points(248.0);
+const NARROW_PILL_WIDTH: Length = Length::points(28.0);
+const NARROW_PILL_GAP: Length = Length::points(8.0);
+const DOT_SIZE: Length = Length::points(13.0);
 const PILL_HEIGHT: Length = Length::points(13.0);
 const PILL_GAP: Length = Length::points(28.0);
 const UNDERLINE_HEIGHT: Length = Length::points(2.0);
@@ -45,6 +57,7 @@ const SLIDER_MARK_WIDTH: Length = Length::points(24.0);
 
 const PILL_FILL: Color = Color::srgb_u8(102, 110, 168);
 /// The reference fills the pill under the cursor orange.
+const PILL_GREY_FILL: Color = Color::srgb_u8(92, 94, 112);
 const PILL_FOCUS_FILL: Color = Color::srgb_u8(204, 107, 36);
 const PILL_EDGE: Color = Color::srgb_u8(41, 46, 87);
 const UNDERLINE: Color = Color::srgb_u8(219, 26, 41);
@@ -91,6 +104,7 @@ impl Plugin for ConfigPagePresenterPlugin {
                 Update,
                 ConfigPagePresenterSet.before(crate::hud::menu_help_bar::MenuHelpContentSet),
             )
+            .add_plugins(super::ListPagePresenterPlugin::new(self.spawn_schedule))
             .add_systems(self.spawn_schedule, spawn_config_page)
             .add_systems(
                 Update,
@@ -153,6 +167,7 @@ pub struct ConfigSliderFill {
 fn spawn_config_page(mut commands: Commands) {
     let (mut node, background, border) = menu_frame();
     node.width = PAGE_WIDTH.val();
+    node.min_height = PAGE_MIN_HEIGHT.val();
     node.display = Display::None;
     node.padding = UiRect::axes(Val::ZERO, ROW_GAP.val());
     commands
@@ -201,11 +216,16 @@ fn spawn_config_page(mut commands: Commands) {
 }
 
 fn label(text: &str, color: Color) -> impl Bundle {
+    sized_label(text, color, LABEL_SIZE)
+}
+
+fn sized_label(text: &str, color: Color, size: Length) -> impl Bundle {
     (
         Text::new(text),
-        style::text_font(LABEL_SIZE),
+        style::text_font(size),
         TextColor(color),
         style::text_outline(),
+        TextLayout::no_wrap(),
         bevy::picking::Pickable::IGNORE,
     )
 }
@@ -301,58 +321,11 @@ fn spawn_field(body: &mut ChildSpawnerCommands, index: usize, field: &ConfigFiel
         });
     }
     match field.control {
-        ConfigControl::Choice { options, .. } => {
-            body.spawn(Node {
-                column_gap: PILL_GAP.val(),
-                ..control_row()
-            })
-            .with_children(|row| {
-                for (option, choice) in options.iter().enumerate() {
-                    row.spawn(Node {
-                        flex_direction: FlexDirection::Column,
-                        row_gap: HAIRLINE.val(),
-                        ..default()
-                    })
-                    .with_children(|column| {
-                        column
-                            .spawn((
-                                ConfigOptionCell {
-                                    field: index,
-                                    option,
-                                },
-                                MenuCellCursor::Hidden,
-                                Node {
-                                    width: PILL_WIDTH.val(),
-                                    height: PILL_HEIGHT.val(),
-                                    border: UiRect::all(HAIRLINE.val()),
-                                    border_radius: BorderRadius::all(Val::Percent(50.0)),
-                                    padding: UiRect::left(LABEL_INSET.val()),
-                                    align_items: AlignItems::Center,
-                                    ..default()
-                                },
-                                BackgroundColor(PILL_FILL),
-                                BorderColor::all(PILL_EDGE),
-                            ))
-                            .with_children(|pill| {
-                                menu_cell_art::spawn_pointer_anchor(pill);
-                                pill.spawn(label(choice.label, theme::TEXT));
-                            });
-                        column.spawn((
-                            ConfigOptionUnderline {
-                                field: index,
-                                option,
-                            },
-                            Node {
-                                width: PILL_WIDTH.val(),
-                                height: UNDERLINE_HEIGHT.val(),
-                                ..default()
-                            },
-                            BackgroundColor(UNDERLINE),
-                            Visibility::Hidden,
-                        ));
-                    });
-                }
-            });
+        ConfigControl::Choice { options, size, .. } => {
+            spawn_pills(body, index, field, options, size, true);
+        }
+        ConfigControl::Actions(options) => {
+            spawn_pills(body, index, field, options, PillSize::Wide, false);
         }
         ConfigControl::Slider(slider) => {
             body.spawn(Node {
@@ -386,6 +359,145 @@ fn spawn_field(body: &mut ChildSpawnerCommands, index: usize, field: &ConfigFiel
                 }
             });
         }
+    }
+}
+
+/// A row of option pills. Choice rows carry an underline under each pill for
+/// the applied option; action rows hold no value and have none.
+fn spawn_pills(
+    body: &mut ChildSpawnerCommands,
+    index: usize,
+    field: &ConfigField,
+    options: &[ChoiceOption],
+    size: PillSize,
+    underlined: bool,
+) {
+    let (width, height, gap) = match size {
+        PillSize::Wide if options.len() >= 3 => (ROW3_PILL_WIDTH, PILL_HEIGHT, ROW3_PILL_GAP),
+        PillSize::Wide => (PILL_WIDTH, PILL_HEIGHT, PILL_GAP),
+        PillSize::Narrow => (NARROW_PILL_WIDTH, PILL_HEIGHT, NARROW_PILL_GAP),
+        PillSize::Dot => (DOT_SIZE, DOT_SIZE, PILL_GAP),
+    };
+    let at_control = field.placement == LabelPlacement::AtControl;
+    let mut outer = control_row();
+    if at_control {
+        outer.padding = UiRect::left(HEADING_INDENT.val());
+    }
+    body.spawn(outer).with_children(|outer| {
+        if at_control {
+            // The label ends where the options start, at the control column.
+            outer
+                .spawn((
+                    Node {
+                        width: CONTROL_INDENT.plus(-HEADING_INDENT).val(),
+                        padding: UiRect::right(MARK_GAP.val()),
+                        justify_content: JustifyContent::FlexEnd,
+                        flex_shrink: 0.0,
+                        ..default()
+                    },
+                    bevy::picking::Pickable::IGNORE,
+                ))
+                .with_child(label(field.label, theme::TEXT));
+        }
+        let mut pills = Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            column_gap: gap.val(),
+            ..default()
+        };
+        if size == PillSize::Wide && options.len() >= 3 {
+            // A fixed row width: a grown pill takes space from the gaps, so
+            // the last pill keeps its place.
+            let count = options.len() as f32;
+            pills.width = ROW3_PILL_WIDTH
+                .times(count)
+                .plus(ROW3_PILL_GAP.times(count - 1.0))
+                .val();
+            pills.justify_content = JustifyContent::SpaceBetween;
+            pills.column_gap = HAIRLINE.val();
+        }
+        outer.spawn(pills).with_children(|row| {
+            spawn_pill_cells(row, index, options, size, (width, height), underlined);
+        });
+    });
+}
+
+/// The pills of one row. A wide pill grows past its width to fit a long
+/// label; the underline spans the pill.
+fn spawn_pill_cells(
+    row: &mut ChildSpawnerCommands,
+    index: usize,
+    options: &[ChoiceOption],
+    size: PillSize,
+    (width, height): (Length, Length),
+    underlined: bool,
+) {
+    let wide = size == PillSize::Wide;
+    for (option, choice) in options.iter().enumerate() {
+        row.spawn(Node {
+            flex_direction: FlexDirection::Column,
+            row_gap: HAIRLINE.val(),
+            ..default()
+        })
+        .with_children(|column| {
+            column
+                .spawn((
+                    ConfigOptionCell {
+                        field: index,
+                        option,
+                    },
+                    MenuCellCursor::Hidden,
+                    Node {
+                        min_width: width.val(),
+                        height: height.val(),
+                        border: UiRect::all(HAIRLINE.val()),
+                        border_radius: BorderRadius::all(Val::Percent(50.0)),
+                        padding: if wide {
+                            UiRect::horizontal(LABEL_INSET.val())
+                        } else {
+                            UiRect::ZERO
+                        },
+                        justify_content: if wide {
+                            JustifyContent::FlexStart
+                        } else {
+                            JustifyContent::Center
+                        },
+                        align_items: AlignItems::Center,
+                        ..default()
+                    },
+                    BackgroundColor(PILL_FILL),
+                    BorderColor::all(PILL_EDGE),
+                ))
+                .with_children(|pill| {
+                    menu_cell_art::spawn_pointer_anchor(pill);
+                    let color = if choice.greyed {
+                        theme::FAINT
+                    } else {
+                        theme::TEXT
+                    };
+                    let size = if choice.label.chars().count() > LONG_LABEL_CHARS {
+                        SMALL_LABEL_SIZE
+                    } else {
+                        LABEL_SIZE
+                    };
+                    pill.spawn(sized_label(choice.label, color, size));
+                });
+            if underlined {
+                column.spawn((
+                    ConfigOptionUnderline {
+                        field: index,
+                        option,
+                    },
+                    Node {
+                        width: Val::Percent(100.0),
+                        height: UNDERLINE_HEIGHT.val(),
+                        ..default()
+                    },
+                    BackgroundColor(UNDERLINE),
+                    Visibility::Hidden,
+                ));
+            }
+        });
     }
 }
 
@@ -438,7 +550,7 @@ fn rebuild_config_page(
     mut body: Query<(Entity, &mut ConfigPageBody)>,
     mut title: Query<&mut Text, With<ConfigPageTitle>>,
 ) {
-    let open = open_page(&mode);
+    let open = open_field_page(&mode);
     if let Ok(mut node) = window.single_mut() {
         let want = if open.is_some() {
             Display::Flex
@@ -477,7 +589,7 @@ fn style_config_page(
     mut underlines: Query<(&ConfigOptionUnderline, &mut Visibility)>,
     mut fills: Query<(&ConfigSliderFill, &mut Node)>,
 ) {
-    let Some(page) = open_page(&mode) else {
+    let Some(page) = open_field_page(&mode) else {
         // A closed page leaves the one pointer to the other windows.
         for (_, mut pointer, _) in &mut options {
             pointer.set_if_neq(MenuCellCursor::Hidden);
@@ -499,7 +611,16 @@ fn style_config_page(
         if *pointer != want {
             *pointer = want;
         }
-        let want_fill = if here { PILL_FOCUS_FILL } else { PILL_FILL };
+        let greyed = fields
+            .get(cell.field)
+            .and_then(|field| field.control.options())
+            .and_then(|options| options.get(cell.option))
+            .is_some_and(|option| option.greyed);
+        let want_fill = match (here, greyed) {
+            (true, _) => PILL_FOCUS_FILL,
+            (false, true) => PILL_GREY_FILL,
+            (false, false) => PILL_FILL,
+        };
         if fill.0 != want_fill {
             fill.0 = want_fill;
         }
@@ -522,7 +643,7 @@ fn style_config_page(
                 ConfigControl::Choice { options, .. } => options
                     .get(line.option)
                     .is_some_and(|option| values.get(field.key) == option.value),
-                ConfigControl::Slider(_) => false,
+                ConfigControl::Slider(_) | ConfigControl::Actions(_) => false,
             });
         let want = if applied {
             Visibility::Inherited
@@ -573,7 +694,11 @@ fn publish_config_help(
     text: Res<ConfigPageText>,
     mut help: ResMut<ConfigPageHelp>,
 ) {
-    let want = open_page(&mode).map(|page| {
+    if open_page(&mode).is_some_and(|page| page.list().is_some()) {
+        // The list page's presenter owns the help line.
+        return;
+    }
+    let want = open_field_page(&mode).map(|page| {
         let hint = cursors
             .get(page)
             .help(page.page())

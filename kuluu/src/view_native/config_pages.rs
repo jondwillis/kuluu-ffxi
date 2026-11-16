@@ -7,14 +7,16 @@
 //!
 //! | Field | Owner |
 //! | --- | --- |
-//! | Auto-target during battle | [`ClientOptions`] through [`OptionSwitchSet`] |
+//! | Auto-target, Area Display, Target Expressions, Party Icon Display, Timer Display, Furniture Camera Collision | [`ClientOptions`] through [`OptionSwitchSet`] |
 //! | Sound Effects Volume, Music Volume | [`AudioMuteState`] (`audio.json`) |
 //! | Windows > Timestamp | `SceneState::chat_timestamp`, shared with `/timestamp` |
-//! | Gamma R, G, B; Inventory Sort and Type | [`ConfigStore`], per character |
+//! | Every other field | [`ConfigStore`], per character |
+//! | Chat Filters and Effects rows | [`ConfigStore`], per character |
 //!
-//! The stored fields show, edit and persist, but nothing consumes them yet
-//! (kuluu-next-vxne.5). Omitting this plugin leaves the Config category rows
-//! inert.
+//! The Mouse/Cam. axis rows are stored and drive [`CameraAxes`]. Other
+//! stored fields show, edit and persist, but nothing consumes them yet; each
+//! has a follow-up Bead under kuluu-next-vxne. Action buttons do nothing
+//! yet. Omitting this plugin leaves the Config category rows inert.
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -24,9 +26,10 @@ use bevy::input::keyboard::KeyboardInput;
 use bevy::input::ButtonState;
 use bevy::prelude::*;
 use kuluu_render::audio::AudioMuteState;
+use kuluu_render::camera::{AxisSense, CameraAxes};
 use kuluu_render::hud::config_page::{
     open_page, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageCursors,
-    ConfigPagePresenterPlugin, ConfigPagePresenterSet, PageKey, PageOutcome,
+    ConfigPagePresenterPlugin, ConfigPagePresenterSet, ListPageCursors, PageKey, PageOutcome,
 };
 use kuluu_render::hud::config_submenu::CHAT_TIMESTAMP;
 use kuluu_render::input_mode::InputMode;
@@ -67,6 +70,7 @@ impl Plugin for ConfigPagesPlugin {
                     apply_config_edits,
                     sync_config_store,
                     publish_config_values,
+                    apply_camera_axes,
                 )
                     .chain()
                     .before(ConfigPagePresenterSet)
@@ -121,6 +125,7 @@ struct SliderHold {
 struct PageInput<'w> {
     mode: ResMut<'w, InputMode>,
     cursors: ResMut<'w, ConfigPageCursors>,
+    lists: ResMut<'w, ListPageCursors>,
     values: ResMut<'w, ConfigFieldValues>,
 }
 
@@ -133,12 +138,18 @@ impl PageInput<'_> {
         let Some(page) = open_page(&self.mode) else {
             return;
         };
-        match self
-            .cursors
-            .get_mut(page)
-            .press(page.page(), &self.values, key)
-        {
+        let outcome = match page.list() {
+            Some(list) => self.lists.get_mut(page).press(list, &self.values, key),
+            None => self
+                .cursors
+                .get_mut(page)
+                .press(page.page(), &self.values, key),
+        };
+        match outcome {
             PageOutcome::Stay => {}
+            PageOutcome::Action(action) => {
+                tracing::debug!(?action, "Config: action button has no owner yet");
+            }
             PageOutcome::Edit(edit) => {
                 // Later keys this frame see the new level.
                 self.values.set(edit.key, edit.value);
@@ -219,13 +230,14 @@ pub(super) fn apply_config_edits(
     mut scene: ResMut<SceneState>,
 ) {
     for edit in edits.read() {
+        if let Some(switch) = switch_for(edit.key) {
+            switches.write(OptionSwitchSet {
+                switch,
+                value: edit.value != 0,
+            });
+            continue;
+        }
         match edit.key {
-            ConfigKey::AUTO_TARGET => {
-                switches.write(OptionSwitchSet {
-                    switch: Switch::AutoTarget,
-                    value: edit.value != 0,
-                });
-            }
             ConfigKey::EFFECTS_VOLUME => audio.effects = f32::from(edit.value) / VOLUME_LEVELS,
             ConfigKey::MUSIC_VOLUME => audio.music = f32::from(edit.value) / VOLUME_LEVELS,
             CHAT_TIMESTAMP => scene.chat_timestamp = timestamp_from_value(edit.value),
@@ -233,6 +245,63 @@ pub(super) fn apply_config_edits(
                 store.values.insert(key, edit.value);
             }
         }
+    }
+}
+
+/// The option switch that owns a key. ON rows store ON as 1.
+fn switch_for(key: ConfigKey) -> Option<Switch> {
+    Some(match key {
+        ConfigKey::AUTO_TARGET => Switch::AutoTarget,
+        AREA_DISPLAY => Switch::AreaEffect,
+        TARGET_EXPRESSIONS => Switch::TargetEffects,
+        PARTY_ICON_DISPLAY => Switch::PartyStatusIcons,
+        TIMER_DISPLAY => Switch::StatusTimers,
+        FURNITURE_CAMERA_COLLISION => Switch::FurnishingCameraCollision,
+        _ => return None,
+    })
+}
+
+const AREA_DISPLAY: ConfigKey = ConfigKey::new("area_display");
+const TARGET_EXPRESSIONS: ConfigKey = ConfigKey::new("target_expressions");
+const PARTY_ICON_DISPLAY: ConfigKey = ConfigKey::new("party_icon_display");
+const TIMER_DISPLAY: ConfigKey = ConfigKey::new("timer_display");
+const FURNITURE_CAMERA_COLLISION: ConfigKey = ConfigKey::new("furniture_camera_collision");
+
+/// The Mouse/Cam. axis rows, in [`CameraAxes`] field order. Inverted is 1.
+const AXIS_KEYS: [ConfigKey; 4] = [
+    ConfigKey::new("third_person_x_axis"),
+    ConfigKey::new("third_person_y_axis"),
+    ConfigKey::new("first_person_x_axis"),
+    ConfigKey::new("first_person_y_axis"),
+];
+
+/// Writes the stored axis rows into [`CameraAxes`], which the camera input
+/// reads.
+fn apply_camera_axes(
+    values: Res<ConfigFieldValues>,
+    axes: Option<ResMut<CameraAxes>>,
+    mut commands: Commands,
+) {
+    let sense = |key: ConfigKey| {
+        if values.get(key) == 1 {
+            AxisSense::Inverted
+        } else {
+            AxisSense::Normal
+        }
+    };
+    let want = CameraAxes {
+        third_person_x: sense(AXIS_KEYS[0]),
+        third_person_y: sense(AXIS_KEYS[1]),
+        first_person_x: sense(AXIS_KEYS[2]),
+        first_person_y: sense(AXIS_KEYS[3]),
+    };
+    match axes {
+        Some(mut axes) => {
+            if *axes != want {
+                *axes = want;
+            }
+        }
+        None => commands.insert_resource(want),
     }
 }
 
@@ -246,7 +315,12 @@ pub(super) fn publish_config_values(
     mut values: ResMut<ConfigFieldValues>,
 ) {
     let level = |gain: f32| (gain.clamp(0.0, 1.0) * VOLUME_LEVELS).round() as u16;
-    let auto_target = owners.p0().switch(&options, Switch::AutoTarget);
+    let switches: BTreeMap<ConfigKey, bool> = {
+        let mut consumers = owners.p0();
+        ConfigKey::all()
+            .filter_map(|key| Some((key, consumers.switch(&options, switch_for(key)?))))
+            .collect()
+    };
     let (effects, music) = {
         let audio = owners.p1();
         (audio.effects, audio.music)
@@ -254,7 +328,7 @@ pub(super) fn publish_config_values(
     let timestamp = owners.p2().chat_timestamp;
     for key in ConfigKey::all() {
         let value = match key {
-            ConfigKey::AUTO_TARGET => u16::from(auto_target),
+            key if switches.contains_key(&key) => u16::from(switches[&key]),
             ConfigKey::EFFECTS_VOLUME => level(effects),
             ConfigKey::MUSIC_VOLUME => level(music),
             CHAT_TIMESTAMP => timestamp_value(timestamp),

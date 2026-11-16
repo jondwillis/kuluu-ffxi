@@ -6,15 +6,13 @@
 //! press; the Window Width and Resize Time scales are unobserved.
 
 use super::{choice, field, option, slider};
-use crate::hud::config_page::{ChoiceOption, ConfigKey, ConfigPage, ConfigSection, LabelPlacement};
+use crate::hud::config_page::{
+    ChoiceOption, ConfigControl, ConfigKey, ConfigPage, ConfigSection, LabelPlacement, PillSize,
+};
 
 /// The Shared page's Timestamp field. Values are option positions:
 /// 0 minutes, 1 seconds, 2 off.
 pub const CHAT_TIMESTAMP: ConfigKey = ConfigKey::new("chat_timestamp");
-
-/// A choice row whose section heading is its only label. The page presenter
-/// draws no label for a choice row placed at its control.
-const HEADING_ONLY: LabelPlacement = LabelPlacement::AtControl;
 
 const MULTI_WINDOW: &[ChoiceOption] = &[
     option("Vertical", 0, 914),
@@ -70,8 +68,12 @@ pub static WINDOWS_SHARED: ConfigPage = ConfigPage {
             fields: &[field(
                 "window_type",
                 "Window Type",
-                HEADING_ONLY,
-                choice(WINDOW_TYPE, 0),
+                LabelPlacement::Heading,
+                ConfigControl::Choice {
+                    options: WINDOW_TYPE,
+                    initial: 0,
+                    size: PillSize::Dot,
+                },
             )],
         },
         ConfigSection {
@@ -79,7 +81,7 @@ pub static WINDOWS_SHARED: ConfigPage = ConfigPage {
             fields: &[field(
                 "window_effect",
                 "Window Effect",
-                HEADING_ONLY,
+                LabelPlacement::Heading,
                 choice(WINDOW_EFFECT, 1),
             )],
         },

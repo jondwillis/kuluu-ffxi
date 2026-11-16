@@ -32,7 +32,7 @@ pub use windows::{CHAT_TIMESTAMP, WINDOWS_ONE, WINDOWS_SHARED, WINDOWS_TWO};
 
 use crate::hud::config_page::{
     ChoiceOption, ConfigControl, ConfigField, ConfigFieldEdited, ConfigFieldValues, ConfigKey,
-    ConfigPageId, HelpEntry, LabelPlacement, PageKey, SliderSpec,
+    ConfigPageId, HelpEntry, LabelPlacement, PageKey, PillSize, SliderSpec,
 };
 use crate::input_mode::{InputMode, MenuKind};
 
@@ -452,11 +452,16 @@ const fn option(label: &'static str, value: u16, help: u16) -> ChoiceOption {
         label,
         value,
         help: HelpEntry(help),
+        greyed: false,
     }
 }
 
 const fn choice(options: &'static [ChoiceOption], initial: u16) -> ConfigControl {
-    ConfigControl::Choice { options, initial }
+    ConfigControl::Choice {
+        options,
+        initial,
+        size: PillSize::Wide,
+    }
 }
 
 const fn slider(max: u16, initial: u16, help: u16, value_text: bool) -> ConfigControl {

@@ -1,0 +1,58 @@
+use super::*;
+
+pub static MISC_2: ConfigPage = ConfigPage {
+    category: "Misc. 2",
+    title: "Misc. 2",
+    sections: &[
+        headed!("clipping_plane", "Clipping Plane", slider(206, LEVELS)),
+        headed!(
+            "footstep_effects",
+            "Footstep Effects",
+            on_off!(207, 208, true)
+        ),
+        headed!(
+            "animation_frame_rate",
+            "Animation Frame Rate",
+            slider(209, LEVELS)
+        ),
+        headed!(
+            "keyboard_size",
+            "Keyboard Size",
+            // 146 and 154 hold the same Compact 1 text.
+            choice(
+                &[
+                    opt("Full", 0, 145),
+                    opt("Compact 1", 1, 146),
+                    opt("Compact 2", 2, 686)
+                ],
+                2
+            ),
+        ),
+        // The reference opened at about 60% fill.
+        headed!(
+            "background_aspect_ratio",
+            "Background Aspect Ratio",
+            slider(212, 60)
+        ),
+        headed!(
+            "key_assignment",
+            "Key Assignment",
+            // 152 and 278 hold the same Commands text.
+            ConfigControl::Actions(&[
+                opt("Movement", 0, 151),
+                opt("Commands", 1, 152),
+                opt("Default", 2, 153)
+            ]),
+        ),
+        headed!(
+            "macro_palette_size",
+            "Macro Palette Size",
+            choice(&[opt("Full", 0, 687), opt("Compact", 1, 687)], 0),
+        ),
+        headed!(
+            "macro_palette_position",
+            "Macro Palette Position",
+            choice(&[opt("Dynamic", 0, 688), opt("Static", 1, 689)], 0),
+        ),
+    ],
+};
