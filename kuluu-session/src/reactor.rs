@@ -706,27 +706,24 @@ impl Reactor {
                 }
             }
             AgentCommand::Cancel => {
-                // The wire's disengage is AttackOff (vendor/server/src/map/packets/c2s/
-                // 0x01a_action.cpp GP_CLI_COMMAND_ACTION_ACTIONID::AttackOff routes to
-                // CPlayerController::Disengage); a goal-only cancel would leave the
-                // server auto-swinging on the abandoned target.
-                // AttackOff on a pending engage is dropped by the validator
-                // (packets/c2s/0x01a_action.cpp AttackOff .isEngaged()) if
-                // the accept never came, and disengages if it raced in.
+                // Local cancellation must also stop server auto-attacks, even when
+                // the target has already left the published entity list.
                 if let Goal::Engaged { target_id, .. } | Goal::Engaging { target_id, .. } =
                     self.goal
                 {
-                    if let Some((act_index, _, _)) = self.entity_target_info(target_id) {
-                        self.goal = Goal::Idle;
-                        return CommandRouting::forward_with_goal(
-                            AgentCommand::Action {
-                                target_id,
-                                target_index: act_index,
-                                kind: ActionKind::AttackOff,
-                            },
-                            snapshot_goal(&self.goal),
-                        );
-                    }
+                    let target_index = self
+                        .entity_target_info(target_id)
+                        .map(|(index, _, _)| index)
+                        .unwrap_or(0);
+                    self.goal = Goal::Idle;
+                    return CommandRouting::forward_with_goal(
+                        AgentCommand::Action {
+                            target_id,
+                            target_index,
+                            kind: ActionKind::AttackOff,
+                        },
+                        snapshot_goal(&self.goal),
+                    );
                 }
                 self.goal = Goal::Idle;
                 CommandRouting::absorbed_with_goal(snapshot_goal(&self.goal))
