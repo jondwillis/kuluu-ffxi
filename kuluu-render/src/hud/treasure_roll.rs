@@ -79,7 +79,7 @@ pub fn spawn_roll_slot(row: &mut ChildSpawnerCommands) {
             Text::new(HEADER),
             style::text_font(style::text_size::VALUE),
             TextColor(theme::CURSOR),
-            TextShadow::default(),
+            style::text_outline(),
             TextLayout::no_wrap(),
         ));
         slot.spawn((
@@ -98,7 +98,7 @@ pub fn spawn_roll_slot(row: &mut ChildSpawnerCommands) {
                 Text::new(NO_DECISION),
                 style::text_font(style::text_size::VALUE),
                 TextColor(Color::WHITE),
-                TextShadow::default(),
+                style::text_outline(),
                 TextLayout::no_wrap(),
             ));
         });
