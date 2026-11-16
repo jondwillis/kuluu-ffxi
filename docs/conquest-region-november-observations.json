@@ -182,5 +182,37 @@
     "decoded_candidate_sha256": "060ff69f8171fac32652ca52d9a3f30dbf598f498b280a2231045694199a45bb",
     "limits": "Source ID and bytes are install-specific. Crop, projection, motion, regional markers and hit-testing remain unqualified.",
     "cleanup": "Normal exit 0, account offline, sampled character fields unchanged; the private observer ended with its process."
+  },
+  "region_label_source": {
+    "method": "The current unpacked original binary builds the 19 response-fed region entries from an index table. Its text lookup selects English file ID 55654.",
+    "installed_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "text_dat_sha256": "5d141cb34be0045f3815e052a1dd611f861518af362b3e82e1a35ce4d5bdc377",
+    "labels_in_response_entry_order": [
+      "Ronfaure",
+      "Zulkheim",
+      "Norvallen",
+      "Gustaberg",
+      "Derfland",
+      "Sarutabaruta",
+      "Kolshushu",
+      "Aragoneu",
+      "Fauregandi",
+      "Valdeaunia",
+      "Qufim",
+      "Li'Telor",
+      "Kuzotz",
+      "Vollbow",
+      "Elshimo Lowlands",
+      "Elshimo Uplands",
+      "Tu'Lia",
+      "Movalpolos",
+      "Tavnazian Archipelago"
+    ],
+    "qualification": "The static index and English file-ID tables match the installed original DLL. The identified unpacked code spans do not overlap known generated patch ranges.",
+    "live_scope": "Ronfaure, Norvallen and Fauregandi were separately observed on current-pin screens. Other names follow the identified static lookup, not separate live trials.",
+    "private_verifier_sha256": "180a9885daf3efacd1fcccdc6d60e6d8417aa1e2175fc7d1686660a2dc3e4e04",
+    "private_result_sha256": "b6b50651c938a4e09bb5fad59dbfc7a786189fe46da993894b06cdcebc66ce94",
+    "limits": "Localized alternatives, marker geometry and complete navigation are not qualified."
   }
 }
