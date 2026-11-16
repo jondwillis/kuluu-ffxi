@@ -168,5 +168,19 @@
       "Missing or delayed data, response replacement, zoning and disconnect lifecycle remain open.",
       "No Kuluu implementation or paired fidelity conclusion is included."
     ]
+  },
+  "map_content_source": {
+    "scenario": "Current identified reference and baseline settings, Shadecheck in Port San d Oria. The host texture logger and private dump were enabled for this diagnostic.",
+    "observation": "Opening direct Conquest introduced a 512 by 512 DXT3 upload whose decoded geography visually resembles the world map on screen. This is a visual correlation, not a measurement of crop or placement.",
+    "upload_fnv1a64": "711af774bda0284a",
+    "installed_dat": "File ID 5312, base ROM/17/23.DAT; no installed expansion table claims this ID.",
+    "installed_dat_sha256": "487190c8f647be2b7bcf2d49d224be9ea9f0b758bbb409d2f194467477ff4695",
+    "association": "The uploaded 262144 bytes match the installed DAT bytes starting at offset 117. The containing texture chunk is named menumap conquest.",
+    "scope": "Map geography is game content under docs/hud-art-register.md. This does not authorize using reference text or chrome; no game assets are stored in Git.",
+    "evidence": "artifacts/conquest-a53b/texture-trial; the host log and private texture dump remain outside Git.",
+    "screenshot_sha256": "b38a3740f40a8bbe4d7670b88fd0fbd1707c8093d98f4b5f41785020f451396d",
+    "decoded_candidate_sha256": "060ff69f8171fac32652ca52d9a3f30dbf598f498b280a2231045694199a45bb",
+    "limits": "Source ID and bytes are install-specific. Crop, projection, motion, regional markers and hit-testing remain unqualified.",
+    "cleanup": "Normal exit 0, account offline, sampled character fields unchanged; the private observer ended with its process."
   }
 }
