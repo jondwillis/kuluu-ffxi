@@ -56,6 +56,7 @@ pub mod engaged_action_menu;
 use engaged_action_menu::EngagedActionMenuOwner;
 
 pub mod help_desk;
+pub mod linkshell;
 pub mod provider_menu;
 pub mod view_house;
 use menu::{confirm_menu_at_cursor, handle_menu_key};

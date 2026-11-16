@@ -168,7 +168,7 @@
    "description": "Lines that use Val::Px",
    "crates": {
     "kuluu": 179,
-    "kuluu-render": 971
+    "kuluu-render": 938
    },
    "files": {
     "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": 21,
@@ -177,7 +177,7 @@
     "kuluu-render/src/hud/bazaar_view.rs": 13,
     "kuluu-render/src/hud/cast_bar.rs": 9,
     "kuluu-render/src/hud/casting_time.rs": 4,
-    "kuluu-render/src/hud/catalogue_menu.rs": 57,
+    "kuluu-render/src/hud/catalogue_menu.rs": 51,
     "kuluu-render/src/hud/chat_input.rs": 5,
     "kuluu-render/src/hud/chat_mode_label.rs": 5,
     "kuluu-render/src/hud/chat_panel.rs": 28,
@@ -186,7 +186,6 @@
     "kuluu-render/src/hud/compass.rs": 11,
     "kuluu-render/src/hud/compass/tests.rs": 3,
     "kuluu-render/src/hud/currencies.rs": 14,
-    "kuluu-render/src/hud/death_prompt.rs": 27,
     "kuluu-render/src/hud/delivery.rs": 16,
     "kuluu-render/src/hud/detail_badges.rs": 5,
     "kuluu-render/src/hud/diagnostics.rs": 7,
@@ -269,7 +268,7 @@
    "description": "Color::srgb and Color::srgba calls",
    "crates": {
     "kuluu": 113,
-    "kuluu-render": 236
+    "kuluu-render": 234
    },
    "files": {
     "kuluu-render/src/atmosphere.rs": 8,
@@ -282,7 +281,6 @@
     "kuluu-render/src/hud/chat_panel.rs": 12,
     "kuluu-render/src/hud/chrome.rs": 12,
     "kuluu-render/src/hud/compass.rs": 7,
-    "kuluu-render/src/hud/death_prompt.rs": 2,
     "kuluu-render/src/hud/delivery.rs": 3,
     "kuluu-render/src/hud/dialog.rs": 1,
     "kuluu-render/src/hud/digit_spinner.rs": 2,

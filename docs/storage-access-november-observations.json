@@ -1,0 +1,36 @@
+{
+  "scope": "Outside View House selector, Case focus, Safe 2, Satchel and Locker. No item activation, transfer or sort.",
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "local_changes": "none",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game": "30261102_0",
+    "ffxi_main_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline, effective settings verified, 1280x720 at 30 FPS",
+    "assets": "Original fonts; empty texture and DAT overrides. Only the built-in control addon was loaded."
+  },
+  "outside_case": {
+    "reference_scenario": "Surveyref in Port San d'Oria, Case empty and inventory populated.",
+    "kuluu_scenario": "Surveysixn in Southern San d'Oria, Case empty and inventory populated; minimal-ui, UI Scale 1.",
+    "comparison": "Both open Case with storage focus, an empty detail strip and an adjacent inventory pane. Right focuses the inventory and shows the selected item's detail. Left returns to storage focus and the empty detail strip. Escape returns to the selector with Mog Case retained.",
+    "limits": "The two characters have different inventory capacities. The comparison does not assess counts, item order, other containers or item actions."
+  },
+  "same_character_outside": {
+    "character": "Surveysixn, account 1017, sequential clients on the local trial server",
+    "locker": "Both clients open Locker 0/30 in the single read-only composition, and Escape retains Mog Locker in the selector.",
+    "safe2": "Both clients open Safe 2 0/50 in the single read-only composition.",
+    "satchel": "Both clients focus the unavailable Mog Satchel row. Confirm leaves the selector open.",
+    "limits": "This establishes visible behavior for the existing character, not the raw wide or legacy bounds, expansion-bit boundaries, positive Satchel, unavailable Safe 2, inside-house composition or lifecycle."
+  },
+  "cleanup": "Both clients exited normally and the account was offline. Sampled character fields and inventory rows matched their prior state. The separate Surveyref trial restored one changed rotation field with an offline guard. Positive Satchel and negative Safe2 accounts were offline after normal exit; sampled character and inventory rows were unchanged.",
+  "positive_satchel": {
+    "character": "Surveyfour, account 1012, same existing outside character in sequential clients.",
+    "observation": "Both clients focus Mog Satchel and open Satchel 0/50 with two panes. Right focuses inventory and shows item detail; Left returns to storage. Escape retains the Satchel selector row.",
+    "limit": "This does not establish the boundary capacity or packet predicate independently."
+  },
+  "negative_safe2": {
+    "character": "Shadecheck, account 1004, same existing outside character in sequential clients.",
+    "observation": "Both clients focus the unavailable Mog Safe 2 row. Confirmation leaves the selector open.",
+    "limit": "This one fixture does not establish upper-bit handling or inside-house behavior."
+  }
+}

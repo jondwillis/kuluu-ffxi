@@ -1,0 +1,53 @@
+{
+  "bead": "kuluu-next-f6s0.35.7",
+  "date": "2026-11-16",
+  "purpose": "Paired re-trial of two status movement scorecard rows.",
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "dirty": "",
+    "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline; effective scalar settings matched",
+    "viewport": "1280x720",
+    "trial": "artifacts/status-retrial-a53b/ref1"
+  },
+  "kuluu": {
+    "commit": "e3a020b50c00d56aa74d8983ca689bb4c7b87a41",
+    "binary_sha256": "819742d8c4314717449af941cdca2c1d83ef1ab2509a826f6333513e2d3a2a61",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "features": [
+      "native-window",
+      "relay"
+    ],
+    "graphics": "saved with private explicit 30FPS baseline settings",
+    "menu_profile": "baseline",
+    "viewport": "1280x720 logical; Retina captures are 2560x1440",
+    "trial": "artifacts/status-retrial-a53b/nat1"
+  },
+  "scenario": "Separate leased characters, West Ronfaure, chase camera, no target. GM-applied effects; wait for fresh reference icon publication and fresh Kuluu receipt plus relay projection before input. For each effect hold W 1.5 seconds three times, then A and D 1.2 seconds each. Reference and Kuluu positions were staged to the same initial coordinates; Kuluu unlocked controls between effects moved it a few yalms. Initial yaw differed for sleep and terror. Compare each effect with its own pre-input pose.",
+  "outcome": {
+    "sleep_position": "Both held exact position over three W holds after sleep I publication.",
+    "facing": "Both held position and heading under sleep I, petrification, stun and terror. Both turned left and right under bind without displacement. Reference bind headings -1.5708 and 1.5708 radians; Kuluu headings 192 and 64 in its byte representation.",
+    "removal": "Kuluu movement resumed after removing each effect. Its sleep II fixture remained movable.",
+    "rendered": "Inspected active sleep and both bind direction frames. Inspected before/after facing frames for all four hard-lock effects. Clothing, initial heading and time of day differed; these are not visual-parity comparisons."
+  },
+  "limitations": [
+    "Only W, A and D in chase mode were re-trialled.",
+    "Effect application used GM fixtures; natural spell application was not tested.",
+    "No first-person, lock-on, Q/E, mouse, gamepad, follow, autorun, or forced-movement claims.",
+    "The Kuluu source snapshot excludes concurrent uncommitted work; later changes require impact review."
+  ],
+  "evidence": {
+    "reference_results": "artifacts/status-retrial-a53b/reference-retrial-results.json",
+    "reference_results_sha256": "f60bf383d0a1e0de67259d7cc49d2035ec2b93892f107539d8fd2b49480ddb72",
+    "kuluu_results": "artifacts/status-retrial-a53b/fresh-kuluu-results.json",
+    "kuluu_results_sha256": "c2e879b91cb9dab3c80fe2ca74c380f66ef5769e94a5763a03e4d491e4444c93",
+    "inspection_sheet": "artifacts/status-retrial-a53b/paired-right-inspection.jpg",
+    "inspection_sheet_sha256": "9e4b75340b41edd9256eebda7a1fbc9611c60b1ea528559a9a011de2712fa7e8",
+    "reference_settings": "artifacts/status-retrial-a53b/ref1/effective-settings.json",
+    "kuluu_settings": "artifacts/status-retrial-a53b/nat1/effective-graphics.json",
+    "hard_facing_inspection": "artifacts/status-retrial-a53b/hard-facing-inspection.jpg",
+    "hard_facing_inspection_sha256": "a4fb2d867fa9d1f8fc35a3651a208cf72f4d01fb53cd696befab7add9efc5021"
+  },
+  "cleanup": "Both owned clients exited 0 and accounts were offline. The saved staged character fields were restored exactly; both status-effect tables were empty before and after."
+}

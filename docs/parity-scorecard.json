@@ -37,6 +37,13 @@
    "game": "30261102_0",
    "reference_app_sha256": "ab6b8cd72409654cbfebe09b56b33e5d71aba051e37e1c03c12e5f5eb0e007df",
    "host_changes": "Null audio sink and sound logging; see g4 and w18 evidence notes."
+  },
+  "november-virtual-gamepad": {
+   "reference_commit": "128034859f2465bf0c1cd0873df624cb9d85e738",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_app_sha256": "d18fd7a22fba11af3bc9cebb53d6f61dfad0eedc402a1d8757f60f774e4a72ab",
+   "host_changes": "Virtual gamepad adapter with explicit bundled controller seed; see typed-input-gamepad-paired-observations.json."
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3).",
@@ -1671,6 +1678,7 @@
    "status": "missing",
    "bead": "kuluu-next-zdd.23.5",
    "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.23.5)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -1716,6 +1724,7 @@
    "status": "missing",
    "bead": "kuluu-next-mwmc.2",
    "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -1725,6 +1734,7 @@
    "status": "missing",
    "bead": "kuluu-next-zdd.23.6",
    "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -1742,6 +1752,7 @@
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
    "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.26)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -1751,6 +1762,7 @@
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
    "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.26)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -1776,6 +1788,7 @@
    "status": "missing",
    "bead": "kuluu-next-rutj",
    "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-rutj)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -3938,21 +3951,24 @@
    "scenario": "Gardening chooser",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey"
+   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey",
+   "identity": "october"
   },
   {
    "family": "mog-house",
    "scenario": "Layout mode and menu",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey"
+   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey",
+   "identity": "october"
   },
   {
    "family": "mog-house",
    "scenario": "Open Mog and Close Mog toggle",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey"
+   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey",
+   "identity": "october"
   },
   {
    "family": "mog-house",
@@ -4173,14 +4189,16 @@
    "scenario": "Status sidebar while the menu is open",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey"
+   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey",
+   "identity": "october"
   },
   {
    "family": "status",
    "scenario": "Escape from a Status page returns to the Status list",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey"
+   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey",
+   "identity": "october"
   },
   {
    "family": "status",
@@ -4373,14 +4391,16 @@
    "scenario": "Magic: school menu rows, dim state and help",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)"
+   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)",
+   "identity": "october"
   },
   {
    "family": "menus-level-2",
    "scenario": "Magic: spell list, help line, MP Cost and Next boxes, Options",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)"
+   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)",
+   "identity": "october"
   },
   {
    "family": "menus-level-2",
@@ -4388,6 +4408,7 @@
    "status": "different",
    "bead": "kuluu-next-8hwe",
    "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "In the Mog House the reference refuses Cure with 'You cannot use that command here.' and stays in the spell list; Kuluu opens target selection."
   },
@@ -4426,6 +4447,7 @@
    "status": "missing",
    "bead": "kuluu-next-zdd.23.6",
    "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -4435,6 +4457,7 @@
    "status": "missing",
    "bead": "kuluu-next-zdd.23.6",
    "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
   },
@@ -4463,7 +4486,8 @@
    "scenario": "Commands cursor memory across close, reopen and page change",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey"
+   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey",
+   "identity": "october"
   },
   {
    "family": "slash-commands",
@@ -4585,7 +4609,8 @@
    "scenario": "Left on an expanded action-menu submenu goes back one level",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trial reference-v85 and native-v216 (kuluu-next-zdd.32.27 close record, commit 24053c4); not re-run by the survey"
+   "evidence": "Implementer paired trial reference-v85 and native-v216 (kuluu-next-zdd.32.27 close record, commit 24053c4); not re-run by the survey",
+   "identity": "october"
   },
   {
    "family": "menus-level-2",
@@ -4593,6 +4618,7 @@
    "status": "different",
    "bead": "kuluu-next-zdd.32.28",
    "evidence": "Reference trial ref-qa1 and user report, 2026-11-12 (Bead description)",
+   "identity": "october",
    "reason_class": "needs-fix",
    "reason": "With the action menu open the reference draws no compass, clock or chat log and puts the menu in their place; Kuluu draws the menu over the compass."
   },
@@ -9035,22 +9061,20 @@
   {
    "family": "status",
    "scenario": "Move while asleep: position held",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.7",
-   "evidence": "artifacts/parity-survey-61fc/w10/lock-traces.jsonl + pairs/sl1.png",
+   "evidence": "docs/status-movement-retrial-20261116.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference holds at 0.00 under sleep; Kuluu moves 7.5 yalms (three runs). Bead kuluu-next-f6s0.35.7 is closed; the row needs a paired re-trial."
+   "reason": "Fresh paired trial: sleep I held position over three forward inputs in both clients. The effect was published before input."
   },
   {
    "family": "status",
    "scenario": "Turn in place while bound (body turns; no turn under sleep, petrification, stun or terror)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.7",
-   "evidence": "artifacts/parity-survey-61fc/w10/turn-traces.jsonl",
+   "evidence": "docs/status-movement-retrial-20261116.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference turns the body under bind only; Kuluu does not turn under bind and turns and moves under sleep. Bead kuluu-next-f6s0.35.7 is closed; the row needs a paired re-trial."
+   "reason": "Fresh paired trial: A and D turned the body under bind, while sleep I, petrification, stun and terror held heading and position."
   },
   {
    "family": "status",
@@ -10815,6 +10839,7 @@
    "status": "unverified",
    "bead": "kuluu-next-zm81.1",
    "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "identity": "november-instrumented-audio",
    "reason": "Reference ids recorded (footsteps 101005 stone in 230, 101006 grass and 101001 dirt in West Ronfaure; unarmed swing/hit 6028 then 6003+6029). Kuluu emits animation-keyed SFX but skips them at master 0 before any log, so its ids are not observable without the play_sfx_system id log of kuluu-next-zm81.1."
   },
   {
@@ -11230,7 +11255,8 @@
    "scenario": "Ferry docking announcement line count",
    "status": "different",
    "bead": "kuluu-next-0qi7",
-   "evidence": "pairs/fy-b.png",
+   "evidence": "artifacts/parity-survey-20261111/pairs/fy-b.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints the docking announcement once before the Area line; Kuluu prints the same line twice."
   },
@@ -11239,14 +11265,16 @@
    "scenario": "Ferry docking moves the player to Selbina",
    "status": "matched",
    "bead": "",
-   "evidence": "pairs/fy-b.png"
+   "evidence": "artifacts/parity-survey-20261111/pairs/fy-b.png",
+   "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "No client operator lines in the baseline chat log during events",
    "status": "different",
    "bead": "kuluu-next-t6c4.1",
-   "evidence": "pairs/fy-b.png",
+   "evidence": "artifacts/parity-survey-20261111/pairs/fy-b.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints the operator line 'auto-released pinned event after 10s grace ...' in the chat log; the reference prints no client line."
   },
@@ -11486,7 +11514,8 @@
    "scenario": "Escape cancels a sub-target pick and leaves no target",
    "status": "matched",
    "bead": "",
-   "evidence": "pairs/sn-sheet.png"
+   "evidence": "artifacts/parity-survey-20261111/pairs/sn-sheet.png",
+   "identity": "november"
   },
   {
    "family": "status",
@@ -12282,6 +12311,7 @@
    "status": "matched",
    "bead": "kuluu-next-g7j8.8",
    "evidence": "docs/typed-input-gamepad-paired-observations.json (axis_cases left_x/left_y +-0.65); docs/reference-input-pad-consumption.json; not re-run by g7",
+   "identity": "november-virtual-gamepad",
    "reason": "Scored from the implement session paired Nat11/Nat12 record (Beads lg9.13 closure; reference patched host d18fd7a2 with explicit padsin000 seed, Kuluu synthetic pad): all four left-stick directions moved the actor in both clients. Direction and speed were compared only coarsely; the seed is not a retail default (g7j8.8)."
   },
   {
@@ -12290,6 +12320,7 @@
    "status": "matched",
    "bead": "kuluu-next-g7j8.8",
    "evidence": "docs/typed-input-gamepad-paired-observations.json (axis_cases right_x/right_y +-0.65); not re-run by g7",
+   "identity": "november-virtual-gamepad",
    "reason": "Scored from the implement session record: all four right-stick directions changed the view while the actor position stayed fixed in both clients. Axis inversion/direction not compared (lg9.5)."
   },
   {
@@ -12298,6 +12329,7 @@
    "status": "matched",
    "bead": "kuluu-next-g7j8.8",
    "evidence": "docs/typed-input-gamepad-paired-observations.json (button_cases west, south, east, dpad_*); not re-run by g7",
+   "identity": "november-virtual-gamepad",
    "reason": "Scored from the implement session record: West opens the menu, D-pad up/down moves between rows and left/right switches pages, South opens Status, East returns, with the same outcomes in both clients under the documented controller seed. Remaining button differences (north, start, shoulders, triggers) are in the existing row Gamepad mapping and confirm/cancel swap."
   },
   {
@@ -13691,6 +13723,7 @@
    "status": "unverified",
    "bead": "kuluu-next-zm81.1",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e6",
+   "identity": "november-instrumented-audio",
    "reason": "Reference se006084 then zone track; Kuluu sound effects are not logged at zero volume (kuluu-next-zm81.1)"
   },
   {
@@ -13699,6 +13732,7 @@
    "status": "unverified",
    "bead": "kuluu-next-zm81.1",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e7",
+   "identity": "november-instrumented-audio",
    "reason": "Reference ids recorded (Stone se005015, se005009, se003015, impact se248016; Cure se005032, se005017, se003037; melee se006028/se006003/se006029); Kuluu drops SFX before logging at zero volume. Weapon skill and ability not run"
   },
   {
@@ -13789,6 +13823,7 @@
    "status": "unverified",
    "bead": "kuluu-next-zm81.1",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e1",
+   "identity": "november-instrumented-audio",
    "reason": "Reference log shows music107 opens; Kuluu bgm log incomplete; not compared before session close"
   },
   {

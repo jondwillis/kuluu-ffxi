@@ -420,6 +420,11 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
                 "View contents of Mog House, Mog Case, and other such storage.".into()
             } else if !dynamic.root_entry_disabled_at(cursor)
                 && dynamic.root_provider_route(cursor)
+                    == Some(super::menu_navigation::MenuRoute::Linkshell)
+            {
+                super::linkshell::ROOT_HELP.into()
+            } else if !dynamic.root_entry_disabled_at(cursor)
+                && dynamic.root_provider_route(cursor)
                     == Some(super::menu_navigation::MenuRoute::HelpDesk)
             {
                 super::help_desk::ROOT_HELP.into()
@@ -503,11 +508,23 @@ fn provider_bar_content(
     Some(BarContent {
         title: projection.title.clone(),
         counter: projection.presentation.counter,
-        hint: projection
-            .rows
-            .get(cursor)
-            .map(|row| row.help.clone())
-            .unwrap_or_default(),
+        hint: if projection.rows.is_empty()
+            && matches!(
+                kind,
+                MenuKind::Provided {
+                    route: super::menu_navigation::MenuRoute::Linkshell,
+                    page: super::menu_navigation::MenuPageId::ROOT,
+                }
+            )
+        {
+            super::linkshell::EMPTY_HELP.into()
+        } else {
+            projection
+                .rows
+                .get(cursor)
+                .map(|row| row.help.clone())
+                .unwrap_or_default()
+        },
     })
 }
 
@@ -1368,6 +1385,39 @@ mod tests {
         )
         .is_none());
         assert_eq!(provider_bar_content(kind, 1, &dynamic).unwrap().hint, "");
+    }
+
+    #[test]
+    fn empty_linkshell_provider_keeps_its_help_without_a_selected_row() {
+        use crate::hud::menu_navigation::{
+            MenuPageId, MenuProviderId, MenuProviders, MenuRoute, MenuVerticalPolicy,
+        };
+        let mut providers = MenuProviders::default();
+        let route = MenuRoute::Linkshell;
+        let owner = MenuProviderId("empty-linkshell-test");
+        providers.register(route, owner).unwrap();
+        providers
+            .publish(
+                route,
+                owner,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Clamp,
+                "Linkshell".into(),
+                Vec::new(),
+            )
+            .unwrap();
+        let dynamic = DynamicMenu {
+            provider: providers.projection(route, MenuPageId::ROOT).cloned(),
+            ..Default::default()
+        };
+        let kind = MenuKind::Provided {
+            route,
+            page: MenuPageId::ROOT,
+        };
+        assert_eq!(
+            provider_bar_content(kind, 0, &dynamic).unwrap().hint,
+            super::super::linkshell::EMPTY_HELP
+        );
     }
 
     #[test]

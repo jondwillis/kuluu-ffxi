@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.23.6.1",
+  "scope": "One November reference login and direct Conquest view. The observations are build and fixture specific.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "reference_local_changes": "",
+    "baseline_effective_settings_match": true,
+    "window": [
+      1280,
+      720
+    ],
+    "addons": "Control plus one temporary passive packet observer and read-only probes.",
+    "character": "Shadecheck, Port San d Oria, private USER, muted audio."
+  },
+  "observation": {
+    "packet": "One selected inbound Conquest response was captured after title observer installation. Its body exactly matched the client copied response sampled in both region views.",
+    "observer": "891 contiguous callbacks exported, with zero reported errors, drops, marker drops, or short selected payloads. All three temporary handlers were removed.",
+    "ronfaure": {
+      "selected_region": "Ronfaure",
+      "control": "Beastmen",
+      "help": "This region is under the control of the beastmen.",
+      "influence": "The beastmen are dominant.",
+      "tally": "146 days in this fixture.",
+      "matched_region_source_entry": 0
+    },
+    "norvallen": {
+      "selected_region": "Norvallen",
+      "control": "Neutral",
+      "help": "This region is not under any country's control.",
+      "influence": "Minimal for San d Oria, Bastok, and Windurst.",
+      "tally": "146 days in this fixture.",
+      "matched_region_source_entry": 2
+    },
+    "association": "The response probe guards current-build instruction signatures. A separate read-only menu probe follows the reference control adapter. The selected marker identity matched one response-fed descriptor in each view.",
+    "request_scope": "The observer was frozen before the second region selection. Do not infer later request absence or refresh policy from that interval.",
+    "rank_lanes": {
+      "lane_order": [
+        "San d Oria",
+        "Bastok",
+        "Windurst"
+      ],
+      "method": "The identified original painter initializes three English frame resources in this order. Their decoded labels match the inspected tied-ranking screen. Controlled original-instruction execution placed six permutations of ranks 1, 2, and 3 in rank order, and placed three tied first ranks in lane order.",
+      "limits": "This validates these three values under controlled providers and one tied live fixture. It does not validate zero, malformed, or other rank inputs."
+    }
+  },
+  "evidence": {
+    "packet_events_sha256": "776669dbd5967d5b585a6a44e7a6daf57450c1cbfd5105aae49188420ea8c212",
+    "observer_summary_sha256": "1245e3107801a926f749424984ee288fdeb41ac75440dcc97665fcd157a9ef70",
+    "ronfaure_screenshot_sha256": "1396b7c7b01ae75b001bf22b7416ca5063a491225b87b24ca07afb676e133168",
+    "norvallen_screenshot_sha256": "571b413b9fe910665bd57ddc1727f91c338f0072f292915630c7f9f427aa9a7f",
+    "private_evidence": "artifacts/conquest-a53b/trial1; raw response, original-binary details and guarded probes remain outside Git.",
+    "rank_oracle_sha256": "a63438d21d2edb9d1410ce368efef75db1593b5d1921e256fd3d707e65d9902f",
+    "rank_oracle_result_sha256": "90cbc553daabc9316e69650863e4f25a92e975154f0db69739b1f113395edc2e",
+    "reference_resource_file_sha256": "e488c2ca6eb41547534faa56ac92ade7b3f7083e68d36aeda383debf7994bb57",
+    "private_decoded_labels_sha256": "28602ffeff44a63b94d34a0b6148419b74075d699d2d8e821caf8841724c06ea",
+    "rank_resource_verifier_sha256": "a48b68aaaa987b6629eac96d2d12709f527199b148015b0698910ba2ec242239",
+    "resource_probe_source_sha256": "08ab8a76b5b060a2d6a32ff6a028feff11379d5b831b0310265f24d8334d674e"
+  },
+  "cleanup": "Normal exit 0; account offline; checked character fields unchanged. Of 32 captured character tables, only playtime/login and recast save timestamps changed.",
+  "limits": [
+    "Five sampled control outcomes across selected regions do not qualify every region or input value.",
+    "Rank values outside the sampled and controlled 1, 2, and 3 cases remain unqualified.",
+    "Missing and delayed data, response replacement, zoning, and disconnect lifecycle remain open.",
+    "The later second-region screen used the same sampled client buffer after the observer was frozen.",
+    "No Kuluu implementation or paired fidelity conclusion is included."
+  ],
+  "isolated_fixture_observation": {
+    "fixture": {
+      "project": "xi-conquest-a53b; separate local database and ports",
+      "seed_sha256": "fcf9b7283e98fd82251db30801d2bf28989d505c06fcaf1367a9e412e41d1b51",
+      "compose_sha256": "272afdd7bd4a8a34dc1938f9bf2dd4e35e1353f7be6d0aea216e17cc9fb8a3ad",
+      "server_image_sha256": "3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "database_image_sha256": "99c125f103f5d081ebbc9ffe064e63daf7f688ac33a5f7f29af2d7260a96debf",
+      "region_control_inputs": {
+        "0": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          13
+        ],
+        "1": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "2": [
+          2,
+          11,
+          12
+        ],
+        "3": [
+          14,
+          15,
+          16
+        ],
+        "5": [
+          17,
+          18
+        ]
+      },
+      "provenance": "Fixture values configure the isolated server; client observations establish the reported labels."
+    },
+    "scenario": "Same identified reference and baseline settings, 1280 by 720, private USER, Shadecheck staged offline to Port San d Oria in the isolated clone. Open direct Conquest and navigate the map normally.",
+    "observer": "Installed before character selection; 559 contiguous callbacks, 319 inbound and 240 outbound. Zero errors, drops, marker drops, or short selected payloads; all temporary handlers removed.",
+    "response": "One captured inbound Conquest response exactly matched the client copied buffer at each of the four sampled views. The guarded selection probe identified the selected response-fed descriptors.",
+    "rankings": [
+      {
+        "country": "San d Oria",
+        "rank": 1
+      },
+      {
+        "country": "Bastok",
+        "rank": 2
+      },
+      {
+        "country": "Windurst",
+        "rank": 3
+      }
+    ],
+    "regional_samples": [
+      {
+        "region": "Ronfaure",
+        "response_entry": 0,
+        "sampled_input": 1,
+        "displayed_control": "San d Oria"
+      },
+      {
+        "region": "Norvallen",
+        "response_entry": 2,
+        "sampled_input": 3,
+        "displayed_control": "Windurst"
+      },
+      {
+        "region": "Fauregandi",
+        "response_entry": 8,
+        "sampled_input": 2,
+        "displayed_control": "Bastok"
+      }
+    ],
+    "prior_same_build_samples": "The separate same-run witness above shows entry 0 input 4 as Beastmen and entry 2 input 0 as Neutral.",
+    "evidence_directory": "artifacts/conquest-a53b/isolated-driver/trial1",
+    "sha256": {
+      "packet-events.json": "60dfa7633f9a596288c0730a35bec1de91dd6b94d61797a68f28b34efe7b6d8b",
+      "observer-summary.json": "c5d37e8e2fe37f3795657c8978f2a10d5f8698621db4a01857335af1828d25f6",
+      "effective-settings.json": "1e8559f5cab4008fd5c60d8f8cf36984432446dad25ad1de8f7f13a7578848c5",
+      "balance-region.json": "2d78fde7bbdd2907d9b9e029372a31ec876a28d46564fac2daa43cadac513926",
+      "ronfaure-region.json": "308a25e68d9c7cb5c0231f62c5b444bc5e25d3d8e6c4136a0bcce1278f241948",
+      "norvallen-region.json": "93b82c8679dc76eab1443a569f5c20b2c28988dfcd0646fdaeeadc3546bfd05f",
+      "fauregandi-region.json": "725ef792a513bddd4201b26fee318e83a9392f6af0f000bb3db1b9150c28ed68",
+      "balance.png": "6a6ff8ba547166852abf0695eb40b60b0ea9b379aa08045aa6a1e43549bea2c1",
+      "ronfaure.png": "2ee4fadc6a16e937ff6f948514f47f099ca60dc3e88a7422022809c9c20f3949",
+      "norvallen.png": "f463fa06154dc36c8072f561c5ddc89eb35290739a7c184a100d755d8977e49d",
+      "fauregandi.png": "41266a6fa4b65974dddf0367591007566f0f2b480597a81244e3f3de847664b7",
+      "restoration.json": "e9c0591dfc79c16d31378d4b531b98fc3b5d08c34916e87a150b0ebbbb277383",
+      "cleanup.json": "b1f7c931cc1ecd0207e9fa6a435fe99cac33cc4e1c6da397168e2c1f6349787c"
+    },
+    "cleanup": "Normal exit 0, account offline, observer removed. Offline guarded restoration returned the cloned position, login points and four campaign variables to their pretrial values. Login, playtime and saved effect/recast timestamps can change naturally. All five isolated containers are stopped; the isolated database volume and configuration are retained. Shared server data was not changed.",
+    "limits": [
+      "These sampled input values and regions do not establish all region values or malformed-input handling.",
+      "The live fixture qualifies one untied ranking; other ranking and tie cases remain scoped to the earlier controlled original-instruction experiment.",
+      "Missing or delayed data, response replacement, zoning and disconnect lifecycle remain open.",
+      "No Kuluu implementation or paired fidelity conclusion is included."
+    ]
+  },
+  "map_content_source": {
+    "scenario": "Current identified reference and baseline settings, Shadecheck in Port San d Oria. The host texture logger and private dump were enabled for this diagnostic.",
+    "observation": "Opening direct Conquest introduced a 512 by 512 DXT3 upload whose decoded geography visually resembles the world map on screen. This is a visual correlation, not a measurement of crop or placement.",
+    "upload_fnv1a64": "711af774bda0284a",
+    "installed_dat": "File ID 5312, base ROM/17/23.DAT; no installed expansion table claims this ID.",
+    "installed_dat_sha256": "487190c8f647be2b7bcf2d49d224be9ea9f0b758bbb409d2f194467477ff4695",
+    "association": "The uploaded 262144 bytes match the installed DAT bytes starting at offset 117. The containing texture chunk is named menumap conquest.",
+    "scope": "Map geography is game content under docs/hud-art-register.md. This does not authorize using reference text or chrome; no game assets are stored in Git.",
+    "evidence": "artifacts/conquest-a53b/texture-trial; the host log and private texture dump remain outside Git.",
+    "screenshot_sha256": "b38a3740f40a8bbe4d7670b88fd0fbd1707c8093d98f4b5f41785020f451396d",
+    "decoded_candidate_sha256": "060ff69f8171fac32652ca52d9a3f30dbf598f498b280a2231045694199a45bb",
+    "limits": "Source ID and bytes are install-specific. Crop, projection, motion, regional markers and hit-testing remain unqualified.",
+    "cleanup": "Normal exit 0, account offline, sampled character fields unchanged; the private observer ended with its process."
+  },
+  "region_label_source": {
+    "method": "The current unpacked original binary builds the 19 response-fed region entries from an index table. Its text lookup selects English file ID 55654.",
+    "installed_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "text_dat_sha256": "5d141cb34be0045f3815e052a1dd611f861518af362b3e82e1a35ce4d5bdc377",
+    "labels_in_response_entry_order": [
+      "Ronfaure",
+      "Zulkheim",
+      "Norvallen",
+      "Gustaberg",
+      "Derfland",
+      "Sarutabaruta",
+      "Kolshushu",
+      "Aragoneu",
+      "Fauregandi",
+      "Valdeaunia",
+      "Qufim",
+      "Li'Telor",
+      "Kuzotz",
+      "Vollbow",
+      "Elshimo Lowlands",
+      "Elshimo Uplands",
+      "Tu'Lia",
+      "Movalpolos",
+      "Tavnazian Archipelago"
+    ],
+    "qualification": "The static index and English file-ID tables match the installed original DLL. The identified unpacked code spans do not overlap known generated patch ranges.",
+    "live_scope": "Ronfaure, Norvallen and Fauregandi were separately observed on current-pin screens. Other names follow the identified static lookup, not separate live trials.",
+    "private_verifier_sha256": "180a9885daf3efacd1fcccdc6d60e6d8417aa1e2175fc7d1686660a2dc3e4e04",
+    "private_result_sha256": "b6b50651c938a4e09bb5fad59dbfc7a786189fe46da993894b06cdcebc66ce94",
+    "limits": "Localized alternatives, marker geometry and complete navigation are not qualified."
+  }
+}

@@ -1320,101 +1320,107 @@ fn paint(
                         ));
                     } else {
                         let start = cursor.saturating_sub(10);
-                        let row_pitch = 16.0;
-                        for (slot, row) in projection.rows.iter().enumerate().skip(start).take(11) {
-                            let top = 4.0 + (slot - start) as f32 * row_pitch;
-                            panel
-                                .spawn((
-                                    Button,
-                                    Row {
-                                        sort: false,
-                                        inactive: model.sort.is_some(),
-                                        slot,
-                                        selection: MenuRowSelection {
-                                            projection: key,
-                                            row: row.id,
+                        panel
+                            .spawn(Node {
+                                width: Val::Percent(100.0),
+                                flex_direction: FlexDirection::Column,
+                                padding: UiRect::top(menu_list::FRAME_PADDING.val()),
+                                ..default()
+                            })
+                            .with_children(|rows| {
+                                for (slot, row) in
+                                    projection.rows.iter().enumerate().skip(start).take(11)
+                                {
+                                    rows.spawn((
+                                        Button,
+                                        Row {
+                                            sort: false,
+                                            inactive: model.sort.is_some(),
+                                            slot,
+                                            selection: MenuRowSelection {
+                                                projection: key,
+                                                row: row.id,
+                                            },
                                         },
-                                    },
-                                    Node {
-                                        position_type: PositionType::Absolute,
-                                        left: Val::Px(0.0),
-                                        top: Val::Px(top),
-                                        width: Val::Px(180.0),
-                                        height: Val::Px(row_pitch),
-                                        ..default()
-                                    },
-                                ))
-                                .with_children(|r| {
-                                    let offset = active_row_offset(model.phase, slot == cursor);
-                                    r.spawn((Pickable::IGNORE, row_content_plane()))
-                                        .with_children(|content| {
-                                            match resolved.ordinary_rows.get(&row.id) {
-                                                Some(OrdinaryLineArt::Glyphs(glyphs)) => {
-                                                    let tint = ordinary_row_tint(
-                                                        slot == cursor,
-                                                        model
-                                                            .dim
-                                                            .get(slot)
-                                                            .copied()
-                                                            .unwrap_or(false),
-                                                        model.manual_picked == Some(row.id),
-                                                    );
-                                                    for glyph in glyphs {
-                                                        spawn_prepared(
-                                                            content,
-                                                            &glyph.element,
-                                                            Vec2::new(34.0, 0.0)
-                                                                + offset
-                                                                + glyph.origin,
-                                                            tint,
-                                                            &mut required,
+                                        Node {
+                                            width: Val::Percent(100.0),
+                                            height: menu_list::ROW_HEIGHT.val(),
+                                            flex_shrink: 0.0,
+                                            ..default()
+                                        },
+                                    ))
+                                    .with_children(|r| {
+                                        let offset = active_row_offset(model.phase, slot == cursor);
+                                        r.spawn((Pickable::IGNORE, row_content_plane()))
+                                            .with_children(|content| {
+                                                match resolved.ordinary_rows.get(&row.id) {
+                                                    Some(OrdinaryLineArt::Glyphs(glyphs)) => {
+                                                        let tint = ordinary_row_tint(
+                                                            slot == cursor,
+                                                            model
+                                                                .dim
+                                                                .get(slot)
+                                                                .copied()
+                                                                .unwrap_or(false),
+                                                            model.manual_picked == Some(row.id),
                                                         );
+                                                        for glyph in glyphs {
+                                                            spawn_prepared(
+                                                                content,
+                                                                &glyph.element,
+                                                                Vec2::new(34.0, 0.0)
+                                                                    + offset
+                                                                    + glyph.origin,
+                                                                tint,
+                                                                &mut required,
+                                                            );
+                                                        }
                                                     }
-                                                }
-                                                _ => text(
-                                                    content,
-                                                    row.label.clone(),
-                                                    34.0 + offset.x,
-                                                    offset.y,
-                                                    146.0,
-                                                    spell_row_color(
-                                                        slot == cursor,
-                                                        model
-                                                            .dim
-                                                            .get(slot)
-                                                            .copied()
-                                                            .unwrap_or(false),
-                                                        model.manual_picked == Some(row.id),
+                                                    _ => text(
+                                                        content,
+                                                        row.label.clone(),
+                                                        34.0 + offset.x,
+                                                        offset.y,
+                                                        146.0,
+                                                        spell_row_color(
+                                                            slot == cursor,
+                                                            model
+                                                                .dim
+                                                                .get(slot)
+                                                                .copied()
+                                                                .unwrap_or(false),
+                                                            model.manual_picked == Some(row.id),
+                                                        ),
                                                     ),
-                                                ),
-                                            }
-                                            if let Some(icon) = resolved.icons.get(&row.id) {
-                                                spawn_prepared(
-                                                    content,
-                                                    icon,
-                                                    Vec2::new(16.0, 0.0) + offset,
-                                                    CATALOGUE_ICON_TINT,
-                                                    &mut required,
-                                                );
-                                            }
-                                        });
-                                    if slot == cursor
-                                        && matches!(
-                                            model.phase,
-                                            CataloguePhase::Browse
-                                                | CataloguePhase::ManualSource
-                                                | CataloguePhase::ManualDestination
-                                        )
-                                    {
-                                        spawn_cursor_frames(
-                                            r,
-                                            art.frames.as_ref().expect("ready cursor"),
-                                            Vec2::new(-16.0, -2.0),
-                                            &mut cursor_subtrees,
-                                        );
-                                    }
-                                });
-                        }
+                                                }
+                                                if let Some(icon) = resolved.icons.get(&row.id) {
+                                                    spawn_prepared(
+                                                        content,
+                                                        icon,
+                                                        Vec2::new(16.0, 0.0) + offset,
+                                                        CATALOGUE_ICON_TINT,
+                                                        &mut required,
+                                                    );
+                                                }
+                                            });
+                                        if slot == cursor
+                                            && matches!(
+                                                model.phase,
+                                                CataloguePhase::Browse
+                                                    | CataloguePhase::ManualSource
+                                                    | CataloguePhase::ManualDestination
+                                            )
+                                        {
+                                            spawn_cursor_frames(
+                                                r,
+                                                art.frames.as_ref().expect("ready cursor"),
+                                                Vec2::new(-16.0, -2.0),
+                                                &mut cursor_subtrees,
+                                            );
+                                        }
+                                    });
+                                }
+                            });
                     }
                 });
             controls::spawn_controls(surface, route, key, &model);
@@ -2806,8 +2812,16 @@ pub(super) mod tests {
             let row = world.get::<Row>(parent.parent()).unwrap();
             assert_eq!(row.slot, selected);
             let row_node = world.get::<Node>(parent.parent()).unwrap();
-            assert_eq!(row_node.top, Val::Px(4.0 + 16.0 * selected as f32));
-            assert_eq!(row_node.height, Val::Px(16.0));
+            assert_eq!(row_node.position_type, PositionType::Relative);
+            assert_eq!(row_node.height, menu_list::ROW_HEIGHT.val());
+            let group = world.get::<ChildOf>(parent.parent()).unwrap().parent();
+            let row_slots: Vec<usize> = world
+                .get::<Children>(group)
+                .unwrap()
+                .iter()
+                .filter_map(|entity| world.get::<Row>(entity).map(|row| row.slot))
+                .collect();
+            assert_eq!(row_slots, (0..11).collect::<Vec<_>>());
         }
         let world = app.world_mut();
         let mut dependencies = world.query::<&CataloguePanelImageDependencies>();

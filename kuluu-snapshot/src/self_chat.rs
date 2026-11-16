@@ -63,6 +63,24 @@ pub struct ChatLinkshellItem {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HeldLinkshellItem {
+    pub container: u8,
+    pub index: u8,
+    pub item: ChatSourceValue<ChatLinkshellItem>,
+}
+
+/// Scoped item receipts. An empty list does not establish that inventory loading is complete.
+/// Consumers must join these receipts to the current inventory by identity.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HeldLinkshellItems {
+    pub self_id: u32,
+    pub zone_generation: u64,
+    pub epoch: u64,
+    pub revision: u64,
+    pub items: Vec<HeldLinkshellItem>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChatLinkshellSource {
     pub reference: ChatSourceValue<ChatLinkshellReference>,
     pub item: ChatSourceValue<ChatLinkshellItem>,
@@ -107,6 +125,39 @@ impl SelfChatSources {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn held_receipts_roundtrip_with_identity_and_scope() {
+        let held = HeldLinkshellItems {
+            self_id: 7,
+            zone_generation: 3,
+            epoch: 9,
+            revision: 2,
+            items: vec![HeldLinkshellItem {
+                container: 0,
+                index: 5,
+                item: ChatSourceValue::received(ChatLinkshellItem {
+                    item_number: 513,
+                    name: None,
+                    metadata: ChatItemMetadata::Unknown,
+                }),
+            }],
+        };
+        let snapshot = crate::SceneSnapshot {
+            held_linkshell_items: Some(held.clone()),
+            ..Default::default()
+        };
+        let bytes = postcard::to_allocvec(&snapshot).unwrap();
+        let decoded: crate::SceneSnapshot = postcard::from_bytes(&bytes).unwrap();
+        assert_eq!(decoded.held_linkshell_items, Some(held));
+        let mut json = serde_json::to_value(snapshot).unwrap();
+        json.as_object_mut().unwrap().remove("held_linkshell_items");
+        assert!(serde_json::from_value::<crate::SceneSnapshot>(json)
+            .unwrap()
+            .held_linkshell_items
+            .is_none());
+    }
+
     #[test]
     fn current_metadata_origins_roundtrip_and_legacy_name_cannot_qualify_unknown_bytes() {
         let origins = [

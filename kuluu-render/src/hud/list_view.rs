@@ -138,6 +138,9 @@ pub struct ListRowBar;
 #[derive(Component)]
 pub(crate) struct ListPointer;
 
+#[derive(Component)]
+struct ListPointerProvider(super::HudCursorArt);
+
 /// One animation group of the list pointer.
 #[derive(Component)]
 pub(crate) struct ListPointerFrame(usize);
@@ -149,6 +152,9 @@ pub struct ListCursorPlugin;
 
 impl Plugin for ListCursorPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<super::menu_cell_art::SharedCursorArtPlugin>() {
+            app.add_plugins(super::menu_cell_art::SharedCursorArtPlugin);
+        }
         app.add_systems(
             PostUpdate,
             (plates::load_plates, load_list_pointer, sync_list_cursor)
@@ -215,19 +221,57 @@ fn slot_icon_rgb(focused: bool) -> LinearRgba {
     }
 }
 
-/// Spawns the side pointer once the menu DAT is readable.
+/// Spawns the selected side pointer and replaces it when the art source changes.
 fn load_list_pointer(
     mut commands: Commands,
+    art: Res<super::HudCursorArt>,
     atlas: Option<ResMut<crate::ui_element_atlas::UiElementAtlas>>,
     dat_root: Option<Res<crate::ui_element_atlas::UiElementDatRoot>>,
-    mut images: ResMut<Assets<Image>>,
+    images: Option<ResMut<Assets<Image>>>,
     mut additive: Option<ResMut<Assets<crate::ui_element_atlas::UiAdditiveMaterial>>>,
-    pointers: Query<(), With<ListPointer>>,
+    pointers: Query<(Entity, &ListPointerProvider)>,
 ) {
-    let (Some(mut atlas), Some(dat_root)) = (atlas, dat_root) else {
+    if let Some((entity, provider)) = pointers.iter().next() {
+        if provider.0 != *art {
+            commands.entity(entity).despawn();
+        }
+        return;
+    }
+    let root = |commands: &mut Commands| {
+        commands
+            .spawn((
+                ListPointer,
+                ListPointerProvider(*art),
+                Node {
+                    position_type: PositionType::Absolute,
+                    ..default()
+                },
+                GlobalZIndex(crate::hud::item_ui::WINDOW_Z + 1),
+                Visibility::Hidden,
+            ))
+            .id()
+    };
+    if *art == super::HudCursorArt::Owned {
+        let entity = root(&mut commands);
+        commands.entity(entity).with_children(|pointer| {
+            use super::style::Length;
+            pointer
+                .spawn(Node {
+                    position_type: PositionType::Absolute,
+                    left: Length::points(-26.0).val(),
+                    top: Length::points(2.0).val(),
+                    width: Length::points(24.0).val(),
+                    height: Length::points(14.0).val(),
+                    ..default()
+                })
+                .with_children(super::menu_cell_art::spawn_owned_pointer_graphic);
+        });
+        return;
+    }
+    let (Some(mut atlas), Some(dat_root), Some(mut images)) = (atlas, dat_root, images) else {
         return;
     };
-    if dat_root.0.is_none() || !pointers.is_empty() {
+    if dat_root.0.is_none() {
         return;
     }
     let groups: Option<Vec<_>> = (0..POINTER_FRAMES)
@@ -236,37 +280,27 @@ fn load_list_pointer(
     let Some(groups) = groups else {
         return;
     };
-    commands
-        .spawn((
-            ListPointer,
-            Node {
-                position_type: PositionType::Absolute,
-                ..default()
-            },
-            // The hand overhangs the window edge, past the list's frame.
-            GlobalZIndex(crate::hud::item_ui::WINDOW_Z + 1),
-            Visibility::Hidden,
-        ))
-        .with_children(|pointer| {
-            for (i, quads) in groups.into_iter().enumerate() {
-                pointer
-                    .spawn((
-                        ListPointerFrame(i),
-                        Node {
-                            position_type: PositionType::Absolute,
-                            ..default()
-                        },
-                        Visibility::Hidden,
-                    ))
-                    .with_children(|f| {
-                        crate::ui_element_atlas::spawn_element_quads(
-                            f,
-                            quads,
-                            additive.as_deref_mut(),
-                        )
-                    });
-            }
-        });
+    let entity = root(&mut commands);
+    commands.entity(entity).with_children(|pointer| {
+        for (i, quads) in groups.into_iter().enumerate() {
+            pointer
+                .spawn((
+                    ListPointerFrame(i),
+                    Node {
+                        position_type: PositionType::Absolute,
+                        ..default()
+                    },
+                    Visibility::Hidden,
+                ))
+                .with_children(|frame| {
+                    crate::ui_element_atlas::spawn_element_quads(
+                        frame,
+                        quads,
+                        additive.as_deref_mut(),
+                    )
+                });
+        }
+    });
 }
 
 /// Styles each slot by whether its row's bar shows, and places the pointer at
@@ -539,6 +573,92 @@ pub fn apply_scrollbar_page(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn list_cursor_omits_menu_cell_art_and_reuses_shared_provider() {
+        let mut app = App::new();
+        app.add_plugins(ListCursorPlugin);
+        assert!(app.is_plugin_added::<super::super::menu_cell_art::SharedCursorArtPlugin>());
+        assert!(!app.is_plugin_added::<super::super::menu_cell_art::MenuCellArtPlugin>());
+        app.add_plugins(super::super::menu_cell_art::MenuCellArtPlugin);
+        assert!(app.is_plugin_added::<super::super::menu_cell_art::SharedCursorArtPlugin>());
+    }
+
+    #[test]
+    fn dat_pointer_selection_loads_frames_and_releases_them_on_replacement() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<crate::ui_element_atlas::UiElementAtlas>()
+            .insert_resource(crate::ui_element_atlas::UiElementDatRoot(Some(
+                std::sync::Arc::new(root),
+            )))
+            .insert_resource(super::super::HudCursorArt::ClientDat)
+            .add_systems(Update, load_list_pointer);
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query::<&ListPointerFrame>()
+                .iter(app.world())
+                .count(),
+            POINTER_FRAMES
+        );
+        *app.world_mut().resource_mut::<super::super::HudCursorArt>() =
+            super::super::HudCursorArt::Owned;
+        app.update();
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query::<&ListPointerFrame>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+        let provider = app
+            .world_mut()
+            .query::<&ListPointerProvider>()
+            .single(app.world())
+            .unwrap();
+        assert_eq!(provider.0, super::super::HudCursorArt::Owned);
+    }
+
+    #[test]
+    fn pointer_provider_replaces_owned_art_when_selection_changes() {
+        let mut app = App::new();
+        app.init_resource::<super::super::HudCursorArt>()
+            .add_systems(Update, load_list_pointer);
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query::<&ListPointerProvider>()
+                .iter(app.world())
+                .count(),
+            1
+        );
+        *app.world_mut().resource_mut::<super::super::HudCursorArt>() =
+            super::super::HudCursorArt::ClientDat;
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query::<&ListPointerProvider>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+        *app.world_mut().resource_mut::<super::super::HudCursorArt>() =
+            super::super::HudCursorArt::Owned;
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query::<&ListPointerProvider>()
+                .iter(app.world())
+                .count(),
+            1
+        );
+    }
 
     #[test]
     fn the_page_follows_the_cursor_one_row_at_a_time() {
