@@ -23,6 +23,8 @@ pub struct ItemStatic {
     pub max_charges: Option<u8>,
 
     pub recast_base: Option<u32>,
+
+    pub furnishing: Option<ffxi_dat::item_dat::Furnishing>,
 }
 
 #[derive(Debug, Clone, Default)]

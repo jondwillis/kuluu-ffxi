@@ -44,6 +44,10 @@ const ELEMENT_STAND_INS: [char; ffxi_dat::dmsg::ELEMENT_ICON_COUNT as usize] = [
     '\u{2668}', '\u{2744}', '\u{224B}', '\u{25C6}', '\u{26A1}', '\u{2652}', '\u{263C}', '\u{263D}',
 ];
 
+pub(crate) fn element_stand_in_at(index: u8) -> Option<char> {
+    ELEMENT_STAND_INS.get(usize::from(index)).copied()
+}
+
 fn element_stand_in(ch: char) -> Option<char> {
     let index = (ch as u32).checked_sub(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32)?;
     ELEMENT_STAND_INS.get(index as usize).copied()

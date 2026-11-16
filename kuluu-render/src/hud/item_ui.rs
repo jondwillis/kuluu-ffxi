@@ -60,8 +60,20 @@ pub fn focus_detail(
     dat_root: &ItemDatRoot,
     icon_cache: &mut ItemIconCache,
 ) -> (String, Vec<String>) {
+    let (name, rows, _) =
+        focus_detail_with_footer(item_no, focused_slot, snap, dat_root, icon_cache);
+    (name, rows)
+}
+
+pub(crate) fn focus_detail_with_footer(
+    item_no: Option<u16>,
+    focused_slot: Option<(u8, u8)>,
+    snap: &kuluu_snapshot::SceneSnapshot,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+) -> (String, Vec<String>, Option<usize>) {
     let Some(item_no) = item_no else {
-        return (NO_ITEM_PROMPT.to_string(), Vec::new());
+        return (NO_ITEM_PROMPT.to_string(), Vec::new(), None);
     };
     let dat = icon_cache
         .table(dat_root)
@@ -75,7 +87,12 @@ pub fn focus_detail(
         .filter(|n| !n.is_empty())
         .or_else(|| ffxi_vocab::item_names::lookup(item_no).map(|s| s.to_string()))
         .unwrap_or_else(|| format!("Item #{item_no}"));
-    (name, item_detail::detail_rows(&detail))
+    let rows = item_detail::detail_rows(&detail);
+    let footer = dat
+        .as_ref()
+        .and_then(|s| s.furnishing)
+        .and_then(|_| rows.len().checked_sub(1));
+    (name, rows, footer)
 }
 
 /// The focused item's DAT flags for its detail badges; 0 without an item.
