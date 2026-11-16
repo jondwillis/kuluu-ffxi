@@ -2072,12 +2072,11 @@
   {
    "family": "combat",
    "scenario": "Target panel rows while engaged",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-8gw8",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Reference Target panel shows the 'Locked' tag and no 'Engaged' row while engaged (trial ref-sh96); Kuluu adds an 'Engaged' row.",
-   "identity": "october"
+   "evidence": "artifacts/zqlo7/k3-f1.png (before: artifacts/zqlo7/k1-solo-target.png) + artifacts/parity-survey-61fc/w8/pairs/hud3.png",
+   "reason": "Re-trial 2026-11-16 after kuluu-next-8gw8: engaged Target panel shows the name, the HP gauge and the Locked tag in both; Kuluu's Engaged row is gone from the baseline. Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline.",
+   "identity": "november"
   },
   {
    "family": "combat",
@@ -3809,18 +3808,17 @@
    "scenario": "HUD panels while engaged: self gauge",
    "status": "matched",
    "bead": "kuluu-next-gs5u",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/hud3.png, artifacts/parity-survey-61fc/w8/pairs/hud4.png, artifacts/parity-survey-61fc/w8/pairs/tpr-gauge.png",
+   "evidence": "artifacts/zqlo7/pair-ref-top-kuluu-below.png, artifacts/zqlo7/k1/c1-tp500.png, artifacts/zqlo7/k2/e1-scale15.png + artifacts/parity-survey-61fc/w8/pairs/hud3.png, tpr-gauge.png",
    "identity": "november",
-   "reason": "Engaged with the battle action menu open, both draw the HP / MP / TP gauge panel at the upper left under the help bar with numbers (1755/254/... ); same rows, order and placement. Escape does not close the battle menu in either. Kuluu MP bar is pinker than the reference orange (minor art). The MP fill colour is scored in its own row. Remaster to owned text and shared gauges: kuluu-next-zqlo.7; re-trial this row after it closes."
+   "reason": "Re-trial 2026-11-16 after kuluu-next-zqlo.7: both draw the HP / MP / TP panel at the upper left under the help bar, rows in the same order, label left, gauge, value right, pink / orange / blue fills. Kuluu draws text and bars from owned scalable art (sharp at 2x and UI Scale 1.5); its gauges are a little shorter than the reference. Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline. TP at 1000 and above is a separate row."
   },
   {
    "family": "combat",
    "scenario": "Engaged self gauge: MP fill colour differs from HP",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.7",
-   "evidence": "artifacts/parity-survey-61fc/w8/pairs/tpr-gauge.png, artifacts/parity-survey-61fc/w8/pairs/hud3.png",
-   "reason_class": "needs-fix",
-   "reason": "WAR99 engaged, MP 63: the reference MP fill is peach orange beside the pink HP fill; Kuluu's MP fill is pink like HP, so the two rows lose their colour distinction.",
+   "evidence": "artifacts/zqlo7/pair-ref-top-kuluu-below.png, artifacts/zqlo7/k1/c1-tp500.png + artifacts/parity-survey-61fc/w8/pairs/tpr-gauge.png, dnc1-ribbon.png",
+   "reason": "Re-trial 2026-11-16 after kuluu-next-zqlo.7: the MP fill is peach orange beside the pink HP fill in both (reference MP 63 and 254, Kuluu MP 120 and 229). Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline.",
    "identity": "november"
   },
   {
@@ -3834,12 +3832,11 @@
   {
    "family": "combat",
    "scenario": "HUD while engaged: status ribbon placed right of the self gauge",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-gs5u",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/dnc1-ribbon.png, artifacts/parity-survey-61fc/w8/pairs/dnc1.png",
+   "evidence": "artifacts/zqlo7/pair-ref-top-kuluu-below.png, artifacts/zqlo7/k1/c5-effects.png, artifacts/zqlo7/k1/d1-disengaged.png + artifacts/parity-survey-61fc/w8/pairs/dnc1-ribbon.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shifts the status icons right of the gauge; Kuluu draws them under the gauge, hiding Finishing Move and other icons."
+   "reason": "Re-trial 2026-11-16 after kuluu-next-gs5u: status icons start right of the engaged panel on its top line in both, none hidden; in Kuluu they return to the left edge after /attackoff. Different effects in the two frames (reference DNC effects, Kuluu Protect and Max HP Down). Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline."
   },
   {
    "family": "mog-house",
@@ -4960,12 +4957,11 @@
   {
    "family": "combat",
    "scenario": "Target panel frame and Locked label while engaged",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-8gw8",
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference Target panel shows the 'Locked' tag and no 'Engaged' row while engaged (trial ref-sh96); Kuluu adds an 'Engaged' row.",
-   "identity": "october"
+   "evidence": "artifacts/zqlo7/k3-f1.png + artifacts/parity-survey-61fc/w8/pairs/hud3.png",
+   "reason": "Re-trial 2026-11-16 after kuluu-next-8gw8: orange-red pointed frame and red Locked tag between two arrows under the HP gauge in both; no Engaged row. Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline.",
+   "identity": "november"
   },
   {
    "family": "combat",
@@ -5553,21 +5549,19 @@
   {
    "family": "status",
    "scenario": "Solo and Target gauges: bar art, caps and MP colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.9.6.1",
-   "evidence": "Survey trials ref-sh2 and nat-sh2, 2026-11-12, November build; user report the same day (kuluu-next-7m8.9.6.1)",
-   "reason_class": "needs-fix",
-   "reason": "Reference MP gauge is pale yellow-green and as wide as the HP gauge, with rounded caps; Kuluu drew a flat blue half-width MP gauge with square caps. Bead kuluu-next-7m8.9.6.1 is closed; the row needs a paired re-trial.",
+   "evidence": "artifacts/zqlo7/k1-solo-target.png (from k1/c1-tp500.png) + artifacts/7m8.9.6.1/pair2.png, rg_mp495.png",
+   "reason": "Re-trial 2026-11-16: HP gauges salmon pink with two-tone rounded caps and blue-grey lost part; MP gauge pale yellow-green with pale left cap, in both (reference MP 495 of 991, Kuluu MP 120 of 229). Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline. The MP gauge sits about 2 px higher in Kuluu (kuluu-next-7m8.9.6.2), inside tolerance.",
    "identity": "november"
   },
   {
    "family": "status",
    "scenario": "Player HP gauge aligned with the Target HP gauge",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.9.6.1",
-   "evidence": "Survey trials ref-sh2 and nat-sh2, 2026-11-12, November build; user report the same day (kuluu-next-7m8.9.6.1)",
-   "reason_class": "needs-fix",
-   "reason": "Reference MP gauge is about as wide as the HP gauge and aligned with it; Kuluu drew it at half width. Bead kuluu-next-7m8.9.6.1 is closed; the row needs a paired re-trial.",
+   "evidence": "artifacts/zqlo7/k1-solo-target.png, artifacts/zqlo7/k3-f1.png + artifacts/7m8.9.6.1/pair2.png",
+   "reason": "Re-trial 2026-11-16: Solo and Target HP gauges share left and right edges in both; the MP gauge starts right of the HP gauge start and ends about a cap past its right end in both. Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline.",
    "identity": "november"
   },
   {
