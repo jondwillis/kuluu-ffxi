@@ -2087,6 +2087,7 @@
    "status": "matched",
    "bead": "kuluu-next-wws.1",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/c-lock-near-h.png, artifacts/parity-survey-61fc/w8/cam-log.jsonl",
+   "identity": "november",
    "reason": "NPC Fulchia at about 6 yalms, locked (reference /lockon, Kuluu H): eye horizontal 2.649 vs 2.652, height 1.962 vs 2.048, pitch -7.60 vs -8.52 deg; tolerance 0.1 yalm and 1 deg."
   },
   {
@@ -2095,6 +2096,7 @@
    "status": "different",
    "bead": "kuluu-next-rpig",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/c-lock-near.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference /lockon locks the selected NPC; Kuluu prints '/lockon: not supported yet' (only H locks)."
   },
@@ -2384,6 +2386,7 @@
    "status": "different",
    "bead": "kuluu-next-0x8c.6",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/unity-chat.png, artifacts/parity-survey-61fc/w8/pairs/un1.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "'/unity test from both' typed in both: reference '{Surveyfoun} test from both' and '{Surveyfour} test from both' in the Unity colour; Kuluu 'name : text' in grey Say style (channel 'other')."
   },
@@ -2916,6 +2919,7 @@
    "status": "matched",
    "bead": "kuluu-next-ewrr",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/sc1-logcrop.png, artifacts/parity-survey-61fc/w8/ref-chatlog-sc1.json, artifacts/parity-survey-61fc/w8/nat-chatlog-sc1.json, artifacts/parity-survey-61fc/w8/sc1-timeline.json",
+   "identity": "november",
    "reason": "Solo skillchain Wasp Sting -> Gust Slash, then Aero: both print 'uses Gust Slash.' / 'The Forest Hare takes 349 points of damage.' / 'Skillchain: Detonation.' / 'The Forest Hare takes 113 points of damage.' / '<name> casts Aero.' / 'Magic Burst! The Forest Hare takes 121 points of damage.' in the same order. Line colours differ as in kuluu-next-ynvc."
   },
   {
@@ -2933,6 +2937,7 @@
    "status": "different",
    "bead": "kuluu-next-ptu4.4",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/sc1-b-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-b-nat2.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference: small gold sparkle swirl at the target; Kuluu: white burst covering about half the frame."
   },
@@ -3726,6 +3731,7 @@
    "status": "matched",
    "bead": "kuluu-next-ewrr",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/chest1.png",
+   "identity": "november",
    "reason": "Casket rate raised by '!addeffect 777 10000 900'; each character killed a Forest Hare: both print 'The monster was concealing a treasure chest!' and draw a chest on the ground at the kill. Line colour: reference yellow (mode 121), Kuluu white (palette, kuluu-next-ynvc)."
   },
   {
@@ -3734,6 +3740,7 @@
    "status": "different",
    "bead": "kuluu-next-fesr",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/chest1.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu shows the text '777' instead of the icon."
   },
@@ -3779,6 +3786,7 @@
    "status": "matched",
    "bead": "kuluu-next-gs5u",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/hud3.png, artifacts/parity-survey-61fc/w8/pairs/hud4.png, artifacts/parity-survey-61fc/w8/pairs/tpr-gauge.png",
+   "identity": "november",
    "reason": "Engaged with the battle action menu open, both draw the HP / MP / TP gauge panel at the upper left under the help bar with numbers (1755/254/... ); same rows, order and placement. Escape does not close the battle menu in either. Kuluu MP bar is pinker than the reference orange (minor art). The MP fill colour is scored in its own row. Remaster to owned text and shared gauges: kuluu-next-zqlo.7; re-trial this row after it closes."
   },
   {
@@ -3805,6 +3813,7 @@
    "status": "different",
    "bead": "kuluu-next-gs5u",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/dnc1-ribbon.png, artifacts/parity-survey-61fc/w8/pairs/dnc1.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shifts the status icons right of the gauge; Kuluu draws them under the gauge, hiding Finishing Move and other icons."
   },
@@ -4624,6 +4633,7 @@
    "status": "matched",
    "bead": "kuluu-next-wws.1",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/c-zoomout.png, artifacts/parity-survey-61fc/w8/pairs/c-fp.png, artifacts/parity-survey-61fc/w8/pairs/c-fpback.png, artifacts/parity-survey-61fc/w8/cam-log.jsonl",
+   "identity": "november",
    "reason": "Open ground. Zoom keys change vertical FOV in both: limits 24.09 and 76.86 deg in both. After V, V: eye horizontal 2.999 vs 3.000, height 2.259 vs 2.279, pitch -20.46 vs -20.79, FOV kept 76.86 in both; first person FOV 68.88 in both. Tolerance 0.05 yalm, 0.5 deg."
   },
   {
@@ -4632,6 +4642,7 @@
    "status": "different",
    "bead": "kuluu-next-wws.33",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/mgx3.png, artifacts/parity-survey-61fc/w8/cam-log.jsonl",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference camera pulls in to 1.35 yalm, pitch 0; Kuluu stays at 4.0 yalm behind a tree trunk."
   },
@@ -6534,6 +6545,7 @@
    "status": "matched",
    "bead": "kuluu-next-ewrr",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/ko7.png, artifacts/parity-survey-61fc/w8/pairs/ko9.png, artifacts/parity-survey-61fc/w8/pairs/ko2.png",
+   "identity": "november",
    "reason": "WAR51 killed by a level-80 Forest Hare in West Ronfaure: both print '<name> was defeated by the Forest Hare.'; EXP 2391 -> 1783 in both (DB); neither client prints an EXP-loss line before or after Home Point return, because this LSB server sends none. K.O. help, Time Left / Back to Home Point and 'Return to Home Point?' Yes/No (cursor on No) match."
   },
   {
@@ -6667,6 +6679,7 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.29.1",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/ws1.png, artifacts/parity-survey-61fc/w8/pairs/ws2.png, artifacts/parity-survey-61fc/w8/pairs/tpr-gauge.png, artifacts/parity-survey-61fc/w8/pairs/win2.png",
+   "identity": "november",
    "reason": "Battle menu > Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command) > Weapon Skl. lists Wasp Sting, Shadowstitch, Gust Slash, Energy Steal with the same help; Enter, Enter uses it: 'readies Wasp Sting.' / 'uses Wasp Sting.' in both. TP 1000 -> 61 (reference gauge) / 244 (Kuluu gauge) right after, i.e. reset plus hits. A second weapon skill within the window formed 'Skillchain: Detonation.' in both; neither list marks chain-able skills during the window."
   },
   {
@@ -6675,6 +6688,7 @@
    "status": "different",
    "bead": "kuluu-next-zdd.29.66",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/ws2.png, artifacts/parity-survey-61fc/w8/pairs/ws3.png, artifacts/parity-survey-61fc/w8/pairs/win0-menu.png, artifacts/parity-survey-61fc/w8/pairs/win1-menu.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu writes TP over the Target box, adds an Option F:Sort box, hides 'Select target of ability.', and does not reopen the battle menu on the last row."
   },
@@ -9857,6 +9871,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.25",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/dnc1.png",
+   "identity": "november",
    "reason": "DNC99 engaged on an unkillable Forest Hare, TP 1000, '/ja \"Box Step\" <t>': both '<name> uses Box Step.' / 'The Forest Hare is afflicted with Sluggish Daze (lv.1).'; TP 1000 -> 1050 in both gauges. Finishing Move icon hidden under the gauge in Kuluu (see kuluu-next-gs5u row)."
   },
   {
@@ -9910,6 +9925,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.2",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/bf-win.png, artifacts/parity-survey-61fc/w8/pairs/bg6-5.png, artifacts/parity-survey-61fc/w8/pairs/bf4.png, artifacts/parity-survey-61fc/w8/pairs/bg5-1.png, artifacts/parity-survey-61fc/w8/pairs/bg4.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Balga's Dais, Cloudy Orb traded to the Burning Circle, Charming Trio entered in both, won by '!exec player:getBattlefield():win()'. After the win event 32001 both print 'Battlefield clear time: 36 seconds!' and 'You have broken the clear time record for “Charming Trio”!' in the same order, and warp out. Kuluu prints 'second[/s]' (unresolved plural marker, kuluu-next-yxn4.2). Neither client shows a record at the entry menu or entry cutscene."
   },
@@ -9919,6 +9935,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.3",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/bf-menu.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu adds a trailing '.' row after 'Charming Trio.' (known)."
   },
@@ -10044,6 +10061,7 @@
    "status": "different",
    "bead": "kuluu-next-ptu4.5",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/rv1.png, artifacts/parity-survey-61fc/w8/pairs/rv2.png, artifacts/parity-survey-61fc/w8/ref-chatlog-reive.json, artifacts/parity-survey-61fc/w8/nat-chatlog-reive.json",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Same damage values, but Kuluu names every Knotted Root attack 'The Bounding Chapuli'."
   },
@@ -10187,6 +10205,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.10",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/mgx2.png, artifacts/parity-survey-61fc/w8/pairs/mgn2.png, artifacts/parity-survey-61fc/w8/pairs/mgx5.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "After trading a Renegade: both 'Kupo-ho! Is that a renegade I see?' and 'Choose a trial to undertake.', but Kuluu adds a 'Trial 0.' row (kuluu-next-yxn4.3) and shows the Trial 3 details in a centred panel with all rows and menu-form names instead of the lower-left scrolling query window with green log-form names."
   },
@@ -10196,6 +10215,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.4",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/mgt6.png, artifacts/parity-survey-61fc/w8/ref-chatlog-magian.json, artifacts/parity-survey-61fc/w8/nat-chatlog-magian.json",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Thirteen dialogue lines match in text and order and Enter on the default choice gives the key item in both (the Kuluu menu frame was not captured); Kuluu prints '[his/her]' (yxn4.4) and 'Magian Trial Log' for the reference 'Magian trial log' key item (kuluu-next-0x8c.1)."
   },
@@ -10444,6 +10464,7 @@
    "status": "different",
    "bead": "kuluu-next-vvao",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/dig-found.png, artifacts/parity-survey-61fc/w8/pairs/dg1.png, artifacts/parity-survey-61fc/w8/ref-chatlog-dig.json, artifacts/parity-survey-61fc/w8/nat-chatlog-dig.json",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "'!mount 0' (chocobo) and '/dig' typed in both with Gysahl Greens. Reference outdoors at !pos -385 -19 -214 100: 'Obtained: Little worm.' (log name, green). Kuluu: 'Obtained: Little Worm.' (menu name, kuluu-next-vvao). Greens run out with 'You don't have any bunches of gysahl greens.' in both."
   },
@@ -10453,6 +10474,7 @@
    "status": "different",
    "bead": "kuluu-next-yqoc",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/dg1.png, artifacts/parity-survey-61fc/w8/ref-chatlog-dig.json, artifacts/parity-survey-61fc/w8/nat-chatlog-dig.json",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "West Ronfaure gatehouse: reference refuses locally with 'You cannot dig here.'; Kuluu sends the dig and receives an item."
   },
@@ -10462,6 +10484,7 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.6",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/ref-chatlog-dig.json, artifacts/parity-survey-61fc/w8/nat-chatlog-dig.json",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference 'You dig and you dig, but find nothing.'; Kuluu '[zone message 7269 — no printable dialog entry; params []]' (install 30261006_0 vs 30261102_0 to be checked)."
   },
@@ -11605,14 +11628,16 @@
    "scenario": "/tell <name> <text>: outgoing line format and delivery to a player in another zone",
    "status": "matched",
    "bead": "kuluu-next-iaz9",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-0); ref1/tl3rc.png; nat1/tl1c.png; ref chat_log mode 4"
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-0); ref1/tl3rc.png; nat1/tl1c.png; ref chat_log mode 4",
+   "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "/tell to an offline or unknown name: refusal line",
    "status": "matched",
    "bead": "kuluu-next-1yjl.15",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-1); ref1/tu1rc.png; nat1/tu1nc.png"
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-1); ref1/tu1rc.png; nat1/tu1nc.png",
+   "identity": "november"
   },
   {
    "family": "chat",
@@ -11620,6 +11645,7 @@
    "status": "different",
    "bead": "kuluu-next-0v2r",
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (rows b1-2,b1-10); ref1/m-*.png, n-pu*.png; nat1/k08-k10.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference PageUp/PageDown do nothing in Log Window mode and the full log (Up scrolls one line, Left/Right jump to oldest/newest); Kuluu PageUp scrolls 8 rows and PageDown returns to newest."
   },
@@ -11651,7 +11677,8 @@
    "scenario": "Macro editor: a six-line macro can be typed, saved and shown again",
    "status": "matched",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-5,b1-24); ref1/cm10c.png; nat1/ke3c.png ke4c.png"
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-5,b1-24); ref1/cm10c.png; nat1/ke3c.png ke4c.png",
+   "identity": "november"
   },
   {
    "family": "macros",
@@ -11667,6 +11694,7 @@
    "status": "different",
    "bead": "kuluu-next-w53c",
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-6); ref1/mb1c.png; nat1/km4c.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shows Find, Pos, Help, Link, (blank), NameSW, InviteSW, AnonSW, NoMP, TP; Kuluu set 1 is empty."
   },
@@ -11692,14 +11720,16 @@
    "scenario": "Auto-translate: a received phrase is drawn with green and red braces",
    "status": "matched",
    "bead": "kuluu-next-3l5b",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-7); ref1/at4rc.png; nat1/at4nc.png"
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-7); ref1/at4rc.png; nat1/at4nc.png",
+   "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Chat input editing: caret movement, Left/Right, Home/End, Backspace/Delete",
    "status": "matched",
    "bead": "kuluu-next-n2df",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-8); ref1 chat_input readbacks; nat1/i1-i5.png, i-sheet.png"
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-8); ref1 chat_input readbacks; nat1/i1-i5.png, i-sheet.png",
+   "identity": "november"
   },
   {
    "family": "chat",
@@ -11707,6 +11737,7 @@
    "status": "different",
    "bead": "kuluu-next-0x8c.7",
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-8); ref1/i6rc.png; nat1/i6c.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference stops accepting characters at 120 and scrolls the line to keep the caret visible; Kuluu accepts over 130 characters and draws the line from its start, clipped under the party box."
   },
@@ -11715,7 +11746,8 @@
    "scenario": "Chat input history: Up/Down recalls earlier typed lines",
    "status": "matched",
    "bead": "kuluu-next-n2df",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-9); ref1 chat_input readbacks; nat1/hh-up1.png hh-up2.png hh-down1.png hh-down2.png"
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-9); ref1 chat_input readbacks; nat1/hh-up1.png hh-up2.png hh-down1.png hh-down2.png",
+   "identity": "november"
   },
   {
    "family": "chat",
@@ -11723,6 +11755,7 @@
    "status": "different",
    "bead": "kuluu-next-0v2r",
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md; ref1/t-r.png, ref1/l-sheet.png; nat1/k08.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference full-screen log has a Window 1/Say/Tell/Part/Link/Assist/Unity/Shout tab strip (Left/Right/Tab did not change it, Left/Right jump to oldest/newest); Kuluu expanded log is a tall panel with no tab strip."
   },
@@ -11732,6 +11765,7 @@
    "status": "different",
    "bead": "kuluu-next-zdd.60",
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-11); ref2/l2rc.png; nat2/l2nc.png; ref2 chat_log modes 213/214/217",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "/l2 is delivered both ways. Reference draws '[2]<Name> text' (modes 213/214) and '[2]< Surveyl: Surveysixr >' at zone-in; Kuluu draws '<Surveysixr> text' with no [2] prefix, its own /l2 echo as grey 'Surveysixn : text', and no zone-in lines."
   },
@@ -11741,6 +11775,7 @@
    "status": "matched",
    "bead": "kuluu-next-iaz9",
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-12); ref1/pc1rc.png pc2r.png; nat1/pc1nc.png",
+   "identity": "november",
    "reason": "Party delivery and the '(Name) text' line match both ways; party line colour (cyan vs light blue) stays with the existing colour row under kuluu-next-iaz9."
   },
   {
@@ -11776,6 +11811,7 @@
    "status": "different",
    "bead": "kuluu-next-gw6l",
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-16); ref2/cq2r.png; nat2/cq2n.png",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference Communication lists Friend List and Emote List only (no other rows exist); Kuluu lists only Emote List."
   },
@@ -11785,6 +11821,7 @@
    "status": "matched",
    "bead": "kuluu-next-1yjl.13",
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-17); ref2 chat_log mode 7; nat2 events; bw-sheet.png",
+   "identity": "november",
    "reason": "Text 'Surveysixr bows.' and 'Surveysixr cheers!' identical in Kuluu; a bent bow pose is drawn in both clients (bw-sheet.png)."
   },
   {
@@ -11828,6 +11865,7 @@
    "status": "matched",
    "bead": "kuluu-next-1yjl.13",
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-21); ref2 chat_log mode 15; nat2/we1nc.png",
+   "identity": "november",
    "reason": "'/wave <t>' prints 'X waves to Y.' in both directions; heading readback unchanged in both clients (no turn observed in either)."
   },
   {
@@ -11851,7 +11889,8 @@
    "scenario": "Macro editor: button Options Copy and Paste",
    "status": "matched",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-23); ref2/ri1.png-ri4.png; nat2/ch2.png ch4.png"
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-23); ref2/ri1.png-ri4.png; nat2/ch2.png ch4.png",
+   "identity": "november"
   },
   {
    "scenario": "Macro editor: button Options Delete and the line Options Copy Line/Paste Line/Delete Line",
@@ -11874,6 +11913,7 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.20",
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-24); ref1/cm10c.png; nat1/ke3c.png ke4c.png; nat2/cp1c.png",
+   "identity": "november",
    "reason": "Editing, Enter-advance through name and lines, Escape save and grid label; running the edited macro is the Ctrl-chord row (kuluu-next-lg9.13)."
   },
   {
@@ -11900,6 +11940,7 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.20",
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-26); ref3/pr1c.png; nat2/cp1c.png",
+   "identity": "november",
    "reason": "Macro edits survive logout and relaunch in both clients: reference (macros in the character USER directory, set kept: Ctrl5 'TstA', active set #10) and Kuluu (nat1 edit 'TstA+' shown after relaunch in nat2). Reference relaunch used the previous trial's USER directory copy because each trial has its own game directory."
   },
   {
@@ -12008,6 +12049,7 @@
    "status": "matched",
    "bead": "kuluu-next-1yjl.4",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/t2.png, t4.png; nat2/nt9.png)",
+   "identity": "november",
    "reason": "Same stamps in both clients: [08:25] and [8:25:36]; Kuluu reaches it through /timestamp."
   },
   {
@@ -12274,6 +12316,7 @@
    "status": "different",
    "bead": "kuluu-next-1yjl.26",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/k0-crop.png, artifacts/parity-survey-61fc/g2/pairs/k2-crop.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints two lines ('The Forest Hare seems too weak to be worthwhile.' / 'It seems to have low evasion and defense.'); Kuluu prints one invented line with the level."
   },
@@ -12292,6 +12335,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.19",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/m2-crop.png, artifacts/parity-survey-61fc/g2/pairs/m3.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
    "reason": "Both disengage at once: sheathed idle, gauge gone, Locked tag cleared. Kuluu's row lacks the submenu arrow (filed in kuluu-next-ptu4.7)."
   },
   {
@@ -12309,6 +12353,7 @@
    "status": "different",
    "bead": "kuluu-next-ptu4.8",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/dt-ref-sheet.png, artifacts/parity-survey-61fc/g2/pairs/dt-nat-sheet.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Both collapse the hare; the reference corpse lies textured for 4.5 s or more, Kuluu turns it into a white silhouette after about 1 s and removes it before 4 s."
   },
@@ -12318,6 +12363,7 @@
    "status": "matched",
    "bead": "kuluu-next-7m8.9.18",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/ic-ref.png, artifacts/parity-survey-61fc/g2/pairs/in-nat.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
    "reason": "WHM Reraise <me>, S held 1.2-1.5 s: casting pose stops in both and neither prints a completion or an interruption line (this LSB server sends none)."
   },
   {
@@ -12400,6 +12446,7 @@
    "status": "different",
    "bead": "kuluu-next-1yjl.26",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/k3-crop.png, artifacts/parity-survey-61fc/g2/pairs/k5-nat-crop.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu rejects '/checkparam <me>' and plain '/checkparam' with a command error; with a name it prints differently worded lines ('Main weapon — Accuracy: 59, Attack: 66.')."
   },
@@ -12418,6 +12465,7 @@
    "status": "matched",
    "bead": "kuluu-next-qt5o",
    "evidence": "artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
    "reason": "Rounds are server-timed; both logs show the same hit and miss lines at the same rate for both characters."
   },
   {
@@ -12450,6 +12498,7 @@
    "status": "matched",
    "bead": "kuluu-next-ptu4",
    "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-magic.json, artifacts/parity-survey-61fc/g2/nat1/events.jsonl, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
    "reason": "Both 'The Carrion Worm starts casting Stone.' then 'The Carrion Worm casts Stone.' / 'Surveythrr takes 0 points of damage.'"
   },
   {
@@ -12467,6 +12516,7 @@
    "status": "different",
    "bead": "kuluu-next-ptu4.9",
    "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-magic.json, artifacts/parity-survey-61fc/g2/nat-chatlog-magic.jsonl, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference 'The Forest Hare is paralyzed.' / 'is weighed down.'; Kuluu 'Forest Hare is Paralysis.' / 'is Weight.' joined to the cast line."
   },
@@ -12564,6 +12614,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.19",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/s4.png, artifacts/parity-survey-61fc/g2/pairs/s5.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
    "reason": "Both enter sub-target selection, Tab picks another mob, Enter moves the lock and Target box to it and turns the camera. The reference keeps the engaged command menu open; Kuluu opens none (existing kuluu-next-f6s0.22.12 note)."
   },
   {
@@ -12610,6 +12661,7 @@
    "status": "matched",
    "bead": "kuluu-next-1yjl.12",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/dc1-crop.png, artifacts/parity-survey-61fc/g2/pairs/dc2-crop.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
    "reason": "Both directions: invitee sees '<name> invites you to join a party.', decliner prints nothing, inviter gets 'Your invitation was declined.'"
   },
   {
@@ -12737,6 +12789,7 @@
    "status": "matched",
    "bead": "kuluu-next-1yjl.20",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/a2.png, artifacts/parity-survey-61fc/g2/pairs/dt2.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "identity": "november",
    "reason": "With a second mob attacking, killing the battle target moved the Target box and lock to the attacker in both and auto-attack continued. Auto-target OFF not tested."
   },
   {
@@ -12786,6 +12839,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.22.1",
    "evidence": "artifacts/parity-survey-61fc/g2/notes.md, artifacts/parity-survey-61fc/g2/nat1/events.jsonl",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints '(Shantotto) It's far too late for your foes to make amends...'; Kuluu prints 'Special lookup for various trust party messages.'"
   },
