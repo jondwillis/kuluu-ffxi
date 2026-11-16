@@ -1,6 +1,8 @@
 use bevy::input::keyboard::{Key, KeyboardInput};
 use kuluu_render::hud::config_page::ConfigKey;
-use kuluu_render::hud::config_submenu::{ConfigListId, ConfigSubmenuId, LogWindow};
+use kuluu_render::hud::config_submenu::{
+    ConfigListId, ConfigSubmenuId, LogWindow, ResetTarget, RowGroup,
+};
 use kuluu_render::input_mode::{MenuKind, MenuStack};
 use kuluu_render::snapshot::SceneState;
 use kuluu_snapshot::ChatChannel;
@@ -90,7 +92,7 @@ fn tmp_store(name: &str) -> ConfigStore {
 
 #[test]
 fn ok_recolours_chat_and_cancel_leaves_it() {
-    let mut app = list_app(ConfigListId::FontColorsChat, None);
+    let mut app = list_app(ConfigListId::FontColors(RowGroup::Chat), None);
     // Say, Enter, R grab, three steps down, release, Right to OK, Enter.
     press(
         &mut app,
@@ -105,22 +107,24 @@ fn ok_recolours_chat_and_cancel_leaves_it() {
             Key::Enter,
         ],
     );
-    assert_eq!(value(&app, "font_color_say_r"), 252);
+    assert_eq!(value(&app, "font_color_say_r"), 29);
     let palette = app.world().resource::<ChatPalette>().clone();
     assert_eq!(
         palette.color(ChatChannel::Say),
-        Color::srgb_u8(252, 255, 255)
+        Color::srgb_u8(232, 255, 255)
     );
     assert_eq!(
         palette.color(ChatChannel::Party),
         kuluu_render::hud::chat_panel::channel_color(ChatChannel::Party),
         "an unedited channel keeps its colour"
     );
-    // Edit again but Cancel: nothing changes.
+    // The editor reopens on OK. Left to the G bar, edit it, then Cancel:
+    // nothing changes.
     press(
         &mut app,
         &[
             Key::Enter,
+            Key::ArrowLeft,
             Key::Enter,
             Key::ArrowLeft,
             Key::Escape,
@@ -129,10 +133,11 @@ fn ok_recolours_chat_and_cancel_leaves_it() {
             Key::Enter,
         ],
     );
-    assert_eq!(value(&app, "font_color_say_r"), 252);
+    assert_eq!(value(&app, "font_color_say_r"), 29);
+    assert_eq!(value(&app, "font_color_say_g"), 32);
     assert_eq!(
         top(&app),
-        MenuKind::ConfigList(ConfigListId::FontColorsChat)
+        MenuKind::ConfigList(ConfigListId::FontColors(RowGroup::Chat))
     );
     // Escape closes the list to the submenu.
     press(&mut app, &[Key::Escape]);
@@ -143,15 +148,67 @@ fn ok_recolours_chat_and_cancel_leaves_it() {
 }
 
 #[test]
+fn default_yes_restores_the_colours_and_returns_to_the_submenu() {
+    let mut app = list_app(ConfigListId::FontColors(RowGroup::Chat), None);
+    press(
+        &mut app,
+        &[
+            Key::Enter,
+            Key::Enter,
+            Key::ArrowLeft,
+            Key::Escape,
+            Key::ArrowRight,
+            Key::Enter,
+        ],
+    );
+    assert_eq!(value(&app, "font_color_say_r"), 31);
+    // Escape from the list to the submenu, as the player does.
+    press(&mut app, &[Key::Escape]);
+    let open_default = |app: &mut App| {
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.push(MenuKind::ConfigList(ConfigListId::Reset(
+                ResetTarget::FontColors,
+            )));
+        }
+        app.update();
+    };
+    // Enter on No leaves the colour.
+    open_default(&mut app);
+    press(&mut app, &[Key::Enter]);
+    assert_eq!(value(&app, "font_color_say_r"), 31);
+    assert_eq!(
+        top(&app),
+        MenuKind::ConfigSubmenu(ConfigSubmenuId::FontColors)
+    );
+    // Up to Yes, Enter: the colour and the chat palette return.
+    open_default(&mut app);
+    press(&mut app, &[Key::ArrowUp, Key::Enter]);
+    assert_eq!(value(&app, "font_color_say_r"), 32);
+    assert_eq!(
+        top(&app),
+        MenuKind::ConfigSubmenu(ConfigSubmenuId::FontColors)
+    );
+    assert_eq!(
+        app.world()
+            .resource::<ChatPalette>()
+            .color(ChatChannel::Say),
+        kuluu_render::hud::chat_panel::channel_color(ChatChannel::Say)
+    );
+}
+
+#[test]
 fn log_switches_flip_per_window_and_persist() {
     let store = tmp_store("log");
-    let mut app = list_app(ConfigListId::LogChat(LogWindow::One), Some(store.clone()));
+    let mut app = list_app(
+        ConfigListId::Log(LogWindow::One, RowGroup::Chat),
+        Some(store.clone()),
+    );
     press(&mut app, &[Key::ArrowDown, Key::Enter]);
     assert_eq!(value(&app, "log_window1_tell"), 1, "Tell is ON in Window 1");
     press(&mut app, &[Key::ArrowRight]);
     assert_eq!(
         top(&app),
-        MenuKind::ConfigList(ConfigListId::LogChat(LogWindow::Two))
+        MenuKind::ConfigList(ConfigListId::Log(LogWindow::Two, RowGroup::Chat))
     );
     press(&mut app, &[Key::Enter]);
     assert_eq!(value(&app, "log_window2_tell"), 0, "the row stays on Tell");
@@ -160,7 +217,10 @@ fn log_switches_flip_per_window_and_persist() {
     assert_eq!(saved.get(&ConfigKey::new("log_window1_tell")), Some(&1));
     assert_eq!(saved.get(&ConfigKey::new("log_window2_tell")), Some(&0));
     // A relaunch shows the stored switches.
-    let mut relaunch = list_app(ConfigListId::LogChat(LogWindow::One), Some(store.clone()));
+    let mut relaunch = list_app(
+        ConfigListId::Log(LogWindow::One, RowGroup::Chat),
+        Some(store.clone()),
+    );
     relaunch.update();
     assert_eq!(value(&relaunch, "log_window1_tell"), 1);
     let _ = std::fs::remove_file(store.path());
@@ -168,7 +228,7 @@ fn log_switches_flip_per_window_and_persist() {
 
 #[test]
 fn the_timestamp_field_and_the_command_share_one_state() {
-    let mut app = list_app(ConfigListId::LogChat(LogWindow::One), None);
+    let mut app = list_app(ConfigListId::Log(LogWindow::One, RowGroup::Chat), None);
     app.world_mut().resource_mut::<SceneState>().chat_timestamp = ChatTimestamp::Seconds;
     app.update();
     assert_eq!(value(&app, "chat_timestamp"), 1);

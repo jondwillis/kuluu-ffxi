@@ -7,12 +7,15 @@
 //! - Windows > Shared, Window 1 and Window 2 open field pages at the left.
 //!   The submenu stays drawn with its cursor on the chosen row.
 //! - Log > Window 1 and Window 2 open a second submenu at the same place.
-//!   Its Chat row opens a list of the chat categories, each ON or OFF for that
-//!   window. Left and Right switch the list between the two windows and keep
-//!   the row.
-//! - Font Colors > Chat opens the chat categories with a sample line in the
+//!   Each of its rows opens a list of message categories, each ON or OFF for
+//!   that window. Enter flips a row at once. Left and Right switch the list
+//!   between the two windows and keep the row.
+//! - Each Font Colors group opens its categories with a sample line in the
 //!   category's colour. Enter opens an RGB editor: R, G and B sliders, OK and
 //!   Cancel.
+//! - The Default rows of Log and Font Colors open a Yes/No box under the
+//!   submenu with the cursor on No. Yes restores the initial switches or
+//!   colours and prints nothing.
 //!
 //! The submenus are ordinary menu levels ([`MenuKind::ConfigSubmenu`]); the
 //! generic menu draws and navigates them. The lists ([`MenuKind::ConfigList`])
@@ -20,15 +23,15 @@
 //! Every row value is a [`ConfigKey`] in [`ConfigFieldValues`], so the host
 //! binds and stores them like page fields.
 
-mod chat_rows;
 mod presenter;
+mod rows;
 mod windows;
 
 use bevy::prelude::*;
 
-pub use chat_rows::{ChatRow, CHAT_ROWS};
 pub use presenter::{rgb as level_color, ConfigSubmenuHelp, ConfigSubmenuPresenterPlugin};
-pub use windows::{CHAT_TIMESTAMP, WINDOWS_ONE, WINDOWS_SHARED, WINDOWS_TWO};
+pub use rows::{all_rows, LogRow, RowGroup, CHAT_ROWS};
+pub use windows::{line_limit_follow, CHAT_TIMESTAMP, WINDOWS_ONE, WINDOWS_SHARED, WINDOWS_TWO};
 
 use crate::hud::config_page::{
     ChoiceOption, ConfigControl, ConfigField, ConfigFieldEdited, ConfigFieldValues, ConfigKey,
@@ -76,8 +79,7 @@ pub enum ConfigSubmenuId {
     FontColors,
 }
 
-/// A submenu row: its help entry and the level Enter opens. `None` rows are
-/// inert: their pages are unobserved.
+/// A submenu row: its help entry and the level Enter opens.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SubmenuRow {
     pub label: &'static str,
@@ -127,38 +129,48 @@ const LOG_ROWS: &[SubmenuRow] = &[
             LogWindow::Two,
         ))),
     ),
-    row("Default", 906, None),
+    row(
+        "Default",
+        906,
+        Some(MenuKind::ConfigList(ConfigListId::Reset(ResetTarget::Log))),
+    ),
 ];
 const LOG_LABELS: &[&str] = &["Window 1", "Window 2", "Default"];
+
+const fn log_list(window: LogWindow, group: RowGroup) -> Option<MenuKind> {
+    Some(MenuKind::ConfigList(ConfigListId::Log(window, group)))
+}
 
 /// For Self and System help: the table entries read "Desginate"; the
 /// reference screen was not legible enough to confirm the spelling it shows.
 const fn log_window_rows(window: LogWindow) -> [SubmenuRow; 4] {
     [
-        row(
-            "Chat",
-            901,
-            Some(MenuKind::ConfigList(ConfigListId::LogChat(window))),
-        ),
-        row("For Self", 902, None),
-        row("For Others", 903, None),
-        row("System", 904, None),
+        row("Chat", 901, log_list(window, RowGroup::Chat)),
+        row("For Self", 902, log_list(window, RowGroup::ForSelf)),
+        row("For Others", 903, log_list(window, RowGroup::ForOthers)),
+        row("System", 904, log_list(window, RowGroup::System)),
     ]
 }
 const LOG_WINDOW_ONE_ROWS: &[SubmenuRow] = &log_window_rows(LogWindow::One);
 const LOG_WINDOW_TWO_ROWS: &[SubmenuRow] = &log_window_rows(LogWindow::Two);
 const LOG_WINDOW_LABELS: &[&str] = &["Chat", "For Self", "For Others", "System"];
 
+const fn color_list(group: RowGroup) -> Option<MenuKind> {
+    Some(MenuKind::ConfigList(ConfigListId::FontColors(group)))
+}
+
 const FONT_COLORS_ROWS: &[SubmenuRow] = &[
+    row("Chat", 234, color_list(RowGroup::Chat)),
+    row("For Self", 235, color_list(RowGroup::ForSelf)),
+    row("For Others", 236, color_list(RowGroup::ForOthers)),
+    row("System", 237, color_list(RowGroup::System)),
     row(
-        "Chat",
-        234,
-        Some(MenuKind::ConfigList(ConfigListId::FontColorsChat)),
+        "Default",
+        238,
+        Some(MenuKind::ConfigList(ConfigListId::Reset(
+            ResetTarget::FontColors,
+        ))),
     ),
-    row("For Self", 235, None),
-    row("For Others", 236, None),
-    row("System", 237, None),
-    row("Default", 238, None),
 ];
 const FONT_COLORS_LABELS: &[&str] = &["Chat", "For Self", "For Others", "System", "Default"];
 
@@ -215,20 +227,35 @@ pub fn row_opens(kind: MenuKind, label: &str) -> Option<MenuKind> {
     }
 }
 
+/// What a Default row restores.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum ResetTarget {
+    /// Every Font Colors level.
+    FontColors,
+    /// Every Log switch of both windows. Multi-window keeps its value.
+    Log,
+}
+
 /// A list page opened from a submenu row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum ConfigListId {
-    /// The chat categories shown in one log window.
-    LogChat(LogWindow),
-    /// The chat categories' font colours.
-    FontColorsChat,
+    /// One group's categories as shown in one log window.
+    Log(LogWindow, RowGroup),
+    /// One group's font colours.
+    FontColors(RowGroup),
+    /// The Yes/No box of a Default row.
+    Reset(ResetTarget),
 }
 
 impl ConfigListId {
+    /// The help bar's title cell. The reference cell cuts the Log reset
+    /// title to "Default Log S..."; the full wording is assumed.
     pub fn title(self) -> &'static str {
         match self {
-            Self::LogChat(_) => "Log Settings",
-            Self::FontColorsChat => "Font Colors",
+            Self::Log(..) => "Log Settings",
+            Self::FontColors(_) => "Font Colors",
+            Self::Reset(ResetTarget::FontColors) => "Default",
+            Self::Reset(ResetTarget::Log) => "Default Log Settings",
         }
     }
 }
@@ -247,8 +274,9 @@ pub fn open_list(mode: &InputMode) -> Option<ConfigListId> {
 /// Rows the Font Colors list shows at once; a scroll bar marks the rest.
 pub const COLOR_LIST_ROWS: usize = 10;
 
-/// The highest level of a colour channel.
-pub const COLOR_LEVELS: u16 = 255;
+/// The highest level of a colour channel: 63 presses take a bar from empty
+/// to full.
+pub const COLOR_LEVELS: u16 = 63;
 
 /// The RGB editor's cursor stops.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -257,6 +285,16 @@ pub enum EditorFocus {
     Ok,
     Cancel,
 }
+
+impl Default for EditorFocus {
+    /// The first editor of a session opens on the R bar.
+    fn default() -> Self {
+        Self::Channel(0)
+    }
+}
+
+/// The G bar: where the cursor enters the bar column from OK or Cancel.
+const ENTRY_CHANNEL: EditorFocus = EditorFocus::Channel(1);
 
 /// The open RGB editor. `working` holds the edited colour until OK.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -274,12 +312,19 @@ pub struct ColorListCursor {
     pub editor: Option<ColorEditor>,
 }
 
-/// Each list's cursor, kept while the list is closed. The log lists of both
-/// windows share one row, as Left and Right keep it.
+/// The lists' cursors.
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ConfigListCursors {
+    /// The Log list row. Both windows share it, as Left and Right keep it.
     pub log_row: usize,
     pub colors: ColorListCursor,
+    /// Where the editor's cursor was last. The next editor opens there,
+    /// for any row of any group.
+    pub editor_focus: EditorFocus,
+    /// Whether the reset box's cursor is on Yes.
+    pub reset_yes: bool,
+    /// The list these cursors were last placed for.
+    shown: Option<ConfigListId>,
 }
 
 /// What a key press did to a list.
@@ -290,9 +335,54 @@ pub enum ListOutcome {
     /// Replace the list level with another list, keeping the stack below.
     Replace(MenuKind),
     Close,
+    /// Apply the edits, then close.
+    EditsThenClose(Vec<ConfigFieldEdited>),
+}
+
+impl ResetTarget {
+    /// The edits that return each of the target's fields that differs to
+    /// its initial value.
+    fn edits(self, values: &ConfigFieldValues) -> Vec<ConfigFieldEdited> {
+        all_rows()
+            .flat_map(|row| match self {
+                Self::FontColors => row.color.to_vec(),
+                Self::Log => row.log.to_vec(),
+            })
+            .filter(|key| values.get(*key) != key.initial())
+            .map(|key| ConfigFieldEdited {
+                key,
+                value: key.initial(),
+            })
+            .collect()
+    }
 }
 
 impl ConfigListCursors {
+    /// Places the cursors for the list that is now open. A list opens on its
+    /// first row and the reset box on No. Switching the log window keeps the
+    /// row. Observed for Font Colors; assumed for the Log lists.
+    pub fn follow(&mut self, list: Option<ConfigListId>) {
+        if self.shown == list {
+            return;
+        }
+        let same_log_group = matches!(
+            (self.shown, list),
+            (Some(ConfigListId::Log(_, from)), Some(ConfigListId::Log(_, to))) if from == to
+        );
+        match list {
+            Some(ConfigListId::Log(..)) if !same_log_group => self.log_row = 0,
+            Some(ConfigListId::FontColors(_)) => self.colors = ColorListCursor::default(),
+            Some(ConfigListId::Reset(_)) => self.reset_yes = false,
+            _ => {}
+        }
+        self.shown = list;
+    }
+
+    /// The list the cursors are placed for.
+    pub fn shown(&self) -> Option<ConfigListId> {
+        self.shown
+    }
+
     /// Applies one key to `list`.
     pub fn press(
         &mut self,
@@ -300,41 +390,64 @@ impl ConfigListCursors {
         values: &ConfigFieldValues,
         key: PageKey,
     ) -> ListOutcome {
-        let last = CHAT_ROWS.len() - 1;
+        self.follow(Some(list));
         match list {
-            ConfigListId::LogChat(window) => match key {
-                // Down at the last row stays there; Up at the first is
-                // assumed to clamp the same way.
-                PageKey::Up => self.log_row = self.log_row.saturating_sub(1),
-                PageKey::Down => self.log_row = (self.log_row + 1).min(last),
-                PageKey::Left | PageKey::Right => {
-                    return ListOutcome::Replace(MenuKind::ConfigList(ConfigListId::LogChat(
-                        window.other(),
-                    )));
+            ConfigListId::Log(window, group) => {
+                let rows = group.rows();
+                let last = rows.len() - 1;
+                self.log_row = self.log_row.min(last);
+                match key {
+                    PageKey::Up => self.log_row = self.log_row.saturating_sub(1),
+                    PageKey::Down => self.log_row = (self.log_row + 1).min(last),
+                    PageKey::Left | PageKey::Right => {
+                        return ListOutcome::Replace(MenuKind::ConfigList(ConfigListId::Log(
+                            window.other(),
+                            group,
+                        )));
+                    }
+                    PageKey::Confirm => {
+                        let key = rows[self.log_row].log[window.index()];
+                        let value = u16::from(values.get(key) == 0);
+                        return ListOutcome::Edits(vec![ConfigFieldEdited { key, value }]);
+                    }
+                    PageKey::Cancel => return ListOutcome::Close,
                 }
-                // Enter flips the row. Unobserved: the trial changed no row.
-                PageKey::Confirm => {
-                    let key = CHAT_ROWS[self.log_row.min(last)].log[window.index()];
-                    let value = u16::from(values.get(key) == 0);
-                    return ListOutcome::Edits(vec![ConfigFieldEdited { key, value }]);
+                ListOutcome::Stay
+            }
+            ConfigListId::FontColors(group) => {
+                let outcome = self
+                    .colors
+                    .press(group.rows(), self.editor_focus, values, key);
+                if let Some(editor) = self.colors.editor {
+                    self.editor_focus = editor.focus;
                 }
-                PageKey::Cancel => return ListOutcome::Close,
+                outcome
+            }
+            ConfigListId::Reset(target) => match key {
+                PageKey::Up | PageKey::Down => {
+                    self.reset_yes = !self.reset_yes;
+                    ListOutcome::Stay
+                }
+                PageKey::Left | PageKey::Right => ListOutcome::Stay,
+                PageKey::Confirm if self.reset_yes => {
+                    ListOutcome::EditsThenClose(target.edits(values))
+                }
+                PageKey::Confirm | PageKey::Cancel => ListOutcome::Close,
             },
-            ConfigListId::FontColorsChat => return self.colors.press(values, key),
         }
-        ListOutcome::Stay
     }
 
     /// The help entry for the cursor in `list`.
     pub fn help(&self, list: ConfigListId) -> HelpEntry {
         match list {
-            ConfigListId::LogChat(_) => HelpEntry(907),
-            ConfigListId::FontColorsChat => match self.colors.editor.map(|e| e.focus) {
+            ConfigListId::Log(..) => HelpEntry(907),
+            ConfigListId::FontColors(_) => match self.colors.editor.map(|e| e.focus) {
                 None => HelpEntry(488),
                 Some(EditorFocus::Channel(_)) => HelpEntry(489),
                 Some(EditorFocus::Ok) => HelpEntry(490),
                 Some(EditorFocus::Cancel) => HelpEntry(491),
             },
+            ConfigListId::Reset(_) => HelpEntry(239),
         }
     }
 }
@@ -342,17 +455,24 @@ impl ConfigListCursors {
 impl ColorListCursor {
     /// The colour the sample line shows: the editor's working colour while
     /// it is open, else the stored one.
-    pub fn sample_rgb(&self, values: &ConfigFieldValues) -> [u16; 3] {
+    pub fn sample_rgb(&self, rows: &[LogRow], values: &ConfigFieldValues) -> [u16; 3] {
         match self.editor {
             Some(editor) => editor.working,
-            None => CHAT_ROWS[self.row.min(CHAT_ROWS.len() - 1)]
+            None => rows[self.row.min(rows.len() - 1)]
                 .color
                 .map(|key| values.get(key)),
         }
     }
 
-    fn press(&mut self, values: &ConfigFieldValues, key: PageKey) -> ListOutcome {
-        let last = CHAT_ROWS.len() - 1;
+    fn press(
+        &mut self,
+        rows: &[LogRow],
+        editor_focus: EditorFocus,
+        values: &ConfigFieldValues,
+        key: PageKey,
+    ) -> ListOutcome {
+        let last = rows.len() - 1;
+        self.row = self.row.min(last);
         let Some(mut editor) = self.editor else {
             match key {
                 PageKey::Up => self.row = self.row.saturating_sub(1),
@@ -360,11 +480,9 @@ impl ColorListCursor {
                 PageKey::Left | PageKey::Right => {}
                 PageKey::Confirm => {
                     self.editor = Some(ColorEditor {
-                        focus: EditorFocus::Channel(0),
+                        focus: editor_focus,
                         grabbed: false,
-                        working: CHAT_ROWS[self.row.min(last)]
-                            .color
-                            .map(|key| values.get(key)),
+                        working: rows[self.row].color.map(|key| values.get(key)),
                     });
                 }
                 PageKey::Cancel => return ListOutcome::Close,
@@ -381,8 +499,8 @@ impl ColorListCursor {
             EditorOutcome::Discard => None,
             EditorOutcome::Apply => {
                 self.editor = None;
-                let keys = CHAT_ROWS[self.row.min(last)].color;
-                let edits = keys
+                let edits = rows[self.row]
+                    .color
                     .into_iter()
                     .zip(editor.working)
                     .filter(|(key, value)| values.get(*key) != *value)
@@ -402,10 +520,12 @@ enum EditorOutcome {
 }
 
 impl ColorEditor {
-    /// Observed: Down cycles R, G, B and back to R; Right from a slider goes
-    /// to OK, Right again to Cancel, Left back to OK; Up on OK stays; Enter
-    /// on Cancel closes with no change. Left from OK, the grab and Escape
-    /// are unobserved; Left returns to the first slider and Escape cancels.
+    /// Observed: Up and Down cycle R, G and B with wrap and do nothing on OK
+    /// or Cancel. Left and Right walk the ring bars, OK, Cancel with wrap,
+    /// and enter the bars on G. Enter grabs a bar; Left and Right then step
+    /// its level and clamp. Escape releases a grab and keeps the level; with
+    /// no grab it closes the editor and discards the edit. Enter on a
+    /// grabbed bar is unobserved and releases it too.
     fn press(&mut self, key: PageKey) -> EditorOutcome {
         if self.grabbed {
             let EditorFocus::Channel(channel) = self.focus else {
@@ -421,24 +541,25 @@ impl ColorEditor {
             }
             return EditorOutcome::Stay;
         }
-        match (self.focus, key) {
+        self.focus = match (self.focus, key) {
             (_, PageKey::Cancel) | (EditorFocus::Cancel, PageKey::Confirm) => {
                 return EditorOutcome::Discard;
             }
             (EditorFocus::Ok, PageKey::Confirm) => return EditorOutcome::Apply,
-            (EditorFocus::Channel(_), PageKey::Confirm) => self.grabbed = true,
-            (EditorFocus::Channel(c), PageKey::Down) => {
-                self.focus = EditorFocus::Channel((c + 1) % 3)
+            (EditorFocus::Channel(_), PageKey::Confirm) => {
+                self.grabbed = true;
+                self.focus
             }
-            (EditorFocus::Channel(c), PageKey::Up) => {
-                self.focus = EditorFocus::Channel((c + 2) % 3)
-            }
-            (EditorFocus::Channel(_), PageKey::Right) => self.focus = EditorFocus::Ok,
-            (EditorFocus::Ok, PageKey::Right) => self.focus = EditorFocus::Cancel,
-            (EditorFocus::Ok, PageKey::Left) => self.focus = EditorFocus::Channel(0),
-            (EditorFocus::Cancel, PageKey::Left) => self.focus = EditorFocus::Ok,
-            _ => {}
-        }
+            (EditorFocus::Channel(c), PageKey::Down) => EditorFocus::Channel((c + 1) % 3),
+            (EditorFocus::Channel(c), PageKey::Up) => EditorFocus::Channel((c + 2) % 3),
+            (EditorFocus::Channel(_), PageKey::Right) => EditorFocus::Ok,
+            (EditorFocus::Channel(_), PageKey::Left) => EditorFocus::Cancel,
+            (EditorFocus::Ok, PageKey::Right) => EditorFocus::Cancel,
+            (EditorFocus::Ok, PageKey::Left) => ENTRY_CHANNEL,
+            (EditorFocus::Cancel, PageKey::Left) => EditorFocus::Ok,
+            (EditorFocus::Cancel, PageKey::Right) => ENTRY_CHANNEL,
+            (focus @ (EditorFocus::Ok | EditorFocus::Cancel), PageKey::Up | PageKey::Down) => focus,
+        };
         EditorOutcome::Stay
     }
 }
@@ -464,8 +585,14 @@ const fn choice(options: &'static [ChoiceOption], initial: u16) -> ConfigControl
     }
 }
 
-const fn slider(max: u16, initial: u16, help: u16, value_text: bool) -> ConfigControl {
+const fn slider(
+    (min, max): (u16, u16),
+    initial: u16,
+    help: u16,
+    value_text: bool,
+) -> ConfigControl {
     ConfigControl::Slider(SliderSpec {
+        min,
         max,
         initial,
         help: HelpEntry(help),
@@ -492,7 +619,7 @@ const fn field(
 /// The list rows' fields, for key lookup and stored-value admission. No
 /// page draws them.
 pub fn list_fields() -> impl Iterator<Item = &'static ConfigField> {
-    chat_rows::LIST_FIELDS.iter()
+    rows::list_fields()
 }
 
 #[cfg(test)]

@@ -29,6 +29,7 @@ pub(super) const fn choice(options: &'static [ChoiceOption], initial: u16) -> Co
 /// A slider with Min and Max marks.
 pub(super) const fn slider(help: u16, initial: u16) -> ConfigControl {
     ConfigControl::Slider(SliderSpec {
+        min: 0,
         max: LEVELS,
         initial,
         help: HelpEntry(help),

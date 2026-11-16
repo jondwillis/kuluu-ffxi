@@ -1,5 +1,6 @@
-use super::presenter::{rgb, LogChipText};
+use super::presenter::{rgb, LogChipText, LogLabelText, ResetBox, ResetOption};
 use super::*;
+use crate::hud::menu_cell_art::MenuCellCursor;
 use crate::input_mode::MenuStack;
 
 fn press(
@@ -14,7 +15,7 @@ fn press(
 }
 
 #[test]
-fn categories_open_their_submenus_and_rows_open_pages_lists_or_nothing() {
+fn categories_open_their_submenus_and_rows_open_pages_or_lists() {
     let submenu = |id| Some(MenuKind::ConfigSubmenu(id));
     assert_eq!(
         row_opens(MenuKind::ConfigCategories, "Windows"),
@@ -50,19 +51,50 @@ fn categories_open_their_submenus_and_rows_open_pages_lists_or_nothing() {
             MenuKind::ConfigSubmenu(ConfigSubmenuId::LogWindow(LogWindow::Two)),
             "Chat"
         ),
-        Some(MenuKind::ConfigList(ConfigListId::LogChat(LogWindow::Two)))
+        Some(MenuKind::ConfigList(ConfigListId::Log(
+            LogWindow::Two,
+            RowGroup::Chat
+        )))
     );
     assert_eq!(
-        row_opens(MenuKind::ConfigSubmenu(ConfigSubmenuId::FontColors), "Chat"),
-        Some(MenuKind::ConfigList(ConfigListId::FontColorsChat))
+        row_opens(
+            MenuKind::ConfigSubmenu(ConfigSubmenuId::LogWindow(LogWindow::One)),
+            "System"
+        ),
+        Some(MenuKind::ConfigList(ConfigListId::Log(
+            LogWindow::One,
+            RowGroup::System
+        )))
+    );
+    assert_eq!(
+        row_opens(
+            MenuKind::ConfigSubmenu(ConfigSubmenuId::FontColors),
+            "For Others"
+        ),
+        Some(MenuKind::ConfigList(ConfigListId::FontColors(
+            RowGroup::ForOthers
+        )))
     );
     assert_eq!(
         row_opens(
             MenuKind::ConfigSubmenu(ConfigSubmenuId::FontColors),
             "Default"
         ),
-        None
+        Some(MenuKind::ConfigList(ConfigListId::Reset(
+            ResetTarget::FontColors
+        )))
     );
+    assert_eq!(
+        row_opens(MenuKind::ConfigSubmenu(ConfigSubmenuId::Log), "Default"),
+        Some(MenuKind::ConfigList(ConfigListId::Reset(ResetTarget::Log)))
+    );
+    for id in ConfigSubmenuId::FontColors
+        .rows()
+        .iter()
+        .chain(ConfigSubmenuId::Log.rows())
+    {
+        assert!(id.opens.is_some(), "{} opens a level", id.label);
+    }
     for id in [
         ConfigSubmenuId::Windows,
         ConfigSubmenuId::Log,
@@ -100,6 +132,23 @@ fn the_windows_pages_list_the_reference_fields() {
         "Window Settings (Window 1)"
     );
     assert_eq!(CHAT_TIMESTAMP.initial(), 2, "Timestamp opens on OFF");
+    let spec = |name: &'static str| {
+        let key = ConfigKey::new(name);
+        let field = ConfigPageId::WindowsOne
+            .page()
+            .fields()
+            .find(|field| field.key == key)
+            .unwrap();
+        match field.control {
+            ConfigControl::Slider(slider) => (slider.min, slider.max, slider.initial),
+            _ => panic!("{name} is a slider"),
+        }
+    };
+    assert_eq!(spec("log1_max_lines"), (4, 20, 10));
+    assert_eq!(spec("log1_min_lines"), (0, 20, 0));
+    assert_eq!(spec("log1_width"), (0, 10, 10), "11 levels, full at first");
+    assert_eq!(spec("log1_resize_time"), (0, 27, 2), "28 levels");
+    assert_eq!(ConfigKey::new("log1_max_lines").admit(2), Some(4));
     assert_eq!(ConfigKey::new("log1_max_lines").initial(), 10);
     assert_ne!(
         ConfigKey::new("log1_max_lines"),
@@ -108,35 +157,90 @@ fn the_windows_pages_list_the_reference_fields() {
 }
 
 #[test]
-fn the_log_lists_start_off_in_window_one_and_on_in_window_two() {
-    assert_eq!(CHAT_ROWS.len(), 13);
+fn the_line_sliders_push_each_other_and_do_not_pull_back() {
+    let (max, min) = (
+        ConfigKey::new("log2_max_lines"),
+        ConfigKey::new("log2_min_lines"),
+    );
+    let mut values = ConfigFieldValues::default();
+    assert_eq!(line_limit_follow(min, &values), None);
+    values.set(min, 15);
+    assert_eq!(
+        line_limit_follow(min, &values),
+        Some(ConfigFieldEdited {
+            key: max,
+            value: 15
+        }),
+        "Minimum above Maximum raises Maximum"
+    );
+    values.set(max, 15);
+    values.set(min, 0);
+    assert_eq!(line_limit_follow(min, &values), None, "Maximum stays up");
+    values.set(min, 12);
+    values.set(max, 4);
+    assert_eq!(
+        line_limit_follow(max, &values),
+        Some(ConfigFieldEdited { key: min, value: 4 }),
+        "Maximum below Minimum lowers Minimum"
+    );
+    assert_eq!(
+        line_limit_follow(ConfigKey::new("log1_max_lines"), &values),
+        None,
+        "the other window is untouched"
+    );
+}
+
+#[test]
+fn window_one_starts_with_the_message_groups_and_window_two_with_chat() {
+    let lens = RowGroup::ALL.map(|group| group.rows().len());
+    assert_eq!(lens, [13, 6, 6, 3]);
     let values = ConfigFieldValues::default();
-    for row in CHAT_ROWS {
-        assert_eq!(values.get(row.log[0]), 0);
-        assert_eq!(values.get(row.log[1]), 1);
-        assert!(ConfigKey::from_name(row.color[2].name()).is_some());
+    for group in RowGroup::ALL {
+        let chat = u16::from(group == RowGroup::Chat);
+        for row in group.rows() {
+            assert_eq!(values.get(row.log[0]), 1 - chat, "{}", row.label);
+            assert_eq!(values.get(row.log[1]), chat, "{}", row.label);
+            assert!(ConfigKey::from_name(row.color[2].name()).is_some());
+            assert_eq!(row.color.map(|key| values.get(key)), row.initial);
+        }
     }
-    assert_eq!(ConfigKey::new("font_color_yell_r").admit(300), Some(255));
+    assert_eq!(ConfigKey::new("font_color_yell_r").admit(300), Some(63));
+    let system: Vec<_> = RowGroup::System
+        .rows()
+        .iter()
+        .map(|r| r.log_label)
+        .collect();
+    assert_eq!(
+        system,
+        ["Battle Messages", "Calls for help", "Basic system messages"]
+    );
+    assert_eq!(RowGroup::System.rows()[0].label, "Standard battle messages");
 }
 
 #[test]
 fn left_and_right_switch_the_log_window_and_keep_the_row() {
     let values = ConfigFieldValues::default();
     let mut cursors = ConfigListCursors::default();
-    let list = ConfigListId::LogChat(LogWindow::One);
+    let list = ConfigListId::Log(LogWindow::One, RowGroup::Chat);
     press(&mut cursors, list, &values, &[PageKey::Down; 20]);
     assert_eq!(cursors.log_row, 12, "Down stops at Yell");
     assert_eq!(
         cursors.press(list, &values, PageKey::Right),
-        ListOutcome::Replace(MenuKind::ConfigList(ConfigListId::LogChat(LogWindow::Two)))
+        ListOutcome::Replace(MenuKind::ConfigList(ConfigListId::Log(
+            LogWindow::Two,
+            RowGroup::Chat
+        )))
     );
     assert_eq!(
         cursors.press(
-            ConfigListId::LogChat(LogWindow::Two),
+            ConfigListId::Log(LogWindow::Two, RowGroup::Chat),
             &values,
             PageKey::Left
         ),
-        ListOutcome::Replace(MenuKind::ConfigList(ConfigListId::LogChat(LogWindow::One)))
+        ListOutcome::Replace(MenuKind::ConfigList(ConfigListId::Log(
+            LogWindow::One,
+            RowGroup::Chat
+        )))
     );
     assert_eq!(cursors.log_row, 12);
     assert_eq!(
@@ -156,7 +260,7 @@ fn left_and_right_switch_the_log_window_and_keep_the_row() {
 #[test]
 fn the_rgb_editor_applies_on_ok_and_restores_on_cancel() {
     let values = ConfigFieldValues::default();
-    let list = ConfigListId::FontColorsChat;
+    let list = ConfigListId::FontColors(RowGroup::Chat);
     let mut cursors = ConfigListCursors::default();
     press(&mut cursors, list, &values, &[PageKey::Down; 12]);
     assert_eq!(
@@ -166,7 +270,8 @@ fn the_rgb_editor_applies_on_ok_and_restores_on_cancel() {
     );
     cursors.press(list, &values, PageKey::Confirm);
     let editor = cursors.colors.editor.expect("Enter opens the editor");
-    assert_eq!(editor.working, [255, 128, 128]);
+    assert_eq!(editor.working, [32, 16, 16]);
+    assert_eq!(editor.focus, EditorFocus::Channel(0));
     assert_eq!(cursors.help(list), HelpEntry(489));
     // Down cycles R, G, B, R.
     press(&mut cursors, list, &values, &[PageKey::Down; 3]);
@@ -192,10 +297,11 @@ fn the_rgb_editor_applies_on_ok_and_restores_on_cancel() {
         .colors
         .editor
         .expect("Escape releases the grab only");
-    assert_eq!(editor.working, [255, 125, 128]);
+    assert_eq!(editor.working, [32, 13, 16]);
+    let rows = RowGroup::Chat.rows();
     assert_eq!(
-        cursors.colors.sample_rgb(&values),
-        [255, 125, 128],
+        cursors.colors.sample_rgb(rows, &values),
+        [32, 13, 16],
         "the sample previews"
     );
     // Right to OK, Right to Cancel, Enter: nothing changes.
@@ -208,18 +314,20 @@ fn the_rgb_editor_applies_on_ok_and_restores_on_cancel() {
     assert_eq!(outcomes.last(), Some(&ListOutcome::Stay));
     assert_eq!(cursors.colors.editor, None);
     assert_eq!(
-        cursors.colors.sample_rgb(&values),
-        [255, 128, 128],
+        cursors.colors.sample_rgb(rows, &values),
+        [32, 16, 16],
         "Cancel restores"
     );
-    // Again, and OK applies the changed channel only.
+    // The next editor opens where the cursor was: on Cancel. Left to OK,
+    // Left to the G bar, one step up, then Right to OK applies that channel.
     let outcomes = press(
         &mut cursors,
         list,
         &values,
         &[
             PageKey::Confirm,
-            PageKey::Down,
+            PageKey::Left,
+            PageKey::Left,
             PageKey::Confirm,
             PageKey::Right,
             PageKey::Confirm,
@@ -231,7 +339,7 @@ fn the_rgb_editor_applies_on_ok_and_restores_on_cancel() {
         outcomes.last(),
         Some(&ListOutcome::Edits(vec![ConfigFieldEdited {
             key: ConfigKey::new("font_color_yell_g"),
-            value: 129
+            value: 17
         }]))
     );
     assert_eq!(cursors.colors.editor, None);
@@ -242,25 +350,169 @@ fn the_rgb_editor_applies_on_ok_and_restores_on_cancel() {
 }
 
 #[test]
-fn mapped_rows_start_from_the_chat_log_colours() {
+fn the_editor_ring_wraps_and_enters_the_bars_on_g() {
+    let values = ConfigFieldValues::default();
+    let list = ConfigListId::FontColors(RowGroup::ForSelf);
+    let mut cursors = ConfigListCursors::default();
+    let focus = |cursors: &ConfigListCursors| cursors.colors.editor.unwrap().focus;
+    // Open on R, Down twice to B.
+    press(
+        &mut cursors,
+        list,
+        &values,
+        &[PageKey::Confirm, PageKey::Down, PageKey::Down],
+    );
+    assert_eq!(focus(&cursors), EditorFocus::Channel(2));
+    cursors.press(list, &values, PageKey::Left);
+    assert_eq!(focus(&cursors), EditorFocus::Cancel, "Left wraps to Cancel");
+    cursors.press(list, &values, PageKey::Right);
+    assert_eq!(focus(&cursors), EditorFocus::Channel(1), "Cancel to G");
+    press(&mut cursors, list, &values, &[PageKey::Right, PageKey::Up]);
+    assert_eq!(focus(&cursors), EditorFocus::Ok, "Up on OK stays");
+    cursors.press(list, &values, PageKey::Left);
+    assert_eq!(focus(&cursors), EditorFocus::Channel(1), "OK to G");
+    // A grabbed bar clamps at both ends: 63 presses span it.
+    cursors.press(list, &values, PageKey::Confirm);
+    press(&mut cursors, list, &values, &[PageKey::Left; 70]);
+    assert_eq!(cursors.colors.editor.unwrap().working[1], 0);
+    press(&mut cursors, list, &values, &[PageKey::Right; 63]);
+    assert_eq!(cursors.colors.editor.unwrap().working[1], COLOR_LEVELS);
+    press(&mut cursors, list, &values, &[PageKey::Right; 5]);
+    assert_eq!(cursors.colors.editor.unwrap().working[1], COLOR_LEVELS);
+    // Escape releases the grab; a second Escape discards the edit.
+    press(&mut cursors, list, &values, &[PageKey::Cancel]);
+    assert!(cursors.colors.editor.is_some());
+    assert_eq!(
+        cursors.press(list, &values, PageKey::Cancel),
+        ListOutcome::Stay
+    );
+    assert_eq!(cursors.colors.editor, None);
+    assert_eq!(
+        cursors.colors.sample_rgb(RowGroup::ForSelf.rows(), &values),
+        RowGroup::ForSelf.rows()[0].initial
+    );
+}
+
+#[test]
+fn a_list_opens_on_its_first_row_and_clamps() {
+    let values = ConfigFieldValues::default();
+    let mut cursors = ConfigListCursors::default();
+    let system = ConfigListId::FontColors(RowGroup::System);
+    press(&mut cursors, system, &values, &[PageKey::Down; 9]);
+    assert_eq!(cursors.colors.row, 2, "Down stops at the last row");
+    cursors.follow(None);
+    let own = ConfigListId::FontColors(RowGroup::ForSelf);
+    cursors.follow(Some(own));
+    assert_eq!(cursors.colors.row, 0, "a reopened list forgets its row");
+    press(&mut cursors, own, &values, &[PageKey::Up]);
+    assert_eq!(cursors.colors.row, 0);
+    // The log row survives a window switch and no other change of list.
+    let log = |window| ConfigListId::Log(window, RowGroup::ForOthers);
+    press(
+        &mut cursors,
+        log(LogWindow::One),
+        &values,
+        &[PageKey::Down; 2],
+    );
+    cursors.follow(Some(log(LogWindow::Two)));
+    assert_eq!(cursors.log_row, 2);
+    cursors.follow(Some(ConfigListId::Log(LogWindow::Two, RowGroup::System)));
+    assert_eq!(cursors.log_row, 0);
+}
+
+#[test]
+fn a_default_row_asks_first_and_yes_restores_its_fields_only() {
+    let mut values = ConfigFieldValues::default();
+    let say_r = ConfigKey::new("font_color_say_r");
+    let self_g = ConfigKey::new("font_color_self_recover_g");
+    let say_log = ConfigKey::new("log_window1_say");
+    values.set(say_r, 0);
+    values.set(self_g, 1);
+    values.set(say_log, 1);
+    let colors = ConfigListId::Reset(ResetTarget::FontColors);
+    let mut cursors = ConfigListCursors::default();
+    cursors.follow(Some(colors));
+    assert!(!cursors.reset_yes, "the cursor starts on No");
+    assert_eq!(cursors.help(colors), HelpEntry(239));
+    assert_eq!(colors.title(), "Default");
+    assert_eq!(
+        cursors.press(colors, &values, PageKey::Confirm),
+        ListOutcome::Close,
+        "No changes nothing"
+    );
+    cursors.follow(None);
+    let outcomes = press(
+        &mut cursors,
+        colors,
+        &values,
+        &[PageKey::Up, PageKey::Confirm],
+    );
+    let ListOutcome::EditsThenClose(mut edits) = outcomes[1].clone() else {
+        panic!("Yes restores and closes: {outcomes:?}");
+    };
+    edits.sort_by_key(|edit| edit.key.name());
+    assert_eq!(
+        edits,
+        vec![
+            ConfigFieldEdited {
+                key: say_r,
+                value: say_r.initial()
+            },
+            ConfigFieldEdited {
+                key: self_g,
+                value: self_g.initial()
+            },
+        ]
+    );
+    let log = ConfigListId::Reset(ResetTarget::Log);
+    cursors.follow(None);
+    cursors.follow(Some(log));
+    assert!(!cursors.reset_yes, "each box starts on No again");
+    let outcomes = press(
+        &mut cursors,
+        log,
+        &values,
+        &[PageKey::Down, PageKey::Confirm],
+    );
+    assert_eq!(
+        outcomes[1],
+        ListOutcome::EditsThenClose(vec![ConfigFieldEdited {
+            key: say_log,
+            value: 0
+        }])
+    );
+    assert_eq!(
+        cursors.press(log, &values, PageKey::Cancel),
+        ListOutcome::Close
+    );
+}
+
+#[test]
+fn mapped_rows_start_near_the_chat_log_colours() {
     for row in CHAT_ROWS {
         let Some(channel) = row.channel else {
             continue;
         };
         let want = crate::hud::chat_panel::channel_color(channel).to_srgba();
-        let got = rgb(row.initial_rgb.map(u16::from)).to_srgba();
+        let got = rgb(row.initial).to_srgba();
         for (a, b) in [
             (want.red, got.red),
             (want.green, got.green),
             (want.blue, got.blue),
         ] {
             assert!(
-                (a - b).abs() <= 0.5 / 255.0 + 1e-6,
+                (a - b).abs() <= 4.0 / 255.0 + 1e-6,
                 "{}: {want:?} vs {got:?}",
                 row.label
             );
         }
     }
+    assert_eq!(
+        rgb([32, 40, 63]),
+        Color::srgb_u8(255, 255, 255),
+        "levels from half the bar draw at full brightness"
+    );
+    assert_eq!(rgb([0, 1, 31]), Color::srgb_u8(0, 8, 248));
 }
 
 fn app(list: ConfigListId) -> App {
@@ -281,7 +533,7 @@ fn app(list: ConfigListId) -> App {
 
 #[test]
 fn the_log_list_draws_each_window_state_and_publishes_its_help() {
-    let mut app = app(ConfigListId::LogChat(LogWindow::One));
+    let mut app = app(ConfigListId::Log(LogWindow::One, RowGroup::Chat));
     let mut chips = app.world_mut().query::<(&LogChipText, &Text)>();
     let states: Vec<_> = chips.iter(app.world()).map(|(_, t)| t.0.clone()).collect();
     assert_eq!(states.len(), 13);
@@ -292,7 +544,7 @@ fn the_log_list_draws_each_window_state_and_publishes_its_help() {
     );
     if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
         stack.current_mut().unwrap().kind =
-            MenuKind::ConfigList(ConfigListId::LogChat(LogWindow::Two));
+            MenuKind::ConfigList(ConfigListId::Log(LogWindow::Two, RowGroup::Chat));
     }
     app.update();
     let mut chips = app.world_mut().query::<(&LogChipText, &Text)>();
@@ -304,8 +556,59 @@ fn the_log_list_draws_each_window_state_and_publishes_its_help() {
 }
 
 #[test]
+fn a_short_log_group_draws_its_own_rows_and_hides_the_rest() {
+    let mut app = app(ConfigListId::Log(LogWindow::One, RowGroup::System));
+    let mut labels = app.world_mut().query::<(&LogLabelText, &Text)>();
+    let mut drawn: Vec<_> = labels
+        .iter(app.world())
+        .filter(|(_, text)| !text.0.is_empty())
+        .map(|(label, text)| (label.row, text.0.clone()))
+        .collect();
+    drawn.sort();
+    assert_eq!(
+        drawn,
+        [
+            (0, "Battle Messages".to_string()),
+            (1, "Calls for help".to_string()),
+            (2, "Basic system messages".to_string()),
+        ]
+    );
+    let mut chips = app.world_mut().query::<(&LogChipText, &Text)>();
+    let on = chips
+        .iter(app.world())
+        .filter(|(chip, text)| chip.row < 3 && text.0 == "ON")
+        .count();
+    assert_eq!(on, 3, "Window 1 shows the system rows");
+}
+
+#[test]
+fn the_reset_box_shows_only_for_a_default_row_with_the_cursor_on_no() {
+    let mut app = app(ConfigListId::Reset(ResetTarget::Log));
+    let mut boxes = app.world_mut().query_filtered::<&Node, With<ResetBox>>();
+    assert_eq!(boxes.single(app.world()).unwrap().display, Display::Flex);
+    let mut options = app.world_mut().query::<(&ResetOption, &MenuCellCursor)>();
+    for (option, cursor) in options.iter(app.world()) {
+        assert_eq!(
+            *cursor == MenuCellCursor::Side,
+            !option.yes,
+            "the pointer is on No"
+        );
+    }
+    assert_eq!(
+        app.world().resource::<ConfigSubmenuHelp>().0,
+        Some(("Default Log Settings".into(), "help 239".into()))
+    );
+    if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+        stack.pop();
+    }
+    app.update();
+    let mut boxes = app.world_mut().query_filtered::<&Node, With<ResetBox>>();
+    assert_eq!(boxes.single(app.world()).unwrap().display, Display::None);
+}
+
+#[test]
 fn a_submenu_publishes_its_title_and_row_help() {
-    let mut app = app(ConfigListId::FontColorsChat);
+    let mut app = app(ConfigListId::FontColors(RowGroup::Chat));
     if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
         stack.pop();
         stack.pop();

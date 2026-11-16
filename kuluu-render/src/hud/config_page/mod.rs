@@ -166,7 +166,7 @@ impl ConfigKey {
                 .iter()
                 .any(|option| option.value == value)
                 .then_some(value),
-            ConfigControl::Slider(slider) => Some(value.min(slider.max)),
+            ConfigControl::Slider(slider) => Some(value.clamp(slider.min, slider.max)),
             ConfigControl::Actions(_) => None,
         }
     }
@@ -304,6 +304,8 @@ impl ChoiceOption {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SliderSpec {
+    /// The lowest level. The fill still measures from zero.
+    pub min: u16,
     /// The highest level. One Left or Right press moves one level.
     pub max: u16,
     pub initial: u16,
@@ -417,9 +419,9 @@ impl PageCursor {
                 self.grabbed = false;
                 return PageOutcome::Stay;
             };
-            let level = values.get(field.key).min(slider.max);
+            let level = values.get(field.key).clamp(slider.min, slider.max);
             let next = match key {
-                PageKey::Left => level.saturating_sub(1),
+                PageKey::Left => level.saturating_sub(1).max(slider.min),
                 PageKey::Right => (level + 1).min(slider.max),
                 PageKey::Cancel | PageKey::Confirm => {
                     self.grabbed = false;

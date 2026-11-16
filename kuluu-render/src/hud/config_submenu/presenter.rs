@@ -3,16 +3,17 @@
 //!
 //! The list window stands in the left column under the help bar while the
 //! submenu stays at the right. The Log list is one frame: a title strip with
-//! the window name between two switch arrows, then one row per chat category
+//! the window name between two switch arrows, then one row per category
 //! with an ON or OFF chip. The Font Colors list is two frames: a sample line
 //! in the category's colour, which becomes the RGB editor on Enter, and the
-//! category rows with a scroll bar. Both are built once; cursor and values
-//! restyle the existing nodes.
+//! category rows, with a scroll bar when they do not all fit. The reset box
+//! of a Default row stands under the submenu. All are built once; cursor and
+//! values restyle the existing nodes.
 
 use bevy::prelude::*;
 
 use super::{
-    open_list, ColorListCursor, ConfigListCursors, ConfigListId, EditorFocus, CHAT_ROWS,
+    open_list, ColorListCursor, ConfigListCursors, ConfigListId, EditorFocus, LogRow, RowGroup,
     COLOR_LEVELS, COLOR_LIST_ROWS,
 };
 use crate::hud::chrome::menu_frame;
@@ -83,10 +84,15 @@ impl Plugin for ConfigSubmenuPresenterPlugin {
             .init_resource::<ConfigSubmenuHelp>()
             .init_resource::<ConfigPageText>()
             .init_resource::<crate::hud::menu::DynamicMenu>()
-            .add_systems(self.spawn_schedule, spawn_list_window)
+            .add_systems(self.spawn_schedule, (spawn_list_window, spawn_reset_box))
             .add_systems(
                 Update,
-                (style_list_window, publish_submenu_help)
+                (
+                    follow_open_list,
+                    style_list_window,
+                    style_reset_box,
+                    publish_submenu_help,
+                )
                     .chain()
                     .in_set(ConfigPagePresenterSet),
             );
@@ -104,6 +110,17 @@ struct LogPanel;
 
 #[derive(Component)]
 struct LogTitle;
+
+/// One Log row. Rows past the open group's last stay hidden.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+struct LogLine {
+    row: usize,
+}
+
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LogLabelText {
+    pub row: usize,
+}
 
 /// The ON or OFF chip of a Log row. The pointer hangs from it.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
@@ -137,7 +154,20 @@ pub struct ColorSlotText {
 }
 
 #[derive(Component)]
+struct ColorScrollTrack;
+
+#[derive(Component)]
 struct ColorScrollThumb;
+
+/// The Yes/No box of a Default row.
+#[derive(Component)]
+pub struct ResetBox;
+
+/// A row of the reset box.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ResetOption {
+    pub yes: bool,
+}
 
 /// A cursor stop of the RGB editor.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
@@ -236,14 +266,22 @@ fn spawn_log_panel(panel: &mut ChildSpawnerCommands) {
             ));
             spawn_arrow(strip);
         });
-    for (row, chat) in CHAT_ROWS.iter().enumerate() {
+    let most_rows = RowGroup::ALL
+        .into_iter()
+        .map(|group| group.rows().len())
+        .max()
+        .unwrap_or(0);
+    for row in 0..most_rows {
         panel
-            .spawn(Node {
-                align_items: AlignItems::Center,
-                column_gap: CHIP_GAP.val(),
-                padding: UiRect::left(LIST_INDENT.val()),
-                ..default()
-            })
+            .spawn((
+                LogLine { row },
+                Node {
+                    align_items: AlignItems::Center,
+                    column_gap: CHIP_GAP.val(),
+                    padding: UiRect::left(LIST_INDENT.val()),
+                    ..default()
+                },
+            ))
             .with_children(|line| {
                 line.spawn((
                     LogChip { row },
@@ -272,7 +310,7 @@ fn spawn_log_panel(panel: &mut ChildSpawnerCommands) {
                         bevy::picking::Pickable::IGNORE,
                     ));
                 });
-                line.spawn(label(chat.label, theme::TEXT));
+                line.spawn((LogLabelText { row }, label("", theme::TEXT)));
             });
     }
 }
@@ -333,6 +371,7 @@ fn spawn_color_panel(panel: &mut ChildSpawnerCommands) {
                     }
                 });
                 body.spawn((
+                    ColorScrollTrack,
                     Node {
                         width: SCROLL_WIDTH.val(),
                         margin: UiRect::horizontal(INDENT.val()),
@@ -448,17 +487,86 @@ fn set<T: PartialEq>(slot: &mut T, want: T) {
     }
 }
 
-/// Colour levels as 8-bit sRGB channels.
+/// Colour levels as 8-bit sRGB channels. The reference sample brightens
+/// about 8 of 255 for each level and is full from half the bar.
 pub fn rgb(levels: [u16; 3]) -> Color {
-    let [r, g, b] = levels.map(|level| u8::try_from(level.min(COLOR_LEVELS)).unwrap_or(u8::MAX));
+    let [r, g, b] = levels.map(|level| u8::try_from(level * 8).unwrap_or(u8::MAX));
     Color::srgb_u8(r, g, b)
 }
 
-/// The editor header: the sample cut short, as the reference shows
-/// "Player: Color of ..." for Say. The cut for other rows is unobserved.
+/// The sample characters the editor header keeps.
+const HEADER_CHARS: usize = 17;
+
+/// The editor header: the sample cut short with "...". The reference cuts
+/// by drawn width, mid-word: "Player: Color of ...", "Player starts cas...".
 fn editor_header(sample: &str) -> String {
-    let cut: String = sample.chars().take(17).collect();
-    format!("{} ...", cut.trim_end())
+    if sample.chars().count() <= HEADER_CHARS {
+        return sample.to_string();
+    }
+    let cut: String = sample.chars().take(HEADER_CHARS).collect();
+    format!("{cut}...")
+}
+
+fn spawn_reset_box(mut commands: Commands) {
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            ResetBox,
+            HudPlace::at(HudRegion::RightMenus).order(1),
+            GlobalZIndex(style::WINDOW_Z),
+            framed(),
+        ))
+        .with_children(|frame| {
+            for (yes, text) in [(true, "Yes"), (false, "No")] {
+                frame
+                    .spawn((
+                        ResetOption { yes },
+                        MenuCellCursor::Hidden,
+                        Node {
+                            padding: UiRect::horizontal(LIST_INDENT.val()),
+                            ..default()
+                        },
+                    ))
+                    .with_children(|cell| {
+                        menu_cell_art::spawn_pointer_anchor(cell);
+                        cell.spawn(label(text, theme::TEXT));
+                    });
+            }
+        });
+}
+
+/// Places the cursors when a list opens, before it is drawn.
+fn follow_open_list(mode: Res<InputMode>, mut cursors: ResMut<ConfigListCursors>) {
+    let list = open_list(&mode);
+    if cursors.shown() != list {
+        cursors.follow(list);
+    }
+}
+
+fn style_reset_box(
+    mode: Res<InputMode>,
+    cursors: Res<ConfigListCursors>,
+    mut boxes: Query<&mut Node, With<ResetBox>>,
+    mut options: Query<(&ResetOption, &mut MenuCellCursor)>,
+) {
+    let open = matches!(open_list(&mode), Some(ConfigListId::Reset(_)));
+    for mut node in &mut boxes {
+        set(
+            &mut node.display,
+            if open { Display::Flex } else { Display::None },
+        );
+    }
+    for (option, mut pointer) in &mut options {
+        let here = open && option.yes == cursors.reset_yes;
+        set(
+            &mut *pointer,
+            if here {
+                MenuCellCursor::Side
+            } else {
+                MenuCellCursor::Hidden
+            },
+        );
+    }
 }
 
 type ListNodes<'w, 's> = ParamSet<
@@ -471,6 +579,16 @@ type ListNodes<'w, 's> = ParamSet<
         Query<'static, 'static, &'static mut Node, With<ColorEditorGroup>>,
         Query<'static, 'static, (&'static EditorFill, &'static mut Node)>,
         Query<'static, 'static, &'static mut Node, With<ColorScrollThumb>>,
+        Query<
+            'static,
+            'static,
+            (
+                &'static mut Node,
+                Option<&'static LogLine>,
+                Option<&'static ColorSlot>,
+            ),
+            Or<(With<LogLine>, With<ColorSlot>, With<ColorScrollTrack>)>,
+        >,
     ),
 >;
 
@@ -482,6 +600,7 @@ type ListTexts<'w, 's> = ParamSet<
         Query<'static, 'static, (&'static LogChipText, &'static mut Text)>,
         Query<'static, 'static, (&'static mut Text, &'static mut TextColor), With<ColorSampleText>>,
         Query<'static, 'static, (&'static ColorSlotText, &'static mut Text)>,
+        Query<'static, 'static, (&'static LogLabelText, &'static mut Text)>,
     ),
 >;
 
@@ -512,22 +631,24 @@ fn style_list_window(
     mut cells: ListCells,
 ) {
     let list = open_list(&mode);
-    let shown = |on: bool| if on { Display::Flex } else { Display::None };
-    for mut node in &mut nodes.p0() {
-        set(&mut node.display, shown(list.is_some()));
-    }
     let log = match list {
-        Some(ConfigListId::LogChat(window)) => Some(window),
+        Some(ConfigListId::Log(window, group)) => Some((window, group.rows())),
         _ => None,
     };
-    let colors = (list == Some(ConfigListId::FontColorsChat)).then_some(cursors.colors);
+    let colors = match list {
+        Some(ConfigListId::FontColors(group)) => Some((cursors.colors, group.rows())),
+        _ => None,
+    };
+    for mut node in &mut nodes.p0() {
+        set(&mut node.display, shown(log.is_some() || colors.is_some()));
+    }
     for mut node in &mut nodes.p1() {
         set(&mut node.display, shown(log.is_some()));
     }
     for mut node in &mut nodes.p2() {
         set(&mut node.display, shown(colors.is_some()));
     }
-    let editor = colors.and_then(|c| c.editor);
+    let editor = colors.and_then(|(c, _)| c.editor);
     for mut node in &mut nodes.p3() {
         set(&mut node.display, shown(editor.is_some()));
     }
@@ -544,7 +665,7 @@ fn style_list_window(
         );
     }
     for (slot, mut pointer) in &mut cells.p1() {
-        let here = colors.is_some_and(|c| c.editor.is_none() && c.top + slot.slot == c.row);
+        let here = colors.is_some_and(|(c, _)| c.editor.is_none() && c.top + slot.slot == c.row);
         set(
             &mut *pointer,
             if here {
@@ -576,29 +697,49 @@ fn style_list_window(
             );
         }
     }
-    if let Some(window) = log {
+    if let Some((window, rows)) = log {
         for mut text in &mut texts.p0() {
             set(&mut text.0, format!("Log Settings ({})", window.label()));
         }
+        for (mut node, line, _) in &mut nodes.p6() {
+            if let Some(line) = line {
+                set(&mut node.display, shown(line.row < rows.len()));
+            }
+        }
         for (chip, mut text) in &mut texts.p1() {
-            let on = values.get(CHAT_ROWS[chip.row].log[window.index()]) != 0;
+            let on = rows
+                .get(chip.row)
+                .is_some_and(|row| values.get(row.log[window.index()]) != 0);
             set(&mut text.0, if on { "ON" } else { "OFF" }.to_string());
         }
+        for (line, mut text) in &mut texts.p4() {
+            let want = rows.get(line.row).map_or("", |row| row.log_label);
+            set(&mut text.0, want.to_string());
+        }
     }
-    let Some(colors) = colors else {
+    let Some((colors, rows)) = colors else {
         return;
     };
-    style_color_list(&colors, &values, &mut texts, &mut nodes);
+    style_color_list(&colors, rows, &values, &mut texts, &mut nodes);
+}
+
+fn shown(on: bool) -> Display {
+    if on {
+        Display::Flex
+    } else {
+        Display::None
+    }
 }
 
 fn style_color_list(
     colors: &ColorListCursor,
+    list: &[LogRow],
     values: &ConfigFieldValues,
     texts: &mut ListTexts,
     nodes: &mut ListNodes,
 ) {
-    let row = &CHAT_ROWS[colors.row.min(CHAT_ROWS.len() - 1)];
-    let levels = colors.sample_rgb(values);
+    let row = &list[colors.row.min(list.len() - 1)];
+    let levels = colors.sample_rgb(list, values);
     for (mut text, mut color) in &mut texts.p2() {
         let want = match colors.editor {
             Some(_) => editor_header(row.sample),
@@ -608,10 +749,17 @@ fn style_color_list(
         set(&mut color.0, rgb(levels));
     }
     for (slot, mut text) in &mut texts.p3() {
-        let want = CHAT_ROWS
-            .get(colors.top + slot.slot)
-            .map_or("", |row| row.label);
+        let want = list.get(colors.top + slot.slot).map_or("", |row| row.label);
         set(&mut text.0, want.to_string());
+    }
+    // The scroll bar shows only when rows are cut off.
+    for (mut node, line, slot) in &mut nodes.p6() {
+        let on = match (line, slot) {
+            (Some(_), _) => continue,
+            (None, Some(slot)) => colors.top + slot.slot < list.len(),
+            (None, None) => list.len() > COLOR_LIST_ROWS,
+        };
+        set(&mut node.display, shown(on));
     }
     for (fill, mut node) in &mut nodes.p4() {
         let level = levels[fill.channel].min(COLOR_LEVELS);
@@ -620,7 +768,7 @@ fn style_color_list(
             Val::Percent(f32::from(level) * 100.0 / f32::from(COLOR_LEVELS)),
         );
     }
-    let rows = CHAT_ROWS.len() as f32;
+    let rows = list.len() as f32;
     for mut node in &mut nodes.p5() {
         set(
             &mut node.top,

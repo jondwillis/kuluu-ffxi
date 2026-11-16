@@ -32,7 +32,7 @@ use kuluu_render::hud::config_page::{
     open_page, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageCursors,
     ConfigPagePresenterPlugin, ConfigPagePresenterSet, ListPageCursors, PageKey, PageOutcome,
 };
-use kuluu_render::hud::config_submenu::CHAT_TIMESTAMP;
+use kuluu_render::hud::config_submenu::{line_limit_follow, CHAT_TIMESTAMP};
 use kuluu_render::hud::item_detail::{ItemAutoSort, ItemSortType};
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::snapshot::SceneState;
@@ -157,6 +157,10 @@ impl PageInput<'_> {
                 // Later keys this frame see the new level.
                 self.values.set(edit.key, edit.value);
                 edits.write(edit);
+                if let Some(pushed) = line_limit_follow(edit.key, &self.values) {
+                    self.values.set(pushed.key, pushed.value);
+                    edits.write(pushed);
+                }
             }
             PageOutcome::Close => {
                 if let InputMode::Menu(stack) = &mut *self.mode {

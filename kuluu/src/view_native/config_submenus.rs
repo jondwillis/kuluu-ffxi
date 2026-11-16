@@ -10,7 +10,7 @@
 //! | Rows | Owner |
 //! | --- | --- |
 //! | Log Window 1 and 2 switches | [`ConfigStore`](crate::config_store::ConfigStore) only; the chat log does not filter by window yet |
-//! | Font Colors levels | `ConfigStore`, applied to [`ChatPalette`] for the channels Kuluu has |
+//! | Font Colors levels | `ConfigStore`, applied to [`ChatPalette`] for the chat channels Kuluu has; the For Self, For Others and System colours are stored only |
 //! | Windows > Timestamp | `SceneState::chat_timestamp`, shared with `/timestamp` |
 //!
 //! Omitting this plugin leaves the Windows, Log and Font Colors rows inert.
@@ -22,7 +22,7 @@ use kuluu_render::hud::config_page::{
     ConfigFieldEdited, ConfigFieldValues, ConfigPagePresenterSet,
 };
 use kuluu_render::hud::config_submenu::{
-    level_color, open_list, ConfigListCursors, ConfigSubmenuPresenterPlugin, ListOutcome, CHAT_ROWS,
+    all_rows, level_color, open_list, ConfigListCursors, ConfigSubmenuPresenterPlugin, ListOutcome,
 };
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::snapshot::ChatTimestamp;
@@ -97,26 +97,29 @@ fn config_list_input_system(
         let Some(page_key) = page_key(&bindings, &key) else {
             continue;
         };
-        match cursors.press(list, &values, page_key) {
-            ListOutcome::Stay => {}
-            ListOutcome::Edits(list_edits) => {
-                for edit in list_edits {
-                    // Later keys this frame see the new value.
-                    values.set(edit.key, edit.value);
-                    edits.write(edit);
-                }
-            }
+        let outcome = cursors.press(list, &values, page_key);
+        let (list_edits, close) = match outcome {
+            ListOutcome::Stay => continue,
+            ListOutcome::Edits(list_edits) => (list_edits, false),
+            ListOutcome::EditsThenClose(list_edits) => (list_edits, true),
+            ListOutcome::Close => (Vec::new(), true),
             ListOutcome::Replace(kind) => {
                 if let InputMode::Menu(stack) = &mut *mode {
                     if let Some(level) = stack.current_mut() {
                         level.kind = kind;
                     }
                 }
+                continue;
             }
-            ListOutcome::Close => {
-                if let InputMode::Menu(stack) = &mut *mode {
-                    stack.pop();
-                }
+        };
+        for edit in list_edits {
+            // Later keys this frame see the new value.
+            values.set(edit.key, edit.value);
+            edits.write(edit);
+        }
+        if close {
+            if let InputMode::Menu(stack) = &mut *mode {
+                stack.pop();
             }
         }
     }
@@ -129,12 +132,11 @@ fn sync_chat_palette(values: Res<ConfigFieldValues>, mut palette: ResMut<ChatPal
         return;
     }
     let want = ChatPalette(
-        CHAT_ROWS
-            .iter()
+        all_rows()
             .filter_map(|row| {
                 let channel = row.channel?;
                 let levels = row.color.map(|key| values.get(key));
-                (levels != row.initial_rgb.map(u16::from)).then(|| (channel, level_color(levels)))
+                (levels != row.initial).then(|| (channel, level_color(levels)))
             })
             .collect(),
     );

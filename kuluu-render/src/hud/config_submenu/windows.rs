@@ -1,13 +1,17 @@
 //! The Windows pages: Shared, Window 1 and Window 2.
 //!
 //! The chat log does not read these fields yet except Timestamp, which the
-//! host binds to the `/timestamp` state. Slider ranges are estimates:
-//! Maximum lines showed "10" at about half fill and stepped one line per
-//! press; the Window Width and Resize Time scales are unobserved.
+//! host binds to the `/timestamp` state.
+//!
+//! Observed slider scales: Maximum lines 4 to 20 and Minimum lines 0 to 20,
+//! one line for each press, with the number shown; Window Width 11 levels,
+//! full at first; Resize Time 28 levels, at level 2 at first. The two line
+//! sliders push each other: see [`line_limit_follow`].
 
 use super::{choice, field, option, slider};
 use crate::hud::config_page::{
-    ChoiceOption, ConfigControl, ConfigKey, ConfigPage, ConfigSection, LabelPlacement, PillSize,
+    ChoiceOption, ConfigControl, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPage,
+    ConfigSection, LabelPlacement, PillSize,
 };
 
 /// The Shared page's Timestamp field. Values are option positions:
@@ -37,10 +41,45 @@ const WINDOW_TYPE: &[ChoiceOption] = &[
 const WINDOW_EFFECT: &[ChoiceOption] = &[option("ON", 1, 710), option("OFF", 0, 711)];
 const REACTIVE: &[ChoiceOption] = &[option("ON", 1, 184), option("OFF", 0, 185)];
 
-/// The most log lines the line sliders reach. Unobserved; 20 puts the
-/// observed 10 at half fill.
-const LINE_LEVELS: u16 = 20;
-const LEVELS: u16 = 100;
+const MAX_LINES: (u16, u16) = (4, 20);
+const MIN_LINES: (u16, u16) = (0, 20);
+const WIDTH_LEVELS: u16 = 10;
+const RESIZE_LEVELS: u16 = 27;
+
+/// The edit that keeps a window's line limits in order after `edited`
+/// changed. Raising Minimum above Maximum raises Maximum to it; lowering
+/// Maximum below Minimum lowers Minimum to it. The pushed slider does not
+/// return when the other moves back.
+pub fn line_limit_follow(
+    edited: ConfigKey,
+    values: &ConfigFieldValues,
+) -> Option<ConfigFieldEdited> {
+    [
+        ("log1_max_lines", "log1_min_lines"),
+        ("log2_max_lines", "log2_min_lines"),
+    ]
+    .into_iter()
+    .find_map(|(max, min)| {
+        let (max, min) = (ConfigKey::new(max), ConfigKey::new(min));
+        let (most, least) = (values.get(max), values.get(min));
+        if most >= least {
+            return None;
+        }
+        if edited == min {
+            Some(ConfigFieldEdited {
+                key: max,
+                value: least,
+            })
+        } else if edited == max {
+            Some(ConfigFieldEdited {
+                key: min,
+                value: most,
+            })
+        } else {
+            None
+        }
+    })
+}
 
 pub static WINDOWS_SHARED: ConfigPage = ConfigPage {
     category: "Windows",
@@ -107,25 +146,25 @@ macro_rules! window_page {
                         concat!($prefix, "_max_lines"),
                         "Maximum lines displayed",
                         LabelPlacement::OwnLine,
-                        slider(LINE_LEVELS, 10, 683, true),
+                        slider(MAX_LINES, 10, 683, true),
                     ),
                     field(
                         concat!($prefix, "_min_lines"),
                         "Minimum lines displayed",
                         LabelPlacement::OwnLine,
-                        slider(LINE_LEVELS, 0, 684, true),
+                        slider(MIN_LINES, 0, 684, true),
                     ),
                     field(
                         concat!($prefix, "_width"),
                         "Window Width",
                         LabelPlacement::OwnLine,
-                        slider(LEVELS, LEVELS, 685, false),
+                        slider((0, WIDTH_LEVELS), WIDTH_LEVELS, 685, false),
                     ),
                     field(
                         concat!($prefix, "_resize_time"),
                         "Resize Time",
                         LabelPlacement::OwnLine,
-                        slider(LEVELS, 6, 197, false),
+                        slider((0, RESIZE_LEVELS), 2, 197, false),
                     ),
                 ],
             }],

@@ -6,6 +6,7 @@ const fn volume(key: ConfigKey, label: &'static str, help: u16) -> ConfigField {
         label,
         placement: LabelPlacement::OwnLine,
         control: ConfigControl::Slider(SliderSpec {
+            min: 0,
             max: LEVELS,
             initial: LEVELS,
             help: HelpEntry(help),
@@ -23,6 +24,7 @@ const fn gamma(key: ConfigKey, label: &'static str, tint: LabelTint, help: u16) 
         label,
         placement: LabelPlacement::AtControl,
         control: ConfigControl::Slider(SliderSpec {
+            min: 0,
             max: LEVELS,
             initial: LEVELS / 2,
             help: HelpEntry(help),

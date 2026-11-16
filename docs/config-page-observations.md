@@ -13,6 +13,7 @@ Observable specification for the original Config pages that Kuluu draws through
 | Gameplay consumers | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-15 |
 | Misc. to Misc. 4 | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-15 |
 | Mouse/Cam., Global | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Surveyref, West Ronfaure, 2026-11-15 |
+| Font Colors groups, colour editor, Default rows, Log lists, Windows slider scales | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-16 |
 | Field enumeration | feca21f0 | 30261006_0 | baseline | `docs/feature-census-october-config-controls.json` |
 
 Help text comes from the install's menu help table, `ffxi_dat::menu_text`
@@ -228,6 +229,16 @@ Maximum lines displayed (683; value text "10", about half fill), Minimum
 lines displayed (684; "0", empty), Window Width (685; full, no value text),
 Resize Time (197; about 6 % fill, no value text).
 
+Slider scales, one level for each press:
+
+- Maximum lines: 4 to 20. The fill is the value over 20.
+- Minimum lines: 0 to 20.
+- Raising Minimum above Maximum raises Maximum with it. Lowering Maximum
+  below Minimum lowers Minimum with it. The pushed slider does not return
+  when the other moves back.
+- Window Width: 11 levels, full at first.
+- Resize Time: 28 levels, at level 2 at first.
+
 ### Log Chat list
 
 Title strip "Log Settings (Window 2)" with a red arrow at each end. Left and
@@ -239,6 +250,24 @@ Assistance in English ("Assist E"), Unity group ("Unity"), Emotes, Messages
 ("Message"), NPC conversations, Wide area ("Shout"), Extremely wide area
 ("Yell"). Help 907 on every row. Down at the last row stays. The trial
 character showed every Window 1 row OFF and every Window 2 row ON.
+
+### Log For Self, For Others and System lists
+
+The same list shape. Enter flips the row's chip between OFF and ON at once;
+the two windows are independent. For Self and For Others list the six rows
+of the Font Colors groups below. System lists Battle Messages, Calls for
+help and Basic system messages. Window 1 starts with these three groups ON
+and Window 2 with them OFF.
+
+### Default rows
+
+Enter on Font Colors > Default or Log > Default opens a Yes/No box under the
+submenu. The cursor starts on No each time. The help line is 239 for both.
+The help title is "Default" for Font Colors; for Log the title cell shows
+"Default Log S..." (cut). No and Escape return to the Default row with no
+change. Yes returns there too and prints nothing. Font Colors Yes restores
+every colour. Log Yes restores the list switches of both windows and leaves
+Multi-window as it is.
 
 ### Font Colors Chat list
 
@@ -252,6 +281,51 @@ Cancel. Down cycles R, G, B and back to R. Right from a bar goes to OK, Right
 again to Cancel, Left back to OK. Up on OK stays. Enter on Cancel closes the
 editor with no change. Escape from the list returns to the submenu.
 
+### Font Colors For Self, For Others and System lists
+
+The same page shape with no scroll bar. Each list opens with the cursor on
+its first row, also after a visit to another page. Up and Down clamp.
+
+| Group | Row | Sample |
+| --- | --- | --- |
+| For Self | HP/MP you recover | Player recovers 10 HP. |
+| For Self | HP/MP you lose | Enemy hits Player for 1 point of damage. |
+| For Self | Beneficial effects you are granted | Player gains beneficial effect. |
+| For Self | Detrimental effects you receive | Player receives detrimental effect. |
+| For Self | Effects you resist | No effect on Player. |
+| For Self | Actions you evade | Enemy misses Player. |
+| For Others | HP/MP others recover | Ally recovers 10 HP. |
+| For Others | HP/MP others lose | Enemy hits Ally for 10 points of damage. |
+| For Others | Beneficial effects others are granted | Ally gains beneficial effect. |
+| For Others | Detrimental effects others receive | Ally receives detrimental effect. |
+| For Others | Effects others resist | No effect on Enemy. |
+| For Others | Actions others evade | Enemy misses Ally. |
+| System | Standard battle messages | Player starts casting Spell. |
+| System | Calls for help | Player calls for help! |
+| System | Basic system messages | Player's craft skill rises 0.1 points! |
+
+Initial colours were read from the editor's bar lengths only: white for most
+rows, pale cyan for recovery, pink for loss, pale yellow for resists and the
+System rows, pink-violet for Calls for help.
+
+### Colour editor
+
+- A bar has 64 levels: 63 presses take it from empty to full. It clamps.
+- The sample brightens about 8 of 255 for each level and is at full
+  brightness from about half the bar.
+- Left and Right walk the ring bars, OK, Cancel and wrap both ways. They
+  enter the bars on G from OK and from Cancel.
+- Up and Down cycle R, G and B with wrap. On OK and Cancel they do nothing.
+- Enter grabs a bar: the pointer hides and Left and Right step the level.
+  A held key repeats about 15 times a second after about 0.3 s.
+- Escape on a grabbed bar releases it and keeps the level. Escape with no
+  grab closes the editor and discards the edit.
+- OK stores the colour; the list sample shows it.
+- The next editor opens with the cursor where it was last, for any row of
+  any group.
+- The header sample is cut by drawn width with "...", for example
+  "Player starts cas...".
+
 ## Not observed
 
 - Mouse drag and click on pills and sliders.
@@ -264,7 +338,6 @@ editor with no change. Escape from the list returns to the submenu.
   Timer Display and `/statustimers`, share one state.
 - The Background Aspect Ratio value text at other levels.
 - Enter on the greyed Software Keyboard Compact option.
-- Submenu categories: For Self, For Others and System pages; both Default
-  rows; Enter on a Log list row; the RGB slider grab, its range and step;
-  Left from OK; Escape inside the editor; the Window Width and Resize Time
-  scales; the Maximum lines range.
+- Submenu categories: Enter on a grabbed colour bar; the stored colour
+  levels behind the bar lengths; the Log list cursor on reopen; the full
+  wording of the Log reset title.
