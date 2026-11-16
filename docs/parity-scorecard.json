@@ -7165,9 +7165,9 @@
    "scenario": "Home Point: teleport menus and map preview",
    "status": "different",
    "bead": "kuluu-next-zdd.68",
-   "evidence": "Reference trial ref-sh19 (pin 4cb22de, game 30261102_0, baseline; artifacts/parity-survey-20261111/sheets hr4_6, hr7_10, hs1_7); Kuluu artifacts/zdd45-kuluu (build sha256 8e86e223f270137d, main 8d9b5718, baseline menu profile, Surveynat, Southern San d'Oria, 2026-11-16) r_sheet.png, u_sheet.png, u5_point_row.png",
+   "evidence": "Reference trial ref-sh19 (sheets hr4_6, hs1_7) and artifacts/nameplate-size-20261110/reference-v103-hp1/h18.png (pin 4cb22de / feca21f0, baseline); Kuluu artifacts/zdd68-kuluu/p1_preview.png (main with the marker commit, baseline menu profile, Surveynat, Home Point #2, 2026-11-16)",
    "reason_class": "needs-fix",
-   "reason": "Now equal: zone rows carry their names, the crystal in use is not listed, the row carries its tag, the map preview shows only on home point rows and the menu keeps the keys, the 'Teleport?' prompt and the fee line appear. Still different: the title lacks the space before '(zone)', and the preview has a plain marker and no fade (Bead kuluu-next-zdd.68).",
+   "reason": "Now equal: zone rows, the title 'Teleport where? (Southern San d'Oria)', the row 'Home Point #1 (E).', the crystal in use not listed, the map framing with the area name in the top bar, the crystal marker with its bold oblique name, the menu keeping the keys. Still different: no fade in or out, an arrow glyph near Eastgate that the reference does not draw, and no green player dots (Bead kuluu-next-zdd.68).",
    "identity": "november"
   },
   {
