@@ -33,6 +33,7 @@ pub mod entity_hover_card;
 pub mod equipment_screen;
 mod gil_panel;
 pub mod help_desk;
+pub mod linkshell;
 pub mod item_dat_root;
 pub mod item_detail;
 pub mod item_grid;
