@@ -131,6 +131,45 @@ fn wire_to_client_box(
 
 const RECIPIENT_NAME_MAX: usize = 15;
 
+/// The system line for a staged item taken back out; `slot` is 0-based.
+fn take_out_line(log_name: &str, slot: usize) -> String {
+    format!("You take the {log_name} out of delivery slot {}.", slot + 1)
+}
+
+/// Keys for the quantity/gil spinner: Enter places the staged amount, Escape
+/// returns to the grid slot the item list was entered from.
+fn handle_spinner_key(
+    key: &Key,
+    bindings: &Bindings,
+    screen: &mut kuluu_render::hud::delivery::DeliveryScreenState,
+    send: &dyn Fn(kuluu_session::state::DeliveryBoxOp),
+) {
+    use kuluu_render::hud::delivery::DeliveryFocus;
+    if bindings.matches_logical(Action::NavConfirm, key) {
+        let binding = screen.selector.take().expect("selector present");
+        let qty = binding.spinner.confirm();
+        let inv_slot = binding.target.inventory_slot();
+        let out_slot = binding.target.out_slot();
+        screen.leave_item_list();
+        screen.focus = DeliveryFocus::Slot(out_slot as usize);
+        if qty > 0 {
+            send(kuluu_session::state::DeliveryBoxOp::Set {
+                slot: out_slot,
+                inventory_slot: inv_slot,
+                quantity: qty,
+                recipient: String::new(),
+            });
+        }
+    } else if bindings.matches_logical(Action::NavCancel, key) {
+        // The reference returns from the quantity control to the grid slot,
+        // not to the item list.
+        screen.selector = None;
+        screen.leave_item_list();
+    } else if let Some(b) = screen.selector.as_mut() {
+        spinner_nav(&mut b.spinner, key, bindings);
+    }
+}
+
 /// Keyboard handling for the dedicated delivery screen. Reads the snapshot +
 /// `DeliveryScreenState` + deliverable inventory, drives focus/spinner/recipient
 /// entry, and emits delivery `AgentCommand`s. Mode transitions are owned by
@@ -175,37 +214,16 @@ pub(super) fn handle_delivery_key(
 
     // 1. Active quantity/gil spinner.
     if screen.selector.is_some() {
-        if bindings.matches_logical(Action::NavConfirm, key) {
-            let binding = screen.selector.take().expect("selector present");
-            let qty = binding.spinner.confirm();
-            let inv_slot = binding.target.inventory_slot();
-            let out_slot = binding.target.out_slot();
-            screen.leave_item_list();
-            screen.focus = DeliveryFocus::Slot(out_slot as usize);
-            if qty > 0 {
-                send(kuluu_session::state::DeliveryBoxOp::Set {
-                    slot: out_slot,
-                    inventory_slot: inv_slot,
-                    quantity: qty,
-                    recipient: String::new(),
-                });
-            }
-            return;
-        }
-        if bindings.matches_logical(Action::NavCancel, key) {
-            screen.selector = None;
-            return;
-        }
-        if let Some(b) = screen.selector.as_mut() {
-            spinner_nav(&mut b.spinner, key, bindings);
-        }
+        handle_spinner_key(key, bindings, screen, &send);
         return;
     }
 
-    // 2. Recipient text entry. Enter only commits the name; the OK button
-    // under the field checks it.
+    // 2. Recipient text entry. Enter and Escape end the edit and keep the
+    // text; the OK button under the field checks the name.
     if screen.recipient_buf.is_some() {
-        if bindings.matches_logical(Action::NavConfirm, key) {
+        if bindings.matches_logical(Action::NavConfirm, key)
+            || bindings.matches_logical(Action::NavCancel, key)
+        {
             let name = screen
                 .recipient_buf
                 .take()
@@ -214,10 +232,6 @@ pub(super) fn handle_delivery_key(
                 .to_string();
             screen.recipient_draft = (!name.is_empty()).then_some(name);
             screen.recipient_check = None;
-            return;
-        }
-        if bindings.matches_logical(Action::NavCancel, key) {
-            screen.recipient_buf = None;
             return;
         }
         if let Some(buf) = screen.recipient_buf.as_mut() {
@@ -331,11 +345,21 @@ pub(super) fn handle_delivery_key(
             Some(item) if item.stat == sent => {
                 send(kuluu_session::state::DeliveryBoxOp::Cancel { slot: i as u8 });
             }
-            Some(_) => {
+            // The reference takes a staged item back at once, with no prompt.
+            // The server's Get reply prints no line for the Send box, so the
+            // client prints it here.
+            Some(item) => {
                 send(kuluu_session::state::DeliveryBoxOp::Get {
                     box_no: kuluu_session::state::DeliveryBoxNo::Outgoing,
                     slot: i as u8,
                 });
+                let name = inv
+                    .slot_log_names
+                    .get(i)
+                    .cloned()
+                    .flatten()
+                    .unwrap_or_else(|| format!("item #{}", item.item_no));
+                push_system_chat_line(scene_state, take_out_line(&name, i));
             }
         },
         DeliveryFocus::Slot(i) => {
@@ -365,23 +389,24 @@ pub(super) fn handle_delivery_key(
             if !recipient_ok {
                 notice(scene_state, "Specify a recipient first.");
             } else if let Some(row) = inv.rows.get(i).cloned() {
-                if !row.deliverable {
-                    notice(scene_state, "That item cannot be delivered.");
-                } else {
-                    match target {
-                        None => notice(scene_state, "The delivery box is full."),
-                        Some(slot) if row.quantity <= 1 => {
-                            screen.leave_item_list();
-                            send(kuluu_session::state::DeliveryBoxOp::Set {
-                                slot: slot as u8,
-                                inventory_slot: row.inv_slot,
-                                quantity: 1,
-                                recipient: String::new(),
-                            });
-                        }
-                        Some(slot) => {
-                            screen.selector = delivery::begin_item_stage(&row, Some(slot));
-                        }
+                // A dim (Ex) row takes Enter without a reply. A bright row
+                // the server contract refuses, such as an equipped item,
+                // still says why.
+                match target {
+                    _ if row.dim => {}
+                    _ if !row.deliverable => notice(scene_state, "That item cannot be delivered."),
+                    None => notice(scene_state, "The delivery box is full."),
+                    Some(slot) if row.quantity <= 1 => {
+                        screen.leave_item_list();
+                        send(kuluu_session::state::DeliveryBoxOp::Set {
+                            slot: slot as u8,
+                            inventory_slot: row.inv_slot,
+                            quantity: 1,
+                            recipient: String::new(),
+                        });
+                    }
+                    Some(slot) => {
+                        screen.selector = delivery::begin_item_stage(&row, Some(slot));
                     }
                 }
             }
@@ -411,10 +436,7 @@ pub(super) fn handle_delivery_key(
         // the cursor to the field.
         DeliveryFocus::RecipientOk => match screen.recipient_draft.clone() {
             Some(name) => {
-                screen.recipient_check = Some(delivery::RecipientCheck {
-                    name: name.clone(),
-                    pending_seen: false,
-                });
+                screen.begin_recipient_check(name.clone());
                 send(kuluu_session::state::DeliveryBoxOp::Query { recipient: name });
             }
             // Not observed: OK again after a confirmed check.
@@ -560,8 +582,9 @@ mod plugin_tests {
         ));
     }
 
-    /// OK starts the check; the confirmed result moves the cursor to slot 1.
-    /// A refusal returns it to the field only after this check's Pending.
+    /// OK moves the cursor to slot 1 and sends the Query. A refusal returns
+    /// it to the field only after this check's Pending, keeps the typed name,
+    /// and prints nothing. A confirmed name leaves the cursor on slot 1.
     #[test]
     fn the_recipient_check_result_moves_the_cursor() {
         use kuluu_render::hud::delivery::DeliveryFocus;
@@ -576,6 +599,7 @@ mod plugin_tests {
             d.recipient_status = status;
             app.update();
         };
+        let toasts = |app: &App| app.world().resource::<SceneState>().local_toasts.len();
         publish(&mut app, None, RecipientStatus::NoSuchChar);
         press(&mut app, Key::Enter);
         press(&mut app, Key::Character("Bob".into()));
@@ -583,32 +607,236 @@ mod plugin_tests {
         press(&mut app, Key::ArrowDown);
         press(&mut app, Key::Enter);
         assert_eq!(drain(&mut rx).len(), 1);
-        assert_eq!(
-            focus(&app),
-            DeliveryFocus::RecipientOk,
-            "an earlier refusal"
-        );
+        assert_eq!(focus(&app), DeliveryFocus::Slot(0), "OK moves to slot 1");
+        let before = toasts(&app);
 
+        // An earlier refusal does not count; this check's Pending then refusal do.
+        publish(&mut app, None, RecipientStatus::NoSuchChar);
+        assert_eq!(focus(&app), DeliveryFocus::Slot(0));
         publish(&mut app, Some("Bob"), RecipientStatus::Pending);
         publish(&mut app, None, RecipientStatus::NoSuchChar);
         assert_eq!(focus(&app), DeliveryFocus::Recipient);
+        assert_eq!(toasts(&app), before, "a refusal prints no chat line");
+        assert_eq!(
+            app.world()
+                .resource::<DeliveryScreenState>()
+                .recipient_draft
+                .as_deref(),
+            Some("Bob"),
+            "the typed name stays"
+        );
 
+        // OK again re-checks the kept name.
         press(&mut app, Key::ArrowDown);
         press(&mut app, Key::Enter);
-        assert_eq!(drain(&mut rx).len(), 0, "a refusal clears the name");
-        press(&mut app, Key::Enter);
-        press(&mut app, Key::Character("Bob".into()));
-        press(&mut app, Key::Enter);
-        press(&mut app, Key::ArrowDown);
-        press(&mut app, Key::Enter);
+        assert_eq!(drain(&mut rx).len(), 1);
+        publish(&mut app, Some("Bob"), RecipientStatus::Pending);
         publish(
             &mut app,
-            Some("bob"),
+            Some("Bob"),
             RecipientStatus::Ok {
                 same_account: false,
             },
         );
         assert_eq!(focus(&app), DeliveryFocus::Slot(0));
+    }
+
+    /// An empty name plus OK leaves the cursor on the field and prints nothing.
+    #[test]
+    fn ok_with_an_empty_name_stays_on_the_field() {
+        use kuluu_render::hud::delivery::DeliveryFocus;
+        let (mut app, mut rx) = app(true);
+        open_outgoing_box(&mut app);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            app.world().resource::<DeliveryScreenState>().focus,
+            DeliveryFocus::Recipient
+        );
+        assert!(drain(&mut rx).is_empty());
+        assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+    }
+
+    fn stage_one_item_and_open_the_box(app: &mut App, qty: u32, ex: bool) {
+        use kuluu_snapshot::{ContainerView, DeliverySlot, RecipientStatus};
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.containers.push(ContainerView {
+                id: 0,
+                capacity: 80,
+                items: vec![kuluu_snapshot::InventoryItem {
+                    container: 0,
+                    index: 1,
+                    item_no: 4096,
+                    quantity: qty,
+                    locked: false,
+                    unselectable: false,
+                    charges_remaining: None,
+                    next_use_vana_ts: None,
+                    use_delay_end_vana_ts: None,
+                    ready: None,
+                }],
+            });
+            let d = scene.snapshot.delivery_box.as_mut().unwrap();
+            d.recipient = Some("Bob".into());
+            d.recipient_status = RecipientStatus::Ok {
+                same_account: false,
+            };
+            d.slots = vec![None; 8];
+        }
+        let mut inv = app
+            .world_mut()
+            .resource_mut::<kuluu_render::hud::delivery::DeliveryInventory>();
+        inv.rows = vec![kuluu_render::hud::delivery::InvRow {
+            inv_slot: 1,
+            item_no: 4096,
+            quantity: qty,
+            deliverable: !ex,
+            dim: ex,
+            name: "Fire Crystal".into(),
+        }];
+        inv.slot_log_names = vec![Some("fire crystal".into()); 8];
+        let _ = DeliverySlot::default();
+        app.update();
+    }
+
+    /// Enter on a dim (Ex) row sends nothing and prints nothing. A count-1
+    /// item places at once; a larger stack opens the quantity control.
+    #[test]
+    fn the_item_list_blocks_dim_rows_and_places_singletons_at_once() {
+        use kuluu_render::hud::delivery::DeliveryFocus;
+        let (mut app, mut rx) = app(true);
+        open_outgoing_box(&mut app);
+        stage_one_item_and_open_the_box(&mut app, 1, true);
+        {
+            let mut screen = app.world_mut().resource_mut::<DeliveryScreenState>();
+            screen.focus = DeliveryFocus::Slot(0);
+        }
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            app.world().resource::<DeliveryScreenState>().focus,
+            DeliveryFocus::InvRow(0)
+        );
+        press(&mut app, Key::Enter);
+        assert!(drain(&mut rx).is_empty());
+        assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::delivery::DeliveryInventory>()
+            .rows[0]
+            .dim = false;
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::delivery::DeliveryInventory>()
+            .rows[0]
+            .deliverable = true;
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            drain(&mut rx).as_slice(),
+            [AgentCommand::DeliveryBox {
+                op: kuluu_session::state::DeliveryBoxOp::Set { quantity: 1, .. }
+            }]
+        ));
+        assert_eq!(
+            app.world().resource::<DeliveryScreenState>().focus,
+            DeliveryFocus::Slot(0)
+        );
+
+        press(&mut app, Key::Enter);
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::delivery::DeliveryInventory>()
+            .rows[0]
+            .quantity = 12;
+        press(&mut app, Key::Enter);
+        assert!(app
+            .world()
+            .resource::<DeliveryScreenState>()
+            .selector
+            .is_some());
+    }
+
+    /// Escape ladder: quantity control -> grid slot, grid -> field with the
+    /// name kept, edit -> ends the edit and keeps the text, idle field -> closes.
+    #[test]
+    fn escape_unwinds_one_level_at_a_time() {
+        use kuluu_render::hud::delivery::DeliveryFocus;
+        let (mut app, mut rx) = app(true);
+        open_outgoing_box(&mut app);
+        stage_one_item_and_open_the_box(&mut app, 12, false);
+        let screen = |app: &App| app.world().resource::<DeliveryScreenState>().clone();
+        app.world_mut().resource_mut::<DeliveryScreenState>().focus = DeliveryFocus::Slot(2);
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        assert!(screen(&app).selector.is_some());
+        press(&mut app, Key::Escape);
+        assert!(screen(&app).selector.is_none());
+        assert_eq!(screen(&app).focus, DeliveryFocus::Slot(2));
+
+        press(&mut app, Key::Enter);
+        assert_eq!(screen(&app).focus, DeliveryFocus::InvRow(0));
+        press(&mut app, Key::Escape);
+        assert_eq!(screen(&app).focus, DeliveryFocus::Slot(2));
+        press(&mut app, Key::Escape);
+        assert_eq!(screen(&app).focus, DeliveryFocus::Recipient);
+        assert!(drain(&mut rx).is_empty());
+
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Character("Zed".into()));
+        press(&mut app, Key::Escape);
+        assert_eq!(screen(&app).recipient_buf, None);
+        assert_eq!(screen(&app).recipient_draft.as_deref(), Some("BobZed"));
+        assert!(drain(&mut rx).is_empty(), "the window stays");
+
+        press(&mut app, Key::Enter);
+        for _ in 0..6 {
+            press(&mut app, Key::Backspace);
+        }
+        press(&mut app, Key::Character("Zed".into()));
+        press(&mut app, Key::Escape);
+        assert_eq!(screen(&app).recipient_draft.as_deref(), Some("Zed"));
+
+        press(&mut app, Key::Escape);
+        assert!(matches!(
+            drain(&mut rx).as_slice(),
+            [AgentCommand::DeliveryBox {
+                op: kuluu_session::state::DeliveryBoxOp::PostClose { .. }
+            }]
+        ));
+    }
+
+    /// Enter on a staged slot takes the item back at once, with no prompt,
+    /// and prints the log-name line.
+    #[test]
+    fn enter_on_a_staged_slot_takes_the_item_out_and_says_so() {
+        use kuluu_render::hud::delivery::DeliveryFocus;
+        let (mut app, mut rx) = app(true);
+        open_outgoing_box(&mut app);
+        stage_one_item_and_open_the_box(&mut app, 1, false);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.delivery_box.as_mut().unwrap().slots[0] =
+                Some(kuluu_snapshot::DeliverySlot {
+                    item_no: 4096,
+                    quantity: 1,
+                    ..Default::default()
+                });
+        }
+        app.world_mut().resource_mut::<DeliveryScreenState>().focus = DeliveryFocus::Slot(0);
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            drain(&mut rx).as_slice(),
+            [AgentCommand::DeliveryBox {
+                op: kuluu_session::state::DeliveryBoxOp::Get { slot: 0, .. }
+            }]
+        ));
+        let toasts = &app.world().resource::<SceneState>().local_toasts;
+        assert_eq!(
+            toasts.last().map(|line| line.text.as_str()),
+            Some("You take the fire crystal out of delivery slot 1.")
+        );
+        assert_eq!(
+            take_out_line("adventurer coupon", 2),
+            "You take the adventurer coupon out of delivery slot 3."
+        );
     }
 
     #[test]

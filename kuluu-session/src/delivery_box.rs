@@ -216,7 +216,11 @@ impl DeliveryBoxSession {
                     self.pending_take = None;
                 }
                 let slot = r.post_work_no.max(0) as u8;
-                if let Some(item) = item_of(r).or_else(|| self.cached_slot(slot)) {
+                // The Send window prints this line when the item is taken
+                // back, with the item's log name, so only the Receive box
+                // prints it here.
+                let item = item_of(r).or_else(|| self.cached_slot(slot));
+                if let Some(item) = item.filter(|_| box_no == DeliveryBoxNo::Incoming) {
                     // Retail wording, observed on HorizonXI 2026-07-18: "You
                     // take the <item> out of delivery slot <n>." — 1-based
                     // slot (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
@@ -306,6 +310,12 @@ impl DeliveryBoxSession {
                 result: r.result,
             },
         ));
+        // The reference refuses an unknown recipient silently: the Send
+        // window returns the cursor to the field and prints no chat line.
+        if r.command == pbx::command::QUERY && r.result == pbx::result::NO_SUCH_CHAR {
+            out.settled = true;
+            return;
+        }
         let text = match r.result {
             pbx::result::INVENTORY_FULL => "Your inventory is full.".to_string(),
             // Reference text for a Get of an owned Rare item, which LSB fails
@@ -672,6 +682,25 @@ mod tests {
         );
     }
 
+    /// The Send window prints the take-back line itself, with the log name,
+    /// so the session's Get reply for the outgoing box adds no second line.
+    #[test]
+    fn taking_back_a_staged_item_prints_no_session_line() {
+        let mut s = DeliveryBoxSession::default();
+        s.open = Some(DeliveryBoxNo::Outgoing);
+        s.slots[0] = Some(DeliveryItem {
+            item_no: 4096,
+            quantity: 1,
+            counterpart: None,
+            stat: pbx::stat::STAGED,
+        });
+        let mut get = result(pbx::command::GET, DeliveryBoxNo::Outgoing, pbx::result::OK);
+        get.post_work_no = 0;
+        let out = s.on_result(&get);
+        assert!(s.slots()[0].is_none());
+        assert!(out.notices.is_empty());
+    }
+
     /// Inventory-full Get (0xB9) keeps the slot and surfaces the retail error.
     #[test]
     fn get_inventory_full_keeps_slot() {
@@ -806,7 +835,10 @@ mod tests {
                 same_account: false
             }
         )));
-        assert!(out.notices.iter().any(|n| n.contains("does not exist")));
+        assert!(
+            out.notices.is_empty(),
+            "an unknown recipient prints no chat line"
+        );
     }
 
     /// A second Work batch (e.g. an agent re-listing) must trigger exactly one
@@ -1064,7 +1096,11 @@ mod tests {
     }
 
     fn query_ok() -> PbxResult {
-        result(pbx::command::QUERY, DeliveryBoxNo::Outgoing, pbx::result::OK)
+        result(
+            pbx::command::QUERY,
+            DeliveryBoxNo::Outgoing,
+            pbx::result::OK,
+        )
     }
 
     /// The server answers a Query with a PENDING push and then the result.
@@ -1096,7 +1132,10 @@ mod tests {
             RecipientReply::Superseded { next: "Bob".into() },
             "A's reply is discarded and B is sent"
         );
-        assert_eq!(l.on_reply(&query_ok(), t0), RecipientReply::Current("Bob".into()));
+        assert_eq!(
+            l.on_reply(&query_ok(), t0),
+            RecipientReply::Current("Bob".into())
+        );
         assert_eq!(
             l.on_reply(&query_ok(), t0),
             RecipientReply::Stray,
@@ -1117,7 +1156,10 @@ mod tests {
                 next: "Carol".into()
             }
         );
-        assert_eq!(l.on_reply(&query_ok(), t0), RecipientReply::Current("Carol".into()));
+        assert_eq!(
+            l.on_reply(&query_ok(), t0),
+            RecipientReply::Current("Carol".into())
+        );
     }
 
     #[test]
@@ -1140,7 +1182,10 @@ mod tests {
         l.request("Carol".into(), t0);
         let later = t0 + RECIPIENT_REPLY_TIMEOUT;
         assert_eq!(l.expire(later), (None, Some("Carol".into())));
-        assert_eq!(l.on_reply(&query_ok(), later), RecipientReply::Current("Carol".into()));
+        assert_eq!(
+            l.on_reply(&query_ok(), later),
+            RecipientReply::Current("Carol".into())
+        );
     }
 
     #[test]

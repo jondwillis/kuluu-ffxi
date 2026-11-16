@@ -5246,8 +5246,17 @@ async fn keepalive_loop(
                             same_account: false,
                         },
                     });
-                    let _ = event_tx.send(AgentEvent::Error {
-                        message: format!("[delivery] No reply while checking {name}; try again."),
+                    // The reference prints nothing for a failed check, so the
+                    // timeout goes to the dev-HUD-only debug channel.
+                    tracing::warn!(%name, "no reply to the delivery recipient Query");
+                    let _ = event_tx.send(AgentEvent::ChatLine {
+                        line: ChatLine {
+                            spans: Vec::new(),
+                            channel: ChatChannel::Debug,
+                            sender: "<client>".into(),
+                            text: format!("[delivery] No reply while checking {name}."),
+                            server_ts: 0,
+                        },
                     });
                 }
                 if let Some(next) = next {

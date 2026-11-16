@@ -13,7 +13,7 @@ use kuluu_snapshot::{DeliveryBoxNo, DeliveryBoxState, RecipientStatus, SceneSnap
 
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
-use crate::hud::list_view::{self, ListViewport, LIST_ROWS, ROW_ICON_PX};
+use crate::hud::list_view::{self, ListViewport, LIST_ROWS};
 
 /// Retail lays the 8 outgoing/incoming slots out 4 across, 2 down.
 pub const GRID_COLS: usize = 4;
@@ -59,6 +59,7 @@ impl Default for DeliveryFocus {
 /// Help bar title and hint where the reference text is observed. Send box
 /// with no recipient: the Recipient pane, and the grid with its empty slots,
 /// OK and Cancel.
+/// Send box with a confirmed recipient: an empty slot.
 /// Receive box: an empty slot.
 /// `None` for every other state.
 pub fn help_bar_content(
@@ -72,10 +73,9 @@ pub fn help_bar_content(
     let empty = |slot: usize| delivery_box.slots.get(slot).is_some_and(Option::is_none);
     if delivery_box.box_no == DeliveryBoxNo::Incoming {
         return match state.focus {
-            DeliveryFocus::Slot(slot) if empty(slot) => Some((
-                "Delivery Box",
-                "Select an item from the delivery box.",
-            )),
+            DeliveryFocus::Slot(slot) if empty(slot) => {
+                Some(("Delivery Box", "Select an item from the delivery box."))
+            }
             _ => None,
         };
     }
@@ -84,18 +84,23 @@ pub fn help_bar_content(
         DeliveryFocus::Recipient | DeliveryFocus::RecipientOk | DeliveryFocus::Exit
             if no_recipient =>
         {
-            Some((
-                "Deliveries",
-                "After specifying recipient, place items in empty slots to send them to recipient's delivery box.",
-            ))
+            Some(SEND_HELP)
         }
         DeliveryFocus::Slot(slot) if no_recipient && empty(slot) => Some(CANCEL_DELIVERY_HELP),
+        // An empty slot with a confirmed recipient keeps the window's own
+        // title and help; the cancel-mode text belongs to the no-recipient grid.
+        DeliveryFocus::Slot(slot) if empty(slot) => Some(SEND_HELP),
         DeliveryFocus::SendOk | DeliveryFocus::GridCancel if no_recipient => {
             Some(CANCEL_DELIVERY_HELP)
         }
         _ => None,
     }
 }
+
+const SEND_HELP: (&str, &str) = (
+    "Deliveries",
+    "After specifying recipient, place items in empty slots to send them to recipient's delivery box.",
+);
 
 const CANCEL_DELIVERY_HELP: (&str, &str) = (
     "Cancel Delivery",
@@ -199,7 +204,17 @@ impl DeliveryScreenState {
         self.viewport.follow(row, inv_len);
     }
 
-    /// Esc out of the item list, back to the slot it was entered from.
+    /// OK under the field: the cursor goes to slot 1 while the check runs.
+    /// [`Self::follow_recipient_check`] returns it to the field on refusal.
+    pub fn begin_recipient_check(&mut self, name: String) {
+        self.recipient_check = Some(RecipientCheck {
+            name,
+            pending_seen: false,
+        });
+        self.focus = DeliveryFocus::Slot(0);
+    }
+
+    /// Esc out of the quantity control or the item list, back to the slot it was entered from.
     pub fn leave_item_list(&mut self) {
         if let DeliveryFocus::InvRow(i) = self.focus {
             self.last_inv_row = i;
@@ -225,10 +240,11 @@ impl DeliveryScreenState {
         *self = DeliveryScreenState::default();
     }
 
-    /// Settles the check that the OK button started. A confirmed name moves
-    /// the cursor to slot 1, as observed on the reference. A refused name
-    /// returns it to the field; the reference refusal is not yet observed.
-    /// The session reports a timeout as a refusal.
+    /// Settles the check that the OK button started. The reference moves the
+    /// cursor to slot 1 when OK is pressed and returns it to the field,
+    /// name kept and nothing printed, when the name is refused. A confirmed
+    /// name leaves the cursor on slot 1. The session reports a timeout as a
+    /// refusal.
     ///
     /// The status can still hold an earlier result when the check starts, so
     /// a refusal counts only after this check's Pending was seen.
@@ -249,7 +265,6 @@ impl DeliveryScreenState {
             }
             RecipientStatus::NoSuchChar if check.pending_seen => {
                 self.recipient_check = None;
-                self.recipient_draft = None;
                 self.focus = DeliveryFocus::Recipient;
             }
             _ => {}
@@ -284,15 +299,21 @@ impl DeliveryScreenState {
     }
 }
 
-/// A deliverable inventory row surfaced in the send list. `deliverable` is
-/// false for EX/RARE/NoDelivery stacks (rendered greyed and inert), mirroring
-/// retail. Gil is excluded (it's entered via the Gil line, not the list).
+/// An inventory row surfaced in the send list. Gil is excluded (it's entered
+/// via the Gil line, not the list).
+///
+/// `dim` is the visual rule: the reference greys a row by its Ex tag only, so
+/// a Rare-only item stays bright and selectable. `deliverable` is the server
+/// contract for staging (not locked, not NoDelivery, not Ex). A bright row
+/// can still be non-deliverable, such as an equipped item.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InvRow {
     pub inv_slot: u8,
     pub item_no: u16,
     pub quantity: u32,
     pub deliverable: bool,
+    /// The item has the Ex (exclusive) tag; the list draws it dim and inert.
+    pub dim: bool,
     /// The item DAT's display name, so a list row and the card beside it show
     /// the item by the same name.
     pub name: String,
@@ -303,6 +324,9 @@ pub struct InvRow {
 #[derive(Resource, Debug, Default, Clone)]
 pub struct DeliveryInventory {
     pub rows: Vec<InvRow>,
+    /// The log name of each staged grid slot's item, for the line printed
+    /// when the item is taken back out.
+    pub slot_log_names: Vec<Option<String>>,
 }
 
 /// Context the pure focus functions need: what the snapshot currently shows.
@@ -527,9 +551,9 @@ pub fn begin_gil_stage(current_gil: u32, first_free: Option<usize>) -> Option<Sp
     })
 }
 
-/// Build the deliverable inventory rows from a snapshot's LOC_INVENTORY.
-/// `deliverable` answers `item_flags::deliverable`; `dat` answers the item DAT
-/// for the display name and the EX/RARE bits (both undeliverable). Gil (slot 0
+/// Build the send list rows from a snapshot's LOC_INVENTORY. `deliverable`
+/// answers `item_flags::deliverable`; `dat` answers the item DAT for the
+/// display name and the Ex bit (dims the row and blocks staging). Gil (slot 0
 /// / item 65535) and empty slots are skipped.
 pub fn build_inventory<F, G>(snap: &SceneSnapshot, deliverable: F, dat: G) -> Vec<InvRow>
 where
@@ -540,12 +564,13 @@ where
         .iter()
         .filter(|it| it.index != 0 && it.item_no != GIL_ITEM_NO && it.item_no != 0)
         .map(|it| {
-            let (name, ex_rare) = dat(it.item_no);
+            let (name, ex) = dat(it.item_no);
             InvRow {
                 inv_slot: it.index,
                 item_no: it.item_no,
                 quantity: it.quantity,
-                deliverable: !it.locked && deliverable(it.item_no) && !ex_rare,
+                deliverable: !it.locked && deliverable(it.item_no) && !ex,
+                dim: ex,
                 name,
             }
         })
@@ -773,16 +798,16 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                                     menu_cell_art::spawn_pointer_anchor(field);
                                     // The name clips here, not on the field: the
                                     // pointer hangs outside the field's left edge.
-                                    field
-                                        .spawn(list_view::row_label_clip())
-                                        .with_children(|clip| {
+                                    field.spawn(list_view::row_label_clip()).with_children(
+                                        |clip| {
                                             spawn_text(
                                                 clip,
                                                 Role::RecipientValue,
                                                 13.0,
                                                 theme::TEXT,
                                             );
-                                        });
+                                        },
+                                    );
                                 });
                             exchange_panes::spawn_button_row(lower, |buttons| {
                                 for id in [
@@ -956,46 +981,19 @@ fn spawn_button(p: &mut ChildSpawnerCommands, id: BtnId) {
     });
 }
 
-/// A list row: cursor bar, icon slot, name and count. The reference draws
-/// every row's slot, with or without an item.
+/// A list row through the shared compact item row: cursor bar, icon with
+/// its stack count on it, and the clipped name. The reference draws every
+/// row's slot, with or without an item.
 fn spawn_inv_row(p: &mut ChildSpawnerCommands, i: usize, placeholder: Handle<Image>) {
-    p.spawn(list_view::row_node()).with_children(|row| {
-        row.spawn((DeliveryRowBar(i), list_view::row_bar()));
-        row.spawn(list_view::slot_plate()).with_children(|plate| {
-            plate.spawn((
-                DeliveryIcon(IconId::Inv(i)),
-                Node {
-                    position_type: PositionType::Absolute,
-                    left: Val::Px(-1.0),
-                    top: Val::Px(-2.0),
-                    width: Val::Px(ROW_ICON_PX),
-                    height: Val::Px(ROW_ICON_PX),
-                    display: Display::None,
-                    ..default()
-                },
-                ImageNode::new(placeholder),
-            ));
-        });
-        row.spawn(list_view::row_label_clip()).with_children(|col| {
-            col.spawn((
-                DeliveryText(Role::InvRow(i)),
-                Text::new(""),
-                text_font(13.0),
-                TextColor(theme::TEXT),
-                list_view::row_label_layout(),
-            ));
-        });
-        row.spawn((
-            DeliveryText(Role::InvQty(i)),
-            Text::new(""),
-            text_font(12.0),
-            TextColor(theme::TEXT),
-            Node {
-                flex_shrink: 0.0,
-                ..default()
-            },
-        ));
-    });
+    list_view::spawn_compact_item_row(
+        p,
+        placeholder,
+        (),
+        DeliveryRowBar(i),
+        DeliveryIcon(IconId::Inv(i)),
+        DeliveryText(Role::InvQty(i)),
+        DeliveryText(Role::InvRow(i)),
+    );
 }
 
 /// Rebuild the deliverable inventory list only when the snapshot changes.
@@ -1009,50 +1007,74 @@ pub(crate) fn rebuild_delivery_inventory(
         return;
     }
     let snap = &state.snapshot;
-    if snap.delivery_box.is_none() {
+    let Some(d) = snap.delivery_box.as_ref() else {
         if !inv.rows.is_empty() {
             inv.rows.clear();
         }
+        if !inv.slot_log_names.is_empty() {
+            inv.slot_log_names.clear();
+        }
         return;
-    }
+    };
     let table = icon_cache.table(&dat_root);
     let dat = |item_no: u16| -> (String, bool) {
         let s = table
             .as_ref()
             .and_then(|t| crate::hud::item_detail::lookup_static(t, item_no));
-        let ex_rare = s
+        let ex = s
             .as_ref()
-            .map(|s| {
-                s.flags & (crate::hud::item_detail::flag::RARE | crate::hud::item_detail::flag::EX)
-                    != 0
-            })
-            .unwrap_or(false);
+            .is_some_and(|s| s.flags & crate::hud::item_detail::flag::EX != 0);
         (
             crate::hud::bazaar_view::item_name(item_no, s.map(|s| s.name)),
-            ex_rare,
+            ex,
         )
     };
     let rows = build_inventory(snap, ffxi_vocab::item_flags::deliverable, dat);
     if inv.rows != rows {
         inv.rows = rows;
     }
+    let slot_log_names: Vec<Option<String>> = d
+        .slots
+        .iter()
+        .map(|cell| {
+            cell.as_ref().map(|it| {
+                table
+                    .as_ref()
+                    .and_then(|t| crate::hud::item_detail::lookup_static(t, it.item_no))
+                    .map(|s| s.log_name)
+                    .filter(|name| !name.is_empty())
+                    .unwrap_or_else(|| {
+                        ffxi_vocab::item_names::lookup(it.item_no)
+                            .map_or_else(|| format!("item #{}", it.item_no), str::to_lowercase)
+                    })
+            })
+        })
+        .collect();
+    if inv.slot_log_names != slot_log_names {
+        inv.slot_log_names = slot_log_names;
+    }
 }
 
+/// What the field shows: the edit buffer with a bar caret at the insertion
+/// point, else the committed name. The reference prints no status text in the
+/// field, so a pending or refused check keeps showing the name.
 fn recipient_value_text(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> String {
     if let Some(buf) = &screen.recipient_buf {
-        return format!("{buf}_");
+        return format!("{buf}{CARET}");
     }
-    if let (Some(draft), None) = (&screen.recipient_draft, &screen.recipient_check) {
-        return draft.clone();
-    }
-    match &d.recipient_status {
-        // The reference leaves the field empty until a name is entered.
-        RecipientStatus::Unset => d.recipient.clone().unwrap_or_default(),
-        RecipientStatus::Pending => "(checking...)".to_string(),
-        RecipientStatus::Ok { .. } => d.recipient.clone().unwrap_or_default(),
-        RecipientStatus::NoSuchChar => "(no such character)".to_string(),
-    }
+    screen
+        .recipient_draft
+        .clone()
+        .or_else(|| d.recipient.clone())
+        .unwrap_or_default()
 }
+
+/// The caret glyph, the same bar the shared text field draws.
+const CARET: char = '|';
+
+/// Committed recipient name colour, sampled from the reference's yellow-green
+/// text at 1280x720.
+const COMMITTED_NAME: Color = Color::srgb(207.0 / 255.0, 191.0 / 255.0, 0.0);
 
 /// The inventory list viewport only moves while the cursor is in the list, so
 /// a background inventory change does not scroll it under the player.
@@ -1269,8 +1291,7 @@ pub(crate) fn update_delivery_screen(
 
     // Frames: visibility + focus highlight.
     let pointer_ready = pointer_ready.is_some_and(|ready| ready.0);
-    for (tag, mut node, mut border, mut bg, cell_focus, cursor, art_loaded) in frame_q.iter_mut()
-    {
+    for (tag, mut node, mut border, mut bg, cell_focus, cursor, art_loaded) in frame_q.iter_mut() {
         let (visible, focused) = frame_state(
             tag.0,
             outgoing,
@@ -1360,6 +1381,8 @@ fn text_value(
         Role::RecipientLabel => (
             if any_sent {
                 "Recipient (sent)".to_string()
+            } else if d.slots.iter().flatten().any(|s| s.item_no != 0) {
+                "Recipient (preparing)".to_string()
             } else {
                 "Recipient".to_string()
             },
@@ -1367,10 +1390,10 @@ fn text_value(
             outgoing,
         ),
         Role::RecipientValue => {
-            let color = if matches!(d.recipient_status, RecipientStatus::NoSuchChar) {
-                Color::srgb(1.0, 0.5, 0.5)
-            } else {
+            let color = if screen.recipient_buf.is_some() {
                 theme::TEXT
+            } else {
+                COMMITTED_NAME
             };
             (recipient_value_text(d, screen), color, outgoing)
         }
@@ -1388,11 +1411,7 @@ fn text_value(
         }
         // Assumed, not observed with gil staged: the field above the grid
         // totals the gil in the box's slots. It reads 0 in an empty box.
-        Role::StagedGil => (
-            ffxi_vocab::gil::group_digits(staged_gil),
-            theme::TEXT,
-            true,
-        ),
+        Role::StagedGil => (ffxi_vocab::gil::group_digits(staged_gil), theme::TEXT, true),
         // Retail labels the focused parcel's sender under the Receive grid
         // (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md,
         // "Delivery Box receive with pending mail").
@@ -1431,21 +1450,13 @@ fn text_value(
                 None => (String::new(), theme::TEXT, false),
             }
         }
-        Role::InvQty(i) => {
-            let list_idx = inv_start + i;
-            match rows.get(list_idx) {
-                Some(r) if r.quantity > 1 => {
-                    let cursor =
-                        matches!(screen.focus, DeliveryFocus::InvRow(_)) && list_idx == inv_cursor;
-                    (
-                        format!(" x{}", r.quantity),
-                        inv_row_color(r, cursor),
-                        true,
-                    )
-                }
-                _ => (String::new(), theme::TEXT, false),
-            }
-        }
+        Role::InvQty(i) => match rows.get(inv_start + i) {
+            Some(r) => match crate::hud::item_screen::stack_count_label(r.item_no, r.quantity) {
+                Some(label) => (label, theme::TEXT, true),
+                None => (String::new(), theme::TEXT, false),
+            },
+            None => (String::new(), theme::TEXT, false),
+        },
         Role::Button(id) => (id.caption().to_string(), theme::TEXT, !button_art),
         Role::ConfirmPrompt => {
             let staged = d
@@ -1470,13 +1481,7 @@ fn text_value(
 }
 
 fn inv_row_color(row: &InvRow, cursor: bool) -> Color {
-    if !row.deliverable {
-        theme::MUTED
-    } else if cursor {
-        theme::CURSOR
-    } else {
-        theme::TEXT
-    }
+    list_view::row_color(cursor && !row.dim, !row.dim)
 }
 
 /// The grid cell the panel is acting on: the focused cell, or the cell the
@@ -1571,13 +1576,20 @@ mod tests {
                 Some("Deliveries")
             );
         }
-        // With a confirmed recipient the text is not observed.
+        // An empty slot with a confirmed recipient keeps the window's help.
         let named = DeliveryBoxState {
             recipient_status: RecipientStatus::Ok {
                 same_account: false,
             },
             ..outgoing.clone()
         };
+        screen.focus = DeliveryFocus::Slot(0);
+        assert_eq!(
+            help_bar_content(&screen, Some(&named)),
+            Some(SEND_HELP),
+            "not Cancel Delivery"
+        );
+        screen.focus = DeliveryFocus::SendOk;
         assert_eq!(help_bar_content(&screen, Some(&named)), None);
         let incoming = DeliveryBoxState {
             box_no: DeliveryBoxNo::Incoming,
@@ -1755,7 +1767,10 @@ mod tests {
             MenuCellCursor::Framed
         );
         assert_eq!(
-            at(FrameId::Button(BtnId::RecipientOk), DeliveryFocus::RecipientOk),
+            at(
+                FrameId::Button(BtnId::RecipientOk),
+                DeliveryFocus::RecipientOk
+            ),
             MenuCellCursor::Side
         );
         assert_eq!(
@@ -1914,7 +1929,10 @@ mod tests {
     #[test]
     fn flat_buttons_show_their_captions() {
         assert_eq!(button_text(BtnId::Take, false), ("Take".to_string(), true));
-        assert_eq!(button_text(BtnId::Reject, false), ("Return".to_string(), true));
+        assert_eq!(
+            button_text(BtnId::Reject, false),
+            ("Return".to_string(), true)
+        );
         assert_eq!(button_text(BtnId::Send, false), ("OK".to_string(), true));
         assert_eq!(button_text(BtnId::Exit, false), ("Exit".to_string(), true));
         assert!(!button_text(BtnId::Take, true).1);
@@ -2178,6 +2196,7 @@ mod tests {
             item_no: 4096,
             quantity: 12,
             deliverable: true,
+            dim: false,
             name: String::new(),
         };
         let b = begin_item_stage(&stack, Some(0)).expect("binding");
@@ -2189,6 +2208,7 @@ mod tests {
             item_no: 5000,
             quantity: 1,
             deliverable: true,
+            dim: false,
             name: String::new(),
         };
         let b = begin_item_stage(&single, Some(2)).expect("binding");
@@ -2203,6 +2223,7 @@ mod tests {
             item_no: 1,
             quantity: 1,
             deliverable: false,
+            dim: true,
             name: String::new(),
         };
         assert!(begin_item_stage(&ex, Some(0)).is_none());
@@ -2234,5 +2255,181 @@ mod tests {
             ..Default::default()
         });
         assert_eq!(first_free_slot(&d), Some(1));
+    }
+
+    fn named_check(name: &str) -> DeliveryScreenState {
+        let mut screen = DeliveryScreenState::default();
+        screen.open(DeliveryBoxNo::Outgoing);
+        screen.recipient_draft = Some(name.to_string());
+        screen.begin_recipient_check(name.to_string());
+        screen
+    }
+
+    fn status_of(name: Option<&str>, status: RecipientStatus) -> DeliveryBoxState {
+        DeliveryBoxState {
+            box_no: DeliveryBoxNo::Outgoing,
+            recipient: name.map(str::to_string),
+            recipient_status: status,
+            ..Default::default()
+        }
+    }
+
+    /// The reference prints no status text in the field: a pending check and a
+    /// refusal both keep showing the typed name, and an edit shows a bar caret.
+    #[test]
+    fn the_field_keeps_the_name_through_a_check_and_a_refusal() {
+        let mut screen = named_check("Zzqxnobody");
+        let pending = status_of(Some("Zzqxnobody"), RecipientStatus::Pending);
+        assert_eq!(recipient_value_text(&pending, &screen), "Zzqxnobody");
+        assert_eq!(screen.focus, DeliveryFocus::Slot(0), "OK moves to slot 1");
+
+        screen.follow_recipient_check(&pending);
+        let refused = status_of(None, RecipientStatus::NoSuchChar);
+        screen.follow_recipient_check(&refused);
+        assert_eq!(screen.focus, DeliveryFocus::Recipient);
+        assert!(screen.recipient_check.is_none());
+        assert_eq!(recipient_value_text(&refused, &screen), "Zzqxnobody");
+
+        screen.recipient_buf = Some("Zz".into());
+        assert_eq!(recipient_value_text(&refused, &screen), "Zz|");
+    }
+
+    #[test]
+    fn a_confirmed_name_leaves_the_cursor_on_slot_one() {
+        let mut screen = named_check("Shadenative");
+        let ok = status_of(
+            Some("Shadenative"),
+            RecipientStatus::Ok {
+                same_account: false,
+            },
+        );
+        screen.follow_recipient_check(&status_of(Some("Shadenative"), RecipientStatus::Pending));
+        screen.follow_recipient_check(&ok);
+        assert_eq!(screen.focus, DeliveryFocus::Slot(0));
+        assert_eq!(recipient_value_text(&ok, &screen), "Shadenative");
+    }
+
+    #[test]
+    fn committed_names_are_coloured_and_edits_are_plain() {
+        let d = status_of(Some("Shadenative"), RecipientStatus::Pending);
+        let mut screen = named_check("Shadenative");
+        let color = |screen: &DeliveryScreenState| {
+            text_value(
+                Role::RecipientValue,
+                &d,
+                screen,
+                true,
+                false,
+                0,
+                false,
+                &[],
+                0,
+                0,
+                "",
+                &[],
+            )
+            .1
+        };
+        assert_eq!(color(&screen), COMMITTED_NAME);
+        screen.recipient_buf = Some("Sha".into());
+        assert_eq!(color(&screen), theme::TEXT);
+    }
+
+    #[test]
+    fn the_label_reads_preparing_while_an_item_is_staged() {
+        let mut d = status_of(
+            Some("Shadenative"),
+            RecipientStatus::Ok {
+                same_account: false,
+            },
+        );
+        d.slots = vec![None; GRID_SLOTS];
+        let screen = DeliveryScreenState::default();
+        let label = |d: &DeliveryBoxState, sent: bool| {
+            text_value(
+                Role::RecipientLabel,
+                d,
+                &screen,
+                true,
+                sent,
+                0,
+                false,
+                &[],
+                0,
+                0,
+                "",
+                &[],
+            )
+            .0
+        };
+        assert_eq!(label(&d, false), "Recipient");
+        d.slots[0] = Some(DeliverySlot {
+            item_no: 9,
+            quantity: 1,
+            ..Default::default()
+        });
+        assert_eq!(label(&d, false), "Recipient (preparing)");
+        assert_eq!(label(&d, true), "Recipient (sent)");
+    }
+
+    /// Dimming follows the Ex tag. A Rare-only item stays bright; an equipped
+    /// bright item is still not deliverable, a server-contract reason apart
+    /// from the visual rule.
+    #[test]
+    fn rows_dim_by_the_ex_tag_only() {
+        let mut snap = SceneSnapshot::default();
+        snap.containers.push(kuluu_snapshot::ContainerView {
+            id: 0,
+            capacity: 80,
+            items: vec![
+                kuluu_snapshot::InventoryItem {
+                    container: 0,
+                    index: 1,
+                    item_no: 100,
+                    quantity: 1,
+                    locked: false,
+                    unselectable: false,
+                    charges_remaining: None,
+                    next_use_vana_ts: None,
+                    use_delay_end_vana_ts: None,
+                    ready: None,
+                },
+                kuluu_snapshot::InventoryItem {
+                    container: 0,
+                    index: 2,
+                    item_no: 200,
+                    quantity: 1,
+                    locked: false,
+                    unselectable: false,
+                    charges_remaining: None,
+                    next_use_vana_ts: None,
+                    use_delay_end_vana_ts: None,
+                    ready: None,
+                },
+                kuluu_snapshot::InventoryItem {
+                    container: 0,
+                    index: 3,
+                    item_no: 300,
+                    quantity: 1,
+                    locked: true,
+                    unselectable: false,
+                    charges_remaining: None,
+                    next_use_vana_ts: None,
+                    use_delay_end_vana_ts: None,
+                    ready: None,
+                },
+            ],
+        });
+        // Item 100 is Ex, 200 is Rare only, 300 is bright but worn.
+        let rows = build_inventory(&snap, |_| true, |no| (format!("i{no}"), no == 100));
+        assert_eq!(
+            rows.iter()
+                .map(|r| (r.dim, r.deliverable))
+                .collect::<Vec<_>>(),
+            vec![(true, false), (false, true), (false, false)]
+        );
+        assert_eq!(inv_row_color(&rows[0], true), theme::FAINT);
+        assert_eq!(inv_row_color(&rows[1], false), theme::TEXT);
+        assert_eq!(inv_row_color(&rows[2], false), theme::TEXT);
     }
 }
