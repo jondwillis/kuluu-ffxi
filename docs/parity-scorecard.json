@@ -7177,7 +7177,7 @@
    "bead": "kuluu-next-zdd.68",
    "evidence": "Reference trial ref-sh19 (pin 4cb22de, game 30261102_0, baseline; artifacts/parity-survey-20261111/sheets hr4_6, hr7_10, hs1_7); Kuluu artifacts/zdd45-kuluu (build sha256 8e86e223f270137d, main 8d9b5718, baseline menu profile, Surveynat, Southern San d'Oria, 2026-11-16) s_sheet.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu plays the light effect and arrives at the chosen crystal in the same zone with no area line. It arrives within about 3 s; the reference takes about 10 s (Bead kuluu-next-zdd.68).",
+   "reason": "Kuluu plays the light effect and arrives at the chosen crystal in the same zone with no area line, about 8 s after the answer (event end at 11 s; reference about 10 s). Not yet compared: whether the model disappears during the effect, and the effect length, which Kuluu takes from a fallback deadline (Bead kuluu-next-zdd.68).",
    "identity": "november"
   },
   {
