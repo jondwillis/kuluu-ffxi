@@ -31,6 +31,10 @@ Frames are under `artifacts/parity-survey-20261111/sheets/`.
 The naming field accepted 20 characters in `ref-sh11`.
 Escape returned through the observed menu states.
 The paired Kuluu trial had a disabled root row, so it did not reach these states.
+In a current-pin trial, Drop on an unopened shell opened a confirmation window.
+It asked `Dispose of this item?`, with Yes on the left and No selected on the right.
+Confirming No returned to the Linkshell list with the item still present.
+Evidence and trial identity are under `artifacts/ww3q-eq53/disposable/`.
 The empty state was rechecked with the November reference in Port San d'Oria.
 With no Linkshell items held, the enabled row opened a window with two empty-state messages.
 Enter kept that window open; Escape returned to the focused root row.
@@ -84,8 +88,11 @@ The new empty-state trial changed no fixture fields and exited normally.
 Both slot 2 trials restored the original slot 1 equipment and exited normally.
 Their inventory item IDs and slots matched their pre-trial values.
 Both cleanup records report an offline account and an absent owned process.
+The Drop trial used a newly added item 512 and removed it after selecting No.
+The remaining inventory, equipment, and position matched the pre-trial record.
+Its owned process exited normally and the account was offline.
 
-The recordings do not establish pearlsack behavior, rank changes, or Drop confirmation.
+The recordings do not establish pearlsack behavior, rank changes, or confirmed Drop effects.
 They do not establish naming, equip, and Create Pearl packet contracts.
 The Linkshell window implementation remains missing in the recorded Kuluu builds.
 Each difference above is `needs-fix`; no enhancement is specified.

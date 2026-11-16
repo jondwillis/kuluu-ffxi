@@ -164,6 +164,19 @@ class StoragePolicy(unittest.TestCase):
         self.assertLessEqual(result['planned_bytes'], result['bytes_before'])
         self.assertEqual(actions[1]['items'], 3)
 
+    def test_kache_incremental_directory_counts_and_is_evicted_as_incremental(self):
+        self.config = storage.DEFAULTS | {'incremental_cap_gib': 0, 'min_free_gib': 0}
+        profile = self.profile()
+        state = profile / 'incremental.kache-auto/v2/unit/state.bin'
+        state.parent.mkdir(parents=True)
+        state.write_bytes(b'x' * 8192)
+        entry = self.sweep(False)['profiles'][0]
+        self.assertGreaterEqual(entry['actions'][0]['bytes'], 8192)
+        self.assertIn(str(profile / 'incremental.kache-auto'), entry['actions'][0]['paths'])
+        self.sweep()
+        self.assertFalse(state.exists())
+        self.assertTrue((profile / 'deps/libfixture.rlib').exists())
+
     def test_intermediates_evicted_but_outputs_and_runtime_libraries_survive(self):
         profile = self.profile()
         for name in ['app', 'app.dSYM/symbols', 'deps/libruntime.dylib', 'build/native/out/libcustom.so.1']:
