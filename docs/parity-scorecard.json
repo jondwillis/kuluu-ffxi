@@ -1855,8 +1855,8 @@
    "bead": "kuluu-next-vxne.2",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The list page now opens with the reference rows, order and defaults (artifacts/vxne2-lists against vxne2-spec cf0, cf_l2, ef0, compared 2026-11-16). The stored Kuluu frames predate the help title fix ('Filter'); the row needs one new Kuluu frame before it is scored.",
+   "identity": "november"
   },
   {
    "family": "config",
@@ -1888,42 +1888,39 @@
   {
    "family": "config",
    "scenario": "Config page Misc. opens with reference fields",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.2",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "evidence": "Reference artifacts/vxne2-spec/frames (pin 4cb22de, game 30261102_0, baseline, 2026-11-15); Kuluu artifacts/vxne21-nat (Shadenative, baseline pages of main 83aaaa09, 2026-11-15); compared 2026-11-16 (misc-v2.png vs misc_a00.png)",
+   "reason": "Rows, order, labels, option sets, applied underlines, help and cursor start match; pill widths follow the row type (within tolerance).",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config page Misc. 2 opens with reference fields",
-   "status": "missing",
-   "bead": "kuluu-next-vxne.2",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "status": "different",
+   "bead": "kuluu-next-vxne.12",
+   "evidence": "Reference artifacts/vxne2-spec/frames (pin 4cb22de, game 30261102_0, baseline, 2026-11-15); Kuluu artifacts/vxne21-nat (Shadenative, baseline pages of main 83aaaa09, 2026-11-15); compared 2026-11-16 (misc2-v3.png vs misc2_a00.png)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "Rows, order, options and applied values match. Kuluu does not show the Background Aspect Ratio value text '(16:9)' (Bead kuluu-next-vxne.12).",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config page Misc. 3 opens with reference fields",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.2",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "evidence": "Reference artifacts/vxne2-spec/frames (pin 4cb22de, game 30261102_0, baseline, 2026-11-15); Kuluu artifacts/vxne21-nat (Shadenative, baseline pages of main 83aaaa09, 2026-11-15); compared 2026-11-16 (misc3.png vs misc3_a00.png)",
+   "reason": "Rows, order, labels, option sets, applied underlines, help and cursor start match; pill widths follow the row type (within tolerance).",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config page Misc. 4 opens with reference fields",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.2",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "evidence": "Reference artifacts/vxne2-spec/frames (pin 4cb22de, game 30261102_0, baseline, 2026-11-15); Kuluu artifacts/vxne21-nat (Shadenative, baseline pages of main 83aaaa09, 2026-11-15); compared 2026-11-16 (misc4-v3.png vs misc4_a00.png)",
+   "reason": "Rows, order, labels, option sets, applied underlines, help and cursor start match; pill widths follow the row type (within tolerance).",
+   "identity": "november"
   },
   {
    "family": "config",
@@ -1932,28 +1929,26 @@
    "bead": "kuluu-next-vxne.2",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The list page now opens with the reference rows, order and defaults (artifacts/vxne2-lists against vxne2-spec cf0, cf_l2, ef0, compared 2026-11-16). The stored Kuluu frames predate the help title fix ('Filter'); the row needs one new Kuluu frame before it is scored.",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config page Mouse/Cam. opens with reference fields",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.2",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "evidence": "Reference artifacts/vxne2-spec/frames (pin 4cb22de, game 30261102_0, baseline, 2026-11-15); Kuluu artifacts/vxne21-nat (Shadenative, baseline pages of main 83aaaa09, 2026-11-15); compared 2026-11-16 (mouse-cam-v2.png vs mc_help.png)",
+   "reason": "Rows, order, labels, option sets, applied underlines, help and cursor start match; pill widths follow the row type (within tolerance).",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config page Global opens with reference fields",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.2",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "evidence": "Reference artifacts/vxne2-spec/frames (pin 4cb22de, game 30261102_0, baseline, 2026-11-15); Kuluu artifacts/vxne21-nat (Shadenative, baseline pages of main 83aaaa09, 2026-11-15); compared 2026-11-16 (global-v2.png vs g_init.png)",
+   "reason": "Rows, order, labels, option sets, applied underlines, help and cursor start match; pill widths follow the row type (within tolerance).",
+   "identity": "november"
   },
   {
    "family": "config",
@@ -11966,38 +11961,42 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 2: Keyboard Size (Full/Compact 1/Compact 2) and Key Assignment (Movement/Commands/Default) fields",
-   "status": "missing",
-   "bead": "kuluu-next-vxne.2",
+   "status": "different",
+   "bead": "kuluu-next-vxne.8",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc2.png)",
    "reason_class": "needs-fix",
-   "reason": "Fields absent in Kuluu; layouts effect not observed (n2df owns key tables)."
+   "reason": "The fields are on the page and match the reference rows. Kuluu has no Compact 1 preview, no Key Assignment windows and no layout effect yet. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.)",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Misc. 2: Macro Palette Size (Full/Compact) and Position (Dynamic/Static) fields",
-   "status": "missing",
-   "bead": "kuluu-next-vxne.2",
+   "status": "different",
+   "bead": "kuluu-next-vxne.8",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc2.png)",
    "reason_class": "needs-fix",
-   "reason": "Fields absent in Kuluu; effect on the Ctrl/Alt macro bar not observed (zdd.20 owns the bar)."
+   "reason": "The fields are on the page and match the reference rows. Their effect on the macro palette is not implemented and not observed. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.)",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Misc.: Character Information Show/Hide (help: make character data public for party and Friend List searches)",
-   "status": "missing",
-   "bead": "kuluu-next-vxne.2",
+   "status": "different",
+   "bead": "kuluu-next-vxne.9",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/ci0.png, ci1.png)",
    "reason_class": "needs-fix",
-   "reason": "Not a nameplate toggle: a search-visibility flag. Field absent in Kuluu; server effect not observed."
+   "reason": "The field is on the page and matches. Kuluu stores the value only; the search-visibility flag is not sent. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.)",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Misc. 3: Area Display ON/OFF, Target Expressions, Weapon Effect, Style Lock, Party Icon Display fields",
-   "status": "missing",
-   "bead": "kuluu-next-vxne.2",
+   "status": "different",
+   "bead": "kuluu-next-vxne.9",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc3.png)",
    "reason_class": "needs-fix",
-   "reason": "Fields absent in Kuluu; effects not observed."
+   "reason": "The fields are on the page and match. Area Display, Target Expressions and Party Icon Display drive their option switches; Weapon Effect and Style Lock are stored only. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.)",
+   "identity": "november"
   },
   {
    "family": "config",
@@ -12011,38 +12010,42 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider",
-   "status": "missing",
-   "bead": "kuluu-next-vxne.2",
+   "status": "different",
+   "bead": "kuluu-next-vxne.6",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc2.png, cm4.png, cm7.png)",
    "reason_class": "needs-fix",
-   "reason": "Sliders absent in Kuluu. Existing route: Advanced > Graphics Draw Distance (GraphicsField::DrawDistanceScale) for clipping; no Kuluu consumer for the model count. Reference models slider at Min still drew the four players in view within 2.5 s (effect unresolved)."
+   "reason": "The sliders are on their pages and match. Kuluu stores the values only; the renderer does not read them. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.)",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Camera View Normal/Chase Cam choice",
-   "status": "missing",
-   "bead": "kuluu-next-vxne.2",
+   "status": "different",
+   "bead": "kuluu-next-vxne.7",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png)",
    "reason_class": "needs-fix",
-   "reason": "Field absent in Kuluu; Chase Cam behaviour not observed (lg9 covers camera input)."
+   "reason": "The field is on the page and matches. Chase Cam is not implemented and not observed. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.)",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Mouse Control Type 1/Type 2 and Screen Edge Panning ON/OFF",
-   "status": "missing",
-   "bead": "kuluu-next-vxne.2",
+   "status": "different",
+   "bead": "kuluu-next-vxne.7",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png)",
    "reason_class": "needs-fix",
-   "reason": "Fields absent in Kuluu (reference shows Type 1 and Screen Edge Panning OFF as defaults); effect not observed."
+   "reason": "The fields are on the page and match. Kuluu stores the values only. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.)",
+   "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields",
-   "status": "missing",
-   "bead": "kuluu-next-vxne.2",
+   "status": "different",
+   "bead": "kuluu-next-vxne.7",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png, cam0.png, cam1.png; nat2/cam1n.png)",
    "reason_class": "needs-fix",
-   "reason": "Fields absent in Kuluu; reference defaults third-person Y and X Inverted, first-person Normal. Up key held 1.5 s lowers the eye in both clients at the defaults; Kuluu CameraAxes exists without a page (lg9.5 covers pad and mouse)."
+   "reason": "The fields are on the page and match and drive the camera axes in tests. The effect is not yet paired in a live trial. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.)",
+   "identity": "november"
   },
   {
    "family": "config",
