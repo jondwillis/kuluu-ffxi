@@ -11,7 +11,7 @@
 //! | --- | --- |
 //! | Log Window 1 and 2 switches | [`ConfigStore`](crate::config_store::ConfigStore), applied to the routes of [`ChatLogSettings`] |
 //! | Windows > Window 1 and Window 2 fields | `ConfigStore`, applied to the windows of [`ChatLogSettings`] |
-//! | Font Colors levels | `ConfigStore`, applied to [`ChatPalette`] for the chat channels Kuluu has; the For Self, For Others and System colours are stored only |
+//! | Font Colors levels | `ConfigStore`, applied to [`ChatPalette`] for the channels each row lists: chat channels, and game messages by log mode. Battle lines have no message class yet, so most For Self and For Others colours are stored only |
 //! | Windows > Timestamp | `SceneState::chat_timestamp`, shared with `/timestamp` |
 //! | Windows > Multi-window | the graphics settings' chat layout |
 //! | Windows > Window Type, Window Effect | `ConfigStore` only |
@@ -126,10 +126,12 @@ pub(super) fn chat_log_settings(values: &ConfigFieldValues) -> ChatLogSettings {
             let others = [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System]
                 .into_iter()
                 .any(|group| shown(group).next().is_some());
-            let chat: Vec<_> = shown(RowGroup::Chat)
-                .filter_map(|row| row.channel)
+            let routed: Vec<_> = RowGroup::ALL
+                .into_iter()
+                .flat_map(shown)
+                .flat_map(|row| row.channels)
                 .collect();
-            LogRoute::new(|channel| chat.contains(&channel), others)
+            LogRoute::new(|channel| routed.contains(&&channel), others)
         }),
     }
 }
@@ -196,7 +198,7 @@ fn config_list_input_system(
     }
 }
 
-/// Recolours the chat channels whose Font Colors row differs from its
+/// Recolours the channels of each Font Colors row that differs from its
 /// initial colour. The others keep the chat log's own colour exactly.
 fn sync_chat_palette(values: Res<ConfigFieldValues>, mut palette: ResMut<ChatPalette>) {
     if !values.is_changed() {
@@ -204,10 +206,13 @@ fn sync_chat_palette(values: Res<ConfigFieldValues>, mut palette: ResMut<ChatPal
     }
     let want = ChatPalette(
         all_rows()
-            .filter_map(|row| {
-                let channel = row.channel?;
+            .flat_map(|row| {
                 let levels = row.color.map(|key| values.get(key));
-                (levels != row.initial).then(|| (channel, level_color(levels)))
+                let edited = levels != row.initial;
+                row.channels
+                    .iter()
+                    .filter(move |_| edited)
+                    .map(move |channel| (*channel, level_color(levels)))
             })
             .collect(),
     );

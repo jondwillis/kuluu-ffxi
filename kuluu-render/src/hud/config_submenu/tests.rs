@@ -488,9 +488,33 @@ fn a_default_row_asks_first_and_yes_restores_its_fields_only() {
 }
 
 #[test]
+fn message_rows_list_the_observed_log_modes_once() {
+    let mode = |row: &LogRow| -> Vec<u8> {
+        row.channels
+            .iter()
+            .map(|channel| match channel {
+                kuluu_snapshot::ChatChannel::GameMessage { log_mode } => log_mode.unwrap(),
+                other => panic!("{}: {other:?}", row.label),
+            })
+            .collect()
+    };
+    let system: Vec<_> = RowGroup::System.rows().iter().map(mode).collect();
+    assert_eq!(system, [vec![90, 122], vec![16], vec![129, 133]]);
+    let own: Vec<_> = RowGroup::ForSelf.rows().iter().map(mode).collect();
+    assert_eq!(own, [vec![31], vec![28], vec![], vec![], vec![], vec![29]]);
+    let mut all: Vec<u8> = [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System]
+        .into_iter()
+        .flat_map(RowGroup::rows)
+        .flat_map(mode)
+        .collect();
+    all.sort_unstable();
+    assert_eq!(all, crate::hud::chat_log_settings::ROUTED_LOG_MODES);
+}
+
+#[test]
 fn mapped_rows_start_near_the_chat_log_colours() {
     for row in CHAT_ROWS {
-        let Some(channel) = row.channel else {
+        let [channel] = *row.channels else {
             continue;
         };
         let want = crate::hud::chat_panel::channel_color(channel).to_srgba();

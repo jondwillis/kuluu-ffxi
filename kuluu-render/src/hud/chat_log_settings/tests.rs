@@ -299,11 +299,34 @@ fn lines_without_a_chat_row_follow_the_other_groups() {
 }
 
 #[test]
+fn a_routed_log_mode_follows_its_own_switch() {
+    let game = |log_mode| ChatChannel::GameMessage {
+        log_mode: Some(log_mode),
+    };
+    let one = LogRoute::initial(LogWindow::One);
+    let two = LogRoute::initial(LogWindow::Two);
+    for mode in ROUTED_LOG_MODES {
+        assert!(one.shows(game(mode)) && !two.shows(game(mode)), "{mode}");
+    }
+    let only_help = LogRoute::new(|channel| channel == game(16), true);
+    assert!(only_help.shows(game(16)));
+    assert!(
+        !only_help.shows(game(122)),
+        "a routed mode ignores `others`"
+    );
+    assert!(
+        only_help.shows(game(123)),
+        "an unrouted mode follows `others`"
+    );
+    assert!(only_help.shows(ChatChannel::GameMessage { log_mode: None }));
+}
+
+#[test]
 fn the_routed_channels_are_the_log_chat_rows_with_a_channel() {
     let rows: Vec<ChatChannel> = crate::hud::config_submenu::RowGroup::Chat
         .rows()
         .iter()
-        .filter_map(|row| row.channel)
+        .flat_map(|row| row.channels.iter().copied())
         .collect();
     assert_eq!(rows.len(), CHAT.len());
     for channel in CHAT {

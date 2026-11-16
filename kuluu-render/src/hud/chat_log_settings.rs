@@ -118,8 +118,12 @@ impl LogWindowSettings {
     }
 }
 
+/// The game-message log modes that have a row in the For Self, For Others
+/// or System list.
+pub const ROUTED_LOG_MODES: [u8; 10] = [16, 20, 21, 28, 29, 31, 90, 122, 129, 133];
+
 /// The chat channels that have a row in the Log > Chat list. Other channels
-/// follow [`LogRoute::others`].
+/// follow [`ROUTED_LOG_MODES`] or [`LogRoute::others`].
 pub const ROUTED_CHAT_CHANNELS: [ChatChannel; 7] = [
     ChatChannel::Say,
     ChatChannel::Tell,
@@ -135,9 +139,11 @@ pub const ROUTED_CHAT_CHANNELS: [ChatChannel; 7] = [
 pub struct LogRoute {
     /// One bit for each [`ROUTED_CHAT_CHANNELS`] entry, in order.
     chat: u8,
-    /// Lines of every channel without a Log > Chat row. Kuluu has no message
-    /// class for battle, system and game lines yet, so they show when any
-    /// For Self, For Others or System row is ON for the window.
+    /// One bit for each [`ROUTED_LOG_MODES`] entry, in order.
+    modes: u16,
+    /// Lines of every channel with no row of its own. Battle lines and most
+    /// system lines have no message class in Kuluu yet, so they show when
+    /// any For Self, For Others or System row is ON for the window.
     pub others: bool,
 }
 
@@ -148,28 +154,52 @@ impl LogRoute {
         match window {
             LogWindow::One => Self {
                 chat: 0,
+                modes: (1 << ROUTED_LOG_MODES.len()) - 1,
                 others: true,
             },
             LogWindow::Two => Self {
                 chat: (1 << ROUTED_CHAT_CHANNELS.len()) - 1,
+                modes: 0,
                 others: false,
             },
         }
     }
 
-    /// A route that shows the chat channels `chat` accepts.
-    pub fn new(chat: impl Fn(ChatChannel) -> bool, others: bool) -> Self {
+    /// A route that shows the routed channels `shown` accepts.
+    pub fn new(shown: impl Fn(ChatChannel) -> bool, others: bool) -> Self {
         let chat = ROUTED_CHAT_CHANNELS
             .iter()
             .enumerate()
-            .filter(|(_, channel)| chat(**channel))
+            .filter(|(_, channel)| shown(**channel))
             .fold(0, |bits, (i, _)| bits | 1 << i);
-        Self { chat, others }
+        let modes = ROUTED_LOG_MODES
+            .iter()
+            .enumerate()
+            .filter(|(_, mode)| {
+                shown(ChatChannel::GameMessage {
+                    log_mode: Some(**mode),
+                })
+            })
+            .fold(0, |bits, (i, _)| bits | 1 << i);
+        Self {
+            chat,
+            modes,
+            others,
+        }
     }
 
     pub fn shows(&self, channel: ChatChannel) -> bool {
-        match ROUTED_CHAT_CHANNELS.iter().position(|c| *c == channel) {
-            Some(i) => self.chat & (1 << i) != 0,
+        if let Some(i) = ROUTED_CHAT_CHANNELS.iter().position(|c| *c == channel) {
+            return self.chat & (1 << i) != 0;
+        }
+        let routed_mode = match channel {
+            ChatChannel::GameMessage {
+                log_mode: Some(mode),
+            } => ROUTED_LOG_MODES.iter().position(|m| *m == mode),
+            _ => None,
+        };
+        match routed_mode {
+            Some(i) => self.modes & (1 << i) != 0,
             None => self.others,
         }
     }

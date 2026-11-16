@@ -407,6 +407,32 @@ Differences and limits:
 - Not observed: the effect of an open chat input line on the log size.
   Kuluu keeps its own behaviour there.
 
+## Message classes
+
+Which log lines take each Font Colors row's colour. Evidence: pin 4cb22de,
+game 30261102_0, launcher baseline, 1280x720, Shadecheck, Bibiki Bay,
+2026-11-16. One row at a time was set to a pure colour; each line was matched
+to its reference chat-log mode.
+
+| Row | Log mode | Example line |
+| --- | --- | --- |
+| For Self: HP/MP you recover | 31 | Shadecheck recovers 50 HP. |
+| For Self: HP/MP you lose | 28 | The Raven hits Shadecheck for N points of damage. |
+| For Self: Actions you evade | 29 | The Raven misses Shadecheck. |
+| For Others: HP/MP others lose | 20 | Shadecheck hits the Raven for N points of damage. |
+| For Others: Actions others evade | 21 | Shadecheck misses the Raven. |
+| System: Standard battle messages | 90, 122 | Shadecheck uses a potion. Unable to see the Raven. |
+| System: Calls for help | 16 | Shadecheck calls for help! |
+| System: Basic system messages | 129, 133 | Shadecheck's evasion skill rises 0.N points. |
+
+- The player's own hit and miss on a monster are For Others lines.
+- Lines of modes 0, 1, 38, 123, 142, 191 and 200 kept their own colour.
+- Not observed: For Self rows 3 to 5 and For Others rows 1 and 3 to 5.
+- The battle message table carries no log mode. The reference derives modes
+  20, 21, 28, 29 and 31 from who acts on whom. Kuluu colours and routes a
+  line by these rows only when the line carries the mode; its battle lines
+  do not yet.
+
 ## Not observed
 
 - Mouse drag and click on pills and sliders.

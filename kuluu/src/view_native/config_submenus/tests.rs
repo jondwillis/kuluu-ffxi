@@ -343,6 +343,46 @@ fn window_fields_set_their_log_window() {
 }
 
 #[test]
+fn a_message_row_routes_and_recolours_its_own_log_modes() {
+    let game = |log_mode| ChatChannel::GameMessage {
+        log_mode: Some(log_mode),
+    };
+    let mut values = ConfigFieldValues::default();
+    let log = chat_log_settings(&values);
+    assert!(log.route(LogWindow::One).shows(game(122)));
+    assert!(!log.route(LogWindow::Two).shows(game(122)));
+    // Standard battle messages OFF in Window 1 hides modes 90 and 122 only.
+    values.set(ConfigKey::new("log_window1_system_battle"), 0);
+    values.set(ConfigKey::new("log_window2_system_help"), 1);
+    let log = chat_log_settings(&values);
+    assert!(!log.route(LogWindow::One).shows(game(122)));
+    assert!(!log.route(LogWindow::One).shows(game(90)));
+    assert!(log.route(LogWindow::One).shows(game(129)));
+    assert!(log.route(LogWindow::One).shows(game(123)), "no row: others");
+    assert!(log.route(LogWindow::One).shows(ChatChannel::Battle));
+    assert!(log.route(LogWindow::Two).shows(game(16)));
+
+    let mut app = list_app(ConfigListId::FontColors(RowGroup::System), None);
+    let before = app.world().resource::<ChatPalette>().color(game(129));
+    app.world_mut()
+        .resource_mut::<Messages<ConfigFieldEdited>>()
+        .write(ConfigFieldEdited {
+            key: ConfigKey::new("font_color_system_basic_g"),
+            value: 0,
+        });
+    app.update();
+    app.update();
+    let palette = app.world().resource::<ChatPalette>().clone();
+    assert_ne!(palette.color(game(129)), before);
+    assert_eq!(palette.color(game(129)), palette.color(game(133)));
+    assert_eq!(
+        palette.color(game(122)),
+        kuluu_render::hud::chat_panel::channel_color(game(122)),
+        "another row keeps its colour"
+    );
+}
+
+#[test]
 fn log_rows_route_each_window() {
     let mut values = ConfigFieldValues::default();
     values.set(ConfigKey::new("log_window1_say"), 1);
