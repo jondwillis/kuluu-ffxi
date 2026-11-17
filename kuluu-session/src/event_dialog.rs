@@ -1298,7 +1298,8 @@ impl DialogSession {
             );
             return None;
         }
-        Some((dat.text(index)?, dat.log_mode(index)))
+        let text = substitute_weather_names(dat.text(index)?, nums, &self.item_wording);
+        Some((text, dat.log_mode(index)))
     }
 
     /// Resolve a TALKNUM-family message as a fishing line, reconciling the
@@ -5107,6 +5108,33 @@ pub(crate) mod tests {
             shown
                 .starts_with("Today, that area's weather will be dusty with a chance of sunshine."),
             "{shown:?}"
+        );
+    }
+
+    /// A server zone message (TALKNUM) that names weathers takes the same
+    /// resolver as the event dialog. Self-skips without an install.
+    #[test]
+    fn zone_message_with_weather_tags_prints_weather_names() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let root = Arc::new(root);
+        let strings = load_strings(Some(&root), 245).expect("zone 245 dialog strings");
+        let index = (0..strings.len())
+            .find(|&i| {
+                strings.text(i).is_some_and(|t| {
+                    t.starts_with("Today, that area's weather will be {WeatherAdjective:0}")
+                })
+            })
+            .expect("forecast entry");
+        let mut session = DialogSession::new(Some(root), "Zeid".into());
+        let (text, _) = session
+            .zone_chat_text(245, index as u16, &[8, 1])
+            .expect("zone chat text");
+        assert_eq!(
+            ffxi_event::clean_display(&text, &[8, 1]),
+            "Today, that area's weather will be dusty with a chance of sunshine."
         );
     }
 
