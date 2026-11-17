@@ -1,4 +1,4 @@
-//! Auction House queries against the LSB search server: one TCP connection per
+//! Auction House and party-list queries against the search server: one TCP connection per
 //! request (vendor/server/src/search/search_application.cpp SearchApplication accepts, handles, closes),
 //! frames encoded/decrypted by [`ffxi_proto::search::SearchCrypto`].
 
@@ -9,7 +9,7 @@ use anyhow::{bail, Context, Result};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::TcpStream;
 
-use ffxi_proto::search::{self, AhHistory, AhListing, SearchCrypto};
+use ffxi_proto::search::{self, AhHistory, AhListing, SearchCrypto, SearchPlayer};
 
 /// vendor/server/settings/default/network.lua SEARCH_PORT.
 pub const SEARCH_PORT: u16 = 54002;
@@ -124,6 +124,37 @@ async fn ah_history_inner(
     let frame = read_frame(&mut stream).await?;
     let body = crypto.decrypt_response(&frame)?;
     Ok(search::parse_ah_history(&body)?)
+}
+
+/// The players of party `party_id` (from s2c 0x0E1), in server order: the
+/// TCP_GROUP_LIST query behind Party > Member List.
+pub async fn party_list(endpoint: &SearchEndpoint, party_id: u32) -> Result<Vec<SearchPlayer>> {
+    tokio::time::timeout(SEARCH_TIMEOUT, async {
+        let mut stream = connect(endpoint).await?;
+        let key = next_client_key();
+        query_party_list(&mut stream, party_id, key, key).await
+    })
+    .await
+    .context("party list request timed out")?
+}
+
+/// One TCP_GROUP_LIST round trip. The server sends one frame for a party
+/// (LSB `SearchHandler::HandleGroupListRequest`).
+async fn query_party_list<S: AsyncRead + AsyncWrite + Unpin>(
+    stream: &mut S,
+    party_id: u32,
+    client_key: u32,
+    seed: u32,
+) -> Result<Vec<SearchPlayer>> {
+    let mut crypto = SearchCrypto::new();
+    let request = crypto.encode_group_list_request_seeded(party_id, client_key, seed);
+    stream
+        .write_all(&request)
+        .await
+        .context("sending party list request")?;
+    let frame = read_frame(stream).await?;
+    let body = crypto.decrypt_response(&frame)?;
+    Ok(search::parse_group_list(&body)?.players)
 }
 
 async fn connect(endpoint: &SearchEndpoint) -> Result<TcpStream> {
@@ -379,6 +410,53 @@ mod tests {
         assert!(
             result.is_err(),
             "a closed fixture yields an error, not a catalog"
+        );
+    }
+
+    fn hex_line(text: &str, label: &str) -> Vec<u8> {
+        let hex = text
+            .lines()
+            .find_map(|line| line.strip_prefix(label))
+            .expect("fixture line")
+            .trim();
+        (0..hex.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+            .collect()
+    }
+
+    /// Replays the reference's Member List exchange: with the reference's
+    /// connection words the client must send the captured request bytes, and
+    /// the captured answer must decode to the two party members.
+    #[tokio::test]
+    async fn party_list_replays_the_reference_capture() {
+        const CAPTURE: &str =
+            include_str!("../../ffxi-proto/testdata/search/group_list_anonymous.hex");
+        let request = hex_line(CAPTURE, "request ");
+        let response = hex_line(CAPTURE, "response ");
+        let client_key = u32::from_le_bytes(request[request.len() - 4..].try_into().unwrap());
+        let (mut client, mut server) = tokio::io::duplex(4096);
+
+        let serve = tokio::spawn(async move {
+            let sent = read_request(&mut server).await;
+            server.write_all(&response).await.unwrap();
+            sent
+        });
+        let players = query_party_list(&mut client, 15, client_key, 0x093D_CEE2)
+            .await
+            .expect("party list");
+        assert_eq!(serve.await.unwrap(), request);
+
+        let rows: Vec<_> = players
+            .iter()
+            .map(|p| (p.name.as_str(), p.id, p.zone, p.flags1))
+            .collect();
+        assert_eq!(
+            rows,
+            vec![
+                ("Surveyfoun", Some(16), Some(230), 0x6000),
+                ("Surveyfour", Some(15), Some(230), 0x6008),
+            ]
         );
     }
 }

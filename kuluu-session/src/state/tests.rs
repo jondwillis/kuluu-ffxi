@@ -2621,6 +2621,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::PartyBreakup { .. } => (),
         AgentCommand::PartyKick { .. } => (),
         AgentCommand::PartyLeader { .. } => (),
+        AgentCommand::PartyMemberList => (),
         AgentCommand::RequestCurrencies { .. } => (),
         AgentCommand::RequestConquest => (),
         AgentCommand::LinkshellName { .. } => (),
@@ -2853,6 +2854,9 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::NetStats { .. } => (),
         AgentEvent::PartyMemberUpdated { .. } => (),
         AgentEvent::PartyTableReset { .. } => (),
+        AgentEvent::PartyGroupId { .. } => (),
+        AgentEvent::PartyMemberListResults { .. } => (),
+        AgentEvent::PartyMemberListUnavailable { .. } => (),
         AgentEvent::LowHp { .. } => (),
         AgentEvent::PartyMemberLowHp { .. } => (),
         AgentEvent::EngagedBy { .. } => (),
@@ -5449,4 +5453,46 @@ fn conquest_receipts_preserve_unknown_and_clear_on_disconnect() {
     }));
     assert!(state.conquest_world.is_none());
     assert!(state.conquest_points.is_none());
+}
+
+/// The Member List contract: 0x0E1 marks the query pending, the search
+/// answer or its failure replaces it, and a zero party id has no rows.
+#[test]
+fn party_member_list_follows_the_party_id_and_search_answer() {
+    let mut s = SessionState::default();
+    assert_eq!(s.party_member_list, PartyMemberList::Idle);
+    assert!(s.apply_event(&AgentEvent::PartyGroupId { group_id: 15 }));
+    assert_eq!(
+        s.party_member_list,
+        PartyMemberList::Pending { group_id: 15 }
+    );
+    let members = vec![ffxi_proto::search::SearchPlayer {
+        name: "Surveyfoun".into(),
+        id: Some(16),
+        ..Default::default()
+    }];
+    assert!(s.apply_event(&AgentEvent::PartyMemberListResults {
+        group_id: 15,
+        members: members.clone(),
+    }));
+    assert_eq!(
+        s.party_member_list,
+        PartyMemberList::Rows {
+            group_id: 15,
+            members
+        }
+    );
+    assert!(s.apply_event(&AgentEvent::PartyMemberListUnavailable { group_id: 15 }));
+    assert_eq!(
+        s.party_member_list,
+        PartyMemberList::Unavailable { group_id: 15 }
+    );
+    assert!(s.apply_event(&AgentEvent::PartyGroupId { group_id: 0 }));
+    assert_eq!(
+        s.party_member_list,
+        PartyMemberList::Rows {
+            group_id: 0,
+            members: Vec::new()
+        }
+    );
 }

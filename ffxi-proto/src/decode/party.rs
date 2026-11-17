@@ -333,6 +333,24 @@ pin_s2c_offset!(
     "GP_SERV_COMMAND_GROUP_LIST.PacketData size"
 );
 
+/// s2c 0x0E1 GROUP_CHECKID: the server-side party id, sent in answer to
+/// c2s 0x078. Body: GroupID u32 at 0; zero when not in a party. The
+/// reference then asks the search server for that party's player list
+/// (docs/party-member-list-wire.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GroupCheckId {
+    pub group_id: u32,
+}
+
+impl GroupCheckId {
+    pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
+        let bytes = body.get(..4).ok_or(DecodeError::Truncated(4, body.len()))?;
+        Ok(Self {
+            group_id: u32::from_le_bytes(bytes.try_into().unwrap()),
+        })
+    }
+}
+
 #[cfg(test)]
 mod party_attrs_tests {
     use super::*;
@@ -487,5 +505,18 @@ mod group_tbl_tests {
             GroupTbl::decode(&[0, 0, 0]),
             Err(DecodeError::Truncated(4, 3))
         ));
+    }
+}
+
+#[cfg(test)]
+mod group_check_id_tests {
+    use super::*;
+
+    /// Body of the reference capture `e1 04 50 37 0f 00 00 00` after its header.
+    #[test]
+    fn group_check_id_reads_the_party_id() {
+        let decoded = GroupCheckId::decode(&[0x0f, 0, 0, 0]).unwrap();
+        assert_eq!(decoded.group_id, 15);
+        assert!(GroupCheckId::decode(&[0x0f, 0]).is_err());
     }
 }

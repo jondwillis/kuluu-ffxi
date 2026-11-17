@@ -1189,6 +1189,12 @@ pub(crate) fn build_subpacket_group_list_req(sync: u16) -> Vec<u8> {
     buf
 }
 
+/// c2s 0x078 GROUP_CHECKID, 4 bytes: the header alone (reference capture
+/// `78 02 52 37`). Party > Member List sends it; s2c 0x0E1 answers.
+pub(crate) fn build_subpacket_group_checkid(sync: u16) -> Vec<u8> {
+    build_subpacket_header(ffxi_proto::map::c2s::GROUP_CHECKID, 1, sync).to_vec()
+}
+
 pub(crate) fn build_subpacket_zone_transition(sync: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(
@@ -1642,6 +1648,14 @@ mod tests {
         let breakup = build_subpacket_group_breakup(0x60);
         assert_eq!(&breakup[0..2], &[0x70, 0x04]);
         assert_eq!(body(&breakup), &[0, 0, 0, 0]);
+    }
+
+    #[test]
+    fn group_checkid_matches_the_reference_capture() {
+        assert_eq!(
+            build_subpacket_group_checkid(0x3752),
+            [0x78, 0x02, 0x52, 0x37]
+        );
     }
 
     use super::*;

@@ -1,0 +1,7 @@
+# TCP 54002 TCP_GROUP_LIST exchange of the reference Party > Member List, 2026-11-17.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; FFXI_NET_TRACE=2 socket trace.
+# Party 15: Surveyfour (leader, char 15) and Surveyfoun (char 16), Southern San d'Oria.
+# Both members anonymous (flags1 0x4000).
+# Encrypted frames as sent and received; docs/party-member-list-wire.json decodes them.
+request 4c0000004958464629ad4e51bfb5e7a8d0ebc54587f8cdf4cf2f52d8955c81cdcf2f52d8955c81cdcf2f52d8955c81cd7e6b7f5c4d731059f88c926911da145ce956951e0dabdd9fb7581a19
+response 6a0000004958464617df93f6c402b4566def94154778969f69c941ba5d8dda9f10448159a19eff08576bb60e3f3ed58574e8a1bb2b4b02fae585dc7432e68185fc07c97582bb9bc81145efd8a21d1a4f612b8a3b41c035d2d7e8725df7749eca5f1bda3c851fb7581a19

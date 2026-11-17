@@ -1,7 +1,9 @@
 //! FFXI search-server TCP protocol: frame crypto plus the Auction House
 //! list/history request and response layouts, per LSB
 //! `vendor/server/src/search/search_handler.{h,cpp}` and
-//! `vendor/server/src/search/packets/auction_{list,history}.{h,cpp}`.
+//! `vendor/server/src/search/packets/auction_{list,history}.{h,cpp}`, and the
+//! party list (TCP_GROUP_LIST) from reference captures recorded in
+//! `docs/party-member-list-wire.json`.
 
 use crate::{blowfish, md5};
 
@@ -79,6 +81,53 @@ pub const AH_HISTORY_ROW_BUYER_OFFSET: usize = 0x18;
 pub const AH_HISTORY_NAME_FIELD_SIZE: usize = 16;
 pub const AH_HISTORY_MAX_ROWS: usize = 10;
 
+// TCP_GROUP_LIST, the Party > Member List query. Layouts and captures:
+// docs/party-member-list-wire.json. Bytes 0x08..0x0B match in both reference
+// captures; the server reads only the ids from 0x10 on.
+pub const GROUP_LIST_REQUEST_LEN: usize = 0x4C;
+pub const GROUP_LIST_REQUEST_SIZE_OFFSET: usize = 0x08;
+pub const GROUP_LIST_REQUEST_SIZE: u16 = 0x24;
+pub const GROUP_LIST_REQUEST_FLAGS_OFFSET: usize = 0x0A;
+pub const GROUP_LIST_REQUEST_FLAGS: u8 = 0x80;
+pub const GROUP_LIST_PARTY_ID_OFFSET: usize = 0x10;
+
+pub const GROUP_LIST_RESPONSE_TYPE: u8 = 0x80 | TCP_GROUP_LIST;
+pub const GROUP_LIST_COUNT_OFFSET: usize = 0x0E;
+pub const GROUP_LIST_ENTRIES_OFFSET: usize = 0x18;
+
+/// Field tags of a search-result player entry. Each field is a 5-bit tag and
+/// a fixed-width value, packed most significant bit first.
+pub mod player_tag {
+    pub const NAME: u8 = 0x00;
+    pub const AREA: u8 = 0x01;
+    pub const NATION: u8 = 0x02;
+    pub const JOB: u8 = 0x03;
+    pub const LEVEL: u8 = 0x04;
+    pub const RACE: u8 = 0x05;
+    pub const FLAGS1: u8 = 0x06;
+    pub const ID: u8 = 0x08;
+    pub const UNKNOWN_0E: u8 = 0x0E;
+    pub const RANK: u8 = 0x10;
+    pub const COMMENT: u8 = 0x11;
+    pub const FLAGS2: u8 = 0x16;
+    pub const LANGUAGE: u8 = 0x17;
+}
+
+/// Bits of [`SearchPlayer::flags1`]. The captures show `PARTY_LEADER`,
+/// `IN_PARTY` and `ANONYMOUS`; the others follow the trial server's
+/// writer (LSB 73e01519 `CDataLoader::GetPartyList`).
+pub mod player_flag {
+    pub const MENTOR: u16 = 0x0001;
+    pub const PARTY_LEADER: u16 = 0x0008;
+    pub const HAS_COMMENT: u16 = 0x0010;
+    pub const AWAY: u16 = 0x0100;
+    pub const DISCONNECTING: u16 = 0x0800;
+    pub const IN_PARTY: u16 = 0x2000;
+    /// The server omits nation, job, level, race and rank for this player.
+    pub const ANONYMOUS: u16 = 0x4000;
+    pub const SEEKING_PARTY: u16 = 0x8000;
+}
+
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum SearchError {
     #[error("frame is {0} bytes, minimum {MIN_FRAME_LEN}")]
@@ -95,6 +144,8 @@ pub enum SearchError {
     UnexpectedType { got: u8, want: u8 },
     #[error("body size field {field} is inconsistent with a {actual}-byte frame")]
     BadBodySize { field: u16, actual: usize },
+    #[error("player entry at {offset:#x}: {reason}")]
+    BadPlayerEntry { offset: usize, reason: &'static str },
 }
 
 fn rd_u16(buf: &[u8], off: usize) -> u16 {
@@ -148,6 +199,7 @@ impl SearchCrypto {
         len: usize,
         request_type: u8,
         client_key: u32,
+        seed: u32,
         write_fields: impl FnOnce(&mut [u8]),
     ) -> Vec<u8> {
         debug_assert!(len >= MIN_FRAME_LEN);
@@ -156,9 +208,8 @@ impl SearchCrypto {
         frame[MAGIC_OFFSET..MAGIC_OFFSET + 4].copy_from_slice(&MAGIC_IXFF.to_le_bytes());
         frame[REQUEST_TYPE_OFFSET] = request_type;
         write_fields(&mut frame);
-        // LSB only requires the plaintext `len-0x18` word to agree with what we
-        // splice at key[20..24) — reuse the client key as that entropy word.
-        let seed = client_key;
+        // The server splices the plaintext `len-0x18` word into key[20..24) for
+        // the response; any value works as long as both sides use the same one.
         frame[len - SERVER_KEY_FROM_END..len - SERVER_KEY_FROM_END + 4]
             .copy_from_slice(&seed.to_le_bytes());
         let hash = md5::md5(&frame[FRAME_HEADER_SIZE..len - HASH_FROM_END]);
@@ -209,7 +260,7 @@ impl SearchCrypto {
     ) -> Vec<u8> {
         let payload_end = AH_LIST_PARAMS_OFFSET + AH_LIST_PARAM_STRIDE * sorts.len();
         let len = payload_end + SERVER_KEY_FROM_END;
-        self.encode_request(len, request_type, client_key, |frame| {
+        self.encode_request(len, request_type, client_key, client_key, |frame| {
             frame[AH_LIST_SORT_COUNT_OFFSET] = sorts.len() as u8;
             frame[AH_LIST_CATEGORY_OFFSET] = category;
             for (i, sort) in sorts.iter().enumerate() {
@@ -231,11 +282,41 @@ impl SearchCrypto {
             TCP_AH_HISTORY_SINGLE
         };
         let len = AH_HISTORY_REQUEST_PAYLOAD_END + SERVER_KEY_FROM_END;
-        self.encode_request(len, request_type, client_key, |frame| {
+        self.encode_request(len, request_type, client_key, client_key, |frame| {
             frame[AH_HISTORY_ITEM_ID_OFFSET..AH_HISTORY_ITEM_ID_OFFSET + 2]
                 .copy_from_slice(&item_id.to_le_bytes());
             frame[AH_HISTORY_STACK_OFFSET] = stack as u8;
         })
+    }
+
+    /// TCP_GROUP_LIST for one party: the request the reference sends for
+    /// Party > Member List, with the party id from s2c 0x0E1.
+    pub fn encode_group_list_request(&mut self, party_id: u32, client_key: u32) -> Vec<u8> {
+        self.encode_group_list_request_seeded(party_id, client_key, client_key)
+    }
+
+    /// As [`Self::encode_group_list_request`], with an explicit `len-0x18`
+    /// word. The reference sends a word apart from its client key; tests use
+    /// this to reproduce its bytes.
+    pub fn encode_group_list_request_seeded(
+        &mut self,
+        party_id: u32,
+        client_key: u32,
+        seed: u32,
+    ) -> Vec<u8> {
+        self.encode_request(
+            GROUP_LIST_REQUEST_LEN,
+            TCP_GROUP_LIST,
+            client_key,
+            seed,
+            |frame| {
+                frame[GROUP_LIST_REQUEST_SIZE_OFFSET..GROUP_LIST_REQUEST_SIZE_OFFSET + 2]
+                    .copy_from_slice(&GROUP_LIST_REQUEST_SIZE.to_le_bytes());
+                frame[GROUP_LIST_REQUEST_FLAGS_OFFSET] = GROUP_LIST_REQUEST_FLAGS;
+                frame[GROUP_LIST_PARTY_ID_OFFSET..GROUP_LIST_PARTY_ID_OFFSET + 4]
+                    .copy_from_slice(&party_id.to_le_bytes());
+            },
+        )
     }
 
     pub fn decrypt_response(&self, frame: &[u8]) -> Result<Vec<u8>, SearchError> {
@@ -410,6 +491,166 @@ pub fn parse_ah_history(body: &[u8]) -> Result<AhHistory, SearchError> {
         category: rd_u16(body, AH_HISTORY_CATEGORY_OFFSET),
         sales,
     })
+}
+
+/// A main/sub pair, used for jobs and for levels.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct MainSub {
+    pub main: u8,
+    pub sub: u8,
+}
+
+/// One player entry of a search-server player list. Fields the entry does
+/// not carry stay `None` or zero; an anonymous player has no nation, jobs,
+/// levels, race or rank.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct SearchPlayer {
+    pub name: String,
+    pub id: Option<u32>,
+    pub zone: Option<u16>,
+    pub nation: Option<u8>,
+    pub jobs: Option<MainSub>,
+    pub levels: Option<MainSub>,
+    pub race: Option<u8>,
+    pub rank: Option<u8>,
+    /// [`player_flag`] bits.
+    pub flags1: u16,
+    pub flags2: u32,
+    pub comment_type: Option<u32>,
+    pub languages: u16,
+}
+
+impl SearchPlayer {
+    pub fn has_flag(&self, flag: u16) -> bool {
+        self.flags1 & flag != 0
+    }
+}
+
+/// A TCP_GROUP_LIST answer: the party's players in server order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GroupListPage {
+    pub players: Vec<SearchPlayer>,
+}
+
+/// MSB-first reader over one entry's packed fields.
+struct BitReader<'a> {
+    bytes: &'a [u8],
+    pos: usize,
+}
+
+impl BitReader<'_> {
+    fn remaining(&self) -> usize {
+        self.bytes.len() * 8 - self.pos
+    }
+
+    fn rest_is_zero(&self) -> bool {
+        (self.pos..self.bytes.len() * 8).all(|bit| self.bytes[bit / 8] & (0x80 >> (bit % 8)) == 0)
+    }
+
+    fn read(&mut self, width: usize) -> Option<u32> {
+        if width > self.remaining() {
+            return None;
+        }
+        let mut value = 0u32;
+        for _ in 0..width {
+            let bit = self.bytes[self.pos / 8] >> (7 - self.pos % 8) & 1;
+            value = value << 1 | bit as u32;
+            self.pos += 1;
+        }
+        Some(value)
+    }
+}
+
+/// Decode one entry's fields. The entry ends at its last field; up to seven
+/// zero bits pad it to a byte, and a name field never fits in that space.
+fn parse_search_player(fields: &[u8], offset: usize) -> Result<SearchPlayer, SearchError> {
+    let bad = |reason| SearchError::BadPlayerEntry { offset, reason };
+    let mut r = BitReader {
+        bytes: fields,
+        pos: 0,
+    };
+    let mut p = SearchPlayer::default();
+    while !(r.remaining() < 8 && r.rest_is_zero()) {
+        let tag = r.read(5).ok_or_else(|| bad("truncated tag"))? as u8;
+        let mut read = |width| r.read(width).ok_or_else(|| bad("truncated field"));
+        match tag {
+            player_tag::NAME => {
+                let len = read(4)? as usize;
+                let mut name = String::with_capacity(len);
+                for _ in 0..len {
+                    name.push(char::from(read(7)? as u8));
+                }
+                p.name = name;
+            }
+            player_tag::AREA => p.zone = Some(read(10)? as u16),
+            player_tag::NATION => p.nation = Some(read(2)? as u8),
+            player_tag::JOB => {
+                let main = read(5)? as u8;
+                p.jobs = Some(MainSub {
+                    main,
+                    sub: read(5)? as u8,
+                });
+            }
+            player_tag::LEVEL => {
+                let main = read(8)? as u8;
+                p.levels = Some(MainSub {
+                    main,
+                    sub: read(8)? as u8,
+                });
+            }
+            player_tag::RACE => p.race = Some(read(4)? as u8),
+            player_tag::FLAGS1 => p.flags1 = read(16)? as u16,
+            player_tag::ID => p.id = Some(read(20)?),
+            player_tag::UNKNOWN_0E => {
+                read(32)?;
+            }
+            player_tag::RANK => p.rank = Some(read(8)? as u8),
+            player_tag::COMMENT => p.comment_type = Some(read(32)?),
+            player_tag::FLAGS2 => p.flags2 = read(32)?,
+            player_tag::LANGUAGE => p.languages = read(16)? as u16,
+            _ => return Err(bad("unknown field tag")),
+        }
+    }
+    Ok(p)
+}
+
+/// Parse a decrypted TCP_GROUP_LIST response body: a count, then one entry
+/// per player, each a length byte followed by its packed fields.
+pub fn parse_group_list(body: &[u8]) -> Result<GroupListPage, SearchError> {
+    if body.len() < MIN_FRAME_LEN {
+        return Err(SearchError::TooShort(body.len()));
+    }
+    let got = body[RESPONSE_TYPE_OFFSET];
+    if got != GROUP_LIST_RESPONSE_TYPE {
+        return Err(SearchError::UnexpectedType {
+            got,
+            want: GROUP_LIST_RESPONSE_TYPE,
+        });
+    }
+    let body_size = rd_u16(body, RESPONSE_BODY_SIZE_OFFSET);
+    let entries_end = body_size as usize;
+    if entries_end < GROUP_LIST_ENTRIES_OFFSET || entries_end > body.len() - HASH_FROM_END {
+        return Err(SearchError::BadBodySize {
+            field: body_size,
+            actual: body.len(),
+        });
+    }
+    let count = body[GROUP_LIST_COUNT_OFFSET] as usize;
+    let mut players = Vec::with_capacity(count);
+    let mut off = GROUP_LIST_ENTRIES_OFFSET;
+    while players.len() < count {
+        let start = off + 1;
+        let end = start + *body.get(off).unwrap_or(&0) as usize;
+        if off >= entries_end || end > entries_end {
+            return Err(SearchError::BadPlayerEntry {
+                offset: off,
+                reason: "entry runs past the body",
+            });
+        }
+        players.push(parse_search_player(&body[start..end], off)?);
+        off = end;
+    }
+    Ok(GroupListPage { players })
 }
 
 #[cfg(test)]
@@ -828,5 +1069,177 @@ mod tests {
             AH_HISTORY_RESPONSE_TYPE & AH_RESPONSE_TYPE_REQUEST_MASK,
             TCP_AH_HISTORY_SINGLE
         );
+    }
+
+    /// A reference capture under `testdata/search`: (request, response).
+    fn capture(text: &str) -> (Vec<u8>, Vec<u8>) {
+        let frame = |label: &str| {
+            let hex = text
+                .lines()
+                .find_map(|line| line.strip_prefix(label))
+                .expect("fixture line")
+                .trim();
+            (0..hex.len())
+                .step_by(2)
+                .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+                .collect::<Vec<u8>>()
+        };
+        (frame("request "), frame("response "))
+    }
+
+    const ANONYMOUS_CAPTURE: &str = include_str!("../testdata/search/group_list_anonymous.hex");
+    const LEADER_SHOWN_CAPTURE: &str =
+        include_str!("../testdata/search/group_list_leader_shown.hex");
+    // The reference's per-connection words, read from the captured request:
+    // the trailer key and the plaintext `len-0x18` word.
+    const REFERENCE_CLIENT_KEY: u32 = 0x191A_58B7;
+    const REFERENCE_SEED: u32 = 0x093D_CEE2;
+
+    #[test]
+    fn group_list_request_matches_the_reference_bytes() {
+        let (request, _) = capture(ANONYMOUS_CAPTURE);
+        let mut client = SearchCrypto::new();
+        let frame =
+            client.encode_group_list_request_seeded(15, REFERENCE_CLIENT_KEY, REFERENCE_SEED);
+        assert_eq!(frame, request);
+    }
+
+    #[test]
+    fn group_list_request_decodes_on_the_server_side() {
+        let mut frame = SearchCrypto::new().encode_group_list_request(0x0102_0304, CLIENT_KEY);
+        let mut server = LsbServer::new();
+        server.decrypt(&mut frame);
+        assert!(server.validate(&frame));
+        assert_eq!(frame[REQUEST_TYPE_OFFSET], TCP_GROUP_LIST);
+        assert_eq!(rd_u32(&frame, GROUP_LIST_PARTY_ID_OFFSET), 0x0102_0304);
+        // Alliance and linkshell ids stay zero.
+        assert!(frame[0x14..0x20].iter().all(|&b| b == 0));
+    }
+
+    #[test]
+    fn group_list_response_parses_anonymous_members() {
+        let (_, response) = capture(ANONYMOUS_CAPTURE);
+        let mut client = SearchCrypto::new();
+        client.encode_group_list_request_seeded(15, REFERENCE_CLIENT_KEY, REFERENCE_SEED);
+        let body = client.decrypt_response(&response).expect("decrypt");
+        let page = parse_group_list(&body).expect("parse");
+        let anonymous = |name: &str, id, flags1| SearchPlayer {
+            name: name.into(),
+            id: Some(id),
+            zone: Some(230),
+            flags1,
+            flags2: flags1 as u32,
+            languages: 2,
+            ..SearchPlayer::default()
+        };
+        assert_eq!(
+            page.players,
+            vec![
+                anonymous("Surveyfoun", 16, 0x6000),
+                anonymous("Surveyfour", 15, 0x6008),
+            ]
+        );
+        assert!(page.players[1].has_flag(player_flag::PARTY_LEADER));
+        assert!(page.players[0].has_flag(player_flag::ANONYMOUS));
+    }
+
+    #[test]
+    fn group_list_response_parses_a_shown_member() {
+        let (mut request, response) = capture(LEADER_SHOWN_CAPTURE);
+        let mut server = LsbServer::new();
+        server.decrypt(&mut request);
+        assert!(server.validate(&request));
+        assert_eq!(request[REQUEST_TYPE_OFFSET], TCP_GROUP_LIST);
+        assert_eq!(rd_u32(&request, GROUP_LIST_PARTY_ID_OFFSET), 15);
+        let client = SearchCrypto { key: server.key };
+        let body = client.decrypt_response(&response).expect("decrypt");
+        let page = parse_group_list(&body).expect("parse");
+        assert_eq!(page.players.len(), 2);
+        assert_eq!(
+            page.players[1],
+            SearchPlayer {
+                name: "Surveyfour".into(),
+                id: Some(15),
+                zone: Some(230),
+                nation: Some(0),
+                jobs: Some(MainSub { main: 19, sub: 4 }),
+                levels: Some(MainSub { main: 99, sub: 49 }),
+                race: Some(1),
+                rank: Some(1),
+                flags1: 0x2008,
+                flags2: 0x2008,
+                comment_type: None,
+                languages: 2,
+            }
+        );
+    }
+
+    /// Packs fields most significant bit first, independently of BitReader.
+    fn pack(fields: &[(u32, usize)]) -> Vec<u8> {
+        let bits: Vec<bool> = fields
+            .iter()
+            .flat_map(|&(v, w)| (0..w).rev().map(move |i| v >> i & 1 == 1))
+            .collect();
+        bits.chunks(8)
+            .map(|c| {
+                c.iter()
+                    .enumerate()
+                    .fold(0u8, |b, (i, &on)| b | (on as u8) << (7 - i))
+            })
+            .collect()
+    }
+
+    fn group_list_body(entries: &[Vec<u8>]) -> Vec<u8> {
+        let mut body = vec![0u8; GROUP_LIST_ENTRIES_OFFSET];
+        body[RESPONSE_TYPE_OFFSET] = GROUP_LIST_RESPONSE_TYPE;
+        body[GROUP_LIST_COUNT_OFFSET] = entries.len() as u8;
+        for e in entries {
+            body.push(e.len() as u8);
+            body.extend_from_slice(e);
+        }
+        let end = body.len() as u16;
+        body[RESPONSE_BODY_SIZE_OFFSET..RESPONSE_BODY_SIZE_OFFSET + 2]
+            .copy_from_slice(&end.to_le_bytes());
+        body.resize(body.len() + 0x18, 0);
+        body
+    }
+
+    #[test]
+    fn group_list_entry_reads_a_comment_field() {
+        let entry = pack(&[
+            (player_tag::NAME as u32, 5),
+            (2, 4),
+            (b'A' as u32, 7),
+            (b'b' as u32, 7),
+            (player_tag::COMMENT as u32, 5),
+            (0xDEAD_BEEF, 32),
+            (player_tag::ID as u32, 5),
+            (0xF_FFFF, 20),
+        ]);
+        let page = parse_group_list(&group_list_body(&[entry])).expect("parse");
+        assert_eq!(page.players[0].name, "Ab");
+        assert_eq!(page.players[0].comment_type, Some(0xDEAD_BEEF));
+        assert_eq!(page.players[0].id, Some(0xF_FFFF));
+    }
+
+    #[test]
+    fn group_list_rejects_unknown_tags_and_overruns() {
+        let unknown = pack(&[(0x09, 5), (0, 11)]);
+        assert!(matches!(
+            parse_group_list(&group_list_body(&[unknown])),
+            Err(SearchError::BadPlayerEntry { .. })
+        ));
+        let mut overrun = group_list_body(&[pack(&[(player_tag::AREA as u32, 5), (230, 10)])]);
+        overrun[GROUP_LIST_ENTRIES_OFFSET] = 0x40;
+        assert!(matches!(
+            parse_group_list(&overrun),
+            Err(SearchError::BadPlayerEntry { .. })
+        ));
+        let mut wrong_type = group_list_body(&[]);
+        wrong_type[RESPONSE_TYPE_OFFSET] = AH_LIST_RESPONSE_TYPE;
+        assert!(matches!(
+            parse_group_list(&wrong_type),
+            Err(SearchError::UnexpectedType { .. })
+        ));
     }
 }

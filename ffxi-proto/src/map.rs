@@ -246,6 +246,10 @@ pub mod c2s {
     // GROUP_LIST (0x0DD) for every member. The retail client sends this on zone-in
     // to guarantee the party HUD gets a clean refresh.
     pub const GROUP_LIST_REQ: u16 = 0x076;
+
+    // GP_CLI_COMMAND_GROUP_CHECKID: header only (reference capture `78 02 52 37`).
+    // Asks for the party id; the server answers with s2c GROUP_CHECKID (0x0E1).
+    pub const GROUP_CHECKID: u16 = 0x078;
 }
 
 /// Wide-scan (tracking) State bytes shared by the s2c 0x0F5/0x0F6 decoders and
@@ -758,6 +762,9 @@ pub mod s2c {
     pub const GROUP_SOLICIT_REQ: u16 = 0x0DC;
 
     pub const GROUP_LIST: u16 = 0x0DD;
+
+    // GP_SERV_COMMAND_GROUP_CHECKID: the party id, [`crate::decode::GroupCheckId`].
+    pub const GROUP_CHECKID: u16 = 0x0E1;
 
     pub const GROUP_ATTR: u16 = 0x0DF;
 

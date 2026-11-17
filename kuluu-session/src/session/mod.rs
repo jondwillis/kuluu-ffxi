@@ -2625,6 +2625,16 @@ fn handle_sub_packet(
                 });
             }
         }
+        s2c::GROUP_CHECKID => {
+            if let Ok(id) = decode::GroupCheckId::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                tracing::info!(group_id = id.group_id, "0x0E1 GROUP_CHECKID (party id)");
+                let _ = event_tx.send(AgentEvent::PartyGroupId {
+                    group_id: id.group_id,
+                });
+            }
+        }
         s2c::GROUP_LIST => {
             if let Ok((attrs, extra)) = decode::PartyAttrs::decode_group_list(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -4690,7 +4700,8 @@ async fn keepalive_loop(
                         | AgentCommand::PartyLeave
                         | AgentCommand::PartyBreakup
                         | AgentCommand::PartyKick { .. }
-                        | AgentCommand::PartyLeader { .. }),
+                        | AgentCommand::PartyLeader { .. }
+                        | AgentCommand::PartyMemberList),
                     ) => {
                         // Party commands (kuluu-next-5te). The wire layouts and the
                         // silent unknown-name case follow the reference capture.
@@ -4713,6 +4724,9 @@ async fn keepalive_loop(
                             }
                             AgentCommand::PartyLeader { name } => {
                                 Some(build_subpacket_group_leader(sub_seq, name))
+                            }
+                            AgentCommand::PartyMemberList => {
+                                Some(build_subpacket_group_checkid(sub_seq))
                             }
                             _ => Some(build_subpacket_group_breakup(sub_seq)),
                         };
@@ -6292,6 +6306,20 @@ async fn keepalive_loop(
                                 &mut blue_magic_receipts,
                                 &mut vana_clock,
                             );
+
+                            // The server sends 0x0E1 only in answer to c2s 0x078,
+                            // so each nonzero party id answers a Member List request.
+                            if sub.opcode == ffxi_proto::map::s2c::GROUP_CHECKID {
+                                if let Ok(id) = decode::GroupCheckId::decode(sub.data) {
+                                    if id.group_id != 0 {
+                                        spawn_party_list(
+                                            &event_tx,
+                                            search_endpoint.clone(),
+                                            id.group_id,
+                                        );
+                                    }
+                                }
+                            }
 
                             if sub.opcode == ffxi_proto::map::s2c::BATTLE2 {
                                 if let Some(h) = decode_battle2_header(sub.data) {
@@ -8909,6 +8937,29 @@ fn spawn_ah_search(
             }
         };
         inflight.store(false, Ordering::Release);
+        let _ = event_tx.send(event);
+    });
+}
+
+/// Runs one party-list search-server round trip off the session loop and
+/// publishes its rows or its failure.
+fn spawn_party_list(
+    event_tx: &EventSender,
+    endpoint: crate::search_client::SearchEndpoint,
+    group_id: u32,
+) {
+    let event_tx = event_tx.clone();
+    tokio::spawn(async move {
+        let event = match crate::search_client::party_list(&endpoint, group_id).await {
+            Ok(members) => {
+                tracing::info!(group_id, members = members.len(), "party list answered");
+                AgentEvent::PartyMemberListResults { group_id, members }
+            }
+            Err(e) => {
+                tracing::warn!(error = %format!("{e:#}"), group_id, "party list unavailable");
+                AgentEvent::PartyMemberListUnavailable { group_id }
+            }
+        };
         let _ = event_tx.send(event);
     });
 }

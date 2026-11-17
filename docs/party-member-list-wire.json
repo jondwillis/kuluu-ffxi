@@ -1,0 +1,111 @@
+{
+  "bead": "kuluu-next-zdd.6.2.1",
+  "purpose": "Wire contract behind Party > Member List: c2s 0x078, s2c 0x0E1, and the search-server TCP_GROUP_LIST query. Wire formats are interoperability contracts; Kuluu encodes them directly.",
+  "identity": {
+    "date": "2026-11-17",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_root": "build/reference-november",
+    "game": "30261102_0",
+    "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "launcher baseline profile, 1280x720, muted",
+    "trial_server": "local LSB containers, image revision 73e015192696e3208d0e3af46215db8fc79fb49c; search TCP 54002 published on 127.0.0.1:58002",
+    "scenario": "Southern San d'Oria. Surveyfour (reference, char 15, party leader) invited Surveyfoun (Kuluu, char 16); a two-member party, party id 15. The reference opened Commands > Party > Member List through its control port. Capture 1: both characters anonymous. Capture 2: the same after /anon on Surveyfour (restored with a second /anon).",
+    "capture_method": "FFXI_NET_TRACE=2 in the reference host (runtime/portable/ws2.c trace_bytes) logged whole TCP frames. The map packets come from the passive packet_out/packet_in observer of the same day (zdd.6.2 comment by implement-c9e1-partymenu)."
+  },
+  "map": {
+    "c2s_0x078": {
+      "name": "GROUP_CHECKID",
+      "captured": "78 02 52 37",
+      "layout": "Header only: id 0x078, size 1 word (4 bytes), sync. No body.",
+      "sent_when": "Enter on Member List."
+    },
+    "s2c_0x0E1": {
+      "name": "GROUP_CHECKID",
+      "captured": "e1 04 50 37 0f 00 00 00",
+      "layout": "Header (id 0x0E1, size 2 words), then GroupID u32 LE at body offset 0. The trial server sends 0 when not in a party and sends this packet only in answer to c2s 0x078 (LSB 73e01519 GP_CLI_COMMAND_GROUP_CHECKID::process).",
+      "observed_value": "15, the leader's character id on this server."
+    },
+    "order": "c2s 0x078, then s2c 0x0E1, then a new TCP connection to the search server. The Member List window opens before the search answer arrives."
+  },
+  "search": {
+    "framing": "The frame crypto already used for Auction House queries (ffxi-proto/src/search.rs SearchCrypto). The request decrypts with MD5(base key with the trailer key at 16..20); the response with MD5 of all 24 key bytes, bytes 20..24 being the request's plaintext word at len-0x18.",
+    "connection": "One TCP connection per Member List; one request frame, one response frame.",
+    "request": {
+      "length": "0x4C (76) bytes",
+      "fields": [
+        {"offset": "0x00", "size": 2, "value": "0x004C", "meaning": "frame length"},
+        {"offset": "0x04", "size": 4, "value": "IXFF", "meaning": "magic"},
+        {"offset": "0x08", "size": 2, "value": "0x0024", "meaning": "constant in both captures; equals the span 0x10..0x34"},
+        {"offset": "0x0A", "size": 1, "value": "0x80", "meaning": "constant in both captures"},
+        {"offset": "0x0B", "size": 1, "value": "0x02", "meaning": "request type TCP_GROUP_LIST"},
+        {"offset": "0x10", "size": 4, "value": "15", "meaning": "party id from s2c 0x0E1"},
+        {"offset": "0x14", "size": 4, "value": "0", "meaning": "alliance id; the trial server reads it (HandleGroupListRequest). Not observed nonzero."},
+        {"offset": "0x18", "size": 8, "value": "0", "meaning": "linkshell ids 1 and 2; zero for a party query"},
+        {"offset": "0x20", "size": 20, "value": "zero in capture 1; stale bytes of the previous answer in capture 2", "meaning": "unused; the server ignores it. Kuluu sends zeros."},
+        {"offset": "0x34", "size": 4, "value": "e2 ce 3d 09 in both captures", "meaning": "response-key word (len-0x18)"},
+        {"offset": "0x38", "size": 16, "meaning": "MD5 of 0x08..0x38"},
+        {"offset": "0x48", "size": 4, "value": "b7 58 1a 19 (capture 1)", "meaning": "client trailer key, sent in clear"}
+      ]
+    },
+    "response": {
+      "fields": [
+        {"offset": "0x08", "size": 2, "meaning": "end offset of the entries (0x56 in capture 1, 0x5E in capture 2)"},
+        {"offset": "0x0A", "size": 1, "value": "0x80", "meaning": "final frame"},
+        {"offset": "0x0B", "size": 1, "value": "0x82", "meaning": "response type, 0x80 | TCP_GROUP_LIST"},
+        {"offset": "0x0E", "size": 1, "value": "2", "meaning": "player count"},
+        {"offset": "0x18", "meaning": "entries: a length byte, then that many bytes of packed fields"}
+      ],
+      "entry_fields": {
+        "packing": "Each field is a 5-bit tag and a fixed-width value, most significant bit first. Up to 7 zero bits pad the entry to a byte.",
+        "tags": [
+          {"tag": "0x00", "field": "name", "width": "4-bit length, then 7 bits per character"},
+          {"tag": "0x01", "field": "zone", "width": 10},
+          {"tag": "0x02", "field": "nation", "width": 2},
+          {"tag": "0x03", "field": "main job, sub job", "width": "5 + 5"},
+          {"tag": "0x04", "field": "main level, sub level", "width": "8 + 8"},
+          {"tag": "0x05", "field": "race", "width": 4},
+          {"tag": "0x10", "field": "rank", "width": 8},
+          {"tag": "0x06", "field": "flags1", "width": 16},
+          {"tag": "0x08", "field": "character id", "width": 20},
+          {"tag": "0x0E", "field": "unknown, zero", "width": 32},
+          {"tag": "0x11", "field": "comment type", "width": 32, "provenance": "trial server writer only (party_list.cpp, sent when the player has a search comment); not captured"},
+          {"tag": "0x16", "field": "flags2", "width": 32},
+          {"tag": "0x17", "field": "languages", "width": 16}
+        ],
+        "flags1_bits": {
+          "0x0008": "party leader (captured)",
+          "0x2000": "in a party (captured)",
+          "0x4000": "anonymous: nation, jobs, levels, race and rank are absent (captured)",
+          "0x0001": "mentor (server writer only)",
+          "0x0010": "has search comment (server writer only)",
+          "0x0100": "away (server writer only)",
+          "0x0800": "disconnecting (server writer only)",
+          "0x8000": "seeking party (server writer only)"
+        }
+      },
+      "capture_1_entries": [
+        {"name": "Surveyfoun", "zone": 230, "flags1": "0x6000", "id": 16, "flags2": "0x6000", "languages": 2},
+        {"name": "Surveyfour", "zone": 230, "flags1": "0x6008", "id": 15, "flags2": "0x6008", "languages": 2}
+      ],
+      "capture_2_entries": [
+        {"name": "Surveyfoun", "zone": 230, "flags1": "0x6000", "id": 16, "flags2": "0x6000", "languages": 2},
+        {"name": "Surveyfour", "zone": 230, "nation": 0, "jobs": "19/4", "levels": "99/49", "race": 1, "rank": 1, "flags1": "0x2008", "id": 15, "flags2": "0x2008", "languages": 2}
+      ],
+      "order": "Server order (the trial server sorts by name). The reference lists the rows in that order: the member Surveyfoun above the leader Surveyfour."
+    },
+    "fixtures": "ffxi-proto/testdata/search/group_list_anonymous.hex and group_list_leader_shown.hex hold the encrypted frames."
+  },
+  "window_observation": {
+    "note": "For kuluu-next-zdd.6.2.2. Frames: artifacts/zdd621 r05-memberlist.png (capture 1) and r17-memberlist-nonanon.png (capture 2).",
+    "anonymous_row": "Race icon '?', '[   /   ]' with empty fields, then the name in yellow italics cut with an ellipsis ('Surveyfou...').",
+    "shown_row": "No race icon at the left; '[DNC99/BLM49]Hum', a red nation emblem (San d'Oria, nation 0) with the rank '1' on it, then the name ('Surveyfou...').",
+    "highlight": "The first row is lit when the window opens."
+  },
+  "server_source": "The trial server is LSB revision 73e01519. Its src/search/packets/party_list.cpp (CPartyListPacket::AddPlayer) and data_loader.cpp (CDataLoader::GetPartyList) were read as interoperability evidence for the field order and flag bits. The captures confirm every field they show; fields marked 'server writer only' rest on that source alone.",
+  "unresolved": [
+    "Alliance: the request's 0x14 field and the answer for an alliance were not observed.",
+    "How the reference derives the 0x34 word; it was the same in both connections.",
+    "Search comment (tag 0x11) and the flags marked server writer only were not captured.",
+    "Behavior when the search server is unreachable."
+  ]
+}

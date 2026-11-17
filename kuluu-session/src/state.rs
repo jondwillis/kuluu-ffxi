@@ -785,6 +785,11 @@ pub struct SessionState {
     #[serde(default)]
     pub auction: AuctionState,
 
+    /// The last Party > Member List answer. A window reads it; this state
+    /// keeps the last answer until the next request.
+    #[serde(default)]
+    pub party_member_list: PartyMemberList,
+
     /// Server-driven wide-scan (tracking) list, accumulated between the s2c 0x0F6
     /// ListStart/ListEnd frames; `tracked` follows s2c 0x0F5.
     #[serde(default)]
@@ -877,6 +882,24 @@ impl AuctionHistory {
             Self::Idle | Self::Pending | Self::Unavailable => None,
         }
     }
+}
+
+/// Party > Member List rows from the search server (TCP_GROUP_LIST), in
+/// server order. `group_id` is the party id from s2c 0x0E1.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PartyMemberList {
+    /// No request since the session started.
+    #[default]
+    Idle,
+    /// s2c 0x0E1 arrived; the search-server query is in flight.
+    Pending { group_id: u32 },
+    /// The search server answered.
+    Rows {
+        group_id: u32,
+        members: Vec<ffxi_proto::search::SearchPlayer>,
+    },
+    /// The query failed; a window shows no rows.
+    Unavailable { group_id: u32 },
 }
 
 /// Which retail spinner the in-flight AH op renders ("Downloading data .." /
@@ -3468,6 +3491,34 @@ impl SessionState {
                 self.auction.busy = Some(*op);
                 changed
             }
+            AgentEvent::PartyGroupId { group_id } => {
+                let next = if *group_id == 0 {
+                    PartyMemberList::Rows {
+                        group_id: 0,
+                        members: Vec::new(),
+                    }
+                } else {
+                    PartyMemberList::Pending {
+                        group_id: *group_id,
+                    }
+                };
+                let changed = self.party_member_list != next;
+                self.party_member_list = next;
+                changed
+            }
+            AgentEvent::PartyMemberListResults { group_id, members } => {
+                self.party_member_list = PartyMemberList::Rows {
+                    group_id: *group_id,
+                    members: members.clone(),
+                };
+                true
+            }
+            AgentEvent::PartyMemberListUnavailable { group_id } => {
+                self.party_member_list = PartyMemberList::Unavailable {
+                    group_id: *group_id,
+                };
+                true
+            }
             AgentEvent::AuctionBrowseResults {
                 category,
                 total,
@@ -3929,6 +3980,24 @@ pub enum AgentEvent {
     /// vendor/server/src/map/packets/s2c/0x0dd_group_list.cpp) packets.
     PartyTableReset {
         members: Vec<ffxi_proto::decode::GroupTblEntry>,
+    },
+
+    /// s2c 0x0E1: the server-side party id, zero when not in a party. A
+    /// nonzero id starts the search-server party-list query.
+    PartyGroupId {
+        group_id: u32,
+    },
+
+    /// The search server answered the party-list query for `group_id`.
+    PartyMemberListResults {
+        group_id: u32,
+        members: Vec<ffxi_proto::search::SearchPlayer>,
+    },
+
+    /// The party-list query for `group_id` failed (unreachable, timeout,
+    /// malformed reply). Detail goes to tracing only.
+    PartyMemberListUnavailable {
+        group_id: u32,
     },
 
     LowHp {
@@ -4890,6 +4959,11 @@ pub enum AgentCommand {
     PartyLeader {
         name: String,
     },
+
+    /// Party > Member List: ask the map server for the party id (c2s 0x078).
+    /// The s2c 0x0E1 answer starts the search-server party-list query, whose
+    /// rows land in [`SessionState::party_member_list`].
+    PartyMemberList,
 
     /// Ask a player to trade (c2s 0x032).
     TradeRequest {
