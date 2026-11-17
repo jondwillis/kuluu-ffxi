@@ -6662,8 +6662,8 @@ fn fish_size_of_offset(offset: u8) -> Option<crate::state::FishSize> {
 
 /// Render a TALKNUM-family message as a chat line: the zone dialog DAT entry at
 /// `message_index` with the packet's params substituted ({Num:N}, {KeyItem:N},
-/// {Item:N}). Degrades to a placeholder when the zone's string DAT is
-/// unavailable — the message must never drop silently.
+/// {Item:N}). Degrades to a placeholder on the debug channel when no entry
+/// resolves. The player log hides that channel; the developer HUD shows it.
 fn zone_message_chat_line(
     msg: &ZoneMessage,
     zone_text: Option<String>,
@@ -6679,7 +6679,7 @@ fn zone_message_chat_line(
     let Some(raw) = zone_text else {
         return ChatLine {
             spans: Vec::new(),
-            channel,
+            channel: ChatChannel::Debug,
             sender: speaker.unwrap_or_default(),
             text: format!(
                 "[zone message {} — no printable dialog entry; params {:?}]",

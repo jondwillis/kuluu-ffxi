@@ -1277,7 +1277,10 @@ impl DialogSession {
                          resolved by parameter shape"
                     );
                 }
-                skew.record(delta, mes_num);
+                // An entry that reads more slots than the packet filled is no evidence.
+                if shape(index) == Some(supplied_param_slots(nums)) {
+                    skew.record(delta, mes_num);
+                }
                 index
             }
             None => apply_skew(mes_num, skew.settled().unwrap_or(0))?,
@@ -1338,8 +1341,21 @@ impl DialogSession {
             }
             dat.text(index)
         };
-        let (chat, server) =
-            resolve_fishing(&printable, pin_base, install_base, mes_num, opcode, server);
+        let index = usize::from(mes_num);
+        let ordinary_line = dat.menu(index).is_none()
+            && dat.text(index).is_some()
+            && !mes_num
+                .checked_sub(install_base)
+                .is_some_and(ffxi_proto::fishing_messages::is_known_offset);
+        let (chat, server) = resolve_fishing(
+            &printable,
+            ordinary_line,
+            pin_base,
+            install_base,
+            mes_num,
+            opcode,
+            server,
+        );
         self.fishing
             .get_mut(&zone)
             .expect("entry inserted above")
@@ -1915,12 +1931,13 @@ fn apply_skew(mes_num: u16, delta: i32) -> Option<usize> {
     usize::try_from(i64::from(mes_num) + i64::from(delta)).ok()
 }
 
-/// The entry `mes_num` means in this install: the nearest one whose parameter
-/// shape is exactly what the packet filled. `shape` reports an entry's
+/// The entry `mes_num` means in this install. `shape` reports an entry's
 /// [`StringDat::param_slots`], `None` for one out of range or carrying a menu.
-/// The delta the zone has already settled on is tried first, then the wire
-/// index, then outward — so an era-matched install does not move and a skewed
-/// one moves the same way twice. Pure, so the search is testable without a DAT.
+/// The expected entry is at the delta the zone has settled on, or at the wire
+/// index. It stands when its shape is exactly what the packet filled, or when
+/// it reads every filled slot. Otherwise the nearest entry with the exact shape
+/// wins — so an era-matched install does not move and a skewed one moves the
+/// same way twice. Pure, so the search is testable without a DAT.
 fn resolve_shaped_index(
     shape: &dyn Fn(usize) -> Option<u32>,
     skew: &ZoneTextSkew,
@@ -1931,8 +1948,15 @@ fn resolve_shaped_index(
         let index = apply_skew(mes_num, delta)?;
         (shape(index)? == supplied).then_some((index, delta))
     };
-    skew.settled()
-        .and_then(fits)
+    // A zero is also a value: the fire element of a Synergy line is parameter 0 = 0.
+    // The expected entry stands when it reads every slot the packet filled.
+    let holds = |delta: i32| -> Option<(usize, i32)> {
+        let index = apply_skew(mes_num, delta)?;
+        (supplied & !shape(index)? == 0).then_some((index, delta))
+    };
+    let expected = skew.settled().unwrap_or(0);
+    fits(expected)
+        .or_else(|| holds(expected))
         .or_else(|| (0..=MAX_TEXT_SKEW).find_map(|d| fits(-d).or_else(|| fits(d))))
 }
 
@@ -1964,9 +1988,12 @@ pub fn find_fishing_block(dat: &StringDat) -> Option<u16> {
 
 /// Pick the DAT entry for a TALKNUM-family fishing message. `printable`
 /// resolves a FISHMESSAGEOFFSET to the install's entry text, honoring the
-/// menu guard. Pure state machine so it can be unit-tested without a DAT.
+/// menu guard. `ordinary_line` is true when the install has a printable line
+/// at the wire index that is not at a fishing offset of its own block.
+/// Pure state machine so it can be unit-tested without a DAT.
 fn resolve_fishing(
     printable: &dyn Fn(u8) -> Option<String>,
+    ordinary_line: bool,
     pin_base: u16,
     install_base: u16,
     mes_num: u16,
@@ -2027,6 +2054,15 @@ fn resolve_fishing(
         if verified.len() == 1 {
             let (base, offset, text) = verified.pop().expect("len checked");
             return (FishingChat::Line { text, offset }, ServerBase::Known(base));
+        }
+        // LSB numbers its dig line 15 past the fishing base and its clamming lines
+        // just below it. Such a line is not evidence of another fishing base.
+        if ordinary_line {
+            let server = match candidates {
+                None => ServerBase::Unknown,
+                Some(prev) => ServerBase::Candidates(prev),
+            };
+            return (FishingChat::NotFishing, server);
         }
 
         let observations: Vec<u16> = fm::OFFSETS
@@ -2900,6 +2936,37 @@ mod zone_text_skew_tests {
         );
     }
 
+    /// Port Jeuno's Synergy lines around "{Choice:0}[…] elemental power has
+    /// begun leaking from the furnace." at 154, read off the 30261102_0 dialog DAT.
+    const SYNERGY_BLOCK: (usize, &[u32]) = (
+        152,
+        &[
+            NONE, // The effect of Heating Smarts wears off.
+            ITEM, // {Choice:0}[…] fewell fed.
+            ITEM, // {Choice:0}[…] elemental power has begun leaking from the furnace.
+            ITEM, // {Choice:0}[…] elemental power is no longer leaking.
+            0xFF, // Total fewell fed: {Num:0} … {Num:7}
+            NONE, // You do not have enough fewell.
+        ],
+    );
+
+    /// A fire leak sends element 0, so the packet fills no slot. The entry at
+    /// the wire index reads slot 0 and must still stand.
+    #[test]
+    fn a_zero_valued_parameter_keeps_the_wire_index() {
+        for leak in [154_u16, 155] {
+            assert_eq!(
+                resolve_shaped_index(
+                    &shape_of(SYNERGY_BLOCK),
+                    &ZoneTextSkew::default(),
+                    leak,
+                    supplied_param_slots(&[0, 0, 0, 0]),
+                ),
+                Some((usize::from(leak), 0))
+            );
+        }
+    }
+
     #[test]
     fn only_the_filled_num_slots_count_as_evidence() {
         // LSB pads messageSpecial's unused parameters with zeroes.
@@ -3033,6 +3100,7 @@ pub(crate) mod tests {
         let mes = PIN + kind::CATCH as u16;
         let (chat, server) = resolve_fishing(
             &dat.printable(),
+            false,
             PIN,
             INSTALL,
             mes,
@@ -3047,6 +3115,7 @@ pub(crate) mod tests {
         // NOCATCH line) renders the shifted NOCATCH line.
         let (chat, _) = resolve_fishing(
             &dat.printable(),
+            false,
             PIN,
             INSTALL,
             PIN + kind::NOCATCH as u16,
@@ -3065,6 +3134,7 @@ pub(crate) mod tests {
         let dat = FakeDat::new();
         let (chat, server) = resolve_fishing(
             &dat.printable(),
+            false,
             FERRY_PIN,
             FERRY_INSTALL,
             REPORTED_CATCH,
@@ -3075,6 +3145,7 @@ pub(crate) mod tests {
         assert!(matches!(server, ServerBase::Known(FERRY_SERVER)));
         let (chat, _) = resolve_fishing(
             &dat.printable(),
+            false,
             FERRY_PIN,
             FERRY_INSTALL,
             FERRY_SERVER + u16::from(kind::NOCATCH),
@@ -3091,6 +3162,7 @@ pub(crate) mod tests {
         let dat = FakeDat::new();
         let (chat, server) = resolve_fishing(
             &dat.printable(),
+            false,
             PIN,
             INSTALL,
             INSTALL + kind::NOCATCH as u16,
@@ -3109,6 +3181,7 @@ pub(crate) mod tests {
         let dat = FakeDat::new();
         let (chat, server) = resolve_fishing(
             &dat.printable(),
+            false,
             PIN,
             INSTALL,
             PIN + kind::HOOKED_SMALL_FISH as u16,
@@ -3130,6 +3203,7 @@ pub(crate) mod tests {
         // A catch broadcast: CATCH and CATCH_INV_FULL/CATCH_MULTI candidates.
         let (chat, server) = resolve_fishing(
             &dat.printable(),
+            false,
             PIN,
             INSTALL,
             SERVER + kind::CATCH as u16,
@@ -3141,6 +3215,7 @@ pub(crate) mod tests {
         // Any single-offset message intersects the candidates to a singleton.
         let (chat, server) = resolve_fishing(
             &dat.printable(),
+            false,
             PIN,
             INSTALL,
             SERVER + kind::NOCATCH as u16,
@@ -3153,6 +3228,7 @@ pub(crate) mod tests {
         // The catch that previously had to wait now renders.
         let (chat, _) = resolve_fishing(
             &dat.printable(),
+            false,
             PIN,
             INSTALL,
             SERVER + kind::CATCH as u16,
@@ -3171,6 +3247,7 @@ pub(crate) mod tests {
         let dat = FakeDat::new();
         let (chat, server) = resolve_fishing(
             &dat.printable(),
+            false,
             PIN,
             INSTALL,
             SERVER + kind::CATCH_MULTI as u16,
@@ -3185,6 +3262,7 @@ pub(crate) mod tests {
 
         let (chat, server) = resolve_fishing(
             &dat.printable(),
+            false,
             PIN,
             INSTALL,
             SERVER + kind::NOCATCH as u16,
@@ -3202,6 +3280,7 @@ pub(crate) mod tests {
         let dat = FakeDat::new();
         let (chat, server) = resolve_fishing(
             &dat.printable(),
+            false,
             PIN,
             INSTALL,
             42,
@@ -3210,6 +3289,35 @@ pub(crate) mod tests {
         );
         assert!(matches!(chat, FishingChat::NotFishing));
         assert!(matches!(server, ServerBase::Unknown));
+    }
+
+    /// LSB sends the chocobo dig line as the fishing base + 15 and the clamming
+    /// lines from just below the block. The install prints them at the wire
+    /// index, whether or not the zone's fishing base is settled.
+    #[test]
+    fn dig_and_clamming_lines_are_not_fishing() {
+        let dat = FakeDat::new();
+        for (mes, opcode) in [
+            (INSTALL + 15, s2c::TALKNUM),
+            (INSTALL - 17, s2c::TALKNUM),
+            (INSTALL - 15, s2c::TALKNUMWORK),
+        ] {
+            for before in [ServerBase::Unknown, ServerBase::Known(INSTALL)] {
+                let locked = matches!(before, ServerBase::Known(_));
+                let (chat, after) = resolve_fishing(
+                    &dat.printable(),
+                    true,
+                    INSTALL,
+                    INSTALL,
+                    mes,
+                    opcode,
+                    before,
+                );
+                assert!(matches!(chat, FishingChat::NotFishing), "{mes}");
+                assert_eq!(matches!(after, ServerBase::Known(INSTALL)), locked);
+                assert_eq!(matches!(after, ServerBase::Unknown), !locked);
+            }
+        }
     }
 
     /// Build a synthetic DialogTable from per-entry (already-plain) text

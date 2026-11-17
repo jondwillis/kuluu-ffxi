@@ -1783,6 +1783,7 @@ fn talknumwork_degrades_to_placeholder_without_zone_strings() {
         "placeholder must expose the masked index and params: {}",
         line.text
     );
+    assert_eq!(line.channel, ChatChannel::Debug);
 }
 
 fn armed_cast(total_ms: u32) -> Option<CastInFlight> {
@@ -2058,15 +2059,12 @@ fn a_talknum_line_is_attributed_to_its_named_entity() {
         let AgentEvent::ChatLine { line } = rx.try_recv().expect("the line must emit") else {
             panic!("expected ChatLine");
         };
-        (line.sender, line.channel)
+        line.sender
     };
-    assert_eq!(
-        sender_of(NPC, 42),
-        ("Lucretia".to_string(), ChatChannel::Say)
-    );
+    assert_eq!(sender_of(NPC, 42), "Lucretia");
     let hidden = 42 | decode::TalkNumWork::MESNUM_HIDE_NAME_FLAG;
-    assert_eq!(sender_of(NPC, hidden).0, "");
-    assert_eq!(sender_of(NPC + 1, 42).0, "");
+    assert_eq!(sender_of(NPC, hidden), "");
+    assert_eq!(sender_of(NPC + 1, 42), "");
 }
 
 /// A 0x02A line with an empty name field takes its speaker from the entity
