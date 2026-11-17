@@ -1721,22 +1721,20 @@
   {
    "family": "root-menu",
    "scenario": "Root menu row Linkshell: window with no linkshell item",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-mwmc.2",
-   "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/ls1.png; artifacts/ww3q-eq53/empty2/empty-menu.png",
    "identity": "october",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Linkshell row opens the no-item window (No linkshell items equipped / in inventory, help Select a linkshell item) as the reference empty-state frame."
   },
   {
    "family": "root-menu",
    "scenario": "Root menu row Region Info: four-row list",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.6",
-   "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/ri1.png; docs/conquest-region-november-observations.json",
    "identity": "october",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Region Info opens the four-row list Conquest, Besieged, Campaign, Colonization with help View the balance of power for each region."
   },
   {
    "family": "root-menu",
@@ -1785,12 +1783,11 @@
   {
    "family": "root-menu",
    "scenario": "Root menu row Bazaar",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-rutj",
-   "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-rutj)",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/p2.png bz1.png; docs/bazaar-observations.md",
    "identity": "october",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Root page 2 Bazaar row is enabled and opens the Bazaar side menu Set Prices / Edit Comment with the observed help text."
   },
   {
    "family": "root-menu",
@@ -4444,12 +4441,12 @@
   {
    "family": "menus-level-2",
    "scenario": "Region Info > Conquest map and points box",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.23.6",
-   "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.11",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/ri2.png; artifacts/conquest-a53b/trial1/ronfaure.png",
    "identity": "october",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Conquest map with points box and region panels opens, help text matches the reference. Still differs: reference keeps the chat log under the map and draws nation crests on markers; Kuluu hides the log and draws plain squares; Regional Influence panel shows bars where the reference fixture showed the dominance sentence (kuluu-next-zdd.23.9)."
   },
   {
    "family": "menus-level-2",
@@ -4623,21 +4620,20 @@
   {
    "family": "menus-level-2",
    "scenario": "Action menu Items opens the usable-items list",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.32.29",
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference action menu Items lists usable items only ('Items 1/7') with no Options panel; Kuluu opens the full Items window (8/30) with the Options panel.",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/am2.png; docs/unverified-retrial-20261112.json",
+   "reason": "Action menu Items opens the usable list with counter (0/8 for a character with no usable items), no Options panel, as the stored reference observation.",
    "identity": "october"
   },
   {
    "family": "menus-level-2",
    "scenario": "Weather icon placement near the compass",
    "status": "different",
-   "bead": "kuluu-next-zdd.32.28",
-   "evidence": "Survey trials ref-sh27 and nat-sh27, 2026-11-13, November build, East Ronfaure; sheets wz0 and wz1 (kuluu-next-zdd.32.28)",
+   "bead": "kuluu-next-f6s0.39.1",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/wx4.png; artifacts/parity-survey-20261111/sheets/wz0.png",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the weather icon above the compass group; Kuluu draws a text chip to the right of the clock line.",
+   "reason": "With rain set (!setweather 6) Kuluu still draws a Rain text chip right of the clock line; reference draws the icon above the compass group.",
    "identity": "november"
   },
   {
@@ -10856,12 +10852,11 @@
   {
    "family": "input",
    "scenario": "Scroll-wheel zoom: step size and far limit",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.14",
-   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Scroll-wheel zoom); r1/wz00..wz12.png wzmax.png; n1/wz00..wz12.png wzmax.png; wheel-crops.png",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/zfar.png, znear.png; docs/camera-wheel-zoom-observations.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "On screen the reference far limit shows the own character about 95 px high and each notch grows it about 7 percent; Kuluu far limit is about 185 px and about 2.5 percent per notch (camera range about half). Constants not measured numerically; Bead kuluu-next-lg9.14 requires that."
+   "reason": "Wheel steps 24 focal per notch with near and far clamps measured numerically on the reference (docs/camera-wheel-zoom-observations.json); Kuluu 30-notch far clamp shows the character at about 0.69 of start height, matching focal 242 of 350, and 40 notches the near clamp. The older on-screen pixel comparison is superseded by the numeric one."
   },
   {
    "family": "input",
@@ -12037,20 +12032,18 @@
   {
    "family": "macros",
    "scenario": "Macro and typed lines: <t>, <me> and <pos> are replaced when the line is sent",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.28",
-   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (token substitution); r1/mx1.png mx2.png; n1/mx1.png mx2.png ne1.png",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/tk1.png; artifacts/parity-survey-61fc/g7/notes.md",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'Surveysixr : Help! I'm being chased by Surveysixn at: (M-5)!'; Kuluu sends the tokens literally. Bead kuluu-next-1yjl.28."
+   "reason": "Typed /echo <t> <me> <pos> expands at send time to target name, own name and a grid cell (I-6) in the reference format; macro lines share the typed Submit path (kuluu-next-1yjl.28). Macro runner itself not separately driven."
   },
   {
    "scenario": "Macro lines: <st> and <stpc> open a sub-target pick",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.28",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens a sub-target pick on Enter and confirms with a second Enter; Kuluu sends the literal <st>/<stpc> token and prints a command error.",
-   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 2; r1/st3.png, pairs/st1.png)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.30",
+   "reason": "/check <st> holds the line and enters sub-target mode (purple arrow); /echo hi <st> stays literal as in the reference; paired live trial recorded on kuluu-next-1yjl.30.",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/st2.png; kuluu-next-1yjl.30",
    "identity": "november",
    "family": "macros"
   },
@@ -12322,11 +12315,10 @@
   },
   {
    "scenario": "Mouse: right click cancels one menu level",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-lg9.15",
-   "reason_class": "needs-fix",
-   "reason": "Reference cancels the item side menu on right click; Kuluu keeps it open.",
-   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 4; pairs/mc3.png, n2/mc4c.png)",
+   "reason": "Items > item side menu: right click (after a pointer move) cancels to the item list like the reference. Separate Equipment-list anomaly filed (right click skipped the slot grid); reference not yet observed.",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/ic1.png ic3.png; artifacts/parity-survey-61fc/g9/notes.md",
    "identity": "november",
    "family": "input"
   },
@@ -13404,32 +13396,29 @@
   {
    "family": "mog-house",
    "scenario": "Mog Locker: access refusal without a lease",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-smjg.8",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/lk1.png; artifacts/parity-survey-61fc/g6/r6/ml1.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference Mog House > Storage lists Mog Locker; without a lease it prints \"You do not currently have access to a Mog Locker.\" (mode 123) and opens an empty Locker 0/0 window (r6/ml1.png). Kuluu Storage browser has no Locker tab (Inv, Safe, Safe2, Storage, Satchel, Case, Wdr1-8, Temp: n3/mh5n.png, ml1n.png)."
+   "reason": "Mog House > Storage lists Mog Locker; without a lease it opens Locker 0/0 empty window with the pink refusal line. Residual chrome (blank help bar, first-row cursor) tracked in kuluu-next-smjg.11."
   },
   {
    "family": "mog-house",
    "scenario": "Mog Locker: Locker bag with a staged lease opens as an empty 30-slot window",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-smjg.8",
-   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r6/k12.png, n6/nl1s.png)",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/lk4.png; artifacts/parity-survey-61fc/g8/r6/k12.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu has no Locker bag; reference opens Locker 0/30 with the access refusal line."
+   "reason": "With a valid lease var and locker size 30 the Locker opens as empty 0/30 with only the refusal line, as the reference (trial server refuses even with a lease). Residual chrome in kuluu-next-smjg.11. Storage chooser rows differ (Kuluu shows 3 rows) under kuluu-next-smjg.1."
   },
   {
    "family": "mog-house",
    "scenario": "Mog Locker: access with an unlocked lease and lease expiry",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.9",
-   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r6 chat_log, n6/events.jsonl)",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/mg7.png ex1.png; artifacts/parity-survey-61fc/g8/notes.md",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Moogle lease lines: Kuluu prints the expired text for a valid lease with a raw {Item:0}, and drops the article and item colour in the expired line."
+   "reason": "Moogle lines match the reference text: valid until 2028/10/15 17:44:34, kupo; expired line with an Imperial bronze piece as green item span and article."
   },
   {
    "family": "auction",
@@ -13587,12 +13576,11 @@
   {
    "family": "movement",
    "scenario": "Numpad movement and menu keys on the Full keyboard layout",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.3",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e13 (ref1/npminus.png)",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/menu1.png; artifacts/parity-survey-61fc/g4/notes.md#e13",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "Reference default is Full keyboard (numpad move, numpad minus menu); Kuluu default Compact2 ignores numpad 4; no preset binds numpad minus"
+   "reason": "Default Full layout: numpad minus opens the Commands menu, numpad 8 moves, numpad 4/6/2 turn and back up, as in g4 reference notes."
   },
   {
    "family": "world-render",
