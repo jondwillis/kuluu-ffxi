@@ -12716,11 +12716,12 @@
   },
   {
    "scenario": "Shield block and guard presentation",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.19",
-   "reason": "No block line in 60 s in either client even with PLD99, Mandraguard sub, SHIELD skill 300, SHIELDBLOCKRATE 100. Server preconditions (scripts/combat/physical_utilities.lua canBlock) need the defender facing the attacker, a shield rank above 0 (SMN has none, hence earlier trials) and a shield in the Sub slot; the engaged characters logged Unable to see the hare (not facing). Needs a facing-controlled fixture: place the mob in front of a stationary character with a known heading.",
-   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 7; pairs/bl1.png)",
-   "family": "combat"
+   "status": "different",
+   "bead": "kuluu-next-ptu4.13",
+   "reason": "Paired side-view bursts with 100% palisade block (Kuluu events: 103 Block of 168 hare swings). On struck swings the reference defender bends and pulls the shield across the body for about 0.3 s. Kuluu plays the impact spark and burst but the defender stays in stance with no block reaction. Neither client prints a block chat line. Likely cause: the dam0 block selector 0x33 is unresolved in SchedulerRuntimePlugin. Guard (hand-to-hand) not sampled.",
+   "evidence": "artifacts/parity-survey-e366/g16 (pair-block-idle.png; r1/bi-*, r1/bt-*, n1/bi-*, n1/bt-*; reference 4cb22de baseline settings match, Kuluu 9ac2f3b3)",
+   "family": "combat",
+   "reason_class": "needs-fix"
   },
   {
    "family": "combat",
@@ -13704,11 +13705,11 @@
   },
   {
    "family": "world-render",
-   "scenario": "Monster families: walk, attack and special-move animations",
-   "status": "unverified",
+   "scenario": "Monster families (Forest Hare and Scarab Beetle): walk, attack and special-move animations",
+   "status": "matched",
    "bead": "kuluu-next-fk50",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Not run in this pass (two clients stayed in West Ronfaure with Forest Hare only). Unblock: !mobhere three families (hare, crab, goblin), dense bursts of walk, attack and a weapon skill in both clients."
+   "evidence": "artifacts/parity-survey-e366/g16 (pair-walk.png, pair-footkick.png, r1-ba/bsp-sheet.png, n1-ba/bsp-sheet.png)",
+   "reason": "Forest Hare and Scarab Beetle sampled in both clients: walk gait, melee lunge or rear-up, Foot Kick (257) and Rhino Attack (340) match in motion, order and duration within tolerance. Crab, goblin and other families are not sampled."
   },
   {
    "family": "npc",
@@ -13889,6 +13890,14 @@
    "evidence": "kuluu-next-vdua comment 2026-11-17 survey-e366b; frames /tmp/e366b/sandon_montage.png, sandoff_montage.png (not retained)",
    "reason": "Reference (baseline, Footstep Effects ON) draws pale dust puffs at the feet on South Gustaberg sand, none with the option OFF; grass and paved floor showed none at ~3 fps sampling. Kuluu draws no footstep effect and the Misc 2 toggle is read by no system (source check, no Kuluu capture).",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (crab, goblin and other families): walk, attack and special-move animations",
+   "status": "unverified",
+   "bead": "kuluu-next-fk50",
+   "evidence": "artifacts/parity-survey-e366/g16 (pair-walk.png, pair-footkick.png, r1-ba/bsp-sheet.png, n1-ba/bsp-sheet.png)",
+   "reason": "Hare and Scarab Beetle matched (row above). Crab, goblin and other families not sampled. La Theine mob ids and skills in the kuluu-next-fk50 comments; bring the mob with !exec m:setPos(...) m:updateEnmity(player), engage in Kuluu with the agent engage command."
   }
  ]
 }
