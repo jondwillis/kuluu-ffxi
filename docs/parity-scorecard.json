@@ -11916,11 +11916,12 @@
   },
   {
    "scenario": "Emote motions for the remaining gestures of the 48",
-   "status": "unverified",
-   "bead": "kuluu-next-1yjl.13",
-   "reason": "Twelve more gestures sent to both characters (salute point shrug sigh think joy panic no yes psych kneel poke, 3-4 frame bursts). Kuluu own-view bursts show the poses (salute and poke arm motion, emo-sheet4.png); the reference camera frames show the other character, not the emoting one, so no paired pose could be compared. Unblock: in the reference turn the camera onto the emoting character (control-port target plus lock-on) and frame both clients on the same actor.",
-   "evidence": "artifacts/parity-survey-61fc/g9/emo-sheet4.png",
-   "family": "communication"
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "reason": "Paired 9-12 frame bursts for 38 emotes with each client on its own character (own-view rear camera). About 33 show the same body motion class (salute point sigh think joy panic no yes psych kneel poke laugh cry nod wave goodbye welcome clap praise smile stagger comfort surprised amazed stare blush angry disgusted muted grin fume sulk toss). Differences: /doubt reference raises a hand to the head, Kuluu stays still; /shocked reference arm-out turn, Kuluu no motion (Kuluu table says no body routine); /huh reference open arm, Kuluu crouches; /hurray reference arm raise, Kuluu crouches (weapon-keyed variant falls back to em00); /slap reference no visible motion from behind, Kuluu raises arm (recheck from front). Not covered: doze, dance, dance1-4, aim, jobemote.",
+   "evidence": "artifacts/parity-survey-e366/g17/{r1,n1}/e-*.png; sheets S1-S3.png T1-T6.png sheet-doubtb.png",
+   "family": "communication",
+   "reason_class": "needs-fix"
   },
   {
    "scenario": "Linkshell: create a linkshell from the NPC-bought item through to first equip",
@@ -13159,10 +13160,11 @@
   {
    "family": "items",
    "scenario": "Full inventory: loot pool item stays and trade result refused",
-   "status": "unverified",
-   "bead": "kuluu-next-0x8c.2",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Full-bag refusal seen for GM !additem ('Unable to execute that command. Your inventory is full.' and 'You cannot obtain ... Come back after sorting your inventory.' in the reference, r3 chat log) but treasure pool and NPC trade refusal need a two-player drop kill with a staged drop table; not run. Unblock: !exec drop table on a mob (setDropID) and kill with both characters in a party with full bags."
+   "status": "different",
+   "bead": "kuluu-next-0x8c.8",
+   "evidence": "artifacts/parity-survey-e366/g17/r1/v4.png n1/z6.png",
+   "reason": "Loot-pool half matched earlier. NPC refusal half observed in both clients (full bag, Olbergieut quest reward event): same dialogue lines and refusal, nothing given. Reference prints 'You cannot obtain the cotton cape.' (lowercase log name), Kuluu 'You cannot obtain the Cotton Cape.'; second line identical.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "slash-commands",
