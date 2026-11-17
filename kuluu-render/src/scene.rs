@@ -153,16 +153,24 @@ pub fn auto_clear_target_system(
     }
 }
 
-/// Holds no target while the shop window has the input.
+/// Whether the reference holds no target in this input mode.
 ///
-/// The reference draws no Target panel and no target cursor from the
-/// Buy/Sell menu on, and reports no target after the shop closes.
-pub fn clear_shop_target_system(
+/// It draws no Target panel and no target cursor from the Buy/Sell menu on,
+/// or in the Deliveries window, and reports no target after they close.
+fn mode_holds_no_target(mode: Option<&crate::InputMode>) -> bool {
+    matches!(
+        mode,
+        Some(crate::InputMode::Shop | crate::InputMode::DeliveryBox)
+    )
+}
+
+/// Holds no target while a window of [`mode_holds_no_target`] has the input.
+pub fn clear_modal_target_system(
     mode: Option<Res<crate::InputMode>>,
     mut target: ResMut<Target>,
     mut lock_on: ResMut<crate::lock_on::LockOn>,
 ) {
-    if !matches!(mode.as_deref(), Some(crate::InputMode::Shop)) {
+    if !mode_holds_no_target(mode.as_deref()) {
         return;
     }
     if target.id.is_some() {
@@ -1604,22 +1612,26 @@ mod tests {
     }
 
     #[test]
-    fn the_shop_window_holds_no_target_and_other_modes_keep_theirs() {
+    fn shop_and_delivery_windows_hold_no_target_and_other_modes_keep_theirs() {
         let mut app = App::new();
         app.insert_resource(Target { id: Some(7) })
             .insert_resource(crate::lock_on::LockOn { target_id: Some(7) })
             .insert_resource(crate::InputMode::World)
-            .add_systems(Update, clear_shop_target_system);
+            .add_systems(Update, clear_modal_target_system);
         app.update();
         assert_eq!(app.world().resource::<Target>().id, Some(7));
 
-        app.insert_resource(crate::InputMode::Shop);
-        app.update();
-        assert_eq!(app.world().resource::<Target>().id, None);
-        assert_eq!(
-            app.world().resource::<crate::lock_on::LockOn>().target_id,
-            None
-        );
+        for mode in [crate::InputMode::Shop, crate::InputMode::DeliveryBox] {
+            app.insert_resource(Target { id: Some(7) })
+                .insert_resource(crate::lock_on::LockOn { target_id: Some(7) })
+                .insert_resource(mode);
+            app.update();
+            assert_eq!(app.world().resource::<Target>().id, None);
+            assert_eq!(
+                app.world().resource::<crate::lock_on::LockOn>().target_id,
+                None
+            );
+        }
     }
 
     fn event_target_app() -> App {

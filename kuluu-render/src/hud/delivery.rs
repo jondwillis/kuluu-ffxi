@@ -730,6 +730,8 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
         .spawn((
             crate::components::InGameEntity,
             DeliveryScreenRoot,
+            // The reference draws no compass or clock in the send window.
+            super::item_screen::CoversCompassClock,
             exchange_panes::root_node(),
         ))
         .with_children(|root| {
@@ -1622,6 +1624,28 @@ mod tests {
         app.world_mut().run_schedule(EnterGame);
         app.update();
         assert_eq!(roots(&mut app), [Display::None]);
+    }
+
+    /// The send window covers the compass and clock like the shop does.
+    #[test]
+    fn the_window_root_covers_the_compass_and_clock() {
+        let mut app = App::new();
+        app.add_plugins(bevy::asset::AssetPlugin::default());
+        app.init_asset::<Image>();
+        app.init_resource::<ItemDatRoot>();
+        app.init_resource::<ItemIconCache>();
+        app.init_resource::<SceneState>();
+        app.init_resource::<crate::hud::party_frame::PartyFrameSettings>();
+        app.init_resource::<Time>();
+        app.init_schedule(EnterGame);
+        app.add_plugins(DeliveryPresentationPlugin::new(EnterGame));
+        app.world_mut().run_schedule(EnterGame);
+        let world = app.world_mut();
+        let mut q = world.query_filtered::<(), (
+            With<DeliveryScreenRoot>,
+            With<crate::hud::item_screen::CoversCompassClock>,
+        )>();
+        assert_eq!(q.iter(world).count(), 1);
     }
 
     /// The picker the player actually sees: spawn the panel, open a stack
