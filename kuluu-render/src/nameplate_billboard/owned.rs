@@ -326,6 +326,34 @@ mod tests {
         assert!(alone.image.width() < crowned.image.width());
     }
 
+    /// The cell top is the plate anchor and the cap baseline sits `BASELINE`
+    /// units below it, so the empty cell row under the baseline is the only
+    /// slack between the glyph bottom and the anchor-relative cell bottom.
+    #[test]
+    fn the_glyph_baseline_sits_a_fixed_distance_below_the_anchored_cell_top() {
+        let icons = crate::nameplate_icons::NameplateIcons::default();
+        for density in [3_u16, 6, 12] {
+            let t = f32::from(density);
+            let plate = rasterize(&font(), &request("HEH", density, [255; 4]), &icons);
+            assert_eq!(plate.line_lift_px, -CELL_HEIGHT * t / 2.0);
+            // The opaque outline extends the ink below the baseline.
+            let outline = (OUTLINE_UNITS * t).ceil();
+            let cell_top = plate.text_center_y_px - CELL_HEIGHT * t / 2.0;
+            let width = plate.image.width() as usize;
+            let data = plate.image.data.as_ref().expect("plate pixels");
+            let ink_bottom = (0..plate.image.height() as usize)
+                .rev()
+                .find(|&y| (0..width).any(|x| data[(y * width + x) * 4 + 3] == u8::MAX))
+                .expect("opaque ink") as f32
+                + 1.0;
+            assert!(
+                (ink_bottom - cell_top - BASELINE * t).abs() <= outline + 1.0,
+                "baseline {} at density {density}",
+                ink_bottom - cell_top
+            );
+        }
+    }
+
     #[test]
     fn projected_dimensions_stay_stable_when_raster_density_doubles() {
         let icons = crate::nameplate_icons::NameplateIcons::default();
