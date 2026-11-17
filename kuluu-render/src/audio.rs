@@ -173,6 +173,12 @@ pub const MOG_HOUSE_BGM: u16 = 126;
 /// client track. A received slot-5 track still overrides it.
 pub const DEFEAT_BGM: u16 = 111;
 
+/// Seconds the reference keeps the previous track playing after the K.O. state arrives, before
+/// the Dead slot takes over. Observed in a silent paired trial (kuluu-next-zm81.6): the track
+/// change starts 1.31 s after the state for a Hume M and 1.37 s for a Galka, whose collapse
+/// animations differ in length, so it is a fixed wait rather than the animation.
+pub const DEFEAT_MUSIC_DELAY_SECS: f32 = 1.3;
+
 // `play_index` values in research/XIClient/src/XIClient/source/Game/
 // GameManager.cpp GameManager::NormalMusicPlay play_index `NormalMusicPlay`. Slots 0-4 are also the LSB 0x00A
 // `MusicNum` layout (vendor/server/src/map/packets/s2c/0x00a_login.cpp GP_SERV_COMMAND_LOGIN::GP_SERV_COMMAND_LOGIN),
@@ -380,6 +386,8 @@ fn self_engaged(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
 pub fn derive_bgm_playback_state(
     scene: Res<crate::snapshot::SceneState>,
     clock: Res<crate::vana_time::VanaClock>,
+    time: Res<Time>,
+    mut dead_since: Local<Option<f32>>,
     mut state: ResMut<BgmPlaybackState>,
     mut last_engage_log: Local<Option<(bool, u32, u8, bool, bool, bool)>>,
 ) {
@@ -404,6 +412,14 @@ pub fn derive_bgm_playback_state(
     let icons = &snap.status_icons;
     let dead =
         snap.death_homepoint_secs.is_some() || self_entity.map(|e| e.is_dead()).unwrap_or(false);
+    let dead_for = if dead {
+        let since = *dead_since.get_or_insert(time.elapsed_secs());
+        time.elapsed_secs() - since
+    } else {
+        *dead_since = None;
+        0.0
+    };
+    let dead_music = dead && dead_for >= DEFEAT_MUSIC_DELAY_SECS;
     let mounted = icons.contains(&EFFECT_MOUNTED);
     let fishing = icons.contains(&EFFECT_FISHING_IMAGERY);
 
@@ -439,7 +455,7 @@ pub fn derive_bgm_playback_state(
         engaged_party: battle && in_party,
         mounted,
         in_mog_house,
-        dead,
+        dead: dead_music,
         fishing,
         is_night,
     };
@@ -959,6 +975,9 @@ pub struct SystemSfxTable {
 
     pub skill_level_up: Option<u32>,
 
+    /// Played when the engaged target dies under the player.
+    pub victory: Option<u32>,
+
     pub ui_chat_open: Option<u32>,
 
     pub ui_chat_send: Option<u32>,
@@ -981,19 +1000,20 @@ pub struct SystemSfxTable {
 impl SystemSfxTable {
     /// The cues the pinned reference was observed to request, one field at a time.
     ///
-    /// Level-up: on the 'attains level' line the reference opened se012094.spw and, 1 ms
-    /// later, se000007.spw, and played both (artifacts/parity-survey-61fc/g4/ref1/client.log,
-    /// kuluu-next-zm81.5). Other cues stay unmapped until observed.
+    /// Battle win: se006084 once, when the engaged target dies (artifacts/parity-survey-61fc/g4/
+    /// ref1/client.log, kuluu-next-zm81.6). The level-up pair se012094 and se000007 is not listed:
+    /// the `lvup` routine's own sound stages already request both (scheduler_runtime
+    /// dispatch_sound_stages), so a table entry would play them twice. Other cues stay unmapped
+    /// until observed.
     pub fn reference_baseline() -> Self {
         Self {
-            level_up: vec![REFERENCE_LEVEL_UP_SE_MAIN, REFERENCE_LEVEL_UP_SE_SECOND],
+            victory: Some(REFERENCE_VICTORY_SE),
             ..Self::default()
         }
     }
 }
 
-const REFERENCE_LEVEL_UP_SE_MAIN: u32 = 12094;
-const REFERENCE_LEVEL_UP_SE_SECOND: u32 = 7;
+const REFERENCE_VICTORY_SE: u32 = 6084;
 
 #[derive(Resource, Default)]
 pub struct SystemSfxCursor {
@@ -1005,6 +1025,8 @@ pub struct SystemSfxCursor {
 pub struct CombatSfxState {
     pub prev_engaged: bool,
     pub prev_battle_count: usize,
+    /// Target id the victory cue already fired for.
+    pub victory_for: Option<u32>,
 }
 
 pub fn fire_combat_sfx_events(
@@ -1026,6 +1048,25 @@ pub fn fire_combat_sfx_events(
         }
     }
     state.prev_engaged = engaged_now;
+
+    let self_target = snap
+        .self_char_id
+        .and_then(|sid| snap.entities.iter().find(|e| e.id == sid))
+        .map(|e| e.bt_target_id)
+        .filter(|&id| id != 0);
+    let target_dead = self_target
+        .and_then(|id| snap.entities.iter().find(|e| e.id == id))
+        .is_some_and(|e| e.is_dead());
+    match self_target {
+        Some(id) if target_dead && state.victory_for != Some(id) => {
+            state.victory_for = Some(id);
+            if let Some(se_id) = table.victory {
+                writer.write(SfxEvent::new(se_id));
+            }
+        }
+        None => state.victory_for = None,
+        _ => {}
+    }
 
     let battle_count = crate::snapshot::rendered_chat(&scene)
         .iter()
@@ -1491,26 +1532,8 @@ mod tests {
     }
 
     #[test]
-    fn level_up_requests_both_reference_sounds_in_order() {
-        let mut app = App::new();
-        app.add_message::<SfxEvent>()
-            .init_resource::<EventLog>()
-            .insert_resource(SystemSfxTable::reference_baseline())
-            .init_resource::<SystemSfxCursor>()
-            .add_systems(Update, fire_system_sfx_events);
-        app.world_mut()
-            .resource_mut::<EventLog>()
-            .push(ViewerEvent::LevelUp { player_id: 1 });
-        app.update();
-        let world = app.world_mut();
-        let mut reg = bevy::ecs::system::SystemState::<MessageReader<SfxEvent>>::new(world);
-        let ids: Vec<u32> = reg
-            .get_mut(world)
-            .expect("reader")
-            .read()
-            .map(|e| e.se_id)
-            .collect();
-        assert_eq!(ids, vec![12094, 7]);
+    fn level_up_is_left_to_the_routine_sound_stages() {
+        assert!(SystemSfxTable::reference_baseline().level_up.is_empty());
     }
 
     #[test]
@@ -1749,6 +1772,47 @@ mod tests {
     }
 
     #[test]
+    fn victory_cue_fires_once_when_the_engaged_target_dies() {
+        let mut app = App::new();
+        app.add_message::<SfxEvent>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .insert_resource(SystemSfxTable::reference_baseline())
+            .init_resource::<CombatSfxState>()
+            .add_systems(Update, fire_combat_sfx_events);
+        let mob = mob_at(0, 1.0);
+        let mob_id = mob.id;
+        let mut snap = snapshot_with(mob, vec![]);
+        snap.entities[0].bt_target_id = mob_id;
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot = snap;
+        let drain = |app: &mut App| -> Vec<u32> {
+            app.update();
+            let world = app.world_mut();
+            let mut reg = bevy::ecs::system::SystemState::<MessageReader<SfxEvent>>::new(world);
+            reg.get_mut(world)
+                .expect("reader")
+                .read()
+                .map(|e| e.se_id)
+                .collect()
+        };
+        assert!(drain(&mut app).is_empty(), "alive target: no cue");
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .entities[1]
+            .hp_pct = Some(0);
+        let fired = drain(&mut app);
+        assert_eq!(fired.len(), 1);
+        assert_eq!(fired[0], 6084);
+        assert_eq!(
+            drain(&mut app).len(),
+            1,
+            "no second cue while the corpse stays targeted (the first message is still buffered)"
+        );
+    }
+
+    #[test]
     fn a_party_mates_claim_inside_the_music_radius_is_battle_music() {
         let party = vec![mate(SELF_ID), mate(MATE_ID)];
         let inside = PARTY_CLAIM_MUSIC_RADIUS_YALMS - 1.0;
@@ -1806,6 +1870,7 @@ mod tests {
             let mut app = App::new();
             app.init_resource::<crate::snapshot::SceneState>()
                 .init_resource::<BgmPlaybackState>()
+                .init_resource::<Time>()
                 .insert_resource(crate::vana_time::VanaClock::anchored_at_hour(hour))
                 .add_systems(Update, derive_bgm_playback_state);
             app.update();
@@ -1825,6 +1890,7 @@ mod tests {
         let mut app = App::new();
         app.init_resource::<crate::snapshot::SceneState>()
             .init_resource::<BgmPlaybackState>()
+            .init_resource::<Time>()
             .insert_resource(crate::vana_time::VanaClock::anchored_at_hour(12.0))
             .add_systems(Update, derive_bgm_playback_state);
         app.world_mut()
@@ -1849,10 +1915,51 @@ mod tests {
     }
 
     #[test]
+    fn ko_music_waits_the_reference_delay_after_the_death_state() {
+        let mut app = App::new();
+        app.init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<BgmPlaybackState>()
+            .init_resource::<Time>()
+            .insert_resource(crate::vana_time::VanaClock::anchored_at_hour(12.0))
+            .add_systems(Update, derive_bgm_playback_state);
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .death_homepoint_secs = Some(1800);
+        let advance = |app: &mut App, secs: f32| {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(secs));
+            app.update();
+            app.world().resource::<BgmPlaybackState>().dead
+        };
+        assert!(
+            !advance(&mut app, 0.0),
+            "the K.O. instant keeps the old track"
+        );
+        assert!(!advance(&mut app, 1.0));
+        assert!(
+            advance(&mut app, 0.4),
+            "1.4 s after the state the Dead track starts"
+        );
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .death_homepoint_secs = None;
+        assert!(!advance(&mut app, 0.1));
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .death_homepoint_secs = Some(1800);
+        assert!(!advance(&mut app, 0.1), "a second K.O. restarts the wait");
+    }
+
+    #[test]
     fn fishing_in_a_party_keeps_the_fishing_track_while_a_mate_holds_a_claim() {
         let mut app = App::new();
         app.init_resource::<crate::snapshot::SceneState>()
             .init_resource::<BgmPlaybackState>()
+            .init_resource::<Time>()
             .insert_resource(crate::vana_time::VanaClock::anchored_at_hour(12.0))
             .add_systems(Update, derive_bgm_playback_state);
         let mut snap = snapshot_with(mob_at(MATE_ID, 1.0), vec![mate(SELF_ID), mate(MATE_ID)]);
