@@ -185,6 +185,18 @@ fn group(row: &HeldRow) -> Option<([u8; 8], [u8; 15])> {
     Some((bytes[..8].try_into().ok()?, bytes[9..].try_into().ok()?))
 }
 
+/// The group colour of a named item: red, green and blue levels from 0 to 15.
+fn colour_levels(row: &HeldRow) -> Option<[u8; 3]> {
+    let bytes = row.metadata.as_ref()?;
+    let colour = u16::from_le_bytes([bytes[6], bytes[7]]);
+    Some([0, 4, 8].map(|shift| (colour >> shift & 0xF) as u8))
+}
+
+/// Whether an item is equipped in linkshell slot No.1 (`0`) or No.2 (`1`).
+fn occupied(rows: &[HeldRow], slot: usize) -> bool {
+    rows.iter().any(|row| row.equipped == Some(slot))
+}
+
 /// An item whose group already has an equipped item cannot be selected.
 fn selectable(row: &HeldRow, rows: &[HeldRow]) -> bool {
     row.equipped.is_some()
@@ -204,18 +216,22 @@ enum ItemAction {
     CreatePearl,
     Drop,
     DropYes,
-    DropNo,
+    SwitchOne,
+    SwitchTwo,
+    No,
 }
 
 impl ItemAction {
-    const ALL: [Self; 7] = [
+    const ALL: [Self; 9] = [
         Self::SetOne,
         Self::SetTwo,
         Self::Unequip,
         Self::CreatePearl,
         Self::Drop,
         Self::DropYes,
-        Self::DropNo,
+        Self::SwitchOne,
+        Self::SwitchTwo,
+        Self::No,
     ];
 
     fn id(self, index: u8) -> MenuActionId {
@@ -286,7 +302,7 @@ fn action_rows(row: &HeldRow) -> Vec<MenuProviderRow> {
                 "Deactivate Linkshell item and quit its chat channel."
             };
             let mut rows = vec![link_list(), domain(ItemAction::Unequip, "Unequip", help)];
-            if kind == HeldKind::Shell {
+            if kind != HeldKind::Pearl {
                 rows.push(domain(
                     ItemAction::CreatePearl,
                     "Create Pearl",
@@ -403,26 +419,39 @@ fn pages(
             ));
         }
         if row.equipped.is_none() {
-            let answer = |action: ItemAction, label: &str| {
-                action_row(
-                    action as u64,
-                    label,
-                    "",
-                    MenuRowAction::Domain(action.id(index)),
+            let question = |title: &str, yes: ItemAction| {
+                let answer = |action: ItemAction, label: &str| {
+                    action_row(
+                        action as u64,
+                        label,
+                        "",
+                        MenuRowAction::Domain(action.id(index)),
+                    )
+                };
+                page_content(
+                    title,
+                    vec![answer(yes, "Yes"), answer(ItemAction::No, "No")],
+                    MenuVerticalPolicy::Wrap,
+                    MenuSurface::Generic,
                 )
             };
             pages.push((
                 LinkshellPage::DropConfirm(index).id(),
-                page_content(
-                    "Dispose of this item?",
-                    vec![
-                        answer(ItemAction::DropYes, "Yes"),
-                        answer(ItemAction::DropNo, "No"),
-                    ],
-                    MenuVerticalPolicy::Wrap,
-                    MenuSurface::Generic,
-                ),
+                question("Dispose of this item?", ItemAction::DropYes),
             ));
+            if row.kind != HeldKind::New {
+                for (slot, yes) in [ItemAction::SwitchOne, ItemAction::SwitchTwo]
+                    .into_iter()
+                    .enumerate()
+                {
+                    if occupied(rows, slot) {
+                        pages.push((
+                            LinkshellPage::SwitchConfirm(index, slot == 1).id(),
+                            question("Switch to this linkshell group?", yes),
+                        ));
+                    }
+                }
+            }
         }
     }
     pages
@@ -443,8 +472,6 @@ fn publish(
             input.is_some()
                 && presenter.is_some()
                 && screen.is_some()
-                // Pearlsack rows have no observed actions.
-                && rows.iter().all(|row| row.kind != HeldKind::Sack)
                 && (!rows.is_empty()
                     || scene
                         .as_ref()
@@ -462,6 +489,7 @@ fn publish(
             kind: row.kind.label().to_owned(),
             name: row.name.clone(),
             equipped: row.equipped,
+            colour: colour_levels(row),
         })
         .collect();
     let members: Vec<_> = member.iter().cloned().collect();
@@ -507,17 +535,19 @@ fn return_to_list(mode: &mut InputMode) {
 fn request(action: ItemAction, row: &HeldRow) -> Option<AgentCommand> {
     let index = row.index;
     match (action, row.kind, row.equipped) {
-        (ItemAction::SetOne | ItemAction::SetTwo, HeldKind::Shell | HeldKind::Pearl, None) => {
-            Some(AgentCommand::LinkshellEquip {
-                index,
-                second: action == ItemAction::SetTwo,
-            })
-        }
+        (
+            ItemAction::SetOne | ItemAction::SetTwo | ItemAction::SwitchOne | ItemAction::SwitchTwo,
+            HeldKind::Shell | HeldKind::Sack | HeldKind::Pearl,
+            None,
+        ) => Some(AgentCommand::LinkshellEquip {
+            index,
+            second: matches!(action, ItemAction::SetTwo | ItemAction::SwitchTwo),
+        }),
         (ItemAction::Unequip, _, Some(slot)) => Some(AgentCommand::LinkshellUnequip {
             index,
             second: slot == 1,
         }),
-        (ItemAction::CreatePearl, HeldKind::Shell, Some(slot)) => {
+        (ItemAction::CreatePearl, HeldKind::Shell | HeldKind::Sack, Some(slot)) => {
             Some(AgentCommand::LinkshellCreatePearl { second: slot == 1 })
         }
         (ItemAction::DropYes, _, None) => Some(AgentCommand::DropItem {
@@ -548,20 +578,31 @@ fn apply_actions(
         let Some(mode) = mode.as_deref_mut() else {
             continue;
         };
-        if item_action == ItemAction::Drop {
+        let rows = scene
+            .as_ref()
+            .and_then(|scene| held_rows(&scene.snapshot))
+            .unwrap_or_default();
+        let question = match item_action {
+            ItemAction::Drop => Some(LinkshellPage::DropConfirm(index)),
+            ItemAction::SetOne if occupied(&rows, 0) => {
+                Some(LinkshellPage::SwitchConfirm(index, false))
+            }
+            ItemAction::SetTwo if occupied(&rows, 1) => {
+                Some(LinkshellPage::SwitchConfirm(index, true))
+            }
+            _ => None,
+        };
+        if let Some(question) = question {
             if let InputMode::Menu(stack) = mode {
-                stack.push(LinkshellPage::DropConfirm(index).kind());
-                // The question opens on No.
+                stack.push(question.kind());
+                // Each question opens on No.
                 if let Some(level) = stack.current_mut() {
                     level.cursor = 1;
                 }
             }
             continue;
         }
-        let row = scene
-            .as_ref()
-            .and_then(|scene| held_rows(&scene.snapshot))
-            .and_then(|rows| rows.into_iter().find(|row| row.index == index));
+        let row = rows.into_iter().find(|row| row.index == index);
         if let (Some(request), Some(command)) = (
             row.and_then(|row| request(item_action, &row)),
             command.as_ref(),
@@ -569,7 +610,7 @@ fn apply_actions(
             if command.0.try_send(request).is_err() {
                 continue;
             }
-        } else if item_action != ItemAction::DropNo {
+        } else if item_action != ItemAction::No {
             continue;
         }
         return_to_list(mode);
@@ -892,7 +933,11 @@ mod tests {
     fn row(index: u8, kind: HeldKind, group: u8, equipped: Option<usize>) -> HeldRow {
         let mut bytes = [0u8; 24];
         bytes[0] = group;
-        bytes[8] = if kind == HeldKind::Pearl { 3 } else { 1 };
+        bytes[8] = match kind {
+            HeldKind::Pearl => 3,
+            HeldKind::Sack => 2,
+            _ => 1,
+        };
         HeldRow {
             index,
             kind,
@@ -940,7 +985,7 @@ mod tests {
                 pair("Drop", DROP_HELP),
             ]
         );
-        for kind in [HeldKind::Shell, HeldKind::Pearl] {
+        for kind in [HeldKind::Shell, HeldKind::Sack, HeldKind::Pearl] {
             assert_eq!(
                 labels(&row(6, kind, 1, None)),
                 [
@@ -954,14 +999,16 @@ mod tests {
             "Link List",
             "Display members currently linked to this group.",
         );
-        assert_eq!(
-            labels(&row(6, HeldKind::Shell, 1, Some(0))),
-            [
-                list.clone(),
-                pair("Unequip", EQUIP_HELP),
-                pair("Create Pearl", "Create a linkpearl."),
-            ]
-        );
+        for kind in [HeldKind::Shell, HeldKind::Sack] {
+            assert_eq!(
+                labels(&row(6, kind, 1, Some(0))),
+                [
+                    list.clone(),
+                    pair("Unequip", EQUIP_HELP),
+                    pair("Create Pearl", "Create a linkpearl."),
+                ]
+            );
+        }
         assert_eq!(
             labels(&row(6, HeldKind::Pearl, 1, Some(1))),
             [
@@ -971,6 +1018,128 @@ mod tests {
                     "Deactivate Linkshell item and quit its chat channel."
                 ),
             ]
+        );
+    }
+
+    /// The inventory of the mixed reference trial (docs/linkshell-observations.md).
+    fn mixed(one: Option<u8>, two: Option<u8>) -> Vec<HeldRow> {
+        [
+            (12, HeldKind::Pearl, 2),
+            (13, HeldKind::Sack, 1),
+            (14, HeldKind::Shell, 1),
+            (15, HeldKind::Shell, 2),
+            (16, HeldKind::Pearl, 1),
+        ]
+        .into_iter()
+        .map(|(index, kind, group)| {
+            let slot = [one, two].iter().position(|held| *held == Some(index));
+            row(index, kind, group, slot)
+        })
+        .collect()
+    }
+
+    #[test]
+    fn mixed_inventory_dims_the_groups_that_have_an_equipped_item() {
+        let enabled = |rows: Vec<HeldRow>| -> Vec<bool> {
+            pages(&rows, None)[0]
+                .1
+                .rows
+                .iter()
+                .map(|row| row.enabled)
+                .collect()
+        };
+        assert_eq!(enabled(mixed(None, None)), [true; 5]);
+        assert_eq!(
+            enabled(mixed(Some(14), None)),
+            [true, false, true, true, false]
+        );
+        assert_eq!(
+            enabled(mixed(Some(14), Some(15))),
+            [false, false, true, true, false]
+        );
+        assert_eq!(
+            enabled(mixed(Some(13), Some(15))),
+            [false, true, false, true, false]
+        );
+        let labels: Vec<_> = pages(&mixed(None, None), None)[0]
+            .1
+            .rows
+            .iter()
+            .map(|row| row.label.clone())
+            .collect();
+        assert_eq!(
+            labels,
+            [
+                "Linkpearl",
+                "Pearlsack",
+                "Linkshell",
+                "Linkshell",
+                "Linkpearl"
+            ]
+        );
+    }
+
+    #[test]
+    fn an_occupied_slot_gets_the_switch_question() {
+        let has = |rows: &[HeldRow], page: LinkshellPage| {
+            pages(rows, None).iter().any(|(id, _)| *id == page.id())
+        };
+        let rows = mixed(Some(13), None);
+        assert!(has(&rows, LinkshellPage::SwitchConfirm(12, false)));
+        assert!(!has(&rows, LinkshellPage::SwitchConfirm(12, true)));
+        assert!(!has(&rows, LinkshellPage::SwitchConfirm(13, false)));
+        assert!(!has(
+            &mixed(None, None),
+            LinkshellPage::SwitchConfirm(12, false)
+        ));
+        let question = pages(&rows, None)
+            .into_iter()
+            .find(|(id, _)| *id == LinkshellPage::SwitchConfirm(12, false).id())
+            .unwrap()
+            .1;
+        assert_eq!(question.title, "Switch to this linkshell group?");
+        assert_eq!(
+            question.rows[0].action,
+            MenuRowAction::Domain(ItemAction::SwitchOne.id(12))
+        );
+        assert_eq!(
+            question.rows[1].action,
+            MenuRowAction::Domain(ItemAction::No.id(12))
+        );
+        assert_eq!(
+            request(ItemAction::SwitchOne, &rows[0]),
+            Some(AgentCommand::LinkshellEquip {
+                index: 12,
+                second: false
+            })
+        );
+        assert_eq!(request(ItemAction::No, &rows[0]), None);
+    }
+
+    #[test]
+    fn group_colour_levels_come_from_the_item_data() {
+        let mut pearl = row(12, HeldKind::Pearl, 2, None);
+        pearl.metadata.as_mut().unwrap()[6..8].copy_from_slice(&[0x85, 0xF7]);
+        assert_eq!(colour_levels(&pearl), Some([5, 8, 7]));
+        assert_eq!(colour_levels(&row(6, HeldKind::New, 0, None)), None);
+    }
+
+    #[test]
+    fn a_pearlsack_equips_and_creates_pearls_like_a_shell() {
+        let sack = row(13, HeldKind::Sack, 1, None);
+        assert_eq!(
+            request(ItemAction::SetOne, &sack),
+            Some(AgentCommand::LinkshellEquip {
+                index: 13,
+                second: false
+            })
+        );
+        assert_eq!(
+            request(
+                ItemAction::CreatePearl,
+                &row(13, HeldKind::Sack, 1, Some(0))
+            ),
+            Some(AgentCommand::LinkshellCreatePearl { second: false })
         );
     }
 
@@ -1205,7 +1374,7 @@ mod tests {
             "No"
         );
         assert!(page(LinkshellPage::Members(6)).is_none());
-        // A Pearlsack has no observed actions, so the route stays closed while one is held.
+        // A named item whose item data has not arrived keeps the route closed.
         let mut sack = app.world().resource::<SceneState>().snapshot.containers[0].items[0].clone();
         sack.index = 7;
         sack.item_no = 514;

@@ -40,6 +40,31 @@ With no Linkshell items held, the enabled row opened a window with two empty-sta
 Enter kept that window open; Escape returned to the focused root row.
 The trial identity, effective settings, screenshots, and cleanup are under `artifacts/ww3q-eq53/empty2/`.
 
+## Mixed inventories
+
+A reference trial on 2026-11-17 staged two groups on one character (`kuluu-next-mwmc.4`).
+Identity: pin `4cb22de`, game `30261102_0`, baseline launch `baseline-t7cau66b`, 1280 × 720, Southern San d'Oria.
+Inventory indexes 12 to 16 held: Linkpearl `kgb`, Pearlsack `kga`, Linkshell `kga`, Linkshell `kgb`, Linkpearl `kga`.
+Evidence is under `artifacts/mwmc4-a40b/` (frames `b01`, `c*`, `d*`, `e*`, `f*` and their sheets).
+
+| State | Observed result | Evidence |
+| --- | --- | --- |
+| Nothing equipped | Five white rows in inventory index order. Each row shows the item kind, then the group name. | `b01-list.png` |
+| Unequipped item | Shell, Pearlsack and pearl each open Set as No.1, Set as No.2 and Drop. | `sheet-a.png` |
+| Shell `kga` as No.1 | Its row is green with the slot marker. The `kga` sack and pearl are dim; `kgb` rows stay white. | `c01-a1.png` |
+| Shell `kga` as No.1, shell `kgb` as No.2 | Both shells are green with markers 1 and 2. All other rows are dim. | `c02-a1-b2.png` |
+| Enter on a dim row | Nothing opens, for a dim Pearlsack and a dim pearl. | `c03-sack-dim-enter.png`, `d06-pearlb-dim-enter.png` |
+| Pearlsack as No.1 | Its row is green with the marker. Its menu is Link List, Unequip and Create Pearl. The `kga` shell and pearl are dim. | `sheet-d.png` |
+| Set as No.1 with No.1 occupied | The side menu closes and a question opens: `Switch to this linkshell group?`, Yes on the left, No selected. The help bar is empty. | `e02-pearlb-as1-occupied.png` |
+| No | The list returns with no change and no packet. Up and Down do not move the answer; Left selects Yes. | `sheet-f.png` |
+| Yes | The client sends the usual c2s 0x0C4 equip and 0x0E1. The new item takes the slot and the old item returns to white. | `f03-yes.png`, `f04-switched.png` |
+
+The group name stays white on a dim row. The row icon shows the group colour for shells and pearls.
+The trial server builds the name bytes of an item from its `signature` column; rows staged without it arrive unnamed.
+The first launch (`baseline-n9nkuut8`) showed those unnamed rows with an empty name column (`a01-list.png`).
+Not observed: linkshell items in other containers, a pearl in No.2, and the question for slot No.2.
+The fixture rows, the equipment row and both test groups were removed offline; the snapshots `pre-7.txt` and `post-7.txt` are equal.
+
 ## Chat and membership
 
 `artifacts/parity-survey-61fc/w6/notes.md` records a two-client slot 1 trial.

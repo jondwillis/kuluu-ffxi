@@ -15,6 +15,10 @@ pub const EMPTY_HELP: &str = "Select a linkshell item.";
 const EQUIPPED_TEXT: Color = Color::srgb_u8(128, 255, 160);
 const EMPTY_TEXT: Color = Color::srgb_u8(255, 128, 160);
 const SHELL_FILL: [u8; 3] = [151, 120, 109];
+const SACK_FILL: [u8; 3] = [118, 96, 168];
+const PEARL_FILL: [u8; 3] = [224, 214, 190];
+/// The level each slider of the naming form starts at.
+pub const DEFAULT_COLOUR_LEVEL: u8 = 7;
 const SLIDER_FILLS: [[u8; 3]; 3] = [[208, 72, 72], [64, 168, 88], [72, 96, 216]];
 
 #[derive(Resource)]
@@ -25,6 +29,8 @@ pub struct LinkshellItemView {
     pub kind: String,
     pub name: Option<String>,
     pub equipped: Option<usize>,
+    /// The group colour as red, green and blue levels, each 0 to [`COLOUR_LEVEL_MAX`].
+    pub colour: Option<[u8; 3]>,
 }
 
 /// One row of the Link List page.
@@ -50,6 +56,8 @@ pub enum LinkshellPage {
     Naming(u8),
     Members(u8),
     DropConfirm(u8),
+    /// The question before an item replaces the item in linkshell slot No.1, or No.2 when `true`.
+    SwitchConfirm(u8, bool),
 }
 
 impl LinkshellPage {
@@ -60,6 +68,8 @@ impl LinkshellPage {
             Self::Naming(index) => (2, index),
             Self::Members(index) => (3, index),
             Self::DropConfirm(index) => (4, index),
+            Self::SwitchConfirm(index, false) => (5, index),
+            Self::SwitchConfirm(index, true) => (6, index),
         };
         MenuPageId(class << 8 | u64::from(index))
     }
@@ -74,6 +84,8 @@ impl LinkshellPage {
             2 => Some(Self::Naming(index)),
             3 => Some(Self::Members(index)),
             4 => Some(Self::DropConfirm(index)),
+            5 => Some(Self::SwitchConfirm(index, false)),
+            6 => Some(Self::SwitchConfirm(index, true)),
             _ => None,
         }
     }
@@ -173,7 +185,7 @@ impl Default for LinkshellNamingForm {
         Self {
             name: String::new(),
             editing: false,
-            levels: [7; 3],
+            levels: [DEFAULT_COLOUR_LEVEL; 3],
             adjusting: None,
         }
     }
@@ -205,7 +217,36 @@ struct HeldLinkshellList;
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum IconKind {
     Shell,
+    Sack,
     Pearl,
+}
+
+impl IconKind {
+    fn shows(self, kind: &str) -> bool {
+        match self {
+            Self::Shell => matches!(kind, "New Linkshell" | "Linkshell"),
+            Self::Sack => kind == "Pearlsack",
+            Self::Pearl => kind == "Linkpearl",
+        }
+    }
+
+    /// The fill at the default colour levels. A Pearlsack does not take the group colour.
+    fn fill(self) -> [u8; 3] {
+        match self {
+            Self::Shell => SHELL_FILL,
+            Self::Sack => SACK_FILL,
+            Self::Pearl => PEARL_FILL,
+        }
+    }
+}
+
+/// Scales an icon fill by the group colour. The default levels keep the fill.
+fn tinted(fill: [u8; 3], levels: [u8; 3]) -> [u8; 3] {
+    std::array::from_fn(|channel| {
+        let scaled = u16::from(fill[channel]) * u16::from(levels[channel].min(COLOUR_LEVEL_MAX))
+            / u16::from(DEFAULT_COLOUR_LEVEL);
+        scaled.min(255) as u8
+    })
 }
 
 #[derive(Component)]
@@ -380,35 +421,39 @@ fn spawn_shell_icon(
                 ));
             }
             if let Some(row) = row {
-                shell.spawn((
-                    SlotTwoBadge(row),
-                    Node {
-                        display: Display::None,
-                        position_type: PositionType::Absolute,
-                        right: Val::ZERO,
-                        top: Val::ZERO,
-                        ..default()
-                    },
-                    Text::new("2"),
-                    style::text_font(text_size::SMALL),
-                    style::text_outline(),
-                    TextColor(style::theme::TEXT),
-                ));
+                spawn_slot_two_badge(shell, row);
             }
         });
 }
 
-fn spawn_pearl_icon(
+fn spawn_slot_two_badge(icon: &mut ChildSpawnerCommands, row: usize) {
+    icon.spawn((
+        SlotTwoBadge(row),
+        Node {
+            display: Display::None,
+            position_type: PositionType::Absolute,
+            right: Val::ZERO,
+            top: Val::ZERO,
+            ..default()
+        },
+        Text::new("2"),
+        style::text_font(text_size::SMALL),
+        style::text_outline(),
+        TextColor(style::theme::TEXT),
+    ));
+}
+
+/// A round icon for a Pearlsack (`IconKind::Sack`) or a Linkpearl.
+fn spawn_round_icon(
     parent: &mut ChildSpawnerCommands,
+    kind: IconKind,
     size: Val,
     overlay: bool,
     row: Option<usize>,
 ) {
-    parent.spawn((
-        HeldIcon {
-            row,
-            kind: IconKind::Pearl,
-        },
+    let sack = kind == IconKind::Sack;
+    let mut icon = parent.spawn((
+        HeldIcon { row, kind },
         Node {
             display: Display::None,
             position_type: if overlay {
@@ -424,12 +469,24 @@ fn spawn_pearl_icon(
             width: size,
             height: size,
             border: UiRect::all(space::GUTTER.times(0.5).val()),
-            border_radius: BorderRadius::all(Val::Percent(50.0)),
+            border_radius: if sack {
+                BorderRadius::new(
+                    Val::Percent(25.0),
+                    Val::Percent(25.0),
+                    Val::Percent(50.0),
+                    Val::Percent(50.0),
+                )
+            } else {
+                BorderRadius::all(Val::Percent(50.0))
+            },
             ..default()
         },
-        BackgroundColor(Color::srgb_u8(224, 214, 190)),
+        BackgroundColor(style::bar::rgb(kind.fill())),
         BorderColor::all(Color::srgb_u8(255, 245, 210)),
     ));
+    if let Some(row) = row {
+        icon.with_children(|icon| spawn_slot_two_badge(icon, row));
+    }
 }
 
 /// The open Linkshell page and the item-list cursor beneath it.
@@ -562,6 +619,7 @@ fn set_display(node: &mut Mut<Node>, show: bool) {
 fn update_naming_form(
     mode: Option<Res<InputMode>>,
     form: Res<LinkshellNamingForm>,
+    screen: Res<LinkshellScreen>,
     mut nodes: ParamSet<(
         Query<&mut Node, With<NamingFormRoot>>,
         Query<&mut Node, With<HeldLinkshellHeader>>,
@@ -571,7 +629,9 @@ fn update_naming_form(
     mut cells: Query<(&NamingCell, &mut BackgroundColor, &mut BorderColor), Without<HeldIcon>>,
     mut icons: Query<(&HeldIcon, &mut BackgroundColor)>,
 ) {
-    let focus = match open_page(mode.as_deref()) {
+    let page = open_page(mode.as_deref());
+    let list_cursor = page.map_or(0, |(_, _, cursor)| cursor);
+    let focus = match page {
         Some((LinkshellPage::Naming(_), cursor, _)) => NamingField::at(cursor),
         _ => None,
     };
@@ -581,14 +641,19 @@ fn update_naming_form(
     for mut node in &mut nodes.p1() {
         set_display(&mut node, focus.is_none());
     }
-    let tint = if focus.is_some() {
-        form.levels.map(|level| level.min(COLOUR_LEVEL_MAX) * 17)
-    } else {
-        SHELL_FILL
-    };
     for (icon, mut fill) in &mut icons {
-        let want = style::bar::rgb(tint);
-        if icon.row.is_none() && icon.kind == IconKind::Shell && fill.0 != want {
+        let levels = match (icon.row, focus) {
+            (None, Some(_)) => Some(form.levels),
+            (row, _) => screen
+                .items
+                .get(row.unwrap_or(list_cursor))
+                .and_then(|item| item.colour),
+        };
+        let levels = levels
+            .filter(|_| icon.kind != IconKind::Sack)
+            .unwrap_or([DEFAULT_COLOUR_LEVEL; 3]);
+        let want = style::bar::rgb(tinted(icon.kind.fill(), levels));
+        if fill.0 != want {
             fill.0 = want;
         }
     }
@@ -694,7 +759,9 @@ fn update_held_surface(
                 root.spawn((header, header_fill, header_border))
                     .with_children(|row| {
                         spawn_shell_icon(row, space::TOP_ROW.val(), false, None);
-                        spawn_pearl_icon(row, space::TOP_ROW.val(), false, None);
+                        for kind in [IconKind::Sack, IconKind::Pearl] {
+                            spawn_round_icon(row, kind, space::TOP_ROW.val(), false, None);
+                        }
                         row.spawn((
                             HeldLinkshellHeader,
                             Text::new(""),
@@ -714,12 +781,15 @@ fn update_held_surface(
                                     true,
                                     Some(slot),
                                 );
-                                spawn_pearl_icon(
-                                    children,
-                                    space::TOP_ROW.times(0.5).val(),
-                                    true,
-                                    Some(slot),
-                                );
+                                for kind in [IconKind::Sack, IconKind::Pearl] {
+                                    spawn_round_icon(
+                                        children,
+                                        kind,
+                                        space::TOP_ROW.times(0.5).val(),
+                                        true,
+                                        Some(slot),
+                                    );
+                                }
                             });
                         });
                     });
@@ -775,10 +845,7 @@ fn update_held_surface(
             .items
             .get(icon.row.unwrap_or(cursor))
             .filter(|_| icon.row.is_none() || !members);
-        let want = item.is_some_and(|item| match icon.kind {
-            IconKind::Shell => matches!(item.kind.as_str(), "New Linkshell" | "Linkshell"),
-            IconKind::Pearl => item.kind == "Linkpearl",
-        });
+        let want = item.is_some_and(|item| icon.kind.shows(&item.kind));
         let display = if want { Display::Flex } else { Display::None };
         if node.display != display {
             node.display = display;
@@ -804,5 +871,29 @@ fn update_held_surface(
         if header.0 != detail {
             header.0 = detail.to_owned();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn page_ids_round_trip() {
+        for page in [
+            LinkshellPage::Root,
+            LinkshellPage::Actions(12),
+            LinkshellPage::SwitchConfirm(12, false),
+            LinkshellPage::SwitchConfirm(12, true),
+        ] {
+            assert_eq!(LinkshellPage::from_id(page.id()), Some(page));
+        }
+    }
+
+    #[test]
+    fn default_levels_keep_the_fill_and_other_levels_scale_it() {
+        let fill = [224, 214, 190];
+        assert_eq!(tinted(fill, [DEFAULT_COLOUR_LEVEL; 3]), fill);
+        assert_eq!(tinted(fill, [0, 7, 14]), [0, 214, 255]);
     }
 }
