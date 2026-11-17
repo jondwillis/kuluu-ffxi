@@ -1679,6 +1679,7 @@ fn talknumwork_resolves_key_item_marker_from_zone_text() {
         Some("Obtained key item: {KeyItem:0}.".to_string()),
         ChatChannel::System,
         "Zeid",
+        &crate::event_dialog::ItemWording::default(),
     );
     assert_eq!(line.text, "Obtained key item: Zeruhn Report.");
     assert_eq!(line.channel, ChatChannel::System);
@@ -1731,6 +1732,7 @@ fn talknumwork_composes_real_keyitem_line_from_zone_dat() {
         Some(zone_text),
         ChatChannel::System,
         "Tester",
+        &crate::event_dialog::ItemWording::default(),
     );
     assert_eq!(line.text, "Obtained key item: Zeruhn Report.");
     assert_eq!(line.channel, ChatChannel::System);
@@ -1746,6 +1748,7 @@ fn a_speakerless_zone_line_keeps_the_channel_of_its_dialog_entry() {
         Some("Count {Num:0}.".to_string()),
         zone,
         "Zeid",
+        &crate::event_dialog::ItemWording::default(),
     );
     assert_eq!(line.channel, zone);
     let spoken = zone_message_chat_line(
@@ -1753,6 +1756,7 @@ fn a_speakerless_zone_line_keeps_the_channel_of_its_dialog_entry() {
         Some("Count {Num:0}.".to_string()),
         zone,
         "Zeid",
+        &crate::event_dialog::ItemWording::default(),
     );
     assert_eq!(spoken.channel, ChatChannel::Say);
 }
@@ -1764,6 +1768,7 @@ fn talknumwork_shows_speaker_name_when_not_hidden() {
         Some("{SpeakerName} counts {Num:0}.".to_string()),
         ChatChannel::System,
         "Zeid",
+        &crate::event_dialog::ItemWording::default(),
     );
     assert_eq!(line.sender, "Trion");
     assert_eq!(line.channel, ChatChannel::Say);
@@ -1777,6 +1782,7 @@ fn talknumwork_degrades_to_placeholder_without_zone_strings() {
         None,
         ChatChannel::System,
         "Zeid",
+        &crate::event_dialog::ItemWording::default(),
     );
     assert!(
         line.text.contains("6438") && line.text.contains("512"),
@@ -1784,6 +1790,29 @@ fn talknumwork_degrades_to_placeholder_without_zone_strings() {
         line.text
     );
     assert_eq!(line.channel, ChatChannel::Debug);
+}
+
+/// The clamming result line: the article slot and the item take the install's
+/// log wording.
+#[test]
+fn a_zone_message_item_prints_its_article_and_log_name() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let items = crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root)));
+    // Item 5123 is the jacknife of the survey's clamming trial.
+    let line = zone_message_chat_line(
+        &tnw(7273 | decode::MESNUM_HIDE_NAME_FLAG, [5123, 0, 0, 0], ""),
+        Some("You find {ItemArticle:0} {Item:0} and toss it into your bucket.".to_string()),
+        ChatChannel::System,
+        "Zeid",
+        &items,
+    );
+    assert_eq!(
+        line.text,
+        "You find a jacknife and toss it into your bucket."
+    );
 }
 
 fn armed_cast(total_ms: u32) -> Option<CastInFlight> {
@@ -2191,6 +2220,7 @@ fn talknumwork2_substitutes_the_caught_item() {
         Some("{PlayerName} caught {Item:0}!".to_string()),
         ChatChannel::System,
         "Kuluu",
+        &crate::event_dialog::ItemWording::default(),
     );
     assert_eq!(line.channel, ChatChannel::System);
     assert!(
@@ -2280,6 +2310,7 @@ fn ferry_fishing_chat_replays_reported_catches_with_installed_dat() {
         Some(text),
         ChatChannel::System,
         "Observer",
+        &crate::event_dialog::ItemWording::default(),
     );
     assert!(line.text.contains("Silver Shark"), "{}", line.text);
     assert!(!line.text.contains('{'), "{}", line.text);

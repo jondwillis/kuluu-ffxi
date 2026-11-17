@@ -6632,7 +6632,13 @@ fn emit_zone_message_chat(
                 let _ = event_tx.send(AgentEvent::FishHookedSize { size });
             }
             let _ = event_tx.send(AgentEvent::ChatLine {
-                line: zone_message_chat_line(&msg, zone_text, zone_channel, character_name),
+                line: zone_message_chat_line(
+                    &msg,
+                    zone_text,
+                    zone_channel,
+                    character_name,
+                    dialog_session.item_wording(),
+                ),
             });
         }
         Err(e) => warn_decode_err(opcode, &e),
@@ -6669,6 +6675,7 @@ fn zone_message_chat_line(
     zone_text: Option<String>,
     speakerless_channel: ChatChannel,
     player_name: &str,
+    items: &crate::event_dialog::ItemWording,
 ) -> ChatLine {
     let speaker = msg.speaker.clone();
     let channel = if speaker.is_some() {
@@ -6703,21 +6710,18 @@ fn zone_message_chat_line(
         ),
         &msg.nums,
     );
-    let spans: Vec<crate::state::ChatSpan> = crate::event_dialog::spanned_entity_names(
-        &substituted,
-        &msg.nums,
-        &crate::event_dialog::ItemWording::default(),
-    )
-    .into_iter()
-    .map(|s| crate::state::ChatSpan {
-        text: s.text,
-        kind: match s.kind {
-            ffxi_dat::sysmes::SpanKind::Text => crate::state::ChatSpanKind::Text,
-            ffxi_dat::sysmes::SpanKind::Item => crate::state::ChatSpanKind::Item,
-            ffxi_dat::sysmes::SpanKind::KeyItem => crate::state::ChatSpanKind::KeyItem,
-        },
-    })
-    .collect();
+    let spans: Vec<crate::state::ChatSpan> =
+        crate::event_dialog::spanned_entity_names(&substituted, &msg.nums, items)
+            .into_iter()
+            .map(|s| crate::state::ChatSpan {
+                text: s.text,
+                kind: match s.kind {
+                    ffxi_dat::sysmes::SpanKind::Text => crate::state::ChatSpanKind::Text,
+                    ffxi_dat::sysmes::SpanKind::Item => crate::state::ChatSpanKind::Item,
+                    ffxi_dat::sysmes::SpanKind::KeyItem => crate::state::ChatSpanKind::KeyItem,
+                },
+            })
+            .collect();
 
     ChatLine {
         sender: speaker.unwrap_or_default(),

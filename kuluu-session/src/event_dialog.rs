@@ -1250,6 +1250,11 @@ impl DialogSession {
         self.strings.as_ref()?.text(index)
     }
 
+    /// The install's item and area wording, shared with the zone message log lines.
+    pub fn item_wording(&self) -> &ItemWording {
+        &self.item_wording
+    }
+
     /// [`Self::zone_text`] restricted to printable lines, reconciling the
     /// client-era skew between the server's dialog numbering and this install's
     /// ([`ZoneTextSkew`]). An entry carrying a Selection control code is a menu
