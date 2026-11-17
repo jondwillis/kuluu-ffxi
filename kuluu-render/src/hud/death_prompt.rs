@@ -236,7 +236,6 @@ fn update_death_prompt_system(
                 rows: vec![MenuListRow::new("Yes"), MenuListRow::new("No")],
                 cursor: Some(usize::from(!accept)),
                 focused: true,
-                ..default()
             }),
             width,
         );
