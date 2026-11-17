@@ -217,8 +217,8 @@ fn panel_lines(
 /// The install content and the frame's context for the map.
 #[derive(SystemParam)]
 struct MapSources<'w, 's> {
-    mode: Res<'w, InputMode>,
-    scene: Res<'w, SceneState>,
+    mode: Option<Res<'w, InputMode>>,
+    scene: Option<Res<'w, SceneState>>,
     source: Option<Res<'w, UiElementDatRoot>>,
     content: Option<ResMut<'w, ConquestMapContent>>,
     images: Option<ResMut<'w, Assets<Image>>>,
@@ -275,7 +275,9 @@ fn sync_surface(
         .ok()
         .filter(|window| window.height() > 0.0)
         .map(|window| window.width() / window.height());
-    let (Some((image, locations)), Some(aspect), true) = (loaded, aspect, map_open(&mode)) else {
+    let open = mode.is_some_and(|mode| map_open(&mode));
+    let (Some((image, locations)), Some(aspect), Some(scene), true) = (loaded, aspect, scene, open)
+    else {
         view.0 = None;
         help.set_if_neq(ConquestHelp::default());
         for (entity, _) in &surfaces {
@@ -717,6 +719,15 @@ mod tests {
             .add_plugins(ConquestPresentationPlugin);
         app.update();
         assert!(!app.world().resource::<ConquestPresentationReady>().0);
+    }
+
+    #[test]
+    fn a_composition_without_scene_or_input_mode_keeps_the_map_closed() {
+        let mut app = App::new();
+        app.add_plugins(ConquestPresentationPlugin);
+        app.update();
+        assert!(!app.world().resource::<ConquestPresentationReady>().0);
+        assert!(app.world().resource::<ConquestView>().0.is_none());
     }
 
     #[test]
