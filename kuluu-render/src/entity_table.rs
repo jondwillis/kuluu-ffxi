@@ -65,9 +65,24 @@ impl EntityRecord {
     }
 
     /// Whether a running event shows this spawn or, without an event cue, whether
-    /// it has carried a status other than `CUTSCENE_ONLY`.
+    /// it has carried a status other than `CUTSCENE_ONLY` and is not an NPC in
+    /// `DISAPPEAR`.
+    ///
+    /// The reference draws no NPC in `DISAPPEAR` outside an event that shows it.
+    /// The four actors of the Mog House first-talk event spawn in `DISAPPEAR`.
+    /// The event shows the second Moogle and the reference draws it; after the
+    /// event it is gone, though no status change arrives. The other three are
+    /// never shown and never drawn (docs/event-mog-house-first-talk-observations.json).
     pub(crate) fn is_revealed(&self) -> bool {
-        self.cutscene_shown.unwrap_or(self.revealed)
+        self.cutscene_shown
+            .unwrap_or(self.revealed && !self.is_disappeared_npc())
+    }
+
+    /// Mobs are left out: their `DISAPPEAR` follows a death, whose fade has its
+    /// own owner.
+    fn is_disappeared_npc(&self) -> bool {
+        self.entity.kind == kuluu_snapshot::EntityKind::Npc
+            && self.entity.status == status_type::DISAPPEAR
     }
 
     pub fn is_dead(&self) -> bool {
@@ -449,6 +464,40 @@ mod tests {
             ..Default::default()
         });
         assert!(t.get(2).unwrap().is_invisible());
+    }
+
+    /// The second Moogle of the Mog House first-talk event spawns in
+    /// `DISAPPEAR`; it is drawn only between the event's show cue and its end.
+    #[test]
+    fn a_disappeared_npc_is_drawn_only_while_an_event_shows_it() {
+        let moogle = Entity {
+            kind: kuluu_snapshot::EntityKind::Npc,
+            status: status_type::DISAPPEAR,
+            ..ent(17_719_441, 0.0)
+        };
+        let mut t = EntityTable::default();
+        t.upsert(&moogle);
+        assert!(t.get(moogle.id).unwrap().is_invisible());
+
+        t.set_cutscene_shown(moogle.id, true);
+        assert!(!t.get(moogle.id).unwrap().is_invisible());
+
+        t.clear_cutscene_shown();
+        assert!(t.get(moogle.id).unwrap().is_invisible(), "the event end hides it");
+
+        t.upsert(&Entity {
+            status: status_type::NORMAL,
+            ..moogle.clone()
+        });
+        assert!(!t.get(moogle.id).unwrap().is_invisible(), "a normal status draws it");
+
+        let mob = Entity {
+            kind: kuluu_snapshot::EntityKind::Mob,
+            status: status_type::DISAPPEAR,
+            ..ent(2, 0.0)
+        };
+        t.upsert(&mob);
+        assert!(!t.get(2).unwrap().is_invisible(), "a mob's DISAPPEAR is not this rule");
     }
 
     #[test]

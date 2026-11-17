@@ -181,18 +181,26 @@ pub fn clear_modal_target_system(
     }
 }
 
-/// Drops the target when the event of the targeted NPC ends.
+/// Drops the target when an event starts, and again when the event of the
+/// targeted NPC ends.
 ///
-/// The pinned reference reports no target after a Home Point event ends, by
-/// cancel and by completion, while the target stays shown during the event
-/// (docs/event-homepoint-live-observations.json). Only the NPC that spoke in
-/// the event is released; a target on another actor is not observed and stays.
+/// The pinned reference draws no Target box, target cursor or floor ring while
+/// an event runs, and holds no target after it. It dropped the Moogle target
+/// within 0.6 s of the Enter that started the Mog House first-talk event
+/// (docs/event-mog-house-first-talk-observations.json). It also draws no Target
+/// box in Home Point menus and reports no target after that event ends
+/// (docs/event-homepoint-live-observations.json). Whether it keeps the target
+/// state hidden or drops it at the start is not observable; both look the same.
+///
+/// The release at the end covers a target taken during the event: only the NPC
+/// that spoke in the event is released then.
 pub fn clear_event_target_system(
     events: Res<crate::snapshot::EventLog>,
     state: Res<SceneState>,
     mut cursor: Local<u64>,
     mut speaker: Local<Option<u32>>,
     mut target: ResMut<Target>,
+    mut lock_on: ResMut<crate::lock_on::LockOn>,
 ) {
     if let Some(dialog) = state.snapshot.dialog.as_ref() {
         *speaker = Some(dialog.npc_id);
@@ -200,12 +208,17 @@ pub fn clear_event_target_system(
     let total = events.pushed_total;
     let first_global = total.saturating_sub(events.recent.len() as u64);
     for g in (*cursor).max(first_global)..total {
-        if matches!(
-            events.recent[(g - first_global) as usize],
+        match events.recent[(g - first_global) as usize] {
+            kuluu_snapshot::ViewerEvent::CutsceneStarted { .. } => {
+                target.id = None;
+                lock_on.target_id = None;
+            }
             kuluu_snapshot::ViewerEvent::CutsceneEnded
-        ) && speaker.take().is_some_and(|npc| target.id == Some(npc))
-        {
-            target.id = None;
+                if speaker.take().is_some_and(|npc| target.id == Some(npc)) =>
+            {
+                target.id = None;
+            }
+            _ => {}
         }
     }
     *cursor = total;
@@ -595,16 +608,10 @@ pub fn sync_entities_system(
                 if !floor_ready {
                     continue;
                 }
-                // Doors/transports have no client model — their visual is the
-                // zone/MMB geometry — so the placeholder orb would render as a
-                // floating sphere over them (kuluu-nf56). Suppress the orb mesh
-                // but keep the entity (and its Visibility node): it stays
-                // mouse-pickable via the transparent EntityHitbox child spawned
-                // in picking.rs.
-                let suppress_orb = matches!(
-                    wire.look,
-                    Some(EntityLook::Door { .. } | EntityLook::Transport { .. })
-                );
+                // An entity without the orb keeps its Visibility node and stays
+                // mouse-pickable through the transparent EntityHitbox child
+                // spawned in picking.rs.
+                let suppress_orb = !spawns_placeholder_orb(wire);
                 let spawn_vis = if !is_self && hidden {
                     Visibility::Hidden
                 } else {
@@ -880,6 +887,22 @@ pub fn sync_aggro_system(
                 gizmos.line(sp, t.translation, Color::srgb(1.0, 0.15, 0.15));
             }
         }
+    }
+}
+
+/// Whether a new entity starts with the placeholder orb, which stands in until
+/// its model loads.
+///
+/// Doors and transports have no client model; their visual is the zone or MMB
+/// geometry, so an orb would float over them (kuluu-nf56). An NPC without a
+/// look never requests a model, so its orb would stay for good. The Mog House
+/// exit door that the session synthesizes is one: it drew a yellow sphere by
+/// the door in the first-talk event's shots, where the reference draws nothing.
+fn spawns_placeholder_orb(wire: &kuluu_snapshot::Entity) -> bool {
+    match wire.look {
+        Some(EntityLook::Door { .. } | EntityLook::Transport { .. }) => false,
+        None => wire.kind != EntityKind::Npc,
+        Some(_) => true,
     }
 }
 
@@ -1296,6 +1319,22 @@ mod tests {
     }
 
     #[test]
+    fn an_npc_without_a_look_spawns_no_placeholder_orb() {
+        let mut door = entity_with_hp(0xFFFF_FF01, None);
+        door.kind = EntityKind::Npc;
+        door.look = None;
+        assert!(!spawns_placeholder_orb(&door), "the synthesized Mog House door");
+
+        let mut npc = door.clone();
+        npc.look = Some(EntityLook::Standard { modelid: 82 });
+        assert!(spawns_placeholder_orb(&npc), "an NPC model still loading");
+
+        let mut mob = entity_with_hp(17, Some(100));
+        mob.look = None;
+        assert!(spawns_placeholder_orb(&mob));
+    }
+
+    #[test]
     fn mount_actor_id_is_reversible_and_disjoint_from_server_ids() {
         // Largest unique_no LSB can build: (4<<28) | (zone<<12) | targid.
         const SERVER_ID_TYPE_SHIFT: u32 = 28;
@@ -1665,6 +1704,7 @@ mod tests {
         app.init_resource::<crate::snapshot::EventLog>()
             .init_resource::<SceneState>()
             .init_resource::<Target>()
+            .init_resource::<crate::lock_on::LockOn>()
             .add_systems(Update, clear_event_target_system);
         app
     }
@@ -1677,18 +1717,41 @@ mod tests {
             });
     }
 
+    /// The Moogle target goes when the Mog House first-talk event starts.
+    #[test]
+    fn an_event_start_drops_the_target_and_the_lock() {
+        const MOOGLE: u32 = 17_719_437;
+        let mut app = event_target_app();
+        app.world_mut().resource_mut::<Target>().id = Some(MOOGLE);
+        app.world_mut()
+            .resource_mut::<crate::lock_on::LockOn>()
+            .target_id = Some(MOOGLE);
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(MOOGLE));
+
+        push_event(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::CutsceneStarted {
+                event_id: 30023,
+            },
+        );
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, None);
+        assert_eq!(
+            app.world().resource::<crate::lock_on::LockOn>().target_id,
+            None
+        );
+    }
+
     #[test]
     fn the_event_npc_target_is_released_when_its_event_ends() {
         const NPC: u32 = 17_739_860;
         let mut app = event_target_app();
+        // A target taken during the event, after its start dropped the old one.
         app.world_mut().resource_mut::<Target>().id = Some(NPC);
         show_dialog_from(&mut app, NPC);
         app.update();
-        assert_eq!(
-            app.world().resource::<Target>().id,
-            Some(NPC),
-            "the target stays during the event"
-        );
+        assert_eq!(app.world().resource::<Target>().id, Some(NPC));
 
         app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
         push_event(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);

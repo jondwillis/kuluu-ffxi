@@ -7876,6 +7876,30 @@ fn battle_bit_reader_accepts_exact_spans_and_matches_independent_bitwise_oracle(
     }
 }
 
+/// A server-started event requests the player, then every listed actor in
+/// event-file order (Bastok Mines event 1).
+#[test]
+fn player_triggered_event_requests_the_player_then_every_listed_actor() {
+    let requests = event_actor_requests(0x400, 0x400, &[0x01, 0x02, 0x49]).expect("requests");
+    assert_eq!(Vec::from(requests), [0x400, 0x01, 0x02, 0x49]);
+}
+
+/// The Moogle at index 141 triggers Mog House event 30023, whose event file
+/// lists 141 to 145. The reference requested the player and 142 to 145.
+#[test]
+fn npc_triggered_event_requests_its_actors_except_the_trigger() {
+    let requests = event_actor_requests(0x400, 141, &[141, 142, 143, 144, 145]).expect("requests");
+    assert_eq!(Vec::from(requests), [0x400, 142, 143, 144, 145]);
+}
+
+/// An ordinary NPC talk lists only its own block, so nothing is requested and
+/// the event starts at once.
+#[test]
+fn event_listing_only_its_trigger_requests_nothing() {
+    assert_eq!(event_actor_requests(0x400, 141, &[141]), None);
+    assert_eq!(event_actor_requests(0x400, 141, &[]), None);
+}
+
 /// Late ticks must not add up over an event actor load: 22 requests leave over
 /// 21 periods plus at most one tick.
 #[test]

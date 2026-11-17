@@ -6139,14 +6139,16 @@ async fn keepalive_loop(
                                                 .lookup(unique_no)
                                                 .map(|s| s.replace('_', " "))
                                         });
-                                    // A server-started event first asks for its actors.
-                                    if unique_no == self_char_id
-                                        && event_actor_load.is_none()
+                                    // An event first asks for its actors, whether the
+                                    // server started it on the player or an NPC did.
+                                    if event_actor_load.is_none()
                                         && !in_event(&dialog_session, &pending_event_end)
                                     {
                                         let actors = dialog_session
                                             .event_actor_indices(trigger.event_zone, trigger.event_id);
-                                        if let (false, Some(own)) = (actors.is_empty(), self_act_index) {
+                                        if let Some(requests) = self_act_index.and_then(|own| {
+                                            event_actor_requests(own, trigger.act_index, &actors)
+                                        }) {
                                             // The reference enters event mode on the
                                             // trigger: it hid the compass and clock within
                                             // a second of `!cs 758`, while this load ran
@@ -6160,7 +6162,7 @@ async fn keepalive_loop(
                                             );
                                             event_actor_load = Some(EventActorLoad {
                                                 trigger,
-                                                requests: std::iter::once(own).chain(actors).collect(),
+                                                requests,
                                                 next_at: std::time::Instant::now(),
                                             });
                                             continue;
@@ -9114,7 +9116,29 @@ const MOVE_EMISSION_PERIOD: std::time::Duration = std::time::Duration::from_mill
 /// 0.41 s apart, and started the event after the last one.
 const EVENT_ACTOR_REQUEST_PERIOD: std::time::Duration = std::time::Duration::from_millis(400);
 
-/// A server-started event held while its actors are requested.
+/// The actor requests an event sends before it runs: the player, then every
+/// event-file actor of the event except the one that triggered it. `None` when
+/// no actor besides the trigger is listed, so the event starts at once.
+///
+/// The reference requested the player and every listed actor for an event the
+/// server started on the player (docs/event-mines-opening-live-observations.json).
+/// For the Mog House event the Moogle triggers, it skipped the listed trigger
+/// and requested the other four (docs/event-mog-house-first-talk-observations.json).
+/// Whether it also skips other actors that are already loaded is unobserved.
+fn event_actor_requests(
+    own: u16,
+    trigger_act_index: u16,
+    actors: &[u16],
+) -> Option<std::collections::VecDeque<u16>> {
+    let others = actors
+        .iter()
+        .copied()
+        .filter(|&index| index != trigger_act_index);
+    let requests: std::collections::VecDeque<u16> = std::iter::once(own).chain(others).collect();
+    (requests.len() > 1).then_some(requests)
+}
+
+/// An event held while its actors are requested.
 struct EventActorLoad {
     trigger: EventTrigger,
     requests: std::collections::VecDeque<u16>,

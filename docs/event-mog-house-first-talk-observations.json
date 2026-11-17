@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.48",
+  "parent": "kuluu-next-f6s0.18",
+  "scope": "Live baseline reference run of the Mog House first-talk event (zone 230, event 30023, AMK mission 0) that the Moogle triggers. Actor requests, shot subjects, HUD and target presentation, and the end state.",
+  "identities": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_root": "build/reference-november",
+    "reference_changes": "none; the driver recorded an empty git status",
+    "reference_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+    "account_id": 1008,
+    "character_id": 11,
+    "character": "Surveytwor",
+    "zone_id": 230
+  },
+  "settings": {
+    "reference_profile": "baseline; every effective FX getter matched the launcher's baseline values; empty texture and DAT overrides; 30 FPS pacing; muted",
+    "reference_window": [
+      1280,
+      720
+    ]
+  },
+  "scenario": [
+    "The character stands in its own Southern San d'Oria Mog House (chars.moghouse = own charid, position 0, -0.01, 0, rotation 192). Main job level 99, nation 0, no HQuest[moghouseExpo]notSeen variable.",
+    "GM command !addmission 10 0.",
+    "Tab selects the Moogle (17719437, index 141). Enter starts event 30023.",
+    "Enter at each line only while the continue marker shows."
+  ],
+  "actor_requests": {
+    "method": "An observational packet_in/packet_out listener installed through the control port and removed before shutdown. Entity slots read with xi.game.entity getters.",
+    "before_event": "Index 141 (Moogle 17719437) and 146 (Symphonic Curator) are loaded. Indices 142 to 145 are empty.",
+    "outgoing": "After the s2c 0x032 for unique_no 17719437, act_index 141, event 30023, the client sent five packets 0x016, 0.40 to 0.42 s apart: indices 0x400, 142, 143, 144, 145. It sent no request for 141.",
+    "incoming": "The server answered each of the four NPC requests with one 0x00E for that index within 0.3 s.",
+    "during_event": "Index 145 is a second entity named Moogle (17719441). Index 143 is named ???; 142 and 144 have no name.",
+    "after_event": "One 0x05B ended the event. One more 0x016 for index 0x400 left 5.3 s later, as after Bastok Mines event 1.",
+    "event_file": "The zone 230 event file lists actors 141, 142, 143, 144 and 145 for event 30023, in that order.",
+    "unresolved": [
+      "Whether the client skips the trigger actor, or skips every actor that is already loaded."
+    ]
+  },
+  "reference_observed": {
+    "start": "Within 0.6 s of the Enter the Target box, target cursor and compass with clock are gone. The world stays drawn until the requests end, then the screen goes black.",
+    "steps": [
+      "1. Black screen with the raindrop ripple effect. 'It all began with a raindrop, or so the legend says...'.",
+      "2. A magenta-tinted fade in to a close shot of the Moogle (index 145) beside the fireplace. 'Moogle : Master! Oh, master, look! ...'. The tint is a suspected translation defect.",
+      "3. Two-shot: the Moogle from behind at the left, the player facing the camera at the right. 'What a terribly troubling turn of events, kupo! ...'.",
+      "4. High-angle shot of the player and the Moogle flying off, fade to black, then a ceiling shot. 'Goddess have mercy on my moogle soul. ...'.",
+      "5. Ceiling beams. 'Why, it's a miracle this tottering, tumble-down shanty ...'.",
+      "6. High-angle shot of the player alone on the rug. 'Anyhow, this simply won't do, kupo. ...'.",
+      "7. Low shot past the player's back toward the Moogle flying down by the fireplace, then a close shot of the Moogle by the fireplace. 'I figure all I'll need is a good Orcish armor plate, ...'.",
+      "8. Two-shot as in step 3. 'Could I trouble you to track them down? ...'.",
+      "9. Frontal close shot of the Moogle in front of the fireplace. 'And do hurry, Master! ...'."
+    ],
+    "hud": "During the whole event: no Target box, no target cursor, no floor ring, no compass or clock. The chat log, the party frame and the network indicator stay. The player's own name plate shows in shots that frame the player.",
+    "end": "Enter on the last line: a short black frame, then the world from behind the player with the Moogle at the fireplace. The compass and clock return. No target is held. The next Enter selects the Moogle and a further Enter opens the Mog menu (Storage, Delivery Box, ...)."
+  },
+  "artifacts": {
+    "root": "artifacts/mhcs-f6s0.18.48/ref1",
+    "frames": "r00-tab, r01-*, r02-wait, s02*-s12* PNG and sheet-*.png",
+    "packets": "artifacts/mhcs-f6s0.18.48/obs-r01.json and obs-r10.json"
+  },
+  "cleanup": "The reference exited with code 0 through /shutdown; the account went offline. Mission, quest and key-item blobs and the position row equal the pre-trial snapshot.",
+  "kuluu_after": {
+    "binary_sha256": "ded2dfc8058f5c85c9d7c19356164f9bb124d039fa5f22bbf7aa1d43513b4923",
+    "profile": "--graphics-profile saved, private HOME with Low defaults, baseline menu, 1280x720, muted, game 30261102_0",
+    "character": "account 1009, character 12 Surveytwon, same scenario",
+    "matches": [
+      "After 0x032 Kuluu sent 0x016 for 0x400, 142, 143, 144, 145 and none for 141.",
+      "Steps 2 to 9 show the same shot subjects and framing as the reference.",
+      "The Target box, target cursor and compass are hidden during the event. No placeholder sphere draws.",
+      "The second Moogle (index 145) is hidden after the event. No target is held. Enter then Enter opens the Mog menu."
+    ],
+    "differs": [
+      "Step 1: Kuluu draws the Moogle over the black raindrop shot (kuluu-next-f6s0.18.49).",
+      "Step 7: item-name casing and colour in the 'I figure' line (kuluu-next-yxn4.25).",
+      "Stage opcode 0x0e is not handled; event 30023 does not run it (kuluu-next-f6s0.18.50).",
+      "No trailing 0x016 for 0x400 after 0x05B (kuluu-next-f6s0.18.51).",
+      "Kuluu draws a floor target ring that the reference does not draw; this predates the event work."
+    ],
+    "artifacts": "artifacts/mhcs-f6s0.18.48/nat2 and nat3 (sheet-k*.png, crops.png)"
+  }
+}

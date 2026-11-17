@@ -116,3 +116,23 @@ fn bastok_mines_event_1_names_its_actors_in_file_order() {
         ]
     );
 }
+
+/// The Mog House first-talk event (zone 230, event 30023) starts on the
+/// Moogle at index 141, which the list includes. The reference requested the
+/// player and then 142 to 145, the last a second Moogle that the event directs
+/// (docs/event-mog-house-first-talk-observations.json).
+#[test]
+fn mog_house_first_talk_event_names_the_reference_actor_requests() {
+    let Some(root) = install() else { return };
+    let loc = root
+        .resolve(ffxi_dat::event_locate::event_dat_file_id(230))
+        .expect("event DAT resolves");
+    let bytes = std::fs::read(loc.path_under(&root)).expect("event DAT readable");
+    let dat = ffxi_dat::event_dat::EventDat::parse(&bytes).expect("event DAT parses");
+    let indices: Vec<u32> = dat
+        .actors_with_event(30023)
+        .into_iter()
+        .map(|actor| actor & 0xFFF)
+        .collect();
+    assert_eq!(indices, [141, 142, 143, 144, 145]);
+}
