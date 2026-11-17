@@ -754,6 +754,14 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
+        mode if crate::hud::party_member_list::window_open(mode) => (
+            Some(BarContent {
+                title: "Party".to_string(),
+                counter: None,
+                hint: String::new(),
+            }),
+            false,
+        ),
         InputMode::Menu(stack) => (
             stack.active_level().map(|l| {
                 let items = l.kind == MenuKind::Items;

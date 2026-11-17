@@ -225,8 +225,9 @@ fn spawn_window(mut commands: Commands) {
                             padding: UiRect::horizontal(ROW_END.val()),
                             ..default()
                         },
+                        BackgroundGradient::default(),
                     ))
-                    .with_children(|row| spawn_row(row));
+                    .with_children(spawn_row);
             }
         });
 }
@@ -266,9 +267,7 @@ fn spawn_row(row: &mut ChildSpawnerCommands) {
                 TextColor(Color::WHITE),
             ));
         });
-    // The focus bar spans the name cell, which takes the rest of the row.
-    row.spawn(menu_list::focus_cell(false))
-        .insert(Name)
+    row.spawn(menu_list::focus_cell(false).0)
         .with_children(|cell| {
             cell.spawn((
                 Part::Name,
@@ -280,9 +279,6 @@ fn spawn_row(row: &mut ChildSpawnerCommands) {
             ));
         });
 }
-
-#[derive(Component)]
-struct Name;
 
 fn mark_node(mark: Mark, fill: Color) -> impl Bundle {
     (
@@ -315,11 +311,10 @@ fn update_window(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
     mut window_q: Query<&mut Node, WindowNode>,
-    mut slots: Query<(&RowSlot, &mut Node, &Children), Without<Window>>,
+    mut slots: Query<(&RowSlot, &mut Node, &mut BackgroundGradient, &Children), Without<Window>>,
     mut marks: Query<MarkParts, MarkNodes>,
     mut texts: Query<(&Part, &mut Text)>,
     children_q: Query<&Children>,
-    mut fills: Query<&mut BackgroundGradient, With<Name>>,
 ) {
     let Ok(mut window) = window_q.single_mut() else {
         return;
@@ -343,7 +338,7 @@ fn update_window(
         .party_member_list
         .unwrap_or_default()
         .min(rows.len().saturating_sub(1));
-    for (slot, mut node, row_children) in &mut slots {
+    for (slot, mut node, mut fill, row_children) in &mut slots {
         let row = rows.get(slot.0);
         let display = if row.is_some() {
             Display::Flex
@@ -356,6 +351,10 @@ fn update_window(
         let Some(row) = row else {
             continue;
         };
+        let want = menu_list::focus_cell(slot.0 == cursor).1;
+        if *fill != want {
+            *fill = want;
+        }
         for &child in row_children {
             if let Ok((mark, mut visibility, mut color)) = marks.get_mut(child) {
                 let (shown, tint) = match (mark, row.emblem) {
@@ -373,12 +372,6 @@ fn update_window(
                 }
                 if let Some(tint) = tint {
                     color.0 = tint;
-                }
-            }
-            if let Ok(mut fill) = fills.get_mut(child) {
-                let want = menu_list::focus_cell(slot.0 == cursor).1;
-                if *fill != want {
-                    *fill = want;
                 }
             }
             for descendant in std::iter::once(child).chain(children_q.iter_descendants(child)) {
@@ -515,6 +508,19 @@ mod tests {
             .collect();
         assert_eq!(names.len(), 2);
         assert!(names.contains(&"Surveyfou\u{2026}".to_string()));
+
+        if let InputMode::Menu(stack) = &mut *world.resource_mut::<InputMode>() {
+            stack.party_member_list = Some(1);
+        }
+        app.update();
+        let world = app.world_mut();
+        let focused = menu_list::focus_cell(true).1;
+        let active: Vec<_> = world
+            .query::<(&RowSlot, &BackgroundGradient)>()
+            .iter(world)
+            .filter_map(|(slot, fill)| (*fill == focused).then_some(slot.0))
+            .collect();
+        assert_eq!(active, [1]);
 
         // Closing the window hides it.
         if let InputMode::Menu(stack) = &mut *world.resource_mut::<InputMode>() {
