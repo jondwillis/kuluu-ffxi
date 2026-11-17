@@ -13901,11 +13901,11 @@
   },
   {
    "family": "npc",
-   "scenario": "Cutscene skip via an event script eventskip command prints message 117",
+   "scenario": "Server release() mid-event: message 117 prints and the event is cancelled",
    "status": "unverified",
    "bead": "kuluu-next-7m8.25",
-   "evidence": "artifacts/parity-survey-e366/g19 (r1/op1..op8.png, r1/talk10.png, r1/esc1.png, r1/v1.png, r1/v2.png, n1/k4.png, n1/events.jsonl)",
-   "reason": "FFXiMain.dll has an event-script command named eventskip. No event script that triggers it has been found, so a script-defined skip and its message 117 line are unobserved in both clients. Find an event whose script uses eventskip (mission cutscenes with skip prompts) and compare."
+   "evidence": "bd comment kuluu-next-7m8.25 (survey-e366s); vendor/server/src/map/packets/s2c/0x052_eventucoff.cpp; kuluu-session/src/session/event_transport.rs:371",
+   "reason": "eventskip is a vestigial developer flag (bit 0x2000, never tested), not an event-script command. Message 117 'Event skipped.' comes from the server when a script calls player:release() during an event, followed by 0x052 EVENTUCOFF CancelEvent. Unobserved in both clients; recipe in the kuluu-next-7m8.25 comments (startEvent(1,{canSkip=true}) in Bastok Mines, release after ~15 s)."
   }
  ]
 }
