@@ -63,12 +63,53 @@ Kuluu encodes them directly as an interoperability contract.
 - s2c 0x020 `GP_SERV_COMMAND_ITEM_ATTR` carries the slot's price.
 
 The server rejects 0x10A unless 0x10B came first.
-The reference packet order was not captured; the entry and exit packets follow the server contract.
+The reference packet order is recorded in "Price control keys" and "Packet order" below.
+
+## Price control keys
+
+Trials r1 and r2 of session implement-c9e1-bzprice used pin `4cb22de`, game `30261102_0`, the launcher baseline profile (`effective-settings.json` matched) and 1280x720.
+The reference had Shadecheck at S. San d'Oria with a stack of 12 Potions (slot 9).
+Frames, the packet list and the driver are in `artifacts/implement-c9e1-bzprice/`.
+
+The price control works on one digit at a time.
+A digit cursor, drawn in orange, starts on the ones digit each time the control opens.
+- Up adds 10^p gil and Down subtracts 10^p, where p is the cursor digit. The value stays within 0 to 99,999,999.
+  Up past the maximum and Down below zero change nothing; a step that would go below zero does not floor to zero (5 gil with the cursor on tens stays 5).
+- Left moves the cursor one digit up. Right moves it one digit down.
+  The box shows leading zeros up to the cursor digit: "05" with the cursor on tens, "00,000,000" with it on the highest of eight digits.
+- Left on the highest digit sets the value to 99,999,999 (the "All" label) and keeps the cursor there.
+- Right on the ones digit sets the value to 0 (the label beside the right arrow) and keeps the cursor on ones.
+- Typed digits, numpad digits, Backspace and Delete do nothing, as text input events or as key events.
+- Escape returns to the list, drops the value, and sends nothing.
+- Enter on a priced row opens the control at its current price, and the row's price shows in the cursor colour while the control is open.
+- Enter at a value above 0 shows Sell and Cancel (cursor on Cancel). The gil box is hidden then, and the item card stays.
+  Escape in that menu returns to the list and sends nothing.
+- Enter at a value of 0 sets no price and removes the row's price at once, with no Sell and Cancel menu. The row's price disappears.
+- A stack is priced per unit: Potion x12 at 3 G shows "3 G" on its row, with no total or quantity, and the server row holds bazaar = 3.
+- Enter on a dim row (equipped gear, New Linkshell) does nothing: no control, no packet.
+- The list cursor starts on the first row each time Set Prices opens.
+  The group "All < N G > 0" starts at the left of the box with "/99,999,999 G" under it.
+
+## Packet order
+
+Observed with a passive packet_out listener (`packets.txt`). Header bytes are id and size words.
+- Entering Set Prices sends 0x10B once, with AllListClearFlg 0, before any row is chosen. Entering the Bazaar side menu sends nothing.
+- Sell sends 0x10A: slot 9, price 3 for the stack. Opening the control or Cancel sends nothing.
+- Removing a price sends 0x10A with the slot and price 0, in place of 0x10A with a price.
+- Leaving Set Prices with Escape sends 0x109 once when at least one row still has a price, and nothing when none has.
+- Entering Set Prices again sends 0x10B again.
+- Closing Edit Comment with Escape sends one 0x0DE of 128 bytes. Enter between lines sends nothing.
+  Each of the three lines is padded with spaces to 40 characters, and the server stored these 120 bytes.
+- One removal run sent the 0x10A with price 0 twice, 0.41 s apart. Another run sent it once. The cause is unknown and the repeat is not copied.
+
+## Edit Comment keys
+
+- The box starts empty when no message is stored. Reopened, it shows the stored lines with the caret at the end of line 1.
+- Enter on line 3 does nothing: the caret stays at the end of line 3.
+- Backspace deletes the letter before the caret. At the start of a line it does nothing and does not join lines.
 
 ## Not observed
 
-- Down, Left, and Right in the price control, and typed digits.
-- The price of a stack, removal of a price, and Enter on a priced row.
-- Enter on a dim row, and Up or Down on the side menu.
-- Enter on the third comment line, Backspace in the comment box, and the box's starting text.
+- Up or Down on the side menu.
 - The seller's log line after a purchase.
+- The reason for the doubled removal packet.

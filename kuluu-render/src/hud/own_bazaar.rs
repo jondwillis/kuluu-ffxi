@@ -173,12 +173,10 @@ impl CommentDraft {
         }
     }
 
-    /// Erases the last letter, or moves to the end of the line above an
-    /// empty line.
+    /// Erases the last letter of the caret line. An empty line keeps the
+    /// caret; Backspace does not join lines.
     pub fn erase(&mut self) {
-        if self.lines[self.caret_line].pop().is_none() && self.caret_line > 0 {
-            self.caret_line -= 1;
-        }
+        self.lines[self.caret_line].pop();
     }
 
     /// Moves the caret to the start of the next line. The last line keeps it.
@@ -278,6 +276,10 @@ struct PricesDetailIcon;
 
 #[derive(Component)]
 struct PricesCard;
+
+/// The Current Gil box, which the Sell and Cancel answers hide.
+#[derive(Component)]
+struct PricesGilBox;
 
 #[derive(Component)]
 struct PricesControl;
@@ -382,10 +384,12 @@ fn spawn_prices_surface(
                 let (mut gil, fill, border) = menu_frame();
                 gil.width = space::PANEL_WIDTH.val();
                 gil.flex_direction = FlexDirection::Column;
-                under.spawn((gil, fill, border)).with_children(|gil| {
-                    gil.spawn(text(PricesText::GilLabel, text_size::VALUE, theme::MUTED));
-                    gil.spawn(text(PricesText::GilValue, text_size::NAME, theme::TEXT));
-                });
+                under
+                    .spawn((PricesGilBox, gil, fill, border))
+                    .with_children(|gil| {
+                        gil.spawn(text(PricesText::GilLabel, text_size::VALUE, theme::MUTED));
+                        gil.spawn(text(PricesText::GilValue, text_size::NAME, theme::TEXT));
+                    });
                 let (mut card, fill, border) = menu_frame();
                 card.width = space::PANEL_WIDTH.times(2.7).val();
                 card.flex_direction = FlexDirection::Row;
@@ -580,6 +584,7 @@ fn update_prices_frame(
     mut viewport: ResMut<PricesViewport>,
     mut answers: AnswerQuery,
     mut boxes: BoxQuery,
+    mut gil_box: Query<&mut Visibility, (With<PricesGilBox>, Without<PricesRowBar>)>,
     mut bars: Query<(&PricesRowBar, &mut Visibility)>,
     mut scrollbar: ScrollQuery,
 ) {
@@ -590,9 +595,22 @@ fn update_prices_frame(
     for (mut node, mut list) in &mut answers {
         menu_list::present(&mut node, &mut list, answer_list(entry));
     }
-    // The price control takes the item card's place.
+    // The price control takes the item card's place until the answers show.
+    let answering = entry.is_some_and(|entry| entry.answer.is_some());
+    let controlling = entry.is_some() && !answering;
     for (mut node, is_card) in &mut boxes {
-        set_display(&mut node, is_card == entry.is_none());
+        set_display(&mut node, is_card != controlling);
+    }
+    // The answers hide the gil box but leave its room, so the card stays put.
+    for mut visibility in &mut gil_box {
+        let want = if answering {
+            Visibility::Hidden
+        } else {
+            Visibility::Inherited
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
     }
     let total = screen.rows.len();
     viewport.0.follow(cursor, total);
@@ -943,9 +961,10 @@ mod tests {
         assert_eq!(draft.caret_line, 2, "the third line keeps the caret");
         draft.erase();
         assert_eq!(
-            draft.caret_line, 1,
-            "erasing an empty line returns to the line above"
+            draft.caret_line, 2,
+            "Backspace on an empty line neither moves the caret nor joins lines"
         );
+        draft.caret_line = 1;
         draft.type_letter('\u{e9}');
         assert_eq!(draft.lines[1].len(), COMMENT_LINE_LETTERS);
     }

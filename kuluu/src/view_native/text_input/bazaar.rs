@@ -293,17 +293,26 @@ fn nav_key(key: &Key, bindings: Option<&Bindings>) -> Option<NavKey> {
     .map(|(_, nav)| nav)
 }
 
-/// What one key does to an open price. Up adds 1 (observed). Down, and Left
-/// to the maximum and Right to 0, follow the drawn `All` and `0` marks and
-/// the shop count control; the reference keys are not observed. Returns the
-/// request a Sell sends.
+/// What one key does to an open price, as the reference does it
+/// (docs/bazaar-observations.md "Price control keys"). Up and Down step the
+/// digit under the cursor, Left and Right move that cursor, Enter at 0 takes
+/// the price off sale at once, and Enter above 0 asks Sell or Cancel. Returns
+/// the request that sets the price.
 fn press_price(entry: &mut Option<PriceEntry>, key: NavKey) -> Option<AgentCommand> {
     let open = entry.as_mut()?;
     match (open.answer, key) {
         (None, NavKey::Up) => open.price.up(),
         (None, NavKey::Down) => open.price.down(),
-        (None, NavKey::Left) => open.price.all(),
-        (None, NavKey::Right) => open.price.floor(),
+        (None, NavKey::Left) => open.price.left(),
+        (None, NavKey::Right) => open.price.right(),
+        (None, NavKey::Confirm) if open.price.value == 0 => {
+            let request = AgentCommand::SetBazaarPrice {
+                index: open.index,
+                price: 0,
+            };
+            *entry = None;
+            return Some(request);
+        }
         // The answers open on Cancel.
         (None, NavKey::Confirm) => open.answer = Some(PriceAnswer::Cancel),
         (None, NavKey::Cancel) => *entry = None,
@@ -322,7 +331,7 @@ fn press_price(entry: &mut Option<PriceEntry>, key: NavKey) -> Option<AgentComma
             return Some(request);
         }
         (Some(PriceAnswer::Cancel), NavKey::Confirm) => *entry = None,
-        (Some(_), NavKey::Cancel) => open.answer = None,
+        (Some(_), NavKey::Cancel) => *entry = None,
         (Some(_), NavKey::Left | NavKey::Right) => {}
     }
     None
@@ -438,13 +447,21 @@ fn comment_keys(
 }
 
 /// Keeps keyboard movement off while the comment box is open.
-fn hold_comment_focus(mode: Option<Res<InputMode>>, mut focus: ResMut<MenuTextFocus>) {
+/// The box opens with the caret at the end of line 1.
+fn hold_comment_focus(
+    mode: Option<Res<InputMode>>,
+    mut focus: ResMut<MenuTextFocus>,
+    mut screen: Option<ResMut<OwnBazaarScreen>>,
+) {
     let typing = matches!(
         OwnBazaarPage::current(mode.as_deref()),
         Some((OwnBazaarPage::Comment, _))
     );
     if focus.0 != typing {
         focus.0 = typing;
+        if let Some(screen) = screen.as_deref_mut().filter(|_| typing) {
+            screen.comment.caret_line = 0;
+        }
     }
 }
 
@@ -626,16 +643,49 @@ mod tests {
         let mut cancelled = entry;
         assert!(press_price(&mut cancelled, NavKey::Confirm).is_none());
         assert!(cancelled.is_none());
-        // Escape from the answers returns to the control.
+        // Escape from the answers returns to the list and sends nothing.
         let mut back = entry;
-        press_price(&mut back, NavKey::Cancel);
-        assert_eq!(back.unwrap().answer, None);
-        assert_eq!(back.unwrap().price.value, 3);
+        assert!(press_price(&mut back, NavKey::Cancel).is_none());
+        assert!(back.is_none());
         press_price(&mut entry, NavKey::Up);
         assert_eq!(entry.unwrap().answer, Some(PriceAnswer::Sell));
         assert_eq!(
             press_price(&mut entry, NavKey::Confirm),
             Some(AgentCommand::SetBazaarPrice { index: 2, price: 3 })
+        );
+        assert!(entry.is_none());
+    }
+
+    #[test]
+    fn the_price_keys_work_on_digits_and_zero_takes_the_price_off_sale() {
+        let row = |price| PriceRow {
+            index: 9,
+            item_no: 4112,
+            quantity: 12,
+            price,
+            eligible: true,
+        };
+        // Left moves the cursor to the tens digit, so Up adds 10.
+        let mut entry = Some(PriceEntry::open(&row(0)));
+        press_price(&mut entry, NavKey::Left);
+        press_price(&mut entry, NavKey::Up);
+        press_price(&mut entry, NavKey::Up);
+        assert_eq!(entry.unwrap().price.value, 20);
+        press_price(&mut entry, NavKey::Right);
+        press_price(&mut entry, NavKey::Down);
+        assert_eq!(entry.unwrap().price.value, 19);
+        // Escape drops the value and sends nothing.
+        assert!(press_price(&mut entry, NavKey::Cancel).is_none());
+        assert!(entry.is_none());
+        // Enter on a priced row starts at its price; at 0 it removes the price
+        // at once, with no Sell and Cancel answers.
+        let mut entry = Some(PriceEntry::open(&row(3)));
+        assert_eq!(entry.unwrap().price.value, 3);
+        press_price(&mut entry, NavKey::Right);
+        assert_eq!(entry.unwrap().price.value, 0, "Right on ones returns to 0");
+        assert_eq!(
+            press_price(&mut entry, NavKey::Confirm),
+            Some(AgentCommand::SetBazaarPrice { index: 9, price: 0 })
         );
         assert!(entry.is_none());
     }
