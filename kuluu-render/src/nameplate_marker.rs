@@ -65,6 +65,11 @@ pub mod glyph {
     /// The half-scale companion glyph retail appends after JOB_MASTER
     /// (`DrawActorNameText`).
     pub const JOB_MASTER_TAIL: u8 = 0xAD;
+    /// Not a glyph code. Marks a plate that draws the job-master star run
+    /// (`Flags4.JobMasterFlag`): three stars above the name, centred over the
+    /// whole plate, not part of the icon prefix. The stars use glyph
+    /// [`JOB_MASTER_TAIL`], whose art is a star.
+    pub const JOB_MASTER_CROWN: u8 = 0xFF;
 }
 
 /// `GetActorNameGlyphData` — the shape group starts at
@@ -127,12 +132,11 @@ pub fn nameplate_markers(entity: &Entity) -> Vec<u8> {
             push_marker(&mut markers, secondary);
         }
     }
-    // The LSB job-master display flag does not take the primary slot. The
-    // reference draws a player with it as the primary marker (the red ? of a
-    // new adventurer) plus the star run (kuluu-next-fk50.10, survey g8
-    // rb1/rbp2.png), so the star trails whatever the primary slot holds.
-    if flags.job_master_display && !markers.contains(&glyph::JOB_MASTER) {
-        push_marker(&mut markers, glyph::JOB_MASTER);
+    // `Flags4.JobMasterFlag` is not an icon of the prefix. The reference draws
+    // its star run above the name, whatever the primary marker is
+    // (kuluu-next-fk50.10, docs/nameplate-bazaar-star-observations.json).
+    if flags.job_master_display {
+        markers.push(glyph::JOB_MASTER_CROWN);
     }
     markers
 }
@@ -190,9 +194,9 @@ fn primary_marker(flags: &CharFlags, monstrosity: bool) -> Option<u8> {
             return Some(marker);
         }
     }
-    // Retail's primary star check is `Flags3.LfgMasterFlag`. LSB hardcodes
-    // that flag to 0; its Flags4.JobMasterFlag adds a trailing star instead
-    // (see `nameplate_markers`).
+    // The primary star check is `Flags3.LfgMasterFlag`. LSB hardcodes that
+    // flag to 0; its Flags4.JobMasterFlag draws the star run instead (see
+    // `nameplate_markers`).
     if flags.lfg_master {
         return Some(glyph::JOB_MASTER);
     }
@@ -239,7 +243,7 @@ fn secondary_marker(flags: &CharFlags) -> Option<u8> {
     if !in_range {
         return None;
     }
-    if flags.lfg_master || flags.job_master_display {
+    if flags.lfg_master {
         return Some(glyph::JOB_MASTER);
     }
     if flags.auto_party {
@@ -422,61 +426,63 @@ mod tests {
         );
     }
 
-    /// LSB's actual job-master state, `Flags4.JobMasterFlag`, adds the star
-    /// after the primary marker and never replaces it: the reference shows a
-    /// new adventurer's red ? together with the star run.
+    /// LSB's job-master state, `Flags4.JobMasterFlag`, never takes an icon
+    /// slot: the reference draws the star run above the name on top of the
+    /// plate's own marker (bazaar sack, ?, linkshell pearl).
     #[test]
-    fn the_job_master_display_flag_trails_the_primary_marker() {
+    fn the_job_master_display_flag_adds_the_crown_and_keeps_the_marker() {
         let mut e = pc();
         e.char_flags.job_master_display = true;
-        assert_eq!(
-            nameplate_markers(&e),
-            vec![glyph::JOB_MASTER, glyph::JOB_MASTER_TAIL],
-            "no primary marker: the star stands alone"
-        );
+        assert_eq!(nameplate_markers(&e), vec![glyph::JOB_MASTER_CROWN]);
 
-        e.char_flags.new_character = true;
+        e.char_flags.linkshell = true;
         assert_eq!(
             nameplate_markers(&e),
-            vec![glyph::NEW_PLAYER, glyph::JOB_MASTER, glyph::JOB_MASTER_TAIL],
-            "the ? keeps the primary slot"
+            vec![glyph::LINKSHELL, glyph::JOB_MASTER_CROWN]
         );
 
         e.char_flags.bazaar = true;
         assert_eq!(
             nameplate_markers(&e),
-            vec![glyph::NEW_PLAYER, glyph::JOB_MASTER, glyph::JOB_MASTER_TAIL],
-            "a bazaar seller who is a new adventurer still draws the ?, not the bazaar icon"
+            vec![glyph::BAZAAR, glyph::JOB_MASTER_CROWN],
+            "an open bazaar replaces the pearl (reference trial)"
         );
 
-        e.char_flags.new_character = false;
+        e.char_flags.new_character = true;
         assert_eq!(
             nameplate_markers(&e),
-            vec![glyph::BAZAAR, glyph::JOB_MASTER, glyph::JOB_MASTER_TAIL]
+            vec![glyph::NEW_PLAYER, glyph::JOB_MASTER_CROWN],
+            "the ? outranks the bazaar sack (reference trial)"
         );
 
         e.char_flags.away = true;
         assert_eq!(
             nameplate_markers(&e),
-            vec![glyph::AWAY, glyph::JOB_MASTER, glyph::JOB_MASTER_TAIL]
+            vec![glyph::AWAY, glyph::JOB_MASTER_CROWN]
         );
     }
 
-    /// The secondary slot opens for a ballista-allegiance actor on the LSB flag
-    /// as well; the nation marker keeps the primary slot, and the star is not
-    /// drawn twice.
+    /// Retail's own primary star, `Flags3.LfgMasterFlag`, stays an icon.
     #[test]
-    fn the_job_master_display_flag_fills_the_secondary_slot() {
+    fn the_lfg_master_flag_keeps_its_star_icon_pair() {
+        let mut e = pc();
+        e.char_flags.lfg_master = true;
+        assert_eq!(
+            nameplate_markers(&e),
+            vec![glyph::JOB_MASTER, glyph::JOB_MASTER_TAIL]
+        );
+    }
+
+    /// Only the ballista secondary slot repeats a star, and only for the
+    /// retail flag.
+    #[test]
+    fn the_secondary_slot_ignores_the_job_master_display_flag() {
         let mut e = pc();
         e.char_flags.job_master_display = true;
         e.char_flags.allegiance = SECONDARY_ALLEGIANCE_MIN;
         assert_eq!(
             nameplate_markers(&e),
-            vec![
-                glyph::NATION_SAN_DORIA,
-                glyph::JOB_MASTER,
-                glyph::JOB_MASTER_TAIL
-            ]
+            vec![glyph::NATION_SAN_DORIA, glyph::JOB_MASTER_CROWN]
         );
     }
 

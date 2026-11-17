@@ -522,7 +522,10 @@ pub fn update_nameplate_billboards_system(
     let mut visible_n = 0u32;
     let mut despawned = 0u32;
 
-    let names_shown = raster.overhead_names.as_deref().is_none_or(|names| names.shown);
+    let names_shown = raster
+        .overhead_names
+        .as_deref()
+        .is_none_or(|names| names.shown);
     // The Mog House Layout view hides the player and the player's plate.
     let layout_view = state
         .snapshot
@@ -892,6 +895,53 @@ const ICON_DRAW_SCALE: f32 = 0.75;
 // against a 0x80 diffuse, i.e. doubled.
 const ICON_ALPHA_MODULATE: u16 = 2;
 
+// The job-master star run, measured on the reference baseline plate of a
+// player with `Flags4.JobMasterFlag` (kuluu-next-fk50.10,
+// docs/nameplate-bazaar-star-observations.json): one full-box star over the
+// middle of the plate with a half-scale star each side, the group sitting a few
+// units above the letter cell. Offsets are in glyph units, from the plate's
+// horizontal centre and the letter cell's top.
+const CROWN_BIG_BOTTOM_UNITS: f32 = -3.0;
+const CROWN_SIDE_DX_UNITS: f32 = 13.0;
+const CROWN_SIDE_DROP_UNITS: f32 = 2.0;
+
+/// The three stars of the job-master run, centred on `centre_units`.
+fn crown_units(
+    centre_units: f32,
+    icons: &crate::nameplate_icons::NameplateIcons,
+) -> Vec<IconUnits> {
+    let code = crate::nameplate_marker::glyph::JOB_MASTER_TAIL;
+    let Some(star) = icons.get(code) else {
+        return Vec::new();
+    };
+    let (w, h) = (star.width_units, star.height_units);
+    let big_top = CROWN_BIG_BOTTOM_UNITS - h;
+    let (sw, sh) = (w * ICON_TAIL_SCALE, h * ICON_TAIL_SCALE);
+    let side_top = big_top + (h - sh) / 2.0 + CROWN_SIDE_DROP_UNITS;
+    let at = |x_units: f32, y_units: f32, width_units: f32, height_units: f32| IconUnits {
+        code,
+        x_units,
+        y_units,
+        width_units,
+        height_units,
+    };
+    vec![
+        at(
+            centre_units - CROWN_SIDE_DX_UNITS - sw / 2.0,
+            side_top,
+            sw,
+            sh,
+        ),
+        at(centre_units - w / 2.0, big_top, w, h),
+        at(
+            centre_units + CROWN_SIDE_DX_UNITS - sw / 2.0,
+            side_top,
+            sw,
+            sh,
+        ),
+    ]
+}
+
 /// Where one icon glyph lands in the plate, in pixels relative to the text
 /// box's top-left. `y_px` may be negative: retail's icons hang above the line.
 struct IconPlacement {
@@ -921,7 +971,11 @@ fn icon_run_units(
 ) -> (Vec<IconUnits>, f32) {
     let mut run = Vec::with_capacity(markers.len());
     let mut pen = 0.0_f32;
-    for (i, &code) in markers.iter().enumerate() {
+    let icons_only = markers
+        .iter()
+        .copied()
+        .filter(|&code| code != crate::nameplate_marker::glyph::JOB_MASTER_CROWN);
+    for (i, code) in icons_only.enumerate() {
         let Some(glyph) = icons.get(code) else {
             continue;
         };
@@ -1036,7 +1090,7 @@ fn rasterize_shape_group_plate(
     let cell = icons.letter_cell()?;
     let t = SHAPE_TEXELS_PER_UNIT;
 
-    let (marks, mut pen) = icon_run_units(markers, icons);
+    let (mut marks, mut pen) = icon_run_units(markers, icons);
     if !marks.is_empty() {
         pen += icons.get(b' ')?.width_units;
     }
@@ -1045,6 +1099,9 @@ fn rasterize_shape_group_plate(
         let glyph = icons.get(code)?;
         letters.push((glyph, pen));
         pen += glyph.width_units;
+    }
+    if markers.contains(&crate::nameplate_marker::glyph::JOB_MASTER_CROWN) {
+        marks.extend(crown_units(pen / 2.0, icons));
     }
 
     let top = marks.iter().map(|m| m.y_units).fold(0.0_f32, f32::min);
@@ -1726,7 +1783,9 @@ mod icon_raster_tests {
             .data
             .as_ref()
             .expect("raster is CPU-side")
-            .as_chunks::<4>().0.iter()
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|p| u64::from(p[1]) * u64::from(p[3]))
             .sum();
         let green_untinted: u64 = untinted
@@ -1734,7 +1793,9 @@ mod icon_raster_tests {
             .data
             .as_ref()
             .expect("raster is CPU-side")
-            .as_chunks::<4>().0.iter()
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|p| u64::from(p[1]) * u64::from(p[3]))
             .sum();
         assert!(
@@ -2565,6 +2626,42 @@ mod tests {
         }
         assert_ne!(found.0, usize::MAX, "no pixel matched");
         found
+    }
+
+    /// Gated on a retail install (self-skips). The job-master run sits above
+    /// the name and never widens the plate or shifts the name.
+    #[test]
+    fn the_job_master_crown_raises_the_plate_without_widening_it() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut icons = crate::nameplate_icons::NameplateIcons::default();
+        let codes = crate::nameplate_icons::plate_codes();
+        assert!(crate::ui_element_atlas::read_ui_dats(&root)
+            .into_iter()
+            .any(|(_, bytes)| icons.load_from_dat(&bytes, &codes)));
+        let plate = |markers: &[u8]| {
+            rasterize_shape_group_plate(
+                "Surveythrr",
+                [u8::MAX; 4],
+                None,
+                markers,
+                [u8::MAX; 4],
+                &icons,
+            )
+            .expect("every letter resolves")
+        };
+        use crate::nameplate_marker::glyph;
+        let bare = plate(&[glyph::BAZAAR]);
+        let crowned = plate(&[glyph::BAZAAR, glyph::JOB_MASTER_CROWN]);
+        assert_eq!(bare.image.width(), crowned.image.width());
+        assert!(crowned.image.height() > bare.image.height());
+        assert!(crowned.text_center_y_px > bare.text_center_y_px);
+        let alone = plate(&[glyph::JOB_MASTER_CROWN]);
+        assert!(
+            alone.image.width() < crowned.image.width(),
+            "the crown adds no icon prefix"
+        );
     }
 
     /// Gated on a 2026 retail install (self-skips): its letter art is italic

@@ -406,6 +406,7 @@ fn label_for_glyph(code: u8) -> Option<&'static str> {
         g::BESIEGED_EVEN | g::BESIEGED_ODD => Some("BSG"),
         g::MONSTROSITY => Some("MON"),
         g::JOB_MASTER => Some("JM"),
+        g::JOB_MASTER_CROWN => Some("JM"),
         g::JOB_MASTER_TAIL => None,
         _ => None,
     }

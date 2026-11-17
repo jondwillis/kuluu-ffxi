@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-fk50.10",
+  "scope": "Baseline reference nameplate of a player with an open bazaar (icon choice versus the linkshell pearl and the ?) and of a player with Flags4.JobMasterFlag (star run). One observer, one seller at 1280x720.",
+  "identities": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_changes": "None in build/reference-november (reference_dirty empty in the launcher identity).",
+    "reference_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "observer": "Shadecheck, char 7, account jwref1102, zone 230, reference control port 54411",
+    "sellers": "Shadenative (char 8, Kuluu client, not a job master) and Surveythrr (char 13, Kuluu client, job master and linkshell member)"
+  },
+  "settings": {
+    "reference_profile": "baseline (all launcher BASELINE_FX getters matched; artifacts/fk50-10-bzplate/effective-settings.json)",
+    "window": [
+      1280,
+      720
+    ],
+    "overrides": "Launcher baseline: empty texture and DAT override directory, no addons beyond the control adapter."
+  },
+  "fixtures": {
+    "set": "chars.settings of char 8 and 13 gained bit 26 (67108864, SAVE_CONF NewAdventurerOffFlg, byte 3 bit 2) so the ? is absent; char 13 moved to zone 230 x159 z150; char 8 char_jobs and keyitems briefly copied from char 13 (job master attempt, no effect) then restored.",
+    "originals": "char 13 settings 134217732 pos 159 -2 158.7 rot 227; char 8 settings 0 pos zone 245 -112 0 -165 rot 0, char_jobs row 8 and keyitems blob restored byte for byte.",
+    "bazaar": "Seller sets one price through Commands > Bazaar > Set Prices; server char_inventory.bazaar=2 on the item."
+  },
+  "observations": [
+    {
+      "id": "seller-no-flag-no-question-mark",
+      "frame": "B3.png",
+      "result": "A seller-to-be with no bazaar flag, no pearl and the ? absent draws a bare white name: no icon, no stars."
+    },
+    {
+      "id": "seller-bazaar",
+      "frame": "B4.png / B4-crop.png",
+      "result": "With the bazaar open and the ? absent the plate shows a brown sack with a green tie, left of the name, one icon (glyph 0x9C art)."
+    },
+    {
+      "id": "pearl-versus-bazaar",
+      "frames": "D1-crop.png, D2-crop.png",
+      "result": "The same player draws the grey linkshell pearl before the price is set and the bazaar sack after it, so the bazaar icon replaces the pearl. The pearl and the sack are never both drawn."
+    },
+    {
+      "id": "question-mark-versus-bazaar",
+      "frame": "g8 rb1/rbp2.png (survey-61fc)",
+      "result": "With the ? present and the bazaar open the plate shows the ? and no sack."
+    },
+    {
+      "id": "job-master-star-run",
+      "frames": "D1-crop.png, D2-crop.png",
+      "result": "A player with the job-master flag draws three stars above the name on every plate state (pearl, sack, ?): a full-box star over the middle, a half-scale star on each side, the sides a little lower. The run is centred over the whole plate content (icon plus name), not over the name. No green bubble glyph is drawn."
+    }
+  ],
+  "measurements": {
+    "note": "Measured on 6x crops of D1.png at 1280x720; glyph unit about 1.6 px horizontally (letter advance 13 px for an 8-unit cell). The reference stretches the plate horizontally, so icons are wider than tall.",
+    "big_star_px": [
+      24,
+      13
+    ],
+    "side_star_px": [
+      10,
+      7
+    ],
+    "side_star_centre_offset_px": [
+      -20,
+      21
+    ],
+    "gap_between_big_star_bottom_and_name_top_px": 5,
+    "star_run_centre_vs_plate_content_centre": "within 1 px (580/1440 versus 582/1440 in the crop)",
+    "pearl_px": [
+      25,
+      13
+    ]
+  },
+  "glyph_art": {
+    "note": "Retail font shape group, contact sheet from the Kuluu glyph loader: 0xAA and 0xAD are both a gold star, 0xAC is a green exclamation bubble, 0xA1 is the ?, 0x9C is the sack, 0x92 is the grey pearl.",
+    "star_glyph_used_by_kuluu": "0xAD"
+  },
+  "unobserved": [
+    "The server condition for Flags4.JobMasterFlag: char 13 draws it, char 14 (war 30) does not, and copying char_jobs and keyitems to char 8 did not enable it. Stars were captured for char 13 only.",
+    "Whether the star run changes with the plate's colour, distance or the lfg-master (Flags3) path.",
+    "Exact horizontal glyph stretch: Kuluu keeps square icons."
+  ],
+  "artifacts": "artifacts/fk50-10-bzplate (ignored by Git)",
+  "hashes": {
+    "D1.png": "3bf5340ebbc1eaee13ddb01945b224cec3bd5c0b2a3e8dfb3a223c801789df13",
+    "D2.png": "e4eb61fefdb7a2fad0220ec4ee0200a33395d334199d8e2051c86d09f1c13580",
+    "B4.png": "0b1a61140a3c8a2900e9ced3ef8383e613e6ec6b110ed3bf2fc6dc5b92de5692"
+  },
+  "kuluu_check": {
+    "binary": "target/idx-implement-c9e1-bzplate/debug/kuluu built from this worktree, Minimum graphics 30 FPS, Kuluu observer Shadenative (char 8) and Kuluu seller Surveythrr (char 13), zone 230",
+    "frame": "artifacts/fk50-10-bzplate/E9.png, E9-crop.png",
+    "result": "Seller with open bazaar and job-master flag: bazaar sack left of the name, three gold stars above, centred over the plate content (sack plus name), side stars slightly lower. Matches D2-crop.png in content, order and placement; Kuluu gap between star run and name is a little larger than the reference and icons stay square."
+  }
+}
