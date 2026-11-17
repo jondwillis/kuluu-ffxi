@@ -10812,11 +10812,12 @@
   {
    "family": "audio",
    "scenario": "Sound effect ids for footsteps and weapon swing",
-   "status": "unverified",
-   "bead": "kuluu-next-zm81.1",
-   "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "status": "different",
+   "bead": "kuluu-next-zm81.7",
+   "evidence": "artifacts/parity-survey-61fc/w18/notes.md; Kuluu log /tmp/e366/out/client.log",
    "identity": "november-instrumented-audio",
-   "reason": "Reference ids recorded (footsteps 101005 stone in 230, 101006 grass and 101001 dirt in West Ronfaure; unarmed swing/hit 6028 then 6003+6029). Kuluu emits animation-keyed SFX but skips them at master 0 before any log, so its ids are not observable without the play_sfx_system id log of kuluu-next-zm81.1."
+   "reason": "Live Kuluu (silent, audio::sfx log): walking 4 s in West Ronfaure and engaging a hare request no sound ids. Reference plays se101005/6/1 steps and se101006+se006083 at engage. Melee swing ids not obtained (engage dropped with 'Unable to see').",
+   "reason_class": "needs-fix"
   },
   {
    "family": "input",
