@@ -13787,11 +13787,11 @@
   {
    "family": "npc",
    "scenario": "Story cutscene: music suppression or change",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-zm81.1",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e1",
+   "evidence": "artifacts/parity-survey-61fc/g4/ref1/client.log + g4/nat1 log; bd comment kuluu-next-zm81.1 (survey-e366)",
    "identity": "november-instrumented-audio",
-   "reason": "Reference log shows music107 opens; Kuluu bgm log incomplete; not compared before session close"
+   "reason": "CoP 8-4 Dawn csid 758: the reference keeps the zone track music107 for the whole event; Kuluu logs no bgm transition and keeps 107. Other music-changing events not covered."
   },
   {
    "family": "npc",
@@ -13902,10 +13902,10 @@
   {
    "family": "npc",
    "scenario": "Weather forecaster NPC: forecast line names the weather and the chance weather",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.18",
-   "evidence": "User report 2026-11-16 (jw, live play; screenshots seen in session, files not retained); kuluu-next-yxn4.18",
-   "reason": "Kuluu prints 'Today, that area's weather will be  with a chance of .' for Shashan-Mishan in the dialog panel and the chat log: both weather names are empty. Reference wording for the same NPC and day is not yet observed."
+   "evidence": "bd kuluu-next-yxn4.18 comments; artifacts/weather-forecast-20261117/",
+   "reason": "Fixed in 4efee077; paired trial (Valkurm Dunes, same Vana'diel day) printed identical three forecast lines in dialog panel and chat log. Other weather ids covered by unit tests only."
   },
   {
    "family": "world-render",
