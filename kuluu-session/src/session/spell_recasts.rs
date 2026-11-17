@@ -15,6 +15,9 @@ use kuluu_snapshot::{
 use crate::event_bus::EventSender;
 use crate::state::AgentEvent;
 
+/// First spell id of the Trust summons.
+const TRUST_SPELL_ID_MIN: u16 = 896;
+
 static NEXT_EPOCH: AtomicU64 = AtomicU64::new(1);
 
 fn next_epoch() -> u64 {
@@ -185,6 +188,12 @@ impl ReceivedSpellRecasts {
             return;
         };
         if !(1..=1023).contains(&id) {
+            return;
+        }
+        // Observed on the reference: a Trust summon repeated 18 s after the first
+        // reaches the server, so the summon's recast is not a local send block.
+        if id >= TRUST_SPELL_ID_MIN {
+            self.provisional.remove(&id);
             return;
         }
         match self.duration(id, info) {
@@ -370,6 +379,18 @@ mod tests {
             }
         }
         updates
+    }
+
+    #[test]
+    fn a_trust_summon_finish_leaves_no_local_recast_block() {
+        let now = Instant::now();
+        let (mut owner, _updates) = make_owner(synthetic_metadata(240_000), now);
+        owner.effects(7, [None; 32]);
+        owner.outgoing(896, 240_000, now);
+        owner.finish(7, 4, 896, Some(0), now);
+        assert_eq!(owner.blocks_send(896, now + Duration::from_secs(18)), None);
+        owner.finish(7, 4, 1, Some(0), now);
+        assert!(owner.blocks_send(1, now + Duration::from_secs(1)).is_some());
     }
 
     #[test]
