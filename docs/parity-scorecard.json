@@ -13916,10 +13916,11 @@
   {
    "family": "world-render",
    "scenario": "Footstep visual effect by terrain while running",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-vdua",
-   "evidence": "User report 2026-11-16 (jw, live play; no capture retained); kuluu-next-vdua",
-   "reason": "User reports footstep effects wrong or absent in Kuluu, visual and audio. Terrain-dependent dust and footfall are not yet observed in the reference (kuluu-next-vdua). Footstep sound ids are on the audio row owned by kuluu-next-zm81.1."
+   "evidence": "kuluu-next-vdua comment 2026-11-17 survey-e366b; frames /tmp/e366b/sandon_montage.png, sandoff_montage.png (not retained)",
+   "reason": "Reference (baseline, Footstep Effects ON) draws pale dust puffs at the feet on South Gustaberg sand, none with the option OFF; grass and paved floor showed none at ~3 fps sampling. Kuluu draws no footstep effect and the Misc 2 toggle is read by no system (source check, no Kuluu capture).",
+   "reason_class": "needs-fix"
   }
  ]
 }
