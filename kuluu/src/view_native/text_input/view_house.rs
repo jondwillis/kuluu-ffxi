@@ -619,7 +619,7 @@ fn open_container(
 /// The line the reference prints as the Mog Locker opens inside a Mog House
 /// without a lease; the window still opens read-only. Outdoors it prints
 /// nothing (docs/storage-opening-feedback-observations.json).
-fn locker_notice(snapshot: &SceneSnapshot, container: u8) -> Option<CommandFeedback> {
+pub(super) fn locker_notice(snapshot: &SceneSnapshot, container: u8) -> Option<CommandFeedback> {
     let leased = snapshot
         .storage_access
         .as_ref()

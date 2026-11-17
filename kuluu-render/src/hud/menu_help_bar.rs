@@ -690,6 +690,17 @@ fn bag_counter(
         _ => return None,
     };
     // Gil rides slot 0 but is not an item: 6 items read "6/30" (zdd15-detail frame 04).
+    if container == ffxi_proto::map::container::LOC_MOGLOCKER
+        && snap.container(container).is_none_or(|c| c.capacity == 0)
+        && crate::hud::item_screen::locker_opened_without_lease(snap, container)
+    {
+        // The unleased Locker reads its legacy display capacity, empty.
+        let facts = snap.storage_access.as_ref()?;
+        let capacity = facts
+            .legacy_display_capacities
+            .get(usize::from(container))?;
+        return Some((0, usize::from(*capacity)));
+    }
     snap.container(container)
         .filter(|c| c.capacity > 0 || !c.items.is_empty())
         .map(|c| {
@@ -1839,6 +1850,28 @@ mod tests {
             Some((crate::hud::menu::usable_item_rows(&snap).len(), 2))
         );
         assert_eq!(bag_counter(MenuKind::Root, &snap, inv), None);
+    }
+
+    /// The Mog Menu opens the Locker without a lease as an empty bag; the
+    /// reference counts it against the legacy display capacity.
+    #[test]
+    fn unleased_locker_counts_against_its_display_capacity() {
+        let locker = ffxi_proto::map::container::LOC_MOGLOCKER;
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            myroom: Some(kuluu_snapshot::MyRoom {
+                model: 1,
+                sub_map: 0,
+            }),
+            storage_access: Some(kuluu_snapshot::StorageAccessFacts {
+                legacy_display_capacities: vec![30; 18],
+                satchel_selectable: true,
+                locker_access: false,
+            }),
+            ..default()
+        };
+        assert_eq!(bag_counter(MenuKind::Items, &snap, locker), Some((0, 30)));
+        snap.myroom = None;
+        assert_eq!(bag_counter(MenuKind::Items, &snap, locker), None);
     }
 
     #[test]

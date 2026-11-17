@@ -968,13 +968,16 @@ pub fn storage_row_container(label: &str) -> Option<u8> {
 }
 
 /// `container_caps` (0x01C ITEM_MAX, indexed by CONTAINER_ID) hides containers
-/// the server never granted — e.g. the Mog Locker or wardrobes on a pre-ToAU
-/// era server — since LSB rejects moves into a zero-size container. Unknown
+/// the server never granted (wardrobes on a pre-ToAU era server, say), since
+/// LSB rejects moves into a zero-size container. The Mog Locker stays listed:
+/// the reference shows it without a lease and refuses it when chosen. Unknown
 /// capacities (no 0x01C yet) show every row; the Items window then simply
 /// renders an empty bag.
 fn storage_menu(container_caps: Option<&[u16]>) -> Menu {
-    let granted =
-        |id: u8| container_caps.is_none_or(|caps| caps.get(id as usize).copied().unwrap_or(0) > 0);
+    let granted = |id: u8| {
+        id == ffxi_proto::map::container::LOC_MOGLOCKER
+            || container_caps.is_none_or(|caps| caps.get(id as usize).copied().unwrap_or(0) > 0)
+    };
     let rows = storage_rows()
         .iter()
         .filter(|&&(_, container)| granted(container))
@@ -1791,7 +1794,8 @@ mod tests {
         };
         assert!(sub.choices.iter().any(|c| c == MOG_SAFE_ROW));
         assert!(sub.choices.iter().any(|c| c == STORAGE_ROW));
-        assert!(!sub.choices.iter().any(|c| c == MOG_LOCKER_ROW));
+        // The reference lists the Locker without a lease.
+        assert!(sub.choices.iter().any(|c| c == MOG_LOCKER_ROW));
         assert!(!sub.choices.iter().any(|c| c == MOG_SAFE2_ROW));
         s.clear();
     }

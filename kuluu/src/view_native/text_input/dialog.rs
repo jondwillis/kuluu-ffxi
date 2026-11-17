@@ -1,5 +1,7 @@
 use super::*;
 
+use crate::view_native::command_feedback::CommandFeedbackEmitted;
+
 use kuluu_render::hud::dialog::DialogChoiceActivated;
 use kuluu_render::hud::item_screen::ItemScreenContainer;
 
@@ -17,6 +19,7 @@ impl Plugin for DialogUiPlugin {
         app.init_resource::<DialogCursors>()
             .init_resource::<kuluu_render::hud::command_menu::MogHouseMenuAvailable>()
             .add_message::<DialogChoiceActivated>()
+            .add_message::<CommandFeedbackEmitted>()
             .add_systems(
                 Update,
                 (
@@ -141,6 +144,7 @@ pub(crate) fn dialog_input_system(
     cmd_tx: Res<CommandTx>,
     mut scene_state: ResMut<SceneState>,
     mut item_bag: ResMut<ItemScreenContainer>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     for ev in events.keyboard.read().chain(pad_synth.iter()) {
@@ -162,6 +166,9 @@ pub(crate) fn dialog_input_system(
             &cmd_tx.0,
             &mut item_bag,
         ) {
+            if matches!(next, InputMode::Menu(_)) {
+                refuse_unleased_locker(&scene_state, item_bag.0, &mut feedback);
+            }
             *mode = next;
         }
     }
@@ -175,6 +182,7 @@ fn dialog_mouse_system(
     cmd_tx: Res<CommandTx>,
     mut scene_state: ResMut<SceneState>,
     mut item_bag: ResMut<ItemScreenContainer>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     for ev in clicks.read() {
         let InputMode::Dialog(cursor) = &mut *mode else {
@@ -192,7 +200,20 @@ fn dialog_mouse_system(
         cursor.cursor = ev.choice;
         if let Some(container) = confirm_dialog_choice(ev.choice, &mut scene_state, &cmd_tx.0) {
             *mode = open_items_on_bag(container, &mut item_bag);
+            refuse_unleased_locker(&scene_state, container, &mut feedback);
         }
+    }
+}
+
+/// The Mog Menu opens the Locker window either way; without a lease the
+/// reference also prints its access refusal.
+fn refuse_unleased_locker(
+    scene_state: &SceneState,
+    container: u8,
+    feedback: &mut MessageWriter<CommandFeedbackEmitted>,
+) {
+    if let Some(notice) = super::view_house::locker_notice(&scene_state.snapshot, container) {
+        feedback.write(CommandFeedbackEmitted(notice));
     }
 }
 
@@ -269,6 +290,60 @@ mod plugin_tests {
                 *app.world().resource::<InputMode>(),
                 InputMode::Dialog(_)
             ));
+        }
+    }
+
+    /// The Storage submenu's Mog Locker row opens the Locker window either
+    /// way; only an unleased Locker also prints the access refusal.
+    #[test]
+    fn the_locker_row_prints_its_refusal_only_without_a_lease() {
+        use crate::view_native::command_surface::{
+            error_message, CommandFeedback, MessageResource,
+        };
+        use kuluu_session::local_menu::{MOG_MENU_ID, STORAGE_PROMPT};
+        for (leased, expected) in [(false, 1), (true, 0)] {
+            let (mut app, _commands) = app(true);
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.myroom = Some(kuluu_snapshot::MyRoom {
+                    model: 1,
+                    sub_map: 0,
+                });
+                scene.snapshot.storage_access = Some(kuluu_snapshot::StorageAccessFacts {
+                    legacy_display_capacities: vec![30; 18],
+                    satchel_selectable: true,
+                    locker_access: leased,
+                });
+                scene.snapshot.dialog = Some(DialogState {
+                    npc_id: MOG_MENU_ID,
+                    prompt: Some(STORAGE_PROMPT.into()),
+                    choices: vec!["Mog Safe".into(), "Mog Locker".into()],
+                    ..Default::default()
+                });
+            }
+            app.update();
+            let InputMode::Dialog(cursor) = &mut *app.world_mut().resource_mut::<InputMode>()
+            else {
+                panic!("the frame takes input");
+            };
+            cursor.cursor = 1;
+            press(&mut app, Key::Enter);
+            assert!(matches!(mode(&app), InputMode::Menu(_)));
+            let messages = app.world().resource::<Messages<CommandFeedbackEmitted>>();
+            let printed: Vec<_> = messages
+                .iter_current_update_messages()
+                .map(|m| m.0.clone())
+                .collect();
+            assert_eq!(printed.len(), expected, "leased: {leased}");
+            if let Some(line) = printed.first() {
+                assert_eq!(
+                    *line,
+                    CommandFeedback::game_message(
+                        MessageResource::Errors,
+                        error_message::NO_MOG_LOCKER_ACCESS
+                    )
+                );
+            }
         }
     }
 

@@ -176,6 +176,15 @@ pub fn items_window_shows(snap: &kuluu_snapshot::SceneSnapshot, id: u8) -> bool 
         || (container_accessible(snap, id) && (snap.myroom.is_some() || !hidden_outside))
 }
 
+/// The Mog Locker pane the Mog Menu opens inside the Mog House without a
+/// lease. The reference shows it empty beside the access refusal, though the
+/// pane is not one of the window's flip targets then.
+pub fn locker_opened_without_lease(snap: &kuluu_snapshot::SceneSnapshot, id: u8) -> bool {
+    id == ffxi_proto::map::container::LOC_MOGLOCKER
+        && snap.myroom.is_some()
+        && snap.storage_access.is_some()
+}
+
 /// The Items window panes in display order (see [`items_window_shows`]).
 pub fn items_window_bags(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<u8> {
     BAG_DISPLAY_ORDER
@@ -826,7 +835,8 @@ pub(crate) fn update_item_screen(
 
     // Leaving the Mog House (or losing a bag) snaps the view back to the
     // inventory rather than showing a pane the window no longer offers.
-    if !items_window_shows(snap, active_bag.0) {
+    if !items_window_shows(snap, active_bag.0) && !locker_opened_without_lease(snap, active_bag.0)
+    {
         active_bag.0 = ffxi_proto::map::container::LOC_INVENTORY;
     }
 
