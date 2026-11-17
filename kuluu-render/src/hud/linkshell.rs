@@ -51,6 +51,9 @@ struct HeldIcon {
 }
 
 #[derive(Component)]
+struct SlotTwoBadge(usize);
+
+#[derive(Component)]
 struct EmptyLinkshellSurface;
 
 pub struct LinkshellPresentationPlugin;
@@ -206,6 +209,22 @@ fn spawn_shell_icon(
                     BackgroundColor(Color::srgb_u8(224, 205, 186)),
                 ));
             }
+            if let Some(row) = row {
+                shell.spawn((
+                    SlotTwoBadge(row),
+                    Node {
+                        display: Display::None,
+                        position_type: PositionType::Absolute,
+                        right: Val::ZERO,
+                        top: Val::ZERO,
+                        ..default()
+                    },
+                    Text::new("2"),
+                    style::text_font(text_size::SMALL),
+                    style::text_outline(),
+                    TextColor(style::theme::TEXT),
+                ));
+            }
         });
 }
 
@@ -251,7 +270,8 @@ fn update_held_surface(
     surfaces: Query<Entity, With<HeldLinkshellSurface>>,
     mut lists: Query<(&mut MenuList, &mut Node), With<HeldLinkshellList>>,
     mut headers: Query<&mut Text, With<HeldLinkshellHeader>>,
-    mut icons: Query<(&HeldIcon, &mut Node), Without<HeldLinkshellList>>,
+    mut icons: Query<(&HeldIcon, &mut Node), (Without<HeldLinkshellList>, Without<SlotTwoBadge>)>,
+    mut badges: Query<(&SlotTwoBadge, &mut Node), (Without<HeldLinkshellList>, Without<HeldIcon>)>,
 ) {
     let kind = MenuKind::Provided {
         route: MenuRoute::Linkshell,
@@ -370,6 +390,16 @@ fn update_held_surface(
             IconKind::Pearl => item.kind == "Linkpearl",
         });
         let display = if want { Display::Flex } else { Display::None };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    for (badge, mut node) in &mut badges {
+        let show = screen
+            .items
+            .get(badge.0)
+            .is_some_and(|item| item.equipped == Some(1));
+        let display = if show { Display::Flex } else { Display::None };
         if node.display != display {
             node.display = display;
         }

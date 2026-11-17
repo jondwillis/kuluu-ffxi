@@ -182,11 +182,23 @@ fn supported_pair(rows: &[HeldRow], snapshot: &SceneSnapshot) -> bool {
     let (Some(shell_bytes), Some(pearl_bytes)) = (&shell.metadata, &pearl.metadata) else {
         return false;
     };
+    let slot_is_exclusive = match shell.equipped {
+        Some(0) => {
+            chat.linkshells[0].reference.value.index == shell.index
+                && chat.linkshells[0].reference.value.container == 0
+                && chat.linkshells[1].reference.value.index == 0
+        }
+        Some(1) => {
+            chat.linkshells[1].reference.value.index == shell.index
+                && chat.linkshells[1].reference.value.container == 0
+                && chat.linkshells[0].reference.value.index == 0
+        }
+        _ => false,
+    };
     shell.kind == HeldKind::Shell
-        && shell.equipped == Some(0)
+        && slot_is_exclusive
         && pearl.kind == HeldKind::Pearl
         && pearl.equipped.is_none()
-        && chat.linkshells[1].reference.value.index == 0
         && shell_bytes[..8] == pearl_bytes[..8]
         && shell_bytes[8] == 1
         && pearl_bytes[8] == 3
@@ -418,7 +430,11 @@ mod tests {
 
     #[test]
     fn observed_pair_requires_current_matching_item_metadata() {
-        let value = snapshot();
+        let mut value = snapshot();
+        value.self_chat_sources.as_mut().unwrap().linkshells[0]
+            .reference
+            .value
+            .index = 9;
         let mut shell_bytes = [0u8; 24];
         shell_bytes[0] = 5;
         shell_bytes[8] = 1;
@@ -442,6 +458,31 @@ mod tests {
             },
         ];
         assert!(supported_pair(&rows, &value));
+        rows[0].equipped = Some(1);
+        value.self_chat_sources.as_mut().unwrap().linkshells[0]
+            .reference
+            .value
+            .index = 0;
+        value.self_chat_sources.as_mut().unwrap().linkshells[1]
+            .reference
+            .value
+            .index = 9;
+        assert!(supported_pair(&rows, &value));
+        let mut conflicting = value.clone();
+        conflicting.self_chat_sources.as_mut().unwrap().linkshells[0]
+            .reference
+            .value
+            .index = 9;
+        assert!(!supported_pair(&rows, &conflicting));
+        rows[0].equipped = Some(0);
+        value.self_chat_sources.as_mut().unwrap().linkshells[0]
+            .reference
+            .value
+            .index = 9;
+        value.self_chat_sources.as_mut().unwrap().linkshells[1]
+            .reference
+            .value
+            .index = 0;
         rows[1].metadata.as_mut().unwrap()[2] = 1;
         assert!(!supported_pair(&rows, &value));
         rows[1].metadata = None;
