@@ -145,6 +145,15 @@ pub fn action_flags(action: SubTargetAction) -> TargetFlags {
         SubTargetAction::PickSub => TargetFlags(TargetFlags::ENEMY),
         // The reference offered NPCs only (zdd12-subtarget-20261030); PCs are unobserved.
         SubTargetAction::Trade { .. } => TargetFlags(TargetFlags::NPC),
+        // `/check <st>` offered self, NPCs and monsters (kuluu-next-1yjl.30).
+        SubTargetAction::HeldLine => TargetFlags(
+            TargetFlags::SELF
+                | TargetFlags::PLAYER_PARTY
+                | TargetFlags::PLAYER_ALLIANCE
+                | TargetFlags::PLAYER
+                | TargetFlags::NPC
+                | TargetFlags::ENEMY,
+        ),
     }
 }
 

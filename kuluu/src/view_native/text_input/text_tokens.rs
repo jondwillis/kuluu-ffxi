@@ -11,29 +11,223 @@
 //! echo), not the raw line: an action's target argument such as `/check <t>`
 //! must stay a token for the slash parser, which resolves it to an entity id
 //! rather than to a name that several monsters can share.
+//!
+//! `<st>` as a check's target holds the line for the sub-target cursor. Tab
+//! moves the cursor, Enter sends the line again with the token resolved to
+//! the pick, and Escape drops the line. With no current target the pick
+//! becomes the target. In chat text `<st>` stays literal, as the reference
+//! sent `/say hi <st>`.
 
+use bevy::input::keyboard::Key;
+use bevy::input::ButtonState;
 use bevy::prelude::*;
+use kuluu_render::input_mode::{SubTargetAction, SubTargetState};
 use kuluu_render::minimap::MinimapAabb;
+use kuluu_render::{Action, Bindings, ChatBuffer, InputMode, SceneState, Target};
 use kuluu_snapshot::SceneSnapshot;
 
+use super::{
+    apply_chat_action, gather_filtered_sub_targets, ChatAction, CommandTx, KeyEventStreams,
+    KeybindsStateRes, NavmeshOverlay, SessionGates, SlashWriters,
+};
 use crate::view_native::slash_commands::SlashOutcome;
 use kuluu_session::state::AgentCommand;
 
-/// Selects send-time token expansion. Without it, sent lines keep their
-/// tokens literally and chat still works.
+/// Selects send-time token expansion and the sub-target hold. Without it,
+/// sent lines keep their tokens literally, `/check <st>` is a command error,
+/// and chat still works.
 pub struct TextTokenPlugin;
 
 impl Plugin for TextTokenPlugin {
     fn build(&self, app: &mut App) {
+        use crate::view_native::AppPhase;
         app.init_resource::<TextTokens>()
-            .add_message::<UnresolvedTextToken>();
+            .add_message::<UnresolvedTextToken>()
+            .add_systems(
+                Update,
+                held_line_pick_system
+                    .after(super::text_input_system)
+                    .after(super::chat::ChatInputDispatchSet)
+                    .after(super::macros::macro_run_system)
+                    .before(super::mouse_nav_dispatch_system)
+                    .before(crate::view_native::client_options::OptionCommandSet)
+                    .before(crate::view_native::command_feedback::CommandFeedbackSet)
+                    .run_if(in_state(AppPhase::InGame)),
+            );
     }
 }
 
 /// Presence marks expansion as selected. The values are read from the scene
 /// at send time, so a macro's `/target` line affects its later `<t>` lines.
+/// It also keeps the line that waits for a sub-target pick.
 #[derive(Resource, Debug, Default)]
-pub struct TextTokens;
+pub struct TextTokens {
+    held: Option<String>,
+    pick: Option<u32>,
+}
+
+impl TextTokens {
+    /// Keep `line` until the sub-target cursor confirms or cancels.
+    pub(super) fn hold(&mut self, line: String) {
+        self.held = Some(line);
+    }
+
+    /// The confirmed pick while the held line is sent again.
+    pub(super) fn pick(&self) -> Option<u32> {
+        self.pick
+    }
+}
+
+/// What one key does to a held line's sub-target cursor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum HeldKey {
+    Stay,
+    Cancel,
+    Confirm(u32),
+}
+
+/// One key on the held line's cursor. Tab moves to the next candidate and
+/// leaves self out while another candidate qualifies: the reference never
+/// came back to self in six presses. Arrows stay with the camera.
+fn held_line_key(
+    key: &Key,
+    bindings: &Bindings,
+    state: &mut SubTargetState,
+    ents: &[kuluu_render::sub_target::SubTargetEntity],
+) -> HeldKey {
+    use ffxi_vocab::valid_target::TargetFlags;
+    use kuluu_render::sub_target;
+    let flags = TargetFlags(state.flags);
+    if let Some(id) = state.candidate {
+        if !ents
+            .iter()
+            .any(|e| e.id == id && sub_target::entity_valid(flags, e))
+        {
+            state.candidate = sub_target::initial_candidate(flags, None, ents);
+        }
+    }
+    if bindings.matches_logical(Action::CycleTarget, key) {
+        let others: Vec<_> = ents.iter().filter(|e| !e.is_self).copied().collect();
+        let pool = if others.iter().any(|e| sub_target::entity_valid(flags, e)) {
+            &others[..]
+        } else {
+            ents
+        };
+        state.candidate = sub_target::cycle_candidate(flags, state.candidate, pool, false);
+        return HeldKey::Stay;
+    }
+    if bindings.matches_logical(Action::NavCancel, key) {
+        return HeldKey::Cancel;
+    }
+    if bindings.matches_logical(Action::NavConfirm, key)
+        || bindings.matches_logical(Action::ConfirmAction, key)
+    {
+        return state.candidate.map_or(HeldKey::Stay, HeldKey::Confirm);
+    }
+    HeldKey::Stay
+}
+
+/// Owns the keys of a held line's sub-target cursor. The keys of the frame
+/// that opened it belong to the line's own submit and are skipped.
+#[allow(clippy::too_many_arguments)]
+fn held_line_pick_system(
+    mut events: KeyEventStreams,
+    cmd_tx: Res<CommandTx>,
+    mut bindings: ResMut<Bindings>,
+    mut keybinds_state: ResMut<KeybindsStateRes>,
+    mut mode: ResMut<InputMode>,
+    mut target: ResMut<Target>,
+    mut scene_state: ResMut<SceneState>,
+    mut navmesh: NavmeshOverlay,
+    session_gates: SessionGates,
+    mut slash_writers: SlashWriters,
+    mut draw_distance: ResMut<kuluu_render::dat_mzb::DrawDistance>,
+    cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
+    mut armed: Local<bool>,
+) {
+    let pad: Vec<Key> = events.pad.read().map(|e| e.0.logical_key.clone()).collect();
+    let pressed: Vec<Key> = events
+        .keyboard
+        .read()
+        .filter(|ev| ev.state == ButtonState::Pressed)
+        .map(|ev| ev.logical_key.clone())
+        .chain(pad)
+        .collect();
+    let picking =
+        matches!(&*mode, InputMode::SubTarget(st) if st.action == SubTargetAction::HeldLine);
+    let Some(tokens) = slash_writers.text_tokens.as_deref_mut() else {
+        return;
+    };
+    if !picking {
+        // Another owner closed the cursor, for example a zone change.
+        tokens.held = None;
+        *armed = false;
+        return;
+    }
+    if !std::mem::replace(&mut *armed, true) {
+        return;
+    }
+    if super::dialog::cutscene_input_locked(&cutscene_mode, &scene_state) {
+        return;
+    }
+    for key in pressed {
+        let InputMode::SubTarget(state) = &mut *mode else {
+            return;
+        };
+        let ents = gather_filtered_sub_targets(&scene_state, state.candidate_filter);
+        match held_line_key(&key, &bindings, state, &ents) {
+            HeldKey::Stay => {}
+            HeldKey::Cancel => {
+                if let Some(tokens) = slash_writers.text_tokens.as_deref_mut() {
+                    tokens.held = None;
+                }
+                *mode = InputMode::World;
+                return;
+            }
+            HeldKey::Confirm(id) => {
+                let Some(line) = slash_writers.text_tokens.as_deref_mut().and_then(|tokens| {
+                    tokens.pick = Some(id);
+                    tokens.held.take()
+                }) else {
+                    *mode = InputMode::World;
+                    return;
+                };
+                if target.id.is_none() {
+                    target.id = Some(id);
+                }
+                *mode = InputMode::Chat(ChatBuffer::with_prefix(&line));
+                let entities = scene_state.snapshot.entities.clone();
+                let self_pos = scene_state.snapshot.self_pos.pos;
+                let current_target = target.id;
+                let fishing_gate = slash_writers.fishing_spot.0;
+                apply_chat_action(
+                    ChatAction::Submit,
+                    &mut mode,
+                    &entities,
+                    self_pos,
+                    current_target,
+                    &mut target,
+                    &cmd_tx.0,
+                    &mut scene_state,
+                    &mut navmesh.visible,
+                    &navmesh.state,
+                    &mut bindings,
+                    &mut keybinds_state,
+                    #[cfg(unix)]
+                    session_gates.agent_paused.as_deref(),
+                    session_gates.session_event_tx.as_deref(),
+                    fishing_gate,
+                    &mut slash_writers,
+                    &mut draw_distance,
+                );
+                if let Some(tokens) = slash_writers.text_tokens.as_deref_mut() {
+                    tokens.pick = None;
+                }
+                return;
+            }
+        }
+    }
+}
 
 /// A known token that had no value when its line was sent, such as `<t>` with
 /// nothing targeted. The token stays literal in the sent text. Sub-target
@@ -301,6 +495,80 @@ pub(crate) mod tests {
         assert_eq!(none.grid_cell, None);
     }
 
+    fn candidate(id: u32, dist: f32, is_self: bool) -> kuluu_render::sub_target::SubTargetEntity {
+        kuluu_render::sub_target::SubTargetEntity {
+            id,
+            is_self,
+            is_pc: is_self,
+            is_party: false,
+            is_alliance: false,
+            is_enemy: false,
+            is_npc: !is_self,
+            is_own_pet: false,
+            is_dead: false,
+            dist_sq: dist * dist,
+        }
+    }
+
+    fn held_state(candidate: Option<u32>) -> SubTargetState {
+        let flags = kuluu_render::sub_target::action_flags(SubTargetAction::HeldLine);
+        let mut state = SubTargetState::open(SubTargetAction::HeldLine, flags.0, InputMode::World);
+        state.candidate = candidate;
+        state
+    }
+
+    #[test]
+    fn tab_leaves_self_out_while_another_candidate_qualifies() {
+        let bindings = Bindings::default();
+        let ents = [
+            candidate(1, 0.0, true),
+            candidate(30, 6.5, false),
+            candidate(40, 7.1, false),
+        ];
+        let mut state = held_state(Some(1));
+        let mut seen = Vec::new();
+        for _ in 0..4 {
+            assert_eq!(
+                held_line_key(&Key::Tab, &bindings, &mut state, &ents),
+                HeldKey::Stay
+            );
+            seen.push(state.candidate);
+        }
+        assert_eq!(seen, [Some(30), Some(40), Some(30), Some(40)]);
+
+        let alone = [candidate(1, 0.0, true)];
+        let mut state = held_state(Some(1));
+        held_line_key(&Key::Tab, &bindings, &mut state, &alone);
+        assert_eq!(state.candidate, Some(1));
+    }
+
+    #[test]
+    fn enter_confirms_the_candidate_and_escape_cancels() {
+        let bindings = Bindings::default();
+        let ents = [candidate(1, 0.0, true), candidate(30, 6.5, false)];
+        let mut state = held_state(Some(30));
+        assert_eq!(
+            held_line_key(&Key::Enter, &bindings, &mut state, &ents),
+            HeldKey::Confirm(30)
+        );
+        assert_eq!(
+            held_line_key(&Key::Escape, &bindings, &mut state, &ents),
+            HeldKey::Cancel
+        );
+        // Arrows turn the camera in the reference and leave the cursor.
+        assert_eq!(
+            held_line_key(&Key::ArrowRight, &bindings, &mut state, &ents),
+            HeldKey::Stay
+        );
+        assert_eq!(state.candidate, Some(30));
+        // A candidate that walked out of range re-parks before the key.
+        let mut gone = held_state(Some(99));
+        assert_eq!(
+            held_line_key(&Key::Enter, &bindings, &mut gone, &ents),
+            HeldKey::Confirm(1)
+        );
+    }
+
     mod composition {
         use super::*;
         use crate::view_native::text_input::{ChatInputPlugin, MacroInputPlugin};
@@ -334,19 +602,66 @@ pub(crate) mod tests {
             (app, rx)
         }
 
-        fn submit(app: &mut App, line: &str) {
-            app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix(line)));
+        fn press(app: &mut App, key_code: KeyCode, logical_key: Key) {
             app.world_mut()
                 .resource_mut::<Messages<KeyboardInput>>()
                 .write(KeyboardInput {
-                    key_code: KeyCode::Enter,
-                    logical_key: Key::Enter,
+                    key_code,
+                    logical_key,
                     state: ButtonState::Pressed,
                     text: None,
                     repeat: false,
                     window: bevy::prelude::Entity::PLACEHOLDER,
                 });
             app.update();
+        }
+
+        fn submit(app: &mut App, line: &str) {
+            app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix(line)));
+            press(app, KeyCode::Enter, Key::Enter);
+        }
+
+        /// Self (1) at the origin, the NPC Surveysixn (20) 6 yalms away and
+        /// a monster (40) 20 yalms away; no current target.
+        fn pick_app(tokens: bool) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+            let (mut app, rx) = app(tokens);
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.self_char_id = Some(1);
+                scene.snapshot.entities.push(named_entity(1, "Surveysixr"));
+                let npc = scene
+                    .snapshot
+                    .entities
+                    .iter_mut()
+                    .find(|e| e.id == 20)
+                    .unwrap();
+                npc.kind = kuluu_snapshot::EntityKind::Npc;
+                npc.pos.x = 6.0;
+                let mut mob = named_entity(40, "Forest Hare");
+                mob.kind = kuluu_snapshot::EntityKind::Mob;
+                mob.pos.x = 20.0;
+                scene.snapshot.entities.push(mob);
+            }
+            app.world_mut().resource_mut::<Target>().id = None;
+            (app, rx)
+        }
+
+        fn held_candidate(app: &App) -> Option<Option<u32>> {
+            match app.world().resource::<InputMode>() {
+                InputMode::SubTarget(st) if st.action == SubTargetAction::HeldLine => {
+                    Some(st.candidate)
+                }
+                _ => None,
+            }
+        }
+
+        fn checks(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<u32> {
+            std::iter::from_fn(|| rx.try_recv().ok())
+                .filter_map(|c| match c {
+                    AgentCommand::CheckTarget { target_id, .. } => Some(target_id),
+                    _ => None,
+                })
+                .collect()
         }
 
         fn sent_texts(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<String> {
@@ -415,6 +730,93 @@ pub(crate) mod tests {
             // and is reported.
             assert_eq!(sent_texts(&mut rx), ["Surveysixr sees Surveysixn at <pos>"]);
             assert_eq!(reported, ["<pos>"]);
+        }
+
+        #[test]
+        fn check_st_holds_the_line_and_enter_checks_the_pick() {
+            let (mut app, mut rx) = pick_app(true);
+            submit(&mut app, "/check <st>");
+            // The submitting Enter neither confirms nor sends.
+            assert_eq!(held_candidate(&app), Some(Some(1)));
+            app.update();
+            assert_eq!(held_candidate(&app), Some(Some(1)));
+            assert!(checks(&mut rx).is_empty());
+            press(&mut app, KeyCode::Tab, Key::Tab);
+            assert_eq!(held_candidate(&app), Some(Some(20)));
+            press(&mut app, KeyCode::Enter, Key::Enter);
+            assert_eq!(checks(&mut rx), [20]);
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+            // With no target before, the pick becomes the target.
+            assert_eq!(app.world().resource::<Target>().id, Some(20));
+            assert_eq!(app.world().resource::<TextTokens>().held, None);
+        }
+
+        #[test]
+        fn a_held_pick_keeps_the_current_target() {
+            let (mut app, mut rx) = pick_app(true);
+            app.world_mut().resource_mut::<Target>().id = Some(40);
+            submit(&mut app, "/check <st>");
+            assert_eq!(held_candidate(&app), Some(Some(40)));
+            app.update();
+            press(&mut app, KeyCode::Tab, Key::Tab);
+            press(&mut app, KeyCode::Enter, Key::Enter);
+            assert_eq!(checks(&mut rx), [20]);
+            assert_eq!(app.world().resource::<Target>().id, Some(40));
+        }
+
+        #[test]
+        fn escape_drops_the_held_line() {
+            let (mut app, mut rx) = pick_app(true);
+            submit(&mut app, "/check <st>");
+            app.update();
+            press(&mut app, KeyCode::Tab, Key::Tab);
+            press(&mut app, KeyCode::Escape, Key::Escape);
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+            assert_eq!(app.world().resource::<TextTokens>().held, None);
+            assert_eq!(app.world().resource::<Target>().id, None);
+            app.update();
+            assert!(checks(&mut rx).is_empty());
+        }
+
+        #[test]
+        fn stpc_offers_players_only() {
+            let (mut app, mut rx) = pick_app(true);
+            app.world_mut().resource_mut::<Target>().id = Some(20);
+            submit(&mut app, "/check <stpc>");
+            assert_eq!(held_candidate(&app), Some(Some(1)));
+            app.update();
+            press(&mut app, KeyCode::Tab, Key::Tab);
+            assert_eq!(held_candidate(&app), Some(Some(1)));
+            press(&mut app, KeyCode::Enter, Key::Enter);
+            assert_eq!(checks(&mut rx), [1]);
+        }
+
+        #[test]
+        fn a_macro_check_st_line_holds_the_same_way() {
+            let (mut app, mut rx) = pick_app(true);
+            app.world_mut()
+                .resource_mut::<super::super::super::macros::MacroRun>()
+                .start(&["/check <stpc>".to_string()]);
+            app.update();
+            assert_eq!(held_candidate(&app), Some(Some(1)));
+            app.update();
+            press(&mut app, KeyCode::Enter, Key::Enter);
+            assert_eq!(checks(&mut rx), [1]);
+        }
+
+        #[test]
+        fn without_the_plugin_check_st_is_a_command_error() {
+            let (mut app, mut rx) = pick_app(false);
+            submit(&mut app, "/check <st>");
+            assert_eq!(held_candidate(&app), None);
+            app.update();
+            assert!(checks(&mut rx).is_empty());
         }
 
         #[test]

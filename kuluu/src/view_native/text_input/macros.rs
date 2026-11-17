@@ -185,7 +185,7 @@ fn macro_bar_input_system(
 /// is kept unless a line opens its own window. Holds while the chat line is
 /// open or a cutscene owns input.
 #[allow(clippy::too_many_arguments)]
-fn macro_run_system(
+pub(super) fn macro_run_system(
     cmd_tx: Res<CommandTx>,
     mut bindings: ResMut<Bindings>,
     mut keybinds_state: ResMut<KeybindsStateRes>,

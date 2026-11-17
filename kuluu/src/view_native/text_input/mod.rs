@@ -217,7 +217,7 @@ pub struct SlashWriters<'w, 's> {
     pub overlay_store: Option<Res<'w, crate::overlay_store::OverlayStoreRes>>,
 
     /// Absent without TextTokenPlugin; sent lines then keep their tokens.
-    pub text_tokens: Option<Res<'w, text_tokens::TextTokens>>,
+    pub text_tokens: Option<ResMut<'w, text_tokens::TextTokens>>,
     pub unresolved_tokens: Option<ResMut<'w, Messages<text_tokens::UnresolvedTextToken>>>,
     /// The `<pos>` grid source. Absent until the retail map backend runs.
     pub map_grid: Option<Res<'w, kuluu_render::minimap::retail::PlayerMapGrid>>,
@@ -533,11 +533,13 @@ pub(crate) fn text_input_system(
             }
             // TradeUiPlugin's trade_key_system owns the open pane.
             InputMode::Trade => {}
-            // TradeUiPlugin's trade_key_system owns Trade's target pick.
+            // TradeUiPlugin's trade_key_system owns Trade's target pick, and
+            // TextTokenPlugin owns a held line's pick.
             InputMode::SubTarget(state)
                 if matches!(
                     state.action,
                     kuluu_render::input_mode::SubTargetAction::Trade { .. }
+                        | kuluu_render::input_mode::SubTargetAction::HeldLine
                 ) => {}
             InputMode::SubTarget(state) => {
                 if !slash_writers
@@ -1010,6 +1012,10 @@ fn apply_chat_action(
                             main_level,
                             item_name: &item_name,
                         }),
+                        sub_target_pick: slash_writers
+                            .text_tokens
+                            .as_deref()
+                            .and_then(text_tokens::TextTokens::pick),
                     },
                 );
                 if slash_writers.text_tokens.is_some() {
@@ -1024,6 +1030,17 @@ fn apply_chat_action(
                             messages.write(text_tokens::UnresolvedTextToken { token });
                         }
                     }
+                }
+                // Without the token owner nothing sends a held line again,
+                // so the check fails as it did before the pick existed.
+                if matches!(outcome, SlashOutcome::HoldForSubTarget { .. })
+                    && slash_writers.text_tokens.is_none()
+                {
+                    outcome = SlashOutcome::Feedback(
+                        crate::view_native::command_surface::CommandFeedback::CommandError {
+                            echo: trimmed.to_string(),
+                        },
+                    );
                 }
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
@@ -1060,6 +1077,21 @@ fn apply_chat_action(
                         scene_state,
                         InputMode::World,
                     ),
+                    SlashOutcome::HoldForSubTarget { narrow } => {
+                        let pick = open_sub_target_narrowed(
+                            kuluu_render::input_mode::SubTargetAction::HeldLine,
+                            *narrow,
+                            current_target,
+                            scene_state,
+                            InputMode::World,
+                        );
+                        if let (Some(_), Some(tokens)) =
+                            (&pick, slash_writers.text_tokens.as_deref_mut())
+                        {
+                            tokens.hold(trimmed.to_string());
+                        }
+                        pick
+                    }
                     // `/check <pc>` opens the same window the Check menu entry
                     // does; the other check kinds answer in chat only.
                     SlashOutcome::Command(AgentCommand::CheckTarget {
@@ -1269,6 +1301,7 @@ fn dynamic_action_for(
         },
         S::PickSub => unreachable!("PickSub is resolved before dispatch"),
         S::Trade { .. } => unreachable!("Trade is resolved by handle_trade_pick_key"),
+        S::HeldLine => unreachable!("TextTokenPlugin confirms a held line"),
     }
 }
 

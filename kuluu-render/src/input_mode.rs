@@ -72,6 +72,9 @@ pub enum SubTargetAction {
     Trade {
         return_root_cursor: usize,
     },
+    /// A typed or macro line waits for its `<st>` token's pick. The line and
+    /// the confirm belong to the text-token owner (`TextTokenPlugin`).
+    HeldLine,
 }
 
 /// A provided catalogue suspends its page while the existing target picker owns input.

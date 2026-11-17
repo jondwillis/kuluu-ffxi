@@ -115,6 +115,9 @@ pub struct SlashFacts<'a> {
     pub spells_known: Option<&'a [u16]>,
     /// What `/equip` reads. `None` makes every `/equip` silent.
     pub gear: Option<GearFacts<'a>>,
+    /// The entity picked for a held line's `<st>`. A check's sub-target
+    /// token resolves to it; without it the check holds for a pick.
+    pub sub_target_pick: Option<u32>,
 }
 
 /// The player's inventory and job as `/equip` reads them.
@@ -1190,7 +1193,8 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 usage: "[name]",
                 summary: "check target -- strength / name / parameters",
                 handler: |c| match check_target(c) {
-                    Some((id, idx)) => SlashOutcome::Command(AgentCommand::CheckTarget {
+                    Some(CheckArg::Hold(narrow)) => SlashOutcome::HoldForSubTarget { narrow },
+                    Some(CheckArg::Entity(id, idx)) => SlashOutcome::Command(AgentCommand::CheckTarget {
                         target_id: id,
                         target_index: idx,
                         kind: match c.cmd {
@@ -1870,6 +1874,13 @@ pub enum SlashOutcome {
     OpenSubTarget {
         action: kuluu_render::input_mode::SubTargetAction,
         /// A token filter (`<stpc>` etc.) applied alongside the action's TARGETTYPE mask.
+        narrow: Option<ffxi_vocab::valid_target::TargetFlags>,
+    },
+
+    /// The line's target argument is a sub-target token with no pick yet.
+    /// The text-token owner holds the line and sends it again after the pick.
+    HoldForSubTarget {
+        /// The token's filter, as in [`SlashOutcome::OpenSubTarget`].
         narrow: Option<ffxi_vocab::valid_target::TargetFlags>,
     },
 
@@ -4178,14 +4189,36 @@ fn resolve_target_or_current(
     }
 }
 
+/// What a check's target argument names.
+enum CheckArg {
+    Entity(u32, u16),
+    /// A sub-target token with no pick yet, and its filter.
+    Hold(Option<ffxi_vocab::valid_target::TargetFlags>),
+}
+
 /// A check's target: `<t>`, `<me>` and the other target tokens resolve to an
 /// entity, as an action's target argument does; anything else is a name.
-fn check_target(c: &SlashCtx) -> Option<(u32, u16)> {
+/// `<st>` and its narrowed forms resolve to the held line's pick, or ask for
+/// one: the reference keeps `/check <st>` for its sub-target cursor.
+fn check_target(c: &SlashCtx) -> Option<CheckArg> {
     let arg = c.rest.trim();
     if arg.starts_with(TARGET_TOKEN_OPEN) && arg.ends_with(TARGET_TOKEN_CLOSE) {
-        return resolve_target_token(arg, c).ok();
+        let lower = arg.to_ascii_lowercase();
+        if let Some((_, narrow)) = SUB_TARGET_TOKENS.iter().find(|(t, _)| *t == lower) {
+            let Some(id) = c.facts.sub_target_pick else {
+                return Some(CheckArg::Hold(
+                    narrow.map(ffxi_vocab::valid_target::TargetFlags),
+                ));
+            };
+            let ent = c.entities.iter().find(|e| e.id == id)?;
+            return Some(CheckArg::Entity(ent.id, ent.act_index));
+        }
+        return resolve_target_token(arg, c)
+            .ok()
+            .map(|(id, idx)| CheckArg::Entity(id, idx));
     }
     resolve_action_target(arg, c.entities, c.self_pos, c.current_target)
+        .map(|(id, idx)| CheckArg::Entity(id, idx))
 }
 
 fn resolve_action_target(
@@ -6883,6 +6916,54 @@ mod tests {
             }
             other => panic!("expected the sub-target picker, got {other:?}"),
         }
+    }
+
+    /// The reference kept `/check <st>` for its cursor (kuluu-next-1yjl.30):
+    /// without a pick the check holds, with one it checks the pick.
+    #[test]
+    fn check_with_a_sub_target_token_holds_until_the_pick() {
+        let entities = vec![
+            ent(7, "Mob", EntityKind::Mob, 0.0, 0.0),
+            ent(9, "Npc", EntityKind::Npc, 3.0, 0.0),
+        ];
+        assert!(matches!(
+            parse_slash_as("/check <st>", &entities, Some(7), None, &[], None, None),
+            SlashOutcome::HoldForSubTarget { narrow: None }
+        ));
+        match parse_slash_as("/check <STPC>", &entities, None, None, &[], None, None) {
+            SlashOutcome::HoldForSubTarget {
+                narrow: Some(flags),
+            } => {
+                assert!(flags.contains(ffxi_vocab::valid_target::TargetFlags::PLAYER));
+                assert!(!flags.contains(ffxi_vocab::valid_target::TargetFlags::NPC));
+            }
+            other => panic!("expected a held check, got {other:?}"),
+        }
+        let picked = parse_slash_with(
+            "/check <st>",
+            &all_plugin_commands(),
+            &test_surface(),
+            &entities,
+            origin(),
+            Some(7),
+            None,
+            None,
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            SlashFacts {
+                sub_target_pick: Some(9),
+                ..Default::default()
+            },
+        );
+        assert!(
+            matches!(
+                picked,
+                SlashOutcome::Command(AgentCommand::CheckTarget { target_id: 9, .. })
+            ),
+            "{picked:?}"
+        );
     }
 
     #[test]
