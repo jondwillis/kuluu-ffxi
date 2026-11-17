@@ -30,8 +30,18 @@ Enter then shows a vertical Sell and Cancel menu above the log, with the cursor 
 Cancel leaves the price unset.
 After Sell, the row shows the price at its right, such as "3 G".
 The server row then has `char_inventory.bazaar` set to that price.
-The party panel shows a bag icon at the right of the seller's name.
+The Bazaar side menu stays drawn at the upper right while Set Prices is open, with the cursor colour on Set Prices and no pointer.
+The party panel draws no bag icon beside the seller's name; see "Seller markers" below.
 When another player opens the wares, the seller's log shows "Name begins to browse the merchandise in your bazaar."
+
+## Seller markers
+
+Trial ref-a of session implement-c9e1-bazaar2 used the same pin and game as above, at 1280x720 with matching baseline settings.
+Surveytwor set Apple Pie to 3 G and left the menus, and the server row had bazaar = 3.
+A Kuluu observer in the same party then reached View Wares on that seller, so the open-bazaar flag was set.
+The reference Solo panel and the two-member Party panel show no bag icon beside the seller's name (frames in `artifacts/implement-c9e1-bazaar2/s5.png` and `inv2.png`).
+An earlier note that the panel shows a bag icon had no frame behind it; frames sh3-90 and w9 bz9, bz12 and bz13 show none.
+The nameplate keeps the red "?" marker; its priority is tracked on `kuluu-next-fk50.10`.
 
 ## Edit Comment
 
