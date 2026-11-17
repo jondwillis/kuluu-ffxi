@@ -13785,11 +13785,11 @@
   },
   {
    "family": "npc",
-   "scenario": "Cutscene skip feedback message (system message 117 candidate)",
-   "status": "unverified",
+   "scenario": "Cutscene skip feedback message (system message 117 candidate) (baseline events without an eventskip script command)",
+   "status": "matched",
    "bead": "kuluu-next-7m8.25",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "No skip route found in the reference by worker g4 (Escape on a waiting line does nothing in either client); worker g6 did not research further. Needs a search of the reference for how a skip is requested and whether this LSB build flags any event as skippable."
+   "evidence": "artifacts/parity-survey-e366/g19 (r1/op1..op8.png, r1/talk10.png, r1/esc1.png, r1/v1.png, r1/v2.png, n1/k4.png, n1/events.jsonl)",
+   "reason": "Message 117 reads 'Event skipped.' Reference baseline (pin 4cb22de, game 30261102_0, null-audio patch, effective settings match): on canSkip events no input skipped anything and no 'Event skipped.' line appeared. Tested: Makarim event 121 (canSkip dialogue; Escape ends the waiting line exactly like plain Vorzill dialogue), Bastok Mines opening event startEvent(1,{canSkip=true}) (a ~2 min camera cutscene; Escape tap/rapid/3 s hold, Enter, Space, Backspace, Tab, ctrl/shift/alt+Escape all ignored, the scene ran to its end). Kuluu (HEAD 655aebd2) on the same event: Escape tap/hold, Enter, Space, Backspace, Tab ignored, scene runs on, no message. The client binary carries an event-script command named 'eventskip', so skip is script-defined; no tested event triggered it. Limit: skip route for scripted-eventskip events not observed in either client."
   },
   {
    "family": "movement",
@@ -13898,6 +13898,14 @@
    "bead": "kuluu-next-fk50",
    "evidence": "artifacts/parity-survey-e366/g16 (pair-walk.png, pair-footkick.png, r1-ba/bsp-sheet.png, n1-ba/bsp-sheet.png)",
    "reason": "Hare and Scarab Beetle matched (row above). Crab, goblin and other families not sampled. La Theine mob ids and skills in the kuluu-next-fk50 comments; bring the mob with !exec m:setPos(...) m:updateEnmity(player), engage in Kuluu with the agent engage command."
+  },
+  {
+   "family": "npc",
+   "scenario": "Cutscene skip via an event script eventskip command prints message 117",
+   "status": "unverified",
+   "bead": "kuluu-next-7m8.25",
+   "evidence": "artifacts/parity-survey-e366/g19 (r1/op1..op8.png, r1/talk10.png, r1/esc1.png, r1/v1.png, r1/v2.png, n1/k4.png, n1/events.jsonl)",
+   "reason": "FFXiMain.dll has an event-script command named eventskip. No event script that triggers it has been found, so a script-defined skip and its message 117 line are unobserved in both clients. Find an event whose script uses eventskip (mission cutscenes with skip prompts) and compare."
   }
  ]
 }
