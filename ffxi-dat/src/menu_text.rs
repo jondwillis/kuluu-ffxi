@@ -75,6 +75,20 @@ pub struct MenuTextTable {
 }
 
 pub fn parse_menu_text(dat_bytes: &[u8]) -> Result<MenuTextTable, KeyItemTextError> {
+    let entries = parse_dmsg_entries(dat_bytes)?
+        .iter()
+        .map(|entry| {
+            text(entry, 0)
+                .unwrap_or_default()
+                .replace(SJIS_COLON, ":")
+                .replace(SJIS_BLACK_STAR, "\u{2605}")
+        })
+        .collect();
+    Ok(MenuTextTable { entries })
+}
+
+/// The decoded bytes of each entry of an indexed or fixed-size `d_msg` table.
+pub(crate) fn parse_dmsg_entries(dat_bytes: &[u8]) -> Result<Vec<Vec<u8>>, KeyItemTextError> {
     if dat_bytes.get(..MAGIC.len()) != Some(MAGIC.as_slice()) {
         return Err(KeyItemTextError::NotDmsg);
     }
@@ -112,17 +126,14 @@ pub fn parse_menu_text(dat_bytes: &[u8]) -> Result<MenuTextTable, KeyItemTextErr
             .collect::<Option<_>>()
             .ok_or_else(out_of_range)?
     };
-    let entries = ranges
+    ranges
         .into_iter()
         .map(|(start, len)| {
-            let entry = body.get(start..start + len).ok_or_else(out_of_range)?;
-            Ok(text(entry, 0)
-                .unwrap_or_default()
-                .replace(SJIS_COLON, ":")
-                .replace(SJIS_BLACK_STAR, "\u{2605}"))
+            body.get(start..start + len)
+                .map(<[u8]>::to_vec)
+                .ok_or_else(out_of_range)
         })
-        .collect::<Result<_, _>>()?;
-    Ok(MenuTextTable { entries })
+        .collect()
 }
 
 impl MenuTextTable {

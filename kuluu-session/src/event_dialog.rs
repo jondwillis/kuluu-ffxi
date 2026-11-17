@@ -2148,18 +2148,12 @@ fn frame_to_dialog(
         query_serial,
     } = frame;
     let substitute = |text: String| {
-        substitute_area_names(
-            substitute_entity_names(
-                substitute_nums(
-                    substitute_names(text, player_name, active.npc_name.as_deref()),
-                    &params,
-                ),
-                &params,
-                items,
-            ),
+        let text = substitute_nums(
+            substitute_names(text, player_name, active.npc_name.as_deref()),
             &params,
-            items,
-        )
+        );
+        let text = substitute_entity_names(text, &params, items);
+        substitute_weather_names(substitute_area_names(text, &params, items), &params, items)
     };
     let item_marker = format!("{{{MARKER_ITEM}:");
     let key_item_marker = format!("{{{MARKER_KEY_ITEM}:");
@@ -2245,13 +2239,14 @@ pub fn substitute_nums(text: String, params: &[i32]) -> String {
     })
 }
 
-/// The game's own item and area wording for dialog text, read from the install
-/// on first use. Without an install every lookup is `None`.
+/// The game's own item, area and weather wording for dialog text, read from
+/// the install on first use. Without an install every lookup is `None`.
 #[derive(Default)]
 pub struct ItemWording {
     root: Option<Arc<DatRoot>>,
     table: std::sync::OnceLock<ffxi_dat::item_dat::ItemTable>,
     areas: std::sync::OnceLock<crate::area_line::AreaNames>,
+    weather: std::sync::OnceLock<Option<ffxi_dat::weather_names::WeatherNames>>,
 }
 
 impl ItemWording {
@@ -2260,7 +2255,29 @@ impl ItemWording {
             root,
             table: std::sync::OnceLock::new(),
             areas: std::sync::OnceLock::new(),
+            weather: std::sync::OnceLock::new(),
         }
+    }
+
+    /// A wording with the weather names given, for tests without an install.
+    #[cfg(test)]
+    fn with_weather(names: ffxi_dat::weather_names::WeatherNames) -> Self {
+        let wording = Self::default();
+        let _ = wording.weather.set(Some(names));
+        wording
+    }
+
+    /// The weather name table, read from the install on first use.
+    fn weather_names(&self) -> Option<&ffxi_dat::weather_names::WeatherNames> {
+        self.weather
+            .get_or_init(|| {
+                let names = ffxi_dat::weather_names::WeatherNames::open(self.root.as_deref()?);
+                if names.is_none() {
+                    tracing::warn!("weather name table unavailable; weather names stay unresolved");
+                }
+                names
+            })
+            .as_ref()
     }
 
     fn table(&self) -> Option<&ffxi_dat::item_dat::ItemTable> {
@@ -2349,6 +2366,25 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
 pub fn substitute_area_names(text: String, params: &[i32], wording: &ItemWording) -> String {
     substitute_param_marker(text, ffxi_dat::dmsg::MARKER_AREA_NAME, &|index| {
         wording.area_name(u16::try_from(*params.get(index)?).ok()?)
+    })
+}
+
+/// Resolve `{Weather:N}` and `{WeatherAdjective:N}`: `params[N]` is a weather
+/// id, and the text is the noun ("dust storms") or the adjective ("dusty")
+/// for it in the install's weather name table. An unresolved marker is left
+/// as it is.
+pub fn substitute_weather_names(text: String, params: &[i32], wording: &ItemWording) -> String {
+    let weather = |index: usize| usize::try_from(*params.get(index)?).ok();
+    let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_WEATHER, &|index| {
+        Some(wording.weather_names()?.noun(weather(index)?)?.to_string())
+    });
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_WEATHER_ADJECTIVE, &|index| {
+        Some(
+            wording
+                .weather_names()?
+                .adjective(weather(index)?)?
+                .to_string(),
+        )
     })
 }
 
@@ -5007,6 +5043,68 @@ pub(crate) mod tests {
         assert_eq!(item, ["adventurer coupon"]);
     }
 
+    fn forecast_wording() -> ItemWording {
+        let mut forms: Vec<(String, String)> = (0..ffxi_dat::weather_names::WEATHER_COUNT)
+            .map(|_| (String::new(), String::new()))
+            .collect();
+        forms[1] = ("sunshine".into(), "sunny".into());
+        forms[8] = ("dust storms".into(), "dusty".into());
+        ItemWording::with_weather(ffxi_dat::weather_names::WeatherNames::from_forms(forms))
+    }
+
+    /// The forecaster's lines as the reference printed them for Valkurm
+    /// Dunes: the adjective slot, then the noun slot.
+    #[test]
+    fn weather_markers_print_the_adjective_and_the_noun() {
+        let wording = forecast_wording();
+        let today =
+            "Today, that area's weather will be {WeatherAdjective:0} with a chance of {Weather:1}.";
+        assert_eq!(
+            substitute_weather_names(today.to_string(), &[8, 1], &wording),
+            "Today, that area's weather will be dusty with a chance of sunshine."
+        );
+        assert_eq!(
+            substitute_weather_names(today.to_string(), &[1, 8], &wording),
+            "Today, that area's weather will be sunny with a chance of dust storms."
+        );
+    }
+
+    #[test]
+    fn leaves_weather_markers_when_unresolvable() {
+        let text = "{WeatherAdjective:0} {Weather:1} {Weather:5}".to_string();
+        assert_eq!(
+            substitute_weather_names(text.clone(), &[-1, 20], &forecast_wording()),
+            text
+        );
+        assert_eq!(
+            substitute_weather_names(text.clone(), &[8, 1], &ItemWording::default()),
+            text
+        );
+    }
+
+    /// The installed zone-245 forecast entry decodes to weather markers and
+    /// prints the reference wording. Self-skips without an install.
+    #[test]
+    fn installed_forecast_line_prints_the_reference_wording() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let root = Arc::new(root);
+        let strings = load_strings(Some(&root), 245).expect("zone 245 dialog strings");
+        let text = (0..strings.len())
+            .filter_map(|i| strings.text(i))
+            .find(|t| t.starts_with("Today, that area's weather will be"))
+            .expect("forecast line");
+        let wording = ItemWording::new(Some(root));
+        let shown = substitute_weather_names(text, &[8, 1], &wording);
+        assert!(
+            shown
+                .starts_with("Today, that area's weather will be dusty with a chance of sunshine."),
+            "{shown:?}"
+        );
+    }
+
     #[test]
     fn leaves_entity_markers_when_unresolvable() {
         let text = "Got {KeyItem:0} and {Item:3}.".to_string();
@@ -5379,7 +5477,9 @@ mod home_point_menu_tests {
         let wording = ItemWording::new(Some(Arc::new(
             ffxi_dat::archive::open_test_install().expect("game install"),
         )));
-        let (block, _) = dat.block_for_event(HOME_POINT_1, EVENT).expect("event block");
+        let (block, _) = dat
+            .block_for_event(HOME_POINT_1, EVENT)
+            .expect("event block");
         // The start parameters of a character whose one registered crystal
         // is this one, as the server sent them.
         let params = vec![1, 0x800, 0, 0, 0, 3422, 0xFFF, crystal];
@@ -5436,19 +5536,27 @@ mod home_point_menu_tests {
         ];
         for (crystal, answers) in visits {
             let travel = frames(crystal, answers);
-            let registered = travel[0].0.starts_with("You have registered a new home point!");
+            let registered = travel[0]
+                .0
+                .starts_with("You have registered a new home point!");
             assert_eq!(registered, crystal != 11);
             let (question, rows, _) = &travel[travel.len() - 2];
             assert_eq!(question, "Teleport to which region?");
             assert_eq!(
                 rows,
-                &["On second thought, none.", "Select from favorites.", "Next page."]
+                &[
+                    "On second thought, none.",
+                    "Select from favorites.",
+                    "Next page."
+                ]
             );
             let (question, rows, markers) = &travel[travel.len() - 1];
             assert_eq!(question, "Teleport where?");
             assert_eq!(rows.len(), 11);
             assert_eq!(rows[0], "None of these.");
-            assert!(rows[1..10].iter().all(|row| row == "Southern San d'Oria #1."));
+            assert!(rows[1..10]
+                .iter()
+                .all(|row| row == "Southern San d'Oria #1."));
             assert_eq!(rows[10], "Add to favorites.");
             // An unset favorite names home point 0. Rows without a destination
             // have no marker.

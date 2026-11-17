@@ -59,6 +59,7 @@ pub mod ui_element;
 pub mod vos2;
 pub mod vtable;
 pub mod weather;
+pub mod weather_names;
 pub mod zone_dat;
 pub mod zone_interaction;
 pub mod xistring;

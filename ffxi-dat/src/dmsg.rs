@@ -96,6 +96,13 @@ pub(crate) const INLINE_KIND_KEY_ITEM: u8 = 0x33;
 /// whose LSB counterpart names the slot `<status>`
 /// (vendor/server/src/map/enums/msg_basic.h MsgBasic UsesSkillGainsEffect).
 pub(crate) const INLINE_KIND_STATUS: u8 = 0x13;
+/// Weather name, adjective form ("dusty"), of the weather id the parameter
+/// holds. The weather forecaster's lines in zone 245 use it and
+/// [`INLINE_KIND_WEATHER`].
+pub(crate) const INLINE_KIND_WEATHER_ADJECTIVE: u8 = 0x17;
+/// Weather name, noun form ("dust storms"), of the weather id the parameter
+/// holds.
+pub(crate) const INLINE_KIND_WEATHER: u8 = 0x18;
 /// Zone name (system-message table entry 318 lists linkshell-concierge zones).
 pub(crate) const INLINE_KIND_ZONE: u8 = 0x37;
 /// Area name of the zone id that the parameter holds. The Home Point menus
@@ -118,6 +125,10 @@ pub const MARKER_ITEM: &str = "Item";
 pub const MARKER_KEY_ITEM: &str = "KeyItem";
 /// The area name of the zone id in the parameter.
 pub const MARKER_AREA_NAME: &str = "AreaName";
+/// The noun form of the weather name for the weather id in the parameter.
+pub const MARKER_WEATHER: &str = "Weather";
+/// The adjective form of the weather name for the weather id in the parameter.
+pub const MARKER_WEATHER_ADJECTIVE: &str = "WeatherAdjective";
 /// The a/an slot in front of an item name. Its parameter is the item's
 /// message-parameter index, taken from the item tag that follows the slot.
 pub const MARKER_ITEM_ARTICLE: &str = "ItemArticle";
@@ -782,6 +793,8 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         | INLINE_KIND_ITEM_COUNTED_PLURAL => Some(MARKER_ITEM),
         INLINE_KIND_KEY_ITEM => Some(MARKER_KEY_ITEM),
         INLINE_KIND_AREA_NAME => Some(MARKER_AREA_NAME),
+        INLINE_KIND_WEATHER => Some(MARKER_WEATHER),
+        INLINE_KIND_WEATHER_ADJECTIVE => Some(MARKER_WEATHER_ADJECTIVE),
         // Recognized but not rendered: consumed whole so its data bytes never
         // leak as text.
         INLINE_KIND_ZONE => None,
@@ -1058,6 +1071,24 @@ mod tests {
         assert!(AUTO_MARKER_PREFIX.ends_with(MARKER_AUTO));
         assert!(SET_COLOR_MARKER_PREFIX.ends_with(MARKER_SET_COLOR));
         assert_eq!(CHOICE_MARKER_PREFIX, format!("{{{MARKER_CHOICE}:"));
+    }
+
+    /// The zone-245 forecast entry: kind 0x17 names the adjective of
+    /// parameter 0, kind 0x18 the noun of parameter 1.
+    #[test]
+    fn weather_tags_decode_to_weather_markers() {
+        let mut entry = b"will be ".to_vec();
+        entry.extend([CC_INLINE_TAG, 0x05, 0x17, 0x82, 0x80, 0x80, 0x80]);
+        entry.extend(b" with a chance of ");
+        entry.extend([CC_INLINE_TAG, 0x05, 0x18, 0x82, 0x81, 0x80, 0x80]);
+        entry.push(b'.');
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        assert_eq!(
+            dat.text(0).unwrap(),
+            format!(
+                "will be {{{MARKER_WEATHER_ADJECTIVE}:0}} with a chance of {{{MARKER_WEATHER}:1}}."
+            )
+        );
     }
 
     #[test]

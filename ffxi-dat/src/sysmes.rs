@@ -520,6 +520,12 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                             .unwrap_or_default();
                         c.push_span(name, SpanKind::KeyItem);
                     }
+                    // No system message is known to name a weather; the line
+                    // stays not fully rendered, as it was before the decoder
+                    // named these tags.
+                    Some(dmsg::MARKER_WEATHER | dmsg::MARKER_WEATHER_ADJECTIVE) => {
+                        c.fully_rendered = false
+                    }
                     // The count ahead of a counted item. The reference
                     // prints the item's article for a count of one: "You buy
                     // an antidote from the shop." and "You buy 2 antidotes
