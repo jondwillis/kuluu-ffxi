@@ -23,7 +23,6 @@ const DETAIL_ROWS: usize = 10;
 /// The label colour of the item Manual move picked (zdd19-items frame 15).
 const PICKED: Color = Color::srgb(1.0, 0.55, 0.40);
 
-
 const DETAIL_ICON_PX: f32 = 32.0;
 
 const LIST_WIDTH_PX: f32 = 182.0;
@@ -183,6 +182,13 @@ pub fn locker_opened_without_lease(snap: &kuluu_snapshot::SceneSnapshot, id: u8)
     id == ffxi_proto::map::container::LOC_MOGLOCKER
         && snap.myroom.is_some()
         && snap.storage_access.is_some()
+}
+
+/// The unleased Locker pane stands alone: the reference shows it titled
+/// "Locker" with no bag tabs and no Options box (g6/r6 ml1.png,
+/// g8/r6/k12.png).
+pub fn unleased_locker_pane(snap: &kuluu_snapshot::SceneSnapshot, id: u8) -> bool {
+    locker_opened_without_lease(snap, id) && snap.container(id).is_none_or(|c| c.capacity == 0)
 }
 
 /// The Items window panes in display order (see [`items_window_shows`]).
@@ -500,75 +506,76 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
     // Offset the card toward the log without changing its parent's intrinsic height.
     n.top = Val::Px(2.0);
     n.display = Display::None;
-    col.spawn((ItemDetailCard, CoversCompassClock, n, bg, bd)).with_children(|p| {
-        p.spawn((ItemDetailBadges, DetailBadges::node()));
-        p.spawn(Node {
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::FlexStart,
-            column_gap: Val::Px(DETAIL_ICON_GAP_PX),
-            min_width: Val::Px(0.0),
-            ..default()
-        })
-        .with_children(|h| {
-            h.spawn((
-                ItemIcon(IconSlot::Detail),
-                Node {
-                    width: Val::Px(DETAIL_ICON_PX),
-                    height: Val::Px(DETAIL_ICON_PX),
-                    margin: UiRect::top(Val::Px(8.0)),
-                    flex_shrink: 0.0,
-                    display: Display::None,
-                    ..default()
-                },
-                ImageNode::new(placeholder),
-            ));
-            h.spawn(Node {
-                flex_direction: FlexDirection::Column,
-                flex_grow: 1.0,
-                flex_basis: Val::Px(0.0),
+    col.spawn((ItemDetailCard, CoversCompassClock, n, bg, bd))
+        .with_children(|p| {
+            p.spawn((ItemDetailBadges, DetailBadges::node()));
+            p.spawn(Node {
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::FlexStart,
+                column_gap: Val::Px(DETAIL_ICON_GAP_PX),
                 min_width: Val::Px(0.0),
                 ..default()
             })
-            .with_children(|c| {
-                c.spawn((
-                    ItemDetailTitleClip,
+            .with_children(|h| {
+                h.spawn((
+                    ItemIcon(IconSlot::Detail),
                     Node {
-                        width: Val::Percent(100.0),
-                        max_width: Val::Percent(100.0),
-                        min_width: Val::Px(0.0),
-                        height: Val::Px(DETAIL_LINE_PX),
-                        overflow: Overflow::clip(),
+                        width: Val::Px(DETAIL_ICON_PX),
+                        height: Val::Px(DETAIL_ICON_PX),
+                        margin: UiRect::top(Val::Px(8.0)),
+                        flex_shrink: 0.0,
+                        display: Display::None,
                         ..default()
                     },
-                ))
-                .with_children(|title| {
-                    title.spawn((
-                        ItemText(ItemRole::DetailName),
-                        Text::new(""),
-                        text_font(DETAIL_FONT_PX),
-                        LineHeight::Px(DETAIL_LINE_PX),
-                        TextLayout::no_wrap(),
-                        TextColor(theme::TITLE),
-                    ));
-                });
-                for i in 0..DETAIL_ROWS {
+                    ImageNode::new(placeholder),
+                ));
+                h.spawn(Node {
+                    flex_direction: FlexDirection::Column,
+                    flex_grow: 1.0,
+                    flex_basis: Val::Px(0.0),
+                    min_width: Val::Px(0.0),
+                    ..default()
+                })
+                .with_children(|c| {
                     c.spawn((
-                        ItemText(ItemRole::DetailRow(i)),
-                        Text::new(""),
-                        text_font(DETAIL_FONT_PX),
-                        LineHeight::Px(DETAIL_LINE_PX),
-                        TextColor(theme::TEXT),
+                        ItemDetailTitleClip,
                         Node {
                             width: Val::Percent(100.0),
+                            max_width: Val::Percent(100.0),
                             min_width: Val::Px(0.0),
-                            display: Display::None,
+                            height: Val::Px(DETAIL_LINE_PX),
+                            overflow: Overflow::clip(),
                             ..default()
                         },
-                    ));
-                }
+                    ))
+                    .with_children(|title| {
+                        title.spawn((
+                            ItemText(ItemRole::DetailName),
+                            Text::new(""),
+                            text_font(DETAIL_FONT_PX),
+                            LineHeight::Px(DETAIL_LINE_PX),
+                            TextLayout::no_wrap(),
+                            TextColor(theme::TITLE),
+                        ));
+                    });
+                    for i in 0..DETAIL_ROWS {
+                        c.spawn((
+                            ItemText(ItemRole::DetailRow(i)),
+                            Text::new(""),
+                            text_font(DETAIL_FONT_PX),
+                            LineHeight::Px(DETAIL_LINE_PX),
+                            TextColor(theme::TEXT),
+                            Node {
+                                width: Val::Percent(100.0),
+                                min_width: Val::Px(0.0),
+                                display: Display::None,
+                                ..default()
+                            },
+                        ));
+                    }
+                });
             });
         });
-    });
 }
 
 fn spawn_bag_tabs(col: &mut ChildSpawnerCommands) {
@@ -752,6 +759,8 @@ pub fn option_label(id: SortOptionId) -> &'static str {
 pub(crate) fn update_item_screen_layout(
     mode: Res<InputMode>,
     mut focus: ResMut<ItemMenuFocus>,
+    state: Option<Res<SceneState>>,
+    active_bag: Option<Res<ItemScreenContainer>>,
     mut root_q: Query<&mut Node, (With<ItemWindowRoot>, Without<ItemOptionsRoot>)>,
     mut options_q: Query<
         &mut Node,
@@ -781,7 +790,10 @@ pub(crate) fn update_item_screen_layout(
     let options_visible = matches!(
         screen_mode,
         Some(ItemScreenMode::Inventory | ItemScreenMode::Treasure)
-    ) && !submenu_open(&mode);
+    ) && !submenu_open(&mode)
+        && !state
+            .zip(active_bag)
+            .is_some_and(|(state, bag)| unleased_locker_pane(&state.snapshot, bag.0));
     if let Ok(mut node) = options_q.single_mut() {
         set_display(&mut node, options_visible);
     }
@@ -835,8 +847,7 @@ pub(crate) fn update_item_screen(
 
     // Leaving the Mog House (or losing a bag) snaps the view back to the
     // inventory rather than showing a pane the window no longer offers.
-    if !items_window_shows(snap, active_bag.0) && !locker_opened_without_lease(snap, active_bag.0)
-    {
+    if !items_window_shows(snap, active_bag.0) && !locker_opened_without_lease(snap, active_bag.0) {
         active_bag.0 = ffxi_proto::map::container::LOC_INVENTORY;
     }
 
@@ -1124,7 +1135,9 @@ fn role_value(
             Some(line) => plain(line.clone(), theme::TEXT),
             None => hidden(),
         },
-        ItemRole::OptionsTitle if treasure => plain(TREASURE_OPTIONS_TITLE.to_string(), theme::TITLE),
+        ItemRole::OptionsTitle if treasure => {
+            plain(TREASURE_OPTIONS_TITLE.to_string(), theme::TITLE)
+        }
         ItemRole::OptionsSortLabel if treasure => plain(sort_label.to_string(), theme::MUTED),
         ItemRole::OptionsRow(0) if treasure => plain(TREASURE_DONE.to_string(), theme::TEXT),
         ItemRole::OptionsRow(_) | ItemRole::ConfirmTitle | ItemRole::ConfirmRow(_) if treasure => {
@@ -1276,7 +1289,8 @@ pub(crate) fn update_bag_tabs(
     // is a flat cross-container list with no bags to flip.
     let inventory = item_screen_mode(&mode) == Some(ItemScreenMode::Inventory);
     let bags = items_window_bags(&state.snapshot);
-    let strip_visible = inventory && bags.len() > 1;
+    let strip_visible =
+        inventory && bags.len() > 1 && !unleased_locker_pane(&state.snapshot, active_bag.0);
     if let Ok(mut node) = strip_q.single_mut() {
         set_display(&mut node, strip_visible);
     }

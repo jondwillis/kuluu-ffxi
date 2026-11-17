@@ -848,6 +848,13 @@ pub fn update_menu_help_bar(
                             {
                                 // The reference titles this submode Wide Scan.
                                 title.to_string()
+                            } else if l.kind == MenuKind::Items
+                                && crate::hud::item_screen::unleased_locker_pane(
+                                    &scene.snapshot,
+                                    active_bag.0,
+                                )
+                            {
+                                "Locker".to_string()
                             } else {
                                 help_bar_title(l.kind).to_string()
                             },
@@ -1872,6 +1879,32 @@ mod tests {
         assert_eq!(bag_counter(MenuKind::Items, &snap, locker), Some((0, 30)));
         snap.myroom = None;
         assert_eq!(bag_counter(MenuKind::Items, &snap, locker), None);
+    }
+
+    #[test]
+    fn unleased_locker_pane_stands_alone() {
+        let locker = ffxi_proto::map::container::LOC_MOGLOCKER;
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            myroom: Some(kuluu_snapshot::MyRoom {
+                model: 1,
+                sub_map: 0,
+            }),
+            storage_access: Some(kuluu_snapshot::StorageAccessFacts {
+                legacy_display_capacities: vec![0; 18],
+                satchel_selectable: true,
+                locker_access: false,
+            }),
+            ..default()
+        };
+        assert!(crate::hud::item_screen::unleased_locker_pane(&snap, locker));
+        assert!(!crate::hud::item_screen::unleased_locker_pane(
+            &snap,
+            ffxi_proto::map::container::LOC_INVENTORY
+        ));
+        snap.myroom = None;
+        assert!(!crate::hud::item_screen::unleased_locker_pane(
+            &snap, locker
+        ));
     }
 
     #[test]
