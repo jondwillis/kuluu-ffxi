@@ -2614,6 +2614,7 @@ fn apply_event_dedupes_identical_self_position() {
 #[allow(clippy::unneeded_struct_pattern)]
 fn _agentcommand_is_additive_only(x: &AgentCommand) {
     match x {
+        AgentCommand::SetCursorTarget { .. } => (),
         AgentCommand::Move { .. } => (),
         AgentCommand::PartyInvite { .. } => (),
         AgentCommand::PartyRespond { .. } => (),

@@ -875,8 +875,11 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         .init_resource::<kuluu_render::hud_hide::HudHideStash>()
         .add_systems(
             PostUpdate,
-            kuluu_render::hud_hide::apply_hud_hidden
-                .before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate)
+            (
+                kuluu_render::hud_hide::apply_hud_hidden
+                    .before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate),
+                input::publish_cursor_target_system,
+            )
                 .run_if(in_state(AppPhase::InGame)),
         );
 

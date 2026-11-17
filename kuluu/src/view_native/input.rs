@@ -936,6 +936,42 @@ fn toggle_heal(rest_stance: &mut kuluu_render::combat_stance::RestStance, cmd_tx
     rest_stance.kind = next_kind;
 }
 
+pub fn publish_cursor_target_system(
+    target: Res<Target>,
+    state: Res<SceneState>,
+    cmd_tx: Res<CommandTx>,
+    mut last_sent: Local<Option<(u16, u16)>>,
+) {
+    if cmd_tx.is_changed() {
+        *last_sent = None;
+    }
+    let Some(zone_id) = state.snapshot.zone_id else {
+        *last_sent = None;
+        return;
+    };
+    let target_index = target
+        .id
+        .and_then(|id| {
+            state
+                .snapshot
+                .entities
+                .iter()
+                .find(|entity| entity.id == id && entity.is_targetable())
+        })
+        .map_or(0, |entity| entity.act_index);
+    if *last_sent != Some((zone_id, target_index))
+        && cmd_tx
+            .0
+            .try_send(AgentCommand::SetCursorTarget {
+                zone_id,
+                target_index,
+            })
+            .is_ok()
+    {
+        *last_sent = Some((zone_id, target_index));
+    }
+}
+
 pub fn dispatch_target_change_system(
     target: Res<Target>,
     state: Res<SceneState>,
@@ -4327,6 +4363,45 @@ mod tests {
         assert_eq!(
             app.world().resource::<ChaseCamera>().pitch,
             ChaseCamera::PITCH_MAX
+        );
+    }
+
+    #[test]
+    fn cursor_target_publishes_selection_and_clear_without_a_combat_action() {
+        let (mut app, mut rx) = target_dispatch_app();
+        app.add_systems(PostUpdate, publish_cursor_target_system);
+        let mut state = app.world_mut().resource_mut::<SceneState>();
+        state.snapshot.zone_id = Some(230);
+        state.snapshot.entities[0].act_index = 142;
+        state.snapshot.self_server_status = 0;
+
+        app.update();
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            AgentCommand::SetCursorTarget {
+                zone_id: 230,
+                target_index: 0,
+            }
+        );
+        app.world_mut().resource_mut::<Target>().id = Some(11);
+        app.update();
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            AgentCommand::SetCursorTarget {
+                zone_id: 230,
+                target_index: 142,
+            }
+        );
+        app.update();
+        assert!(rx.try_recv().is_err());
+        app.world_mut().resource_mut::<Target>().id = None;
+        app.update();
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            AgentCommand::SetCursorTarget {
+                zone_id: 230,
+                target_index: 0,
+            }
         );
     }
 

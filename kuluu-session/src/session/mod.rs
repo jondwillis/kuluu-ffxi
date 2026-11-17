@@ -3440,12 +3440,7 @@ async fn keepalive_loop(
     let mut last_emitted_pos: Vec3 = self_pos.pos;
     let mut last_emitted_heading: u8 = self_pos.heading;
 
-    // The targid we broadcast as our head-look (0x015 facetarget) so other clients
-    // turn our head. The session only sees the player's selection via target-bearing
-    // commands (Action/CheckTarget/UseItem), so track the last one; it stays sticky
-    // until the next, and self-heals when the target despawns (renderers can't
-    // resolve a stale targid).
-    let mut self_face_target: u16 = 0;
+    let mut cursor_target_index = 0;
 
     let mut rubber_band_target: Option<Vec3> = None;
     let mut last_rubber_band_step: std::time::Instant = std::time::Instant::now();
@@ -3496,6 +3491,11 @@ async fn keepalive_loop(
                             && crate::state::apply_ground_height_correction(&mut self_pos, x, y, z)
                         {
                             let _ = event_tx.send(AgentEvent::PositionChanged { pos: self_pos });
+                        }
+                    }
+                    Some(AgentCommand::SetCursorTarget { zone_id, target_index }) => {
+                        if zone_id == current_zone_id {
+                            cursor_target_index = face_target_for(target_index, self_act_index);
                         }
                     }
                     Some(AgentCommand::Move { x, y, z, heading }) => {
@@ -4015,7 +4015,6 @@ async fn keepalive_loop(
                                 continue;
                             }
                         };
-                        self_face_target = face_target_for(target_index, self_act_index);
                         sub_seq = sub_seq.wrapping_add(1);
                         if let Err(e) = map
                             .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
@@ -4081,7 +4080,6 @@ async fn keepalive_loop(
                             continue;
                         }
                         let target_index = target_index.unwrap_or(0);
-                        self_face_target = face_target_for(target_index, self_act_index);
                         let payload = build_subpacket_motion(
                             sub_seq,
                             target_id.unwrap_or(0),
@@ -4339,7 +4337,6 @@ async fn keepalive_loop(
                         if kind == crate::state::CheckKind::Check {
                             let _ = event_tx.send(AgentEvent::CheckCleared);
                         }
-                        self_face_target = face_target_for(target_index, self_act_index);
                         let payload = build_subpacket_equip_inspect(
                             sub_seq,
                             target_id,
@@ -5193,7 +5190,6 @@ async fn keepalive_loop(
                         target_id,
                         target_index,
                     }) => {
-                        self_face_target = face_target_for(target_index, self_act_index);
                         let payload = build_subpacket_item_use(
                             sub_seq,
                             target_id,
@@ -5772,7 +5768,7 @@ async fn keepalive_loop(
                         self_pos.pos.y,
                         self_pos.pos.z,
                         self_pos.heading,
-                        self_face_target,
+                        cursor_target_index,
                     ) {
                         payload.extend(pos);
                         sub_seq = sub_seq.wrapping_add(1);
@@ -6258,6 +6254,11 @@ async fn keepalive_loop(
                                 }
                             }
 
+                            if sub.opcode == ffxi_proto::map::s2c::LOGIN
+                                && decode::ServerLogin::decode(sub.data).is_ok()
+                            {
+                                cursor_target_index = 0;
+                            }
                             let prev_self_pos = self_pos.pos;
                             handle_sub_packet(
                                 &sub,
@@ -9165,8 +9166,7 @@ async fn send_myroom_job(
     }
 }
 
-// Head-look targid we broadcast: a target-bearing command aimed at ourselves (or
-// no target) reads as "looking at nothing", which retail encodes as facetarget 0.
+// Encode a self-targeted cursor as no head-look target.
 fn face_target_for(target_index: u16, self_act_index: Option<u16>) -> u16 {
     if target_index == 0 || Some(target_index) == self_act_index {
         0

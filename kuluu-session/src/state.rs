@@ -4536,6 +4536,11 @@ fn apply_trade_result(trade: &mut kuluu_snapshot::PlayerTrade, id: u32, act_inde
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "cmd", rename_all = "snake_case")]
 pub enum AgentCommand {
+    SetCursorTarget {
+        zone_id: u16,
+        target_index: u16,
+    },
+
     Move {
         x: f32,
         y: f32,
