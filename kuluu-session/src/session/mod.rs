@@ -3666,15 +3666,8 @@ async fn keepalive_loop(
                                         .send(AgentEvent::EventDialog { dialog: frame });
                                 }
                                 crate::local_menu::Advance::Stub { notice, frame } => {
-                                    let _ = event_tx.send(AgentEvent::ChatLine {
-                                        line: ChatLine {
-                                            spans: Vec::new(),
-                                            channel: ChatChannel::System,
-                                            sender: "<client>".into(),
-                                            text: format!("[mog] {notice}"),
-                                            server_ts: 0,
-                                        },
-                                    });
+                                    // The reference prints nothing for these rows.
+                                    tracing::debug!(%notice, "mog menu stub row");
                                     let _ = event_tx
                                         .send(AgentEvent::EventDialog { dialog: frame });
                                 }
@@ -3709,17 +3702,8 @@ async fn keepalive_loop(
                                 // viewer opens its Items window from the same choice.
                                 crate::local_menu::Advance::OpenStorage { container } => {
                                     let _ = event_tx.send(AgentEvent::EventEnded);
-                                    let name = ffxi_proto::map::container::name(container)
-                                        .unwrap_or("storage");
-                                    let _ = event_tx.send(AgentEvent::ChatLine {
-                                        line: ChatLine {
-                                            spans: Vec::new(),
-                                            channel: ChatChannel::System,
-                                            sender: "<client>".into(),
-                                            text: format!("[mog] Browsing {name}."),
-                                            server_ts: 0,
-                                        },
-                                    });
+                                    // The reference prints no line when a bag opens.
+                                    tracing::debug!(container, "mog storage bag opened");
                                 }
                                 crate::local_menu::Advance::DeliveryOpen { box_no } => {
                                     // The dedicated screen (gated on the snapshot's

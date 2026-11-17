@@ -191,6 +191,11 @@ pub fn unleased_locker_pane(snap: &kuluu_snapshot::SceneSnapshot, id: u8) -> boo
     locker_opened_without_lease(snap, id) && snap.container(id).is_none_or(|c| c.capacity == 0)
 }
 
+/// The refused Locker pane draws no list text, not even a placeholder row.
+fn refused_locker_lists_nothing(snap: &kuluu_snapshot::SceneSnapshot, id: u8, rows: usize) -> bool {
+    rows == 0 && locker_opened_without_lease(snap, id)
+}
+
 /// The Items window panes in display order (see [`items_window_shows`]).
 pub fn items_window_bags(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<u8> {
     BAG_DISPLAY_ORDER
@@ -972,7 +977,9 @@ pub(crate) fn update_item_screen(
             &lotted,
             screen_mode,
         );
-        set_display(&mut node, value.visible);
+        // The reference lists nothing, not even a placeholder, in the refused Locker pane.
+        let refused_empty = refused_locker_lists_nothing(snap, active_bag.0, total);
+        set_display(&mut node, value.visible && !refused_empty);
         if value.visible && **text != value.text {
             **text = value.text;
         }
@@ -1435,6 +1442,32 @@ fn reset_list_cursor(mode: &mut InputMode) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_refused_locker_lists_no_placeholder_row() {
+        let locker = ffxi_proto::map::container::LOC_MOGLOCKER;
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            myroom: Some(kuluu_snapshot::MyRoom {
+                model: 1,
+                sub_map: 0,
+            }),
+            storage_access: Some(kuluu_snapshot::StorageAccessFacts {
+                legacy_display_capacities: vec![30; 18],
+                satchel_selectable: true,
+                locker_access: false,
+            }),
+            ..Default::default()
+        };
+        assert!(refused_locker_lists_nothing(&snap, locker, 0));
+        assert!(!refused_locker_lists_nothing(&snap, locker, 1));
+        assert!(!refused_locker_lists_nothing(
+            &snap,
+            ffxi_proto::map::container::LOC_INVENTORY,
+            0
+        ));
+        snap.myroom = None;
+        assert!(!refused_locker_lists_nothing(&snap, locker, 0));
+    }
+
     use super::*;
 
     #[test]
