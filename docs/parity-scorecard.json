@@ -13842,10 +13842,11 @@
   {
    "family": "movement",
    "scenario": "Walk through an idle monster",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-qsxo",
-   "reason": "Monsters drift after !mobhere and ignore setSpeed(0), so no trial placed one exactly on the walking line; needs a stationary monster fixture (see Bead comment).",
-   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mm-c4.json)"
+   "reason": "Idle monster fixture found (!mobhere, SLEEP_I plus BIND, NO_MOVE). Reference stops 0.75 yd short of the hare centre and holds for 5 more steps. Kuluu has one short step then walks through (two runs).",
+   "evidence": "artifacts/parity-survey-e366/g1/notes.md, walk-idle5.json, walk-idle3.json, nwalk-idle1.json, nwalk-idle2.json; reference pin 4cb22de game 30261102_0 baseline; Kuluu target/survey-61fc/kuluu-1642",
+   "reason_class": "needs-fix"
   },
   {
    "family": "movement",
@@ -13858,11 +13859,12 @@
   {
    "family": "combat",
    "scenario": "Attack swing: torso and leg motion during the strike",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-qt5o",
-   "evidence": "User report 2026-11-11 and 2026-11-16 (jw, live play; no capture retained); bursts artifacts/parity-survey-61fc/g2/ref1/sw-00..09.png and nat1/sw-00..09.png (not compared)",
-   "reason": "User sees strange torso motion during the strike in Kuluu. The 2026-11-15 pairing compared the idle stance and cadence only. Needs a frame comparison of one swing with the same weapon in both clients.",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-e366/g1/swing-sheet-ref1.png, swing-sheet-nat1.png (from artifacts/parity-survey-61fc/g2/ref1,nat1 sw-00..09); comment on kuluu-next-qt5o 2026-11-17",
+   "reason": "Frame comparison of the g2 swing bursts: reference shows arm and shoulder motion with the torso turning in a bent-knee stance across ten frames; Kuluu torso, legs and held item stay near-identical with no strike motion visible. Camera framing differs, so only motion is compared; the hit frame was not isolated.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "bazaar",
