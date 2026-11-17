@@ -226,22 +226,10 @@ pub fn parse(id: DatId, data: &[u8]) -> SkeletonAnimation {
 
         let rotation = read_sequences(data, &mut pos, 4, num_frames, MarkedZero::Constant);
         let translation = read_sequences(data, &mut pos, 3, num_frames, MarkedZero::Constant);
-        let scale = read_sequences(data, &mut pos, 3, num_frames, MarkedZero::Pool).map(
-            |(mut channels, markers)| {
-                // Retain the native constant-zero scale fallback until installed admission and composition are qualified.
-                // Removing it previously collapsed Hume joint 89 and its descendants during locomotion.
-                // Original zero-scale sampling differs; see kuluu-next-djvk for the remaining runtime comparison.
-                // Animated scales retain their authored values.
-                for channel in &mut channels {
-                    if let Sequence::Const(value) = channel {
-                        if *value == 0.0 {
-                            *value = 1.0;
-                        }
-                    }
-                }
-                (channels, markers)
-            },
-        );
+        // Constant zero scale is authored data, not an absent channel. Installed Hume idle and run clips use it
+        // to collapse the stowed ranged-weapon branch (docs/ranged-weapon-scale-observations.json).
+        // Root-joint scale stays a consumer policy.
+        let scale = read_sequences(data, &mut pos, 3, num_frames, MarkedZero::Pool);
 
         let (Some((rotation, rmarkers)), Some((translation, tmarkers)), Some((scale, smarkers))) =
             (rotation, translation, scale)
@@ -454,19 +442,14 @@ mod tests {
         b
     }
 
-    /// A scale channel that is constant-only and zero is an unwritten channel: the shipped Hume skeleton's
-    /// joint 89 is keyed that way by `idl1`/`wlk1`/`mvl1`/`mvr1`, and applying the literal zeros collapsed that
-    /// bone's basis to nothing (upper body vanishing whenever a locomotion clip owned it). Other clips carry
-    /// constant (1,1,1), so this is about reading "unused" correctly, not about missing data.
     #[test]
-    fn zero_scale_constants_read_as_identity() {
+    fn zero_scale_constants_preserve_authored_suppression() {
         let anim = parse(
             DatId::from_str("wlk1"),
             &anim_scale_case([0, 0, 0], [0.0, 0.0, 0.0], None),
         );
         let set = anim.key_frame_sets.get(&7).unwrap();
-        assert_eq!(set[0].scale, [1.0, 1.0, 1.0]);
-        // Scoped to scale: an authored zero translation constant is real data and stays zero.
+        assert_eq!(set[0].scale, [0.0, 0.0, 0.0]);
         assert_eq!(set[0].translation, [0.0, 5.0, 7.0]);
 
         let ones = parse(
@@ -479,8 +462,6 @@ mod tests {
         );
     }
 
-    /// Only constant-only channels get that treatment: a key array is authored motion, whatever it contains
-    /// (shipped clips animate scale from -0.033 to 1.31).
     #[test]
     fn animated_scale_channels_keep_their_values() {
         let pool_index = ((POOL_START + 4 + 32 + 24 + 24 - POOL_START) / 4) as i32;
@@ -490,8 +471,8 @@ mod tests {
         );
         let set = anim.key_frame_sets.get(&7).unwrap();
         assert_eq!((set[0].scale[0], set[1].scale[0]), (-0.5, 2.0));
-        assert_eq!(set[0].scale[1], 1.0);
-        assert_eq!(set[1].scale[2], 1.0);
+        assert_eq!(set[0].scale[1], 0.0);
+        assert_eq!(set[1].scale[2], 0.0);
     }
 
     #[test]

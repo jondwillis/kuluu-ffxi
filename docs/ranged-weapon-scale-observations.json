@@ -1,0 +1,369 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.22.4",
+    "kuluu-next-djvk"
+  ],
+  "scope": "Installed Hume male ranged-branch scale through original admission, locomotion sampling, and ordinary actor matrix dispatch.",
+  "status": "Original binary contract recorded. Paired Kuluu rendering and broader regression acceptance remain open.",
+  "identity": {
+    "game": "30261102_0",
+    "original_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "text_sha256": "eac3ab436626b7f3930649e21e9f3b5495dbd971d839690872532e16717db993",
+    "metadata_sha256": "598cfe47128e177bf5bf1a041bcf6ed73b7e319ed413ef4ceae451627e779c28",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2"
+  },
+  "offline_method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/ranged-dd85/installed-motion-oracle.py",
+    "adapter": "artifacts/ranged-dd85/installed-motion-oracle.py",
+    "adapter_sha256": "fbd94a0b7a0636168fa5389e4746f37a43a15462d4333f4486a7bc748df87da8",
+    "report": "artifacts/ranged-dd85/installed-motion-original-report.json",
+    "report_sha256": "b9070d517535e026dda7c620518f7640ea1a6679468eb745a4060a7f27c0a871",
+    "interpreter_sha256": "80942e9e9d857fd2a1c18e23967d291d9b872944ffe2b581576058a6234ae503",
+    "original_text_check": "The adapter decompresses the installed DLL and compares its text with the identified unpacked executable.",
+    "exclusions": "Executed regions exclude declared patches, hooks, and wraps.",
+    "historical_helpers": "Checked historical fixture helpers supply initialized contexts and an interpreter. The executed instructions come from the November binary.",
+    "providers": [
+      "Resource lookup and readiness return controlled successful outcomes.",
+      "Already decoded authored mesh membership supplies resource admission lists. Resource relocation itself does not execute.",
+      "Motion roles and initial clocks are controlled inputs.",
+      "Host integer conversion and finite arithmetic support instruction interpretation."
+    ],
+    "executed_stages": [
+      "Original admission owner resolves installed resource membership and ancestor closure.",
+      "Original actor caller prepares admission and samples installed clips.",
+      "Original consumption combines bind transforms and normalizes rotations.",
+      "Original ordinary actor dispatcher composes orientation and translation, then applies cumulative scale."
+    ],
+    "disabled_branches": [
+      "Look-at",
+      "Attachment overrides"
+    ],
+    "matrix_tolerance_absolute": 5e-05,
+    "graphics": "Offline execution uses no renderer, account, server, or graphics profile."
+  },
+  "fixtures": {
+    "rig": "Installed Hume male skeleton with default face and body equipment resources.",
+    "body_resource_files": [
+      7080,
+      7112,
+      7368,
+      7624,
+      7880,
+      8136,
+      8392
+    ],
+    "skeleton_resource_file": 7072,
+    "motion_resource_files": [
+      7072,
+      7073,
+      7075
+    ],
+    "asset_identities": {
+      "7080": {
+        "path": "build/game-installs/30261102_0/ROM/27/87.DAT",
+        "sha256": "188fd6fe4a8d67f93b35fdde9c0608e0b71a342539435fe430e472d0d68f5381"
+      },
+      "7112": {
+        "path": "build/game-installs/30261102_0/ROM/27/103.DAT",
+        "sha256": "afd7d5ed7b4389bd9005e454e74939b1fc0ee621413054cfb49cf06c762d4090"
+      },
+      "7368": {
+        "path": "build/game-installs/30261102_0/ROM/28/7.DAT",
+        "sha256": "270f9c30585cee0bcec164c6320806c57fbac13f9291af24b7570473014e0e0c"
+      },
+      "7624": {
+        "path": "build/game-installs/30261102_0/ROM/28/52.DAT",
+        "sha256": "9b079da45d97c728c75b9dbbfbe722c2324806d17631364eaae7e6b7acb308ff"
+      },
+      "7880": {
+        "path": "build/game-installs/30261102_0/ROM/28/84.DAT",
+        "sha256": "4678e2a0f333d6b1c8142578ffca207d9c5eed8afebda0e34bda3e5c94802d7e"
+      },
+      "8136": {
+        "path": "build/game-installs/30261102_0/ROM/28/116.DAT",
+        "sha256": "cf811b916e29fc4fc73d958f7bf0b349646ddd09fe2165f2ff755f4243e06f2f"
+      },
+      "8392": {
+        "path": "build/game-installs/30261102_0/ROM/29/20.DAT",
+        "sha256": "2422e2963374aa272325418f275de987db799409de5f021ad67dc1e606bc106f"
+      },
+      "7072": {
+        "path": "build/game-installs/30261102_0/ROM/27/82.DAT",
+        "sha256": "876ac423db19a85fa2bbf8ca41f53bad09fb6a3c064f864572998cd33f91674f"
+      },
+      "7073": {
+        "path": "build/game-installs/30261102_0/ROM/27/83.DAT",
+        "sha256": "083cefed7d530928810ae83027f16d0fe2f32f2a92f2a3e1f1d749706fbd6edb"
+      },
+      "7075": {
+        "path": "build/game-installs/30261102_0/ROM/27/85.DAT",
+        "sha256": "3b2a34d19d06a2f3ee9890938052528ff679f8af3c7565365575e8c49ba1a8b2"
+      },
+      "9456": {
+        "path": "build/game-installs/30261102_0/ROM/31/99.DAT",
+        "sha256": "4585ba3ee148947b49f981d3bb009e9bce3ce9254bd16d8a03a8184a93368ebb"
+      },
+      "9559": {
+        "path": "build/game-installs/30261102_0/ROM/358/18.DAT",
+        "sha256": "7398690ce803922387b30a6c326c1e46165c9869f64b73c0f53c1953e439f98c"
+      },
+      "9443": {
+        "path": "build/game-installs/30261102_0/ROM/31/86.DAT",
+        "sha256": "76c4d68be6b9afa02127047e6a72994a77bb57f8689c2e3c1f165b225dbdfca0"
+      },
+      "9472": {
+        "path": "build/game-installs/30261102_0/ROM/31/115.DAT",
+        "sha256": "1cc9056c6e7b2afbe4cf53dd136c722fe9890868e1cf27f8b5f01d6092a7e80e"
+      }
+    },
+    "ranged_models": [
+      {
+        "fixture": "bow_fixture",
+        "look_model_id": 40,
+        "resource_file_id": 9456,
+        "sha256": "4585ba3ee148947b49f981d3bb009e9bce3ce9254bd16d8a03a8184a93368ebb",
+        "cib_standard_joint": "Unset",
+        "authored_binding": "The mesh uses the ranged skeleton branch. Bow and crossbow also use its descendants."
+      },
+      {
+        "fixture": "gun_fixture",
+        "look_model_id": 143,
+        "resource_file_id": 9559,
+        "sha256": "7398690ce803922387b30a6c326c1e46165c9869f64b73c0f53c1953e439f98c",
+        "cib_standard_joint": "Unset",
+        "authored_binding": "The mesh uses the ranged skeleton branch. Bow and crossbow also use its descendants."
+      },
+      {
+        "fixture": "chakram_fixture",
+        "look_model_id": 27,
+        "resource_file_id": 9443,
+        "sha256": "76c4d68be6b9afa02127047e6a72994a77bb57f8689c2e3c1f165b225dbdfca0",
+        "cib_standard_joint": "Unset",
+        "authored_binding": "The mesh uses the ranged skeleton branch. Bow and crossbow also use its descendants."
+      },
+      {
+        "fixture": "crossbow_candidate",
+        "look_model_id": 56,
+        "resource_file_id": 9472,
+        "sha256": "1cc9056c6e7b2afbe4cf53dd136c722fe9890868e1cf27f8b5f01d6092a7e80e",
+        "cib_standard_joint": "Unset",
+        "authored_binding": "The mesh uses the ranged skeleton branch. Bow and crossbow also use its descendants."
+      }
+    ],
+    "label_provenance": "Item labels originate from trial setup and server data. Those labels do not establish original client behavior."
+  },
+  "coverage": {
+    "total_cases": 35,
+    "idle_and_run_cases": 8,
+    "ranged_family_controls": 3,
+    "idle_layers": [
+      "idl0",
+      "idl1",
+      "idl2"
+    ],
+    "run_layers": [
+      "run0",
+      "run1",
+      "run2"
+    ],
+    "control_families": [
+      "sh0",
+      "sh1",
+      "sh2"
+    ],
+    "control_admission": "All rig bones are initialized as admitted for ranged-family controls.",
+    "live_weapon_to_family_selection": "Unqualified",
+    "locomotion_equipment_cases": 32,
+    "walk_and_strafe_cases": 24,
+    "walk_and_strafe_clocks": [
+      0,
+      0.25
+    ],
+    "walk_layers": [
+      "wlk0",
+      "wlk1",
+      "wlk2"
+    ],
+    "left_strafe_layers": [
+      "mvl0",
+      "mvl1",
+      "mvl2"
+    ],
+    "right_strafe_layers": [
+      "mvr0",
+      "mvr1",
+      "mvr2"
+    ],
+    "live_engaged_strafe_selection": "Unqualified. Installed strafe families are supplied directly to initialized motion roles.",
+    "initial_idle_run_clock": 0
+  },
+  "observations": [
+    {
+      "name": "authored_admission",
+      "contract": "Each tested ranged resource admits its authored ranged skeleton branch through the original membership owner."
+    },
+    {
+      "name": "unset_attachment_selector",
+      "contract": "All four models leave their CIB standard-joint selector unset despite their authored skinning targets.",
+      "consequence": "An unset optional CIB selector cannot serve as a universal ranged visibility gate."
+    },
+    {
+      "name": "idle_and_run_scale",
+      "contract": "Installed idle and run layers sample zero scale for the admitted ranged branch. Original sampling preserves that zero."
+    },
+    {
+      "name": "final_actor_matrices",
+      "contract": "The ordinary original actor dispatcher produces a collapsed ranged basis from those installed idle and run samples."
+    },
+    {
+      "name": "identity_substitution_control",
+      "contract": "Replacing sampled zero scale with identity changes only the ranged branch and its descendants in all eight equipment scenarios."
+    },
+    {
+      "name": "body_regression_control",
+      "contract": "Every other tested torso, arm, hand, and body matrix remains unchanged within the declared tolerance.",
+      "limit": "This result covers the specified Hume default-equipment fixture and initialized clocks. Other rigs and armor remain unqualified."
+    },
+    {
+      "name": "walk_and_strafe_scale",
+      "contract": "Installed walk and left/right strafe families preserve ranged zero scale at zero and one-quarter clocks for all four equipment resources.",
+      "coverage": "Twenty-four added original-admission and final-matrix cases. Only the ranged branch changes under the identity-substitution control.",
+      "body_control": "All admitted body joints outside the ranged branch retain unit basis lengths within the declared tolerance.",
+      "consequence": "A regression check must permit authored ranged-branch collapse while checking that body joints retain their expected bases.",
+      "limit": "Initialized strafe clips do not qualify live engaged motion selection or transitions."
+    },
+    {
+      "name": "ranged_motion_tracks",
+      "contract": "Installed ranged families provide authored rotation, translation, and scale on the ranged branch.",
+      "control_results": {
+        "sh0": "Very small initial scale",
+        "sh1": "Unit initial scale",
+        "sh2": "Unit initial scale"
+      },
+      "limit": "These controls do not assign a family to a live weapon or establish a visibility interval."
+    },
+    {
+      "name": "placement_direction",
+      "contract": "Authored skeletal motion supplies placement in the covered ordinary branch. A separate guessed hand reparent is unsupported."
+    }
+  ],
+  "live_reference_evidence": {
+    "directory": "artifacts/ranged-dd85/ref2",
+    "identity_file": "artifacts/ranged-dd85/ref2/identity.json",
+    "reference_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_local_changes": "",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline",
+    "effective_settings_file": "artifacts/ranged-dd85/ref2/effective-settings.json",
+    "effective_settings_match": true,
+    "viewport": [
+      1280,
+      720
+    ],
+    "fps_divisor": 2,
+    "overrides": "Empty texture and DAT override directories. Effective enhancement settings match the generated baseline.",
+    "scenario": "Shot: COR99/WHM49 with Troll Gun and Bronze Bullet in West Ronfaure, targeting a Forest Hare. Initial gun-idle preceded job change (SCH99/WHM49).",
+    "ordered_inputs": [
+      "Equip the gun and ammunition.",
+      "Select the target.",
+      "Type /ra <t> through SDL text input, then press Enter."
+    ],
+    "inspected_frames": [
+      {
+        "path": "artifacts/ranged-dd85/ref2/gun-idle.png",
+        "sha256": "43ff823c44b76d49e4b9b1c54c23e18c04fa2c43b042d772b4c9ee417d7aa10e"
+      },
+      {
+        "path": "artifacts/ranged-dd85/ref2/gun-shot-start.png",
+        "sha256": "7a0ec6bd60251477785a0e396c43001b8e8ccbb1cef5411d472c0ca2fda1889c"
+      },
+      {
+        "path": "artifacts/ranged-dd85/ref2/gun-shot-03.png",
+        "sha256": "c702ead75279f1e780c0a7abdb60e28e1ad7d249170bbeff3da594632b3c6c96"
+      },
+      {
+        "path": "artifacts/ranged-dd85/ref2/gun-shot-07.png",
+        "sha256": "75b0336245587e384fed1a2a856f6d48d6300afd4eb64f0fd4666546d82d8068"
+      },
+      {
+        "path": "artifacts/ranged-dd85/ref2/gun-shot-11.png",
+        "sha256": "b7ee902d69e01ad04e065d3738eb31813f496d142b701b62110ed4ebfbf6be50"
+      }
+    ],
+    "observations": [
+      "The gun is absent from the inspected idle frame.",
+      "The shot-start frame shows the gun held near the hand, with its barrel angled downward.",
+      "Later inspected burst frames show a raised aiming stance.",
+      "The retained trial summary reports a successful hit, defeat text, and one consumed bullet."
+    ],
+    "summary_file": "artifacts/ranged-dd85/ref2/gun-shot-summary.json",
+    "summary_sha256": "128cee23919a2de4df199bb61ed0e58e5d2f9e30aac0b711c5d0168cfccc8e61",
+    "limits": [
+      "Burst frames do not measure exact appearance or disappearance boundaries.",
+      "The retained pre-shot status sample is not temporally joined to the cleared shot packet window.",
+      "The aiming pose does not identify a specific skeleton attachment mechanism.",
+      "This observation does not establish other-player rendering or every ranged weapon class."
+    ]
+  },
+  "reason_classes": [
+    {
+      "difference": "Identity substitution exposes the idle or running ranged branch at the feet.",
+      "reason_class": "needs-fix",
+      "scope": "The tested installed Hume fixture has a zero-scale original baseline."
+    },
+    {
+      "difference": "Live attachment branches, throwing idle display, and other rigs lack complete comparisons.",
+      "reason_class": "undecided"
+    }
+  ],
+  "implementation_direction": {
+    "owner": "Existing ffxi-dat motion decoding and ffxi-actor pose consumption, integrated by the existing actor presentation owner.",
+    "baseline": "Preserve authored nonroot scale while retaining the separately qualified root-scale policy.",
+    "slot_provenance": "Not required for this scale correction. Future slot-specific policy needs its own qualified provenance contract.",
+    "composition": "Keep one scale and pose owner. Do not add a competing ranged attachment transform.",
+    "enhancements": "No enhancement is proposed."
+  },
+  "acceptance_remaining": [
+    "Compare rendered Kuluu and reference idle and run for the same equipment and rig.",
+    "Compare rendered walk and engaged strafe after confirming the live motion family and actor prerequisites.",
+    "Compare start, release, interruption, completion, and weapon placement during the ranged action.",
+    "Verify self and other actors, model replacement, zone changes, disconnect, and despawn.",
+    "Additional armor, other rigs, and rejected-channel fidelity remain unverified under djvk; this record does not close those scenarios.",
+    "Qualify live motion selection, clock production, and attachment branches independently."
+  ],
+  "limits": [
+    "Controlled resource lookup/readiness and role/clock producers. Mesh resource relocation is represented by already decoded authored admission lists.",
+    "Python finite arithmetic approximates original x87, with matrix tolerance 5e-5. Only ordinary actor dispatch; look-at/attachment branches disabled.",
+    "No GPU skinning or paired Kuluu rendering executes in the offline adapter.",
+    "Finite interpreted arithmetic does not establish bit-exact x87 behavior.",
+    "The historical disappearing-upper-body concern is not reproduced by these bounded installed-motion cases.",
+    "The initial report samples clock zero. The expansion also samples one-quarter clocks for walk and left/right strafe."
+  ],
+  "related_specifications": [
+    "docs/skeletal-overlay-policy-observations.json",
+    "docs/skeletal-pose-consumption-observations.json",
+    "docs/skeletal-actor-matrix-dispatch-observations.json"
+  ],
+  "cleanup": {
+    "production_edits_during_observation": false,
+    "owned_clients_started": false,
+    "shared_runtime_resources_used": false
+  },
+  "expanded_offline_method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/ranged-dd85/installed-motion-expanded-oracle.py",
+    "adapter": "artifacts/ranged-dd85/installed-motion-expanded-oracle.py",
+    "adapter_sha256": "1a9484d8c3ae7a10645accb397778e551591c3a6f3282f9d761358fdc9030c36",
+    "report": "artifacts/ranged-dd85/installed-motion-expanded-report.json",
+    "report_sha256": "4708ea3da2fe4130dc1c72aa3d4f8c8ef92a9230088b9dbf2b50d38df8beb2b9",
+    "identity": "Uses the same November original executable, installed assets, interpreter, providers, exclusions, and matrix tolerance.",
+    "body_basis_control": "Every admitted body joint outside the ranged branch retains unit basis lengths within the matrix tolerance.",
+    "observed_body_basis_length_range": [
+      0.9999988756499092,
+      1.0000002340101604
+    ],
+    "initial_clock_interpretation": "Motion node clocks are initialized to zero or one quarter. No live clock producer executes."
+  }
+}

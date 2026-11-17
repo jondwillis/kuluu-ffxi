@@ -9394,6 +9394,16 @@ mod pose_resolution_tests {
                     if actor.pose_scratch.writer(joint) != Some(slot) {
                         continue;
                     }
+                    if clips_pose[joint].determinant().abs() < f32::EPSILON {
+                        // A suppressed branch has no defined quaternion or invertible parent basis.
+                        assert!(shown[joint].is_finite() && clips_pose[joint].is_finite());
+                        assert!(
+                            shown[joint].abs_diff_eq(clips_pose[joint], 1e-4),
+                            "step {index}: suppressed joint {joint} differs from its sampled matrix"
+                        );
+                        checked += 1;
+                        continue;
+                    }
                     let (_, on, _) = local(shown, joint).to_scale_rotation_translation();
                     let (_, record, _) = local(&clips_pose, joint).to_scale_rotation_translation();
                     let off_deg = on.angle_between(record).to_degrees();
@@ -11321,19 +11331,9 @@ mod pose_resolution_tests {
         assert!(coordinator.animations[0].is_some() && coordinator.animations[1].is_some());
     }
 
-    /// Strafing engaged must not shrink the upper body. Two mechanisms, both measured on shipped Hume clips:
-    ///
-    /// * `hum_` joint 89 carries constant-only zero scale channels in the locomotion set (unwritten). Applying
-    ///   them literally took its world basis to exactly 0 — joints 90-93 below it with it — the frame `mvl1`/`mvr1`
-    ///   owned the bone; idle (`ind?`) does not key that bone, so only strafing collapsed. Parser rule pinned by
-    ///   `zero_scale_constants_read_as_identity`.
-    /// * A blend stores retail's raw weighted sum (FFXiMain.dll retail-2026-09 RVA 0x33220, no normalisation), and
-    ///   a short quaternion in the joint chain scales by |q|²: measured at 0.548 of settled size mid-fade,
-    ///   down-chain included. Boundary rule pinned by `a_short_blended_rotation_rotates_without_scaling`.
-    ///
-    /// Degeneracy is asserted, not a scale band — shipped motion animates scale (-0.033 to 1.31).
+    /// Body bones must remain nondegenerate while the stowed ranged branch can collapse.
     #[test]
-    fn strafing_while_engaged_never_collapses_a_bone() {
+    fn strafing_while_engaged_preserves_body_bones() {
         let Some(loaded) = load_hume_m() else { return };
         let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
         let step = 0.5_f32;
@@ -11384,8 +11384,7 @@ mod pose_resolution_tests {
                 None,
             );
 
-            // These are the clips that key `hum_` joint 89; without one of them on screen this script proves
-            // nothing about the collapse.
+            // Exercise both strafe families, including their transitions.
             if actor.coordinator.animations.iter().flatten().any(|a| {
                 a.current_animation.as_ref().is_some_and(|c| {
                     let id = c.animation.id.as_str();
@@ -11405,6 +11404,10 @@ mod pose_resolution_tests {
             }
 
             for joint in 0..scales.len() {
+                // The installed Hume ranged subtree intentionally collapses while stowed.
+                if (89..=93).contains(&joint) {
+                    continue;
+                }
                 let prior_best = best[joint];
                 if prior_best > 0.5 && scales[joint] < 1e-4 {
                     panic!(
@@ -11422,6 +11425,58 @@ mod pose_resolution_tests {
             saw_strafe_clip,
             "no mvl?/mvr? clip ever ran, so this script never exercised the bone that collapsed"
         );
+    }
+
+    #[test]
+    fn installed_idle_and_run_suppress_ranged_meshes_without_collapsing_the_body() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        if !root.profile().name().starts_with("retail-2026") {
+            return;
+        }
+        let dll = main_dll_for_root(root.root()).expect("qualified install has its model table");
+        for model in [40, 143, 27, 56] {
+            let ranged = crate::look_resolver::equipment_dat_id(&dll, 8, model, 1).unwrap();
+            let mut equipment = default_pc_equipment(&dll, 1);
+            equipment.push(ranged);
+            let loaded = load_pc(&root, 1, false, &equipment, None, None, None).unwrap();
+            assert!(loaded.skeleton.joints.len() > 93);
+            assert!(
+                loaded
+                    .skel_meshes
+                    .iter()
+                    .flat_map(|mesh| &mesh.meshes)
+                    .flat_map(|mesh| &mesh.vertices)
+                    .any(|v| {
+                        (v.joint0_weight > 0.0 && (89..=93).contains(&v.joint_index0))
+                            || (v.joint0_weight < 1.0 && (89..=93).contains(&v.joint_index1))
+                    }),
+                "model {model} has no ranged skinning influence"
+            );
+            for state in [PoseState::Idle, PoseState::Run] {
+                let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+                actor.inputs = inputs_for_pose(state, false);
+                for _ in 0..8 {
+                    advance_actor_pose_standalone(&mut actor, 0.25, None);
+                    let pose = actor.world_pose();
+                    assert_eq!(pose.len(), loaded.skeleton.joints.len());
+                    for (joint, matrix) in pose.iter().enumerate() {
+                        assert!(matrix.is_finite(), "model {model}, joint {joint}");
+                        let basis = matrix.x_axis.length()
+                            + matrix.y_axis.length()
+                            + matrix.z_axis.length();
+                        // Joints 89-93 are the Hume ranged branch; docs/ranged-weapon-scale-observations.json
+                        // records its original collapse in these clips.
+                        if (89..=93).contains(&joint) {
+                            assert!(basis < 1e-5, "model {model}, joint {joint}: {basis}");
+                        } else {
+                            assert!(basis > 1e-4, "body collapsed: model {model}, joint {joint}");
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// A weapon's Info standard-joint byte is only worth re-parenting if the mesh hangs off the joint it
