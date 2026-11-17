@@ -62,6 +62,8 @@ pub mod ffxi_actor_render;
 pub mod ffxi_particle_material;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ffxi_zone_material;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod fishing_rod;
 pub mod fishing_spot;
 pub mod gpu_assets;
 pub mod graphics;
@@ -226,6 +228,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         let group = group
             .add(local_mount_view_visibility::LocalMountViewVisibilityPlugin)
             .add(mount_departure::BaselineMountDeparturePlugin)
+            .add(fishing_rod::FishingActorPresentationPlugin)
             .add_group(zone_point_lights::ZoneLightingPlugins);
         group
     }

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.29.2"
+  ],
+  "scope": "Fishing rod model and fishing motions for the local character and for other characters.",
+  "status": "Data contract read from the identified install and DLL. Live Kuluu check recorded in Beads. Paired reference re-trial remains open.",
+  "identity": {
+    "game": "30261102_0",
+    "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2"
+  },
+  "reference_captures": {
+    "description": "Paired survey trials ref-sh22/nat-sh22 and ref-sh23/nat-sh23, 2026-11-13, baseline profile, Willow Fishing Rod and Little Worm, Selbina (248) and Carpenters' Landing (2).",
+    "paths": [
+      "artifacts/parity-survey-20261111/pairs/f10.png",
+      "artifacts/parity-survey-20261111/pairs/f11.png",
+      "artifacts/parity-survey-20261111/pairs/f12.png",
+      "artifacts/parity-survey-20261111/sheets/ff27_32.png",
+      "artifacts/parity-survey-20261111/sheets/fbite2.png"
+    ],
+    "observed": [
+      "The caster holds a rod in the right hand while waiting for a bite. The rod points up and forward.",
+      "During the fight the rod bends into an arc toward the line.",
+      "Another fishing character shows the same rod and poses.",
+      "No rod shows on the back or at the feet outside fishing."
+    ]
+  },
+  "data_contract": {
+    "ranged_slot_stub": {
+      "finding": "Ranged equipment models 0 through 11 for Hume male resolve to files 9416 through 9427 (ROM/31/80 for model 10). Each holds only an Rmp, a 160-byte wep2 vertex block, and an info chunk. Loading one yields no skinned mesh.",
+      "consequence": "The equipped rod draws nothing through the ranged equipment path."
+    },
+    "rod_table": {
+      "dll_marker": "0x8B998B99 at file offset 0x36998, the only occurrence",
+      "u16_per_look_race": [39307, 39307, 39339, 39371, 39403, 39435, 39435, 39467, 39499],
+      "rule": "rod file id = table[look race] + (ranged look word & 0x0FFF)",
+      "example": {
+        "item": "Willow Fishing Rod (item 17391), ranged model 10",
+        "look_race": 1,
+        "file_id": 39317,
+        "path": "ROM/90/68.DAT",
+        "sha256": "91ac55fb4e4141d68d06e26a2a5106004b90428946800fc451b6d04838ff7286"
+      }
+    },
+    "rod_model": "A rigged model with its own skeleton, a skinned mesh, fh?? clips, and routines fsh0 through fsh6 whose Motion stages name those clips.",
+    "angler_fishing_dat": {
+      "file_id": 38604,
+      "path": "ROM/90/15.DAT",
+      "sha256": "94bada31714f5af97890f7c2660caab71af6488c6568b2825d27c0561698bfa4",
+      "routines": {
+        "fsh0": "AnimationLock 2700; fh0? once (136), then fh1? x19",
+        "fsh1": "StopRoutine fsh0; AnimationLock 18000; fh8? once (10), then fh2? looping",
+        "fsh2": "StopRoutine fsh1; fh3? (168) then fh4? (124)",
+        "fsh3": "StopRoutine fsh1; fh5? (124) then fha? (124)",
+        "fsh4": "StopRoutine fsh1; fh6? (124) then fh4? (124)",
+        "fsh5": "StopRoutine fsh1; fh7? (136) then fh4? (62)",
+        "fsh6": "StopRoutine fsh1 and fsh0; fh9? (40) then fh4? (124)"
+      },
+      "ranged_branch": "Every fh?1 upper-body clip authors constant zero scale on joint 89. The fishing motions do not reveal the ranged equipment branch."
+    }
+  },
+  "phase_source": {
+    "server_byte": "The entity animation byte carries the fishing state: 56 start, 57 fish on the line, 58 caught, 59 rod break, 60 line break, 61 monster, 62 stop. Older values 50 and 38-43 map to the same phases.",
+    "byte_provenance": "Values come from the trial server's ANIMATIONTYPE table. They are server leads, observed to drive the paired trials; the client mapping is not independently traced in the binary.",
+    "local_character": "The local character reads its own status byte. Before the server confirms a cast, the local fishing machine supplies phase 0."
+  },
+  "kuluu_specification": {
+    "owner": "kuluu-render::fishing_rod::FishingActorPresentationPlugin, in the default viewer plugin group.",
+    "rules": [
+      "While a character presents a fishing phase, a rod actor stands at that character's transform and loads the rod file from the rod table.",
+      "On each phase change, the routine fsh<phase> is queued on the character and on the rod once both models exist, or after 30 routine frames for the character alone.",
+      "When the server byte leaves fishing, the looping routines fsh0 and fsh1 stop on the character. A result routine plays out, and the rod is removed when it ends.",
+      "The rod is removed at once when its character leaves the scene, which covers zone change and disconnect.",
+      "After a queued routine ends, the pose tier holds the routine's last Motion stage: looped for phases 0 and 1, held on its last frame for results."
+    ],
+    "omission": "Without the plugin no rod actor exists and no fishing routine is queued. The fishing HUD, fishing input, and the pose tier keep working."
+  },
+  "unresolved": [
+    "The original spawn and attachment mechanism is inferred from the rod data, whose clips move the rod from the actor origin into the hands. No binary trace of the spawn was made.",
+    "Minigame nudge routines fsh7 through fsh9 are not driven.",
+    "Rod removal timing after a result is not compared with the reference.",
+    "Only the Hume male Willow Fishing Rod was checked live."
+  ]
+}

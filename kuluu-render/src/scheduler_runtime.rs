@@ -522,6 +522,16 @@ impl ActiveSchedulers {
         self.routines.retain(|r| r.name != *name);
     }
 
+    /// Routine frames until the latest entry named `name` ends, or `None` when none runs.
+    pub fn remaining_frames_named(&self, name: &[u8; 4]) -> Option<f32> {
+        self.routines
+            .iter()
+            .filter(|r| r.name == *name)
+            .map(|r| r.end_frame() as f32 - r.elapsed * ROUTINE_FPS)
+            .reduce(f32::max)
+            .map(|frames| frames.max(0.0))
+    }
+
     /// 0x5E/0x6B stop action with no tag: clear the whole queue so the actor's pose
     /// falls back to its idle path (research/XiEvents/OpCodes/0x005E.md).
     pub fn stop_all(&mut self) {

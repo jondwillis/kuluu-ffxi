@@ -693,11 +693,16 @@ pub fn sync_entities_system(
         tracked.by_id.insert(id, bevy_e);
     }
 
+    // Rod actors have no wire entity; crate::fishing_rod owns their lifetime.
+    #[cfg(not(target_arch = "wasm32"))]
+    let synthetic = |id: u32| crate::fishing_rod::rod_angler(id).is_some();
+    #[cfg(target_arch = "wasm32")]
+    let synthetic = |_: u32| false;
     let stale: Vec<u32> = tracked
         .by_id
         .keys()
         .copied()
-        .filter(|id| !seen.contains(id))
+        .filter(|id| !seen.contains(id) && !synthetic(*id))
         .collect();
     for id in stale {
         if let Some(bevy_e) = tracked.by_id.remove(&id) {

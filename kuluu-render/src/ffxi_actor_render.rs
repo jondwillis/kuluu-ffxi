@@ -4006,14 +4006,10 @@ fn advance_actor_pose(
         .fishing_phase
         .and_then(actor_state::fishing_clip)
         .and_then(|fc| {
-            // A looping phase (cast/wait, fighting) is held for an indefinite
-            // time, so it settles on the routine's last Motion stage; a
-            // resolution phase plays its wind-up once and holds.
-            let motion = match if fc.looping {
-                routine_motion_lookup(routines, rejected_routines, fc.id, true)
-            } else {
-                routine_motion_lookup(routines, rejected_routines, fc.id, false)
-            } {
+            // crate::fishing_rod queues the whole `fsh<n>` routine on the angler and its rod,
+            // so this tier only holds what follows it: the routine's last Motion stage, looped
+            // for cast/wait and fighting, played once and held for a result.
+            let motion = match routine_motion_lookup(routines, rejected_routines, fc.id, true) {
                 Ok(clip) => clip,
                 Err(miss) => {
                     routine_motion_miss(
@@ -6364,8 +6360,8 @@ pub struct SnapshotActorState {
     dead: bool,
     // The server broadcasts the fsh* and /heal//sit states in the entity's
     // animation byte (server_status), the same channel as engage. Self drives
-    // its fishing/rest pose from local state instead, so these are consulted
-    // only for observed entities.
+    // its rest pose from local state and its fishing pose from
+    // crate::fishing_rod::angler_phase, so these are consulted only for observed entities.
     fishing_phase: Option<u8>,
     rest: ffxi_actor::actor_state::RestKind,
     /// Set on a mount actor and on the rider sitting on it. Both play `chi?`:
@@ -6398,6 +6394,28 @@ pub struct SnapshotActorState {
     /// Read when an *observer* resolves its look point, so a door in the way of a head turn releases
     /// the aim instead of bending towards it.
     look_at_target_record_allowed: bool,
+}
+
+impl SnapshotActorState {
+    /// The entry of a rod actor: no wire record, no motion of its own, and its angler's phase.
+    fn fishing_rod(fishing_phase: Option<u8>) -> Self {
+        Self {
+            name: None,
+            animation: ffxi_proto::decode::animation::NONE,
+            face_target: 0,
+            engaged: false,
+            dead: false,
+            fishing_phase,
+            rest: ffxi_actor::actor_state::RestKind::None,
+            mount_or_chocobo: false,
+            motion_from: None,
+            rider_race: 0,
+            mount_is_chocobo: false,
+            special: ffxi_actor::actor_state::SpecialPose::default(),
+            wire_gait: None,
+            look_at_target_record_allowed: false,
+        }
+    }
 }
 
 /// Per-entity lookups derived from `SceneState.snapshot.entities`, rebuilt only
@@ -6663,6 +6681,16 @@ pub fn tick_live_ffxi_actors(
                 );
             }
         }
+        // A rod actor has no wire entity. It holds its angler's fishing phase so the rod's own
+        // `fsh?` routine clips stay posed after the queued routine ends (crate::fishing_rod).
+        if let Some(fishing) = context.fishing.as_deref() {
+            for angler_id in fishing.anglers() {
+                index.by_id.insert(
+                    crate::fishing_rod::rod_actor_id(angler_id),
+                    SnapshotActorState::fishing_rod(fishing.rod_phase(angler_id)),
+                );
+            }
+        }
         // Self's raise arrives through the party row / homepoint timer channel instead of an
         // entity hp_pct (snapshot.rs resolve_self; see self_dead above): a true -> false
         // transition of self-deadness.
@@ -6895,9 +6923,12 @@ pub fn tick_live_ffxi_actors(
         combat_stance::RestKind::Sit => RestKind::Sit,
         combat_stance::RestKind::Heal => RestKind::Heal,
     };
-    // Self fishing pose comes from the local mini-game machine (it knows the
-    // active reeling sub-states the server never broadcasts).
-    let self_fishing_phase = state.snapshot.self_fishing.map(|f| f.phase);
+    // Self uses the same phase source as its rod: the server's fishing byte, then the local
+    // machine until the server confirms the cast.
+    let self_fishing_phase = self_id
+        .and_then(|id| state.snapshot.entities.iter().find(|e| e.id == id))
+        .and_then(|e| crate::fishing_rod::angler_phase(&state.snapshot, e))
+        .or_else(|| state.snapshot.self_fishing.map(|f| f.phase));
     let self_casting = state
         .snapshot
         .self_casting

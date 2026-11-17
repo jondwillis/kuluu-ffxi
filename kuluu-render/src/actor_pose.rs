@@ -121,6 +121,7 @@ pub struct ActorPoseContext<'w> {
     settings: Option<Res<'w, ActorPoseSettings>>,
     clock: Option<Res<'w, SharedMotionClock>>,
     pub(crate) departures: Option<Res<'w, crate::mount_departure::MountDepartures>>,
+    pub(crate) fishing: Option<Res<'w, crate::fishing_rod::FishingAnglers>>,
 }
 
 impl ActorPoseContext<'_> {

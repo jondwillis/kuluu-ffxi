@@ -43,6 +43,10 @@ pub const BATTLE_SKIRT_DW_ANIM_HINT: u32 = 0xEF9F_6FA0;
 // tables the marker is the table's own first `(file_id, count)` pair rather than a
 // repeated word: 0x1BA8 = 7080 is HumeM's face base, and the count's high half is 0.
 pub const EQUIPMENT_HINT: u32 = 0xA81B_0000;
+// The fishing-rod model table: one u16 base file id per look race byte, and races 0 and 1
+// share 39307 (0x998B), so the table opens with that word twice. It is the only occurrence
+// in the retail-2026-11 DLL; docs/fishing-rod-observations.json records the table.
+pub const FISHING_ROD_HINT: u32 = 0x8B99_8B99;
 
 /// Per-race stride of the equipment lookup table, and the per-slot stride within
 /// one race's block. research/xim resource/table/EquipmentModelTable.kt,
@@ -247,6 +251,7 @@ pub struct MainDll {
     battle_skirt_anim_base: Option<usize>,
     battle_skirt_dw_anim_base: Option<usize>,
     equipment_base: Option<usize>,
+    fishing_rod_base: Option<usize>,
     command_table_base: Option<usize>,
 }
 
@@ -276,6 +281,7 @@ impl MainDll {
         let battle_skirt_anim_base = find_offset(&bytes, &window, BATTLE_SKIRT_ANIM_HINT);
         let battle_skirt_dw_anim_base = find_offset(&bytes, &window, BATTLE_SKIRT_DW_ANIM_HINT);
         let equipment_base = find_offset(&bytes, &window, EQUIPMENT_HINT);
+        let fishing_rod_base = find_offset(&bytes, &window, FISHING_ROD_HINT);
         let command_table_base = find_command_table(&bytes, &window);
         Ok(Self {
             bytes,
@@ -291,6 +297,7 @@ impl MainDll {
             battle_skirt_anim_base,
             battle_skirt_dw_anim_base,
             equipment_base,
+            fishing_rod_base,
             command_table_base,
         })
     }
@@ -399,6 +406,13 @@ impl MainDll {
     /// getActionAnimationIndex.
     pub fn base_action_animation_index(&self, race_index: u8) -> Option<u16> {
         self.read16(self.action_anim_base? + race_index as usize * 2)
+    }
+
+    /// First file of the race's fishing-rod block. A rod's model is this base plus the
+    /// ranged slot's model id: the ranged equipment table maps rod ids to an empty stub,
+    /// and the rod is its own rigged model (skeleton, mesh, `fh??` clips, `fsh?` routines).
+    pub fn base_fishing_rod_index(&self, race_index: u8) -> Option<u16> {
+        self.read16(self.fishing_rod_base? + race_index as usize * 2)
     }
 
     /// First file of the dual-wield main-hand block: a weapon in each hand takes its own battle
@@ -714,6 +728,11 @@ mod tests {
         assert_eq!(dll.base_race_config_index(1), Some(0x1234));
         assert_eq!(dll.base_action_animation_index(1), Some(0x1234));
         assert_eq!(dll.base_battle_animation_index(1), Some(0x1234));
+        let dll = MainDll {
+            fishing_rod_base: Some(base),
+            ..blank(dll.bytes)
+        };
+        assert_eq!(dll.base_fishing_rod_index(1), Some(0x1234));
     }
 
     #[test]
@@ -776,6 +795,7 @@ mod tests {
             battle_skirt_anim_base: None,
             battle_skirt_dw_anim_base: None,
             equipment_base: None,
+            fishing_rod_base: None,
             command_table_base: None,
         }
     }
@@ -1005,6 +1025,28 @@ mod tests {
         };
         let dll = MainDll::load(root.root()).expect("FFXiMain.dll beside the install's VTABLE");
         Some((root, dll))
+    }
+
+    /// Gated on an install (self-skips). Each playable race's rod block is 32 files wide and
+    /// races 5 and 6 share one; the retail-2026-11 values are in docs/fishing-rod-observations.json.
+    #[test]
+    fn real_dll_fishing_rod_bases_step_by_one_block_per_race() {
+        let Some((_, dll)) = open_test_dll() else {
+            return;
+        };
+        let bases: Vec<Option<u16>> = (0..=8)
+            .map(|race| dll.base_fishing_rod_index(race))
+            .collect();
+        let first = bases[1].expect("Hume male rod base");
+        assert_eq!(bases[0], Some(first));
+        assert_eq!(bases[5], bases[6], "Tarutaru share a rod block");
+        let distinct: Vec<u16> = [1, 2, 3, 4, 5, 7, 8]
+            .iter()
+            .map(|&race| bases[race].expect("playable race rod base"))
+            .collect();
+        for (block, base) in distinct.iter().enumerate() {
+            assert_eq!(*base, first + 32 * block as u16, "rod bases {bases:?}");
+        }
     }
 
     /// Gated on an install (self-skips). The Change Map list is built from
@@ -1511,7 +1553,7 @@ mod tests {
             return;
         };
         let data = data_section_span(&dll.bytes).expect("a PE section table naming .data");
-        let markers: [(&str, Option<usize>, Vec<u8>); 8] = [
+        let markers: [(&str, Option<usize>, Vec<u8>); 9] = [
             (
                 "weapon",
                 Some(dll.weapon_skill_base),
@@ -1547,6 +1589,11 @@ mod tests {
                 "zone_map",
                 dll.zone_map_base,
                 ZONE_MAP_HINT.to_be_bytes().to_vec(),
+            ),
+            (
+                "fishing_rod",
+                dll.fishing_rod_base,
+                FISHING_ROD_HINT.to_be_bytes().to_vec(),
             ),
         ];
         for (name, base, needle) in markers {
