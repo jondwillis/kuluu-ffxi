@@ -484,7 +484,8 @@ pub enum MenuKind {
 
     /// Party submenu (reference prty1): the observed rows and help; actions
     /// stay unavailable until specified (kuluu-next-yxy).
-    /// The Party submenu. The role fixes its rows; a role change closes it.
+    /// The Party submenu. The role fixes its rows; a role change closes it,
+    /// except a change between the two leader roles, which keeps its row.
     Party(crate::hud::party_menu::PartyRole),
 
     /// The leader's treasure method list, opened from the Party rows.

@@ -82,7 +82,7 @@ fn apply_party_request(
                 MessageResource::Notices,
                 NOTICE_TREASURE_POOLED,
             )));
-            if PartyRole::of(&scene.snapshot) == PartyRole::Leader {
+            if PartyRole::of(&scene.snapshot).is_leader() {
                 stack.push(MenuKind::PartyDistribution);
             }
         }

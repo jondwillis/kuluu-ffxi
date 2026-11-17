@@ -881,6 +881,32 @@ fn the_party_member_picker_owns_the_keys_and_escape_returns_to_the_rows() {
 }
 
 #[test]
+fn a_dim_party_row_does_nothing_on_enter() {
+    use kuluu_render::hud::party_menu::PartyRole;
+    let mut harness = Harness::new();
+    let mut world = marker_world();
+    for row in [5, 8, 10] {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(PartyRole::LeaderAlone));
+        stack.current_mut().unwrap().cursor = row;
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(stack.party_request, None, "row {row}");
+        assert!(stack.party_pick.is_none());
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::Party(PartyRole::LeaderAlone)
+        );
+    }
+    assert!(harness.scene_state.local_toasts.is_empty(), "no chat line");
+    assert!(harness._cmd_rx.try_recv().is_err());
+}
+
+#[test]
 fn search_opens_the_observed_rows_and_sends_nothing() {
     let mut harness = Harness::new();
     let mut world = marker_world();

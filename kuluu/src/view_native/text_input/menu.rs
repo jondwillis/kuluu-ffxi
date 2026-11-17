@@ -81,6 +81,8 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
         (MenuKind::Party(role), label) => {
             use kuluu_render::hud::party_menu::PartyIntent;
             match role.rows().iter().find(|row| row.label == label) {
+                // A dim row does nothing, as the reference's Alliance row did.
+                Some(row) if !row.enabled => MenuDispatch::Inert,
                 Some(row) if row.intent != PartyIntent::Unobserved => {
                     MenuDispatch::PartyRequest(row.intent)
                 }

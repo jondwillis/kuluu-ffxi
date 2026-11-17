@@ -184,7 +184,6 @@
     ],
     "differences": [
       "The mark sits inside the row's start slot; the reference draws it on the frame edge.",
-      "The Party menus do not remember their cursor row.",
       "Member List, Rearrange, Focus and Level Sync do nothing yet. Chg. Leader and Rmv. Member follow member_picker (kuluu-next-1yjl.29)."
     ]
   },
@@ -197,29 +196,47 @@
       "profile": "launcher baseline, 1280x720, sound off (launches/baseline-a1jdq5pi)",
       "dates": [
         "2026-11-16 (kuluu-next-1yjl.27, artifacts/1yjl27 m1-m5)",
-        "2026-11-17 (artifacts/1yjl29 s0-s12)"
+        "2026-11-17 (artifacts/1yjl29 s0-s12)",
+        "2026-11-17 (implement-c9e1-partymenu, artifacts/zdd6pm r00-r23)"
       ],
       "scenarios": [
         "Shadecheck (reference) leads Shadenative (Kuluu) in Port San d'Oria: Chg. Leader on the member.",
-        "Surveytwor (reference, Southern San d'Oria Mog House) leads Surveytwon (Kuluu, West Ronfaure): Rmv. Member, Escape, Enter on the own row for both rows, wrap. Passive packet_out observer; no injection."
+        "Surveytwor (reference, Southern San d'Oria Mog House) leads Surveytwon (Kuluu, West Ronfaure): Rmv. Member, Escape, Enter on the own row for both rows, wrap. Passive packet_out observer; no injection.",
+        "Surveyfour (reference, leader) with Kuluu Surveyfoun as member in the same spot of Southern San d'Oria: Chg. Leader and Rmv. Member pickers, Member List, Rmv. Member on the member, the one-member Party rows, reopen. Passive packet_out/packet_in observer."
       ]
     },
     "observed": {
       "open": "Enter on Chg. Leader or Rmv. Member keeps the Party menu drawn with that row lit. Focus moves to the party list (menu 'partywin') with the row marker on the own row. The help bar shows empty cells. Nothing is sent.",
       "keys": "Down and Up move the marker over the own party's rows in drawn order and wrap at both ends (two rows: Up from the own row goes to the member).",
-      "label": "With the member in the same zone a name label appeared at the lower left while the marker was on the member (m3). With the member in another zone no label appeared (s11).",
+      "label": "With the marker on a member in the same zone, the member's full name shows in small light text at the lower left: right of the compass and clock, level with the clock line. Its place is fixed: it stayed there while the member stood in front of the camera (r05). Both pickers show it (r05, r08). On the own row and on a member in another zone no label shows (r06, s11). It goes when the picker closes.",
       "escape": "Returns to the Party rows on the same row (prty3). Nothing is sent or printed.",
       "chg_leader_member": "Sends c2s 0x077 with the member's name, the bytes of '/pcmd leader <name>'. Closes the Party menu; Commands shows with Party lit. No log line.",
       "chg_leader_own_row": "Sends c2s 0x077 with the own name (770c....'Surveytwor'). Closes to Commands with Party lit. No log line; the leader stays.",
       "rmv_member_member": "Sends c2s 0x071 with the member's name, the bytes of '/pcmd kick <name>' (710e1307 000000000000 00 00 'Surveytwon'). The Party rows stay (prty3) with Rmv. Member lit. No log line. The kicked member's list shows Solo.",
       "rmv_member_own_row": "Sends nothing, prints nothing; returns to the Party rows on Rmv. Member, as Escape does.",
-      "reopen": "Party opened again from Commands lands on the last Party row used (Chg. Leader)."
+      "reopen": "Party opened again from Commands lands on the last Party row used (Chg. Leader; Remove Member after a kick, r21). The row is kept after the whole menu closes and opens again (r23)."
     },
-    "after_kick": "The reference leader keeps a one-member party; its Party rows then show 'Change Leader' and 'Remove Member' dim.",
+    "after_kick": "The reference leader keeps a one-member party (0x0C8 with only the own row, 0x0DD own row with the leader flag). The Party rows stay open on Remove Member (prty3). Rows 6 and 9 read 'Change Leader' and 'Remove Member', both dim; the other rows are the leader rows. Help title 'Party Leader'; the dim rows keep their help text ('Transfer leadership to another party member.', 'Remove member from party.'). Enter on either dim row sends nothing and prints nothing; the rows stay (r16-r19).",
     "not_observed": [
       "the picker with an alliance",
       "the picker with three or more members",
       "mouse input on the picker"
+    ]
+  },
+  "member_list": {
+    "bead": "kuluu-next-zdd.6.2",
+    "identity": "as member_picker, 2026-11-17 trial (artifacts/zdd6pm r10-r13)",
+    "observed": {
+      "open": "Enter on Member List sends c2s 0x078 (4 bytes, no payload); s2c 0x0E1 returns the party id (e10450370f000000). The window opens at once (menu scresult).",
+      "window": "A list frame at the upper left, under the help bar, about the chat log width, taller than its rows. Help title 'Party', help text empty. One row per member, leader first: a race icon ('?' icon for these fixtures), '[JOB/SUB]' with the job fields empty for these level-0 fixtures, then the name in yellow italics, cut with an ellipsis ('Surveyfou...'). The Party menu stays drawn with Member List lit.",
+      "keys": "Down moves a highlight bar over the rows. Escape closes the window and returns to the Party rows on Member List with its help text.",
+      "source": "The rows come from the search server after 0x0E1 (the party id), not from the party table; the TCP search request was not captured."
+    },
+    "not_observed": [
+      "Enter on a row",
+      "a member with a job and level",
+      "an alliance",
+      "the column for rank or area seen in the 2026-11-13 trial"
     ]
   }
 }

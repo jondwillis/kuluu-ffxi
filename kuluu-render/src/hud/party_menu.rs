@@ -18,12 +18,22 @@ pub struct PartyMenuPlugin;
 
 impl Plugin for PartyMenuPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, close_party_menu_on_role_change);
+        app.init_resource::<PartyMenuMemory>().add_systems(
+            Update,
+            (
+                close_party_menu_on_role_change,
+                remember_party_row
+                    .in_set(crate::hud::command_menu::CommandMenuMemorySet)
+                    .after(close_party_menu_on_role_change),
+            ),
+        );
     }
 }
 
 /// A Party submenu opened under one role closes when the role changes. Its
 /// rows belong to the old role, so the menu returns to the list below it.
+/// A change between the two leader roles keeps the menu open on the same row:
+/// the reference leader who removed the last member kept the Party rows.
 fn close_party_menu_on_role_change(
     scene: Option<Res<crate::SceneState>>,
     mode: Option<ResMut<InputMode>>,
@@ -42,9 +52,75 @@ fn close_party_menu_on_role_change(
     else {
         return;
     };
-    if let InputMode::Menu(stack) = &mut *mode {
-        while stack.levels.len() > stale && stack.pop() {}
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    let level = &mut stack.levels[stale];
+    if matches!(level.kind, MenuKind::Party(open) if open.is_leader() && role.is_leader()) {
+        level.kind = MenuKind::Party(role);
+        return;
     }
+    while stack.levels.len() > stale && stack.pop() {}
+}
+
+/// The row each Party row set was last left on. The reference reopened the
+/// Party rows on the last row used (docs/party-menu-observations.json
+/// `cursor_memory` and `member_picker.reopen`).
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PartyMenuMemory {
+    rows: [usize; 3],
+}
+
+impl PartyMenuMemory {
+    /// The row a Party menu of `role` opens on.
+    pub fn row(&self, role: PartyRole) -> usize {
+        self.rows[role.memory_slot()].min(role.rows().len().saturating_sub(1))
+    }
+
+    fn set(&mut self, role: PartyRole, row: usize) {
+        self.rows[role.memory_slot()] = row;
+    }
+}
+
+/// Restores the remembered row when a Party level appears and records the
+/// row while it stays on the stack. A level pushed above it, such as the
+/// treasure method list, keeps the Party level and its row.
+fn remember_party_row(
+    mode: Option<ResMut<InputMode>>,
+    mut memory: ResMut<PartyMenuMemory>,
+    mut was_open: Local<bool>,
+) {
+    let Some(mut mode) = mode else {
+        return;
+    };
+    let open = match mode.bypass_change_detection() {
+        InputMode::Menu(stack) => {
+            stack
+                .levels
+                .iter()
+                .enumerate()
+                .find_map(|(index, level)| match level.kind {
+                    MenuKind::Party(role) => Some((index, role, level.cursor)),
+                    _ => None,
+                })
+        }
+        _ => None,
+    };
+    let Some((index, role, cursor)) = open else {
+        *was_open = false;
+        return;
+    };
+    let opened = !std::mem::replace(&mut *was_open, true);
+    if opened && cursor == 0 {
+        let restored = memory.row(role);
+        if restored != 0 {
+            if let InputMode::Menu(stack) = &mut *mode {
+                stack.levels[index].cursor = restored;
+            }
+        }
+        return;
+    }
+    memory.set(role, cursor);
 }
 
 /// The own character's place in its party. It selects the Party row table and
@@ -55,11 +131,16 @@ pub enum PartyRole {
     Solo,
     Member,
     Leader,
+    /// The leader of a party that holds only the player, as after Rmv.
+    /// Member removed the last member. The leader rows stay with Change
+    /// Leader and Remove Member dim.
+    LeaderAlone,
 }
 
 impl PartyRole {
     /// Reads the role from the published party table. A table that holds only
-    /// the own character is a solo player.
+    /// the own character is a solo player unless its row carries the leader
+    /// flag.
     pub fn of(snap: &SceneSnapshot) -> Self {
         let Some(own) = snap
             .self_char_id
@@ -72,9 +153,24 @@ impl PartyRole {
             .iter()
             .any(|member| member.id != own.id && member.party_no == own.party_no);
         match (has_company, own.is_party_leader) {
-            (false, _) => Self::Solo,
+            (false, true) => Self::LeaderAlone,
+            (false, false) => Self::Solo,
             (true, true) => Self::Leader,
             (true, false) => Self::Member,
+        }
+    }
+
+    pub const fn is_leader(self) -> bool {
+        matches!(self, Self::Leader | Self::LeaderAlone)
+    }
+
+    /// Both leader roles share one remembered row: their rows differ only in
+    /// the dim state and labels of two rows.
+    const fn memory_slot(self) -> usize {
+        match self {
+            Self::Solo => 0,
+            Self::Member => 1,
+            Self::Leader | Self::LeaderAlone => 2,
         }
     }
 
@@ -82,7 +178,7 @@ impl PartyRole {
     pub const fn title(self) -> &'static str {
         match self {
             Self::Solo | Self::Member => "Party",
-            Self::Leader => "Party Leader",
+            Self::Leader | Self::LeaderAlone => "Party Leader",
         }
     }
 
@@ -91,6 +187,7 @@ impl PartyRole {
             Self::Solo => SOLO_ROWS,
             Self::Member => MEMBER_ROWS,
             Self::Leader => LEADER_ROWS,
+            Self::LeaderAlone => LEADER_ALONE_ROWS,
         }
     }
 
@@ -99,6 +196,7 @@ impl PartyRole {
             Self::Solo => &SOLO_LABELS,
             Self::Member => &MEMBER_LABELS,
             Self::Leader => &LEADER_LABELS,
+            Self::LeaderAlone => &LEADER_ALONE_LABELS,
         }
     }
 
@@ -225,6 +323,8 @@ const VIEW_REQUEST: PartyRow = row(
     "View Request",
     "Display players currently requesting to join.",
 );
+const CHANGE_LEADER_HELP: &str = "Transfer leadership to another party member.";
+const REMOVE_MEMBER_HELP: &str = "Remove member from party.";
 const REARRANGE: PartyRow = row("Rearrange", "Rearrange the party list.");
 const FOCUS: PartyRow = row("Focus", "Focus-target a party member.");
 
@@ -271,13 +371,13 @@ const LEADER_ROWS: &[PartyRow] = &[
     },
     PartyRow {
         intent: PartyIntent::ChangeLeader,
-        ..row("Chg. Leader", "Transfer leadership to another party member.")
+        ..row("Chg. Leader", CHANGE_LEADER_HELP)
     },
     REARRANGE,
     FOCUS,
     PartyRow {
         intent: PartyIntent::RemoveMember,
-        ..row("Rmv. Member", "Remove member from party.")
+        ..row("Rmv. Member", REMOVE_MEMBER_HELP)
     },
     PartyRow {
         intent: PartyIntent::Disband,
@@ -292,6 +392,30 @@ const LEADER_ROWS: &[PartyRow] = &[
         "Synchronize the levels of all characters in a party to match that of a designated party member.",
     ),
 ];
+
+/// The leader rows with no other member. The reference drew the two member
+/// rows dim under their full names and kept their help text; Enter on a dim
+/// row sent and printed nothing, as on Alliance
+/// (docs/party-menu-observations.json `member_picker.after_kick`).
+const LEADER_ALONE_ROWS: &[PartyRow; LEADER_ROWS.len()] = &{
+    let mut rows = [LEADER_ROWS[0]; LEADER_ROWS.len()];
+    let mut i = 0;
+    while i < rows.len() {
+        rows[i] = match LEADER_ROWS[i].intent {
+            PartyIntent::ChangeLeader => PartyRow {
+                enabled: false,
+                ..row("Change Leader", CHANGE_LEADER_HELP)
+            },
+            PartyIntent::RemoveMember => PartyRow {
+                enabled: false,
+                ..row("Remove Member", REMOVE_MEMBER_HELP)
+            },
+            _ => LEADER_ROWS[i],
+        };
+        i += 1;
+    }
+    rows
+};
 
 /// The leader's treasure method list. It replaces the Party rows.
 pub const DISTRIBUTION_ROWS: &[PartyRow] = &[
@@ -319,6 +443,7 @@ pub static DISTRIBUTION_LABELS: [&str; DISTRIBUTION_ROWS.len()] = labels(DISTRIB
 static SOLO_LABELS: [&str; SOLO_ROWS.len()] = labels(SOLO_ROWS);
 static MEMBER_LABELS: [&str; MEMBER_ROWS.len()] = labels(MEMBER_ROWS);
 static LEADER_LABELS: [&str; LEADER_ROWS.len()] = labels(LEADER_ROWS);
+static LEADER_ALONE_LABELS: [&str; LEADER_ROWS.len()] = labels(LEADER_ALONE_ROWS);
 
 #[cfg(test)]
 mod tests {
@@ -395,7 +520,12 @@ mod tests {
     #[test]
     fn the_role_follows_the_party_table() {
         assert_eq!(role(1, vec![]), PartyRole::Solo);
-        assert_eq!(role(1, vec![member(1, true)]), PartyRole::Solo);
+        assert_eq!(role(1, vec![member(1, false)]), PartyRole::Solo);
+        assert_eq!(
+            role(1, vec![member(1, true)]),
+            PartyRole::LeaderAlone,
+            "a leader whose last member left keeps the leader rows"
+        );
         assert_eq!(
             role(1, vec![member(1, true), member(2, false)]),
             PartyRole::Leader
@@ -441,6 +571,113 @@ mod tests {
             ]
         );
         assert_eq!(PartyRole::Solo.labels().len(), 7);
+    }
+
+    #[test]
+    fn a_leader_alone_has_change_leader_and_remove_member_dim() {
+        assert_eq!(PartyRole::LeaderAlone.title(), "Party Leader");
+        let rows = PartyRole::LeaderAlone.rows();
+        assert_eq!(rows.len(), LEADER_ROWS.len());
+        let dim: Vec<_> = rows
+            .iter()
+            .filter(|row| !row.enabled)
+            .map(|row| row.label)
+            .collect();
+        assert_eq!(dim, ["Change Leader", "Remove Member", "Alliance"]);
+        assert_eq!(PartyRole::LeaderAlone.labels()[5], "Change Leader");
+        assert_eq!(PartyRole::LeaderAlone.labels()[8], "Remove Member");
+        assert_eq!(rows[8].help, "Remove member from party.");
+        for (alone, leader) in rows.iter().zip(LEADER_ROWS) {
+            if alone.enabled {
+                assert_eq!(alone, leader, "the other rows are the leader rows");
+            }
+        }
+    }
+
+    fn menu_app(self_id: u32, party: Vec<PartyMember>) -> App {
+        let mut app = App::new();
+        app.add_plugins(PartyMenuPlugin);
+        let mut scene = crate::SceneState::default();
+        scene.snapshot.self_char_id = Some(self_id);
+        scene.snapshot.party = party;
+        app.insert_resource(scene);
+        app.insert_resource(InputMode::Menu(crate::input_mode::MenuStack::root()));
+        app
+    }
+
+    fn menu(app: &mut App) -> Mut<'_, crate::input_mode::MenuStack> {
+        Mut::map_unchanged(
+            app.world_mut().resource_mut::<InputMode>(),
+            |mode| match mode {
+                InputMode::Menu(stack) => stack,
+                other => panic!("menu closed: {other:?}"),
+            },
+        )
+    }
+
+    fn top_level(app: &mut App) -> (MenuKind, usize) {
+        let level = menu(app).current().unwrap().clone();
+        (level.kind, level.cursor)
+    }
+
+    #[test]
+    fn removing_the_last_member_keeps_the_party_rows_on_the_same_row() {
+        let mut app = menu_app(1, vec![member(1, true), member(2, false)]);
+        menu(&mut app).push(MenuKind::Party(PartyRole::Leader));
+        menu(&mut app).current_mut().unwrap().cursor = 8;
+        app.update();
+        app.world_mut()
+            .resource_mut::<crate::SceneState>()
+            .snapshot
+            .party
+            .truncate(1);
+        app.update();
+        assert_eq!(
+            top_level(&mut app),
+            (MenuKind::Party(PartyRole::LeaderAlone), 8)
+        );
+
+        // A member who joins again restores the full leader rows.
+        app.world_mut()
+            .resource_mut::<crate::SceneState>()
+            .snapshot
+            .party
+            .push(member(3, false));
+        app.update();
+        assert_eq!(top_level(&mut app), (MenuKind::Party(PartyRole::Leader), 8));
+    }
+
+    #[test]
+    fn the_party_rows_reopen_on_the_row_last_used() {
+        let mut app = menu_app(1, vec![member(1, true), member(2, false)]);
+        menu(&mut app).push(MenuKind::Party(PartyRole::Leader));
+        app.update();
+        assert_eq!(top_level(&mut app).1, 0, "first open lands on row 0");
+        menu(&mut app).current_mut().unwrap().cursor = 5;
+        app.update();
+        menu(&mut app).pop();
+        app.update();
+        menu(&mut app).push(MenuKind::Party(PartyRole::Leader));
+        app.update();
+        assert_eq!(top_level(&mut app), (MenuKind::Party(PartyRole::Leader), 5));
+
+        // A level above the Party rows keeps their row.
+        menu(&mut app).push(MenuKind::PartyDistribution);
+        app.update();
+        menu(&mut app).pop();
+        app.update();
+        assert_eq!(top_level(&mut app).1, 5);
+
+        // A closed menu reopens on the same row; each row set has its own.
+        app.insert_resource(InputMode::World);
+        app.update();
+        app.insert_resource(InputMode::Menu(crate::input_mode::MenuStack::root()));
+        menu(&mut app).push(MenuKind::Party(PartyRole::Leader));
+        app.update();
+        assert_eq!(top_level(&mut app).1, 5);
+        let memory = *app.world().resource::<PartyMenuMemory>();
+        assert_eq!(memory.row(PartyRole::LeaderAlone), 5);
+        assert_eq!(memory.row(PartyRole::Member), 0);
     }
 
     #[test]
