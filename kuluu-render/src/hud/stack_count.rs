@@ -162,7 +162,6 @@ const LABEL_TEXT_PX: f32 = 10.0;
 const VALUE_TEXT_PX: f32 = 13.0;
 const ARROW_TEXT_PX: f32 = 9.0;
 const ARROW: Color = Color::srgb(0.93, 0.42, 0.55);
-const CURSOR_TEXT: Color = Color::srgb(0.98, 0.62, 0.2);
 const VALUE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
 
 /// Spawn the control as flex children of `parent`. The plus and minus arrows
@@ -246,11 +245,12 @@ fn spawn_with<M: Component>(
                     ..default()
                 })
                 .with_children(|right| {
-                    // Level with the number: one arrow line down.
-                    right.spawn(Node {
-                        height: Val::Px(ARROW_TEXT_PX * 1.3),
-                        ..default()
-                    });
+                    // An unseen arrow line puts the arrows level with the number.
+                    right.spawn((
+                        Text::new(" "),
+                        text_font(ARROW_TEXT_PX),
+                        TextColor(Color::NONE),
+                    ));
                     right
                         .spawn(Node {
                             flex_direction: FlexDirection::Row,
@@ -306,7 +306,9 @@ pub fn part_style(count: Option<&StackCount>, part: StackCountPart) -> (String, 
             Color::WHITE,
             VALUE_BG,
         ),
-        StackCountPart::Cursor if count.digitwise => (count.digit_parts().1, CURSOR_TEXT, VALUE_BG),
+        StackCountPart::Cursor if count.digitwise => {
+            (count.digit_parts().1, theme::CURSOR, VALUE_BG)
+        }
         StackCountPart::Tail if count.digitwise => (
             format!("{} G ", count.digit_parts().2),
             Color::WHITE,
