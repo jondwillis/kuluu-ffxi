@@ -1278,13 +1278,12 @@ fn order_dynamic_rows(kind: MenuKind, rows: &mut [DynamicMenuRow]) {
         MenuKind::EquipSlot(_) | MenuKind::EquipInventory => {
             super::equipment_screen::EquipmentItemOrder::default().sort(rows)
         }
-        // Retail's Command Menu Items list is always id-sorted.
-        MenuKind::UsableItems => rows.sort_by_key(item_row_sort_key),
         // Key items keep id order: ascending global id groups the 512-id
         // tables together (whether retail sections match the tables is an
         // open question, bead kuluu-h7x retail_unknowns). Emotes keep the
         // scraped-table (id) order.
         MenuKind::Items
+        | MenuKind::UsableItems
         | MenuKind::TreasurePool
         | MenuKind::ItemAction { .. }
         | MenuKind::KeyItemCategories
@@ -1469,13 +1468,19 @@ pub fn item_usable_now(
 }
 
 /// Rows for the Command Menu "Items" submenu: every currently-usable item
-/// across all containers, firing Use directly (kuluu-268h), in item-id order.
+/// across all containers, firing Use directly (kuluu-268h), in slot order.
 pub fn usable_item_rows(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<DynamicMenuRow> {
-    let mut rows: Vec<DynamicMenuRow> = snap
+    // Rows keep slot order: an Antidote in slot 6 lists above Potions in slots 9 to 11
+    // (docs/quick-commands-observations.json usable_items).
+    let mut slots: Vec<_> = snap
         .containers
         .iter()
         .flat_map(|cont| cont.items.iter())
         .filter(|slot| item_usable_now(snap, slot))
+        .collect();
+    slots.sort_by_key(|slot| (slot.container, slot.index));
+    let mut rows: Vec<DynamicMenuRow> = slots
+        .into_iter()
         .filter_map(|slot| {
             let name = ffxi_vocab::item_names::lookup(slot.item_no)?;
             Some(DynamicMenuRow {
@@ -3720,6 +3725,24 @@ mod tests {
         let mut snap = slot_snapshot(c::LOC_INVENTORY, 13327, true);
         snap.equipped[11] = Some(13327);
         assert!(!item_usable_now(&snap, only_slot(&snap)));
+    }
+
+    #[test]
+    fn usable_item_rows_keep_slot_order() {
+        use ffxi_proto::map::container as c;
+        // Potions before the Antidote in the publication, as an id sort would also place them.
+        let mut snap = slot_snapshot(c::LOC_INVENTORY, 4112, false);
+        let mut potion = only_slot(&snap).clone();
+        potion.index = 9;
+        let mut antidote = potion.clone();
+        antidote.index = 6;
+        antidote.item_no = 4148;
+        snap.containers[0].items = vec![potion, antidote];
+        let labels: Vec<_> = usable_item_rows(&snap)
+            .into_iter()
+            .map(|row| row.label)
+            .collect();
+        assert_eq!(labels, ["Antidote", "Potion"]);
     }
 
     /// The quick-menu Items rows fire Use directly and skip unusable slots;

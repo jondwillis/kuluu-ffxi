@@ -859,7 +859,7 @@ fn effects(
                 if let Some(bag) = writers.bag.as_deref_mut() {
                     bag.0 = ffxi_proto::map::container::LOC_INVENTORY;
                     stack.world_commands_caller = Some(WorldCommandsCaller::Items);
-                    stack.push(MenuKind::Items);
+                    stack.push(MenuKind::UsableItems);
                 }
             }
             WorldCommand::Treasure => stack.push(MenuKind::TreasurePool),

@@ -844,5 +844,36 @@
       "artifacts/nameplate-size-20261110/reference-v45-mounted-acts/a2-attack-early.png": "102067d39b75a1e58115517f73efc59e90c4cd2985ca66e6ac9326a73b8e6d04",
       "artifacts/nameplate-size-20261110/reference-v45-mounted-acts/a4-attack-late.png": "e7de2a41c35898125d3c0b5669ceaa2b8690f87ce27aa2985f92601b3a1b39a9"
     }
+  },
+  "usable_items": {
+    "bead": "kuluu-next-zdd.32.29",
+    "fixture": "Shadecheck, Southern San d'Oria (E-9), baseline profile launch baseline-e4fx2_qe, 1280x720, sound off, pinned reference 4cb22de, game 30261102_0, 2026-11-16. Inventory slots 1 to 5 equipment, 6 Antidote, 9 to 11 Potion; nine items carried.",
+    "reproduction": "F1 selects the player. Enter opens the list (menu playermo). Down four times reaches Items. Enter opens the Items window (menu inventor).",
+    "observed": {
+      "commands_help": "Use an item.",
+      "window": "Title 'Items' with counter 4/9 and help 'Select an item.'. One list at the top left with ten visible rows; no bag tabs and no Options panel. The item detail strip is at the lower left. The Commands list is not drawn.",
+      "rows": [
+        "Antidote",
+        "Potion",
+        "Potion",
+        "Potion"
+      ],
+      "counter": "Usable over carried. It stays 4/9 while the cursor moves down two rows.",
+      "order": "Slot order in this inventory. An id sort would put Potion (4112) above Antidote (4148).",
+      "confirm": "Enter on a row hides the list and starts target selection. The title stays 'Items' and the help is empty.",
+      "cancel": "Escape from target selection returns to the list. Escape from the list returns to the Commands list with the cursor on Items. A further Escape returns to the world and keeps the target."
+    },
+    "unobserved": [
+      "usable items in other containers",
+      "charged equipment",
+      "a manual main-window order",
+      "the empty list",
+      "more than ten usable rows"
+    ],
+    "evidence": {
+      "artifacts/zdd3229-a40b/sheet-r2.png": "a0f889083dd066e0a3831390844bcc58485a4346f58f17704f822505172ecc7e",
+      "artifacts/zdd3229-a40b/r17-item-enter.png": "8635dd7ea814087da21ce0fb086d7d2d5f5bd41695ecb1fb0ae5114de7fe675f",
+      "artifacts/zdd3229-a40b/r11-menu.png": "edb432389193eb450c19c63102f62e5d5d7a9045649fa301e57e3fb3b334c45a"
+    }
   }
 }

@@ -681,7 +681,13 @@ fn bag_counter(
                 .iter()
                 .filter(|i| i.item_no != ffxi_proto::map::GIL_ITEM_NO)
                 .count();
-            (used, usize::from(c.capacity))
+            if kind == MenuKind::UsableItems {
+                // Usable over carried: four usable of nine carried read "4/9"
+                // (docs/quick-commands-observations.json usable_items).
+                (crate::hud::menu::usable_item_rows(snap).len(), used)
+            } else {
+                (used, usize::from(c.capacity))
+            }
         })
 }
 
@@ -868,11 +874,13 @@ pub fn update_menu_help_bar(
                 } else {
                     "Trade".to_string()
                 },
-                counter: sources
-                    .trade
-                    .as_ref()
-                    .filter(|t| t.player)
-                    .and_then(|_| bag_counter(MenuKind::UsableItems, &scene.snapshot, 0)),
+                counter: sources.trade.as_ref().filter(|t| t.player).and_then(|_| {
+                    bag_counter(
+                        MenuKind::Items,
+                        &scene.snapshot,
+                        ffxi_proto::map::container::LOC_INVENTORY,
+                    )
+                }),
                 hint: sources
                     .trade
                     .as_ref()
@@ -1680,9 +1688,10 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(bag_counter(MenuKind::Items, &snap, inv), Some((2, 58)));
+        // The usable list counts usable over carried.
         assert_eq!(
             bag_counter(MenuKind::UsableItems, &snap, inv),
-            Some((2, 58))
+            Some((crate::hud::menu::usable_item_rows(&snap).len(), 2))
         );
         assert_eq!(bag_counter(MenuKind::Root, &snap, inv), None);
     }
