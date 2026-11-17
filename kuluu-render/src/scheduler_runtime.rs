@@ -3596,6 +3596,9 @@ pub struct CutsceneActorState {
     touched: std::collections::HashSet<u32>,
     /// Server ids hidden by a running cutscene's EVENT_HIDE cue; cleared at CutsceneEnded.
     hidden: std::collections::HashSet<u32>,
+    /// Server ids whose model a running cutscene holds undrawn (the 0x59 case 5
+    /// cue, ffxi-event/src/cue.rs ActorModelHidden); cleared at CutsceneEnded.
+    model_held: std::collections::HashSet<u32>,
     /// Server ids with a running 0x6C TRANSPAR fade (the
     /// crate::ffxi_actor_render::CutsceneTranspar component,
     /// research/XiEvents/OpCodes/0x006C.md); cleared at CutsceneEnded.
@@ -3631,6 +3634,19 @@ impl CutsceneActorState {
         self.hidden.remove(&id);
     }
 
+    pub fn hold_model(&mut self, id: u32, held: bool) {
+        if held {
+            self.model_held.insert(id);
+        } else {
+            self.model_held.remove(&id);
+        }
+    }
+
+    /// Whether the event hide flag or the model hold keeps `id` undrawn.
+    pub fn keeps_hidden(&self, id: u32) -> bool {
+        self.hidden.contains(&id) || self.model_held.contains(&id)
+    }
+
     pub fn fade(&mut self, id: u32) {
         self.faded.insert(id);
     }
@@ -3643,7 +3659,37 @@ impl CutsceneActorState {
         self.touched.is_empty()
             && self.walks.is_empty()
             && self.hidden.is_empty()
+            && self.model_held.is_empty()
             && self.faded.is_empty()
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// Hides `entity` while the event hide flag or the model hold applies, and otherwise
+/// leaves Visibility to culling and the entity sync (scene.rs apply_invis_flag_system).
+/// The next frame then draws it when in range and not server-invisible, so an
+/// out-of-range or buried actor is not force-shown.
+///
+/// The reference keeps the two flags apart. The second Mog House Moogle is shown by
+/// the hide flag but held by the model hold through the black raindrop shot, and
+/// the reference draws only its ripple there
+/// (docs/event-mog-house-first-talk-observations.json).
+fn apply_cutscene_hidden(
+    commands: &mut Commands,
+    q_vis: &mut Query<&mut Visibility, With<WorldEntity>>,
+    state: &CutsceneActorState,
+    entity: Entity,
+    id: u32,
+) {
+    if state.keeps_hidden(id) {
+        commands.entity(entity).insert(CutsceneHidden);
+        if let Ok(mut v) = q_vis.get_mut(entity) {
+            *v = Visibility::Hidden;
+        }
+        tracing::debug!(target: "kuluu_render::scheduler_runtime", id, "cutscene actor hide");
+    } else {
+        commands.entity(entity).remove::<CutsceneHidden>();
+        tracing::debug!(target: "kuluu_render::scheduler_runtime", id, "cutscene actor show");
     }
 }
 
@@ -3865,29 +3911,21 @@ pub fn apply_cutscene_actor_cues(
                 };
                 table.set_cutscene_shown(id, !hide);
                 if hide {
-                    commands.entity(entity).insert(CutsceneHidden);
                     state.hide(id);
-                    if let Ok(mut v) = q_vis.get_mut(entity) {
-                        *v = Visibility::Hidden;
-                    }
-                    tracing::debug!(
-                        target: "kuluu_render::scheduler_runtime",
-                        id,
-                        "cutscene actor hide"
-                    );
                 } else {
-                    commands.entity(entity).remove::<CutsceneHidden>();
                     state.unhide(id);
-                    // Leave Visibility to culling/sync (scene.rs apply_invis_flag_system):
-                    // next frame it is Inherited when in range and not server-invisible, so
-                    // an out-of-range or buried actor is not force-shown. The table records
-                    // the show, which is what draws an actor that spawned `CUTSCENE_ONLY`.
-                    tracing::debug!(
-                        target: "kuluu_render::scheduler_runtime",
-                        id,
-                        "cutscene actor show"
-                    );
                 }
+                apply_cutscene_hidden(&mut commands, &mut q_vis, &state, entity, id);
+            }
+            CutsceneCue::ActorModelHidden { target, hidden } => {
+                let Some(id) = cutscene_actor_server_id(self_id, target) else {
+                    continue;
+                };
+                let Some(&entity) = tracked.by_id.get(&id) else {
+                    continue;
+                };
+                state.hold_model(id, hidden);
+                apply_cutscene_hidden(&mut commands, &mut q_vis, &state, entity, id);
             }
             // 0x6C: drive the target's opacity to the authored byte over the
             // authored frames; the fade stops at CutsceneEnded at whatever
@@ -4062,6 +4100,7 @@ pub fn release_cutscene_actors(
     state.walks.clear();
     state.touched.clear();
     state.hidden.clear();
+    state.model_held.clear();
     state.faded.clear();
 }
 
@@ -10019,6 +10058,51 @@ mod tests {
         );
         let state = app.world().resource::<CutsceneActorState>();
         assert!(state.hidden.is_empty());
+    }
+
+    /// The second Mog House Moogle: event 30023 holds its model, then shows it
+    /// with the hide flag, and releases the hold before the next shot. The
+    /// reference draws only the raindrop ripple until the release.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn a_model_hold_keeps_a_shown_actor_hidden_until_released() {
+        const MOOGLE: u32 = 0x010E_6091;
+        let actor = kuluu_snapshot::CutsceneActor::Entity { server_id: MOOGLE };
+        let hold = |app: &mut App, hidden: bool| {
+            app.world_mut()
+                .resource_mut::<crate::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::Cutscene {
+                    cue: CutsceneCue::ActorModelHidden {
+                        target: actor,
+                        hidden,
+                    },
+                });
+        };
+        let mut app = actor_cue_app();
+        let moogle = spawn_tracked_actor(&mut app, MOOGLE);
+
+        hold(&mut app, true);
+        push_hide(&mut app, actor, false);
+        app.update();
+        assert!(
+            app.world().get::<CutsceneHidden>(moogle).is_some(),
+            "the show cue must not draw a held model"
+        );
+        assert_eq!(
+            *app.world().get::<Visibility>(moogle).unwrap(),
+            Visibility::Hidden
+        );
+
+        hold(&mut app, false);
+        app.update();
+        assert!(
+            app.world().get::<CutsceneHidden>(moogle).is_none(),
+            "the release draws the shown actor"
+        );
+        assert!(!app
+            .world()
+            .resource::<CutsceneActorState>()
+            .keeps_hidden(MOOGLE));
     }
 
     /// EVENT_HIDE_SELF routes here: the motion cues' `moved` closure excludes self, but a

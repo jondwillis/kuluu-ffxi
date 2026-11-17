@@ -535,6 +535,9 @@ const DEFCAMERA_CASE_LOCK: u8 = 1;
 const EVENTHIDE_FLAG_OFS: usize = 1; // 0x004E
 const EVENTHIDE_FLAG_MASK: u8 = 1;
 const EVENTHIDE_TARGET_OFS: usize = 2;
+const MODEL_HOLD_TARGET_OFS: usize = 2; // 0x0059 case 5
+const MODEL_HOLD_FLAG_OFS: usize = 6;
+const MODEL_HOLD_FLAG_MASK: u8 = 1;
 const MUSICVOLUME_LEVEL_OFS: usize = 1; // 0x005D
 const MUSICVOLUME_FADE_OFS: usize = 3;
 // 0x005C: the low band (0x00-0x07) is 4 bytes, the 0x80-0x87 and 0xA0/0xA1
@@ -3204,6 +3207,15 @@ impl EventVm {
                                 actor: ActorLookup::EVENT_ENTITY,
                                 goal,
                                 speed: self.movement_speed(),
+                            });
+                        }
+                        // 0x59 case 5: the +6 flag byte sets or clears the
+                        // model hold of the actor at +2.
+                        (OP_ENTITYSPEED, 0x05) => {
+                            self.cues.push(EventCue::ActorModelHidden {
+                                target: ActorLookup(self.eventgetcode2(MODEL_HOLD_TARGET_OFS)),
+                                hidden: self.byte_at(MODEL_HOLD_FLAG_OFS) & MODEL_HOLD_FLAG_MASK
+                                    != 0,
                             });
                         }
                         (OP_MOVE, 0x01) => {
@@ -6626,6 +6638,25 @@ mod tests {
                 [EventCue::ActorHide {
                     target: ActorLookup(NPC_SERVER_ID),
                     hide,
+                }]
+            );
+        }
+    }
+
+    /// 0x59 case 5 holds or releases the model of the actor at +2. Event 30023
+    /// holds the second Mog House Moogle through its black raindrop shot, then
+    /// releases it before the next shot.
+    #[test]
+    fn model_hold_case_emits_both_directions() {
+        for (flag, hidden) in [(1u8, true), (0, false)] {
+            let mut operands = vec![0x05];
+            operands.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+            operands.push(flag);
+            assert_eq!(
+                cues_of(OP_ENTITYSPEED, &operands, vec![]),
+                [EventCue::ActorModelHidden {
+                    target: ActorLookup(NPC_SERVER_ID),
+                    hidden,
                 }]
             );
         }

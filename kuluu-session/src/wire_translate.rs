@@ -648,6 +648,10 @@ fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::CutsceneCue {
             target: cutscene_actor_to_wire(target),
             hide,
         },
+        Cue::ActorModelHidden { target, hidden } => wire::CutsceneCue::ActorModelHidden {
+            target: cutscene_actor_to_wire(target),
+            hidden,
+        },
         Cue::Transpar {
             target,
             end_alpha,

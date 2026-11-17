@@ -366,6 +366,11 @@ pub enum EventCue {
     /// 0x4E EVENTHIDE: set/clear the target's event-hide render flag
     /// (research/XiEvents/OpCodes/0x004E.md).
     ActorHide { target: ActorLookup, hide: bool },
+    /// 0x59 case 5: set or clear the target's model hold, a flag apart from
+    /// the 0x4E hide flag. The reference does not draw a held actor's model,
+    /// though its effects still play
+    /// (docs/event-mog-house-first-talk-observations.json).
+    ActorModelHidden { target: ActorLookup, hidden: bool },
     /// 0x6C TRANSPAR: fade the target's alpha to `end_alpha` (a 0..=255 byte,
     /// the work(5) operand) over `duration_frames` frames (the work(7)
     /// operand, 0 read as 1), parking the script for that fade
@@ -544,6 +549,10 @@ impl EventCue {
             Self::ActorHide { target, hide } => Self::ActorHide {
                 target: resolve(target),
                 hide,
+            },
+            Self::ActorModelHidden { target, hidden } => Self::ActorModelHidden {
+                target: resolve(target),
+                hidden,
             },
             Self::Transpar {
                 actor,

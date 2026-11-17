@@ -81,5 +81,22 @@
       "Kuluu draws a floor target ring that the reference does not draw; this predates the event work."
     ],
     "artifacts": "artifacts/mhcs-f6s0.18.48/nat2 and nat3 (sheet-k*.png, crops.png)"
+  },
+  "step1_model_hold": {
+    "bead": "kuluu-next-f6s0.18.49",
+    "trial": "artifacts/mhcs-f6s0.18.48/ref2: same identities, baseline profile (effective settings matched), account 1008, character 11, same scenario.",
+    "method": "Entity Render.Flags0 to Flags3, Status and Movement.LocalPosition of indices 141, 145 and 1024 were sampled with xi.game.entity about every 0.5 s through the control port. Frames were captured at the same times.",
+    "observed": [
+      "Index 145 (Moogle 17719441) arrived with Flags0 0x40434380. When the event VM ran, Flags0 became 0x40604380: bits 0x30000 cleared and bit 0x00200000 set. The frames show the black raindrop shot with only the ripple; no Moogle model is drawn.",
+      "On the Enter for step 2, Flags0 became 0x40404380: only bit 0x00200000 cleared. The Moogle is drawn by the fireplace from then on.",
+      "When the Moogle flies off in step 4, Flags0 became 0x40434380 again (bits 0x30000 set); after its return in step 7 it was 0x40404380. After the event it was 0x40c14000.",
+      "Movement.LocalPosition of index 145 stayed at its spawn point (0, -0.01, 0) throughout; event placements do not write it."
+    ],
+    "event_code": "The zone 230 event DAT block of actor 0x10E608E (event 30023 entry 0x0001) runs 59 05 91600e01 01 at +0x39, before the 0xBA placement of 17719441 at event y 10000. It runs 59 05 91600e01 00 at +0xE4, before the 0xBA placement at y 0 for step 2. The 0x4E hide writes for 17719441 are at +0x1CA (hide) and +0x234 (show). Linear sweep: artifacts/mhcs-f6s0.18.48/event30023-sweep.txt.",
+    "conclusion": "Opcode 0x59 case 5 writes Flags0 bit 0x00200000, a flag apart from the 0x4E hide bits 0x30000. While it is set the reference draws the actor's effects (the st01 ripple) but not its model.",
+    "unresolved": [
+      "Whether the bit hides the model by itself or through a rule that combines it with the uncalibrated placement. Legacy notes (unverified) say the same bit also skips ground calibration in 0x1F, 0x31, 0x36, 0x37 and 0xBA.",
+      "Opcode 0x33 is said by the same legacy notes to write this bit on the event entity; event 30023 does not run it, so it is not observed."
+    ]
   }
 }

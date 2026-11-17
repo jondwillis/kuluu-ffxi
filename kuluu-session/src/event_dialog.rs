@@ -1497,6 +1497,10 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             target: actor(target),
             hide,
         },
+        EventCue::ActorModelHidden { target, hidden } => CutsceneCue::ActorModelHidden {
+            target: actor(target),
+            hidden,
+        },
         EventCue::Transpar {
             actor: target,
             end_alpha,

@@ -155,7 +155,8 @@ pub use self_chat::*;
 // v78: Preserve separate and initialized NPC appearance forms.
 // v79: Publish scoped Linkshell item receipts for inventory consumers.
 // v80: Publish independent Conquest world and points receipts.
-pub const PROTOCOL_VERSION: u32 = 80;
+// v81: CutsceneCue::ActorModelHidden - an event's model hold apart from its hide flag.
+pub const PROTOCOL_VERSION: u32 = 81;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2312,6 +2313,9 @@ pub enum CutsceneCue {
     /// the event session ends — retail stops consulting it rather than
     /// clearing it.
     ActorHide { target: CutsceneActor, hide: bool },
+    /// Set/clear the target's model hold, apart from the event-hide flag:
+    /// while it holds, the model is not drawn though its effects play.
+    ActorModelHidden { target: CutsceneActor, hidden: bool },
     /// 0x6C TRANSPAR: fade `target`'s alpha to `end_alpha` (0..=255) over
     /// `duration_frames` frames (research/XiEvents/OpCodes/0x006C.md).
     Transpar {
@@ -3180,7 +3184,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 80;
+        const VERSION: u32 = 81;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
