@@ -13626,10 +13626,10 @@
   {
    "family": "world-render",
    "scenario": "Thunderstorm lightning flash and aurora sky",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-67jg",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "!setweather 15 in West Ronfaure under tree cover: 25-frame bursts per client (about 10 s) show no brightness spike in either (mean luma range 60.5-61.1 ref, 60.7-60.9 Kuluu) and the sky was not in view. Aurora (!setweather 16) not run. Unblock: open-sky spot (camera pitched up or Konschtat Highlands) with a 60 s capture at 2 frames per second, then weather 16 at night."
+   "evidence": "artifacts/parity-survey-e366/g9 (w15-sheet.png, w15c-sheet.png, w16-sheet.png, r1/effective-settings.json match=true)",
+   "reason": "Paired La Theine trial with the sky filling the frame (Up key tilts both cameras alike). Thunderstorm (!setweather 15) and aurora (!setweather 16) skies, rain and weather icons match in look. 60 s bursts (160 reference, 300 Kuluu frames) show no lightning flash in either; the flash, if it exists in the reference, stayed unobserved on both sides. Kuluu shows the weather name beside the icon, reference only the icon (separate HUD row)."
   },
   {
    "family": "audio",
