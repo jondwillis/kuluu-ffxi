@@ -908,6 +908,21 @@ pub fn update_menu_help_bar(
                 false,
             )
         }
+        // The usable list keeps its title and shows no help while the target is picked
+        // (docs/quick-commands-observations.json usable_items).
+        InputMode::SubTarget(st)
+            if matches!(st.action, crate::input_mode::SubTargetAction::Item { .. })
+                && matches!(&*st.return_to, InputMode::Menu(stack) if stack.current().is_some_and(|l| l.kind == MenuKind::UsableItems)) =>
+        {
+            (
+                Some(BarContent {
+                    title: help_bar_title(MenuKind::UsableItems).to_string(),
+                    counter: None,
+                    hint: String::new(),
+                }),
+                false,
+            )
+        }
         InputMode::SubTarget(st)
             if matches!(st.action, crate::input_mode::SubTargetAction::Trade { .. }) =>
         {
@@ -1024,7 +1039,7 @@ pub fn update_menu_help_bar(
         };
     }
 
-    let no_page_action = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Provided { .. } | MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
+    let no_page_action = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
     for (mut node, page, counter) in &mut views.controls {
         let shown = if page {
             is_menu && !no_page_action
@@ -1431,6 +1446,67 @@ mod tests {
             provider_bar_content(kind, 0, &dynamic).unwrap().hint,
             super::super::linkshell::EMPTY_HELP
         );
+    }
+
+    #[test]
+    fn usable_items_list_hides_the_page_hint_and_titles_its_target_step() {
+        use crate::input_mode::{MenuStack, SubTargetAction, SubTargetState};
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .init_resource::<InputMode>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<crate::hud::check_view::CheckTarget>()
+            .init_resource::<crate::hud::auction::AuctionScreenState>()
+            .init_resource::<crate::hud::auction::AuctionSellInventory>()
+            .init_resource::<crate::hud::shop::ShopScreenState>()
+            .add_plugins(MenuHelpBarPlugin::new(Startup));
+        let list = InputMode::Menu(MenuStack::direct(MenuKind::UsableItems));
+        app.insert_resource(list.clone());
+        app.update();
+        let world = app.world_mut();
+        let page = world
+            .query_filtered::<&Node, With<MenuHelpPaneSwitch>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(page.display, Display::None);
+
+        let action = SubTargetAction::Item {
+            container: 0,
+            index: 6,
+            item_no: 4148,
+        };
+        app.insert_resource(InputMode::SubTarget(SubTargetState::open(action, 0, list)));
+        app.update();
+        let world = app.world_mut();
+        let bar = world
+            .query_filtered::<&Node, With<MenuHelpBar>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(bar.display, Display::Flex);
+        let title = world
+            .query_filtered::<&Text, With<MenuHelpTitle>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(title.0, "Items");
+        let hint = world
+            .query_filtered::<&Text, With<MenuHelpHint>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(hint.0, "");
+
+        // An item target step entered from another menu has no observed bar.
+        let other = InputMode::Menu(MenuStack::direct(MenuKind::Items));
+        app.insert_resource(InputMode::SubTarget(SubTargetState::open(action, 0, other)));
+        app.update();
+        let world = app.world_mut();
+        let bar = world
+            .query_filtered::<&Node, With<MenuHelpBar>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(bar.display, Display::None);
     }
 
     #[test]
