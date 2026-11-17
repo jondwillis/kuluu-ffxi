@@ -6582,6 +6582,9 @@ struct ZoneMessage {
     nums: Vec<i32>,
 }
 
+/// The log mode of a zone message packet whose dialog entry carries none.
+const ZONE_MESSAGE_DEFAULT_LOG_MODE: u8 = 142;
+
 /// Decode one TALKNUM-family body and emit its chat line. Shared by the
 /// keepalive receive path and the zone-in flood replay so both honor the
 /// never-drop-silently invariant of [`zone_message_chat_line`].
@@ -6665,8 +6668,13 @@ fn emit_zone_message_chat(
                         let line =
                             dialog_session.zone_chat_text(zone_id, msg.message_index, &msg.nums);
                         if let Some((_, log_mode)) = &line {
+                            // An 0x02A line whose entry names no mode logs as mode 142
+                            // in the reference (Moogle lease lines, shop greeting,
+                            // Signet receipt; artifacts/parity-survey-61fc g5, g8).
+                            let default_mode = (opcode == ffxi_proto::map::s2c::TALKNUMWORK)
+                                .then_some(ZONE_MESSAGE_DEFAULT_LOG_MODE);
                             zone_channel = ChatChannel::GameMessage {
-                                log_mode: *log_mode,
+                                log_mode: log_mode.or(default_mode),
                             };
                         }
                         (

@@ -470,7 +470,8 @@ const AREA_LINE_TEXT_COLOR: Color = Color::WHITE;
 /// glyph from top to bottom; these are mid-glyph values.
 fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
     Some(match log_mode {
-        None | Some(9) => Color::WHITE,
+        // Mode 142 (a shop greeting, artifacts/parity-survey-61fc/g5/ref1/v1.png) reads white.
+        None | Some(9 | 142) => Color::WHITE,
         Some(10) => Color::srgb_u8(255, 184, 201),
         Some(121 | 127 | 136 | 138) => ECHO_TEXT_COLOR,
         Some(123) => Color::srgb_u8(255, 127, 177),
@@ -2888,6 +2889,10 @@ mod tests {
             log_mode: Some(0x02),
         };
         assert_eq!(channel_color(plain), Color::WHITE);
+        let greeting = ChatChannel::GameMessage {
+            log_mode: Some(142),
+        };
+        assert_eq!(channel_color(greeting), Color::WHITE);
         assert_eq!(channel_color(faint), Color::srgb_u8(220, 214, 222));
         assert_eq!(channel_color(refusal), Color::srgb_u8(255, 127, 177));
         assert_eq!(
