@@ -7997,3 +7997,21 @@ fn history_answer_maps_to_results() {
         crate::state::AuctionHistory::Empty(_)
     ));
 }
+
+#[tokio::test]
+async fn unreachable_search_port_yields_unavailable() {
+    let port = {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.local_addr().unwrap().port()
+    };
+    let endpoint = crate::search_client::SearchEndpoint {
+        host: "127.0.0.1".into(),
+        port,
+    };
+    let result = crate::search_client::ah_history(&endpoint, 4096, true).await;
+    assert!(result.is_err());
+    assert!(matches!(
+        history_event(result, true),
+        AgentEvent::AuctionHistoryUnavailable
+    ));
+}
