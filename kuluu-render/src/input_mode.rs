@@ -173,12 +173,25 @@ pub enum ChatComposeChannel {
 
 impl ChatComposeChannel {
     pub const fn label(self) -> &'static str {
-        match self { Self::Say => "Say", Self::Party => "Party", Self::Linkshell1 => "Linkshell 1", Self::Linkshell2 => "Linkshell 2", Self::Unity => "Unity", Self::Shout => "Shout" }
+        match self {
+            Self::Say => "Say",
+            Self::Party => "Party",
+            Self::Linkshell1 => "Linkshell 1",
+            Self::Linkshell2 => "Linkshell 2",
+            Self::Unity => "Unity",
+            Self::Shout => "Shout",
+        }
     }
     pub const fn command_prefix(self) -> &'static str {
-        match self { Self::Say => "/say ", Self::Party => "/party ", Self::Linkshell1 => "/linkshell ", Self::Linkshell2 => "/linkshell2 ", Self::Unity => "/unity ", Self::Shout => "/shout " }
+        match self {
+            Self::Say => "/say ",
+            Self::Party => "/party ",
+            Self::Linkshell1 => "/linkshell ",
+            Self::Linkshell2 => "/linkshell2 ",
+            Self::Unity => "/unity ",
+            Self::Shout => "/shout ",
+        }
     }
-
 }
 
 /// The existing chat editor owns this session-only default.
@@ -630,6 +643,9 @@ pub struct MenuStack {
     /// The intent of the Party row the player chose. The party command owner
     /// takes it in the same frame.
     pub party_request: Option<crate::hud::party_menu::PartyIntent>,
+    /// The party-list member picker of Chg. Leader or Rmv. Member. The Party
+    /// level stays on top and drawn while it owns the keys.
+    pub party_pick: Option<crate::hud::party_menu::PartyMemberPick>,
 }
 
 impl MenuStack {
@@ -669,6 +685,7 @@ impl MenuStack {
             equipment_pending_item: None,
             absorb_open_minus: true,
             party_request: None,
+            party_pick: None,
         }
     }
 
@@ -801,6 +818,7 @@ impl MenuStack {
                         self.equipment_viewport = Default::default();
                         self.equipment_pending_item = None;
                     }
+                    MenuKind::Party(_) => self.party_pick = None,
                     _ => {}
                 }
             }

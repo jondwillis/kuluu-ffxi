@@ -100,6 +100,9 @@ fn fixed_mode_line(text: &str, log_mode: u8, args: MessageArgs) -> Option<SysMes
     if text.is_empty() {
         return None;
     }
+    // A final line break ends the entry; it starts no empty line. The
+    // reference printed "Spelling of name is incorrect.\n" as one line.
+    let text = text.strip_suffix('\n').unwrap_or(text);
     let text = match args.number {
         Some(number) => text.replacen(NUMBER_SLOT, &number.to_string(), 1),
         None => text.to_owned(),
@@ -116,6 +119,16 @@ fn fixed_mode_line(text: &str, log_mode: u8, args: MessageArgs) -> Option<SysMes
             })
             .collect(),
     })
+}
+
+fn command_error_lines(echo: &str) -> Vec<ChatLine> {
+    vec![
+        mode_line(
+            Some(COMMAND_ERROR_CHAT_MODE),
+            format!("{COMMAND_ERROR_ECHO_PREFIX}{echo}"),
+        ),
+        mode_line(Some(COMMAND_ERROR_CHAT_MODE), COMMAND_ERROR_TEXT.into()),
+    ]
 }
 
 fn mode_line(log_mode: Option<u8>, text: String) -> ChatLine {
@@ -160,13 +173,33 @@ pub fn chat_lines(
 ) -> Vec<ChatLine> {
     match feedback {
         CommandFeedback::Silent => Vec::new(),
-        CommandFeedback::CommandError { echo } => vec![
-            mode_line(
-                Some(COMMAND_ERROR_CHAT_MODE),
-                format!("{COMMAND_ERROR_ECHO_PREFIX}{echo}"),
-            ),
-            mode_line(Some(COMMAND_ERROR_CHAT_MODE), COMMAND_ERROR_TEXT.into()),
-        ],
+        CommandFeedback::CommandError { echo } => command_error_lines(&echo),
+        CommandFeedback::CommandErrorWithCause { cause, echo } => {
+            let line = root.and_then(|root| {
+                tables.compose(
+                    root,
+                    MessageResource::Notices,
+                    cause,
+                    MessageArgs::default(),
+                )
+            });
+            if line.is_none() {
+                tracing::warn!(
+                    index = cause,
+                    "command feedback: no install text for the cause"
+                );
+            }
+            let mut lines = line
+                .map(|line| {
+                    table_lines(SysMesLine {
+                        log_mode: Some(COMMAND_ERROR_CHAT_MODE),
+                        ..line
+                    })
+                })
+                .unwrap_or_default();
+            lines.extend(command_error_lines(&echo));
+            lines
+        }
         CommandFeedback::GameMessage {
             resource,
             index,
@@ -228,7 +261,7 @@ impl Plugin for CommandFeedbackPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::view_native::command_surface::{basic_message, error_message};
+    use crate::view_native::command_surface::{basic_message, error_message, notice_message};
 
     fn texts(lines: &[ChatLine]) -> Vec<(Option<u8>, &str)> {
         lines
@@ -273,6 +306,43 @@ mod tests {
         assert_eq!(lines.len(), 2);
         assert!(lines.iter().all(|l| l.channel == ChatChannel::System));
         assert_eq!(lines[1].text, "two");
+    }
+
+    #[test]
+    fn a_command_error_with_a_cause_prints_the_cause_in_the_error_mode_first() {
+        let error = |root: Option<&DatRoot>| {
+            chat_lines(
+                CommandFeedback::CommandErrorWithCause {
+                    cause: notice_message::NAME_SPELLING,
+                    echo: "/pcmd kick".into(),
+                },
+                &mut FeedbackTables::default(),
+                root,
+            )
+        };
+        // Without an install only the command error remains.
+        assert_eq!(
+            texts(&error(None)),
+            [
+                (Some(157), ">> /pcmd kick"),
+                (Some(157), "...A command error occurred."),
+            ]
+        );
+        let Some(root) = ffxi_dat::archive::open_test_install()
+            .filter(|root| ffxi_dat::menu_text::MENU_TEXT_CLIENTS.contains(&root.profile().name()))
+        else {
+            eprintln!("skipping the install half: the test install is not a qualified build");
+            return;
+        };
+        // The entry ends with a line break, which starts no empty line.
+        assert_eq!(
+            texts(&error(Some(&root))),
+            [
+                (Some(157), "Spelling of name is incorrect."),
+                (Some(157), ">> /pcmd kick"),
+                (Some(157), "...A command error occurred."),
+            ]
+        );
     }
 
     #[test]

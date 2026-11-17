@@ -142,7 +142,11 @@ impl CatalogueHelpViews<'_, '_> {
             .zip(self.art.ordinary_line(hint, 1008.0));
         let Some(((art, title_art), hint_art)) = prepared else {
             self.clear();
-            return if projection.route == MenuRoute::WorldCommands { (false, false) } else { (true, true) };
+            return if projection.route == MenuRoute::WorldCommands {
+                (false, false)
+            } else {
+                (true, true)
+            };
         };
         let camera = self.camera.single().ok().flatten().map(|camera| camera.0);
         let hide_title = matches!(&title_art, OrdinaryLineArt::Glyphs(_));
@@ -520,8 +524,7 @@ fn provider_bar_content(
                     route: super::menu_navigation::MenuRoute::Linkshell,
                     page: super::menu_navigation::MenuPageId::ROOT,
                 }
-            )
-        {
+            ) {
             super::linkshell::EMPTY_HELP.into()
         } else {
             projection
@@ -716,6 +719,16 @@ pub fn update_menu_help_bar(
     // The help line follows the active pane's level: at Root the left column,
     // after a drill the right column, and the parent again once focus toggles.
     let (content, is_menu) = match &*mode {
+        // The bar stays drawn and empty while the party-list member picker is
+        // open (docs/party-menu-observations.json `member_picker`).
+        InputMode::Menu(stack) if stack.party_pick.is_some() => (
+            Some(BarContent {
+                title: String::new(),
+                counter: None,
+                hint: String::new(),
+            }),
+            false,
+        ),
         InputMode::Menu(stack) => (
             stack.active_level().map(|l| {
                 let items = l.kind == MenuKind::Items;
@@ -2009,8 +2022,7 @@ mod tests {
             zone_generation: 0,
             confirm_to: None,
         });
-        let content =
-            catalogue_target_help(&picker, Some(&providers), &snapshot, true).unwrap();
+        let content = catalogue_target_help(&picker, Some(&providers), &snapshot, true).unwrap();
         assert_eq!(content.title, "Cure");
         assert_eq!(content.hint, "Select target of spell.");
         assert_eq!(content.counter, None);

@@ -804,6 +804,83 @@ fn a_members_disband_row_asks_the_party_owner_to_leave() {
 }
 
 #[test]
+fn the_party_member_picker_owns_the_keys_and_escape_returns_to_the_rows() {
+    use kuluu_render::hud::party_menu::{PartyIntent, PartyMemberPick, PartyPickAction, PartyRole};
+    let mut harness = Harness::new();
+    let mut world = marker_world();
+    let member = |id, leader| kuluu_snapshot::PartyMember {
+        id,
+        act_index: 0,
+        name: None,
+        hp: 0,
+        mp: 0,
+        tp: 0,
+        hp_pct: 0,
+        mp_pct: 0,
+        zone_no: 0,
+        main_job: 0,
+        main_job_lv: 0,
+        sub_job: 0,
+        sub_job_lv: 0,
+        is_party_leader: leader,
+        is_alliance_leader: false,
+        party_no: 0,
+        in_mog_house: false,
+    };
+    harness.scene_state.snapshot.self_char_id = Some(1);
+    harness.scene_state.snapshot.party = vec![member(1, true), member(2, false)];
+    let mut stack = MenuStack::root();
+    stack.push(MenuKind::Party(PartyRole::Leader));
+    stack.current_mut().unwrap().cursor = 8;
+    let mut press = |stack: &mut MenuStack, key: Key, code: KeyCode| {
+        harness.key(&key, code, stack, world.resource_mut::<MapMarkers>());
+    };
+    press(&mut stack, Key::Enter, KeyCode::Enter);
+    assert_eq!(stack.party_request, Some(PartyIntent::RemoveMember));
+    // The party owner opens the picker from the request.
+    stack.party_request = None;
+    let snapshot = kuluu_snapshot::SceneSnapshot {
+        self_char_id: Some(1),
+        party: vec![member(1, true), member(2, false)],
+        ..Default::default()
+    };
+    stack.party_pick = Some(PartyMemberPick::open(
+        PartyPickAction::RemoveMember,
+        &snapshot,
+    ));
+
+    press(&mut stack, Key::ArrowDown, KeyCode::ArrowDown);
+    assert_eq!(stack.party_pick.as_ref().unwrap().member(), Some(2));
+    press(&mut stack, Key::ArrowDown, KeyCode::ArrowDown);
+    assert_eq!(stack.party_pick.as_ref().unwrap().member(), Some(1));
+    press(&mut stack, Key::ArrowUp, KeyCode::ArrowUp);
+    assert_eq!(stack.party_pick.as_ref().unwrap().member(), Some(2));
+    assert_eq!(
+        stack.current().unwrap().cursor,
+        8,
+        "the Party row stays lit"
+    );
+
+    press(&mut stack, Key::Escape, KeyCode::Escape);
+    assert!(stack.party_pick.is_none());
+    assert_eq!(
+        stack.current().unwrap().kind,
+        MenuKind::Party(PartyRole::Leader),
+        "Escape closes only the picker"
+    );
+    assert_eq!(stack.current().unwrap().cursor, 8);
+
+    stack.party_pick = Some(PartyMemberPick::open(
+        PartyPickAction::RemoveMember,
+        &snapshot,
+    ));
+    press(&mut stack, Key::Enter, KeyCode::Enter);
+    assert!(stack.party_pick.as_ref().unwrap().confirmed);
+    assert_eq!(stack.party_request, None, "Enter goes to the picker only");
+    assert!(harness._cmd_rx.try_recv().is_err());
+}
+
+#[test]
 fn search_opens_the_observed_rows_and_sends_nothing() {
     let mut harness = Harness::new();
     let mut world = marker_world();

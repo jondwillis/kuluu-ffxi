@@ -1,10 +1,13 @@
 //! Acts on the Party row the player chose.
 //!
 //! The menu input records the row's intent on the menu stack. This owner
-//! sends the party command, prints the setting line and moves the menu.
+//! sends the party command, prints the setting line and moves the menu. It
+//! also opens the party-list member picker of Chg. Leader and Rmv. Member,
+//! sends the command for the picked member and closes the picker when the
+//! party or the zone changes.
 
 use bevy::prelude::*;
-use kuluu_render::hud::party_menu::{PartyIntent, PartyRole};
+use kuluu_render::hud::party_menu::{PartyIntent, PartyMemberPick, PartyPickAction, PartyRole};
 use kuluu_render::input_mode::{InputMode, MenuKind};
 use kuluu_session::state::AgentCommand;
 
@@ -22,7 +25,8 @@ impl Plugin for PartyMenuActionsPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<CommandFeedbackEmitted>().add_systems(
             Update,
-            apply_party_request
+            (apply_party_request, apply_party_pick)
+                .chain()
                 .after(super::text_input_system)
                 .after(super::mouse_nav_dispatch_system)
                 .before(CommandFeedbackSet),
@@ -85,7 +89,95 @@ fn apply_party_request(
         PartyIntent::DistributionMethod => {
             stack.pop();
         }
+        PartyIntent::ChangeLeader => {
+            stack.party_pick = Some(PartyMemberPick::open(
+                PartyPickAction::ChangeLeader,
+                &scene.snapshot,
+            ));
+        }
+        PartyIntent::RemoveMember => {
+            stack.party_pick = Some(PartyMemberPick::open(
+                PartyPickAction::RemoveMember,
+                &scene.snapshot,
+            ));
+        }
     }
+}
+
+/// Sends the command for a confirmed pick and closes a picker whose party or
+/// zone changed. The command is the one '/pcmd leader <name>' or
+/// '/pcmd kick <name>' sends (docs/party-menu-observations.json
+/// `member_picker`).
+fn apply_party_pick(
+    mode: Option<ResMut<InputMode>>,
+    scene: Option<Res<kuluu_render::SceneState>>,
+    cmd_tx: Option<Res<CommandTx>>,
+) {
+    let (Some(mut mode), Some(scene)) = (mode, scene) else {
+        return;
+    };
+    let InputMode::Menu(stack) = &*mode else {
+        return;
+    };
+    let Some(pick) = stack.party_pick.as_ref() else {
+        return;
+    };
+    let snapshot = &scene.snapshot;
+    let applies = pick.still_applies(snapshot);
+    if applies && !pick.confirmed {
+        return;
+    }
+    let own_row = pick.member() == snapshot.self_char_id;
+    let command = applies
+        .then(|| pick.member())
+        .flatten()
+        .and_then(|id| member_name(snapshot, id))
+        .and_then(|name| match pick.action {
+            // The reference sent the leader command with the own name too.
+            PartyPickAction::ChangeLeader => Some(AgentCommand::PartyLeader { name }),
+            // On the own row it sent nothing and closed the picker.
+            PartyPickAction::RemoveMember if own_row => None,
+            PartyPickAction::RemoveMember => Some(AgentCommand::PartyKick { name }),
+        });
+    let action = pick.action;
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    let Some(command) = command else {
+        stack.party_pick = None;
+        return;
+    };
+    let sent = cmd_tx
+        .as_ref()
+        .is_some_and(|tx| tx.0.try_send(command).is_ok());
+    if !sent {
+        // The pick waits for Enter again.
+        if let Some(pick) = stack.party_pick.as_mut() {
+            pick.confirmed = false;
+        }
+        return;
+    }
+    stack.party_pick = None;
+    // Chg. Leader returns to Commands with Party selected. Rmv. Member keeps
+    // the Party rows with its row lit.
+    if action == PartyPickAction::ChangeLeader {
+        stack.pop();
+    }
+}
+
+/// The name the party table gives a member. The own row falls back to the
+/// own character's name.
+fn member_name(snapshot: &kuluu_snapshot::SceneSnapshot, id: u32) -> Option<String> {
+    snapshot
+        .party
+        .iter()
+        .find(|member| member.id == id)
+        .and_then(|member| member.name.clone())
+        .or_else(|| {
+            (snapshot.self_char_id == Some(id))
+                .then(|| snapshot.char_name.clone())
+                .flatten()
+        })
 }
 
 #[cfg(test)]
@@ -128,10 +220,12 @@ mod tests {
         let mut app = App::new();
         app.add_message::<CommandFeedbackEmitted>()
             .insert_resource(CommandTx(tx))
-            .add_systems(Update, apply_party_request);
+            .add_systems(Update, (apply_party_request, apply_party_pick).chain());
         let mut scene = kuluu_render::SceneState::default();
         scene.snapshot.self_char_id = Some(1);
         scene.snapshot.party = vec![member(1, leader), member(2, !leader)];
+        scene.snapshot.party[0].name = Some("One".into());
+        scene.snapshot.party[1].name = Some("Two".into());
         let role = PartyRole::of(&scene.snapshot);
         app.insert_resource(scene);
         let mut stack = MenuStack::root();
@@ -193,5 +287,95 @@ mod tests {
         assert_eq!(top(&leader.app), MenuKind::Party(PartyRole::Leader));
         assert!(notices(&mut leader.app).is_empty());
         assert!(leader.rx.try_recv().is_err());
+    }
+    fn stack(app: &mut App) -> Mut<'_, MenuStack> {
+        Mut::map_unchanged(
+            app.world_mut().resource_mut::<InputMode>(),
+            |mode| match mode {
+                InputMode::Menu(stack) => stack,
+                other => panic!("menu closed: {other:?}"),
+            },
+        )
+    }
+
+    /// Opens the picker of `intent` as leader, moves it `down` rows and
+    /// presses Enter.
+    fn pick(intent: PartyIntent, down: usize) -> Trial {
+        let mut trial = trial(true, intent);
+        let pick = stack(&mut trial.app)
+            .party_pick
+            .clone()
+            .expect("picker open");
+        assert_eq!(pick.rows, [1, 2]);
+        assert_eq!(pick.member(), Some(1), "it opens on the own row");
+        assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
+        assert!(trial.rx.try_recv().is_err(), "opening sends nothing");
+        {
+            let mut stack = stack(&mut trial.app);
+            let pick = stack.party_pick.as_mut().unwrap();
+            for _ in 0..down {
+                pick.step(true);
+            }
+            pick.confirmed = true;
+        }
+        trial.app.update();
+        trial
+    }
+
+    #[test]
+    fn change_leader_sends_the_picked_name_and_returns_to_commands() {
+        let mut trial = pick(PartyIntent::ChangeLeader, 1);
+        assert!(matches!(
+            trial.rx.try_recv(),
+            Ok(AgentCommand::PartyLeader { name }) if name == "Two"
+        ));
+        assert_eq!(top(&trial.app), MenuKind::Root);
+        assert!(stack(&mut trial.app).party_pick.is_none());
+    }
+
+    #[test]
+    fn change_leader_on_the_own_row_sends_the_own_name() {
+        let mut trial = pick(PartyIntent::ChangeLeader, 0);
+        assert!(matches!(
+            trial.rx.try_recv(),
+            Ok(AgentCommand::PartyLeader { name }) if name == "One"
+        ));
+        assert_eq!(top(&trial.app), MenuKind::Root);
+    }
+
+    #[test]
+    fn remove_member_kicks_the_picked_member_and_keeps_the_party_rows() {
+        let mut trial = pick(PartyIntent::RemoveMember, 1);
+        assert!(matches!(
+            trial.rx.try_recv(),
+            Ok(AgentCommand::PartyKick { name }) if name == "Two"
+        ));
+        assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
+        assert!(stack(&mut trial.app).party_pick.is_none());
+    }
+
+    #[test]
+    fn remove_member_on_the_own_row_only_closes_the_picker() {
+        let mut trial = pick(PartyIntent::RemoveMember, 0);
+        assert!(trial.rx.try_recv().is_err());
+        assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
+        assert!(stack(&mut trial.app).party_pick.is_none());
+    }
+
+    #[test]
+    fn a_zone_change_closes_the_picker_without_a_command() {
+        let mut trial = trial(true, PartyIntent::RemoveMember);
+        assert!(stack(&mut trial.app).party_pick.is_some());
+        trial
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        stack(&mut trial.app).party_pick.as_mut().unwrap().confirmed = true;
+        trial.app.update();
+        assert!(trial.rx.try_recv().is_err());
+        assert!(stack(&mut trial.app).party_pick.is_none());
+        assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
     }
 }

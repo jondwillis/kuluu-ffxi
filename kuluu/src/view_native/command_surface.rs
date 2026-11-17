@@ -254,6 +254,14 @@ pub mod error_message {
     pub const ANOTHER_MOG_HOUSE: u16 = 188;
 }
 
+/// Entries of [`MessageResource::Notices`] that name the cause of a command
+/// error (ROM/165/72.DAT on the retail-2026-10 and retail-2026-11 installs).
+pub mod notice_message {
+    /// "Spelling of name is incorrect." The reference printed it before the
+    /// command error of '/pcmd kick' and '/pcmd leader' with no name.
+    pub const NAME_SPELLING: u16 = 101;
+}
+
 /// The chat mode of both command error lines
 /// (docs/command-feedback-observations.json).
 pub const COMMAND_ERROR_CHAT_MODE: u8 = 157;
@@ -280,6 +288,10 @@ pub enum CommandFeedback {
     /// The reference's two-line refusal of a command it cannot use. `echo` is
     /// the line exactly as typed, alias and spacing included.
     CommandError { echo: String },
+    /// The command error after a [`MessageResource::Notices`] line that names
+    /// its cause. The reference printed the cause line in the command error's
+    /// chat mode.
+    CommandErrorWithCause { cause: u16, echo: String },
     /// One entry of an install message table.
     GameMessage {
         resource: MessageResource,

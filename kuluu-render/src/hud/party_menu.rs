@@ -5,7 +5,8 @@
 //! result is not implemented has [`PartyIntent::Unobserved`] and does nothing.
 //!
 //! The input code records the chosen row's intent on the menu stack. The
-//! party command owner takes it from there and acts on it.
+//! party command owner takes it from there and acts on it. Chg. Leader and
+//! Rmv. Member open a [`PartyMemberPick`] on the party list first.
 
 use bevy::prelude::*;
 use kuluu_snapshot::SceneSnapshot;
@@ -120,6 +121,70 @@ pub enum PartyIntent {
     /// A row of the method list. It returns to the Party rows; the reference
     /// sent nothing for either method while treasure was pooled.
     DistributionMethod,
+    /// Pick a member on the party list and pass the leadership to them.
+    ChangeLeader,
+    /// Pick a member on the party list and remove them from the party.
+    RemoveMember,
+}
+
+/// What the member picked on the party list receives.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PartyPickAction {
+    ChangeLeader,
+    RemoveMember,
+}
+
+/// The cursor on the own party's list while Chg. Leader or Rmv. Member waits
+/// for a member. It opens on the player's row and follows the drawn row
+/// order. Enter marks it confirmed; the party command owner then sends the
+/// command and closes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PartyMemberPick {
+    pub action: PartyPickAction,
+    /// The own party's rows when the picker opened, the player first.
+    pub rows: Vec<u32>,
+    pub row: usize,
+    /// The zone the picker opened in. A zone change closes it.
+    pub zone_generation: u64,
+    pub confirmed: bool,
+}
+
+impl PartyMemberPick {
+    pub fn open(action: PartyPickAction, snap: &SceneSnapshot) -> Self {
+        Self {
+            action,
+            rows: crate::hud::party_frame::own_party_rows(&snap.party, snap.self_char_id),
+            row: 0,
+            zone_generation: snap.zone_generation,
+            confirmed: false,
+        }
+    }
+
+    /// Moves the cursor one row down or up. It wraps at either end.
+    pub fn step(&mut self, down: bool) {
+        let count = self.rows.len();
+        if count == 0 {
+            return;
+        }
+        self.row = if down {
+            (self.row + 1) % count
+        } else {
+            (self.row + count - 1) % count
+        };
+    }
+
+    /// The member under the cursor.
+    pub fn member(&self) -> Option<u32> {
+        self.rows.get(self.row).copied()
+    }
+
+    /// False once the own party's rows or the zone differ from those the
+    /// picker opened on. A disconnect clears the party table, so it also ends
+    /// the picker here.
+    pub fn still_applies(&self, snap: &SceneSnapshot) -> bool {
+        snap.zone_generation == self.zone_generation
+            && crate::hud::party_frame::own_party_rows(&snap.party, snap.self_char_id) == self.rows
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -204,10 +269,16 @@ const LEADER_ROWS: &[PartyRow] = &[
         intent: PartyIntent::Distribution,
         ..row("Distribution", "Set treasure distribution method.")
     },
-    row("Chg. Leader", "Transfer leadership to another party member."),
+    PartyRow {
+        intent: PartyIntent::ChangeLeader,
+        ..row("Chg. Leader", "Transfer leadership to another party member.")
+    },
     REARRANGE,
     FOCUS,
-    row("Rmv. Member", "Remove member from party."),
+    PartyRow {
+        intent: PartyIntent::RemoveMember,
+        ..row("Rmv. Member", "Remove member from party.")
+    },
     PartyRow {
         intent: PartyIntent::Disband,
         ..row("Disband", "Disband party.")
@@ -295,6 +366,10 @@ mod tests {
         app.insert_resource(scene);
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Party(PartyRole::Member));
+        stack.party_pick = Some(PartyMemberPick::open(
+            PartyPickAction::RemoveMember,
+            &app.world().resource::<crate::SceneState>().snapshot,
+        ));
         app.insert_resource(InputMode::Menu(stack));
 
         let top = |app: &App| match app.world().resource::<InputMode>() {
@@ -311,6 +386,10 @@ mod tests {
             .truncate(1);
         app.update();
         assert_eq!(top(&app), MenuKind::Root);
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => assert!(stack.party_pick.is_none()),
+            other => panic!("menu closed: {other:?}"),
+        }
     }
 
     #[test]
@@ -362,6 +441,52 @@ mod tests {
             ]
         );
         assert_eq!(PartyRole::Solo.labels().len(), 7);
+    }
+
+    #[test]
+    fn the_member_picker_follows_the_drawn_rows_and_wraps() {
+        let mut snap = SceneSnapshot {
+            self_char_id: Some(2),
+            party: vec![member(1, true), member(2, false), member(3, false)],
+            ..Default::default()
+        };
+        snap.party[0].act_index = 5;
+        snap.party[2].act_index = 9;
+        let mut pick = PartyMemberPick::open(PartyPickAction::RemoveMember, &snap);
+        assert_eq!(
+            pick.rows,
+            [2, 1, 3],
+            "the player first, then the drawn order"
+        );
+        assert_eq!(pick.member(), Some(2));
+        pick.step(true);
+        assert_eq!(pick.member(), Some(1));
+        pick.step(true);
+        pick.step(true);
+        assert_eq!(pick.member(), Some(2), "Down wraps to the player");
+        pick.step(false);
+        assert_eq!(pick.member(), Some(3), "Up wraps to the last row");
+    }
+
+    #[test]
+    fn the_member_picker_lapses_on_a_party_or_zone_change() {
+        let mut snap = SceneSnapshot {
+            self_char_id: Some(1),
+            party: vec![member(1, true), member(2, false)],
+            ..Default::default()
+        };
+        let pick = PartyMemberPick::open(PartyPickAction::ChangeLeader, &snap);
+        assert!(pick.still_applies(&snap));
+        snap.party[1].hp = 50;
+        assert!(pick.still_applies(&snap), "a vitals update keeps it");
+        snap.zone_generation += 1;
+        assert!(!pick.still_applies(&snap));
+        snap.zone_generation -= 1;
+        snap.party.truncate(1);
+        assert!(!pick.still_applies(&snap));
+        snap.party.clear();
+        snap.self_char_id = None;
+        assert!(!pick.still_applies(&snap), "a disconnect ends it");
     }
 
     #[test]

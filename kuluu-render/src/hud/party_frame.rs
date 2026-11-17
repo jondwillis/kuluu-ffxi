@@ -487,6 +487,22 @@ pub fn own_party_row_member(
     party_windows(party, self_id)[0].get(row).map(|m| m.id)
 }
 
+/// The members on the own party's list in drawn order, the player first.
+/// Without a published self id the list is empty.
+pub fn own_party_rows(party: &[kuluu_snapshot::PartyMember], self_id: Option<u32>) -> Vec<u32> {
+    let Some(self_id) = self_id else {
+        return Vec::new();
+    };
+    std::iter::once(self_id)
+        .chain(
+            party_windows(party, Some(self_id))[0]
+                .iter()
+                .map(|m| m.id)
+                .filter(|&id| id != self_id),
+        )
+        .collect()
+}
+
 fn hp_value_text(m: &kuluu_snapshot::PartyMember, mode: u8) -> String {
     match mode {
         1 => format!("{}%", m.hp_pct),
@@ -718,9 +734,11 @@ const ROW_POINTER_AT: Vec2 = Vec2::new(-17.0, 6.0);
 const ROW_POINTER_VERTEX: u8 = 0x7f;
 
 /// Shows the row marker on the main target's row and steps it through the
-/// `anc_l` cycle. Without the UI DATs it stays hidden.
+/// `anc_l` cycle. While the Party menu's member picker is open, the marker
+/// shows the picker's row instead. Without the UI DATs it stays hidden.
 pub fn update_party_row_pointer_system(
     target: Res<Target>,
+    mode: Option<Res<crate::InputMode>>,
     time: Res<Time>,
     mut atlas: ResMut<UiElementAtlas>,
     dat_root: Res<UiElementDatRoot>,
@@ -742,8 +760,14 @@ pub fn update_party_row_pointer_system(
         &dat_root,
         &mut images,
     );
+    let marked = match mode.as_deref() {
+        Some(crate::InputMode::Menu(stack)) if stack.party_pick.is_some() => {
+            stack.party_pick.as_ref().and_then(|pick| pick.member())
+        }
+        _ => target.id,
+    };
     for (pointer, mut image, mut visibility) in &mut pointers {
-        let shown = frame.is_some() && target.id == Some(pointer.0);
+        let shown = frame.is_some() && marked == Some(pointer.0);
         let want = if shown {
             Visibility::Inherited
         } else {
@@ -1260,7 +1284,9 @@ fn reference_name_budget(value: &str, scale: f32) -> usize {
     let content = style::space::PANEL_WIDTH.pt() - 2.0 - 2.0 * REF_PAD_X;
     let value_w = value.chars().count() as f32 * advance(style::text_size::VALUE.pt());
     let room = content - REF_MP_COLUMN * scale - value_w - REF_NAME_VALUE_GAP_PX;
-    (room / advance(style::text_size::NAME.pt())).floor().max(4.0) as usize
+    (room / advance(style::text_size::NAME.pt()))
+        .floor()
+        .max(4.0) as usize
 }
 
 /// Primary reference row: name and HP above the HP bar, then MP beside its gauge.

@@ -167,7 +167,7 @@
   },
   "not_observed": [
     "Find Member, Request and View Request results",
-    "the result of a Rearrange, Focus, Rmv. Member or Level Sync pick",
+    "the result of a Rearrange, Focus or Level Sync pick",
     "a party with the Quartermaster method",
     "an alliance leader's row set"
   ],
@@ -185,7 +185,41 @@
     "differences": [
       "The mark sits inside the row's start slot; the reference draws it on the frame edge.",
       "The Party menus do not remember their cursor row.",
-      "Member List, Chg. Leader, Rearrange, Focus, Rmv. Member and Level Sync do nothing yet."
+      "Member List, Rearrange, Focus and Level Sync do nothing yet. Chg. Leader and Rmv. Member follow member_picker (kuluu-next-1yjl.29)."
+    ]
+  },
+  "member_picker": {
+    "bead": "kuluu-next-1yjl.29",
+    "identity": {
+      "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "reference_root": "build/reference-november",
+      "game": "30261102_0",
+      "profile": "launcher baseline, 1280x720, sound off (launches/baseline-a1jdq5pi)",
+      "dates": [
+        "2026-11-16 (kuluu-next-1yjl.27, artifacts/1yjl27 m1-m5)",
+        "2026-11-17 (artifacts/1yjl29 s0-s12)"
+      ],
+      "scenarios": [
+        "Shadecheck (reference) leads Shadenative (Kuluu) in Port San d'Oria: Chg. Leader on the member.",
+        "Surveytwor (reference, Southern San d'Oria Mog House) leads Surveytwon (Kuluu, West Ronfaure): Rmv. Member, Escape, Enter on the own row for both rows, wrap. Passive packet_out observer; no injection."
+      ]
+    },
+    "observed": {
+      "open": "Enter on Chg. Leader or Rmv. Member keeps the Party menu drawn with that row lit. Focus moves to the party list (menu 'partywin') with the row marker on the own row. The help bar shows empty cells. Nothing is sent.",
+      "keys": "Down and Up move the marker over the own party's rows in drawn order and wrap at both ends (two rows: Up from the own row goes to the member).",
+      "label": "With the member in the same zone a name label appeared at the lower left while the marker was on the member (m3). With the member in another zone no label appeared (s11).",
+      "escape": "Returns to the Party rows on the same row (prty3). Nothing is sent or printed.",
+      "chg_leader_member": "Sends c2s 0x077 with the member's name, the bytes of '/pcmd leader <name>'. Closes the Party menu; Commands shows with Party lit. No log line.",
+      "chg_leader_own_row": "Sends c2s 0x077 with the own name (770c....'Surveytwor'). Closes to Commands with Party lit. No log line; the leader stays.",
+      "rmv_member_member": "Sends c2s 0x071 with the member's name, the bytes of '/pcmd kick <name>' (710e1307 000000000000 00 00 'Surveytwon'). The Party rows stay (prty3) with Rmv. Member lit. No log line. The kicked member's list shows Solo.",
+      "rmv_member_own_row": "Sends nothing, prints nothing; returns to the Party rows on Rmv. Member, as Escape does.",
+      "reopen": "Party opened again from Commands lands on the last Party row used (Chg. Leader)."
+    },
+    "after_kick": "The reference leader keeps a one-member party; its Party rows then show 'Change Leader' and 'Remove Member' dim.",
+    "not_observed": [
+      "the picker with an alliance",
+      "the picker with three or more members",
+      "mouse input on the picker"
     ]
   }
 }

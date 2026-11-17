@@ -919,6 +919,20 @@ pub(super) fn handle_menu_key(
         return None;
     }
 
+    // The party-list member picker owns every key while it is open.
+    if let Some(pick) = stack.party_pick.as_mut() {
+        if bindings.matches_logical(Action::NavDown, key) {
+            pick.step(true);
+        } else if bindings.matches_logical(Action::NavUp, key) {
+            pick.step(false);
+        } else if bindings.matches_logical(Action::NavConfirm, key) {
+            pick.confirmed = true;
+        } else if bindings.matches_logical(Action::NavCancel, key) {
+            stack.party_pick = None;
+        }
+        return None;
+    }
+
     // The Map screen is a bespoke full-screen surface (full-screen map + a
     // top-right command submenu drilling into Markers/Wide Scan/Change Map),
     // with its own submode navigation, so it intercepts before generic routing.

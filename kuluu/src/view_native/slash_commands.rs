@@ -2175,7 +2175,8 @@ fn parse_party_command(c: &SlashCtx) -> SlashOutcome {
     let operation = args.next().unwrap_or_default();
     let name = args.next();
     // Kick and leader take the first name and ignore later words. The
-    // reference sends them for any name and refuses the form with no name.
+    // reference sends them for any name. With no name it prints the spelling
+    // line before the command error.
     let named: Option<fn(String) -> AgentCommand> = if operation.eq_ignore_ascii_case("kick") {
         Some(|name| AgentCommand::PartyKick { name })
     } else if operation.eq_ignore_ascii_case("leader") {
@@ -2186,7 +2187,10 @@ fn parse_party_command(c: &SlashCtx) -> SlashOutcome {
     if let Some(command) = named {
         return match name {
             Some(name) => SlashOutcome::Command(command(name.into())),
-            None => command_error(c),
+            None => SlashOutcome::Feedback(CommandFeedback::CommandErrorWithCause {
+                cause: crate::view_native::command_surface::notice_message::NAME_SPELLING,
+                echo: c.line.to_owned(),
+            }),
         };
     }
     if args.next().is_none() {
@@ -5180,7 +5184,8 @@ mod tests {
         for input in ["/pcmd kick", "/pcmd leader"] {
             assert!(matches!(
                 parse_slash_t(input, &[], origin(), None, None),
-                SlashOutcome::Feedback(CommandFeedback::CommandError { echo }) if echo == input
+                SlashOutcome::Feedback(CommandFeedback::CommandErrorWithCause { cause: 101, echo })
+                    if echo == input
             ));
         }
     }
