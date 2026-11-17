@@ -806,6 +806,59 @@ mod tests {
         assert_eq!(r.vm.work_zone(0), 2);
     }
 
+    /// Entry zero runs before the selected event on the same actor context.
+    /// The hide mask the selected query reads from actor-local work 0 is
+    /// stored there by entry zero, so the masked rows stay hidden.
+    #[test]
+    fn entry_zero_work_reaches_the_selected_query_mask() {
+        let strings = strings_with(&[b"Choose?\x0bA\x07B\x07C\x00"]);
+        let bootstrap = [OP_GET_STORE, 0x00, 0x00, 0x01, 0x80, OP_END];
+        let selected = [
+            OP_QUERY,
+            0x00,
+            0x80,
+            0x00,
+            0x00,
+            0x00,
+            0x00,
+            OP_QUERYWAIT,
+            OP_END,
+        ];
+        let mut block = one_event_block([&bootstrap[..], &selected[..]].concat(), vec![0, 0b010]);
+        block.event_ids = vec![u16::MAX, 1];
+        block.event_offsets = vec![0, bootstrap.len() as u16];
+        let mut r = DialogRunner::start(&block, 1, 0, vec![]).unwrap();
+        let DialogStep::Frame(frame) = r.advance(None, &strings) else {
+            panic!("the query should be a frame");
+        };
+        assert_eq!(frame.choices, ["A", "C"]);
+        assert_eq!(frame.choice_ids, [0, 2]);
+    }
+
+    /// With the selected event at entry zero there is no earlier pass, so
+    /// the query reads the unset work and shows every row.
+    #[test]
+    fn selected_entry_zero_shows_every_row() {
+        let strings = strings_with(&[b"Choose?\x0bA\x07B\x07C\x00"]);
+        let data = vec![
+            OP_QUERY,
+            0x00,
+            0x80,
+            0x00,
+            0x00,
+            0x00,
+            0x00,
+            OP_QUERYWAIT,
+            OP_END,
+        ];
+        let block = one_event_block(data, vec![0]);
+        let mut r = DialogRunner::start(&block, 1, 0, vec![]).unwrap();
+        let DialogStep::Frame(frame) = r.advance(None, &strings) else {
+            panic!("the query should be a frame");
+        };
+        assert_eq!(frame.choices, ["A", "B", "C"]);
+    }
+
     /// A choice frame is a branch the player must pick: even when the menu
     /// entry carries an auto-prompt code, the frame waits manually (the
     /// zone-235 census found no auto-prompt menu among its 560).
@@ -958,7 +1011,7 @@ mod tests {
         );
     }
 
-    use crate::vm::{OP_END, OP_MESSAGE, OP_MESWAIT, OP_QUERY, OP_QUERYWAIT};
+    use crate::vm::{OP_END, OP_GET_STORE, OP_MESSAGE, OP_MESWAIT, OP_QUERY, OP_QUERYWAIT};
 
     fn one_event_block(
         event_data: Vec<u8>,

@@ -185,7 +185,7 @@ pub enum Park {
 pub(crate) const OP_END: u8 = 0x00;
 const OP_GOTO: u8 = 0x01;
 const OP_IF: u8 = 0x02;
-const OP_GET_STORE: u8 = 0x03;
+pub(crate) const OP_GET_STORE: u8 = 0x03;
 const OP_SET_ONE: u8 = 0x05;
 const OP_SET_ZERO: u8 = 0x06;
 const OP_ADD: u8 = 0x07;
@@ -886,9 +886,29 @@ impl EventVm {
     ) -> Option<Self> {
         let ordinal = block.event_ordinal(event_id)?;
         let exec_pointer = usize::from(block.event_offsets[ordinal]);
-        let mut vm = Self::start_at(block, exec_pointer, speaker_index, params);
+        let mut vm = Self::start_at(block, exec_pointer, speaker_index, params.clone());
         vm.initial_tag = ordinal as u8;
+        if ordinal != 0 {
+            vm.bootstrap_actor_work(block, speaker_index, params);
+        }
         Some(vm)
+    }
+
+    /// Run the block's entry zero once, ahead of the selected event, so the
+    /// actor-local work it stores (for example a query hide mask) is in place
+    /// when the selected program reads it. The original task setup runs entry
+    /// zero first, then seeds the selected entry on the same actor context
+    /// (docs/event-bootstrap-handoff-observations.json). This keeps only that
+    /// retained work: the pass runs on a scratch VM until its first yield or
+    /// end, and its cues, messages and scene actions are dropped. Running them
+    /// belongs to kuluu-next-f6s0.18.11.4.
+    fn bootstrap_actor_work(&mut self, block: &EventBlock, speaker_index: u16, params: Vec<i32>) {
+        let Some(&entry) = block.event_offsets.first() else {
+            return;
+        };
+        let mut scratch = Self::start_at(block, usize::from(entry), speaker_index, params);
+        scratch.actor_state = self.actor_state.clone();
+        scratch.step();
     }
 
     pub fn driving_block(

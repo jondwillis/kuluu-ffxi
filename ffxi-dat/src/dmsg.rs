@@ -200,12 +200,14 @@ pub fn plain_marker(name: &str) -> String {
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 5] = [
+const NUM_PARAM_MARKERS: [&str; 7] = [
     MARKER_NUM,
     MARKER_PADDED_NUM,
     MARKER_CHOICE,
     MARKER_ITEM,
     MARKER_KEY_ITEM,
+    MARKER_WEATHER,
+    MARKER_WEATHER_ADJECTIVE,
 ];
 
 /// Highest message-parameter index [`StringDat::param_slots`] reports; the
@@ -1089,6 +1091,7 @@ mod tests {
                 "will be {{{MARKER_WEATHER_ADJECTIVE}:0}} with a chance of {{{MARKER_WEATHER}:1}}."
             )
         );
+        assert_eq!(dat.param_slots(0), Some(0b11));
     }
 
     #[test]
