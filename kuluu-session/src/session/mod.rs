@@ -4783,6 +4783,26 @@ async fn keepalive_loop(
                             tracing::warn!(%error, "conquest request send failed");
                         }
                     }
+                    Some(
+                        command @ (AgentCommand::LinkshellName { .. }
+                        | AgentCommand::LinkshellEquip { .. }
+                        | AgentCommand::LinkshellUnequip { .. }
+                        | AgentCommand::LinkshellCreatePearl { .. }),
+                    ) => {
+                        for payload in linkshell_requests(&command, sub_seq) {
+                            sub_seq = sub_seq.wrapping_add(1);
+                            if let Err(error) = map
+                                .send_encrypted(
+                                    &payload,
+                                    datagram_header_id(sub_seq),
+                                    server_last_seq,
+                                )
+                                .await
+                            {
+                                tracing::warn!(%error, "linkshell request send failed");
+                            }
+                        }
+                    }
                     Some(AgentCommand::RequestCurrencies { page }) => {
                         let payload = build_subpacket_currencies(sub_seq, page);
                         sub_seq = sub_seq.wrapping_add(1);

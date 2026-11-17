@@ -10,6 +10,12 @@ pub mod c2s {
     pub const CONQUEST: u16 = 0x05A;
     pub const LOGIN: u16 = 0x00A;
 
+    // Linkshell item requests. Layouts observed on the reference client (pin 4cb22de,
+    // game 30261102_0); the session codec documents each body.
+    pub const LINKSHELL_CREATE_PEARL: u16 = 0x0C3;
+    pub const LINKSHELL_ITEM: u16 = 0x0C4;
+    pub const LINKSHELL_SLOT_REQUEST: u16 = 0x0E1;
+
     // GP_CLI_COMMAND_CLISTATUS, vendor/server/src/map/packets/c2s/0x061_clistatus.h.
     // Requests the local player's status block; the server answers with
     // SendLocalPlayerPackets (charutils.cpp) — s2c GROUP_ATTR (0x0DF) for self +

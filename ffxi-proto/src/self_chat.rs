@@ -64,6 +64,37 @@ pub fn linkshell_item_name(extdata: &[u8; 24]) -> Option<String> {
     Some(name)
 }
 
+/// Packs a linkshell name for c2s 0x0C4 with the alphabet [`linkshell_item_name`] reads.
+/// 1-bits fill the last byte; a name that ends on a byte boundary gets one 0xFC byte when it fits.
+/// Observed on the reference client (pin 4cb22de, game 30261102_0): "ls", "Aprobe" and "Abcdefgh".
+/// Returns `None` for an empty name, a name over 20 letters, or a character outside A-Z and a-z.
+pub fn encode_linkshell_item_name(name: &str) -> Option<[u8; 15]> {
+    if name.is_empty() || name.len() > 20 {
+        return None;
+    }
+    let mut out = [0u8; 15];
+    let mut bit = 0;
+    for letter in name.bytes() {
+        let code = match letter {
+            b'a'..=b'z' => letter - 96,
+            b'A'..=b'Z' => letter - 38,
+            _ => return None,
+        };
+        for offset in 0..6 {
+            out[bit / 8] |= ((code >> (5 - offset)) & 1) << (7 - bit % 8);
+            bit += 1;
+        }
+    }
+    if bit % 8 == 0 {
+        if let Some(end) = out.get_mut(bit / 8) {
+            *end = 0xFC;
+        }
+    } else {
+        out[bit / 8] |= 0xFF >> (bit % 8);
+    }
+    Some(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -99,6 +130,35 @@ mod tests {
             Some("a".repeat(20))
         );
         assert_eq!(linkshell_item_name(&[0; 24]), None);
+    }
+    #[test]
+    fn name_encoder_reproduces_the_observed_packet_fields() {
+        fn field(prefix: &[u8]) -> Option<[u8; 15]> {
+            let mut out = [0; 15];
+            out[..prefix.len()].copy_from_slice(prefix);
+            Some(out)
+        }
+        assert_eq!(encode_linkshell_item_name("ls"), field(&[0x31, 0x3f]));
+        assert_eq!(
+            encode_linkshell_item_name("Aprobe"),
+            field(&[0x6d, 0x04, 0x8f, 0x08, 0x5f])
+        );
+        assert_eq!(
+            encode_linkshell_item_name("Abcdefgh"),
+            field(&[0x6c, 0x20, 0xc4, 0x14, 0x61, 0xc8, 0xfc])
+        );
+        let longest = encode_linkshell_item_name(&"a".repeat(20)).unwrap();
+        let mut extdata = [0; 24];
+        extdata[9..].copy_from_slice(&longest);
+        assert_eq!(linkshell_item_name(&extdata), Some("a".repeat(20)));
+        for name in ["", "a1", "a b", "a_b", &"a".repeat(21)] {
+            assert_eq!(encode_linkshell_item_name(name), None);
+        }
+        for name in ["Abcdefgh", "Aprobe", "Zz"] {
+            let mut extdata = [0; 24];
+            extdata[9..].copy_from_slice(&encode_linkshell_item_name(name).unwrap());
+            assert_eq!(linkshell_item_name(&extdata).as_deref(), Some(name));
+        }
     }
     #[test]
     fn packet_sources_distinguish_empty_fields_from_truncation() {

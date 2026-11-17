@@ -986,6 +986,130 @@ pub(crate) fn build_subpacket_conquest(sync: u16) -> [u8; 4] {
     build_subpacket_header(ffxi_proto::map::c2s::CONQUEST, 1, sync)
 }
 
+/// Linkshell slot 1 or 2 as the linkshell packets carry it.
+fn linkshell_slot_number(second: bool) -> u8 {
+    if second {
+        2
+    } else {
+        1
+    }
+}
+
+/// c2s 0x0C4, 28 bytes. Body: colour u16, inventory index, container, flag, three zero bytes,
+/// a 15-byte name field and a last byte. Observed on the reference client (pin 4cb22de,
+/// game 30261102_0; kuluu-next-mwmc.3).
+fn build_subpacket_linkshell_item(
+    sync: u16,
+    colour: u16,
+    index: u8,
+    flag: u8,
+    name: &[u8],
+    last: u8,
+) -> Vec<u8> {
+    let mut buf = vec![0u8; 28];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::LINKSHELL_ITEM,
+        7,
+        sync,
+    ));
+    buf[4..6].copy_from_slice(&colour.to_le_bytes());
+    buf[6] = index;
+    buf[8] = flag;
+    buf[12..12 + name.len()].copy_from_slice(name);
+    buf[27] = last;
+    buf
+}
+
+/// Names the unnamed shell at `index`. `rgb` holds three levels from 0 to 15.
+pub(crate) fn build_subpacket_linkshell_name(
+    sync: u16,
+    index: u8,
+    name: &[u8; 15],
+    rgb: [u8; 3],
+) -> Vec<u8> {
+    let [r, g, b] = rgb.map(|level| u16::from(level & 15));
+    build_subpacket_linkshell_item(sync, 0xF000 | r | g << 4 | b << 8, index, 1, name, 1)
+}
+
+/// Equips (`equip`) or removes the linkshell item at `index` for slot No.1 or No.2.
+/// The reference client sends the text "dummy" in the name field, then bytes that vary
+/// with nothing the trial changed. Kuluu sends zeros after the text.
+pub(crate) fn build_subpacket_linkshell_equip(
+    sync: u16,
+    index: u8,
+    second: bool,
+    equip: bool,
+) -> Vec<u8> {
+    build_subpacket_linkshell_item(
+        sync,
+        0xF000,
+        index,
+        equip.into(),
+        b"dummy",
+        linkshell_slot_number(second),
+    )
+}
+
+/// c2s 0x0E1, 144 bytes. The reference client sends it after each equip request.
+/// Body byte 1 is 0x40 for slot No.2 and byte 3 is the inventory index; the rest is zero.
+pub(crate) fn build_subpacket_linkshell_slot_request(
+    sync: u16,
+    index: u8,
+    second: bool,
+) -> Vec<u8> {
+    let mut buf = vec![0u8; 144];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::LINKSHELL_SLOT_REQUEST,
+        36,
+        sync,
+    ));
+    buf[5] = if second { 0x40 } else { 0 };
+    buf[7] = index;
+    buf
+}
+
+/// The packets one linkshell command sends, in order, with sync values from `sync` upward.
+/// A name the encoder rejects sends nothing.
+pub(crate) fn linkshell_requests(command: &crate::state::AgentCommand, sync: u16) -> Vec<Vec<u8>> {
+    use crate::state::AgentCommand;
+    match command {
+        AgentCommand::LinkshellName { index, name, rgb } => {
+            match ffxi_proto::self_chat::encode_linkshell_item_name(name) {
+                Some(field) => vec![build_subpacket_linkshell_name(sync, *index, &field, *rgb)],
+                None => {
+                    tracing::warn!(name, "linkshell name rejected");
+                    Vec::new()
+                }
+            }
+        }
+        AgentCommand::LinkshellEquip { index, second } => vec![
+            build_subpacket_linkshell_equip(sync, *index, *second, true),
+            build_subpacket_linkshell_slot_request(sync.wrapping_add(1), *index, *second),
+        ],
+        AgentCommand::LinkshellUnequip { index, second } => {
+            vec![build_subpacket_linkshell_equip(
+                sync, *index, *second, false,
+            )]
+        }
+        AgentCommand::LinkshellCreatePearl { second } => {
+            vec![build_subpacket_linkshell_create_pearl(sync, *second)]
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// c2s 0x0C3, 8 bytes. Body byte 1 is the slot number of the equipped shell.
+pub(crate) fn build_subpacket_linkshell_create_pearl(sync: u16, second: bool) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::LINKSHELL_CREATE_PEARL,
+        2,
+        sync,
+    ));
+    buf[5] = linkshell_slot_number(second);
+    buf
+}
+
 // c2s 0x10F / 0x115 GP_CLI_COMMAND_CURRENCIES_1 / _2: header only
 // (vendor/server/src/map/packets/c2s/0x10f_currencies_1.h, 0x115_currencies_2.h).
 pub(crate) fn build_subpacket_currencies(sync: u16, page: u8) -> Vec<u8> {
@@ -1561,5 +1685,64 @@ mod tests {
         assert_auc_frame(&buf, 0x0042, decode::AuctionCommand::WorkCheck);
         assert_eq!(buf[AUC_WORK_INDEX_OFFSET] as i8, AUCTION_WORK_INDEX_NONE);
         assert_eq!(&buf[8..20], &[0u8; 12], "GP_AUC_PARAM unused");
+    }
+
+    fn hex(text: &str) -> Vec<u8> {
+        (0..text.len())
+            .step_by(2)
+            .map(|at| u8::from_str_radix(&text[at..at + 2], 16).unwrap())
+            .collect()
+    }
+
+    /// Packets captured from the reference client (artifacts/mwmc3-a40b/packets.md).
+    #[test]
+    fn linkshell_requests_match_the_reference_capture() {
+        let name = ffxi_proto::self_chat::encode_linkshell_item_name("Abcdefgh").unwrap();
+        assert_eq!(
+            build_subpacket_linkshell_name(0x01d7, 12, &name, [5, 8, 7]),
+            hex("c40ed70185f70c00010000006c20c41461c8fc000000000000000001")
+        );
+        // The capture holds 0b000000c014a8 after "dummy"; those bytes are not reproduced.
+        assert_eq!(
+            build_subpacket_linkshell_equip(0x0205, 12, true, true),
+            hex("c40e050200f00c000100000064756d6d790000000000000000000002")
+        );
+        assert_eq!(
+            build_subpacket_linkshell_equip(0x02e3, 7, false, true),
+            hex("c40ee30200f007000100000064756d6d790000000000000000000001")
+        );
+        assert_eq!(
+            build_subpacket_linkshell_equip(0x02da, 12, true, false),
+            hex("c40eda0200f00c000000000064756d6d790000000000000000000002")
+        );
+        let second = build_subpacket_linkshell_slot_request(0x0206, 12, true);
+        assert_eq!(second.len(), 144);
+        assert_eq!(&second[..8], hex("e14806020040000c"));
+        assert!(second[8..].iter().all(|byte| *byte == 0));
+        let first = build_subpacket_linkshell_slot_request(0x02e4, 7, false);
+        assert_eq!(&first[..8], hex("e148e40200000007"));
+        assert_eq!(
+            build_subpacket_linkshell_create_pearl(0x0210, true),
+            hex("c304100200020000")
+        );
+        assert_eq!(
+            build_subpacket_linkshell_create_pearl(1, false)[4..],
+            [0, 1, 0, 0]
+        );
+        let equip = linkshell_requests(
+            &crate::state::AgentCommand::LinkshellEquip {
+                index: 12,
+                second: true,
+            },
+            0x0205,
+        );
+        assert_eq!(equip.len(), 2);
+        assert_eq!(&equip[1][..8], hex("e14806020040000c"));
+        let unnamed = crate::state::AgentCommand::LinkshellName {
+            index: 12,
+            name: "a b".into(),
+            rgb: [7; 3],
+        };
+        assert!(linkshell_requests(&unnamed, 1).is_empty());
     }
 }

@@ -4946,6 +4946,31 @@ pub enum AgentCommand {
         shown: bool,
     },
     RequestConquest,
+
+    /// Name the unnamed linkshell at main-inventory `index` (c2s 0x0C4).
+    /// `name` holds 1 to 20 letters; `rgb` holds three levels from 0 to 15.
+    LinkshellName {
+        index: u8,
+        name: String,
+        rgb: [u8; 3],
+    },
+
+    /// Equip the linkshell item at main-inventory `index` as No.1, or as No.2 when `second`.
+    LinkshellEquip {
+        index: u8,
+        second: bool,
+    },
+
+    /// Remove the linkshell item at `index` from its slot.
+    LinkshellUnequip {
+        index: u8,
+        second: bool,
+    },
+
+    /// Create a linkpearl from the shell equipped as No.1, or as No.2 when `second` (c2s 0x0C3).
+    LinkshellCreatePearl {
+        second: bool,
+    },
 }
 
 impl AgentCommand {
