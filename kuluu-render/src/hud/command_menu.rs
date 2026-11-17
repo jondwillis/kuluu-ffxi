@@ -68,6 +68,7 @@ impl PluginGroup for CommandMenuPlugins {
             .add(super::menu_navigation::MenuNavigationPlugin)
             .add(super::macro_menu::MacroMenuMemoryPlugin)
             .add(super::party_menu::PartyMenuPlugin)
+            .add(super::party_pick_label::PartyPickLabelPlugin)
             .add(super::status_text::StatusTextPlugin)
     }
 }

@@ -79,6 +79,7 @@ pub mod stair_debug;
 pub mod currencies;
 pub mod party_frame;
 pub mod party_menu;
+pub mod party_pick_label;
 pub mod pool_marker;
 pub mod self_fishing;
 pub mod shop;
@@ -281,6 +282,7 @@ pub fn spawn_bottom_left_stack(
                         });
                 });
             });
+            party_pick_label::spawn_party_pick_label_as_child(row);
 
         });
 }

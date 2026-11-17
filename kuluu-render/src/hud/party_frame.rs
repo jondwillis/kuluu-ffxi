@@ -487,6 +487,17 @@ pub fn own_party_row_member(
     party_windows(party, self_id)[0].get(row).map(|m| m.id)
 }
 
+/// True for a member in another zone than the player. GROUP_LIST/GROUP_ATTR
+/// send ZoneNo 0 for a member in the recipient's zone and GROUP_TBL sends the
+/// absolute zone (0x0dd_group_list.cpp, 0x0c8_group_tbl.cpp), so only a
+/// nonzero zone other than ours is away.
+pub fn member_out_of_zone(
+    m: &kuluu_snapshot::PartyMember,
+    snap: &kuluu_snapshot::SceneSnapshot,
+) -> bool {
+    m.zone_no != 0 && Some(m.zone_no) != snap.zone_id
+}
+
 /// The members on the own party's list in drawn order, the player first.
 /// Without a published self id the list is empty.
 pub fn own_party_rows(party: &[kuluu_snapshot::PartyMember], self_id: Option<u32>) -> Vec<u32> {
@@ -1126,10 +1137,7 @@ fn spawn_member_row(
     self_pos: kuluu_snapshot::Vec3,
     job_display: bool,
 ) {
-    // GROUP_LIST/GROUP_ATTR send ZoneNo 0 for a member in the recipient's zone
-    // and GROUP_TBL sends the absolute zone (0x0dd_group_list.cpp,
-    // 0x0c8_group_tbl.cpp), so only a nonzero zone other than ours is away.
-    let out_of_zone = m.zone_no != 0 && Some(m.zone_no) != snap.zone_id;
+    let out_of_zone = member_out_of_zone(m, snap);
     let is_target = target_id == Some(m.id);
 
     let name = if Some(m.id) == self_id {
