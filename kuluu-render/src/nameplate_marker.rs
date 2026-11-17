@@ -121,12 +121,18 @@ pub fn nameplate_markers(entity: &Entity) -> Vec<u8> {
         }
     };
 
-    let Some(primary) = primary_marker(flags, entity.monstrosity) else {
-        return markers;
-    };
-    push_marker(&mut markers, primary);
-    if let Some(secondary) = secondary_marker(flags) {
-        push_marker(&mut markers, secondary);
+    if let Some(primary) = primary_marker(flags, entity.monstrosity) {
+        push_marker(&mut markers, primary);
+        if let Some(secondary) = secondary_marker(flags) {
+            push_marker(&mut markers, secondary);
+        }
+    }
+    // The LSB job-master display flag does not take the primary slot. The
+    // reference draws a player with it as the primary marker (the red ? of a
+    // new adventurer) plus the star run (kuluu-next-fk50.10, survey g8
+    // rb1/rbp2.png), so the star trails whatever the primary slot holds.
+    if flags.job_master_display && !markers.contains(&glyph::JOB_MASTER) {
+        push_marker(&mut markers, glyph::JOB_MASTER);
     }
     markers
 }
@@ -184,10 +190,10 @@ fn primary_marker(flags: &CharFlags, monstrosity: bool) -> Option<u8> {
             return Some(marker);
         }
     }
-    // Retail's star check is `Flags3.LfgMasterFlag` alone; LSB hardcodes that
-    // flag to 0 and carries the state in Flags4.JobMasterFlag instead, so both
-    // light the same marker.
-    if flags.lfg_master || flags.job_master_display {
+    // Retail's primary star check is `Flags3.LfgMasterFlag`. LSB hardcodes
+    // that flag to 0; its Flags4.JobMasterFlag adds a trailing star instead
+    // (see `nameplate_markers`).
+    if flags.lfg_master {
         return Some(glyph::JOB_MASTER);
     }
     if flags.auto_party {
@@ -416,32 +422,49 @@ mod tests {
         );
     }
 
-    /// LSB's actual job-master state — `Flags4.JobMasterFlag` (the /mastery-
-    /// display toggle) — lights the same star as retail's LfgMasterFlag.
+    /// LSB's actual job-master state, `Flags4.JobMasterFlag`, adds the star
+    /// after the primary marker and never replaces it: the reference shows a
+    /// new adventurer's red ? together with the star run.
     #[test]
-    fn the_job_master_display_flag_draws_the_star_too() {
+    fn the_job_master_display_flag_trails_the_primary_marker() {
         let mut e = pc();
         e.char_flags.job_master_display = true;
         assert_eq!(
             nameplate_markers(&e),
-            vec![glyph::JOB_MASTER, glyph::JOB_MASTER_TAIL]
+            vec![glyph::JOB_MASTER, glyph::JOB_MASTER_TAIL],
+            "no primary marker: the star stands alone"
         );
 
-        e.char_flags.away = true;
-        assert_eq!(nameplate_markers(&e), vec![glyph::AWAY]);
-        e.char_flags.away = false;
-        e.char_flags.auto_party = true;
-        e.char_flags.lfg = true;
+        e.char_flags.new_character = true;
+        assert_eq!(
+            nameplate_markers(&e),
+            vec![glyph::NEW_PLAYER, glyph::JOB_MASTER, glyph::JOB_MASTER_TAIL],
+            "the ? keeps the primary slot"
+        );
+
         e.char_flags.bazaar = true;
         assert_eq!(
             nameplate_markers(&e),
-            vec![glyph::JOB_MASTER, glyph::JOB_MASTER_TAIL],
-            "retail priority: below away/GM, above auto-party, seeking and bazaar"
+            vec![glyph::NEW_PLAYER, glyph::JOB_MASTER, glyph::JOB_MASTER_TAIL],
+            "a bazaar seller who is a new adventurer still draws the ?, not the bazaar icon"
+        );
+
+        e.char_flags.new_character = false;
+        assert_eq!(
+            nameplate_markers(&e),
+            vec![glyph::BAZAAR, glyph::JOB_MASTER, glyph::JOB_MASTER_TAIL]
+        );
+
+        e.char_flags.away = true;
+        assert_eq!(
+            nameplate_markers(&e),
+            vec![glyph::AWAY, glyph::JOB_MASTER, glyph::JOB_MASTER_TAIL]
         );
     }
 
     /// The secondary slot opens for a ballista-allegiance actor on the LSB flag
-    /// as well — retail carries two stars there, each with its half-scale tail.
+    /// as well; the nation marker keeps the primary slot, and the star is not
+    /// drawn twice.
     #[test]
     fn the_job_master_display_flag_fills_the_secondary_slot() {
         let mut e = pc();
@@ -450,8 +473,7 @@ mod tests {
         assert_eq!(
             nameplate_markers(&e),
             vec![
-                glyph::JOB_MASTER,
-                glyph::JOB_MASTER_TAIL,
+                glyph::NATION_SAN_DORIA,
                 glyph::JOB_MASTER,
                 glyph::JOB_MASTER_TAIL
             ]
