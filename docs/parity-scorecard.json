@@ -2567,11 +2567,10 @@
   {
    "family": "combat",
    "scenario": "Ranged weapon drawn at the model",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.4",
-   "evidence": "artifacts/parity-survey-61fc/w2/nat1/gz10.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the gun at the feet.",
+   "evidence": "artifacts/rtcombat/gun-idle3.png, artifacts/rtcombat/gun-run3.png",
+   "reason": "Kuluu trial 2026-11-17: main f49673f9 binary sha256 2b88ad5652224a18012c7789a4619009293e77dd64ddf875c907b0162654a64f, baseline menu, Minimum 30 FPS, game 30261102_0, Surveyfoun, West Ronfaure, Troll Gun and Bronze Bullet equipped (char_equip slots 2 and 3 checked). Gun not drawn at the feet or anywhere while idle or running. Reference half stored: pin 4cb22de, baseline (ref-sh80 gun-a.png, hidden while idle); same-session reference frame artifacts/rtcombat/gun-idle.png.",
    "identity": "november"
   },
   {
@@ -6628,11 +6627,10 @@
   {
    "family": "combat",
    "scenario": "Party member defeats my target: target, lock and engage are released",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-phx5",
-   "evidence": "Survey trials ref-sh8 and nat-sh8, 2026-11-12, November build (kuluu-next-phx5)",
-   "reason_class": "needs-fix",
-   "reason": "When a party member defeats the shared target the reference closes the Target panel and ends engage; Kuluu keeps 'Engaged' and 'Locked' on the dead monster and repeats 'is out of range.'.",
+   "evidence": "artifacts/rtcombat/fb-sheet.png, artifacts/rtcombat/hh-crop.png",
+   "reason": "Kuluu trial 2026-11-17: main f49673f9 binary sha256 2b88ad5652224a18012c7789a4619009293e77dd64ddf875c907b0162654a64f, baseline menu, Minimum 30 FPS, game 30261102_0, Two Kuluu clients (Surveyfoun, Surveyfivn) in one party, both engaged and locked on one Wild Rabbit (17186865); Surveyfoun defeated it. The non-killer (Surveyfivn) first inspected frame after the defeat shows no Target panel, no Locked or Engaged tag, world_input target null, and no repeated range or sight line for 10 s. Reference half stored: artifacts/phx5-e2ce/ref-final (pin 4cb22de, baseline, same-mob party non-killer and killer cleared).",
    "identity": "november"
   },
   {
@@ -7573,11 +7571,10 @@
   {
    "family": "combat",
    "scenario": "Trust summon: greeting line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.1",
-   "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; pair t3 (kuluu-next-f6s0.22.1)",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the trust's greeting in cyan party style ('(Kupipi) You can entrust e~verything to the meticulous Kupipi!'); Kuluu prints the raw table text 'Special lookup for various trust party messages.'.",
+   "evidence": "artifacts/rtcombat/tb-02.png",
+   "reason": "Kuluu trial 2026-11-17: main f49673f9 binary sha256 2b88ad5652224a18012c7789a4619009293e77dd64ddf875c907b0162654a64f, baseline menu, Minimum 30 FPS, game 30261102_0, Surveysevn, West Ronfaure, /ma Kupipi: chat shows '(Kupipi) You can entrust e~verything to the meticulous Kupipi!' in cyan, identical to reference ref-sh26 t3.png (pin 4cb22de, baseline). The party list row for the trust has no name in Kuluu; tracked separately as kuluu-next-f6s0.22.14.",
    "identity": "november"
   },
   {
@@ -10974,21 +10971,19 @@
   {
    "family": "combat",
    "scenario": "Ranged weapon hidden while idle or running",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.4",
-   "evidence": "ref-sh71..73; user screenshot 2026-11-14",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws no ranged weapon while idle or running; Kuluu draws the bow at ground level under the model all the time.",
+   "evidence": "artifacts/rtcombat/bow-sheet.png",
+   "reason": "Kuluu trial 2026-11-17: main f49673f9 binary sha256 2b88ad5652224a18012c7789a4619009293e77dd64ddf875c907b0162654a64f, baseline menu, Minimum 30 FPS, game 30261102_0, Surveyfoun with Judge's Bow 17174 and Judge's Arrow 17326 equipped: no bow drawn while idle or running, as in reference ref-sh71..73 (pin 4cb22de, baseline).",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Gun ranged attack: aim and shot motion with the gun in hand",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.2",
-   "evidence": "ref-sh80/nat-sh80 pairs/gunrc-ref.jpg, gunrd-nat.jpg",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "evidence": "artifacts/rtcombat/ra-sheet.png, artifacts/rtcombat/ra3-sheet.png, artifacts/rtcombat/ra4-sheet.png",
+   "reason": "Kuluu trial 2026-11-17: main f49673f9 binary sha256 2b88ad5652224a18012c7789a4619009293e77dd64ddf875c907b0162654a64f, baseline menu, Minimum 30 FPS, game 30261102_0, Surveyfoun /ra on a Forest Hare: gun appears in the hands, aim pose held, server finish 5.4 s after the start (client log cat 12 then cat 2), then the weapon hides and the shot hits. Live reference run same day (pin 4cb22de, baseline, Surveyfour, Scarab Beetle, viewed from behind): aim pose held about 4 to 5 s, gun in hand at the draw, hidden afterwards. Camera angles differ and muzzle flash was not compared.",
    "identity": "november"
   },
   {
@@ -11002,11 +10997,10 @@
   {
    "family": "combat",
    "scenario": "Gun hidden while idle",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.4",
-   "evidence": "ref-sh80/nat-sh80 gun-a.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the gun while idle; Kuluu draws it at the model's feet.",
+   "evidence": "artifacts/rtcombat/gun-idle3.png, artifacts/rtcombat/gun-run3.png",
+   "reason": "Kuluu trial 2026-11-17: main f49673f9 binary sha256 2b88ad5652224a18012c7789a4619009293e77dd64ddf875c907b0162654a64f, baseline menu, Minimum 30 FPS, game 30261102_0, Surveyfoun with Troll Gun: no gun model while idle or running, matching the reference hidden-while-idle frame (ref-sh80 gun-a.png, pin 4cb22de, baseline).",
    "identity": "november"
   },
   {
