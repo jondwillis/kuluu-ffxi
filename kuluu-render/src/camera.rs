@@ -433,10 +433,14 @@ impl ViewFov {
     /// 6 × 60 = **360 focal per second** at any refresh rate (`tick` is `delta_secs × 60`, M29).
     pub const FOCAL_STEP_PER_TICK: f32 = 6.0;
 
-    /// Frames the mouse-wheel accumulator owes per notch, i.e. how many frames of that one rate a
-    /// notch buys (`FFXiMain.dll retail-2026-09` RVA `0x25E210`: `acc += notches * 2`, fed by the
-    /// raw zDelta/120 at RVA `0x1DD8`; drained toward zero once per frame from RVA `0x25E240`).
-    pub const WHEEL_FRAMES_PER_NOTCH: i32 = 2;
+    /// `1/60 s` ticks the mouse-wheel accumulator owes per notch. Retail owes 2 game frames per
+    /// notch (`FFXiMain.dll retail-2026-09` RVA `0x25E210`: `acc += notches * 2`, fed by the raw
+    /// zDelta/120 at RVA `0x1DD8`), draining one per rendered frame (RVA `0x25E240`), and each frame
+    /// moves the focal by `tick × 6`. Kuluu drains once per 60 Hz step, so a notch owes
+    /// `2 frames × 2 ticks`, the length of a frame at the baseline reference's 30 FPS pacing. The
+    /// paired trial at that pacing moved 24 focal per notch (kuluu-next-lg9.14). A 60 FPS retail
+    /// frame would move 12; that pacing was not observed.
+    pub const WHEEL_TICKS_PER_NOTCH: i32 = 4;
 
     /// Zoomed fully out (wide): focal clamp `242.0f` (`FFXiMain.dll retail-2026-09` `.rdata
     /// 0x32A3D4`, M17) ≈ 76.9°.
@@ -472,7 +476,7 @@ impl ViewFov {
     /// x87 compare immediately after adding — `FFXiMain.dll retail-2026-09` RVA `0x1F83E` against
     /// `900.0`, `0x1F88E`/`0x1F92C` against `242.0` — and clamping the stored value, M34). Passing
     /// the elapsed frame count (M29: `delta_secs × 60`) reproduces retail's step exactly; one notch
-    /// of the wheel is just this same call running for [`Self::WHEEL_FRAMES_PER_NOTCH`] frames.
+    /// of the wheel is just this same call running for [`Self::WHEEL_TICKS_PER_NOTCH`] frames.
     pub fn step(focal_length: f32, tick_frames: f32, arm: ZoomArm) -> (f32, bool) {
         let step = Self::FOCAL_STEP_PER_TICK * tick_frames;
         match arm {
@@ -528,13 +532,13 @@ impl ViewFov {
     }
 }
 
-/// Retail's mouse-wheel zoom backlog: one signed frame count, `+= 2 × notches` as each
+/// Retail's mouse-wheel zoom backlog: one signed tick count, `+= WHEEL_TICKS_PER_NOTCH × notches` as each
 /// `WM_MOUSEWHEEL` arrives (`FFXiMain.dll retail-2026-09` RVA `0x1DD8` divides raw zDelta by 120 and
 /// RVA `0x25E210` stores `acc += notches × 2` into `[0x1067A298]`), drained toward zero by one per
 /// frame (RVA `0x25E240`, called once from the frame function at RVA `0x1295A` via thunk RVA
 /// `0x25E0E0`), and cleared outright when a zoom arm hits a band end or a zoom key runs (RVA
 /// `0x25E230`, called from RVAs `0x1F8A7`, `0x1F8FF`, `0x1F945`). Holding a wheel therefore buys
-/// [`ViewFov::WHEEL_FRAMES_PER_NOTCH`] frames of the same focal rate the keys use — retail has one
+/// [`ViewFov::WHEEL_TICKS_PER_NOTCH`] frames of the same focal rate the keys use — retail has one
 /// rate and two durations (M34).
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct WheelZoom {
@@ -545,7 +549,7 @@ pub struct WheelZoom {
 impl WheelZoom {
     /// Notches in — retail's wheel adder (`FFXiMain.dll retail-2026-09` RVA `0x25E210`).
     pub fn add_notches(&mut self, notches: i32) {
-        self.frames_owed += ViewFov::WHEEL_FRAMES_PER_NOTCH * notches;
+        self.frames_owed += ViewFov::WHEEL_TICKS_PER_NOTCH * notches;
     }
 
     /// The arm the owed frames drive — positive owes zoom-in (retail's `acc > 0` arm adds to the
@@ -1527,17 +1531,17 @@ mod tests {
     }
 
     #[test]
-    fn one_wheel_notch_is_two_frames_of_the_same_rate_as_a_held_key() {
-        // The wheel buys duration, not a different step: `acc += 2` per notch, drained by 1/frame,
-        // each frame running the same `tick × 6.0` (`FFXiMain.dll retail-2026-09` RVAs 0x25E210 /
-        // 0x25E240 / 0x1F8D5). Three notches therefore spend six frames of that rate.
+    fn one_wheel_notch_is_two_game_frames_of_the_same_rate_as_a_held_key() {
+        // The wheel buys duration, not a different step: 2 game frames per notch, each running the
+        // same `tick × 6.0` (`FFXiMain.dll retail-2026-09` RVAs 0x25E210 / 0x25E240 / 0x1F8D5). At
+        // the 30 FPS baseline pacing a frame is two 60 Hz ticks, so three notches spend twelve ticks.
         let mut wheel = WheelZoom::default();
         wheel.add_notches(3);
-        assert_eq!(wheel.frames_owed(), 6);
+        assert_eq!(wheel.frames_owed(), 12);
 
         let mut focal = 400.0;
         let mut frames_zooming = 0;
-        for _ in 0..12 {
+        for _ in 0..24 {
             if let Some(arm) = wheel.armed() {
                 let (next, hit_clamp) = ViewFov::step(focal, 1.0, arm);
                 focal = next;
@@ -1548,13 +1552,45 @@ mod tests {
             }
             wheel.drain_one();
         }
-        assert_eq!(frames_zooming, 6);
-        assert_eq!(focal, 400.0 + 6.0 * ViewFov::FOCAL_STEP_PER_TICK);
+        assert_eq!(frames_zooming, 12);
+        // 24 focal per notch, as measured on the reference at 30 FPS pacing.
+        assert_eq!(focal, 400.0 + 3.0 * 24.0);
 
         // A zoom-key frame discards whatever the wheel still owed, so the two never stack up.
         wheel.add_notches(2);
         wheel.clear();
         assert_eq!(wheel.armed(), None);
+    }
+
+    #[test]
+    fn paired_trial_sequences_hit_the_reference_steps_and_limits() {
+        // Reference at 30 FPS pacing (kuluu-next-lg9.14): 30 notches out reach focal 242, each notch
+        // in adds 24 (12 notches: 530), and 30 more notches in clamp at 900.
+        fn spin(focal: &mut f32, notches: i32) {
+            let mut wheel = WheelZoom::default();
+            wheel.add_notches(notches);
+            while let Some(arm) = wheel.armed() {
+                let (next, hit) = ViewFov::step(*focal, 1.0, arm);
+                *focal = next;
+                if hit {
+                    wheel.clear();
+                } else {
+                    wheel.drain_one();
+                }
+            }
+        }
+        let mut focal = 350.0;
+        spin(&mut focal, -30);
+        assert_eq!(focal, ViewFov::MIN_FOCAL);
+        let mut steps = Vec::new();
+        for _ in 0..12 {
+            spin(&mut focal, 1);
+            steps.push(focal);
+        }
+        assert_eq!(steps[0], 266.0);
+        assert_eq!(focal, 530.0);
+        spin(&mut focal, 30);
+        assert_eq!(focal, ViewFov::MAX_FOCAL);
     }
 
     #[test]

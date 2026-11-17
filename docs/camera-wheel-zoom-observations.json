@@ -1,0 +1,72 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-lg9.14",
+ "scope": "Mouse wheel zoom step and limits, third-person chase camera",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline (30 FPS pacing)",
+  "zone": "Lower Jeuno (245)",
+  "reference_character": "Shadecheck",
+  "kuluu_character": "Shadenative",
+  "kuluu_binary_sha256_prefix": "e39f8a6e2f36f7dc",
+  "kuluu_profile": "minimal-ui, Minimum graphics, 30 FPS"
+ },
+ "method": "Reference: d3d8_get_transform view and projection through the control port after SDL wheel events (y=-1/+1) at the window centre; focal = proj[1][1] * 192. Kuluu: FFXI_KEY_DRIVE {\"wheel\":[0,+-1]} and input_trace focal log.",
+ "reference_observation": {
+  "camera_world_position_constant_during_wheel": true,
+  "zoom_variable": "projection focal length; camera position does not change",
+  "start_focal": 350.0,
+  "far_limit_focal": 242.0,
+  "near_limit_focal": 900.0,
+  "per_notch_focal_at_30fps": 24.0,
+  "steps_from_far_each_notch_settled": [
+   266.0,
+   290.0,
+   314.0,
+   338.0,
+   362.0,
+   386.0,
+   410.0,
+   434.0,
+   458.0,
+   482.0,
+   506.0,
+   530.0
+  ],
+  "after_12_notches_from_far": 530.0,
+  "after_30_more_notches": 900.0
+ },
+ "kuluu_before": {
+  "per_notch_focal": 12.0,
+  "after_12_notches_from_far": 386.0,
+  "after_30_more": 746.0
+ },
+ "kuluu_after": {
+  "steps": [
+   266,
+   290,
+   314,
+   338,
+   362,
+   386,
+   410,
+   434,
+   458,
+   482,
+   506,
+   530
+  ],
+  "far": 242.0,
+  "near": 900.0
+ },
+ "chat_line": {
+  "kuluu": "wheel swallowed (focal stays 242 with chat input mode)",
+  "reference": "swallowed per survey artifacts/parity-survey-61fc/g7/notes.md; not re-observed (synthetic keys did not open the chat line)"
+ },
+ "unobserved": [
+  "reference at 60 FPS pacing (retail per-notch is frame-count dependent: 2 frames x 6 x tick)",
+  "open menu on either side",
+  "reference chat-line swallow with a real chat line"
+ ]
+}

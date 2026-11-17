@@ -2978,7 +2978,7 @@ mod tests {
             let expected = initial
                 + SCROLL_EVENTS as f32
                     * SCROLL_DELTA
-                    * kuluu_render::ViewFov::WHEEL_FRAMES_PER_NOTCH as f32
+                    * kuluu_render::ViewFov::WHEEL_TICKS_PER_NOTCH as f32
                     * kuluu_render::ViewFov::FOCAL_STEP_PER_TICK;
             let actual = app.world().resource::<kuluu_render::ViewFov>().focal_length;
             assert!(

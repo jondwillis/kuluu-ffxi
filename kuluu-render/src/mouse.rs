@@ -1123,9 +1123,10 @@ mod tests {
         // `notches × 2` frames owed (RVA 0x25E210), drained toward zero one per frame (RVA 0x25E240).
         // The step itself is the keys' `tick × 6.0`, run once per owed frame by the camera update
         // (`ViewFov::step`), which lives with the keys in `dispatch_movement_system`. So this side of
-        // the split must leave the focal alone and owe exactly six frames for three notches up,
-        // fourteen for seven down (`FFXiMain.dll retail-2026-09`, M34).
-        for (notches, owed_after_scroll) in [(3.0_f32, 6_i32), (-7.0, -14)] {
+        // the split must leave the focal alone and owe four 60 Hz ticks per notch, which is two
+        // game frames at the 30 FPS baseline pacing: twelve for three notches up, twenty-eight for
+        // seven down (`FFXiMain.dll retail-2026-09`, M34).
+        for (notches, owed_after_scroll) in [(3.0_f32, 12_i32), (-7.0, -28)] {
             let mut app = test_app();
             app.add_message::<MouseMotion>()
                 .add_message::<MouseButtonInput>()
