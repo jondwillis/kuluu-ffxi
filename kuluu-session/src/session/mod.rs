@@ -6937,6 +6937,10 @@ fn decode_battle_message_lines(
         }];
     }
 
+    if message_num == MSG_TRUST_PARTY {
+        return trust_party_lines(mes_basic, &cas_name, data1);
+    }
+
     // Both message packets carry their two data words in the parameter slots the
     // entry addresses as 0 and 1
     // (vendor/server/src/map/packets/s2c/0x029_battle_message.h
@@ -7378,6 +7382,41 @@ const MES_PARAM_MAIN_VALUE: usize = 1;
 const MES_PARAM_ADDITIONAL_EFFECT_VALUE: usize = 2;
 const MES_PARAM_SPIKES_VALUE: usize = 3;
 
+/// The battle message whose basic-message text is only the placeholder "Special
+/// lookup for various trust party messages."; the line comes from the trust
+/// speech table (`ffxi_dat::trust_message`), and `data1` is the entry index.
+const MSG_TRUST_PARTY: u16 = 711;
+
+/// Chat-log mode of a trust's line: cyan in the reference
+/// (artifacts/parity-survey-61fc/w2/pairs/tr-01.png, "(Shantotto) It's far too late ...").
+const TRUST_SPEECH_LOG_MODE: u8 = 210;
+
+/// The line a trust speaks, printed with the party-style "(Name) " prefix. An
+/// unresolved speaker or slot logs once per message and prints nothing, so the
+/// placeholder text never reaches the chat log.
+fn trust_party_lines(
+    mes_basic: Option<&MesBasicTables>,
+    speaker: &str,
+    index: u32,
+) -> Vec<ChatLine> {
+    let line = mes_basic
+        .and_then(|t| t.trust_speech.as_ref())
+        .and_then(|table| table.line(index));
+    let Some(line) = line else {
+        tracing::info!(speaker, index, "trust party message has no speech line");
+        return Vec::new();
+    };
+    vec![ChatLine {
+        spans: Vec::new(),
+        channel: ChatChannel::GameMessage {
+            log_mode: Some(TRUST_SPEECH_LOG_MODE),
+        },
+        sender: speaker.to_string(),
+        text: format!("({speaker}) {line}"),
+        server_ts: 0,
+    }]
+}
+
 /// The install's own wording for a battle message, or `None` when there is no
 /// readable table or the entry needs a control code the composer cannot render.
 fn compose_mes_basic(
@@ -7470,6 +7509,7 @@ fn mes_basic_resource_name(kind: sysmes::MesBasicResource, id: u32) -> String {
 pub(crate) struct MesBasicTables {
     dat: MesBasicDat,
     items: Option<ffxi_dat::item_dat::ItemTable>,
+    trust_speech: Option<ffxi_dat::trust_message::TrustMessageTable>,
 }
 
 impl MesBasicTables {
@@ -7477,12 +7517,17 @@ impl MesBasicTables {
         Some(Self {
             dat: MesBasicDat::open(root)?,
             items: Some(ffxi_dat::item_dat::ItemTable::open_from_root(root)),
+            trust_speech: ffxi_dat::trust_message::TrustMessageTable::open(root),
         })
     }
 
     #[cfg(test)]
     pub(crate) fn from_dat(dat: MesBasicDat) -> Self {
-        Self { dat, items: None }
+        Self {
+            dat,
+            items: None,
+            trust_speech: None,
+        }
     }
 
     fn item_log_name(&self, item_id: u16) -> String {

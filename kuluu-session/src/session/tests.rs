@@ -3114,6 +3114,75 @@ fn a_job_ability_line_is_composed_from_the_installed_table() {
     );
 }
 
+/// A BATTLE_MESSAGE2 body as the server sent the Trust summon: message 711 with
+/// the speech table entry index in the first data word.
+fn trust_party_packet(speaker_id: u32, index: u32) -> Vec<u8> {
+    let mut data = vec![0u8; 24];
+    data[0..4].copy_from_slice(&speaker_id.to_le_bytes());
+    data[4..8].copy_from_slice(&23u32.to_le_bytes());
+    data[12..16].copy_from_slice(&index.to_le_bytes());
+    data[20..22].copy_from_slice(&711u16.to_le_bytes());
+    data
+}
+
+/// The speech the trust's own table gives a summon (entry 1) and a farewell
+/// (entry 11) prints as "(Name) line" on the trust-speech log mode; an unused
+/// slot, or no table, prints nothing rather than the placeholder. Self-skips without game files.
+#[test]
+fn a_trust_party_message_prints_the_speakers_own_line() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    let names: std::collections::HashMap<u32, String> = [
+        (100, "Shantotto".to_string()),
+        (101, "Kupipi".to_string()),
+        (102, "Rock Lizard".to_string()),
+    ]
+    .into();
+    let kinds = std::collections::HashMap::new();
+    let decode = |speaker: u32, index: u32, tables: Option<&MesBasicTables>| {
+        super::decode_battle_message(
+            &trust_party_packet(speaker, index),
+            &names,
+            &kinds,
+            false,
+            tables,
+            23,
+        )
+    };
+
+    let summon = decode(100, 1, Some(&tables));
+    assert_eq!(summon.len(), 1, "got: {summon:?}");
+    assert_eq!(
+        summon[0].text,
+        "(Shantotto) It's far too late for your foes to make amends, and with me at your side, they'll meet untimely ends!"
+    );
+    assert_eq!(summon[0].sender, "Shantotto");
+    assert_eq!(
+        summon[0].channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(210)
+        }
+    );
+    let kupipi = decode(101, 201, Some(&tables));
+    assert_eq!(
+        kupipi[0].text,
+        "(Kupipi) You can entrust e~verything to the meticulous Kupipi!"
+    );
+    let farewell = decode(100, 11, Some(&tables));
+    assert_eq!(farewell.len(), 1, "got: {farewell:?}");
+    assert!(farewell[0].text.starts_with("(Shantotto) "));
+    assert!(!farewell[0].text.contains("Special lookup"));
+
+    assert!(decode(100, 2, Some(&tables)).is_empty(), "unused slot");
+    assert!(decode(100, 1, None).is_empty());
+}
+
 /// A two-clause entry is two retail log lines, not one wrapped one.
 /// Self-skips without game files.
 #[test]

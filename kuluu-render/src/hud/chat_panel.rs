@@ -480,6 +480,9 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // colour until Font Colors changes the row.
         Some(20 | 21 | 28 | 29 | 31) => ACTION_TEXT_COLOR,
         Some(208) => Color::srgb_u8(224, 183, 255),
+        // A trust's own line; mid-glyph sample of the reference's cyan
+        // (artifacts/parity-survey-61fc/w2/pairs/tr-01.png).
+        Some(210) => Color::srgb_u8(142, 255, 255),
         Some(GAME_MESSAGE_FAINT_LOG_MODE) => Color::srgb_u8(220, 214, 222),
         Some(_) => return None,
     })
