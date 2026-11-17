@@ -910,6 +910,7 @@ pub fn play_sfx_system(
     );
     for ev in events.read() {
         let volume = sfx_mix_volume(ev, listener_pos) * mute.sfx_gain();
+        info!(target: "audio::sfx", se_id = ev.se_id, volume, "sfx requested");
         if volume <= 0.0 {
             continue;
         }
