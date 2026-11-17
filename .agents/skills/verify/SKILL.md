@@ -158,6 +158,9 @@ KULUU_CREDENTIALS_FILE=/absolute/path/private-login.json KULUU_CHARACTER=Example
 ```
 
 The Kuluu executable accepts `play --character Example` with the same environment variables.
+
+`scripts/run-client.py` launches with `play --unfocused`, so the window opens without keyboard focus.
+Pass `--focus` (or `KULUU_LAUNCH_FOCUS=1`) only when a person will operate the window.
 Explicit character arguments override `KULUU_CHARACTER`.
 Legacy positional `play USER PASSWORD CHARACTER` remains supported; avoid it for private credentials.
 An explicit username must match the private file before its password can fill an omitted password.
