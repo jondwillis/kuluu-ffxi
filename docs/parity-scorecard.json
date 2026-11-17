@@ -5820,11 +5820,10 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar: Edit Comment",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.9",
-   "evidence": "artifacts/rtbaz/c2-comment-open.png, c3-comment-typed.png, artifacts/parity-survey-20261111/ref-sh21/x5r.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative (seller, item 16534 Onion Sword) and Surveynat (observer) in S. San d'Oria zone 230 (fixtures restored: chars pos/settings, bazaar price and message cleared, checked against the pre-trial snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (ref-sh21 x5r). Box at the lower left with a bar caret, help 'Edit the message in your comment box. Three lines of up to 40 letters per line are available.', typed text at once, Escape stores it (server bazaar_message 'Survey' padded to 120 bytes) all agree. Differs: the reference keeps the Bazaar side menu drawn at the upper right with the cursor on Edit Comment while the box is open; Kuluu draws no side menu until Escape. Tracked on kuluu-next-tbel.9.",
+   "evidence": "artifacts/parity-survey-e366/g12/n1/u8.png vs artifacts/parity-survey-20261111/ref-sh21/x5r.png",
+   "reason": "Kuluu 2e58a82a (saved graphics, baseline menu, Surveynat seller) Edit Comment: help line, three-line box with bar caret at lower left, and the Bazaar side menu drawn at upper right with the cursor colour on Edit Comment while the box is open; same as stored reference frame x5r (pin 4cb22de, game 30261102_0, baseline). Fix a2ca6f8f confirmed live.",
    "identity": "november"
   },
   {
@@ -5848,11 +5847,10 @@
   {
    "family": "bazaar",
    "scenario": "Seller log line when a player starts to browse",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.10",
-   "evidence": "artifacts/rtbaz/c6-seller-browse.png, c9-seller-browse2.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative (seller, item 16534 Onion Sword) and Surveynat (observer) in S. San d'Oria zone 230 (fixtures restored: chars pos/settings, bazaar price and message cleared, checked against the pre-trial snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (docs/bazaar-observations.md: seller log 'Name begins to browse the merchandise in your bazaar.'). A Kuluu observer reached Check > View Wares on the Kuluu seller twice and the seller screenshots taken within about 1 s show no log line; the client holds no text for it. Tracked on kuluu-next-tbel.10; the wording and timing still need a paired reference seller trial.",
+   "evidence": "artifacts/parity-survey-e366/g12/n1/s3.png, n1/events.jsonl",
+   "reason": "Reference browser (Check > View Wares) on a Kuluu seller: seller log shows 'Surveyref examines you.' then 'Surveyref begins to browse the merchandise in your bazaar.' (mode 121), same wording and order as the reference seller trial. Exit/end lines unobserved in either client.",
    "identity": "november"
   },
   {
@@ -6298,11 +6296,10 @@
   {
    "family": "delivery",
    "scenario": "Deliveries send window: HUD groups hidden and NPC name prefix",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.2",
-   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-fl0l)",
-   "reason_class": "needs-fix",
-   "reason": "In the Deliveries send window the reference hides the compass and Target panel and logs 'Lanqueron : ...'; Kuluu keeps them, draws a target ring and logs the line without the name.",
+   "evidence": "artifacts/parity-survey-e366/g12/r1/dl1.png, r1/dl3.png, n1/dk1.png, n1/dk2.png",
+   "reason": "Paired at Lanqueron (S. San d'Oria): with the send window open both clients hide the compass and the Target panel and log 'Lanqueron : Parcels delivered to rooms anywhere in Vana'diel!'; after Escape both show the compass and no Target panel (target released). Reference nameplate and target ring hidden too; Kuluu NPC plate prefix present.",
    "identity": "november"
   },
   {
@@ -13839,18 +13836,20 @@
   {
    "family": "bazaar",
    "scenario": "Movement input during and after browsing another player's Bazaar",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-7m8.13.1.1",
-   "evidence": "User report 2026-11-09 and 2026-11-16 (jw, live play; no capture retained); kuluu-next-7m8.13.1.1",
-   "reason": "User reports that movement input stays blocked in Kuluu when another player's Bazaar opens. No paired trial yet: needs movement checked before, during and after each window layer in both clients."
+   "evidence": "artifacts/parity-survey-e366/g12 (r1, n1, rmove.py, nq.py); Bead comment 2026-11-17 survey-e366j",
+   "reason": "Reference never blocks movement: numpad8 moved the character in World, action menu, Check, Bazaar window, after Esc to Check, after Esc to action menu/World, and in Check after the seller closed the browsed bazaar (fall-back target Check, same as Kuluu). Kuluu blocks movement in Check and Bazaar and after the server close (Check) until Esc returns to World. Reference keys came from the control adapter, not real keyboard focus.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "movement",
    "scenario": "Run animation stride rate follows movement speed changes (Flee, slow effects)",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-fk50.11",
-   "evidence": "User report 2026-11-16 (jw, live play; no capture retained); kuluu-next-fk50.11",
-   "reason": "User reports that the run animation speed does not change with movement speed in Kuluu. No reference observation of stride rate under a speed effect yet."
+   "evidence": "artifacts/parity-survey-e366/g12/n2/marks2.json, n2/bone-walk.json; reference per bd comment survey-e366b",
+   "reason": "Kuluu half captured with the existing KULUU_BONE_LOG diagnostic: Kuluu local-player leg-joint stride is 1.49 Hz at base (5.04 u/s), 1.50 Hz at !speed 75 (7.38 u/s) and 1.47 Hz at !speed 25; reference (survey-e366b) 1.5, 2.2-2.6 and 1.0-1.2 Hz at 4.89, 7.43 and 2.48 u/s. Ground speed matches; stride rate does not follow speed. Methods differ (screenshots vs skeleton joints); reference range is approximate.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "config",
