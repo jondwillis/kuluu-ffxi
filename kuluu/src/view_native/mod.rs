@@ -657,7 +657,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     text_input::add_event_dialog_presentation(&mut app, menu_profile);
     if menu_profile == CommandMenuProfile::Baseline {
         app.add_plugins((
-            kuluu_render::nameplate_billboard::BaselineNameplateLetteringPlugin,
+            kuluu_render::nameplate_billboard::NameplateLetteringPlugins,
             kuluu_render::cutscene::BaselineEventHudPlugin,
         ));
     } else {

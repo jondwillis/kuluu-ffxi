@@ -1,0 +1,341 @@
+use super::*;
+
+pub(super) const FONT_BYTES: &[u8] =
+    include_bytes!("../../assets/fonts/DejaVuSansCondensed-BoldOblique.ttf");
+
+const CELL_WIDTH: f32 = 8.0;
+const CELL_HEIGHT: f32 = 10.0;
+const CAP_HEIGHT: f32 = 8.0;
+const BASELINE: f32 = 9.0;
+const OUTLINE_UNITS: f32 = 0.45;
+
+/// Use enough texels for the largest projected axis, including display scaling.
+/// All reduced-depth plates share this density to avoid rerasterizing during movement.
+pub(super) fn density_for_viewport(viewport: Option<UVec2>) -> u16 {
+    let viewport = viewport.unwrap_or(UVec2::new(1280, 720));
+    (viewport.max_element() as f32 * NAME_SCREEN_SCALE)
+        .ceil()
+        .clamp(1.0, 128.0) as u16
+}
+
+pub(super) fn rasterize(
+    font: &FontArc,
+    request: &RasterKey,
+    icons: &crate::nameplate_icons::NameplateIcons,
+) -> PlateImage {
+    let text = request.text.as_str();
+    let color = request.color;
+    let hp_pct = request.hp;
+    let markers = request.markers.as_slice();
+    let linkshell_tint = request.linkshell_tint;
+    let t = f32::from(request.owned_density.max(1));
+    let reference = font.glyph_id('A');
+    let cap = font
+        .outline(reference)
+        .expect("bundled font has a capital A");
+    let cap_height = (cap.bounds.max.y - cap.bounds.min.y).abs();
+    let scale = PxScale {
+        x: CELL_WIDTH * t * font.height_unscaled() / font.h_advance_unscaled(reference),
+        y: CAP_HEIGHT * t * font.height_unscaled() / cap_height,
+    };
+    let scaled = font.as_scaled(scale);
+    let (mut marks, marker_advance) = icon_run_units(markers, icons);
+    let text_start = if marks.is_empty() {
+        0.0
+    } else {
+        marker_advance + 3.0
+    };
+    let mut pen = text_start * t;
+    let mut glyphs = Vec::with_capacity(text.chars().count());
+    let mut left = 0.0_f32;
+    let mut top = 0.0_f32;
+    let mut right = 0.0_f32;
+    let mut bottom = CELL_HEIGHT * t;
+    for ch in text.chars() {
+        let id = font.glyph_id(ch);
+        let glyph = ab_glyph::Glyph {
+            id,
+            scale,
+            position: ab_glyph::point(pen, BASELINE * t),
+        };
+        if let Some(outline) = scaled.outline_glyph(glyph) {
+            let bounds = outline.px_bounds();
+            left = left.min(bounds.min.x);
+            top = top.min(bounds.min.y);
+            right = right.max(bounds.max.x);
+            bottom = bottom.max(bounds.max.y);
+            glyphs.push(outline);
+        }
+        pen += if ch == ' ' {
+            3.0 * t
+        } else {
+            scaled.h_advance(id)
+        };
+    }
+    if markers.contains(&crate::nameplate_marker::glyph::JOB_MASTER_CROWN) {
+        marks.extend(crown_units(pen / t / 2.0, icons));
+    }
+    for mark in &marks {
+        left = left.min(mark.x_units * t);
+        top = top.min(mark.y_units * t);
+        right = right.max((mark.x_units + mark.width_units) * t);
+        bottom = bottom.max((mark.y_units + mark.height_units) * t);
+    }
+    right = right.max(pen);
+    let radius = (OUTLINE_UNITS * t).ceil() as i32;
+    let pad = radius as f32 + 1.0;
+    let origin = Vec2::new(pad - left.floor(), pad - top.floor());
+    let width = (right.ceil() + origin.x + pad).max(1.0) as u32;
+    let text_height = (bottom.ceil() + origin.y + pad).max(1.0) as u32;
+    let strip = HpStrip {
+        gap_px: (0.75 * t).ceil() as u32,
+        bar_px: (1.5 * t).ceil().max(2.0) as u32,
+    };
+    let mut coverage = vec![0u8; (width * text_height) as usize];
+    for glyph in glyphs {
+        let bounds = glyph.px_bounds();
+        glyph.draw(|x, y, alpha| {
+            let x = bounds.min.x as i32 + x as i32 + origin.x as i32;
+            let y = bounds.min.y as i32 + y as i32 + origin.y as i32;
+            if x >= 0 && y >= 0 && x < width as i32 && y < text_height as i32 {
+                let index = y as usize * width as usize + x as usize;
+                coverage[index] = coverage[index].max((alpha * 255.0).round() as u8);
+            }
+        });
+    }
+    let mut pixels = vec![0u8; (width * (text_height + strip.rows()) * 4) as usize];
+    for y in 0..text_height as i32 {
+        for x in 0..width as i32 {
+            let index = (y as u32 * width + x as u32) as usize;
+            let ink = coverage[index];
+            let mut edge = ink;
+            if ink != u8::MAX {
+                for oy in -radius..=radius {
+                    for ox in -radius..=radius {
+                        if ox * ox + oy * oy > radius * radius {
+                            continue;
+                        }
+                        let (sx, sy) = (x + ox, y + oy);
+                        if sx >= 0 && sy >= 0 && sx < width as i32 && sy < text_height as i32 {
+                            edge = edge.max(coverage[(sy as u32 * width + sx as u32) as usize]);
+                        }
+                    }
+                }
+            }
+            let ink_coverage = f32::from(ink) / 255.0;
+            let coverage = ink_coverage + (1.0 - ink_coverage) * f32::from(edge) / 255.0;
+            let alpha = coverage * f32::from(color[3]) / 255.0;
+            if alpha == 0.0 {
+                continue;
+            }
+            let pixel = &mut pixels[index * 4..index * 4 + 4];
+            for channel in 0..3 {
+                pixel[channel] =
+                    (f32::from(color[channel]) * ink_coverage / coverage).round() as u8;
+            }
+            pixel[3] = (alpha * 255.0).round() as u8;
+        }
+    }
+    for mark in &marks {
+        let Some(glyph) = icons.get(mark.code) else {
+            continue;
+        };
+        blit_icon(
+            &mut pixels,
+            width,
+            text_height,
+            &glyph.sprite,
+            (origin.x + mark.x_units * t).round() as i32,
+            (origin.y + mark.y_units * t).round() as i32,
+            (mark.width_units * t).round().max(1.0) as u32,
+            (mark.height_units * t).round().max(1.0) as u32,
+            icon_tint(mark.code, linkshell_tint),
+        );
+    }
+    PlateImage {
+        line_lift_px: -CELL_HEIGHT * t / 2.0,
+        ..finish_plate(
+            pixels,
+            width,
+            text_height,
+            hp_pct,
+            strip,
+            origin.y + CELL_HEIGHT * t / 2.0,
+            NAME_LINE_HEIGHT_UNITS * t,
+            true,
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn font() -> FontArc {
+        FontArc::try_from_slice(FONT_BYTES).unwrap()
+    }
+
+    fn request(text: &str, density: u16, color: [u8; 4]) -> RasterKey {
+        RasterKey {
+            text: text.into(),
+            color,
+            hp: None,
+            markers: Vec::new(),
+            linkshell_tint: [0; 4],
+            shape_group: false,
+            owned_density: density,
+            icon_revision: 0,
+            font_identity: 0,
+        }
+    }
+
+    #[test]
+    fn lettering_providers_are_exclusive_and_comparison_is_explicit() {
+        let mut baseline = App::new();
+        baseline.add_plugins(NameplateLetteringPlugins);
+        assert_eq!(
+            *baseline.world().resource::<NameplateLettering>(),
+            NameplateLettering::Owned
+        );
+        let face = &baseline.world().resource::<OwnedNameplateFont>().0;
+        assert!(
+            face.h_advance_unscaled(face.glyph_id('i'))
+                < face.h_advance_unscaled(face.glyph_id('M'))
+        );
+        assert!(!baseline.world().contains_resource::<BillboardFont>());
+        let mut comparison = App::new();
+        comparison.add_plugins(
+            NameplateLetteringPlugins
+                .build()
+                .disable::<BaselineNameplateLetteringPlugin>()
+                .add(ClientDatNameplateLetteringPlugin),
+        );
+        assert_eq!(
+            *comparison.world().resource::<NameplateLettering>(),
+            NameplateLettering::ShapeGroup
+        );
+        let conflict = std::panic::catch_unwind(|| {
+            let mut app = App::new();
+            app.add_plugins((
+                BaselineNameplateLetteringPlugin,
+                ClientDatNameplateLetteringPlugin,
+            ));
+        });
+        assert!(conflict.is_err());
+        let reverse_conflict = std::panic::catch_unwind(|| {
+            let mut app = App::new();
+            app.add_plugins((
+                ClientDatNameplateLetteringPlugin,
+                BaselineNameplateLetteringPlugin,
+            ));
+        });
+        assert!(reverse_conflict.is_err());
+    }
+
+    #[test]
+    fn owned_provider_preserves_explicit_face_and_shared_typography() {
+        let shared = BillboardFont::from_world(&mut World::new()).0;
+        let selected = Arc::new(font());
+        let mut app = App::new();
+        app.insert_resource(BillboardFont(shared.clone()))
+            .insert_resource(OwnedNameplateFont(selected.clone()))
+            .add_plugins(NameplateLetteringPlugins);
+        assert!(Arc::ptr_eq(
+            &shared,
+            &app.world().resource::<BillboardFont>().0
+        ));
+        assert!(Arc::ptr_eq(
+            &selected,
+            &app.world().resource::<OwnedNameplateFont>().0
+        ));
+        let mut comparison = App::new();
+        comparison.add_plugins(ClientDatNameplateLetteringPlugin);
+        assert!(!comparison.world().contains_resource::<OwnedNameplateFont>());
+    }
+
+    #[test]
+    fn physical_viewport_density_scales_without_depth_dependent_rebuilds() {
+        assert_eq!(density_for_viewport(Some(UVec2::new(1280, 720))), 3);
+        assert_eq!(density_for_viewport(Some(UVec2::new(2560, 1440))), 6);
+        assert_eq!(density_for_viewport(Some(UVec2::new(5120, 2880))), 12);
+    }
+
+    #[test]
+    fn owned_lettering_needs_no_client_letter_or_marker_provider() {
+        let icons = crate::nameplate_icons::NameplateIcons::default();
+        for text in ["Shadecheck", "Isakoth", "Atmacite Refiner", "caf\u{e9}"] {
+            for density in [3, 6, 12] {
+                let plate = rasterize(&font(), &request(text, density, [255; 4]), &icons);
+                assert!(plate.window_shaped);
+                assert_eq!(plate.line_px, 8.0 * f32::from(density));
+                assert_eq!(plate.line_lift_px, -5.0 * f32::from(density));
+                let image = &plate.image;
+                let data = image.data.as_ref().unwrap();
+                assert!(data.chunks_exact(4).any(|p| p[0] == 255 && p[3] == 255));
+                for y in 0..image.height() {
+                    assert_eq!(data[(y * image.width() * 4 + 3) as usize], 0);
+                    assert_eq!(
+                        data[((y * image.width() + image.width() - 1) * 4 + 3) as usize],
+                        0
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn diffuse_opacity_modulates_both_ink_and_outline() {
+        let icons = crate::nameplate_icons::NameplateIcons::default();
+        for alpha in [0, 64, 128, 255] {
+            let plate = rasterize(&font(), &request("Name", 6, [255, 255, 255, alpha]), &icons);
+            let data = plate.image.data.as_ref().unwrap();
+            assert_eq!(data.chunks_exact(4).map(|p| p[3]).max(), Some(alpha));
+            if alpha == 0 {
+                assert!(data.iter().all(|v| *v == 0));
+            } else {
+                assert!(data.chunks_exact(4).any(|p| p[0] == 0 && p[3] > 0));
+            }
+        }
+    }
+
+    /// Gated on a retail install (self-skips). Loading markers alone, the
+    /// job-master run sits above the owned name without widening the plate.
+    #[test]
+    fn the_job_master_crown_raises_the_owned_plate_without_widening_it() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut icons = crate::nameplate_icons::NameplateIcons::default();
+        let codes = crate::nameplate_icons::marker_codes();
+        assert!(crate::ui_element_atlas::read_ui_dats(&root)
+            .into_iter()
+            .any(|(_, bytes)| icons.load_from_dat(&bytes, &codes)));
+        assert!(!icons.spells("Surveythrr"));
+        use crate::nameplate_marker::glyph;
+        let plate = |markers: &[u8]| {
+            let mut key = request("Surveythrr", 3, [u8::MAX; 4]);
+            key.markers = markers.to_vec();
+            rasterize(&font(), &key, &icons)
+        };
+        let bare = plate(&[glyph::BAZAAR]);
+        let crowned = plate(&[glyph::BAZAAR, glyph::JOB_MASTER_CROWN]);
+        assert_eq!(bare.image.width(), crowned.image.width());
+        assert!(crowned.image.height() > bare.image.height());
+        assert!(crowned.text_center_y_px > bare.text_center_y_px);
+        let alone = plate(&[glyph::JOB_MASTER_CROWN]);
+        assert!(alone.image.width() < crowned.image.width());
+    }
+
+    #[test]
+    fn projected_dimensions_stay_stable_when_raster_density_doubles() {
+        let icons = crate::nameplate_icons::NameplateIcons::default();
+        let logical = |density| {
+            let plate = rasterize(&font(), &request("Shadecheck", density, [255; 4]), &icons);
+            Vec2::new(plate.image.width() as f32, plate.image.height() as f32) / f32::from(density)
+        };
+        let low = logical(3);
+        for density in [6, 12] {
+            assert!((logical(density) - low).abs().max_element() < 2.0);
+        }
+    }
+}

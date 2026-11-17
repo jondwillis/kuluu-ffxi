@@ -49,9 +49,24 @@ pub struct NameplateIcons {
     glyphs: std::collections::HashMap<u8, IconGlyph>,
     letter_cell: Option<LetterCell>,
     loaded: bool,
+    revision: u64,
+    includes_letters: bool,
 }
 
 impl NameplateIcons {
+    /// Advances on every load and invalidation, so cached plates know to re-raster.
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+
+    fn invalidate(&mut self) {
+        let revision = self.revision.wrapping_add(1);
+        *self = Self {
+            revision,
+            ..Self::default()
+        };
+    }
+
     pub fn is_loaded(&self) -> bool {
         self.loaded
     }
@@ -97,14 +112,24 @@ impl NameplateIcons {
             ))
         };
 
-        let Some((w, h, _, y)) = cell(REFERENCE_LETTER) else {
-            return false;
+        self.includes_letters = codes.contains(&REFERENCE_LETTER);
+        self.letter_cell = if self.includes_letters {
+            let Some((w, h, _, y)) = cell(REFERENCE_LETTER) else {
+                return false;
+            };
+            Some(LetterCell {
+                width_units: w,
+                height_units: h,
+                y_offset_units: y,
+            })
+        } else {
+            // Marker proportions use the observed cell without reading its letter artwork.
+            Some(LetterCell {
+                width_units: 8.0,
+                height_units: 10.0,
+                y_offset_units: 0.0,
+            })
         };
-        self.letter_cell = Some(LetterCell {
-            width_units: w,
-            height_units: h,
-            y_offset_units: y,
-        });
 
         for &code in codes {
             let index = usize::from(code - FIRST_GLYPH_CODE);
@@ -127,6 +152,7 @@ impl NameplateIcons {
             );
         }
         self.loaded = !self.glyphs.is_empty();
+        self.revision = self.revision.wrapping_add(1);
         self.loaded
     }
 }
@@ -144,7 +170,7 @@ pub(crate) fn plate_codes() -> Vec<u8> {
 
 /// Every glyph `nameplate_marker` can emit. Loading is one pass over the shape
 /// group, so the set is enumerated rather than faulted in per plate.
-fn marker_codes() -> [u8; 24] {
+pub(crate) fn marker_codes() -> [u8; 24] {
     use crate::nameplate_marker::glyph::*;
     [
         PLAY_ONLINE,
@@ -177,9 +203,13 @@ fn marker_codes() -> [u8; 24] {
 pub fn load_nameplate_icons_system(
     mut icons: ResMut<NameplateIcons>,
     dat_root: Res<UiElementDatRoot>,
+    lettering: Option<Res<crate::nameplate_billboard::NameplateLettering>>,
 ) {
-    if dat_root.is_changed() {
-        *icons = NameplateIcons::default();
+    let letters = lettering
+        .as_deref()
+        .is_some_and(|mode| *mode == crate::nameplate_billboard::NameplateLettering::ShapeGroup);
+    if dat_root.is_changed() || (icons.is_loaded() && icons.includes_letters != letters) {
+        icons.invalidate();
     }
     if icons.is_loaded() {
         return;
@@ -187,7 +217,11 @@ pub fn load_nameplate_icons_system(
     let Some(root) = dat_root.0.as_ref() else {
         return;
     };
-    let codes = plate_codes();
+    let codes = if letters {
+        plate_codes()
+    } else {
+        marker_codes().to_vec()
+    };
     for (id, bytes) in read_ui_dats(root) {
         if icons.load_from_dat(&bytes, &codes) {
             info!(
@@ -204,8 +238,11 @@ pub struct NameplateIconsPlugin;
 
 impl Plugin for NameplateIconsPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<NameplateIcons>()
-            .add_systems(Update, load_nameplate_icons_system);
+        app.init_resource::<NameplateIcons>().add_systems(
+            Update,
+            load_nameplate_icons_system
+                .before(crate::nameplate_billboard::update_nameplate_billboards_system),
+        );
     }
 }
 
@@ -223,6 +260,61 @@ mod tests {
             .collect()
     }
 
+    #[test]
+    fn source_and_provider_changes_invalidate_loaded_glyphs_and_advance_revision() {
+        use crate::nameplate_billboard::NameplateLettering;
+        let mut app = App::new();
+        app.init_resource::<UiElementDatRoot>()
+            .insert_resource(NameplateLettering::Owned)
+            .add_plugins(NameplateIconsPlugin);
+        app.update();
+        let seed = |app: &mut App, letters| {
+            let mut icons = app.world_mut().resource_mut::<NameplateIcons>();
+            icons.loaded = true;
+            icons.includes_letters = letters;
+            icons.glyphs.insert(
+                crate::nameplate_marker::glyph::NEW_PLAYER,
+                IconGlyph {
+                    sprite: UiSprite {
+                        width: 1,
+                        height: 1,
+                        rgba: vec![255; 4],
+                    },
+                    width_units: 15.0,
+                    height_units: 15.0,
+                    x_offset_units: 0.0,
+                    y_offset_units: -2.0,
+                },
+            );
+            icons.revision
+        };
+        let first = seed(&mut app, false);
+        app.update();
+        assert!(app.world().resource::<NameplateIcons>().is_loaded());
+        assert_eq!(app.world().resource::<NameplateIcons>().revision(), first);
+        app.world_mut()
+            .insert_resource(NameplateLettering::ShapeGroup);
+        app.update();
+        let icons = app.world().resource::<NameplateIcons>();
+        assert!(!icons.is_loaded());
+        assert!(icons.glyphs.is_empty());
+        assert!(icons.revision() > first);
+        let comparison = seed(&mut app, true);
+        app.world_mut().insert_resource(NameplateLettering::Owned);
+        app.update();
+        let icons = app.world().resource::<NameplateIcons>();
+        assert!(!icons.is_loaded());
+        assert!(icons.glyphs.is_empty());
+        assert!(icons.revision() > comparison);
+        let owned = seed(&mut app, false);
+        app.world_mut().insert_resource(UiElementDatRoot::default());
+        app.update();
+        let icons = app.world().resource::<NameplateIcons>();
+        assert!(!icons.is_loaded());
+        assert!(icons.glyphs.is_empty());
+        assert!(icons.revision() > owned);
+    }
+
     /// Gated on a retail install (self-skips). Every marker the selector can
     /// emit must resolve to a real glyph with a positive on-screen box.
     #[test]
@@ -238,6 +330,8 @@ mod tests {
             "the font shape group must resolve from the retail UI DATs"
         );
 
+        assert!(!icons.spells("Name"));
+        assert!(icons.get(REFERENCE_LETTER).is_none());
         for code in codes {
             let glyph = icons
                 .get(code)
@@ -253,7 +347,7 @@ mod tests {
         }
     }
 
-    /// The letter run backs the baseline lettering: an 8-unit capital cell,
+    /// The explicit comparison provider retains the letter run: an 8-unit capital cell,
     /// a narrower `a`, and a descender that extends the cell downward.
     #[test]
     fn real_dat_resolves_the_letter_run() {

@@ -1,6 +1,9 @@
+mod owned;
+
 use std::sync::Arc;
 
 use ab_glyph::{Font, FontArc, PxScale, ScaleFont};
+use bevy::app::PluginGroupBuilder;
 use bevy::ecs::system::SystemParam;
 use bevy::image::{Image, ImageSampler};
 use bevy::light::{NotShadowCaster, NotShadowReceiver};
@@ -146,6 +149,19 @@ impl FromWorld for BillboardFont {
     }
 }
 
+/// The owned baseline face, independent of enhanced and comparison typography.
+/// Insert an explicit face before the baseline provider to replace its default.
+#[derive(Resource)]
+pub struct OwnedNameplateFont(pub Arc<FontArc>);
+
+impl FromWorld for OwnedNameplateFont {
+    fn from_world(_: &mut World) -> Self {
+        let font = FontArc::try_from_slice(owned::FONT_BYTES)
+            .expect("bundled proportional nameplate font must parse");
+        Self(Arc::new(font))
+    }
+}
+
 /// Which lettering draws overhead names. One value is active for the whole
 /// client; plates re-raster when it or the glyph provider changes.
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -153,6 +169,8 @@ pub enum NameplateLettering {
     /// The bundled outline font, with the legibility scale and depth floor.
     #[default]
     Legible,
+    /// Licensed outlines with the baseline cell geometry and depth scaling.
+    Owned,
     /// The game's own letter cells at the size the pinned reference draws:
     /// across by the window's width and down by its height
     /// (docs/nameplate-size-observations.json). A name with a character
@@ -160,12 +178,39 @@ pub enum NameplateLettering {
     ShapeGroup,
 }
 
-/// Selects [`NameplateLettering::ShapeGroup`]. Add it for the baseline
-/// profile; without it names keep the legible lettering.
+/// Baseline lettering selection with an independently replaceable provider.
+/// Disable the baseline constituent before adding the client-DAT comparison plugin.
+pub struct NameplateLetteringPlugins;
+
+impl PluginGroup for NameplateLetteringPlugins {
+    fn build(self) -> PluginGroupBuilder {
+        PluginGroupBuilder::start::<Self>().add(BaselineNameplateLetteringPlugin)
+    }
+}
+
+/// Selects licensed lettering while preserving the baseline projection.
 pub struct BaselineNameplateLetteringPlugin;
 
 impl Plugin for BaselineNameplateLetteringPlugin {
     fn build(&self, app: &mut App) {
+        assert!(
+            !app.is_plugin_added::<ClientDatNameplateLetteringPlugin>(),
+            "select only one nameplate lettering provider"
+        );
+        app.init_resource::<OwnedNameplateFont>()
+            .insert_resource(NameplateLettering::Owned);
+    }
+}
+
+/// Explicit comparison selection for the client-provided lettering.
+pub struct ClientDatNameplateLetteringPlugin;
+
+impl Plugin for ClientDatNameplateLetteringPlugin {
+    fn build(&self, app: &mut App) {
+        assert!(
+            !app.is_plugin_added::<BaselineNameplateLetteringPlugin>(),
+            "select only one nameplate lettering provider"
+        );
         app.insert_resource(NameplateLettering::ShapeGroup);
     }
 }
@@ -182,6 +227,12 @@ pub struct RasterKey {
     pub linkshell_tint: [u8; 4],
     /// The plate draws the game's letter cells instead of the bundled font.
     pub shape_group: bool,
+    /// Nonzero for owned lettering; bounds its texel density from the physical viewport.
+    pub owned_density: u16,
+    /// [`crate::nameplate_icons::NameplateIcons::revision`]; a reload re-rasters every plate.
+    pub icon_revision: u64,
+    /// Address of the selected face; replacing the font resource re-rasters every plate.
+    pub font_identity: usize,
 }
 
 impl RasterKey {
@@ -192,6 +243,9 @@ impl RasterKey {
             && self.markers == other.markers
             && self.linkshell_tint == other.linkshell_tint
             && self.shape_group == other.shape_group
+            && self.owned_density == other.owned_density
+            && self.icon_revision == other.icon_revision
+            && self.font_identity == other.font_identity
     }
 }
 
@@ -324,6 +378,7 @@ pub fn spawn_nameplate_billboard(
 #[derive(SystemParam)]
 pub struct RasterInputs<'w> {
     pub font: Res<'w, BillboardFont>,
+    pub owned_font: Option<Res<'w, OwnedNameplateFont>>,
     pub name_colors: Res<'w, crate::nameplate_color::NameColorTable>,
     pub icons: Res<'w, crate::nameplate_icons::NameplateIcons>,
     pub lettering: Res<'w, NameplateLettering>,
@@ -434,7 +489,12 @@ pub fn update_nameplate_billboards_system(
     time: Res<Time>,
     target: Res<Target>,
     cam_q: Query<
-        (&Transform, &Projection, &bevy::camera::primitives::Frustum),
+        (
+            &Transform,
+            &Projection,
+            &bevy::camera::primitives::Frustum,
+            Option<&Camera>,
+        ),
         (With<OperatorCamera>, Without<NameplateBillboard>),
     >,
     world_q: Query<
@@ -464,12 +524,14 @@ pub fn update_nameplate_billboards_system(
     table: Res<crate::entity_table::EntityTable>,
     mut missing_record_warned: Local<std::collections::HashSet<u32>>,
 ) {
-    let Ok((cam_t, projection, frustum)) = cam_q.single() else {
+    let Ok((cam_t, projection, frustum, camera)) = cam_q.single() else {
         return;
     };
     let Projection::Perspective(perspective) = projection else {
         return;
     };
+    let owned_density =
+        owned::density_for_viewport(camera.and_then(Camera::physical_viewport_size));
     let cam_pos = cam_t.translation;
     let cam_forward = Vec3::from(cam_t.forward());
     let half_fov_tan = (perspective.fov * 0.5).tan();
@@ -689,6 +751,23 @@ pub fn update_nameplate_billboards_system(
         }
         key.shape_group = *raster.lettering == NameplateLettering::ShapeGroup
             && raster.icons.spells(&np.base_name);
+        key.owned_density = if *raster.lettering == NameplateLettering::Owned {
+            owned_density
+        } else {
+            0
+        };
+        key.icon_revision = raster.icons.revision();
+        let font = if *raster.lettering == NameplateLettering::Owned {
+            let Some(font) = raster.owned_font.as_deref() else {
+                *vis = Visibility::Hidden;
+                np.rastered = None;
+                continue;
+            };
+            &font.0
+        } else {
+            &raster.font.0
+        };
+        key.font_identity = Arc::as_ptr(font) as usize;
         if np
             .rastered
             .as_ref()
@@ -733,18 +812,22 @@ pub fn update_nameplate_billboards_system(
                 &raster.icons,
             )
         });
-        let new_img = shaped.flatten().unwrap_or_else(|| {
-            rasterize_plate(
-                &raster.font.0,
-                &want.text,
-                NAME_PX,
-                want.color,
-                want.hp,
-                &want.markers,
-                want.linkshell_tint,
-                Some(&raster.icons),
-            )
-        });
+        let new_img = if want.owned_density != 0 {
+            owned::rasterize(font, &want, &raster.icons)
+        } else {
+            shaped.flatten().unwrap_or_else(|| {
+                rasterize_plate(
+                    &raster.font.0,
+                    &want.text,
+                    NAME_PX,
+                    want.color,
+                    want.hp,
+                    &want.markers,
+                    want.linkshell_tint,
+                    Some(&raster.icons),
+                )
+            })
+        };
         aspect.width = new_img.image.width();
         aspect.height = new_img.image.height();
         aspect.text_center_y_px = new_img.text_center_y_px;
@@ -806,6 +889,9 @@ fn raster_key_for(
         markers,
         linkshell_tint,
         shape_group: false,
+        owned_density: 0,
+        icon_revision: 0,
+        font_identity: 0,
     }
 }
 
@@ -841,7 +927,9 @@ pub fn line_top_above_anchor(
             Some(viewport_height * NAME_LINE_SCREEN_FRACTION * scale / 2.0)
         }
         // The letter cell hangs from the anchor.
-        NameplateLettering::ShapeGroup => scale_for_view_depth(view_depth_yalms).map(|_| 0.0),
+        NameplateLettering::Owned | NameplateLettering::ShapeGroup => {
+            scale_for_view_depth(view_depth_yalms).map(|_| 0.0)
+        }
     }
 }
 
@@ -2832,7 +2920,7 @@ mod tests {
             .init_resource::<BillboardFont>()
             .init_resource::<crate::nameplate_color::NameColorTable>()
             .init_resource::<crate::nameplate_icons::NameplateIcons>()
-            .add_plugins(BaselineNameplateLetteringPlugin)
+            .add_plugins(ClientDatNameplateLetteringPlugin)
             .init_resource::<NameplateBillboardDebug>()
             .init_resource::<crate::entity_table::EntityTable>()
             .init_resource::<crate::cutscene::EventNameOverrides>()
