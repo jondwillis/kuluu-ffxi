@@ -7,7 +7,9 @@
 //! targets without a transition and keeps its colour when engaged. While an
 //! action asks for a sub-target, the same cursor moves to the candidate and is
 //! tinted blue in range or red out of range, without blinking
-//! (artifacts/kuluu-5gx-20261101).
+//! (artifacts/kuluu-5gx-20261101). While a typed `<st>` line waits for its
+//! pick, the main-target cursor stays on the current target beside the
+//! blue sub-target arrow (kuluu-next-1yjl.31).
 
 use bevy::prelude::*;
 
@@ -57,16 +59,25 @@ fn sub_target_tint(distance: f32, max_range: f32) -> LinearRgba {
     }
 }
 
+/// Which mark a cursor draws: the sub-target candidate (or the current target
+/// when nothing is being picked), or the current target beside a held line's
+/// sub-target arrow.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+enum CursorRole {
+    Subject,
+    Beside,
+}
+
 /// The cursor root, placed at the arrow's tip.
 #[derive(Component)]
-pub struct TargetCursor;
+pub struct TargetCursor(CursorRole);
 
 #[derive(Component)]
-struct TargetCursorFrame(usize);
+struct TargetCursorFrame(usize, CursorRole);
 
 /// One sprite quad of a frame, with the element's own colour.
 #[derive(Component)]
-struct TargetCursorQuad(LinearRgba);
+struct TargetCursorQuad(LinearRgba, CursorRole);
 
 /// Draws the reference target cursor over the current [`Target`].
 pub struct TargetCursorPlugin;
@@ -102,53 +113,56 @@ fn load_target_cursor(
     let Some(frames) = frames else {
         return;
     };
-    commands
-        .spawn((
-            TargetCursor,
-            Node {
-                position_type: PositionType::Absolute,
-                ..default()
-            },
-            // Over the HUD panels, as the reference draws it after the target
-            // panel, but under open windows.
-            GlobalZIndex(1),
-            Visibility::Hidden,
-        ))
-        .with_children(|cursor| {
-            for (i, quads) in frames.into_iter().enumerate() {
-                cursor
-                    .spawn((
-                        TargetCursorFrame(i),
-                        Node {
-                            position_type: PositionType::Absolute,
-                            ..default()
-                        },
-                        Visibility::Hidden,
-                    ))
-                    .with_children(|f| {
-                        // anc_l is alpha-blended (SRCALPHA/INVSRCALPHA in the
-                        // reference), so every quad is a plain ImageNode.
-                        for quad in quads {
-                            f.spawn((
-                                TargetCursorQuad(quad.color.into()),
-                                Node {
-                                    position_type: PositionType::Absolute,
-                                    left: Val::Px(quad.rect.min.x),
-                                    top: Val::Px(quad.rect.min.y),
-                                    width: Val::Px(quad.rect.width()),
-                                    height: Val::Px(quad.rect.height()),
-                                    ..default()
-                                },
-                                quad.transform(),
-                                ImageNode {
-                                    color: quad.color,
-                                    ..ImageNode::new(quad.image)
-                                },
-                            ));
-                        }
-                    });
-            }
-        });
+    // The beside cursor spawns first so the subject cursor draws over it.
+    for role in [CursorRole::Beside, CursorRole::Subject] {
+        commands
+            .spawn((
+                TargetCursor(role),
+                Node {
+                    position_type: PositionType::Absolute,
+                    ..default()
+                },
+                // Over the HUD panels, as the reference draws it after the
+                // target panel, but under open windows.
+                GlobalZIndex(1),
+                Visibility::Hidden,
+            ))
+            .with_children(|cursor| {
+                for (i, quads) in frames.iter().enumerate() {
+                    cursor
+                        .spawn((
+                            TargetCursorFrame(i, role),
+                            Node {
+                                position_type: PositionType::Absolute,
+                                ..default()
+                            },
+                            Visibility::Hidden,
+                        ))
+                        .with_children(|f| {
+                            // anc_l is alpha-blended (SRCALPHA/INVSRCALPHA in the
+                            // reference), so every quad is a plain ImageNode.
+                            for quad in quads {
+                                f.spawn((
+                                    TargetCursorQuad(quad.color.into(), role),
+                                    Node {
+                                        position_type: PositionType::Absolute,
+                                        left: Val::Px(quad.rect.min.x),
+                                        top: Val::Px(quad.rect.min.y),
+                                        width: Val::Px(quad.rect.width()),
+                                        height: Val::Px(quad.rect.height()),
+                                        ..default()
+                                    },
+                                    quad.transform(),
+                                    ImageNode {
+                                        color: quad.color,
+                                        ..ImageNode::new(quad.image.clone())
+                                    },
+                                ));
+                            }
+                        });
+                }
+            });
+    }
 }
 
 /// Where the arrow's tip goes, in window pixels: on top of the target's name
@@ -191,6 +205,20 @@ fn cursor_subject(
     }
 }
 
+/// The current target the beside cursor keeps marking while a typed line
+/// waits for its `<st>` pick: the reference leaves the main-target cursor on
+/// it next to the sub-target arrow.
+fn beside_subject(mode: Option<&crate::InputMode>, target: &Target) -> Option<(u32, LinearRgba)> {
+    match mode {
+        Some(crate::InputMode::SubTarget(st))
+            if st.action == crate::input_mode::SubTargetAction::HeldLine =>
+        {
+            target.id.map(|id| (id, LinearRgba::WHITE))
+        }
+        _ => None,
+    }
+}
+
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 fn place_target_cursor(
     target: Res<Target>,
@@ -208,13 +236,10 @@ fn place_target_cursor(
         Option<&crate::components::ActorVisualPosition>,
         Has<MountedRider>,
     )>,
-    mut cursors: Query<(&mut Node, &mut Visibility), With<TargetCursor>>,
+    mut cursors: Query<(&TargetCursor, &mut Node, &mut Visibility)>,
     mut frames: Query<(&TargetCursorFrame, &mut Visibility), Without<TargetCursor>>,
     mut quads: Query<(&TargetCursorQuad, &mut ImageNode)>,
 ) {
-    let Ok((mut node, mut shown)) = cursors.single_mut() else {
-        return;
-    };
     let position = |id: u32| {
         actors
             .iter()
@@ -228,8 +253,11 @@ fn place_target_cursor(
     let subject = cursor_subject(mode.as_deref(), &target, |id| {
         Some(self_pos?.distance(position(id)?))
     });
+    let beside = beside_subject(mode.as_deref(), &target);
     let viewport_to_window = settings.map_or(1.0, |s| 1.0 / s.render_scale());
-    let tip = subject.and_then(|(id, _)| {
+    let lettering = lettering.as_deref().copied().unwrap_or_default();
+    let tip_of = |subject: Option<(u32, LinearRgba)>| {
+        let (id, _) = subject?;
         let (camera, cam_t) = cameras.single().ok()?;
         let anchor = actors.iter().find(|(_, w, ..)| w.id == id).and_then(
             |(t, _, locator, visual, mounted)| {
@@ -237,40 +265,46 @@ fn place_target_cursor(
                 nameplate_anchor(&placement, locator, mounted)
             },
         )?;
-        cursor_tip(
-            camera,
-            cam_t,
-            anchor,
-            viewport_to_window,
-            lettering.as_deref().copied().unwrap_or_default(),
-        )
-    });
-    let (Some(tip), Some((_, tint))) = (tip, subject) else {
-        shown.set_if_neq(Visibility::Hidden);
-        return;
+        cursor_tip(camera, cam_t, anchor, viewport_to_window, lettering)
     };
-    let tip = tip / ui_scale.map_or(1.0, |s| s.0);
-    node.left = Val::Px(tip.x);
-    node.top = Val::Px(tip.y);
-    shown.set_if_neq(Visibility::Inherited);
     let step = (time.elapsed_secs() / POINTER_FRAME_SECS) as usize % POINTER_FRAMES;
-    for (frame, mut vis) in &mut frames {
-        vis.set_if_neq(if frame.0 == step {
-            Visibility::Inherited
-        } else {
-            Visibility::Hidden
-        });
-    }
-    for (quad, mut image) in &mut quads {
-        let base = quad.0;
-        let want = Color::LinearRgba(LinearRgba::new(
-            base.red * tint.red,
-            base.green * tint.green,
-            base.blue * tint.blue,
-            base.alpha,
-        ));
-        if image.color != want {
-            image.color = want;
+    for (cursor, mut node, mut shown) in &mut cursors {
+        let role = cursor.0;
+        let subject = match role {
+            CursorRole::Subject => subject,
+            CursorRole::Beside => beside,
+        };
+        let (Some(tip), Some((_, tint))) = (tip_of(subject), subject) else {
+            shown.set_if_neq(Visibility::Hidden);
+            continue;
+        };
+        let tip = tip / ui_scale.as_ref().map_or(1.0, |s| s.0);
+        node.left = Val::Px(tip.x);
+        node.top = Val::Px(tip.y);
+        shown.set_if_neq(Visibility::Inherited);
+        for (frame, mut vis) in &mut frames {
+            if frame.1 == role {
+                vis.set_if_neq(if frame.0 == step {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                });
+            }
+        }
+        for (quad, mut image) in &mut quads {
+            if quad.1 != role {
+                continue;
+            }
+            let base = quad.0;
+            let want = Color::LinearRgba(LinearRgba::new(
+                base.red * tint.red,
+                base.green * tint.green,
+                base.blue * tint.blue,
+                base.alpha,
+            ));
+            if image.color != want {
+                image.color = want;
+            }
         }
     }
 }
@@ -353,10 +387,17 @@ mod tests {
         // The atlas needs retail DATs; stand in for the loaded sprite.
         let cursor = app
             .world_mut()
-            .spawn((TargetCursor, Node::default(), Visibility::Hidden))
+            .spawn((
+                TargetCursor(CursorRole::Subject),
+                Node::default(),
+                Visibility::Hidden,
+            ))
             .with_children(|c| {
                 for i in 0..POINTER_FRAMES {
-                    c.spawn((TargetCursorFrame(i), Visibility::Hidden));
+                    c.spawn((
+                        TargetCursorFrame(i, CursorRole::Subject),
+                        Visibility::Hidden,
+                    ));
                 }
             })
             .id();
@@ -432,6 +473,36 @@ mod tests {
             cursor_subject(Some(&none), &target, |_| Some(3.0)),
             None,
             "no candidate hides the cursor rather than falling back to the target"
+        );
+    }
+
+    #[test]
+    fn a_held_line_keeps_the_main_cursor_beside_the_sub_target_arrow() {
+        use crate::input_mode::{SubTargetAction, SubTargetState};
+        let target = Target { id: Some(7) };
+        let mut held = SubTargetState::open(SubTargetAction::HeldLine, 0, crate::InputMode::World);
+        held.candidate = Some(9);
+        let mode = crate::InputMode::SubTarget(held);
+        assert_eq!(
+            cursor_subject(Some(&mode), &target, |_| Some(3.0)),
+            Some((9, SUB_TARGET_IN_RANGE))
+        );
+        assert_eq!(
+            beside_subject(Some(&mode), &target),
+            Some((7, LinearRgba::WHITE)),
+            "the main target keeps its untinted cursor"
+        );
+        assert_eq!(beside_subject(Some(&mode), &Target { id: None }), None);
+        assert_eq!(beside_subject(None, &target), None);
+        let menu_pick = crate::InputMode::SubTarget(SubTargetState::open(
+            SubTargetAction::Ranged,
+            0,
+            crate::InputMode::World,
+        ));
+        assert_eq!(
+            beside_subject(Some(&menu_pick), &target),
+            None,
+            "a menu action's pick moves the single cursor"
         );
     }
 

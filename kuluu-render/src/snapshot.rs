@@ -159,6 +159,10 @@ pub struct SceneState {
     /// advance, and an auto-enter fire in that window would make the session
     /// dismiss the frame the manual advance just opened.
     pub last_manual_dialog_advance: Option<Instant>,
+
+    /// Wire heading the camera looks along, published each frame by the client.
+    /// The sub-target cursor orders its candidates by bearing from it.
+    pub camera_forward_heading: u8,
 }
 
 pub const LOCAL_TOAST_CAP: usize = 256;

@@ -86,11 +86,13 @@ enum HeldKey {
     Confirm(u32),
 }
 
-/// One key on the held line's cursor. Tab moves to the next candidate and
-/// leaves self out while another candidate qualifies: the reference never
-/// came back to self in six presses. Arrows stay with the camera.
+/// One key on the held line's cursor. Tab moves to the next candidate in the
+/// view-sweep order and Shift+Tab to the previous one. Both leave self out
+/// while another candidate qualifies: the reference never came back to self
+/// in six presses. Arrows stay with the camera.
 fn held_line_key(
     key: &Key,
+    shift: bool,
     bindings: &Bindings,
     state: &mut SubTargetState,
     ents: &[kuluu_render::sub_target::SubTargetEntity],
@@ -113,7 +115,7 @@ fn held_line_key(
         } else {
             ents
         };
-        state.candidate = sub_target::cycle_candidate(flags, state.candidate, pool, false);
+        state.candidate = sub_target::cycle_candidate(flags, state.candidate, pool, shift);
         return HeldKey::Stay;
     }
     if bindings.matches_logical(Action::NavCancel, key) {
@@ -146,7 +148,12 @@ struct HeldLinePick<'w, 's> {
 
 /// Owns the keys of a held line's sub-target cursor. The keys of the frame
 /// that opened it belong to the line's own submit and are skipped.
-fn held_line_pick_system(mut events: KeyEventStreams, p: HeldLinePick, mut armed: Local<bool>) {
+fn held_line_pick_system(
+    mut events: KeyEventStreams,
+    keys: Option<Res<ButtonInput<KeyCode>>>,
+    p: HeldLinePick,
+    mut armed: Local<bool>,
+) {
     let HeldLinePick {
         cmd_tx,
         mut bindings,
@@ -168,6 +175,7 @@ fn held_line_pick_system(mut events: KeyEventStreams, p: HeldLinePick, mut armed
         .map(|ev| ev.logical_key.clone())
         .chain(pad)
         .collect();
+    let shift = keys.is_some_and(|k| k.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]));
     let picking =
         matches!(&*mode, InputMode::SubTarget(st) if st.action == SubTargetAction::HeldLine);
     let Some(tokens) = slash_writers.text_tokens.as_deref_mut() else {
@@ -190,7 +198,7 @@ fn held_line_pick_system(mut events: KeyEventStreams, p: HeldLinePick, mut armed
             return;
         };
         let ents = gather_filtered_sub_targets(&scene_state, state.candidate_filter);
-        match held_line_key(&key, &bindings, state, &ents) {
+        match held_line_key(&key, shift, &bindings, state, &ents) {
             HeldKey::Stay => {}
             HeldKey::Cancel => {
                 if let Some(tokens) = slash_writers.text_tokens.as_deref_mut() {
@@ -522,6 +530,7 @@ pub(crate) mod tests {
             is_own_pet: false,
             is_dead: false,
             dist_sq: dist * dist,
+            bearing: 0.0,
         }
     }
 
@@ -544,7 +553,7 @@ pub(crate) mod tests {
         let mut seen = Vec::new();
         for _ in 0..4 {
             assert_eq!(
-                held_line_key(&Key::Tab, &bindings, &mut state, &ents),
+                held_line_key(&Key::Tab, false, &bindings, &mut state, &ents),
                 HeldKey::Stay
             );
             seen.push(state.candidate);
@@ -553,8 +562,36 @@ pub(crate) mod tests {
 
         let alone = [candidate(1, 0.0, true)];
         let mut state = held_state(Some(1));
-        held_line_key(&Key::Tab, &bindings, &mut state, &alone);
+        held_line_key(&Key::Tab, false, &bindings, &mut state, &alone);
         assert_eq!(state.candidate, Some(1));
+    }
+
+    #[test]
+    fn shift_tab_cycles_backwards_and_starts_from_the_last_candidate() {
+        let bindings = Bindings::default();
+        let mut ents = [
+            candidate(1, 0.0, true),
+            candidate(30, 6.5, false),
+            candidate(40, 7.1, false),
+            candidate(50, 9.0, false),
+        ];
+        ents[1].bearing = 0.2;
+        ents[2].bearing = 0.8;
+        ents[3].bearing = 5.6;
+        let mut state = held_state(Some(1));
+        let mut seen = Vec::new();
+        for _ in 0..4 {
+            held_line_key(&Key::Tab, true, &bindings, &mut state, &ents);
+            seen.push(state.candidate);
+        }
+        assert_eq!(seen, [Some(50), Some(40), Some(30), Some(50)]);
+        let mut state = held_state(Some(1));
+        let mut forward = Vec::new();
+        for _ in 0..4 {
+            held_line_key(&Key::Tab, false, &bindings, &mut state, &ents);
+            forward.push(state.candidate);
+        }
+        assert_eq!(forward, [Some(30), Some(40), Some(50), Some(30)]);
     }
 
     #[test]
@@ -563,23 +600,23 @@ pub(crate) mod tests {
         let ents = [candidate(1, 0.0, true), candidate(30, 6.5, false)];
         let mut state = held_state(Some(30));
         assert_eq!(
-            held_line_key(&Key::Enter, &bindings, &mut state, &ents),
+            held_line_key(&Key::Enter, false, &bindings, &mut state, &ents),
             HeldKey::Confirm(30)
         );
         assert_eq!(
-            held_line_key(&Key::Escape, &bindings, &mut state, &ents),
+            held_line_key(&Key::Escape, false, &bindings, &mut state, &ents),
             HeldKey::Cancel
         );
         // Arrows turn the camera in the reference and leave the cursor.
         assert_eq!(
-            held_line_key(&Key::ArrowRight, &bindings, &mut state, &ents),
+            held_line_key(&Key::ArrowRight, false, &bindings, &mut state, &ents),
             HeldKey::Stay
         );
         assert_eq!(state.candidate, Some(30));
         // A candidate that walked out of range re-parks before the key.
         let mut gone = held_state(Some(99));
         assert_eq!(
-            held_line_key(&Key::Enter, &bindings, &mut gone, &ents),
+            held_line_key(&Key::Enter, false, &bindings, &mut gone, &ents),
             HeldKey::Confirm(1)
         );
     }
@@ -780,6 +817,20 @@ pub(crate) mod tests {
             press(&mut app, KeyCode::Enter, Key::Enter);
             assert_eq!(checks(&mut rx), [20]);
             assert_eq!(app.world().resource::<Target>().id, Some(40));
+        }
+
+        #[test]
+        fn a_check_line_with_the_check_window_open_is_refused() {
+            let (mut app, mut rx) = pick_app(true);
+            app.world_mut()
+                .resource_mut::<kuluu_render::hud::check_view::CheckTarget>()
+                .open(20, false);
+            for line in ["/check <st>", "/check <t>"] {
+                submit(&mut app, line);
+                app.update();
+                assert_eq!(held_candidate(&app), None, "{line} opens no cursor");
+                assert!(checks(&mut rx).is_empty(), "{line} sends no check");
+            }
         }
 
         #[test]

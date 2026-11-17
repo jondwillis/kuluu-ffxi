@@ -921,6 +921,27 @@ fn resolve_line_tokens(
     }
 }
 
+/// With the check window open the reference answers a check line, whatever its
+/// target, with the close-window line and opens no cursor
+/// (artifacts/implement-c9e1/1yjl31, '/check <st>' and '/check <t>').
+fn refuse_check_with_window_open(outcome: &mut SlashOutcome, check_window_open: bool) {
+    use crate::view_native::command_surface::{
+        error_message, CommandFeedback, MessageResource,
+    };
+    if check_window_open
+        && matches!(
+            outcome,
+            SlashOutcome::HoldForSubTarget { .. }
+                | SlashOutcome::Command(AgentCommand::CheckTarget { .. })
+        )
+    {
+        *outcome = SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::CLOSE_OPEN_WINDOW,
+        ));
+    }
+}
+
 fn apply_chat_action(
     action: ChatAction,
     mode: &mut InputMode,
@@ -1058,6 +1079,7 @@ fn apply_chat_action(
                     },
                 );
                 resolve_line_tokens(&mut outcome, trimmed, scene_state, target.id, slash_writers);
+                refuse_check_with_window_open(&mut outcome, slash_writers.check_target.open);
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
                 match &outcome {
@@ -1321,6 +1343,24 @@ fn dynamic_action_for(
     }
 }
 
+/// Publishes the wire heading the camera looks along, for the sub-target
+/// cursor's view-sweep order. Writes only on a change so readers of the scene
+/// state see no spurious change.
+pub(crate) fn publish_camera_heading_system(
+    camera: Query<&Transform, With<kuluu_render::OperatorCamera>>,
+    mut scene_state: ResMut<SceneState>,
+) {
+    let Ok(transform) = camera.single() else {
+        return;
+    };
+    let forward = transform.forward();
+    let yaw = (-forward.x).atan2(-forward.z);
+    let heading = kuluu_render::heading_for_yaw(yaw);
+    if scene_state.camera_forward_heading != heading {
+        scene_state.camera_forward_heading = heading;
+    }
+}
+
 /// Per-frame snapshot of targetable entities for sub-target candidate
 /// selection (kuluu-render::sub_target owns the pure logic).
 fn gather_sub_target_entities(
@@ -1331,6 +1371,10 @@ fn gather_sub_target_entities(
     let self_id = snap.self_char_id;
     let self_pet = snap.self_pet_targid;
     let self_pos = snap.self_pos.pos;
+    let (cam_fx, cam_fy) = super::input::heading_to_forward(scene_state.camera_forward_heading);
+    let (cam_rx, cam_ry) = super::input::heading_to_forward(
+        scene_state.camera_forward_heading.wrapping_add(64),
+    );
     // A pet joins the enemy set only when its allegiance differs from ours:
     // the server's TARGET_ENEMY check is the allegiance inequality
     // (vendor/server/src/map/entities/battle_entity.cpp
@@ -1367,6 +1411,9 @@ fn gather_sub_target_entities(
                 is_own_pet: self_pet.is_some_and(|t| e.act_index == t),
                 is_dead: e.hp_pct == Some(0),
                 dist_sq: dx * dx + dy * dy + dz * dz,
+                bearing: (dx * cam_rx + dy * cam_ry)
+                    .atan2(dx * cam_fx + dy * cam_fy)
+                    .rem_euclid(std::f32::consts::TAU),
             }
         })
         .collect()

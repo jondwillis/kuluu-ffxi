@@ -756,6 +756,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_systems(
         Update,
         (
+            text_input::publish_camera_heading_system,
             text_input::bazaar_mode_sync_system,
             text_input::event_map_sync_system,
             text_input::map_zoom_hold_system,

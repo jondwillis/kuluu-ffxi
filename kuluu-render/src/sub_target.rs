@@ -26,6 +26,20 @@ pub struct SubTargetEntity {
     pub is_dead: bool,
     /// Squared distance from the player, used for initial pick + cycling order.
     pub dist_sq: f32,
+    /// Angle from the camera's forward direction, swept clockwise (towards
+    /// the screen's right, then behind, then left) in `[0, TAU)`.
+    pub bearing: f32,
+}
+
+/// Tab cycles only entities ahead of the camera: within this angle of its
+/// forward direction on either side. The reference dropped NPCs behind the
+/// camera from the `<st>` cycle; the exact cone is unmeasured.
+pub const SUB_TARGET_VIEW_HALF_ARC: f32 = std::f32::consts::FRAC_PI_2;
+
+/// Is `bearing` inside the forward cone [`SUB_TARGET_VIEW_HALF_ARC`]?
+pub fn bearing_is_ahead(bearing: f32) -> bool {
+    bearing <= SUB_TARGET_VIEW_HALF_ARC
+        || bearing >= std::f32::consts::TAU - SUB_TARGET_VIEW_HALF_ARC
 }
 
 /// Retail cap: sub-target cursor only considers entities within ~50 yalms.
@@ -98,8 +112,12 @@ pub fn initial_candidate(
         .map(|e| e.id)
 }
 
-/// Next/previous candidate in distance order (Tab / Shift-Tab, arrow keys).
-/// Wraps around; returns `from` unchanged if it is the only valid entity.
+/// Next/previous candidate (Tab / Shift-Tab, arrow keys). The order sweeps the
+/// camera's view clockwise from straight ahead, so the first Tab picks the
+/// candidate nearest the screen centre line on the right and the cycle then
+/// goes round to the left; Shift-Tab runs it backwards. Only candidates ahead
+/// of the camera take part while any exist. Wraps around; returns `from`
+/// unchanged if it is the only valid entity.
 pub fn cycle_candidate(
     flags: TargetFlags,
     from: Option<u32>,
@@ -108,15 +126,24 @@ pub fn cycle_candidate(
 ) -> Option<u32> {
     let mut valid: Vec<&SubTargetEntity> =
         entities.iter().filter(|e| entity_valid(flags, e)).collect();
+    if valid.iter().any(|e| bearing_is_ahead(e.bearing)) {
+        valid.retain(|e| bearing_is_ahead(e.bearing) || Some(e.id) == from);
+    }
     if valid.is_empty() {
         return None;
     }
-    valid.sort_by(|a, b| a.dist_sq.total_cmp(&b.dist_sq).then(a.id.cmp(&b.id)));
+    valid.sort_by(|a, b| {
+        a.bearing
+            .total_cmp(&b.bearing)
+            .then(a.dist_sq.total_cmp(&b.dist_sq))
+            .then(a.id.cmp(&b.id))
+    });
     let cur_idx = from.and_then(|id| valid.iter().position(|e| e.id == id));
     let n = valid.len();
     let next = match cur_idx {
         Some(i) if reverse => (i + n - 1) % n,
         Some(i) => (i + 1) % n,
+        None if reverse => n - 1,
         None => 0,
     };
     Some(valid[next].id)
@@ -173,6 +200,15 @@ mod tests {
             is_own_pet: false,
             is_dead: false,
             dist_sq: dist * dist,
+            bearing: 0.0,
+        }
+    }
+
+    fn at(id: u32, dist: f32, degrees: f32) -> SubTargetEntity {
+        SubTargetEntity {
+            bearing: degrees.to_radians(),
+            is_npc: true,
+            ..ent(id, dist)
         }
     }
 
@@ -250,7 +286,7 @@ mod tests {
     }
 
     #[test]
-    fn cycle_wraps_in_distance_order() {
+    fn cycle_wraps_in_distance_order_at_equal_bearing() {
         let flags = TargetFlags(TargetFlags::ENEMY);
         let ents = [me(), mob(10, 20.0), mob(11, 5.0), mob(12, 30.0)];
         // order: 11, 10, 12
@@ -258,6 +294,39 @@ mod tests {
         assert_eq!(cycle_candidate(flags, Some(12), &ents, false), Some(11));
         assert_eq!(cycle_candidate(flags, Some(11), &ents, true), Some(12));
         assert_eq!(cycle_candidate(flags, None, &ents, false), Some(11));
+    }
+
+    #[test]
+    fn cycle_sweeps_the_view_clockwise_from_straight_ahead() {
+        // The reference's order: nearest the centre line on the right first,
+        // then round to the left, whatever the distances.
+        let flags = TargetFlags(TargetFlags::NPC);
+        let ents = [at(10, 9.0, 320.0), at(11, 25.8, 10.0), at(12, 13.0, 45.0)];
+        assert_eq!(cycle_candidate(flags, None, &ents, false), Some(11));
+        assert_eq!(cycle_candidate(flags, Some(11), &ents, false), Some(12));
+        assert_eq!(cycle_candidate(flags, Some(12), &ents, false), Some(10));
+        assert_eq!(cycle_candidate(flags, Some(10), &ents, false), Some(11));
+    }
+
+    #[test]
+    fn shift_tab_runs_the_cycle_backwards_from_the_last_candidate() {
+        let flags = TargetFlags(TargetFlags::NPC);
+        let ents = [at(10, 9.0, 320.0), at(11, 25.8, 10.0), at(12, 13.0, 45.0)];
+        assert_eq!(cycle_candidate(flags, None, &ents, true), Some(10));
+        assert_eq!(cycle_candidate(flags, Some(10), &ents, true), Some(12));
+        assert_eq!(cycle_candidate(flags, Some(11), &ents, true), Some(10));
+    }
+
+    #[test]
+    fn candidates_behind_the_camera_leave_the_cycle_while_others_remain() {
+        let flags = TargetFlags(TargetFlags::NPC);
+        let ents = [at(10, 5.0, 170.0), at(11, 20.0, 30.0), at(12, 7.0, 200.0)];
+        assert_eq!(cycle_candidate(flags, None, &ents, false), Some(11));
+        assert_eq!(cycle_candidate(flags, Some(11), &ents, false), Some(11));
+        // With nothing ahead the cycle keeps every candidate.
+        let behind = [at(10, 5.0, 170.0), at(12, 7.0, 200.0)];
+        assert_eq!(cycle_candidate(flags, None, &behind, false), Some(10));
+        assert_eq!(cycle_candidate(flags, Some(10), &behind, false), Some(12));
     }
 
     #[test]
