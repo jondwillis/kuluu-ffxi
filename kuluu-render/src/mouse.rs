@@ -141,6 +141,11 @@ pub struct MousePointer {
 
     pub right_dragged: bool,
 
+    /// True for the one frame in which a right press ended without becoming a drag. This is the
+    /// single owner of the right click versus drag classification; menu cancel reads it and
+    /// the camera keeps reading `right_dragged`.
+    pub right_clicked: bool,
+
     /// Per-button anchor and arm state behind those two flags.
     pub left_track: DragTrack,
 
@@ -265,6 +270,11 @@ fn update_drag_engagement(
     }
 }
 
+/// A release is a click when the button was held and its press never engaged a drag.
+pub fn is_click_release(held: bool, dragged: bool) -> bool {
+    held && !dragged
+}
+
 fn apply_mouse_button(pointer: &mut MousePointer, event: &MouseButtonInput) {
     let pressed = event.state == ButtonState::Pressed;
     match event.button {
@@ -289,6 +299,8 @@ fn apply_mouse_button(pointer: &mut MousePointer, event: &MouseButtonInput) {
                     ..default()
                 };
                 pointer.delta = Vec2::ZERO;
+            } else {
+                pointer.right_clicked |= is_click_release(pointer.right, pointer.right_dragged);
             }
             pointer.right = pressed;
         }
@@ -411,6 +423,7 @@ pub fn collect_mouse_system(
     state.delta = Vec2::ZERO;
     state.wheel = 0.0;
     state.left_released_after_drag = false;
+    state.right_clicked = false;
 
     let locked = windows.single().is_ok_and(|(window, options)| {
         window.focused && options.grab_mode == CursorGrabMode::Locked

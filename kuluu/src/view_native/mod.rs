@@ -25,6 +25,7 @@ pub mod exit_watchdog;
 pub mod fishing;
 pub mod frame_capture;
 mod gamepad_input;
+mod menu_right_click;
 mod grounding;
 pub mod input;
 pub mod key_drive;
@@ -662,6 +663,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         kuluu_render::source_receipts::SourceReceiptPlugin::<NativeSource>::default(),
         HudPlugin,
         MousePlugin,
+        menu_right_click::MenuRightClickCancelPlugin,
         launcher_backdrop::LauncherBackdropPlugin,
         zone_transition::ZoneTransitionOverlayPlugin,
     ))

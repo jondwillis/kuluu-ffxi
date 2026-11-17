@@ -374,7 +374,7 @@ fn bound_key(bindings: &Bindings, action: Action) -> Option<KeyCode> {
     Some(bind.key)
 }
 
-fn emit_pad_key(
+pub(super) fn emit_pad_key(
     writer: &mut MessageWriter<PadKeyEvent>,
     window: Entity,
     bindings: &Bindings,
