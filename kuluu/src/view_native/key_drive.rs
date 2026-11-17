@@ -276,6 +276,8 @@ impl KeyMsg {
                 ',' => Some((KeyCode::Comma, char_lk())),
                 '.' => Some((KeyCode::Period, char_lk())),
                 '-' => Some((KeyCode::Minus, char_lk())),
+                '[' => Some((KeyCode::BracketLeft, char_lk())),
+                ']' => Some((KeyCode::BracketRight, char_lk())),
                 _ => None,
             };
         }
@@ -1156,12 +1158,15 @@ mod tests {
             ("F4", Some(SELF_ID + 3)),
             ("F5", Some(SELF_ID + 4)),
             ("F6", Some(SELF_ID + 5)),
-            ("PrintScreen", None),
-            ("prtsc", None),
-            ("prtscn", None),
         ];
+        // The compact presets take screenshots on `[` (reference Key Assignment list).
+        let screenshot_keys = |preset| match preset {
+            Preset::Standard => ["PrintScreen", "prtsc", "prtscn"].as_slice(),
+            _ => ["["].as_slice(),
+        };
         for preset in [Preset::Standard, Preset::Compact1, Preset::Compact2] {
-            for (name, expected_target) in cases {
+            let screenshot_cases = screenshot_keys(preset).iter().map(|&name| (name, None));
+            for (name, expected_target) in cases.into_iter().chain(screenshot_cases) {
                 let queue = Arc::new(Mutex::new(vec![KeyMsg::Press(name.to_owned())]));
                 let mut app = control_handler_app(queue.clone(), preset.bindings());
                 {
@@ -1371,6 +1376,8 @@ mod tests {
                 Some((KeyCode::PrintScreen, Key::PrintScreen))
             );
         }
+        assert_eq!(KeyMsg::resolve("[").unwrap().0, KeyCode::BracketLeft);
+        assert_eq!(KeyMsg::resolve("]").unwrap().0, KeyCode::BracketRight);
     }
 
     #[test]
