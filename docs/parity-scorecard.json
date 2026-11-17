@@ -5822,51 +5822,48 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar: Set Prices list, price control and Sell confirmation",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-rutj",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-rutj)",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "evidence": "artifacts/rtbaz/b2-set-prices-list.png, b3-price-control.png, b4-sell-cancel.png, b7-after-sell.png, ref-sheet-w9.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative (seller, item 16534 Onion Sword) and Surveynat (observer) in S. San d'Oria zone 230 (fixtures restored: chars pos/settings, bazaar price and message cleared, checked against the pre-trial snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/parity-survey-61fc/w9/ref1 bz4-bz13, kuluu-next-rutj). Within tolerance: Set Prices lists the inventory at the upper left with equipped gear dim, the Current Gil box and item card below, the Bazaar side menu at the upper right, the price control in place of the card (All < 0 G > 0, /99,999,999 G), a Sell / Cancel menu at the lower left with the cursor on Cancel, and '3 G' on the row after Sell; server row bazaar=3 for slot 5. Widget sizes and fonts are owned art.",
    "identity": "november"
   },
   {
    "family": "bazaar",
    "scenario": "Bazaar: Edit Comment",
-   "status": "missing",
-   "bead": "kuluu-next-rutj",
-   "evidence": "Survey trials ref-sh21 and nat-sh21, 2026-11-13, November build (kuluu-next-rutj)",
+   "status": "different",
+   "bead": "kuluu-next-tbel.9",
+   "evidence": "artifacts/rtbaz/c2-comment-open.png, c3-comment-typed.png, artifacts/parity-survey-20261111/ref-sh21/x5r.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative (seller, item 16534 Onion Sword) and Surveynat (observer) in S. San d'Oria zone 230 (fixtures restored: chars pos/settings, bazaar price and message cleared, checked against the pre-trial snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (ref-sh21 x5r). Box at the lower left with a bar caret, help 'Edit the message in your comment box. Three lines of up to 40 letters per line are available.', typed text at once, Escape stores it (server bazaar_message 'Survey' padded to 120 bytes) all agree. Differs: the reference keeps the Bazaar side menu drawn at the upper right with the cursor on Edit Comment while the box is open; Kuluu draws no side menu until Escape. Tracked on kuluu-next-tbel.9.",
    "identity": "november"
   },
   {
    "family": "bazaar",
    "scenario": "Own bazaar: Set Prices price entry from Commands > Bazaar",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-rutj",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/bz12.png, nat1/es7.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu dims the Bazaar row.",
+   "evidence": "artifacts/rtbaz/b3-price-control.png, b4-sell-cancel.png, b7-after-sell.png, ref-sheet-w9.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative (seller, item 16534 Onion Sword) and Surveynat (observer) in S. San d'Oria zone 230 (fixtures restored: chars pos/settings, bazaar price and message cleared, checked against the pre-trial snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/parity-survey-61fc/w9/ref1 bz10-bz12). Commands page 2 > Bazaar is bright and opens the Bazaar side menu; Set Prices > Onion Sword shows the price control, Up x3 gives 3 G, Enter shows Sell / Cancel, Sell leaves '3 G' on the row; same order and placement as the reference frames.",
    "identity": "november"
   },
   {
    "family": "bazaar",
    "scenario": "Browse another player's bazaar from the target action menu (Bazaar row)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-rutj",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/bz20.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu action menu lacks a Bazaar row for a seller with a price set; so the seller line cannot appear.",
+   "evidence": "artifacts/rtbaz/a1-action-menu.png, a2-check.png, a3-wares.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative (seller, item 16534 Onion Sword) and Surveynat (observer) in S. San d'Oria zone 230 (fixtures restored: chars pos/settings, bazaar price and message cleared, checked against the pre-trial snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (ref-sh3/nat-sh3 rows for the action menu and Check window, scored matched on this register). The action menu of a seller with a price set is Chat, Magic, Abilities, Trust, Items, Trade, Check in both clients; the route to the wares is Check > View Wares, which Kuluu follows and which opens the wares list with 'Onion Sword 3 G' and the Bazaar help line. The earlier premise of a separate Bazaar row in the action menu had no reference frame behind it. Wares list placement, purchase menu and result lines stay different on the kuluu-next-3bnz rows.",
    "identity": "november"
   },
   {
    "family": "bazaar",
    "scenario": "Seller log line when a player starts to browse",
-   "status": "missing",
-   "bead": "kuluu-next-rutj",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/bz20.png",
+   "status": "different",
+   "bead": "kuluu-next-tbel.10",
+   "evidence": "artifacts/rtbaz/c6-seller-browse.png, c9-seller-browse2.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu cannot browse or sell, so the line is unreachable until the Bazaar rows exist.",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative (seller, item 16534 Onion Sword) and Surveynat (observer) in S. San d'Oria zone 230 (fixtures restored: chars pos/settings, bazaar price and message cleared, checked against the pre-trial snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (docs/bazaar-observations.md: seller log 'Name begins to browse the merchandise in your bazaar.'). A Kuluu observer reached Check > View Wares on the Kuluu seller twice and the seller screenshots taken within about 1 s show no log line; the client holds no text for it. Tracked on kuluu-next-tbel.10; the wording and timing still need a paired reference seller trial.",
    "identity": "november"
   },
   {
@@ -13290,12 +13287,11 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar icon on the seller's nameplate while the bazaar is open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.10",
-   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/rbp2.png reference observer, n1/bn5.png Kuluu observer)",
+   "evidence": "artifacts/rtbaz/plate-pair.png, artifacts/rtbaz/plate-kuluu-crop.png, artifacts/fk50-10-bzplate/B4-crop.png, docs/nameplate-bazaar-star-observations.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference observer shows the red ? marker with stars on an open-bazaar seller; Kuluu draws a star plus green bazaar glyph instead."
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative (seller, item 16534 Onion Sword) and Surveynat (observer) in S. San d'Oria zone 230 (fixtures restored: chars pos/settings, bazaar price and message cleared, checked against the pre-trial snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/fk50-10-bzplate, kuluu-next-fk50.10). Observer view of a seller with the bazaar open and no new-adventurer marker: one brown sack with a green tie left of the white name, no stars, as the reference B4 crop. A second player's plate overlapped the name in the frame, so the name text itself is not cleanly legible; icon choice, art and position match. The ? versus sack priority and the job-master stars were not re-run and rest on the fk50.10 close evidence."
   },
   {
    "family": "quests-roe",
